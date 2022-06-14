@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Count, SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { NxModule } from '@nrwl/angular';

@@ -1,23 +1,23 @@
-import { of, BehaviorSubject } from "rxjs";
-import { TestBed, waitForAsync } from "@angular/core/testing";
-import { PricedItemsComponent } from "./priced-items.component";
-import { DevextremeTestDoublesModule, DxoExportTestDoubleComponent } from "@hcworkspace/devextreme-test-doubles";
-import { ApplyDiscountComponent } from "../apply-discount/apply-discount.component";
-import { Directive, Input, Pipe, PipeTransform, Component, forwardRef } from "@angular/core";
-import { By } from "@angular/platform-browser";
-import { PricedItemsOrderService } from "../../services/priced-items-order.service";
-import { PricedItemViewModel } from "./priced-item.view-model";
-import { StateService } from "../../application-services/state.service";
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
-import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
-import { Currency } from "@hcworkspace/utils-common";
+import { of, BehaviorSubject } from 'rxjs';
+import { TestBed, waitForAsync } from '@angular/core/testing';
+import { PricedItemsComponent } from './priced-items.component';
+import { DevextremeTestDoublesModule, DxoExportTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { ApplyDiscountComponent } from '../apply-discount/apply-discount.component';
+import { Directive, Input, Pipe, PipeTransform, Component, forwardRef } from '@angular/core';
+import { By } from '@angular/platform-browser';
+import { PricedItemsOrderService } from '../../services/priced-items-order.service';
+import { PricedItemViewModel } from './priced-item.view-model';
+import { StateService } from '../../application-services/state.service';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
-import { ApplicationSettingsFacade } from "@hcworkspace/application-settings";
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { MockComponent, MockDirective } from 'ng-mocks';
-import { PricedItem, PriceUpdateStatus, SummaryFacade } from "@hcworkspace/hcui/summary/data-access";
-import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
-import { FeatureToggleDirective } from "ngx-feature-toggle";
-import { SendQuoteComponent } from "../send-quote/send-quote.component";
+import { PricedItem, PriceUpdateStatus, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common';
+import { FeatureToggleDirective } from 'ngx-feature-toggle';
+import { SendQuoteComponent } from '../send-quote/send-quote.component';
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -27,7 +27,7 @@ class BusyStubDirective {
 
 @Directive({
   // eslint-disable-next-line @angular-eslint/directive-selector
-  selector: '[routerLink]'
+  selector: '[routerLink]',
 })
 class RouterLinkTestDoubleDirective {
   @Input() routerLink;
@@ -41,95 +41,100 @@ class MepGroupingTestDoubleComponent {
 
 @Pipe({ name: 'localeAwareFormatter' })
 class LocaleFormatterPipeStub implements PipeTransform {
-  transform(value: string, ...args: any[]) { }
+  transform(value: string, ...args: any[]) {}
 }
 
 @Component({ selector: 'mep-missing-information-warning-box', template: '' })
-class WarningBoxTestDoubleComponent { }
+class WarningBoxTestDoubleComponent {}
 
 @Component({ selector: 'mep-price-update-information-box', template: '' })
-class PriceUpdateTestDoubleComponent {
-}
+class PriceUpdateTestDoubleComponent {}
 
 describe('Priced items component', () => {
-  beforeEach(waitForAsync(() => {
-    const summaryFacade = <any>{
-      summary$: of(),
-      vendors$: of(),
-      selectedPricedItemIds$: of(),
-      selectedPricedItems$: of(),
-      pricedItems$: of(),
-      summaryLoaded$: of(),
-      priceUpdateStatus$: of(),
-      applyPricingUpdate() { },
-      loadSummary() { },
-      updatePricedItemDiscountMultiplier() { },
-      updatePricedItemNetPrice() { },
-      updatePricedItemLaborHours() { },
-      updatePricedItemVendor() { },
-      updateSelectedPricedItems() { },
-      saveSummary() { },
-      saveAndRefreshPage() { },
-      sendQuoteRequest() { },
-      loadContacts() { }
-    };
+  beforeEach(
+    waitForAsync(() => {
+      const summaryFacade = <any>{
+        summary$: of(),
+        vendors$: of(),
+        selectedPricedItemIds$: of(),
+        selectedPricedItems$: of(),
+        pricedItems$: of(),
+        summaryLoaded$: of(),
+        priceUpdateStatus$: of(),
+        applyPricingUpdate() {},
+        loadSummary() {},
+        updatePricedItemDiscountMultiplier() {},
+        updatePricedItemNetPrice() {},
+        updatePricedItemLaborHours() {},
+        updatePricedItemVendor() {},
+        updateSelectedPricedItems() {},
+        saveSummary() {},
+        saveAndRefreshPage() {},
+        sendQuoteRequest() {},
+        loadContacts() {},
+      };
 
-    const pricedItemsOrderServiceFacade = <any>{
-      compareItemTypes() { return; },
-      getItemTypeIndex() { return; }
-    }
+      const pricedItemsOrderServiceFacade = <any>{
+        compareItemTypes() {
+          return;
+        },
+        getItemTypeIndex() {
+          return;
+        },
+      };
 
-    const stateServiceStub = <any>{
-      userId$: of(),
-      sessionToken$: of({ name: "test", email: "test@test.test" }),
-      currency$: of(),
-      isUKLicense$: of(false),
-      isEUContent$: of(false),
-      isLuckinsPriceUpdateSuccess$: of(true),
-      isLuckinsPriceUpdateFailed$: of(),
-      isLuckinsPriceUpdatePending$: of(),
-      isLuckinsPriceUpdateUndefined$: of(),
-      luckinsCheckForPriceUpdate() { },
-      luckinsCancelCheckForPriceUpdate() { },
-      applyPriceUpdateForLuckinsItems() { },
-      isCHLicense$: of(false),
-      hideSystems$: of(false)
-    };
+      const stateServiceStub = <any>{
+        userId$: of(),
+        sessionToken$: of({ name: 'test', email: 'test@test.test' }),
+        currency$: of(),
+        isUKLicense$: of(false),
+        isEUContent$: of(false),
+        isLuckinsPriceUpdateSuccess$: of(true),
+        isLuckinsPriceUpdateFailed$: of(),
+        isLuckinsPriceUpdatePending$: of(),
+        isLuckinsPriceUpdateUndefined$: of(),
+        luckinsCheckForPriceUpdate() {},
+        luckinsCancelCheckForPriceUpdate() {},
+        applyPriceUpdateForLuckinsItems() {},
+        isCHLicense$: of(false),
+        hideSystems$: of(false),
+      };
 
-    const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
-      companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' })
-    }
+      const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
+        companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
+      };
 
-    TestBed.configureTestingModule({
-      declarations: [
-        PricedItemsComponent,
-        WarningBoxTestDoubleComponent,
-        ApplyDiscountComponent,
-        RouterLinkTestDoubleDirective,
-        LocaleFormatterPipeStub,
-        MepGroupingTestDoubleComponent,
-        PriceUpdateTestDoubleComponent,
-        BusyStubDirective,
-        MockComponent(SendQuoteComponent),
-        MockDirective(FeatureToggleDirective)
-      ],
-      imports: [
-        DevextremeTestDoublesModule,
-        UiCommonTestDoublesModule,
-        FormsModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.init()
-      ],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        PricedItemsComponent,
-        { provide: SummaryFacade, useFactory: () => summaryFacade },
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: PricedItemsOrderService, useFactory: () => pricedItemsOrderServiceFacade },
-        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub }
-      ]
-    }).compileComponents();
-  }));
+      TestBed.configureTestingModule({
+        declarations: [
+          PricedItemsComponent,
+          WarningBoxTestDoubleComponent,
+          ApplyDiscountComponent,
+          RouterLinkTestDoubleDirective,
+          LocaleFormatterPipeStub,
+          MepGroupingTestDoubleComponent,
+          PriceUpdateTestDoubleComponent,
+          BusyStubDirective,
+          MockComponent(SendQuoteComponent),
+          MockDirective(FeatureToggleDirective),
+        ],
+        imports: [
+          DevextremeTestDoublesModule,
+          UiCommonTestDoublesModule,
+          FormsModule,
+          TranslocoTestingModule,
+          TranslocoLocaleModule.init(),
+        ],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          PricedItemsComponent,
+          { provide: SummaryFacade, useFactory: () => summaryFacade },
+          { provide: StateService, useFactory: () => stateServiceStub },
+          { provide: PricedItemsOrderService, useFactory: () => pricedItemsOrderServiceFacade },
+          { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+        ],
+      }).compileComponents();
+    })
+  );
 
   it('should be created', () => {
     const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
@@ -139,9 +144,7 @@ describe('Priced items component', () => {
 
   it('should be created with vendor quotes', () => {
     const summaryFacade = TestBed.inject(SummaryFacade);
-    summaryFacade.pricedItems$ = of(<any>[
-      { id: '1', vendorQuotes: [{}] }
-    ]);
+    summaryFacade.pricedItems$ = of(<any>[{ id: '1', vendorQuotes: [{}] }]);
 
     summaryFacade.vendors$ = of(<any>[{}]);
     const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
@@ -151,9 +154,7 @@ describe('Priced items component', () => {
 
   it('should be created with no vendor quotes', () => {
     const summaryFacade = TestBed.inject(SummaryFacade);
-    summaryFacade.pricedItems$ = of(<any>[
-      { id: '1', vendorQuotes: [{}] }
-    ]);
+    summaryFacade.pricedItems$ = of(<any>[{ id: '1', vendorQuotes: [{}] }]);
 
     summaryFacade.vendors$ = of(undefined);
     const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
@@ -191,7 +192,7 @@ describe('Priced items component', () => {
 
   it('should display the busy indicator while the update status is pending and summary has not been loaded', async () => {
     const summaryFacade = TestBed.inject(SummaryFacade);
-    summaryFacade.saveSummary = () => { };
+    summaryFacade.saveSummary = () => {};
 
     const summaryLoaded$ = new BehaviorSubject(false);
     summaryFacade.summaryLoaded$ = summaryLoaded$;
@@ -206,7 +207,7 @@ describe('Priced items component', () => {
     const subject: PricedItemsComponent = fixture.componentInstance;
 
     const emits = [];
-    subject.showBusy$.subscribe(e => emits.push(e));
+    subject.showBusy$.subscribe((e) => emits.push(e));
 
     fixture.detectChanges();
 
@@ -221,7 +222,7 @@ describe('Priced items component', () => {
 
   it('should display the busy indicator while the luckins price update status is pending and summary has not been loaded', () => {
     const summaryFacade = TestBed.inject(SummaryFacade);
-    summaryFacade.saveSummary = () => { };
+    summaryFacade.saveSummary = () => {};
 
     const summaryLoaded$ = new BehaviorSubject(false);
     summaryFacade.summaryLoaded$ = summaryLoaded$;
@@ -235,7 +236,7 @@ describe('Priced items component', () => {
     const subject: PricedItemsComponent = fixture.componentInstance;
 
     const emits = [];
-    subject.showBusy$.subscribe(e => emits.push(e));
+    subject.showBusy$.subscribe((e) => emits.push(e));
 
     fixture.detectChanges();
 
@@ -256,10 +257,10 @@ describe('Priced items component', () => {
     model.addItem(<any>{ id: 1 });
     model.addItem(<any>{ id: 2 });
 
-    subject.dataSourceUpdating({ vendor: "Sears" }, model);
+    subject.dataSourceUpdating({ vendor: 'Sears' }, model);
 
-    expect(summaryFacadeSpy).toHaveBeenCalledWith([1, 2], "Sears");
-  })
+    expect(summaryFacadeSpy).toHaveBeenCalledWith([1, 2], 'Sears');
+  });
 
   it('should apply the modified discount multiplier to all items that have been rolled up when the discount multiplier is changed', () => {
     const summaryFacade = TestBed.inject(SummaryFacade);
@@ -273,7 +274,7 @@ describe('Priced items component', () => {
     subject.dataSourceUpdating(update, model);
 
     expect(summaryFacadeSpy).toHaveBeenCalledWith([1, 2], 0.75);
-  })
+  });
 
   it('should apply the modified net price to all items that have been rolled up when the net price is changed', () => {
     const summaryFacade = TestBed.inject(SummaryFacade);
@@ -286,7 +287,7 @@ describe('Priced items component', () => {
     subject.dataSourceUpdating({ netPrice: 0.75 }, model);
 
     expect(summaryFacadeSpy).toHaveBeenCalledWith([1, 2], 0.75);
-  })
+  });
 
   it('should apply the update labor hours to all items that have been rolled up when the total labor hours is changed', () => {
     const summaryFacade = TestBed.inject(SummaryFacade);
@@ -319,7 +320,10 @@ describe('Priced items component', () => {
         const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
         subject.clearFilter = jasmine.createSpy('clearFilter');
         subject.missingInformationFilterApplied = true;
-        const pricedItems = [<any>{ id: 1, netPrice: 0.67, laborHours: 0.5 }, <any>{ id: 2, netPrice: 100, laborHours: 22 }]
+        const pricedItems = [
+          <any>{ id: 1, netPrice: 0.67, laborHours: 0.5 },
+          <any>{ id: 2, netPrice: 100, laborHours: 22 },
+        ];
 
         subject.dataSourceUpdated(pricedItems);
         expect(subject.clearFilter).toHaveBeenCalled();
@@ -331,7 +335,10 @@ describe('Priced items component', () => {
         const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
         subject.clearFilter = jasmine.createSpy('clearFilter');
         subject.missingInformationFilterApplied = true;
-        const pricedItems = [<any>{ id: 1, netPrice: 0.0, laborHours: 0.5 }, <any>{ id: 2, netPrice: 100, laborHours: 22 }]
+        const pricedItems = [
+          <any>{ id: 1, netPrice: 0.0, laborHours: 0.5 },
+          <any>{ id: 2, netPrice: 100, laborHours: 22 },
+        ];
 
         subject.dataSourceUpdated(pricedItems);
         expect(subject.clearFilter).not.toHaveBeenCalled();
@@ -343,7 +350,10 @@ describe('Priced items component', () => {
         const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
         subject.clearFilter = jasmine.createSpy('clearFilter');
         subject.missingInformationFilterApplied = true;
-        const pricedItems = [<any>{ id: 1, netPrice: 0.0, laborHours: 0.5 }, <any>{ id: 2, netPrice: 0.00, laborHours: 22 }]
+        const pricedItems = [
+          <any>{ id: 1, netPrice: 0.0, laborHours: 0.5 },
+          <any>{ id: 2, netPrice: 0.0, laborHours: 22 },
+        ];
 
         subject.dataSourceUpdated(pricedItems);
         expect(subject.clearFilter).not.toHaveBeenCalled();
@@ -355,7 +365,10 @@ describe('Priced items component', () => {
         const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
         subject.clearFilter = jasmine.createSpy('clearFilter');
         subject.missingInformationFilterApplied = true;
-        const pricedItems = [<any>{ id: 1, netPrice: 0.0, laborHours: 0.0 }, <any>{ id: 2, netPrice: 0.00, laborHours: 22 }]
+        const pricedItems = [
+          <any>{ id: 1, netPrice: 0.0, laborHours: 0.0 },
+          <any>{ id: 2, netPrice: 0.0, laborHours: 22 },
+        ];
 
         subject.dataSourceUpdated(pricedItems);
         expect(subject.clearFilter).not.toHaveBeenCalled();
@@ -367,7 +380,10 @@ describe('Priced items component', () => {
         const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
         subject.clearFilter = jasmine.createSpy('clearFilter');
         subject.missingInformationFilterApplied = true;
-        const pricedItems = [<any>{ id: 1, netPrice: 0.01, laborHours: 0.0 }, <any>{ id: 2, netPrice: 0.00, laborHours: 0 }]
+        const pricedItems = [
+          <any>{ id: 1, netPrice: 0.01, laborHours: 0.0 },
+          <any>{ id: 2, netPrice: 0.0, laborHours: 0 },
+        ];
 
         subject.dataSourceUpdated(pricedItems);
         expect(subject.clearFilter).not.toHaveBeenCalled();
@@ -380,7 +396,10 @@ describe('Priced items component', () => {
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       subject.clearFilter = jasmine.createSpy('clearFilter');
       subject.missingInformationFilterApplied = false;
-      const pricedItems = [<any>{ id: 1, netPrice: 0.67, laborHours: 0.5 }, <any>{ id: 2, netPrice: 100, laborHours: 22 }]
+      const pricedItems = [
+        <any>{ id: 1, netPrice: 0.67, laborHours: 0.5 },
+        <any>{ id: 2, netPrice: 100, laborHours: 22 },
+      ];
 
       subject.dataSourceUpdated(pricedItems);
       expect(subject.clearFilter).not.toHaveBeenCalled();
@@ -393,68 +412,68 @@ describe('Priced items component', () => {
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       const eventData = {
         component: {
-          beginUpdate() { },
-          columnOption() { },
-        }
-      }
+          beginUpdate() {},
+          columnOption() {},
+        },
+      };
       const optionsSpy = spyOn(eventData.component, 'columnOption');
 
       // Act
       subject.onExporting(eventData);
 
       // Asert
-      expect(optionsSpy).toHaveBeenCalledWith("pricePerUnit", "visible", true)
-    })
+      expect(optionsSpy).toHaveBeenCalledWith('pricePerUnit', 'visible', true);
+    });
 
     it('should hide the labor factor column when the export is starting', () => {
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       const eventData = {
         component: {
-          beginUpdate() { },
-          columnOption() { },
-        }
-      }
+          beginUpdate() {},
+          columnOption() {},
+        },
+      };
       const optionsSpy = spyOn(eventData.component, 'columnOption');
 
       // Act
       subject.onExporting(eventData);
 
       // Asert
-      expect(optionsSpy).toHaveBeenCalledWith("pricePerUnit", "visible", true)
-    })
+      expect(optionsSpy).toHaveBeenCalledWith('pricePerUnit', 'visible', true);
+    });
 
     it('should hide the unit column when export has finished', () => {
       // Arrange
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       const eventData = {
         component: {
-          endUpdate() { },
-          columnOption() { },
-        }
-      }
+          endUpdate() {},
+          columnOption() {},
+        },
+      };
       const optionsSpy = spyOn(eventData.component, 'columnOption');
 
       // Act
       subject.onExported(eventData);
 
       // Assert
-      expect(optionsSpy).toHaveBeenCalledWith("pricePerUnit", "visible", false)
-    })
+      expect(optionsSpy).toHaveBeenCalledWith('pricePerUnit', 'visible', false);
+    });
 
     it('should hide the price unit column when export has started', () => {
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       const eventData = {
         component: {
-          endUpdate() { },
-          columnOption() { },
-        }
-      }
+          endUpdate() {},
+          columnOption() {},
+        },
+      };
       const optionsSpy = spyOn(eventData.component, 'columnOption');
 
       subject.onExported(eventData);
 
-      expect(optionsSpy).toHaveBeenCalledWith("pricePerUnit", "visible", false)
-    })
+      expect(optionsSpy).toHaveBeenCalledWith('pricePerUnit', 'visible', false);
+    });
 
     it('should ONLY blank values for the discount multiplier field', () => {
       // Arrange
@@ -463,10 +482,10 @@ describe('Priced items component', () => {
         gridCell: {
           rowType: 'data',
           column: { dataField: 'otherField' },
-          data: { price: 0 }
+          data: { price: 0 },
         },
-        value: 10
-      }
+        value: 10,
+      };
 
       subject.customizeExcelCell(exportArgs);
       expect(exportArgs.value).toBe(10);
@@ -479,16 +498,16 @@ describe('Priced items component', () => {
         gridCell: {
           rowType: 'data',
           column: { dataField: 'discountMultiplier' },
-          data: { price: 0 }
+          data: { price: 0 },
         },
-        value: 10
-      }
+        value: 10,
+      };
 
-      exportArgs.gridCell.data.price = 1
+      exportArgs.gridCell.data.price = 1;
       subject.customizeExcelCell(exportArgs);
       expect(exportArgs.value).toBe(10);
 
-      exportArgs.gridCell.data.price = 0
+      exportArgs.gridCell.data.price = 0;
       subject.customizeExcelCell(exportArgs);
       expect(exportArgs.value).toBeUndefined();
     });
@@ -500,7 +519,7 @@ describe('Priced items component', () => {
       { field: 'quantity', numberFormat: '#,##0.00' },
       { field: 'price', numberFormat: '#,##0.00' },
       { field: 'netPrice', numberFormat: '#,##0.00' },
-      { field: 'totalPrice', numberFormat: '#,##0.00' }
+      { field: 'totalPrice', numberFormat: '#,##0.00' },
     ];
     for (const data of fieldNumFormats) {
       it(`should set ${data.field}'s number format to ${data.numberFormat}.`, () => {
@@ -509,9 +528,9 @@ describe('Priced items component', () => {
           gridCell: {
             rowType: 'data',
             column: { dataField: data.field },
-            data: { price: 0 }
+            data: { price: 0 },
           },
-          numberFormat: '0'
+          numberFormat: '0',
         };
 
         subject.customizeExcelCell(exportArgs);
@@ -526,59 +545,59 @@ describe('Priced items component', () => {
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       const eventData = {
         component: {
-          beginUpdate() { },
-          columnOption() { },
-        }
-      }
+          beginUpdate() {},
+          columnOption() {},
+        },
+      };
       const optionsSpy = spyOn(eventData.component, 'columnOption');
 
       // Act
       subject.onExporting(eventData);
 
       // Assert
-      expect(optionsSpy).toHaveBeenCalledWith("laborFactor", "visible", false);
-    })
+      expect(optionsSpy).toHaveBeenCalledWith('laborFactor', 'visible', false);
+    });
 
     it('should hide the unit column after the export has finished', () => {
       // Arrange
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       const eventData = {
         component: {
-          endUpdate() { },
-          columnOption() { },
-        }
-      }
+          endUpdate() {},
+          columnOption() {},
+        },
+      };
       const optionsSpy = spyOn(eventData.component, 'columnOption');
 
       // Act
       subject.onExported(eventData);
 
       // Assert
-      expect(optionsSpy).toHaveBeenCalledWith("pricePerUnit", "visible", false);
-    })
+      expect(optionsSpy).toHaveBeenCalledWith('pricePerUnit', 'visible', false);
+    });
 
     it('should show the labor factor column after the export has finished', () => {
       // Arrange
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       const eventData = {
         component: {
-          endUpdate() { },
-          columnOption() { },
-        }
-      }
+          endUpdate() {},
+          columnOption() {},
+        },
+      };
       const optionsSpy = spyOn(eventData.component, 'columnOption');
 
       // Act
       subject.onExported(eventData);
 
       // Assert
-      expect(optionsSpy).toHaveBeenCalledWith("laborFactor", "visible", true);
-    })
+      expect(optionsSpy).toHaveBeenCalledWith('laborFactor', 'visible', true);
+    });
 
     it('should add the group by template to the beginning of the toolbar', () => {
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       const args = { toolbarOptions: { items: [{ name: 'exportButton' }] } };
-      subject.onToolbarPreparing(args)
+      subject.onToolbarPreparing(args);
       expect(args.toolbarOptions.items[0]).toEqual(<any>{ location: 'before', template: 'groupPicker' });
     });
 
@@ -590,14 +609,18 @@ describe('Priced items component', () => {
 
       component.isExportButtonEnabled = true;
       fixture.detectChanges();
-      let dataGridExport = fixture.debugElement.query(By.directive(DxoExportTestDoubleComponent)).injector.get(DxoExportTestDoubleComponent);
+      let dataGridExport = fixture.debugElement
+        .query(By.directive(DxoExportTestDoubleComponent))
+        .injector.get(DxoExportTestDoubleComponent);
       expect(dataGridExport.enabled).toBeTruthy();
 
       component.isExportButtonEnabled = false;
       fixture.detectChanges();
-      dataGridExport = fixture.debugElement.query(By.directive(DxoExportTestDoubleComponent)).injector.get(DxoExportTestDoubleComponent);
+      dataGridExport = fixture.debugElement
+        .query(By.directive(DxoExportTestDoubleComponent))
+        .injector.get(DxoExportTestDoubleComponent);
       expect(dataGridExport.enabled).toBeFalsy();
-    })
+    });
   });
 
   it('formatPriceSummaryTotal, should format the price summary totals to two decimal places when the value is a whole number', () => {
@@ -605,105 +628,112 @@ describe('Priced items component', () => {
     const fixture = TestBed.createComponent(PricedItemsComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
-    const eventData = { value: '100' }
+    const eventData = { value: '100' };
 
     // Act
     const result = component.formatPriceSummaryTotal(eventData);
 
     // Assert
-    expect(result).toEqual("100.00");
-  })
+    expect(result).toEqual('100.00');
+  });
 
   it('formatLaborSummaryTotal, should format the labour summary totals to two decimal places when the value is a whole number', () => {
     // Arrange
     const fixture = TestBed.createComponent(PricedItemsComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
-    const eventData = { value: '100' }
+    const eventData = { value: '100' };
 
     // Act
     const result = component.formatLaborSummaryTotal(eventData);
 
     // Assert
-    expect(result).toEqual("100.000");
-  })
+    expect(result).toEqual('100.000');
+  });
 
   describe('isWarningNecessary', () => {
     it('should return true if datafield is netPrice and cell value is undefined', () => {
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(subject.isWarningNecessary({
-        value: undefined,
-        column: {
-          dataField: 'netPrice'
-        }
-      }
-      )).toEqual(true);
+      expect(
+        subject.isWarningNecessary({
+          value: undefined,
+          column: {
+            dataField: 'netPrice',
+          },
+        })
+      ).toEqual(true);
     });
 
     it('should return true if datafield is netPrice and cell value is 0', () => {
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(subject.isWarningNecessary({
-        value: 0,
-        column: {
-          dataField: 'netPrice'
-        }
-      }
-      )).toEqual(true);
+      expect(
+        subject.isWarningNecessary({
+          value: 0,
+          column: {
+            dataField: 'netPrice',
+          },
+        })
+      ).toEqual(true);
     });
 
     it('should return true if datafield is laborHours and cell value is undefined', () => {
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(subject.isWarningNecessary({
-        value: undefined,
-        column: {
-          dataField: 'laborHours'
-        }
-      }
-      )).toEqual(true);
+      expect(
+        subject.isWarningNecessary({
+          value: undefined,
+          column: {
+            dataField: 'laborHours',
+          },
+        })
+      ).toEqual(true);
     });
 
     it('should return true if datafield is laborHours and cell value is 0', () => {
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(subject.isWarningNecessary({
-        value: 0,
-        column: {
-          dataField: 'laborHours'
-        }
-      }
-      )).toEqual(true);
+      expect(
+        subject.isWarningNecessary({
+          value: 0,
+          column: {
+            dataField: 'laborHours',
+          },
+        })
+      ).toEqual(true);
     });
 
     it('should return false if datafield is laborHours and cell value is more than 0', () => {
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(subject.isWarningNecessary({
-        value: 1,
-        column: {
-          dataField: 'laborHours'
-        }
-      }
-      )).toEqual(false);
+      expect(
+        subject.isWarningNecessary({
+          value: 1,
+          column: {
+            dataField: 'laborHours',
+          },
+        })
+      ).toEqual(false);
     });
 
     it('should return false if datafield is netPrice and cell value is more than 0', () => {
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(subject.isWarningNecessary({
-        value: 1,
-        column: {
-          dataField: 'netPrice'
-        }
-      }
-      )).toEqual(false);
+      expect(
+        subject.isWarningNecessary({
+          value: 1,
+          column: {
+            dataField: 'netPrice',
+          },
+        })
+      ).toEqual(false);
     });
 
     it('should return false if datafield is not netPrice or laborHours and cell value is 0', () => {
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(subject.isWarningNecessary({
-        value: 0,
-        column: {
-          dataField: 'other'
-        }
-      }
-      )).toEqual(false);
+      expect(
+        subject.isWarningNecessary({
+          value: 0,
+          column: {
+            dataField: 'other',
+          },
+        })
+      ).toEqual(false);
     });
   });
 
@@ -715,31 +745,34 @@ describe('Priced items component', () => {
 
     it('should return false if cell is editable but value has not been changed', () => {
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(subject.isManuallyChanged({
-        data: {
-          field: 10,
-          fieldManuallyChanged: false
-        },
-        column: {
-          allowEditing: true, dataField: 'field'
-        }
-      }
-      )).toEqual(false);
-
+      expect(
+        subject.isManuallyChanged({
+          data: {
+            field: 10,
+            fieldManuallyChanged: false,
+          },
+          column: {
+            allowEditing: true,
+            dataField: 'field',
+          },
+        })
+      ).toEqual(false);
     });
 
     it('should return true if cell is editable and value has not been changed', () => {
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(subject.isManuallyChanged({
-        data: {
-          field: 20,
-          fieldManuallyChanged: true
-        },
-        column: {
-          allowEditing: true, dataField: 'field'
-        }
-      }
-      )).toEqual(true);
+      expect(
+        subject.isManuallyChanged({
+          data: {
+            field: 20,
+            fieldManuallyChanged: true,
+          },
+          column: {
+            allowEditing: true,
+            dataField: 'field',
+          },
+        })
+      ).toEqual(true);
     });
   });
 
@@ -749,8 +782,8 @@ describe('Priced items component', () => {
       const result = subject.isPriceChanged$({ column: { dataField: 'other' }, data: { isPriceChanged: true } });
 
       const emissions = [];
-      result.subscribe(v => emissions.push(v));
-      expect(emissions).toEqual([false])
+      result.subscribe((v) => emissions.push(v));
+      expect(emissions).toEqual([false]);
     });
 
     it('should return an observable that emits false if the price has not changed', () => {
@@ -758,8 +791,8 @@ describe('Priced items component', () => {
       const result = subject.isPriceChanged$({ column: { dataField: 'price' }, data: { isPriceChanged: false } });
 
       const emissions = [];
-      result.subscribe(v => emissions.push(v));
-      expect(emissions).toEqual([false])
+      result.subscribe((v) => emissions.push(v));
+      expect(emissions).toEqual([false]);
     });
 
     it('should return an observable that emits true if the price has changed and the priceUpdateStatus is Success for US license', () => {
@@ -770,7 +803,7 @@ describe('Priced items component', () => {
       const result = subject.isPriceChanged$({ column: { dataField: 'price' }, data: { isPriceChanged: true } });
 
       const emissions = [];
-      result.subscribe(v => emissions.push(v));
+      result.subscribe((v) => emissions.push(v));
       expect(emissions).toEqual([true]);
     });
 
@@ -782,7 +815,7 @@ describe('Priced items component', () => {
       const result = subject.isPriceChanged$({ column: { dataField: 'price' }, data: { isPriceChanged: true } });
 
       const emissions = [];
-      result.subscribe(v => emissions.push(v));
+      result.subscribe((v) => emissions.push(v));
       expect(emissions).toEqual([false]);
     });
 
@@ -795,7 +828,7 @@ describe('Priced items component', () => {
       const result = subject.isPriceChanged$({ column: { dataField: 'price' }, data: { isPriceChanged: true } });
 
       const emissions = [];
-      result.subscribe(v => emissions.push(v));
+      result.subscribe((v) => emissions.push(v));
       expect(emissions).toEqual([true]);
     });
 
@@ -808,7 +841,7 @@ describe('Priced items component', () => {
       const result = subject.isPriceChanged$({ column: { dataField: 'price' }, data: { isPriceChanged: true } });
 
       const emissions = [];
-      result.subscribe(v => emissions.push(v));
+      result.subscribe((v) => emissions.push(v));
       expect(emissions).toEqual([false]);
     });
   });
@@ -829,9 +862,11 @@ describe('Priced items component', () => {
 
   describe('getItemTypeSortValue', () => {
     it('should create an item which includes the sub product name and item type for sort comparison', () => {
-
       const subject = TestBed.inject(PricedItemsComponent);
-      expect(subject.getItemTypeSortValue({ subProductName: 'Sub Product Name', itemType: 'Item Type', })).toEqual({ subProductName: 'Sub Product Name', itemType: 'Item Type', });
+      expect(subject.getItemTypeSortValue({ subProductName: 'Sub Product Name', itemType: 'Item Type' })).toEqual({
+        subProductName: 'Sub Product Name',
+        itemType: 'Item Type',
+      });
     });
   });
 
@@ -844,20 +879,20 @@ describe('Priced items component', () => {
 
       const dataSourceStub = <any>{
         sort: () => [],
-        load: () => { }
+        load: () => {},
       };
       spyOn(subject.dataGrid.instance, 'getDataSource').and.returnValue(dataSourceStub);
 
       subject.groupRowState = {
         'grouped-row-1': <any>{ key: ['grouped-row-1'], isExpanded: true },
         'grouped-row-1,grouped-row-2': <any>{ key: ['grouped-row-1', 'grouped-row-2'], isExpanded: true },
-        'grouped-row-3': <any>{ key: ['grouped-row-3'], isExpanded: false }
-      }
+        'grouped-row-3': <any>{ key: ['grouped-row-3'], isExpanded: false },
+      };
 
       const eventData = {
         component: {
-          expandRow() { }
-        }
+          expandRow() {},
+        },
       };
 
       const expandSpy = spyOn(eventData.component, 'expandRow');
@@ -870,7 +905,7 @@ describe('Priced items component', () => {
 
       expect<string[][]>(expandSpy.calls.allArgs()).toEqual([
         [['grouped-row-1']],
-        [['grouped-row-1', 'grouped-row-2']]
+        [['grouped-row-1', 'grouped-row-2']],
       ]);
     });
   });
@@ -900,7 +935,7 @@ describe('Priced items component', () => {
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       const gridComponent = {
         columnCount: () => 1,
-        columnOption: () => 0
+        columnOption: () => 0,
       };
 
       const colNames = subject.getGroupedColumns(gridComponent);
@@ -912,7 +947,7 @@ describe('Priced items component', () => {
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       const gridComponent = {
         columnCount: () => 1,
-        columnOption: () => -1
+        columnOption: () => -1,
       };
 
       const colNames = subject.getGroupedColumns(gridComponent);
@@ -925,12 +960,17 @@ describe('Priced items component', () => {
     it('should be called', () => {
       // Arrange
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      const component = { onCellPrepared() { } };
+      const component = { onCellPrepared() {} };
       const onCellPreparedlSpy = spyOn(component, 'onCellPrepared');
-      subject.pickedGroups$.next(["sendQuoteModelSubject"]);
+      subject.pickedGroups$.next(['sendQuoteModelSubject']);
 
       // Act
-      const onCellPreparedArgs = { rowType: "group", cellElement: '', column: { dataField: "vendor" }, row: { data: { items: { id: "123" } } } };
+      const onCellPreparedArgs = {
+        rowType: 'group',
+        cellElement: '',
+        column: { dataField: 'vendor' },
+        row: { data: { items: { id: '123' } } },
+      };
       subject.onCellPrepared(onCellPreparedArgs);
 
       // Assert
@@ -943,15 +983,25 @@ describe('Priced items component', () => {
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
       const subject: PricedItemsComponent = fixture.componentInstance;
-      subject.pickedGroups$.next(["sendQuoteModelSubject"]);
+      subject.pickedGroups$.next(['sendQuoteModelSubject']);
 
-      subject.onCellPrepared({ rowType: "row" });
+      subject.onCellPrepared({ rowType: 'row' });
       expect(subject.currentSelectBox).toBeUndefined();
 
-      subject.onCellPrepared({ rowType: "group", cellElement: '', column: { dataField: "other-column" }, row: { data: { items: [] } } });
+      subject.onCellPrepared({
+        rowType: 'group',
+        cellElement: '',
+        column: { dataField: 'other-column' },
+        row: { data: { items: [] } },
+      });
       expect(subject.currentSelectBox).toBeUndefined();
 
-      subject.onCellPrepared({ rowType: "group", cellElement: '', column: { dataField: "vendor" }, row: { data: { items: [] } } });
+      subject.onCellPrepared({
+        rowType: 'group',
+        cellElement: '',
+        column: { dataField: 'vendor' },
+        row: { data: { items: [] } },
+      });
       expect(subject.currentSelectBox).toBeDefined();
     });
 
@@ -963,10 +1013,15 @@ describe('Priced items component', () => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
       const subject: PricedItemsComponent = fixture.componentInstance;
 
-      subject.pickedGroups$.next(["sendQuoteModelSubject"]);
+      subject.pickedGroups$.next(['sendQuoteModelSubject']);
 
       // Act
-      const onCellPreparedArgs = { rowType: "group", cellElement: '', column: { dataField: "vendor" }, row: { data: { items: [] } } };
+      const onCellPreparedArgs = {
+        rowType: 'group',
+        cellElement: '',
+        column: { dataField: 'vendor' },
+        row: { data: { items: [] } },
+      };
       subject.onCellPrepared(onCellPreparedArgs);
       (<any>subject.currentSelectBox)._options._optionManager._options.onCustomItemCreating({ text: 'vendor-name' });
 
@@ -981,10 +1036,15 @@ describe('Priced items component', () => {
       summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
 
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      subject.pickedGroups$.next(["sendQuoteModelSubject"]);
+      subject.pickedGroups$.next(['sendQuoteModelSubject']);
 
       // Act
-      const onCellPreparedArgs = { rowType: "group", cellElement: '', column: { dataField: "vendor" }, row: { data: { items: [{ id: '123' }] } } };
+      const onCellPreparedArgs = {
+        rowType: 'group',
+        cellElement: '',
+        column: { dataField: 'vendor' },
+        row: { data: { items: [{ id: '123' }] } },
+      };
       subject.onCellPrepared(onCellPreparedArgs);
       (<any>subject.currentSelectBox)._options._optionManager._options.onValueChanged({ value: 'updated-vendor' });
 
@@ -1000,10 +1060,15 @@ describe('Priced items component', () => {
       summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
 
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      subject.pickedGroups$.next(["sendQuoteModelSubject"]);
+      subject.pickedGroups$.next(['sendQuoteModelSubject']);
 
       // Act
-      const onCellPreparedArgs = { rowType: "group", cellElement: '', column: { dataField: "vendor" }, row: { data: { collapsedItems: [{ id: "123" }] } } };
+      const onCellPreparedArgs = {
+        rowType: 'group',
+        cellElement: '',
+        column: { dataField: 'vendor' },
+        row: { data: { collapsedItems: [{ id: '123' }] } },
+      };
       subject.onCellPrepared(onCellPreparedArgs);
       (<any>subject.currentSelectBox)._options._optionManager._options.onValueChanged({ value: 'updated-vendor' });
 
@@ -1015,15 +1080,14 @@ describe('Priced items component', () => {
 
   describe('onOptionChanged', () => {
     it('should reset the group state when ungrouping all columns at once', () => {
-
       // Arrange
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      subject.groupRowState = { 'Chilled water': <any>{} }
+      subject.groupRowState = { 'Chilled water': <any>{} };
 
       // Act
       const optionChangedArgs = {
         fullName: 'columns[0].groupIndex',
-        previousValue: 0
+        previousValue: 0,
       };
       subject.onOptionChanged(optionChangedArgs);
 
@@ -1032,15 +1096,14 @@ describe('Priced items component', () => {
     });
 
     it('should reset the group state when ungrouping a single column', () => {
-
       // Arrange
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      subject.groupRowState = { 'Chilled water': <any>{} }
+      subject.groupRowState = { 'Chilled water': <any>{} };
 
       // Act
       const optionChangedArgs = {
         fullName: 'columns[0].groupIndex',
-        value: -1
+        value: -1,
       };
       subject.onOptionChanged(optionChangedArgs);
 
@@ -1054,13 +1117,13 @@ describe('Priced items component', () => {
       // Arrange
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
 
-      subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
+      subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } };
 
       const eventArgs = {
         key: ['Chilled water'],
         component: {
-          selectRows() { },
-        }
+          selectRows() {},
+        },
       };
 
       const selectRowsSpy = spyOn(eventArgs.component, 'selectRows');
@@ -1070,19 +1133,19 @@ describe('Priced items component', () => {
 
       // Assert
       expect(selectRowsSpy).not.toHaveBeenCalled();
-    })
+    });
 
     it('should select all rows in the group when the checked value is true', () => {
       // Arrange
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
 
-      subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
+      subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } };
 
       const eventArgs = {
         key: ['Chilled water'],
         component: {
-          selectRows(rows: string[]) { },
-        }
+          selectRows(rows: string[]) {},
+        },
       };
 
       const selectRowsSpy = spyOn(eventArgs.component, 'selectRows');
@@ -1095,18 +1158,18 @@ describe('Priced items component', () => {
 
       const result = selectRowsSpy.calls.argsFor(0)[0];
       expect(result).toEqual(['1', '2']);
-    })
+    });
 
     it('should de-select all rows in the group when checked value is false', () => {
       // Arrange
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
+      subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } };
 
       const eventArgs = {
         key: ['Chilled water'],
         component: {
-          deselectRows(rows: string[]) { },
-        }
+          deselectRows(rows: string[]) {},
+        },
       };
 
       const deselectRowsSpy = spyOn(eventArgs.component, 'deselectRows');
@@ -1120,19 +1183,19 @@ describe('Priced items component', () => {
       // MFW
       const result = deselectRowsSpy.calls.argsFor(0)[0];
       expect(result).toEqual(['1', '2']);
-    })
+    });
 
     it('should maintain the previously selected rows when selecting rows for the group', () => {
       // Arrange
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
 
-      subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
+      subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } };
 
       const eventArgs = {
         key: ['Chilled water'],
         component: {
-          selectRows(rows: string[], preserve: boolean) { },
-        }
+          selectRows(rows: string[], preserve: boolean) {},
+        },
       };
 
       const selectRowsSpy = spyOn(eventArgs.component, 'selectRows');
@@ -1145,7 +1208,7 @@ describe('Priced items component', () => {
       const result = selectRowsSpy.calls.argsFor(0)[1];
       expect(result).toEqual(true);
     });
-  })
+  });
 
   describe('isGroupSelected', () => {
     it('should return true when all rows in the group have been selected', () => {
@@ -1154,10 +1217,10 @@ describe('Priced items component', () => {
       summaryFacade.selectedPricedItemIds$ = of(['1', '2']);
 
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
+      subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } };
 
       const emits = [];
-      subject.isGroupSelected({ key: ['Chilled water'] }).subscribe(v => emits.push(v));
+      subject.isGroupSelected({ key: ['Chilled water'] }).subscribe((v) => emits.push(v));
       expect(emits).toEqual([true]);
     });
 
@@ -1167,10 +1230,10 @@ describe('Priced items component', () => {
       summaryFacade.selectedPricedItemIds$ = of([]);
 
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
+      subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } };
 
       const emits = [];
-      subject.isGroupSelected({ key: ['Chilled water'] }).subscribe(v => emits.push(v));
+      subject.isGroupSelected({ key: ['Chilled water'] }).subscribe((v) => emits.push(v));
       expect(emits).toEqual([false]);
     });
 
@@ -1180,33 +1243,35 @@ describe('Priced items component', () => {
       summaryFacade.selectedPricedItemIds$ = of(['1']);
 
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
+      subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } };
 
       const emits = [];
-      subject.isGroupSelected({ key: ['Chilled water'] }).subscribe(v => emits.push(v));
+      subject.isGroupSelected({ key: ['Chilled water'] }).subscribe((v) => emits.push(v));
       expect(emits).toEqual([undefined]);
     });
-  })
+  });
 
   describe('onRowPrepared', () => {
     it('should add the groupInfo to state ONLY when a group row is created', () => {
       // Arrange
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      subject.groupRowState = {}
+      subject.groupRowState = {};
 
-      const onRowPreparedArgs = { rowType: 'row' }
+      const onRowPreparedArgs = { rowType: 'row' };
 
       const onGroupRowPreparedArgs = {
         component: {
           getDataSource() {
             return {
-              store() { return { _array: [] } }
-            }
-          }
+              store() {
+                return { _array: [] };
+              },
+            };
+          },
         },
         rowType: 'group',
         key: ['Chilled water'],
-        data: { collapsedItems: ['1'] }
+        data: { collapsedItems: ['1'] },
       };
 
       // Act & Assert
@@ -1220,12 +1285,12 @@ describe('Priced items component', () => {
     it('should add groupInfo to state with the group key being a string value of the group key array', () => {
       // Arrange
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      subject.groupRowState = {}
+      subject.groupRowState = {};
 
       const onGroupRowPreparedArgs = {
         rowType: 'group',
         key: ['Chilled water', 'Copper'],
-        data: { collapsedItems: ['1'] }
+        data: { collapsedItems: ['1'] },
       };
 
       // Act
@@ -1237,12 +1302,12 @@ describe('Priced items component', () => {
     it('should add groupInfo to state with the group expanded state set to false when the group is collapsed', () => {
       // Arrange
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      subject.groupRowState = {}
+      subject.groupRowState = {};
 
       const onGroupRowPreparedArgs = {
         rowType: 'group',
         key: ['Chilled water', 'Copper'],
-        data: { collapsedItems: ['1'] }
+        data: { collapsedItems: ['1'] },
       };
 
       // Act
@@ -1254,12 +1319,12 @@ describe('Priced items component', () => {
     it('should identify expanded rows for the group being created', () => {
       // Arrange
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      subject.groupRowState = {}
+      subject.groupRowState = {};
 
       const onGroupRowPreparedArgs = {
         rowType: 'group',
         key: ['Chilled water'],
-        data: { items: [{ id: '1' }] }
+        data: { items: [{ id: '1' }] },
       };
 
       // Act
@@ -1271,12 +1336,12 @@ describe('Priced items component', () => {
     it('should identify collapsed rows for the group being created', () => {
       // Arrange
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      subject.groupRowState = {}
+      subject.groupRowState = {};
 
       const onGroupRowPreparedArgs = {
         rowType: 'group',
         key: ['Chilled water'],
-        data: { collapsedItems: [{ id: '1' }] }
+        data: { collapsedItems: [{ id: '1' }] },
       };
 
       // Act
@@ -1288,14 +1353,14 @@ describe('Priced items component', () => {
     it('should identify child rows for the group being created', () => {
       // Arrange
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      subject.groupRowState = {}
+      subject.groupRowState = {};
 
       const onGroupRowPreparedArgs = {
         rowType: 'group',
         key: ['Chilled water'],
         data: {
-          collapsedItems: [{ id: '1' }, { items: [{ id: '1.1' }] }]
-        }
+          collapsedItems: [{ id: '1' }, { items: [{ id: '1.1' }] }],
+        },
       };
 
       // Act
@@ -1307,10 +1372,9 @@ describe('Priced items component', () => {
 
   describe('onEditorPreparing', () => {
     it('should ONLY disable editing of the discount multiplier cell when the row being edited is discount multiplier and the item price is 0', () => {
-
       // Arrange
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      const component = { cancelEditData() { } };
+      const component = { cancelEditData() {} };
       const cancelSpy = spyOn(component, 'cancelEditData');
 
       // Act
@@ -1318,7 +1382,12 @@ describe('Priced items component', () => {
       subject.onEditorPreparing(onEditorPreparingArgs);
       expect(cancelSpy).not.toHaveBeenCalled();
 
-      onEditorPreparingArgs = { dataField: 'discountMultiplier', component: component, row: { data: { price: 0 } }, editorOptions: {} };
+      onEditorPreparingArgs = {
+        dataField: 'discountMultiplier',
+        component: component,
+        row: { data: { price: 0 } },
+        editorOptions: {},
+      };
       subject.onEditorPreparing(onEditorPreparingArgs);
       expect(cancelSpy).toHaveBeenCalled();
     });
@@ -1326,11 +1395,11 @@ describe('Priced items component', () => {
     it('should highlight the entire value for editing value', () => {
       // Arrange
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      const texteditorInput = { select: () => { } };
+      const texteditorInput = { select: () => {} };
       const selectInputTextSpy = spyOn(texteditorInput, 'select');
 
-      const onEditorPreparing = { editorOptions: { onFocusIn: null } }
-      const editorFocusArgs = { element: { querySelector: () => texteditorInput } }
+      const onEditorPreparing = { editorOptions: { onFocusIn: null } };
+      const editorFocusArgs = { element: { querySelector: () => texteditorInput } };
 
       // Act
       subject.onEditorPreparing(onEditorPreparing);
@@ -1349,11 +1418,11 @@ describe('Priced items component', () => {
       it(`should ${key.prevent ? 'prevent' : 'allow'} the value to be changed when pressing ${key.keyPress}`, () => {
         // Arrange
         const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-        const keyDownEvent = { key: key.keyPress, stopPropagation: () => { } };
-        const stopSpy = spyOn(keyDownEvent, 'stopPropagation')
+        const keyDownEvent = { key: key.keyPress, stopPropagation: () => {} };
+        const stopSpy = spyOn(keyDownEvent, 'stopPropagation');
 
-        const onEditorPreparingArgs = { editorOptions: { onKeyDown: null } }
-        const keyDownArgs = { event: keyDownEvent }
+        const onEditorPreparingArgs = { editorOptions: { onKeyDown: null } };
+        const keyDownArgs = { event: keyDownEvent };
 
         // Act
         subject.onEditorPreparing(onEditorPreparingArgs);
@@ -1363,16 +1432,16 @@ describe('Priced items component', () => {
         expect(stopSpy.calls.count()).toBe(key.prevent ? 1 : 0);
       });
     }
-  })
+  });
 
   it('onSelectionChanged should call the facade to update the selected items ', () => {
     const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
     const summaryFacade = TestBed.inject(SummaryFacade);
-    const summaryFacadeSpy = spyOn(summaryFacade, 'updateSelectedPricedItems').and.callFake(() => { });
+    const summaryFacadeSpy = spyOn(summaryFacade, 'updateSelectedPricedItems').and.callFake(() => {});
 
     const eventData = {
-      selectedRowKeys: ['item-1', 'item-2']
-    }
+      selectedRowKeys: ['item-1', 'item-2'],
+    };
 
     subject.onSelectionChanged(eventData);
 
@@ -1387,7 +1456,7 @@ describe('Priced items component', () => {
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
 
       const emits = [];
-      subject.totalLaborHours$.subscribe(v => emits.push(v));
+      subject.totalLaborHours$.subscribe((v) => emits.push(v));
 
       expect(emits).toEqual([10]);
     });
@@ -1401,7 +1470,7 @@ describe('Priced items component', () => {
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
 
       const emits = [];
-      subject.totalMaterialCost$.subscribe(v => emits.push(v));
+      subject.totalMaterialCost$.subscribe((v) => emits.push(v));
 
       expect(emits).toEqual([1065]);
     });
@@ -1409,16 +1478,15 @@ describe('Priced items component', () => {
 
   describe('dataSource$', () => {
     it('should have defined the datasource key as the id of the model', async () => {
-
       const summaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.pricedItems$ = of([]);
 
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
 
       const emits = [];
-      subject.dataSource$.subscribe(v => emits.push(v));
+      subject.dataSource$.subscribe((v) => emits.push(v));
 
-      expect(emits.map(d => d.key())).toEqual(['id']);
+      expect(emits.map((d) => d.key())).toEqual(['id']);
     });
 
     it('should have defined the datasource key as the id of the model', async () => {
@@ -1428,9 +1496,9 @@ describe('Priced items component', () => {
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
 
       const emits = [];
-      subject.dataSource$.subscribe(v => emits.push(v));
+      subject.dataSource$.subscribe((v) => emits.push(v));
 
-      expect(emits.map(d => d.key())).toEqual(['id']);
+      expect(emits.map((d) => d.key())).toEqual(['id']);
     });
 
     it('should roll up priced items based on the fitting Id and size by default', async () => {
@@ -1438,16 +1506,16 @@ describe('Priced items component', () => {
       summaryFacade.pricedItems$ = of(<any>[
         { id: '1', fittingId: 1, size: '1/2' },
         { id: '2', fittingId: 1, size: '1/2' },
-        { id: '3', fittingId: 1, size: '3/4' }
+        { id: '3', fittingId: 1, size: '3/4' },
       ]);
 
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
 
       const emits = [];
-      subject.dataSource$.subscribe(v => emits.push(v));
+      subject.dataSource$.subscribe((v) => emits.push(v));
 
-      expect(emits.map(d => d._store._array[0].id)).toEqual(['1,2']);
-      expect(emits.map(d => d._store._array[1].id)).toEqual(['3']);
+      expect(emits.map((d) => d._store._array[0].id)).toEqual(['1,2']);
+      expect(emits.map((d) => d._store._array[1].id)).toEqual(['3']);
     });
 
     it('should be an observable returning a data source with the current filter.', async () => {
@@ -1458,9 +1526,9 @@ describe('Priced items component', () => {
       subject.currentFilter = ['a', '=', 'b'];
 
       const emits = [];
-      subject.dataSource$.subscribe(v => emits.push(v));
+      subject.dataSource$.subscribe((v) => emits.push(v));
 
-      expect(emits.map(datasource => datasource.filter())).toEqual([['a', '=', 'b']]);
+      expect(emits.map((datasource) => datasource.filter())).toEqual([['a', '=', 'b']]);
     });
   });
 
@@ -1468,7 +1536,7 @@ describe('Priced items component', () => {
     it('should not save when the component first loads', () => {
       const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
-      summaryFacade.summary$ = <any>of({})
+      summaryFacade.summary$ = <any>of({});
 
       expect(summaryFacade.saveSummary).not.toHaveBeenCalled();
     });
@@ -1476,7 +1544,7 @@ describe('Priced items component', () => {
     it('should NOT save when summary$ emits after the component first loads (changed behavior)', () => {
       const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
-      summaryFacade.summary$ = <any>of({ id: 'summary-1' }, { id: 'summary-1' })
+      summaryFacade.summary$ = <any>of({ id: 'summary-1' }, { id: 'summary-1' });
 
       expect(summaryFacade.saveSummary).toHaveBeenCalledTimes(0);
     });
@@ -1508,22 +1576,18 @@ describe('Priced items component', () => {
 
   describe('missing information warning', () => {
     it('should filter the grid to show only rows missing information when the show these items link is clicked', async () => {
-      const fixture = TestBed.createComponent(PricedItemsComponent)
+      const fixture = TestBed.createComponent(PricedItemsComponent);
       fixture.detectChanges();
       const filterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'filter');
 
       const warningBox = fixture.debugElement.query(By.css('mep-missing-information-warning-box'));
       warningBox.nativeElement.dispatchEvent(new Event('showItemsClicked'));
 
-      expect(filterSpy).toHaveBeenCalledWith([
-        ['!', ['netPrice', '>', 0]],
-        'or',
-        ['!', ['laborHours', '>', 0]]
-      ]);
+      expect(filterSpy).toHaveBeenCalledWith([['!', ['netPrice', '>', 0]], 'or', ['!', ['laborHours', '>', 0]]]);
       expect(fixture.componentInstance.currentFilter).toEqual([
         ['!', ['netPrice', '>', 0]],
         'or',
-        ['!', ['laborHours', '>', 0]]
+        ['!', ['laborHours', '>', 0]],
       ]);
     });
 
@@ -1585,7 +1649,7 @@ describe('Priced items component', () => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
       const subject = fixture.componentInstance;
       fixture.detectChanges();
-      subject.sendQuoteComponent.submitQuoteForm = <any>{ resetForm() {} }
+      subject.sendQuoteComponent.submitQuoteForm = <any>{ resetForm() {} };
       const summaryFacade = TestBed.inject(SummaryFacade);
       const sendQuoteRequestSpy = spyOn(summaryFacade, 'sendQuoteRequest').and.callThrough();
 
@@ -1611,23 +1675,24 @@ describe('Priced items component', () => {
 
   describe('apply Missing QuoteRequest Filter', () => {
     it('should filter the grid to show only rows that have a vendor quote', async () => {
-      const fixture = TestBed.createComponent(PricedItemsComponent)
+      const fixture = TestBed.createComponent(PricedItemsComponent);
       fixture.detectChanges();
 
       fixture.componentInstance.pickedGroups$.next(['sendQuoteModelSubject']);
-      const filterQuoteRequestSpy = spyOn(fixture.componentInstance, 'applyMissingQuoteRequestFilter').and.callThrough();
+      const filterQuoteRequestSpy = spyOn(
+        fixture.componentInstance,
+        'applyMissingQuoteRequestFilter'
+      ).and.callThrough();
       const filterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'filter');
       fixture.componentInstance.applyMissingQuoteRequestFilter();
       expect(filterQuoteRequestSpy).toHaveBeenCalled();
-      expect(filterSpy).toHaveBeenCalledWith([
-        ['!', ['sendQuoteModelSubject', '=', null]]
-      ]);
+      expect(filterSpy).toHaveBeenCalledWith([['!', ['sendQuoteModelSubject', '=', null]]]);
     });
   });
 
   describe('price update information box', () => {
     it('should request prices to be updated when the price update event is fired', async () => {
-      const fixture = TestBed.createComponent(PricedItemsComponent)
+      const fixture = TestBed.createComponent(PricedItemsComponent);
 
       fixture.detectChanges();
 
@@ -1660,7 +1725,10 @@ describe('Priced items component', () => {
       window.localStorage.setItem = jasmine.createSpy('setItem');
       fixture.componentInstance.saveState(<any>{ otherState: 'other' });
 
-      expect(window.localStorage.setItem).toHaveBeenCalledWith('priced-items-grid-user-state-user-id', JSON.stringify({ otherState: 'other' }));
+      expect(window.localStorage.setItem).toHaveBeenCalledWith(
+        'priced-items-grid-user-state-user-id',
+        JSON.stringify({ otherState: 'other' })
+      );
     });
 
     it('saveState should exclude selectedRowKeys', () => {
@@ -1672,7 +1740,10 @@ describe('Priced items component', () => {
       window.localStorage.setItem = jasmine.createSpy('setItem');
       fixture.componentInstance.saveState(<any>{ otherState: 'other', selectedRowKeys: ['a', 'b'] });
 
-      expect(window.localStorage.setItem).toHaveBeenCalledWith('priced-items-grid-user-state-user-id', JSON.stringify({ otherState: 'other' }));
+      expect(window.localStorage.setItem).toHaveBeenCalledWith(
+        'priced-items-grid-user-state-user-id',
+        JSON.stringify({ otherState: 'other' })
+      );
     });
 
     it('saveState should exclude searchText', () => {
@@ -1684,7 +1755,10 @@ describe('Priced items component', () => {
       window.localStorage.setItem = jasmine.createSpy('setItem');
       fixture.componentInstance.saveState(<any>{ otherState: 'other', searchText: 'xyz' });
 
-      expect(window.localStorage.setItem).toHaveBeenCalledWith('priced-items-grid-user-state-user-id', JSON.stringify({ otherState: 'other' }));
+      expect(window.localStorage.setItem).toHaveBeenCalledWith(
+        'priced-items-grid-user-state-user-id',
+        JSON.stringify({ otherState: 'other' })
+      );
     });
 
     it('loadState should return undefined if state is invalid', () => {
@@ -1712,7 +1786,7 @@ describe('Priced items component', () => {
             "name": "otherColumn"
           }
         ]
-      }`
+      }`;
 
       window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(returnedState);
       fixture.componentInstance.loadState();
@@ -1733,18 +1807,18 @@ describe('Priced items component', () => {
             "name": "pricePer"
           }
         ]
-      }`
+      }`;
 
       window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(returnedState);
       fixture.componentInstance.loadState();
 
       expect(fixture.componentInstance.loadState()).toEqual({
-        otherState: "other",
+        otherState: 'other',
         columns: [
           {
-            name: "pricePer"
-          }
-        ]
+            name: 'pricePer',
+          },
+        ],
       });
     });
 
@@ -1762,7 +1836,6 @@ describe('Priced items component', () => {
 
     describe('sortForItemTypeGrouping', () => {
       it('should NOT provide an order index if the column is not itemType', () => {
-
         const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
         const options = { name: 'otherColumn', totalValue: undefined };
         subject.sortForItemTypeGrouping(options);
@@ -1770,7 +1843,6 @@ describe('Priced items component', () => {
       });
 
       it('should initialize order index if summaryProcess = start', () => {
-
         const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
         const options = { name: 'itemTypeSummary', totalValue: undefined, summaryProcess: 'start' };
         subject.sortForItemTypeGrouping(options);
@@ -1779,7 +1851,12 @@ describe('Priced items component', () => {
 
       it('should map the order index if summaryProcess = calculate', () => {
         const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-        const options = { name: 'itemTypeSummary', value: { itemType: 'Pipe' }, totalValue: undefined, summaryProcess: 'calculate' };
+        const options = {
+          name: 'itemTypeSummary',
+          value: { itemType: 'Pipe' },
+          totalValue: undefined,
+          summaryProcess: 'calculate',
+        };
         const service: PricedItemsOrderService = TestBed.inject(PricedItemsOrderService);
         spyOn(service, 'getItemTypeIndex').and.returnValue(0);
         subject.sortForItemTypeGrouping(options);
@@ -1788,7 +1865,12 @@ describe('Priced items component', () => {
 
       it('should map the order index if summaryProcess = calculate', () => {
         const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-        const options = { name: 'itemTypeSummary', value: { itemType: 'Pipe' }, totalValue: undefined, summaryProcess: 'calculate' };
+        const options = {
+          name: 'itemTypeSummary',
+          value: { itemType: 'Pipe' },
+          totalValue: undefined,
+          summaryProcess: 'calculate',
+        };
         const service: PricedItemsOrderService = TestBed.inject(PricedItemsOrderService);
         spyOn(service, 'getItemTypeIndex').and.returnValue(0);
         subject.sortForItemTypeGrouping(options);
@@ -1857,7 +1939,7 @@ describe('Priced items component', () => {
     //verify currency value from facade
     expect(component.currency$).toBeDefined();
     const emits = [];
-    component.currency$.subscribe(data => {
+    component.currency$.subscribe((data) => {
       emits.push(data);
     });
 
@@ -1867,7 +1949,7 @@ describe('Priced items component', () => {
     //verify currency symbol value
     expect(component.currencySymbol$).toBeDefined();
     const emitsSymbol = [];
-    component.currencySymbol$.subscribe(data => {
+    component.currencySymbol$.subscribe((data) => {
       emitsSymbol.push(data);
     });
 
@@ -1883,7 +1965,7 @@ describe('Priced items component', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.countryCode).toEqual("en-US");
+    expect(component.countryCode).toEqual('en-US');
   });
 
   it('should set the countryCode for UK', () => {
@@ -1894,7 +1976,7 @@ describe('Priced items component', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.countryCode).toEqual("en-GB");
+    expect(component.countryCode).toEqual('en-GB');
   });
 
   describe('applyPricingUpdate', () => {
@@ -2039,7 +2121,7 @@ describe('Priced items component', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const materialInfo = { "dataField": "material" };
+    const materialInfo = { dataField: 'material' };
 
     expect(component.groupPickerOptions).not.toContain(jasmine.objectContaining(materialInfo));
   });
@@ -2052,7 +2134,7 @@ describe('Priced items component', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const materialInfo = { "dataField": "material" };
+    const materialInfo = { dataField: 'material' };
 
     expect(component.groupPickerOptions).toContain(jasmine.objectContaining(materialInfo));
   });
@@ -2077,7 +2159,7 @@ describe('Priced items component', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const itemTypeInfo = { "dataField": "itemType" };
+    const itemTypeInfo = { dataField: 'itemType' };
 
     expect(component.groupPickerOptions).not.toContain(jasmine.objectContaining(itemTypeInfo));
   });
@@ -2142,7 +2224,7 @@ describe('Priced items component', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const systemInfo = { "dataField": "system" };
+    const systemInfo = { dataField: 'system' };
 
     expect(component.groupPickerOptions).not.toContain(jasmine.objectContaining(systemInfo));
   });
@@ -2155,7 +2237,7 @@ describe('Priced items component', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const systemInfo = { "dataField": "system" };
+    const systemInfo = { dataField: 'system' };
 
     expect(component.groupPickerOptions).toContain(jasmine.objectContaining(systemInfo));
   });
@@ -2164,21 +2246,21 @@ describe('Priced items component', () => {
     it('should return a formatted decimal if numeric', () => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
       const component = fixture.componentInstance;
-      const fakeData = { value: "1000" };
+      const fakeData = { value: '1000' };
 
       const result = component.formatPricePerUnit(fakeData);
 
-      expect(result).toEqual("1,000");
+      expect(result).toEqual('1,000');
     });
 
     it('should return the input value if non-numeric', () => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
       const component = fixture.componentInstance;
-      const fakeData = { value: "Lorem ipsum" };
+      const fakeData = { value: 'Lorem ipsum' };
 
       const result = component.formatPricePerUnit(fakeData);
 
-      expect(result).toEqual("Lorem ipsum");
+      expect(result).toEqual('Lorem ipsum');
     });
   });
 });

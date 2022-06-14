@@ -4,7 +4,7 @@ import { EstimateService, UOMLookups } from './estimate.service';
 import { cold } from 'jasmine-marbles';
 import { httpStreamMocker } from './http-stream-mocker';
 import { HcuiEstimatesConfig } from '../config/estimates.config';
-import { Currency } from '@hcworkspace/utils-common';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { DiscriminatorIndustry, DrawingView } from '@hcworkspace/data-models/estimate-models';
 import { DRAFT } from '@hcworkspace/shared/estimates/model';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
@@ -276,7 +276,7 @@ describe('EstimateService', () => {
         industry: DiscriminatorIndustry.Mechanical,
         status: DRAFT,
         contentLanguage: 'en',
-        isModelBased: false
+        isModelBased: false,
       };
 
       const estimates = [estimate];
@@ -318,7 +318,7 @@ describe('EstimateService', () => {
         industry: DiscriminatorIndustry.Mechanical,
         status: DRAFT,
         contentLanguage: 'en',
-        isModelBased: false
+        isModelBased: false,
       };
 
       const estimates = [estimate];
