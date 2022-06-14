@@ -35,7 +35,7 @@ import {
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Observable, of } from 'rxjs';
-import { WbsTypeLike } from '@hcworkspace/ecui/estimates/feature';
+import { WbsType as WbsTypeEst } from 'libs/ecui/twineui/estimates/feature/src/lib/data/WbsType';
 import { WbsItem } from 'libs/ecui/twineui/estimates/feature/src/lib/data/WbsItem';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { DataEntryMode, DataType, FieldPath, TextInputRules } from '@hcworkspace/ecui/utils-common';
@@ -501,7 +501,7 @@ describe(ItemFormItemRowComponent.name, () => {
     wbsType.name = 'Minor';
 
     const wbs = new WbsItem('1', '1');
-    wbs.wbsType = (wbsType as unknown) as WbsTypeLike;
+    wbs.wbsType = (wbsType as unknown) as WbsTypeEst;
     wbs.wbsTypeId = wbsType.id;
 
     component.itemRow.item['wbsItems'] = {

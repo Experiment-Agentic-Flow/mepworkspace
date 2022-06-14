@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subject } from 'rxjs';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { DialogRef } from '@ngneat/dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { DistributorManagementService } from '@hcworkspace/shared/content/distributor/management/data-access';

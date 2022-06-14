@@ -51,7 +51,7 @@ export class DataTypeUtils {
             result = ""; // edge case...
         }
 
-      return result;
+        return result;
     }
 
     static getDataTypesFromMask(mask: number): DataType[] {
