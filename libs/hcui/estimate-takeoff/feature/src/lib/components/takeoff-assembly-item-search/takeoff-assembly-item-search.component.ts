@@ -80,8 +80,12 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
       .subscribe((result) => (this.isLengthCountAssembliesEnabled = result));
 
     this.stateService.selectedDrawing$
-     .pipe(takeWhile(() => this.isAlive))
+      .pipe(takeWhile(() => this.isAlive))
       .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
+
+    this.stateService.selectedEstimateId$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((selectedEstimateId) => (this.selectedEstimateId = selectedEstimateId));
   }
 
   onCloseAssemblyItemSearch() {
