@@ -48,7 +48,7 @@ export const initialState: DrawingsState = {
   isDrawingSwapComplete: false,
   isDrawingSwapError: false,
   isLoadDrawingsWithAnnotationsSuccess: false,
-  activeSort: undefined,
+  activeSort:  { sortBy: 'name', sortOrder: SortOrder.asc },
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
@@ -543,21 +543,11 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
           sortBy: action.sortName,
           sortOrder: action.sortOrder
         },
-        drawingsList: getSortedDrawingsList(action.sortName, action.sortOrder, state.drawingsList)
-       
       }
     }
+    
   }
   return state;
-}
-
-function getSortedDrawingsList(sortBy, sortOrder, drawingsList) {
-  const sorted = [...drawingsList].sort(
-    (a, b) => (a && '' + a[sortBy]).localeCompare(b && b[sortBy]))
-  if (sortOrder === SortOrder.asc) {
-    return sorted
-  }
-  return sorted.reverse();
 }
 
 function getConversionFinishedTime(pages: Page[]) {

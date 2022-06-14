@@ -1052,34 +1052,14 @@ describe('Drawings Reducer', () => {
   });
 
   describe('SortDrawings', () => {
-    it('should set activeSort in state  and update drawings list when sortOrder is asc', () => {
+    it('should set activeSort in state ', () => {
       const action = new SortDrawings('scale', SortOrder.asc);
       const state: DrawingsState = <DrawingsState>{
-        activeSort: undefined, drawingsList: <any>[
-          { scale: 'drawing-1' },
-          { scale: 'drawing-3' },
-          { scale: 'drawing-2' }
-        ]
+        activeSort: undefined,
       };
       const result: DrawingsState = drawingsReducer(state, action);
       expect(result.activeSort.sortBy).toBe('scale');
       expect(result.activeSort.sortOrder).toBe(SortOrder.asc);
-      expect(result.drawingsList).toEqual(<any>[{ scale: 'drawing-1' }, { scale: 'drawing-2' }, { scale: 'drawing-3' }])
-
-    })
-
-    it('should set activeSort in state and update drawings list when sortOrder is desc', () => {
-      const action = new SortDrawings('scale', SortOrder.desc);
-      const state: DrawingsState = <DrawingsState>{
-        activeSort: undefined, drawingsList: <any>[
-          { scale: 'drawing-1' }, { scale: 'drawing-3' }, { scale: 'drawing-2' }
-        ]
-      };
-      const result: DrawingsState = drawingsReducer(state, action);
-      expect(result.activeSort.sortBy).toBe('scale');
-      expect(result.activeSort.sortOrder).toBe(SortOrder.desc);
-      expect(result.drawingsList).toEqual(<any>[{ scale: 'drawing-3' }, { scale: 'drawing-2' }, { scale: 'drawing-1' }])
-
     })
   });
 

@@ -113,7 +113,6 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       width: '15%',
       lookup: { dataSource: this.statusItems, displayExpr: 'value', valueExpr: 'id' },
       allowSorting: true,
-      sortingMethod: this.sortingMethod
     });
   }
 
@@ -127,7 +126,6 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       width: '15%',
       lookup: { dataSource: this.scalesData, displayExpr: 'name', valueExpr: 'id' },
       allowSorting: true,
-      sortingMethod: this.sortingMethod
     });
   }
 
@@ -139,18 +137,19 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.uploaded'),
       cssClass: 'read-only-cell',
       width: '10%',
-      allowSorting: true,
-      sortingMethod: this.sortingMethod
+      allowSorting: true,   
     });
   }
 
   sortingMethod(value1, value2) {
-    if(!value1 && value2) return -1;
-    if(!value1 && !value2) return 0;
-    if(value1 && !value2) return 1;
+    if (!value1 && value2) return -1;
+    if (!value1 && !value2) return 0;
+    if (value1 && !value2) return 1;
     // Determines whether two strings are equivalent in the current locale
     return ('' + value1).localeCompare('' + value2);
   }
+
+ 
 
   validateUniqueName(event) {
     const drawingName = this.drawings.find(x => x.id === event.data.id).name;
