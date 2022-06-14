@@ -5,12 +5,12 @@ import { FlexLayoutModule } from '@angular/flex-layout';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { LoggerConfigService } from '@hcworkspace/logger';
+import { LoggerConfigService } from '@hcworkspace/shared/legacy/logger';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { UserSettingsMenuComponent } from '@hcworkspace/shared/navigation/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { HotkeysCheatsheetComponent } from 'angular2-hotkeys';
@@ -22,7 +22,7 @@ import { TopNavigationComponent } from './../top-navigation/top-navigation.compo
 import { LayoutComponent } from './layout.component';
 
 @Component({ template: '' })
-class StubComponent { }
+class StubComponent {}
 
 describe('LayoutComponent', () => {
   let subject: LayoutComponent;
@@ -59,7 +59,7 @@ describe('LayoutComponent', () => {
                 };
               },
               get menuType() {
-                return "Home";
+                return 'Home';
               },
               get isSidebarShown() {
                 return false;
@@ -91,7 +91,7 @@ describe('LayoutComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: Store,
-          useFactory: () => MockService(Store, { select: () => of(), dispatch: () => { }, pipe: () => of() }),
+          useFactory: () => MockService(Store, { select: () => of(), dispatch: () => {}, pipe: () => of() }),
         },
         {
           provide: MepAuthenticateFacade,

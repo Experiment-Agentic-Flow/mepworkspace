@@ -6,7 +6,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ItemListGridComponent } from './item-list-grid.component';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { CustomItemFormModel, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 

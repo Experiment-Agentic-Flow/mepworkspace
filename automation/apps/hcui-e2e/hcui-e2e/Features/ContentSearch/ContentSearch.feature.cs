@@ -177,7 +177,7 @@ this.ScenarioInitialize(scenarioInfo);
  testRunner.And("the user has created an estimate in a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 28
- testRunner.When("the user clicks on Continue without drawing button", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+ testRunner.When("the user selects an option to continue without drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
 #line 29
  testRunner.And("the user searches for content", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -227,7 +227,7 @@ this.ScenarioInitialize(scenarioInfo);
  testRunner.And("the user has created an estimate in a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 48
- testRunner.When("the user clicks on Continue without drawing button", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+ testRunner.When("the user selects an option to continue without drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
 #line 49
  testRunner.And("the user searches for assembly content", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -277,7 +277,7 @@ this.ScenarioInitialize(scenarioInfo);
  testRunner.And("the user has created an estimate in a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 62
- testRunner.When("the user clicks on Continue without drawing button", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+ testRunner.When("the user selects an option to continue without drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
 #line 63
  testRunner.And("the user searches for assembly content", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");

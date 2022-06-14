@@ -1,6 +1,6 @@
 import { waitForAsync, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { TakeoffTicksheetComponent } from './takeoff-ticksheet.component';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { By } from '@angular/platform-browser';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
@@ -41,7 +41,7 @@ import { JobItemComponent } from '../job-item/job-item.component';
 import { NewSizeComponent } from '../new-size/new-size.component';
 import { TakeoffInstructComponent } from '../takeoff-instruct/takeoff-instruct.component';
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { BusyDirective } from '@hcworkspace/utils-common';
+import { BusyDirective } from '@hcworkspace/shared/legacy/utils-common';
 import {
   PicklistsFacade,
   FlatSystemsView,

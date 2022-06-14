@@ -1,14 +1,14 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
-import { HcuiSharedUiModule } from './hcui-shared-ui.module';
+import { HcuiSharedLegacyUiModule } from './hcui-shared-ui.module';
 
-describe('HcuiSharedUiModule', () => {
+describe('HcuiSharedLegacyUiModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [HcuiSharedUiModule]
+      imports: [HcuiSharedLegacyUiModule]
     }).compileComponents();
   }));
 
   it('should create', () => {
-    expect(HcuiSharedUiModule).toBeDefined();
+    expect(HcuiSharedLegacyUiModule).toBeDefined();
   });
 });

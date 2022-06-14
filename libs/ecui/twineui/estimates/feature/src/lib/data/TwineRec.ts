@@ -99,12 +99,17 @@ export abstract class TwineRec implements ViewRec {
     return TwineRec.defaultTwineRecObject;
   }
 
-  defaultObjectKeys(): string[] {
+  static defaultObjectKeys(): string[] {
     if (TwineRec.defaultTwineRecObject === undefined) 
         TwineRec.setUpTwineRecDefaults();
 
     return Object.keys(TwineRec.defaultObject());
   }
+
+  defaultObjectKeys(): string[] {
+    return TwineRec.defaultObjectKeys();
+  }
+
 
   // JSON.stringify looks for this 'toJSON()' method
   public toJSON(): object {

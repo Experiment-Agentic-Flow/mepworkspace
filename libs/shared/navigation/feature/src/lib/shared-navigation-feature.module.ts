@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { RouterModule } from '@angular/router';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AngularSvgIconModule } from 'angular-svg-icon';
@@ -25,7 +25,7 @@ import { UserSettingsMenuComponent } from './containers/user-settings-menu/user-
     HotkeyModule.forRoot(),
     FlexLayoutModule,
     AngularSvgIconModule,
-    SharedUiModule,
+    SharedLegacyUiModule,
   ],
   declarations: [
     LayoutComponent,

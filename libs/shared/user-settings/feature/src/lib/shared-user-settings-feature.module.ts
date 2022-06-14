@@ -2,7 +2,7 @@ import { NgModule, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Route, RouterModule } from '@angular/router';
 import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -13,18 +13,26 @@ import { PolarSettingsComponent } from './components/polar-settings/polar-settin
 import { SharedScalesFeatureModule } from '@hcworkspace/shared/scales/feature';
 import { SharedStylesFeatureModule } from '@hcworkspace/shared/styles/feature';
 import { SymbolPointsManagementComponent } from './components/symbol-points-management/symbol-points-management.component';
-import { DxListModule, DxSelectBoxModule, DxButtonModule, DxTextBoxModule, DxTooltipModule, DxCheckBoxModule } from 'devextreme-angular';
+import {
+  DxListModule,
+  DxSelectBoxModule,
+  DxButtonModule,
+  DxTextBoxModule,
+  DxTooltipModule,
+  DxCheckBoxModule,
+} from 'devextreme-angular';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { DefaultMeasurementUnitsComponent } from './components/default-measurement-units/default-measurement-units.component';
 import { PerformanceSettingsComponent } from './components/performance-settings/performance-settings.component';
 import { KeyboardShortcutsManagementComponent } from './components/keyboard-shortcuts-management/keyboard-shortcuts-management.component';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { ColorPickerModule } from 'ngx-color-picker';
 
 export const userSettingsRoutes: Route[] = [
   {
-    path: '', component: SettingsManagementComponent,
-  }
+    path: '',
+    component: SettingsManagementComponent,
+  },
 ];
 
 @NgModule({
@@ -34,7 +42,7 @@ export const userSettingsRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     TranslocoModule,
-    UtilsCommonModule,
+    SharedLegacyUtilsCommonModule,
     DxDataGridModule,
     NgSelectModule,
     DxListModule,
@@ -48,23 +56,31 @@ export const userSettingsRoutes: Route[] = [
     RouterModule.forChild(userSettingsRoutes),
     SharedScalesFeatureModule,
     SharedStylesFeatureModule,
-    SharedUiModule,
+    SharedLegacyUiModule,
     ColorPickerModule,
     SharedCanvasFrameworkFeatureModule,
   ],
-  declarations: [SettingsManagementComponent, CanvasSettingsComponent, PolarSettingsComponent, SymbolPointsManagementComponent, DefaultMeasurementUnitsComponent, PerformanceSettingsComponent, KeyboardShortcutsManagementComponent],
+  declarations: [
+    SettingsManagementComponent,
+    CanvasSettingsComponent,
+    PolarSettingsComponent,
+    SymbolPointsManagementComponent,
+    DefaultMeasurementUnitsComponent,
+    PerformanceSettingsComponent,
+    KeyboardShortcutsManagementComponent,
+  ],
   exports: [SettingsManagementComponent, RouterModule],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
       useValue: {
         scope: scopeName,
-        loader: scopeLoader
+        loader: scopeLoader,
       },
-      multi: true
-    }
+      multi: true,
+    },
   ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SharedUserSettingsFeatureModule {
   static overrideTranslations(translation: any) {

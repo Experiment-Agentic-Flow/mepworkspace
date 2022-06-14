@@ -6,7 +6,7 @@ import {
   PagedSearchResults,
 } from '@hcworkspace/shared/content-search/data-access';
 import { catchError, map, tap } from 'rxjs/operators';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AssemblyDetail } from '../models/assembly-detail.model';
 import { LengthCountAssemblyDetail } from '../models/length-count-assembly-detail.model';
 import { AssemblySearchService } from '../services/assembly-search.service';
