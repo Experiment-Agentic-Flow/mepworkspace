@@ -8,7 +8,7 @@ import {
   PublishItemsForDistributorPricingResponse,
   SelectedPriceItemsCountDetails,
 } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MockService } from 'ng-mocks';
 import CustomStore from 'devextreme/data/custom_store';
 import * as $ from 'jquery';

@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { CanvasRenderer } from './canvas-renderer';
 
 describe('Canvas Renderer', () => {
+
   const ctx = <any> {
     beginPath(){},
     closePath(){},
@@ -11,6 +12,7 @@ describe('Canvas Renderer', () => {
     stroke(){},
     fill(){},
     rotate(){},
+    translate(){}
   } as CanvasRenderingContext2D;
 
   let canvasRenderer;
@@ -32,6 +34,7 @@ describe('Canvas Renderer', () => {
 
     canvasRenderer.setCanvasContext(ctx);
     spyOnAllFunctions(ctx);
+
     spyOn(canvasRenderer.options, 'renderFill').and.callThrough();
     spyOn(canvasRenderer.options, 'renderStroke').and.callThrough();
   });
@@ -625,4 +628,5 @@ describe('Canvas Renderer', () => {
       expect(testObject.testFunction).not.toHaveBeenCalled();
     });
   });
+
 });

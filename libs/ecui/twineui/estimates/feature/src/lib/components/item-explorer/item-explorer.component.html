@@ -100,7 +100,7 @@
                 [disabled]="itemRow.isNewRow"
               >
                 <div id="wbs-box" class="row w-100" style="padding-left: 6px; padding-right: 6px">
-                  <chip-wbsbox [id]="'explorer-wbs-chips'" [config]="wbsChipConfig" [multiple]="true" [itemsSource]="wbsTypeDtos"
+                  <chip-wbsbox [id]="'explorer-wbs-chips'" [config]="wbsChipConfig" [multiple]="true" [itemsSource]="wbsHierarchies"
                     [selectedWbsIds]="selectedChipWbsTypeIds" style="width: 100%" wbsBoxTitle="" [backgroundColor]="'transparent'"
                     (selectedWbs)="selectedChipWbsType($event)"></chip-wbsbox>
                 </div>

@@ -1,35 +1,39 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TakeoffDuplicateItemComponent } from './takeoff-duplicate-item.component';
-import {
-  PricingLaborComponent,
-} from '@hcworkspace/hcui/shared/ui';
+import { PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
-import { EMPTY, of, throwError } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, throwError } from 'rxjs';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { EstimateLineItem, Origin, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
-import { ClearButtonDirective } from '@hcworkspace/shared/ui';
+import { ClearButtonDirective } from '@hcworkspace/shared/legacy/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { DrawingSelectionComponent } from '@hcworkspace/shared/drawings/feature';
 import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Guid } from 'guid-typescript';
-import { SliderPanelComponent, SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import {
+  SliderPanelComponent,
+  SliderPanelTestDoubleComponent,
+} from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 
 describe('TakeoffDuplicateItemComponent', () => {
   let component: TakeoffDuplicateItemComponent;
   let fixture: ComponentFixture<TakeoffDuplicateItemComponent>;
+  let splitPriceAndLaborUnitEnabledSubject: BehaviorSubject<boolean>;
 
   beforeEach(
     waitForAsync(() => {
+      splitPriceAndLaborUnitEnabledSubject = new BehaviorSubject(false);
       const stateServiceStub = MockService(StateService, {
         currencySymbol$: of(undefined),
         customerWbsNodes$: of([]),
+        splitPriceAndLaborUnitEnabled$: splitPriceAndLaborUnitEnabledSubject.asObservable(),
       });
       const estimateItemServiceStub = MockService(EstimateLineItemService, {
         calculateAssemblyPriceLabor() {
@@ -44,7 +48,7 @@ describe('TakeoffDuplicateItemComponent', () => {
         success() {},
       };
       const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
-        setWbsPropertiesForLineItem: () => {}
+        setWbsPropertiesForLineItem: () => {},
       });
 
       TestBed.configureTestingModule({
@@ -58,14 +62,14 @@ describe('TakeoffDuplicateItemComponent', () => {
           MockComponent(DrawingSelectionComponent),
           MockDirective(ClearButtonDirective),
           MockComponent(ManageExtendedWbsComponent),
-          MockComponent(WbsExtendedSelectionComponent)
+          MockComponent(WbsExtendedSelectionComponent),
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: StateService, useFactory: () => stateServiceStub },
           { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub },
           { provide: ToastService, useFactory: () => toastServiceStub },
-          { provide: TakeoffWbsBuilderService, useFactory: () => takeoffWbsBuilderServiceStub }
+          { provide: TakeoffWbsBuilderService, useFactory: () => takeoffWbsBuilderServiceStub },
         ],
       }).compileComponents();
     })
@@ -371,7 +375,21 @@ describe('TakeoffDuplicateItemComponent', () => {
       quantity.onValueChanged.emit({ value: 1 });
       fixture.detectChanges();
 
-      expect(estimateItemService.calculateAssemblyPriceLabor).toHaveBeenCalled();
+      expect(estimateItemService.calculateAssemblyPriceLabor).toHaveBeenCalledWith(
+        1,
+        jasmine.objectContaining({
+          priceLaborUnit: 1,
+          priceLaborUnitDisplayValue: '1',
+          priceTotal: 1,
+          unitPrice: 1,
+          labor: 1,
+          laborTotal: 1,
+          quantity: 1,
+          isAssembly: true,
+          children: [{}, {}],
+        }),
+        false
+      );
     });
 
     it('should NOT be called if duplicating assembly details fetching failed', () => {
@@ -390,8 +408,8 @@ describe('TakeoffDuplicateItemComponent', () => {
 
       const errorMessage = { message: 'Server error' };
       estimateItemService.getAssemblyContents = jasmine
-      .createSpy('getAssemblyContents')
-      .and.returnValue(throwError(errorMessage));
+        .createSpy('getAssemblyContents')
+        .and.returnValue(throwError(errorMessage));
       estimateItemService.calculateAssemblyPriceLabor = jasmine
         .createSpy('calculateAssemblyPriceLabor')
         .and.returnValue(of({}));
@@ -799,7 +817,7 @@ describe('TakeoffDuplicateItemComponent', () => {
         labor: 1,
         priceLaborUnit: 1,
         priceLaborUnitDisplayValue: 1,
-        origin: Origin.Model3D
+        origin: Origin.Model3D,
       };
       const quantityNumberBox = fixture.debugElement
         .query(By.directive(DxNumberBoxComponent))
@@ -1314,12 +1332,24 @@ describe('TakeoffDuplicateItemComponent', () => {
         children: [{}],
       } as any;
       estimateLineItemService.calculateAssemblyPriceLabor = jasmine
-      .createSpy('calculateAssemblyPriceLabor')
-      .and.returnValue(of({}));
+        .createSpy('calculateAssemblyPriceLabor')
+        .and.returnValue(of({}));
+      splitPriceAndLaborUnitEnabledSubject.next(true);
       component.itemChange$.next(component.duplicateItem);
       fixture.detectChanges();
 
-      expect(estimateLineItemService.calculateAssemblyPriceLabor).toHaveBeenCalled();
+      expect(estimateLineItemService.calculateAssemblyPriceLabor).toHaveBeenCalledWith(
+        1,
+        jasmine.objectContaining({
+          estimateId: 'estimateId',
+          id: 'id',
+          quantity: 1,
+          drawingId: '1243',
+          isAssembly: true,
+          children: [{}],
+        }),
+        true
+      );
     });
 
     it('should NOT fetch content or cacalculate price and labour while duplicating a non assembly', () => {
@@ -1331,12 +1361,10 @@ describe('TakeoffDuplicateItemComponent', () => {
         quantity: 1,
         drawingId: '1243',
       } as any;
-      estimateLineItemService.getAssemblyContents = jasmine
-      .createSpy('getAssemblyContents')
-      .and.returnValue(of([]));
+      estimateLineItemService.getAssemblyContents = jasmine.createSpy('getAssemblyContents').and.returnValue(of([]));
       estimateLineItemService.calculateAssemblyPriceLabor = jasmine
-      .createSpy('calculateAssemblyPriceLabor')
-      .and.returnValue(of({}));
+        .createSpy('calculateAssemblyPriceLabor')
+        .and.returnValue(of({}));
       component.itemChange$.next(component.duplicateItem);
       fixture.detectChanges();
 

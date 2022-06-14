@@ -4,12 +4,20 @@ import { CommonModule } from '@angular/common';
 import { ViewsPanelComponent } from './components/views-panel/views-panel.component';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
 
 @NgModule({
-  imports: [CommonModule, SharedStylesFeatureModule, TranslocoModule, SharedUiModule, FormsModule, ReactiveFormsModule, NgxTrimDirectiveModule],
+  imports: [
+    CommonModule,
+    SharedStylesFeatureModule,
+    TranslocoModule,
+    SharedLegacyUiModule,
+    FormsModule,
+    ReactiveFormsModule,
+    NgxTrimDirectiveModule,
+  ],
   declarations: [ViewsPanelComponent],
   exports: [ViewsPanelComponent],
   providers: [

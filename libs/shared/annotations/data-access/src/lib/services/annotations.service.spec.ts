@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConfig } from '../config/annotations.config';
 import { AnnotationsService } from './annotations.service';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 
 describe('AnnotationsService', () => {
   const config: AnnotationsConfig = <any>{};
@@ -195,7 +195,7 @@ describe('AnnotationsService', () => {
       const takeOffIdsByDrawingId: TakeOffIdsByDrawingId[] = [
         {
           drawingId: 'drawingId',
-          takeoffIds: ['takeoffId1', 'takeofId2'],
+          takeoffIds: ['takeoffId1', 'takeoffId2'],
         },
       ];
 
@@ -207,6 +207,29 @@ describe('AnnotationsService', () => {
       subject.setAnnotationsVisibilityByTakeoffId(takeOffIdsByDrawingId, false).subscribe();
 
       const req = httpTestingController.expectOne(uri + '/annotations/visibility-by-takeoffids');
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.body).toEqual(expected);
+    });
+  });
+
+  describe('setAnnotationsVisibilityByGroupIds', () => {
+    it('should call the annotations service with group ids and visibility', () => {
+      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+      const uri = 'http://annotations.service/annotationservice';
+      config.annotationsURI = uri;
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+      const groupIds: string[] = ['groupId1', 'groupId2'];
+
+      const expected = {
+        groupIds: groupIds,
+        isVisible: false,
+      };
+
+      subject.setAnnotationsVisibilityByGroupIds(groupIds, false).subscribe();
+
+      const req = httpTestingController.expectOne(uri + '/annotations/visibility-by-groupids');
       expect(req.request.method).toEqual('POST');
       expect(req.request.body).toEqual(expected);
     });

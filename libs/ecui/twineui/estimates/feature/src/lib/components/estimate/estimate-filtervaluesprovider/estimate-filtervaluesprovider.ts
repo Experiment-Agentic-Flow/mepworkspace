@@ -3,7 +3,7 @@ import { CostItem } from "../../../data/CostItem";
 import { Estimate } from "../../../data/Estimate";
 import { EstimateItem } from "../../../data/EstimateItem";
 import { WbsItem } from "../../../data/WbsItem";
-import { WbsTypeLike } from "../../../data/WbsLike";
+import { WbsType } from "../../../data/WbsType";
 
 export class FilterByValueValue {
   public key: string;  // the key is just the value that has been converted to a string, but the key should be approriately formatted
@@ -27,7 +27,7 @@ export class EstimateFilterValuesProvider implements ValuesProvider {
     getValues(fieldName: string): FilterByValueValue[] {
         const values: FilterByValueValue[] = [];
         let isUnit = false;
-        let wbsType: WbsTypeLike;
+        let wbsType: WbsType;
 
         if (fieldName === FieldPath.nameof<EstimateItem>("takeoffUnit"))
             isUnit = true;

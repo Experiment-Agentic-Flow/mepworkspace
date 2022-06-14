@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
-import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
+import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/legacy/ui';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -10,32 +10,32 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
 import { of } from 'rxjs';
 import { OrdersComponent } from './orders.component';
-import { defaultSecondaryButtonToolbarItem, MepToolbarComponent, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import {
+  defaultSecondaryButtonToolbarItem,
+  MepToolbarComponent,
+  MEPToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrderItemsComponent } from '../../components/order-items/order-items.component';
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
   let fixture: ComponentFixture<OrdersComponent>;
- 
+
   beforeEach(
     waitForAsync(() => {
       const projectsFacadeStub = MockService(SxuiProjectsFacade, {
         selectedProject$: of(<any>{}),
         selectedBom$: of(<any>{}),
       });
-      
+
       TestBed.configureTestingModule({
-        imports: [
-          TranslocoTestingModule,
-          TranslocoLocaleModule.init(),
-          RouterTestingModule
-        ],
+        imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule],
         declarations: [
           OrdersComponent,
           MockComponent(OrderDetailsComponent),
           MockComponent(OrderItemsComponent),
           MockComponent(NavigationBreadcrumbsComponent),
-          MockComponent(MepToolbarComponent)
+          MockComponent(MepToolbarComponent),
         ],
         providers: [
           { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },

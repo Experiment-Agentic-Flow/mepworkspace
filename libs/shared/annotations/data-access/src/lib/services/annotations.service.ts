@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, Inject } from '@angular/core';
-import { LogsFacade } from '@hcworkspace/logger';
-import { Observable, of } from 'rxjs';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
+import { Observable } from 'rxjs';
 import { AnnotationsConfig } from '../config/annotations.config';
 import {
   AnnotationGroup,
@@ -88,6 +88,17 @@ export class AnnotationsService {
 
     return this.httpClient.post<TakeOffIdsByDrawingId[]>(
       `${this.annotationsConfig.annotationsURI}/annotations/visibility-by-takeoffids`,
+      dataModel
+    );
+  }
+
+  setAnnotationsVisibilityByGroupIds(groupIds: string[], isVisible: boolean) : Observable<string[]> {
+    const dataModel = {
+      groupIds,
+      isVisible,
+    };
+    return this.httpClient.post<string[]>(
+      `${this.annotationsConfig.annotationsURI}/annotations/visibility-by-groupids`,
       dataModel
     );
   }

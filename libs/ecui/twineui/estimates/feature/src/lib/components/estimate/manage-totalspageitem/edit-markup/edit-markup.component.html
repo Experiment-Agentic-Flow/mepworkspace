@@ -195,9 +195,9 @@
           [alwaysShowLabel]="true" 
           label="{{ tl('filterBy') }}"
           (conditionsUpdated)="onAddCondition($event)"
-          (filterRemoved)="trashIconClicked($event)"
-          (editingInfoUpdated)="onUpdateCondition()"
-          (filterChanged)="filterChanged()">
+          (filterRemoved)="onRemoveCondition($event)"
+          (editingInfoUpdated)="onUpdateCondition($event)"
+          (filterChanged)="filterChanged($event)">
           <!--(click) = "onAddFilterclick()"-->
         </twineworkspace-filter-panel>
     </div>

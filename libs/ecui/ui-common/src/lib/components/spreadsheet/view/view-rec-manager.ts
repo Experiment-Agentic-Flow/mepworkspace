@@ -18,6 +18,28 @@ export interface AddViewRecToService {
     addViewRec: (typeId: string, entity: ViewRec, addMethod: string) => void;
 }
 
+export class CssStyleOverride {
+    // Add more if you need them - must be same property names as CSSStyleDeclaration
+    // You *must* add an initial value in the static class initialValues() below
+    backgroundColor: string
+    color: string
+    fontStyle: string;
+    fontWeight: string;    
+    textIndent: string;
+
+    static initialValues(): CssStyleOverride {
+        const values = new CssStyleOverride();
+        
+        values.backgroundColor = "";
+        values.color = "";
+        values.fontStyle = "";
+        values.fontWeight = "";
+        values.textIndent = "0px";
+
+        return values;        
+    }
+}
+
 // The viewState is given a ViewRecManager to off load certain actions to the owner of the viewRecs
 export interface ViewRecManager {
     viewRecTypeId: string;
@@ -44,6 +66,7 @@ export interface ViewRecManager {
     fieldValueSetter: (dataItem: object, fieldName: string, value: any) => any;
     fieldValueCopier: (dataItemDst: object, dataItemSrc: object, fieldName: string) => any;
     fieldValueFormatter: (dataItem: object, value: any, fieldName: string, dataType: DataType, format: string) => string;
+    fieldValueStyler: (row: ViewRow, value: any, fieldName: string, dataType: DataType) => CssStyleOverride;
     fieldChangeCheckerRequiresRetotal: (dataItem: object, fieldName: string) => boolean;
     fieldChangeCheckerAllowed: (dataItem: object, fieldName: string, method: ChangeMethod) => boolean;
     recordTypeIdGetter: (dataItem: object) => string;
@@ -60,4 +83,19 @@ export interface ViewRecManager {
 @Injectable({ providedIn: "root" })
 export class EstimateItemNotifier {
   itemsUpdated = new EventEmitter<ChangeType>();
+}
+
+@Injectable({ providedIn: "root" })
+export class WbsItemNotifier {
+  itemsUpdated = new EventEmitter<{changeType: ChangeType, wbsTypeId: string}>();
+}
+
+@Injectable({ providedIn: "root" })
+export class WbsTypeNotifier {
+  itemsUpdated = new EventEmitter<{changeType: ChangeType, wbsTypeId: string}>();
+}
+
+@Injectable({ providedIn: "root" })
+export class WbsHierarchyNotifier {
+  itemsUpdated = new EventEmitter<{changeType: ChangeType, wbsHierarchyId: string}>();
 }
