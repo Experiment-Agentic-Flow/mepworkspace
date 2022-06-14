@@ -1,14 +1,11 @@
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
-import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
-import CanvasMocks from '../../../test/mocks/canvas-mocks.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
-import Config from '../config/config';
-import { MODES } from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -19,34 +16,20 @@ describe('RectangleTool', () => {
   let spyResult: any;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
+  let rectangleTool: RectangleTool;
+  let canvas: fabric.Canvas;
 
   beforeEach(() => {
-    ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
-    ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
-
-    ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.rectangle;
-    ActiveMode.mode.name = MODES.select;
+    canvas = FabricCanvasMock.getCanvas();
+    (canvas.getPointer as jasmine.Spy).and.callFake((e: MouseEvent) => ({ x: e.clientX + 500, y: e.clientY + 1000 }));
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
     workspaceUtil = MockService(WorkspaceUtil);
 
-    RectangleTool.bindToolRectangle(utilities, workspaceUtil);
-
-    spyResult = {
-      ObjectFactory: {
-        buildRectangle: AnnotationsHelper.generateAnnotationObject({
-          type: 'rect',
-          groupType: AnnotationsConstants.GROUP_TYPE.rectangle,
-        }),
-      },
-    };
-
-    spyOn(ActiveCanvas.rectangleAreaText, 'set');
-    spyOn(ActiveCanvas.rectangleLengthText, 'set');
-
     spyOn(Calculate, 'setRectangleDimensions');
+    spyOn(ObjectUtils, 'generateGuid');
 
     spyOn(ObjectFactory, 'buildRectangle').and.callFake(
       (options: any, top: number, left: number, width: number, height: number) => {
@@ -59,52 +42,113 @@ describe('RectangleTool', () => {
       }
     );
 
-    spyOn(Utilities, 'displayAreaAndPerimeter').and.callThrough();
-
     spyOn(workspaceUtil, 'getDetailScale').and.returnValue({} as any);
+
+    spyOn(Utilities, 'resetActiveTool');
+
+    spyResult = {
+      ObjectFactory: {
+        buildRectangle: AnnotationsHelper.generateAnnotationObject({
+          type: 'rect',
+          groupType: AnnotationsConstants.GROUP_TYPE.rectangle,
+        }),
+      },
+    };
+
+    rectangleTool = new RectangleTool(utilities, workspaceUtil);
+    rectangleTool.initialize(canvas);
+
+    ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.rectangle;
+    ActiveMode.mode.name = MODES.select;
   });
 
-  describe('on mouse:move', () => {
-    it('should set text for area', () => {
-      (Calculate.setRectangleDimensions as jasmine.Spy).and.callFake((rectangle, width, height) => {
-        spyResult.ObjectFactory.buildRectangle.area = rectangle.area = 12.34;
-        spyResult.ObjectFactory.buildRectangle.length = rectangle.length = 43.21;
-        spyResult.ObjectFactory.buildRectangle.width = rectangle.width = width;
-        spyResult.ObjectFactory.buildRectangle.height = rectangle.height = height;
-      });
-      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
-      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
-      Config.area = 'Area';
+  describe('isActive', () => {
+    it('should return false if tool name is not rectangle', () => {
+      ActiveTool.tool.name = '';
+      const result = rectangleTool.isActive();
 
-      CanvasMocks.fireMouseDown(ActiveCanvas.foregroundCanvas, { x: 50, y: 27 });
-      CanvasMocks.fireMouseMove(ActiveCanvas.foregroundCanvas, { x: 55, y: 37 });
-
-      expect(ActiveCanvas.rectangleAreaText.set).toHaveBeenCalled();
-      const areaTextOptions = (ActiveCanvas.rectangleAreaText.set as jasmine.Spy).calls.mostRecent().args[0];
-      expect(areaTextOptions.text).toBe('Area: 12.34ft');
-
-      expect(Utilities.displayAreaAndPerimeter).toHaveBeenCalledWith(spyResult.ObjectFactory.buildRectangle);
+      expect(result).toBe(false);
     });
 
-    it('should set text for perimeter', () => {
-      (Calculate.setRectangleDimensions as jasmine.Spy).and.callFake((rectangle, width, height) => {
-        spyResult.ObjectFactory.buildRectangle.area = rectangle.area = 12.34;
-        spyResult.ObjectFactory.buildRectangle.length = rectangle.length = 43.21;
-        spyResult.ObjectFactory.buildRectangle.width = rectangle.width = width;
-        spyResult.ObjectFactory.buildRectangle.height = rectangle.height = height;
+    it('should return false if mode name has value MODES.pan', () => {
+      ActiveMode.mode.name = MODES.pan;
+      const result = rectangleTool.isActive();
+
+      expect(result).toBe(false);
+    });
+
+    it('should return true if tool name is rectangle and mode name is not MODES.pan', () => {
+      ActiveTool.tool.name = 'rectangle';
+      ActiveMode.mode.name = MODES.select;
+      const result = rectangleTool.isActive();
+
+      expect(result).toBe(true);
+    });
+  });
+
+  describe('onMouseDown', () => {
+    it('should add a rectangle object', () => {
+      (ObjectUtils.generateGuid as jasmine.Spy).and.returnValue('newGuid');
+
+      rectangleTool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 400 }) });
+
+      expect(canvas.getPointer).toHaveBeenCalled();
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalled();
+      expect(canvas.add).toHaveBeenCalled();
+    });
+  });
+
+  describe('onMouseUp', () => {
+    it('should remove the object if the pointer did not move', () => {
+      rectangleTool.onMouseDown({ e: new MouseEvent('test', { clientX: 50, clientY: 100 }) });
+      rectangleTool.onMouseUp({ e: new MouseEvent('test', { clientX: 50, clientY: 100 }) });
+
+      const rectangle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
+      expect(canvas.remove).toHaveBeenCalledWith(rectangle);
+    });
+
+    it('should run with the object scaled if the pointer moved', () => {
+      rectangleTool.onMouseDown({ e: new MouseEvent('test', { clientX: 50, clientY: 100 }) });
+      rectangleTool.onMouseUp({ e: new MouseEvent('test', { clientX: 70, clientY: 250 }) });
+
+      const rectangle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
+
+      expect(rectangle.setCoords).toHaveBeenCalled();
+      expect(canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.newObjectAdded, rectangle);
+    });
+  });
+
+  describe('onMouseMove', () => {
+    it('should do nothing if onMouseDown was not called', () => {
+      rectangleTool.onMouseMove({ e: new MouseEvent('test') });
+
+      expect(canvas.getPointer).not.toHaveBeenCalled();
+      expect(Calculate.setRectangleDimensions).not.toHaveBeenCalled();
+      expect(canvas.requestRenderAll).not.toHaveBeenCalled();
+    });
+
+    describe('if onMouseDown was called', () => {
+      it('if alt key is false it should resize rectangle to mouse coord', () => {
+        rectangleTool.onMouseDown({ e: new MouseEvent('test', { clientX: 50, clientY: 100 }) });
+        rectangleTool.onMouseMove({ e: new MouseEvent('test', { clientX: 70, clientY: 150, altKey: false }) });
+
+        const rectangle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
+        expect(rectangle.left).toBe(560);
+        expect(rectangle.top).toBe(1125);
+        expect(Calculate.setRectangleDimensions).toHaveBeenCalledWith(rectangle, 20, 50);
+        expect(canvas.requestRenderAll).toHaveBeenCalled();
       });
-      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
-      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
-      Config.perimeter = 'Perimeter';
 
-      CanvasMocks.fireMouseDown(ActiveCanvas.foregroundCanvas, { x: 50, y: 27 });
-      CanvasMocks.fireMouseMove(ActiveCanvas.foregroundCanvas, { x: 55, y: 37 });
+      it('if alt key is true, it should resize rectangle from mouse coord', () => {
+        rectangleTool.onMouseDown({ e: new MouseEvent('test', { clientX: 50, clientY: 100 }) });
+        rectangleTool.onMouseMove({ e: new MouseEvent('test', { clientX: 70, clientY: 150, altKey: true }) });
 
-      expect(ActiveCanvas.rectangleLengthText.set).toHaveBeenCalled();
-      const perimeterTextOptions = (ActiveCanvas.rectangleLengthText.set as jasmine.Spy).calls.mostRecent().args[0];
-      expect(perimeterTextOptions.text).toBe('Perimeter: 43.21m');
-
-      expect(Utilities.displayAreaAndPerimeter).toHaveBeenCalledWith(spyResult.ObjectFactory.buildRectangle);
+        const rectangle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
+        expect(rectangle.left).toBe(550);
+        expect(rectangle.top).toBe(1100);
+        expect(Calculate.setRectangleDimensions).toHaveBeenCalledWith(rectangle, 40, 100);
+        expect(canvas.requestRenderAll).toHaveBeenCalled();
+      });
     });
   });
 });
