@@ -1,13 +1,20 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { DxDataGridModule, DxNumberBoxModule, DxPopupModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { ScalesSettingsComponent } from './components/scales-settings/scales-settings.component';
 import { NewScaleComponent } from './components/new-scale/new-scale.component';
-import { DxListModule, DxSelectBoxModule, DxButtonModule, DxTextBoxModule, DxTooltipModule, DxCheckBoxModule} from 'devextreme-angular';
+import {
+  DxListModule,
+  DxSelectBoxModule,
+  DxButtonModule,
+  DxTextBoxModule,
+  DxTooltipModule,
+  DxCheckBoxModule,
+} from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { ReactiveFormsModule } from '@angular/forms';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
@@ -17,10 +24,10 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 @NgModule({
   imports: [
     CommonModule,
-    UtilsCommonModule,
+    SharedLegacyUtilsCommonModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
-    SharedUiModule,
+    SharedLegacyUiModule,
     DxDataGridModule,
     DxPopupModule,
     DxListModule,
@@ -42,11 +49,11 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
       provide: TRANSLOCO_SCOPE,
       useValue: {
         scope: scopeName,
-        loader: scopeLoader
+        loader: scopeLoader,
       },
-      multi: true
-    }
-  ]
+      multi: true,
+    },
+  ],
 })
 export class SharedScalesFeatureModule {
   static overrideTranslations(translation: any) {

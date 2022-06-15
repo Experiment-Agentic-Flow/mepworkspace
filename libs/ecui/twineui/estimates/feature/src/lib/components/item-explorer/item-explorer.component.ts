@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, Input, SimpleChanges, ViewChild, OnDestroy, AfterViewChecked } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input, ViewChild, OnDestroy, AfterViewChecked } from '@angular/core';
 import { EstimateItem } from 'libs/ecui/twineui/estimates/feature/src/lib/data/EstimateItem';
 import { CostItem } from 'libs/ecui/twineui/estimates/feature/src/lib/data/CostItem';
 import { SystemwbsesFacade } from '@hcworkspace/ecui/cost-library/data-access';
@@ -8,22 +8,18 @@ import { Formula } from '@hcworkspace/ecui/twine-persist';
 import {
   WbsType as WbsTypeVM,
   WbsType,
-  WbsTypeDto,
-  WbsTypeClients,
-  WbsHierarchy
+  //WbsTypeDto,
+  WbsTypeClients
 } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 // import { EstimateDataAccess } from 'libs/twineui/estimates/feature/src/lib/services/EstimateDataAccess';
-import {
-  SharedEstimateService,
-  EstimateService,
-  MEPEstimateDto,
-  EstimateItemService,
-  EstimateTotalsService
-} from '@hcworkspace/ecui/estimates/data-access';
-import { Estimate } from 'libs/ecui/twineui/estimates/feature/src/lib/data/Estimate';
+// import {
+//   EstimateService,
+//   EstimateItemService,
+//   EstimateTotalsService
+// } from '@twineworkspace/twineui/estimates/data-access';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 
 import {
@@ -39,7 +35,7 @@ import { FileHelper } from 'libs/ecui/utils-common/src/lib/components/file-helpe
 import { ChipItem, FilterChipConfig, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService } from '@hcworkspace/ecui/ui-common';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { ItemFormItemRowComponent } from '@hcworkspace/ecui/shared/components';
-import { WbsHierarchyLike } from '../../data/WbsLike';
+import { WbsHierarchy } from '../../data/WbsHierarchy';
 import { TypeId } from '../../data/TypeId';
 
 @Component({
@@ -65,13 +61,15 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       this.imageId = this.estimateItem.imageId;
       this.imageName = this.estimateItem.imageName;
       this.imageUploaded = true;
+
+      this.wbsHierarchies = estimateItem.estimate.wbsHierarchies.getAll()      
       
       // the item explorer uses the checkbox WBS list and to make that work, we have
       // to remove unassigned items for the set of WBSes.  Related to MEPTW-3584
-      estimateItem.getWbsItemsAsArray().forEach(wbsItem => {
-        if (wbsItem.isUnassignedWbsItem)
-            estimateItem.removeWbsItemByCode(wbsItem, true);
-      });
+      // estimateItem.getWbsItemsAsArray().forEach(wbsItem => {
+      //   if (wbsItem.isUnassignedWbsItem)
+      //       estimateItem.removeWbsItemByCode(wbsItem, true);
+      // });
 
       if (estimateItem.imageId) {
         this.itemService.downloadImage(estimateItem.imageId).subscribe(res => {
@@ -91,11 +89,10 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
         this.imageUploaded = false;
       }
       this.filterWbsTypes();
-      this.disableApplyButton = false;
       this.collections = {
         units: this.units,
         formulas: this.formulas,
-        wbsTypes: (this.wbsTypeDtos as unknown) as WbsTypeVM[],
+        wbsTypes: this.wbsHierarchies.map(wh => { new WbsTypeVM(wh.id, wh.code, wh.name)}),
         costCenters: [],
         systemCostTypes: (this.estimateItem.estimate.costTypes.getAll() as unknown) as CostType[]
       };
@@ -131,15 +128,12 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
   imageUploaded = false;
   units: UnitWithCode[] = [];
   formulas: Formula[] = [];
-  wbsTypeDtos: WbsTypeDto[] = [];
+  wbsHierarchies: WbsHierarchy[] = [];
   private unsubscribe = new Subject<void>();
   errorCode: string;
-  selectedHierWbsTypes: WbsHierarchyLike[] = [];
+  selectedHierWbsTypes: WbsHierarchy[] = [];
   collapseChildWbsLists: Subject<any> = new Subject();
   estimateWbsTypes: WbsType[] = [];
-  mepEstimate: MEPEstimateDto;
-  estimate: Estimate;
-  disableApplyButton = false;
   itemHasChanged = false;
   wbsChipConfig = new FilterChipConfig();
   selectedChipWbsTypeIds: string[] = [];
@@ -164,12 +158,11 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     private readonly unitRepository: UnitRepository,
     //private readonly formulaService: FormulaService,
     private readonly formulaRepository: FormulaRepository,
-    private estimateService: EstimateService,
-    private estimateItemsService: EstimateItemService,
-    private sharedEstimateService: SharedEstimateService,
-    private systemWbsesFacade: SystemwbsesFacade,
+    //private estimateService: EstimateService,
+    //private estimateItemsService: EstimateItemService,
+    //private systemWbsesFacade: SystemwbsesFacade,
     private itemService: CostLibraryItemService,
-    private estimateTotalsService: EstimateTotalsService,
+    //private estimateTotalsService: EstimateTotalsService,
     private readonly _snackbarService: SnackbarService
   ) {
     this.estimateItem = new EstimateItem('', '');
@@ -192,7 +185,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
   }
 
   selectedChipWbsType(chipItem: ChipItem) {
-    const hiers = this.estimateItem.estimate.wbsHierarchies.getAll();
+    const hiers = this.wbsHierarchies;
     const hier = hiers.find(h => h.id == chipItem.id);
     
     if (chipItem.isSelected) {
@@ -202,8 +195,9 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     }
     else {
       this.selectedChipWbsTypeIds.remove(chipItem.id);
-      if (hier)
+      if (hier) {
         this.selectedHierWbsTypes.remove(hier);
+      }
     }
   }
 
@@ -225,11 +219,6 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     return this.translation.translate('costLibrary.' + key);
   }*/
   ngOnInit() {
-    this.systemWbsesFacade.allSystemWbses$.subscribe(data => {
-      if (data) {
-        this.wbsTypeDtos = data;
-      }
-    });
     const holders: { [key: string]: string } = {};
     holders[FieldPath.nameof<EstimateItem>("code")] = this.translate('placeHolders.code');
     holders[FieldPath.nameof<EstimateItem>("description")] = this.translate('placeHolders.description');
@@ -258,17 +247,6 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       // }
     );
 
-    this.sharedEstimateService.sharedEstimate$.subscribe(estimate => {
-      if (estimate) {
-        this.estimate = estimate;
-      }
-    });
-    this.sharedEstimateService.mepEstimate$.subscribe(mepEstimate => {
-      if (mepEstimate) {
-        this.mepEstimate = mepEstimate;
-      }
-    });
-
     this.focusOnCode();
   }
 
@@ -288,14 +266,14 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
   }
 
   filterWbsTypes() {
-    const wbsesToShow = this.wbsTypeDtos.filter(wt => {
+    const wbsesToShow = this.wbsHierarchies.filter(wt => {
       //TODO: should we include offline type if the item is assigned to it?
       if (wt.wbsTypeClient === WbsTypeClients.system && wt.isOnline)
         return wt;
       if (wt.wbsTypeClient === WbsTypeClients.estimate && wt.clientId === this.estimateItem.estimateId)
         return wt;
     });
-    this.wbsTypeDtos = wbsesToShow;
+    this.wbsHierarchies = wbsesToShow;
   }
 
   updateEstimateItem() {
@@ -326,11 +304,13 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     // Commenting out estimateDataAccess, let the caller handle this
     //estimateDataAccess.updateItem(this.estimateItem.typeId, this.estimateItem, '', {}, ChangeMethod.CellEdit);
 
+    // Deselecting a WBS just hides it from UI, not unassigning it from the item
     // the item explorer uses the checkbox WBS list and to make that work,
     // we had to remove unassigned items for the set of WBSes.  Add them back.  Related to MEPTW-3584
     this.estimateItem.estimate.wbsTypes.forEach(wbsType => {
-      if ( ! this.estimateItem.wbsItemsByCode[wbsType.code])
-          this.estimateItem.updateWbsItemByCode(wbsType.unassignedWbsItem);
+      if ( ! this.estimateItem.wbsItemsByCode[wbsType.code]) {
+        this.estimateItem.updateWbsItemByCode(wbsType.unassignedWbsItem);
+      }
     });
 
     this.onClose(this.estimateItem);
@@ -355,8 +335,6 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     Object.keys({}).forEach(key => {
       this.itemRow.itemUpdated(key);
     });*/
-
-    this.validateError(this.itemRow.errorIds);
   }
 
   onFocusOut(event: FocusEvent) {
@@ -369,14 +347,6 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       if (dropdown && dropdown.classList.contains('show')) {
         dropdown.classList.remove('show');
       }
-    }
-  }
-
-  validateError(errorIds: string[]) {
-    if (errorIds.length > 0) {
-      this.disableApplyButton = true;
-    } else {
-      this.disableApplyButton = false;
     }
   }
  
@@ -399,8 +369,8 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       // first, look for wbs types in the existing list that have gone offline or unassigned
       for (let ix = 0; ix < this.selectedHierWbsTypes.length; ix++) {
         const hier = this.selectedHierWbsTypes[ix];
-        const dto = this.wbsTypeDtos.find(d => d.id === hier.id);
-        if (!dto || !dto.isOnline) {
+        const wbsHierarchy = this.wbsHierarchies.find(d => d.id === hier.id);
+        if (!wbsHierarchy || !wbsHierarchy.isOnline) {
           if (!this.estimateItem.hasWbsHier(hier))
             this.selectedChipWbsTypeIds.remove(hier.id);
         }

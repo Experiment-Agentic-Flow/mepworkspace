@@ -3,7 +3,7 @@ import { SharedStylesFeatureModule } from '@hcworkspace/shared/styles/feature';
 import { SharedViewsFeatureModule } from '@hcworkspace/shared/views/feature';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { DxPopupModule, DxScrollViewModule, DxTooltipModule, DxNumberBoxModule, DxDataGridModule  } from 'devextreme-angular';
+import { DxPopupModule, DxScrollViewModule, DxTooltipModule, DxNumberBoxModule, DxDataGridModule, DxSelectBoxModule  } from 'devextreme-angular';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { CommonModule } from '@angular/common';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -69,6 +69,7 @@ import { LinkedViewToastComponent } from './components/linked-view-toast/linked-
     DxTooltipModule,
     DxNumberBoxModule,
     DxDataGridModule,
+    DxSelectBoxModule,
     SharedUserInterfaceMepInfographicModule
   ],
   declarations: [

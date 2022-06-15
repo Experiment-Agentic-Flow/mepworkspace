@@ -6,8 +6,8 @@ import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-acc
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
-
+import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -74,6 +74,19 @@ export class LoginOrchestrationEffects {
         tap(() => this.router.navigate(['projects']))
       ),
     { dispatch: false }
+  );
+  
+  dispatchGainSight$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(
+          ApplicationSettingsActionTypes.loadApplicationSettingsSuccess,
+          ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
+        ),
+        switchMap((action) => [
+          LoginOrchestrationActions.sendGainsightInfo(),
+        ]),
+      )
   );
 
   customerSelection$ = createEffect(() =>

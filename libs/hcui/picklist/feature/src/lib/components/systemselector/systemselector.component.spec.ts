@@ -8,8 +8,8 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { LogsFacade } from '@hcworkspace/logger';
-import { StateService } from '@hcworkspace/content-data';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
+import { StateService } from '@hcworkspace/hcui-legacy-content-data';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Discriminator } from '@hcworkspace/data-models/estimate-models';
 import { ContextSetting, PicklistService } from '@hcworkspace/hcui/picklist/data-access';
@@ -22,53 +22,55 @@ describe('SystemselectorComponent', () => {
   let contentDataStateServiceStub: StateService;
   let picklistServiceStub: PicklistService;
 
-  beforeEach(waitForAsync(() => {
-    const logsFacade: LogsFacade = <any>{
-      get allLogs$() {
-        return;
-      },
-      loadUserLogs() {},
-      saveLog(op, msg) {}
-    };
+  beforeEach(
+    waitForAsync(() => {
+      const logsFacade: LogsFacade = <any>{
+        get allLogs$() {
+          return;
+        },
+        loadUserLogs() {},
+        saveLog(op, msg) {},
+      };
 
-    contentDataStateServiceStub = <any>{
-      isUkLicense$: of(),
-      isCHLicense$: of()
-    };
+      contentDataStateServiceStub = <any>{
+        isUkLicense$: of(),
+        isCHLicense$: of(),
+      };
 
-    picklistServiceStub = <any>{
-      getEstimateSystemSetup() {
-        return <any>of([{ measurementSystem: 'mes1' }, { measurementSystem: 'mes2' }]);
-      }
-    };
+      picklistServiceStub = <any>{
+        getEstimateSystemSetup() {
+          return <any>of([{ measurementSystem: 'mes1' }, { measurementSystem: 'mes2' }]);
+        },
+      };
 
-    const translocoServiceStub: TranslocoService = <any>{
-      translateObject() {
-        return <any>{ saveSystem: 'Save system' };
-      }
-    };
+      const translocoServiceStub: TranslocoService = <any>{
+        translateObject() {
+          return <any>{ saveSystem: 'Save system' };
+        },
+      };
 
-    TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule,
-        FormsModule,
-        ReactiveFormsModule,
-        RouterTestingModule,
-        DevextremeTestDoublesModule,
-        TranslocoTestingModule
-      ],
-      declarations: [SystemselectorComponent, MockComponent(NgSelectComponent)],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
-        { provide: LogsFacade, useFactory: () => logsFacade },
-        { provide: StateService, useValue: contentDataStateServiceStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: PicklistService, useValue: picklistServiceStub },
-        { provide: MepFeatureConfigService, useValue: {} }
-      ]
-    }).compileComponents();
-  }));
+      TestBed.configureTestingModule({
+        imports: [
+          HttpClientTestingModule,
+          FormsModule,
+          ReactiveFormsModule,
+          RouterTestingModule,
+          DevextremeTestDoublesModule,
+          TranslocoTestingModule,
+        ],
+        declarations: [SystemselectorComponent, MockComponent(NgSelectComponent)],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
+          { provide: LogsFacade, useFactory: () => logsFacade },
+          { provide: StateService, useValue: contentDataStateServiceStub },
+          { provide: TranslocoService, useFactory: () => translocoServiceStub },
+          { provide: PicklistService, useValue: picklistServiceStub },
+          { provide: MepFeatureConfigService, useValue: {} },
+        ],
+      }).compileComponents();
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SystemselectorComponent);
@@ -88,8 +90,8 @@ describe('SystemselectorComponent', () => {
         update: false, // used in app to indicate if this object is in update mode
         jobItem: false,
         originalSeedSystemId: null,
-        discriminator: null
-      }
+        discriminator: null,
+      },
     ];
     fixture.detectChanges();
   });
@@ -101,7 +103,7 @@ describe('SystemselectorComponent', () => {
 
   it('should emit on change', () => {
     let called = false;
-    component.systemSelected.subscribe(x => {
+    component.systemSelected.subscribe((x) => {
       called = true;
     });
     component.onChange('cookies');
@@ -116,7 +118,7 @@ describe('SystemselectorComponent', () => {
 
     it('should set systems to the result of getEstimateSystemSetup', () => {
       const emissions = [];
-      component.systems$.subscribe(v => emissions.push(v));
+      component.systems$.subscribe((v) => emissions.push(v));
       fixture.detectChanges();
 
       expect(emissions).toEqual([[{ measurementSystem: 'mes1' }, { measurementSystem: 'mes2' }]]);
@@ -124,7 +126,7 @@ describe('SystemselectorComponent', () => {
 
     it('should set systems to the result of getEstimateSystemSetup', () => {
       const emissions = [];
-      component.systems$.subscribe(v => emissions.push(v));
+      component.systems$.subscribe((v) => emissions.push(v));
       fixture.detectChanges();
 
       expect(emissions).toEqual([[{ measurementSystem: 'mes1' }, { measurementSystem: 'mes2' }]]);
@@ -144,7 +146,7 @@ describe('SystemselectorComponent', () => {
       component.newSystem = { name: 'cookies' };
       component.form = <any>{ instance: { resetValues() {} } };
 
-      component.systemSelected.subscribe(x => {
+      component.systemSelected.subscribe((x) => {
         called = true;
         expect(called).toBe(true);
       });

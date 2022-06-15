@@ -2,7 +2,6 @@ import { of } from 'rxjs';
 import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from '@hcworkspace/ecui/estimates/data-access';
 import { WbsTypeDto, WbsTypeClients, WbsDto } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 import { EstDataCloner } from './estimate-data-cloner';
-import { FormatParse } from '@hcworkspace/ecui/utils-common';
 
 describe(EstDataCloner.name, () => {
     function wtCreate(name: string, eid: string, id: number): WbsTypeDto {
@@ -103,7 +102,8 @@ describe(EstDataCloner.name, () => {
         const eiSvc = <any>{
             // IF return undefined, UI MUST handle it properly
             getById(id: string) { return of({ auditList: [item1, assmHeader, item2, assmFooter] }); },
-            batchadd(item: any) { return of(item); }
+            batchadd(item: any) { return of(item); },
+            getByEstimateId(id:string){return of([])}
         };
 
         let cloner = new EstDataCloner(eid, '2', allRootWbsTypes, allWbses, wtSvc, wbsSvc, eiSvc, () => {});

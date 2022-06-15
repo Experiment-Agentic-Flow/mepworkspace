@@ -1,5 +1,5 @@
 import { DiscriminatorIndustry, PhysicalDrawing, Region } from '@hcworkspace/data-models/estimate-models';
-import { Currency } from '@hcworkspace/utils-common';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { Estimate } from './estimate';
 import { EstimateStatus } from './estimate-status';
 import { LaborUnits } from './labor-units';
