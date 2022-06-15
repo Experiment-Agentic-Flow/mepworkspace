@@ -70,8 +70,7 @@ export class AutomaticFittingsSolverService {
           if (
             element?.propertySet?.isMainElement === true &&
             angleFromNs === null &&
-            element.propertySet.angle !== undefined &&
-            element.propertySet.angle !== null
+            element.propertySet.angle != null
           ) {
             angleFromNs = element.propertySet.angle;
           }
