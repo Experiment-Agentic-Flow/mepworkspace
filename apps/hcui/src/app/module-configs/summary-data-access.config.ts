@@ -1,4 +1,5 @@
 import { SummaryDataAccessConfig } from '@hcworkspace/hcui/summary/data-access';
+
 import { environment } from '../../environments/environment';
 
 export const summaryConfig: SummaryDataAccessConfig = {
@@ -6,5 +7,6 @@ export const summaryConfig: SummaryDataAccessConfig = {
   pricingUpdateURI: environment.pricingUpdateURI,
   production: environment.production,
   estimateLineItemURI: environment.estimateLineItemURI,
+  estimateLineItemURIV2: environment.estimateLineItemURIV2,
   contentProcurementManagerURI: environment.contentProcurementManagerURI,
 };
