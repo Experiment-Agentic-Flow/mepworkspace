@@ -36,7 +36,7 @@ test.describe('Content Browser basic tests', () => {
   });
 
   test('Test should check if all the category filters are visible on the page', async () => {
-    const categoryElements = pageObject.getAllCategories();
+    const categoryElements = await pageObject.getAllCategories();
     const firstCategory = categoryElements.nth(0);
     const secondCategory = categoryElements.nth(1);
 
@@ -46,7 +46,7 @@ test.describe('Content Browser basic tests', () => {
   });
 
   test('Test should check if all the selection buttons are visible on the page', async () => {
-    const selectionButtonElements = pageObject.getGridSelectionButtons();
+    const selectionButtonElements = await pageObject.getGridSelectionButtons();
     const firstSelectionButton = selectionButtonElements.nth(0);
     const secondSelectionButton = selectionButtonElements.nth(1);
 
@@ -56,26 +56,26 @@ test.describe('Content Browser basic tests', () => {
   });
 
   test('Test should check if all the buttons are visible on the page', async () => {
-    const buttons = pageObject.getAllButtons();
+    const buttons = await pageObject.getAllButtons();
 
     expect(await buttons.count()).toBe(2);
   });
 
   test('Test should check if the place button is disabled', async () => {
-    const placeButton = pageObject.getPlaceButton();
+    const placeButton = await pageObject.getPlaceButton();
 
     await expect(placeButton).toHaveClass(ClassNames.disabledClass);
   });
 
   test('Test should check if the close button is active', async () => {
-    const closeButton = pageObject.getCloseButton();
+    const closeButton = await pageObject.getCloseButton();
 
     await expect(closeButton).not.toHaveClass(ClassNames.disabledClass);
   });
 
   test('Test should check if the buttons have the correct text', async () => {
-    const placeButton = pageObject.getPlaceButton();
-    const cancelButton = pageObject.getCloseButton();
+    const placeButton = await pageObject.getPlaceButton();
+    const cancelButton = await pageObject.getCloseButton();
 
     expect(await placeButton.textContent()).toBe('Place');
     expect(await cancelButton.textContent()).toBe('Close');
@@ -84,7 +84,7 @@ test.describe('Content Browser basic tests', () => {
   test('Test should check if the breadcrumb is active when navigate', async () => {
     await pageObject.navigateByButtonsText(['Discipline', 'Piping', 'Valves']);
 
-    const breadcrumb = pageObject.getBreadcrumbs();
+    const breadcrumb = await pageObject.getBreadcrumbs();
 
     expect(await breadcrumb.count()).toBe(3);
   });
@@ -92,7 +92,7 @@ test.describe('Content Browser basic tests', () => {
   test('Test should check if there are children for category', async () => {
     await pageObject.navigateByButtonsText(['Discipline', 'Piping']);
     
-    const childrenCategory = pageObject.getCategoryChildren();
+    const childrenCategory = await pageObject.getCategoryChildren();
 
     expect(await childrenCategory.count()).toBeGreaterThan(0);
   });
@@ -100,9 +100,9 @@ test.describe('Content Browser basic tests', () => {
   test('Test should check if tree view list is equal to the image view list', async () => {
     await pageObject.navigateByButtonsText(['Discipline', 'Piping']);
 
-    const childrenCategory = pageObject.getCategoryChildren();
+    const childrenCategory = await pageObject.getCategoryChildren();
     const numberOfChildrenCategory = await childrenCategory.count();
-    const childrenGridSelection = pageObject.getGridSelectionButtons();
+    const childrenGridSelection = await pageObject.getGridSelectionButtons();
 
     expect(await childrenGridSelection.count()).toBe(numberOfChildrenCategory);
   });
@@ -110,7 +110,7 @@ test.describe('Content Browser basic tests', () => {
   test('Test should check if the entity list is populated', async () => {
     await pageObject.navigateByButtonsText(['Discipline', 'Piping', 'Mechanical Equipment', 'Centrifugal Pump']);
 
-    const entityListElements = pageObject.getEntityList();
+    const entityListElements = await pageObject.getEntityList();
 
     expect(await entityListElements.count()).toBeGreaterThan(0);
   });
@@ -119,7 +119,7 @@ test.describe('Content Browser basic tests', () => {
     await pageObject.navigateByButtonsText(['Discipline', 'Piping', 'Accessories', 'Flow Meter']);
   
     await pageObject.clickEnityListEntry(1);
-    const detailsEntityList = pageObject.getDetailsList();
+    const detailsEntityList = await pageObject.getDetailsList();
 
     expect(await detailsEntityList.count()).toBeGreaterThan(0);
   });
@@ -127,7 +127,7 @@ test.describe('Content Browser basic tests', () => {
   test('Test should check if the filters are visible', async () => {
     await pageObject.navigateByButtonsText(['Discipline', 'Piping', 'Accessories', 'Flow Meter']);
 
-    const filters = pageObject.getAllFilters();
+    const filters = await pageObject.getAllFilters();
 
     expect(await filters.count()).toBeGreaterThan(0);
   });
