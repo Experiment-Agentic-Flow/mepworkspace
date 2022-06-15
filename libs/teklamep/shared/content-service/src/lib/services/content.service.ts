@@ -109,7 +109,7 @@ export class ContentService implements IContentService {
     return this.getAllComponents(bodyFilters).pipe(
       map((data) => {
         if (!UserConfig.FeatureFlags[UserConfig.showBendablePipes]) {
-          if (['ELBOW', 'PIPE'].includes(fitting.toLocaleUpperCase())) {
+          if (fitting.toLocaleUpperCase() === 'PIPE') {
             return data.filter(
               (item) =>
                 !this.getJsonProperty(
