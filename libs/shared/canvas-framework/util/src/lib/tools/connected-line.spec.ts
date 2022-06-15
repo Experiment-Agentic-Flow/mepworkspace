@@ -1,4 +1,3 @@
-import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { DrawingCount } from '@hcworkspace/shared/annotations/model';
 import { AnnotationQuantityProcessor, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { CANVAS_CALLBACK_NAME, MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
@@ -274,9 +273,9 @@ describe('ConnectedLineTool', () => {
   });
 
   describe('isActive', () => {
-    it('should return true if active tool is connected line and drawing has set a scale', () => {
+    it('should return true if active tool is connected line and drawing has valid scale', () => {
       ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.connectedLine;
-      Config.DRAWINGSCALE = { scaleType: ScaleType.Imperial } as Scale;
+      spyOn(Config, 'isValidScale').and.returnValue(true);
       const result = connectedLineTool.isActive();
       expect(result).toBe(true);
     });
@@ -295,6 +294,7 @@ describe('ConnectedLineTool', () => {
 
     it('should return false if active tool is connected line and drawing has not set a scale', () => {
       ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.connectedLine;
+      Config.DRAWINGSCALE = Config.getDefaultScale();
       const result = connectedLineTool.isActive();
       expect(result).toBe(false);
     });
