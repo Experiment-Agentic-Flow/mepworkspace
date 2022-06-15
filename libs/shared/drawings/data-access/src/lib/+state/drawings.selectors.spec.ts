@@ -3,7 +3,7 @@ import { Scale, UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { Drawing, SortOrder } from '@hcworkspace/shared/drawings/model';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 
 import { drawingsQuery } from './drawings.selectors';
 
@@ -63,7 +63,7 @@ describe('Drawings Selectors', () => {
         conversionResults: [],
         isDrawingSwapComplete: false,
         isDrawingSwapError: false,
-        activeSort:{ sortBy:'scale', sortOrder: SortOrder.asc}
+        activeSort:{ sortBy:'scale', sortOrder: 'asc'}
       },
       busy: false,
     };
@@ -147,7 +147,7 @@ describe('Drawings Selectors', () => {
     it("getActiveSort() should return the current active sort storeState", () => {
       const result = drawingsQuery.getActiveSort(storeState);
 
-      expect(result).toEqual({ sortBy: 'scale', sortOrder: SortOrder.asc });
+      expect(result).toEqual({ sortBy: 'scale', sortOrder: 'asc' });
     });
 
     it("getLoadedUoMs() should return the current 'uomsLoaded' status", () => {

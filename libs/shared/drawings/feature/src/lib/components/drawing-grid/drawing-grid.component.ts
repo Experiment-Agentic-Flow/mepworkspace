@@ -4,7 +4,7 @@ import { distinctUntilChanged, map, take, takeWhile, tap } from 'rxjs/operators'
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { Drawing, SortOrder } from '@hcworkspace/shared/drawings/model';
+import { Drawing,  } from '@hcworkspace/shared/drawings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
@@ -50,10 +50,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
   isBusy$: Observable<boolean>;
   isDialogVisible = false;
   drawingExportDisabled$: Observable<boolean>;
-  currentOrDefaultSortOrder: { sortBy: string, sortOrder: SortOrder } = {
-    sortBy: 'name',
-    sortOrder: SortOrder.asc
-  };
+  currentOrDefaultSortOrder: { sortBy: string, sortOrder: 'asc' | 'desc' } = undefined;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -236,18 +233,19 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.onCellClick = (event) => this.onCellClick(event);
 
-    this.gridOptions.onContentReady = ({component}) => this.setSortingOrderInState(component);
+    this.gridOptions.onContentReady = ({ component }) => this.setSortingOrderInState(component);
   }
   setSortingOrderInState(component) {
     const state = component.state();
-    const col = state.columns.find(c => c.sortOrder);  
-    if(this.currentOrDefaultSortOrder?.sortBy !== col.name || this.currentOrDefaultSortOrder.sortOrder !== col.sortOrder){
+    const col = state.columns.find(c => c.sortOrder);
+    const { sortBy, sortOrder } = this.currentOrDefaultSortOrder; 
+    if(sortBy !== col.name || sortOrder !== col.sortOrder){
       this.currentOrDefaultSortOrder = {
         sortBy: col.name,
         sortOrder: col.sortOrder
       };
       if (col.sortIndex === 0) {
-        this.drawingsFacade.sortDrawings(this.currentOrDefaultSortOrder.sortBy, this.currentOrDefaultSortOrder.sortOrder);
+        this.drawingsFacade.sortDrawings(col.name, col.sortOrder);
       }
       
     }

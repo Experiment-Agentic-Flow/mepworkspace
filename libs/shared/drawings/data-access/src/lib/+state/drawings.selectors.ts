@@ -1,7 +1,7 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { DrawingsState, DRAWINGS_FEATURE_KEY } from './drawings.reducer';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
-import { Drawing, SortOrder } from '@hcworkspace/shared/drawings/model';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 
 const getDrawingsState = createFeatureSelector<DrawingsState>(DRAWINGS_FEATURE_KEY);
 
@@ -14,9 +14,9 @@ const getActiveSort = createSelector( getDrawingsState, (state) => state.activeS
 const getAllDrawings = createSelector(getDrawingsState, getActiveSort, (state: DrawingsState, activeSort) => {
   return state.drawingsList.sort((a, b) => {
     if (a[activeSort.sortBy] === b[activeSort.sortBy]) {
-      return activeSort.sortOrder === SortOrder.asc ? ('' + a.name).localeCompare('' + b.name) : ('' + b.name).localeCompare('' + a.name)
+      return activeSort.sortOrder === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name)
     }
-    return activeSort.sortOrder === SortOrder.asc ? ('' + a[activeSort.sortBy]).localeCompare('' + b[activeSort.sortBy]) : ('' + b[activeSort.sortBy]).localeCompare('' + a[activeSort.sortBy]);
+    return activeSort.sortOrder === 'asc' ? ('' + a[activeSort.sortBy]).localeCompare('' + b[activeSort.sortBy]) : ('' + b[activeSort.sortBy]).localeCompare('' + a[activeSort.sortBy]);
   })
 });
 
