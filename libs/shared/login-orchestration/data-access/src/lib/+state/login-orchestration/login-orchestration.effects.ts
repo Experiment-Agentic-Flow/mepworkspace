@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import * as MepAuthenticateActions from '@hcworkspace/shared/mep-authenticate/data-access';
-import { CustomerActions, LicenseActions, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { CustomerActions, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
@@ -25,8 +25,7 @@ export class LoginOrchestrationEffects {
     private tokenParserService: TokenParserService,
     private aptrinsicService: AptrinsicService,
     private authenticateFacade: MepAuthenticateFacade,
-    private stateService: StateService,
-    private licenseFacade: LicenseFacade
+    private stateService: StateService
   ) { }
 
   setToken$ = createEffect(() =>
@@ -73,7 +72,7 @@ export class LoginOrchestrationEffects {
   deleteLicense$ = createEffect(
     () => this.actions$.pipe(
       ofType(MepAuthenticateActions.MepAuthenticateActionTypes.DeleteLicense),
-      withLatestFrom(this.licenseFacade.license$),
+      withLatestFrom(this.stateService.license$),
       map(([_, license]) => LicenseActions.deleteLicense({ licenseId: license.id }))
     )
   );
@@ -95,7 +94,9 @@ export class LoginOrchestrationEffects {
             userDetails = this.tokenParserService.decodeJwtClaims(sessionToken.jwt);
           } catch {
             userDetails = {
+              // eslint-disable-next-line @typescript-eslint/naming-convention
               given_name: 'unknown',
+              // eslint-disable-next-line @typescript-eslint/naming-convention
               family_name: 'unknown',
             };
           }
