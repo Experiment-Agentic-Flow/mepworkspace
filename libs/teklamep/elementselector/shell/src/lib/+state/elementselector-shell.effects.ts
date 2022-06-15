@@ -15,7 +15,7 @@ import * as fromESShellReducer from '../+state/elementselector-shell.reducer';
 
 import { FiltersService } from '../filters/filters.service';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
-import { ContentService, PropertyMapping } from '@hcworkspace/teklamep/shared/content-service';
+import { ContentService } from '@hcworkspace/teklamep/shared/content-service';
 
 @Injectable()
 export class ElementSelectorEffects {
@@ -98,16 +98,34 @@ export class ElementSelectorEffects {
             let newFittingValue = categoriesQueryResult.defaultFitting;
 
             if (action.editComponent) {
-              newFittingValue = PropertyMapping.productClassToCategory(
-                action.editComponent.product.class.toLowerCase(),
-                action.editComponent.product.type.toLowerCase()
-              );
+              newFittingValue = action.editComponent.product.class.toLowerCase();
             } else if (action.commonProperties && action.commonProperties.category) {
               newFittingValue = action.commonProperties.category.toLowerCase();
             }
             return actions.loadFittingsSuccess({
               fittingsMap: categoriesQueryResult.categoriesMap,
               newFitting: newFittingValue,
+            });
+          })
+        )
+      ),
+      catchError((err) => of(sharedActions.displayError({ newError: err })))
+    )
+  );
+
+  // /**
+  //  * Load fittings categories
+  //  */
+  loadCategoriesBasedOnShape$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.changeShape),
+      withLatestFrom(this.store$.select((store) => store.filters)),
+      switchMap(([action, store]) =>
+        this.filtersService.loadCategories(store.discipline, action.newShape).pipe(
+          map((categoriesQueryResult) => {
+            return actions.loadFittingsSuccess({
+              fittingsMap: categoriesQueryResult.categoriesMap,
+              newFitting: categoriesQueryResult.defaultFitting,
             });
           })
         )
@@ -136,18 +154,16 @@ export class ElementSelectorEffects {
           return of(noContentAction);
         }
 
-        return this.contentService
-          .getManufacturersAndProductLines(storeFilters.discipline, [storeFilters.fitting])
-          .pipe(
-            map((manufacturerQueryResult) =>
-              manufacturerQueryResult.length !== 0
-                ? actions.loadManufacturersSuccess({
-                    manufacturers: manufacturerQueryResult,
-                    noContent: false,
-                  })
-                : noContentAction
-            )
-          );
+        return this.contentService.getManufacturersAndProductLines(storeFilters.discipline, storeFilters.fitting).pipe(
+          map((manufacturerQueryResult) =>
+            manufacturerQueryResult.length !== 0
+              ? actions.loadManufacturersSuccess({
+                  manufacturers: manufacturerQueryResult,
+                  noContent: false,
+                })
+              : noContentAction
+          )
+        );
       }),
       catchError((err) => of(sharedActions.displayError({ newError: err })))
     )
