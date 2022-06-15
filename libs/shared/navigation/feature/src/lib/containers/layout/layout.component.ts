@@ -13,11 +13,11 @@ import { combineLatest, merge, Observable, of, race, Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { loadMessages } from 'devextreme/localization';
 
-import { IpAddressFacade } from '@hcworkspace/ipaddress';
+import { IpAddressFacade } from '@hcworkspace/shared/legacy/ipaddress';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 
 import { DxLoadMessages } from '../../services/dx-load-message.model';
-import { LocalizationFnsType } from '@hcworkspace/shared/util';
+import { LocalizationFnsType } from '@hcworkspace/shared/legacy/util';
 @Component({
   selector: 'mep-layout',
   templateUrl: './layout.component.html',

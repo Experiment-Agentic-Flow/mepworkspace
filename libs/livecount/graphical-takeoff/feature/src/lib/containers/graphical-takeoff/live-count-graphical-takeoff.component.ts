@@ -4,7 +4,7 @@ import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/annot
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 

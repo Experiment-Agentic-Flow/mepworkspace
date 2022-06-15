@@ -4,15 +4,14 @@ import { StateService } from '../../application-services/state.service';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-drawing-tab',
   templateUrl: './drawing-tab.component.html',
-  styleUrls: ['./drawing-tab.component.scss']
+  styleUrls: ['./drawing-tab.component.scss'],
 })
-
 export class DrawingTabComponent {
   @ViewChild(NgSelectComponent) drawingsSelect: NgSelectComponent;
   @Input() drawingsAndScales: Drawing[];
@@ -24,11 +23,12 @@ export class DrawingTabComponent {
   drawingSearchText;
   enableDetachedWindows$ = this.stateService.enableDetachedWindows$;
 
-  constructor(private stateService: StateService,
+  constructor(
+    private stateService: StateService,
     private translocoService: TranslocoService,
     private toastService: ToastService,
-    private router: Router,
-    ) { }
+    private router: Router
+  ) {}
 
   onSelectedDrawingChanged(newSelection) {
     // Note sometimes this method runs more than once for any drawing selection. This is because after emitting the selection action
@@ -36,7 +36,7 @@ export class DrawingTabComponent {
 
     // And because it's possible for a user to filter the list to where the currently selected drawing is removed from the list
     // we should always check if the newly selected drawing is in the current filtered list before we emit the selection action
-    if (this.drawingsAndScales.some(drawing => drawing.id === newSelection.id)) {
+    if (this.drawingsAndScales.some((drawing) => drawing.id === newSelection.id)) {
       this.selectedDrawingChanged.emit(newSelection);
     }
   }
@@ -47,26 +47,29 @@ export class DrawingTabComponent {
   }
 
   clearDrawingSearch() {
-    this.drawingSearchText = "";
-    this.drawingSearchChanged.emit("");
+    this.drawingSearchText = '';
+    this.drawingSearchChanged.emit('');
   }
 
   onCloseDrawingSelect() {
-    setTimeout(() => { //  Delay to get isMultiPageRunPanelOpen when click on cancel of MultiPageRunPanel
+    setTimeout(() => {
+      //  Delay to get isMultiPageRunPanelOpen when click on cancel of MultiPageRunPanel
       if (this.isMultiPageRunPanelOpen && this.selectedDrawing?.scale?.scaleType === ScaleType.NoScale) {
         this.showIsometricWarningToast();
       } else {
         this.drawingsSelect.close();
       }
     }, 500);
-    
-    if (this.drawingSearchText !== "") {
+
+    if (this.drawingSearchText !== '') {
       this.clearDrawingSearch();
     }
   }
 
   showIsometricWarningToast() {
-    this.toastService.warning(this.translocoService.translate('drawingsFeature.graphicalTakeoff.isometricMultiPageWarningToast'));
+    this.toastService.warning(
+      this.translocoService.translate('drawingsFeature.graphicalTakeoff.isometricMultiPageWarningToast')
+    );
     this.drawingsSelect.open();
   }
 
@@ -82,11 +85,15 @@ export class DrawingTabComponent {
     }
   }
 
-  detachWindow(drawingId: string){
+  detachWindow(drawingId: string) {
     this.drawingsSelect.close();
-    const url = this.router.serializeUrl(this.router.createUrlTree(['/drawing-viewer'], { queryParams: {
-        drawingId
-      }}));
+    const url = this.router.serializeUrl(
+      this.router.createUrlTree(['/drawing-viewer'], {
+        queryParams: {
+          drawingId,
+        },
+      })
+    );
     window.open(url, '_blank');
   }
 }

@@ -1,10 +1,10 @@
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { LogsFacade } from '@hcworkspace/logger';
 import { Customer, License, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 import { forkJoin, Observable, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { MepLicenseConfig } from '../config/mep-license.config';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 
 @Injectable({
   providedIn: 'root',

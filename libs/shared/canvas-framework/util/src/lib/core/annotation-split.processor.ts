@@ -3,7 +3,7 @@ import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '@hcworkspace/data-
 import { ActionType } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject, Subscription } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -33,7 +33,7 @@ export class AnnotationSplitProcessor implements OnDestroy {
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private pendingSelectionManager: PendingSelectionManager,
     private toastService: ToastService,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {}
 
   splitAnnotationGroup(event: any) {
@@ -62,7 +62,7 @@ export class AnnotationSplitProcessor implements OnDestroy {
       });
 
       if (selectedObject.type === CANVAS_OBJECT_TYPE.line) {
-        const ids = selectedAnnotationGroup.map(x => x.id);
+        const ids = selectedAnnotationGroup.map((x) => x.id);
         // Add new potential split point to line
         const newGroup = this.annotationAddPointProcessor.addPointToLine(
           selectedAnnotationGroup,
@@ -74,13 +74,10 @@ export class AnnotationSplitProcessor implements OnDestroy {
         // Re-select the annotation group. This is required for the temporary point to display.
         this.utilities.clearSelection();
         this.utilities.selectObjectsByGroup(selectedObject.groupId);
-        const newPoint = newGroup.filter(x => !ids.includes(x.id) && x.type === CANVAS_OBJECT_TYPE.circle)[0];
+        const newPoint = newGroup.filter((x) => !ids.includes(x.id) && x.type === CANVAS_OBJECT_TYPE.circle)[0];
         this.temporaryPoint = newPoint;
         this.activateSplitMode(newPoint, newGroup);
-      } else if (
-        selectedAnnotationGroup.length >= 5 &&
-        selectedObject.type === CANVAS_OBJECT_TYPE.circle
-      ) {
+      } else if (selectedAnnotationGroup.length >= 5 && selectedObject.type === CANVAS_OBJECT_TYPE.circle) {
         this.activateSplitMode(selectedObject, selectedAnnotationGroup);
       }
     } else {
@@ -106,13 +103,13 @@ export class AnnotationSplitProcessor implements OnDestroy {
     this.subscription = this.pendingSelectionManager.annotationsSelected$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((selections) => {
-        if (selections.firstItemSelected.id === selections.secondItemSelected.id){
+        if (selections.firstItemSelected.id === selections.secondItemSelected.id) {
           this.toastService.warning(this.translocoService.translate('canvas.toast.warning.splitSelectADifferentPoint'));
-        }
-        else if (selections.firstItemSelected.groupId !== selections.secondItemSelected.groupId){
-          this.toastService.warning(this.translocoService.translate('canvas.toast.warning.splitCannotBeOtherAnnotation'));
-        }        
-        else {
+        } else if (selections.firstItemSelected.groupId !== selections.secondItemSelected.groupId) {
+          this.toastService.warning(
+            this.translocoService.translate('canvas.toast.warning.splitCannotBeOtherAnnotation')
+          );
+        } else {
           //Stops the subscription from emitting after a valid second item has been selected
           this.subscription.unsubscribe();
           this.temporaryPoint = null;
@@ -339,7 +336,7 @@ export class AnnotationSplitProcessor implements OnDestroy {
     this.pendingSelectionManager.cancelSelection();
     this.subscription?.unsubscribe();
     // remove potential split point on cancel
-    if(this.temporaryPoint) {
+    if (this.temporaryPoint) {
       this.annotationDeleteProcessor.deleteObject(this.temporaryPoint);
       this.utilities.clearSelection();
       this.utilities.selectObjectsByGroup(this.temporaryPoint.groupId);

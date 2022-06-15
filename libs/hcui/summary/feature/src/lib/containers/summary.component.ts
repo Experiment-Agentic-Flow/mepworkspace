@@ -1,5 +1,5 @@
 import { Component, OnDestroy } from '@angular/core';
-import { CanComponentDeactivate, ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { CanComponentDeactivate, ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { Observable, Subject } from 'rxjs';
 import { filter, map, takeWhile } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
