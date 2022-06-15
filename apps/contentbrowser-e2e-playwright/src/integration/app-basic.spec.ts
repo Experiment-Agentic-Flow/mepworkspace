@@ -10,7 +10,6 @@ import { ClassNames } from '../support/class-constants';
 test.describe('Content Browser basic tests', () => {
   let pageObject: AppPage;
   let accessToken: string;
-  const sleepTimeLoad = 2000;
   const localhost = 'http://localhost:4200/';
 
   test.beforeAll(async ({ url, username, password }) => {
@@ -28,7 +27,6 @@ test.describe('Content Browser basic tests', () => {
         await page.goto(computedUrl);
       }
     });
-    await pageObject.delay(sleepTimeLoad);
   });
 
   test('Test should check if the page is running', async ({ page }) => {
@@ -91,7 +89,7 @@ test.describe('Content Browser basic tests', () => {
 
   test('Test should check if there are children for category', async () => {
     await pageObject.navigateByButtonsText(['Discipline', 'Piping']);
-    
+
     const childrenCategory = await pageObject.getCategoryChildren();
 
     expect(await childrenCategory.count()).toBeGreaterThan(0);
