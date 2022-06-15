@@ -9,7 +9,7 @@ import { SimpleChange } from '@angular/core';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import { SegmentLengths, VerticalLengths, PointTexts, verticalLength } from '@hcworkspace/shared/user-settings/model';
-import { ToggleButtonComponent } from '@hcworkspace/shared/ui';
+import { ToggleButtonComponent } from '@hcworkspace/shared/legacy/ui';
 import { MockComponent } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 
@@ -26,8 +26,8 @@ describe('CanvasSettingsComponent', () => {
     showPointText: PointTexts.showAlways,
     showOutline: true,
     outlineColor: '#fbad26',
-    strokeWidth: 3
-  }
+    strokeWidth: 3,
+  };
 
   const stateServiceStub = {
     get enableAddersElevationFeature$() {
@@ -38,7 +38,7 @@ describe('CanvasSettingsComponent', () => {
     },
     get enableSelectionOutlineFeature$() {
       return of(true);
-    }
+    },
   };
 
   beforeEach(async () => {
@@ -48,17 +48,17 @@ describe('CanvasSettingsComponent', () => {
         HttpClientTestingModule,
         StoreModule.forRoot({}),
         DxTabPanelModule,
-        FormsModule, ReactiveFormsModule,
-        TranslocoTestingModule
+        FormsModule,
+        ReactiveFormsModule,
+        TranslocoTestingModule,
       ],
       declarations: [CanvasSettingsComponent, MockComponent(ToggleButtonComponent)],
       providers: [
         FormBuilder,
         { provide: FormBuilder, useFactory: () => formBuilder },
-        { provide: StateService, useFactory: () => stateServiceStub }
-      ]
-    })
-      .compileComponents();
+        { provide: StateService, useFactory: () => stateServiceStub },
+      ],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -97,8 +97,8 @@ describe('CanvasSettingsComponent', () => {
       showPointText: PointTexts.showAlways,
       showOutline: true,
       outlineColor: '#fbad26',
-      strokeWidth: 3
-    }
+      strokeWidth: 3,
+    };
 
     it('should call onVerticalLengthChange when Elevation is selected', () => {
       component.canvasSettingsViewModel = canvasData;
@@ -119,8 +119,8 @@ describe('CanvasSettingsComponent', () => {
         showPointText: PointTexts.showNever,
         showOutline: true,
         outlineColor: '#fbad26',
-        strokeWidth: 3
-      }
+        strokeWidth: 3,
+      };
       component.canvasSettingsViewModel = canvasSettings;
       component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(true, canvasSettings, undefined) });
 
@@ -168,8 +168,8 @@ describe('CanvasSettingsComponent', () => {
       showPointText: PointTexts.showNever,
       showOutline: true,
       outlineColor: '#fbad26',
-      strokeWidth: 0
-    }
+      strokeWidth: 0,
+    };
 
     spyOn(component, 'canvasSettingsChangedEmitter').and.callThrough();
     component.canvasSettingsViewModel = canvasSettings;

@@ -1,4 +1,15 @@
-import { RepositoryById } from "@hcworkspace/ecui/utils-common";
+// import { WbsHierarchy, WbsType, WbsItem } from "./wbs-hierarchy-type-item";
+
+// type WbsHierarchyLike = WbsHierarchy;
+// type WbsTypeLike = WbsType;
+// type WbsItemLike = WbsItem;
+
+// export { WbsHierarchyLike, WbsTypeLike, WbsItemLike };
+
+// Gone!  But left the above import/export stuff during transitional cleanup
+//
+/*
+import { RepositoryById } from "@twineworkspace/utils-common";
 import { WbsTypeFlags } from './WbsTypeFlags'
 import { WbsItemFlags } from './WbsItemFlags'
 import { Estimate } from "./Estimate";
@@ -29,6 +40,8 @@ interface HasTitle {
 export interface WbsItemLike extends HasQuantityEtc, HasCodeAndName, HasRecalcOnFieldChange, HasTitle {
     id: string;
     isDeleted: boolean;    
+    isAlternateActive: boolean;
+    isAlternateChildrenExclusive: boolean;
     parentWbsItem: WbsItemLike;
     parentWbsItemId: string;
     wbsType: WbsTypeLike;    
@@ -85,3 +98,4 @@ export interface WbsHierarchyLike extends HasCodeAndName {
     toDto: (sparse?: boolean) => object;
     fromDto: (dto: object, sparse?: boolean) => void;    
 }
+*/

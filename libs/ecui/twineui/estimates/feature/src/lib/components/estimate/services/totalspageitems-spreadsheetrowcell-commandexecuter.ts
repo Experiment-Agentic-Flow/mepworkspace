@@ -187,17 +187,18 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
                 const repository = this.deleteRows(rows);
 
                 try {
+                    this.cleanupAfterDeleteOrCutRows(false, rows);//3773
                     this.viewState.viewRecManager.batchChangeBegin(ChangeType.Delete, ChangeMethod.RowDelete);
                     repository.forEach(viewRec => {
                         ids.push(viewRec.id);
                         this.viewState.viewRecManager.rowWasDeleted(viewRec, ChangeMethod.RowDelete);
-                    });
+                    });                    
                 } finally {
-                    this.doClipboardDelete(ChangeMethod.RowDelete);
+                    this.doBatchEndClipboardDelete(ChangeMethod.RowDelete);
                 }
 
                 this.viewState.removeGridRowsByIds(ids);
-                this.cleanupAfterDeleteOrCutRows(false, rows);
+               // this.cleanupAfterDeleteOrCutRows(false, rows);
             } else {
                 this.viewState.deleteSelection();
             }
@@ -315,17 +316,18 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
                     const repository = this.deleteRows(rows);
                     actionCompleted = true;
                     try {
+                        this.cleanupAfterDeleteOrCutRows(true, rows);
                         this.viewState.viewRecManager.batchChangeBegin(ChangeType.Delete, ChangeMethod.RowCut);
                         repository.forEach(viewRec => {
                             ids.push(viewRec.id);
                             this.viewState.viewRecManager.rowWasDeleted(viewRec, ChangeMethod.RowCut);
                         });
                     } finally {
-                        this.doClipboardDelete(ChangeMethod.RowCut);
+                        this.doBatchEndClipboardDelete(ChangeMethod.RowCut);
                     }
         
                     this.viewState.removeGridRowsByIds(ids);
-                    this.cleanupAfterDeleteOrCutRows(true, rows);
+                  //  this.cleanupAfterDeleteOrCutRows(true, rows);
                 }
             } else if (selection.isSingleCell) {
                 const cells = this.viewState.getSelectedCellIndexes();
@@ -579,7 +581,6 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
                     try {
                         this.undoRedoStack.startBlock(vrm.uiContext, ChangeType.Add, ChangeMethod.RowPaste);
                         totalsPageItems.forEach(tpItem => {
-                          estimate.totalsPageItems.add(tpItem);
                           vrm.estimateDataAccess.addItem(tpItem.typeId, tpItem, ChangeMethod.RowPaste);
                           const trackableChangeAdd = new TrackableChangeAddRecord(tpItem, ChangeMethod.RowPaste);
                           if (vrm.trackableChangeHappenedSubject) 

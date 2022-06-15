@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CIRCLE_STYLES } from '@hcworkspace/data-models/estimate-models';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../..';
@@ -14,6 +14,8 @@ const validColorFill = 'rgb(255,105,180)';
 const validColorStroke = 'rgb(0,0,0)';
 const validWidth = 4;
 const validRenderStroke = { width: validWidth, color: validColorStroke };
+const validLeftOffset = 100;
+const validTopOffset = 100;
 
 function buildCircle(propertiesExtension) {
   const properties = Object.assign(
@@ -23,6 +25,8 @@ function buildCircle(propertiesExtension) {
       fill: validColorFill,
       strokeWidth: validWidth,
       stroke: validColorStroke,
+      left: validLeftOffset,
+      top: validTopOffset
     },
     propertiesExtension
   );
@@ -44,16 +48,12 @@ describe('FabricExtensionsCircleStyled', () => {
     rotate() {},
   }) as CanvasRenderingContext2D;
 
-  const pointStyleRendererStub = {
-    render() {},
-    _render() {},
-  };
   const stateServiceStub = {
     symbolPoints$: of([]),
   };
   const symbolPointRendererStub = {
-    setCanvasContext(){},
-    render(){}
+    setCanvasContext() {},
+    render() {},
   };
 
   let symbolPointRenderer;
@@ -72,7 +72,7 @@ describe('FabricExtensionsCircleStyled', () => {
         { provide: FabricExtensionsCircleStyled },
         { provide: PointStyleRenderer },
         { provide: CanvasRenderer },
-        { provide: SymbolPointRenderer, useFactory: () => symbolPointRendererStub  },
+        { provide: SymbolPointRenderer, useFactory: () => symbolPointRendererStub },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).inject(FabricExtensionsCircleStyled);
@@ -95,27 +95,45 @@ describe('FabricExtensionsCircleStyled', () => {
         expect(pointStyleRenderer.render).toHaveBeenCalled();
       })
     );
+    it('should render symbol point if circleStyle is CIRCLE_STYLES.symbolPoint', function () {
+      const properties = { circleStyle: CIRCLE_STYLES.symbolPoint, symbolPointId: 'test-symbolPointId' };
+      const fabricCircle = buildCircle(properties);
+      fabricCircle._requestRerender = jasmine.createSpy('_requestRerender');
+
+      fabricCircle._render(ctx);
+
+      expect(symbolPointRenderer.setCanvasContext).toHaveBeenCalledWith(ctx);
+      expect(symbolPointRenderer.render).toHaveBeenCalledWith(
+        'test-symbolPointId',
+        validRadius * 2,
+        validColorFill,
+        validRenderStroke,
+        jasmine.any(Function)
+      );
+
+      expect(fabricCircle._requestRerender).not.toHaveBeenCalled();
+      const symbolPointCacheMissCallback = symbolPointRenderer.render.calls.mostRecent().args[4];
+      symbolPointCacheMissCallback();
+      expect(fabricCircle._requestRerender).toHaveBeenCalled();
+    });
   });
 
-  it('should render symbol point if circleStyle is CIRCLE_STYLES.symbolPoint', function () {
-    const properties = { circleStyle: CIRCLE_STYLES.symbolPoint, symbolPointId: 'test-symbolPointId' };
-    const fabricCircle = buildCircle(properties);
-    fabricCircle._requestRerender = jasmine.createSpy('_requestRerender');
+  describe('toSVG', () => {
+    it('should return the svg of the circle style',() => {
+      const pointStyleRenderer = TestBed.inject(PointStyleRenderer) as PointStyleRenderer;
+      spyOn(pointStyleRenderer, 'toSVG');
 
-    fabricCircle._render(ctx);
-
-    expect(symbolPointRenderer.setCanvasContext).toHaveBeenCalledWith(ctx);
-    expect(symbolPointRenderer.render).toHaveBeenCalledWith(
-      'test-symbolPointId',
-      validRadius * 2,
-      validColorFill,
-      validRenderStroke,
-      jasmine.any(Function)
-    );
-
-    expect(fabricCircle._requestRerender).not.toHaveBeenCalled();
-    const symbolPointCacheMissCallback = symbolPointRenderer.render.calls.mostRecent().args[4];
-    symbolPointCacheMissCallback();
-    expect(fabricCircle._requestRerender).toHaveBeenCalled();
+      const properties = { circleStyle: CIRCLE_STYLES.symbolPoint, symbolPointId: 'test-symbolPointId' };
+      const fabricCircle = buildCircle(properties);
+      fabricCircle.toSVG();
+      expect(pointStyleRenderer.toSVG).toHaveBeenCalledWith({
+        ...properties,
+        size: validRadius * 2,
+        fill: validColorFill,
+        stroke: {width: validWidth, color: validColorStroke},
+        left: validLeftOffset,
+        top: validTopOffset
+      });
+    })
   });
 });

@@ -4,8 +4,8 @@ import { By } from '@angular/platform-browser';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ContentViewType, ItemQuantityComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { AssemblyDetailsComponent } from '@hcworkspace/hcui/takeoff/ui';
-import { SpinnerDirective, ToggleButtonComponent } from '@hcworkspace/shared/ui';
-import { BusyDirective } from '@hcworkspace/utils-common';
+import { SpinnerDirective, ToggleButtonComponent } from '@hcworkspace/shared/legacy/ui';
+import { BusyDirective } from '@hcworkspace/shared/legacy/utils-common';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -66,7 +66,7 @@ describe('TakeoffAddItemComponent', () => {
         },
       });
       const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
-        setWbsPropertiesForLineItem: () => {}
+        setWbsPropertiesForLineItem: () => {},
       });
 
       TestBed.configureTestingModule({
@@ -150,7 +150,7 @@ describe('TakeoffAddItemComponent', () => {
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
       priceUnit: 1,
-      laborUnit: 1
+      laborUnit: 1,
     };
     fixture.detectChanges();
 
@@ -178,7 +178,7 @@ describe('TakeoffAddItemComponent', () => {
       priceLaborUnit: 2,
       priceLaborUnitDisplayValue: '2',
       priceUnit: 2,
-      laborUnit: 2
+      laborUnit: 2,
     };
     fixture.detectChanges();
     //component.itemQuantity = mockItemQuantityComponent;
@@ -374,14 +374,14 @@ describe('TakeoffAddItemComponent', () => {
           treeId: 'tr12',
           nodeName: 'node1_test',
           forestId: 'forest_test',
-          treeName: 'Work Breakdown'
+          treeName: 'Work Breakdown',
         },
         {
           id: '13',
           treeId: 'tr13',
           nodeName: 'node2_test',
           forestId: 'forest_test',
-          treeName: 'Work Breakdown'
+          treeName: 'Work Breakdown',
         },
       ];
 
@@ -405,7 +405,11 @@ describe('TakeoffAddItemComponent', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const spyOngenerateAutoFittings = spyOn(estimateTakeoffFacade, 'generateAutoFittingsWithLineItems');
       spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(true));
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length, drawingId: "id", estimateId: "id2" });
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{
+        measureType: ItemMeasureType.Length,
+        drawingId: 'id',
+        estimateId: 'id2',
+      });
 
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
@@ -424,14 +428,14 @@ describe('TakeoffAddItemComponent', () => {
           treeId: 'tr12',
           nodeName: 'node1_test',
           forestId: 'forest_test',
-          treeName: 'Work Breakdown'
+          treeName: 'Work Breakdown',
         },
         {
           id: '13',
           treeId: 'tr13',
           nodeName: 'node2_test',
           forestId: 'forest_test',
-          treeName: 'Work Breakdown'
+          treeName: 'Work Breakdown',
         },
       ];
 
@@ -502,14 +506,14 @@ describe('TakeoffAddItemComponent', () => {
           treeId: 'tr12',
           nodeName: 'node1_test',
           forestId: 'forest_test',
-          treeName: 'Work Breakdown'
+          treeName: 'Work Breakdown',
         },
         {
           id: '13',
           treeId: 'tr13',
           nodeName: 'node2_test',
           forestId: 'forest_test',
-          treeName: 'Work Breakdown'
+          treeName: 'Work Breakdown',
         },
       ];
 
@@ -1359,7 +1363,11 @@ describe('TakeoffAddItemComponent', () => {
       spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(expectedToggleVisibility));
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length, drawingId: "id", estimateId: "id2" });
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{
+        measureType: ItemMeasureType.Length,
+        drawingId: 'id',
+        estimateId: 'id2',
+      });
 
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
@@ -1392,7 +1400,11 @@ describe('TakeoffAddItemComponent', () => {
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(true));
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length, drawingId: "id", estimateId: "id2" });
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{
+        measureType: ItemMeasureType.Length,
+        drawingId: 'id',
+        estimateId: 'id2',
+      });
 
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
@@ -1460,12 +1472,16 @@ describe('TakeoffAddItemComponent', () => {
       });
     });
 
-      it(`should be visible if showAutomaticFittings is true, isAutomaticFittingsEnabled$ is true and estimateLineItem.measureType is length`, () => {
+    it(`should be visible if showAutomaticFittings is true, isAutomaticFittingsEnabled$ is true and estimateLineItem.measureType is length`, () => {
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length, drawingId: "id", estimateId: "id2" });
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{
+        measureType: ItemMeasureType.Length,
+        drawingId: 'id',
+        estimateId: 'id2',
+      });
 
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
@@ -1484,7 +1500,11 @@ describe('TakeoffAddItemComponent', () => {
       spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length, drawingId: "id", estimateId: "id2" });
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{
+        measureType: ItemMeasureType.Length,
+        drawingId: 'id',
+        estimateId: 'id2',
+      });
 
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
@@ -1503,15 +1523,18 @@ describe('TakeoffAddItemComponent', () => {
       spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length, drawingId: "id", estimateId: "id" });
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{
+        measureType: ItemMeasureType.Length,
+        drawingId: 'id',
+        estimateId: 'id',
+      });
 
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
       component.showAutomaticFittings = true;
       fixture.detectChanges();
 
-      const automaticFittingsToggle = fixture.debugElement
-        .query(By.directive(ToggleButtonComponent));
+      const automaticFittingsToggle = fixture.debugElement.query(By.directive(ToggleButtonComponent));
 
       expect(automaticFittingsToggle).toBeNull();
     });
@@ -1523,7 +1546,11 @@ describe('TakeoffAddItemComponent', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const toggleValue = true;
       spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(toggleValue));
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length, drawingId: "id", estimateId: "id2" });
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{
+        measureType: ItemMeasureType.Length,
+        drawingId: 'id',
+        estimateId: 'id2',
+      });
 
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;

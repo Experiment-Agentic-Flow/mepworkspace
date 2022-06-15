@@ -7,14 +7,14 @@ import {
   DiscriminatorIndustry,
   MeasurementUnits,
   Region,
-  WorkBreakdownTree
+  WorkBreakdownTree,
 } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { DRAFT, EstimateStatus, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { ProjectModel } from '@hcworkspace/shared/projects/model';
-import { Currency } from '@hcworkspace/utils-common';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
 import cloneDeep from 'lodash/cloneDeep';
@@ -249,7 +249,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   onContentReady(e) {
-    e.component.content().parentElement.style.overflow = 'visible';  
+    e.component.content().parentElement.style.overflow = 'visible';
   }
 
   public get showWarningForInvalidEstimateName() {
@@ -327,7 +327,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     if (this.isCHLicense) {
       const currentContentLanguageType =
         Object.keys(ContentLanguage)[
-        Object.values(ContentLanguage).indexOf(this.estimateViewModel.contentLanguage as ContentLanguage)
+          Object.values(ContentLanguage).indexOf(this.estimateViewModel.contentLanguage as ContentLanguage)
         ];
       this.currentContentLanguageName = this.translocoService.translate(
         `mepEstimates.estimates.contentLanguageTypes.${currentContentLanguageType}`
@@ -404,7 +404,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       return true;
     }
     if (this.isNewEstimate) {
-      if (this.applicationId === ApplicationType.Mep && this.currentLaborUnit === LaborUnits.MCAALabor && !this.isMCAAValid) {
+      if (
+        this.applicationId === ApplicationType.Mep &&
+        this.currentLaborUnit === LaborUnits.MCAALabor &&
+        !this.isMCAAValid
+      ) {
         return true;
       }
     } else {

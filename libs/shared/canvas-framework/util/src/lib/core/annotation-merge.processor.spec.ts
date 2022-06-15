@@ -12,7 +12,7 @@ import Selector from './selector';
 import { ActionType } from '@hcworkspace/shared/annotations/model';
 import { AttachPoint } from '../models/attach-point';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('AnnotationMergeProcessor', () => {
   let annotationMergeProcessor: AnnotationMergeProcessor;
@@ -132,9 +132,12 @@ describe('AnnotationMergeProcessor', () => {
     it('should create warning toast with message if the first groups groupId is the same as the second groups groupId', () => {
       const toastMock = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastMock, 'warning');
-      spyOn(AnnotationObjectInfo,"supportMerge").and.returnValue(true);
+      spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
 
-      annotationMergeProcessor.isMergeSelectionValid([{id:"group1",groupId: "test1"}], [{id:"group2",groupId: "test1"}]);
+      annotationMergeProcessor.isMergeSelectionValid(
+        [{ id: 'group1', groupId: 'test1' }],
+        [{ id: 'group2', groupId: 'test1' }]
+      );
 
       expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.cannotBeSelf');
     });
@@ -153,9 +156,12 @@ describe('AnnotationMergeProcessor', () => {
     it('should create warning toast with message if the first groups groupType is not the same as the second groups groupType', () => {
       const toastMock = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastMock, 'warning');
-      spyOn(AnnotationObjectInfo,"supportMerge").and.returnValue(true);
+      spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
 
-      annotationMergeProcessor.isMergeSelectionValid([{id:"group1",groupId: "test1", groupType: "point"}], [{id:"group2",groupId: "test2", groupType: "line"}]);
+      annotationMergeProcessor.isMergeSelectionValid(
+        [{ id: 'group1', groupId: 'test1', groupType: 'point' }],
+        [{ id: 'group2', groupId: 'test2', groupType: 'line' }]
+      );
 
       expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.mustBeSameType');
     });
@@ -163,9 +169,12 @@ describe('AnnotationMergeProcessor', () => {
     it('should create warning toast with message if both the groups that are selected is linked annotations', () => {
       const toastMock = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastMock, 'warning');
-      spyOn(AnnotationObjectInfo,"supportMerge").and.returnValue(true);
+      spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
 
-      annotationMergeProcessor.isMergeSelectionValid([{id:"group1", groupId: "test1", takeoffId: '1'}], [{id:"group2", groupId: "test2", takeoffId: '2'}]);
+      annotationMergeProcessor.isMergeSelectionValid(
+        [{ id: 'group1', groupId: 'test1', takeoffId: '1' }],
+        [{ id: 'group2', groupId: 'test2', takeoffId: '2' }]
+      );
 
       expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.cannotBothBeLinked');
     });
@@ -220,7 +229,7 @@ describe('AnnotationMergeProcessor', () => {
       });
       spyOn(annotationMergeProcessor, 'isMergeSelectionValid').and.returnValue(true);
       spyOn(annotationMergeProcessor, 'mergeGroups').and.returnValue();
-      annotationMergeProcessor.subscription = {unsubscribe: function(){}};
+      annotationMergeProcessor.subscription = { unsubscribe: function () {} };
 
       annotationMergeProcessor.mergeAnnotationGroups(
         { groupType: 'pointGroup', groupId: 'group1' },
@@ -367,19 +376,17 @@ describe('AnnotationMergeProcessor', () => {
     });
 
     it('should connect a new Line To the last point on the first group and the first point on the second group if the group type is a connected line', () => {
-      utilities.cloneDistinct = jasmine
-        .createSpy()
-        .and.returnValue({
-          id: 'itemClone',
-          groupId: 'group1',
-          ordinal: 2,
-          set() {},
-          groupType: 'connectedLine',
-          type: 'line',
-          counted: true,
-          totalIsoLength: 5,
-          isoText: 'test',
-        });
+      utilities.cloneDistinct = jasmine.createSpy().and.returnValue({
+        id: 'itemClone',
+        groupId: 'group1',
+        ordinal: 2,
+        set() {},
+        groupType: 'connectedLine',
+        type: 'line',
+        counted: true,
+        totalIsoLength: 5,
+        isoText: 'test',
+      });
       const recalculateLineFromPointSpy = spyOn(Utilities, 'recalculateLineFromPoint').and.returnValue();
 
       const firstGroupSelected = [
@@ -489,19 +496,17 @@ describe('AnnotationMergeProcessor', () => {
     });
 
     it('should not add the new line to the canvas layer on the last point of the start group if canvas is null', () => {
-      utilities.cloneDistinct = jasmine
-        .createSpy()
-        .and.returnValue({
-          id: 'itemClone',
-          groupId: 'group1',
-          ordinal: 2,
-          set() {},
-          groupType: 'connectedLine',
-          type: 'line',
-          counted: true,
-          totalIsoLength: 5,
-          isoText: 'test',
-        });
+      utilities.cloneDistinct = jasmine.createSpy().and.returnValue({
+        id: 'itemClone',
+        groupId: 'group1',
+        ordinal: 2,
+        set() {},
+        groupType: 'connectedLine',
+        type: 'line',
+        counted: true,
+        totalIsoLength: 5,
+        isoText: 'test',
+      });
       const recalculateLineFromPointSpy = spyOn(Utilities, 'recalculateLineFromPoint').and.returnValue();
 
       const firstGroupSelected = [
