@@ -172,10 +172,25 @@ describe('Drawings Reducer', () => {
       const drawings = [createDrawings('drawing-1'), createDrawings('drawing-2')];
       drawings[0].imagePath = "drawing-1.svg";
       drawings[1].imagePath = "drawing-2.svg";
+      drawings[0].order = 1000000;
       const action = new DrawingsLoaded(drawings);
       const result: DrawingsState = drawingsReducer(initialState, action);
 
       expect(result.drawingsList.length).toBe(2);
+      expect(result.loaded).toBe(true);
+    });
+
+    it('DrawingsLoaded - should set the last selected drawing id to selectedId', () => {
+      const drawings = [createDrawings('drawing-1')];
+      drawings[0].imagePath = 'drawing-1.svg';
+      drawings[0].order = 1000000;
+      initialState.selectedId = 'drawing-2';
+
+      const action = new DrawingsLoaded(drawings);
+      const result: DrawingsState = drawingsReducer(initialState, action);
+
+      expect(result.drawingsList.length).toBe(1);
+      expect(result.selectedId).toBe('drawing-2');
       expect(result.loaded).toBe(true);
     });
 
