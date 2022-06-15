@@ -324,7 +324,7 @@ describe('CustomItemGridComponent', () => {
       expect(component.gridOptions.toolbarOptions.visible).toBeFalsy();
     });
 
-    fit('should create custom item on toolbar button click', () => {
+    it('should create custom item on toolbar button click', () => {
       const stateservice = TestBed.inject(StateService);
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
@@ -334,7 +334,7 @@ describe('CustomItemGridComponent', () => {
       fixture.detectChanges();
       spyOn(component.createCustomItem, 'emit');
 
-      component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
+      component.gridOptions.toolbarOptions.items[1].itemClicked(undefined);
 
       expect(component.createCustomItem.emit).toHaveBeenCalled();
     });
@@ -349,7 +349,7 @@ describe('CustomItemGridComponent', () => {
       fixture.detectChanges();
 
       let expected;
-      component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((disabled) => (expected = disabled));
+      component.gridOptions.toolbarOptions.items[2].disableItem$.subscribe((disabled) => (expected = disabled));
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
 
       expect(expected).toBeTruthy();
@@ -382,7 +382,7 @@ describe('CustomItemGridComponent', () => {
       spyOn(component.takeoffSelectedCustomItem, 'emit');
 
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
-      component.gridOptions.toolbarOptions.items[1].itemClicked({id: '1'});
+      component.gridOptions.toolbarOptions.items[2].itemClicked(undefined);
 
       expect(component.takeoffSelectedCustomItem.emit).toHaveBeenCalledWith({ id: '1' });
     });
@@ -482,6 +482,108 @@ describe('CustomItemGridComponent', () => {
       component.gridOptions.columns.forEach((column) => {
         expect(column.allowEditing).toBeFalsy();
       });
+    });
+  });
+
+  describe('replace custom item button', () => {
+    [
+      {
+        tooltip: 'estimateTakeoff.enabledReplaceButtonTooltip',
+        state: 'enabled',
+        selectedRowsData: [{ id: '1', isAssembly: false }],
+      },
+      { tooltip: 'estimateTakeoff.disabledReplaceButtonTooltip', state: 'disabled', selectedRowsData: [] },
+    ].forEach((testcase) => {
+      it(`should provide a translated tooltip of replace button if button is ${testcase.state} `, () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.contentViewType$ = of(ContentViewType.UK);
+        const fixture = TestBed.createComponent(CustomItemGridComponent);
+        fixture.detectChanges();
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translate').and.callThrough();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
+        let buttonTooltipText = '';
+        item.tooltipText$.subscribe((tooltipText) => (buttonTooltipText = tooltipText));
+        mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
+        fixture.detectChanges();
+
+        expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
+        expect(buttonTooltipText).toEqual('en.' + testcase.tooltip);
+      });
+    });
+
+    it('should be disabled if row has NOT been selected', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
+      let buttonIsDisabled = false;
+      item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+
+      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
+      fixture.detectChanges();
+
+      expect(buttonIsDisabled).toEqual(true);
+    });
+
+    it('should be enabled if row has been selected', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
+      let buttonIsDisabled = false;
+      item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+
+      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', isAssembly: false }] });
+      fixture.detectChanges();
+
+      expect(buttonIsDisabled).toEqual(false);
+    });
+
+    it('should be visible if isLineItemReplaceEnabled is true', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
+
+      expect(item.visible).toEqual(true);
+    });
+
+    it('should emit the selected rows when replaceButton is clicked', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      const mockData = [{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }];
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: mockData,
+        },
+      });
+      fixture.detectChanges();
+
+      component.replaceSelectedRowClicked.emit = jasmine.createSpy('emit');
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', quantity: 10 }] });
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
+      item.itemClicked('test');
+      fixture.detectChanges();
+
+      expect(component.replaceSelectedRowClicked.emit).toHaveBeenCalledWith({ id: '1', quantity: 10 });
     });
   });
 
