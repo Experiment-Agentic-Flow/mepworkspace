@@ -9,7 +9,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AccordionComponent } from '@hcworkspace/hcui/shared/ui';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { defaultAddToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AssemblyCalculationService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
@@ -291,7 +291,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       fixture.detectChanges();
 
       component.mepGrid = <any>{
-        dxGrid: undefined
+        dxGrid: undefined,
       };
 
       const newAssemblyItem = {

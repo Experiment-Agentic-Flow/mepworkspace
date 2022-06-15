@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ApplicationType, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -100,8 +100,8 @@ describe('DrawingsEffects', () => {
     actions$ = new ReplaySubject(1);
 
     const scalesServiceStub = <any>{
-      getScalesForTenant() { },
-      saveScale() { },
+      getScalesForTenant() {},
+      saveScale() {},
     };
 
     stateService = MockService(StateService);
@@ -133,8 +133,8 @@ describe('DrawingsEffects', () => {
     };
 
     isometricScaleServiceStub = <any>{
-      getIsoScale() { },
-      getIsoMetricScale() { },
+      getIsoScale() {},
+      getIsoMetricScale() {},
     };
 
     spyResult = {
@@ -187,7 +187,11 @@ describe('DrawingsEffects', () => {
       });
 
       it('should dispatch DrawingCreated on drawingCreated$ notifications', () => {
-        const drawingCreatedSubject = new Subject<{ drawingId: string; estimateId: string; isFileConverted: boolean }>()
+        const drawingCreatedSubject = new Subject<{
+          drawingId: string;
+          estimateId: string;
+          isFileConverted: boolean;
+        }>();
         trimbleNotificationsService.drawingCreated$ = drawingCreatedSubject.asObservable();
         const mockStore = TestBed.inject(Store);
         mockStore.dispatch = jasmine.createSpy('dispatch');
@@ -205,7 +209,7 @@ describe('DrawingsEffects', () => {
       });
 
       it('should dispatch ConvertDrawingError on conversionError$ notifications', () => {
-        const conversionErrorSubject = new Subject<{ drawingId: string; estimateId: string; }>()
+        const conversionErrorSubject = new Subject<{ drawingId: string; estimateId: string }>();
         trimbleNotificationsService.conversionError$ = conversionErrorSubject.asObservable();
         const mockStore = TestBed.inject(Store);
         mockStore.dispatch = jasmine.createSpy('dispatch');
@@ -305,7 +309,7 @@ describe('DrawingsEffects', () => {
       drawingsServiceStub.getDrawingsForEstimate = () => throwError('error loading drawings');
 
       const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => { });
+      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => {});
 
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = spyOn(translocoService, 'translate');
@@ -320,7 +324,9 @@ describe('DrawingsEffects', () => {
   describe('updateCustomerForDrawingsOfEstimate$', () => {
     it('should emit success if successfully updates customer for drawings of given estimate', () => {
       const drawingsServiceStub = TestBed.inject(DrawingsService);
-      spyOn(drawingsServiceStub, 'updateCustomerForDrawingsOfEstimate').and.returnValue(cold('-a|', { a: { drawingsUpdatedCount: 1 } }));
+      spyOn(drawingsServiceStub, 'updateCustomerForDrawingsOfEstimate').and.returnValue(
+        cold('-a|', { a: { drawingsUpdatedCount: 1 } })
+      );
 
       actions$ = hot('-a', { a: new UpdateCustomerForDrawingsOfEstimate('estimate-id') });
 
@@ -423,9 +429,11 @@ describe('DrawingsEffects', () => {
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
 
-      expect(drawingsEffects.drawingCreated$).toBeObservable(hot('-a-|', {
-        a: new LowPriorityRefreshDrawings('estimate-id'),
-      }));
+      expect(drawingsEffects.drawingCreated$).toBeObservable(
+        hot('-a-|', {
+          a: new LowPriorityRefreshDrawings('estimate-id'),
+        })
+      );
     });
 
     it('should only dispatch ConvertDrawingSuccess if estimate is different and file is converted', () => {
@@ -436,9 +444,11 @@ describe('DrawingsEffects', () => {
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
 
-      expect(drawingsEffects.drawingCreated$).toBeObservable(hot('-a-|', {
-        a: new ConvertDrawingSuccess(null),
-      }));
+      expect(drawingsEffects.drawingCreated$).toBeObservable(
+        hot('-a-|', {
+          a: new ConvertDrawingSuccess(null),
+        })
+      );
     });
 
     it('should dispatch both LowPriorityRefreshDrawings and ConvertDrawingSuccess if estimate is the same and file is converted', () => {
@@ -449,10 +459,12 @@ describe('DrawingsEffects', () => {
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
 
-      expect(drawingsEffects.drawingCreated$).toBeObservable(hot('-(ab)|', {
-        a: new LowPriorityRefreshDrawings('estimate-id'),
-        b: new ConvertDrawingSuccess(null),
-      }));
+      expect(drawingsEffects.drawingCreated$).toBeObservable(
+        hot('-(ab)|', {
+          a: new LowPriorityRefreshDrawings('estimate-id'),
+          b: new ConvertDrawingSuccess(null),
+        })
+      );
     });
   });
 
@@ -486,7 +498,9 @@ describe('DrawingsEffects', () => {
       spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('#', {}, 'error!'));
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.convertDrawing$).toBeObservable(hot('a', { a: new ConvertDrawingError('error!', 'convert-id', 'filename.pdf') }));
+      expect(subject.convertDrawing$).toBeObservable(
+        hot('a', { a: new ConvertDrawingError('error!', 'convert-id', 'filename.pdf') })
+      );
     });
   });
 
@@ -554,8 +568,8 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.deleteDrawing$.subscribe(
-        () => { },
-        () => { }
+        () => {},
+        () => {}
       );
       getTestScheduler().flush();
 
@@ -575,7 +589,7 @@ describe('DrawingsEffects', () => {
       const emits = [];
       subject.deleteDrawing$.subscribe(
         (result) => emits.push(result),
-        () => { }
+        () => {}
       );
 
       expect(emits[0]).toEqual(new LoadDrawings('estimate-id'));
@@ -622,8 +636,8 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.deleteDrawings$.subscribe(
-        () => { },
-        () => { }
+        () => {},
+        () => {}
       );
       getTestScheduler().flush();
 
@@ -672,8 +686,8 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.editDrawingName$.subscribe(
-        () => { },
-        () => { }
+        () => {},
+        () => {}
       );
 
       getTestScheduler().flush();
@@ -716,7 +730,6 @@ describe('DrawingsEffects', () => {
   });
 
   describe('editDrawingScale$', () => {
-
     it('it should call the drawings service to update the scale with the correct values', () => {
       actions$ = hot('a', { a: new EditDrawingScale('drawing-a', <Scale>{ id: '2' }, '1') });
 
@@ -739,7 +752,6 @@ describe('DrawingsEffects', () => {
       actions$ = hot('a', {
         a: new EditDrawingScale('drawing-a', scaleInfo, '1'),
       });
-
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingFullScale').and.returnValue(cold('a|', {}));
@@ -863,8 +875,8 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.loadDrawingScales$.subscribe(
-        () => { },
-        () => { }
+        () => {},
+        () => {}
       );
       getTestScheduler().flush();
 
@@ -892,8 +904,8 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.loadDrawingScales$.subscribe(
-        () => { },
-        () => { }
+        () => {},
+        () => {}
       );
       getTestScheduler().flush();
 
@@ -931,7 +943,7 @@ describe('DrawingsEffects', () => {
 
           done();
         },
-        () => { }
+        () => {}
       );
     });
 
@@ -970,7 +982,7 @@ describe('DrawingsEffects', () => {
 
           done();
         },
-        () => { }
+        () => {}
       );
     });
 
@@ -1009,7 +1021,7 @@ describe('DrawingsEffects', () => {
 
           done();
         },
-        () => { }
+        () => {}
       );
     });
 
@@ -1143,8 +1155,8 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.requestUploadDrawingBatch$.subscribe(
-        () => { },
-        () => { }
+        () => {},
+        () => {}
       );
 
       getTestScheduler().flush();
@@ -1198,8 +1210,8 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.uploadDrawing$.subscribe(
-        () => { },
-        () => { }
+        () => {},
+        () => {}
       );
 
       getTestScheduler().flush();
@@ -1255,8 +1267,8 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.queryUploadedDrawings$.subscribe(
-        () => { },
-        () => { }
+        () => {},
+        () => {}
       );
 
       getTestScheduler().flush();
@@ -1304,8 +1316,8 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.editDrawingStatus$.subscribe(
-        () => { },
-        () => { }
+        () => {},
+        () => {}
       );
 
       getTestScheduler().flush();
@@ -1356,22 +1368,27 @@ describe('DrawingsEffects', () => {
   describe('swapDrawings$', () => {
     it('should call swapDrawings and dispatch SwapDrawingsSuccess() and LoadDrawings() actions when service result is valid', () => {
       const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
-      const swapDrawingsResult = [{id: "orig_123456"}, {id: "rev_123456"}];
+      const swapDrawingsResult = [{ id: 'orig_123456' }, { id: 'rev_123456' }];
       const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      const serviceSpy = spyOn(drawingsService, 'swapDrawings').and.returnValue(
-        of(swapDrawingsResult)
-      );
+      const serviceSpy = spyOn(drawingsService, 'swapDrawings').and.returnValue(of(swapDrawingsResult));
 
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const mockLoadDrawingAction = new LoadDrawings('estimate-id');
 
-      actions$ = hot('a', { a: new SwapDrawings('orig_id', "rev_id", "orig name_old",{a:1,b:2,c:3,d:4,tx:5,ty:6}) });
+      actions$ = hot('a', {
+        a: new SwapDrawings('orig_id', 'rev_id', 'orig name_old', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }),
+      });
 
-      expect(effects.swapDrawings$).toBeObservable(
-        hot('a', { a: new SwapDrawingsSuccess() })
-      );
-      expect(serviceSpy).toHaveBeenCalledWith('orig_id', "rev_id", "orig name_old",{a:1,b:2,c:3,d:4,tx:5,ty:6});
+      expect(effects.swapDrawings$).toBeObservable(hot('a', { a: new SwapDrawingsSuccess() }));
+      expect(serviceSpy).toHaveBeenCalledWith('orig_id', 'rev_id', 'orig name_old', {
+        a: 1,
+        b: 2,
+        c: 3,
+        d: 4,
+        tx: 5,
+        ty: 6,
+      });
       expect(serviceSpy).toHaveBeenCalledTimes(1);
       expect(mockStore.dispatch).toHaveBeenCalledWith(mockLoadDrawingAction);
     });
@@ -1399,20 +1416,20 @@ describe('DrawingsEffects', () => {
   });
 
   describe('downloadDrawings$', () => {
-   it('should emit the DownloadDrawingsSuccess action',  () =>{
-     const exportServiceStub = TestBed.inject(ExportService);
-     actions$ = hot('-a', { a: new DownloadDrawings(['drawing-id']) });
-     spyOn(exportServiceStub, 'exportDrawings').and.returnValue(of({} as any));
-     const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-     expect(subject.downloadDrawings$).toBeObservable(hot('-a', { a: new DownloadDrawingsSuccess() }));
-   });
+    it('should emit the DownloadDrawingsSuccess action', () => {
+      const exportServiceStub = TestBed.inject(ExportService);
+      actions$ = hot('-a', { a: new DownloadDrawings(['drawing-id']) });
+      spyOn(exportServiceStub, 'exportDrawings').and.returnValue(of({} as any));
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.downloadDrawings$).toBeObservable(hot('-a', { a: new DownloadDrawingsSuccess() }));
+    });
 
-   it('should throw error and emit the error action', () =>{
-     const exportServiceStub = TestBed.inject(ExportService);
-     actions$ = hot('-a', { a: new DownloadDrawings(['drawing-id']) });
-     spyOn(exportServiceStub, 'exportDrawings').and.returnValue(throwError(''));
-     const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-     expect(subject.downloadDrawings$).toBeObservable(hot('-a', { a: new DownloadDrawingsError() }));
+    it('should throw error and emit the error action', () => {
+      const exportServiceStub = TestBed.inject(ExportService);
+      actions$ = hot('-a', { a: new DownloadDrawings(['drawing-id']) });
+      spyOn(exportServiceStub, 'exportDrawings').and.returnValue(throwError(''));
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.downloadDrawings$).toBeObservable(hot('-a', { a: new DownloadDrawingsError() }));
     });
   });
 

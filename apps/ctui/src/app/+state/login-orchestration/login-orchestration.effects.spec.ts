@@ -1,8 +1,9 @@
+import { getBrowserCultureLang } from '@ngneat/transloco';
 import { Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable, of, ReplaySubject } from 'rxjs';
-import { hot } from 'jasmine-marbles';
+import { EMPTY, Observable, of, ReplaySubject } from 'rxjs';
+import { getTestScheduler, hot } from 'jasmine-marbles';
 import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Customer, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
@@ -14,12 +15,16 @@ import {
   SetToken,
   AuthenticatedLogin,
   TokenRefreshSuccess,
-  MepAuthenticateFacade
+  MepAuthenticateFacade,
+  TokenParserService
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
+import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -28,16 +33,32 @@ describe('LoginOrchestrationEffects', () => {
     const router: Router = <any>{
       navigate() { },
     };
-    
+    const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
+      companySettings$: of(),
+    };
+
+    const aptrinsicServiceStub = {
+      aptrinsicIdentify() {},
+    };
+
     const customerFacadeStub = {
+      get sku$() {
+        return '';
+      },
       get customer$() {
         return of();
       },
-    } as CustomerFacade;
+
+    } as any;
 
     const authenticateFacadeStub = {
       logout: () => { },
     } as any;
+
+
+	 const tokenParserService = {
+    decodeJwtClaims() {},
+  }
 
     TestBed.configureTestingModule({
       providers: [
@@ -45,6 +66,10 @@ describe('LoginOrchestrationEffects', () => {
         { provide: Router, useFactory: () => router },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => authenticateFacadeStub },
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+        { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
+        { provide: TokenParserService, useFactory: () => tokenParserService },
+
         provideMockActions(() => actions$),
       ],
     });
@@ -221,34 +246,6 @@ describe('LoginOrchestrationEffects', () => {
       expect(results[0]).toEqual(expected);
     });
 
-    it('should dispatch AssembliesActions.setAssetManager on AuthenticatedLogin action when token is set up', () => {
-      const actionsSource$ = new ReplaySubject(1);
-      actionsSource$.next(
-        new AuthenticatedLogin({
-          uuid: '',
-          expires: '',
-          accessToken: 'access-token',
-          idToken: 'id-token',
-          name: 'name',
-          email: 'email',
-          roles: [],
-          jwt: ''
-        })
-      );
-
-      actions$ = actionsSource$.asObservable();
-
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-      const expected = {
-        accessToken: "access-token",
-        idToken: "id-token",
-        type: "[Assemblies] SetAssetManager",
-      }
-      const results = [];
-      subject.configureAssetManager$.subscribe((action) => results.push(action));
-      expect(results[0]).toEqual(expected);
-    })
-
     it('should dispatch AssembliesActions.setAssetManager on TokenRefreshSuccess action when token is set up', () => {
       const actionsSource$ = new ReplaySubject(1);
       actionsSource$.next(
@@ -288,5 +285,25 @@ describe('LoginOrchestrationEffects', () => {
       subject.configureAssetManager$.subscribe((action) => results.push(action));
       expect(results[0]).toEqual(expected);
     })
+  });
+
+  it('should dispatch sendGainsightInfo on saveApplicationSettingsSuccess action', () => {
+    const router = TestBed.inject(Router);
+    const routerSpy = spyOn(router, 'navigate');
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+    const payload = {
+      region: 'UK',
+    };
+    actions$ = hot('a', {
+      a: ApplicationSettingsActionTypes.saveApplicationSettingsSuccess({ applicationSettings: payload } as any),
+    });
+
+    expect(subject.dispatchGainSight$).toBeObservable(
+      hot('(a)', {
+        a:  LoginOrchestrationActions.sendGainsightInfo(),
+      })
+    );
+
   });
 });

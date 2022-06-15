@@ -531,7 +531,7 @@
     },
     "auditTrail": "Liste d'articles",
     "favoritesTakeoff": "Favoris",
-    "craftTableAssemblyTakeoff": "Assemblages",
+    "assembliesTakeoff": "Assemblages",
     "library": "Bibliothèque",
     "customItemText": "Articles personnalisés"
   },
@@ -1006,6 +1006,10 @@
         "editItemTooltip": "Impossible de modifier les listes fournies par Trimble",
         "deleteItemTooltip": "Impossible de supprimer les listes fournies par Trimble",
         "disabledButton": "Impossible de mettre à jour les listes fournies par Trimble"
+      },
+      "languages": {
+        "languageGermanSwitzerland": "Allemand (Suisse)",
+        "languageFrenchSwitzerland": "Français (Suisse)"
       }
     },
     "deleteFolderDialog": {

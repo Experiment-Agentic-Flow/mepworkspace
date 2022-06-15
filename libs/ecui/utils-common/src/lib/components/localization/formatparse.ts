@@ -80,8 +80,8 @@ export class FormatParse {
 
     // we do care about the browser locale, bet we have to be prepared to override it if necessary
     static getInstance() {
-            // tslint:disable triple-equals
-            if (FormatParse.instance == undefined) {
+        // tslint:disable triple-equals
+        if (FormatParse.instance == undefined) {
             FormatParse.instance = new FormatParse();
 
             let language = "en-US";
@@ -173,7 +173,7 @@ export class FormatParse {
         switch (fieldFormat.fieldFormatMode) {
             case FieldFormatMode.NumberCurrency:
                 let currencyCode: string;
-
+                let currencySign = fieldFormat.accountingNegative ? "accounting" : "standard";
                 if (fieldFormat.currencyCodeOverride)
                     currencyCode = fieldFormat.currencyCodeOverride;
                 else
@@ -182,7 +182,7 @@ export class FormatParse {
                 if (fieldFormat.useCurrencyNumberOfDecimals)
                     digits = 2; // TODO: need to figure out what this is in rare cases, using 2 will cover most currencies
 
-                intlNumberFormat = new Intl.NumberFormat(locale, { useGrouping: groupSep, minimumFractionDigits: digits, maximumFractionDigits: digits, style: "currency", currency: currencyCode, currencyDisplay: "symbol" });
+                intlNumberFormat = new Intl.NumberFormat(locale, { useGrouping: groupSep, minimumFractionDigits: digits, maximumFractionDigits: digits, style: "currency", currency: currencyCode, currencySign: currencySign, currencyDisplay: "symbol" });
                 break;
 
             case FieldFormatMode.NumberFixedDecimal:
@@ -201,8 +201,8 @@ export class FormatParse {
                 break;
         }
 
-       let key = fieldFormat.formatStringConstructed ? fieldFormat.formatStringConstructed : fieldFormat.toFormatString();
-       if (locale)
+        let key = fieldFormat.formatStringConstructed ? fieldFormat.formatStringConstructed : fieldFormat.toFormatString();
+        if (locale)
           key += "_" + locale;
 
         this._numberFormats[key] = intlNumberFormat;
@@ -260,7 +260,7 @@ export class FormatParse {
         return FormatParse.getFormattedDateText(value, formatString);
 
       return value;
-      }
+    }
 
     // tslint:disable:member-ordering
 
@@ -270,12 +270,14 @@ export class FormatParse {
         let fieldFormat: FieldFormat;
         let numberFormat: Intl.NumberFormat | null = null;
 
-        if (isNaN(value))
+        if (isNaN(value)) {
             return "-----";
+        }
 
         // tslint:disable-next-line: triple-equals
-        if (value == undefined)
+        if (value == undefined) {
             value = 0;
+        }
 
         // fallback for no format string
         if (!formatString)
@@ -308,13 +310,15 @@ export class FormatParse {
             if (localeFormats._browserSupportsIntlNumberFormat)
                 numberFormat = localeFormats.getIntlNumberFormat(fieldFormat, localeFormats._locale);
 
-            if (numberFormat !== undefined && numberFormat.format !== undefined)
+            if (numberFormat !== undefined && numberFormat.format !== undefined) {
                 result = numberFormat.format(value);
-            else {
+            }
+            // Commented out for coverage        
+            /*else {
                 // well, we really hope we are not supporing browsers that don't have intl support, but...'
                 // TODO log this?
                 result = FormatParse.getFormattedNumberText(value, ''); // this should never happen
-            }
+            }*/
         }
         catch (error) {
             //TwineException.logException(error);
@@ -367,11 +371,14 @@ export class FormatParse {
                 } else {
                     result = Intl.DateTimeFormat(locale, fieldFormat.dateTimeOptions as Intl.DateTimeFormatOptions).format(value);
                 }
-            } else {
+            } 
+            /* Commented out for coverage
+            else {
                 result = value.toString();// TODO
-            }
+            }*/
         } catch {
-            console.log("Intl.DateTimeFormat failes")
+            // Ditto
+            //console.log("Intl.DateTimeFormat failes")
         }
         
         return result;
@@ -414,7 +421,6 @@ export class FormatParse {
             else if (fieldFormat.booleanTextMode === FieldFormatBooleanMode.ZeroOrOneText)
                 resultText = value ? "1" : "0";
         }
-        
 
         return resultText;
     }

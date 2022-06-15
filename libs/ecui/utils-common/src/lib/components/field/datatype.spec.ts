@@ -47,4 +47,9 @@ describe('DataType', () => {
         expect(DataTypeUtils.dataTypeMatchesMask(DataType.Object, DataTypeMask.Object)).toBeTruthy();
     });
 
+    it('Coverage', () => {
+        [DataType.Number, DataType.Boolean, DataType.String, DataType.Object, DataType.Array, DataType.Date]
+            .forEach(dt => expect(DataTypeUtils.typeofTextFromDataType(dt)).toBeDefined());
+        [DataType.Object, DataType.Array].forEach(dt => expect(DataTypeUtils.defaultValueFromDataType(dt)).toBeDefined());
+    })
 });

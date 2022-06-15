@@ -362,6 +362,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
     const patch = new JsonPatch();
     if (this.wbsType.name !== this.name.value && !this.name.hasError) {
       patch.replace('/name', this.name.value.trim());
+      this.wbsType.name = this.name.value.trim();
     }
     patch.replace('/isOnline', this.wbsType.isOnline);
     this.systemWbsesFacade.updateWbsType(this.wbsType.id, patch);

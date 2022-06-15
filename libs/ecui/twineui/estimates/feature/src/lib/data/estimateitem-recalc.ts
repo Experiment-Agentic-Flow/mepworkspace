@@ -1,6 +1,6 @@
 // import { Estimate } from "./Estimate";
 // import { EstimateItem, EstimateItemGroupRow } from "./EstimateItem";
-// import { WbsItemLike as WbsItem } from "./WbsLike";
+// import { WbsItem as WbsItem } from "./WbsItem";
 // import { WbsType } from "./WbsType"
 // import { CostItem } from "./CostItem"
 // import { FieldPath } from "../field/FieldPath";

@@ -327,4 +327,22 @@ describe('DataManagerService', () => {
 
     expect(resultSelectedDiscipline).toBe(expectedSelectedDiscipline);
   });
+
+  it('Get access token test', () => {
+    const expectedAccessToken = 'eyAfeyxc6JfQSJyiu677DFhhfgd465jfd';
+    spyOn((service as any).controller, 'getAccessToken').and.returnValue(expectedAccessToken);
+
+    const resultAccessToken = service.getAccessToken();
+
+    expect(resultAccessToken).toBe(expectedAccessToken);
+  });
+
+  it('Get access token test - controller throws exception', () => {
+    const expectedAccessToken = undefined;
+    spyOn((service as any).controller, 'getAccessToken').and.throwError(undefined);
+
+    const resultAccessToken = service.getAccessToken();
+
+    expect(resultAccessToken).toBe(expectedAccessToken);
+  });
 });

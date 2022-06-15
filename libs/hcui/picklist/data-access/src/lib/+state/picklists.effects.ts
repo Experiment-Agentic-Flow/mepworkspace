@@ -4,7 +4,7 @@ import { DataPersistence } from '@nrwl/angular';
 import { switchMap, map } from 'rxjs/operators';
 import { PicklistsPartialState } from './picklists.reducer';
 import * as PicklistsActions from './picklists.actions';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { PicklistsFacade } from './picklists.facade';
 import { PicklistService } from '../services/picklist.service';
 import { SystemSetupPayload } from '../models/system-setup-payload.model';

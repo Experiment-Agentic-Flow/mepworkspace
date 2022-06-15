@@ -40,7 +40,7 @@ describe('Crudtem4Estimate', () => {
         const svc = TestBed.inject(EstimateItemService);
         const spy = EstimateItemServiceStub.spyAdd(svc, 'add');
 
-        const subject = new EstimateDataAccess(undefined, svc, undefined, estimate,undefined);
+        const subject = new EstimateDataAccess(undefined, estimate, undefined, svc, undefined, undefined);
         subject.addItem(EstimateItem.typeId, entity, ChangeMethod.RowPaste);
         expect(spy).toHaveBeenCalled();
     });
@@ -49,7 +49,7 @@ describe('Crudtem4Estimate', () => {
         const svc = TestBed.inject(EstimateItemService);
         const spy = EstimateItemServiceStub.spyDelete(svc, true);
 
-        const subject = new EstimateDataAccess(undefined, svc, undefined, estimate, undefined);
+        const subject = new EstimateDataAccess(undefined, estimate, undefined, svc, undefined, undefined);
         subject.deleteItem(EstimateItem.typeId, entity, ChangeMethod.RowDelete);
 
         expect(spy).toHaveBeenCalled();
@@ -60,7 +60,7 @@ describe('Crudtem4Estimate', () => {
         const spy = EstimateItemServiceStub.spyAdd(svc, 'add');
         let trackableChangeUpdate = new TrackableChangeUpdate("item", EstimateItem.typeId, "fieldName");
         
-        const subject = new EstimateDataAccess(undefined, svc, undefined, estimate, undefined);
+        const subject = new EstimateDataAccess(undefined, estimate, undefined, svc, undefined, undefined);
         subject.updateItem(EstimateItem.typeId, entity, "fieldName", trackableChangeUpdate, ChangeMethod.RowPaste);
 
         expect(spy).toHaveBeenCalled();

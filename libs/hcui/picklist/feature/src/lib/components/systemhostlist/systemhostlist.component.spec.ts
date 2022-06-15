@@ -7,13 +7,13 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MepFeatureConfigService } from '@hcworkspace/shared/feature-flags/data-access';
 import {
   ContextSetting,
   PicklistService,
   SystemSetupViewModel,
-  PickListSetupViewModel
+  PickListSetupViewModel,
 } from '@hcworkspace/hcui/picklist/data-access';
 
 describe('SystemhostlistComponent', () => {
@@ -21,29 +21,31 @@ describe('SystemhostlistComponent', () => {
   let fixture: ComponentFixture<SystemhostlistComponent>;
 
   const piclistServiceStub = <any>{
-    getEstimateSystemSetupForEstimate: () => of([])
+    getEstimateSystemSetupForEstimate: () => of([]),
   };
 
-  beforeEach(waitForAsync(() => {
-    const logsFacade: LogsFacade = <any>{
-      get allLogs$() {
-        return;
-      },
-      loadUserLogs() {},
-      saveLog() {}
-    };
+  beforeEach(
+    waitForAsync(() => {
+      const logsFacade: LogsFacade = <any>{
+        get allLogs$() {
+          return;
+        },
+        loadUserLogs() {},
+        saveLog() {},
+      };
 
-    TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, RouterTestingModule, HttpClientTestingModule],
-      declarations: [SystemhostlistComponent, MockComponent(SystemUpdateComponent)],
-      providers: [
-        { provide: MepFeatureConfigService, useValue: {} },
-        { provide: LogsFacade, useFactory: () => logsFacade },
-        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
-        { provide: PicklistService, useFactory: () => piclistServiceStub }
-      ]
-    }).compileComponents();
-  }));
+      TestBed.configureTestingModule({
+        imports: [DevextremeTestDoublesModule, RouterTestingModule, HttpClientTestingModule],
+        declarations: [SystemhostlistComponent, MockComponent(SystemUpdateComponent)],
+        providers: [
+          { provide: MepFeatureConfigService, useValue: {} },
+          { provide: LogsFacade, useFactory: () => logsFacade },
+          { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
+          { provide: PicklistService, useFactory: () => piclistServiceStub },
+        ],
+      }).compileComponents();
+    })
+  );
 
   beforeEach(() => {
     // systemViewModel to revert back to when cancelling
@@ -53,7 +55,7 @@ describe('SystemhostlistComponent', () => {
       name: 'test',
       color: null,
       pickLists: null,
-      update: false
+      update: false,
     };
 
     spyOn(piclistServiceStub, 'getEstimateSystemSetupForEstimate').and.returnValue(of([cancelSystemViewModel]));
@@ -81,8 +83,8 @@ describe('SystemhostlistComponent', () => {
         update: false, // used in app to indicate if this object is in update mode
         jobItem: false,
         originalSeedSystemId: null,
-        discriminator: null
-      }
+        discriminator: null,
+      },
     ];
 
     component.selected = component.systemsForEstimate[0];
@@ -126,7 +128,7 @@ describe('SystemhostlistComponent', () => {
         update: false, // used in app to indicate if this object is in update mode
         jobItem: false,
         originalSeedSystemId: null,
-        discriminator: null
+        discriminator: null,
       };
       let called = false;
 
@@ -160,13 +162,13 @@ describe('SystemhostlistComponent', () => {
             delete: false,
             pickLists: null,
             update: true, // used in app to indicate if this object is in update mode
-            jobItem: false
-          }
+            jobItem: false,
+          },
         });
 
         fixture.detectChanges();
 
-        component.systemsForEstimate.forEach(x => (x.update = false));
+        component.systemsForEstimate.forEach((x) => (x.update = false));
         expect(component.systemsForEstimate[0].update).toEqual(false);
 
         expect(component.selected.name).toEqual('test');
@@ -178,13 +180,13 @@ describe('SystemhostlistComponent', () => {
       it('should not select the item when existing item is updating', () => {
         const itemData = <SystemSetupViewModel>{
           id: '1',
-          update: false
+          update: false,
         };
 
         component.selected = undefined;
         component.systemsForEstimate = [
           <SystemSetupViewModel>{ id: '1', update: false },
-          <SystemSetupViewModel>{ id: '2', update: true }
+          <SystemSetupViewModel>{ id: '2', update: true },
         ];
         component.isUpdating.emit = jasmine.createSpy('emit');
 
@@ -201,13 +203,13 @@ describe('SystemhostlistComponent', () => {
         const itemData = <SystemSetupViewModel>{
           id: '1',
           update: false,
-          jobItem: true
+          jobItem: true,
         };
 
         component.selected = undefined;
         component.systemsForEstimate = [
           <SystemSetupViewModel>{ id: '1', update: false },
-          <SystemSetupViewModel>{ id: '2', update: false }
+          <SystemSetupViewModel>{ id: '2', update: false },
         ];
         component.isUpdating.emit = jasmine.createSpy('emit');
 
@@ -239,9 +241,9 @@ describe('SystemhostlistComponent', () => {
         itemElement: {
           style: {},
           parentElement: {
-            style: {}
-          }
-        }
+            style: {},
+          },
+        },
       };
       const res = component.onItemRendered(obj);
       expect(res).toBe('abc');
