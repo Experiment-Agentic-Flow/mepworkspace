@@ -164,14 +164,8 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
 
   ngOnInit() {
     this.contentLanguages = [
-      {
-        language: ContentLanguage.FRCH,
-        localisedLanguage: this.translocoService.translate('estimates.languageFrenchSwitzerland'),
-      },
-      {
-        language: ContentLanguage.DECH,
-        localisedLanguage: this.translocoService.translate('estimates.languageGermanSwitzerland'),
-      },
+      { language: ContentLanguage.FRCH, localisedLanguage: this.translocoService.translate('itemManager.favorites.languages.languageFrenchSwitzerland') },
+      { language: ContentLanguage.DECH, localisedLanguage: this.translocoService.translate('itemManager.favorites.languages.languageGermanSwitzerland') }
     ];
 
     for (const industry in DiscriminatorIndustry) {

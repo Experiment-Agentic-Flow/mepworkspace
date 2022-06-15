@@ -122,6 +122,9 @@ describe('ExportProcessor', () => {
 
       expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas });
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects);
+      expect(canvasManager.loadDrawing).toHaveBeenCalledWith( {
+        imagePath: 'test-image-path',
+      });
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects);
       expect(loadedObjects[0].top).toBe(165);
       expect(loadedObjects[0].left).toBe(170);
