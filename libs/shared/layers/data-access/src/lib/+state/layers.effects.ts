@@ -10,7 +10,7 @@ import { of } from 'rxjs';
 import { LayerTreeToCreate } from '../models/layerTreeToCreate';
 import { LayersStateService } from '../application-services/layers-state.service';
 import { LayerNode, LayerMetadata } from '../models/layerNode';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 
 @Injectable()
 export class LayersEffects {
@@ -24,7 +24,7 @@ export class LayersEffects {
     private stateService: LayersStateService,
     private logsFacade: LogsFacade,
     @Inject(LayersConfig) private layersConfig: LayersConfig
-  ) { }
+  ) {}
 
   initializeLayersForest$ = createEffect(() =>
     this.actions$.pipe(
@@ -79,22 +79,24 @@ export class LayersEffects {
           map((result) => {
             if (result.response.ok) {
               return LayersActions.checkAndCreateLayersTreeSuccess({
-                treeDetail: result.data
+                treeDetail: result.data,
               });
             }
             return LayersActions.createLayerTree({
               forestId: action.forestId,
               treeId: action.treeId,
-              customerId: customeId
+              customerId: customeId,
             });
           }),
           catchError((error) => {
             if (error.response?.status === 404) {
-              return of(LayersActions.createLayerTree({
-                forestId: action.forestId,
-                treeId: action.treeId,
-                customerId: customeId
-              }));
+              return of(
+                LayersActions.createLayerTree({
+                  forestId: action.forestId,
+                  treeId: action.treeId,
+                  customerId: customeId,
+                })
+              );
             }
             this.logsFacade.saveLog(`${error.message}`, 'error');
             return of(LayersActions.checkAndCreateLayersTreeFailure({ error }));
@@ -119,10 +121,10 @@ export class LayersEffects {
           map((result) => {
             if (result.response.ok) {
               return LayersActions.createLayerTreeSuccess({
-                treeDetail: result.data
+                treeDetail: result.data,
               });
             }
-            return LayersActions.createLayerTreeFailure({ error: result.response.statusText })
+            return LayersActions.createLayerTreeFailure({ error: result.response.statusText });
           }),
           catchError((error) => of(LayersActions.createLayerTreeFailure({ error })))
         );
@@ -135,14 +137,13 @@ export class LayersEffects {
       ofType(LayersActions.addLayerNode),
       withLatestFrom(this.layersFacade.activeForestId$, this.layersFacade.activeTreeId$),
       switchMap(([action, forestId, treeId]) => {
-
         const nodeToCreate: LayerNode = <LayerNode>{
           forestId: forestId,
           treeId: treeId,
           nodeName: action.layerName,
           metadata: <LayerMetadata>{
-            styleReferenceId: action.styleId
-          }
+            styleReferenceId: action.styleId,
+          },
         };
 
         return this.organizerService.createNode(nodeToCreate).pipe(
@@ -153,7 +154,7 @@ export class LayersEffects {
                 treeId: result.data.treeId,
                 id: result.data.id,
                 nodeName: result.data.name,
-                metadata: nodeToCreate.metadata
+                metadata: nodeToCreate.metadata,
               };
 
               resultNode.deleted = result.data.deleted !== undefined ? result.data.deleted : false;
@@ -175,45 +176,48 @@ export class LayersEffects {
   );
 
   editLayerNode$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(LayersActions.editLayerNode),
-    withLatestFrom(this.layersFacade.activeForestId$, this.layersFacade.activeTreeId$, this.layersFacade.selectedLayerId$),
-    switchMap(([action, forestId, treeId, layerId]) => {
-
-      const nodeToCreate: LayerNode = <LayerNode>{
-        forestId: forestId,
-        treeId: treeId,
-        id:layerId,
-        nodeName: action.layerName,
-        metadata: <LayerMetadata>{
-          styleReferenceId: action.styleId
-        }
-      };
-      return this.organizerService.editNode(nodeToCreate).pipe(
-        map((result) => {
-          if (result.response.ok) {
-            const resultNode: LayerNode = <LayerNode>{
-              forestId: result.data.forestId,
-              treeId: result.data.treeId,
-              id: result.data.id,
-              nodeName: result.data.name,
-              metadata: nodeToCreate.metadata
-            };
-            return LayersActions.editLayerNodeSuccess({ node: resultNode });
-          } else {
-            const statusText = result.response.statusText;
-            this.logsFacade.saveLog(`${statusText} - ${result.response.status}`);
-            return LayersActions.editLayerNodeFailure({ error: statusText });
-          }
-        }),
-        catchError((error) => {
-          this.logsFacade.saveLog(`${error.message}`, 'error');
-          return of(LayersActions.editLayerNodeFailure({ error }));
-        })
-      );
-    })
-  )
-);
+    this.actions$.pipe(
+      ofType(LayersActions.editLayerNode),
+      withLatestFrom(
+        this.layersFacade.activeForestId$,
+        this.layersFacade.activeTreeId$,
+        this.layersFacade.selectedLayerId$
+      ),
+      switchMap(([action, forestId, treeId, layerId]) => {
+        const nodeToCreate: LayerNode = <LayerNode>{
+          forestId: forestId,
+          treeId: treeId,
+          id: layerId,
+          nodeName: action.layerName,
+          metadata: <LayerMetadata>{
+            styleReferenceId: action.styleId,
+          },
+        };
+        return this.organizerService.editNode(nodeToCreate).pipe(
+          map((result) => {
+            if (result.response.ok) {
+              const resultNode: LayerNode = <LayerNode>{
+                forestId: result.data.forestId,
+                treeId: result.data.treeId,
+                id: result.data.id,
+                nodeName: result.data.name,
+                metadata: nodeToCreate.metadata,
+              };
+              return LayersActions.editLayerNodeSuccess({ node: resultNode });
+            } else {
+              const statusText = result.response.statusText;
+              this.logsFacade.saveLog(`${statusText} - ${result.response.status}`);
+              return LayersActions.editLayerNodeFailure({ error: statusText });
+            }
+          }),
+          catchError((error) => {
+            this.logsFacade.saveLog(`${error.message}`, 'error');
+            return of(LayersActions.editLayerNodeFailure({ error }));
+          })
+        );
+      })
+    )
+  );
 
   checkAndCreateLayersTreeSuccess$ = createEffect(() =>
     this.actions$.pipe(
@@ -229,7 +233,6 @@ export class LayersEffects {
       ofType(LayersActions.loadLayerNodes),
       withLatestFrom(this.layersFacade.activeForestId$, this.layersFacade.activeTreeId$),
       switchMap(([action, forestId, treeId]) => {
-
         return this.organizerService.listNodes(forestId, treeId, true).pipe(
           map((result) => {
             if (result.response.ok) {
@@ -241,9 +244,9 @@ export class LayersEffects {
                     nodeName: item.name,
                     treeId: item.treeId,
                     deleted: item.deleted,
-                    metadata: item.metadata
+                    metadata: item.metadata,
                   }
-              )
+              );
               return LayersActions.loadLayerNodesSuccess({ layerNodes: resultNode });
             } else {
               const statusText = result.response.statusText;
@@ -266,9 +269,9 @@ export class LayersEffects {
       withLatestFrom(
         this.layersFacade.activeForestId$,
         this.layersFacade.activeTreeId$,
-        this.layersFacade.selectedLayerId$),
+        this.layersFacade.selectedLayerId$
+      ),
       switchMap(([action, forestId, treeId, layerId]) => {
-
         return this.organizerService.deleteNode(forestId, treeId, layerId).pipe(
           map((result) => {
             if (result.response.ok) {
@@ -276,7 +279,7 @@ export class LayersEffects {
                 forestId: result.data.forestId,
                 treeId: result.data.treeId,
                 id: result.data.id,
-                nodeName: result.data.name
+                nodeName: result.data.name,
               };
               return LayersActions.deleteLayerSuccess({ node: resultNode });
             } else {
@@ -299,15 +302,14 @@ export class LayersEffects {
       ofType(LayersActions.setLayerStyle),
       withLatestFrom(this.layersFacade.activeForestId$, this.layersFacade.activeTreeId$),
       switchMap(([action, forestId, treeId]) => {
-
         const nodeToCreate: LayerNode = <LayerNode>{
           forestId: forestId,
           treeId: treeId,
           id: action.layerId,
           nodeName: action.layerName,
           metadata: <LayerMetadata>{
-            styleReferenceId: action.styleId
-          }
+            styleReferenceId: action.styleId,
+          },
         };
         return this.organizerService.editNode(nodeToCreate).pipe(
           map((result) => {
@@ -317,9 +319,12 @@ export class LayersEffects {
                 treeId: result.data.treeId,
                 id: result.data.id,
                 nodeName: result.data.name,
-                metadata: nodeToCreate.metadata
+                metadata: nodeToCreate.metadata,
               };
-              return LayersActions.setLayerStyleSuccess({ layerId: resultNode.id, styleId: resultNode.metadata.styleReferenceId });
+              return LayersActions.setLayerStyleSuccess({
+                layerId: resultNode.id,
+                styleId: resultNode.metadata.styleReferenceId,
+              });
             } else {
               const statusText = result.response.statusText;
               this.logsFacade.saveLog(`${statusText} - ${result.response.status}`);

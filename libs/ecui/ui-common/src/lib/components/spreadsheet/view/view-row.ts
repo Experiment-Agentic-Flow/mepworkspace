@@ -65,6 +65,8 @@ export class ViewRow extends wjRow {
 
     private static _paddingRowData = {id: "paddingRowData"};
     private static _emptyBottomRowData = { id: "emptyBottomRowData" };
+    // For Alternate
+    deactivated?: boolean = false;
 
     constructor(dataItem?: any) {
         super(dataItem);
@@ -98,11 +100,11 @@ export class ViewRow extends wjRow {
     }
 
     public static isNormalRow(row: {dataItem: object}): boolean {
-        return !ViewRow.isDummyRow(row) && !ViewRow.isGroupRow(row);
+        return row && !ViewRow.isDummyRow(row) && !ViewRow.isGroupRow(row);
     }
 
     public static isDataItemRow(row: {dataItem: object}): boolean {
-        return row != undefined && !ViewRow.isDummyRow(row) && row.dataItem != undefined;
+        return row && !ViewRow.isDummyRow(row) && row.dataItem != undefined;
     }    
 
     public static createPaddingRow(): ViewRow{

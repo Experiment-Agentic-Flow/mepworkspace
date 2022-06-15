@@ -59,6 +59,7 @@ describe(BsComboBoxComponent.name, () => {
     if (!component.items)
       component.items = BsBaseItem.sourceToItems(component.itemsSource, (text: string) => new BsBaseItem(text), component.textPath, component.keyPath);
       const event = {stopPropagation: () => {}} as MouseEvent;
+      component.usedByFlexGrid = true;
       component.itemClicked(component.items[1], event);
     fixture.detectChanges();
 

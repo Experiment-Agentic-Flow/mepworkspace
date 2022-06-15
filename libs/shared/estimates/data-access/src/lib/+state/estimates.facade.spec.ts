@@ -3,7 +3,7 @@ import { Store } from '@ngrx/store';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { of, EMPTY } from 'rxjs';
 
-import { Currency } from '@hcworkspace/utils-common';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 import * as EstimateActions from './estimates.actions';

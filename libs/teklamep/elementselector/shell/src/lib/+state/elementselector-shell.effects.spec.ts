@@ -24,12 +24,10 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FiltersService } from '../filters/filters.service';
 import { ErrorState } from '@hcworkspace/teklamep/shared/state';
 import {
-  CommonPropertiesState,
   EditComponentState,
   FiltersState,
   SelectablePropertiesState,
   TreeViewState,
-  TrimbleIdState,
 } from './elementselector-shell.reducer';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { Store } from '@ngrx/store';
@@ -42,9 +40,7 @@ describe('ElementSelectorEffects', () => {
     treeView: TreeViewState;
     selectableProperties: SelectablePropertiesState;
     filters: FiltersState;
-    trimbleId: TrimbleIdState;
     editComponent: EditComponentState;
-    commonProperties: CommonPropertiesState;
   }>;
 
   let esEffects: ElementSelectorEffects;
@@ -90,15 +86,10 @@ describe('ElementSelectorEffects', () => {
       fittingsMap: new Map<string, Property[]>([['test-fitting', []]]),
       areFiltersDisabled: false,
     },
-    trimbleId: {
-      trimbleId: 'test_trimbleId',
-    },
     editComponent: {
       editComponent: undefined,
-      isComponentLoading: false,
-    },
-    commonProperties: {
       commonProperties: {},
+      isComponentLoading: false,
     },
   };
 
@@ -194,18 +185,14 @@ describe('ElementSelectorEffects', () => {
         treeView: TreeViewState;
         selectableProperties: SelectablePropertiesState;
         filters: FiltersState;
-        trimbleId: TrimbleIdState;
         editComponent: EditComponentState;
-        commonProperties: CommonPropertiesState;
       }>
     >(Store) as MockStore<{
       error: ErrorState;
       treeView: TreeViewState;
       selectableProperties: SelectablePropertiesState;
       filters: FiltersState;
-      trimbleId: TrimbleIdState;
       editComponent: EditComponentState;
-      commonProperties: CommonPropertiesState;
     }>;
     esEffects = TestBed.inject(ElementSelectorEffects);
   });

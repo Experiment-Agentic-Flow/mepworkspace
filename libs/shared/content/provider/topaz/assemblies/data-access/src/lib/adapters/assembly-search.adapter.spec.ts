@@ -3,7 +3,7 @@ import { AssemblySearchAdapter } from './assembly-search.adapter';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { EMPTY, of, throwError } from 'rxjs';
 import { MockService } from 'ng-mocks';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AssemblySearchService } from '../services/assembly-search.service';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
@@ -54,7 +54,9 @@ describe('AssemblySearchAdapter', () => {
       const pageNumber = 1;
       const pageSize = 50;
 
-      assemblySearchService.searchAssemblies = jasmine.createSpy('searchAssemblies').and.returnValue(of({ items: [] } as any));
+      assemblySearchService.searchAssemblies = jasmine
+        .createSpy('searchAssemblies')
+        .and.returnValue(of({ items: [] } as any));
 
       const emits = [];
       subject
@@ -160,7 +162,11 @@ describe('AssemblySearchAdapter', () => {
           .runPagedSearchQuery({ pageNumber, pageSize, searchTerm })
           .subscribe((searchResults) => emits.push(searchResults));
 
-        expect(assemblySearchService.searchLengthCountAssemblies).toHaveBeenCalledWith(pageNumber, pageSize, searchTerm);
+        expect(assemblySearchService.searchLengthCountAssemblies).toHaveBeenCalledWith(
+          pageNumber,
+          pageSize,
+          searchTerm
+        );
       });
 
       it('should map the search results to include an id and the total count of items that were matched', () => {

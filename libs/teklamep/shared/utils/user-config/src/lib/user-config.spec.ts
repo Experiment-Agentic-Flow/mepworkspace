@@ -94,7 +94,7 @@ describe('UserConfig', () => {
         {},
         'wrongInputObjectName',
         false,
-        false
+        false,
       ]
     )
     .it(
@@ -235,5 +235,11 @@ describe('UserConfig', () => {
     UserConfig.resetPreselectedProductType();
 
     expect(UserConfig.PreselectedProductType).toEqual('');
+  });
+
+  it('set access token', () => {
+    const token = 'token';
+    (UserConfig as any).AccessToken = token;
+    expect(UserConfig.AccessToken).toEqual(token);
   });
 });
