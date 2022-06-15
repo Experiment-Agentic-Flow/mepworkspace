@@ -73,13 +73,19 @@ export class LoginOrchestrationEffects {
         mergeMap((action) => [
           LicenseActions.loadFeatureFlagsByGroup({ region: action.applicationSettings.region }),
           ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-        ]),
+          AssembliesActions.createFolderStructure()
+        ])
+      )
+  );
 
+  navigateToHome$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AssembliesActions.createFolderStructureSuccess),
         tap(() => this.router.navigate(['assemblies']))
       ),
     { dispatch: false }
   );
-
 
   dispatchGainSight$ = createEffect(
     () =>
