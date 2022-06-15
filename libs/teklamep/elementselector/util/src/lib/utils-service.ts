@@ -47,15 +47,10 @@ export class UtilsService {
     discipline: string,
     shape: string,
     fitting: string,
-    productLine: string
+    productLine: string,
+    fittingsMap: Map<string, Property[]>
   ): Observable<{ components: any[]; selectableItems: SelectableProperties }> {
-    const categories = Discipline.Piping === discipline || shape === RoundShape ? pipeCategories : ductCategories;
-    const fittingCategories = shapesFittings.get(shape);
-    const properties = categories.get(fitting)
-      ? categories.get(fitting)
-      : fittingCategories.get(fitting)
-      ? fittingCategories.get(fitting)
-      : fittingCategories[0];
+    const properties = fittingsMap.get(fitting);
     let components = [];
     const selectableItems: SelectableProperties = {};
     return !productLine || !fitting
@@ -71,7 +66,10 @@ export class UtilsService {
                     selectableItems[property.propertyName] = new Array<SelectableItem>();
                   }
                   selectableItems[property.propertyName].addSelectableItem(
-                    this.populatePropertySet(property, component)
+                    this.populatePropertySet(
+                      property,
+                      this.contentService.getComponentContributors(component, 'stabi').data.templateAttributes
+                    )
                   );
                 });
               });
@@ -103,12 +101,12 @@ export class UtilsService {
    */
   populatePropertySet(
     selectableProperty: Property,
-    collection: any = undefined,
+    contributorData: any,
     propertiesMap: any = undefined
   ): SelectableItem {
     const propertySet = new SelectableItem();
 
-    if (!selectableProperty || (!collection && !propertiesMap)) {
+    if (!selectableProperty || (propertiesMap ? false : !contributorData)) {
       return propertySet;
     }
 
@@ -119,19 +117,17 @@ export class UtilsService {
       valueToAdd = propertiesMap[selectableProperty.propertyName];
       sortingValueToAdd = propertiesMap[selectableProperty.sortingPropertyName];
     } else {
-      const catalogArticle = collection.contributors.find((item) => item.provider === 'stabi').data.templateAttributes;
-
-      valueToAdd = this.contentService.getJsonProperty(catalogArticle, selectableProperty.propertyName, EType.String);
+      valueToAdd = this.contentService.getJsonProperty(contributorData, selectableProperty.propertyName, EType.String);
 
       sortingValueToAdd = this.contentService.getJsonProperty(
-        catalogArticle,
+        contributorData,
         selectableProperty.sortingPropertyName,
         EType.String
       );
 
       if (sortingValueToAdd === this.noPropValue) {
         sortingValueToAdd = this.contentService.getJsonProperty(
-          catalogArticle,
+          contributorData,
           selectableProperty.flexiblePropertyName,
           EType.String
         );

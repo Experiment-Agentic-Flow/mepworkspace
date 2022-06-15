@@ -83,11 +83,10 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
 
   // TODO: Strange thing is More may not show up after changing view
   hoveringColumnFieldName: string;
-  readonly numberOfPaddingRows = 100;
   featureFlagData$ = this.featureFacade.featureFlagData$;
   public focusHelper = new FocusHelper();
   private unsubscribe = new Subject<void>();
-  private gridWrapper: FlexGridUpdatableWrapper;
+  gridWrapper: FlexGridUpdatableWrapper;
   menu: TwineContextMenu;
   private translationLanguageChanged: TranslationLanguageChanged;
 
@@ -619,10 +618,10 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   }*/
 
   initializeGrid() {
-    //     flexGrid.columnFooters.rows.defaultSize = 30;
     this.gridWrapper = new FlexGridUpdatableWrapper(this.flexGrid, this.viewState);
     this.viewState.initialize(this.gridWrapper);
     this.menu.setupGrid(this.gridWrapper);
+    window.addEventListener('resize', () => this.gridWrapper.resetNumberOfPaddingRows());
 
     //fix for autoSizeRows event not working while refreshing the page.
     //if we get a better solution we can change this.
@@ -1137,7 +1136,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
             event.preventDefault();
           }
 
-          if (twCol && this.isChoosable && (this.isChoosable(dc.dataItem, twCol.fieldName).hasWbsType)) {
+          if (twCol && this.isChoosable && (this.isChoosable(dc.dataItem, twCol.fieldName).canOpenChooser)) {
             if (isF2) {
               this.cellDblClicked.emit({event: undefined, rowIndex: rowIndex, columnIndex: columnIndex})
             }
@@ -1197,7 +1196,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
 
   isDataRow(row: Row) {
     if (row instanceof ViewRow) {
-        return !ViewRow.isDummyRow(row);
+        return ViewRow.isDataItemRow(row);
     }
     return row instanceof ViewGroupRow || row instanceof ViewGroupEndRow;
   }
@@ -1351,7 +1350,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     /*if  (! twCol)
       return;*/
 
-    if (twCol && this.isChoosable && (this.isChoosable(dc.dataItem, twCol.fieldName).hasWbsType)) {
+    if (twCol && this.isChoosable && (this.isChoosable(dc.dataItem, twCol.fieldName).canOpenChooser)) {
       this.cellDblClicked.emit({ event: event, rowIndex: rowIndex, columnIndex: colIndex});//this.openChooseBox(event, 'm');
     } else if (twCol && this.isAutoCompleteEditor(twCol)) {
       // this is handled by this.viewState.fieldChangeAllowed()
@@ -1381,7 +1380,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     //console.log("rowHeaderClicked " + row?.index)
     if (row instanceof ViewGroupRow) {
       row.toggleCollapsed();
-      this.resetPaddingRowOnToggleCollapse(row);
+      this.gridWrapper.resetPaddingRowOnToggleCollapse(row);
     }
 
     this.notifySelectionChanged();
@@ -1394,53 +1393,11 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   columnHeaderWasDblClicked(/*event: MouseEvent, column: ColumnInfo*/) {
-    const breakpoint = 0;
     // do nothing for now
     // TODO: someday we could invoke Edit Column Format command or Edit Column Header Test command
 
     // this is kind of ugly, need to figure out something better someday
     //this.ignoreNextCellDblClick = true;
-  }
-
-  resetPaddingRowOnToggleCollapse(row: ViewGroupRow): void {
-    const groupRows = this.flexGrid.rows.filter(x => x instanceof ViewGroupRow);
-    if (groupRows.length > 0) {
-      if (groupRows.last().dataItem.id === row.dataItem.id) {
-        const paddingRows = this.flexGrid.rows.filter(x => {
-          const isViewRow = x instanceof ViewRow;
-          if (isViewRow) {
-            const viewRowtoCheckForPadding = x as ViewRow;
-            if (ViewRow.isPaddingRow(viewRowtoCheckForPadding)) {
-              return true;
-            }
-          }
-          return false;
-        });
-
-        const originalCountOfRecords = this.flexGrid.rows.length - paddingRows.length;
-        const emptyRow = 1;
-        if (originalCountOfRecords < this.numberOfPaddingRows) {
-          if (row.isCollapsed) {
-            for (let rowIndex = originalCountOfRecords; rowIndex <= this.numberOfPaddingRows + emptyRow; rowIndex++) {
-              const row = ViewRow.createPaddingRow();
-              this.flexGrid.rows.push(row);
-            }
-          } else {
-            let noOfRowsToDelete = this.flexGrid.rows.length - (this.numberOfPaddingRows + emptyRow);
-            if (noOfRowsToDelete < 0) {
-              noOfRowsToDelete = -noOfRowsToDelete;
-            }
-            for (let rowIndex = 0; rowIndex < noOfRowsToDelete; rowIndex++) {
-              if (this.flexGrid.rows.last() instanceof ViewRow) {
-                if (ViewRow.isPaddingRow(this.flexGrid.rows.last())) {
-                  this.flexGrid.rows.pop();
-                }
-              }
-            }
-          }
-        }
-      }
-    }
   }
 
   //this is used to enable/disable estimate toolbar buttons

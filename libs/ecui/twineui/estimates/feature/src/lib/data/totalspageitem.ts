@@ -1,4 +1,4 @@
-import { ConditionInfo, FieldPath, TwineCommon } from  "@hcworkspace/ecui/utils-common";
+import { ConditionInfo, FieldPath/*, TwineCommon*/ } from  "@hcworkspace/ecui/utils-common";
 import { Estimate } from "./Estimate";
 import { EstimatingEntity } from "./TwineRec";
 import { TypeId } from "./TypeId";
@@ -174,12 +174,30 @@ export class TotalsPageItem extends TotalsPageItemBase {
 
         return TotalsPageItem.defaultTotalsPageItemObject;
     }
-    
-    defaultObjectKeys(): string[] {
+
+    static defaultObjectKeys(): string[] {
         if (TotalsPageItem.defaultTotalsPageItemObject === undefined)
             TotalsPageItem.setUpTotalsPageItemDefaults();
-        
+      
         return Object.keys(TotalsPageItem.defaultObject());
+    }
+  
+    defaultObjectKeys(): string[] {
+        return TotalsPageItem.defaultObjectKeys();
+    }
+
+    static deepCopy<T>(source: T): T {
+        return Array.isArray(source)
+        ? source.map(item => this.deepCopy(item))
+        : source instanceof Date
+        ? new Date(source.getTime())
+        : source && typeof source === 'object'
+        ? Object.getOwnPropertyNames(source).reduce((o, prop) => {
+           Object.defineProperty(o, prop, Object.getOwnPropertyDescriptor(source, prop));
+           o[prop] = this.deepCopy(source[prop]);
+           return o;
+           }, Object.create(Object.getPrototypeOf(source)))
+        : source as T;
     }
 
     public clone(copyTo?: TotalsPageItem): TotalsPageItem {
@@ -191,7 +209,7 @@ export class TotalsPageItem extends TotalsPageItemBase {
       Object.assign(copyTo, copyFrom);
 
       if (copyFrom.conditions) {
-        const conditions = TwineCommon.deepCopy(copyFrom.conditions);
+        const conditions = /*TwineCommon.*/TotalsPageItem.deepCopy(copyFrom.conditions);
         copyTo.conditions = [];
         conditions.forEach(elem => {
             const condition = new ViewConditionInfo(TypeId.EstimateItem, elem.fieldName, elem.fieldDisplayName, elem.dataType);
@@ -207,10 +225,10 @@ export class TotalsPageItem extends TotalsPageItemBase {
           copyTo.applyToMarkupsAndTotals = [...copyFrom.applyToMarkupsAndTotals];
 
       if (copyFrom.calculatedTotals)
-        copyTo.calculatedTotals = TwineCommon.deepCopy(copyFrom.calculatedTotals);
+        copyTo.calculatedTotals = /*TwineCommon.*/TotalsPageItem.deepCopy(copyFrom.calculatedTotals);
 
       if (copyFrom.calculatedTotalsByCostTypeCode)
-        copyTo.calculatedTotalsByCostTypeCode = TwineCommon.deepCopy(copyFrom.calculatedTotalsByCostTypeCode);
+        copyTo.calculatedTotalsByCostTypeCode = /*TwineCommon.*/TotalsPageItem.deepCopy(copyFrom.calculatedTotalsByCostTypeCode);
 
       return copyTo;
     }
@@ -321,6 +339,9 @@ export class TotalsPageItem extends TotalsPageItemBase {
         totalsPageItems.forEach(tpi => { 
             tpi.estimate = estimate;
             tpi.clearCalculatedTotals(costTypeCodes);
+            if(tpi.isGrandTotal) {
+               tpi.order = totalsPageItems.length;
+            }
             estimate.totalsPageItems.add(tpi); 
         });
     }
@@ -414,21 +435,21 @@ export class TotalsPageItem extends TotalsPageItemBase {
     }
 
     static getPropertyPathsFromObject(values: object): string[] {
-        const fieldNames: string[] = [];
-  
-        Object.keys(values).forEach(key => {
-          let value = values[key];
-          if (Array.isArray(value))
-            fieldNames.push(key);            
-          else {
-            if (typeof value !== "object" || value instanceof Date)
-              fieldNames.push(key);
-          }
-        });
-  
-        return fieldNames;
-      }
-  
+      const fieldNames: string[] = [];
+
+      Object.keys(values).forEach(key => {
+        let value = values[key];
+        if (Array.isArray(value))
+          fieldNames.push(key);            
+        else {
+          if (typeof value !== "object" || value instanceof Date)
+            fieldNames.push(key);
+        }
+      });
+
+      return fieldNames;
+    }
+
 
     get isNetCosts(): boolean { return this.type === TotalsPageItemType.NetCosts; };
     get isGrandTotal(): boolean { return this.type === TotalsPageItemType.GrandTotal; };

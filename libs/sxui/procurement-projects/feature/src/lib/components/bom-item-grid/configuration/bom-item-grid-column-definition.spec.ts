@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { BomItemIdGroupingTemplateComponent } from '../templates/bom-itemId-grouping-template.component';
+import { BomComponentIdGroupingTemplateComponent } from '../templates/bom-componentid-grouping-template.component';
 import { BomGridColumnDefinition } from './bom-item-grid-column-definition';
 
 describe('BomGridColumnDefinition', () => {
@@ -16,18 +16,18 @@ describe('BomGridColumnDefinition', () => {
     });
   });
 
-  describe('configure bom grid columns', () => {
+  describe('configure BOM grid columns', () => {
     const cases = [
       {
-        propertyName: 'itemId',
+        propertyName: 'componentId',
         expected: {
-          dataField: 'itemId',
-          name: 'itemId',
+          dataField: 'componentId',
+          name: 'componentId',
           visible: false,
           showInColumnChooser: false,
           customGroupCellTemplate: {
-            templateName: 'bomItemIdGroupTemplate',
-            component: BomItemIdGroupingTemplateComponent,
+            templateName: 'bomComponentIdGroupTemplate',
+            component: BomComponentIdGroupingTemplateComponent,
           },
         },
       },
@@ -47,17 +47,17 @@ describe('BomGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'itemDescription',
+        propertyName: 'description',
         expected: {
-          dataField: 'itemDescription',
-          name: 'itemDescription',
+          dataField: 'description',
+          name: 'description',
         },
       },
       {
         propertyName: 'commodity',
         expected: {
-          dataField: 'itemType',
-          name: 'itemType',
+          dataField: 'productType',
+          name: 'productType',
           allowGrouping: true,
         },
       },
