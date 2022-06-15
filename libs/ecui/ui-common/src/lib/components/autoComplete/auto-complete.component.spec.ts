@@ -130,7 +130,7 @@ describe(AutoCompleteComponent.name, () => {
     component.onKeyUp({key: ">"} as KeyboardEvent);
     fixture.detectChanges();
     // expect(component.textInput.errorCode).toBe('fieldMustBeSpecial3');
-    expect(component.textInput.errorCode).toBe('noMatchesFound' || 'fieldMustBeSpecial3');
+    expect(component.textInput.errorCode).toBe('noMatchesFound');
   })
 
   it('ngAfterViewInit', () => {

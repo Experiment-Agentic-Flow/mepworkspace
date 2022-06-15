@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
 import { Estimate, EstimateWithCustomerId } from '@hcworkspace/shared/estimates/model';
+import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
@@ -21,7 +22,9 @@ describe('EstimatesResolverService', () => {
     estimatesFacade.nextEstimate$ = NEVER;
 
     const stylesFacadeStub = MockService(StylesFacade);
+    const layersFacadeStub = MockService(LayersFacade);
     spyOnAllFunctions(stylesFacadeStub);
+    spyOnAllFunctions(layersFacadeStub);
 
     const router = MockService(Router);
     spyOnAllFunctions(router);
@@ -31,6 +34,7 @@ describe('EstimatesResolverService', () => {
         EstimatesResolverService,
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
+        { provide: LayersFacade, useFactory: () => layersFacadeStub },
         { provide: Router, useFactory: () => router },
         provideMockActions(() => actions$),
       ],
@@ -89,6 +93,12 @@ describe('EstimatesResolverService', () => {
     const stylesFacade = TestBed.inject(StylesFacade);
     subject.resolve(<any>{}, <any>{});
     expect(stylesFacade.resetActiveStyle).toHaveBeenCalled();
+  });
+
+  it('should reset the selected layer to default', () => {
+    const layersFacade = TestBed.inject(LayersFacade);
+    subject.resolve(<any>{}, <any>{});
+    expect(layersFacade.resetActiveLayer).toHaveBeenCalled();
   });
 
   it('should emit an error if there is an error loading estimates', () => {

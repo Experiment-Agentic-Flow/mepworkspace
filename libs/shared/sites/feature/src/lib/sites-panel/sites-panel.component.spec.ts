@@ -6,7 +6,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { using } from 'jasmine-test-cases';
 import { of } from 'rxjs';
 import { SitesPanelComponent } from './sites-panel.component';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 
 describe('SitesPanelComponent', () => {
   let component: SitesPanelComponent;

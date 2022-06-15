@@ -199,6 +199,19 @@ describe('TakeoffToolbarComponent', () => {
         .nativeElement as HTMLAnchorElement;
       expect(estimateTakeoffCustomItem.classList).toContain('disabled');
     });
+
+    it('should disable assemblies toolbar item if isAddTakeoffDisabled is true', () => {
+      const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+      fixture.componentInstance.showAssembliesTakeoff = true;
+      fixture.componentInstance.isAddTakeoffDisabled = true;
+      fixture.detectChanges();
+
+      const estimateTakeoffAuditTrail = fixture.debugElement.query(By.css('#assembliesTakeoff'))
+        .nativeElement as HTMLAnchorElement;
+      expect(estimateTakeoffAuditTrail.classList).toContain('disabled');
+    });
+
+
   });
 
   describe('onTakeoffToolbarItemClick', () => {
@@ -259,20 +272,20 @@ describe('TakeoffToolbarComponent', () => {
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.CustomItem);
     });
 
-    it('should emit craftAssemblyTableClicked when craft-table-assembly tab click', () => {
+    it('should emit assembliesTakeoffClicked when assemblies tab click', () => {
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
-      fixture.componentInstance.showAssemblies = true;
+      fixture.componentInstance.showAssembliesTakeoff = true;
       
       fixture.detectChanges();
-      spyOn(fixture.componentInstance.craftAssemblyTableClicked, 'emit');
+      spyOn(fixture.componentInstance.assembliesTakeoffClicked, 'emit');
       spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
 
-      const craftTableAssemblyTakeoff = fixture.debugElement.query(By.css('#craftTableAssemblyTakeoff'))
+      const assembliesTakeoff = fixture.debugElement.query(By.css('#assembliesTakeoff'))
         .nativeElement as HTMLAnchorElement;
-      craftTableAssemblyTakeoff.click();
+      assembliesTakeoff.click();
 
-      expect(fixture.componentInstance.craftAssemblyTableClicked.emit).toHaveBeenCalledWith(ToolbarOptions.CraftTableAssembly);
-      expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.CraftTableAssembly);
+      expect(fixture.componentInstance.assembliesTakeoffClicked.emit).toHaveBeenCalledWith(ToolbarOptions.Assemblies);
+      expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.Assemblies);
     });
   });
 });

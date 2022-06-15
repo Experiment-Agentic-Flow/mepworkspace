@@ -149,6 +149,7 @@ describe('ManageTotalsPageItemComponent', () => {
 
     component.totalsPageItems = items;
     component.ngOnChanges();
+    expect(items[1].order).toBe(component.totalsPageItems.length);
     
     ['markup', 'subtotal', 'spacer'].forEach(type => {
       component.createTotalsPageItem(type);
@@ -305,7 +306,7 @@ describe('ManageTotalsPageItemComponent', () => {
     component.totalsPageItemList = [netCost, item1, item2, grandTotal];
     const event: { row: TotalsPageEditItem, menuItem: string } = {row:item1,menuItem:MoreKeys.Delete}
     component.invokeCommandOnRow(event);
-    expect(component.totalsPageItemList.length).toBe(4);
+    expect(component.totalsPageItemList.length).toBe(3);
 
     component.totalsPageItemList = [netCost, item1, item2, grandTotal];
     const row: { row: TotalsPageEditItem, menuItem: string } = {row:item2,menuItem:MoreKeys.Delete};
@@ -348,7 +349,7 @@ describe('ManageTotalsPageItemComponent', () => {
 
   it('deactivate totalsPage Item ',()=> {
     component.totalsPageConfirmModal = new BsConfirmModalComponent();
-
+    item2 = new TotalsPageEditItem(new TotalsPageItem("", "1", "item1", TotalsPageItemType.Markup, MarkupCalcType.Percent));
     item2.totalsPageItem.active = true;
     item2.totalsPageItem.applyToMarkupsAndTotals = ["1"];
     component.totalsPageItemList = [netCost, item1, item2, grandTotal];

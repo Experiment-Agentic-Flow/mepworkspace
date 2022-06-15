@@ -24,7 +24,7 @@ import { WbsFacade } from './wbs.facade';
 import { WbsStateService } from '../application-services/wbs-state.service';
 import { ListNodesResponse, ListTreesResponse, NodeResponse, OrgChangesetResponseInline } from 'trimble-connect-sdk';
 import { using } from 'jasmine-test-cases';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -458,46 +458,43 @@ describe('WbsEffects', () => {
       expect(selectorSpy).toHaveBeenCalledWith(region, tier);
     });
 
-    it('should call getRegionalWbsReferenceDataByTier with the Tier.Base when featureProFixedWBS is false',() => {
-        actions$ = hot('a', { a: WbsActions.loadWbsReferenceDataSuccess([]) });
-        const wbsStateService = TestBed.inject(WbsStateService);
-        const region = 'US';
-        const industry = DiscriminatorIndustry.Electrical;
-        const tier = Tier.Base;
-        spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
-          of(<any>{ industry: industry, region: region })
-        );
-        spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(false));
-        const wbsFacade = TestBed.inject(WbsFacade);
-        const wbsReferenceDataList: WbsReferenceData[] = [
-          {
-            forestId: 'testForestId',
-            id: 'testId',
-            industry: industry,
-            region: region,
-            treeId: 'testTreeId',
-            treeName: 'testTreeName',
-            tier: tier,
-            color: 'red',
-          },
-        ];
-        const selectorSpy = spyOn(wbsFacade, 'getRegionalWbsReferenceDataByTier').and.returnValue(
-          of(wbsReferenceDataList)
-        );
-        effects = TestBed.inject(WbsEffects);
-        const expectedReferenceTreeIdNameList = wbsReferenceDataList.map<{ treeId: string; treeName: string }>(
-          (wbs) => {
-            return { treeId: wbs.treeId, treeName: wbs.treeName };
-          }
-        );
-        expect(effects.loadReferenceDataSuccess$).toBeObservable(
-          hot('a', {
-            a: WbsActions.checkForCustomerWbsForest({ referenceTreeIdNameList: expectedReferenceTreeIdNameList }),
-          })
-        );
-        expect(selectorSpy).toHaveBeenCalledWith(region, tier);
-      }
-    );
+    it('should call getRegionalWbsReferenceDataByTier with the Tier.Base when featureProFixedWBS is false', () => {
+      actions$ = hot('a', { a: WbsActions.loadWbsReferenceDataSuccess([]) });
+      const wbsStateService = TestBed.inject(WbsStateService);
+      const region = 'US';
+      const industry = DiscriminatorIndustry.Electrical;
+      const tier = Tier.Base;
+      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
+        of(<any>{ industry: industry, region: region })
+      );
+      spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(false));
+      const wbsFacade = TestBed.inject(WbsFacade);
+      const wbsReferenceDataList: WbsReferenceData[] = [
+        {
+          forestId: 'testForestId',
+          id: 'testId',
+          industry: industry,
+          region: region,
+          treeId: 'testTreeId',
+          treeName: 'testTreeName',
+          tier: tier,
+          color: 'red',
+        },
+      ];
+      const selectorSpy = spyOn(wbsFacade, 'getRegionalWbsReferenceDataByTier').and.returnValue(
+        of(wbsReferenceDataList)
+      );
+      effects = TestBed.inject(WbsEffects);
+      const expectedReferenceTreeIdNameList = wbsReferenceDataList.map<{ treeId: string; treeName: string }>((wbs) => {
+        return { treeId: wbs.treeId, treeName: wbs.treeName };
+      });
+      expect(effects.loadReferenceDataSuccess$).toBeObservable(
+        hot('a', {
+          a: WbsActions.checkForCustomerWbsForest({ referenceTreeIdNameList: expectedReferenceTreeIdNameList }),
+        })
+      );
+      expect(selectorSpy).toHaveBeenCalledWith(region, tier);
+    });
   });
 
   describe('loadNodes$', () => {
@@ -1557,7 +1554,7 @@ describe('WbsEffects', () => {
       const logsFacade = TestBed.inject(LogsFacade);
       const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
 
-      actions$ = hot('a|', { a : WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: lineItem }) });
+      actions$ = hot('a|', { a: WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: lineItem }) });
 
       const effects = TestBed.inject(WbsEffects);
 

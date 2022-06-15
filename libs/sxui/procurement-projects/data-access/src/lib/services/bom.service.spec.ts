@@ -1,6 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { BomConfig } from '../config/bomConfig';
 import { BomService } from './bom.service';

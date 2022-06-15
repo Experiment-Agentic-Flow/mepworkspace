@@ -430,4 +430,12 @@ describe('Layers Reducer', () => {
     });
   });
 
+  it('should set the activeLayerId on resetActiveLayer', () => {
+    const action = LayersActions.resetActiveLayer();
+    const result: LayersState = reducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.activeLayerId).toEqual('default');
+  });
+
 });

@@ -11,7 +11,7 @@ describe('RepositoryById', () => {
   let repositoryById: RepositoryById<{ id: string; name: string; quantity: number }>;
 
   beforeEach(() => {
-    repositoryById = new RepositoryById<{ id: string; name: string; quantity: number }>(undefined, undefined);
+    repositoryById = new RepositoryById<{ id: string; name: string; quantity: number }>(() => {}, () => {});
 
     recs = [];
     recs.push({ id: '1', name: 'hello5', quantity: 10 });
@@ -24,26 +24,7 @@ describe('RepositoryById', () => {
   });
 
   it('should be created', () => {
-    const repositoryById = new RepositoryById(undefined, undefined);
     expect(repositoryById).toBeTruthy();
-  });
-
-  it('should get repository By Code', () => {
-    const repositoryByCode = new RepositoryByCode();
-    expect(repositoryByCode).toBeTruthy();
-
-    const rec = { code: 'hello', value: 30 };
-    repositoryByCode.add(rec);
-    expect(repositoryByCode.length).toBe(1);
-    const found = repositoryByCode.getByCode('hello');
-    expect(found).toBeTruthy();
-    repositoryByCode.removeByCode('hello');
-    expect(repositoryByCode.length).toBe(0);
-
-    repositoryById.forEach(() => {});
-    repositoryById.firstOrDefault(() => true);
-
-    expect(repositoryById.getAll().length).toEqual(5);
   });
 
   it('should get by id', () => {
@@ -54,22 +35,24 @@ describe('RepositoryById', () => {
   });
 
   it('should add and update and remove records', () => {
+    repositoryById.getAll();
+
     const lengthBefore = repositoryById.length;
     const rec = { id: '6', name: 'hello1', quantity: 30 };
     const rec2 = { id: undefined, name: 'hello2', quantity: 30 };
-    repositoryById.add(rec);
+    repositoryById.addByKey(rec, rec.id);
     expect(repositoryById.length).toEqual(lengthBefore + 1);
 
     repositoryById.addByKey(rec2, undefined);
     expect(repositoryById.length).toEqual(lengthBefore + 1);
 
     // update
-    repositoryById.add(rec);
+    repositoryById.addByKey(rec, rec.id);
     expect(repositoryById.length).toEqual(lengthBefore + 1);
 
     repositoryById.getAll();
 
-    repositoryById.removeById('6');
+    repositoryById.removeById(rec.id);
     expect(repositoryById.length).toEqual(lengthBefore);
 
     // replace
@@ -91,18 +74,22 @@ describe('RepositoryById', () => {
   });
 
   it('should clear repository', () => {
+    repositoryById.filter(() => true);
+    repositoryById.getAll();
     repositoryById.clear();
 
     expect(repositoryById.length).toEqual(0);
+    expect(repositoryById.firstOrDefault(rec => rec.id === '1')).toBeUndefined();
+    repositoryById.forEach(() => {});
+
+    repositoryById.load([{ id: '1', name: 'hello5', quantity: 10 }]);
   });
 
   it('should get firstOrDefault from repository', () => {
     let found = repositoryById.firstOrDefault(rec => rec.id === '1');
-
     expect(found).toBeTruthy();
 
     found = repositoryById.firstOrDefault(rec => rec.id === '99');
-
     expect(found).toBeFalsy();
   });
 
@@ -112,5 +99,23 @@ describe('RepositoryById', () => {
 
     text = new TextInputRules(1, 5);
     expect(text).toBeDefined();
+  });
+
+  it('should get repository By Code', () => {
+    const repositoryByCode = new RepositoryByCode();
+    expect(repositoryByCode).toBeTruthy();
+
+    const rec = { code: 'hello', value: 30 };
+    repositoryByCode.add(rec);
+    expect(repositoryByCode.length).toBe(1);
+    const found = repositoryByCode.getByCode('hello');
+    expect(found).toBeTruthy();
+    repositoryByCode.removeByCode('hello');
+    expect(repositoryByCode.length).toBe(0);
+
+    repositoryById.forEach(() => {});
+    repositoryById.firstOrDefault(() => true);
+
+    expect(repositoryById.getAll().length).toEqual(5);
   });
 });

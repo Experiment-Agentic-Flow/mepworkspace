@@ -1,9 +1,9 @@
-import { HcuiSharedUiModule } from './hcui-shared-ui.module';
+import { HcuiSharedLegacyUiModule } from './hcui-shared-ui.module';
 import { scopeLoader } from './transloco.scope';
 
 describe('Content search transloco scope', () => {
   beforeEach(() => {
-    HcuiSharedUiModule.overrideTranslations({});
+    HcuiSharedLegacyUiModule.overrideTranslations({});
   });
 
   describe('Each Language Translation strings for length-count-assembly component', () => {
@@ -76,7 +76,7 @@ describe('Content search transloco scope', () => {
 
   describe('Translation Override', () => {
     it('Should override value when US translation called', async () => {
-      HcuiSharedUiModule.overrideTranslations({
+      HcuiSharedLegacyUiModule.overrideTranslations({
         'en-US': {
           lengthCountAssembly: {
             lengthPlaceholder: 'Length placeholder',
@@ -89,7 +89,7 @@ describe('Content search transloco scope', () => {
     });
 
     it('Should not override value when UK translation called', async () => {
-      HcuiSharedUiModule.overrideTranslations({
+      HcuiSharedLegacyUiModule.overrideTranslations({
         'en-US': {
           lengthCountAssembly: {
             lengthPlaceholder: 'Length placeholder',

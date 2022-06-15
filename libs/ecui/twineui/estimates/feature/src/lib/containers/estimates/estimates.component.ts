@@ -555,6 +555,12 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   removeEstimate() {
     const estimate = this.estimates.mustFind(est => est.id === this.idRemoving);
     this.estimatesFacade.deleteEstimate(estimate.id);
+    // Do this first
+    this.wbsService.deleteIntersectsByEstimate(this.idRemoving).subscribe(
+      () => {},
+      error => console.log("Error deleting intersects for estimate", error)
+    );
+    // so that deleting estimate's WBSes doesn't have to delete their intersects
     this.allEstimateWbsTypes.forEach(wbsType => {
       if (wbsType) {
         this.systemWbsesFacade.deleteWbsType(wbsType.id);
@@ -569,7 +575,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
     const patch = new JsonPatch();
     patch.replace('isDeleted', false);
-
+    // Do this first
     this.allEstimateWbsTypes.forEach(wbsType => {
       if (wbsType) {
         if (wbsType.clientId === data.id) {
@@ -577,6 +583,11 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         }
       }
     });
+    // then restore estimate's intersects
+    this.wbsService.restoreIntersectsByEstimate(estimate.id).subscribe(
+      () => {/* TODO: Use restored if needed */},
+      error => console.log("Error restoring intersects for estimate", error)
+    );
   }
 
   setBreadcrumbs() {
@@ -647,6 +658,9 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       const payload = MEPEstimateCustomPayload.fromString(this.duplicatingEstimate.sourceEstimate.customPayload);
       size = payload.projectSize;
       unit = payload.projectUnit;
+      // TODO: Duplicate attributeWbsTypeIds and alternateWbsTypeIds
+      // For attribute, if it's from system WBS, then just duplicate id; otherwise, use id of duplicated est WBS
+      // For alternate, same (sys or est) + duplicating intersects
     }
 
     const createDto = new CreateMEPEstimateDto(this.userName, this.duplicatingEstimate.name, size, unit, projectId);
