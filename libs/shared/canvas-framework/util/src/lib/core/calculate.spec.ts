@@ -138,6 +138,67 @@ describe('Calculate', () => {
     it('should return default scale multiplier for default scale', function () {
       expect(Calculate.getScaleMultiplier(Config.DRAWINGSCALE)).toEqual(1);
     });
+
+    it('should return scale multiplier for metric screenUoM scale', function () {
+      const scale = {
+        drawingLength: 1,
+        screenLength: 1,
+        drawingUoM: {
+          abbreviation: 'Ft',
+          id: 'id',
+          isMetric: false,
+          name: 'Feet',
+        },
+        screenUoM: {
+          abbreviation: 'cm',
+          id: 'test',
+          isMetric: true,
+          name: 'Centimeters',
+        },
+      };
+
+      const result = Calculate.getScaleMultiplier(scale);
+      expect(result).toEqual(0.026458333333333334);
+    });
+
+    it('should return scale multiplier for metric drawingUoM scale', function () {
+      const scale = {
+        drawingLength: 1,
+        screenLength: 5,
+        drawingUoM: {
+          abbreviation: 'm',
+          id: 'id',
+          isMetric: true,
+          name: '"Meters"',
+        },
+        screenUoM: {
+          abbreviation: 'cm',
+          id: 'test',
+          isMetric: true,
+          name: 'Centimeters',
+        },
+      };
+
+      const result = Calculate.getScaleMultiplier(scale);
+      expect(result).toEqual(0.005291666666666667);
+    });
+
+    it('should return scale multiplier for non metric screenUoM scale', function () {
+      const scale = {
+        drawingLength: 1,
+        screenLength: 2,
+        drawingUoM: {
+          abbreviation: 'Ft',
+          id: 'id',
+          isMetric: false,
+          name: 'Feet',
+        },
+        screenUoM: { abbreviation: 'In', id: 'id1', isMetric: false, name: 'Inches' },
+      };
+
+      const result = Calculate.getScaleMultiplier(scale);
+      expect(result).toEqual(0.005208333333333333);
+    });
   });
 
   describe('is90DegreesRotation', () => {
