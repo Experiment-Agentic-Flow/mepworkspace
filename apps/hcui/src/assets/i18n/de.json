@@ -1006,6 +1006,10 @@
         "editItemTooltip": "Von Trimble zur Verfügung gestellte Listen können nicht bearbeitet werden",
         "deleteItemTooltip": "Von Trimble zur Verfügung gestellte Listen können nicht gelöscht werden",
         "disabledButton": "Von Trimble zur Verfügung gestellte Listen können nicht aktualisiert werden"
+      },
+      "languages": {
+        "languageGermanSwitzerland": "Deutsch (Schweiz)",
+        "languageFrenchSwitzerland": "Französisch (Schweiz)"
       }
     },
     "deleteFolderDialog": {
