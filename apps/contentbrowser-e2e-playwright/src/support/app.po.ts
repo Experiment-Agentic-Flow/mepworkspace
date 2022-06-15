@@ -39,56 +39,59 @@ export class AppPage {
     return url;
   }
 
-  getBreadcrumbs() {
-    return this.page.locator('.navigation-breadcrumbs .breadcrumb');
+  private async waitForLocator(className: string) {
+    await this.page.waitForSelector(className);
+    return this.page.locator(className);
   }
 
-  getGridSelectionButtons() {
-    return this.page.locator('.grid-selection-container .selection-button');
+  async getBreadcrumbs() {
+    return await this.waitForLocator('.navigation-breadcrumbs .breadcrumb');
   }
 
-  getAllCategories() {
-    return this.page.locator('.categories-area .category-filter');
+  async getGridSelectionButtons() {
+    return await this.waitForLocator('.grid-selection-container .selection-button');
   }
 
-  getCategoryChildren() {
-    return this.page.locator('.dx-scrollview-content .category-child');
+  async getAllCategories() {
+    return await this.waitForLocator('.categories-area .category-filter');
   }
 
-  getAllFilters() {
-    return this.page.locator('.filters-container .dx-field');
+  async getAllButtons() {
+    return await this.waitForLocator('.container-selector-buttons .dx-widget');
   }
 
-  getAllButtons() {
-    return this.page.locator('.container-selector-buttons .dx-widget');
+  async getPlaceButton() {
+    return await this.waitForLocator('.container-selector-buttons .ok_button');
   }
 
-  getPlaceButton() {
-    return this.page.locator('.container-selector-buttons .ok_button');
+  async getCloseButton() {
+    return await this.waitForLocator('.container-selector-buttons .cancel_button');
   }
 
-  getCloseButton() {
-    return this.page.locator('.container-selector-buttons .cancel_button');
+  async getDetailsList() {
+    return await this.waitForLocator('.grouped-properties .property-row-container');
   }
 
-  getEntityList() {
-    return this.page.locator('.dx-datagrid-table .dx-template-wrapper');
+  async getErrorMessage() {
+    return await this.waitForLocator('.alert-container .span-message');
   }
 
-  getDetailsList() {
-    return this.page.locator('.grouped-properties .property-row-container');
+  async getCategoryChildren() {
+    return await this.waitForLocator('.dx-scrollview-content .category-child');
   }
 
-  getErrorMessage() {
-    return this.page.locator('.alert-container .span-message');
+  async getAllFilters() {
+    return await this.waitForLocator('.filters-container .dx-field');
+  }
+
+  async getEntityList() {
+    return await this.waitForLocator('.dx-datagrid-table .dx-template-wrapper');
   }
 
   async navigateByButtonsText(buttonsTexts: string[]) {
     for (const buttonText of buttonsTexts) {
       await this.page.locator('button', { hasText: buttonText }).click();
     }
-
-    await this.delay(4000);
   }
 
   async clickEnityListEntry(index: number) {
