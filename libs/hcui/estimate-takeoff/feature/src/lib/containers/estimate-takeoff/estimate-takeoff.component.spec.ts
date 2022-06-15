@@ -112,12 +112,18 @@ describe('EstimateTakeoffComponent', () => {
         spyOnProperty(router, 'url').and.returnValue(`/${toolbarOption}`);
 
         const fixture = TestBed.createComponent(EstimateTakeoffComponent);
+        const component = fixture.componentInstance;
+
+        const spyDoCheck = spyOn(component, 'ngDoCheck').and.callThrough();
+        component.ngDoCheck();
+
         fixture.detectChanges();
 
         const takeoffToolbar = fixture.debugElement
           .query(By.directive(TakeoffToolbarComponent))
           .injector.get(TakeoffToolbarComponent);
         expect(takeoffToolbar.activeToolbarItem).toEqual(toolbarOption);
+        expect(spyDoCheck).toHaveBeenCalled();
       });
     });
   });
