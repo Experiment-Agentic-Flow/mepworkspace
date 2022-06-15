@@ -51,4 +51,9 @@ export class AssemblyLibrarySearchService {
       ]
     });
   }
+
+  searchLengthCountAssembly(assemblyId): Observable<LengthCountAssemblyDetail> {
+    const url = `${this.config.assemblyLibraryAssembliesURI}/assemblies/${assemblyId}?api-version=3`;
+    return this.httpClient.get<LengthCountAssemblyDetail>(url);
+  }
 }
