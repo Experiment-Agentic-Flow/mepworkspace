@@ -1,15 +1,11 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { AssembliesActions } from '@hcworkspace/shared/assemblies/data-access';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
-import { GetSession, MepAuthenticateActionTypes, MepAuthenticateFacade, SetToken, TokenParserService, TokenRefreshSuccess } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { GetSession, MepAuthenticateActionTypes, SetToken, TokenRefreshSuccess } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
-import { getBrowserCultureLang } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 
@@ -18,7 +14,7 @@ export class LoginOrchestrationEffects {
   constructor(
     private actions$: Actions,
     private router: Router,
-    private customerFacade: CustomerFacade, private authenticateFacade: MepAuthenticateFacade, private tokenParserService: TokenParserService, private appSettingsFacade: ApplicationSettingsFacade, private aptrinsicService: AptrinsicService
+    private customerFacade: CustomerFacade
   ) { }
 
   sameCustomerSelection$ = createEffect(
