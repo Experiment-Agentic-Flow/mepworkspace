@@ -22,8 +22,8 @@ import { SystemselectorComponent } from './components/systemselector/systemselec
 import { SystemUpdateComponent } from './components/system-update/system-update.component';
 import { PicklisteditComponent } from './components/picklistedit/picklistsedit.component';
 import { PicklisteditjobitemComponent } from './components/picklisteditjobitem/picklisteditjobitem.component';
-import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoModule } from '@ngneat/transloco';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -47,10 +47,10 @@ export const picklistRoutes: Route[] = [
     DxFormModule,
     DxDataGridModule,
     DxCheckBoxModule,
-    UtilsCommonModule,
+    SharedLegacyUtilsCommonModule,
     NgSelectModule,
     FormsModule,
-    HcuiSharedUiModule,
+    HcuiSharedLegacyUiModule,
     TranslocoModule,
     DragDropModule,
     SharedUserInterfaceMepGridModule,
@@ -62,7 +62,7 @@ export const picklistRoutes: Route[] = [
     SystemselectorComponent,
     SystemUpdateComponent,
     PicklisteditComponent,
-    PicklisteditjobitemComponent
+    PicklisteditjobitemComponent,
   ],
   exports: [],
 })

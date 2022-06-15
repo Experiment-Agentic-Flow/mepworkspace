@@ -15,7 +15,7 @@ import {
   ApplicationSettingsFacade,
 } from '@hcworkspace/shared/application-settings/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
 import { RegionSelectionComponent } from './region-selection.component';
 import { StateService } from '../application-services/state.service';

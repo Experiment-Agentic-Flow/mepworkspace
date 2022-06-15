@@ -4,7 +4,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { Subject, Subscription } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
-import { FilterChangeTypes, updateConditionTexts, FilterItem } from 'libs/ecui/ui-common/src/lib/components/filters/filter-conditions/filter-source';
+import { FilterChangeTypes, FilterChangeEvent, updateConditionTexts, FilterItem } from 'libs/ecui/ui-common/src/lib/components/filters/filter-conditions/filter-source';
 import { ViewConditionInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
 import { EstimateItemNotifier } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-rec-manager';
 import { FilterModel } from './filter-model';
@@ -62,8 +62,8 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
 
   @Output() conditionsUpdated = new EventEmitter<ViewConditionInfo[]>();
   @Output() editingInfoAdded = new EventEmitter<FilterModel>();
-  @Output() editingInfoUpdated = new EventEmitter<FilterModel>();
-  @Output() filterChanged = new EventEmitter<{fieldName: string, changeType: FilterChangeTypes, changedByUser?: boolean}>();
+  @Output() editingInfoUpdated = new EventEmitter<[ViewConditionInfo, boolean]>();
+  @Output() filterChanged = new EventEmitter<{fcEvent: FilterChangeEvent, changedByUser: boolean}>();
   @Output() filterRemoved = new EventEmitter<FilterModel>();
 
   private conditions: ViewConditionInfo[];
@@ -132,7 +132,7 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
 
   addNewRow() {
     if (!this.hasNewRow) {
-      // Default to None so that new row will be visible
+      // Default to EqualTo so that new row will be visible for MEPTW-3675
       const condition = new ViewConditionInfo(this.recTypeId, undefined, undefined, DataType.String, ConditionCriteria.EqualTo, "");
       const filter = FilterModel.fromInfo(condition);
       this.filters = [...this.filters, filter];
@@ -317,8 +317,10 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
           vci.setOfValues.push(value.value);
           filter.filterSource.filterByValueChecked[value.key] = { checked: true, filterValue: value };
         });
-        // And fire event to filter
-        this.filterChanged.emit({fieldName: vci.fieldName, changeType: FilterChangeTypes.ItemChecked, changedByUser: false});
+        // And fire event to filter if None
+        if (filter.condition.criteria === ConditionCriteria.None) {
+          this.filterChanged.emit({fcEvent: new FilterChangeEvent(vci.fieldName, FilterChangeTypes.ItemChecked), changedByUser: false});
+        }
       }
       else {
         values.forEach(value => {
@@ -349,8 +351,8 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
     });
   }
 
-  onFilterChanged(filter: FilterModel, type: FilterChangeTypes) {
+  onFilterChanged(filter: FilterModel, event: FilterChangeEvent) {
     filter.updateCondition();
-    this.filterChanged.emit({fieldName: filter.condition.fieldName, changeType: type, changedByUser: true});
+    this.filterChanged.emit({fcEvent: event, changedByUser: true});
   }
 }

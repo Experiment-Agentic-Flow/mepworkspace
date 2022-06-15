@@ -3,8 +3,8 @@ import { CIRCLE_STYLES } from '@hcworkspace/data-models/estimate-models';
 import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import {  CanvasRenderer  } from './canvas-renderer';
-import { PointStyleRenderer } from './point-style-renderer';
+import { CanvasRenderer } from './canvas-renderer';
+import { PointStyleRenderer, libs } from './point-style-renderer';
 import { SymbolPointRenderer } from './symbol-point.renderer';
 
 describe('Point Style Renderer', () => {
@@ -23,11 +23,13 @@ describe('Point Style Renderer', () => {
     renderTransparentCircle(){},
     renderTransparentSquare(){},
     renderTransparentTriangle(){},
+    toSVG(){},
   };
 
   const symbolPointRendererStub = {
     setCanvasContext(){},
-    render(){}
+    render(){},
+    toSVG(){},
   };
   const symbolPointsFacadeStub = {
     allSymbolPoints$: of(),
@@ -51,6 +53,7 @@ describe('Point Style Renderer', () => {
 
 
   beforeEach(() => {
+    spyOnAllFunctions(libs);
 
     TestBed.configureTestingModule({
       providers: [
@@ -61,8 +64,6 @@ describe('Point Style Renderer', () => {
         { provide: Store, useFactory: () => ({ select() {} }) },
       ]
     });
-
-
   });
 
   it('should be created', () => {
@@ -197,6 +198,175 @@ describe('Point Style Renderer', () => {
 
       pointStyleRenderer.render(mockCanvas, mockStyle);
       expect(canvasRenderer.renderCircle).toHaveBeenCalledWith(mockStyle.size / 2, mockStyle.fill, mockStyle.stroke);
+    });
+  });
+
+  describe('toSVG', () => {
+    it('should call symbolPointRender toSVG of circle style is symbol point', () =>{
+      const mockRenderStyle =  <any>{
+        circleStyle: CIRCLE_STYLES.symbolPoint,
+        symbolPointId: 'symbolPointId-1',
+        size: '',
+        fill: '',
+        stroke: {color: ''},
+        left: 0,
+        top: 0
+      };
+      const symbolPointRenderer = TestBed.inject(SymbolPointRenderer);
+      const pointStyleRenderer = TestBed.inject(PointStyleRenderer);
+      spyOn(symbolPointRenderer, 'toSVG');
+
+      pointStyleRenderer.toSVG(mockRenderStyle);
+
+      expect(symbolPointRenderer.toSVG).toHaveBeenCalledWith(mockRenderStyle.symbolPointId, '', '', '', 0, 0);
+    })
+
+  });
+
+
+  describe('toSVG', () => {
+    const mockSVGString = 'fake-serialized-svg';
+    let canvasRenderer: CanvasRenderer;
+    let pointStyleRenderer: PointStyleRenderer;
+    const validRadius = 10;
+    const validStroke = {width: 2, color: 'rgba(15, 214, 35, 1)'};
+
+
+    beforeEach(() => {
+      (libs.Canvas2SVG as any as jasmine.Spy).and.callFake(function (width, height) {
+        const mockCtx = {...ctx, getSerializedSvg: jasmine.createSpy().and.returnValue(mockSVGString)} as any;
+        Object.assign(mockCtx, width, height)
+        return mockCtx;
+      });
+
+      canvasRenderer = TestBed.inject(CanvasRenderer);
+      pointStyleRenderer = TestBed.inject(PointStyleRenderer);
+    });
+
+    it('circleOutline - should render on fake ctx and return a serialized SVG string', () =>{
+      spyOn(canvasRenderer, 'renderTransparentCircle');
+      spyOn(canvasRenderer, 'renderCircleOutline');
+      const mockRenderStyle = <any> {
+        circleStyle: CIRCLE_STYLES.circleOutline,
+        size:  validRadius*2,
+        fill: '',
+        stroke:validStroke,
+        left: 10,
+        top: 10
+      };
+      const result = pointStyleRenderer.toSVG(mockRenderStyle);
+      expect(canvasRenderer.renderTransparentCircle).toHaveBeenCalled();
+      expect(canvasRenderer.renderCircleOutline).toHaveBeenCalled();
+      expect(result).toEqual(mockSVGString);
+    });
+
+    it('cross - should render on fake ctx and return a serialized SVG string', () =>{
+      spyOn(canvasRenderer, 'renderCross');
+      const mockRenderStyle = <any> {
+        circleStyle: CIRCLE_STYLES.cross,
+        size:  validRadius*2,
+        fill: '',
+        stroke:validStroke,
+        left: 10,
+        top: 10
+      };
+      const result = pointStyleRenderer.toSVG(mockRenderStyle);
+      expect(canvasRenderer.renderCross).toHaveBeenCalled();
+      expect(result).toEqual(mockSVGString);
+    });
+
+    it('crossDiagonal - should render on fake ctx and return a serialized SVG string', () =>{
+      spyOn(canvasRenderer, 'renderCrossDiagonal');
+      const mockRenderStyle = <any> {
+        circleStyle: CIRCLE_STYLES.crossDiagonal,
+        size:  validRadius*2,
+        fill: '',
+        stroke:validStroke,
+        left: 10,
+        top: 10
+      };
+      const result = pointStyleRenderer.toSVG(mockRenderStyle);
+      expect(canvasRenderer.renderCrossDiagonal).toHaveBeenCalled();
+      expect(result).toEqual(mockSVGString);
+    });
+
+    it('square - should render on fake ctx and return a serialized SVG string', () =>{
+      spyOn(canvasRenderer, 'renderSquare');
+      const mockRenderStyle = <any> {
+        circleStyle: CIRCLE_STYLES.square,
+        size:  validRadius*2,
+        fill: '',
+        stroke:validStroke,
+        left: 10,
+        top: 10
+      };
+      const result = pointStyleRenderer.toSVG(mockRenderStyle);
+      expect(canvasRenderer.renderSquare).toHaveBeenCalled();
+      expect(result).toEqual(mockSVGString);
+    });
+
+    it('squareOutline - should render on fake ctx and return a serialized SVG string', () =>{
+      spyOn(canvasRenderer, 'renderTransparentSquare');
+      spyOn(canvasRenderer, 'renderSquareOutline');
+      const mockRenderStyle = <any> {
+        circleStyle: CIRCLE_STYLES.squareOutline,
+        size:  validRadius*2,
+        fill: '',
+        stroke:validStroke,
+        left: 10,
+        top: 10
+      };
+      const result = pointStyleRenderer.toSVG(mockRenderStyle);
+      expect(canvasRenderer.renderTransparentSquare).toHaveBeenCalled();
+      expect(canvasRenderer.renderSquareOutline).toHaveBeenCalled();
+      expect(result).toEqual(mockSVGString);
+    });
+
+    it('triangle - should render on fake ctx and return a serialized SVG string', () =>{
+      spyOn(canvasRenderer, 'renderTriangle');
+      const mockRenderStyle = <any> {
+        circleStyle: CIRCLE_STYLES.triangle,
+        size:  validRadius*2,
+        fill: '',
+        stroke:validStroke,
+        left: 10,
+        top: 10
+      };
+      const result = pointStyleRenderer.toSVG(mockRenderStyle);
+      expect(canvasRenderer.renderTriangle).toHaveBeenCalled();
+      expect(result).toEqual(mockSVGString);
+    });
+
+    it('triangleOutline - should render on fake ctx and return a serialized SVG string', () =>{
+      spyOn(canvasRenderer, 'renderTransparentTriangle');
+      spyOn(canvasRenderer, 'renderTriangleOutline');
+      const mockRenderStyle = <any> {
+        circleStyle: CIRCLE_STYLES.triangleOutline,
+        size:  validRadius*2,
+        fill: '',
+        stroke:validStroke,
+        left: 10,
+        top: 10
+      };
+      const result = pointStyleRenderer.toSVG(mockRenderStyle);
+      expect(canvasRenderer.renderTransparentTriangle).toHaveBeenCalled();
+      expect(canvasRenderer.renderTriangleOutline).toHaveBeenCalled();
+      expect(result).toEqual(mockSVGString);
+    });
+
+    it('circle - should render on fake ctx and return a serialized SVG string', () =>{
+      spyOn(canvasRenderer, 'renderCircle');
+      const mockRenderStyle = <any> {
+        circleStyle: CIRCLE_STYLES.circle,
+        size:  validRadius*2,
+        fill: '',
+        stroke:validStroke,
+        left: 10,
+        top: 10
+      };
+      const result = pointStyleRenderer.toSVG(mockRenderStyle);
+      expect(canvasRenderer.renderCircle).toHaveBeenCalled();
+      expect(result).toEqual(mockSVGString);
     });
   });
 });

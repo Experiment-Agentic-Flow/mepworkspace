@@ -1,0 +1,29 @@
+{
+  "projectType": "library",
+  "root": "libs/hcui/legacy/content-data",
+  "sourceRoot": "libs/hcui/legacy/content-data/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/hcui/legacy/content-data/**/*.ts", "libs/hcui/legacy/content-data/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/legacy/content-data/src/test.ts",
+        "tsConfig": "libs/hcui/legacy/content-data/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/legacy/content-data/karma.conf.js"
+      },
+      "outputs": ["testreports/content-data"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": ["scope:legacy"]
+}
