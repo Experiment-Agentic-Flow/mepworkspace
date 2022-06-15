@@ -1,7 +1,7 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { Observable } from 'rxjs';
-import { TakeoffFacade } from '@hcworkspace/hcui-legacy-takeoff-data-access';
+import { TakeoffFacade } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 
 @Component({
   selector: 'mep-ticksheet-totals',

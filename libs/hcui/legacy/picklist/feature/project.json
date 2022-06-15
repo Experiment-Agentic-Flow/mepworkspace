@@ -1,0 +1,29 @@
+{
+  "projectType": "library",
+  "root": "libs/hcui/legacy/picklist/feature",
+  "sourceRoot": "libs/hcui/legacy/picklist/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/hcui/legacy/picklist/feature/**/*.ts", "libs/hcui/legacy/picklist/feature/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/legacy/picklist/feature/src/test.ts",
+        "tsConfig": "libs/hcui/legacy/picklist/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/legacy/picklist/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/hcui-legacy-picklist-feature"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:feature"]
+}

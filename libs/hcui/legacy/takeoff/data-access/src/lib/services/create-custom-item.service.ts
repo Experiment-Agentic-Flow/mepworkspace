@@ -1,7 +1,7 @@
 import { map, filter } from 'rxjs/operators';
 import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { Injectable } from '@angular/core';
-import { PicklistsFacade, CreateJobItemModel } from '@hcworkspace/hcui/picklist/data-access';
+import { PicklistsFacade, CreateJobItemModel } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/my-content/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';

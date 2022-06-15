@@ -7,14 +7,14 @@ import cloneDeep from 'lodash/cloneDeep';
 import { watch } from 'rxjs-watcher';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { combineLatest, Observable } from 'rxjs';
-import { StateService, TakeoffFacade } from '@hcworkspace/hcui-legacy-takeoff-data-access';
+import { StateService, TakeoffFacade } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import {
   AuditTrailRecord,
   TakeoffViewModel,
   CanvasObject,
   CanvasCommandRequest,
 } from '@hcworkspace/data-models/estimate-models';
-import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
+import { PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { InstructionsService } from '../../services/instructions.service';

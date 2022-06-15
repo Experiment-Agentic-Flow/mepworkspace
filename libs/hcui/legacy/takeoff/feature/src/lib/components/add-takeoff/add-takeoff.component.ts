@@ -16,9 +16,9 @@ import { NgSelectConfig } from '@ng-select/ng-select';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile, map, take } from 'rxjs/operators';
 import { Observable, combineLatest } from 'rxjs';
-import { FlatSystemsView, TakeoffPartView } from '@hcworkspace/hcui/picklist/data-access';
-import { StateService } from '@hcworkspace/hcui-legacy-takeoff-data-access';
-import { TakeoffFacade } from '@hcworkspace/hcui-legacy-takeoff-data-access';
+import { FlatSystemsView, TakeoffPartView } from '@hcworkspace/hcui/legacy/picklist/data-access';
+import { StateService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
+import { TakeoffFacade } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 @Component({

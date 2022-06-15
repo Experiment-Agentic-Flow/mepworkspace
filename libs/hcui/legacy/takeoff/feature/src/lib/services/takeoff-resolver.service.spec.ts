@@ -4,8 +4,8 @@ import { TakeoffResolverService } from './takeoff-resolver.service';
 import { of } from 'rxjs';
 import { ActivatedRouteSnapshot } from '@angular/router';
 
-import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
-import { StateService } from '@hcworkspace/hcui-legacy-takeoff-data-access';
+import { PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
+import { StateService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 
 describe('TakeoffResolverService', () => {
   let service: TakeoffResolverService;

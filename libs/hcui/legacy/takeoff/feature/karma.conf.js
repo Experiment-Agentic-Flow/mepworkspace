@@ -10,12 +10,12 @@ module.exports = function (config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../../testreports/takeoff',
-      outputFile: 'takeoff.xml',
+      outputDir: '../../../../../testreports/hcui-legacy-takeoff-feature',
+      outputFile: 'hcui-legacy-takeoff-feature.xml',
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../../testreports/takeoff/coverage'),
+      dir: join(__dirname, '../../../../../testreports/hcui-legacy-takeoff-feature/coverage'),
       thresholds: {
         emitWarning: false,
         global: {

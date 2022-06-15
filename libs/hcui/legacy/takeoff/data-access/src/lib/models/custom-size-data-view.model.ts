@@ -1,4 +1,4 @@
-import { CustomSizeData } from '@hcworkspace/hcui/picklist/data-access';
+import { CustomSizeData } from '@hcworkspace/hcui/legacy/picklist/data-access';
 
 export class CustomSizeDataViewModel implements CustomSizeData {
   constructor() {

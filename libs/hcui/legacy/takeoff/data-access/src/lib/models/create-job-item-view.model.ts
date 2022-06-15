@@ -1,4 +1,4 @@
-import { CreateJobItemModel } from '@hcworkspace/hcui/picklist/data-access';
+import { CreateJobItemModel } from '@hcworkspace/hcui/legacy/picklist/data-access';
 
 export class CreateJobItemViewModel implements CreateJobItemModel {
   constructor() {
