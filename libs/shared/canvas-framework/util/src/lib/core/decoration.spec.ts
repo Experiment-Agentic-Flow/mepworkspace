@@ -454,7 +454,7 @@ describe('Decoration', () => {
       const results = <any> Decoration.drawLink( { position: 'left', multiDrawingLink: <any>{}});
       const expected = <any> {
         fill: "#FFBE00",
-        specialType: 'DrawingLink',
+        specialType: 'linkDecoration',
       }
       expect(results.specialType).toEqual(expected.specialType);
       expect(results.fill).toEqual(expected.fill);

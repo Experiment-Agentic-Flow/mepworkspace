@@ -66,18 +66,18 @@ export default class Decoration {
   }
 
   static drawLink(options: any) {
+    var properties = $.extend({}, Decoration.getDefaultOptions(), options);
+    properties.specialType = DecorationSpecialTypes.linkDecoration;
+    properties.supportHover= true;
+    properties.fill = '#FFBE00';
+    properties.stroke = '#FFBE00';
+    properties.strokeWidth = 2;
+    properties.offset = 10;
+    properties.originX = 'center';
+    properties.originY = 'center';
+
     const path = `M ${ options.position === 'left' ? 31 : 45} 30 L 38 23 L 38 38 z`;
-    return new fabric.Path(path, <any>{
-      fill: '#FFBE00',
-      stroke: '#FFBE00',
-      strokeWidth: 2,
-      offset: 10,
-      originX: 'center',
-      originY: 'center',
-      selectable: false,
-      specialType: 'DrawingLink',
-      position: options.position
-    });
+    return new fabric.Path(path, properties);
   }
 
   static drawCrossPoint(x: number, y: number, radius: number, style: any) {
