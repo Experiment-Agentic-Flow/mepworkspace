@@ -11,8 +11,8 @@
           <div>
             <div class="checkbox">
               <label id="pattern-match-modal-select-match-{{ i }}">
-                <input [(ngModel)]="match.selected" type="checkbox" />
-                <span class="check"></span>
+                <input [checked]="match.selected" type="checkbox"/>
+                <span [ngClass]="'ticons ticons-' + (match.selected? 'check_box_checked' : 'check_box_outline_blank')"></span>
               </label>
             </div>
             <div id="pattern-match-modal-match-confidence-{{ i }}" class="pattern-result-confidence">
