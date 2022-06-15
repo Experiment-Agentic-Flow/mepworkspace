@@ -94,6 +94,27 @@ describe('TakeoffSearchComponent', () => {
       ]);
     });
 
+    it('should filter out the assembly library provider as a content provider', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.contentProviders$ = of(<any>[
+        { id: '1', providerKey: 'first', contentSearchConfig: { providerName: 'first' } },
+        { id: '2', providerKey: 'second', contentSearchConfig: { providerName: 'second' } },
+        { id: '3', providerKey: 'assembly-library', contentSearchConfig: { providerName: 'assembly-library' } },
+      ]);
+
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      fixture.detectChanges();
+
+      const contentSearchComponent = fixture.debugElement
+        .query(By.directive(ContentSearchComponent))
+        .injector.get(ContentSearchComponent);
+
+      expect(contentSearchComponent.options.providers).toEqual(<any>[
+        { providerName: 'first' },
+        { providerName: 'second' },
+      ]);
+    });
+
     it('should configure the search add button text for takeoff', () => {
       const transloco = TestBed.inject(TranslocoService);
       transloco.translateObject = jasmine
