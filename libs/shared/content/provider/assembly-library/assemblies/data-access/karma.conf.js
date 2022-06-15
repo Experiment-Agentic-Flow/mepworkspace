@@ -8,12 +8,23 @@ module.exports = function (config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+    junitReporter: {
+      ...baseConfig.junitReporter,
+      outputDir: '../../../../../../../testreports/shared-content-provider-assembly-library-assemblies-data-access',
+      outputFile: 'shared-content-provider-assembly-library-assemblies-data-access.xml',
+    },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(
-        __dirname,
-        '../../../../../../../coverage/libs/shared/content/provider/assembly-library/assemblies/data-access'
-      ),
+      dir: join(__dirname, '../../../../../../../testreports/shared-content-provider-assembly-library-assemblies-data-access/coverage'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100,
+        },
+      },
     },
   });
 };
