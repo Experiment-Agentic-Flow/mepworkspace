@@ -1,4 +1,3 @@
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import last from 'lodash/last';
@@ -189,7 +188,7 @@ export default class PointGroupTool extends AnnotationTool {
     return (
       ActiveTool.tool &&
       ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.pointGroup &&
-      (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale || methodName === 'cancelRun')
+      (Config.isValidScale(Config.DRAWINGSCALE) || methodName === 'cancelRun')
     );
   }
 
