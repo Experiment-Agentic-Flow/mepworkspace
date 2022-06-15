@@ -5,7 +5,6 @@ import { DrawingsFacade, DrawingsActionTypes } from '@hcworkspace/shared/drawing
 import { Actions, ofType } from '@ngrx/effects';
 import { mapTo, switchMapTo, filter, switchMap, take, map } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
-import { SortOrder } from '@hcworkspace/shared/drawings/model';
 
 @Injectable({
   providedIn: 'root'

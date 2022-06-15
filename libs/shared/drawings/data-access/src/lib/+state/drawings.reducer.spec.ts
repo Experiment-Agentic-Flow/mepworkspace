@@ -3,7 +3,7 @@ import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { Page, Drawing, Legend, SortOrder } from '@hcworkspace/shared/drawings/model';
+import { Page, Drawing, Legend } from '@hcworkspace/shared/drawings/model';
 import {
   CalibratedScaleSaved,
   ClearSelectedDrawing,
@@ -1053,13 +1053,13 @@ describe('Drawings Reducer', () => {
 
   describe('SortDrawings', () => {
     it('should set activeSort in state ', () => {
-      const action = new SortDrawings('scale', SortOrder.asc);
+      const action = new SortDrawings('scale', 'asc');
       const state: DrawingsState = <DrawingsState>{
         activeSort: undefined,
       };
       const result: DrawingsState = drawingsReducer(state, action);
       expect(result.activeSort.sortBy).toBe('scale');
-      expect(result.activeSort.sortOrder).toBe(SortOrder.asc);
+      expect(result.activeSort.sortOrder).toBe('asc');
     })
   });
 

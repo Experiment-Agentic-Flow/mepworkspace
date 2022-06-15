@@ -1,5 +1,5 @@
 import {Scale, UnitOfMeasure} from '@hcworkspace/data-models/estimate-models';
-import {ConversionResult, Drawing, Page, SortOrder, UploadRequestResponse} from '@hcworkspace/shared/drawings/model';
+import {ConversionResult, Drawing, Page, UploadRequestResponse} from '@hcworkspace/shared/drawings/model';
 import cloneDeep from 'lodash/cloneDeep';
 import {DrawingsAction, DrawingsActionTypes} from './drawings.actions';
 
@@ -27,7 +27,7 @@ export interface DrawingsState {
   isDrawingSwapComplete: boolean;
   isDrawingSwapError: boolean;
   isLoadDrawingsWithAnnotationsSuccess: boolean;
-  activeSort: { sortBy: string, sortOrder: SortOrder };
+  activeSort: { sortBy: string, sortOrder: 'asc' | 'desc' };
 }
 
 export const initialState: DrawingsState = {
@@ -48,7 +48,7 @@ export const initialState: DrawingsState = {
   isDrawingSwapComplete: false,
   isDrawingSwapError: false,
   isLoadDrawingsWithAnnotationsSuccess: false,
-  activeSort:  { sortBy: 'name', sortOrder: SortOrder.asc },
+  activeSort:  undefined,
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
