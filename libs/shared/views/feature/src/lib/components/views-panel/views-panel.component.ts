@@ -34,7 +34,6 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   ngOnInit(): void {
     this.initForm();
-    // this.viewsFacade.allViews$.subscribe(x => {
     this.viewsFacade.allViews$.pipe(takeUntil(this.unsubscribe)).subscribe(x => {
       if (x.length > this.allViews.length) {
         this.resetForm();
@@ -47,7 +46,6 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
     });
     this.viewsFacade.loadViewsForEstimate(this.estimateJobId);
     this.viewsFacade.loaded$.pipe(takeUntil(this.unsubscribe)).subscribe(x => this.viewsLoaded = x);
-    // this.viewsFacade.loaded$.subscribe(x => this.viewsLoaded = x);
   }
 
   ngAfterViewChecked() {
@@ -59,7 +57,7 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   ngOnDestroy() {
     this.unsubscribe.next();
-    // this.unsubscribe.complete(); //should we add this?
+    this.unsubscribe.complete();
   }
 
   initForm() {
