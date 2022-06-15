@@ -154,12 +154,20 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       //filter the drawings that are already added from converting drawings
       const convertedDrawings = action.payload.map(x => x.imagePath);
       const convertingList = state.convertingList.filter(c => convertedDrawings.every(imgPath => !imgPath.includes(c.id)));
+      const selectedIdExists = action.payload.find((d) => d.id === state.selectedId);
+      const noDrawingId = action.payload.find((drawing) => drawing.order === 1000000)?.id;
 
+      const selectedId =
+        noDrawingId === state.selectedId
+          ? getDigitalDrawingIdOrDefault(action.payload)
+          : selectedIdExists || state.selectedId
+          ? state.selectedId
+          : getDigitalDrawingIdOrDefault(action.payload);
       state = {
         ...state,
         convertingList: convertingList,
         drawingsList: action.payload,
-        selectedId: getDigitalDrawingIdOrDefault(action.payload),
+        selectedId: selectedId,
         loaded: true
       };
       break;
