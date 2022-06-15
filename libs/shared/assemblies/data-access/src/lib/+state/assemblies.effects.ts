@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { catchError, exhaustMap, map, switchMap } from 'rxjs/operators';
@@ -58,7 +58,7 @@ export class AssembliesEffects {
       })
     )
   )
-  
+
   createFolderStructure$ = createEffect(
     () =>
       this.actions$.pipe(
