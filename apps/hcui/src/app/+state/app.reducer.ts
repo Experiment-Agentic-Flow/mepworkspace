@@ -25,7 +25,7 @@ import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';
 import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/styles/data-access';
 import { PROJECTS_FEATURE_KEY } from '@hcworkspace/shared/projects/data-access';
 import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/layers/data-access';
-import { TAKEOFF_FEATURE_KEY } from '@hcworkspace/hcui-legacy-takeoff-data-access';
+import { TAKEOFF_FEATURE_KEY } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;

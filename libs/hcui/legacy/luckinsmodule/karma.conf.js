@@ -10,12 +10,12 @@ module.exports = function (config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../testreports/luckinsmodule',
-      outputFile: 'luckinsmodule.xml',
+      outputDir: '../../../../testreports/hcui-legacy-luckinsmodule',
+      outputFile: 'hcui-legacy-luckinsmodule.xml',
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../testreports/luckinsmodule/coverage'),
+      dir: join(__dirname, '../../../../testreports/hcui-legacy-luckinsmodule/coverage'),
       thresholds: {
         global: {
           statements: 90,

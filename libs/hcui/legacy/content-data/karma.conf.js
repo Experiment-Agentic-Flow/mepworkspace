@@ -10,8 +10,8 @@ module.exports = function (config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../testreports/content-data',
-      outputFile: 'content-data.xml',
+      outputDir: '../../../../testreports/hcui-legacy-content-data',
+      outputFile: 'hcui-legacy-content-data.xml',
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,

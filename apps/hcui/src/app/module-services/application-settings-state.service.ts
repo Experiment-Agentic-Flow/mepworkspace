@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { ApplicationSettingsFacade, AppSettingsStateService } from '@hcworkspace/application-settings';
 import { DiscriminatorIndustry, Region, RegionLanguage } from '@hcworkspace/data-models/estimate-models';
-import { LuckinsSetupService } from '@hcworkspace/hcui-legacy-luckinsmodule';
+import { LuckinsSetupService } from '@hcworkspace/hcui/legacy/luckinsmodule';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';

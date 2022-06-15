@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { StateService } from '@hcworkspace/shared/drawings/feature';
-import { TakeoffService } from '@hcworkspace/hcui-legacy-takeoff-data-access';
+import { TakeoffService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { map } from 'rxjs/operators';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { environment } from '../../environments/environment';

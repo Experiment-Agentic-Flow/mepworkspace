@@ -5,7 +5,7 @@ import {
   LuckinsItemPriceViewModel,
   LuckinsSearchResultsViewModel,
 } from '@hcworkspace/shared/content-providers/luckins/data-access';
-import { LuckinsItemPriceUpdate } from '@hcworkspace/hcui-legacy-luckinsmodule';
+import { LuckinsItemPriceUpdate } from '@hcworkspace/hcui/legacy/luckinsmodule';
 
 describe('ContentData Selectors', () => {
   const ERROR_MSG = 'No Error Available';

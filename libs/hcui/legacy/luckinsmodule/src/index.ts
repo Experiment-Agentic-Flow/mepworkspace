@@ -1,4 +1,4 @@
-export * from './lib/luckins.module';
+export * from './lib/hcui-legacy-luckins.module';
 export * from './lib/application-services/state.service';
 export * from './lib/+state/luckins.facade';
 export * from './lib/config/luckins.config';

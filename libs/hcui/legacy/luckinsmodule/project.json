@@ -11,7 +11,7 @@
         "tsConfig": "libs/hcui/legacy/luckinsmodule/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/legacy/luckinsmodule/karma.conf.js"
       },
-      "outputs": ["testreports/luckinsmodule"]
+      "outputs": ["testreports/hcui-legacy-luckinsmodule"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",

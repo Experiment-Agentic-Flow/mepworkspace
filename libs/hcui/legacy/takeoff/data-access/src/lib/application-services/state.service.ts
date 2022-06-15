@@ -1,5 +1,5 @@
 import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
-import { TakeoffPartView } from '@hcworkspace/hcui/picklist/data-access';
+import { TakeoffPartView } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable } from 'rxjs';
 

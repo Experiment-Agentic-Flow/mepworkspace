@@ -29,7 +29,7 @@ import {
   picklistRoutes,
   PicklistSetupEstimateResolver,
   SystemSetupEstimateResolver,
-} from '@hcworkspace/hcui/picklist/feature';
+} from '@hcworkspace/hcui/legacy/picklist/feature';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
 import { RedirectGuard } from '@hcworkspace/shared/application-guard/data-access';
 import { contactsFeatureRoutes } from '@hcworkspace/shared/contacts/feature';
@@ -50,7 +50,7 @@ import {
   TakeoffResolverService,
   takeoffRoutes,
   ticksheetRoutes,
-} from '@hcworkspace/hcui-legacy-takeoff-feature';
+} from '@hcworkspace/hcui/legacy/takeoff/feature';
 import { uiCommonRoutes } from '@hcworkspace/shared/legacy/ui-common';
 import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import { ApierrorComponent } from './apierror/apierror.component';
