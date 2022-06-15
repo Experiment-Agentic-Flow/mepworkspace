@@ -16,6 +16,7 @@ import { AssetManagerService } from '../services/assetmanager.service';
 
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesEffects } from './assemblies.effects';
+import { AssembliesService } from '../services/assemblies.service';
 
 describe('AssembliesEffects', () => {
   let effects: AssembliesEffects;
@@ -61,6 +62,20 @@ describe('AssembliesEffects', () => {
 
     expect(subject.init$).toBeObservable(
       hot('-a', { a: AssembliesActions.setAssetManagerSuccess({ isConfigured: true }) })
+    );
+  });
+
+  it('should dispatch an action to createFolderStructureSuccess when an createFolderStructure action is triggered', () => {
+    const serviceStub = TestBed.inject(AssembliesService);
+    const subject = TestBed.inject(AssembliesEffects);
+
+    spyOn(serviceStub, 'createFolderStructure').and.returnValue(of({}));
+    actions$ = hot('-a', {
+      a: AssembliesActions.createFolderStructure()
+    });
+
+    expect(subject.createFolderStructure$).toBeObservable(
+      hot('-a', { a: AssembliesActions.createFolderStructureSuccess() })
     );
   });
 

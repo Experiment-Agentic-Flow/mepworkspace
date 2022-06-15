@@ -21,7 +21,19 @@
       ></mep-favorites-takeoff>
     </div>
     <div id="assembliesTakeoffContainer" *ngIf="activePanel === takeoffBottomPanelType.Assemblies">
-      <mep-assemblies-takeoff></mep-assemblies-takeoff>
+      <mep-assemblies-takeoff
+        [alwaysShowClearButtonOnQuantity]="true"
+        [annotationGroupId]="annotationGroupId"
+        [panelHeight]="'100%'"
+        [showAutomaticFittings]="true"
+        [isQuantityReadOnly]="isQuantityReadOnly"
+        (takeoffPanelComponentReady)="onTakeoffPanelComponentReady($event)"
+        (takeoffPanelOpenChange)="onTakeoffPanelOpenChange($event)"
+        (takeoffMeasureTypeChanged)="onTakeoffMeasureTypeChanged($event)"
+        (takeoffQuantityCleared)="onTakeoffQuantityCleared($event)"
+        (takeoffCommitted)="onTakeoffCommitted()"
+        (takeoffCancelled)="onTakeoffCancelled()"
+      ></mep-assemblies-takeoff>
     </div>
     <div id="contentSearchContainer" *ngIf="activePanel === takeoffBottomPanelType.Library">
       <mep-takeoff-search

@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
-import { CanComponentDeactivate, ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { CanComponentDeactivate, ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   createToolbarItem,

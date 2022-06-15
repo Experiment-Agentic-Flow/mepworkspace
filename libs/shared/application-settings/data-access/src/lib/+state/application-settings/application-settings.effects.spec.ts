@@ -6,12 +6,16 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
 
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { TranslocoService } from '@ngneat/transloco';
 
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
-import { ApplicationSettings, DiscriminatorIndustry, RegionalSettings } from '@hcworkspace/shared/application-settings/model';
+import {
+  ApplicationSettings,
+  DiscriminatorIndustry,
+  RegionalSettings,
+} from '@hcworkspace/shared/application-settings/model';
 
 import { RegionalSettingsService } from '../../services/regional-settings.service';
 import { ApplicationSettingsService } from '../../services/application-settings.service';
@@ -24,31 +28,31 @@ describe('ApplicationSettingsEffects', () => {
 
   beforeEach(() => {
     const applicationSettingsServiceStub: ApplicationSettingsService = <any>{
-      getApplicationSettings() { },
-      saveApplicationSettings() { },
-      getUserAppData() { },
-      saveUserAppData() { },
+      getApplicationSettings() {},
+      saveApplicationSettings() {},
+      getUserAppData() {},
+      saveUserAppData() {},
     };
 
     const regionalSettingsServiceStub: RegionalSettingsService = <any>{
-      buildSettings() { },
+      buildSettings() {},
     };
 
     const toastServiceStub: ToastService = <any>{
-      error() { },
-      success() { },
+      error() {},
+      success() {},
     };
 
     const transLocoServiceStub: TranslocoService = <any>{
-      translate() { },
+      translate() {},
     };
 
     const logsFacadeStub: LogsFacade = <any>{
-      saveLog() { },
+      saveLog() {},
     };
 
     const router: Router = <any>{
-      navigate() { },
+      navigate() {},
     };
 
     const initialState = <any>{
@@ -64,9 +68,11 @@ describe('ApplicationSettingsEffects', () => {
       providers: [
         ApplicationSettingsEffects,
         {
-          provide: ApplicationSettingsFacade, useFactory: () => MockService(ApplicationSettingsFacade, {
-            regionSettings$: of({})
-          })
+          provide: ApplicationSettingsFacade,
+          useFactory: () =>
+            MockService(ApplicationSettingsFacade, {
+              regionSettings$: of({}),
+            }),
         },
         { provide: ApplicationSettingsService, useFactory: () => applicationSettingsServiceStub },
         { provide: RegionalSettingsService, useFactory: () => regionalSettingsServiceStub },
@@ -95,7 +101,7 @@ describe('ApplicationSettingsEffects', () => {
         industry: DiscriminatorIndustry.Mechanical,
         tenant: '',
         regionSettings: '',
-        isEditMode: false
+        isEditMode: false,
       };
       spyOn(applicationSettingsService, 'getApplicationSettings').and.returnValue(of(toReturnData));
 
@@ -118,7 +124,7 @@ describe('ApplicationSettingsEffects', () => {
         industry: DiscriminatorIndustry.Mechanical,
         tenant: '',
         regionSettings: '',
-        isEditMode: false
+        isEditMode: false,
       };
       const serviceSpy = spyOn(applicationSettingsService, 'getApplicationSettings').and.returnValue(of(toReturnData));
 
@@ -139,7 +145,7 @@ describe('ApplicationSettingsEffects', () => {
         industry: undefined,
         tenant: '',
         regionSettings: '',
-        isEditMode: false
+        isEditMode: false,
       };
       const serviceSpy = spyOn(applicationSettingsService, 'getApplicationSettings').and.returnValue(of(toReturnData));
 
@@ -290,7 +296,9 @@ describe('ApplicationSettingsEffects', () => {
       subject.buildApplicationSettings$.subscribe((d) => emits.push(d));
 
       expect(subject.buildApplicationSettings$).toBeObservable(
-        hot('a', { a: ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: applicationSettings }) })
+        hot('a', {
+          a: ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: applicationSettings }),
+        })
       );
 
       expect(serviceSpy).toHaveBeenCalled();
@@ -331,7 +339,7 @@ describe('ApplicationSettingsEffects', () => {
         industry: undefined,
         tenant: 'customer accountId',
         regionSettings: <any>{},
-        isEditMode: false
+        isEditMode: false,
       };
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
 
@@ -344,7 +352,7 @@ describe('ApplicationSettingsEffects', () => {
         industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
         regionSettings: <any>{},
-        isEditMode: false
+        isEditMode: false,
       };
 
       expect(resultActions.length).toEqual(1);

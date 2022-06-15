@@ -17,3 +17,5 @@ export const createFolderSuccess = createAction('[Assemblies] Create Folder Succ
 
 export const createFolderFailure = createAction('[Assemblies] Create Folder Failure', props<{ error: any }>());
 
+export const createFolderStructure = createAction('[Assemblies] CreateFolderStructure');
+export const createFolderStructureSuccess = createAction('[Assemblies] CreateFolderStructureSuccess');

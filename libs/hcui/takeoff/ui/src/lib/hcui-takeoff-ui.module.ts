@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 import { AssemblyDetailsComponent } from './components/assembly-details/assembly-details.component';
-import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
+import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
 import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoModule } from '@ngneat/transloco';
@@ -22,7 +22,7 @@ import { AssemblyItemFrequencyCellTemplateComponent } from './components/assembl
     FormsModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    HcuiSharedUiModule,
+    HcuiSharedLegacyUiModule,
     HcuiSharedFeatureModule,
     NgSelectModule,
     ReactiveFormsModule,
