@@ -60,4 +60,20 @@ describe('AssemblyLibrarySearchService', () => {
       });
     });
   });
+
+  describe('Search Length Count Assembly', () => {
+    it('should make a request to the API endpoint with the correct paramaters', () => {
+      const config = TestBed.inject(AssemblyLibraryDataAccessConfig);
+      config.assemblyLibraryAssembliesURI = 'https://assemblylibrary.com/assembly';
+      const assemblyId = 'assembly-id';
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      subject.searchLengthCountAssembly(assemblyId).subscribe();
+
+      const expectedUrl = `${config.assemblyLibraryAssembliesURI}/assemblies/${assemblyId}?api-version=3`;
+      const requestWrapper = httpTestingController.expectOne(expectedUrl);
+      expect(requestWrapper.request.method).toEqual('GET');
+    });
+  });
 });
