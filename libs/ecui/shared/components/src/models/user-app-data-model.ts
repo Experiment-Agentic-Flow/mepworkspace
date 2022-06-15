@@ -21,7 +21,7 @@ export interface UserDataModelValue {
   estimateTakeoffItemsPickWindow: EstimateTakeoffItemsPickWindow;
   settings: object;
   itemsOrAssembliesSelections?: CostLibraryItemsOrAssemblies[];
-  repriceEstimateItemsSelections?: RepriceEstimateItemSelection[];
+  repriceEstimateItemsSelections?: string[];
 }
 
 export interface EstimateTakeoffItemsPickWindow {
@@ -34,9 +34,3 @@ export interface CostLibraryItemsOrAssemblies {
   selectedCostLibraryId: string;
   itemsSelected: boolean;
 }
-
-export interface RepriceEstimateItemSelection {
-  estimateID: string;
-  selectedFields: string[];
-}
-

@@ -1,7 +1,8 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ContentTreeItem } from './content-tree-item';
 
 // A basic content tree component based on Modus': https://modus.trimble.com/components/content-tree/
+// Plus some features for EsCon
 @Component({
     selector: 'twineworkspace-content-tree',
     templateUrl: './content-tree.component.html',
@@ -9,8 +10,15 @@ import { ContentTreeItem } from './content-tree-item';
 })
 export class ContentTreeComponent {
   @Input() item: ContentTreeItem;
+  @Output() itemChecked = new EventEmitter<{id: string, checked: boolean}[]>();
 
-  checkBoxClicked(item: ContentTreeItem) {
-    item.isChecked = !item.isChecked;
+  checkBoxClicked() {
+    const changed: {id: string, checked: boolean}[] = [];
+    this.item.checkBoxClicked(!this.item.isChecked, changed);
+    this.itemChecked.emit(changed);
+  }
+
+  onItemChecked(changed: {id: string, checked: boolean}[]) {
+    this.itemChecked.emit(changed);
   }
 }

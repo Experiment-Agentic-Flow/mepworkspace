@@ -11,8 +11,8 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
-import { Currency } from '@hcworkspace/utils-common';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
@@ -64,17 +64,17 @@ describe('ManageEstimateComponent', () => {
     mcaaAuthDetails$: of({}),
     defaultMeasurementUnits$: of(),
     applicationId$: of(),
-    resetUsedWorkBreakdowns() { },
+    resetUsedWorkBreakdowns() {},
     get allUserProjects$() {
       return of(allUserProjects);
     },
-    setProjectId(id: string) { },
+    setProjectId(id: string) {},
   };
 
   const estimatesFacadeStub = {
-    createEstimate() { },
-    editEstimate() { },
-    manageEstimateWithNewProject() { },
+    createEstimate() {},
+    editEstimate() {},
+    manageEstimateWithNewProject() {},
     isActionResultSuccessfull$: of(true),
   };
 
@@ -1107,7 +1107,9 @@ describe('ManageEstimateComponent', () => {
         stateServiceStub.isCHLicense$ = of(false);
 
         const estimateFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const manageEstimateWithNewProjectSpy = spyOn(estimateFacade, 'manageEstimateWithNewProject').and.callFake(() => { });
+        const manageEstimateWithNewProjectSpy = spyOn(estimateFacade, 'manageEstimateWithNewProject').and.callFake(
+          () => {}
+        );
 
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
@@ -1118,16 +1120,21 @@ describe('ManageEstimateComponent', () => {
 
         spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
 
-        component.estimateForm.get('projectSelector').setValue({ isCreateNewProjectOption: true })
+        component.estimateForm.get('projectSelector').setValue({ isCreateNewProjectOption: true });
 
         component.onSubmit();
 
-        expect(manageEstimateWithNewProjectSpy).toHaveBeenCalledWith(component.estimateViewModel, PendingEstimateMode.Create);
+        expect(manageEstimateWithNewProjectSpy).toHaveBeenCalledWith(
+          component.estimateViewModel,
+          PendingEstimateMode.Create
+        );
       });
 
       it('should call manageEstimateWithNewProject if the form is valid and user edits estimate with Create New Project option', () => {
         const estimateFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const manageEstimateWithNewProjectSpy = spyOn(estimateFacade, 'manageEstimateWithNewProject').and.callFake(() => { });
+        const manageEstimateWithNewProjectSpy = spyOn(estimateFacade, 'manageEstimateWithNewProject').and.callFake(
+          () => {}
+        );
 
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
@@ -1138,11 +1145,14 @@ describe('ManageEstimateComponent', () => {
 
         spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
 
-        component.estimateForm.get('projectSelector').setValue({ isCreateNewProjectOption: true })
+        component.estimateForm.get('projectSelector').setValue({ isCreateNewProjectOption: true });
 
         component.onSubmit();
 
-        expect(manageEstimateWithNewProjectSpy).toHaveBeenCalledWith(component.estimateViewModel, PendingEstimateMode.Edit);
+        expect(manageEstimateWithNewProjectSpy).toHaveBeenCalledWith(
+          component.estimateViewModel,
+          PendingEstimateMode.Edit
+        );
       });
     });
 
@@ -2521,8 +2531,8 @@ describe('ManageEstimateComponent', () => {
       fixture.detectChanges();
 
       component.estimateProjectSelector = <any>{
-        close() { }
-      }
+        close() {},
+      };
       const closeSpy = spyOn(component.estimateProjectSelector, 'close');
 
       fixture.detectChanges();
@@ -2550,6 +2560,5 @@ describe('ManageEstimateComponent', () => {
     component.applicationId = ApplicationType.LiveCount;
 
     expect(component.isEstimateDataFormInvalid()).toBeFalsy();
-
   });
 });

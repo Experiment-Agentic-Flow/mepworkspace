@@ -1,5 +1,13 @@
 <div id="jobsContainer">
-  <mep-estimate-grid></mep-estimate-grid>
+  <mep-estimate-grid
+    (copyEstimate)="onCopyEstimate($event)"
+  ></mep-estimate-grid>
+  <mep-copy-job
+    (close)="onCloseCopyJobPopup($event)"    
+    [isVisible]="isCopyJobPopUpVisible"
+    [selectedEstimate]="selectedEstimate"    
+    >
+  </mep-copy-job>
 </div>
 
 <router-outlet></router-outlet>

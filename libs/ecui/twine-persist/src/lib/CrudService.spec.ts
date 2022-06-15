@@ -5,6 +5,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { Injectable } from '@angular/core';
 import { CrudService, JsonPatch } from './CrudService';
 import { MockCrudService } from './mock.crud.service';
+import { of } from 'rxjs';
 
 class Entity {
   id: string;
@@ -361,3 +362,9 @@ describe(MockCrudService.name, () => {
     })
   ));
 });
+
+export class CrudServiceStub {
+  get() { return of([]) }
+  add(item: any) { return of(item) }
+  delete(id: string) { return true }
+}

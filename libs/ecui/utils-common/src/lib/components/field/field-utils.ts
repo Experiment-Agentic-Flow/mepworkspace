@@ -452,6 +452,7 @@ export class FieldUtils {
             if (pathArray.indexOf(path) < 0) 
               pathArray.push(path);
         });
+
       return pathArray;
     }
 }

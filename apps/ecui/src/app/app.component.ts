@@ -174,6 +174,7 @@ export class AppComponent implements OnInit {
       // Commented out since translation isn't loaded successfully even if language is changed
       //this.loadMenuItems();
       localStorage.setItem('languageId', lang);
+      document.title = this.translation.translate('appName');
     });
 
     this.translation.events$
@@ -182,6 +183,7 @@ export class AppComponent implements OnInit {
       .subscribe(() => {
         FormatParse.translationLoaded(this.translation);
         this.loadMenuItems();
+        document.title = this.translation.translate('appName');
       });
 
     //TODO: Fix it once feature flag ready
@@ -305,13 +307,6 @@ export class AppComponent implements OnInit {
   }
 
   loadMenuItems() {
-    document.title = this.translation.translate('appName');
-    let isSelected = false;
-
-    if (this.location.path().match(this.estimateURL)) {
-      isSelected = true;
-    }
-
     this.menuItems = [];
 
     this.featureMenuItems = [
