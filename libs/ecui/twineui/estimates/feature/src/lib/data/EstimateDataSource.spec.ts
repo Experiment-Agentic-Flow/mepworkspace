@@ -3,7 +3,7 @@ import { Estimate } from './Estimate'
 import { CostType } from './CostType';
 import { CostItem } from './CostItem';
 import { EstimateItem } from './EstimateItem';
-import { WbsItemLike } from './WbsLike';
+import { WbsItem } from './WbsItem';
 import { RepositoryById } from "@hcworkspace/ecui/utils-common";
 
 describe('EstimateDataSource Coverage', () => {
@@ -61,7 +61,7 @@ describe('EstimateDataSource Coverage', () => {
             wbsTypeClient: 0,
             parentWbsTypeId: undefined,
             isOnline: false,
-            wbsItems: new RepositoryById<WbsItemLike>()
+            wbsItems: new RepositoryById<WbsItem>()
         };
         const type1 = <any>{
             id: '2',
@@ -71,7 +71,7 @@ describe('EstimateDataSource Coverage', () => {
             wbsHierarchyId: hier.id,
             parentWbsTypeId: hier.id,
             isOnline: true,
-            wbsItems: new RepositoryById<WbsItemLike>()
+            wbsItems: new RepositoryById<WbsItem>()
         };
         const type2 = <any>{
             id: '3',
@@ -81,7 +81,7 @@ describe('EstimateDataSource Coverage', () => {
             wbsHierarchyId: hier.id,
             parentWbsTypeId: hier.id,
             isOnline: false,
-            wbsItems: new RepositoryById<WbsItemLike>()
+            wbsItems: new RepositoryById<WbsItem>()
         };
         parts.wbsTypes.push(hier, type1, type2);
 

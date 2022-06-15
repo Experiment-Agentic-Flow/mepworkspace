@@ -133,47 +133,4 @@ export class LoginOrchestrationEffects {
       map(sessionToken => AssembliesActions.setAssetManager({ accessToken: sessionToken.accessToken, idToken: sessionToken.idToken }))
     )
   );
-
-  sendGainSightInfo$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(LoginOrchestrationActions.sendGainsightInfo),
-        withLatestFrom(
-          this.authenticateFacade.sessionToken$,
-          this.customerFacade.customer$,
-          this.appSettingsFacade.applicationSettings$,
-        ),
-        map(([_, sessionToken, customer, companySettings]) => {
-          const userFields = new GainsightUser();
-          let userDetails;
-          try {
-            userDetails = this.tokenParserService.decodeJwtClaims(sessionToken.jwt);
-          } catch {
-            userDetails = {
-              // eslint-disable-next-line @typescript-eslint/naming-convention
-              given_name: 'unknown',
-              // eslint-disable-next-line @typescript-eslint/naming-convention
-              family_name: 'unknown',
-            };
-          }
-
-          userFields.id = sessionToken.uuid;
-          userFields.email = sessionToken.email;
-          userFields.lastName = userDetails.family_name ?? userDetails['http://wso2.org/claims/lastname'];
-          userFields.firstName = userDetails.given_name ?? userDetails['http://wso2.org/claims/firstname'];
-
-          userFields.RegionNameCustom = companySettings.region;
-          userFields.IndustrySettingCustom = companySettings.industry;
-          userFields.BrowserLanguage = getBrowserCultureLang();
-
-          const accountFields = new GainsightAccount();
-          accountFields.id = customer.id;
-          accountFields.name = customer.name;
-          accountFields.Program = customer.sku;
-
-          this.aptrinsicService.aptrinsicIdentify(userFields, accountFields);
-        })
-      ),
-    { dispatch: false }
-  );
 }

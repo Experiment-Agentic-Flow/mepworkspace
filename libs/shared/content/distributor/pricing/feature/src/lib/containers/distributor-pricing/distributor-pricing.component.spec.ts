@@ -7,7 +7,7 @@ import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DistributorPricingComponent } from './distributor-pricing.component';
-import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
+import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/legacy/ui';
 import { StateService } from '../../application-services/state.service';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
@@ -43,7 +43,7 @@ describe('DistributorPricingComponent', () => {
 
       const mockPricingFacade = MockService(DistributorPricingFacade, {
         isApplyingPrices$: EMPTY,
-        pricingRequestId$: EMPTY
+        pricingRequestId$: EMPTY,
       });
 
       TestBed.configureTestingModule({
@@ -157,7 +157,7 @@ describe('DistributorPricingComponent', () => {
   describe('Navigation during pricing request', () => {
     let pricingFacade: DistributorPricingFacade;
     let routerNavigateSubject: Subject<NavigationStart>;
-    const startPath = '/start-path'
+    const startPath = '/start-path';
 
     beforeEach(() => {
       const stateService = TestBed.inject(StateService);
@@ -204,7 +204,7 @@ describe('DistributorPricingComponent', () => {
       router.navigate = jasmine.createSpy('navigate');
 
       const fixture = TestBed.createComponent(DistributorPricingComponent);
-     
+
       // act
       fixture.detectChanges();
 
@@ -223,7 +223,7 @@ describe('DistributorPricingComponent', () => {
       router.navigate = jasmine.createSpy('navigate');
 
       const fixture = TestBed.createComponent(DistributorPricingComponent);
-     
+
       // act
       fixture.detectChanges();
 
@@ -242,14 +242,14 @@ describe('DistributorPricingComponent', () => {
       router.navigate = jasmine.createSpy('navigate');
 
       const fixture = TestBed.createComponent(DistributorPricingComponent);
-     
+
       // act
       fixture.detectChanges();
 
       // assert
       expect(router.navigate).not.toHaveBeenCalled();
     });
-    
+
     it('should NOT navigate the user back to the configured start route when the component is not active', () => {
       const pricingFacade = TestBed.inject(DistributorPricingFacade);
       const pricingRequestSubject = new BehaviorSubject('pricingRequest-id');

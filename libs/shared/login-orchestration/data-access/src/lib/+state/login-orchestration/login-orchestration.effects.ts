@@ -1,14 +1,20 @@
+
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import * as
-  MepAuthenticateActions from '@hcworkspace/shared/mep-authenticate/data-access';
-import { CustomerActions, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import * as MepAuthenticateActions from '@hcworkspace/shared/mep-authenticate/data-access';
+import { CustomerActions, LicenseActions, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 
+import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
+import {
+  MepAuthenticateFacade, TokenParserService
+} from '@hcworkspace/shared/mep-authenticate/data-access';
+import { getBrowserCultureLang } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 import * as LoginOrchestrationActions from './login-orchestration.actions';
 
 @Injectable()
@@ -16,6 +22,10 @@ export class LoginOrchestrationEffects {
   constructor(
     private actions$: Actions,
     private router: Router,
+    private tokenParserService: TokenParserService,
+    private aptrinsicService: AptrinsicService,
+    private authenticateFacade: MepAuthenticateFacade,
+    private stateService: StateService,
     private licenseFacade: LicenseFacade
   ) { }
 
@@ -66,5 +76,48 @@ export class LoginOrchestrationEffects {
       withLatestFrom(this.licenseFacade.license$),
       map(([_, license]) => LicenseActions.deleteLicense({ licenseId: license.id }))
     )
-  )
+  );
+
+  sendGainSightInfo$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(LoginOrchestrationActions.sendGainsightInfo),
+        withLatestFrom(
+          this.authenticateFacade.sessionToken$,
+          this.stateService.customer$,
+          this.stateService.applicationSettings$,
+          this.stateService.license$,
+        ),
+        map(([_, sessionToken, customer, companySettings, license]) => {
+          const userFields = new GainsightUser();
+          let userDetails;
+          try {
+            userDetails = this.tokenParserService.decodeJwtClaims(sessionToken.jwt);
+          } catch {
+            userDetails = {
+              given_name: 'unknown',
+              family_name: 'unknown',
+            };
+          }
+
+          userFields.id = sessionToken.uuid;
+          userFields.email = sessionToken.email;
+          userFields.lastName = userDetails.family_name ?? userDetails['http://wso2.org/claims/lastname'];
+          userFields.firstName = userDetails.given_name ?? userDetails['http://wso2.org/claims/firstname'];
+
+          userFields.subscriptionId = license?.productSku ?? license?.sku;
+          userFields.RegionNameCustom = companySettings.region;
+          userFields.IndustrySettingCustom = companySettings.industry;
+          userFields.BrowserLanguage = getBrowserCultureLang();
+
+          const accountFields = new GainsightAccount();
+          accountFields.id = customer.id;
+          accountFields.name = customer.name;
+          accountFields.Program = customer.sku;
+
+          this.aptrinsicService.aptrinsicIdentify(userFields, accountFields);
+        })
+      ),
+    { dispatch: false }
+  );
 }

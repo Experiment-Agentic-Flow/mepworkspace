@@ -11,8 +11,9 @@ export class EstimateItemHelper {
     static readonly endAssemblyConst = "End Assembly";
     static endAssembly: string = EstimateItemHelper.endAssemblyConst;
 
-    static parseEstimateItems(estimateOrId: Estimate | string, dtos: TakeoffServiceEstimateItemDto[], estimateItems: EstimateItem[]): number {
-        let numInvalidItems = 0;
+    // static parseEstimateItems(estimateOrId: Estimate | string, dtos: TakeoffServiceEstimateItemDto[], estimateItems: EstimateItem[]): number { /*** Construct Estimate Item Service***/
+    static parseEstimateItems(estimateOrId: Estimate | string, dtos: EstimateItem[], estimateItems: EstimateItem[]): number { /*** Construct Estimate Item Service***/
+    let numInvalidItems = 0;
         let estimateHeaderItemFixedId = "";
         let estimateAssemblyHeaderItem: EstimateItemParentHeader;
         let lastAssemblyMember: EstimateItem;
@@ -93,6 +94,7 @@ export class EstimateItemHelper {
         const estimateFooterItem = new EstimateItemParentFooter(header.estimateId, Guid.create().toString());
         
         header.estimateItemParentFooter = estimateFooterItem;
+        estimateFooterItem.estimateItemParentHeader = header;
         
         estimateFooterItem.description = `(${EstimateItemHelper.endAssembly}: ${header.description})`;
         estimateFooterItem.parentItemId = header.id;

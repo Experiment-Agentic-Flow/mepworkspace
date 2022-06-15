@@ -5,9 +5,8 @@ import { TemplateFieldInfo } from  "@hcworkspace/ecui/utils-common";
 import { EstimateFieldInfoTemplates } from './EstimateFieldInfoTemplates';
 import { TypeId } from './TypeId'
 import { TranslocoService } from '@ngneat/transloco';
-import { WbsTypeLike } from './WbsLike';
+import { WbsType } from './WbsType';
 import { EstimateItem } from './EstimateItem';
-import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { MarkupCalcType, TotalsPageItem, TotalsPageItemType } from "./totalspageitem";
 
 export class EstimateFieldsLoader {
@@ -107,7 +106,7 @@ export class EstimateFieldsLoader {
               }
             }
         } else if (fieldInfo.fieldName.startsWith(EstimateItem.nameof("wbsItemsByCode"))) {
-            const wbsType = record as WbsTypeLike;
+            const wbsType = record as WbsType;
             if (wbsType.wbsHierarchy)
                 fieldInfo.fieldDisplayName = wbsType.wbsHierarchy.name + ": " + fieldInfo.fieldDisplayName;
         }
@@ -117,7 +116,7 @@ export class EstimateFieldsLoader {
     // we will iterate through all the WbsTypes and all the CostTypes and expand out from the templates.  So there will be a
     // template for the WsbItem "name" field.  We will generate fields called Minor Section Name, Major Section Name, Division Name,
     // Location Name, etc. based on the fact that there is a Minor Section WBS and a Major Section WBS, etc. associated with this estimate.
-    static getEstimateItemFieldInfos(translocoService: TranslocoService, templates: TemplateFieldInfo[], costTypes?: {code: string; costCategory: string}[], wbsTypes?: WbsTypeLike[]): FieldInfo[] {
+    static getEstimateItemFieldInfos(translocoService: TranslocoService, templates: TemplateFieldInfo[], costTypes?: {code: string; costCategory: string}[], wbsTypes?: WbsType[]): FieldInfo[] {
         const fieldInfos: FieldInfo[] = [];
         const ifields = templates;
 
@@ -267,6 +266,24 @@ export class EstimateFieldsLoader {
                   });
               } 
         
+              fieldInfos.push(fieldInfo);
+          }
+      }
+      return fieldInfos;
+  }
+
+    // Build an array of fieldinfos that represent all available wbsItem fieldInfos and translate the fieldDisplayNames.
+    static getWbsItemFieldInfos(translocoService: TranslocoService, templates: TemplateFieldInfo[]): FieldInfo[] {
+      const fieldInfos: FieldInfo[] = [];
+      const ifields = templates;
+
+      if (ifields) {
+          for (const ifield of ifields) {
+              const fieldInfo = new FieldInfo(ifield.fieldInfo.fieldName, ifield.fieldInfo.fieldDisplayName, ifield.fieldInfo.dataType);
+              Object.assign(fieldInfo, ifield.fieldInfo);
+              const fieldDisplayName = EstimateFieldInfoTemplates.translateDisplayNames(TypeId.WbsItem, translocoService, ifield.fieldInfo.fieldName);
+              if (fieldDisplayName)
+                  fieldInfo.fieldDisplayName = fieldDisplayName;
               fieldInfos.push(fieldInfo);
           }
       }
