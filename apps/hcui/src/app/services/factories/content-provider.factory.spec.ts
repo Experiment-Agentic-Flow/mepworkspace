@@ -12,6 +12,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import {
   AssembliesContentProvider,
   AssemblyFavoritesContentProvider,
+  AssemblyLibraryContentProvider,
   BuildingDataContentProvider,
   DiscoveryNAElectricalContentProvider,
   FavoritesContentProvider,
@@ -43,6 +44,7 @@ describe('ContentProviderFactory ', () => {
     const itemLibraryContentProvider = {};
     const discoveryNAElectricalProvider = {};
     const assembliesContentProvider = {};
+    const assemblyLibraryContentProvider = {};
     const estimateFacade = {
       selectedEstimate$: of(<any>{}),
     };
@@ -69,6 +71,7 @@ describe('ContentProviderFactory ', () => {
         { provide: AssemblyFavoritesContentProvider, useFactory: () => assemblyFavoritesContentProvider },
         { provide: DiscoveryNAElectricalContentProvider, useFactory: () => discoveryNAElectricalProvider },
         { provide: AssembliesContentProvider, useFactory: () => assembliesContentProvider },
+        { provide: AssemblyLibraryContentProvider, useFactory: () => assemblyLibraryContentProvider },
       ],
     });
 
@@ -116,13 +119,15 @@ describe('ContentProviderFactory ', () => {
     it('should return the assemblies content providers', () => {
       const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
       assembliesContentProvider.providerKey = 'assemblies';
+      const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
+      assemblyLibraryContentProvider.providerKey = 'assembly-library';
 
       const subject = TestBed.inject(ContentProviderFactory);
 
       let assembliesProviders;
       subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
 
-      expect(assembliesProviders).toEqual([assembliesContentProvider]);
+      expect(assembliesProviders).toEqual([assembliesContentProvider, assemblyLibraryContentProvider]);
     });
   });
 
@@ -322,6 +327,9 @@ describe('ContentProviderFactory ', () => {
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
+      const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
+      assemblyLibraryContentProvider.providerKey = 'assembly-library';
+
       const topazElecContentProvider = TestBed.inject(TopazCaElectricalContentProvider);
       topazElecContentProvider.providerKey = 'Topaz Electrical (CA)';
 
@@ -335,6 +343,7 @@ describe('ContentProviderFactory ', () => {
       expect(provider).toEqual([
         topazElecContentProvider,
         discoveryAssembliesContentProvider,
+        assemblyLibraryContentProvider,
         mockItemLibraryContentProvider,
       ]);
     });
@@ -344,6 +353,9 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.featureTopazDiscovery$ = of(false);
+
+      const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
+      assemblyLibraryContentProvider.providerKey = 'assembly-library';
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       appSettingsFacade.companySettings$ = of(<any>{ region: Discriminator.US });
@@ -364,6 +376,7 @@ describe('ContentProviderFactory ', () => {
       expect(provider).toEqual([
         topazElecContentProvider,
         discoveryAssembliesContentProvider,
+        assemblyLibraryContentProvider,
         mockItemLibraryContentProvider,
       ]);
     });
@@ -373,6 +386,9 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.featureTopazDiscovery$ = of(true);
+
+      const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
+      assemblyLibraryContentProvider.providerKey = 'assembly-library';
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       appSettingsFacade.companySettings$ = of(<any>{ region: Discriminator.US });
@@ -393,6 +409,7 @@ describe('ContentProviderFactory ', () => {
       expect(provider).toEqual([
         discoveryNAElectricalProvider,
         discoveryAssembliesContentProvider,
+        assemblyLibraryContentProvider,
         mockItemLibraryContentProvider,
       ]);
     });
