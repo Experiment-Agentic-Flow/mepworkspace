@@ -3,7 +3,7 @@ import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectLoader } from '@hcworkspace/shared/annotations/util';
 import { CanvasManager, Connection } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { ImageUtil } from '@hcworkspace/shared/util';
+import { ImageUtil } from '@hcworkspace/shared/legacy/util';
 import { fabric } from 'fabric';
 import { Guid } from 'guid-typescript';
 import jsPDF from 'jspdf';
@@ -35,6 +35,8 @@ export class ExportProcessor {
     const canvasId = `canvas-${Guid.create()}`;
 
     const img = await this.imageUtil.loadImage(imagePath + '?_');
+
+    this.canvasManager.loadDrawing(drawing);
 
     const canvas = new fabric.Canvas(canvasId, {
       renderOnAddRemove: false,

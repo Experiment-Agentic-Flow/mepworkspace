@@ -12,6 +12,10 @@ export class BrowserWaitHelper {
     await browser.wait(this.EC.visibilityOf(ele), this.timeout, txt);
   }
 
+  async waitForElementToBeInvisible(ele, txt) {
+    await browser.wait(this.EC.invisibilityOf(ele), this.timeout, txt);
+  }
+
   async waitForElementToBePresent(ele, txt) {
     await browser.wait(this.EC.presenceOf(ele), this.timeout, txt);
   }

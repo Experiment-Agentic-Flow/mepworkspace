@@ -16,7 +16,7 @@
               <div class="col">
                 <section-header>
                   <!-- Title -->
-                  <breadcrumb id="wbs-breadcrumb" class="section-title" [items]="breadcrumbItems" (itemClicked)="breadcrumbClicked($event)"></breadcrumb>
+                  <breadcrumb id="wbs-breadcrumb" class="section-title" [items]="breadcrumbItems" (itemClicked)="breadcrumbClicked()"></breadcrumb>
                   <!-- font buttons -->
                   <icon-button
                     id="wbs-settings"
@@ -115,6 +115,7 @@
             [wbs]="wbs"
             [parentWbses]="wbses"
             [wbsTypeClient]="wbsHierarchy.wbsTypeClient"
+            [estimateDataAccess]="estimateDataAccess"
             [allWbses]="allWbses"
             [showSettingsPanel]="showSettings"
             (wbsDelete)="busy = $event.showLoader"

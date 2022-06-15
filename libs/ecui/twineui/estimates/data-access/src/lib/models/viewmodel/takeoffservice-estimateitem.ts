@@ -12,30 +12,39 @@ export class TakeoffServiceEstimateItem {
         dto.secondaryPayload = TakeoffServiceEstimateItem.stringifyPayload(estimateItem);
         dto.payload = estimateItem.toDto();
     }
+    /*** Construct Estimate Item Service***/
+    // public static getEstimateItem(dto: TakeoffServiceEstimateItemDto): EstimateItem {
+    //     const estimateId = dto.groupId;
+    //     const estimateItemId = dto.itemId;
+    //     const estimateItem = new EstimateItem(estimateId, estimateItemId);
 
-    public static getEstimateItem(dto: TakeoffServiceEstimateItemDto): EstimateItem {
-        const estimateId = dto.groupId;
-        const estimateItemId = dto.itemId;
+    //     TakeoffServiceEstimateItem.parsePayload(estimateItem, dto.secondaryPayload);
+
+    //     return estimateItem;
+    // }
+
+    public static getEstimateItem(dto: EstimateItem): EstimateItem {
+        const estimateId = dto.estimateId;
+        const estimateItemId = dto.id;
         const estimateItem = new EstimateItem(estimateId, estimateItemId);
 
-        TakeoffServiceEstimateItem.parsePayload(estimateItem, dto.secondaryPayload);
+        TakeoffServiceEstimateItem.parsePayload(estimateItem, dto);
 
         return estimateItem;
     }
-
     public static stringifyPayload(estimateItem: EstimateItem): string {
         const payload: any = estimateItem.toDto();        
         return JSON.stringify(payload);
     }
-    public static parsePayload(estimateItem: EstimateItem, payload: string) {
+    public static parsePayload(estimateItem: EstimateItem, payload: any) {
         const badfieldname = '"itemDescription"';
-
-        if (payload.indexOf(badfieldname) >= 0) {
-            estimateItem.description = "This item is invalid, probably because we have changed the definition of an item during develoment";
-            estimateItem.invalidItem = true;
-        }
-        else {
-            const json = JSON.parse(payload);
+        /*** Construct Estimate Item Service***/
+        // if (payload.indexOf(badfieldname) >= 0) {
+        //     estimateItem.description = "This item is invalid, probably because we have changed the definition of an item during develoment";
+        //     estimateItem.invalidItem = true;
+        // }
+        // else {
+            const json = typeof payload === "string" ? JSON.parse(payload) : payload;
             const checkConsistency = true; // TODO: make this some sort of setting
 
             estimateItem.fromDto(json);
@@ -64,6 +73,6 @@ export class TakeoffServiceEstimateItem {
                     }
                 });
             }
-        }
+       // }
     }
 }

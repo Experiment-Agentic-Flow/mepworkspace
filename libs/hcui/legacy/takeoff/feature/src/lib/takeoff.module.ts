@@ -36,7 +36,7 @@ import { ContentSearchDialogComponent } from './components/content-search-dialog
 import { LuckinsModule } from '@hcworkspace/hcui-legacy-luckinsmodule';
 import { ContentDataModule } from '@hcworkspace/hcui-legacy-content-data';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
@@ -61,7 +61,7 @@ export const ticksheetRoutes: Route[] = [
     DxTooltipModule,
     RouterModule,
     HttpClientModule,
-    UtilsCommonModule,
+    SharedLegacyUtilsCommonModule,
     SharedCanvasFrameworkFeatureModule,
     DxListModule,
     DxFormModule,

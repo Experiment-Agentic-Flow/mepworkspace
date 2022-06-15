@@ -184,9 +184,9 @@ export class UndoRedoToolbarHelper extends ToolbarHelper {
 
   setUndoRedoStack(undoRedoStack: UndoRedoStack) {
     this.undoRedoStack = undoRedoStack;
-    if (undoRedoStack) { 
-      this.undoRedoActiveEntryChangedSubject = this.undoRedoStack.activeEntryChanged.subscribe(() => this.refreshUndoRedoButtons());    
-    }    
+    if (undoRedoStack) {
+      this.undoRedoActiveEntryChangedSubject = this.undoRedoStack.activeEntryChanged.subscribe(() => this.refreshUndoRedoButtons());   
+    }
   }
   
   setCommandRouter(commandRouter: CommandRouter) {

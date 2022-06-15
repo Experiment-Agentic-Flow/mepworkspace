@@ -72,6 +72,10 @@ export class TotalsPageEngine {
         }, 1);
     }
 
+    get isCalculating(): boolean {
+        return this.running;
+    }
+
     private getIndexOfPreviousSubtotal(indexOfMarkup: number) : number {
         if (indexOfMarkup === 0)
             return -1;
@@ -166,139 +170,76 @@ export class TotalsPageEngine {
     }
 
     private calculate() {
+      
         if (!this.running) {
             return;
         }
 
         //console.log("TPCALC - calculate");
 
-        //calculate the current markup or subtotal for the current item
-        const item = this.items[this.indexOfItem];
-        const markup = this.markups[this.indexOfMarkup];
-        if (!this.gross[this.indexOfMarkup])
-            this.gross[this.indexOfMarkup] = [];
-        this.gross[this.indexOfMarkup][this.indexOfItem] = [];
+        let doThisManyItems = this.items.length; // 5000;
+        do {
 
-        //skip deleted items
-        let skipItem = item?.isDeleted;
+            //calculate the current markup or subtotal for the current item
+            const item = this.items[this.indexOfItem];
+            const markup = this.markups[this.indexOfMarkup];
+            if (!this.gross[this.indexOfMarkup])
+                this.gross[this.indexOfMarkup] = [];
 
-        //skip assembly headers that have assembly members
-        if (!skipItem)
-            skipItem = item?.childItems && item?.childItems?.length !== 0;
+            this.gross[this.indexOfMarkup][this.indexOfItem] = [];
 
-        //skip assembly footers
-        if (!skipItem)
-            skipItem = item?.isAssemblyFooter;
 
-        //taxable
-        if (!skipItem) {
-            skipItem = markup.applyToOnlyTaxableItems && !item.isTaxable;
-        }
+            //skip deleted items or undefined item
+            let skipItem = ! item || item.isDeleted;
 
-        //check the current item against the current markup's conditions.
-        if (!skipItem && markup.conditions && markup.conditions.length) {
-            skipItem = ! ConditionUtils.recordMatchesConditions(item, markup.conditions);
-        }
+            //skip inactive items
+            if (!skipItem)
+                skipItem = ! item.isActive;
 
-        if (skipItem) {
-            //enter zero but carry the basis forward
-            let indexOfCostType = 0;
-            this.costTypeCodes.forEach(costtype => {
-                this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType] = [];
+            //skip assembly headers that have assembly members
+            if (!skipItem)
+                skipItem = item.childItems && item.childItems?.length !== 0;
 
-                this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][0] = 0;
+            //skip assembly footers
+            if (!skipItem)
+                skipItem = item.isAssemblyFooter;
 
-                const basis = this.getBasisOfMarkup(this.indexOfMarkup, item, costtype, indexOfCostType);
-                this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][1] = basis;
+            //taxable
+            if (!skipItem) {
+                skipItem = markup.applyToOnlyTaxableItems && !item.isTaxable;
+            }
 
-                ++indexOfCostType;
-            });
-        } else {
-            //console.log("TPCALC -  markup:" + this.indexOfMarkup + "  item:" + this.indexOfItem);
-            if (markup.isPercentMarkup) {
-                const percent = markup.value;
-                const factor = percent / 100;
+            //check the current item against the current markup's conditions.
+            if (!skipItem && markup.conditions && markup.conditions.length) {
+                skipItem = ! ConditionUtils.recordMatchesConditions(item, markup.conditions);
+            }
+
+            if (skipItem) {
+                //enter zero but carry the basis forward
                 let indexOfCostType = 0;
                 this.costTypeCodes.forEach(costtype => {
-                    const basis = this.getBasisOfMarkup(this.indexOfMarkup, item, costtype, indexOfCostType);
                     this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType] = [];
-                    if (this.markupAppliesToCostType(markup, costtype) && this.itemHasCostType(item, costtype)) {
-                        const amount = basis * factor;
-                        this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][0] = amount;
-                        this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][1] = amount + basis;
-                    }
-                    else {
-                        this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][0] = 0;
-                        this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][1] = basis;
-                    }
-                    ++indexOfCostType;
-                });
-            }
-            else if (markup.isPerHourMarkup) {
-                const perhour = markup.value;
-                let indexOfCostType = 0;
-                this.costTypeCodes.forEach(costtype => {
-                    const basis = this.getBasisOfMarkup(this.indexOfMarkup, item, costtype, indexOfCostType);
-                    this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType] = [];
-                    if (this.markupAppliesToCostType(markup, costtype) && this.itemHasCostType(item, costtype)) {
-                        const costitem = item?.costItemsByCode ? item?.costItemsByCode[costtype] : null;
-                        const hours = costitem ? costitem.quantityAdjusted : 0;
-                        //const unit = costitem ? costitem.unit : "";
-                        //TODO: convert quantityAdjusted if the unit is not hours
 
-                        const amount =  hours * perhour;
-                        this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][0] = amount;
-                        this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][1] = amount + basis;
-                    }
-                    else {
-                        this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][0] = 0;
-                        this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][1] = basis;
-                    }
-                    ++indexOfCostType;
-                });
-            }
-            else if (markup.isMarginPercentMarkup) {
-                const percent = markup.value;
-                const factor = (1 - (percent / 100));
-                let indexOfCostType = 0;
-                this.costTypeCodes.forEach(costtype => {
+                    this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][0] = 0;
+
                     const basis = this.getBasisOfMarkup(this.indexOfMarkup, item, costtype, indexOfCostType);
-                    this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType] = [];
-                    if (this.markupAppliesToCostType(markup, costtype) && this.itemHasCostType(item, costtype)) {
-                        const amount = basis / factor - basis;;
-                        this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][0] = amount;
-                        this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][1] = amount + basis;
-                    }
-                    else {
-                        this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][0] = 0;
-                        this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][1] = basis;
-                    }
+                    this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][1] = basis;
+
                     ++indexOfCostType;
                 });
-            }
-            else if (markup.isLumpSumMarkup) {
-                if (this.lumpSumPhase === 1) {
-                    //get total of all costs of all items for this markup
-                    let indexOfCostType = 0;
-                    this.costTypeCodes.forEach(costtype => {
-                        if (this.markupAppliesToCostType(markup, costtype) && this.itemHasCostType(item, costtype)) {
-                            const basis = this.getBasisOfMarkup(this.indexOfMarkup, item, costtype, indexOfCostType);
-                            this.lumpSumBasisTotal += basis;
-                        }
-                        ++indexOfCostType;
-                    });
-                }
-                else if (this.lumpSumPhase === 2) {
-                    //weighted distribution of the lump sum amount
-                    const lump = markup.value;
+            } else {
+                //console.log("TPCALC -  markup:" + this.indexOfMarkup + "  item:" + this.indexOfItem);
+                if (markup.isPercentMarkup) {
+                    const percent = markup.value;
+                    const factor = percent / 100;
                     let indexOfCostType = 0;
                     this.costTypeCodes.forEach(costtype => {
                         const basis = this.getBasisOfMarkup(this.indexOfMarkup, item, costtype, indexOfCostType);
                         this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType] = [];
                         if (this.markupAppliesToCostType(markup, costtype) && this.itemHasCostType(item, costtype)) {
-                            const amount = lump * basis / this.lumpSumBasisTotal;
+                            const amount = basis * factor;
                             this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][0] = amount;
-                            this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][1] = basis;
+                            this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][1] = amount + basis;
                         }
                         else {
                             this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][0] = 0;
@@ -307,103 +248,182 @@ export class TotalsPageEngine {
                         ++indexOfCostType;
                     });
                 }
-            }
-            else if (markup.isSubtotal) {
-                // Note: Compounding subtotals are calculated the same as simple (non-compounding).
-                // The difference is that a simple subtotal is not the basis of markups that follow it, unless the markup
-                // explicitly points to the simple subtotal as its basis via its markup.applyToMarkupsAndTotals.
-                let indexOfCostType = 0;
-                this.costTypeCodes.forEach(costtype => {
-                    //get the previous subtotal into this subtotal
-                    let subtotal = 0;
-                    if (this.indexOfPreviousSubtotal < 0) {
-                        const cost = item?.costItemsByCode ? item?.costItemsByCode[costtype] : null;
-                        if (cost)
-                            subtotal = cost.totalAdjusted;
-                    }
-                    else {
-                        subtotal = this.gross[this.indexOfPreviousSubtotal][this.indexOfItem][indexOfCostType][0];
-                        if (!subtotal) {
-                            //ensure a number
-                            subtotal = 0;
-                        }
-                    }
+                else if (markup.isPerHourMarkup) {
+                    const perhour = markup.value;
+                    let indexOfCostType = 0;
+                    this.costTypeCodes.forEach(costtype => {
+                        const basis = this.getBasisOfMarkup(this.indexOfMarkup, item, costtype, indexOfCostType);
+                        this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType] = [];
+                        if (this.markupAppliesToCostType(markup, costtype) && this.itemHasCostType(item, costtype)) {
+                            const costitem = item.costItemsByCode ? item.costItemsByCode[costtype] : null;
+                            const hours = costitem ? costitem.quantityAdjusted : 0;
+                            //const unit = costitem ? costitem.unit : "";
+                            //TODO: convert quantityAdjusted if the unit is not hours
 
-                    this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType] = [];
-                    this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][0] = subtotal;
-
-                    //then add the markup amounts
-                    for (let ix = this.indexOfPreviousSubtotal + 1; ix < this.indexOfMarkup; ++ix) {
-                        //skip non-compounding subtotals that could be between indexOfPreviousSubtotal and indexOfMarkup
-                        if (this.markups[ix].isSubtotal)
-                            continue;
-
-                        if (!this.gross[ix][this.indexOfItem][indexOfCostType])
-                            this.gross[ix][this.indexOfItem][indexOfCostType] = [];
-
-                        const amount = this.gross[ix][this.indexOfItem][indexOfCostType][0];
-                        if (amount)
-                            this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][0] += amount;
-                    }
-
-                    ++indexOfCostType;
-                });
-            }
-        }
-
-        //increment
-        ++this.indexOfItem;
-        if (this.indexOfItem >= this.items.length) {
-            this.indexOfItem = 0;
-
-            if ((this.markups[this.indexOfMarkup].isSubtotal && this.markups[this.indexOfMarkup].compoundingSubtotal) || this.markups[this.indexOfMarkup].isNetCosts) {
-                this.indexOfPreviousSubtotal = this.indexOfMarkup;
-            }
-
-            if (this.markups[this.indexOfMarkup].isLumpSumMarkup && this.lumpSumPhase === 1) {
-                this.lumpSumPhase = 2;
-            }
-            else {
-                ++this.indexOfMarkup;
-                if (this.indexOfMarkup >= this.markups.length) {
-                    let done = true;
-
-                    if (this.needsRecalc && this.recalcs + 1 < this.maxRecalcs) {
-                        //calculate gross total and compare to previous this.grossTotal to see if we need to recalc
-                        const total = this.getGrossTotal();
-
-                        if (Math.abs(total - this.grossTotal) < this.recalcDiff) {
-                            //if less than a penny, we are done
+                            const amount =  hours * perhour;
+                            this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][0] = amount;
+                            this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][1] = amount + basis;
                         }
                         else {
-                            done = false;
-                            ++this.recalcs;
-                            this.resetForRecalc();
+                            this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][0] = 0;
+                            this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][1] = basis;
+                        }
+                        ++indexOfCostType;
+                    });
+                }
+                else if (markup.isMarginPercentMarkup) {
+                    const percent = markup.value;
+                    const factor = (1 - (percent / 100));
+                    let indexOfCostType = 0;
+                    this.costTypeCodes.forEach(costtype => {
+                        const basis = this.getBasisOfMarkup(this.indexOfMarkup, item, costtype, indexOfCostType);
+                        this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType] = [];
+                        if (this.markupAppliesToCostType(markup, costtype) && this.itemHasCostType(item, costtype)) {
+                            const amount = basis / factor - basis;;
+                            this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][0] = amount;
+                            this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][1] = amount + basis;
+                        }
+                        else {
+                            this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][0] = 0;
+                            this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][1] = basis;
+                        }
+                        ++indexOfCostType;
+                    });
+                }
+                else if (markup.isLumpSumMarkup) {
+                    if (this.lumpSumPhase === 1) {
+                        //get total of all costs of all items for this markup
+                        let indexOfCostType = 0;
+                        this.costTypeCodes.forEach(costtype => {
+                            if (this.markupAppliesToCostType(markup, costtype) && this.itemHasCostType(item, costtype)) {
+                                const basis = this.getBasisOfMarkup(this.indexOfMarkup, item, costtype, indexOfCostType);
+                                this.lumpSumBasisTotal += basis;
+                            }
+                            ++indexOfCostType;
+                        });
+                    }
+                    else if (this.lumpSumPhase === 2) {
+                        //weighted distribution of the lump sum amount
+                        const lump = markup.value;
+                        let indexOfCostType = 0;
+                        this.costTypeCodes.forEach(costtype => {
+                            const basis = this.getBasisOfMarkup(this.indexOfMarkup, item, costtype, indexOfCostType);
+                            this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType] = [];
+                            if (this.markupAppliesToCostType(markup, costtype) && this.itemHasCostType(item, costtype)) {
+                                const amount = lump * basis / this.lumpSumBasisTotal;
+                                this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][0] = amount;
+                                this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][1] = basis;
+                            }
+                            else {
+                                this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][0] = 0;
+                                this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][1] = basis;
+                            }
+                            ++indexOfCostType;
+                        });
+                    }
+                }
+                else if (markup.isSubtotal) {
+                    // Note: Compounding subtotals are calculated the same as simple (non-compounding).
+                    // The difference is that a simple subtotal is not the basis of markups that follow it, unless the markup
+                    // explicitly points to the simple subtotal as its basis via its markup.applyToMarkupsAndTotals.
+                    let indexOfCostType = 0;
+                    this.costTypeCodes.forEach(costtype => {
+                        //get the previous subtotal into this subtotal
+                        let subtotal = 0;
+                        if (this.indexOfPreviousSubtotal < 0) {
+                            const cost = item.costItemsByCode ? item.costItemsByCode[costtype] : null;
+                            if (cost)
+                                subtotal = cost.totalAdjusted;
+                        }
+                        else {
+                            subtotal = this.gross[this.indexOfPreviousSubtotal][this.indexOfItem][indexOfCostType][0];
+                            if (!subtotal) {
+                                //ensure a number
+                                subtotal = 0;
+                            }
                         }
 
-                        this.grossTotal = total;
-                    }
+                        this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType] = [];
+                        this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][0] = subtotal;
 
-                    if (done) {
-                        this.calculationComplete();
-                    }
-                }
-                else {
-                    if (this.markups[this.indexOfMarkup].isLumpSumMarkup) {
-                        this.lumpSumBasisTotal = 0;
-                        this.lumpSumPhase = 1;
-                    }
-                    else {
-                        this.lumpSumPhase = 0;
-                    }
+                        //then add the markup amounts
+                        for (let ix = this.indexOfPreviousSubtotal + 1; ix < this.indexOfMarkup; ++ix) {
+                            //skip non-compounding subtotals that could be between indexOfPreviousSubtotal and indexOfMarkup
+                            if (this.markups[ix].isSubtotal)
+                                continue;
 
-                    this.gross[this.indexOfMarkup] = [];
+                            if (!this.gross[ix][this.indexOfItem][indexOfCostType])
+                                this.gross[ix][this.indexOfItem][indexOfCostType] = [];
+
+                            const amount = this.gross[ix][this.indexOfItem][indexOfCostType][0];
+                            if (amount)
+                                this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][0] += amount;
+                        }
+
+                        ++indexOfCostType;
+                    });
                 }
             }
-        }
 
-        //progress as a percent
-        this.progress = Math.floor((this.indexOfMarkup * this.items.length + this.indexOfItem) / (this.markups.length * this.items.length) * 100);
+            --doThisManyItems;
+
+            //increment
+            ++this.indexOfItem;
+            
+          } while (this.indexOfItem < this.items.length && doThisManyItems > 0);
+
+          if (this.indexOfItem >= this.items.length) {
+              this.indexOfItem = 0;
+
+              if ((this.markups[this.indexOfMarkup].isSubtotal && this.markups[this.indexOfMarkup].compoundingSubtotal) || this.markups[this.indexOfMarkup].isNetCosts) {
+                  this.indexOfPreviousSubtotal = this.indexOfMarkup;
+              }
+
+              if (this.markups[this.indexOfMarkup].isLumpSumMarkup && this.lumpSumPhase === 1) {
+                  this.lumpSumPhase = 2;
+              }
+              else {
+                  ++this.indexOfMarkup;
+                  if (this.indexOfMarkup >= this.markups.length) {
+                      let done = true;
+
+                      if (this.needsRecalc && this.recalcs + 1 < this.maxRecalcs) {
+                          //calculate gross total and compare to previous this.grossTotal to see if we need to recalc
+                          const total = this.getGrossTotal();
+
+                          if (Math.abs(total - this.grossTotal) < this.recalcDiff) {
+                              //if less than a penny, we are done
+                          }
+                          else {
+                              done = false;
+                              ++this.recalcs;
+                              this.resetForRecalc();
+                          }
+
+                          this.grossTotal = total;
+                      }
+
+                      if (done) {
+                          this.calculationComplete();
+                      }
+                  }
+                  else {
+                      if (this.markups[this.indexOfMarkup].isLumpSumMarkup) {
+                          this.lumpSumBasisTotal = 0;
+                          this.lumpSumPhase = 1;
+                      }
+                      else {
+                          this.lumpSumPhase = 0;
+                      }
+
+                      this.gross[this.indexOfMarkup] = [];
+                  }
+              }
+          }
+
+          //progress as a percent
+          this.progress = Math.floor((this.indexOfMarkup * this.items.length + this.indexOfItem) / (this.markups.length * this.items.length) * 100);
+
 
         //loop
         if (this.running) {
@@ -442,14 +462,14 @@ export class TotalsPageEngine {
         this.items.forEach(item => {
             item.grossTotal = 0;
             item.grossUnitCost = 0;
-
+          
             let ixCostTypeCode = 0;
             this.costTypeCodes.forEach(costtypecode => {
                 const cost = item.costItemsByCode ? item.costItemsByCode[costtypecode] : null;
                 if (cost) {
                     //start with its adjusted total
                     cost.grossTotal = cost.totalAdjusted;
-                    cost.grossUnitCost = cost.unitCost;
+                    cost.grossUnitCost = cost.unitCostAdjusted;
 
                     //add the markup amounts
                     let ixMarkup = 0;
@@ -460,7 +480,10 @@ export class TotalsPageEngine {
                             //add each item cost's markup amount to its adjusted total
                             if (markup.type === TotalsPageItemType.Markup && markup.allocatable) {
                                 cost.grossTotal += value;
-                                cost.grossUnitCost = item.takeoffQuantityAdjusted ? (cost.grossTotal / item.takeoffQuantityAdjusted) : 0;
+                                //cost.grossUnitCost = item.takeoffQuantityAdjusted ? (cost.grossTotal / item.takeoffQuantityAdjusted) : 0;
+                                if (cost.grossTotal && item.takeoffQuantityAdjusted) {
+                                    cost.grossUnitCost = cost.grossTotal / item.takeoffQuantityAdjusted;
+                                }
                             }
 
                             //sum per cost type into the markup row cost type columns
@@ -482,7 +505,8 @@ export class TotalsPageEngine {
                 ++ixCostTypeCode;
             });
 
-            item.grossUnitCost = item.takeoffQuantityAdjusted ? (item.grossTotal / item.takeoffQuantityAdjusted) : 0;
+            if (item.grossTotal && item.takeoffQuantityAdjusted)
+                item.grossUnitCost = item.grossTotal / item.takeoffQuantityAdjusted;
 
             ++ixItem;
         });

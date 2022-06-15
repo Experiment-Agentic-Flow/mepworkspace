@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { Site } from '@hcworkspace/data-models/estimate-models';
 import { SitesFacade } from '@hcworkspace/shared/sites/data-access';
 import { Observable, Subject } from 'rxjs';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { takeWhile } from 'rxjs/operators';
 
 @Component({
@@ -26,9 +26,8 @@ export class SitesComponent implements OnInit {
     private sitesFacade: SitesFacade,
     private router: Router,
     private transloco: TranslocoService,
-    private confirmationDialog: ConfirmationDialog,
-  ) {
-  }
+    private confirmationDialog: ConfirmationDialog
+  ) {}
 
   ngOnInit() {
     this.sites$ = this.sitesFacade.sites$;

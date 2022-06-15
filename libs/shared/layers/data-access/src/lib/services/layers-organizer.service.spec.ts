@@ -3,7 +3,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { LayersOrganizerService } from './layers-organizer.service';
 import { LayersConfig } from '../config/layersConfig';
 import { OrganizerClient } from './organizer.client';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { LayerTreeResponse } from '../models/layerTreeResponse';
 import * as TC from 'trimble-connect-sdk';
 import { from, of, throwError } from 'rxjs';
@@ -17,21 +17,21 @@ describe('LayersOrganizerService', () => {
   const layersConfig: LayersConfig = <any>{
     organizerURI: 'https://org-test.uri.com',
     environmentType: 'test',
-    applicationName: 'mep'
+    applicationName: 'mep',
   };
 
   const orgClientStub: OrganizerClient = <any>{
     config: {},
-    createTree() { },
-    listNodes() { },
-    getTree() { },
-    createNode() { },
-    deleteNode() { },
-    updateNode() { }
+    createTree() {},
+    listNodes() {},
+    getTree() {},
+    createNode() {},
+    deleteNode() {},
+    updateNode() {},
   };
 
   const logsFacade: LogsFacade = <any>{
-    saveLog() { },
+    saveLog() {},
   };
 
   beforeEach(() =>
@@ -41,7 +41,7 @@ describe('LayersOrganizerService', () => {
         LayersOrganizerService,
         { provide: LayersConfig, useFactory: () => layersConfig },
         { provide: OrganizerClient, useFactory: () => orgClientStub },
-        { provide: LogsFacade, useFactory: () => logsFacade }
+        { provide: LogsFacade, useFactory: () => logsFacade },
       ],
     })
   );
@@ -82,7 +82,6 @@ describe('LayersOrganizerService', () => {
     expect(serviceSpy).toHaveBeenCalledTimes(1);
     expect(logsFacadeSpy).not.toHaveBeenCalled();
   });
-
 
   using.cases(null, undefined).it('createTreeWithRetry should throw error when token is not valid', (tokenValue) => {
     const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
@@ -152,8 +151,8 @@ describe('LayersOrganizerService', () => {
       nodeName: 'testNodeName',
       id: null,
       metadata: {
-        styleReferenceId: 'style-id'
-      }
+        styleReferenceId: 'style-id',
+      },
     };
     const expectedServiceResponse: TC.ServiceResponse<TC.NodeResponse> = <any>{
       data: { forestId: newNode.forestId, treeId: newNode.treeId, name: newNode.nodeName, id: '1232-sdada' },
@@ -174,8 +173,8 @@ describe('LayersOrganizerService', () => {
       id: null,
       name: newNode.nodeName,
       metadata: {
-        styleReferenceId: 'style-id'
-      }
+        styleReferenceId: 'style-id',
+      },
     };
     expect(orgClientSpy).toHaveBeenCalledWith(newNode.forestId, newNode.treeId, nodeRequest);
   }));
@@ -190,10 +189,10 @@ describe('LayersOrganizerService', () => {
       forestId: forestId,
       treeId: treeId,
       nodeName: 'testNodeName',
-      id: "1232-sdada",
+      id: '1232-sdada',
       metadata: {
-        styleReferenceId: 'style-id'
-      }
+        styleReferenceId: 'style-id',
+      },
     };
     const expectedServiceResponse: TC.ServiceResponse<TC.NodeResponse> = <any>{
       data: { forestId: updateNode.forestId, treeId: updateNode.treeId, name: updateNode.nodeName, id: updateNode.id },
@@ -210,8 +209,8 @@ describe('LayersOrganizerService', () => {
     const nodeRequest: TC.UpdateNodeRequest = {
       name: updateNode.nodeName,
       metadata: {
-        styleReferenceId: 'style-id'
-      }
+        styleReferenceId: 'style-id',
+      },
     };
     expect(orgClientSpy).toHaveBeenCalledWith(updateNode.forestId, updateNode.treeId, updateNode.id, nodeRequest);
   }));
@@ -225,7 +224,7 @@ describe('LayersOrganizerService', () => {
 
     layersConfig.organizerURI = 'https://org-test.uri.com';
     layersConfig.environmentType = 'test';
-    layersConfig.applicationName = "mep";
+    layersConfig.applicationName = 'mep';
 
     const forestId = 'testForest';
     const treeId = 'testtreeId';
@@ -291,7 +290,7 @@ describe('LayersOrganizerService', () => {
 
     layersConfig.organizerURI = 'https://org-test.uri.com';
     layersConfig.environmentType = 'test';
-    layersConfig.applicationName = "livecount-next";
+    layersConfig.applicationName = 'livecount-next';
 
     const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
     orgClient.config.credentials = { token: '12345' };
@@ -367,7 +366,6 @@ describe('LayersOrganizerService', () => {
       },
       response: {},
     };
-
 
     const orgClientSpy = spyOn(orgClient, 'getTree').and.returnValue(Promise.resolve(expectedServiceResponse));
     const deletedNodes = false;
@@ -490,5 +488,4 @@ describe('LayersOrganizerService', () => {
 
     expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId, nodeId);
   }));
-
 });
