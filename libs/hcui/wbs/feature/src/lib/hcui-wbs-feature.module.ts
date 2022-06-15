@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
+import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { DxButtonModule, DxDropDownBoxModule, DxTooltipModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -18,12 +18,12 @@ import { ManageExtendedWbsCellTemplateComponent } from './components/templates/m
 import { FormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { ReactiveFormsModule } from '@angular/forms';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 
 @NgModule({
   imports: [
     CommonModule,
-    HcuiSharedUiModule,
+    HcuiSharedLegacyUiModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
     DxButtonModule,
@@ -35,7 +35,7 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
     FormsModule,
     ReactiveFormsModule,
     SharedUserInterfaceMepSliderPanelModule,
-    SharedUiModule
+    SharedLegacyUiModule,
   ],
   declarations: [
     WbsExtendedSelectionComponent,

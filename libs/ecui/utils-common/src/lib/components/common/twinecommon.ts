@@ -1,4 +1,5 @@
-export class TwineCommon {
+/*export class TwineCommon {
+  // Copied to totalspageitem.ts
   static hideDropdownOnScroll() {
     const dropdownListElements = document.getElementsByClassName('dropdown-list show');
     const dropdownElements = document.getElementsByClassName('dropdown show');
@@ -19,6 +20,7 @@ export class TwineCommon {
     }
   }
 
+  // Copied to error-messages.component.ts
   // from https://javascript.plainenglish.io/deep-clone-an-object-and-preserve-its-type-with-typescript-d488c35e5574
   public static deepCopy<T>(source: T): T {
     return Array.isArray(source)
@@ -34,3 +36,4 @@ export class TwineCommon {
     : source as T;
   }
 }
+*/

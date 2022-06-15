@@ -1,0 +1,29 @@
+{
+  "projectType": "library",
+  "root": "libs/hcui/legacy/takeoff/model",
+  "sourceRoot": "libs/hcui/legacy/takeoff/model/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/hcui/legacy/takeoff/model/**/*.ts", "libs/hcui/legacy/takeoff/model/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/legacy/takeoff/model/src/test.ts",
+        "tsConfig": "libs/hcui/legacy/takeoff/model/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/legacy/takeoff/model/karma.conf.js"
+      },
+      "outputs": ["testreports/hcui-old-takeoff-model"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:model"]
+}

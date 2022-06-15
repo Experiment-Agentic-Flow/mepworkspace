@@ -24,8 +24,7 @@ export class TrackableChangeUpdate extends TrackableChange {
     typeIdOfRecord: string,
     baseChangeFieldName: string,
     oldValue?: any,
-    newValue?: any,
-    
+    newValue?: any
   ) {
     super(idOfRecord, typeIdOfRecord, ChangeType.Update, ChangeMethod.Unknown);
     if (baseChangeFieldName) {
@@ -49,7 +48,6 @@ export class TrackableChangeUpdate extends TrackableChange {
     this.fromValues = { ...this.fromValues, ...trackableChanges.fromValues };
   }
 
-
   toString(): string {
     let fromPaths = FieldPath.getPropertyPathsFromObject(this.fromValues, 3);
     let toPaths = FieldPath.getPropertyPathsFromObject(this.toValues, 3);
@@ -58,9 +56,10 @@ export class TrackableChangeUpdate extends TrackableChange {
 
     fromPaths.forEach(entry => { if (paths.indexOf(entry) < 0) paths.push(entry); });
     toPaths.forEach(entry => { if (paths.indexOf(entry) < 0) paths.push(entry); });
+    
     paths.forEach(entry => {
         const toValue = FieldPath.getValueFromPropertyPath(this.toValues, entry);
-        const fromValue = FieldPath.getValueFromPropertyPath(this.toValues, entry);
+        const fromValue = FieldPath.getValueFromPropertyPath(this.fromValues, entry);
         if (toValue != fromValue) {
             if (text)
                 text += ", ";

@@ -4,7 +4,7 @@
   (show.bs.dropdown)="onBsDropdown(true)" (hide.bs.dropdown)="onBsDropdown(false)" data-target="#dropdownList"
   [ngClass]="[overrideCss?'text-input-div-medium':'text-input-div', isCssNoBorder?'text-input-div-noborder':'text-input-div-flat-border']"
   [style.width]="width" [style.min-height]="height" [style.backgroundColor]="backgroundColor" [style.color]="color" [style.border]= "border"
-  [style]="usedByFlexGrid ? 'position: absolute; top: 0px; z-index: 1000' : ''" 
+  [style]="usedByFlexGrid ? 'top: 0px; z-index: 1000' : ''" 
   (mousewheel)="$event.stopPropagation();">
   <!-- data-toggle is required -->
   <div id="{{id}}Button" [ngClass]="[disabled? '' : 'dropdown-toggle', 'centerVertical']" click-on-enter-or-space

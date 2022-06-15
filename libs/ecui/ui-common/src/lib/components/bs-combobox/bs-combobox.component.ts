@@ -46,6 +46,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   @Input() hierarchy: string;
   @Input() showNoDataFound = false;
   @Input() noDataFoundMessage: string;
+  @Input() usedByFlexGrid = false;
 
   @Input() editable = false;
   editText = "";
@@ -249,6 +250,9 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   }
 
   itemClicked(item: any, event: MouseEvent) {
+    if(this.usedByFlexGrid && event) {
+       event.stopPropagation();
+    }
     let selectedItem = this.items.find(x => x.key === item.key);
 
     if (selectedItem) {
