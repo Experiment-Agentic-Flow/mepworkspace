@@ -57,7 +57,6 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   ngOnDestroy() {
     this.unsubscribe.next();
-    this.unsubscribe.complete();
   }
 
   initForm() {
