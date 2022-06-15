@@ -90,12 +90,12 @@ export class AppComponent implements OnInit, OnDestroy {
         }
       });
 
-    combineLatest([this.translocoService.events$, this.mepAuthenticateFacade.isTrimbleAdmin$])
+    this.translocoService.events$
       .pipe(
-        filter(([event, _]) => event.type === 'translationLoadSuccess'),
+        filter((event) => event.type === 'translationLoadSuccess' && !event.payload.scope),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(([event, _]) => {
+      .subscribe(() => {
         this.navigationFacade.setUserSettings([
           {
             id: 'companySettingsMenuLink',
