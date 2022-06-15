@@ -20,11 +20,11 @@ describe('AutomaticFittingsSolverService', () => {
     },
     langChanges$: of(),
   };
+  const nodeSolverServiceStub = <any>{
+    getSolution: () => of([]),
+  };
 
   beforeEach(() => {
-    const nodeSolverServiceStub = <any>{
-      getSolution: () => of([]),
-    };
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
