@@ -1,8 +1,9 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
+import { UtilsConfig } from './config/models/utils-config';
 import { UtilsCommonModule } from './utils-common.module';
 
-xdescribe('UtilsCommonModule', () => {
-  beforeEach(async(() => {
+describe('UtilsCommonModule', () => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [UtilsCommonModule.forRoot(null)]
     }).compileComponents();
@@ -10,5 +11,6 @@ xdescribe('UtilsCommonModule', () => {
 
   it('should create', () => {
     expect(UtilsCommonModule).toBeDefined();
+    UtilsCommonModule.forRoot({} as UtilsConfig);
   });
 });

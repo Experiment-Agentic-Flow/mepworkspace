@@ -1,6 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { UiCommonTestDoublesModule } from '@hcworkspace/ui-common';
+import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common';
 import { EstimateTakeoffComponent } from './estimate-takeoff.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import {
@@ -11,7 +11,8 @@ import {
 import { Router } from '@angular/router';
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
-import { MockModule } from 'ng-mocks';
+import { MockModule, MockService } from 'ng-mocks';
+import { StateService } from '../../application-services/state.service';
 
 describe('EstimateTakeoffComponent', () => {
   let component: EstimateTakeoffComponent;
@@ -19,6 +20,8 @@ describe('EstimateTakeoffComponent', () => {
 
   beforeEach(
     waitForAsync(() => {
+      const stateService = MockService(StateService);
+
       TestBed.configureTestingModule({
         imports: [
           UiCommonTestDoublesModule,
@@ -28,7 +31,10 @@ describe('EstimateTakeoffComponent', () => {
           TranslocoModule,
         ],
         declarations: [EstimateTakeoffComponent],
-        providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: StateService, useFactory: () => stateService },
+        ],
       }).compileComponents();
     })
   );
@@ -83,6 +89,14 @@ describe('EstimateTakeoffComponent', () => {
 
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/favorites');
     });
+    it('should navigate to /estimate-takeoff/assemblies on onTakeoffToolbarAssembliesTakeoff call', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigateByUrl');
+
+      component.onTakeoffToolbarAssembliesTakeoff();
+
+      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/assemblies');
+    });
   });
 
   describe('Set active toolbar item based on takeoff url', () => {
@@ -91,6 +105,7 @@ describe('EstimateTakeoffComponent', () => {
       { page: 'Favorites', toolbarOption: ToolbarOptions.Favorites },
       { page: 'Library', toolbarOption: ToolbarOptions.Search },
       { page: 'Custom Items', toolbarOption: ToolbarOptions.CustomItem },
+      { page: 'Assemblies', toolbarOption: ToolbarOptions.Assemblies },
     ].forEach(({ page, toolbarOption }) => {
       it(`should set '${toolbarOption}' as active toolbar item on '${page}' page`, () => {
         const router = TestBed.inject(Router);

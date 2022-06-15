@@ -37,7 +37,6 @@ export class TreeViewComponent implements OnInit {
     private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly handlerService: ErrorHandlerService,
     private readonly filtersStore: Store<fromESState.FiltersState>,
-    private readonly commonPropertiesStore: Store<fromESState.CommonPropertiesState>,
     private readonly selectedItemStore: Store<fromESState.SelectedItemState>,
     private readonly storeEditComponent: Store<fromESState.EditComponentState>,
     private readonly aptrinsicService: AptrinsicService
@@ -79,7 +78,7 @@ export class TreeViewComponent implements OnInit {
 
       if (data.manufacturers && data.manufacturers.length > 0) {
         this.sortProductLinesAndSetTags(data);
-        this.manufacturers = this.placeGenericManufacturer(data.manufacturers);
+        this.manufacturers = data.manufacturers;
 
         if (this.initialPreselection) {
           this.preselectProductLine();
@@ -129,7 +128,7 @@ export class TreeViewComponent implements OnInit {
    * Preselects the productline
    */
   preselectProductLine() {
-    this.commonPropertiesStore.pipe(select(fromESState.getCommonProperties)).subscribe((commonProperties) => {
+    this.storeEditComponent.pipe(select(fromESState.getCommonProperties)).subscribe((commonProperties) => {
       if (commonProperties && Object.keys(commonProperties).length) {
         this.selectProductLine(commonProperties.manufacturerName, commonProperties.productLine);
       }
@@ -188,42 +187,6 @@ export class TreeViewComponent implements OnInit {
         );
       }
     }
-  }
-
-  /**
-   * Places generic manufacturer
-   *
-   * @param manufacturers: Array<Manufacturer>
-   * @returns generic manufacturer
-   */
-  private placeGenericManufacturer(manufacturers: Array<Manufacturer>): Array<Manufacturer> {
-    if (manufacturers && manufacturers.length > 0) {
-      // Unspecified must be placed first, and the rest of array should be sorted alfabetically.
-
-      // find Unspecified manufacturer index
-      const unspecifiedManufacturerIndex = manufacturers.findIndex(
-        (manufacturer) =>
-          manufacturer.name.toLowerCase() === this.unspecifiedManufacturerName.toLowerCase() ||
-          manufacturer.name.toLowerCase() === this.genericManufacturerName.toLowerCase()
-      );
-
-      // Remove Unspecified or Generic manufacurer from list and retain it
-      const unspecifiedManufacturer =
-        unspecifiedManufacturerIndex >= 0 ? manufacturers.splice(unspecifiedManufacturerIndex, 1)[0] : undefined;
-
-      // Sort manufacurer list
-      manufacturers = sortObjectsArrayByProperties(manufacturers, nameof<Manufacturer>('name'));
-
-      // Put Unspecified or Generic manufacturer on the first position in list
-      if (unspecifiedManufacturer) {
-        manufacturers.unshift(unspecifiedManufacturer);
-      }
-      // Rename Unspecified manufacturer
-      if (manufacturers[0].name.toLowerCase() === this.unspecifiedManufacturerName.toLowerCase()) {
-        manufacturers[0].name = this.genericManufacturerName;
-      }
-    }
-    return manufacturers;
   }
 
   /**

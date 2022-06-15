@@ -5,7 +5,7 @@ import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
-import { EMPTY, of, Subject, throwError } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject, throwError } from 'rxjs';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import {
@@ -15,11 +15,11 @@ import {
   Origin,
   WbsNodeExtended,
 } from '@hcworkspace/data-models/estimate-models';
-import { ClearButtonDirective } from '@hcworkspace/shared/ui';
+import { ClearButtonDirective } from '@hcworkspace/shared/legacy/ui';
 import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { DrawingSelectionComponent } from '@hcworkspace/shared/drawings/feature';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Guid } from 'guid-typescript';
 import {
   SliderPanelComponent,
@@ -46,13 +46,16 @@ export class MockLengthCountComponent extends MockComponent(LengthCountAssemblyC
 describe('TakeoffDuplicateAssemblyItemComponent', () => {
   let component: TakeoffDuplicateAssemblyItemComponent;
   let fixture: ComponentFixture<TakeoffDuplicateAssemblyItemComponent>;
+  let splitPriceAndLaborUnitEnabledSubject: BehaviorSubject<boolean>;
 
   beforeEach(
     waitForAsync(() => {
+      splitPriceAndLaborUnitEnabledSubject = new BehaviorSubject(false);
       const stateServiceStub = MockService(StateService, {
         currencySymbol$: of(undefined),
         customerWbsNodes$: of([]),
         isLengthCountAssembliesEnabled$: of(false),
+        splitPriceAndLaborUnitEnabled$: splitPriceAndLaborUnitEnabledSubject.asObservable(),
       });
       const estimateItemServiceStub = MockService(EstimateLineItemService, {
         calculateLengthCountAssemblyPriceLabor() {
@@ -338,7 +341,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         quantity: 5,
       };
       component.isOpen = true;
-      
+
       const assemblyContents = [
         {
           estimateId: 'estimateId',
@@ -536,7 +539,20 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         component.onCountEdited(testCase.expectedCountValue);
         fixture.detectChanges();
 
-        expect(estimateItemService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalled();
+        expect(estimateItemService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            priceLaborUnit: 1,
+            priceLaborUnitDisplayValue: '1',
+            priceTotal: 1,
+            unitPrice: 1,
+            labor: 1,
+            laborTotal: 1,
+            isAssembly: true,
+            children: [{}, {}],
+          }),
+          true,
+          false
+        );
         expect(component.duplicateItem.assemblyLength).toEqual(testCase.expectedLengthValue);
         expect(component.duplicateItem.assemblyCount).toEqual(testCase.expectedCountValue);
       });
@@ -1266,10 +1282,23 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       estimateLineItemService.calculateLengthCountAssemblyPriceLabor = jasmine
         .createSpy('calculateLengthCountAssemblyPriceLabor')
         .and.returnValue(of({}));
+      splitPriceAndLaborUnitEnabledSubject.next(true);
       component.itemChange$.next(component.duplicateItem);
       fixture.detectChanges();
 
-      expect(estimateLineItemService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalled();
+      expect(estimateLineItemService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          estimateId: 'estimateId',
+          id: 'id',
+          assemblyLength: 1,
+          assemblyCount: 2,
+          drawingId: '1243',
+          isAssembly: true,
+          children: [{}],
+        }),
+        true,
+        true
+      );
     });
   });
 
@@ -1724,7 +1753,11 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
       const component = fixture.componentInstance;
       const expectedLengthValue = 5;
-      component.duplicateItem = <any>{ isAssembly: true, assemblyLength: expectedLengthValue, assemblyType: AssemblyType.LengthAndCount };
+      component.duplicateItem = <any>{
+        isAssembly: true,
+        assemblyLength: expectedLengthValue,
+        assemblyType: AssemblyType.LengthAndCount,
+      };
       fixture.detectChanges();
 
       const countValueReceived = 3;
@@ -1744,7 +1777,11 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
       const component = fixture.componentInstance;
       const expectedCountValue = 7;
-      component.duplicateItem = <any>{ isAssembly: true, assemblyCount: expectedCountValue, assemblyType: AssemblyType.LengthAndCount };
+      component.duplicateItem = <any>{
+        isAssembly: true,
+        assemblyCount: expectedCountValue,
+        assemblyType: AssemblyType.LengthAndCount,
+      };
       fixture.detectChanges();
 
       const lengthValueReceived = 2;

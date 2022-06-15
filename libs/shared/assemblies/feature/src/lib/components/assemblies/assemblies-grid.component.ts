@@ -2,12 +2,16 @@ import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
 import { Assembly, AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { ToastService } from '@hcworkspace/utils-common';
+import {
+  defaultCreateToolbarItem,
+  defaultDeleteToolbarItem,
+  MEPToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 
@@ -113,12 +117,21 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
           this.deleteSelectedAssembly(this.selectedRow.value);
         },
       },
+      {
+        ...defaultCreateToolbarItem,
+        disableItem$: of(false),
+        id: 'createAssembly',
+        text: this.translocoService.translate('assemblies.assembliesGrid.createAssemblyButton'),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.createAssembly();
+        },
+      },
     ];
     this.gridOptions.onRowDblClick = this.onRowDblClick;
   }
 
   onRowDblClick = (e) => {
-    this.router.navigateByUrl(`/assembly-builder/${e.data.id}`);
+    this.router.navigate(['/assembly-builder', e.data.id]);
   };
 
   onSelectionChanged(e) {
@@ -134,5 +147,9 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
     const rowIndex = this.mepGrid.dxGrid.instance.getRowIndexByKey(key);
     this.mepGrid.dxGrid.instance.deleteRow(rowIndex);
+  }
+
+  createAssembly() {
+    this.router.navigate(['/assembly-builder']);
   }
 }

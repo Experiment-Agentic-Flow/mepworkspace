@@ -16,7 +16,7 @@ import {
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/annotations/model';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
@@ -414,6 +414,7 @@ export class AnnotationsEffects {
         opacity,
         transparency,
         pointText,
+        symbolPointId: selectedStyle.symbolPointId
       };
       const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectStyle, commandArgs);
       command.executeImmediately = true;

@@ -96,12 +96,6 @@ export class EstimateStatusBar {
                     }
                     break;
                   }
-                  case this.prefixProject: {
-                      break;
-                  }
-                  case this.prefixGlobal: {
-                      break;
-                  }
               }
           }
       }

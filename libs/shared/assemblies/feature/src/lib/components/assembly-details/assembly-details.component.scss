@@ -17,10 +17,11 @@
 
   .assembly-grid-container {
     padding: 0 16px;
-    max-height: 700px;
+    height: calc(100% - 220px);
   }
 
   #assemblyPriceLaborComponent {
-    margin-top: auto;
+    bottom: 0;
+    position: absolute;
   }
 }

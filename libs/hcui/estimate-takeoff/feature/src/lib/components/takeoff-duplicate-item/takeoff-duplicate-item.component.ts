@@ -4,7 +4,7 @@ import { EstimateLineItem, Origin, WbsNode, WbsNodeExtended } from '@hcworkspace
 import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffItemBasicDetail } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
@@ -37,7 +37,7 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
   unsubscribe$ = new Subject();
   isFormDisabled = false;
   selectedItems: WbsNode[];
-  isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
+  isSplitPriceAndLaborUnitEnabled: boolean;
 
   get quantity() {
     return this.duplicateAuditTrailForm.get('quantity');
@@ -118,7 +118,9 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
       }
     });
 
-    this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
+    this.stateService.splitPriceAndLaborUnitEnabled$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((enabled) => (this.isSplitPriceAndLaborUnitEnabled = enabled));
   }
 
   loadAssemblyContents(assembly: EstimateLineItem) {
@@ -138,7 +140,7 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
 
   calculateAssemblyTotals(assembly: EstimateLineItem) {
     const assemblyPriceLabor$ = this.estimateLineItemService
-      .calculateAssemblyPriceLabor(assembly.quantity || 0, assembly)
+      .calculateAssemblyPriceLabor(assembly.quantity || 0, assembly, this.isSplitPriceAndLaborUnitEnabled)
       .pipe(
         map((totals) => {
           assembly.labor = totals.unitLabor;
