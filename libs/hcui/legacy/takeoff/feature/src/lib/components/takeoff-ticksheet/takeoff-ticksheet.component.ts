@@ -41,7 +41,7 @@ import {
   CreateJobItemMultiSizeViewModel,
 } from '@hcworkspace/hcui-legacy-takeoff-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import {
   PicklistsFacade,

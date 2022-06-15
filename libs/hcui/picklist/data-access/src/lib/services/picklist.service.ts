@@ -3,7 +3,7 @@ import { Observable, of, combineLatest } from 'rxjs';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { PicklistDataAccessConfig } from '../config/picklist.config';
 import { HttpClient } from '@angular/common/http';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { catchError, delay, take, map, switchMap } from 'rxjs/operators';
 import { SystemSetupViewModel } from '../models/system-setup-view.model';
 import { PickListSetupViewModel } from '../models/picklist-setup-view.model';
@@ -23,7 +23,7 @@ import { FittingDetail } from '../models/fitting-detail.model';
 import { StateService } from '../application-services/state.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class PicklistService {
   constructor(
@@ -78,36 +78,28 @@ export class PicklistService {
 
   getEstimateSystemSetup(industry?: DiscriminatorIndustry): Observable<SystemSetupViewModel[]> {
     industry = industry || DiscriminatorIndustry.Mechanical;
-    return combineLatest([
-      this.stateService.isUkLicenseFlag$,
-      this.stateService.isCHLicenseFlag$
-    ]).pipe(
+    return combineLatest([this.stateService.isUkLicenseFlag$, this.stateService.isCHLicenseFlag$]).pipe(
       take(1),
       map(([isUkLicense, isChLicense]) => {
         return [isUkLicense ? Discriminator.UK : isChLicense ? Discriminator.CH : Discriminator.US];
       }),
       switchMap(([discriminator]) => {
-          return this.httpClient
-            .get<SystemSetupViewModel[]>(
-              this.config.systemURI + '/systemsetupindustry/' + discriminator + '/' + industry
-            )
-            .pipe(catchError(this.handleError('get estimate system setup, context is tenant', null)));
+        return this.httpClient
+          .get<SystemSetupViewModel[]>(this.config.systemURI + '/systemsetupindustry/' + discriminator + '/' + industry)
+          .pipe(catchError(this.handleError('get estimate system setup, context is tenant', null)));
       })
     );
   }
 
   getEstimateSystemSetupForEstimate(id: string, industry?: DiscriminatorIndustry): Observable<SystemSetupViewModel[]> {
     industry = industry || DiscriminatorIndustry.Mechanical;
-    return combineLatest([
-      this.stateService.isUkLicenseFlag$,
-      this.stateService.isCHLicenseFlag$,
-    ]).pipe(
+    return combineLatest([this.stateService.isUkLicenseFlag$, this.stateService.isCHLicenseFlag$]).pipe(
       take(1),
       map(([isUkLicense, isChLicense]) => {
         return [isUkLicense ? Discriminator.UK : isChLicense ? Discriminator.CH : Discriminator.US];
       }),
       switchMap(([discriminator]) => {
-      return this.httpClient
+        return this.httpClient
           .get<SystemSetupViewModel[]>(
             this.config.systemURI + '/systemsetupindustry/' + id + '/' + discriminator + '/' + industry
           )
@@ -122,7 +114,7 @@ export class PicklistService {
       map(([isUkLicense, isChLicense]) => {
         return isUkLicense ? Discriminator.UK : isChLicense ? Discriminator.CH : Discriminator.US;
       }),
-      switchMap(discriminator => {
+      switchMap((discriminator) => {
         return this.httpClient
           .get<PickListSetupViewModel[]>(
             this.config.picklistURI + '/estimatelist/' + id + '/' + discriminator + '/' + industry
@@ -138,7 +130,7 @@ export class PicklistService {
       map(([isUkLicense, isChLicense]) => {
         systems.discriminator = isUkLicense ? Discriminator.UK : isChLicense ? Discriminator.CH : Discriminator.US;
       }),
-      switchMap(_ => {
+      switchMap((_) => {
         return this.httpClient
           .post<SystemSetupPayload>(this.config.systemURI + '/systemsetup', systems)
           .pipe(catchError(this.handleError('save estimate systems setup', null)));
@@ -182,7 +174,7 @@ export class PicklistService {
       map(([isUkLicense, isChLicense]) => {
         return isUkLicense ? Discriminator.UK : isChLicense ? Discriminator.CH : Discriminator.US;
       }),
-      switchMap(discriminator =>
+      switchMap((discriminator) =>
         this.httpClient
           .get<FlatSystemsView[]>(this.config.systemURI + '/listflattenedsystems/' + selectedId + '/' + discriminator)
           .pipe(catchError(this.handleError('get flat systems', null)))
@@ -199,7 +191,7 @@ export class PicklistService {
   addCustomItem(customItem: CreateJobItemModel): Observable<string> {
     return this.httpClient
       .post<string>(this.config.picklistURI + '/addjobitem/', customItem, {
-        responseType: 'text' as 'json'
+        responseType: 'text' as 'json',
       })
       .pipe(catchError(this.handleError('add custom item', null)));
   }
@@ -208,11 +200,11 @@ export class PicklistService {
     const payload: CreateCustomBDItemModel = {
       fittingEntryID: fittingId,
       estimateId: estimateId,
-      picklistId: picklistId
+      picklistId: picklistId,
     };
     return this.httpClient
       .post<string>(this.config.picklistURI + '/addcustombditem/', payload, {
-        responseType: 'text' as 'json'
+        responseType: 'text' as 'json',
       })
       .pipe(catchError(this.handleError('add buildingdata item', null)));
   }

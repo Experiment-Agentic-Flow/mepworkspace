@@ -1,4 +1,3 @@
-import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { MockService } from 'ng-mocks';
@@ -97,9 +96,9 @@ describe('PointGroupTool', () => {
   }
 
   describe('isActive', () => {
-    it('should return true if active tool is points group and drawing has set a scale', () => {
+    it('should return true if active tool is points group and drawing has valid scale', () => {
       ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroup;
-      Config.DRAWINGSCALE = { scaleType: ScaleType.Imperial } as Scale;
+      spyOn(Config, 'isValidScale').and.returnValue(true);
       const result = pointGroupTool.isActive();
       expect(result).toBe(true);
     });
@@ -118,6 +117,7 @@ describe('PointGroupTool', () => {
 
     it('should return false if active tool is points group and drawing has not set a scale', () => {
       ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroup;
+      Config.DRAWINGSCALE = Config.getDefaultScale();
       const result = pointGroupTool.isActive();
       expect(result).toBe(false);
     });

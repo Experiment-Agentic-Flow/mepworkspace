@@ -10,6 +10,10 @@ import { AssembliesConfig } from '../config/assemblies.config';
 export class AssembliesService {
   constructor(@Inject(AssembliesConfig) private assembliesConfig: AssembliesConfig, private httpClient: HttpClient) { }
 
+  createFolderStructure() {
+    return this.httpClient.post(`${this.assembliesConfig.assetURI}/folder/folders/create-structure`, {});
+  }
+
   getFoldersByParentId(parentId: string) {
     return this.httpClient
       .get<AssemblyFolderResponse[]>(`${this.assembliesConfig.assetURI}/folder/folders/${parentId}`)

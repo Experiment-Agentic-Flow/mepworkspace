@@ -3,7 +3,7 @@ import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectLoader } from '@hcworkspace/shared/annotations/util';
 import { CanvasManager, Connection } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { ImageUtil } from '@hcworkspace/shared/util';
+import { ImageUtil } from '@hcworkspace/shared/legacy/util';
 import { fabric } from 'fabric';
 import jsPDF from 'jspdf';
 import { MockService } from 'ng-mocks';
@@ -22,7 +22,7 @@ describe('ExportProcessor', () => {
   const mockPdf = {
     output: jasmine.createSpy('jsPDF.output'),
     save: jasmine.createSpy('jsPDF.save'),
-    addImage: jasmine.createSpy('jsPDF.addImage')
+    addImage: jasmine.createSpy('jsPDF.addImage'),
   } as any as jsPDF;
 
   beforeEach(() => {
@@ -122,6 +122,9 @@ describe('ExportProcessor', () => {
 
       expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas });
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects);
+      expect(canvasManager.loadDrawing).toHaveBeenCalledWith( {
+        imagePath: 'test-image-path',
+      });
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects);
       expect(loadedObjects[0].top).toBe(165);
       expect(loadedObjects[0].left).toBe(170);
@@ -190,7 +193,7 @@ describe('ExportProcessor', () => {
   describe('exportCanvasToSvgPdf', () => {
     it('should return the exported canvas as svg in a document', async () => {
       (libs.jsPDF as any as jasmine.Spy).and.callFake(function (orientation, px, format) {
-        Object.assign(mockPdf, orientation, px, format)
+        Object.assign(mockPdf, orientation, px, format);
         return mockPdf;
       });
 
@@ -231,5 +234,5 @@ describe('ExportProcessor', () => {
 
       expect(result).toBeTruthy();
     });
-  })
+  });
 });

@@ -58,6 +58,18 @@ export class AssembliesEffects {
       })
     )
   )
+  
+  createFolderStructure$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AssembliesActions.createFolderStructure),
+        switchMap((_) => {
+          return this.assembliesService.createFolderStructure().pipe(
+            map(() => AssembliesActions.createFolderStructureSuccess())
+          );
+        })
+      )
+  );
 
   constructor(
     private readonly actions$: Actions,

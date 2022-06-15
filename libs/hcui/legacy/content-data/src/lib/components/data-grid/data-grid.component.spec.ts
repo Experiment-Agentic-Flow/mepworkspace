@@ -4,10 +4,10 @@ import { DataGridComponent } from './data-grid.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { ContentDataFacade } from '../../+state/content-data.facade';
-import { BusyDirective } from 'libs/utils-common/src/lib/directives/busy.directive';
 import { ContentDataService } from '../../services/content-data.service';
 import { hot, getTestScheduler } from 'jasmine-marbles';
 import { StateService } from '../../application-services/state.service';
+import { BusyDirective } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('DataGridComponent', () => {
   let component: DataGridComponent;
