@@ -54,7 +54,7 @@ import { SummaryGridNaElectricalConfig } from './configuration/summary-grid-na-e
 import { SummaryGridNaMechanicalConfig } from './configuration/summary-grid-na-mechanical.config';
 import { SummaryGridUkConfig } from './configuration/summary-grid-uk.config';
 import { SummaryGridSwissConfig } from './configuration/summary-grid-swiss.config';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   defaultCustomButtonToolbarItem,
   defaultCustomHtmlToolbarItem,

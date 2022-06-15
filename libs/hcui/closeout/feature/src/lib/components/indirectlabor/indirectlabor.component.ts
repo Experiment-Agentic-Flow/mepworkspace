@@ -3,7 +3,7 @@ import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
+import { GridRowManagerService, NewRowConfig } from '@hcworkspace/shared/legacy/utils-common';
 import { LaborPayloadModel, IndirectLaborCrewItemModel } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';

@@ -8,7 +8,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { NxModule } from '@nrwl/angular';
 import { AnnotationsEffects } from './annotations.effects';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import * as AnnotationsActions from './annotations.actions';
 import { AnnotationsService } from '../services/annotations.service';
 import {
@@ -21,7 +21,7 @@ import {
 } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsFacade } from './annotations.facade';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { StateService } from '../application-services/state.service';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { DrawingCompareService } from '../services/drawing-compare.service';
@@ -126,8 +126,8 @@ describe('AnnotationEffects', () => {
     const stateServiceStub = {
       userId$: of(''),
       userName$: of(''),
-      enableDetachedWindows$ :of(),
-      notifyDetachedWindows () {}
+      enableDetachedWindows$: of(),
+      notifyDetachedWindows() {},
     };
 
     annotationsService = MockService(AnnotationsService);
@@ -135,15 +135,15 @@ describe('AnnotationEffects', () => {
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), TranslocoTestingModule],
       providers: [
-        AnnotationsEffects,       
+        AnnotationsEffects,
         { provide: AnnotationsService, useFactory: () => annotationsService },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         { provide: LogsFacade, useFactory: () => logsFacade },
-        { provide: ToolsService, useFactory: () => mockToolsService },   
+        { provide: ToolsService, useFactory: () => mockToolsService },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: DrawingCompareService, useFactory: () => drawingCompareService },
-        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },      
+        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         provideMockActions(() => actions$),
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
@@ -1392,7 +1392,7 @@ describe('AnnotationEffects', () => {
           vertexStroke: 'lineColor',
           styleId: 'style1',
           opacity: 0.5,
-          symbolPointId: 'symbolPointId1'
+          symbolPointId: 'symbolPointId1',
         },
         executeImmediately: true,
       };

@@ -31,7 +31,15 @@ namespace MEP.automation.core.Helper
       Click(elementName, maxWaitMs);
       elementName.SendKeys(Text);
     }
+
     public void ClearAndSendKeys(IWebElement elementName, string Text, double maxWaitMs = Times.MINUTE)
+    {
+      Click(elementName, maxWaitMs);
+      elementName.Clear();
+      elementName.SendKeys(Text);
+    }
+
+    public void BackspaceAndSendKeys(IWebElement elementName, string Text, double maxWaitMs = Times.MINUTE)
     {
       Click(elementName, maxWaitMs);
       elementName.SendKeys(Keys.Backspace);

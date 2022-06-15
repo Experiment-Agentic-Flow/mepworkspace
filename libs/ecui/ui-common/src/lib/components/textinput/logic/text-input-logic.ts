@@ -211,13 +211,14 @@ export class TextInputLogic extends BaseInputLogic {
     }
     if (this.hasError) return false;
 
-    if (isValid) this.clearError();
+    if (isValid) {
+      this.clearError();
+      if (this.errorStateChanged) this.errorStateChanged(false);
+    }
     else {
       this.errorCode = TextInputErrorCodes.FieldMustBeNumeric;
       if (this.errorStateChanged) this.errorStateChanged(true);
     }
-
-    if (this.errorStateChanged) this.errorStateChanged(false);
 
     const res = this.validatorBlur ? this.validatorBlur() : true;
     if (res) this.dirty = false;

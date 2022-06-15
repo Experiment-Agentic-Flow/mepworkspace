@@ -16,7 +16,7 @@
     <div #divRow *ngFor="let filter of visibleFilters; let row=index">
       <twineworkspace-filter-row *ngIf=" ! filter.isHidden" [editingInfo]="filter" [allEditingInfo]="filters" [row]="row" [divRow]="divRow" [isActiveState]= "isActiveState"
         [fieldInfoDisplayCategories]="fieldInfoDisplayCategories" [showTrashIcon]="showTrashIcon" (filterCreated)="updateRow($event)"
-        (andToggled)="editingInfoUpdated.emit(filter)" (filterChanged)="onFilterChanged(filter, $event)" (filterRemoved)="filterRemoved.emit($event)" 
+        (andToggled)="editingInfoUpdated.emit([filter.condition, $event])" (filterChanged)="onFilterChanged(filter, $event)" (filterRemoved)="filterRemoved.emit($event)" 
         [isCssNoBorder]="isCssNoBorder" [includeMagicLabel]="includeMagicLabel"  [alwaysShowLabel]="alwaysShowLabel" [label]="label">
       </twineworkspace-filter-row>
     </div>
