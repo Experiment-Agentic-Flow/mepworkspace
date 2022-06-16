@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { StateService, LuckinsItemPriceUpdate } from '@hcworkspace/hcui-legacy-luckinsmodule';
+import { StateService, LuckinsItemPriceUpdate } from '@hcworkspace/hcui/legacy/luckinsmodule';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { SummaryFacade, PricedItem } from '@hcworkspace/hcui/summary/data-access';
 import { map } from 'rxjs/operators';

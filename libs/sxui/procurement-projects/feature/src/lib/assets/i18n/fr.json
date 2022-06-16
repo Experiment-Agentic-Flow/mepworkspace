@@ -54,7 +54,8 @@
         "priceUpdateSuccessMessage": "Les prix ont été mis à jour",
         "priceUpdateFailedMessage": "Erreur lors de l'application des mises à jour de prix. Veuillez réessayer",
         "userDefinedPriceTooltip": "Prix du fournisseur défini par l'utilisateur"
-      }
+      },
+      "createOrdersFailure": "Une erreur s'est produite lors de la création de la ou des commandes, veuillez réessayer"
     },
     "orders": {
       "orderDetails": "Détails de la commande",

@@ -56,6 +56,7 @@ import { LinkedViewService } from '../../services/linked-view.service';
 import { NotifyDetachedWindowService } from '../../services/notify-detached-window.service';
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
+import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -171,6 +172,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete: string = null;
+  public takeoffIdsToDelete: string[] = [];
   public annotationGroups: AnnotationGroup[];
   public canvasRefreshEnabled: boolean;
   public annotationUsers: AnnotationUser[] = [];
@@ -196,8 +198,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   drawingCompareList: Drawing[];
   revisedDrawingForCompare: Drawing;
   showScaleChangeNotificationPopUp = false;
-
-  isLinkedViewSnackBarShown$: Observable<boolean>;
 
   displayHoverPanel = false;
   hoverInfo = null;
@@ -235,7 +235,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private stylesFacade: StylesFacade,
     private linkedViewService: LinkedViewService,
-    private notifyDetachedWindowService: NotifyDetachedWindowService
+    private notifyDetachedWindowService: NotifyDetachedWindowService,
+    public snackbarService: DrawingCanvasSnackbarService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -287,6 +288,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.featureLengthCountAssemblies$.pipe(take(1)).subscribe((featureLengthCountAssemblies) => {
       this.isLengthCountAssemblies = featureLengthCountAssemblies;
     });
+
+    this.snackbarService.hideAllSnackbars();
   }
 
   getScalesData() {
@@ -347,8 +350,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       })
     );
     this.getScalesData();
-
-    this.isLinkedViewSnackBarShown$ = this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe));
   }
 
   onLinkedViewNextBtnClicked() {
@@ -358,6 +359,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onLinkedViewCancelled() {
     this.linkedViewService.resetTemporaryLinkedViews();
     this.cancelRun();
+    this.snackbarService.toggleLinkedViewNext(false);
   }
 
   startSubscriptions() {
@@ -583,6 +585,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       } else {
         this.isLinkTakeoffToastShown = false;
       }
+    });
+
+    this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe)).subscribe(showSnackbar => {
+      this.snackbarService.toggleLinkedViewNext(showSnackbar);
     });
   }
 
@@ -1078,9 +1084,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   private deleteAnnotationGroup(args: { takeoffId?: string; groupId: string }) {
+    let annotationsList = [];
+    annotationsList = this.annotationGroups?.find((annotationGroup) => {
+      return annotationGroup.id === args.groupId;
+    })?.annotations;
+    
+    //get all the takeoff ids from an annotation, including fittings and line item ids
+    let takeoffIds = [...new Set(annotationsList?.map((annotation) => annotation.takeoffId))] as string[];
+
     if (args.takeoffId) {
       if (this.stateService.canDeleteLinkedAnnotations()) {
         this.takeoffIdToDelete = args.takeoffId;
+        this.takeoffIdsToDelete = takeoffIds;
         this.isDeleteTakeoffDialogVisible = true;
       } else {
         this.toastService.warning(this.translocoService.translate('cannotDeleteTakeoffToast'));
@@ -1326,11 +1341,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   deleteTakeoff() {
-    this.canvasAnnotationsDeleted.emit({
+    const deleteTakeoff = <any>{
       itemId: this.takeoffIdToDelete,
-      itemDescription: null,
-    });
+      itemDescription: null
+    };
+
+    if(this.takeoffIdsToDelete != null && this.takeoffIdsToDelete.length > 0) {
+      deleteTakeoff.takeoffIdsToDelete = this.takeoffIdsToDelete;
+    }
+
+    this.canvasAnnotationsDeleted.emit(deleteTakeoff);
     this.takeoffIdToDelete = null;
+    this.takeoffIdsToDelete = [];
 
     this.hideDeleteTakeoffDialog();
   }

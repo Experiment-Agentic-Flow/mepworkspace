@@ -17,7 +17,7 @@
         "tsConfig": "libs/hcui/legacy/content-data/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/legacy/content-data/karma.conf.js"
       },
-      "outputs": ["testreports/content-data"]
+      "outputs": ["testreports/hcui-legacy-content-data"]
     }
   },
   "generators": {

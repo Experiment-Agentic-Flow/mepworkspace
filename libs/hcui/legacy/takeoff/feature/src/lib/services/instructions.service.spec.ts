@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { InstructionsService } from './instructions.service';
 import { of } from 'rxjs';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { TakeoffFacade } from '@hcworkspace/hcui-legacy-takeoff-data-access';
+import { TakeoffFacade } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
 
 describe('InstructionsService', () => {

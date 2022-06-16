@@ -17,8 +17,8 @@ import {
   TakeoffActionTypes,
   CollapseTicksheetPanel,
   TakeoffSetCustomSize,
-} from '@hcworkspace/hcui-legacy-takeoff-data-access';
-import { PicklistsActionTypes, CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
+} from '@hcworkspace/hcui/legacy/takeoff/data-access';
+import { PicklistsActionTypes, CustomSizeAdded } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
@@ -33,10 +33,8 @@ import { LicenseFacade, RestLicenseService } from '@hcworkspace/shared/mep-licen
 import { PriceLaborService, PriceLaborPayload } from '@hcworkspace/hcui/shared/feature';
 import {
   Catalog,
-  EstimateLineItem,
   LaborUnits,
   Tier,
-  WbsNodeExtended,
   WbsTreeFilter,
   WorkBreakdownTree,
 } from '@hcworkspace/data-models/estimate-models';
@@ -54,12 +52,14 @@ import { Estimate } from '@hcworkspace/shared/estimates/model';
 import * as GraphicalTakeoffActions from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
   constructor(
     private actions$: Actions,
     private router: Router,
+    private annotationsFacade: AnnotationsFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private licenseFacade: LicenseFacade,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
@@ -350,6 +350,19 @@ export class OrchestrationEffects {
         ];
       })
     )
+  );
+
+  deleteEstimateLineItemsSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateTakeoffActions.deleteLineItemsSuccess),
+        withLatestFrom(this.licenseFacade.featureDevAutomaticFittings$),
+        filter(([_, isDevAutomaticFittings]) => isDevAutomaticFittings === true),
+        tap(([action, _]) => {
+          this.annotationsFacade.deleteAnnotationGroupByEstimateLineItemId(action.fittingId);
+        })
+      ),
+    { dispatch: false }
   );
 
   createProjectFromEstimateCreation$ = createEffect(() =>
