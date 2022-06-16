@@ -18,7 +18,7 @@ export class IdentifyService {
     localization: 'en',
   };
 
-  // Default product selector account
+  // Default content browser account
   public static defaultCBAccount: GainsightAccount = {
     id: 'CB', // Required
     name: 'Content Browser',
@@ -36,6 +36,13 @@ export class IdentifyService {
   public static defaultSMAccount: GainsightAccount = {
     id: 'SM', // Required
     name: 'Sysyem Manager',
+    Program: 'Platinum', // flat custom attributes
+  };
+
+  // Default quick connector account
+  public static defaultQCAccount: GainsightAccount = {
+    id: 'QC', // Required
+    name: 'Quick Connector Manager',
     Program: 'Platinum', // flat custom attributes
   };
 
