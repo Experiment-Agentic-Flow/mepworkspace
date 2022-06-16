@@ -5,7 +5,7 @@ import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 
 import { NxModule } from '@nrwl/angular';
-import { hot } from 'jasmine-marbles';
+import { getTestScheduler, hot } from 'jasmine-marbles';
 
 import { GraphicalTakeoffEffects } from './graphical-takeoff.effects';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
@@ -18,7 +18,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockService } from 'ng-mocks';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
-import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';
+import { AutomaticFittingsSolverService } from '@hcworkspace/hcui/automatic-fittings/data-access';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 
 describe('GraphicalTakeoffEffects', () => {
@@ -30,12 +30,16 @@ describe('GraphicalTakeoffEffects', () => {
       userId$: of(''),
       userName$: of(''),
       enableDetachedWindows$: of(true),
+      get featureDevAutomaticFittings$() {
+        return of(false)
+      },
       notifyDetachedWindows() {},
     };
 
     const estimateTakeoffFacadeStub = {
       createLineItem(item) {},
       deleteLineItem(itemId: string) {},
+      deleteLineItems(itemIds: string[]) {},
       selectedLineItem$: of(),
       isLineItemCreated$: of(false),
       isLineItemError$: of(false),
@@ -518,6 +522,28 @@ describe('GraphicalTakeoffEffects', () => {
     });
   });
   //end describe updateScaleSuccess$
+
+  describe('deleteLineItems$', () => {
+    it('should call estimateTakeoffFacade.deleteLineItems method when there are no errors', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const stateService = TestBed.inject(StateService);
+
+      spyOn(estimateTakeoffFacade, 'deleteLineItems');
+      spyOnProperty(stateService, 'featureDevAutomaticFittings$').and.returnValue(of(true));
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.deleteLineItemsAndAnnotations({
+          itemIds: ["id1", "id2"],
+          fittingId: "id1"
+        }),
+      });
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+      effects.deleteLineItems$.subscribe();
+      getTestScheduler().flush();
+
+      expect(estimateTakeoffFacade.deleteLineItems).toHaveBeenCalledWith(["id1", "id2"], "id1");
+    });
+  });
 
   describe('updateAnnotationGroup', () => {
     it('should call updateLineItemQuantity on the estimateTakeoffFacade', () => {

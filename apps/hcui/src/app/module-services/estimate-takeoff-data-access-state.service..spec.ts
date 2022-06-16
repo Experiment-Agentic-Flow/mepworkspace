@@ -2,6 +2,7 @@ import { EMPTY, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimateTakeoffDataAccessStateService } from './estimate-takeoff-data-access-state.service';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MockService } from 'ng-mocks';
 
 describe('EstimateTakeoffDataAccessStateService', () => {
@@ -10,6 +11,12 @@ describe('EstimateTakeoffDataAccessStateService', () => {
     featureDevPriceLabourUnit$: EMPTY,
   });
 
+  const estimatesFacadeStub = <any>{
+    get selectedEstimate$() {
+      return EMPTY;
+    },
+  };
+
   beforeEach(() =>
     TestBed.configureTestingModule({
       providers: [
@@ -17,6 +24,10 @@ describe('EstimateTakeoffDataAccessStateService', () => {
         {
           provide: LicenseFacade,
           useFactory: () => licenseFacadeStub,
+        },
+        {
+          provide: HcuiEstimatesFacade,
+          useFactory: () => estimatesFacadeStub,
         },
       ],
     })
