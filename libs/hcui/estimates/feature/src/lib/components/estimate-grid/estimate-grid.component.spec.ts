@@ -12,7 +12,6 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { CopyJobComponent } from '../copy-job/copy-job.component';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { EstimateGridComponent } from './estimate-grid.component';
@@ -120,8 +119,7 @@ describe('EstimateGridComponent', () => {
         EstimateGridComponent,
         MockComponent(MEPGridComponent),
         MockComponent(ManageEstimateComponent),
-        MockComponent(MepToolbarComponent),
-        MockComponent(CopyJobComponent),
+        MockComponent(MepToolbarComponent)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -733,89 +731,48 @@ describe('EstimateGridComponent', () => {
 
       expect(component.hideCopyEstimateButton$.value).toEqual(true);
     });
-
-    [{ selectedRowsData: [{ id: '123456' }] }, { selectedRowsData: undefined }].forEach((selectedRows) => {
-      it('should call copyEstimate when copy icon is clicked', () => {
-        const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates));
-        spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
-        const stateService: StateService = TestBed.inject(StateService);
-        stateService.applicationId$ = of(ApplicationType.LiveCount);
-        stateService.featureFlagData$ = of(<any>{
-          LC_DebugTools: of(true),
-        });
-
-        const fixture = TestBed.createComponent(EstimateGridComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        const copySpy = spyOn(component, 'copyEstimate').and.callThrough();
-
-        component.mepGrid = <any>{
-          dxGrid: {
-            instance: {
-              repaint: jasmine.createSpy('repaint'),
-              refresh: jasmine.createSpy('refresh'),
-              deselectAll: jasmine.createSpy('deselectAll'),
-            },
-          },
-        };
-
-        component.mepGrid.dxGrid = <any>{
-          instance: <any>{
-            getRowIndexByKey: (key: string) => 1,
-          },
-        };
-
-        component.onSelectionChanged(selectedRows);
-        fixture.detectChanges();
-
-        const copyButton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'copyEstimate');
-        copyButton.itemClicked(undefined);
-        fixture.detectChanges();
-
-        expect(copySpy).toHaveBeenCalled();
+    
+    it('should emit copyEstimate when copy icon is clicked with the selected estimate', () => {
+      const selectedRows = { selectedRowsData: [{ id: '123456' }] }
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates));
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.applicationId$ = of(ApplicationType.LiveCount);
+      stateService.featureFlagData$ = of(<any>{
+        LC_DebugTools: of(true)
       });
-    });
 
-    it('copyEstimate should set isCopyJobPopUpVisible to true and the selectedEstimate to the estimate that was selected to copy', () => {
       const fixture = TestBed.createComponent(EstimateGridComponent);
       const component = fixture.componentInstance;
-      component.isCopyJobPopUpVisible = false;
-      component.selectedEstimate = null;
+      fixture.detectChanges();
 
-      component.copyEstimate(<any>{ id: '1234' });
-      expect(component.isCopyJobPopUpVisible).toEqual(true);
-      expect(component.selectedEstimate).toEqual(<any>{ id: '1234' });
-    });
-  });
+      const copySpy = spyOn(component.copyEstimate, 'emit');
 
-  describe('onCloseCopyJobPopup', () => {
-    it('should set isCopyJobPopUpVisible to false and reload all the estimates if the copyJobResult is not null', () => {
-      const testFixture = TestBed.createComponent(EstimateGridComponent);
-      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      spyOn(estimatesFacade, 'loadAll');
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            repaint: jasmine.createSpy('repaint'),
+            refresh: jasmine.createSpy('refresh'),
+            deselectAll: jasmine.createSpy('deselectAll'),
+          },
+        },
+      };
 
-      const component = testFixture.componentInstance;
-      component.isCopyJobPopUpVisible = true;
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          getRowIndexByKey: (key: string) => 1,
+        },
+      };
 
-      component.onCloseCopyJobPopup({ id: '1234' });
+      component.onSelectionChanged(selectedRows);
+      fixture.detectChanges();
 
-      expect(component.isCopyJobPopUpVisible).toBe(false);
-      expect(estimatesFacade.loadAll).toHaveBeenCalled();
-    });
-    it('should set isCopyJobPopUpVisible to false but not reload all the estimates if the copyJobResult is null', () => {
-      const testFixture = TestBed.createComponent(EstimateGridComponent);
-      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      spyOn(estimatesFacade, 'loadAll');
+      const copyButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "copyEstimate");
+      copyButton.itemClicked(undefined);
+      fixture.detectChanges();
 
-      const component = testFixture.componentInstance;
-      component.isCopyJobPopUpVisible = true;
-
-      component.onCloseCopyJobPopup(null);
-
-      expect(component.isCopyJobPopUpVisible).toBe(false);
-      expect(estimatesFacade.loadAll).not.toHaveBeenCalled();
+      expect(copySpy).toHaveBeenCalledWith({ id: '123456' });
     });
   });
 });
