@@ -3,8 +3,9 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CopyJobComponent } from './copy-job.component';
 import { DevExtremeModule } from 'devextreme-angular';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
-import { MockService } from 'ng-mocks';
+import { MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui'
 
 describe('CopyJobComponent', () => {
   let component: CopyJobComponent;
@@ -17,11 +18,15 @@ describe('CopyJobComponent', () => {
 
 
     await TestBed.configureTestingModule({
-      declarations: [ CopyJobComponent ],
+      declarations: [ 
+        CopyJobComponent,
+        MockDirective(SpinnerDirective),
+       ],
       imports: [ 
         FormsModule, 
         ReactiveFormsModule, 
         DevExtremeModule 
+        
       ],
       providers: [
         { provide: LivecountJobsFacade, useFactory: () => livecountJobsFacade }
@@ -71,61 +76,83 @@ describe('CopyJobComponent', () => {
   });
 
   describe('onSubmit', () => {
-    it('should call the copy job on the facade if the job form is valid and set the copy to in progress', () => {
-      const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
-      component.copyJobInProgress = false;
-      component.selectedEstimate = {id: "1234"};
-      spyOnProperty(component,"copyJobName").and.returnValue({markAsTouched(){}});
-      component.copyJobForm = <any>{
-        get(){return },
-        valid: true,
-        value: {
-          copyJobCopyAnnotations: true,
-          copyJobCopyDrawings: true,
-          copyJobName: "New copy",
-          oldJobId: ""
+    [
+      { copyJobCopyAnnotations:true, copyJobCopyDrawings: true }, 
+      { copyJobCopyAnnotations:true, copyJobCopyDrawings: false }, 
+      { copyJobCopyAnnotations:false, copyJobCopyDrawings: true }, 
+      { copyJobCopyAnnotations:false, copyJobCopyDrawings: false }, 
+      { copyJobCopyAnnotations:undefined, copyJobCopyDrawings: true }, 
+      { copyJobCopyAnnotations:undefined, copyJobCopyDrawings: false }, 
+      { copyJobCopyAnnotations:true, copyJobCopyDrawings: undefined }, 
+      { copyJobCopyAnnotations:false, copyJobCopyDrawings: undefined }, 
+    ].forEach((copyJobSettings) => {
+      it('should call the copy job on the facade if the job form is valid and set the copy to in progress', () => {
+        const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
+        component.copyJobInProgress = false;
+        component.selectedEstimate = {id: "1234"};
+        spyOnProperty(component,"copyJobName").and.returnValue({markAsTouched(){}});
+        component.copyJobForm = <any>{
+          get(){return },
+          valid: true,
+          value: {
+            copyJobCopyAnnotations: copyJobSettings.copyJobCopyAnnotations,
+            copyJobCopyDrawings: copyJobSettings.copyJobCopyDrawings,
+            copyJobName: "New copy",
+            oldJobId: ""
+          }
         }
-      }
-      spyOn(component.close, 'emit');   
-      spyOn(component.copyJobName, "markAsTouched");  
-      spyOn(livecountJobsFacade, "copyJob");
-      
-      component.onSubmit();
+        spyOn(component.close, 'emit');   
+        spyOn(component.copyJobName, "markAsTouched");  
+        spyOn(livecountJobsFacade, "copyJob");
+        
+        component.onSubmit();
 
-      expect(component.copyJobInProgress).toBe(true);
-      expect(livecountJobsFacade.copyJob).toHaveBeenCalledWith({
-        copyAnnotations: true,
-        copyDrawings: true,
-        newJobName: "New copy",
-        oldJobId: "1234"
+        expect(component.copyJobInProgress).toBe(true);
+        expect(livecountJobsFacade.copyJob).toHaveBeenCalledWith({
+          copyAnnotations: copyJobSettings.copyJobCopyAnnotations || false,
+          copyDrawings: copyJobSettings.copyJobCopyDrawings || false,
+          newJobName: "New copy",
+          oldJobId: "1234"
+        });
+        expect(component.copyJobName.markAsTouched).toHaveBeenCalled();
       });
-      expect(component.copyJobName.markAsTouched).toHaveBeenCalled();
     });
 
-    it('should not call the copy job on the facade if the job form is not valid and not set the copy to in progress', () => {
-      const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
-      component.copyJobInProgress = false;
-      component.selectedEstimate = {id: "1234"};
-      spyOnProperty(component,"copyJobName").and.returnValue({markAsTouched(){}});
-      component.copyJobForm = <any>{
-        get(){return {markAsTouched(){}}},
-        valid: false,
-        value: {
-          copyJobCopyAnnotations: true,
-          copyJobCopyDrawings: true,
-          copyJobName: "New copy",
-          oldJobId: "12345"
+    [
+      { copyJobCopyAnnotations:true, copyJobCopyDrawings: true }, 
+      { copyJobCopyAnnotations:true, copyJobCopyDrawings: false }, 
+      { copyJobCopyAnnotations:false, copyJobCopyDrawings: true }, 
+      { copyJobCopyAnnotations:false, copyJobCopyDrawings: false }, 
+      { copyJobCopyAnnotations:undefined, copyJobCopyDrawings: true }, 
+      { copyJobCopyAnnotations:undefined, copyJobCopyDrawings: false }, 
+      { copyJobCopyAnnotations:true, copyJobCopyDrawings: undefined }, 
+      { copyJobCopyAnnotations:false, copyJobCopyDrawings: undefined },
+    ].forEach((copyJobSettings) => {
+      it('should not call the copy job on the facade if the job form is not valid and not set the copy to in progress', () => {
+        const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
+        component.copyJobInProgress = false;
+        component.selectedEstimate = {id: "1234"};
+        spyOnProperty(component,"copyJobName").and.returnValue({markAsTouched(){}});
+        component.copyJobForm = <any>{
+          get(){return {markAsTouched(){}}},
+          valid: false,
+          value: {
+            copyAnnotations: copyJobSettings.copyJobCopyAnnotations || false,
+            copyDrawings: copyJobSettings.copyJobCopyDrawings || false,
+            copyJobName: "New copy",
+            oldJobId: "12345"
+          }
         }
-      }
-     
-      spyOn(component.copyJobName, "markAsTouched");  
-      spyOn(livecountJobsFacade, "copyJob");
       
-      component.onSubmit();
+        spyOn(component.copyJobName, "markAsTouched");  
+        spyOn(livecountJobsFacade, "copyJob");
+        
+        component.onSubmit();
 
-      expect(component.copyJobInProgress).toBe(false);
-      expect(livecountJobsFacade.copyJob).not.toHaveBeenCalled();
-      expect(component.copyJobName.markAsTouched).toHaveBeenCalled();
+        expect(component.copyJobInProgress).toBe(false);
+        expect(livecountJobsFacade.copyJob).not.toHaveBeenCalled();
+        expect(component.copyJobName.markAsTouched).toHaveBeenCalled();
+      });
     });
   });
 

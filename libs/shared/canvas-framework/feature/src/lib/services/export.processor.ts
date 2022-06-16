@@ -36,6 +36,8 @@ export class ExportProcessor {
 
     const img = await this.imageUtil.loadImage(imagePath + '?_');
 
+    this.canvasManager.loadDrawing(drawing);
+
     const canvas = new fabric.Canvas(canvasId, {
       renderOnAddRemove: false,
       enableRetinaScaling: false,
