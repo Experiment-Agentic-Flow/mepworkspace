@@ -84,6 +84,8 @@ import { SharedContentDistributorManagementStateService } from './module-service
 import { StateService as SharedContentDistributorManagementStateServiceInterface } from '@hcworkspace/shared/content/distributor/management/feature';
 import { ordersDataAccessConfig } from './module-configs/orders-data-access.config';
 import { SxuiOrdersDataAccessModule } from '@hcworkspace/sxui/orders/data-access';
+import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
+import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 
 @NgModule({
   declarations: [AppComponent],
@@ -136,6 +138,7 @@ import { SxuiOrdersDataAccessModule } from '@hcworkspace/sxui/orders/data-access
       provide: BomConfig,
       useValue: bomConfig,
     },
+    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
   ],
   imports: [
     BrowserModule,

@@ -58,7 +58,7 @@ export class FiltersComponent implements OnInit {
       });
 
     this.filtersStore.pipe(select(fromESShellReducer.getAvailableShapes)).subscribe((data) => {
-      if (data.shapes && !!data.shapes.length) {
+      if (data.shapes && !!data.shapes.length && !data.shapes.every((shape) => this.shapes.includes(shape))) {
         this.shapes = data.shapes;
         this.currentShape = data.shapes[0];
       }

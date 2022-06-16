@@ -46,6 +46,7 @@ import {
   SharedLayersDataAccessModule,
 } from '@hcworkspace/shared/layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/layers/feature';
+import { StateService as JobsFeatureStateServiceInterface } from '@hcworkspace/livecount/jobs/feature';
 import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
 import {
   MepAuthenticateEffects,
@@ -122,6 +123,7 @@ import { EstimatesStateService } from './module-services/estimates-state.service
 import { LiveCountGraphicalTakeoffDataAccessStateService } from './module-services/graphical-takeoff-data-access-state.service';
 import { LayersStateApiService } from './module-services/layers-state.service';
 import { LiveCountGraphicalTakeoffStateService } from './module-services/livecount-graphical-takeoff-state.service';
+import { LivecountJobsFeatureStateService } from './module-services/livecount-jobs-feature-state.service';
 import { MepFeatureApiService } from './module-services/mep-feature-api.service';
 import { MepFeatureAuthService } from './module-services/mep-feature-auth.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
@@ -145,7 +147,8 @@ import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
 import { SetJobComponent } from './set-job/set-job.component';
-
+import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
+import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
   imports: [
@@ -231,10 +234,8 @@ import { SetJobComponent } from './set-job/set-job.component';
     },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: GraphicalTakeoffStateServiceInterface, useExisting: LiveCountGraphicalTakeoffStateService },
-    {
-      provide: GraphicalTakeoffDataAccessStateServiceInterface,
-      useExisting: LiveCountGraphicalTakeoffDataAccessStateService,
-    },
+    { provide: JobsFeatureStateServiceInterface, useExisting: LivecountJobsFeatureStateService },
+    { provide: GraphicalTakeoffDataAccessStateServiceInterface, useExisting: LiveCountGraphicalTakeoffDataAccessStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
     { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
@@ -285,6 +286,7 @@ import { SetJobComponent } from './set-job/set-job.component';
     },
     NotificationsFacade,
     OrchestrationFacade,
+    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
   ],
   bootstrap: [AppComponent],
 })
