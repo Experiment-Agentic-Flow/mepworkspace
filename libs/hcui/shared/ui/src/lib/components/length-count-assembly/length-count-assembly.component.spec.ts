@@ -568,6 +568,30 @@ describe('LengthCountAssemblyComponent', () => {
     expect(component.lengthNumericRepresentation).toBe(1.0);
   });
 
+  it('should not set lengthNumericRepresentation when value is undefined', () => {
+    const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    const spySetValue = spyOn(component.length, 'setValue');
+    component.lengthNumericRepresentation = 0;
+
+    component.lengthValue = undefined;
+
+    expect(spySetValue).not.toHaveBeenCalled();
+  });
+
+  it('should not set countNumericRepresentation when value is undefined', () => {
+    const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.lengthNumericRepresentation = 0;
+    const spySetValue = spyOn(component.length, 'setValue');
+
+    component.countNumericRepresentation = undefined;
+
+    expect(spySetValue).not.toHaveBeenCalled();
+  });
+
   it('should set countNumericRepresentation upon setting value', () => {
     const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
     const component = fixture.componentInstance;
