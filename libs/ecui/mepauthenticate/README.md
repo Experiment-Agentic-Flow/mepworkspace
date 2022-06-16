@@ -1,4 +1,4 @@
-# Mepauthenticate
+# ecui-Mepauthenticate
 
 This library was generated with [Angular CLI](https://github.com/angular/angular-cli) version 8.2.0.
 
@@ -17,7 +17,7 @@ After building your library with `ng build mepauthenticate`, go to the dist fold
 
 ## Running unit tests
 
-Run `ng test mepauthenticate` to execute the unit tests via [Karma](https://karma-runner.github.io).
+Run `ng test ecui-mepauthenticate` to execute the unit tests via [Karma](https://karma-runner.github.io).
 
 ## Further help
 

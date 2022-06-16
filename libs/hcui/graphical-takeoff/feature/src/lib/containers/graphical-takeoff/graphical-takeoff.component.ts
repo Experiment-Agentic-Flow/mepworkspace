@@ -1,10 +1,9 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import {
-  CANVAS_CALLBACK,
   EstimateLineItem,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
-import { BehaviorSubject, combineLatest } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
 import { distinctUntilChanged, filter, takeWhile, skipWhile, takeUntil, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
@@ -12,7 +11,7 @@ import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/annotations/model';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 import {
   TakeoffAddItemComponentReadyEventArgs,
@@ -20,6 +19,7 @@ import {
   TakeoffAddItemQuantityClearedEventArgs,
 } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -50,6 +50,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   private takeoffAddItemPanelApi;
   drawingCompareConfig: DrawingCompareConfig;
   isSpinnerVisible: boolean;
+  showAssembliesTakeoff$: Observable<boolean>;
 
   constructor(
     private stateService: StateService,
@@ -72,7 +73,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           ([updateScaleSuccess, isAnnotationGroupUpdated]) =>
             (updateScaleSuccess || isAnnotationGroupUpdated) &&
             this.activeBottomPanel === TakeoffBottomPanelType.AuditTrail
-        ),
+      ),
         takeWhile(() => this.alive)
       )
       .subscribe(() => {
@@ -91,11 +92,17 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(take(1))
       .subscribe((featureLengthCountAssemblies) => (this.featureLengthCountAssemblies = featureLengthCountAssemblies));
 
+    this.showAssembliesTakeoff$ = this.stateService.isAssembliesTakeoffEnabled$;
+
     this.setupSaveAnnotations();
   }
 
   updateAnnotationGroup({ annotationGroup, quantity }) {
     this.graphicalTakeoffFacade.updateAnnotationGroup(annotationGroup, quantity);
+  }
+
+  updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength }) {
+    this.graphicalTakeoffFacade.updateLineItemAnnotationGroup(annotationGroup, countedCount, countedLength);
   }
 
   deleteTakeoff(estimateLineItemId, estimateLineItemDescription) {
@@ -123,6 +130,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onTakeOffToolbarAuditTrail() {
     this.setActiveBottomPanel(TakeoffBottomPanelType.AuditTrail);
+  }
+
+  onTakeoffToolbarAssembliesTakeoff() {
+    this.setActiveBottomPanel(TakeoffBottomPanelType.Assemblies);
   }
 
   setActiveBottomPanel(panel: TakeoffBottomPanelType) {
@@ -157,12 +168,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
   }
 
-  onCanvasCallback(e: { name: CANVAS_CALLBACK }) {
+  onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME }) {
     switch (e.name) {
-      case CANVAS_CALLBACK.endRunCallBack:
+      case CANVAS_CALLBACK_NAME.endRunCallBack:
         this.takeoffAddItemPanelApi.commit();
         break;
-      case CANVAS_CALLBACK.cancelRunCallBack:
+      case CANVAS_CALLBACK_NAME.cancelRunCallBack:
         this.cancelRun();
         break;
     }
@@ -268,7 +279,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.stateService.currentAnnotationQuantities$
         .pipe(
           takeUntil(this.isTakeoffPanelOpen$.pipe(filter((isOpen) => !isOpen))),
-          skipWhile((quantity) => !quantity)
+          filter((quantity) => quantity != null)
         )
         .subscribe((quantity) => {
           if (quantity.countedLength > 0 || quantity.countedCount > 0) {

@@ -1,46 +1,60 @@
-import { Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable, of } from 'rxjs';
-import { hot, getTestScheduler } from 'jasmine-marbles';
+import { Router } from '@angular/router';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import {
+  MepAuthenticateFacade,
+  SetToken,
+  TokenParserService
+} from '@hcworkspace/shared/mep-authenticate/data-access';
 import * as CustomerActions from '@hcworkspace/shared/mep-license-v3/data-access';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
-
-import {
-  LogoutSuccess,
-  MepAuthenticateFacade,
-  MepCredentialService,
-  SetToken,
-} from '@hcworkspace/shared/mep-authenticate/data-access';
-
-import { LoginOrchestrationEffects } from './login-orchestration.effects';
+import { getBrowserCultureLang } from '@ngneat/transloco';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { getTestScheduler, hot } from 'jasmine-marbles';
+import { EMPTY, Observable, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 import * as LoginOrchestrationActions from './login-orchestration.actions';
-import { Customer, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { LoginOrchestrationEffects } from './login-orchestration.effects';
+
+
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
 
   beforeEach(() => {
-    const router: Router = <any>{
-      navigate() {},
-    };
+    const router: Router = {
+      navigate: () => { },
+    } as any;
 
-    const mepCredentialService = {
-      get logoutUrl() {
-        return '';
+    const aptrinsicServiceStub = {
+      aptrinsicIdentify() {},
+    };
+	const stateServiceStub = {
+      get applicationSettings$() {
+        return of();
       },
-      get redirectUrl() {
-        return '';
+      get customer$() {
+        return of();
       },
-      loginAuthViaTpaas() {},
+
+      get license$() {
+        return of();
+      },
+
+    } as any;;
+
+	 const tokenParserService = {
+      decodeJwtClaims() {},
     };
 
     TestBed.configureTestingModule({
       providers: [
         LoginOrchestrationEffects,
         { provide: Router, useFactory: () => router },
-        { provide: MepCredentialService, useFactory: () => mepCredentialService },
-        { provide: MepAuthenticateFacade, useValue: <any>{} },
+        { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
+        { provide: TokenParserService, useFactory: () => tokenParserService },
+        { provide: StateService, useFactory: () => stateServiceStub },
+		     { provide: MepAuthenticateFacade, useValue: <any>{} },
         provideMockActions(() => actions$),
       ],
     });
@@ -52,34 +66,8 @@ describe('LoginOrchestrationEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('Redirects', () => {
-    it('should redirect to the logout page when LogoutSuccess action is dispatched', (done) => {
-      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.isAuthenticated$ = of(false);
-
-      const credentialsServiceStub = TestBed.inject(MepCredentialService);
-      spyOnProperty(credentialsServiceStub, 'logoutUrl').and.returnValue('logout-url');
-      spyOnProperty(credentialsServiceStub, 'redirectUrl').and.returnValue('redirect_uri');
-
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
-      const subject = TestBed.inject(LoginOrchestrationEffects);
-
-      actions$ = hot('a', { a: new LogoutSuccess(<any>{}) });
-
-      subject.loggedOut$.subscribe(() => {
-        expect(routerSpy).toHaveBeenCalledWith([
-          'externalRedirect',
-          { externalUrl: 'logout-url?id_token_hint=undefined&post_logout_redirect_uri=redirect_uri' },
-        ]);
-        done();
-      });
-      getTestScheduler().flush();
-    });
-  });
-
   it('should dispatch a ClearCustomerState and ClearLicenseState action after the token has been set', () => {
-    actions$ = hot('a', { a: new SetToken(<any>{}) });
+    actions$ = hot('a', { a: new SetToken({} as any) });
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     expect(subject.setToken$).toBeObservable(hot('(ab)', { a: CustomerActions.ClearCustomerState(), b: CustomerActions.clearLicenseState() }));
   });
@@ -115,4 +103,134 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.navigateEulaPage$).toBeObservable(actions$);
     expect(routerSpy).toHaveBeenCalledWith(['eula']);
   });
+
+  describe('sendGainSightInfo', () => {
+    it('should setup the gain sight with customer details and set the first name and last name with values from the token', () => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
+
+      const customer = { id: 'accountId', name: 'accountName', sku: 'sku' } as any;
+      const stateService: StateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'customer$').and.returnValue(of(customer));
+      spyOnProperty(stateService, 'applicationSettings$').and.returnValue(of(<any>{ region: 'region', industry: 'industry' }));
+      spyOnProperty(stateService, 'license$').and.returnValue(of(<any>{ productSku: 'productSku'}));
+
+      const aptrinsicService = TestBed.inject(AptrinsicService);
+      spyOn(aptrinsicService, 'aptrinsicIdentify');
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+      const tokenValue = {
+        given_name: 'test',
+        family_name: 'test2',
+      };
+      const tokenParserService = TestBed.inject(TokenParserService);
+      spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue(tokenValue);
+
+      actions$ = hot('a', { a: LoginOrchestrationActions.sendGainsightInfo() });
+
+      subject.sendGainSightInfo$.subscribe(() => {
+        expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            firstName: 'test',
+            lastName: 'test2',
+            id: 'uuid',
+            email: 'email',
+            RegionNameCustom: 'region',
+            IndustrySettingCustom: 'industry',
+            BrowserLanguage: getBrowserCultureLang(),
+          }),
+          jasmine.objectContaining({
+            id: 'accountId',
+            name: 'accountName',
+            Program: 'sku',
+          })
+        );
+        getTestScheduler().flush();
+      });
+    });
+
+    it('should setup the gain sight with customer details and set the first name and last name with values from the token claims', () => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
+
+      const customer = { id: 'accountId', name: 'accountName', sku: 'sku' } as any;
+      const stateService: StateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'customer$').and.returnValue(of(customer));
+      spyOnProperty(stateService, 'applicationSettings$').and.returnValue(of(<any>{ region: 'region', industry: 'industry' }));
+      spyOnProperty(stateService, 'license$').and.returnValue(of(null));
+
+      const aptrinsicService = TestBed.inject(AptrinsicService);
+      spyOn(aptrinsicService, 'aptrinsicIdentify');
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+      const tokenValue = {
+        family_name: null,
+        given_name: null,
+        'http://wso2.org/claims/firstname': 'test',
+        'http://wso2.org/claims/lastname': 'test2',
+      };
+      const tokenParserService = TestBed.inject(TokenParserService);
+      spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue(tokenValue);
+
+      actions$ = hot('a', { a: LoginOrchestrationActions.sendGainsightInfo() });
+
+      subject.sendGainSightInfo$.subscribe(() => {
+        expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            firstName: 'test',
+            lastName: 'test2',
+            id: 'uuid',
+            email: 'email',
+            RegionNameCustom: 'region',
+            IndustrySettingCustom: 'industry',
+            BrowserLanguage: getBrowserCultureLang(),
+          }),
+          jasmine.objectContaining({
+            id: 'accountId',
+            name: 'accountName',
+            Program: 'sku',
+          })
+        );
+        getTestScheduler().flush();
+      });
+    });
+
+    it('should setup the gain sight with customer details and set the first name and last name to unknown', () => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
+
+      const customer = { id: 'accountId', name: 'accountName', sku: 'sku' } as any;
+      const stateService: StateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'customer$').and.returnValue(of(customer));
+      spyOnProperty(stateService, 'applicationSettings$').and.returnValue(of(<any>{ region: 'region', industry: 'industry' }));
+      spyOnProperty(stateService, 'license$').and.returnValue(of(<any>{ sku: 'productSku'}));
+
+      const aptrinsicService = TestBed.inject(AptrinsicService);
+      spyOn(aptrinsicService, 'aptrinsicIdentify');
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+      const tokenParserService = TestBed.inject(TokenParserService);
+      spyOn(tokenParserService, 'decodeJwtClaims').and.throwError('error');
+
+      actions$ = hot('a', { a: LoginOrchestrationActions.sendGainsightInfo() });
+
+      subject.sendGainSightInfo$.subscribe(() => {
+        expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            firstName: 'unknown',
+            lastName: 'unknown',
+            id: 'uuid',
+            email: 'email',
+            RegionNameCustom: 'region',
+            IndustrySettingCustom: 'industry',
+            BrowserLanguage: getBrowserCultureLang(),
+          }),
+          jasmine.objectContaining({
+            id: 'accountId',
+            name: 'accountName',
+            Program: 'sku',
+          })
+        );
+        getTestScheduler().flush();
+      });
+    });
+  });
+
 });

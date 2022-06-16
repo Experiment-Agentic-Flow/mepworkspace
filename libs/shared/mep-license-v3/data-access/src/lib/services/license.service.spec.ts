@@ -7,23 +7,25 @@ import { License, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 
 import { MepLicenseConfig } from '../config/mep-license.config';
 import { LicenseService } from './license.service';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 
 describe('LicenseService', () => {
   const configStub: MepLicenseConfig = <any>{
     get licenseURI() {
       return '';
     },
-    get features(){
-      return  [{coreFeature:'TEST-CORE-FEATURE', licenseType : LicenseType.EmsNamed}]
-    }
+    get features() {
+      return [{ coreFeature: 'TEST-CORE-FEATURE', licenseType: LicenseType.EmsNamed }];
+    },
   };
-  const logsFacadeStub : LogsFacade = <any> {
-    get allLogs$() {return;},
+  const logsFacadeStub: LogsFacade = <any>{
+    get allLogs$() {
+      return;
+    },
     loadUserLogs() {},
-    saveLog(op, msg) {}
-  }
-  
+    saveLog(op, msg) {},
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -34,7 +36,7 @@ describe('LicenseService', () => {
           provide: MepLicenseConfig,
           useFactory: () => configStub,
         },
-        { provide: LogsFacade, useFactory: () => logsFacadeStub }
+        { provide: LogsFacade, useFactory: () => logsFacadeStub },
       ],
     });
   });
@@ -47,41 +49,49 @@ describe('LicenseService', () => {
     it('should get customers by giving core feature and license type', () => {
       const service: LicenseService = TestBed.inject(LicenseService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    
-      const feature = {coreFeature:'TEST-CORE-FEATURE', licenseType : LicenseType.EmsNamed}
+
+      const feature = { coreFeature: 'TEST-CORE-FEATURE', licenseType: LicenseType.EmsNamed };
       service.getCustomerData(feature).subscribe();
-    
+
       const testRequest = httpTestingController.expectOne(
-        configStub.licenseURI + `/account?feature=${configStub.features[0].coreFeature}&licenseType=${configStub.features[0].licenseType}`
+        configStub.licenseURI +
+          `/account?feature=${configStub.features[0].coreFeature}&licenseType=${configStub.features[0].licenseType}`
       );
       expect(testRequest.request.method).toEqual('GET');
-    
+
       expect(testRequest.request.url).toEqual(
-        configStub.licenseURI + `/account?feature=${configStub.features[0].coreFeature}&licenseType=${configStub.features[0].licenseType}`
+        configStub.licenseURI +
+          `/account?feature=${configStub.features[0].coreFeature}&licenseType=${configStub.features[0].licenseType}`
       );
     });
     it('should return list of customers', () => {
       const service: LicenseService = TestBed.inject(LicenseService);
-      const customers = [{ id: 123, name: 'test', accountId: 'test' }, { id: 124, name: 'test-1', accountId: 'test-1' }];
+      const customers = [
+        { id: 123, name: 'test', accountId: 'test' },
+        { id: 124, name: 'test-1', accountId: 'test-1' },
+      ];
 
       const spy = spyOn(service as any, 'getCustomerData').and.returnValue(of(customers));
 
       spyOn(service as any, 'getCustomers').and.callThrough();
-      service.getCustomers().subscribe(data => {
-        expect(data.length).toEqual(2)
-      })
+      service.getCustomers().subscribe((data) => {
+        expect(data.length).toEqual(2);
+      });
     });
 
     it('should return empty list of customers, when there is no license', () => {
       const service: LicenseService = TestBed.inject(LicenseService);
-      const customers = [{ id: 123, name: 'test', accountId: 'test' }, { id: 124, name: 'test-1', accountId: 'test-1' }];
+      const customers = [
+        { id: 123, name: 'test', accountId: 'test' },
+        { id: 124, name: 'test-1', accountId: 'test-1' },
+      ];
 
-      let spy = spyOn(service as any, 'getCustomerData').and.returnValue(throwError("error"));
+      let spy = spyOn(service as any, 'getCustomerData').and.returnValue(throwError('error'));
 
       spyOn(service as any, 'getCustomers').and.callThrough();
-      service.getCustomers().subscribe(data => {
-        expect(data.length).toEqual(0)
-      })
+      service.getCustomers().subscribe((data) => {
+        expect(data.length).toEqual(0);
+      });
     });
   });
 

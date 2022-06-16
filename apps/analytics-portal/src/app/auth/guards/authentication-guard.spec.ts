@@ -5,16 +5,36 @@ import { UserViewModel } from '../../../../src/app/models/user-view-model';
 import { StateService } from '../../../../src/app/services/state.service';
 import { IdentityService } from '../../../../src/app/services/identity.service';
 import { UserService } from '../../../../src/app/services/user.service';
-import { of } from 'rxjs';
 import { MockUserService } from '../../../../src/testing/mocks/mock-user.service';
+import { ModalService } from 'apps/analytics-portal/src/app/services/modal.service';
+import { MockModalService } from 'apps/analytics-portal/src/testing/mocks/mock-modal.service';
+import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
+import { BsModalRef } from 'ngx-bootstrap/modal';
+import { EventEmitter } from '@angular/core';
+import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/profiles.service';
+import { MockProfilesService } from 'libs/shared/data-sharing/util/src/lib/mocks/mock-profiles-service';
+import { GetUserRelationsResponseModel } from 'libs/shared/data-sharing/util/src/lib/models/get-user-relations-response-model';
+import { BehaviorSubject } from 'rxjs';
+import { StorageService } from 'apps/analytics-portal/src/app/services/storage.service';
+import { MockStorageService } from 'apps/analytics-portal/src/testing/mocks/mock-storage.service';
 
 describe('AuthGuard', () => {
     let authenticationGuard: AuthenticationGuard;
+    const getUserRelationsResponseBody = new GetUserRelationsResponseModel();
 
     const router = {
         navigate: jasmine.createSpy('navigate'),
         navigateByUrl: jasmine.createSpy('navigateByUrl'),
         url: 'test'
+    };
+
+    const mockModalRef = new BsModalRef();
+    mockModalRef.content = {
+      acceptedResponse: new EventEmitter(),
+      rejectedResponse: new EventEmitter(),
+      acceptSubmitted: new EventEmitter(),
+      rejectSubmitted: new EventEmitter(),
+      errorResponse: new EventEmitter()
     };
 
     const mockStateService = {
@@ -35,8 +55,11 @@ describe('AuthGuard', () => {
                 AuthenticationGuard,
                 { provide: IdentityService, useValue: mockIdentityService },
                 { provide: Router, useValue: router },
-                { provide: StateService, useValue: mockStateService},
-                { provide: UserService, useClass: MockUserService}
+                { provide: StateService, useClass: MockStateService},
+                { provide: UserService, useClass: MockUserService},
+                { provide: ModalService, useClass: MockModalService},
+                { provide: ProfilesService, useClass: MockProfilesService},
+                { provide: StorageService, useClass: MockStorageService}
             ]
         })
         .compileComponents(); // compile template and css
@@ -49,17 +72,21 @@ describe('AuthGuard', () => {
 
     it('should be able to hit route when user is logged in and terms accepted is true', async () => {
       authenticationGuard.stateService.currentUser.tosAccepted = true;
-      mockStateService.hasValidToken = true;
+      authenticationGuard.stateService.setHasValidToken(true);
 
       expect(await authenticationGuard.canActivate()).toBe(true);
     });
 
     it('should not be able to hit route when user is not logged in', async () => {
-      const user = new UserViewModel();
-      user.tosAccepted = true;
-      mockStateService.hasValidToken = false;
+      authenticationGuard.stateService.setHasValidToken(false);
       expect(await authenticationGuard.canActivate()).toBe(false);
-  });
+    });
+
+    it('should not be able to hit route when terms accepted is false', async () => {
+      authenticationGuard.stateService.setHasValidToken(true);
+      authenticationGuard.stateService.currentUser.tosAccepted = false;
+      expect(await authenticationGuard.canActivate()).toBe(false);
+    });
 
     // TODO: Handle the Auth service login before returning false
     // it('should not be able to hit route when terms is false', async () => {

@@ -1,9 +1,8 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { FormGroup, FormBuilder, AbstractControl, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoService } from '@ngneat/transloco';
-import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-contacts-panel',
@@ -20,9 +19,11 @@ export class ContactsPanelComponent implements OnInit {
   @Output() public saveContact = new EventEmitter<Contact>();
   @Output() public deleteContact = new EventEmitter<string>();
   @Output() public contactChanged = new EventEmitter<any>();
+  @Output() public keepEditing = new EventEmitter<boolean>();
 
-  selectedCountry: { code: string; name: any };
+  selectedCountry: { code: string; name: any } = null;
   awaitingDeleteResult = false;
+  awaitingEditing = false;
 
   @Input('selectedContact') set selectedContact(value: Contact) {
     this.currentSelectedContact = value;
@@ -97,15 +98,22 @@ export class ContactsPanelComponent implements OnInit {
           callback();
         } else {
           this.currentSelectedContact = this.getContactFromForm();
+          this.keepEditing.emit(true);
+          this.awaitingEditing = true;
         }
       });
     } else {
       callback();
       this.isEdit = isEdit;
+      this.awaitingEditing = false;
     }
   }
 
   onOpenPanel() {
+    if (this.awaitingEditing) {
+      this.awaitingEditing = false;
+      return;
+    }
     if (this.currentSelectedContact && this.currentSelectedContact.id) {
       this.dialogResult(this.resetAndPatch.bind(this), true);
     } else {

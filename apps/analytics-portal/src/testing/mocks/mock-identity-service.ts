@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { GetUserRelationsResponseModel } from 'libs/shared/data-sharing/util/src/lib/models/get-user-relations-response-model';
 import { Observable, of } from 'rxjs';
 import { AuthExchangeResponseModel } from '../../../src/app/models/auth-exchange-response-model.model';
 import { UserViewModel } from '../../../src/app/models/user-view-model';
@@ -56,5 +57,9 @@ export class MockIdentityService {
   }
 
   public logout(): void {
+  }
+
+  public getUserRelationsList() {
+    return new GetUserRelationsResponseModel();
   }
 }

@@ -1,0 +1,35 @@
+﻿{
+  "assembliesGrid": {
+      "description": "Description de l'assemblage",
+      "creationDate": "Date de création",
+      "createdBy":"Créé par",
+      "modificationDate": "Date de modification",
+      "modifiedBy":"Modifié par",
+      "selectFolder": "Sélectionner un dossier",
+      "selectFolderDescription": "Sélectionnez un dossier sur la gauche pour voir vos assemblages.",
+      "noAssemblies": "Le dossier sélectionné ne contient pas d'assemblages",
+      "noAssembliesDescription": "Passez à un autre dossier pour voir vos assemblages",
+      "deleteButtonTooltip": "Supprimer un assemblage",
+      "deleteButtonDisabledTooltip": "Sélectionner un assemblage à supprimer",
+      "successDelete": "L'assemblage a été supprimé",
+      "failureDelete": "L'assemblage n'a pas été supprimé",
+      "createAssemblyButton": "Créer un assemblage"
+    },
+    "assemblyDetailsGrid": {
+      "itemDescription": "Description de l'élément",
+      "size": "Taille",
+      "base":"Base",
+      "qty": "Qté",
+      "assemblyQuantityMessage": "Cette valeur doit être un nombre supérieur à 0"
+    },
+    "assembliesContentSearch": {
+      "library": "Bibliothèque"
+    },
+    "assemblyDetails": {
+      "nameLabel": "Nom de l'assemblage",
+      "namePlaceholder": "Entrer un nom",
+      "priceLaborLabel": "Prix et main-d'œuvre",
+      "assemblyUnitPrice": "Prix par unité d'assemblage ($)",
+      "assemblyUnitLabor": "Travail par unité d'assemblage (heures)"
+    }
+}

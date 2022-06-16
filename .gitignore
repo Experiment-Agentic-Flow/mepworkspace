@@ -118,3 +118,6 @@ libs/teklamep/coverage/libs/web-browser-bridge/src/lib/common/window-manager.ser
 apps/livecount-e2e/.vscode/launch.json
 apps/livecount-e2e/reports
 apps/livecount-e2e/.env
+
+# Replaced the angular.json with nx workspace.json
+angular.json

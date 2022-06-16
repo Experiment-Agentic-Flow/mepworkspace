@@ -1,4 +1,5 @@
 import { SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import Constants from '../config/constants';
 
 export interface CanvasTool {
@@ -13,8 +14,7 @@ export interface CanvasTool {
   svgWidth?: number;
   svgHeight?: number;
   continuedRun?: boolean;
-  //todo refactor out runinfo and drawing counts for a better continued drawing implementation
-  runInfo?: any;
+  runInfo?: MultiPageRunInfo;
   secondarySearchArea?: SecondarySearchArea;
   pointStyleSVG?: string;
   drawingCompare?: boolean; 

@@ -112,7 +112,11 @@
       "undo": "Undo",
       "copy": "Copy",
       "paste": "Paste",
-      "addToRun": "Add to Run"
+      "addToRun": "Add to Run",
+      "previousDrawing": "Previous Drawing",
+      "nextDrawing": "Next Drawing",
+      "previouslySelectedDrawing": "Previously Viewed Drawing",
+      "nextSelectedDrawing": "Subsequently Viewed Drawing"
     },
     "drawingScale": {
       "noScale": "No Scale",
@@ -143,7 +147,20 @@
         "cannotPasteOnDrawingWithIsometricScale": "Cannot paste this annotation on a drawing with an isometric scale / not to scale.",
         "cannotPasteIsometricAnnotationOnScaledDrawing": "Cannot paste this annotation on a scaled drawing."
       }
-    }
+    },
+    "legend": {
+      "show": "Activate Drawing Legend",
+      "hide": "Deactivate Drawing Legend",  
+      "header": {
+        "style": "Style",
+        "quantity":"Quantity",
+        "description":"Description",
+        "type":"Type",
+        "estimator":"Estimator"
+      },
+      "itemCount" :"Count",  
+      "itemLength":"Length" 
+    }    
   },
   "leftNavigation": {
     "jobs": "Jobs",
@@ -199,7 +216,7 @@
       "success": "Annotations were successfully merged",
       "failure": "Annotations were not successfully merged"
     },
-    "softDeleteTakeoffsOnDrawings": "Failed to delete the annotation(s)",
+    "failedSoftDeleteAnnotations": "Failed to delete the annotation(s)",
     "drawingCompare": {
       "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
     }

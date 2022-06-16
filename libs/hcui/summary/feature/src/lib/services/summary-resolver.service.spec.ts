@@ -5,7 +5,7 @@ import { EMPTY, of, Subject } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { SummaryFacade, SummaryLoaded, SummaryLoadError } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 
 describe('Summary Resolver Service', () => {
   let subject: SummaryResolverService;
@@ -15,16 +15,16 @@ describe('Summary Resolver Service', () => {
     actions$ = new Subject();
     const summaryFacadeStub: SummaryFacade = <any>{
       loadSummary() {},
-      summaryLoaded$: EMPTY
+      summaryLoaded$: EMPTY,
     };
     const storeStub = {
-      dispatch() {}
+      dispatch() {},
     };
     const translocoServiceStub = {
-      translate() {}
+      translate() {},
     };
     const logsFacadeStub = {
-      saveLog() {}
+      saveLog() {},
     };
 
     TestBed.configureTestingModule({
@@ -34,8 +34,8 @@ describe('Summary Resolver Service', () => {
         { provide: Store, useFactory: () => storeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
-        provideMockActions(() => actions$)
-      ]
+        provideMockActions(() => actions$),
+      ],
     });
 
     subject = TestBed.inject(SummaryResolverService);
@@ -50,7 +50,10 @@ describe('Summary Resolver Service', () => {
     const summaryFacadeSpy = spyOn(summaryFacade, 'loadSummary');
     summaryFacade.summaryLoaded$ = of(true);
 
-    subject.resolve(<any>{}, <any>{}).subscribe(() => {}, () => {});
+    subject.resolve(<any>{}, <any>{}).subscribe(
+      () => {},
+      () => {}
+    );
 
     actions$.next(new SummaryLoaded(<any>{}));
 
@@ -61,11 +64,12 @@ describe('Summary Resolver Service', () => {
     const translocoService = TestBed.inject(TranslocoService);
     const logsFacade = TestBed.inject(LogsFacade);
     spyOn(logsFacade, 'saveLog');
-    spyOn(translocoService, 'translate')
-      .withArgs('summary.loadSummary')
-      .and.returnValue('loadSummary');
+    spyOn(translocoService, 'translate').withArgs('summary.loadSummary').and.returnValue('loadSummary');
 
-    subject.resolve(<any>{}, <any>{}).subscribe(() => {}, () => {});
+    subject.resolve(<any>{}, <any>{}).subscribe(
+      () => {},
+      () => {}
+    );
 
     actions$.next(new SummaryLoadError(Error('error')));
 

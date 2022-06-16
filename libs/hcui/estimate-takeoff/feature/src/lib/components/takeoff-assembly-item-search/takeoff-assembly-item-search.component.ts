@@ -20,7 +20,7 @@ import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
 import { map, switchMap, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import cloneDeep from 'lodash/cloneDeep';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 @Component({
   selector: 'mep-takeoff-assembly-item-search',
@@ -41,6 +41,8 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
   shouldDeselectRow = new BehaviorSubject(false);
   contentSearchOptions = new ContentSearchOptions();
   isLengthCountAssembliesEnabled = false;
+  activeDrawing = null;
+  selectedEstimateId = null;
 
   constructor(
     private stateService: StateService,
@@ -75,6 +77,14 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
     this.stateService.isLengthCountAssembliesEnabled$
       .pipe(take(1))
       .subscribe((result) => (this.isLengthCountAssembliesEnabled = result));
+
+    this.stateService.selectedDrawing$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
+
+    this.stateService.selectedEstimateId$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((selectedEstimateId) => (this.selectedEstimateId = selectedEstimateId));
   }
 
   onCloseAssemblyItemSearch() {
@@ -212,6 +222,9 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
     selectedCustomItem.priceTotal = 0;
     selectedCustomItem.discountMultiplier = 1;
     selectedCustomItem.isAssembly = false;
+    selectedCustomItem.drawingId = this.activeDrawing?.id ?? this.selectedEstimateId;
+    selectedCustomItem.drawingName = this.activeDrawing?.name;
+
     if (this.isLengthCountAssembliesEnabled) {
       selectedCustomItem.assemblyItemFrequency = 1;
       selectedCustomItem.assemblyItemQuantity = 1;

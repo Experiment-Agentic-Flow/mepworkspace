@@ -4,7 +4,6 @@ import { FieldPath, FocusHelper, UndoRedoStack } from "@hcworkspace/ecui/utils-c
 import { TotalsPageEditItem, TpiUndoHelper } from '../manage-totalspageitem.component';
 import { TranslocoService } from '@ngneat/transloco';
 import { TotalsPageItem } from '../../../../data/totalspageitem';
-//import { TotalsPageItem } from '../../spreadsheet/data/markup-subtotal';
 
 @Component({
   selector: 'twineworkspace-edit-subtotal',

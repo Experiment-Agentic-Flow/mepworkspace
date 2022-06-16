@@ -1,24 +1,29 @@
+
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import {
-  LogoutSuccess,
-  MepAuthenticateActionTypes,
-  MepAuthenticateFacade,
-  MepCredentialService,
+  MepAuthenticateActionTypes, MepAuthenticateFacade, TokenParserService
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 import * as CustomerActions from '@hcworkspace/shared/mep-license-v3/data-access';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { filter, map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
-import * as LoginOrchestrationActions from './login-orchestration.actions';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
+
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
+import * as LoginOrchestrationActions from './login-orchestration.actions';
+import { StateService } from '../../application-services/state.service';
+import { getBrowserCultureLang } from '@ngneat/transloco';
+import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
 
 @Injectable()
 export class LoginOrchestrationEffects {
   constructor(
     private actions$: Actions,
     private router: Router,
-    private mepAuthenticateFacade: MepAuthenticateFacade,
-    private mepCredentialService: MepCredentialService
+    private tokenParserService: TokenParserService,
+    private aptrinsicService: AptrinsicService,
+    private authenticateFacade: MepAuthenticateFacade,
+    private stateService: StateService
   ) {}
 
   setToken$ = createEffect(() =>
@@ -44,29 +49,6 @@ export class LoginOrchestrationEffects {
     { dispatch: false }
   );
 
-  loggedOut$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(MepAuthenticateActionTypes.LOG_OUT_SUCCESS),
-        withLatestFrom(this.mepAuthenticateFacade.isAuthenticated$),
-        filter(([_, authenticated]) => !authenticated),
-        tap(([action, _]) => {
-          this.router.navigate([
-            'externalRedirect',
-            {
-              externalUrl:
-                this.mepCredentialService.logoutUrl +
-                '?id_token_hint=' +
-                (action as LogoutSuccess).payload.idToken +
-                '&post_logout_redirect_uri=' +
-                this.mepCredentialService.redirectUrl,
-            },
-          ]);
-        })
-      ),
-    { dispatch: false }
-  );
-
   navigateEulaPage$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -75,4 +57,49 @@ export class LoginOrchestrationEffects {
       ),
     { dispatch: false }
   );
+
+  sendGainSightInfo$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(LoginOrchestrationActions.sendGainsightInfo),
+        withLatestFrom(
+          this.authenticateFacade.sessionToken$,
+          this.stateService.customer$,
+          this.stateService.applicationSettings$,
+          this.stateService.license$,
+        ),
+        map(([_, sessionToken, customer, companySettings, license]) => {
+          const userFields = new GainsightUser();
+          let userDetails;
+          try {
+            userDetails = this.tokenParserService.decodeJwtClaims(sessionToken.jwt);
+          } catch {
+            userDetails = {
+              given_name: 'unknown',
+              family_name: 'unknown',
+            };
+          }
+
+          userFields.id = sessionToken.uuid;
+          userFields.email = sessionToken.email;
+          userFields.lastName = userDetails.family_name ?? userDetails['http://wso2.org/claims/lastname'];
+          userFields.firstName = userDetails.given_name ?? userDetails['http://wso2.org/claims/firstname'];
+
+          userFields.subscriptionId = license?.productSku ?? license?.sku;
+          userFields.RegionNameCustom = companySettings.region;
+          userFields.IndustrySettingCustom = companySettings.industry;
+          userFields.BrowserLanguage = getBrowserCultureLang();
+
+          const accountFields = new GainsightAccount();
+          accountFields.id = customer.id;
+          accountFields.name = customer.name;
+          accountFields.Program = customer.sku;
+
+          this.aptrinsicService.aptrinsicIdentify(userFields, accountFields);
+        })
+      ),
+    { dispatch: false }
+  );
+
+
 }

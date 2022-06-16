@@ -9,7 +9,7 @@ import {
   EstimateDataAccess,
   ManageTotalsPageItemComponent,
 } from '@hcworkspace/ecui/estimates/feature';
-import { ViewRecManager, ViewState, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
+import { CssStyleOverride, ViewRecManager, ViewState, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
 import {
   ChangeType,
   TrackableChangeUpdate,
@@ -21,7 +21,8 @@ import {
   RepositoryById,
   TrackableChange,
   TrackableChangeAddRecord,
-  FieldUtils
+  FieldUtils,
+  FormatParse
 } from '@hcworkspace/ecui/utils-common';
 import { ViewRec, ViewRecParent, ViewGroupRec, ViewRecGroupType, ViewRow } from '@hcworkspace/ecui/ui-common';
 import { DataType, FormatValue } from '@hcworkspace/ecui/utils-common';
@@ -32,7 +33,7 @@ import { ChangeMethod } from '@hcworkspace/ecui/ui-common';
 import { TotalsPageItem } from './totalspageitem';
 import { WbsItem } from './WbsItem';
 import { TranslocoService } from '@ngneat/transloco';
-import { environment } from 'apps/ecui/src/environments/environment';
+//import { environment } from 'apps/ecui/src/environments/environment';
 import { SpreadsheetComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet.component';
 import { EstimateInfoComponent } from '../components/estimate/estimate-info/estimate-info.component';
 
@@ -49,6 +50,7 @@ export class EstimateViewRecManager implements ViewRecManager {
     format: string
   ) => string;
 
+  public fieldValueStyler: (row: ViewRow, value: any, fieldName: string, dataType: DataType) => CssStyleOverride;
   public fieldChangeCheckerRequiresRetotal: (dataItem: object, fieldName: string) => boolean;
   public fieldChangeCheckerAllowed: (dataItem: object, fieldName: string, changeMethod: ChangeMethod) => boolean;
   public recordTypeIdGetter: (dataItem: object) => string;
@@ -82,25 +84,54 @@ export class EstimateViewRecManager implements ViewRecManager {
   // Subject is derived from Observable, so why convert it to latter?
   public trackableChangeHappened$ = this.trackableChangeHappenedSubject.asObservable();
 
+  private inActiveEstimateItemStyle: CssStyleOverride;
   constructor(
     public viewState: ViewState,
     public viewRecTypeId: string,
     public translation: TranslocoService,
     public undoRedoStack: UndoRedoStack
   ) {
+    this.inActiveEstimateItemStyle = new CssStyleOverride();
+    this.inActiveEstimateItemStyle.fontStyle = "italic";
+
     this.fieldValueCopier = (dataItemDst: EstimatingEntity, dataItemSrc: EstimatingEntity, fieldName: string) => dataItemDst.copyFieldValue(dataItemSrc, fieldName);
     this.fieldValueSetter = (dataItem: EstimatingEntity, fieldName: string, value: any) => dataItem.setFieldValue(fieldName, value);
     this.fieldValueGetter = (dataItem: EstimatingEntity, fieldName: string) => dataItem.getFieldValue(fieldName);
     this.fieldChangeCheckerAllowed = (dataItem: EstimatingEntity, fieldName: string, changeMethod: ChangeMethod) => dataItem.fieldChangeAllowed(fieldName, changeMethod);
     this.recordDeleteCheckerAllowed = (dataItem: EstimatingEntity, changeMethod: ChangeMethod) => dataItem.recordDeleteAllowed(changeMethod);
     this.fieldChangeCheckerRequiresRetotal = (dataItem: EstimatingEntity, fieldName: string) => dataItem.fieldChangeRequiresRecalc(fieldName);
-    this.batchChangeBegin = this.doBatchChangeBegin;
-    this.batchChangeEnd = this.doBatchChangeEnd;
-    this.fieldValueFormatter = this.formatFieldValue;
+    this.batchChangeBegin = (arg1, arg2) => this.doBatchChangeBegin(arg1, arg2);
+    this.batchChangeEnd = (arg1, arg2) => this.doBatchChangeEnd(arg1, arg2);
+    this.fieldValueFormatter = (dataItem, value, fieldName, dataType, formatString) => this.formatFieldValue(dataItem, value, fieldName, dataType, formatString);
+    this.fieldValueStyler = (row, value, fieldName, dataType) => this.styleFieldValue(row, value, fieldName, dataType);
   }
 
   trackableChangeHappened(trackableChange: TrackableChange) {
     this.trackableChangeHappenedSubject.next(trackableChange);
+  }
+
+  private styleFieldValue(row: ViewRow, value: any, fieldName: string, dataType: DataType): CssStyleOverride {
+      let style: CssStyleOverride = undefined;
+
+      if (row.dataItem instanceof EstimateItem) {
+        const estimateItem = row.dataItem;
+
+        let isActive = estimateItem.isActive;
+
+        if (estimateItem.isAssemblyFooter) {
+            let footer = estimateItem as EstimateItemParentFooter;
+            let header = footer.estimateItemParentHeader;
+            if (header)
+              isActive = header.isActive;
+        }
+
+        if ( ! isActive) {
+          style = new CssStyleOverride();
+          style.fontStyle = "italic";
+        }
+      }
+      
+      return style;
   }
 
   private formatFieldValue(
@@ -115,6 +146,8 @@ export class EstimateViewRecManager implements ViewRecManager {
     if (dataItem instanceof EstimateItemParentFooter) {
       if ((dataType === DataType.Number || dataType == DataType.Boolean) && value == undefined) {
           text = "";  
+      } else if (fieldName === EstimateItem.nameof("isActive")) {
+          text = "";
       }
     } else if (dataItem instanceof EstimateItemGroupRow && !(dataItem instanceof EstimateItemParentHeader)) {
       if (fieldName === this.descriptionOrNameFieldName) {
@@ -178,6 +211,11 @@ export class EstimateViewRecManager implements ViewRecManager {
                 value = false;
           }
         }
+      }
+
+      if (dataType === DataType.Number && this.totalsPageEngine?.isCalculating) {
+          if ((value ?? 0) !== 0 && fieldName.indexOf("gross") >= 0 && this.estimate.showGrossColumnDashesWhileRecalculating)
+              text = FormatParse.getFormattedNumberText(NaN, "");
       }
 
       if (dataItem.hasTakeoffQuantity) {
@@ -278,7 +316,7 @@ export class EstimateViewRecManager implements ViewRecManager {
     }
 
     this.totalsPageEngine.stop();
-    if (environment.env === "dev") {
+    if (this.estimate.showTotalsPageDashesWhileRecalculating) {
       this.estimate.total = NaN;
       this.estimate.initNetCosts(true);
     } else {
@@ -307,62 +345,66 @@ export class EstimateViewRecManager implements ViewRecManager {
   }
 
   public estimateItemFieldChangesEffectTotalsPage(entity: EstimateItem, fieldNames: string[]) {
-    let calculateTotalsPage = false;
-    // check if any of the the changed fields is among the conditions
-    fieldNames.forEach(fn => {
-      const cifn = entity.getCostItemAndFieldName(fn);
-      if (cifn) {
-        if (cifn.fieldName == CostItem.nameof("totalAdjusted")) {
-          calculateTotalsPage = true;
-        } else if (cifn.fieldName == CostItem.nameof("quantity")) {
-          let costType = cifn.costItem?.costType;
-          if ( ! costType) {
-            const cict = entity.getCostItemAndTypeFromFieldName(fn);
-            costType = cict?.costType;
-          }
+    return true;
 
-          if ( ! costType)
-            calculateTotalsPage = true;
-          else
-            calculateTotalsPage = costType.hasHours;
-        }
-      } else {
-        if (fn == EstimateItem.nameof("isTaxable")) {
-          const applyTaxableMarkups = this.estimate.totalsPageItems
-            .getAll()
-            .filter((tpi) => tpi.isMarkup && tpi.active && tpi.applyToOnlyTaxableItems);
-          if (applyTaxableMarkups.length > 0) 
-            calculateTotalsPage = true;
-        }
-      }
-    });
+    // the code below is being WAY too judgy and is incorrect in a number of cases
 
-    if (calculateTotalsPage == false) {
-      // gather all the fields in markup conditions
-      const markups = this.estimate.totalsPageItems
-        .getAll()
-        .filter((tpi) => tpi.isMarkup && tpi.active && tpi.conditions?.length);
-      const conditionFieldNames: string[] = [];
-      markups.forEach((tpi) => {
-        tpi.conditions.forEach((condition) => {
-          if (condition.fieldName) conditionFieldNames.push(condition.fieldName);
-        });
-      });
+    // let calculateTotalsPage = false;
+    // // check if any of the the changed fields is among the conditions
+    // fieldNames.forEach(fn => {
+    //   const cifn = entity.getCostItemAndFieldName(fn);
+    //   if (cifn) {
+    //     if (cifn.fieldName == CostItem.nameof("totalAdjusted")) {
+    //       calculateTotalsPage = true;
+    //     } else if (cifn.fieldName == CostItem.nameof("quantity")) {
+    //       let costType = cifn.costItem?.costType;
+    //       if ( ! costType) {
+    //         const cict = entity.getCostItemAndTypeFromFieldName(fn);
+    //         costType = cict?.costType;
+    //       }
 
-      // check if any of the the changed fields is among the conditions
-      conditionFieldNames.forEach((condField) => {
-        if (calculateTotalsPage == false) {
-          fieldNames.forEach((changedField) => {
-            const matchCount = FieldPath.matchPartialPaths(condField, changedField);
-            if (EstimateItem.isWbsItemFieldName(condField) ? matchCount > 1 : matchCount > 0) {
-              calculateTotalsPage = true;
-            }
-          });
-        }
-      });
-    }
+    //       if ( ! costType)
+    //         calculateTotalsPage = true;
+    //       else
+    //         calculateTotalsPage = costType.hasHours;
+    //     }
+    //   } else {
+    //     if (fn == EstimateItem.nameof("isTaxable")) {
+    //       const applyTaxableMarkups = this.estimate.totalsPageItems
+    //         .getAll()
+    //         .filter((tpi) => tpi.isMarkup && tpi.active && tpi.applyToOnlyTaxableItems);
+    //       if (applyTaxableMarkups.length > 0) 
+    //         calculateTotalsPage = true;
+    //     }
+    //   }
+    // });
 
-    return calculateTotalsPage;
+    // if (calculateTotalsPage == false) {
+    //   // gather all the fields in markup conditions
+    //   const markups = this.estimate.totalsPageItems
+    //     .getAll()
+    //     .filter((tpi) => tpi.isMarkup && tpi.active && tpi.conditions?.length);
+    //   const conditionFieldNames: string[] = [];
+    //   markups.forEach((tpi) => {
+    //     tpi.conditions.forEach((condition) => {
+    //       if (condition.fieldName) conditionFieldNames.push(condition.fieldName);
+    //     });
+    //   });
+
+    //   // check if any of the the changed fields is among the conditions
+    //   conditionFieldNames.forEach((condField) => {
+    //     if (calculateTotalsPage == false) {
+    //       fieldNames.forEach((changedField) => {
+    //         const matchCount = FieldPath.matchPartialPaths(condField, changedField);
+    //         if (EstimateItem.isWbsItemFieldName(condField) ? matchCount > 1 : matchCount > 0) {
+    //           calculateTotalsPage = true;
+    //         }
+    //       });
+    //     }
+    //   });
+    // }
+
+    // return calculateTotalsPage;
   }
 
   // One source is the grid
@@ -374,6 +416,7 @@ export class EstimateViewRecManager implements ViewRecManager {
   ): boolean {
     let trackableChangeUpdate: TrackableChangeUpdate;
     let calculateTotalsPage = true;
+    let saveChanges = true;
     
     if (entity instanceof EstimateItem) {
       const changedFieldNames: string[] = [];
@@ -405,34 +448,45 @@ export class EstimateViewRecManager implements ViewRecManager {
         //If it is a formula name cell, pass formula Id, since Formula Name value is populated based on the Id selected.
         //fieldName = fieldName === EstimateItem.nameof("formulaName") ? EstimateItem.nameof("formulaId") : fieldName;
 
-        const cict = entity.getCostItemAndTypeFromFieldName(fieldName);
+        if (fieldName === EstimateItem.nameof("isActive")) {
+            // this is for 
+            const oldValue = entity.getFieldValue(fieldName);
+            entity.setFieldValue(fieldName, newValue);
+            
+            saveChanges = false;
+            if (oldValue !== newValue) {
+              calculateTotalsPage = true;
+            }
+        } else {
+            const cict = entity.getCostItemAndTypeFromFieldName(fieldName);
 
-        const oldValue = entity.getFieldValue(fieldName);
-        entity.setFieldValue(fieldName, newValue);
+            const oldValue = entity.getFieldValue(fieldName);
+            entity.setFieldValue(fieldName, newValue);
 
-        trackableChangeUpdate = entity.recalcOnFieldChange(fieldName, oldValue, newValue);
-        // make the fromValues costItem empty if it was before we applied change through setFieldValue
-        if (
-          cict &&
-          cict.costItem == undefined &&
-          cict.costType &&
-          trackableChangeUpdate.fromValues[EstimateItem.nameof("costItemsByCode")]
-        ) {
-          if (trackableChangeUpdate.fromValues[EstimateItem.nameof("costItemsByCode")][cict.costType.code])
-            delete trackableChangeUpdate.fromValues[EstimateItem.nameof("costItemsByCode")][cict.costType.code];
-          if (Object.keys(trackableChangeUpdate.fromValues[EstimateItem.nameof("costItemsByCode")]).length == 0)
-            delete trackableChangeUpdate.fromValues[EstimateItem.nameof("costItemsByCode")];
+            trackableChangeUpdate = entity.recalcOnFieldChange(fieldName, oldValue, newValue);
+            // make the fromValues costItem empty if it was before we applied change through setFieldValue
+            if (
+              cict &&
+              cict.costItem == undefined &&
+              cict.costType &&
+              trackableChangeUpdate.fromValues[EstimateItem.nameof("costItemsByCode")]
+            ) {
+              if (trackableChangeUpdate.fromValues[EstimateItem.nameof("costItemsByCode")][cict.costType.code])
+                delete trackableChangeUpdate.fromValues[EstimateItem.nameof("costItemsByCode")][cict.costType.code];
+              if (Object.keys(trackableChangeUpdate.fromValues[EstimateItem.nameof("costItemsByCode")]).length == 0)
+                delete trackableChangeUpdate.fromValues[EstimateItem.nameof("costItemsByCode")];
+            }
+
+            trackableChangeUpdate.changeMethod = changeMethod;
+            const fieldNamesFromChangesFrom = this.getPropertyPathsFromObject(entity.typeId, trackableChangeUpdate.fromValues);
+            const fieldNamesFromChangesTo = this.getPropertyPathsFromObject(entity.typeId, trackableChangeUpdate.toValues);
+            FieldUtils.combinePathArrays(fieldNamesFromChangesFrom, fieldNamesFromChangesTo).forEach((elem) => changedFieldNames.push(elem));
+
+            changedFieldNames.push(fieldName);
+          }
+
+          calculateTotalsPage = this.estimateItemFieldChangesEffectTotalsPage(entity, changedFieldNames);
         }
-
-        trackableChangeUpdate.changeMethod = changeMethod;
-        const fieldNamesFromChangesFrom = this.getPropertyPathsFromObject(entity.typeId, trackableChangeUpdate.fromValues);
-        const fieldNamesFromChangesTo = this.getPropertyPathsFromObject(entity.typeId, trackableChangeUpdate.toValues);
-        FieldUtils.combinePathArrays(fieldNamesFromChangesFrom, fieldNamesFromChangesTo).forEach((elem) => changedFieldNames.push(elem));
-
-        changedFieldNames.push(fieldName);
-      }
-
-      calculateTotalsPage = this.estimateItemFieldChangesEffectTotalsPage(entity, changedFieldNames);
     } else if (entity instanceof TotalsPageItem || entity instanceof TotalsPageRowItem) {
       const oldValue = entity.getFieldValue(fieldName);
       entity.setFieldValue(fieldName, newValue);
@@ -453,16 +507,18 @@ export class EstimateViewRecManager implements ViewRecManager {
         calculateTotalsPage = false;
     }
 
-    if (this.estimateDataAccess) {
-      this.estimateDataAccess.updateItem(
-        entity.typeId,
-        entity,
-        fieldName,
-        trackableChangeUpdate,
-        changeMethod
-      );
+    if (saveChanges) {    
+      if (this.estimateDataAccess) {
+        this.estimateDataAccess.updateItem(
+          entity.typeId,
+          entity,
+          fieldName,
+          trackableChangeUpdate,
+          changeMethod
+        );
+      }
     }
-
+    
     if (trackableChangeUpdate) {
       this.trackableChangeHappened(trackableChangeUpdate);
       if (!(changeMethod == ChangeMethod.Undo || changeMethod == ChangeMethod.Redo)) {
@@ -764,7 +820,7 @@ export class EstimateViewRecManager implements ViewRecManager {
         const estimateItem = uc.addedRecord as EstimateItem;
         entity = estimateItem;
 
-        calculateTotalsPage = estimateItem.total != 0;
+        calculateTotalsPage = estimateItem.hasTotalsPageTotalingValues;
       } else if (isTotalsPageItem) {
         const totalsPageItem =
           uc.addedRecord instanceof TotalsPageItem
@@ -775,7 +831,7 @@ export class EstimateViewRecManager implements ViewRecManager {
         calculateTotalsPage = !totalsPageItem.isSpacer;
       }
 
-      repository.addByKey(entity, entity.id);
+      //repository.addByKey(entity, entity.id);
       vrm.estimateDataAccess.addItem(entity.typeId, entity, method);
       const trackableChangeAdd = new TrackableChangeAddRecord(entity, ChangeMethod.Redo);
       this.trackableChangeHappened(trackableChangeAdd);
@@ -787,7 +843,7 @@ export class EstimateViewRecManager implements ViewRecManager {
         const estimateItem = uc.addedRecord as EstimateItem;//estimate.estimateItems.getById(uc.addedRecord.id);
         entity = estimateItem;
 
-        calculateTotalsPage = estimateItem.total !== 0;
+        calculateTotalsPage = estimateItem.hasTotalsPageTotalingValues;
       } else if (isTotalsPageItem) {
         const totalsPageItem = (uc.addedRecord instanceof TotalsPageItem) ? uc.addedRecord as TotalsPageItem : (uc.addedRecord as TotalsPageRowItem).totalsPageItem;
         entity = totalsPageItem;
@@ -802,7 +858,7 @@ export class EstimateViewRecManager implements ViewRecManager {
         restoreUIContext = false;
       }
 
-      repository.removeById(entity.id);
+      //repository.removeById(entity.id);
       vrm.estimateDataAccess.deleteItem(entity.typeId, entity, method);
 
       const trackableChangeDelete = new TrackableChangeDeleteRecord(entity, ChangeMethod.Undo);
@@ -856,7 +912,7 @@ export class EstimateViewRecManager implements ViewRecManager {
       if (isEstimateItem) {
         const estimateItem = repository.getById(uc.deletedRecord.id) as EstimateItem;
         entity = estimateItem;
-        calculateTotalsPage = estimateItem.total !== 0;
+        calculateTotalsPage = estimateItem.hasTotalsPageTotalingValues;
       } else if (isTotalsPageItem) {
         const totalsPageItem = repository.getById(uc.deletedRecord.id) as TotalsPageItem;
         entity = totalsPageItem;
@@ -870,7 +926,7 @@ export class EstimateViewRecManager implements ViewRecManager {
         restoreUIContext = false;
       }
 
-      repository.removeById(uc.deletedRecord.id);
+      //repository.removeById(uc.deletedRecord.id);
       vrm.estimateDataAccess.deleteItem(entity.typeId, entity, method);
 
       const trackableChangeDelete = new TrackableChangeAddRecord(entity, ChangeMethod.Redo);
@@ -883,7 +939,7 @@ export class EstimateViewRecManager implements ViewRecManager {
         const estimateItem = uc.deletedRecord as EstimateItem;
         entity = estimateItem;
 
-        calculateTotalsPage = estimateItem.total !== 0;
+        calculateTotalsPage = estimateItem.hasTotalsPageTotalingValues;
       } else if (isTotalsPageItem) {
         const totalsPageItem =
           uc.deletedRecord instanceof TotalsPageItem
@@ -894,7 +950,7 @@ export class EstimateViewRecManager implements ViewRecManager {
         calculateTotalsPage = !totalsPageItem.isSpacer;
       }
 
-      repository.addByKey(entity, entity.id);
+      //repository.addByKey(entity, entity.id);
       vrm.estimateDataAccess.addItem(entity.typeId, entity, method);
 
       const trackableChangeAdd = new TrackableChangeAddRecord(entity, ChangeMethod.Undo);

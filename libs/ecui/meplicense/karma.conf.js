@@ -2,7 +2,7 @@
 // https://karma-runner.github.io/1.0/config/configuration-file.html
 
 const { join } = require('path');
-const getBaseKarmaConfig = require('../../karma.conf');
+const getBaseKarmaConfig = require('../../../karma.conf');
 
 module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
@@ -10,12 +10,12 @@ module.exports = function(config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../testreports/meplicense',
-      outputFile: 'meplicense.xml'
+      outputDir: '../../../testreports/ecui-meplicense',
+      outputFile: 'ecui-meplicense.xml'
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../testreports/meplicense/coverage'),
+      dir: join(__dirname, '../../../testreports/ecui-meplicense/coverage'),
       thresholds: {
         emitWarning: false,
         global: {

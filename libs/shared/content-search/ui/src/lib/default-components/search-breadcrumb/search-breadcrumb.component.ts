@@ -1,6 +1,6 @@
 import { Component, Input, EventEmitter, Output } from '@angular/core';
+import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
 import { IBreadcrumbPanelComponent } from '../../interfaces/breadcrumb-panel-component';
-import { Breadcrumb } from '@hcworkspace/shared/ui';
 
 @Component({
   selector: 'mep-content-search-breadcrumb',

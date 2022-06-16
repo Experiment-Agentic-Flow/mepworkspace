@@ -180,10 +180,9 @@ export default class PolygonTool {
       resetToolState();
       canvas.requestRenderAll();
 
-      CallbackHandler.invoke({
-        name: Constants.CALLBACK.cancelRunCallBack,
-        type: 'notify',
-        data: { isExternal: args.isExternal, groupId: options.groupId },
+      CallbackHandler.invokeCancelRunCallback({
+        isExternal: args.isExternal,
+        groupId: options.groupId,
       });
     }
 

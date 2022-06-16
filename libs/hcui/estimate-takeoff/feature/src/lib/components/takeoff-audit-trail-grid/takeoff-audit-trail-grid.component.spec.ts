@@ -9,7 +9,7 @@ import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AssemblyType, ItemMeasureType, WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
@@ -26,7 +26,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       selection: {
         showRowSelector: undefined,
       },
-      filterRow: {},
+      filterRow: {
+        showOperationChooser: undefined,
+      },
       paging: {
         pageSize: undefined,
       },
@@ -217,9 +219,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       columnDefinitions.workBreakdownExtendedColumns = [{ dataField: testCase.dataField }];
-      columnDefinitions.length = {dataField: 'length'};
-      columnDefinitions.count = {dataField: 'count'};
-
+      columnDefinitions.length = { dataField: 'length' };
+      columnDefinitions.count = { dataField: 'count' };
 
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'estimateWbsTrees$').and.returnValue(of(estimateWbsTrees));
@@ -258,8 +259,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
     columnDefinitions.workBreakdownExtendedColumns = [{ dataField: dataField }];
-    columnDefinitions.length = {dataField: 'length'};
-    columnDefinitions.count = {dataField: 'count'};
+    columnDefinitions.length = { dataField: 'length' };
+    columnDefinitions.count = { dataField: 'count' };
 
     const stateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'estimateWbsTrees$').and.returnValue(of(estimateWbsTrees));
@@ -369,9 +370,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.onEditorPreparing).toBeDefined();
       expect(mepGrid.gridOptions.filterRow).toBeDefined();
       expect(mepGrid.gridOptions.filterRow.visible).toBeTruthy();
+      expect(mepGrid.gridOptions.filterRow.showOperationChooser).toEqual(true);
       expect(mepGrid.gridOptions.allowColumnReordering).toBeTruthy();
       expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
       expect(mepGrid.gridOptions.toolbarOptions.showColumnPicker).toEqual(true);
+      expect(mepGrid.gridOptions.stateStoring.type).toEqual('sessionStorage');
     });
   });
 
@@ -1527,7 +1530,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('quantity', 'showInColumnChooser', false);
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+        'quantity',
+        'showInColumnChooser',
+        false
+      );
     });
   });
 

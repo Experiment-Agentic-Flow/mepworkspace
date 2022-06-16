@@ -10,4 +10,5 @@ export abstract class StateService {
   abstract featureFlagData$: Observable<FeatureToggleData>
   abstract isFlagsLoaded$: Observable<boolean>;
   abstract isLengthCountAssembliesEnabled$: Observable<boolean>;
+  abstract isSplitPriceLaborEnabled$: Observable<boolean>;
 }

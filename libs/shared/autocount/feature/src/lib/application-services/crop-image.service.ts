@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { PatternSearchArea, SearchResult } from '@hcworkspace/shared/autocount/model';
+import { ImageUtil } from '@hcworkspace/shared/legacy/util';
 
 @Injectable({
   providedIn: 'root',
@@ -7,6 +8,8 @@ import { PatternSearchArea, SearchResult } from '@hcworkspace/shared/autocount/m
 export class CropImageService {
   private dataUrlCache: { [key: string]: string } = {};
   private imageCache: { [url: string]: HTMLImageElement } = {};
+
+  constructor(private imageUtil: ImageUtil) {}
 
   async generatePatternDataUrl(search: SearchResult, subSearchId?: string, rotation: number = 0): Promise<string> {
     if (!search || !search.url || !search.matches || search.matches.length < 1) {
@@ -37,7 +40,7 @@ export class CropImageService {
 
     if (!img) {
       this.invalidateCache();
-      img = await this.createImage(url);
+      img = await this.imageUtil.loadImage(url);
       this.imageCache[url] = img;
     }
 
@@ -91,15 +94,6 @@ export class CropImageService {
   private invalidateCache() {
     this.imageCache = {};
     this.dataUrlCache = {};
-  }
-
-  private async createImage(url: string): Promise<HTMLImageElement> {
-    return new Promise<HTMLImageElement>((resolve) => {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.src = url;
-      img.onload = () => resolve(img);
-    });
   }
 
   private getDataUrlKey(

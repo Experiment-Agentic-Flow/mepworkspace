@@ -1,7 +1,7 @@
 import { ViewColumnInfo, ViewInfo } from "./view-info";
 import { ColumnInfo } from "@hcworkspace/ecui/utils-common";
 import { FieldInfo } from "@hcworkspace/ecui/utils-common";
-import { environment } from "apps/ecui/src/environments/environment";
+//import { environment } from "apps/ecui/src/environments/environment";
 //import { ViewRec } from "./ViewRec"
 //import { ViewTable } from "./ViewTable"
 

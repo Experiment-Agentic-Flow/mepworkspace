@@ -19,7 +19,10 @@ export const environment: IEnvironment = {
     return 'https://dev-portal.mepdevelopment.com/autocount';
     // return "http://localhost:60088";
   },
-  annotationsURI: 'https://dev-services.trimbleplatform.ninja/annotations',
+  get annotationsURI() {
+   return 'https://dev-services.trimbleplatform.ninja/annotations';
+   //return 'http://localhost:12485/annotations';
+  },
   annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
 
   licenseURIv3: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
@@ -53,6 +56,7 @@ export const environment: IEnvironment = {
     notificationsHubName: 'NotificationHub',
   },
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
+  copyJobOrchestratorURI: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators',
   symbolPointsURI: 'https://dev-portal.mepdevelopment.com/symbolpoint',
   systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
@@ -65,33 +69,33 @@ export const environment: IEnvironment = {
   },
   features: {
     copyPasteAnnotations: false,
-    addersElevation: false,
+    addersElevation: true,
     settings: true,
     dimensionTool: false,
     arrowTool: false,
     highlighterTool: false,
     rectangularWorkspaceTool: false,
     showOnDrawing: false,
-    drawingLegend: false,
+    drawingLegend: true,
     polarModeSettings: false,
     symbolPoints: false,
     polygonWorkspaceTool: false,
-    manualCountTool: false,
-    lengthTool: false,
+    manualCountTool: true,
+    lengthTool: true,
     styles: false,
     annotationProperties: false,
     drawingExport: false,
     layers: false,
     autoCountTool: false,
-    areaTool: false,
+    areaTool: true,
     filters: false,
-    mergeSplit: false,
+    mergeSplit: true,
     canvasRendering: false,
     insertPoint: false,
     createJobs: false,
     drawingCompare: false,
     keyboardShortcuts: false,
-    multiPageRuns: false,
+    multiPageRuns: true,
     detachedWindows: false,
     fakeLinked: false,
     debugTools: false,
@@ -99,7 +103,7 @@ export const environment: IEnvironment = {
     selectionOutline: false,
     pinnedViews: false,
     linkedViews: false,
-    craftTableAssemblyTakeoff: false
+    craftTableAssemblyTakeoff: false,
   },
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
@@ -109,5 +113,5 @@ export const environment: IEnvironment = {
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2-2',
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
   termsCommonTag: 'MEP-COMMON',
-  viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view'
+  viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
 };

@@ -1,5 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { Catalog, Origin, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, Origin, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
@@ -129,6 +129,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     caption: this.translocoService.translate('estimateTakeoff.grid.length'),
     dataField: 'length',
     name: 'length',
+    width: 95,
     customCellTemplate: {
       templateName: 'countLengthTemplate',
       component: CountLengthCellTemplateComponent,
@@ -156,6 +157,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     allowFiltering: true,
     showInColumnChooser: false,
     calculateFilterExpression: this.lengthFilterExpression,
+    filterOperations: ['=', '<>', '<', '>', '<=', '>=', 'between'],
   });
 
   count = createColumnOptions({
@@ -163,6 +165,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     caption: this.translocoService.translate('estimateTakeoff.grid.count'),
     dataField: 'count',
     name: 'count',
+    width: 95,
     customCellTemplate: {
       templateName: 'countLengthTemplate',
       component: CountLengthCellTemplateComponent,
@@ -190,6 +193,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     allowFiltering: true,
     showInColumnChooser: false,
     calculateFilterExpression: this.countFilterExpression,
+    filterOperations: ['=', '<>', '<', '>', '<=', '>=', 'between'],
   });
 
   quantityCountLength = createColumnOptions({
@@ -349,6 +353,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     }
     return true;
   }
+
   validateQuantity(eventArg) {
     if (eventArg.value === 0) {
       return false;
@@ -417,19 +422,107 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     return query;
   }
 
-  countFilterExpression() {
-    // 'this' keyword refers to the field's configuration
-    const field = this as any;
+  countFilterExpression(filterValue, selectedFilterOperation) {
+    if (selectedFilterOperation == null) {
+      selectedFilterOperation = '=';
+    }
 
-    // Append the the measureType=count condition to the default filter
-    return [field.defaultCalculateFilterExpression.apply(field, arguments), 'and', ['measureType', '=', 'count']];
+    if (selectedFilterOperation === 'between') {
+      return [
+        [
+          ['quantity', '>=', filterValue[0]],
+          'and',
+          ['quantity', '<=', filterValue[1]],
+          'and',
+          ['measureType', '=', 'count'],
+          'and',
+          ['assemblyType', '<>', 'C'],
+          'and',
+          ['assemblyType', '<>', 'L'],
+          'and',
+          ['assemblyType', '<>', 'LnC'],
+        ],
+        'or',
+        [
+          ['assemblyCount', '>=', filterValue[0]],
+          'and',
+          ['assemblyCount', '<=', filterValue[1]],
+          'and',
+          [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']],
+        ],
+      ];
+    }
+
+    return [
+      [
+        ['quantity', selectedFilterOperation, filterValue],
+        'and',
+        ['measureType', '=', 'count'],
+        'and',
+        ['assemblyType', '<>', 'C'],
+        'and',
+        ['assemblyType', '<>', 'L'],
+        'and',
+        ['assemblyType', '<>', 'LnC'],
+      ],
+      'or',
+      [
+        ['assemblyCount', selectedFilterOperation, filterValue],
+        'and',
+        [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']],
+      ],
+    ];
   }
 
-  lengthFilterExpression() {
-    // 'this' keyword refers to the field's configuration
-    const field = this as any;
+  lengthFilterExpression(filterValue, selectedFilterOperation) {
+    if (selectedFilterOperation == null) {
+      selectedFilterOperation = '=';
+    }
 
-    // Append the the measureType=length condition to the default filter
-    return [field.defaultCalculateFilterExpression.apply(field, arguments), 'and', ['measureType', '=', 'length']];
+    if (selectedFilterOperation === 'between') {
+      return [
+        [
+          ['quantity', '>=', filterValue[0]],
+          'and',
+          ['quantity', '<=', filterValue[1]],
+          'and',
+          ['measureType', '=', 'length'],
+          'and',
+          ['assemblyType', '<>', 'C'],
+          'and',
+          ['assemblyType', '<>', 'L'],
+          'and',
+          ['assemblyType', '<>', 'LnC'],
+        ],
+        'or',
+        [
+          ['assemblyLength', '>=', filterValue[0]],
+          'and',
+          ['assemblyLength', '<=', filterValue[1]],
+          'and',
+          [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
+        ],
+      ];
+    }
+
+    return [
+      [
+        ['quantity', selectedFilterOperation, filterValue],
+        'and',
+        ['measureType', '=', 'length'],
+        'and',
+        ['assemblyType', '<>', 'C'],
+        'and',
+        ['assemblyType', '<>', 'L'],
+        'and',
+        ['assemblyType', '<>', 'LnC'],
+      ],
+      'or',
+      [
+        ['assemblyLength', selectedFilterOperation, filterValue],
+        'and',
+        [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
+      ],
+    ];
   }
 }

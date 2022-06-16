@@ -1,5 +1,5 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.Pages;
+using liveCount_e2e.Pages.Header;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helper;
@@ -10,7 +10,7 @@ using Xunit;
 
 [assembly: CollectionBehavior(MaxParallelThreads = 2)]
 
-namespace liveCount_e2e.Steps.Login
+namespace liveCount_e2e.Steps.LoginSteps
 {
   [Binding]
   public class LoginFeatureSteps

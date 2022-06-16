@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Annotation } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { Drawing, Legend, SORT_DIRECTION } from '@hcworkspace/shared/drawings/model';
+import { Drawing, Legend, LegendPosition, SortItem, SORT_DIRECTION } from '@hcworkspace/shared/drawings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import cloneDeep from 'lodash/cloneDeep';
@@ -27,6 +27,10 @@ export enum LEGEND_CONSTANTS {
   SORT_ESTIMATOR = 'sortLegendEstimator',
   ID = 'legendId',
   GROUP_ID = 'legendGroupId',
+  ESTIMATOR_PROPERTY = 'estimator',
+  QUANTITY_PROPERTY = 'quantity',
+  DESCRIPTION_PROPERTY = 'description',
+  TYPE_PROPERTY = 'type',
 }
 
 @Injectable({
@@ -36,11 +40,10 @@ export class LegendProcessor {
   private options = {
     defaultColumnWidth: 125,
     legendActive: false,
-    defaultLegendPosition: { top: 370, left: 800, angle: 0, scaleX: 1, scaleY: 1 },
-    legendPosition: undefined,
+    defaultLegendPosition: { top: 370, left: 800, angle: 0, scaleX: 1, scaleY: 1 } as LegendPosition,
+    legendPosition: undefined as LegendPosition,
     legendItems: [],
-    sortItem: undefined,
-    drawingId: '',
+    sortItem: undefined as SortItem,
     quantityAbbreviation: '',
   };
 
@@ -54,97 +57,53 @@ export class LegendProcessor {
   ) {}
 
   /**
-   * Displays legend on canvas.
+   * Generates a legend on the given canvas if active for the given drawing.
+   * @returns legend canvas object
    */
-  private async displayLegend(activeDrawing: Drawing, annotations: Annotation[]) {
-    if (!activeDrawing?.id) {
+  async generateActiveLegendOnCanvas(drawing: Drawing, annotations: Annotation[], canvas: fabric.Canvas) {
+    if (!drawing?.id) {
       return;
     }
 
-    this.readLegendOptions(activeDrawing);
-
-    await this.generateLegend(activeDrawing, annotations, true);
-  }
-
-  // /**
-  //  * Generates a legend SVG for the specified drawing.
-  //  * @returns The legend SVG.
-  //  */
-  // generateLegendForDrawing(drawing: Drawing, annotations: Annotation[]) {
-  //   const isActive = this.isLegendActive(drawing);
-  //   if (!isActive) {
-  //     return Promise.resolve();
-  //   }
-
-  //   if (!drawing.id) {
-  //     return Promise.resolve();
-  //   }
-
-  //   if (!annotations || annotations.length <= 0) {
-  //     return Promise.resolve();
-  //   }
-
-  //   this.readLegendOptions(drawing);
-  //   this.options.drawingId = drawing.id;
-  //   return this.generateLegendFromAnnotations(annotations, false, drawing);
-  // }
-
-  /**
-   * Generates legend and appends it to canvas if it's the case.
-   * @param useCanvasManager if true, appends legend to active canvas
-   */
-  private async generateLegend(activeDrawing: Drawing, annotations: Annotation[], useCanvasManager: boolean) {
-    if (useCanvasManager && !this.isInitializedCanvasManager()) {
-      console.error('Canvas manager is not initialized, cannot generate legend');
+    const isActive = this.isLegendActive(drawing);
+    if (!isActive) {
       return;
     }
 
-    if (!annotations || annotations.length <= 0) {
-      return;
-    }
-
-    await this.generateLegendFromAnnotations(activeDrawing, annotations, useCanvasManager);
+    this.readLegendOptions(drawing);
+    return await this.generateLegend(drawing, annotations, canvas);
   }
 
   /**
    * Generates canvas legend from provided annotations
    */
-  private async generateLegendFromAnnotations(
-    activeDrawing: Drawing,
-    annotations: Annotation[],
-    useCanvasManager: boolean
-  ) {
+  private async generateLegend(drawing: Drawing, annotations: Annotation[], canvas: fabric.Canvas) {
+    if (!annotations || annotations.length <= 0) {
+      return;
+    }
+
     const groups = this.legendAnnotationProcessor.groupAnnotations(annotations);
     let items = this.legendItemProcessor.generateLegendItems(groups);
-
-    // if (!this.options.sortItem) {
-    // if (activeDrawing && activeDrawing.legend && activeDrawing.legend.sortItem) {
-    //   this.options.sortItem = activeDrawing.legend.sortItem;
-    // } else {
-    this.options.sortItem = this.getDefaultSortingItem();
-    // }
-    // }
 
     items = this.sortItems(items, this.options.sortItem);
     const legendSvg = this.buildSvgLegend(items);
 
-    this.options.drawingId = activeDrawing.id;
-    // this.updateDrawingLegendOptions(
-    //   {
-    //     position: this.options.legendPosition,
-    //     sortItem: this.options.sortItem,
-    //   },
-    //   activeDrawing
-    // );
+    this.updateDrawingLegendOptions(
+      {
+        position: this.options.legendPosition,
+        sortItem: this.options.sortItem,
+      },
+      drawing
+    );
 
-    await this.svgLegendToCanvasLegend(legendSvg, useCanvasManager);
+    return await this.svgLegendToCanvasLegend(legendSvg, canvas);
   }
 
   /**
    * Loads the legend svg at the mentioned position on canvas if requested.
    * @returns The generated legend as a canvas element.
    */
-  private svgLegendToCanvasLegend(legendSvg: string, useCanvasManager: boolean) {
+  private svgLegendToCanvasLegend(legendSvg: string, canvas: fabric.Canvas) {
     //replace dedicated characters for when converting svg to fabric elements
     legendSvg = legendSvg.replace(/&/g, '&amp;');
 
@@ -153,13 +112,12 @@ export class LegendProcessor {
         this.shiftColumnsByMaxDescription(results);
         const obj = fabric.util.groupSVGElements(results, renderOptions) as fabric.Group & Annotation;
 
-        this.setLegendProperties(obj, useCanvasManager);
-        // if (useCanvasManager) {
-        this.removeCanvasLegend();
-        const canvas = this.canvasManager.getActiveCanvas();
-        canvas.add(obj);
-        canvas.requestRenderAll();
-        // }
+        this.setLegendProperties(obj);
+        if (canvas) {
+          this.removeCanvasLegend(canvas);
+          canvas.add(obj);
+          canvas.requestRenderAll();
+        }
 
         resolve(obj);
       });
@@ -172,10 +130,6 @@ export class LegendProcessor {
    * Method relies on canvas generated width from svg elements.
    */
   private shiftColumnsByMaxDescription(legendItemObjects: fabric.Object[]) {
-    // if (!legendItemObjects) {
-    //   return;
-    // }
-
     const { descriptionItems, itemsToBePushed } = this.populateDescriptionItemsAndItemsToBePushed(legendItemObjects);
 
     const MIN_WIDTH = 35;
@@ -342,7 +296,7 @@ export class LegendProcessor {
           }
           case LEGEND_CONSTANTS.QUANTITY: {
             let quantityText = `${legendItem.quantity}`;
-            if (legendItem.type !== GROUP_TYPE.pointGroup) {
+            if (legendItem.type.key !== GROUP_TYPE.pointGroup) {
               quantityText += this.options.quantityAbbreviation;
             }
             content = `<text id="${LEGEND_CONSTANTS.QUANTITY + '_' + order}" x="${
@@ -357,25 +311,9 @@ export class LegendProcessor {
             break;
           }
           case LEGEND_CONSTANTS.TYPE: {
-            let legendItemType;
-            switch (legendItem.type) {
-              case GROUP_TYPE.pointGroup:
-              case GROUP_TYPE.searchResults: {
-                legendItemType = this.translocoService.translate(`${featureScopeName}.legendItemCount`);
-                break;
-              }
-              case GROUP_TYPE.connectedLine: {
-                legendItemType = this.translocoService.translate(`${featureScopeName}.legendItemLenght`);
-                break;
-              }
-              default: {
-                legendItemType = legendItem.type;
-                break;
-              }
-            }
             content = `<text id="${LEGEND_CONSTANTS.TYPE + '_' + order}" x="${
               this.options.defaultColumnWidth * (order - 1)
-            }" dy='1.5em'>${legendItemType}</text>`;
+            }" dy='1.5em'>${legendItem.type.value}</text>`;
             break;
           }
           case LEGEND_CONSTANTS.ESTIMATOR: {
@@ -412,22 +350,25 @@ export class LegendProcessor {
      */
     const buildLegendHeader = () => {
       const headerItems = [
-        { id: '', text: this.translocoService.translate(`${featureScopeName}.legendHeader.style`) },
+        {
+          id: '',
+          text: this.translocoService.translate(`canvas.legend.header.style`),
+        },
         {
           id: LEGEND_CONSTANTS.SORT_QUANTITY,
-          text: this.translocoService.translate(`${featureScopeName}.legendHeader.quantity`),
+          text: this.translocoService.translate(`canvas.legend.header.quantity`),
         },
         {
           id: LEGEND_CONSTANTS.SORT_DESCRIPTION,
-          text: this.translocoService.translate(`${featureScopeName}.legendHeader.description`),
+          text: this.translocoService.translate(`canvas.legend.header.description`),
         },
         {
           id: LEGEND_CONSTANTS.SORT_TYPE,
-          text: this.translocoService.translate(`${featureScopeName}.legendHeader.type`),
+          text: this.translocoService.translate(`canvas.legend.header.type`),
         },
         {
           id: LEGEND_CONSTANTS.SORT_ESTIMATOR,
-          text: this.translocoService.translate(`${featureScopeName}.legendHeader.estimator`),
+          text: this.translocoService.translate(`canvas.legend.header.estimator`),
         },
       ];
 
@@ -457,12 +398,7 @@ export class LegendProcessor {
   /**
    * Removes any existing legend items from current canvas,
    */
-  private removeCanvasLegend() {
-    if (!this.isInitializedCanvasManager()) {
-      return;
-    }
-
-    const canvas = this.canvasManager.getActiveCanvas();
+  private removeCanvasLegend(canvas: fabric.Canvas) {
     const legends = canvas.getObjects().filter((x: any) => x.groupType === GROUP_TYPE.legend);
     legends.forEach((legend) => {
       canvas.remove(legend);
@@ -473,22 +409,31 @@ export class LegendProcessor {
   /**
    * Sets the legend as active or inactive.
    */
-  async toggleLegend(active: boolean, activeDrawing: Drawing, annotations: Annotation[]) {
-    if (active) {
-      await this.displayLegend(activeDrawing, annotations);
-    } else {
-      this.removeCanvasLegend();
+  async toggleLegend(active: boolean, drawing: Drawing, annotations: Annotation[]) {
+    if (!drawing?.id) {
+      return;
     }
 
-    this.updateDrawingLegendOptions({ active }, activeDrawing);
+    if (!this.isInitializedCanvasManager()) {
+      console.error('Failed to toggle legend: canvas manager is not initialized.');
+      return;
+    }
+
+    const canvas = this.canvasManager.getActiveCanvas();
+    if (active) {
+      this.readLegendOptions(drawing);
+      await this.generateLegend(drawing, annotations, canvas);
+    } else {
+      this.removeCanvasLegend(canvas);
+    }
+
+    this.updateDrawingLegendOptions({ active }, drawing);
   }
 
   /**
    * Refreshes legend drawn on canvas.
    */
   refreshLegend(activeDrawing: Drawing, annotations: Annotation[]) {
-    this.readLegendOptions(activeDrawing);
-
     const isActive = this.isLegendActive(activeDrawing);
     this.toggleLegend(isActive, activeDrawing, annotations);
   }
@@ -524,25 +469,14 @@ export class LegendProcessor {
   /**
    * Sets legend position and canvas relative properties.
    */
-  private setLegendProperties(legendObj: fabric.Group & Annotation, useCanvasManager: boolean) {
-    // if (useCanvasManager) {
+  private setLegendProperties(legendObj: fabric.Group & Annotation) {
     legendObj.id = LEGEND_CONSTANTS.ID;
     legendObj.groupId = LEGEND_CONSTANTS.GROUP_ID;
-    // legendObj.userId = annotationManager.activeUser.id;
-    // legendObj.userName = annotationManager.activeUser.name;
-    // legendObj.industry = annotationManager.industry;
-    // legendObj.jobId = annotationManager.jobId;
-    // }
-
     legendObj.subTargetCheck = true;
     legendObj.groupType = GROUP_TYPE.legend;
     legendObj.selectable = true;
     legendObj.hidden = false;
     legendObj.counted = true;
-
-    // if (!this.options.legendPosition) {
-    this.options.legendPosition = this.options.defaultLegendPosition;
-    // }
 
     legendObj
       .set({
@@ -557,38 +491,59 @@ export class LegendProcessor {
       .setCoords();
   }
 
-  // savePosition(legend, drawing: Drawing) {
-  //   if (!legend) return;
+  saveLegendPosition(position: LegendPosition, drawing: Drawing) {
+    if (!position) return;
 
-  //   this.options.legendPosition = {
-  //     top: legend.top,
-  //     left: legend.left,
-  //     angle: legend.angle,
-  //     scaleX: legend.scaleX,
-  //     scaleY: legend.scaleY,
-  //   };
+    this.options.legendPosition = {
+      top: position.top,
+      left: position.left,
+      angle: position.angle,
+      scaleX: position.scaleX,
+      scaleY: position.scaleY,
+    };
 
-  //   this.updateDrawingLegendOptions({ position: this.options.legendPosition }, drawing);
-  // }
+    this.updateDrawingLegendOptions({ position: this.options.legendPosition }, drawing);
+  }
 
-  // /**
-  //  * Sorts legend on canvas and saves sorting on drawing.
-  //  */
-  // private sortLegend(items, sortItem, drawing: Drawing) {
-  //   const sortedItems = this.sortItems(items, sortItem);
-  //   const legendSvg = this.buildSvgLegend(sortedItems);
+  /**
+   * Sorts legend on canvas and saves sorting on drawing.
+   */
+  public async sortLegend(columnHeaderId: string, drawing: Drawing, annotations: Annotation[]) {
+    if (!drawing || !annotations) {
+      return;
+    }
 
-  //   this.svgLegendToCanvasLegend(legendSvg, true);
-  //   this.updateDrawingLegendOptions({ sortItem }, drawing);
+    if (!this.isInitializedCanvasManager()) {
+      console.error('Failed to sort legend: canvas manager is not initialized.');
+      return;
+    }
 
-  //   return;
-  // }
+    const canvas = this.canvasManager.getActiveCanvas();
+
+    const sortId = this.splitId(columnHeaderId);
+    if (!sortId) {
+      return;
+    }
+
+    const sortableColumns = new Map<string, string>([
+      [LEGEND_CONSTANTS.SORT_QUANTITY, LEGEND_CONSTANTS.QUANTITY_PROPERTY],
+      [LEGEND_CONSTANTS.SORT_DESCRIPTION, LEGEND_CONSTANTS.DESCRIPTION_PROPERTY],
+      [LEGEND_CONSTANTS.SORT_TYPE, LEGEND_CONSTANTS.TYPE_PROPERTY],
+      [LEGEND_CONSTANTS.SORT_ESTIMATOR, LEGEND_CONSTANTS.ESTIMATOR_PROPERTY],
+    ]);
+
+    const property = sortableColumns.get(sortId[0]);
+    if (property) {
+      this.options.sortItem = this.getSortingItem(property, this.options.sortItem);
+      this.generateLegend(drawing, annotations, canvas);
+    }
+  }
 
   /**
    * Returns an ascending sort by quantity
    */
-  private getDefaultSortingItem() {
-    return this.getSortingItem('quantity');
+  private getDefaultSortingItem(): SortItem {
+    return this.getSortingItem(LEGEND_CONSTANTS.QUANTITY_PROPERTY);
   }
 
   /**
@@ -596,54 +551,24 @@ export class LegendProcessor {
    * @param property property used when sorting legend rows.
    * @param storedOrderItem a stored order item from a previous sort, contains property: string and direction: string
    */
-  private getSortingItem(property: string, storedOrderItem?: Legend['sortItem']) {
+  private getSortingItem(property: string, storedOrderItem?: Legend['sortItem']): SortItem {
     const direction: SORT_DIRECTION = SORT_DIRECTION.Ascending;
-    const orderItem = { property, direction };
+    let orderItem: SortItem = { property, direction };
 
-    // if (property && storedOrderItem && storedOrderItem.property === property) {
-    //   // if we're already ordering by this property, reverse the sorting direction
-    //   direction =
-    //     storedOrderItem.direction === SORT_DIRECTION.Ascending ? SORT_DIRECTION.Descending : SORT_DIRECTION.Ascending;
-    //   storedOrderItem.direction = direction;
-    //   orderItem = storedOrderItem;
-    // }
+    if (property && storedOrderItem && storedOrderItem.property === property) {
+      // if we're already ordering by this property, reverse the sorting direction
+      orderItem.direction =
+        storedOrderItem.direction === SORT_DIRECTION.Ascending ? SORT_DIRECTION.Descending : SORT_DIRECTION.Ascending;
+    }
 
-    this.options.sortItem = orderItem;
     return orderItem;
   }
-
-  // private sortLegendBy(sortItem: Legend['sortItem'], annotations: Annotation[], drawing: Drawing) {
-  //   // legendAnnotationProcessor.getAnnotations(this.options.drawingId).then(
-  //   //   function (annotations) {
-  //   let groups = legendAnnotationProcessor.groupAnnotations(annotations);
-  //   let items = legendItemProcessor.generateLegendItems(groups);
-
-  //   if (!this.checkAnnotationManager()) {
-  //     return;
-  //   }
-
-  //   this.sortLegend(items, sortItem, drawing);
-  //   //   },
-  //   //   function (error) {
-  //   //     console.error("Couldn't sort legend");
-  //   //     return exception.catcher(error);
-  //   //   }
-  //   // );
-  // }
 
   private isInitializedCanvasManager() {
     return this.activeCanvasService.isInitializedCanvasManager;
   }
 
   private updateDrawingLegendOptions(legendOptions: Partial<Legend>, drawing: Drawing) {
-    if (!legendOptions || !drawing) {
-      return;
-    }
-
-    this.updateLegendInDrawing(legendOptions, drawing);
-  }
-
-  private updateLegendInDrawing(legendOptions: Partial<Legend>, drawing: Drawing) {
     const updatedLegend: Legend = {
       ...cloneDeep(drawing.legend),
       ...legendOptions,
@@ -694,6 +619,11 @@ export class LegendProcessor {
 
           return isAscending ? propA.localeCompare(propB) : -propA.localeCompare(propB);
         }
+        case 'object':
+          if (propA.hasOwnProperty('value') && propB.hasOwnProperty('value')) {
+            return isAscending ? propA.value.localeCompare(propB.value) : -propA.value.localeCompare(propB.value);
+          }
+          return isAscending ? propA - propB : propB - propA;
         case 'number':
         default: {
           return isAscending ? propA - propB : propB - propA;
@@ -708,12 +638,8 @@ export class LegendProcessor {
    * Updates the options variable with annotationManager or annotationManager properties.
    */
   private readLegendOptions(drawing: Drawing) {
-    this.options.drawingId = drawing.id;
-
-    // if (drawing.legend) {
-    //   this.options.legendPosition = drawing.legend.position;
-    //   this.options.sortItem = drawing.legend.sortItem;
-    // }
+    this.options.legendPosition = drawing.legend?.position || this.options.defaultLegendPosition;
+    this.options.sortItem = drawing.legend?.sortItem || this.getDefaultSortingItem();
 
     if (drawing.scale && drawing.scale.drawingUoM) {
       this.options.quantityAbbreviation = drawing.scale.drawingUoM.abbreviation;

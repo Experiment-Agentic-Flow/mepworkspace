@@ -4,7 +4,7 @@
 import { Injectable } from '@angular/core';
 import { Guid } from 'guid-typescript';
 import { SearchFilterCategory } from './models/search-filter-category';
-import { FilterProperties, FilterValueType } from './models/filter-properties';
+import { AdditionalFilter, FilterProperties, FilterValueType } from './models/filter-properties';
 import {
   ComponentBodyFilter,
   ContentService,
@@ -269,19 +269,15 @@ export class ContentDataService {
   getProperty(source: any, propertyPath: PropertyPath): string {
     if (propertyPath.contributorName) {
       return this.contentService.getJsonProperty(
-        this.getComponentContributors(source, propertyPath.contributorName),
+        this.contentService.getComponentContributors(source, propertyPath.contributorName),
         propertyPath.path
       );
     }
     return this.contentService.getJsonProperty(source, propertyPath.path);
   }
 
-  getComponentContributors(source: any, contributorName: string) {
-    return source.contributors.find((contributor) => contributor.provider === contributorName);
-  }
-
   setMateriaImageAndGeometry(element: any): boolean {
-    const materiaContributors = this.getComponentContributors(element, materiaContributorName);
+    const materiaContributors = this.contentService.getComponentContributors(element, materiaContributorName);
     if (materiaContributors) {
       element.trimbimUrl = materiaContributors.data?.trimbnail;
       element.image = materiaContributors.data?.thumbnail;
@@ -292,10 +288,10 @@ export class ContentDataService {
   }
 
   setStabiImageAndGeometry(element: any) {
-    const stabiContributors = this.getComponentContributors(element, stabiContributorName);
-    const fileIds = stabiContributors.files.map((item) => item.fileId);
+    const stabiContributors = this.contentService.getComponentContributors(element, stabiContributorName);
+    const fileIds = stabiContributors.files?.map((item) => item.fileId);
 
-    if (fileIds.length) {
+    if (fileIds && fileIds.length) {
       const availableGeometries = stabiContributors.files.filter((file) => file.filePath.endsWith('.trb'));
       if (availableGeometries.length) {
         element.displayText = undefined;
@@ -421,37 +417,44 @@ export class ContentDataService {
     return filters;
   }
 
-  private areFilterPropertiesEqual(firstFilter: FilterProperties, secondFilter: FilterProperties) {
-    return (
+  private areFilterPropertiesEqual(firstFilter: FilterProperties, secondFilter: FilterProperties): boolean {
+    const areMainFilterPropertiesEqual =
       !!firstFilter &&
       !!secondFilter &&
       firstFilter.componentGroup === secondFilter.componentGroup &&
       firstFilter.discipline === secondFilter.discipline &&
       firstFilter.productType === secondFilter.productType &&
       firstFilter.manufacturers.length === secondFilter.manufacturers.length &&
-      firstFilter.manufacturers.every((firstFilterArrayItem) =>
-        secondFilter.manufacturers.includes(firstFilterArrayItem)
+      firstFilter.manufacturers.every((firstFilterManufacturer) =>
+        secondFilter.manufacturers.includes(firstFilterManufacturer)
       ) &&
-      firstFilter.additionalFilters.length === secondFilter.additionalFilters.length &&
-      firstFilter.additionalFilters.every((firstFilterArrayItem) => {
-        const secondFilterArrayItem = secondFilter.additionalFilters.find(
-          (item) => item.name === firstFilterArrayItem.name
-        );
-        return secondFilterArrayItem
-          ? (Array.isArray(firstFilterArrayItem.value) &&
-              firstFilterArrayItem.value.length &&
-              Array.isArray(secondFilterArrayItem.value) &&
-              secondFilterArrayItem.value.length &&
-              firstFilterArrayItem.value.length === secondFilterArrayItem.value.length &&
-              firstFilterArrayItem.value.every((item) => secondFilterArrayItem.value.includes(item))) ||
-              (!Array.isArray(firstFilterArrayItem.value) &&
-                !Array.isArray(secondFilterArrayItem.value) &&
-                firstFilterArrayItem.value === secondFilterArrayItem.value)
-          : false;
-      })
-    );
+      firstFilter.additionalFilters.length === secondFilter.additionalFilters.length;
+    let areAdditionalFiltersEqual = true;
+    if (areMainFilterPropertiesEqual) {
+      const sortedAdditionaFilters1 = firstFilter.additionalFilters.sort((item1, item2) =>
+        item1.name.localeCompare(item2.name)
+      );
+      const sortedAdditionaFilters2 = secondFilter.additionalFilters.sort((item1, item2) =>
+        item1.name.localeCompare(item2.name)
+      );
+      for (const [i, additionaFilter1] of sortedAdditionaFilters1.entries()) {
+        const additionaFilter2 = sortedAdditionaFilters2[i];
+        areAdditionalFiltersEqual = areAdditionalFiltersEqual && additionaFilter1.equal(additionaFilter2);
+        if (!areAdditionalFiltersEqual) {
+          break;
+        }
+      }
+    }
+    return areMainFilterPropertiesEqual && areAdditionalFiltersEqual;
   }
 
+  /**
+   * Checks if the cache contains items and if it does return items from there
+   * @param filterProperties
+   * @param pageIndex The page number to return
+   * @param numberOfItemsOnPage the number of items on the page
+   * @returns items paginated
+   */
   private checkPaginatedDataInCache(
     filterProperties: FilterProperties,
     pageIndex: number,
@@ -462,27 +465,59 @@ export class ContentDataService {
           items: ContentDataService.components.items
             .filter(
               (item) =>
-                (filterProperties.manufacturers.length === 0
-                  ? true
-                  : filterProperties.manufacturers.includes(item.product.manufacturerName)) &&
-                (!filterProperties.discipline ? true : filterProperties.discipline === item.product.tradeDisciplines) &&
-                filterProperties.componentGroup === item.product.componentGroup &&
-                filterProperties.productType === item.product.type &&
-                filterProperties.additionalFilters.every((additionalFilter) =>
-                  additionalFilter.hasValue()
-                    ? Array.isArray(additionalFilter.value)
-                      ? additionalFilter.valuesType === FilterValueType.Range
-                        ? Number(this.getProperty(item, additionalFilter.propertyPath)) >=
-                            Number(additionalFilter.value[0]) &&
-                          Number(this.getProperty(item, additionalFilter.propertyPath)) <=
-                            Number(additionalFilter.value[1])
-                        : additionalFilter.value.includes(this.getProperty(item, additionalFilter.propertyPath))
-                      : additionalFilter.value === this.getProperty(item, additionalFilter.propertyPath)
-                    : true
-                )
+                this.checkProductFilters(item.product, filterProperties) &&
+                this.checkAdditionalFilters(item, filterProperties.additionalFilters)
             )
             .slice((pageIndex - 1) * numberOfItemsOnPage, (pageIndex - 1) * numberOfItemsOnPage + numberOfItemsOnPage),
         }
       : undefined;
+  }
+
+  /**
+   * Checks if the main filters in filterProperties contains specific values from the productProperties
+   * @param productProperties Topaz entity Product properties
+   * @param filterProperties
+   * @returns true if all main filterProperties contains the values from productProperties, false otherwise
+   */
+  private checkProductFilters(productProperties: any, filterProperties: FilterProperties): boolean {
+    let result = true;
+    if (filterProperties.manufacturers.length !== 0) {
+      result = result && filterProperties.manufacturers.includes(productProperties.manufacturerName);
+    }
+    if (filterProperties.discipline) {
+      result = result && filterProperties.discipline === productProperties.tradeDisciplines;
+    }
+    return (
+      result &&
+      filterProperties.componentGroup === productProperties.componentGroup &&
+      filterProperties.productType === productProperties.type
+    );
+  }
+
+  /**
+   * Checks if the additionalFilters contains specific values from the item
+   * @param item Topaz entity
+   * @param additionalFilters
+   * @returns true if all additionaFilters contains the values from the item, false otherwise
+   */
+  private checkAdditionalFilters(item: any, additionalFilters: AdditionalFilter[]): boolean {
+    let result = true;
+    const additionalFiltersWithValue = additionalFilters.filter((filter) => filter.hasValue());
+    for (const additionalFilter of additionalFiltersWithValue) {
+      const itemValue = this.getProperty(item, additionalFilter.propertyPath);
+      if (additionalFilter.valuesType === FilterValueType.Range) {
+        const lowestValue = Number(additionalFilter.value[0]);
+        const highestValue = Number(additionalFilter.value[1]);
+        result = Number(itemValue) >= lowestValue && Number(itemValue) <= highestValue;
+      } else {
+        result = Array.isArray(additionalFilter.value)
+          ? additionalFilter.value.includes(itemValue)
+          : additionalFilter.value === itemValue;
+      }
+      if (!result) {
+        break;
+      }
+    }
+    return result;
   }
 }

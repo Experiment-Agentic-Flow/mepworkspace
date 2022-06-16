@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, OnInit, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import {
   Catalog,
@@ -27,7 +27,7 @@ import {
   templateUrl: './takeoff-create-custom-item.component.html',
   styleUrls: ['./takeoff-create-custom-item.component.scss'],
 })
-export class TakeoffCreateCustomItemComponent implements OnInit {
+export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('itemDetails') itemDetails;
   itemQuantity: ItemQuantityComponent;
   @ViewChildren(ItemQuantityComponent) itemQuantityComponents: QueryList<ItemQuantityComponent>;
@@ -127,6 +127,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
 
     this.isAutoFittingsToggled$ = this.estimateTakeoffFacade.isAutoFittingsToggled$;
 
+
     this.isAutoFittingsToggleVisible$ = combineLatest([
       this.stateService.isAutomaticFittingsEnabled$,
       this.measureTypeValue$,
@@ -136,6 +137,8 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
           this.showAutomaticFittings === true &&
           isAutomaticFittingsEnabled === true &&
           measureTypeValue && measureTypeValue.toLowerCase() === ItemMeasureType.Length
+          // No drawing selected
+          && this.activeDrawing.estimateId !== this.activeDrawing.id
       )
     );
 

@@ -113,4 +113,18 @@ describe('EstimateTakeoff Actions', () => {
       }).type
     ).toBe('[EstimateTakeoff] Update Assembly Component Item');
   });
+
+  it('should return updateLineItemQuantities action', () => {
+    expect(
+      EstimateTakeoffActions.updateLineItemQuantities({
+        itemId: 'id1', count: 3, length: 1,
+      }).type
+    ).toBe('[EstimateTakeoff] Update Line Item Quantities');
+  });
+
+  it('should return updateLineItemQuantities action', () => {
+    expect(
+      EstimateTakeoffActions.updateLineItemQuantitiesSuccess().type
+    ).toBe('[EstimateTakeoff] Update Line Item Quantities Success');
+  });
 });

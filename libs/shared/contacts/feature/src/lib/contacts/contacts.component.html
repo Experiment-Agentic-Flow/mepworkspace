@@ -2,6 +2,7 @@
   <div>
     <mep-contacts-panel
       #contactsPanel
+      *ngIf="isPanelOpen$ | async"
       id="contactsPanel"
       [width]="320"
       [isPanelOpen]="isPanelOpen$ | async"
@@ -11,6 +12,7 @@
       (saveContact)="onSaveContact($event)"
       (deleteContact)="onDeleteContact($event)"
       (contactChanged)="onFormContactChanged($event)"
+      (keepEditing)="onKeepEditing()"
     >
     </mep-contacts-panel>
   </div>

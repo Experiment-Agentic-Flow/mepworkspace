@@ -234,7 +234,7 @@ String.prototype.toIdentifier = function() {
     const firstChar = identifier.charAt(0);
     if (firstChar >= '0' && firstChar <= '9') identifier = '_' + identifier;
 
-    identifier = identifier.replace(/[^a-zA-Z0-9_]+/, '_');
+    identifier = identifier.replace(/[^a-zA-Z0-9_]+/g, '_');
   }
 
   return identifier;

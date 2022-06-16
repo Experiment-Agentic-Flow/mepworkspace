@@ -82,11 +82,16 @@ export class CostCenter extends CostCenterBase implements FieldValueRec {
     CostCenter.defaultCostCenterObject = undefined;
   }
 
-  defaultObjectKeys(): string[] {
+  
+  static defaultObjectKeys(): string[] {
     if (CostCenter.defaultCostCenterObject === undefined) 
         CostCenter.setUpCostCenterDefaults();
 
     return Object.keys(CostCenter.defaultCostCenterObject);
+  }
+
+  defaultObjectKeys(): string[] {
+    return CostCenter.defaultObjectKeys();
   }
 
   initialize() {

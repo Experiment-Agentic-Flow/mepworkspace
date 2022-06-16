@@ -4,10 +4,12 @@
 
 import { EstimatingEntity, EstimatingGroupEntity } from "./TwineRec";
 import { Estimate } from "./Estimate";
-import { WbsHierarchyLike, WbsItemLike as WbsItem, WbsTypeLike as WbsType } from "./WbsLike";
+import { WbsHierarchy } from "./WbsHierarchy";
+import { WbsType } from "./WbsType";
+import { WbsItem } from "./WbsItem";
 import { CostItem, CostItemBase } from "./CostItem";
 import { CostType } from "./CostType";
-import { DataType, FieldChange } from "@hcworkspace/ecui/utils-common";
+import { DataType, FieldChange, nameof  } from "@hcworkspace/ecui/utils-common";
 import { ViewSortInfo, GroupOverrideUtils } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
 import { ViewGroupRow, ViewGroupEndRow, ViewRow } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-row";
 import { ViewRec, ViewGroupRec, ViewRecGroupType } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-rec";
@@ -16,11 +18,11 @@ import { FieldInfo, FieldValueRec } from "@hcworkspace/ecui/utils-common";
 import { TypeId } from "./TypeId";
 import { Undefined } from "@hcworkspace/ecui/utils-common";;
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
-import { environment } from "apps/ecui/src/environments/environment";
+// import { environment } from "apps/ecui/src/environments/environment";
 import { Formula } from "@hcworkspace/ecui/twine-persist";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { TrackableChangeUpdate } from "@hcworkspace/ecui/ui-common";
-import { Cost, CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
+import { Cost, Item } from "@hcworkspace/ecui/shared/cost-library/data-access";
 // tslint:disable:member-ordering
 
 export class EstimateItemBase extends EstimatingEntity {
@@ -162,6 +164,8 @@ export class EstimateItem extends EstimateItemBase {
     // because we have change the definition som much we have to trash what is out there (DURING DEVELOPMENT!)
     invalidItem = false;
 
+    initializingWbsItems = false;
+
     wbsItemsByCode: { [wbsTypeCode: string]: WbsItem };
     costItemsByCode: { [costTypeCode: string]: CostItem };
 
@@ -189,6 +193,50 @@ export class EstimateItem extends EstimateItemBase {
     parentItems: EstimateItem[];
 
     costHistory: CostHistory;
+
+    // tslint:disable-next-line: no-inferrable-types
+    public isActive: boolean = true;
+
+    public updateAlternateActivation(wbsItemOpt?: WbsItem): boolean {
+        const numberOfAlternates = this.estimate.alternateWbsTypeCodes ? this.estimate.alternateWbsTypeCodes.length : 0;
+
+        let isActive = this.isActive;
+        if (numberOfAlternates > 0 && ! this.initializingWbsItems) {
+            if (wbsItemOpt && numberOfAlternates === 1 && wbsItemOpt.wbsType.code === this.estimate.alternateWbsTypeCodes[0]) {
+                if (this.wbsItemsByCode[wbsItemOpt.wbsType.code] === wbsItemOpt)
+                    isActive = wbsItemOpt.isAlternateActive;
+            } else {
+                isActive = false; // at least one must be active
+                for (let ix = 0; ix < this.estimate.alternateWbsTypeCodes.length; ++ix) {
+                    const code = this.estimate.alternateWbsTypeCodes[ix];
+                    const wbsItem = this.wbsItemsByCode[code];
+                    if ( ! wbsItem) {
+                      // this can happen when creating a new item
+                      isActive = true;
+                    } else if (wbsItem.isAlternateActive) {
+                        isActive = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        const wasChanged = this.isActive !== isActive;
+        this.isActive = isActive;
+
+        if (wasChanged && ! isActive) {
+            this.grossTotal = 0;
+            this.grossUnitCost = 0;
+            Object.values(this.costItemsByCode).forEach(costItem => {
+                costItem.grossUnitCost = costItem.unitCostAdjusted;
+                costItem.grossTotal = costItem.totalAdjusted;
+                this.grossUnitCost += costItem.grossUnitCost;
+                this.grossTotal += costItem.grossTotal;
+            });
+          }
+
+        return wasChanged;
+    }
 
     private formula: Formula;
 
@@ -220,6 +268,21 @@ export class EstimateItem extends EstimateItemBase {
       }
     }
 
+    static composeCreatedBy(userNameOpt?: string, userEmailOpt? : string) {
+        const userName = userNameOpt ?? localStorage.getItem('userName');
+        const userEmail = userEmailOpt ?? localStorage.getItem('userEmail');
+  
+        let createdBy = "";  
+
+        if (userName && userEmail) 
+            createdBy = userName + " <" + userEmail + ">";
+        else if (userName) 
+            createdBy = userName;
+        else if (userEmail) 
+            createdBy = userEmail;
+
+        return createdBy;
+    }
     /*
     formulaUnit: string;
 
@@ -438,11 +501,15 @@ export class EstimateItem extends EstimateItemBase {
         return EstimateItem.defaultEstimateItemObject;
     }
 
-    defaultObjectKeys(): string[] {
+    static defaultObjectKeys(): string[] {
         if (EstimateItem.defaultEstimateItemObject === undefined)
             EstimateItem.setUpEstItemDefaults();
 
         return Object.keys(EstimateItem.defaultObject());
+    }
+
+    defaultObjectKeys(): string[] {
+        return EstimateItem.defaultObjectKeys();
     }
 
     // JSON.stringify looks for this 'toJSON()' method
@@ -597,26 +664,31 @@ export class EstimateItem extends EstimateItemBase {
         //    if (wbsType)
         //        wbsTypes.push(wbsType);
         //});
+        try {
+          this.initializingWbsItems = true;
+          // copy in all the unassigned.  Many will get overwritten
+          this.estimate.wbsTypes.forEach(wt => {
+              this.updateWbsItemByCode(wt.unassignedWbsItem);
+          });
 
-        // copy in all the unassigned.  Many will get overwritten
-        this.estimate.wbsTypes.forEach(wt => {
-            this.updateWbsItemByCode(wt.unassignedWbsItem);
-        });
+          const keys = this.workBreakDownIds? Object.keys(this.workBreakDownIds) : [];
 
-        const keys = this.workBreakDownIds? Object.keys(this.workBreakDownIds) : [];
-
-        // wire up correctly
-        keys.forEach(wbsTypeCode => {
-            const wbsItemId = this.workBreakDownIds[wbsTypeCode];
-            let wbsItem = this.estimate.wbsItems.getById(wbsItemId);
-            if (wbsItem) {
-                this.updateWbsItemByCode(wbsItem);
-                while (wbsItem.parentWbsItem) {
-                    this.updateWbsItemByCode(wbsItem.parentWbsItem);
-                    wbsItem = wbsItem.parentWbsItem;
-                }
-            }
-        });
+          // wire up correctly
+          keys.forEach(wbsTypeCode => {
+              const wbsItemId = this.workBreakDownIds[wbsTypeCode];
+              let wbsItem = this.estimate.wbsItems.getById(wbsItemId);
+              if (wbsItem) {
+                  this.updateWbsItemByCode(wbsItem);
+                  while (wbsItem.parentWbsItem) {
+                      this.updateWbsItemByCode(wbsItem.parentWbsItem);
+                      wbsItem = wbsItem.parentWbsItem;
+                  }
+              }
+          });
+        } finally {
+          this.initializingWbsItems = false;
+          this.updateAlternateActivation();          
+        }
     }
 
     copyToWorkBreakDownIds() {
@@ -686,6 +758,31 @@ export class EstimateItem extends EstimateItemBase {
         }
 
         return true;
+    }
+
+
+    get hasHours(): boolean {
+      if ( ! (this instanceof EstimateItemParentFooter)) {
+        const costItems = Object.values(this.costItemsByCode);
+        for (const costItem of costItems) {
+          if (costItem.costType.hasHours && costItem.quantityAdjusted)
+            return true;
+        }
+      }
+
+      return false;
+    }
+
+    get hasTotalsPageTotalingValues(): boolean {
+      if ( ! (this instanceof EstimateItemParentFooter)) {
+        const costItems = Object.values(this.costItemsByCode);
+        for (const costItem of costItems) {
+          if (costItem.totalAdjusted || (costItem.costType.hasHours && costItem.quantityAdjusted))
+            return true;
+        }
+      }
+      
+      return false;
     }
 
     // not a group row or assembly header or footer.  
@@ -816,11 +913,11 @@ export class EstimateItem extends EstimateItemBase {
     // static getCostItemsByCodeFieldName(): string {
     //     return EstimateItem.nameof("costItemsByCode");
     // }
-    /* TODO: Uncomment if needed
+
     static composeCostItemFieldName(
         costItemOrType: CostItem | CostType,
         fieldName: string,
-        costCenter?: CostCenter
+        costCenter?: {id: string, name: string}
     ): string {
         let costType: CostType;
         if (costItemOrType instanceof CostItem)
@@ -834,7 +931,25 @@ export class EstimateItem extends EstimateItemBase {
             if (costCenter)
                  key += "@" + costCenter.name;
 
-            return EstimateItem.getCostItemsByCodeFieldName() + "." + key + "." + fieldName;
+            return FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), key, fieldName);
+        }
+
+        return "";
+    }
+    /*
+    static decomposeCostItemFieldName(
+        fieldName: string,
+        costCenter?: {id: string, name: string}
+    ): string {
+        let costType: CostType;
+
+        if (costType) {
+            let key = costType.code;
+
+            if (costCenter)
+                 key += "@" + costCenter.name;
+
+            return FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), key, fieldName);
         }
 
         return "";
@@ -917,13 +1032,13 @@ export class EstimateItem extends EstimateItemBase {
                 this.updateWbsItemByCode(wbsItem);
             }
         }
-        
+
         //this.debugValidateWbsItems();
         return trackableChangeUpdate;
     }
 
     debugValidateWbsItems() {
-      if (environment.env !== "dev")
+      /*if (environment.env !== "dev")
         return;
 
       this.estimate.wbsTypes.forEach(wt => {
@@ -933,7 +1048,7 @@ export class EstimateItem extends EstimateItemBase {
           //else 
           if (wbsItem.wbsType.code !== wt.code)
             alert("inconsistent wbsItem of wbsType: '" + wt.code + "' on item: " + this.description);
-        });
+        });*/
     }
 
     getWbsItemByWbsTypeCode(wbsTypeCode: string): WbsItem {
@@ -946,15 +1061,15 @@ export class EstimateItem extends EstimateItemBase {
         return wbsItem !== undefined && !wbsItem.isUnassignedWbsItem;
     }
 
-    hasWbsHier(hier: WbsHierarchyLike): boolean {
-        const bottomType = hier.wbsTypes[hier.wbsTypes.length - 1];
+    hasWbsHier(hier: WbsHierarchy): boolean {
+        const bottomType = hier.wbsTypes.last();
 
         const wbsItem = this.wbsItemsByCode[bottomType.code];
 
         return wbsItem !== undefined && !wbsItem.isUnassignedWbsItem && !!wbsItem.id;
     }
 
-    private getHier(fieldName: string): WbsHierarchyLike {
+    private getHier(fieldName: string): WbsHierarchy {
         // parse the fieldName
         // ex: 'wbsItemsByCode.UniFormat_3#UniFormat.code'
         const wbsItemsByCodeDot = EstimateItem.nameof("wbsItemsByCode") + ".";
@@ -1000,7 +1115,34 @@ export class EstimateItem extends EstimateItemBase {
         const wbs = this.wbsItemsByCode[wbsTypeCode];
         return wbs;
     }
-
+/*
+    wbsUpdate(estimateItem: EstimateItem, fieldName: string) {
+      const wbsItem = estimateItem.getLowestWbsAssignmentFromFieldName(fieldName);
+      if (wbsItem) {
+        const wbsCode = wbsItem.wbsType.code.split('#')[0];
+        if (wbsItem.isUnassignedWbsItem)
+            this.itemPatches.remove('workBreakDownIds/' + wbsCode);
+        else 
+            this.itemPatches.add('workBreakDownIds/' + wbsCode, wbsId);
+      }
+      const wbsFieldNameParts = EstimateItem.getAndSplitWbsItemFieldName(fieldName);
+      if (wbsFieldNameParts) {
+        const wbsTypes = estimateItem.estimate.wbsTypes.getAll();
+        const wbsType = wbsTypes.find((wt) => wt.code === wbsFieldNameParts[1]);
+        if (wbsType && wbsType.wbsHierarchy) {
+          const bottomWbsType = wbsType.wbsHierarchy.wbsTypes.last();
+          if (bottomWbsType) {
+            //// TO DO - Check how to get wbs id;
+            this.isValueChanged = true;
+            const wbss = estimateItem.estimate.wbsItems.getAll().firstOrDefault((x) => x.wbsTypeId === bottomWbsType.id);
+            const wf = estimateItem.getWbsItemAndFieldName(fieldName);
+            const wbsId = estimateItem.getFieldValue(wbsFieldNameParts[0] + '.' + bottomWbsType.code + '.id');
+            this.itemPatches.add('workBreakDownIds/' + bottomWbsType.code.split('#')[0], wbsId);
+          }
+        }
+      }
+    }
+*/
     // costItems on an estimateItem are not stored in a repository, because
     // we need to be able to use field path notation e.g "costItems.Labor.total" where "Labor" is a costType code
     /*
@@ -1053,7 +1195,7 @@ export class EstimateItem extends EstimateItemBase {
 
     // public getWbsItemByWbsType(wbsType: WbsType): WbsItem | undefined {
     //     for (let propWbsType in this.wbsItemsByCode) {
-    //         let wbsItem = this.wbsItemsByCode[propWbsType] as WbsItem;
+    //         let wbsItem = this.wbsItemsByCode[propWbsType];
     //         if (wbsItem) {
     //             if (wbsItem.wbsTypeId == wbsType.id)
     //                 return wbsItem;
@@ -1130,7 +1272,7 @@ export class EstimateItem extends EstimateItemBase {
     //         itemCode = value;
     //     }
 
-    //     let wbsItem = this.getFieldValue(fieldName) as WbsItem;
+    //     let wbsItem = this.getFieldValue(fieldName);
     //     if (isDefaultWbsItemField) {
     //         // no change made?
     //         if (wbsItem == value)
@@ -1146,7 +1288,7 @@ export class EstimateItem extends EstimateItemBase {
     //         if (estimateItem.itemCode !== itemCode)
     //             return false;
 
-    //         let wbsItemTest = estimateItem.getFieldValue(fieldName) as WbsItem;
+    //         let wbsItemTest = estimateItem.getFieldValue(fieldName);
 
     //         if (wbsItem.id !== wbsItemTest.id)
     //             return false;
@@ -1293,7 +1435,7 @@ export class EstimateItem extends EstimateItemBase {
       const wbsType = this.estimate.getWbsTypeByCode(wbsTypeCode);
       let wbsItem: WbsItem | undefined;
       //if (wbsType != undefined)
-      wbsItem = this.wbsItemsByCode[wbsTypeCode] as WbsItem;
+      wbsItem = this.wbsItemsByCode[wbsTypeCode];
 
       return new WbsItemAndWbsType(wbsType, wbsItem);
   }
@@ -1604,6 +1746,9 @@ export class EstimateItem extends EstimateItemBase {
             console.log("recalcOnTotalChange", error);
         }
 
+        this.grossUnitCost = this.totalUnitCost;
+        this.grossTotal = this.total;
+
         return trackableChangeUpdate;
     }
 
@@ -1739,16 +1884,21 @@ export class EstimateItem extends EstimateItemBase {
 //         return changes;
 //     }
 
-    /* TODO: someday
-    public grandTotalChanged(delta: number): void {
+    public updateWbsItemsOnGrandTotalChanged(delta: number): TrackableChangeUpdate[] {
+        let trackableChanges: TrackableChangeUpdate[] = [];
         let wbsItems = this.getWbsItemsAsArray();
         wbsItems.forEach(wbsItem => {
             let oldValue = Undefined.toZero(wbsItem.total);
+            let newValue = oldValue + delta;
 
-            wbsItem.total = oldValue + delta;
-            wbsItem.recalcOnFieldChange(FieldPath.nameof<WbsItem>("total"), oldValue, wbsItem.total); //, wbsItem.total - delta, wbsItem.total);
+            wbsItem.total = newValue;
+
+            const trackableChange = wbsItem.recalcOnFieldChange(FieldPath.nameof<WbsItem>("total"), oldValue, newValue) as TrackableChangeUpdate;
+            trackableChanges.push(trackableChange);
         });
-    }*/
+
+        return trackableChanges;
+    }
 
     static addCostChangesToChanges(changes: TrackableChangeUpdate, costItem: CostItem, costItemChanges?: TrackableChangeUpdate | FieldChange) {
         try {
@@ -1767,6 +1917,14 @@ export class EstimateItem extends EstimateItemBase {
                 if (costItemChanges) {
                   const costItemsChangesDestTo = changes.toValues[nameofCosts][costItem.costType.code];
                   const costItemsChangesDestFrom = changes.fromValues[nameofCosts][costItem.costType.code];
+                  if(EstimateItem.isCostItemFieldName(changes.baseChangeFieldName, CostItem.nameof("conversionByUnit"))){
+                    costItemsChangesDestTo[nameof<CostItem>("conversion")] = costItemsChangesDestTo[nameof<CostItem>("conversionByUnit")];
+                    costItemsChangesDestFrom[nameof<CostItem>("conversion")] = costItemsChangesDestFrom[nameof<CostItem>("conversionByUnit")];
+                  }
+                  if(EstimateItem.isCostItemFieldName(changes.baseChangeFieldName, CostItem.nameof("conversionInverted"))){
+                    costItemsChangesDestTo[nameof<CostItem>("conversion")] =  costItemsChangesDestTo[nameof<CostItem>("conversionInverted")];
+                    costItemsChangesDestFrom[nameof<CostItem>("conversion")] =  costItemsChangesDestFrom[nameof<CostItem>("conversionInverted")];
+                  }
                   if (costItemChanges instanceof FieldChange) {
                     costItemsChangesDestTo[costItemChanges.fieldName] = costItemChanges.toValue;
                     costItemsChangesDestFrom[costItemChanges.fieldName] = costItemChanges.fromValue;
@@ -1869,6 +2027,11 @@ export class EstimateItem extends EstimateItemBase {
                         isGroupRow,
                         oldValue
                     );
+                    //// Adding flags in trackable change update to track unit change in construct estimate item collection
+                    // if(result && EstimateItem.isCostItemFieldName(fieldNameChanged, CostItem.nameof("conversionUnit"))){
+                    //     const flagOldValue = oldValue ===  ConversionUnitKey.TimePerQty ? CostItemFlags.None : CostItemFlags.showConversionInverted;
+                    //     trackableChangeUpdate.addFieldChange(fieldNameChanged.replace(CostItem.nameof("conversionUnit"),CostItem.nameof("flags")), flagOldValue, costItem.flags);
+                    // }
 
                     if (result && Object.keys(result.toValues).length > 0)
                         EstimateItem.addCostChangesToChanges(trackableChangeUpdate, costItem, result);
@@ -2046,7 +2209,7 @@ export class EstimateItem extends EstimateItemBase {
             }
 
             if (recalcGrandTotal) {
-                const result = estimateItem.recalcGrandTotalAndUnitCost(true);
+                const result = estimateItem.recalcGrandTotalAndUnitCost(isGroupRow);
                 if (result)
                   trackableChangeUpdate.combine(result);
             }
@@ -2057,13 +2220,11 @@ export class EstimateItem extends EstimateItemBase {
         return trackableChangeUpdate;
     }
 
-    recalcGrandTotalAndUnitCost(isGroupRow: boolean, updateWbsItems = false): TrackableChangeUpdate {
+    recalcGrandTotalAndUnitCost(isGroupRow: boolean, updateWbsItems = true): TrackableChangeUpdate {
         const trackableChangeUpdate = new TrackableChangeUpdate(this.id, this.typeId,"");
         const estimateItem = this;
         const takeoffQuantityAdjusted = estimateItem.takeoffQuantityAdjusted;
         const costItems = estimateItem.getCostItemsAsArray();
-        const totalPre = Undefined.toValue(estimateItem.total, 0);
-        const unitCostPre = Undefined.toValue(estimateItem.total, 0);
 
         let grossUnitCost = 0;
         let totalUnitCost = 0;
@@ -2083,24 +2244,33 @@ export class EstimateItem extends EstimateItemBase {
             total += Undefined.toValue(costItem.totalAdjusted, 0);
         });
 
-        if (estimateItem.totalUnitCost !== totalUnitCost) {
+        const totalUnitCostPre = Undefined.toValue(estimateItem.totalUnitCost, 0);
+        if (totalUnitCostPre !== totalUnitCost) {
             estimateItem.totalUnitCost = totalUnitCost;
-            trackableChangeUpdate.addFieldChange(EstimateItem.nameof("totalUnitCost"), unitCostPre, totalUnitCost);
+            trackableChangeUpdate.addFieldChange(EstimateItem.nameof("totalUnitCost"), totalUnitCostPre, totalUnitCost);
         }
 
-        if (estimateItem.total !== total) {
+        const totalPre = Undefined.toValue(estimateItem.total, 0);
+        if (totalPre !== total) {
             estimateItem.total = total;
             trackableChangeUpdate.addFieldChange(EstimateItem.nameof("total"), totalPre, total);
         }
 
+        // our rule for item Gross UnitCost and Gross Total is to assign them to 
+        // be the sum of the costItem values.  When the totals page gets around to calculating a real value, these numbers will 
+        // get replaced and if the totals page skips over calculating values for a given item because they are not affected by 
+        // totals page recalculation, the gross values will be correct
         if (estimateItem.grossUnitCost !== grossUnitCost) {
             estimateItem.grossUnitCost = grossUnitCost;
         }
 
-        /* TODO: someday
-        if (updateWbsItems && estimateItem.total !== totalPre) {
-            estimateItem.grandTotalChanged(estimateItem.total - totalPre);
-        }*/
+        if (estimateItem.grossTotal !== grossTotal) {
+          estimateItem.grossTotal = grossTotal;
+        }
+
+        //if (updateWbsItems && estimateItem.total !== totalPre) {
+        //    estimateItem.grandTotalChanged(estimateItem.total - totalPre);
+        //}
 
         return trackableChangeUpdate;
     }
@@ -2552,18 +2722,22 @@ export class EstimateItem extends EstimateItemBase {
     }*/
 
     updateWbsItemByCode(wbsItem: WbsItem) {
-        if (wbsItem.wbsType && wbsItem.wbsType.code)
+        if (wbsItem.wbsType && wbsItem.wbsType.code) {
             this.wbsItemsByCode[wbsItem.wbsType.code] = wbsItem;
+            this.updateAlternateActivation(wbsItem);
+        }
     }
 
-    removeWbsItemByCode(wbsItem: WbsItem, noUnassignedItem = false) {
+    removeWbsItemByCode(wbsItem: WbsItem) {
         if (wbsItem.wbsType !== undefined) {
             const code = wbsItem.wbsType.code;
             if (code && this.wbsItemsByCode && this.wbsItemsByCode[code]) {
-                if (wbsItem.isUnassignedWbsItem || noUnassignedItem)
-                    delete this.wbsItemsByCode[code]; 
-                else
+                const current = this.wbsItemsByCode[code];
+
+                if (current === wbsItem) {
                     this.wbsItemsByCode[code] = wbsItem.wbsType.unassignedWbsItem;
+                    this.updateAlternateActivation(wbsItem);
+                }
             }
         }
     }
@@ -2619,16 +2793,93 @@ export class EstimateItem extends EstimateItemBase {
     //     // it is not really enough that the costItem exists, it needs to have the minimum set of fields filled in.
     //     return costItem.isCostItemFilledIn();
     // }
+    public static categorizeEstimateItemFieldsForReprice(
+      fields: FieldInfo[],
+      costTypes: CostType[],
+      wbsTypes: WbsType[],
+      wbsCategoryLabel: string
+  ): DisplayCategory[] {
+      const displayCategories: DisplayCategory[] = [];
+      let category: DisplayCategory;
+      let match: string;
+      let members: FieldInfo[];
+
+      members = fields.filter(f => (Item.updateableFieldNames.indexOf(f.fieldName) >= 0));
+
+      members = members.filter(f => !(f.fieldName === "id" || f.fieldName.endsWith("Id") || f.fieldName === EstimateItem.nameof("order")));
+      
+      members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
+      // no category name will result in a flat list with no header
+          
+      category = new DisplayCategory("", "", members);         
+
+      displayCategories.push(category);
+
+      // all the system levelwbs
+
+      const wbsItemFieldName = EstimateItem.nameof("wbsItemsByCode");
+
+      members = [];
+      wbsTypes.forEach(wt => {
+        match = FieldPath.makeObjectPath(wbsItemFieldName, wt.code);
+        const wbsMember = fields.firstOrDefault((f) => f.fieldName === match);
+        if (wbsMember) {
+          const name = wt.wbsHierarchy.name;
+          const fiHierarchy = new FieldInfo(wbsMember.fieldName, name, wbsMember.dataType);
+          
+          members.push(fiHierarchy);
+        }
+      });
+
+      members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
+
+      category = new DisplayCategory(wbsCategoryLabel, "ticons ticons-wbs_type", members);
+      displayCategories.push(category);
+
+      // the cost type fields, one secion per type
+      const costItemFieldName = EstimateItem.nameof("costItemsByCode");
+
+      costTypes.forEach(ct => {
+          let updatableFieldNames;
+          if (ct.isMaterialCostType) {
+              updatableFieldNames = Cost.updatableFieldNamesForMaterial;
+          } else {
+              updatableFieldNames = Cost.updatableFieldNames;
+          }
+
+          members = [];
+          updatableFieldNames.forEach(fn => {
+            match = FieldPath.makeObjectPath(costItemFieldName, ct.code, fn);
+            const matchField = fields.firstOrDefault(fi => fi.fieldName === match);
+            if (matchField)
+              members.push(matchField);
+          });
+          
+          members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
+
+          category = new DisplayCategory(ct.name, "ticons ticons-" + ct.iconName, members);
+
+          displayCategories.push(category);
+      });
+
+      displayCategories.forEach(dc => {
+          dc.memberNameProperty = FieldPath.nameof<FieldInfo>("fieldDisplayName");
+          dc.memberKeyProperty = FieldPath.nameof<FieldInfo>("fieldName");
+      });
+
+      return displayCategories;
+  }    
+
+
 
     // This is for field choosers
     public static categorizeEstimateItemFields(
         fields: FieldInfo[],
         costTypes: { code: string; name: string; iconName: string }[],
-        isReprice?: boolean
+        wbsCategoryLabel: string
     ): DisplayCategory[] {
         //const frequentLabel = "Frequent Fields"; // TODO: localize
         //const frequentIcon = "ticons ticons-favorite";
-        const wbsLabel = "Work Breakdown Structures"; // TODO: localize
         const displayCategories: DisplayCategory[] = [];
         let category: DisplayCategory;
         let match: string;
@@ -2641,30 +2892,23 @@ export class EstimateItem extends EstimateItemBase {
 
         // remove any any id fields.
         // NOTE: comment this out if you are debugging and want to insert some id fields
-        if (environment.production) {
+        //if (environment.production) {
           members = members.filter(f => !(f.fieldName === "id" || f.fieldName.endsWith("Id")));
-        }
+       // }
         
         // The Takeoff order field is user-addable field in WinEst, and it is helpful for the user at times.
         // but for now I will make it a dev mode only field, since I suspect Mala will not like it
-        if (environment.production) {
+       // if (environment.production) {
             const orderField = members.firstOrDefault(f => f.fieldName === EstimateItem.nameof("order"));
             if (orderField) {
                 members.remove(orderField);
             }
-        }
+      //  }
 
         members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
         // no category name will result in a flat list with no header
 
-        if(!isReprice) {
-            category = new DisplayCategory("", "", members);            
-        } else {
-           const repriceData = members.filter(
-                f => (f.fieldName === 'code' || f.fieldName === 'description' || f.fieldName === 'takeoffUnit'|| f.fieldName === 'formulaName'|| f.fieldName === 'isTaxable'));
-            
-            category = new DisplayCategory("", "", repriceData);         
-        }
+        category = new DisplayCategory("", "", members);            
         displayCategories.push(category);
 
         // this is just a future plan
@@ -2677,28 +2921,11 @@ export class EstimateItem extends EstimateItemBase {
 
         // all the wbs name and code fields
         match = FieldPath.makeObjectPath("wbsItemsByCode", "");
-        if (isReprice) {
-          //To filter only system level WBS and exclude estimate WBS
-          members = fields.filter(
-            (f) =>
-              f.fieldName.startsWith(match) &&
-              !f.fieldName.endsWith('.unitCost') &&
-              !f.fieldName.endsWith('.unit') &&
-              !f.fieldName.endsWith('.total') &&
-              !f.fieldName.endsWith('.name') &&
-              !f.fieldName.endsWith('.code') &&
-              !f.fieldName.endsWith('.id') &&
-              !f.fieldName.endsWith('.quantity')
-          );
-        } else {
-          members = fields.filter(
-            (f) => f.fieldName.startsWith(match) && (f.fieldName.endsWith('.name') || f.fieldName.endsWith('.code'))
-          );
-        }
+        members = fields.filter((f) => f.fieldName.startsWith(match) && (f.fieldName.endsWith('.name') || f.fieldName.endsWith('.code')));
 
         members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
 
-        category = new DisplayCategory(wbsLabel, "ticons ticons-wbs_type", members);
+        category = new DisplayCategory(wbsCategoryLabel, "ticons ticons-wbs_type", members);
         displayCategories.push(category);
 
         // the cost type fields, one secion per type
@@ -2720,27 +2947,7 @@ export class EstimateItem extends EstimateItemBase {
 
                 members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
 
-                let updatableFieldNames;
-                if (ct['costCategory'] === CostCategory.Material) {
-                    updatableFieldNames = Cost.updatableFieldNamesForMaterial;
-                } else {
-                    updatableFieldNames = Cost.updatableFieldNames;
-                }
-                
-                let filteredValues: FieldInfo[];
-                if (isReprice) {
-                    filteredValues = members.filter((memberObj) => {
-                        for (let index = 0; index < updatableFieldNames.length; index++) {
-                            if (memberObj.fieldName === match + updatableFieldNames[index]) {
-                                return true;
-                            }
-                        }
-                    });
-                } else {
-                    filteredValues = members;
-                }
-
-                category = new DisplayCategory(ct.name, "ticons ticons-" + ct.iconName, filteredValues);
+                category = new DisplayCategory(ct.name, "ticons ticons-" + ct.iconName, members);
 
                 displayCategories.push(category);
             });
@@ -2753,6 +2960,7 @@ export class EstimateItem extends EstimateItemBase {
 
         return displayCategories;
     }
+
 }
 
 // This is a GroupRow version of an estimateitem whereby the takeofffQty and unit are acquired from elsewhere (wbsitems, sort-specific qtys etc.)
@@ -3216,6 +3424,9 @@ export class EstimateItemParentFooter extends EstimateItem implements Estimating
         super(estimateOrEstimateId, id);
 
     }
+
+    estimateItemParentHeader: EstimateItemParentHeader;
+
     /* Uncomment if needed
     static factory(params: any, template: object): EstimateItemParentFooter {
         const estimate = params as Estimate;
@@ -3276,11 +3487,11 @@ export class EstimateItemParentFooter extends EstimateItem implements Estimating
         const ei = new EstimateItem(copyFrom.estimate, copyFrom.id);
         Object.assign(ei, this);
         if ( ! copyTo)
-          copyTo = new EstimateItemParentFooter(copyFrom.estimate, copyFrom.id);
+            copyTo = new EstimateItemParentFooter(copyFrom.estimate, copyFrom.id);
   
-          ei.clone(copyTo);
-          return copyTo;
-      }
+        ei.clone(copyTo);
+        return copyTo;
+    }
 }
 
 class TotalizeGroupRec implements ViewGroupRec, FieldValueRec {

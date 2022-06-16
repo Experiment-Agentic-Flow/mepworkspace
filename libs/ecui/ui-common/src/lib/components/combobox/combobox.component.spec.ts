@@ -6,7 +6,7 @@ import { HttpClientModule } from "@angular/common/http";
 import { ComboBoxComponent, BaseComboComponent } from "./combobox.component";
 import { EventEmitter, SimpleChange } from "@angular/core";
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { TestHelper } from 'libs/utils-common/src/lib/test/test-helper';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { ComboHelper } from "./base-combo.component";
 import { KeyboardEventKey } from '../common/keyboard';
 

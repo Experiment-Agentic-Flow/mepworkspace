@@ -1,8 +1,9 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentProvider, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
@@ -33,11 +34,14 @@ export class FavoritesTakeoffComponent implements OnInit {
   FAVORITES_PROVIDER_KEY = 'favorites';
   contentSearchOptions = new ContentSearchOptions();
   showAddTakeoffPanel$ = new BehaviorSubject(false);
+  isLengthCountAssembliesEnabled$: Observable<boolean>;
+  selectedLineItem$: Observable<EstimateLineItem>;
 
   constructor(
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private takeoffContentService: TakeoffContentService
+    private takeoffContentService: TakeoffContentService,
+    private estimateTakeoffFacade: EstimateTakeoffFacade
   ) {}
 
   ngOnInit() {
@@ -45,6 +49,9 @@ export class FavoritesTakeoffComponent implements OnInit {
     this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
       'takeoff.addTakeoffButton'
     );
+    this.isLengthCountAssembliesEnabled$ = this.stateService.isLengthCountAssembliesEnabled$;
+    this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
+
     this.stateService.favoritesContentProviders$.pipe(take(1)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });
