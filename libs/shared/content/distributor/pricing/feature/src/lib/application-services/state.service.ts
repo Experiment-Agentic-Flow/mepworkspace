@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { Breadcrumb } from '@hcworkspace/shared/ui';
+import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
 import { SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 export abstract class StateService {

@@ -2,7 +2,13 @@
 
 ## URL to Monorepo Bitbucket:
 
-[https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse) 
+[https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse)
+
+## npmrc generation
+This monorepo uses a npmrc project file for the configuration settings. To generate the npmrc file on Windows you can run [npmrc.config.ps1](npmrc.config.ps1).
+Before running it make sure that you have the artifactory API Key. To get the artifactory API key you need to do the next steps:
+1. Login to artifactory [artifactory](https://artifactory.trimble.tools/)
+2. Access you profile [artifactory_user_profile](https://artifactory.trimble.tools/ui/admin/artifactory/user_profile). There you can find the API Key.
 
 ## Helpful Links
 
@@ -24,7 +30,7 @@ Setting up a new application - adding it in the monorepo, creating the build pla
 
 When starting a Monorepo project from scratch, follow the steps in the Bitbucket URL above.
 
-Once that is complete, create a pull request to get it merged into the Bitbucket.  The Monorepo team will review all items going into the Monorepo.
+Once that is complete, create a pull request to get it merged into the Bitbucket. The Monorepo team will review all items going into the Monorepo.
 
 Once you have an app in the Monorepo, you can fill out a CI/CD form to get the app setup.
 
@@ -32,7 +38,7 @@ Once you have an app in the Monorepo, you can fill out a CI/CD form to get the a
 
 When trying to port an existing project into the Monorepo, you first need to rework the file structure to be in line with the structure they use there.
 
-The Monorepo uses a Nx/Nrwl file structure.  You can find out more about the structure by browsing the Monorepo, and checking out Nx/Nrwl.  The Monorepo team also created a document about their structure.
+The Monorepo uses a Nx/Nrwl file structure. You can find out more about the structure by browsing the Monorepo, and checking out Nx/Nrwl. The Monorepo team also created a document about their structure.
 
 After configuring the file system, you can create a branch in the Monorepo for your code base, then create a pull request to get it merged in.
 
@@ -48,13 +54,13 @@ Code reviews are a valuable tool to share know-how and prevent bugs in successfu
 
 Code Owners are engineers who:
 
- - are experts in a specific code area 
- - can give valuable feedback to other team members
- - are interested that the code quality stays great
+- are experts in a specific code area
+- can give valuable feedback to other team members
+- are interested that the code quality stays great
 
 You can use a CODEOWNERS file to specify users or shared groups that are responsible for specific files and directories in the monorepo.
 
-Code owners are automatically requested for review when someone opens a pull request that modifies code that they own. Code owners are not automatically requested to review draft pull requests. 
+Code owners are automatically requested for review when someone opens a pull request that modifies code that they own. Code owners are not automatically requested to review draft pull requests.
 
 To define groups you have to add @@@{GroupName} followed by the users emails like in the example below:
 
@@ -64,9 +70,9 @@ Much like a .gitignore file, each line of this file specifies a file pattern and
 
 ```markdown
 *.ts          @@ts-experts
-/build/logs/  @user1-logs-owner@example.com
+/build/logs/ @user1-logs-owner@example.com
 docs/*        @@tehnical-writers-group
-apps/         @@owners
+apps/ @@owners
 ```
 
 If any line in your CODEOWNERS file contains invalid syntax, the file will not be detected and will not be used to request reviews.
@@ -77,7 +83,7 @@ The Monorepo uses [NgRx](https://ngrx.io/) as a way of managing state between th
 
 An intro video to NgRx can be found [here](https://app.pluralsight.com/library/courses/angular-ngrx-getting-started/table-of-contents).
 
-The Monorepo has weekly meetings to discuss what is happening between teams.  This helps make sure everyone is aware of shared changes.
+The Monorepo has weekly meetings to discuss what is happening between teams. This helps make sure everyone is aware of shared changes.
 
 To be invited to the weekly meetings (1 representative from each team), contact Matthew Dexter, matthew_dexter@trimble.com.
 

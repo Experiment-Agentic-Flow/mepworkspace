@@ -10,7 +10,7 @@ import { MockService } from 'ng-mocks';
 
 import { DiscriminatorIndustry, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 import * as EstimateActions from './estimates.actions';
 import { EstimatesEffects } from './estimates.effects';

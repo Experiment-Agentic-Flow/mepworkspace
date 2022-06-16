@@ -3,7 +3,7 @@ import { AssemblyContentSearchComponent } from './components/assembly-content-se
 import { AssemblyBuilderComponent } from './containers/assembly-builder/assembly-builder.component';
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -14,11 +14,12 @@ import { FolderTreeComponent } from './components/folder-tree/folder-tree.compon
 import { AssembliesComponent } from './containers/assemblies/assemblies.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { AssemblyDetailsComponent } from './components/assembly-details/assembly-details.component';
-import { UiCommonModule } from '@hcworkspace/ui-common';
+import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 import { DxToolbarModule } from 'devextreme-angular';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { SharedAssembliesModelModule } from '@hcworkspace/shared/assemblies/model';
+import { FlexLayoutModule } from '@angular/flex-layout';
 import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
 import { AssemblyPriceLaborComponent } from './components/assembly-price-labor/assembly-price-labor.component';
 import { AssemblyPriceLaborGridComponent } from './components/assembly-price-labor-grid/assembly-price-labor-grid.component';
@@ -30,13 +31,14 @@ import { AssemblyPriceLaborGridComponent } from './components/assembly-price-lab
     TranslocoModule,
     TranslocoLocaleModule.init(),
     SharedUserInterfaceMepGridModule,
-    UiCommonModule,
-    SharedUiModule,
+    SharedLegacyUiCommonModule,
+    SharedLegacyUiModule,
     SharedAssembliesModelModule,
     SharedContentSearchFeatureModule,
     DxToolbarModule,
     AngularSvgIconModule,
     HcuiContentProvidersFeatureModule,
+    FlexLayoutModule,
   ],
   declarations: [
     FolderTreeComponent,

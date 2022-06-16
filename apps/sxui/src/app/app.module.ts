@@ -14,7 +14,7 @@ import {
   ManageProcurementProjectService,
   StateService as ProjectFeatureStateServiceInterface,
 } from '@hcworkspace/sxui/procurement-projects/feature';
-import { LoggerModule } from '@hcworkspace/logger';
+import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
@@ -26,7 +26,11 @@ import {
 } from '@hcworkspace/shared/feature-flags/data-access';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
-import { HttpInterceptService, SharedMepAuthenticateDataAccessModule, MepAuthenticateEffects } from '@hcworkspace/shared/mep-authenticate/data-access';
+import {
+  HttpInterceptService,
+  SharedMepAuthenticateDataAccessModule,
+  MepAuthenticateEffects,
+} from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
@@ -40,7 +44,7 @@ import {
   SharedTermsOfServiceDataAccessModule,
   StateService as TermsStateServiceInterface,
 } from '@hcworkspace/shared/terms-of-service/data-access';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
@@ -78,6 +82,9 @@ import { SharedContentPricingStateService } from './module-services/shared-conte
 import { StateService as SharedContentPricingStateServiceInterface } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SharedContentDistributorManagementStateService } from './module-services/shared-content-distributor-management-state.service';
 import { StateService as SharedContentDistributorManagementStateServiceInterface } from '@hcworkspace/shared/content/distributor/management/feature';
+import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
+import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
+
 @NgModule({
   declarations: [AppComponent],
   providers: [
@@ -90,7 +97,10 @@ import { StateService as SharedContentDistributorManagementStateServiceInterface
     { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
     { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
     { provide: SharedContentPricingStateServiceInterface, useExisting: SharedContentPricingStateService },
-    { provide: SharedContentDistributorManagementStateServiceInterface, useExisting: SharedContentDistributorManagementStateService },
+    {
+      provide: SharedContentDistributorManagementStateServiceInterface,
+      useExisting: SharedContentDistributorManagementStateService,
+    },
 
     {
       provide: NAVIGATION_STATE_SERVICE,
@@ -126,6 +136,7 @@ import { StateService as SharedContentDistributorManagementStateServiceInterface
       provide: BomConfig,
       useValue: bomConfig,
     },
+    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
   ],
   imports: [
     BrowserModule,
@@ -153,10 +164,10 @@ import { StateService as SharedContentDistributorManagementStateServiceInterface
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    LoggerModule.forRoot(loggerConfig),
+    SharedLegacyLoggerModule.forRoot(loggerConfig),
     TranslocoRootModule,
     SharedLoginOrchestrationDataAccessModule,
-    SharedUiModule,
+    SharedLegacyUiModule,
     SharedNavigationFeatureModule,
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,

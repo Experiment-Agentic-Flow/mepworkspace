@@ -720,7 +720,7 @@ describe(SpreadsheetComponent.name, () => {
     estimateItems.forEach(ei => component.flexGrid.rows.push(new ViewRow(ei)));
     component.flexGrid.rows.push(ViewRow.createEmptyBottomRow());
 
-    for (let rowIndex = numRows + 1; rowIndex < component.numberOfPaddingRows; ++rowIndex) {
+    for (let rowIndex = numRows + 1; rowIndex < component.gridWrapper.numberOfPaddingRows; ++rowIndex) {
       component.flexGrid.rows.push(ViewRow.createPaddingRow());
     }
 
@@ -834,6 +834,8 @@ describe(SpreadsheetComponent.name, () => {
 
     wrapper.invalidate();
     wrapper.autoSizeColumnHeaders();
+    wrapper.numberOfPaddingRows--;
+    wrapper.resetNumberOfPaddingRows();
 
     grid.onDraggedColumn(undefined);
     grid.onResizedColumn({ col: 0 } as CellRangeEventArgs);
@@ -879,6 +881,8 @@ describe(SpreadsheetComponent.name, () => {
 
     spyOn(state, 'updateRows').and.throwError('error');
     state.viewTableRowsChanged(ViewTableRowsChangedReason.refresh);
+    wrapper.numberOfPaddingRows += 2;
+    wrapper.resetNumberOfPaddingRows();
   });
 
   function setupGroupRows(numRows: number) {
@@ -906,7 +910,7 @@ describe(SpreadsheetComponent.name, () => {
     fixture.detectChanges();
   }
 
-  it('code coverage for FlexGridUpdatableWrapper.itemFormatter', () => {
+  it('code coverage for FlexGridUpdatableWrapper.itemStyler', () => {
     setupViewColumns();
     setupGroupRows(1);
 
@@ -923,10 +927,10 @@ describe(SpreadsheetComponent.name, () => {
     const cell = grid.cells.getCellElement(1, 0);
     expect(cell).toBeDefined();
     expect(wrapper.isCurrentGridItem(dataItem.typeId, dataItem.id)).toBeTruthy();
-    wrapper.itemFormatter(state, grid.cells, 1, 0, cell);
+    wrapper.itemStyler(state, grid.cells, 1, 0, cell);
 
     grid.select(0, 0);
-    wrapper.itemFormatter(state, grid.cells, 0, 0, grid.cells.getCellElement(0, 0));
+    wrapper.itemStyler(state, grid.cells, 0, 0, grid.cells.getCellElement(0, 0));
     // Can below enter edit mode?
     //grid.hostElement.dispatchEvent(new KeyboardEvent("keyup", { key : KeyboardEventKey.F2}));
   });

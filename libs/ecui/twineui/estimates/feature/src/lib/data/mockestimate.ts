@@ -6076,7 +6076,7 @@ export class MockEstimate {
     for (let i = 0; i < jsonWbsItems.length; i++) {
       const jsonWbsItem = jsonWbsItems[i];
       const parentId = Undefined.toValue(jsonWbsItem['parentWbsItemId'], 0);
-      const wbsItem = new WbsItem(estimateId, FormatParse.getFormattedNumberText(jsonWbsItem.id, ''), jsonWbsItem.name, '', FormatParse.getFormattedNumberText(parentId, ''));
+      const wbsItem = new WbsItem(estimateId, FormatParse.getFormattedNumberText(jsonWbsItem.id, ''), jsonWbsItem.code, jsonWbsItem.name, '', FormatParse.getFormattedNumberText(parentId, ''));
 
       for (const prop in jsonWbsItem) {
         if (jsonWbsItem.hasOwnProperty(prop)) wbsItem[prop] = jsonWbsItem[prop];
