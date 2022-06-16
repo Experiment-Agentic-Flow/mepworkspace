@@ -87,7 +87,7 @@ export class AnnotationQuantityProcessor {
         }
 
         if (addCountedLength && thisObject.counted === true) {
-          totalLength += thisObject.length;
+          totalLength = Number((totalLength + thisObject.length).toFixed(2));
           countedLength += thisObject.length;
         }
 

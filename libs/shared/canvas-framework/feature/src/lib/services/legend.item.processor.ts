@@ -78,7 +78,7 @@ export class LegendItemProcessor {
     });
 
     if (legendItem.type.key === GROUP_TYPE.connectedLine) {
-      legendItem.quantity = Number(this.annotationQuantity.getQuantities(annotations).totalLength.toFixed(2));
+      legendItem.quantity = this.annotationQuantity.getQuantities(annotations).totalLength;
     } else if (legendItem.type.key === GROUP_TYPE.pointGroup) {
       legendItem.quantity = this.annotationQuantity.getQuantities(annotations).totalCount;
     }

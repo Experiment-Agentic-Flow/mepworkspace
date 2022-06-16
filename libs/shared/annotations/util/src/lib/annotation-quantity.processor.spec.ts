@@ -170,6 +170,15 @@ describe('AnnotationQuantityProcessor', () => {
       expect(result.countedCount).toEqual(2);
     });
 
+    it('totalLength should have only 2 decimals', ()=>{
+      const annotations = [
+        { type: TYPE.line, length: 10.12, counted: true },
+        { type: TYPE.line, length: 12.222, counted: true },
+      ] as Annotation[];
+      const result = annotationQuantityProcessor.getQuantities(annotations);
+      expect(result.totalLength).toEqual(22.34);
+    });
+
     it('countedLength should only include of counted lines', () => {
       const annotations = [
         { type: TYPE.line, length: 1, counted: true },
