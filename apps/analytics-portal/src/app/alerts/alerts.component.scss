@@ -11,6 +11,20 @@
     color: #fff;
   }
 }
+
+.add-button-header {
+  height: 64px;
+  background-color: white;
+  display: flex;
+  align-items: center;
+  padding-left: 20px;
+  
+}
+
+.alert-setup-container{
+  padding: 20px 20px 20px 20px;
+}
+
 .modus-panel.panel-lg {
   min-width: 30%;
   max-width: 50%;
