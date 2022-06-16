@@ -33,4 +33,10 @@ export class AlertsComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.lifeCycleService.unsubscribeSubscriptions(this.subscriptions);
   }
+
+  public openNotification(item: AlertViewModel){
+    this.selectedItem = item;
+
+  }
+
 }
