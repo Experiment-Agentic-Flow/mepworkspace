@@ -3,4 +3,5 @@ export enum TakeoffBottomPanelType {
   Library = 'Library',
   Favorites = 'Favorites',
   CustomItem = 'CustomItem',
+  Assemblies = 'Assemblies'
 }

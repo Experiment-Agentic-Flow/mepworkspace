@@ -4,7 +4,7 @@ import { inject, TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { DRAFT, EstimateWithCustomerId } from '@hcworkspace/shared/estimates/model';
 import { LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
-import { Currency } from '@hcworkspace/utils-common';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { Estimate } from 'libs/shared/estimates/model/src/lib/models/estimate';
 import { EstimatesConfig } from '../config/estimates.config';
 import { EstimateDataService } from './estimate-data.service';

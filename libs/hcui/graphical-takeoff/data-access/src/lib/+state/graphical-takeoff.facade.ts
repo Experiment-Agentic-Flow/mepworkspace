@@ -16,7 +16,7 @@ export class GraphicalTakeoffFacade {
   saveAnnotationsSuccess$: Observable<boolean> = this.store.select(GraphicalTakeoffSelectors.getSaveAnnotationsSuccess);
   saveAnnotationsFailure$: Observable<boolean> = this.store.select(GraphicalTakeoffSelectors.getSaveAnnotationsFailure);
   updateScaleSuccess$: Observable<boolean> = this.store.select(GraphicalTakeoffSelectors.getUpdateScaleSuccess);
-  
+
   saveAnnotations() {
       this.store.dispatch(GraphicalTakeoffActions.saveAnnotations());
   }
@@ -29,7 +29,15 @@ export class GraphicalTakeoffFacade {
       this.store.dispatch(GraphicalTakeoffActions.updateAnnotationGroup({ annotationGroup: annotationGroup, quantity: quantity }));
   }
 
+  updateLineItemAnnotationGroup(annotationGroup: AnnotationGroup, count: number, length: number) {
+    this.store.dispatch(GraphicalTakeoffActions.updateLineItemAnnotationGroup({ annotationGroup: annotationGroup, count: count, length: length }));
+}
+
   deleteTakeoff(estimateLineItemId: string, itemDescription: string) {
       this.store.dispatch(GraphicalTakeoffActions.deleteTakeoff({ estimateLineItemId: estimateLineItemId, itemDescription: itemDescription }));
+  }
+
+  deleteLineItemsAndAnnotations(itemIds: string[], fittingId: string) {
+    this.store.dispatch(GraphicalTakeoffActions.deleteLineItemsAndAnnotations({ itemIds: itemIds, fittingId: fittingId }));
   }
 }

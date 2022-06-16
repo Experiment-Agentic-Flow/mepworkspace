@@ -33,17 +33,15 @@ describe('AccessGuard', () => {
       },
     };
     const mepAuthenticationFacade = {
-      logout() {},
+      logout: () => { },
       get sessionAcquired$() {
         return EMPTY;
       },
     };
 
-    const routerStub: Router = <any>{
-      parseUrl() {
-        return of();
-      },
-    };
+    const routerStub: Router = {
+      parseUrl: () => of(),
+    } as any;
 
     TestBed.configureTestingModule({
       providers: [

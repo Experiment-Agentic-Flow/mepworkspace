@@ -2,7 +2,8 @@ import { Injectable } from '@angular/core';
 import { createColumnOptions, getDateFormatter, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { BomItemIdGroupingTemplateComponent } from '../templates/bom-itemId-grouping-template.component';
+import { BomComponentIdGroupingTemplateComponent } from '../templates/bom-componentid-grouping-template.component';
+import { SupplierPriceCellTemplateComponent } from '../templates/supplier-price-cell-template.component';
 
 @Injectable()
 export class BomGridColumnDefinition {
@@ -12,15 +13,15 @@ export class BomGridColumnDefinition {
     private translocoLocaleService: TranslocoLocaleService
   ) {}
 
-  itemId = createColumnOptions({
-    dataField: 'itemId',
-    name: 'itemId',
+  componentId = createColumnOptions({
+    dataField: 'componentId',
+    name: 'componentId',
     visible: false,
     showInColumnChooser: false,
     groupIndex: 99,
     customGroupCellTemplate: {
-      templateName: 'bomItemIdGroupTemplate',
-      component: BomItemIdGroupingTemplateComponent,
+      templateName: 'bomComponentIdGroupTemplate',
+      component: BomComponentIdGroupingTemplateComponent,
     },
   });
 
@@ -37,16 +38,16 @@ export class BomGridColumnDefinition {
     name: 'catalogNumber',
   });
 
-  itemDescription = createColumnOptions({
+  description = createColumnOptions({
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.itemDescription'),
-    dataField: 'itemDescription',
-    name: 'itemDescription',
+    dataField: 'description',
+    name: 'description',
   });
 
   commodity = createColumnOptions({
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.commodity'),
-    dataField: 'itemType',
-    name: 'itemType',
+    dataField: 'productType',
+    name: 'productType',
     allowGrouping: true,
   });
 
@@ -83,6 +84,10 @@ export class BomGridColumnDefinition {
         min: 0.0,
       }),
     ],
+    customCellTemplate: {
+      templateName: 'supplierPriceCellTemplate',
+      component: SupplierPriceCellTemplateComponent,
+    },
   });
 
   lastUpdated = createColumnOptions({

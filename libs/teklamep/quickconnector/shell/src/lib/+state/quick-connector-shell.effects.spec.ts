@@ -20,6 +20,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DataProviderMock } from '../mocks/data.provider.mock';
 import { DiscoveryService } from '../discovery-service/discovery.service';
 import { UserConfig } from '../user-config/user-config';
+import { using } from 'jasmine-test-cases';
 
 describe('QCEffects', () => {
   let qcEffects: QCEffects;
@@ -30,20 +31,15 @@ describe('QCEffects', () => {
       solutions: StateMocks.solutionsWithArticleData,
       selectedSolution: null,
       showSolutionsLoadingScreen: true,
-      error: null
+      error: null,
     },
     Error: {
-      error: null
-    }
+      error: null,
+    },
   };
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule,
-        TranslocoTestingModule,
-        NxModule.forRoot(),
-        EffectsModule.forRoot([])
-      ],
+      imports: [HttpClientTestingModule, TranslocoTestingModule, NxModule.forRoot(), EffectsModule.forRoot([])],
       providers: [
         QCEffects,
         SolutionService,
@@ -52,13 +48,13 @@ describe('QCEffects', () => {
         provideMockActions(() => actions$),
         {
           provide: 'discoveryApiUrl',
-          useValue: ''
+          useValue: '',
         },
         {
           provide: 'nsApiUrl',
-          useValue: ''
-        }
-      ]
+          useValue: '',
+        },
+      ],
     });
     qcEffects = TestBed.inject(QCEffects);
   });
@@ -69,23 +65,21 @@ describe('QCEffects', () => {
 
   it('loadSolutions', () => {
     actions$ = hot('-a', {
-      a: actions.loadSolutions()
+      a: actions.loadSolutions(),
     });
-    spyOn((qcEffects as any).solutionService, 'getSolutions').and.returnValue(
-      of(StateMocks.solutions)
-    );
+    spyOn((qcEffects as any).solutionService, 'getSolutions').and.returnValue(of(StateMocks.solutions));
     expect(qcEffects.loadSolutions$).toBeObservable(
       hot('-a', {
         a: actions.loadSuccess({
-          solutions: StateMocks.solutions
-        })
+          solutions: StateMocks.solutions,
+        }),
       })
     );
   });
 
   it('loadSolutions throw error', () => {
     actions$ = hot('-a', {
-      a: actions.loadSolutions()
+      a: actions.loadSolutions(),
     });
     spyOn((qcEffects as any).solutionService, 'getSolutions').and.returnValue(
       cold('#', {}, { message: 'Error', stack: {} })
@@ -93,75 +87,103 @@ describe('QCEffects', () => {
 
     expect(qcEffects.loadSolutions$).toBeObservable(
       hot('-a', {
-        a: actions.error({ error: { message: 'Error', stack: {} } })
+        a: actions.error({ error: { message: 'Error', stack: {} } }),
       })
     );
   });
 
   it('loadEntities', () => {
     actions$ = hot('-a', {
-      a: actions.loadSuccess({ solutions: StateMocks.solutionsWithArticleData })
+      a: actions.loadSuccess({ solutions: StateMocks.solutionsWithArticleData }),
     });
 
     const service = TestBed.inject(DiscoveryService);
 
-    spyOn(service, 'getComponents').and.returnValue(
-      cold('b|', { b: DataProviderMock.entities })
-    );
+    spyOn(service, 'getComponents').and.returnValue(cold('b|', { b: DataProviderMock.entities }));
 
     expect(qcEffects.loadEntities$).toBeObservable(
       hot('-a', {
         a: actions.loadDescriptions({
-          entities: StateMocks.entities
-        })
+          entities: StateMocks.entities,
+        }),
       })
     );
   });
 
   it('loadEntitites throw error', () => {
     actions$ = hot('-a', {
-      a: actions.loadSuccess({ solutions: StateMocks.solutionsWithArticleData })
+      a: actions.loadSuccess({ solutions: StateMocks.solutionsWithArticleData }),
     });
-    
+
     const service = TestBed.inject(DiscoveryService);
 
-    spyOn(service, 'getComponents').and.returnValue(
-      cold('#', {}, { message: 'Error', stack: {} })
-    );
+    spyOn(service, 'getComponents').and.returnValue(cold('#', {}, { message: 'Error', stack: {} }));
 
     expect(qcEffects.loadEntities$).toBeObservable(
       hot('-a', {
-        a: actions.error({ error: { message: 'Error', stack: {} } })
+        a: actions.error({ error: { message: 'Error', stack: {} } }),
       })
     );
   });
 
   it('loadDescriptions - with diameters', () => {
     actions$ = hot('-a', {
-      a: actions.loadDescriptions({ entities: StateMocks.entitiesWithDiameters })
+      a: actions.loadDescriptions({ entities: StateMocks.entitiesWithDiameters }),
     });
 
     expect(qcEffects.loadDescriptions$).toBeObservable(
       hot('-a', {
         a: actions.loadDescriptionsSuccess({
-          solutionsWithDescription:
-            StateMocks.solutionsWithArticleDataNewDescriptionWithDiameters
-        })
+          solutionsWithDescription: StateMocks.solutionsWithArticleDataNewDescriptionWithDiameters,
+        }),
       })
     );
   });
 
   it('loadDescriptions - without diameters', () => {
     actions$ = hot('-a', {
-      a: actions.loadDescriptions({ entities: StateMocks.entitiesWithoutDiameters })
+      a: actions.loadDescriptions({ entities: StateMocks.entitiesWithoutDiameters }),
     });
 
     expect(qcEffects.loadDescriptions$).toBeObservable(
       hot('-a', {
         a: actions.loadDescriptionsSuccess({
-          solutionsWithDescription:
-            StateMocks.solutionsWithArticleDataNewDescriptionWithoutDiameters
+          solutionsWithDescription: StateMocks.solutionsWithArticleDataNewDescriptionWithoutDiameters,
+        }),
+      })
+    );
+  });
+
+  using
+    .cases(
+      [actions.loadSolutions()]
+    )
+    .it('retrievingSolutionsShowLoading', (action) => {
+      actions$ = hot('-a', {
+        a: action,
+      });
+
+      expect(qcEffects.retrievingSolutionsShowLoading$).toBeObservable(
+        hot('-a', {
+          a: actions.retrievingSolutionsShowLoadingScreen({
+            showRetrievingSolutionsLoading: true,
+          }),
         })
+      );
+    });
+
+  it('retrievingSolutionsHideLoading', () => {
+    actions$ = hot('-a', {
+      a: actions.loadDescriptionsSuccess({
+        solutionsWithDescription: [],
+      }),
+    });
+
+    expect(qcEffects.retrievingSolutionsHideLoading$).toBeObservable(
+      hot('-a', {
+        a: actions.retrievingSolutionsShowLoadingScreen({
+          showRetrievingSolutionsLoading: false,
+        }),
       })
     );
   });

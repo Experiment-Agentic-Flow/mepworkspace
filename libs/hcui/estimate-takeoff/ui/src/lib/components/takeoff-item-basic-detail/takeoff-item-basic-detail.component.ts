@@ -8,7 +8,7 @@ import { TakeoffItemBasicDetail } from './takeoff-item-basic-detail.model';
 })
 export class TakeoffItemBasicDetailComponent implements OnInit {
   @Input() itemDetails: TakeoffItemBasicDetail = { description: '', catalogNumber: '', size: '' }
-
+  @Input() showOnlyItemDescription = false;
   constructor() { }
 
   ngOnInit(): void {

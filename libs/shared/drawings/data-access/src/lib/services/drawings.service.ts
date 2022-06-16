@@ -207,4 +207,8 @@ export class DrawingsService {
         `&name=${encodedDrawingName}`
     );
   }
+
+  restoreDrawing(drawingId: string) {
+    return this.httpClient.post<boolean>(`${this.drawingsConfig.drawingsURI}/drawing/restore/${drawingId}`, {});
+  }
 }

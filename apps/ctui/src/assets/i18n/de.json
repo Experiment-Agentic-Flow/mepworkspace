@@ -20,5 +20,9 @@
       "profile": "Profil"
     },
     "companySettings": "Unternehmenseinstellungen"
-  }
+  },
+  "permanentlyDeleteItem": "Bestätigen Sie, dass Sie diese Baugruppe löschen möchten",
+  "yesDelete": "Löschen",
+  "cancelButton": "Abbrechen",
+  "noDataText": "Keine Artikel zum Anzeigen vorhanden."
 }

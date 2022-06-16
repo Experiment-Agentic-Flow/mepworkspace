@@ -9,7 +9,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AccordionComponent } from '@hcworkspace/hcui/shared/ui';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { defaultAddToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AssemblyCalculationService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
@@ -156,6 +156,207 @@ describe('AssemblyLengthCountDetailsComponent', () => {
   });
 
   describe('ngOnChanges', () => {
+    it('should disable editing for `base` column when annotation has been started', () => {
+      const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      const component = fixture.componentInstance;
+
+      component.isDrawingItems = true;
+
+      component.assemblyItems = <any>[
+        {
+          id: '1',
+          itemDescription: 'item-a',
+          assemblyItemQuantity: 10,
+          measureType: ItemMeasureType.Length,
+          assemblyItemFrequency: 2,
+        },
+      ];
+      fixture.detectChanges();
+
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            option() {},
+            columnOption: jasmine.createSpy('columnOption'),
+            getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
+              store: jasmine.createSpy('store').and.returnValue({
+                push: jasmine.createSpy('push'),
+              }),
+            }),
+            getVisibleColumns: jasmine
+              .createSpy('getVisibleColumns')
+              .and.returnValue([{ name: 'measureType', cssClass: 'css-class' }]),
+          },
+        },
+      };
+
+      const newAssemblyItem = {
+        id: '3',
+        itemDescription: 'item-c',
+        assemblyItemQuantity: 50,
+        measureType: ItemMeasureType.Count,
+        assemblyItemFrequency: 5,
+      };
+      const newChanges: SimpleChanges = {
+        newAssemblyItem: {
+          currentValue: newAssemblyItem,
+          firstChange: null,
+          previousValue: undefined,
+          isFirstChange: () => false,
+        },
+      };
+
+      component.ngOnChanges(newChanges);
+
+      expect(component.mepGrid.dxGrid.instance.getDataSource().store().push).toHaveBeenCalledWith([
+        { type: 'insert', data: newAssemblyItem, index: 0 },
+      ]);
+
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('measureType', 'allowEditing', false);
+    });
+
+    it('should be disabled add assembly button in the toolbar when annotation has been started', () => {
+      const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      const component = fixture.componentInstance;
+      component.assemblyItems = <any>[{ id: '1' }, { id: '2' }];
+      component.isDrawingItems = true;
+
+      component.assemblyItems = <any>[
+        {
+          id: '1',
+          itemDescription: 'item-a',
+          assemblyItemQuantity: 10,
+          measureType: ItemMeasureType.Length,
+          assemblyItemFrequency: 2,
+        },
+      ];
+      fixture.detectChanges();
+
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            option() {},
+            columnOption: jasmine.createSpy('columnOption'),
+            getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
+              store: jasmine.createSpy('store').and.returnValue({
+                push: jasmine.createSpy('push'),
+              }),
+            }),
+            getVisibleColumns: jasmine
+              .createSpy('getVisibleColumns')
+              .and.returnValue([{ name: 'measureType', cssClass: 'css-class' }]),
+          },
+        },
+      };
+
+      const newAssemblyItem = {
+        id: '3',
+        itemDescription: 'item-c',
+        assemblyItemQuantity: 50,
+        measureType: ItemMeasureType.Count,
+        assemblyItemFrequency: 5,
+      };
+      const newChanges: SimpleChanges = {
+        newAssemblyItem: {
+          currentValue: newAssemblyItem,
+          firstChange: null,
+          previousValue: undefined,
+          isFirstChange: () => false,
+        },
+      };
+
+      component.ngOnChanges(newChanges);
+
+      let expected: boolean;
+      component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((disabled) => (expected = disabled));
+
+      expect(expected).toEqual(true);
+    });
+
+    it('should not throw when dxGrid has undefined', () => {
+      const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      const component = fixture.componentInstance;
+
+      component.isDrawingItems = true;
+
+      component.assemblyItems = <any>[
+        {
+          id: '1',
+          itemDescription: 'item-a',
+          assemblyItemQuantity: 10,
+          measureType: ItemMeasureType.Length,
+          assemblyItemFrequency: 2,
+        },
+      ];
+      fixture.detectChanges();
+
+      component.mepGrid = <any>{
+        dxGrid: undefined,
+      };
+
+      const newAssemblyItem = {
+        id: '3',
+        itemDescription: 'item-c',
+        assemblyItemQuantity: 50,
+        measureType: ItemMeasureType.Count,
+        assemblyItemFrequency: 5,
+      };
+      const newChanges: SimpleChanges = {
+        newAssemblyItem: {
+          currentValue: newAssemblyItem,
+          firstChange: null,
+          previousValue: undefined,
+          isFirstChange: () => false,
+        },
+      };
+
+      component.ngOnChanges(newChanges);
+
+      expect(component.gridOptions.columns).toBeTruthy();
+      expect(component.gridOptions.columns.length).toBe(6);
+    });
+
+    it('should not throw when mepGrid has undefined', () => {
+      const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      const component = fixture.componentInstance;
+
+      component.isDrawingItems = true;
+
+      component.assemblyItems = <any>[
+        {
+          id: '1',
+          itemDescription: 'item-a',
+          assemblyItemQuantity: 10,
+          measureType: ItemMeasureType.Length,
+          assemblyItemFrequency: 2,
+        },
+      ];
+      fixture.detectChanges();
+
+      component.mepGrid = undefined;
+
+      const newAssemblyItem = {
+        id: '3',
+        itemDescription: 'item-c',
+        assemblyItemQuantity: 50,
+        measureType: ItemMeasureType.Count,
+        assemblyItemFrequency: 5,
+      };
+      const newChanges: SimpleChanges = {
+        newAssemblyItem: {
+          currentValue: newAssemblyItem,
+          firstChange: null,
+          previousValue: undefined,
+          isFirstChange: () => false,
+        },
+      };
+
+      component.ngOnChanges(newChanges);
+
+      expect(component.gridOptions.columns).toBeTruthy();
+      expect(component.gridOptions.columns.length).toBe(6);
+    });
+
     it('should recalculate the assembly item total by calling calculateTotal', () => {
       const assemblyCalculationService: AssemblyCalculationService = TestBed.inject(AssemblyCalculationService);
       const calculateTotalSpy = spyOn(assemblyCalculationService, 'calculateTotal').and.returnValues(25, 20);
@@ -264,11 +465,16 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       component.mepGrid = <any>{
         dxGrid: <any>{
           instance: <any>{
+            option() {},
+            columnOption: jasmine.createSpy('columnOption'),
             getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
               store: jasmine.createSpy('store').and.returnValue({
                 push: jasmine.createSpy('push'),
               }),
             }),
+            getVisibleColumns: jasmine
+              .createSpy('getVisibleColumns')
+              .and.returnValue([{ name: 'measureType', cssClass: 'css-class' }]),
           },
         },
       };
@@ -313,11 +519,15 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       component.mepGrid = <any>{
         dxGrid: <any>{
           instance: <any>{
+            columnOption: jasmine.createSpy('columnOption'),
             getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
               store: jasmine.createSpy('store').and.returnValue({
                 push: jasmine.createSpy('push'),
               }),
             }),
+            getVisibleColumns: jasmine
+              .createSpy('getVisibleColumns')
+              .and.returnValue([{ name: 'measureType', cssClass: 'css-class' }]),
           },
         },
       };
@@ -356,6 +566,21 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       let expected: boolean;
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
+
+      expect(expected).toEqual(true);
+    });
+
+    it('should be disabled when one row is selected while list has more than one item and annotation has been started', () => {
+      const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      const component = fixture.componentInstance;
+      component.assemblyItems = <any>[{ id: '1' }, { id: '2' }];
+      component.isDrawingItems = true;
+
+      fixture.detectChanges();
+
+      let expected: boolean;
+      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
       expect(expected).toEqual(true);
     });
@@ -591,10 +816,28 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     it('should display the add assembly button in the toolbar', () => {
       fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
       component = fixture.componentInstance;
+      component.isDrawingItems = false;
       fixture.detectChanges();
 
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            option() {},
+            columnOption: jasmine.createSpy('columnOption'),
+            getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
+              store: jasmine.createSpy('store').and.returnValue({
+                push: jasmine.createSpy('push'),
+              }),
+            }),
+            getVisibleColumns: jasmine
+              .createSpy('getVisibleColumns')
+              .and.returnValue([{ name: 'measureType', cssClass: 'css-class' }]),
+          },
+        },
+      };
+
       expect(component.gridOptions.toolbarOptions.items).toEqual(
-        jasmine.arrayContaining([jasmine.objectContaining({ ...defaultAddToolbarItem })])
+        jasmine.arrayContaining([jasmine.objectContaining({ template: 'addAction' })])
       );
     });
 

@@ -1,4 +1,4 @@
-import { TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
+import { DescriptionByTakeoffIds, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
 import { NOTIFICATION_COMMANDS } from './notification-commands';
 
 export type SentNotificationMessage =
@@ -35,6 +35,14 @@ export type SentNotificationMessage =
   | {
       action: NOTIFICATION_COMMANDS.selectTakeoff;
       actionParams: { takeoffId: string[] };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.setDrawingDeleted;
+      actionParams: {
+        drawingId: string;
+        deleted: boolean;
+        message: string;
+      };
     };
 
 export type ReceivedNotificationMessage =
@@ -112,4 +120,41 @@ export type ReceivedNotificationMessage =
   | {
       action: NOTIFICATION_COMMANDS.filterTakeoff;
       actionParams: { takeoffId: string[] };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.updateDescriptionsByTakeoffIds;
+      actionParams: DescriptionByTakeoffIds[];
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.updateDescription;
+      actionParams: {
+        takeoffId: string;
+        description: string;
+      };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.deleteMeasurement;
+      actionParams: { measurementIds: string[] };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.restoreMeasurement;
+      actionParams: { measurementIds: string[] };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.rejectDrawingDelete;
+      actionParams: {
+        drawingId: string;
+        message: string;
+      };
+    }
+  | {
+      action: NOTIFICATION_COMMANDS.refresh;
+      actionParams: {
+        type: RefreshType;
+      };
     };
+
+export enum RefreshType {
+  Unknown = 'unknown',
+  Drawings = 'drawings',
+}

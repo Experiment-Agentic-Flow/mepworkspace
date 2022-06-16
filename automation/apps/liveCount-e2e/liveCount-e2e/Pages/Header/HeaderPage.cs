@@ -5,7 +5,7 @@ using OpenQA.Selenium;
 using System.Linq;
 using TechTalk.SpecFlow;
 
-namespace liveCount_e2e.Pages
+namespace liveCount_e2e.Pages.Header
 {
   [Binding]
 

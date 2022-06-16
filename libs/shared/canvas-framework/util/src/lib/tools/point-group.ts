@@ -1,12 +1,13 @@
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import sortBy from 'lodash/sortBy';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import last from 'lodash/last';
+import sortBy from 'lodash/sortBy';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import Constants, { MODES } from '../config/constants';
-import CallbackHandler from '../core/callback-handler';
+import CallbackHandler, { CancelRunCallBackData } from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
@@ -71,6 +72,7 @@ export default class PointGroupTool extends AnnotationTool {
         this.options.takeoffItem = lastPoint.takeoffItem;
         this.options.jobId = lastPoint.jobId;
         this.options.jobName = lastPoint.jobName;
+        this.options.description = lastPoint.description;
         ActiveTool.tool.activeSymbolPath = lastPoint.svgPath;
         ActiveTool.tool.svgWidth = lastPoint.width;
         ActiveTool.tool.svgHeight = lastPoint.height;
@@ -116,7 +118,7 @@ export default class PointGroupTool extends AnnotationTool {
       ActiveRun.run = this.objectsToSave;
 
       CallbackHandler.invoke({
-        name: Constants.CALLBACK.getCurrentRunCallBack,
+        name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
         type: 'notify',
         data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
       });
@@ -161,7 +163,7 @@ export default class PointGroupTool extends AnnotationTool {
     this.resetToolState();
   }
 
-  cancelRun(args: { isExternal?: boolean }) {
+  cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
     this.objectsToSave.forEach((annotation, index) => {
       if (ActiveTool.tool.isAddition && index < this.additionStarts) {
         //if addition don't erase the last point
@@ -172,17 +174,22 @@ export default class PointGroupTool extends AnnotationTool {
 
     this.canvas.requestRenderAll();
 
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.cancelRunCallBack,
-      type: 'notify',
-      data: { isExternal: args.isExternal, groupId: this.options.groupId },
-    });
+    const data = {
+      isExternal: args.isExternal,
+      groupId: this.options.groupId,
+    };
 
     this.resetToolState();
+
+    return data;
   }
 
-  isActive(): boolean {
-    return ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.pointGroup;
+  isActive(methodName?: keyof AnnotationTool): boolean {
+    return (
+      ActiveTool.tool &&
+      ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.pointGroup &&
+      (Config.isValidScale(Config.DRAWINGSCALE) || methodName === 'cancelRun')
+    );
   }
 
   undoInRun() {
@@ -200,7 +207,7 @@ export default class PointGroupTool extends AnnotationTool {
     ActiveRun.run = this.objectsToSave;
 
     CallbackHandler.invoke({
-      name: Constants.CALLBACK.getCurrentRunCallBack,
+      name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
       type: 'notify',
       data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
     });

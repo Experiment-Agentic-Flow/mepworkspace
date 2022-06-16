@@ -3,6 +3,7 @@ using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 
 namespace MEP.automation.core.Helper
 {
@@ -14,6 +15,11 @@ namespace MEP.automation.core.Helper
     {
       _webDriverManager = webDriverManager;
       _waitHelper = new WaitHelper(_webDriverManager);
+    }
+    public string GetUrl()
+    {
+      Thread.Sleep(2000);
+      return _webDriverManager.WebDriver.Url;
     }
     public void Click(IWebElement elementName, double maxWaitMs = Times.MINUTE)
     {
@@ -30,7 +36,20 @@ namespace MEP.automation.core.Helper
     public void SendKeys(IWebElement elementName, string Text, double maxWaitMs = Times.MINUTE)
     {
       Click(elementName, maxWaitMs);
+      elementName.SendKeys(Text);
+    }
+
+    public void ClearAndSendKeys(IWebElement elementName, string Text, double maxWaitMs = Times.MINUTE)
+    {
+      Click(elementName, maxWaitMs);
       elementName.Clear();
+      elementName.SendKeys(Text);
+    }
+
+    public void BackspaceAndSendKeys(IWebElement elementName, string Text, double maxWaitMs = Times.MINUTE)
+    {
+      Click(elementName, maxWaitMs);
+      elementName.SendKeys(Keys.Backspace);
       elementName.SendKeys(Text);
     }
 
@@ -67,21 +86,18 @@ namespace MEP.automation.core.Helper
       }
     }
 
-
-
-    public bool IsElementEnabled(IWebElement elementName)
+    public int ReturnCount(IList<IWebElement> elementNames, By locator, double maxWaitMs = Times.MINUTE)
     {
       try
       {
-        _waitHelper.WaitUntilElementToBeClickable(elementName);
-        return true;
+        _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+        return elementNames.Count;
       }
       catch (System.Exception)
       {
-        return false;
+        return 0;
       }
     }
-
 
     public bool IsElementInvisible(By locator, double maxWaitMs = Times.MINUTE)
     {
@@ -121,11 +137,11 @@ namespace MEP.automation.core.Helper
       elementNames.First(x => x.Text == recordName).Click();
     }
 
-    public bool IsElementTextPresent(IWebElement element, string text)
+    public bool IsElementTextPresent(IWebElement element, string text, double maxWaitMs = Times.MINUTE)
     {
       try
       {
-        _waitHelper.WaitUntilTextToBePresentInElement(element, text);
+        _waitHelper.WaitUntilTextToBePresentInElement(element, text, maxWaitMs);
         return true;
       }
       catch (System.Exception)

@@ -2,10 +2,14 @@ import ActiveCanvas from '../+state/active-canvas';
 import Calculate from './calculate';
 
 export class PolarUtils {
+  static polarMode = false;
+  static override = false;
+
   static polarCountEnabled = true;
 
   static isPolarActive() {
-    return ActiveCanvas.polarMode;
+    const active = PolarUtils.polarMode;
+    return this.override ? !active : active;
   }
 
   /**

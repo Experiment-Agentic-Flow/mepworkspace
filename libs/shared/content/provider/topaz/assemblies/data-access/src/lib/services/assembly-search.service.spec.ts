@@ -151,4 +151,20 @@ describe('AssemblySearchService', () => {
       expect(requestWrapper.request.method).toEqual('GET');
     });
   });
+
+  describe('Search Length Count Assembly', () => {
+    it('should make a request to the API endpoint with the correct paramaters', () => {
+      const config = TestBed.inject(AssembliesDataAccessConfig);
+      config.topazAssembliesURI = 'https://topaz.com/assembly';
+      const assemblyId = 'assembly-id';
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject = TestBed.inject(AssemblySearchService);
+      subject.searchLengthCountAssembly(assemblyId).subscribe();
+
+      const expectedUrl = `${config.topazAssembliesURI}/assemblies/${assemblyId}?api-version=3`;
+      const requestWrapper = httpTestingController.expectOne(expectedUrl);
+      expect(requestWrapper.request.method).toEqual('GET');
+    });
+  });
 });

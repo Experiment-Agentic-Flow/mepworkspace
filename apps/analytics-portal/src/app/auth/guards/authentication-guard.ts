@@ -17,29 +17,36 @@
 */
 
 import { CanActivate, Router } from '@angular/router';
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { StateService } from '../../../../src/app/services/state.service';
 import { IdentityService } from '../../../../src/app/services/identity.service';
+import { Subscription } from 'rxjs';
+import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/profiles.service';
+import { StorageService } from 'apps/analytics-portal/src/app/services/storage.service';
 
 @Injectable()
-export class AuthenticationGuard implements CanActivate {
+export class AuthenticationGuard implements CanActivate, OnDestroy{
+  public subscriptions: Subscription[] = [];
 
   constructor(
-      public stateService: StateService,
-      private identityService: IdentityService,
-      private router: Router,
-  ) { }
+    public stateService: StateService,
+    private identityService: IdentityService,
+    public profilesService: ProfilesService,
+    private router: Router,
+    public storageService: StorageService) { }
 
+  ngOnDestroy() {
+    this.subscriptions.forEach(s => s.unsubscribe());
+  }
   async canActivate(): Promise<boolean>  {
     if (!this.stateService.hasValidToken) {
       this.identityService.navigateToTIDLogin(location.pathname);
       return false;
     }
-    if(!this.stateService.currentUser.tosAccepted) {
+    if(!this.stateService.currentUser.tosAccepted && !this.storageService.getRedirectUrl().includes('data-sharing')) {
       this.router.navigateByUrl('/terms');
       return false;
     }
-
     return true;
   }
 }

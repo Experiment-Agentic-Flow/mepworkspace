@@ -6,7 +6,8 @@ import { EstimateItemService } from './estimate-items.service';
 import { MEPAuditViewEstimateItemDto } from '../models/dto/estimate-item';
 import { EstimateItemDeleteRequest, EstimateItemBatchDeleteRequest } from '../+state/estimate-items/estimate-items.actions';
 import { EstimatesConfig } from '../config/estimate.config';
-import { JsonPatch } from "libs/twine-persist/src/lib/CrudService"
+import { JsonPatch } from "libs/ecui/twine-persist/src/lib/CrudService"
+import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
 
 const config: EstimatesConfig = <any>{ 
   takeoffURI: 'https://dev-takeoffTest',
@@ -187,5 +188,21 @@ describe(EstimateItemService.name, () => {
     expect(testRequest.request.method).toEqual('POST');
     expect(testRequest.request.url).toEqual(url);
     expect(testRequest.request.headers.get('Accept-Language')).toEqual('nl-SX');
+  });
+  it('should check getByEstimateId', () => {
+    const service: EstimateItemService = TestBed.inject(EstimateItemService);
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const results = [];
+    const estimateItems = [new EstimateItem('1','1'), new EstimateItem('1','2')];
+    service.getByEstimateId('1').subscribe(result => {
+      results.push(result);
+    })
+    const testRequest = httpTestingController.expectOne(`${config.estimateItemURI}/EstimateItem/EstimateItems/1`);
+    testRequest.flush(estimateItems);
+    expect(testRequest.request.method).toEqual('GET');
+    expect(testRequest.request.url).toEqual(`${config.estimateItemURI}/EstimateItem/EstimateItems/1`);
+    expect(testRequest.request.headers.get('Content-Type')).toEqual('application/json');
+    expect(testRequest.request.headers.get('X-Application')).toEqual('EstimationConstruct');
+    expect(testRequest.request.headers.get('Accept-Language')).toEqual('en-US');
   });
 });

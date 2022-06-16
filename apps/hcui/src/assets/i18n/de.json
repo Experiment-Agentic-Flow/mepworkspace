@@ -212,7 +212,8 @@
       "showAllRows": "Alle Zeilen anzeigen",
       "showOnlyRowsWithThisNotification": "Nur Zeilen mit dieser Benachrichtigung anzeigen",
       "itemsFilteredOn": "Artikel gefiltert nach",
-      "clear": "Löschen"
+      "clear": "Löschen",
+      "supplierPriceTooltip": "Nettopreis festgelegt durch Lieferantenpreisgestaltung"
     },
     "sendQuote": {
       "quoteNameRequired": "Angebotsname ist erforderlich",
@@ -530,6 +531,7 @@
     },
     "auditTrail": "Stückliste",
     "favoritesTakeoff": "Favoriten",
+    "assembliesTakeoff": "Baugruppe",
     "library": "Bibliothek",
     "customItemText": "Benutzerdefinierte Artikel"
   },
@@ -542,7 +544,7 @@
       "success": "Anmerkungen wurden erfolgreich zusammengeführt",
       "failure": "Anmerkungen wurden nicht erfolgreich zusammengeführt"
     },
-    "softDeleteTakeoffsOnDrawings": "[Failed to delete the annotation(s)]",
+    "failedSoftDeleteAnnotations": "[Failed to delete the annotation(s)]",
     "drawingCompare": {
       "drawingCompareFailed": "Der Zeichnungsvergleich war nicht erfolgreich. Bitte versuchen Sie es erneut."
     }
@@ -850,7 +852,11 @@
       "undo": "Rückgängig machen",
       "copy": "Kopieren",
       "paste": "Einfügen",
-      "addToRun": "Zum Ausführen hinzufügen"
+      "addToRun": "Zum Ausführen hinzufügen",
+      "previousDrawing": "Vorherige Zeichnung",
+      "nextDrawing": "Nächste Zeichnung",
+      "previouslySelectedDrawing": "Zuvor angezeigte Zeichnung",
+      "nextSelectedDrawing": "Anschliessend angezeigte Zeichnung"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Ihre Zeichnungen hochladen",
@@ -1002,6 +1008,10 @@
         "editItemTooltip": "Von Trimble zur Verfügung gestellte Listen können nicht bearbeitet werden",
         "deleteItemTooltip": "Von Trimble zur Verfügung gestellte Listen können nicht gelöscht werden",
         "disabledButton": "Von Trimble zur Verfügung gestellte Listen können nicht aktualisiert werden"
+      },
+      "languages": {
+        "languageGermanSwitzerland": "Deutsch (Schweiz)",
+        "languageFrenchSwitzerland": "Französisch (Schweiz)"
       }
     },
     "deleteFolderDialog": {
@@ -1084,6 +1094,19 @@
         "cannotPasteOnDrawingWithIsometricScale": "Dieser Kommentar kann nicht in eine Zeichnung mit isometrischem Massstab / in eine nicht massstabsgetreue Zeichnung eingefügt werden",
         "cannotPasteIsometricAnnotationOnScaledDrawing": "Dieser Kommentar kann nicht in eine skalierte Zeichnung eingefügt werden"
       }
+    },
+    "legend": {
+      "show": "Zeichnungslegende aktivieren",
+      "hide": "Zeichnungslegende deaktivieren",  
+      "header": {
+        "style": "Stil",
+        "quantity":"Menge",
+        "description":"Bezeichnung",
+        "type":"Typ",
+        "estimator":"Kalkulator"
+      },
+      "itemCount" :"Anzahl",  
+      "itemLength":"Länge"  
     }
   },
   "contacts": {

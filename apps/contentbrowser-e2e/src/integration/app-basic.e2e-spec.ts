@@ -17,7 +17,7 @@ describe('Content Browser Basic - selector page', async () => {
   beforeAll(async () => {
     page = new AppPage();
     const requestResponse = await page.getAccessToken();
-    accessToken = requestResponse.body.accessToken;
+    accessToken = requestResponse.accessToken;
   });
 
   beforeEach(async () => {
@@ -120,7 +120,7 @@ describe('Content Browser Basic - details page', async () => {
   beforeAll(async () => {
     page = new AppPage();
     const requestResponse = await page.getAccessToken();
-    accessToken = requestResponse.body.accessToken;
+    accessToken = requestResponse.accessToken;
   });
 
   beforeEach(async () => {

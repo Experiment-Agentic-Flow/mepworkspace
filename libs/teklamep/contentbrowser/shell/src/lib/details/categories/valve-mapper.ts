@@ -3,11 +3,7 @@
  */
 
 import {
-  numericalSortingFunction,
   sortAlphabeticallyWithNumbersFunction,
-  displayPNPressureStage,
-  getDiameterDisplayName,
-  getDiameterGroupName,
   getLowerCaseDisplayName,
 } from '@hcworkspace/teklamep/contentbrowser/util';
 import { ComponentPropertyPathConstants, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
@@ -17,6 +13,7 @@ import { FilterManager } from '../filter-manager';
 import { DefaultMapper } from './default-mapper';
 import { FiltersLabelsConstants } from './filters-labels';
 import { DetailProperties } from './properties/detail-properties';
+import { createDiametersFilter, createPressureStageFilter } from './mapper-helper';
 
 export class ValveMapper extends DefaultMapper {
   constructor(filterManager: FilterManager) {
@@ -26,25 +23,9 @@ export class ValveMapper extends DefaultMapper {
   createCategoryFilters(): void {
     this.createDefaultFilters();
     this.createSubcategoryFilter();
-    this.createDiametersFilter();
-    this.createPressureStageFilter();
+    createDiametersFilter(this.filterManager);
+    createPressureStageFilter(this.filterManager);
     this.getAllComponents(); //must be called last
-  }
-
-  private createDiametersFilter() {
-    this.filterManager.createDropdownFilter(
-      FilterType.SearchDropdown,
-      FiltersLabelsConstants.Diameters,
-      PropertyConstants.diameter1Description,
-      PropertyConstants.stabiFilterDiameter1Description,
-      ComponentPropertyPathConstants.diameter1DescriptionPath,
-      true,
-      true,
-      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.diameter1DescriptionPath),
-      numericalSortingFunction,
-      getDiameterGroupName,
-      getDiameterDisplayName
-    );
   }
 
   private createSubcategoryFilter() {
@@ -60,22 +41,6 @@ export class ValveMapper extends DefaultMapper {
       sortAlphabeticallyWithNumbersFunction,
       undefined,
       getLowerCaseDisplayName
-    );
-  }
-
-  private createPressureStageFilter() {
-    this.filterManager.createDropdownFilter(
-      FilterType.SearchDropdown,
-      FiltersLabelsConstants.PressureStage,
-      PropertyConstants.pressureStage,
-      PropertyConstants.stabiFilterPressureStage,
-      ComponentPropertyPathConstants.pressureStagePath,
-      true,
-      true,
-      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.pressureStagePath),
-      numericalSortingFunction,
-      undefined,
-      displayPNPressureStage
     );
   }
 

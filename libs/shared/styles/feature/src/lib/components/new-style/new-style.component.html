@@ -17,10 +17,11 @@
           </div>
         </div>
 
-        <div class="row" id="select-box-container">
+        <div class="row">
           <div class="form-group col-md-6 point-styles">
             <label class="theme-input-label theme-input-required-asterisk">{{t('pointStyle')}}</label>
-            <dx-select-box [dataSource]="allPointStyles" formControlName="pointStyle" fieldTemplate="field">
+            <dx-select-box [dataSource]="allPointStyles" formControlName="pointStyle" fieldTemplate="field"
+              [dropDownOptions]="{maxHeight: 200}">
               <div *dxTemplate="let data of 'field'" class="row point-style-field-container">
                 <mep-point-style-viewer *ngIf="data" class="col-1" [circleStyle]="data.pointStyle"
                   [symbolPointId]="data.symbolPointId" [fill]="'#000'" [strokeColor]="'#000'" [vertexStroke]="'#000'"

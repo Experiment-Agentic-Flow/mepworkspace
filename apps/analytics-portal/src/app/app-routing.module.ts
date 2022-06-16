@@ -18,6 +18,7 @@
 
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
+import { DataSharingWrapperComponent } from 'apps/analytics-portal/src/app/data-sharing-wrapper/data-sharing-wrapper.component';
 import { LoginComponent } from './auth/components/login/login.component';
 import { AuthenticationGuard } from './auth/guards/authentication-guard';
 import { ContactsComponent } from './contacts/contacts.component';

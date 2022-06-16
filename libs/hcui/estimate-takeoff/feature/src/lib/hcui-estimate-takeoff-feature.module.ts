@@ -1,5 +1,5 @@
 import { TakeoffItemToReplaceGridComponent } from './components/takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
-import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
+import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { RouterModule } from '@angular/router';
 import { ModuleWithProviders, NgModule } from '@angular/core';
@@ -9,14 +9,20 @@ import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-se
 import { FavoritesTakeoffComponent } from './components/favorites-takeoff/favorites-takeoff.component';
 import { TakeoffSearchComponent } from './components/takeoff-search/takeoff-search.component';
 import { TakeoffAuditTrailComponent } from './components/takeoff-audit-trail/takeoff-audit-trail.component';
-import { DxButtonModule, DxCheckBoxModule, DxDataGridModule, DxNumberBoxModule, DxTooltipModule } from 'devextreme-angular';
+import {
+  DxButtonModule,
+  DxCheckBoxModule,
+  DxDataGridModule,
+  DxNumberBoxModule,
+  DxTooltipModule,
+} from 'devextreme-angular';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { UiCommonModule } from '@hcworkspace/ui-common';
+import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { CustomItemGridComponent } from './components/custom-item-grid/custom-item-grid.component';
 import { CustomItemGridConfigFactory } from './components/custom-item-grid/configuration/custom-item-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './components/takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
@@ -28,8 +34,8 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
 import { TakeoffAssemblyItemSearchComponent } from './components/takeoff-assembly-item-search/takeoff-assembly-item-search.component';
 import { TakeoffAddItemComponent } from './components/takeoff-add-item/takeoff-add-item.component';
 import { TakeoffDuplicateItemComponent } from './components/takeoff-duplicate-item/takeoff-duplicate-item.component';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { TakeoffCreateCustomItemComponent } from './components/takeoff-create-custom-item/takeoff-create-custom-item.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { CustomItemsOverviewComponent } from './components/custom-items-overview/custom-items-overview.component';
@@ -46,6 +52,7 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
 import { AssemblyLengthCountDetailsComponent } from './components/assembly-length-count-details/assembly-length-count-details.component';
 import { TakeoffDuplicateAssemblyItemComponent } from './components/takeoff-duplicate-assembly-item/takeoff-duplicate-assembly-item.component';
 import { CountLengthEditCellTemplateComponent } from './components/templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
+import { AssembliesTakeoffComponent } from './components/assemblies-takeoff/assemblies-takeoff.component';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {
@@ -95,6 +102,20 @@ export const estimateTakeoffRoutes = (menuType) => [
         },
       },
       {
+        path: 'assemblies',
+        children: [
+          {
+            path: '',
+            component: AssembliesTakeoffComponent,
+          },
+        ],
+        data: {
+          estimatesGuard: { redirectTo: 'estimates' },
+          menuType: menuType.estimates,
+          menuItemIds: ['menuEstimateTakeoff'],
+        },
+      },
+      {
         path: 'custom-item',
         children: [
           {
@@ -123,8 +144,8 @@ export const estimateTakeoffRoutes = (menuType) => [
     DxDataGridModule,
     NgSelectModule,
     FeatureToggleModule,
-    UiCommonModule,
-    HcuiSharedUiModule,
+    SharedLegacyUiCommonModule,
+    HcuiSharedLegacyUiModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
     DxButtonModule,
@@ -134,13 +155,13 @@ export const estimateTakeoffRoutes = (menuType) => [
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepSliderPanelModule,
     DxNumberBoxModule,
-    SharedUiModule,
+    SharedLegacyUiModule,
     SharedDrawingsFeatureModule,
     DxTooltipModule,
     DxCheckBoxModule,
     AngularSvgIconModule,
     NgbTooltipModule,
-    HcuiSharedFeatureModule
+    HcuiSharedFeatureModule,
   ],
   declarations: [
     EstimateTakeoffComponent,
@@ -164,15 +185,20 @@ export const estimateTakeoffRoutes = (menuType) => [
     CountLengthCellTemplateComponent,
     AssemblyLengthCountDetailsComponent,
     CountLengthEditCellTemplateComponent,
+    AssembliesTakeoffComponent,
   ],
-  providers: [CustomItemGridConfigFactory, TakeoffAuditTrailGridConfigFactory, {
-    provide: TRANSLOCO_SCOPE,
-    useValue: {
-      scope: scopeName,
-      loader: scopeLoader
+  providers: [
+    CustomItemGridConfigFactory,
+    TakeoffAuditTrailGridConfigFactory,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: {
+        scope: scopeName,
+        loader: scopeLoader,
+      },
+      multi: true,
     },
-    multi: true
-  }],
+  ],
   exports: [
     TakeoffAuditTrailComponent,
     CustomItemGridComponent,
@@ -181,6 +207,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     FavoritesTakeoffComponent,
     TakeoffSearchComponent,
     CustomItemsOverviewComponent,
+    AssembliesTakeoffComponent,
   ],
 })
 export class HcuiEstimateTakeoffFeatureModule {

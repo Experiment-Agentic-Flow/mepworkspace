@@ -20,10 +20,12 @@ import {
   CustomizeExcelCellOptions,
   createScrollOptions,
   addOrRemoveReadOnlyCSS,
+  createMEPCellNotification,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   EstimateLineItemSummaryService,
   MantaEmailRequestModel,
+  PriceOrigin,
   ProcurementService,
   QuoteCreateRequestModel,
   SummaryFacade,
@@ -52,7 +54,7 @@ import { SummaryGridNaElectricalConfig } from './configuration/summary-grid-na-e
 import { SummaryGridNaMechanicalConfig } from './configuration/summary-grid-na-mechanical.config';
 import { SummaryGridUkConfig } from './configuration/summary-grid-uk.config';
 import { SummaryGridSwissConfig } from './configuration/summary-grid-swiss.config';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   defaultCustomButtonToolbarItem,
   defaultCustomHtmlToolbarItem,
@@ -371,9 +373,16 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     switch (cell.column.dataField) {
       case this.summaryGridColumnDefinition.unitPrice.dataField:
         return this.showPricingUpdateCellNotification(cell);
+
       case this.summaryGridColumnDefinition.labor.dataField:
-      case this.summaryGridColumnDefinition.netPrice.dataField:
         return this.showMissingValueCellNotification(cell);
+
+      case this.summaryGridColumnDefinition.netPrice.dataField: {
+        if (cell.data.priceOrigin === PriceOrigin.SupplierPriced) {
+          return this.showSupplierPricedCellNotification();
+        }
+        return this.showMissingValueCellNotification(cell);
+      }
     }
   };
 
@@ -387,6 +396,15 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     const notification = amberCellNotificationOption;
     notification.visible = !(cell.data[cell.column.dataField] > 0);
     return notification;
+  }
+
+  private showSupplierPricedCellNotification() {
+    return createMEPCellNotification({
+      iconMode: 'image',
+      iconImageUrl: './assets/images/truck.svg',
+      tooltip: this.translocoService.translateObject('newSummary.notifications.supplierPriceTooltip'),
+      visible: true,
+    });
   }
 
   private localizeNumber = (
@@ -671,7 +689,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     }
   }
 
-  onPricingStatusHidden(e: {isSuccess: boolean, isFinal: boolean}) {
+  onPricingStatusHidden(e: { isSuccess: boolean; isFinal: boolean }) {
     if (e.isSuccess && e.isFinal) {
       this.isGridLoadPanelDisabled = false;
       this.toastService.success(`${this.translocoService.translate('summary.grid.priceUpdateSuccessMessage')}`);

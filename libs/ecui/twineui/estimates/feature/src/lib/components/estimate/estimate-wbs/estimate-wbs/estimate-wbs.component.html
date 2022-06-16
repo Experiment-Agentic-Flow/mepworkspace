@@ -2,20 +2,20 @@
   <div class="col">
     <div>
       <div
-        *ngFor="let wbsType of wbsTypesOfEstimate"
+        *ngFor="let wbsHierarchy of wbsHierarchies"
         class="row align-items-center wbs-type-row"
       >
         <div
           class="col pl-3 wbs-type-name text-truncate"
-          [title]="wbsType?.name"
-          (click)="notifyOpenWbsItems(wbsType)"
+          [title]="wbsHierarchy.name"
+          (click)="notifyOpenWbsItems(wbsHierarchy)"
           click-on-enter-or-space
           tabindex="0"
         >
-          {{ wbsType.name }}
+          {{ wbsHierarchy.name }}
         </div>
         <div id="wbs-more-menu" class="col-auto pr-2">
-          <more-menu id="wbs-more-menu" [items]="moreItems" (onItem)="moreClicked($event, wbsType)"></more-menu>
+          <more-menu id="wbs-more-menu" [items]="moreItems" (onItem)="moreClicked($event, wbsHierarchy)"></more-menu>
         </div>
       </div>
     </div>
@@ -37,7 +37,7 @@
 </div>
 <bs-confirm-modal
   #confirmDeleteModal
-  [id]="'bs-confirm' + estimateWbsType?.id"
+  [id]="'bs-confirm' + wbsHierarchyToDelete?.id"
   [showInput]="false"
   (okClicked)="confirmDeleteOk()"
 ></bs-confirm-modal>

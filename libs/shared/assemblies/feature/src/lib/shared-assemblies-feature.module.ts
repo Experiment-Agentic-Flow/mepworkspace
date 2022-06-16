@@ -1,7 +1,63 @@
-import { NgModule } from '@angular/core';
+import { AssemblyDetailsGridComponent } from './components/assembly-details-grid/assembly-details-grid.component';
+import { AssemblyContentSearchComponent } from './components/assembly-content-search/assembly-content-search.component';
+import { AssemblyBuilderComponent } from './containers/assembly-builder/assembly-builder.component';
 import { CommonModule } from '@angular/common';
-
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { AngularSplitModule } from 'angular-split';
+import { DxTreeListModule } from 'devextreme-angular';
+import { AssembliesGridComponent } from './components/assemblies/assemblies-grid.component';
+import { FolderTreeComponent } from './components/folder-tree/folder-tree.component';
+import { AssembliesComponent } from './containers/assemblies/assemblies.component';
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { AssemblyDetailsComponent } from './components/assembly-details/assembly-details.component';
+import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
+import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
+import { DxToolbarModule } from 'devextreme-angular';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { SharedAssembliesModelModule } from '@hcworkspace/shared/assemblies/model';
+import { FlexLayoutModule } from '@angular/flex-layout';
+import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
+import { AssemblyPriceLaborComponent } from './components/assembly-price-labor/assembly-price-labor.component';
+import { AssemblyPriceLaborGridComponent } from './components/assembly-price-labor-grid/assembly-price-labor-grid.component';
 @NgModule({
-  imports: [CommonModule],
+  imports: [
+    CommonModule,
+    DxTreeListModule,
+    AngularSplitModule,
+    TranslocoModule,
+    TranslocoLocaleModule.init(),
+    SharedUserInterfaceMepGridModule,
+    SharedLegacyUiCommonModule,
+    SharedLegacyUiModule,
+    SharedAssembliesModelModule,
+    SharedContentSearchFeatureModule,
+    DxToolbarModule,
+    AngularSvgIconModule,
+    HcuiContentProvidersFeatureModule,
+    FlexLayoutModule,
+  ],
+  declarations: [
+    FolderTreeComponent,
+    AssembliesComponent,
+    AssembliesGridComponent,
+    AssemblyBuilderComponent,
+    AssemblyDetailsComponent,
+    AssemblyContentSearchComponent,
+    AssemblyDetailsGridComponent,
+    AssemblyPriceLaborComponent,
+    AssemblyPriceLaborGridComponent,
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      multi: true,
+    },
+  ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SharedAssembliesFeatureModule {}

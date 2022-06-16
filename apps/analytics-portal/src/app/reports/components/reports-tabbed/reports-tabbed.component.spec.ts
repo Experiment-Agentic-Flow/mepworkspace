@@ -25,6 +25,9 @@ import * as models from 'powerbi-models';
 import { ReportsTabbedComponent } from './reports-tabbed.component';
 import { throwError } from 'rxjs';
 import { ReportViewModel } from '../../../models/report-view-model';
+import { ErrorComponent } from '../../../shared/error/error.component';
+import { RouterTestingModule } from '@angular/router/testing';
+import { EmbedTokenViewModel } from '../../../models/embed-token-view-model';
 
 describe('ReportsTabbedComponent', () => {
   let component: ReportsTabbedComponent;
@@ -43,7 +46,9 @@ describe('ReportsTabbedComponent', () => {
         { provide: StorageService, useClass: MockStorageService },
         { provide: UserService, useClass: MockUserService }
       ],
-      imports: [HttpClientModule, RouterModule.forRoot([
+      imports: [HttpClientModule, RouterTestingModule.withRoutes([
+        {path: 'error', component: ErrorComponent},
+        {path: 'dummy', component: ReportsTabbedComponent},
         {path: 'quotes', component: ReportsTabbedComponent}
       ])]
     })
@@ -130,10 +135,10 @@ describe('ReportsTabbedComponent', () => {
     expect(component.reportTabs.length).toEqual(3);
   });
 
-  it('should create 7 tabs when internal role is selected', () => {
+  it('should create 8 tabs when internal role is selected', () => {
     component.stateService.setEffectiveRole(CustomerRole.internal);
     component.createTabs();
-    expect(component.reportTabs.length).toEqual(7);
+    expect(component.reportTabs.length).toEqual(8);
   });
 
   it('should show an error in createTabs if role is not manufacturer or contractor', () => {
@@ -364,6 +369,18 @@ describe('ReportsTabbedComponent', () => {
   it('should call logService.writeLine when calling setTokenExpirationListener', async () => {
     const spy = spyOn(component.logService, 'writeLine');
     component.setTokenExpirationListener();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call displayReport when calling setTokenExpirationListener after expiration', async () => {
+    const spy = spyOn(component, 'displayReport');
+    const state = TestBed.inject(StateService);
+    state.setCurrentUser(MockFactory.getMockUserInternal());
+    component.embedToken = {
+      token: 'token',
+      expiration: (new Date()).toString()
+    };
+    component.setTokenExpirationListener(10);
     expect(spy).toHaveBeenCalled();
   });
 

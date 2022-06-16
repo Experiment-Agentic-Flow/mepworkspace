@@ -13,6 +13,7 @@ export interface CanvasCommand {
   cssIcon?: string;
   svgIcon?: string;
   enabled?: boolean;
+  callback?: () => void,
   default?: boolean;
   active?: boolean;
   allowAnnotations?: boolean;
@@ -68,6 +69,7 @@ export enum COMMAND {
   toggleCrosshair = 'toggleCrosshair',
   toggleLegend = 'toggleLegend',
   togglePolar = 'togglePolar',
+  togglePolarOverride = 'togglePolarOverride',
   togglePointText = 'togglePointText',
   toolActivationRequested = 'toolActivationRequested',
   startRun = 'startRun',
@@ -96,7 +98,7 @@ export enum COMMAND {
   linkedView = 'linkedView',
   /**
    * Command to export svg markup of all annotations on canvas.
-   * @fires CANVAS_CALLBACK.svgExported
+   * @fires CANVAS_CALLBACK_NAME.svgExported
    */
   svgExport = 'svgExport',
   resetActiveTool = 'resetActiveTool',
@@ -113,4 +115,8 @@ export enum COMMAND {
   paste = 'paste',
   undo = 'undo',
   addToRun = 'addToRun',
+  nextDrawing = 'nextDrawing',
+  previousDrawing = 'previousDrawing',
+  previouslySelectedDrawing = 'previouslySelectedDrawing',
+  nextSelectedDrawing = 'nextSelectedDrawing',
 }

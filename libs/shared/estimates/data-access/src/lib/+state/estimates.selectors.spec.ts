@@ -1,6 +1,12 @@
-import { Estimate, LaborUnits, MeasurementSystem, DRAFT, EstimateWithCustomerId } from '@hcworkspace/shared/estimates/model';
+import {
+  Estimate,
+  LaborUnits,
+  MeasurementSystem,
+  DRAFT,
+  EstimateWithCustomerId,
+} from '@hcworkspace/shared/estimates/model';
 import { estimatesQuery } from './estimates.selectors';
-import { Currency } from '@hcworkspace/utils-common';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { DiscriminatorIndustry, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesState } from './estimates.reducer';
 

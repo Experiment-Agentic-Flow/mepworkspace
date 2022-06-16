@@ -17,6 +17,9 @@ describe('FormatValue', () => {
     result = FormatValue.format({ name: 'hello', qty: 30 }, 30, 'qty', DataType.Number, '');
     expect(result).toBe('30');
 
+    result = FormatValue.format({ name: 'hello', qty: -0.000000000001 }, -0.000000000001, 'qty', DataType.Number, 'N0');
+    expect(result).toBe('0');
+
     result = FormatValue.format({ name: 'hello' }, undefined, 'qty', DataType.Number, '');
     expect(result).toBe('');
 

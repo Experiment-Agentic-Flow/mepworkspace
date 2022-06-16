@@ -3,9 +3,9 @@
   "root": "libs/ecui/twineui/estimates/feature",
   "sourceRoot": "libs/ecui/twineui/estimates/feature/src",
   "prefix": "twineworkspace",
-  "architect": {
+  "targets": {
     "lint": {
-      "builder": "@angular-eslint/builder:lint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
           "libs/ecui/twineui/estimates/feature/**/*.ts",
@@ -21,13 +21,13 @@
       "bootstrap"
     ],
     "test": {
-      "builder": "@angular-devkit/build-angular:karma",
+      "executor": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "libs/ecui/twineui/estimates/feature/src/test.ts",
         "tsConfig": "libs/ecui/twineui/estimates/feature/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/twineui/estimates/feature/karma.conf.js"
       },
-      "outputs": ["testreports/twineui-estimates-feature"]
+      "outputs": ["testreports/ecui-estimates-feature"]
     }
   },
   "schematics": {

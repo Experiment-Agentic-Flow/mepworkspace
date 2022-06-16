@@ -1,14 +1,14 @@
 import { Component, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 
 import { ContactsPanelComponent } from './contacts-panel.component';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { using } from 'jasmine-test-cases';
 import { of } from 'rxjs';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 
 describe('ContactsPanelComponent', () => {
   let component: ContactsPanelComponent;
@@ -85,14 +85,13 @@ describe('ContactsPanelComponent', () => {
   };
 
   const confirmationDialogStub: ConfirmationDialog = <any>{
-    quitCreateConfirmation(){
-      return { afterClosed$: of(undefined)}
+    quitCreateConfirmation() {
+      return { afterClosed$: of(undefined) };
     },
-    quitEditConfirmation(){
-      return { afterClosed$: of(undefined)}
+    quitEditConfirmation() {
+      return { afterClosed$: of(undefined) };
     },
   };
-
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -206,13 +205,25 @@ describe('ContactsPanelComponent', () => {
         expect(component.reset).toHaveBeenCalledTimes(1);
       });
 
+    it('should not to anything if the awaitingEditing is true', () => {
+      component.awaitingEditing = true;
+
+      const dialogSpy = spyOn(component, 'reset');
+
+      component.onOpenPanel();
+
+      expect(dialogSpy).toHaveBeenCalledTimes(0);
+    });
+
     it('should set the selectedCountry when the form is changed and the dialog result is true', fakeAsync(() => {
       component.contactForm.markAsDirty();
       component.contactForm.markAsTouched();
       component.selectedContact = testContactWithId;
       component.selectedContact.country = 'DE';
 
-      const confirmSpy = spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(true)});
+      const confirmSpy = spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({
+        afterClosed$: of(true),
+      });
 
       const translocoService = TestBed.inject(TranslocoService);
       const translationSpy = spyOn(translocoService, 'translate').and.returnValue('Germany');
@@ -283,7 +294,7 @@ describe('ContactsPanelComponent', () => {
       })
     );
 
-    it('onOpenPanel should set the data in the form when selectedContact is valid', fakeAsync(() => {
+    it('onOpenPanel should set the data in the form when selectedContact is valid', () => {
       const testContact: Contact = {
         id: '555',
         firstName: 'John',
@@ -298,14 +309,15 @@ describe('ContactsPanelComponent', () => {
         postalCode: '2058',
         country: 'DE',
       };
+      component.awaitingEditing = false;
+      component.isPanelOpen = true;
       component.selectedContact = testContact;
 
       component.onOpenPanel();
       fixture.detectChanges();
-      tick(1000);
 
       expect(component['getContactFromForm']()).toEqual(testContact);
-    }));
+    });
 
     using.cases([emptyContact], [null], [undefined]).it(
       'should switch to create contact on panel when the form is changed and the dialog result is true',
@@ -315,7 +327,9 @@ describe('ContactsPanelComponent', () => {
         component.selectedContact = contact;
         spyOn(component, 'reset');
 
-        const confirmSpy = spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(true)});
+        const confirmSpy = spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({
+          afterClosed$: of(true),
+        });
 
         component.onOpenPanel();
         tick(1000);
@@ -360,7 +374,7 @@ describe('ContactsPanelComponent', () => {
         component.contactForm.markAsTouched();
         fixture.detectChanges();
 
-        spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(true)});
+        spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({ afterClosed$: of(true) });
 
         component.onOpenPanel();
         tick(1000);
@@ -379,8 +393,7 @@ describe('ContactsPanelComponent', () => {
 
         fixture.detectChanges();
 
-        spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(false)});
-
+        spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({ afterClosed$: of(false) });
 
         component.onOpenPanel();
         tick(1000);
@@ -397,11 +410,10 @@ describe('ContactsPanelComponent', () => {
           component.isEdit = isEdit;
           fixture.detectChanges();
 
-          if (isEdit){
-           spyOn(confirmationDialogStub, 'quitEditConfirmation').and.returnValue({afterClosed$: of(false)});
-          }
-          else{
-            spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(false)});
+          if (isEdit) {
+            spyOn(confirmationDialogStub, 'quitEditConfirmation').and.returnValue({ afterClosed$: of(false) });
+          } else {
+            spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({ afterClosed$: of(false) });
           }
 
           component.onOpenPanel();
@@ -432,7 +444,9 @@ describe('ContactsPanelComponent', () => {
         spyOn(component, 'reset');
         spyOn<any>(component, 'resetAndPatch');
 
-        const confirmSpy = spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(false)});
+        const confirmSpy = spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({
+          afterClosed$: of(false),
+        });
 
         component.onOpenPanel();
         tick(1000);
@@ -610,8 +624,6 @@ describe('ContactsPanelComponent', () => {
 
     expect(result).toEqual(selectedContact);
   });
-
-  
 
   it('onCountryChange should set the selectedCountry with all detail when country code exist on accepted list', () => {
     const translocoService = TestBed.inject(TranslocoService);

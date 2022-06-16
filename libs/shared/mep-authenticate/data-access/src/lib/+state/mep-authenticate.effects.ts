@@ -1,30 +1,33 @@
 import { Injectable } from '@angular/core';
-import { of, throwError } from 'rxjs';
-import { switchMap, mergeMap, filter, map, withLatestFrom, catchError, delay, retryWhen } from 'rxjs/operators';
-import { createEffect, Actions, ofType } from '@ngrx/effects';
+import { Router } from '@angular/router';
+import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-access';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
-import { MepAuthenticateFacade } from './mep-authenticate.facade';
-import { MepAuthenticateState } from './mep-authenticate.reducer';
+import { of, throwError } from 'rxjs';
+import { catchError, delay, filter, map, mergeMap, retryWhen, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { MepCredentialService } from '../services/mep-credential.service';
 import { TokenParserService } from '../services/token-parser.service';
-
 import {
-  MepAuthenticateActionTypes,
-  Logout,
+  AuthenticatedLogin,
+  Authorize,
   ClearToken,
-  LogoutSuccess,
   GetSession,
   GetSessionError,
-  SessionAcquired,
   Login,
-  Authorize,
-  UpdateAccessToken,
   LoginIsValid,
+  Logout,
+  LogoutProcessing,
+  LogoutSuccess,
+  MepAuthenticateActionTypes,
+  SessionAcquired,
   SetToken,
-  TokenRefreshSuccess,
   TokenRefreshFailed,
-  AuthenticatedLogin,
+  TokenRefreshSuccess,
+  UpdateAccessToken
 } from './mep-authenticate.actions';
+import { MepAuthenticateFacade } from './mep-authenticate.facade';
+import { MepAuthenticateState } from './mep-authenticate.reducer';
+
 
 @Injectable({
   providedIn: 'root',
@@ -32,45 +35,83 @@ import {
 export class MepAuthenticateEffects {
   constructor(
     private actions$: Actions,
+    private router: Router,
     private dataPersistence: DataPersistence<MepAuthenticateState>,
     private mepCredentialService: MepCredentialService,
     private tokenParser: TokenParserService,
     private mepAuthenticateFacade: MepAuthenticateFacade
-  ) {}
+  ) { }
+
+  logoutWhenLicenseRenewFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        LicenseActionTypes.renewLicenseFailureCausedByInactivity,
+        LicenseActionTypes.renewLicenseFailure
+      ),
+      switchMap(() => of(new Logout())))
+  );
+
+  navigateToLogout$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(MepAuthenticateActionTypes.Logout),
+      tap(() => {
+        this.router.navigate(['logout']);
+      }),
+      withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
+      mergeMap(([_, sessionToken]) => of(new LogoutProcessing(sessionToken.uuid)))
+    )
+  );
 
   authLogout$ = createEffect(() => this.actions$.pipe(
-    ofType(MepAuthenticateActionTypes.LOG_OUT),
-    switchMap((action: Logout) => this.mepCredentialService.logout(action.payload)),
+    ofType(MepAuthenticateActionTypes.LogoutProcessing),
+    switchMap((action: LogoutProcessing) => this.mepCredentialService.logout(action.payload)),
     filter((success) => success === true),
     withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
     mergeMap(([_, sessionToken]) => [new ClearToken(), new LogoutSuccess(sessionToken)])
   ));
 
-  getSession$ = createEffect(() => this.dataPersistence.pessimisticUpdate(MepAuthenticateActionTypes.GetSession, {
-    run: (action: GetSession, state: any) => {
-      return this.mepCredentialService.isSessionValid().pipe(
-        map((data) => {
-          return new SessionAcquired();
+  loggedOut$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(MepAuthenticateActionTypes.LogoutSuccess),
+        withLatestFrom(this.mepAuthenticateFacade.isAuthenticated$),
+        filter(([_, authenticated]) => !authenticated),
+        tap(([action, _]) => {
+          this.router.navigate([
+            'externalRedirect',
+            {
+              externalUrl:
+                this.mepCredentialService.logoutUrl +
+                '?id_token_hint=' +
+                (action as LogoutSuccess).payload.idToken +
+                '&post_logout_redirect_uri=' +
+                this.mepCredentialService.redirectUrl,
+            },
+          ]);
         })
-      );
-    },
-    onError: (action: GetSession, error) => {
-      return new GetSessionError(error);
-    },
+      ),
+    { dispatch: false }
+  );
+
+  getSession$ = createEffect(() => this.dataPersistence.pessimisticUpdate(MepAuthenticateActionTypes.GetSession, {
+    run: (action: GetSession, state: any) => this.mepCredentialService.isSessionValid().pipe(
+      map((data) => new SessionAcquired())
+    ),
+    onError: (action: GetSession, error) =>
+      new GetSessionError(error),
   }));
 
   authorize$ = createEffect(() => this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.Authorize),
     map((action: Authorize) => action.accessToken),
-    switchMap((accessToken) => {
-      return this.mepCredentialService.getSession(accessToken).pipe(
-        filter((sessionResponse) => Boolean(sessionResponse)),
-        map((sessionResponse) => {
-          const sessionToken = this.tokenParser.buildSessionToken(sessionResponse);
-          return new SetToken(sessionToken);
-        })
-      );
-    })
+    switchMap((accessToken) => this.mepCredentialService.getSession(accessToken).pipe(
+      filter((sessionResponse) => Boolean(sessionResponse)),
+      map((sessionResponse) => {
+        const sessionToken = this.tokenParser.buildSessionToken(sessionResponse);
+        return new SetToken(sessionToken);
+      })
+    )
+    )
   ));
 
   updateAccessToken$ = createEffect(() =>
@@ -100,9 +141,7 @@ export class MepAuthenticateEffects {
         return of(new LoginIsValid());
       }
       return this.mepCredentialService.loginAuthViaTpaas(code, productId).pipe(
-        map((sessionToken) => {
-          return new SetToken(sessionToken);
-        })
+        map((sessionToken) => new SetToken(sessionToken))
       );
     })
   ));
@@ -113,9 +152,8 @@ export class MepAuthenticateEffects {
       MepAuthenticateActionTypes.AuthenticatedLogin,
       MepAuthenticateActionTypes.TokenRefreshSuccess
     ),
-    map((action: SetToken | AuthenticatedLogin | TokenRefreshSuccess) => {
-      return action instanceof TokenRefreshSuccess ? action.payload.refreshedToken : action.payload;
-    }),
+    map((action: SetToken | AuthenticatedLogin | TokenRefreshSuccess) =>
+      action instanceof TokenRefreshSuccess ? action.payload.refreshedToken : action.payload),
     filter((sessionToken) => sessionToken && !!sessionToken.idToken),
     switchMap((sessionToken) => {
       // Schedule a token refresh to occur 5 minutes before the token would expire
@@ -126,22 +164,18 @@ export class MepAuthenticateEffects {
       const refreshTokenDelayMs = Math.max(0, tokenExpiryTimeMs - expiryThresholdMs);
       return of(sessionToken).pipe(delay(refreshTokenDelayMs));
     }),
-    switchMap((expiringToken) => {
-      return this.mepCredentialService.refreshToken(expiringToken.accessToken).pipe(
-        map(
-          (newSessionToken) => new TokenRefreshSuccess({ refreshedToken: newSessionToken, expiredToken: expiringToken })
-        ),
-        retryWhen((errors) => {
-          // Retry for a maximum of 5 times with a minute delay between each attempt.
-          return errors.pipe(
-            mergeMap((error, index) => (index < 4 ? of(error) : throwError(error))),
-            delay(60 * 1000)
-          );
-        }),
-        catchError(() => {
-          return of(new TokenRefreshFailed(expiringToken));
-        })
-      );
-    })
+    switchMap((expiringToken) => this.mepCredentialService.refreshToken(expiringToken.accessToken).pipe(
+      map(
+        (newSessionToken) => new TokenRefreshSuccess({ refreshedToken: newSessionToken, expiredToken: expiringToken })
+      ),
+      retryWhen((errors) =>
+        // Retry for a maximum of 5 times with a minute delay between each attempt.
+        errors.pipe(
+          mergeMap((error, index) => (index < 4 ? of(error) : throwError(error))),
+          delay(60 * 1000)
+        )),
+      catchError(() => of(new TokenRefreshFailed(expiringToken)))
+    )
+    )
   ));
 }

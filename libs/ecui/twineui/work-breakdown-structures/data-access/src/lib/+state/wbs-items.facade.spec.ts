@@ -54,8 +54,6 @@ describe('WbsItemsFacade', () => {
       libraryId: null,
       name: name,
       parentWorkBreakDownId: null,
-      quantity: null,
-      unit: null,
       workBreakDownTypeId: null,
       lastModified: new Date(),
       lastModifiedBy: null,

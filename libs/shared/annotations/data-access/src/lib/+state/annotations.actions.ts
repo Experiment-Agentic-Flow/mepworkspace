@@ -2,6 +2,7 @@ import { createAction, union } from '@ngrx/store';
 import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
+  DescriptionByTakeoffIds,
   MultiPageRunProperties,
   TakeOffIdsByDrawingId,
   TakeOffIdsByDrawingIdAndMultiPageId,
@@ -267,6 +268,18 @@ export const setAnnotationsVisibilityByTakeoffIdError = createAction(
   '[Annotations] Set Visibility By Takeoff Id Error'
 );
 
+export const setAnnotationsVisibilityByGroupIds = createAction(
+  '[Annotations] Set Visibility By Group Ids ',
+  (payload: { groupIds: string[]; isVisible: boolean }) => payload
+);
+
+export const setAnnotationsVisibilityByGroupIdsSuccess = createAction(
+  '[Annotations] Set Visibility By Group Ids Success',
+  (payload: { groupIds: string[]; isVisible: boolean }) => payload
+);
+
+export const setAnnotationsVisibilityByGroupIdsError = createAction('[Annotations] Set Visibility By Group Ids Error');
+
 export const manuallyAlignDrawings = createAction(
   '[Annotations] Manual Align Drawings',
   (drawingPoints: Array<{key: string,value: number}> ) => ({drawingPoints})
@@ -322,8 +335,19 @@ export const unlinkTakeoffsSuccess = createAction(
   (payload: { unlinkTakeoffIds: UnlinkTakeoffId[] }) => payload
 );
 
-export const unlinkTakeoffsError = createAction(
-  '[Annotations] Unlink Takeoffs Error',
+export const unlinkTakeoffsError = createAction('[Annotations] Unlink Takeoffs Error');
+
+export const updateDescriptionsByTakeoffIds = createAction(
+  '[Annotations] Update Descriptions By TakeoffIds',
+  (payload: DescriptionByTakeoffIds[]) => ({ payload })
+);
+export const updateDescriptionsByTakeoffIdsSuccess = createAction(
+  '[Annotations] Update Descriptions By TakeoffIds Success',
+  (payload: DescriptionByTakeoffIds[]) => ({ payload })
+);
+
+export const updateDescriptionsByTakeoffIdsError = createAction(
+  '[Annotations] Update Descriptions By TakeoffIds Error'
 );
 
 const allAnnotationActions = union({
@@ -376,6 +400,9 @@ const allAnnotationActions = union({
   setAnnotationsVisibilityByTakeoffId,
   setAnnotationsVisibilityByTakeoffIdSuccess,
   setAnnotationsVisibilityByTakeoffIdError,
+  setAnnotationsVisibilityByGroupIds,
+  setAnnotationsVisibilityByGroupIdsSuccess,
+  setAnnotationsVisibilityByGroupIdsError,
   manuallyAlignDrawings,
   manuallyAlignDrawingsSuccess,
   manuallyAlignDrawingsError,
@@ -394,7 +421,10 @@ const allAnnotationActions = union({
   saveLinkedViewAnnotationsError,
   deleteLinkedViewAnnotations,
   deleteLinkedViewAnnotationsSuccess,
-  deleteLinkedViewAnnotationsError
+  deleteLinkedViewAnnotationsError,
+  updateDescriptionsByTakeoffIds,
+  updateDescriptionsByTakeoffIdsSuccess,
+  updateDescriptionsByTakeoffIdsError,
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

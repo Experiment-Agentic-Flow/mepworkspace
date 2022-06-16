@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { hot } from 'jasmine-marbles/es6';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
@@ -24,13 +24,20 @@ describe('SharedAnnotationStateService', () => {
 
   let viewsFacade: ViewsFacade
   const licenseFacadeStub = <any>{
-    featureFlagData$: of()
+    featureFlagData$: of(),
+    get featureLengthCountAssemblies$() {
+      return EMPTY;
+    },
+    get featureQuantityColumn$() {
+      return EMPTY;
+    }
   }
 
   const estimatesFacadeStub = {
     selectedEstimateId$: of('id'),
     selectedEstimateMeasurementSystem$: of(),
-    isMetric$: of()
+    isMetric$: of(),
+    selectedSubJob$: of()
   }
 
   const drawingFacadeStub = {
@@ -301,6 +308,17 @@ describe('SharedAnnotationStateService', () => {
     );
   });
 
+  describe('enableDetachedWindows$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DetachedWindows: value } });
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        expect(subject.enableDetachedWindows$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
   describe('featureLayers$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -521,4 +539,43 @@ describe('SharedAnnotationStateService', () => {
 
     expect(drawingsServiceSpy).toHaveBeenCalled();
   });
+
+  [true, false].forEach((value) =>
+    it('should set isQuantityColumnEnabled$ with the featureQuantityColumn$ from LicenseFacade', () => {
+      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureQuantityColumn$').and.returnValue(of(value));
+
+      const service: SharedAnnotationStateService = TestBed.inject(SharedAnnotationStateService);
+      let result = false;
+      service.featureQuantityColumn$.subscribe((res) => (result = res));
+
+      expect(result).toEqual(value);
+    })
+  );
+
+  [true, false].forEach((value) =>
+    it('should set featureQuantityColumn$ with the featureQuantityColumn$ from LicenseFacade', () => {
+      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureQuantityColumn$').and.returnValue(of(value));
+
+      let result;
+      const subject = TestBed.inject(SharedAnnotationStateService);
+      subject.featureQuantityColumn$.subscribe((res) => (result = res));
+
+      expect(result).toEqual(value);
+    })
+  );
+
+  [true, false].forEach((value) =>
+    it('should set featureLengthCountAssemblies$ with the featureLengthCountAssemblies$ from LicenseFacade', () => {
+      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureLengthCountAssemblies$').and.returnValue(of(value));
+
+      let result;
+      const subject = TestBed.inject(SharedAnnotationStateService);
+      subject.featureLengthCountAssemblies$.subscribe((res) => (result = res));
+
+      expect(result).toEqual(value);
+    })
+  );
 });

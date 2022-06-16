@@ -113,4 +113,35 @@ describe('EstimateTakeoff Actions', () => {
       }).type
     ).toBe('[EstimateTakeoff] Update Assembly Component Item');
   });
+
+  it('should return updateLineItemQuantities action', () => {
+    expect(
+      EstimateTakeoffActions.updateLineItemQuantities({
+        itemId: 'id1', count: 3, length: 1,
+      }).type
+    ).toBe('[EstimateTakeoff] Update Line Item Quantities');
+  });
+
+  it('should return deleteLineItems action', () => {
+    expect(
+      EstimateTakeoffActions.deleteLineItems({
+        itemIds: ['id1', 'id2'],
+        fittingId: "id"
+      }).type
+    ).toBe('[EstimateTakeoff] Delete Line Items');
+  });
+
+  it('should return deleteLineItemsSuccess action', () => {
+    expect(
+      EstimateTakeoffActions.deleteLineItemsSuccess({
+        fittingId: "id"
+      }).type
+    ).toBe('[EstimateTakeoff] Delete Line Items Success');
+  });
+
+  it('should return updateLineItemQuantities action', () => {
+    expect(
+      EstimateTakeoffActions.updateLineItemQuantitiesSuccess().type
+    ).toBe('[EstimateTakeoff] Update Line Item Quantities Success');
+  });
 });

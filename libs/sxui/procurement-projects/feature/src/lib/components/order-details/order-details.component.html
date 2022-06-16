@@ -1,0 +1,130 @@
+<div
+  id="details-container"
+  class="details-container"
+  [formGroup]="orderForm"
+  *transloco="let t; read: 'procurementProjects.projectDetails.orders'"
+>
+  <div class="order-details">
+    <div fxLayout="row" fxLayoutAlign="space-between center" class="order-details-header-container">
+      <h3 id="order-details-header">{{ t('orderDetails') }}</h3>
+      <ng-select
+        id="orderStatus"
+        class="order-status-select"
+        [items]="orderStatuses"
+        bindLabel="translation"
+        name="orderStatus"
+        formControlName="orderStatus"
+        [ngModelOptions]="{ standalone: true }"
+        [multiple]="false"
+        [clearable]="false"
+        [searchable]="false"
+      >
+      </ng-select>
+    </div>
+
+    <div fxLayout="column" fxLayoutGap="13px" class="order-details-content-container">
+      <div fxLayout="row" fxLayoutAlign="space-between center">
+        <div fxFlex="33">
+          <label class="theme-input-label">{{ t('projectName') }}</label>
+          <div class="order-field-value">{{ orderDetailsModel.projectName }}</div>
+        </div>
+
+        <div fxFlex="67">
+          <label class="theme-input-label">{{ t('bomName') }}</label>
+          <div class="order-field-value">{{ orderDetailsModel.bomName }}</div>
+        </div>
+      </div>
+
+      <div fxLayout="row" fxLayoutAlign="space-between center">
+        <div fxFlex="33">
+          <label class="theme-input-label">{{ t('purchaseOrder') }}</label>
+          <div class="order-field-value">{{ orderDetailsModel.purchaseOrder }}</div>
+        </div>
+
+        <div fxFlex="33">
+          <label class="theme-input-label">{{ t('supplier') }}</label>
+          <div class="order-field-value">{{ orderDetailsModel.supplier }}</div>
+        </div>
+
+        <div fxFlex="34">
+          <label class="theme-input-label">{{ t('account') }}</label>
+          <div class="order-field-value">{{ orderDetailsModel.account }}</div>
+        </div>
+      </div>
+
+      <div fxLayout="row" fxLayoutGap="10px">
+        <dx-check-box
+          id="email-order-to-supplier-checkbox"
+          name="emailOrderToSupplier"
+          formControlName="emailOrderToSupplier"
+          [elementAttr]="{ class: 'dx-datagrid-checkbox-size' }"
+        ></dx-check-box>
+        <div id="email-order-to-supplier-text">{{ t('emailOrderToSupplier') }}</div>
+      </div>
+
+      <div class="contacts-selector">
+        <label
+          [ngClass]="
+            emailOrderToSupplierControl?.value ? 'theme-input-label theme-input-required-asterisk' : 'theme-input-label'
+          "
+          >{{ t('contactEmail') }}</label
+        >
+        <mep-contact-select
+          class="contact-select"
+          [contacts$]="contacts$"
+          [allowMultipleSelection]="true"
+          placeholder="{{ t('contactEmail') }}"
+          (selectedContactsChange)="onSelectedContactsChange($event)"
+        ></mep-contact-select>
+      </div>
+    </div>
+  </div>
+
+  <div class="delivery-details" fxLayout="column" fxLayoutGap="13px">
+    <h3 id="delivery-details-header">{{ t('deliveryDetails') }}</h3>
+    <div>
+      <label class="theme-input-label theme-input-required-asterisk">{{ t('requiredDate') }}</label>
+      <dx-date-box
+        id="requiredDate"
+        type="date"
+        name="requiredDate"
+        formControlName="requiredDate"
+        placeholder="{{ t('datePlaceholder') }}"
+        [useMaskBehavior]="true"
+        displayFormat="{{ t('dateDisplayFormat') }}"
+        pickerType="calendar"
+        applyValueMode="useButtons"
+        cancelButtonText="{{ t('cancel') }}"
+        [showClearButton]="true"
+      >
+      </dx-date-box>
+    </div>
+
+    <div>
+      <label class="theme-input-label theme-input-required-asterisk">{{ t('shippingAddress') }}</label>
+      <input class="theme-input" name="shippingAddress" formControlName="shippingAddress" />
+    </div>
+
+    <div>
+      <label class="theme-input-label">{{ t('billingAddress') }}</label>
+      <div class="order-field-value">{{ orderDetailsModel.billingAddress }}</div>
+    </div>
+
+    <div>
+      <div fxLayoutAlign="space-between center">
+        <label class="theme-input-label">{{ t('internalNotes') }}</label>
+        <label class="theme-input-label">
+          {{ internalNotesControl?.value?.length }} / {{ INTERNAL_NOTES_MAX_LENGTH }}</label
+        >
+      </div>
+
+      <textarea
+        id="internal-notes"
+        class="theme-input"
+        name="internalNotes"
+        formControlName="internalNotes"
+        maxlength="500"
+      ></textarea>
+    </div>
+  </div>
+</div>

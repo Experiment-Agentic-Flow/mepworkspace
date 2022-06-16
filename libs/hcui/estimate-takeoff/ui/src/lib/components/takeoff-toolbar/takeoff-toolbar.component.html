@@ -7,6 +7,12 @@
       *ngIf="showFavoritesTakeoff"
       id="favoritesTakeoffBtn"
     ></dxi-item>
+    <dxi-item
+      [template]="'assembliesTakeoffTemplate'"
+      location="before"
+      id="assembliesTakeoffBtn"
+      *ngIf="showAssembliesTakeoff"
+    ></dxi-item>
     <dxi-item [template]="'searchTemplate'" location="before"></dxi-item>
     <dxi-item [template]="'customItemTemplate'" location="before"></dxi-item>
     <dxi-item *ngIf="showNextButton" [template]="'nextButtonTemplate'" location="after"></dxi-item>
@@ -21,6 +27,19 @@
       >
         <i class="ticons ticons-star_border toolbar-icon"></i>
         <span class="custom-item-icon-text toolbar-tab-text"> {{ t('favoritesTakeoff') }}</span>
+      </a>
+    </div>
+
+    <div *dxTemplate="let data of 'assembliesTakeoffTemplate'">
+      <a
+        id="assembliesTakeoff"
+        class="btn btn-light trimble-icon-anchor toolbar-icon toolbar-button"
+        [class.disabled]="isAddTakeoffDisabled"
+        [class.active]="activeToolbarItem == toolbarOptions.Assemblies"
+        (click)="onTakeoffToolbarItemClick(toolbarOptions.Assemblies)"
+      >
+        <i class="ticons ticons-3D_group"></i>
+        <span class="custom-item-icon-text toolbar-tab-text"> {{ t('assembliesTakeoff') }}</span>
       </a>
     </div>
 

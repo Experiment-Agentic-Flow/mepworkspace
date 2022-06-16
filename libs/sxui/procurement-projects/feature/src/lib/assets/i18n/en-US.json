@@ -52,12 +52,55 @@
         "selectToGetPrice": "To get prices, select an item(s) first",
         "getPriceRequestFailedMessage": "Failed to send items for pricing",
         "priceUpdateSuccessMessage": "Prices have been updated",
-        "priceUpdateFailedMessage": "Failed to apply pricing updates, please try again"
+        "priceUpdateFailedMessage": "Failed to apply pricing updates, please try again",
+        "userDefinedPriceTooltip": "Supplier Price set by user"
+      },
+      "createOrdersFailure": "An error occurred creating the order(s), please try again"
+    },
+    "orders": {
+      "orderDetails": "Order Details",
+      "projectName": "Project Name",
+      "bomName": "BOM Name",
+      "purchaseOrder": "Purchase Order #",
+      "supplier": "Supplier",
+      "account": "Account #",
+      "emailOrderToSupplier": "Email order to supplier",
+      "contactEmail": "Contact Email",
+      "deliveryDetails": "Delivery Details",
+      "requiredDate": "Required By Date",
+      "datePlaceholder": "mm/dd/yyyy",
+      "dateDisplayFormat": "MM/dd/yyyy",
+      "cancel": "Cancel",
+      "shippingAddress": "Shipping Address",
+      "billingAddress": "Billing Address",
+      "internalNotes": "Internal Notes",
+      "save": "Save",
+      "orderStatuses": {
+        "draft": "Draft",
+        "submitted": "Submitted",
+        "ordered": "Ordered",
+        "declined": "Declined"
+      },
+      "orderItems": {
+        "title": "Items in Order",
+        "itemDescription": "Item Description",
+        "size": "Size",
+        "price": "Price",
+        "quantity": "Qty",
+        "totalCost": "Total Cost of Order",
+        "totalQuantity": "Total Quantity of Order",
+        "quantityTooltip": "Quantity needs to be greater than 0 or the item removed",
+        "deleteIconTooltip": {
+          "enabled": "Remove item from order.",
+          "disabled": "Select an item to remove it from the order."
+        }
       }
     }
   },
   "projects": "Projects",
   "bomList": "BOM List",
+  "ordering": "Ordering",
+  "returnToBOM": "Return to BOM",
   "estimator": "Estimator",
   "projectManager": "Project Manager",
   "internalProjectId": "Internal Project ID",

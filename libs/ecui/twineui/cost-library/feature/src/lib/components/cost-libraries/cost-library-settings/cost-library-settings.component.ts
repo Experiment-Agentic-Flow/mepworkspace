@@ -154,10 +154,9 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
 
   beginEdit() {
     this.name.focused = true;
-    // this.focusHelper.requestFocusOnId('name-');
     setTimeout(() => {
       if (this.libraryName != null && this.libraryName.input && this.libraryName.input.nativeElement) {
-        if(this.libraryName.input.nativeElement.setSelectionRange) {
+        if (this.libraryName.input.nativeElement.setSelectionRange) {
           const len = this.libraryName.input.nativeElement.value.length;
           this.libraryName.input.nativeElement.setSelectionRange(len, len);
           this.libraryName.input.nativeElement.focus();

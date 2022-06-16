@@ -5,17 +5,28 @@
 import { TestBed, waitForAsync, ComponentFixture } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 import { TeklamepSystemmanagerShellModule } from '@hcworkspace/teklamep/systemmanager/shell';
+import { StoreModule } from '@ngrx/store';
+import { environment } from '../environments/environment';
+import { EffectsModule } from '@ngrx/effects';
 
 describe('AppComponent', () => {
   let app: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [TeklamepSystemmanagerShellModule],
-      declarations: [AppComponent]
-    }).compileComponents();
-  }));
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        imports: [TeklamepSystemmanagerShellModule, EffectsModule.forRoot([]), StoreModule.forRoot([])],
+        declarations: [AppComponent],
+        providers: [
+          {
+            provide: 'trimbleIdentityUrl',
+            useValue: environment.trimbleIdentityUrl,
+          },
+        ],
+      }).compileComponents();
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(AppComponent);

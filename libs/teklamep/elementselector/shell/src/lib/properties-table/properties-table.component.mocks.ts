@@ -44,7 +44,7 @@ export class PropertiesTableComponentMocks {
   }
 
   static get selectableProps() {
-    return { ['Type']: ['TypeTest1', 'TypeTest2'] };
+    return { ['type']: ['typeTest1', 'typeTest2'] };
   }
 
   static get keyUpEvent() {
@@ -66,7 +66,7 @@ export class PropertiesTableComponentMocks {
   static get selectedItemInList() {
     return [
       {
-        property: 'Type',
+        property: 'type',
         selectedValue: this.generateType({ value: 'Flex Pipe' }),
       },
     ];
@@ -103,11 +103,11 @@ export class PropertiesTableComponentMocks {
 
   static get selectableProperties() {
     return {
-      Type: [
+      type: [
         this.generateType({ value: 'Cover', disabled: true }),
         this.generateType({ value: 'Flex', softSelected: true }),
       ],
-      Diameter: [this.generateDiameter({ value: '12' }), this.generateDiameter({ value: '16' })],
+      diameter: [this.generateDiameter({ value: '12' }), this.generateDiameter({ value: '16' })],
     };
   }
 
@@ -118,14 +118,14 @@ export class PropertiesTableComponentMocks {
           value: '12',
           measureUnit: MeasureUnit.mm,
         }),
-        property: 'Type',
+        property: 'type',
       },
       {
         selectedValue: this.generateDiameter({
           value: '12',
           measureUnit: MeasureUnit.mm,
         }),
-        property: 'Diameter1',
+        property: 'diameter1',
       },
     ];
   }
@@ -137,7 +137,7 @@ export class PropertiesTableComponentMocks {
           value: '12',
           measureUnit: MeasureUnit.mm,
         }),
-        property: 'Type',
+        property: 'type',
       },
     ];
   }
@@ -149,7 +149,7 @@ export class PropertiesTableComponentMocks {
           value: '16',
           measureUnit: MeasureUnit.mm,
         }),
-        property: 'Diameter1',
+        property: 'diameter1',
       },
     ];
   }
@@ -161,7 +161,7 @@ export class PropertiesTableComponentMocks {
           value: '12',
           measureUnit: MeasureUnit.mm,
         }),
-        property: 'Diameter1',
+        property: 'diameter1',
       },
     ];
   }
@@ -203,7 +203,7 @@ export class PropertiesTableComponentMocks {
   static get softSelectedItem() {
     return [
       {
-        property: 'Type',
+        property: 'type',
         selectedValue: this.generateType({ value: 'Cover', softSelected: true }),
       },
     ];
@@ -212,7 +212,7 @@ export class PropertiesTableComponentMocks {
   static get selectedDiameterItem() {
     return [
       {
-        property: 'Diameter1Description',
+        property: 'diameter1Description',
         selectedValue: this.generateDiameter({ value: '89' }),
       },
     ];
@@ -230,11 +230,11 @@ export class PropertiesTableComponentMocks {
             provider: 'stabi',
             data: {
               templateAttributes: {
-                Diameter1Description: '89',
-                Diameter1: 89,
-                Length2: 39,
-                ExternalLength1: 38,
-                Type: 'Cover',
+                diameter1Description: '89',
+                diameter1: 89,
+                length2: 39,
+                externalLength1: 38,
+                type: 'Cover',
               },
             },
           },
@@ -254,10 +254,10 @@ export class PropertiesTableComponentMocks {
             provider: 'stabi',
             data: {
               templateAttributes: {
-                Diameter1Description: '89',
-                Diameter1: 89,
-                Length2: 39,
-                ExternalLength1: 38,
+                diameter1Description: '89',
+                diameter1: 89,
+                length2: 39,
+                externalLength1: 38,
               },
             },
           },
@@ -269,7 +269,7 @@ export class PropertiesTableComponentMocks {
   static get softSelectedDiameterItem() {
     return [
       {
-        property: 'Diameter1',
+        property: 'diameter1',
         selectedValue: this.generateDiameter({
           value: '12',
           softSelected: true,
@@ -279,13 +279,13 @@ export class PropertiesTableComponentMocks {
   }
 
   static get selectedItemWithInvalidSelectedValue() {
-    return [{ property: 'Type', selectedValue: undefined }];
+    return [{ property: 'type', selectedValue: undefined }];
   }
 
   static get selectedItemWithInvalidDisplayValue() {
     return [
       {
-        property: 'Type',
+        property: 'type',
         selectedValue: {
           ...this.generateType({ value: 'Cross' }),
           displayValue: undefined,
@@ -297,48 +297,48 @@ export class PropertiesTableComponentMocks {
   static get selectedItemsForFiltering() {
     return [
       {
-        property: 'Type',
+        property: 'type',
         selectedValue: this.generateType({
           value: PropertiesTableComponentMocks.typeCrossDistributor,
         }),
       },
       {
-        property: 'Diameter2Description',
+        property: 'diameter2Description',
         selectedValue: this.generateDiameter({ value: '15' }),
       },
       {
-        property: 'Diameter3Description',
+        property: 'diameter3Description',
         selectedValue: this.generateDiameter({ value: '15' }),
       },
     ];
   }
 
   static get unselectedColumns() {
-    return ['Diameter1Description', 'Diameter4Description'];
+    return ['diameter1Description', 'diameter4Description'];
   }
 
   static get selectablePropertiesForFiltering() {
     return {
-      Type: [
+      type: [
         this.generateType({
           value: PropertiesTableComponentMocks.typeCrossDistributor,
         }),
         this.generateType({ value: PropertiesTableComponentMocks.typeCross }),
       ],
-      Diameter1Description: [
+      diameter1Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
         this.generateDiameterWithSortingValue({ value: 18 }),
       ],
-      Diameter2Description: [
+      diameter2Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
         this.generateDiameterWithSortingValue({ value: 18 }),
       ],
-      Diameter3Description: [
+      diameter3Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
         this.generateDiameterWithSortingValue({ value: 18 }),
         this.generateDiameterWithSortingValue({ value: 8 }),
       ],
-      Diameter4Description: [
+      diameter4Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
         this.generateDiameterWithSortingValue({ value: 18 }),
       ],
@@ -347,26 +347,26 @@ export class PropertiesTableComponentMocks {
 
   static get expectedSelectablePropertiesForFiltering() {
     return {
-      Type: [
+      type: [
         this.generateType({
           value: PropertiesTableComponentMocks.typeCrossDistributor,
         }),
         this.generateType({ value: PropertiesTableComponentMocks.typeCross }),
       ],
-      Diameter1Description: [
+      diameter1Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
         this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
       ],
-      Diameter2Description: [
+      diameter2Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
         this.generateDiameterWithSortingValue({ value: 18 }),
       ],
-      Diameter3Description: [
+      diameter3Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
         this.generateDiameterWithSortingValue({ value: 18 }),
         this.generateDiameterWithSortingValue({ value: 8 }),
       ],
-      Diameter4Description: [
+      diameter4Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
         this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
       ],
@@ -375,26 +375,26 @@ export class PropertiesTableComponentMocks {
 
   static get expectedSelectablePropertiesWithDisableElement() {
     return {
-      Type: [
+      type: [
         this.generateType({
           value: PropertiesTableComponentMocks.typeCrossDistributor,
         }),
         this.generateType({ value: PropertiesTableComponentMocks.typeCross }),
       ],
-      Diameter1Description: [
+      diameter1Description: [
         this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
         this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
       ],
-      Diameter2Description: [
+      diameter2Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
         this.generateDiameterWithSortingValue({ value: 18 }),
       ],
-      Diameter3Description: [
+      diameter3Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
         this.generateDiameterWithSortingValue({ value: 18 }),
         this.generateDiameterWithSortingValue({ value: 8 }),
       ],
-      Diameter4Description: [
+      diameter4Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
         this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
       ],
@@ -402,12 +402,12 @@ export class PropertiesTableComponentMocks {
   }
 
   static get selectedColumns() {
-    return ['Type', 'Diameter2Description', 'Diameter3Description'];
+    return ['type', 'diameter2Description', 'diameter3Description'];
   }
 
   static get selectablePropsForFilterColumns() {
     return {
-      Type: [
+      type: [
         this.generateType({
           value: PropertiesTableComponentMocks.typeCrossDistributor,
         }),
@@ -416,20 +416,20 @@ export class PropertiesTableComponentMocks {
           disabled: true,
         }),
       ],
-      Diameter1Description: [
+      diameter1Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
         this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
       ],
-      Diameter2Description: [
+      diameter2Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
         this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
       ],
-      Diameter3Description: [
+      diameter3Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
         this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
         this.generateDiameterWithSortingValue({ value: 8 }),
       ],
-      Diameter4Description: [
+      diameter4Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
         this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
       ],
@@ -438,7 +438,7 @@ export class PropertiesTableComponentMocks {
 
   static get selectablePropsForFilterColumns2() {
     return {
-      Type: [
+      type: [
         this.generateType({
           value: PropertiesTableComponentMocks.typeCrossDistributor,
         }),
@@ -447,20 +447,20 @@ export class PropertiesTableComponentMocks {
           disabled: true,
         }),
       ],
-      Diameter1Description: [
+      diameter1Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
         this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
       ],
-      Diameter2Description: [
+      diameter2Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
         this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
       ],
-      Diameter3Description: [
+      diameter3Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
         this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
         this.generateDiameterWithSortingValue({ value: 8, disabled: true }),
       ],
-      Diameter4Description: [
+      diameter4Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
         this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
       ],
@@ -476,11 +476,11 @@ export class PropertiesTableComponentMocks {
             provider: 'stabi',
             data: {
               templateAttributes: {
-                Type: this.typeCrossDistributor,
-                Diameter1Description: '15',
-                Diameter2Description: '15',
-                Diameter3Description: '15',
-                Diameter4Description: '15',
+                type: this.typeCrossDistributor,
+                diameter1Description: '15',
+                diameter2Description: '15',
+                diameter3Description: '15',
+                diameter4Description: '15',
               },
             },
           },
@@ -493,11 +493,11 @@ export class PropertiesTableComponentMocks {
             provider: 'stabi',
             data: {
               templateAttributes: {
-                Type: this.typeCross,
-                Diameter1Description: '18',
-                Diameter2Description: '18',
-                Diameter3Description: '18',
-                Diameter4Description: '18',
+                type: this.typeCross,
+                diameter1Description: '18',
+                diameter2Description: '18',
+                diameter3Description: '18',
+                diameter4Description: '18',
               },
             },
           },
@@ -510,11 +510,11 @@ export class PropertiesTableComponentMocks {
             provider: 'stabi',
             data: {
               templateAttributes: {
-                Type: this.typeCrossDistributor,
-                Diameter1Description: '15',
-                Diameter2Description: '15',
-                Diameter3Description: '8',
-                Diameter4Description: '15',
+                type: this.typeCrossDistributor,
+                diameter1Description: '15',
+                diameter2Description: '15',
+                diameter3Description: '8',
+                diameter4Description: '15',
               },
             },
           },
@@ -532,10 +532,10 @@ export class PropertiesTableComponentMocks {
             provider: 'stabi',
             data: {
               templateAttributes: {
-                Type: this.typeCrossDistributor,
-                Diameter2Description: '15',
-                Diameter3Description: '15',
-                Diameter4Description: '15',
+                type: this.typeCrossDistributor,
+                diameter2Description: '15',
+                diameter3Description: '15',
+                diameter4Description: '15',
               },
             },
           },
@@ -548,10 +548,10 @@ export class PropertiesTableComponentMocks {
             provider: 'stabi',
             data: {
               templateAttributes: {
-                Type: this.typeCross,
-                Diameter2Description: '18',
-                Diameter3Description: '18',
-                Diameter4Description: '18',
+                type: this.typeCross,
+                diameter2Description: '18',
+                diameter3Description: '18',
+                diameter4Description: '18',
               },
             },
           },
@@ -564,10 +564,10 @@ export class PropertiesTableComponentMocks {
             provider: 'stabi',
             data: {
               templateAttributes: {
-                Type: this.typeCrossDistributor,
-                Diameter2Description: '15',
-                Diameter3Description: '8',
-                Diameter4Description: '15',
+                type: this.typeCrossDistributor,
+                diameter2Description: '15',
+                diameter3Description: '8',
+                diameter4Description: '15',
               },
             },
           },
@@ -585,11 +585,11 @@ export class PropertiesTableComponentMocks {
             provider: 'stabi',
             data: {
               templateAttributes: {
-                Type: this.typeCrossDistributor,
-                Diameter1Description: '15',
-                Diameter2Description: '15',
-                Diameter3Description: '15',
-                Diameter4Description: '15',
+                type: this.typeCrossDistributor,
+                diameter1Description: '15',
+                diameter2Description: '15',
+                diameter3Description: '15',
+                diameter4Description: '15',
               },
             },
           },
@@ -602,11 +602,11 @@ export class PropertiesTableComponentMocks {
             provider: 'stabi',
             data: {
               templateAttributes: {
-                Type: this.typeCross,
-                Diameter1Description: '18',
-                Diameter3Description: '18',
-                Diameter2Description: '15',
-                Diameter4Description: '18',
+                type: this.typeCross,
+                diameter1Description: '18',
+                diameter3Description: '18',
+                diameter2Description: '15',
+                diameter4Description: '18',
               },
             },
           },
@@ -619,10 +619,10 @@ export class PropertiesTableComponentMocks {
             provider: 'stabi',
             data: {
               templateAttributes: {
-                Type: this.typeCrossDistributor,
-                Diameter1Description: '15',
-                Diameter3Description: '8',
-                Diameter4Description: '15',
+                type: this.typeCrossDistributor,
+                diameter1Description: '15',
+                diameter3Description: '8',
+                diameter4Description: '15',
               },
             },
           },
@@ -677,7 +677,7 @@ export class PropertiesTableComponentMocks {
   ];
 
   static readonly valueForSelectableProp = {
-    Type: [
+    type: [
       {
         disabled: false,
         displayValue: PropertiesTableComponentMocks.valueBrassCoupling,
@@ -691,6 +691,7 @@ export class PropertiesTableComponentMocks {
 
   /**
    * Gets event for preselection
+   * 
    * @param items test items
    * @param datasource test datasource
    * @returns event
@@ -698,27 +699,17 @@ export class PropertiesTableComponentMocks {
   static getEventForPreselection(items, datasource) {
     return {
       component: {
-        option(prop: string) {
-          if (prop === 'items') {
-            return items;
-          }
-          return datasource;
-        },
-        scrollTo(index: number) {
-          return;
-        },
-        selectItem(index: number) {
-          return;
-        },
-        scrollToItem(index: number) {
-          return;
-        },
+        option: (prop:string) => (prop === 'items') ? items : datasource,
+        scrollTo: (index: number) => {},
+        selectItem: (index: number) => {},
+        scrollToItem : (index: number) => {},
       },
     };
   }
 
   /**
    * Generates type
+   * 
    * @param value string
    * @param [disabled] = false
    * @param [softSelected] = false
@@ -746,6 +737,7 @@ export class PropertiesTableComponentMocks {
 
   /**
    * Generates diameter with sorting value
+   * 
    * @param value number
    * @param [disabled] = false
    * @param [softSelected] = false
@@ -772,6 +764,7 @@ export class PropertiesTableComponentMocks {
 
   /**
    * Generates diameter with sorting value
+   * 
    * @param value string
    * @param [disabled] = false
    * @param [softSelected] = false
@@ -800,6 +793,7 @@ export class PropertiesTableComponentMocks {
 
   /**
    * Generates diameter with sorting value
+   * 
    * @param value number
    * @param [disabled] = false
    * @param [softSelected] = false
