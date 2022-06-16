@@ -101,7 +101,7 @@ describe('Estimate Line Item Summary Service', () => {
 
     it('should be configured to load summary view of estimate line items for the specified estimate', () => {
       const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
-      config.estimateLineItemURIV2 = 'http://estimate-line-item';
+      config.estimateLineItemURI = 'http://estimate-line-item';
 
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
 
@@ -367,7 +367,7 @@ describe('Estimate Line Item Summary Service', () => {
       const rollUpKeys = ['itemId', 'sizeString'];
 
       const configStub: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
-      configStub.estimateLineItemURIV2=  'http://estimate-line-item';
+      configStub.estimateLineItemURI=  'http://estimate-line-item';
 
       const subject = TestBed.inject(EstimateLineItemSummaryService);
       subject.getSummary(estimateId).subscribe();
