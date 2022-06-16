@@ -12,7 +12,7 @@ const getError = createSelector(getDrawingsState, (state: DrawingsState) => stat
 const getActiveSort = createSelector( getDrawingsState, (state) => state.activeSort);
 
 const getAllDrawings = createSelector(getDrawingsState, getActiveSort, (state: DrawingsState, activeSort) => {
-  return state.drawingsList.sort((a, b) => {
+  return [...state.drawingsList].sort((a, b) => {
     if (a[activeSort.sortBy] === b[activeSort.sortBy]) {
       return activeSort.sortOrder === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name)
     }

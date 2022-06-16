@@ -48,7 +48,16 @@ import {
   SwapDrawingsError,
   SwapDrawingsSuccess,
   SwapDrawings,
-  GetDrawingsWithAnnotations, DownloadDrawings, DownloadDrawingsSuccess, DownloadDrawingsError, SaveLegend, NextDrawing, PreviousDrawing, SelectPreviouslySelectedDrawing, SelectNextSelectedDrawing, SortDrawings,
+  GetDrawingsWithAnnotations,
+  DownloadDrawings,
+  DownloadDrawingsSuccess,
+  DownloadDrawingsError,
+  SaveLegend,
+  SortDrawings,
+  PreviousDrawingSuccess,
+  NextDrawingSuccess,
+  SelectPreviouslySelectedDrawing,
+  SelectNextSelectedDrawing,
 } from './drawings.actions';
 import { drawingsReducer, DrawingsState, getDigitalDrawingIdOrDefault, initialState } from './drawings.reducer';
 
@@ -175,11 +184,11 @@ describe('Drawings Reducer', () => {
         drawings[1].imagePath = "drawing-2.svg";
         const action = new DrawingsLoaded(drawings);
         const result: DrawingsState = drawingsReducer(initialState, action);
-  
+
         expect(result.drawingsList.length).toBe(2);
         expect(result.loaded).toBe(true);
       });
-  
+
       it('should filter drawings that are already added from conversion list', () => {
         const drawings = [createDrawings('drawing-1'), createDrawings('drawing-2')];
         drawings[0].imagePath = "drawing-1.svg";
@@ -187,15 +196,15 @@ describe('Drawings Reducer', () => {
         initialState.convertingList =  [
           <Drawing>{ id: 'drawing-1', name: 'drawing-name', estimateId: 'estimate-id', isConverting: false },
         ]
-  
+
         const action = new DrawingsLoaded(drawings);
         const result: DrawingsState = drawingsReducer(initialState, action);
-  
+
         expect(result.drawingsList.length).toBe(2);
         expect(result.convertingList.length).toEqual(0);
         expect(result.loaded).toBe(true);
       });
-  
+
       it('should filter previous selected ids and next selected ids that are already from the drawings list', () => {
         const drawings = [createDrawings('drawing-1'), createDrawings('drawing-2'), createDrawings('drawing-3')];
         drawings[0].imagePath = "drawing-1.svg";
@@ -205,16 +214,16 @@ describe('Drawings Reducer', () => {
         const nextSelectedIds = ['drawing-3', 'drawing-4', 'drawing-5'];
         const previousSelectedIds = ['drawing-3', 'drawing-4', 'drawing-5'];
         const state = { selectedId: "drawing-1", convertingList, drawingsList:drawings, nextSelectedIds, previousSelectedIds } as DrawingsState;
-    
+
         const action = new DrawingsLoaded(drawings);
         const result: DrawingsState = drawingsReducer(state, action);
-  
+
         expect(result.nextSelectedIds).toEqual(['drawing-3']);
         expect(result.nextSelectedIds).not.toEqual(state.nextSelectedIds);
         expect(result.previousSelectedIds).toEqual(['drawing-3']);
         expect(result.previousSelectedIds).not.toEqual(state.previousSelectedIds);
       });
-  
+
       it('should add current id to the previous selected ids if the current selected id and id to select are not equal', () => {
         const drawings = [createDrawings('drawing-1'), createDrawings('drawing-2'), createDrawings('drawing-3')];
         drawings[0].imagePath = "drawing-1.svg";
@@ -224,10 +233,10 @@ describe('Drawings Reducer', () => {
         const nextSelectedIds = ['drawing-3', 'drawing-4', 'drawing-5'];
         const previousSelectedIds = ['drawing-3', 'drawing-4', 'drawing-5'];
         const state = { selectedId: "drawing-2", convertingList, drawingsList:drawings, nextSelectedIds, previousSelectedIds } as DrawingsState;
-    
+
         const action = new DrawingsLoaded(drawings);
         const result: DrawingsState = drawingsReducer(state, action);
-  
+
         expect(result.selectedId).toEqual('drawing-1');
         expect(result.nextSelectedIds).toEqual([]);
         expect(result.nextSelectedIds).not.toEqual(state.nextSelectedIds);
@@ -261,7 +270,7 @@ describe('Drawings Reducer', () => {
       const nextSelectedIds = ['drawing-1', 'drawing-2', 'drawing-3'];
       const previousSelectedIds = ['drawing-1', 'drawing-2', 'drawing-3'];
       const state: DrawingsState = <DrawingsState>{ drawingsList: drawings, nextSelectedIds, previousSelectedIds };
-      
+
       const action = new DeleteDrawingSuccess('drawing-2');
       const result: DrawingsState = drawingsReducer(state, action);
 
@@ -277,10 +286,10 @@ describe('Drawings Reducer', () => {
       const nextSelectedIds = ['drawing-1', 'drawing-2', 'drawing-3'];
       const previousSelectedIds = ['drawing-1', 'drawing-2', 'drawing-3'];
       const state: DrawingsState = <DrawingsState>{ drawingsList: drawings,nextSelectedIds, previousSelectedIds };
-      
+
       const action = new DeleteDrawingsSuccess(['drawing-2']);
       const result: DrawingsState = drawingsReducer(state, action);
-      
+
       expect(result.drawingsList.filter((d) => d.id === 'drawing-2')).toEqual([]);
       expect(result.nextSelectedIds.filter((d) => d === 'drawing-2')).toEqual([]);
       expect(result.nextSelectedIds).not.toEqual(state.nextSelectedIds);
@@ -288,78 +297,50 @@ describe('Drawings Reducer', () => {
       expect(result.previousSelectedIds).not.toEqual(state.previousSelectedIds);
     });
 
-    describe('NextDrawing', () => {
-      it('should set the next drawing from the drawing list as current drawing', () => {
+    it('NextDrawingSuccess - should set the next drawing as the selected drawing', () => {
         const drawingsList = [
           { id: 'drawing-1', order: 1 },
           { id: 'drawing-2', order: 2 },
           { id: 'drawing-3', order: 3 },
         ] as Drawing[];
         const state = { selectedId: "drawing-1", drawingsList, nextSelectedIds: [], previousSelectedIds: [] } as DrawingsState;
-  
-        const result = drawingsReducer(state, new NextDrawing());
-  
+
+      const result = drawingsReducer(state, new NextDrawingSuccess('drawing-2'));
+
         expect(result.selectedId).toEqual("drawing-2");
       });
-      
-      it('should set the first drawing from the drawing list as current drawing when it reaches the final drawing', () => {
-        const drawingsList = [
-          { id: 'drawing-1', order: 1 },
-          { id: 'drawing-2', order: 2 },
-          { id: 'drawing-3', order: 3 },
-        ] as Drawing[];
-        const state = {selectedId:"drawing-3", drawingsList, nextSelectedIds: [], previousSelectedIds: [] } as DrawingsState;
-  
-        const result = drawingsReducer(state, new NextDrawing());
-  
-        expect(result.selectedId).toEqual("drawing-1");
-      });
-      
-      it('should clear the nextSelectedIds and add previous drawingId to previousSelectedIds', () => {
-        const drawingsList = [
-          { id: 'drawing-1', order: 1 },
-          { id: 'drawing-2', order: 2 },
-          { id: 'drawing-3', order: 3 },
-        ] as Drawing[];
-        const state = { selectedId: 'drawing-1', drawingsList, nextSelectedIds: ['drawing-2', 'drawing-3'], previousSelectedIds: [] } as DrawingsState;
-        
-        const result = drawingsReducer(<any>state, new NextDrawing());
-        
-        expect(result.nextSelectedIds).toEqual([]);
-        expect(result.nextSelectedIds).not.toEqual(state.nextSelectedIds);
-        expect(result.previousSelectedIds).toEqual(['drawing-1']);
-        expect(result.previousSelectedIds).not.toEqual(state.previousSelectedIds);
-        expect(result.selectedId).toEqual("drawing-2");
-      });
+
+    it('NextDrawingSuccess - should clear the nextSelectedIds and add previous drawingId to previousSelectedIds', () => {
+      const drawingsList = [
+        { id: 'drawing-1', order: 1 },
+        { id: 'drawing-2', order: 2 },
+        { id: 'drawing-3', order: 3 },
+      ] as Drawing[];
+      const state = { selectedId: 'drawing-1', drawingsList, nextSelectedIds: ['drawing-2', 'drawing-3'], previousSelectedIds: [] } as DrawingsState;
+
+      const result = drawingsReducer(<any>state, new NextDrawingSuccess('drawing-2'));
+
+      expect(result.nextSelectedIds).toEqual([]);
+      expect(result.nextSelectedIds).not.toEqual(state.nextSelectedIds);
+      expect(result.previousSelectedIds).toEqual(['drawing-1']);
+      expect(result.previousSelectedIds).not.toEqual(state.previousSelectedIds);
+      expect(result.selectedId).toEqual("drawing-2");
     });
 
-    describe('PreviousDrawing', () => {
-      it('should set the previous drawing from the drawing list as current drawing', () => {
+    it('PreviousDrawingSuccess - should set the previous drawing as the selected drawing', () => {
         const drawingsList = [
           { id: 'drawing-1', order: 1 },
           { id: 'drawing-2', order: 2 },
           { id: 'drawing-3', order: 3 },
         ] as Drawing[];
         const state = { selectedId: "drawing-2", drawingsList, nextSelectedIds: [], previousSelectedIds: [] } as DrawingsState;
-  
-        const result = drawingsReducer(state, new PreviousDrawing());
-  
+
+      const result = drawingsReducer(state, new PreviousDrawingSuccess('drawing-1'));
+
         expect(result.selectedId).toEqual("drawing-1");
       });
-  
-      it('should set the last drawing from the drawing list as current drawing when it reaches the first drawing', () => {
-        const drawingsList = [
-          { id: 'drawing-1', order: 1 },
-          { id: 'drawing-2', order: 2 },
-          { id: 'drawing-3', order: 3 },
-        ] as Drawing[];
-        const state = { selectedId: "drawing-1", drawingsList, nextSelectedIds: [], previousSelectedIds: [] } as DrawingsState;
-  
-        const result = drawingsReducer(state, new PreviousDrawing());
-  
-        expect(result.selectedId).toEqual("drawing-3");
-      });
-  
+
+
       it('should clear the nextSelectedIds and add previous drawingId to previousSelectedIds', () => {
         const drawingsList = [
           { id: 'drawing-1', order: 1 },
@@ -367,33 +348,33 @@ describe('Drawings Reducer', () => {
           { id: 'drawing-3', order: 3 },
         ] as Drawing[];
         const state = { selectedId: 'drawing-1', drawingsList, nextSelectedIds: ['drawing-2', 'drawing-3'], previousSelectedIds: [] } as DrawingsState;
-        
-        const result = drawingsReducer(<any>state, new PreviousDrawing());
-        
+
+        const result = drawingsReducer(<any>state, new PreviousDrawingSuccess('drawing-2'));
+
         expect(result.nextSelectedIds).toEqual([]);
         expect(result.nextSelectedIds).not.toEqual(state.nextSelectedIds);
         expect(result.previousSelectedIds).toEqual(['drawing-1']);
         expect(result.previousSelectedIds).not.toEqual(state.previousSelectedIds);
-        expect(result.selectedId).toEqual("drawing-3");
+        expect(result.selectedId).toEqual("drawing-2");
       });
-    });
+
 
     describe('SelectPreviouslySelectedDrawing', () => {
       it('should add current drawingId to nextSelectedIds and remove it from previousSelectedIds', () => {
         const state = { selectedId: 'drawing-4', nextSelectedIds: [], previousSelectedIds: ['drawing-1', 'drawing-2', 'drawing-3'] } as DrawingsState;
-        
+
         const result = drawingsReducer(<any>state, new SelectPreviouslySelectedDrawing());
-        
+
         expect(result.nextSelectedIds).toEqual(['drawing-4']);
         expect(result.previousSelectedIds).toEqual(['drawing-1', 'drawing-2']);
         expect(result.selectedId).toEqual("drawing-3");
       });
-  
+
       it('should return current drawingId if previousSelectedIds is empty', () => {
         const state = { selectedId: 'drawing-1', nextSelectedIds: [], previousSelectedIds: [] } as DrawingsState;
-        
+
         const result = drawingsReducer(<any>state, new SelectPreviouslySelectedDrawing());
-        
+
         expect(result.selectedId).toEqual("drawing-1");
       });
     });
@@ -401,19 +382,19 @@ describe('Drawings Reducer', () => {
     describe('SelectNextSelectedDrawing', () => {
       it('should add current drawingId to previousSelectedIds and remove it from nextSelectedIds', () => {
         const state = { selectedId: 'drawing-4', nextSelectedIds: ['drawing-1', 'drawing-2', 'drawing-3'], previousSelectedIds: [] } as DrawingsState;
-        
+
         const result = drawingsReducer(<any>state, new SelectNextSelectedDrawing());
-        
+
         expect(result.nextSelectedIds).toEqual(['drawing-1', 'drawing-2']);
         expect(result.previousSelectedIds).toEqual(['drawing-4']);
         expect(result.selectedId).toEqual("drawing-3");
       });
-  
+
       it('should return current drawingId if nextSelectedIds is empty', () => {
         const state = { selectedId: 'drawing-1', nextSelectedIds: [], previousSelectedIds: [] } as DrawingsState;
-        
+
         const result = drawingsReducer(<any>state, new SelectNextSelectedDrawing());
-        
+
         expect(result.selectedId).toEqual("drawing-1");
       });
     });

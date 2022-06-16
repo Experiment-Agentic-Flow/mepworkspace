@@ -2,7 +2,6 @@ import { Scale, UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
 import { Drawing, Legend, Page, TransformMatrix, UploadRequest, UploadRequestResponse } from '@hcworkspace/shared/drawings/model';
 import { Action } from '@ngrx/store';
 
-
 export enum DrawingsActionTypes {
   // This action is dispatched by ngrx on boostrap
   EffectsInit = '@ngrx/effects/init',
@@ -32,13 +31,12 @@ export enum DrawingsActionTypes {
   DeleteDrawingsSuccess = '[Drawings] Delete Drawings Success',
 
   NextDrawing = '[Drawings] Display Next Drawing',
-
+  NextDrawingSuccess = '[Drawings] Display Next Drawing Success',
   PreviousDrawing = '[Drawings] Display Previous Drawing',
-
+  PreviousDrawingSuccess = '[Drawings] Display Previous Drawing Success',
   SelectPreviouslySelectedDrawing = '[Drawings] Select Previously Selected Drawing',
+  SelectNextSelectedDrawing = '[Drawings] Select Next Selected Drawing',
 
-  SelectNextSelectedDrawing  = '[Drawings] Select Next Selected Drawing',
-  
   UpdateCustomerForDrawingsOfEstimate = '[Drawings] Update Customer for Drawings of Estimate',
   UpdateCustomerForDrawingsOfEstimateSuccess = '[Drawings] Update Customer for Drawings of Estimate Success',
   UpdateCustomerForDrawingsOfEstimateError = '[Drawings] Update Customer for Drawings of Estimate Error',
@@ -238,6 +236,11 @@ export class NextDrawing implements Action {
   constructor() { }
 }
 
+export class NextDrawingSuccess implements Action {
+  readonly type = DrawingsActionTypes.NextDrawingSuccess;
+  constructor(public drawingId: string) { }
+}
+
 export class PreviousDrawing implements Action {
   readonly type = DrawingsActionTypes.PreviousDrawing;
 }
@@ -249,6 +252,11 @@ export class SelectPreviouslySelectedDrawing implements Action {
 export class SelectNextSelectedDrawing implements Action {
   readonly type = DrawingsActionTypes.SelectNextSelectedDrawing ;
   constructor() { }
+}
+
+export class PreviousDrawingSuccess implements Action {
+  readonly type = DrawingsActionTypes.PreviousDrawingSuccess;
+  constructor(public drawingId: string) { }
 }
 
 export class UpdateCustomerForDrawingsOfEstimate implements Action {
@@ -540,8 +548,8 @@ export type DrawingsAction =
   | SelectDrawing | ClearSelectedDrawing | ClearDrawings
   | DeleteDrawing | DeleteDrawingSuccess
   | DeleteDrawings | DeleteDrawingsSuccess | DeleteDrawingsError
-  | NextDrawing
-  | PreviousDrawing
+  | NextDrawing | NextDrawingSuccess
+  | PreviousDrawing | PreviousDrawingSuccess
   | SelectPreviouslySelectedDrawing
   | SelectNextSelectedDrawing
   | SwapDrawings | SwapDrawingsSuccess | SwapDrawingsError
@@ -583,11 +591,10 @@ export const fromDrawingsActions = {
   DeleteDrawingSuccess,
 
   NextDrawing,
-  
+  NextDrawingSuccess,
   PreviousDrawing,
-  
+  PreviousDrawingSuccess,
   SelectPreviouslySelectedDrawing,
-
   SelectNextSelectedDrawing,
 
   EditDrawingName,

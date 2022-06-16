@@ -247,28 +247,10 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-    case DrawingsActionTypes.NextDrawing: {
-      const drawingList = state.drawingsList;
+    case DrawingsActionTypes.NextDrawingSuccess:
+    case DrawingsActionTypes.PreviousDrawingSuccess:{
       const currentDrawingId = state.selectedId;
-      const idToSelect =  getNextDrawingId(drawingList, currentDrawingId)
-      const { previousSelectedIds, nextSelectedIds } = getUpdatedSelectedIds(
-        currentDrawingId,
-        idToSelect,
-        state.previousSelectedIds,
-        state.nextSelectedIds
-      );
-      state = {
-        ...state,
-        selectedId: idToSelect,
-        previousSelectedIds,
-        nextSelectedIds,
-      };
-      break;
-    }
-    case DrawingsActionTypes.PreviousDrawing: {
-      const drawingList = state.drawingsList;
-      const currentDrawingId = state.selectedId;
-      const idToSelect =  getPreviousDrawingId(drawingList, currentDrawingId)
+      const idToSelect =  action.drawingId;
       const { previousSelectedIds, nextSelectedIds } = getUpdatedSelectedIds(
         currentDrawingId,
         idToSelect,
@@ -287,7 +269,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       if (state.previousSelectedIds.length === 0) {
         break;
       }
-      
+
       const nextSelectedIds = [...state.nextSelectedIds, state.selectedId];
       const previousSelectedIds = [...state.previousSelectedIds];
       const selectedId = previousSelectedIds.pop();
@@ -635,7 +617,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         },
       }
     }
-    
+
   }
   return state;
 }
@@ -650,16 +632,6 @@ function sortPagesByPageNumber(pages: Page[]) {
 
 function getTotalTimeSeconds(uploaded: Date, finished: Date) {
   return (finished.getTime() - uploaded.getTime()) / 1000;
-}
-
-function getNextDrawingId(drawingList: Drawing[], currentDrawingId: string) {
-  const drawingIndex = drawingList.findIndex((drawing) => drawing.id === currentDrawingId);
-  return (drawingIndex == drawingList.length - 1) ? drawingList[0].id : drawingList[drawingIndex + 1].id;
-}
-
-function getPreviousDrawingId(drawingList: Drawing[], currentDrawingId: string) {
-  const drawingIndex = drawingList.findIndex((drawing) => drawing.id === currentDrawingId);
-  return (drawingIndex == 0) ? drawingList[drawingList.length - 1].id : drawingList[drawingIndex - 1].id;
 }
 
 function getUpdatedSelectedIds(currentSelectedId: string, idToSelect: string,  previousSelectedIds: string[], nextSelectedIds: string[]) {
