@@ -14,7 +14,7 @@ export const environment: IEnvironment = {
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   consumerKey: '1aab3b24-be8b-4239-b600-6695993e1d64',
-  contentProcurementManagerURI: 'https://stg-services.trimbleplatform.ninja/contentprocurementmanager/bom',
+  contentProcurementManagerURI: 'https://stg-services.trimbleplatform.ninja/contentprocurementmanager',
   contentPricingSignalrURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub',
   distributorManagementURI: 'http://stg-topaz.mepdevelopment.net/distributors',
   distributorPricingURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
