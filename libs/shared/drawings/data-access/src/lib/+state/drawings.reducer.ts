@@ -634,6 +634,9 @@ function getTotalTimeSeconds(uploaded: Date, finished: Date) {
   return (finished.getTime() - uploaded.getTime()) / 1000;
 }
 
+/*This function is used to maintain the stacks for historical previous and next drawings
+that the user can go through using the keyboard shortcuts <-Left and Right-> keys
+*/
 function getUpdatedSelectedIds(currentSelectedId: string, idToSelect: string,  previousSelectedIds: string[], nextSelectedIds: string[]) {
   if (currentSelectedId === idToSelect || !idToSelect) {
     return { previousSelectedIds, nextSelectedIds };
