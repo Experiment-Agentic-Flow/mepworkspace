@@ -79,7 +79,7 @@ export const environment: IEnvironment = {
     selectionOutline: false,
     pinnedViews: false,
     linkedViews: false,
-    craftTableAssemblyTakeoff: false
+    craftTableAssemblyTakeoff: false,
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -109,7 +109,7 @@ export const environment: IEnvironment = {
     drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
     drawingCompareManualURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-manual/v1.0',
     drawingCompareFeatureCount: 5000,
-    drawingCompareFeaturePercent: 40
+    drawingCompareFeaturePercent: 40,
   },
   drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
   drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
@@ -131,6 +131,7 @@ export const environment: IEnvironment = {
   luckinsURI: 'https://dev-services.trimbleplatform.ninja/luckinsservice',
   luckinsURIv2: 'https://dev-services.trimbleplatform.ninja/luckinsservice/v2',
   mcaaWebLemURI: 'https://dev-services.trimbleplatform.ninja/mcaaweblems',
+  nodesolverURI: 'https://dev-nodesolverws.mepdevelopment.com/',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   picklistURI: 'https://dev-services.trimbleplatform.ninja/estimates/picklist',
   pricingUpdateURI: 'https://dev-services.trimbleplatform.ninja/priceupdates',

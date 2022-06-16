@@ -243,6 +243,9 @@ export const environment: IEnvironment = {
   get mcaaWebLemURI() {
     return 'https://dev-services.trimbleplatform.ninja/mcaaweblems';
   },
+  get nodesolverURI() {
+    return 'https://dev-nodesolverws.mepdevelopment.com';
+  },
   get organizerURI() {
     return 'https://org-api.us-east-1.stage.connect.trimble.com/v1/';
   },
