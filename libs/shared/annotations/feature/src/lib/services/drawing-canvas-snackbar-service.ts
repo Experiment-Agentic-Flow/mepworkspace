@@ -10,6 +10,8 @@ export class DrawingCanvasSnackbarService {
   constructor(private translocoService: TranslocoService) { }
 
   linkedViewNextConfig: SnackbarConfig = null;
+  annotationMergeConfig: SnackbarConfig = null;
+  annotationSplitConfig: SnackbarConfig = null;
 
   toggleLinkedViewNext(isShown) {
     if (isShown) {
@@ -25,6 +27,36 @@ export class DrawingCanvasSnackbarService {
       this.linkedViewNextConfig = null;
     }
   }
+
+  toggleAnnotationMerge(isShown) {
+    if (isShown) {
+      this.annotationMergeConfig = {
+        id: SnackbarNames.AnnotationMerge,
+        content: this.translocoService.translate(''),
+        type: 'snack-info',
+        okBtnText: this.translocoService.translate(''),
+        cancelBtnText: this.translocoService.translate('')
+      };
+    }
+    else {
+      this.annotationMergeConfig = null;
+    }
+  };
+
+  toggleAnnotationSplit(isShown) {
+    if (isShown) {
+      this.annotationSplitConfig = {
+        id: SnackbarNames.AnnotationSplit,
+        content: this.translocoService.translate(''),
+        type: 'snack-info',
+        okBtnText: this.translocoService.translate(''),
+        cancelBtnText: this.translocoService.translate('')
+      };
+    }
+    else {
+      this.annotationSplitConfig = null;
+    }
+  };
 
   hideAllSnackbars() {
     this.toggleLinkedViewNext(false);
