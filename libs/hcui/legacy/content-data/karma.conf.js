@@ -15,7 +15,7 @@ module.exports = function (config) {
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../testreports/content-data/coverage'),
+      dir: join(__dirname, '../../../../testreports/hcui-legacy-content-data/coverage'),
       thresholds: {
         emitWarning: false,
         global: {

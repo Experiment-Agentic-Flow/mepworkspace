@@ -1,1 +1,1 @@
-export * from './lib/hcui-legacy-takeoff-model.moduleule';
+export * from './lib/hcui-legacy-takeoff-model.module';
