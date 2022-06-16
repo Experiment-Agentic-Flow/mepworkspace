@@ -23,31 +23,7 @@
       </div>
     </div>
   </div>
-  <div role="content-container" >
-    <!-- <div class="modus-content">
-      <div class="p-2">
-        <div class="content-header" aria-describedby="">
-          <div class="content-title">
-            <div class="body-text">{{ selectedItem?.shortSubject }}</div>
-            <div class="card-caption pt-1">
-              {{ selectedItem?.displaySentDate }}
-            </div>
-          </div>
-          <a
-            id="hideSelected"
-            type="button"
-            [class.invisible]="!showSelectedItem"
-            data-dismiss="modal"
-            aria-label="Close"
-            (click)="hideSelected()"
-          >
-            <em class="modus-icon material-icons">close</em>
-          </a>
-        </div>
-      </div>
-      <div class="content-body">
-        <iframe #iframe ng-onload="iframeLoaded()" scrolling="no" title="document"></iframe>
-      </div>
-    </div> -->
+  <div role="content-container">
+    <app-alerts-report [alert]="selectedItem" *ngIf="selectedItem"></app-alerts-report>
   </div>
 </div>

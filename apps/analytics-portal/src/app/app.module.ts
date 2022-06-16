@@ -88,6 +88,8 @@ import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/
 import { DataSharingWrapperComponent } from './data-sharing-wrapper/data-sharing-wrapper.component';
 import { AlertsComponent } from './alerts/alerts.component';
 import { SortAlerts } from 'apps/analytics-portal/src/app/pipes/sort-alerts.pipe';
+import { AlertsReportComponent } from './alerts/components/alerts-report/alerts-report.component';
+import { ConfirmDeleteComponent } from './alerts/components/alerts-report/confirm-delete/confirm-delete.component';
 
 @NgModule({
   declarations: [
@@ -130,7 +132,9 @@ import { SortAlerts } from 'apps/analytics-portal/src/app/pipes/sort-alerts.pipe
     ReportsDefaultComponent,
     ReportsTabbedComponent,
     DataSharingWrapperComponent,
-    AlertsComponent
+    AlertsComponent,
+    AlertsReportComponent,
+    ConfirmDeleteComponent
   ],
   imports: [
     AccordionModule.forRoot(),
