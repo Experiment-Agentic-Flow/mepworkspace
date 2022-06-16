@@ -9,7 +9,7 @@ import {
 import {
   ContentDataModule,
   StateService as ContentDataStateServiceInterface,
-} from '@hcworkspace/hcui-legacy-content-data';
+} from '@hcworkspace/hcui/legacy/content-data';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import {
   HcuiAttachmentsFeatureModule,
@@ -61,14 +61,14 @@ import {
   StateService as McaaFeatureStateServiceInterface,
 } from '@hcworkspace/hcui/mcaa/feature';
 import {
-  HcuiOldTakeoffDataAccessModule,
+  HcuiLegacyTakeoffDataAccessModule,
   StateService as TakeoffStateServiceInterface,
-} from '@hcworkspace/hcui-legacy-takeoff-data-access';
+} from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import {
   HcuiPicklistDataAccessModule,
   StateService as PicklistStateServiceInterface,
-} from '@hcworkspace/hcui/picklist/data-access';
-import { HcuiPicklistFeatureModule, PicklistNavigationService } from '@hcworkspace/hcui/picklist/feature';
+} from '@hcworkspace/hcui/legacy/picklist/data-access';
+import { HcuiPicklistFeatureModule, PicklistNavigationService } from '@hcworkspace/hcui/legacy/picklist/feature';
 import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-access';
 import {
   HcuiProjectsFeatureModule,
@@ -86,8 +86,8 @@ import {
 } from '@hcworkspace/hcui/wbs/data-access';
 import { SharedLegacyIpaddressModule } from '@hcworkspace/shared/legacy/ipaddress';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
-import { LuckinsModule, StateService as LuckinsStateServiceInterface } from '@hcworkspace/hcui-legacy-luckinsmodule';
-import { StateService as SharedAnnotationsUtilStateServiceInterface} from '@hcworkspace/shared/annotations/util';
+import { LuckinsModule, StateService as LuckinsStateServiceInterface } from '@hcworkspace/hcui/legacy/luckinsmodule';
+import { StateService as SharedAnnotationsUtilStateServiceInterface } from '@hcworkspace/shared/annotations/util';
 import {
   SharedAnnotationsDataAccessModule,
   StateService as SharedAnnonationsDataAccessStateServiceInterface,
@@ -172,7 +172,7 @@ import {
   SharedViewsDataAccessModule,
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/views/data-access';
-import { TakeoffModule } from '@hcworkspace/hcui-legacy-takeoff-feature';
+import { TakeoffModule } from '@hcworkspace/hcui/legacy/takeoff/feature';
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import {
   StateService as UtilsCommonStateServiceInterface,
@@ -436,7 +436,7 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
     NxModule.forRoot(),
     HcuiEstimatesFeatureModule.overrideTranslations({}),
     TakeoffModule,
-    HcuiOldTakeoffDataAccessModule.forRoot(takeoffConfig),
+    HcuiLegacyTakeoffDataAccessModule.forRoot(takeoffConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     HcuiItemManagerDataAccessModule.forRoot(itemManagerConfig),
     HcuiItemManagerFeatureModule,
