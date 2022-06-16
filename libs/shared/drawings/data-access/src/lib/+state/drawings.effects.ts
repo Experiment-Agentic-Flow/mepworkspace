@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import {DrawingsFacade, PreviousDrawingSuccess} from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
@@ -71,8 +71,11 @@ import {
   GetDrawingsWithAnnotationsSuccess,
   LoadDrawings,
   LoadDrawingScales,
-  LowPriorityRefreshDrawings, NextDrawing,
+  LowPriorityRefreshDrawings,
+  NextDrawing,
   NextDrawingSuccess,
+  PreviousDrawing,
+  PreviousDrawingSuccess,
   QueryUploadedDrawings,
   QueryUploadedDrawingsError,
   QueryUploadedDrawingsSuccess,
@@ -579,7 +582,7 @@ export class DrawingsEffects implements OnInitEffects {
   ));
 
   previousDrawing$ = createEffect(() => this.actions$.pipe(
-      ofType<NextDrawing>(DrawingsActionTypes.PreviousDrawing),
+      ofType<PreviousDrawing>(DrawingsActionTypes.PreviousDrawing),
       withLatestFrom(this.drawingFacade.allDrawings$, this.drawingFacade.selectedId$),
       switchMap(([_, drawings, selectedDrawingId]) => {
         const drawingIndex = drawings.findIndex((drawing) => drawing.id === selectedDrawingId);
