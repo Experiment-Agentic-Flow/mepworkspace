@@ -1,7 +1,7 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ItemDetailsComponent } from './item-details.component';
 import { DevExtremeModule } from 'devextreme-angular';
-import { BusyDirective } from '@hcworkspace/utils-common';
+import { BusyDirective } from '@hcworkspace/shared/legacy/utils-common';
 import { ContentDataService } from '../../services/content-data.service';
 import { of } from 'rxjs';
 

@@ -64,7 +64,7 @@ describe('transition', () => {
         const vil = new ViewInfoLoader(trans, settings);
         const el = new EstimateLoader(undefined);
         //let eis = new EstimateItemService(undefined, {takeoffURI: ""});
-        transition = new Transition(new ViewState(), el, undefined, undefined, undefined, trans, vil, undefined);
+        transition = new Transition(new ViewState(), el, undefined, undefined, undefined, trans, vil, undefined, undefined, undefined, undefined);
     });
 
     it('should be created', () => {
@@ -136,6 +136,17 @@ describe('transition', () => {
         const costType = new CostTypeDto();
         transition.setCostTypes([ costType]);
         transition.setupFieldInfos(estimate);
+
+        expect(transition.viewState.viewRecFieldInfos).toBeTruthy();
+    });
+
+    it('should load New Wbs Types', () => {
+        EstimateDataSource.buildMockEstimate(estimate);
+        transition.setEstimates(estimate, new MEPEstimateDto());
+
+        const wbsType = new WbsTypeDto();
+        wbsType.name = "test wbs";
+        transition.loadNewWbsTypes([wbsType]);
 
         expect(transition.viewState.viewRecFieldInfos).toBeTruthy();
     });

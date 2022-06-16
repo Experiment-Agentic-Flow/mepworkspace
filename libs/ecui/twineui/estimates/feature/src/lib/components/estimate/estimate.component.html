@@ -154,7 +154,7 @@
                   id="sidePanel"
                   class="drop-shadow-left"
                   width="400"
-                  [title]="isCreateWbsSidePanelViewMode ? tl('estimateWbs.createPanelTitle') : sidePanelTitle"
+                  [title]="sidePanelTitle"
                   style="top: 0px; right: 0;"
                   backgroundColor="#FFFFFF"
                   [isFocusedClosedButton]="selectedPanelToolbarName === 'estimateInfo' || selectedPanelToolbarName === 'estimateWbs' ? true : false"
@@ -174,15 +174,16 @@
                       *ngIf="!isCreateWbsSidePanelViewMode"
                       #estimateWbsTypesComponent
                       [estimate]="estimate"
-                      [mepEstimate]="mepEst"
-                      (createPanelView)="displayCreatePanelView($event)"
-                      (openWbsItems)="displayWbsItems($event)"
+                      [wbsHierarchies]="estimateHierarchies"
+                      [estimateDataAccess]="estimateDataAccess"
+                      (createPanelView)="displayCreateWbsPanelView($event)"
+                      (openWbsItems)="onEditWbsItems($event)"
                     ></twineworkspace-estimate-wbs>
                     <twineworkspace-wbs-create
                       *ngIf="isCreateWbsSidePanelViewMode"
                       #wbsCreate
                       [notVisible]="true"
-                      [isEstimateWbsType]="true"
+                      [noRouting]="true"
                       [wbsClientInfo]="wbsClientInfo"
                       (cancelClicked)="onWBSCancel()"
                       (createClicked)="onWBSCreate($event)"
@@ -247,14 +248,17 @@
                   <ng-container *ngSwitchCase="'alternate'">
                     <twineworkspace-alternate 
                        *ngIf="!isCreateWbsSidePanelViewMode" 
-                       [estimate]="estimate" 
-                       (updated)="updateEstimate($event)"
-                       (createPanelView)="displayCreatePanelView($event)">
+                       [wbsHierarchies]="wbsHierarchyAlternateCandidates" 
+                       [alternateWbsTypeIds]="alternateWbsTypeIds" 
+                       (alternateTypeIdsChanged)="alternateTypeIdsChanged($event)"
+                       (activationChanged)="onAlternateItemChecked($event)"
+                       (createPanelView)="displayCreateWbsPanelView($event)"
+                       (openWbsItems)="onEditWbsItems($event)">
                     </twineworkspace-alternate>
                     <twineworkspace-wbs-create
                       *ngIf="isCreateWbsSidePanelViewMode"
                       [notVisible]="true"
-                      [isEstimateWbsType]="true"
+                      [noRouting]="true"
                       [wbsClientInfo]="wbsClientInfo"
                       (cancelClicked)="onWBSCancel()"
                       (createClicked)="onWBSCreate($event)"
@@ -272,10 +276,12 @@
             ></panel-toolbar>
             </div>
         </div>
-        <div *ngIf="estimateWbsTypeId" class="col h-100" style="overflow-x: auto; overflow-y: hidden; position:absolute; height: 100%; width: 100%; top:0px; right:0px; bottom:0px; left:0px; background-color:white;">
+        <div *ngIf="estimateWbsTypeId" class="col h-100 wbs-popup">
           <twineworkspace-wbs
             [wbsId]="estimateWbsTypeId"
-            (close)="onCloseWbsItemsTable()"
+            [wbsCreateCaller]="wbsCreateCaller"
+            [estimateDataAccess]="estimateDataAccess"
+            (close)="onCloseWbsItemsTable($event)"
             >
             Loading WBS...
           </twineworkspace-wbs>
@@ -379,7 +385,6 @@
     [id]="'reprice'" 
     [repriceItemDisplayCategories]="repriceItemDisplayCategories" 
     [costLibraries]="costLibraries" 
-    [selectedFields]="selectedFields"
     (close)="hideRepriceDialog($event)" 
   >
   <!-- [estimateItems]="estimateItemsForRepricing" -->

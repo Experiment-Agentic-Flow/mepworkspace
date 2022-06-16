@@ -24,7 +24,7 @@ import { ErrorHandlerService, TeklamepSharedErrorModule } from '@hcworkspace/tek
 import { NavbarSelectorComponent } from './navbar-selector/navbar-selector.component';
 import { NavbarDetailsComponent } from './navbar-details/navbar-details.component';
 import { DxButtonModule } from 'devextreme-angular/ui/button';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { TeklamepSharedStateModule } from '@hcworkspace/teklamep/shared/state';
 import { TeklamepSharedFiltersModule } from '@hcworkspace/teklamep/shared/filters';
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
@@ -50,7 +50,7 @@ const routes: Routes = [
     StoreModule.forFeature('TreeView', reducerTreeView),
     StoreModule.forFeature('Entity', reducerEntity),
     EffectsModule.forFeature([ContentBrowserEffects]),
-    SharedUiModule,
+    SharedLegacyUiModule,
     TeklamepSharedEntityListModule,
     TeklamepSharedStateModule,
     TeklamepSharedFiltersModule,
