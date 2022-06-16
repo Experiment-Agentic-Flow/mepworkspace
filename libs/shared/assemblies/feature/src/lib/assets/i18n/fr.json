@@ -37,6 +37,17 @@
       "deleteButtonDisabledTooltip": "Sélectionner un dossier à supprimer",
       "successDelete": "Le dossier a été supprimé",
       "failureDelete": "Le dossier n'a pas été supprimé",
-      "permanentlyDeleteFolder": "Confirmez que vous voulez supprimer le dossier et l'intégralité de son contenu"
+      "permanentlyDeleteFolder": "Confirmez que vous voulez supprimer le dossier et l'intégralité de son contenu",
+      "addAssembliesFolder": "Ajouter un dossier"
+    },
+    "manageFolder": {
+      "createNewFolder": "Create New Folder",
+      "folderNameLabel": "Folder Name",
+      "folderNameRequired": "Folder name is required",
+      "create": "Create",
+      "cancel": "Cancel",
+      "addTopLevelFolder":"Add top level folder",
+      "folderNamePlaceholder": "Enter name",
+      "createNewFolderSuccess": "New folder was successfully created"
     }
 }

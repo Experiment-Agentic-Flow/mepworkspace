@@ -4,7 +4,9 @@ import { FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { Estimate } from '../../../data/Estimate';
 import { EstimateItem } from '../../../data/EstimateItem';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
-import { WbsItemLike, WbsTypeLike } from '../../../data/WbsLike';
+import { WbsItem } from '../../../data/WbsItem';
+import { WbsType } from '../../../data/WbsType';
+
 import {
     GetChooseBoxData,
     ChooseBoxData,
@@ -36,7 +38,7 @@ export class WbsChooser {
     
           //get the item's bottom level wbs assignment, which could be the fake, unassigned wbsitem
           const bottomWbsType = hier.last();
-          let bottomWbsItem = item.wbsItemsByCode[bottomWbsType.code] as WbsItemLike;
+          let bottomWbsItem = item.wbsItemsByCode[bottomWbsType.code];
           if (!bottomWbsItem) {
             bottomWbsItem = wbses.find((w) => w.isUnassignedWbsItem && w.wbsTypeId === bottomWbsType.id);
           }
@@ -57,7 +59,7 @@ export class WbsChooser {
             let wbsItem = bottomWbsItem;
     
             while (hierindex >= 0) {
-              let siblings: WbsItemLike[];
+              let siblings: WbsItem[];
     
               if (hierindex > 0 && wbsItem.id && !wbsItem.isUnassignedWbsItem) {
                 //filter list to siblings of the assigned wbs
@@ -169,12 +171,12 @@ export class WbsChooser {
           const wbses = this.estimate.wbsItems.getAll();
     
           //Get the selected wbs item
-          let wbs = data.data[choice.list][choice.index] as WbsItemLike;
+          let wbs = data.data[choice.list][choice.index];
     
           //Go up from selected wbs item and select its parents.
           let hierindex = choice.list;
           while (hierindex >= 0) {
-            let siblings: WbsItemLike[];
+            let siblings: WbsItem[];
     
             if (wbs.isUnassignedWbsItem || hierindex === 0) {
               siblings = wbses
@@ -222,7 +224,7 @@ export class WbsChooser {
             ++hierindex;
     
             while (hierindex < hier.length) {
-              let children: WbsItemLike[];
+              let children: WbsItem[];
     
               if (wbs.isUnassignedWbsItem) {
                 children = wbses
@@ -329,12 +331,12 @@ export class WbsChooser {
         // }
     };
 
-    wbsHasCompletePath(wbs: WbsItemLike, types: WbsTypeLike[]): boolean {
+    wbsHasCompletePath(wbs: WbsItem, types: WbsType[]): boolean {
         return this.findFirstCompletePath(wbs, types) !== undefined;
     }
     
-    findFirstCompletePath(wbsStart: WbsItemLike, types: WbsTypeLike[]): WbsItemLike[] {
-        const results: WbsItemLike[] = [];
+    findFirstCompletePath(wbsStart: WbsItem, types: WbsType[]): WbsItem[] {
+        const results: WbsItem[] = [];
     
         if (this.findFirstLower(wbsStart, types, results)) {
           results.reverse();
@@ -344,7 +346,7 @@ export class WbsChooser {
         return undefined;
     }
 
-    private findFirstLower(wbs: WbsItemLike, types: WbsTypeLike[], results: WbsItemLike[]): boolean {
+    private findFirstLower(wbs: WbsItem, types: WbsType[], results: WbsItem[]): boolean {
         const index = types.indexOf(wbs.wbsType);
         // is this the bottom?
         if (index + 1 === types.length) {
@@ -372,7 +374,7 @@ export class WbsChooser {
         return value;
     }
 
-    compareWbs(a: WbsItemLike, b: WbsItemLike): number {
+    compareWbs(a: WbsItem, b: WbsItem): number {
         let cmp = FieldUtils.compareStrings(a.code, b.code);
     
         if (cmp === 0) 

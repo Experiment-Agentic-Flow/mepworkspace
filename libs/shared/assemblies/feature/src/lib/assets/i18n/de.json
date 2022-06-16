@@ -37,6 +37,17 @@
       "deleteButtonDisabledTooltip": "Wählen Sie einen Ordner zum Löschen",
       "successDelete": "Ordner wurde gelöscht",
       "failureDelete": "Ordner wurde nicht gelöscht",
-      "permanentlyDeleteFolder": "Bestätigen Sie, dass Sie den Ordner und seinen gesamten Inhalt löschen möchten"
+      "permanentlyDeleteFolder": "Bestätigen Sie, dass Sie den Ordner und seinen gesamten Inhalt löschen möchten",
+      "addAssembliesFolder": "Ordner hinzufügen"
+    },
+    "manageFolder": {
+      "createNewFolder": "Neuen Ordner erstellen",
+      "folderNameLabel": "Ordnername",
+      "folderNameRequired": "Ordnername ist erforderlich",
+      "create": "Erstellen",
+      "cancel": "Abbrechen",
+      "addTopLevelFolder":"Ordner der obersten Ebene hinzufügen",
+      "folderNamePlaceholder": "Name eingeben",
+      "createNewFolderSuccess": "Neuer Ordner wurde erfolgreich erstellt"
     }
 }

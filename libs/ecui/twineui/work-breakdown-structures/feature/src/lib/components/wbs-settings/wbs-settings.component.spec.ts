@@ -184,9 +184,7 @@ describe('WbsSettingsComponent', () => {
       libraryId: 'Library 1',
       lastModified: new Date(),
       parentWorkBreakDownId: '1',
-      quantity: '1',
       lastModifiedBy: 'user1',
-      unit: 'meter',
       workBreakDownTypeId: '1',
       rootWorkBreakDownTypeId: '1'
     };

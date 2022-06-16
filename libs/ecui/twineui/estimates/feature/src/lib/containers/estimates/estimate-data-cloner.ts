@@ -54,6 +54,8 @@ export class EstDataCloner {
         } else {
             this.getEstItems();
         }
+
+        // TODO: Duplicate attributes and alternates
     }
 
     // In future, do it on server
@@ -95,14 +97,16 @@ export class EstDataCloner {
         wt.wbsTypeClient = estWt.wbsTypeClient;
         wt.clientId = this.newId;
     
-        // Name must be unique. eg: 'CD Wbs' to 'CD Wbs_1'
-        for (let i = 1; ; i++) {
+        // Name like 'Est Wbs' must be unique inside an estimate and among system ones but not across estimates
+        // So above can be duplicated as is
+        wt.name = estWt.name;
+        /*for (let i = 1; ; i++) {
             const name = estWt.name + '_' + i;
             if (!this.allWbsTypes.any(wt => wt.name === name)) {
                 wt.name = name;
                 break;
             }
-        }
+        }*/
       
         wt.code = wt.name.toIdentifier();
         // Set WbsType id so that cloning its wbses knows the id
