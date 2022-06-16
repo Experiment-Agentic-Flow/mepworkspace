@@ -14,7 +14,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxCheckBoxModule, DxDateBoxModule, DxTooltipModule } from 'devextreme-angular';
 
 import { BomItemGridComponent } from './components/bom-item-grid/bom-item-grid.component';
-import { BomItemIdGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-itemId-grouping-template.component';
+import { BomComponentIdGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-componentid-grouping-template.component';
 import { BomListGridComponent } from './components/bom-list-grid/bom-list-grid.component';
 import { CardComponent } from './components/card/card.component';
 import { ManageProcurementProjectAddressComponent } from './components/manage-procurement-project-address/manage-procurement-project-address.component';
@@ -113,7 +113,7 @@ export const projectRoutes: Route[] = [
     BomItemGridComponent,
     ManageProcurementProjectComponent,
     ManageProcurementProjectAddressComponent,
-    BomItemIdGroupingTemplateComponent,
+    BomComponentIdGroupingTemplateComponent,
     SupplierPriceCellTemplateComponent,
     OrdersComponent,
     OrderItemsComponent,

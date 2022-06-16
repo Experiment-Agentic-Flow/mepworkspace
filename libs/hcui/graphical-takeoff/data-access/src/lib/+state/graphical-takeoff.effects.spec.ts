@@ -18,7 +18,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockService } from 'ng-mocks';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
-import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';
+import { AutomaticFittingsSolverService } from '@hcworkspace/hcui/automatic-fittings/data-access';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 
 describe('GraphicalTakeoffEffects', () => {
