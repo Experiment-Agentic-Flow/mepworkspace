@@ -49,6 +49,25 @@ describe('Assemblies Reducer', () => {
     expect(newState).toEqual({ ...initialState, folders: expectedFolders });
   });
 
+  it('loadFoldersSuccess - should remove duplicate folders', () => {
+    const initialFolders = [
+      { id: '123', path: 'Folder1' },
+    ];
+    const expectedFolders = [
+      { id: '123', path: 'Folder1' },
+      { id: '1234', path: 'Folder2' }
+    ]
+    initialState.folders = initialFolders;
+    const loadFoldersAction = AssembliesActions.loadFoldersSuccess(
+      {
+        folders: expectedFolders
+      }
+    );
+
+    const newState = reducer(initialState, loadFoldersAction);
+    expect(newState).toEqual({ ...initialState, folders: expectedFolders });
+  });
+
   it('createFolderSuccess - should add folder when addToState is true', () => {
     const initialFolders = [
       { id: '123', path: 'Folder1' },
