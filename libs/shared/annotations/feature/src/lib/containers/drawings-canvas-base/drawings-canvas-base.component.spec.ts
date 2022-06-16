@@ -67,7 +67,6 @@ import { CreateWorkspacePopupComponent } from '../../components/create-workspace
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { LinkTakeoffToastComponent } from '../../components/link-takeoff-toast/link-takeoff-toast.component';
 import { LinkTakeoffComponent } from '../../components/link-takeoff/link-takeoff.component';
-import { LinkedViewToastComponent } from '../../components/linked-view-toast/linked-view-toast.component';
 import { MultiPageRunToastComponent } from '../../components/multi-page-run-toast/multi-page-run-toast.component';
 import { ScaleChangeNotificationPopUpComponent } from '../../components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { DrawingFiltersService } from '../../services/drawing-filters.service';
@@ -75,6 +74,7 @@ import { LinkedViewService } from '../../services/linked-view.service';
 import { ScalesService } from '../../services/scales.service';
 import { DrawingsCanvasBaseComponent } from './drawings-canvas-base.component';
 import { CanvasAlertComponent } from '../../components/canvas-alert/canvas-alert.component';
+import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -93,6 +93,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   let linkedViewService: LinkedViewService;
   let notifyDetachedWindowService: NotifyDetachedWindowService;
   let drawingFiltersService: DrawingFiltersService;
+  let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
 
   @Directive({ selector: '[dxTemplate]' })
   class DxTemplateStubDirective {
@@ -316,6 +317,9 @@ describe('DrawingsCanvasBaseComponent', () => {
     drawingFiltersService = MockService(DrawingFiltersService);
     spyOnAllFunctions(drawingFiltersService);
 
+    drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
+    spyOnAllFunctions(drawingCanvasSnackbarService);
+
     notifyDetachedWindowService = MockService(NotifyDetachedWindowService);
 
     await TestBed.configureTestingModule({
@@ -349,8 +353,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(AnnotationSplitToastComponent),
         MockComponent(LinkTakeoffToastComponent),
         MockComponent(ScaleChangeNotificationPopUpComponent),
-        MockComponent(MepInfographicComponent),
-        MockComponent(LinkedViewToastComponent),
+        MockComponent(MepInfographicComponent)
       ],
       imports: [TranslocoTestingModule, MultiWindowModule],
       providers: [
@@ -371,6 +374,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: LinkedViewService, useFactory: () => linkedViewService },
         { provide: NotifyDetachedWindowService, useValue: notifyDetachedWindowService },
         { provide: DrawingFiltersService, useValue: drawingFiltersService },
+        { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
       ],
     }).compileComponents();
 
@@ -590,25 +594,21 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
-  describe('isLinkedViewSnackBarShown$', () => {
-    it('Should set isLinkedViewSnackBarShown$ to true if linkedViewService.linkingInProgress$ is true', () => {
+  describe('linked view service linkingInProgress$', () => {
+    it('should display the linked view next snackbar if linkingInProgress$ is true', () => {
       linkedViewService.linkingInProgress$ = of(true);
 
-      component.defineObservables();
+      component.startSubscriptions();
 
-      component.isLinkedViewSnackBarShown$.subscribe((visible) => {
-        expect(visible).toBe(true);
-      });
+      expect(drawingCanvasSnackbarService.toggleLinkedViewNext).toHaveBeenCalledWith(true);
     });
 
-    it('Should set isLinkedViewSnackBarShown$ to false if linkedViewService.linkingInProgress$ is false', () => {
+    it('should NOT display the linked view next snackbar if linkingInProgress$ is false', () => {
       linkedViewService.linkingInProgress$ = of(false);
 
-      component.defineObservables();
+      component.startSubscriptions();
 
-      component.isLinkedViewSnackBarShown$.subscribe((visible) => {
-        expect(visible).toBe(false);
-      });
+      expect(drawingCanvasSnackbarService.toggleLinkedViewNext).toHaveBeenCalledWith(false);
     });
   });
 
@@ -628,6 +628,12 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(canvasManager.cancelRun).toHaveBeenCalledWith(null);
       expect(linkedViewService.resetTemporaryLinkedViews).toHaveBeenCalled();
+    });
+
+    it('should hide the linked view next snackbar', () => {
+      component.onLinkedViewCancelled();
+
+      expect(drawingCanvasSnackbarService.toggleLinkedViewNext).toHaveBeenCalledWith(false);
     });
   });
 
@@ -5266,23 +5272,31 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
-  it('ngOnInit() should set isFeatureQuantityColumn with the value from StateService.featureQuantityColumn$', () => {
-    stateService.featureQuantityColumn$ = of(true);
+  describe('ngOnInit()', () => {
+    it('should ensure all snackbars are hidden', () => {
+      component.ngOnInit();
 
-    fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+      expect(drawingCanvasSnackbarService.hideAllSnackbars).toHaveBeenCalled();
+    });
 
-    expect(component.isFeatureQuantityColumn).toEqual(true);
-  });
-
-  it('ngOnInit() should set isLengthCountAssemblies with the value from StateService.featureLengthCountAssemblies$', () => {
-    stateService.featureLengthCountAssemblies$ = of(true);
-
-    fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.isLengthCountAssemblies).toEqual(true);
+    it('should set isFeatureQuantityColumn with the value from StateService.featureQuantityColumn$', () => {
+      stateService.featureQuantityColumn$ = of(true);
+  
+      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+  
+      expect(component.isFeatureQuantityColumn).toEqual(true);
+    });
+  
+    it('should set isLengthCountAssemblies with the value from StateService.featureLengthCountAssemblies$', () => {
+      stateService.featureLengthCountAssemblies$ = of(true);
+  
+      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+  
+      expect(component.isLengthCountAssemblies).toEqual(true);
+    });
   });
 });
