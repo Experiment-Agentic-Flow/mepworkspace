@@ -4,8 +4,7 @@
 
 import { Action, createReducer, on, createFeatureSelector, createSelector } from '@ngrx/store';
 import * as ESActions from './elementselector-shell.actions';
-import * as util from '@hcworkspace/teklamep/elementselector/util';
-import { Property, Manufacturer, FilterItem, PropertyMapping } from '@hcworkspace/teklamep/shared/content-service';
+import { Property, Manufacturer, FilterItem } from '@hcworkspace/teklamep/shared/content-service';
 import { SelectableProperties, SelectedItem } from '@hcworkspace/teklamep/elementselector/util';
 
 // ------------------------------------------- Interfaces  -------------------------------------------
@@ -372,10 +371,7 @@ const filtersReducer = createReducer(
     (state, { editComponent }): FiltersState => ({
       ...state,
       discipline: editComponent.product.tradeDisciplines,
-      fitting: PropertyMapping.productClassToCategory(
-        editComponent.product.class.toLowerCase(),
-        editComponent.product.class.toLowerCase()
-      ),
+      fitting: editComponent.product.class.toLowerCase(),
     })
   )
 );
