@@ -14,6 +14,7 @@ import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
+import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -183,5 +184,24 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.getAcceptanceTermsStatus$).toBeObservable(
       hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku22', true) })
     );
+  });
+  it('should dispatch sendGainsightInfo on saveApplicationSettingsSuccess action', () => {
+    const router = TestBed.inject(Router);
+    const routerSpy = spyOn(router, 'navigate');
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+    const payload = {
+      region: 'UK',
+    };
+    actions$ = hot('a', {
+      a: ApplicationSettingsActionTypes.saveApplicationSettingsSuccess({ applicationSettings: payload } as any),
+    });
+
+    expect(subject.dispatchGainSight$).toBeObservable(
+      hot('(a)', {
+        a:  LoginOrchestrationActions.sendGainsightInfo(),
+      })
+    );
+
   });
 });

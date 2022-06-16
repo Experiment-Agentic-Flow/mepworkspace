@@ -34,9 +34,9 @@ describe('TakeoffServiceEstimateItem', () => {
         expect(dto.itemId).toBe(item.id);
 
         let ei: EstimateItem;
-
-        ei = TakeoffServiceEstimateItem.getEstimateItem(dto);
-        expect(dto.itemId).toBe(ei.id);
+        let estItem =  new EstimateItem("EstimateId", 'EstItemId'); ;
+        ei = TakeoffServiceEstimateItem.getEstimateItem(estItem);
+        expect(estItem.id).toBe(ei.id);
 
         /*expect(item.description).toBe(ei.description);
 

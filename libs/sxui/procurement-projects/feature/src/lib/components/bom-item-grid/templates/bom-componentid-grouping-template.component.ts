@@ -2,11 +2,11 @@ import { Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
-  selector: 'mep-bom-itemId-grouping-template',
-  templateUrl: './bom-itemId-grouping-template.component.html',
-  styleUrls: ['./bom-itemId-grouping-template.component.scss'],
+  selector: 'mep-bom-componentid-grouping-template',
+  templateUrl: './bom-componentid-grouping-template.component.html',
+  styleUrls: ['./bom-componentid-grouping-template.component.scss'],
 })
-export class BomItemIdGroupingTemplateComponent extends BaseCellTemplateComponent {
+export class BomComponentIdGroupingTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 

@@ -25,6 +25,7 @@ import {
   LoadDrawingScales,
   NextDrawing,
   PreviousDrawing,
+  SelectPreviouslySelectedDrawing,
   QueryUploadedDrawings,
   RefreshDrawings,
   RequestUploadDrawingBatch,
@@ -36,6 +37,7 @@ import {
   SelectDrawingIds,
   SelectDrawingScale,
   SetCalibratedDrawingScale,
+  SelectNextSelectedDrawing,
   SwapDrawings,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
@@ -329,6 +331,30 @@ describe('DrawingsFacade', () => {
       subject.previousDrawing();
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(new PreviousDrawing());
+    });
+  });
+
+  describe('SelectPreviouslySelectedDrawing', () => {
+    it('should dispatch SelectPreviouslySelectedDrawing', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.selectPreviouslySelectedDrawing();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new SelectPreviouslySelectedDrawing());
+    });
+  });
+
+  describe('SelectNextSelectedDrawing', () => {
+    it('should dispatch SelectNextSelectedDrawing', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.selectNextSelectedDrawing();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new SelectNextSelectedDrawing());
     });
   });
 
