@@ -5,7 +5,6 @@ import { DrawingCompareMode, ManualAlignStep } from '@hcworkspace/shared/annotat
 import { CanvasComponent, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { SnackbarEvents, SnackbarNames } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import Calculate from 'libs/shared/canvas-framework/util/src/lib/core/calculate';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -13,7 +12,7 @@ import { of } from 'rxjs';
 import { StateService } from '../../..';
 import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
-import { DrawingCompareSnackbarDefinition } from '../configuration/drawing-compare-snackbar-definition';
+import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { CompareDrawingsBaseComponent } from './compare-drawings-base.component';
 
 describe('CompareDrawingsBaseComponent', () => {
@@ -25,6 +24,7 @@ describe('CompareDrawingsBaseComponent', () => {
   let toolsProvider: ToolsProvider;
   let stateServiceMock: StateService;
   let resetMatrixSpy;
+  let drawingCompareSnackbarService;
 
   beforeEach(waitForAsync(() => {
     canvasManager = MockService(CanvasManager);
@@ -42,6 +42,9 @@ describe('CompareDrawingsBaseComponent', () => {
     }
     resetMatrixSpy = spyOn(annotationsFacade,"resetDrawingCompareMatrix");
 
+    drawingCompareSnackbarService = MockService(DrawingCompareSnackbarService);
+    spyOnAllFunctions(drawingCompareSnackbarService);
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
@@ -51,13 +54,14 @@ describe('CompareDrawingsBaseComponent', () => {
         MockComponent(DrawingViewToolbarComponent)
       ],
       providers: [
-        DrawingCompareSnackbarDefinition,
+        DrawingCompareSnackbarService,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         { provide: AnnotationsConfig, useFactory: () => annotationsConfig },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: ToolsProvider, useValue: toolsProvider },
-        { provide: StateService, useFactory: () =>  stateServiceMock}
+        { provide: StateService, useFactory: () =>  stateServiceMock},
+        { provide: DrawingCompareSnackbarService, useValue: drawingCompareSnackbarService },
       ]
     })
     .compileComponents();
@@ -87,6 +91,12 @@ describe('CompareDrawingsBaseComponent', () => {
   });
 
   describe('ngOnInit', () => {
+    it('should ensure all snackbars are hidden', () => {
+      component.ngOnInit();
+
+      expect(drawingCompareSnackbarService.hideAllSnackbars).toHaveBeenCalled();
+    });
+
     it('should call getBaseMatrix', () => {
       const matrixSpy = spyOn(component, 'getBaseMatrix');
       component.ngOnInit();
@@ -148,8 +158,6 @@ describe('CompareDrawingsBaseComponent', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(canvasManager, "loadDrawingsForCompare");
-        const snackDefinition = TestBed.inject(DrawingCompareSnackbarDefinition);
-        spyOn(snackDefinition, 'getAutoAlignSuccess').and.callThrough();
   
         const returnedMatrix = {};
   
@@ -164,16 +172,13 @@ describe('CompareDrawingsBaseComponent', () => {
   
         component.ngOnInit();
   
-        expect(snackDefinition.getAutoAlignSuccess).toHaveBeenCalled();
-        expect(component.snackbarConfig.id).toBe(SnackbarNames.AutoAlignSuccess);
+        expect(drawingCompareSnackbarService.toggleAutoAlignSuccess).toHaveBeenCalledWith(true);
       });
 
       it('should display a snackbar for manual alignment success', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(canvasManager, "loadDrawingsForCompare");
-        const snackDefinition = TestBed.inject(DrawingCompareSnackbarDefinition);
-        spyOn(snackDefinition, 'getManualAlignSuccess').and.callThrough();
   
         const returnedMatrix = {};
   
@@ -188,8 +193,7 @@ describe('CompareDrawingsBaseComponent', () => {
   
         component.ngOnInit();
   
-        expect(snackDefinition.getManualAlignSuccess).toHaveBeenCalled();
-        expect(component.snackbarConfig.id).toBe(SnackbarNames.ManualAlignmentSuccess);
+        expect(drawingCompareSnackbarService.toggleManualAlignSuccess).toHaveBeenCalledWith(true);
       });
 
       it('should NOT display a snackbar if not valid drawing compare mode', () => {
@@ -209,8 +213,9 @@ describe('CompareDrawingsBaseComponent', () => {
         component.drawingCompareMode = null;
   
         component.ngOnInit();
-  
-        expect(component.snackbarConfig).toBeNull();
+
+        expect(drawingCompareSnackbarService.toggleAutoAlignSuccess).not.toHaveBeenCalled();
+        expect(drawingCompareSnackbarService.toggleManualAlignSuccess).not.toHaveBeenCalled();
       });
     });
 
@@ -280,8 +285,6 @@ describe('CompareDrawingsBaseComponent', () => {
         component.drawingCompareMode = null;
         spyOn(canvasManager, 'activateManualAlignmentMode');
         spyOn(component, 'onToolSelected');
-        const snackDefinition = TestBed.inject(DrawingCompareSnackbarDefinition);
-        spyOn(snackDefinition, 'getManualAlignStepOne').and.callThrough();
   
         component.onCanvasResized();
   
@@ -290,8 +293,8 @@ describe('CompareDrawingsBaseComponent', () => {
         expect(component.manualAlignStep).toBe(ManualAlignStep.step1);
         expect(component.isManualAlignModeInitialized).toBe(true);
         expect(component.drawingCompareMode).toBe(DrawingCompareMode.manual);
-        expect(snackDefinition.getManualAlignStepOne).toHaveBeenCalled();
-        expect(component.snackbarConfig.id).toBe(SnackbarNames.ManualAlignStepOne);
+        expect(drawingCompareSnackbarService.toggleManualAlignStepOne).toHaveBeenCalledWith(true);
+        expect(drawingCompareSnackbarService.hideAllSnackbars).toHaveBeenCalled();
       });
     });
 
@@ -308,8 +311,6 @@ describe('CompareDrawingsBaseComponent', () => {
           component.drawingCompareMode = DrawingCompareMode.auto;
           spyOn(canvasManager, 'activateManualAlignmentMode');
           spyOn(component, 'onToolSelected');
-          const snackDefinition = TestBed.inject(DrawingCompareSnackbarDefinition);
-          spyOn(snackDefinition, 'getManualAlignStepOne').and.callThrough();
   
           component.onCanvasResized();
   
@@ -317,8 +318,7 @@ describe('CompareDrawingsBaseComponent', () => {
           expect(component.drawingCompareMode).toBe(DrawingCompareMode.auto);
           expect(canvasManager.activateManualAlignmentMode).not.toHaveBeenCalled();
           expect(component.onToolSelected).not.toHaveBeenCalled();
-          expect(snackDefinition.getManualAlignStepOne).not.toHaveBeenCalled();
-          expect(component.snackbarConfig).toBeNull();
+          expect(drawingCompareSnackbarService.toggleManualAlignStepOne).not.toHaveBeenCalled();
         });
       });
     });
@@ -332,7 +332,6 @@ describe('CompareDrawingsBaseComponent', () => {
       expect(component.isNextBtnDisabled).toBe(true);
       expect(component.isManualAlignModeInitialized).toBe(false);
       expect(component.manualAlignStep).toBe(null);
-      expect(component.snackbarConfig).toBe(null);
       expect(component.manualAlignStep1Annotations).toEqual([]);
       expect(component.manualAlignStep2Annotations).toEqual([]);
     });
@@ -349,15 +348,14 @@ describe('CompareDrawingsBaseComponent', () => {
   describe('onActivateStep2ManualAlignMode()', () => {
     it('should set manualAlignmentStep to step2 and activate step 2 of manual align mode', () => {
       spyOn(canvasManager, 'activateStep2ManualAlignmentMode');
-      const snackDefinition = TestBed.inject(DrawingCompareSnackbarDefinition);
-      spyOn(snackDefinition, 'getManualAlignStepTwo').and.callThrough();
 
       component.onActivateStep2ManualAlignMode();
 
       expect(canvasManager.activateStep2ManualAlignmentMode).toHaveBeenCalled();
       expect(component.manualAlignStep).toBe(ManualAlignStep.step2);
-      expect(snackDefinition.getManualAlignStepTwo).toHaveBeenCalled();
-      expect(component.snackbarConfig.id).toBe(SnackbarNames.ManualAlignStepTwo);
+      expect(drawingCompareSnackbarService.toggleManualAlignStepOne).toHaveBeenCalledWith(false);
+      expect(drawingCompareSnackbarService.toggleManualAlignStepTwo).toHaveBeenCalledWith(true);
+
     });
   });
 
@@ -383,7 +381,6 @@ describe('CompareDrawingsBaseComponent', () => {
       expect(component.isManualAlignModeInitialized).toBe(false);
       expect(component.isNextBtnDisabled).toBe(true);
       expect(component.manualAlignStep).toBe(null);
-      expect(component.snackbarConfig).toBe(null);
       expect(component.manualAlignStep1Annotations).toEqual([]);
       expect(component.manualAlignStep2Annotations).toEqual([]);
     });
@@ -737,34 +734,6 @@ describe('CompareDrawingsBaseComponent', () => {
       const subSpy = spyOn(component.unsubscribe, 'next');
       component.ngOnDestroy();
       expect(subSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('onSnackbarOk', () => {
-    it('should call onActivateStep2ManualAlignMode on ManualAlignStepOneOk', () => {
-      const okSpy = spyOn(component, 'onActivateStep2ManualAlignMode');
-      component.onSnackbarOk(SnackbarEvents.ManualAlignStepOneOk);
-      expect(okSpy).toHaveBeenCalled();
-    });
-
-    it('should call onManualAlignmentComplete on ManualAlignStepTwoOk', () => {
-      const okSpy = spyOn(component, 'onManualAlignmentComplete');
-      component.onSnackbarOk(SnackbarEvents.ManualAlignStepTwoOk);
-      expect(okSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('onSnackbarCancel', () => {
-    it('should call onDeactivateManualAlignMode on ManualAlignStepOneCancel', () => {
-      const cancelSpy = spyOn(component, 'onDeactivateManualAlignMode');
-      component.onSnackbarCancel(SnackbarEvents.ManualAlignStepOneCancel);
-      expect(cancelSpy).toHaveBeenCalled();
-    });
-
-    it('should call onDeactivateManualAlignMode on ManualAlignStepTwoCancel', () => {
-      const cancelSpy = spyOn(component, 'onDeactivateManualAlignMode');
-      component.onSnackbarCancel(SnackbarEvents.ManualAlignStepTwoCancel);
-      expect(cancelSpy).toHaveBeenCalled();
     });
   });
 });

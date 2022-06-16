@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { SnackbarEvents } from '../../models/snackbar-events.enum';
 import { SnackbarComponent } from './snackbar.component';
 
 describe('SnackbarComponent', () => {
@@ -18,18 +17,12 @@ describe('SnackbarComponent', () => {
 
   beforeEach(() => {
     mockConfig = {
-      id: 'id',
+      id: 'configId',
       content: 'content',
       type: 'type',
       icon: 'icon',
-      okBtn: { 
-        type: 'okType', 
-        text: 'okText'
-      },
-      cancelBtn: { 
-        type: 'cancelType',
-        text: 'cancelText'
-      }
+      okBtnText: 'okText',
+      cancelBtnText: 'cancelText'
     };
 
     fixture = TestBed.createComponent(SnackbarComponent);
@@ -49,17 +42,16 @@ describe('SnackbarComponent', () => {
 
       buttonElement.click();
       
-      expect(cancelClickSpy).toHaveBeenCalledWith(mockConfig.cancelBtn.type);
-      expect((buttonElement as HTMLElement).innerHTML.trim()).toBe(mockConfig.cancelBtn.text);
+      expect(cancelClickSpy).toHaveBeenCalled();
+      expect((buttonElement as HTMLElement).innerHTML.trim()).toBe(mockConfig.cancelBtnText);
     });
 
     it('should emit a snackbar cancel event when called', () => {
-      const fakeEvent = SnackbarEvents.LinkedViewNextStepCancel;
       const cancelEmitSpy = spyOn(component.snackbarCancel, 'emit');
 
-      component.onCancelClicked(fakeEvent);
+      component.onCancelClicked();
       
-      expect(cancelEmitSpy).toHaveBeenCalledWith(fakeEvent);
+      expect(cancelEmitSpy).toHaveBeenCalled();
     });
   });
 
@@ -70,17 +62,24 @@ describe('SnackbarComponent', () => {
 
       buttonElement.click();
       
-      expect(okClickSpy).toHaveBeenCalledWith(mockConfig.okBtn.type);
-      expect((buttonElement as HTMLElement).innerHTML.trim()).toBe(mockConfig.okBtn.text);
+      expect(okClickSpy).toHaveBeenCalled();
+      expect((buttonElement as HTMLElement).innerHTML.trim()).toBe(mockConfig.okBtnText);
     });
 
     it('should emit a snackbar ok event when called', () => {
-      const fakeEvent = SnackbarEvents.ManualAlignStepTwoOk;
       const okEmitSpy = spyOn(component.snackbarOk, 'emit');
 
-      component.onOkClicked(fakeEvent);
+      component.onOkClicked();
       
-      expect(okEmitSpy).toHaveBeenCalledWith(fakeEvent);
+      expect(okEmitSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('snackBar id value', () => {
+    it('should use the config id as part of the DOM id', () => {
+      const snackDiv = fixture.debugElement.query(By.css('#configIdSnackbar')).nativeElement;
+
+      expect((snackDiv as HTMLElement).id).toBe('configIdSnackbar');
     });
   });
 });

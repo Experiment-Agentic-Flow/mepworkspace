@@ -42,7 +42,6 @@ import { SubJob } from '@hcworkspace/shared/estimates/model';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { SnackbarConfig, SnackbarEvents } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
@@ -57,7 +56,7 @@ import { LinkedViewService } from '../../services/linked-view.service';
 import { NotifyDetachedWindowService } from '../../services/notify-detached-window.service';
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
-import { DrawingCanvasSnackbarDefinition } from '../configuration/drawing-canvas-snackbar-definition';
+import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -215,8 +214,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
 
-  snackbarConfig: SnackbarConfig = null;
-
   isFeatureQuantityColumn: boolean;
   isLengthCountAssemblies: boolean;
 
@@ -238,7 +235,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private stylesFacade: StylesFacade,
     private linkedViewService: LinkedViewService,
     private notifyDetachedWindowService: NotifyDetachedWindowService,
-    private snackbarDefinition: DrawingCanvasSnackbarDefinition
+    public snackbarService: DrawingCanvasSnackbarService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -290,6 +287,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.featureLengthCountAssemblies$.pipe(take(1)).subscribe((featureLengthCountAssemblies) => {
       this.isLengthCountAssemblies = featureLengthCountAssemblies;
     });
+
+    this.snackbarService.hideAllSnackbars();
   }
 
   getScalesData() {
@@ -359,6 +358,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onLinkedViewCancelled() {
     this.linkedViewService.resetTemporaryLinkedViews();
     this.cancelRun();
+    this.snackbarService.toggleLinkedViewNext(false);
   }
 
   startSubscriptions() {
@@ -587,7 +587,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     });
 
     this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe)).subscribe(showSnackbar => {
-      this.snackbarConfig = showSnackbar ? this.snackbarDefinition.getLinkedViewNext() : null;
+      this.snackbarService.toggleLinkedViewNext(showSnackbar);
     });
   }
 
@@ -1806,22 +1806,5 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onCancelCurrentTakeoff() {
     this.cancelCurrentTakeoff.emit();
-  }
-
-  onSnackbarOk(event) {
-    switch (event) {
-      case SnackbarEvents.LinkedViewNextStepOk:
-        this.onLinkedViewNextBtnClicked();
-        break;
-    }
-  }
-
-  onSnackbarCancel(event) {
-    this.snackbarConfig = null;
-    switch (event) {
-      case SnackbarEvents.LinkedViewNextStepCancel:
-        this.onLinkedViewCancelled();
-        break;
-    }
   }
 }

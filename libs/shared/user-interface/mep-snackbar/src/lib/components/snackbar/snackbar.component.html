@@ -1,5 +1,5 @@
 <div class="snackbar-container">
-  <div #snackbar id="snackbarNotification" class="snackbar show" ngClass={{config.type}}>
+  <div #snackbar [id]="config.id+'Snackbar'" class="snackbar show" ngClass={{config.type}}>
     <div class="snackbar-content">
       <div *ngIf="config.icon" class="icon">
         <i ngClass="{{config.icon}}" aria-hidden="true"></i>
@@ -8,11 +8,11 @@
     </div>
 
     <div class="snackbar-buttons">
-      <button id="snackbarCancelButton" *ngIf="config.cancelBtn" type="button" [disabled]="isCancelBtnDisabled" (click)="onCancelClicked(config.cancelBtn.type)"> 
-        {{config.cancelBtn.text}} 
+      <button id="snackbarCancelButton" *ngIf="config.cancelBtnText" type="button" [disabled]="isCancelBtnDisabled" (click)="onCancelClicked()"> 
+        {{config.cancelBtnText}} 
       </button>
-      <button id="snackbarOkButton" *ngIf="config.okBtn" type="button" [disabled]="isOkBtnDisabled" (click)="onOkClicked(config.okBtn.type)">
-        {{config.okBtn.text}} 
+      <button id="snackbarOkButton" *ngIf="config.okBtnText" type="button" [disabled]="isOkBtnDisabled" (click)="onOkClicked()">
+        {{config.okBtnText}} 
       </button>
     </div>
   </div>

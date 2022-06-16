@@ -17,11 +17,11 @@ export class SnackbarComponent {
 
   constructor() { }
 
-  onCancelClicked(event) {
-    this.snackbarCancel.emit(event);
+  onCancelClicked() {
+    this.snackbarCancel.emit();
   }
 
-  onOkClicked(event) {
-    this.snackbarOk.emit(event);
+  onOkClicked() {
+    this.snackbarOk.emit();
   }
 }
