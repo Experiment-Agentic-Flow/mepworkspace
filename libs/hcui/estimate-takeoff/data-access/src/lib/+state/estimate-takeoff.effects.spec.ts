@@ -6,7 +6,7 @@ import { EstimateTakeoffEffects } from './estimate-takeoff.effects';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { AssemblyType, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 import { MockService } from 'ng-mocks';
 import { StateService } from '../application-services/state.service';

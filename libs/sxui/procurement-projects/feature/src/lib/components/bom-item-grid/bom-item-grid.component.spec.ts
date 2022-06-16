@@ -8,10 +8,10 @@ import { BomItemGridComponent } from './bom-item-grid.component';
 import { StateService } from '../../application-services/state.service';
 import { EMPTY, of } from 'rxjs';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { IdentifierSource } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { BomService } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
@@ -53,8 +53,8 @@ describe('BomGridComponent', () => {
       } as any;
 
       const bomGridColumnDefinitionStub = MockService(BomGridColumnDefinition, {
-        itemId: {
-          dataField: 'itemId',
+        componentId: {
+          dataField: 'componentId',
           groupIndex: 99,
         },
         requiredQuantity: {
@@ -351,8 +351,8 @@ describe('BomGridComponent', () => {
       fixture.componentInstance.bomId = '123';
       fixture.componentInstance.gridOptions.onSelectionChanged({
         selectedRowsData: [
-          { itemId: 'item-id1', bomId: '123', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' },
-          { itemId: 'item-id2', bomId: '123', catalog: Catalog.Custom, priceLaborUnitDisplayValue: '' },
+          { componentId: 'item-id1', bomId: '123', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' },
+          { componentId: 'item-id2', bomId: '123', catalog: Catalog.Custom, priceLaborUnitDisplayValue: '' },
         ],
       } as any);
 
@@ -394,7 +394,7 @@ describe('BomGridComponent', () => {
       fixture.componentInstance.bomId = '123';
       fixture.componentInstance.gridOptions.onSelectionChanged({
         selectedRowsData: [
-          { itemId: 'item-id', bomId: '123', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' },
+          { componentId: 'item-id', bomId: '123', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' },
         ],
       } as any);
 
@@ -406,19 +406,19 @@ describe('BomGridComponent', () => {
 
     [
       {
-        item: { itemId: 'bd-001', bomId: '123', catalog: Catalog.BuildingData, priceLaborUnitDisplayValue: '' },
+        item: { componentId: 'bd-001', bomId: '123', catalog: Catalog.BuildingData, priceLaborUnitDisplayValue: '' },
         expected: { identifier: 'bd-001', source: IdentifierSource.BUILDINGDATA },
       },
       {
-        item: { itemId: 'assembly-001', bomId: '123', catalog: Catalog.Assemblies, priceLaborUnitDisplayValue: '' },
+        item: { componentId: 'assembly-001', bomId: '123', catalog: Catalog.Assemblies, priceLaborUnitDisplayValue: '' },
         expected: { identifier: 'assembly-001', source: IdentifierSource.TOPAZID },
       },
       {
-        item: { itemId: 'luckins-001', bomId: '123', catalog: Catalog.Luckins, priceLaborUnitDisplayValue: '' },
+        item: { componentId: 'luckins-001', bomId: '123', catalog: Catalog.Luckins, priceLaborUnitDisplayValue: '' },
         expected: { identifier: 'luckins-001', source: IdentifierSource.LUCKINS },
       },
       {
-        item: { itemId: 'topaz-001', bomId: '123', catalog: Catalog.TopazNaElectrical, priceLaborUnitDisplayValue: '' },
+        item: { componentId: 'topaz-001', bomId: '123', catalog: Catalog.TopazNaElectrical, priceLaborUnitDisplayValue: '' },
         expected: { identifier: 'topaz-001', source: IdentifierSource.TOPAZID },
       },
     ].forEach((testCase) => {
@@ -447,7 +447,7 @@ describe('BomGridComponent', () => {
     it('should show spinner while clicking get prices button', () => {
       fixture.componentInstance.gridOptions.onSelectionChanged({
         selectedRowsData: [
-          { itemId: 'item-id', bomId: '123', catalog: Catalog.TopazNaElectrical, priceLaborUnitDisplayValue: '' },
+          { componentId: 'item-id', bomId: '123', catalog: Catalog.TopazNaElectrical, priceLaborUnitDisplayValue: '' },
         ],
       } as any);
       getPricesToolbarItem.itemClicked({});
@@ -464,7 +464,7 @@ describe('BomGridComponent', () => {
       stateService.isPublishItemsForDistributorPricingSuccess$ = of(true);
       fixture.componentInstance.gridOptions.onSelectionChanged({
         selectedRowsData: [
-          { itemId: 'item-id', bomId: '123', catalog: Catalog.TopazNaElectrical, priceLaborUnitDisplayValue: '' },
+          { componentId: 'item-id', bomId: '123', catalog: Catalog.TopazNaElectrical, priceLaborUnitDisplayValue: '' },
         ],
       } as any);
       getPricesToolbarItem.itemClicked({});
@@ -549,7 +549,7 @@ describe('BomGridComponent', () => {
 
       fixture.componentInstance.gridOptions.onSelectionChanged({
         selectedRowsData: [
-          { itemId: 'item-id1', bomId: '123', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' },
+          { componentId: 'item-id1', bomId: '123', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' },
         ],
       } as any);
 
@@ -569,13 +569,13 @@ describe('BomGridComponent', () => {
       fixture.componentInstance.gridOptions.onSelectionChanged({
         selectedRowsData: [
           {
-            itemId: 'item-id1',
+            componentId: 'item-id1',
             bomId: '123',
             catalog: Catalog.ItemLibrary,
             priceLaborUnitDisplayValue: '',
             id: 'bom-line-id',
             requiredQuantity: 100,
-            itemDescription: 'item-description',
+            description: 'item-description',
             priceQuantity: 100,
             sourcePrice: 1000,
           },
@@ -608,7 +608,7 @@ describe('BomGridComponent', () => {
       fixture.componentInstance.bomId = '123';
       fixture.componentInstance.gridOptions.onSelectionChanged({
         selectedRowsData: [
-          { itemId: 'item-id1', bomId: '123', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' },
+          { componentId: 'item-id1', bomId: '123', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' },
         ],
       } as any);
 
@@ -678,7 +678,7 @@ describe('BomGridComponent', () => {
 
       component.mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['supplier']);
 
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('itemId', 'groupIndex', 99);
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('componentId', 'groupIndex', 99);
     });
   });
 
@@ -707,7 +707,7 @@ describe('BomGridComponent', () => {
         ],
         columns: [
           {
-            dataField: 'itemId',
+            dataField: 'componentId',
             groupIndex: 99,
           },
         ],

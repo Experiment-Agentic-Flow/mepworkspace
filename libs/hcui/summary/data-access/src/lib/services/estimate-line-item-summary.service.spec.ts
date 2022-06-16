@@ -4,7 +4,7 @@ import { SummaryDataAccessConfig } from '../config/summary.config';
 import { EstimateLineItemSummaryService } from './estimate-line-item-summary.service';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import * as $ from 'jquery';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import CustomStore from 'devextreme/data/custom_store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { SummaryNotification } from '../models/summary-notification-model';
@@ -106,7 +106,10 @@ describe('Estimate Line Item Summary Service', () => {
 
       const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
 
-      const datasourceConfig = estimateLineItemSummaryService.getDataSourceConfiguration({ estimateId: '1', authorizationToken: 'token' });
+      const datasourceConfig = estimateLineItemSummaryService.getDataSourceConfiguration({
+        estimateId: '1',
+        authorizationToken: 'token',
+      });
 
       expect(createStoreSpy.calls.first().args[0].loadUrl).toEqual(
         'http://estimate-line-item/estimatelineitem/records/summary/1'

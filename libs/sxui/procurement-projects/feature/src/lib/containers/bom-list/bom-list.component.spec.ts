@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
-import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
+import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/legacy/ui';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent } from 'ng-mocks';
@@ -19,11 +19,15 @@ describe('BomListComponent', () => {
   let fixture: ComponentFixture<BomListComponent>;
   const projectsFacadeStub = {
     selectedProject$: of({}),
-    bomSelected: () => {}
+    bomSelected: () => {},
   };
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule.withRoutes([{path: 'bom', component: MockComponent(BomComponent) }])],
+      imports: [
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
+        RouterTestingModule.withRoutes([{ path: 'bom', component: MockComponent(BomComponent) }]),
+      ],
       declarations: [
         BomListComponent,
         MockComponent(NavigationBreadcrumbsComponent),
@@ -110,7 +114,7 @@ describe('BomListComponent', () => {
         .injector.get(BomListGridComponent);
 
       bomListGrid.bomDblClick.emit({} as any);
-      
+
       expect(router.navigate).toHaveBeenCalledWith(['/bom']);
     });
   });

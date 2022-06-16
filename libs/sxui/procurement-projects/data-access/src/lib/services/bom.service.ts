@@ -7,7 +7,7 @@ import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
 import { loadBomLinesSuccess } from '../+state/projects.actions';
 import { Store } from '@ngrx/store';
 import { ProjectsPartialState } from '@hcworkspace/shared/projects/data-access';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { BomConfig } from '../config/bomConfig';
 
 @Injectable({
@@ -20,7 +20,7 @@ export class BomService {
     private store: Store<ProjectsPartialState>,
     private logsFacade: LogsFacade
   ) {}
-  getBoms( projectId:string) {
+  getBoms(projectId: string) {
     return this.httpClient.get<BomModel[]>(`${this.config.contentProcurementManagerURI}/${projectId}`);
   }
 
