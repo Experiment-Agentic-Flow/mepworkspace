@@ -25,7 +25,14 @@ Scenario: Delete Favorites List
 
    Examples:
 		| regionIndustry |
+		| CAElec         |
+    | CAMech         |
+		| CHElec         |
+		| CHMech         |
+		| UKElec         |
+		| UKMech         |
 		| USElec         |
+		| USMech         |
     
   Scenario: Delete all Favorites List
 	Given the user for <regionIndustry> has logged in
@@ -34,7 +41,14 @@ Scenario: Delete Favorites List
 
    Examples:
 		| regionIndustry |
+		| CAElec         |
+    | CAMech         |
+		| CHElec         |
+		| CHMech         |
+		| UKElec         |
+		| UKMech         |
 		| USElec         |
+		| USMech         |
 
   Scenario: Search for a Favorites List
 	Given the user for <regionIndustry> has logged in
@@ -51,8 +65,15 @@ Scenario: Edit a Favorites List
 	Then the favorites list is edited
 
    Examples:
-		| regionIndustry |
+	| regionIndustry |
+		| CAElec         |
+    | CAMech         |
+		| CHElec         |
+		| CHMech         |
+		| UKElec         |
+		| UKMech         |
 		| USElec         |
+		| USMech         |
 
 Scenario: Add items to Favorites List
   Given the user for <regionIndustry> has logged in
@@ -80,5 +101,9 @@ Scenario: Delete items from  Favorites List
 		| regionIndustry |
 		| CAElec         |
     | CAMech         |
+		| CHElec         |
+		| CHMech         |
+		| UKElec         |
+		| UKMech         |
 		| USElec         |
 		| USMech         |

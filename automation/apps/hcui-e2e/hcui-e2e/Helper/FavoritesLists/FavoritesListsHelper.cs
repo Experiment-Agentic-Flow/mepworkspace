@@ -42,21 +42,18 @@ namespace hcui_e2e.Helper.FavoritesLists
     public void CreateFavoritesList(string regionIndustry, string FavoritesListName)
     {
 
-     // FavoritesLists favoriteslists = JsonConvert.DeserializeObject<List<FavoritesLists>>(File.ReadAllText(@".\FavoritesLists.json"))[0];
-     // FavoritesListsPage favoritesListsPage = new FavoritesListsPage(_webDriverManager);
-      Thread.Sleep(1000);
-     // favoritesListsPage.ClickMenuProjects();
-   //   waitHelper.WaitUntilUrlContains("projects", 60);
-
+     
+     // Thread.Sleep(1000);
+     
+      favoritesListsPage.WaitForMyContentToBeVisibile();
       favoritesListsPage.ClickMenuMyContent();
       waitHelper.WaitUntilUrlContains("mycontent", 60);
 
-      // Thread.Sleep(1000);
-      //    favoritesListsPage.ClickItemLibraryLink();
-      //  Thread.Sleep(1000);
+      favoritesListsPage.WaitForFavoritesListsToBeVisible();
       favoritesListsPage.ClickFavoritesListsLink();
-   //   Thread.Sleep(1000);
+   
       waitHelper.WaitUntilUrlContains("favorites", 60);
+      waitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-header=\"name\"]"), Times.MINUTE);
       favoritesListsPage.ClickCreateListButton();
       // This ensures the the test for duplicate names works
       favoritesListsPage.EnterName("Abc123");
@@ -82,12 +79,16 @@ namespace hcui_e2e.Helper.FavoritesLists
     public void CheckFavoritesListCreated(string regionIndustry, string favoritesListName)
     {
 
-  //    FavoritesLists favoriteslists = JsonConvert.DeserializeObject<List<FavoritesLists>>(File.ReadAllText(@".\FavoritesLists.json"))[0];
-      FavoritesListsPage favoritesListsPage = new FavoritesListsPage(_webDriverManager);
-      Thread.Sleep(1000);
+
+      //   Thread.Sleep(1000);
+
+      favoritesListsPage.WaitForMyContentToBeVisibile();
       favoritesListsPage.ClickMenuMyContent();
+      waitHelper.WaitUntilUrlContains("mycontent", 60);
+      favoritesListsPage.WaitForFavoritesListsToBeVisible();
       favoritesListsPage.ClickFavoritesListsLink();
       waitHelper.WaitUntilUrlContains("favorites", 60);
+      waitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-header=\"name\"]"), Times.MINUTE);
 
       var count = favoritesListsPage.CountNameDisplayed();
       string industry;
@@ -128,15 +129,15 @@ namespace hcui_e2e.Helper.FavoritesLists
     public void DeleteAFavoritesList(string favoritesLstName)
     {
 
-     // FavoritesLists favoriteslists = JsonConvert.DeserializeObject<List<FavoritesLists>>(File.ReadAllText(@".\FavoritesLists.json"))[0];
-      FavoritesListsPage favoritesListsPage = new FavoritesListsPage(_webDriverManager);
-    //  waitHelper.WaitUntilUrlContains("projects", 60);
-      Thread.Sleep(1000);
+      favoritesListsPage.WaitForMyContentToBeVisibile();
       favoritesListsPage.ClickMenuMyContent();
+      waitHelper.WaitUntilUrlContains("mycontent", 60);
+      favoritesListsPage.WaitForFavoritesListsToBeVisible();
       favoritesListsPage.ClickFavoritesListsLink();
       waitHelper.WaitUntilUrlContains("favorites", 60);
+      waitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-header=\"name\"]"), Times.MINUTE);
 
-      Thread.Sleep(3000);
+   //   Thread.Sleep(3000);
 
       var count = favoritesListsPage.CountNameDisplayed();
 
@@ -171,12 +172,13 @@ namespace hcui_e2e.Helper.FavoritesLists
 
     public void FindAFavoritesList(string favoritesListName)
     {
-  //    FavoritesLists favoriteslists = JsonConvert.DeserializeObject<List<FavoritesLists>>(File.ReadAllText(@".\FavoritesLists.json"))[0];
-      FavoritesListsPage favoritesListsPage = new FavoritesListsPage(_webDriverManager);
-      Thread.Sleep(1000);
+      favoritesListsPage.WaitForMyContentToBeVisibile();
       favoritesListsPage.ClickMenuMyContent();
+      waitHelper.WaitUntilUrlContains("mycontent", 60);
+      favoritesListsPage.WaitForFavoritesListsToBeVisible();
       favoritesListsPage.ClickFavoritesListsLink();
       waitHelper.WaitUntilUrlContains("favorites", 60);
+      waitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-header=\"name\"]"), Times.MINUTE);
 
       var count = favoritesListsPage.CountNameDisplayed();
       bool listFound = false;
@@ -211,13 +213,13 @@ namespace hcui_e2e.Helper.FavoritesLists
 
     public void CheckFavoritesListDeleted(string favoritesListName)
     {
-  //    FavoritesLists favoriteslists = JsonConvert.DeserializeObject<List<FavoritesLists>>(File.ReadAllText(@".\FavoritesLists.json"))[0];
-      FavoritesListsPage favoritesListsPage = new FavoritesListsPage(_webDriverManager);
-      Thread.Sleep(1000);
+      favoritesListsPage.WaitForMyContentToBeVisibile();
       favoritesListsPage.ClickMenuMyContent();
-      waitHelper.WaitUntilUrlContains("mycontent", 6000);
+      waitHelper.WaitUntilUrlContains("mycontent", 60);
+      favoritesListsPage.WaitForFavoritesListsToBeVisible();
       favoritesListsPage.ClickFavoritesListsLink();
-      waitHelper.WaitUntilUrlContains("favorites", 6000);
+      waitHelper.WaitUntilUrlContains("favorites", 60);
+      waitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-header=\"name\"]"), Times.MINUTE);
 
       var count = favoritesListsPage.CountNameDisplayed();
       bool listDeleted = true;
@@ -256,18 +258,15 @@ namespace hcui_e2e.Helper.FavoritesLists
 
     public void DeleteAllFavoritesLists()
     {
-    //  FavoritesListsPage favoritesListsPage = new FavoritesListsPage(_webDriverManager);
-      //* Pro
-       Thread.Sleep(2000);
-    //   favoritesListsPage.ClickMenuProjects();
-  //     waitHelper.WaitUntilUrlContains("projects", 60);
-     // waitHelper.WaitUntilElementIsVisible();
-   // /Thread.Sleep(1000);
+     // Thread.Sleep(2000);
+      favoritesListsPage.WaitForMyContentToBeVisibile();
       favoritesListsPage.ClickMenuMyContent();
-      waitHelper.WaitUntilUrlContains("mycontent", 60); 
+      waitHelper.WaitUntilUrlContains("mycontent", 60);
+      favoritesListsPage.WaitForFavoritesListsToBeVisible();
       favoritesListsPage.ClickFavoritesListsLink();
       waitHelper.WaitUntilUrlContains("favorites", 60);
-      Thread.Sleep(1000);
+      waitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-header=\"name\"]"), Times.MINUTE);
+     // Thread.Sleep(1000);
       var count = favoritesListsPage.CountNameDisplayed();
 
       Actions actions = new Actions(_webDriverManager.WebDriver);
@@ -301,14 +300,13 @@ namespace hcui_e2e.Helper.FavoritesLists
 
     public void EditAFavoritesList(string favoritesListName, string favoritesListNameEdited)
     {
-
-  //    FavoritesLists favoriteslists = JsonConvert.DeserializeObject<List<FavoritesLists>>(File.ReadAllText(@".\FavoritesLists.json"))[0];
-      FavoritesListsPage favoritesListsPage = new FavoritesListsPage(_webDriverManager);
-      Thread.Sleep(1000);
-
+      favoritesListsPage.WaitForMyContentToBeVisibile();
       favoritesListsPage.ClickMenuMyContent();
+      waitHelper.WaitUntilUrlContains("mycontent", 60);
+      favoritesListsPage.WaitForFavoritesListsToBeVisible();
       favoritesListsPage.ClickFavoritesListsLink();
-  //    waitHelper.WaitUntilUrlContains("favorites", 60);
+      waitHelper.WaitUntilUrlContains("favorites", 60);
+      waitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-header=\"name\"]"), Times.MINUTE);
 
       var count = favoritesListsPage.CountNameDisplayed();
       bool listFound = false;
@@ -346,14 +344,13 @@ namespace hcui_e2e.Helper.FavoritesLists
 
     public void CheckFavoritesListEdited(string favoritesListNameEdited)
     {
-
-   //   FavoritesLists favoriteslists = JsonConvert.DeserializeObject<List<FavoritesLists>>(File.ReadAllText(@".\FavoritesLists.json"))[1];
-      FavoritesListsPage favoritesListsPage = new FavoritesListsPage(_webDriverManager);
-      Thread.Sleep(1000);
-
+      favoritesListsPage.WaitForMyContentToBeVisibile();
       favoritesListsPage.ClickMenuMyContent();
+      waitHelper.WaitUntilUrlContains("mycontent", 60);
+      favoritesListsPage.WaitForFavoritesListsToBeVisible();
       favoritesListsPage.ClickFavoritesListsLink();
       waitHelper.WaitUntilUrlContains("favorites", 60);
+      waitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-header=\"name\"]"), Times.MINUTE);
 
       var count = favoritesListsPage.CountNameDisplayed();
 
@@ -380,11 +377,17 @@ namespace hcui_e2e.Helper.FavoritesLists
       Thread.Sleep(100);
     }
 
+    public void CheckNoItemsMessage()
+    {
+      waitHelper.WaitUntilElementIsVisible(By.Id("noItemsMessage"), Times.MINUTE);
+      favoritesListsPage.NoItemsMessageValue().ShouldBe("There are no items here! Click \"Add Item\" to add your first item to this list.");
+    }
+
 
     public void AddItemsToAFavoritesList(string regionIndustry)
     {
       SearchItem searchItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"Takeoff.json"))[GetRegionIndex(regionIndustry)];
-      FavoritesListsPage favoritesListsPage = new FavoritesListsPage(_webDriverManager);
+
       SearchPage takeoffPage = new SearchPage(_webDriverManager);
       favoritesListsPage.ClickAddItemsButton();
       Thread.Sleep(1000);
@@ -410,6 +413,8 @@ namespace hcui_e2e.Helper.FavoritesLists
       Thread.Sleep(1000);
       takeoffPage.ClickSearchButton();
       takeoffPage.WaitForSpinnerIconToBeInvisible();
+      takeoffPage.ClickSearchButton();
+      takeoffPage.WaitForSpinnerIconToBeInvisible();
       Thread.Sleep(3000);
 
       if (regionIndustry == "USElec")
@@ -430,7 +435,22 @@ namespace hcui_e2e.Helper.FavoritesLists
       takeoffPage.clickCloseIcon();
     }
 
-    public  int GetRegionIndex(string regionIndustry)
+    public void DeleteItemsFromAFavoritesList(string regionIndustry)
+    {
+      SearchItem searchItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"Takeoff.json"))[GetRegionIndex(regionIndustry)];
+     
+      SearchPage takeoffPage = new SearchPage(_webDriverManager);
+      Thread.Sleep(1000);
+
+      favoritesListsPage.ClickFavoriteItemAt(0);
+      Thread.Sleep(1000);
+      favoritesListsPage.ClickDeleteButton();
+    
+    }
+
+
+
+    public int GetRegionIndex(string regionIndustry)
     {
       switch (regionIndustry)
       {
@@ -455,14 +475,14 @@ namespace hcui_e2e.Helper.FavoritesLists
     }
     public void SelectAFavoritesList(string favoritesListName)
     {
-//      FavoritesLists favoriteslists = JsonConvert.DeserializeObject<List<FavoritesLists>>(File.ReadAllText(@".\FavoritesLists.json"))[0];
-      FavoritesListsPage favoritesListsPage = new FavoritesListsPage(_webDriverManager);
-      Thread.Sleep(3000);
+      favoritesListsPage.WaitForMyContentToBeVisibile();
       favoritesListsPage.ClickMenuMyContent();
-      Thread.Sleep(3000);
+      waitHelper.WaitUntilUrlContains("mycontent", 60);
+      favoritesListsPage.WaitForFavoritesListsToBeVisible();
       favoritesListsPage.ClickFavoritesListsLink();
       waitHelper.WaitUntilUrlContains("favorites", 60);
-      
+      waitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-header=\"name\"]"), Times.MINUTE);
+
       var count = favoritesListsPage.CountNameDisplayed();
       bool listFound = false;
 
