@@ -37,6 +37,17 @@
       "deleteButtonDisabledTooltip": "Select a folder to delete",
       "successDelete": "Folder was deleted",
       "failureDelete": "Folder was not deleted",
-      "permanentlyDeleteFolder": "Confirm you want to delete folder and all of its contents"
+      "permanentlyDeleteFolder": "Confirm you want to delete folder and all of its contents",
+      "addAssembliesFolder": "Add a folder"
+    },
+    "manageFolder": {
+      "createNewFolder": "Create New Folder",
+      "folderNameLabel": "Folder Name",
+      "folderNameRequired": "Folder name is required",
+      "create": "Create",
+      "cancel": "Cancel",
+      "addTopLevelFolder":"Add top level folder",
+      "folderNamePlaceholder": "Enter name",
+      "createNewFolderSuccess": "New folder was successfully created"
     }
 }

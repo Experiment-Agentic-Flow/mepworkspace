@@ -8,7 +8,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AngularSplitModule } from 'angular-split';
-import { DxTreeListModule } from 'devextreme-angular';
+import { DxFormModule, DxPopupModule, DxTreeListModule } from 'devextreme-angular';
 import { AssembliesGridComponent } from './components/assemblies/assemblies-grid.component';
 import { FolderTreeComponent } from './components/folder-tree/folder-tree.component';
 import { AssembliesComponent } from './containers/assemblies/assemblies.component';
@@ -25,11 +25,15 @@ import { AssemblyPriceLaborGridComponent } from './components/assembly-price-lab
 import { SharedAssembliesDataAccessModule } from '@hcworkspace/shared/assemblies/data-access';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { ManageFolderComponent } from './components/manage-folder/manage-folder.component';
+
 @NgModule({
   imports: [
     CommonModule,
     DxTreeListModule,
+    DxPopupModule,
     FormsModule,
+    DxFormModule,
     ReactiveFormsModule,
     AngularSplitModule,
     TranslocoModule,
@@ -40,6 +44,7 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
     SharedUserInterfaceMepToolbarModule,
     SharedAssembliesModelModule,
     SharedContentSearchFeatureModule,
+    SharedUserInterfaceMepToolbarModule,
     DxToolbarModule,
     AngularSvgIconModule,
     HcuiContentProvidersFeatureModule,
@@ -55,6 +60,7 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
     AssemblyDetailsGridComponent,
     AssemblyPriceLaborComponent,
     AssemblyPriceLaborGridComponent,
+    ManageFolderComponent,
   ],
   providers: [
     {

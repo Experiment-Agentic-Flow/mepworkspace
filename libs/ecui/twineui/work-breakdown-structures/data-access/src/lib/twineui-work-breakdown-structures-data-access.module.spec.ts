@@ -10,5 +10,6 @@ describe('TwineuiWorkBreakdownStructuresDataAccessModule', () => {
 
   it('should create', () => {
     expect(TwineuiWorkBreakdownStructuresDataAccessModule).toBeDefined();
+    TwineuiWorkBreakdownStructuresDataAccessModule.forRoot({wbsURI: 'wbsURI'});
   });
 });

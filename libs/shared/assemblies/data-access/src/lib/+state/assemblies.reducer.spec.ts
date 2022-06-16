@@ -2,34 +2,111 @@ import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, reducer } from './assemblies.reducer';
 
 describe('Assemblies Reducer', () => {
-    let initialState: AssembliesState;
+  let initialState: AssembliesState;
 
-    beforeEach(() => {
-        initialState = {
-            isAssetManagerLoaded: false
-        };
-    });
+  beforeEach(() => {
+    initialState = {
+      isAssetManagerLoaded: false,
+      folders: []
+    };
+  });
 
-    it('SetAssetManager - should set to false the isAssetManagerLoaded', () => {
-        const setAssetManagerAction = AssembliesActions.setAssetManager(
-            {
-                accessToken: '',
-                idToken: ''
-            }
-        );
+  it('SetAssetManager - should set to false the isAssetManagerLoaded', () => {
+    const setAssetManagerAction = AssembliesActions.setAssetManager(
+      {
+        accessToken: '',
+        idToken: ''
+      }
+    );
 
-        const newState = reducer(initialState, setAssetManagerAction);
-        expect(newState).toEqual({ ...initialState, isAssetManagerLoaded: false });
-    });
+    const newState = reducer(initialState, setAssetManagerAction);
+    expect(newState).toEqual({ ...initialState, isAssetManagerLoaded: false });
+  });
 
-    it('SetAssetManagerSuccess - should set to true the isAssetManagerLoaded', () => {
-        const setAssetManagerAction = AssembliesActions.setAssetManagerSuccess(
-            {
-                isConfigured: true
-            }
-        );
+  it('SetAssetManagerSuccess - should set to true the isAssetManagerLoaded', () => {
+    const setAssetManagerAction = AssembliesActions.setAssetManagerSuccess(
+      {
+        isConfigured: true
+      }
+    );
 
-        const newState = reducer(initialState, setAssetManagerAction);
-        expect(newState).toEqual({ ...initialState, isAssetManagerLoaded: true });
-    });
+    const newState = reducer(initialState, setAssetManagerAction);
+    expect(newState).toEqual({ ...initialState, isAssetManagerLoaded: true });
+  });
+
+  it('loadFoldersSuccess - should set folders', () => {
+    const expectedFolders = [
+      { id: '123', path: 'Folder1' },
+      { id: '1234', path: 'Folder2' }
+    ]
+    const loadFoldersAction = AssembliesActions.loadFoldersSuccess(
+      {
+        folders: expectedFolders
+      }
+    );
+
+    const newState = reducer(initialState, loadFoldersAction);
+    expect(newState).toEqual({ ...initialState, folders: expectedFolders });
+  });
+
+  it('createFolderSuccess - should add folder when addToState is true', () => {
+    const initialFolders = [
+      { id: '123', path: 'Folder1' },
+    ];
+    const expectedFolders = [
+      { id: '1234', path: 'Folder2' },
+      { id: '123', path: 'Folder1' }
+    ]
+    const createFolderAction = AssembliesActions.createFolderSuccess(
+      {
+        newFolder: { id: '1234', path: 'Folder2' },
+        addToState: true,
+      }
+    );
+    initialState.folders = initialFolders;
+
+    const newState = reducer(initialState, createFolderAction);
+    expect(newState).toEqual({ ...initialState, folders: expectedFolders });
+  });
+
+  it('createFolderSuccess - should not add folder when addToState is false', () => {
+    const initialFolders = [
+      { id: '123', path: 'Folder1' },
+    ];
+    const expectedFolders = [
+      { id: '123', path: 'Folder1' }
+    ]
+    const createFolderAction = AssembliesActions.createFolderSuccess(
+      {
+        newFolder: { id: '1234', path: 'Folder2' },
+        addToState: false,
+      }
+    );
+    initialState.folders = initialFolders;
+
+    const newState = reducer(initialState, createFolderAction);
+    expect(newState).toEqual({ ...initialState, folders: expectedFolders });
+  });
+
+  it('unloadFolders - should unload folders from state', () => {
+    const initialFolders = [
+      { id: '123', path: 'Folder1', parentId: '25' },
+      { id: '1234', path: 'Folder2', parentId: '85' },
+      { id: '12345', path: 'Folder3', parentId: '45' }
+    ];
+    const expectedFolders = [
+      { id: '123', path: 'Folder1', parentId: '25' },
+      { id: '1234', path: 'Folder2', parentId: '85' }
+    ];
+    initialState.folders = initialFolders;
+
+    const unloadFoldersAction = AssembliesActions.unloadFolders(
+      {
+        parentFolderId: '45'
+      }
+    );
+
+    const newState = reducer(initialState, unloadFoldersAction);
+    expect(newState).toEqual({ ...initialState, folders: expectedFolders });
+  });
 });
