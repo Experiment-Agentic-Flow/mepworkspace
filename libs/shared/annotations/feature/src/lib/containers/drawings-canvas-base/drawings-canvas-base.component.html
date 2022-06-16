@@ -311,6 +311,12 @@
 >
 </mep-annotation-merge-toast-component>
 
+<!-- <mep-snackbar *ngIf="snackbarService.linkedViewNextConfig"
+  (snackbarOk)="onLinkedViewNextBtnClicked()"
+  (snackbarCancel)="onLinkedViewCancelled()"
+  [config]="snackbarService.linkedViewNextConfig"
+></mep-snackbar> -->
+
 <mep-annotation-split-toast
   [isShown]="isSplitToastShown"
   (splitToastCancelled)="onSplitModeCancelled()"
