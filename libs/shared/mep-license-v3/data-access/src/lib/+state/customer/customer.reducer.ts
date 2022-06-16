@@ -5,6 +5,7 @@ import {
   LoadCustomerFailure,
   LoadCustomerSuccess,
   CustomerSelected,
+  ClearCustomerState,
   ShowCustomerSelection,
 } from './customer.actions';
 
@@ -45,6 +46,9 @@ const reducer = createReducer(
     loaded: true,
     selectedId: action.customer.id,
     customer: action.customer,
+  })),
+  on(ClearCustomerState, () => ({
+    ...initialCustomerState,
   })),
   on(ShowCustomerSelection, (state, action) => ({
     ...state,

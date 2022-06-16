@@ -134,7 +134,14 @@ describe('AddEstimateItemComponent', () => {
       },
       getWbses() {
         return of([]);
-      }
+      },
+      getAllWbsEstimateIntersects: (estimateId: string) => of([]),
+      getWbsEstimateIntersects: (estimateId: string, wbsTypeId: string) => of({}),
+      addWbsEstimateIntersects: (items: object[]) => of([]),
+      updateWbsEstimateIntersect: (items: object[]) => of([]),
+      deleteWbsEstimateIntersect: (items: object[]) => of(true),      
+      deleteIntersectsByEstimate: (estimateId: string) => of(true),
+      restoreIntersectsByEstimate: (estimateId: string) => of([])      
     };
 
     const formulaServiceStub = <any>{
@@ -423,8 +430,8 @@ describe('AddEstimateItemComponent', () => {
     component.allTopWbsTypes = [];
     component.costLibraries = [];
  
-    const systemWbsesFacadeStub = TestBed.inject(SystemwbsesFacade);
-    const selectWbsTypes = spyOn(systemWbsesFacadeStub, 'selectWbsTypes');
+    //const systemWbsesFacadeStub = TestBed.inject(SystemwbsesFacade);
+    //const selectWbsTypes = spyOn(systemWbsesFacadeStub, 'selectWbsTypes');
     const costLibrary = { id: '1', workBreakdownTypeIds: ['1'] } as CostLibraryDto;
     component.costLibraries.push(costLibrary);
     
@@ -439,7 +446,7 @@ describe('AddEstimateItemComponent', () => {
     // expect(selectWbsTypes).toHaveBeenCalledWith('2');
 
     //estimateWbsChanged
-    component.estimateWbsChanged(undefined);
+    component.organizeByWbsChanged(undefined);
     expect(component.addEstimateItemUserAppData.selectedWbsTypeId).toBe(undefined);
     component.clear();
     component.initialize();
@@ -450,12 +457,12 @@ describe('AddEstimateItemComponent', () => {
     // });
     // component.initialize();
     component.addEstimateItemUserAppData.selectedWbsTypeId = '1';
-    component.estimateWbsChanged('1', true);
+    component.organizeByWbsChanged('1', true);
     expect(component.addEstimateItemUserAppData.selectedWbsTypeId).toBe('1');
     fixture.detectChanges();
 
     component.addEstimateItemUserAppData.selectedWbsTypeId = '1';
-    component.estimateWbsChanged('1', false);
+    component.organizeByWbsChanged('1', false);
     expect(component.addEstimateItemUserAppData.selectedWbsTypeId).toBe('1');
   });
 
@@ -463,8 +470,8 @@ describe('AddEstimateItemComponent', () => {
     component.allTopWbsTypes = [];
     component.costLibraries = [];
  
-    const systemWbsesFacadeStub = TestBed.inject(SystemwbsesFacade);
-    const selectWbsTypes = spyOn(systemWbsesFacadeStub, 'selectWbsTypes');
+    //const systemWbsesFacadeStub = TestBed.inject(SystemwbsesFacade);
+    //const selectWbsTypes = spyOn(systemWbsesFacadeStub, 'selectWbsTypes');
     const costLibrary = { id: '1', workBreakdownTypeIds: ['1'] } as CostLibraryDto;
     component.costLibraries.push(costLibrary);
 
@@ -545,8 +552,8 @@ describe('AddEstimateItemComponent', () => {
   });
 
   it('should check ngOnInit - GetSelectedWbsTypes', () => {
-    const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-    const wbses = [];
+    //const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
+    const wbses: WbsTypeDto[] = [];
     const wbs = new WbsTypeDto();
     wbs.id = '1';
     wbs.parentWorkBreakDownTypeId = '1';
@@ -573,9 +580,10 @@ describe('AddEstimateItemComponent', () => {
     wbs2.wbses[0].parentWorkBreakDownId = '2';
     wbses.push(wbs2);
 
-    const spyGetSelectedWbsTypes = spyOnProperty(systemWbsesFacade, 'getSelectedWbsTypes$', 'get');
-    spyGetSelectedWbsTypes.and.returnValue(of(wbses));
-
+    //const spyGetSelectedWbsTypes = spyOnProperty(systemWbsesFacade, 'getSelectedWbsTypes$', 'get');
+    //spyGetSelectedWbsTypes.and.returnValue(of(wbses));
+    component.organizeByWbsSetSelectedWbsTypes(wbses);
+    
     component.addEstimateItemUserAppData.selectedCostLibraryId = '1';
     component.ngOnInit();
     expect(component.flatWbses.length).toBe(3);
@@ -605,7 +613,9 @@ describe('AddEstimateItemComponent', () => {
     wbs3.wbses[0].parentWorkBreakDownId = '2';
     wbses1.push(wbs3);
 
-    spyGetSelectedWbsTypes.and.returnValue(of(wbses1));
+    //spyGetSelectedWbsTypes.and.returnValue(of(wbses1));
+    component.organizeByWbsSetSelectedWbsTypes(wbses1);
+    
     component.ngOnInit();
     expect(component.costTypeIconsInUse.length).toBe(0);
   });
@@ -1013,7 +1023,7 @@ describe('AddEstimateItemComponent', () => {
     item.key = '1@1';
     component.singleSelectFromItemsOnly = true;
     component.onFieldSelection(item);
-    expect(component.flatWbses[0].isSelected).toBeTrue();
+    expect(component.flatWbses[0].isSelected).toBeTruthy();
 
     item = new HierarchicalItem('code-test');
     item.key = '1@2';

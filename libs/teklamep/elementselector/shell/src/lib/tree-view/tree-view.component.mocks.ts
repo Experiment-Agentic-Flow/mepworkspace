@@ -10,12 +10,8 @@ import { AptrinsicService } from '@hcworkspace/teklamep/elementselector/gainsigh
 export class TreeViewComponentMocks {
   static get store() {
     return {
-      pipe() {
-        return of({
-          manufacturers: []
-        });
-      },
-      dispatch() {}
+      pipe: () => of({ manufacturers: []}),
+      dispatch: () => {}
     };
   }
 
@@ -609,17 +605,11 @@ export class TreeViewComponentMocks {
       ...[
         {
           ...TreeViewComponentMocks.element,
-          getElementsByClassName: () => {
-            return {};
-          }
+          getElementsByClassName: () => ({})
         }
       ],
-      item: () => {
-        return TreeViewComponentMocks.element;
-      },
-      namedItem: () => {
-        return TreeViewComponentMocks.element;
-      }
+      item: () => TreeViewComponentMocks.element,
+      namedItem: () => TreeViewComponentMocks.element
     };
   }
 
@@ -983,17 +973,11 @@ export class TreeViewComponentMocks {
       ...[
         {
           ...TreeViewComponentMocks.elementMock,
-          getElementsByClassName: () => {
-            return {};
-          }
+          getElementsByClassName: () => ({})
         }
       ],
-      item: () => {
-        return TreeViewComponentMocks.elementMock;
-      },
-      namedItem: () => {
-        return TreeViewComponentMocks.elementMock;
-      },
+      item: () => TreeViewComponentMocks.elementMock,
+      namedItem: () => TreeViewComponentMocks.elementMock,
       length: 1
     };
   }

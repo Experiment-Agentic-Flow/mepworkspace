@@ -37,6 +37,7 @@ import {
   loadMultiPageRunPropertiesSuccess,
   loadMultiPageRunPropertiesError,
   setAnnotationsVisibilityByTakeoffIdSuccess,
+  setAnnotationsVisibilityByGroupIdsSuccess,
   manuallyAlignDrawingsSuccess,
   automaticallyAlignDrawingsSuccess,
   resetDrawingCompareMatrix,
@@ -48,6 +49,8 @@ import {
   manuallyAlignDrawingsError,
   saveLinkedViewAnnotationsSuccess,
   deleteLinkedViewAnnotationsSuccess,
+  updateDescriptionsByTakeoffIds,
+  updateDescriptionsByTakeoffIdsSuccess,
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
@@ -204,9 +207,9 @@ export function annotationsReducer(
         );
 
         if (existingIndex > -1) {
-          updatedGroups[existingIndex] = saveObject.annotationGroup;           
+          updatedGroups[existingIndex] = saveObject.annotationGroup;
         } else {
-          updatedGroups.push(saveObject.annotationGroup);         
+          updatedGroups.push(saveObject.annotationGroup);
         }
       });
 
@@ -219,9 +222,9 @@ export function annotationsReducer(
     }
     case deleteLinkedViewAnnotationsSuccess.type: {
       const updatedGroups = [...state.annotationGroups];
-      const groupsToDelete = action.payload.map(saveObject => saveObject.annotationGroup.id)
-      
-      const groupsWithItemsRemoved = updatedGroups.filter(group => !groupsToDelete.some(i => i === group.id));
+      const groupsToDelete = action.payload.map((saveObject) => saveObject.annotationGroup.id);
+
+      const groupsWithItemsRemoved = updatedGroups.filter((group) => !groupsToDelete.some((i) => i === group.id));
 
       state = {
         ...state,
@@ -276,10 +279,23 @@ export function annotationsReducer(
       break;
     }
     case deleteAnnotationGroupByIdSuccess.type: {
-      const listWithDeletedGroupRemoved = state.annotationGroups.filter((item) => item.id !== action.payload);
+      const deletedGroupId = action.payload;
+      const annotationGroupsWithoutDeleted = state.annotationGroups.filter((group) => {
+        if (group.id === deletedGroupId) {
+          return false;
+        }
+        if (
+          group.annotations.some((annotation) =>
+            annotation.multiDrawingLink?.allCounts?.some((drawingCount) => drawingCount.groupId === deletedGroupId)
+          )
+        ) {
+          return false;
+        }
+        return true;
+      });
       state = {
         ...state,
-        annotationGroups: [...listWithDeletedGroupRemoved],
+        annotationGroups: annotationGroupsWithoutDeleted,
         isAnnotationGroupDeleted: true,
         isCanvasRefreshEnabled: false,
         selectedAnnotationGroupId: null,
@@ -444,6 +460,29 @@ export function annotationsReducer(
       };
       break;
     }
+    case setAnnotationsVisibilityByGroupIdsSuccess.type: {
+      const updatedGroups = [...state.annotationGroups];
+      //can have multiple groups with same multiPageId on the same drawing
+
+      const indexes = updatedGroups
+        .map((group, i) =>
+          action.groupIds.includes(group.id) || action.groupIds.includes(group.multiPageId) ? i : undefined
+        )
+        .filter((x) => x !== undefined);
+      indexes.forEach((index) => {
+        const updatedGroup = cloneDeep(updatedGroups[index]);
+        updatedGroup.annotations.forEach((annotation) => {
+          annotation.visible = action.isVisible;
+          annotation.hidden = !action.isVisible;
+        });
+        updatedGroups[index] = updatedGroup;
+      });
+      state = {
+        ...state,
+        annotationGroups: updatedGroups,
+      };
+      break;
+    }
     case manuallyAlignDrawingsSuccess.type: {
       const [a, b, tx, c, d, ty] = action.matrix;
       const matrix = {
@@ -529,7 +568,11 @@ export function annotationsReducer(
             return;
           }
 
-          if (unlink.groupId && annotationGroup.id !== unlink.groupId) {
+          if (
+            unlink.groupId &&
+            annotationGroup.id !== unlink.groupId &&
+            annotationGroup.multiPageId !== unlink.groupId
+          ) {
             return;
           }
 
@@ -544,6 +587,33 @@ export function annotationsReducer(
             (existingGroup) => existingGroup.id === annotationGroupClone.id
           );
           annotationsGroups[existingIndex] = annotationGroupClone;
+        });
+      });
+
+      state = {
+        ...state,
+        annotationGroups: annotationsGroups,
+      };
+      break;
+    }
+    case updateDescriptionsByTakeoffIdsSuccess.type: {
+      const annotationsGroups = [...state.annotationGroups];
+
+      annotationsGroups.forEach((annotationGroup) => {
+        action.payload.forEach((descriptionByTakeoffIds) => {
+          descriptionByTakeoffIds.takeoffIds.forEach((takeoffId) => {
+            if (annotationGroup.estimateLineItemId !== takeoffId) {
+              return;
+            }
+
+            const annotationGroupClone: AnnotationGroup = cloneDeep(annotationGroup);
+            annotationGroupClone.description = descriptionByTakeoffIds.description;
+
+            const existingIndex = annotationsGroups.findIndex(
+              (existingGroup) => existingGroup.id === annotationGroupClone.id
+            );
+            annotationsGroups[existingIndex] = annotationGroupClone;
+          });
         });
       });
 

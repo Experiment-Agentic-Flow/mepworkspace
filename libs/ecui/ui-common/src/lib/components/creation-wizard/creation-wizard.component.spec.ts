@@ -5,7 +5,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { TestHelper } from "libs/utils-common/src/lib/test/test-helper";
+import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
 import { Router } from '@angular/router';
 
 import { CreationWizardComponent } from './creation-wizard.component';

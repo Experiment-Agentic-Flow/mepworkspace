@@ -102,6 +102,7 @@ export class EntityDetailsComponent implements OnInit {
     }
     this.hideWebGlViewer = this.selectedIndex === this.indexImage;
     this.toggleView();
+    this.emitTabSelectionChangeEvent();
   }
 
   /**
@@ -109,11 +110,20 @@ export class EntityDetailsComponent implements OnInit {
    */
   toggleView() {
     if (this.selectedIndex === this.indexImage) {
-      this.switchToImageAdditionalAction.emit();
       this.viewImage();
     } else {
-      this.switchTo3dAdditionalAction.emit();
       this.view3D();
+    }
+  }
+
+  /**
+   * Emits the event on tab panel change
+   */
+  emitTabSelectionChangeEvent() {
+    if (this.selectedIndex === this.indexImage) {
+      this.switchToImageAdditionalAction.emit();
+    } else {
+      this.switchTo3dAdditionalAction.emit();
     }
   }
 

@@ -45,6 +45,10 @@ export const updateAnnotationGroupFailure = createAction(
   props<{ message: any }>()
 );
 
+export const updateLineItemAnnotationGroup = createAction(
+  '[GraphicalTakeoff] Update Line Item Annotation Group',
+  props<{ annotationGroup: AnnotationGroup; count: number; length: number }>());
+
 export const deleteTakeoff = createAction(
   '[GraphicalTakeoff] Delete Takeoff',
   props<{ estimateLineItemId: string; itemDescription: string }>()
@@ -77,4 +81,9 @@ export const generateAutomaticFittingsSuccess = createAction(
 export const generateAutomaticFittingsFailure = createAction(
   '[GraphicalTakeoff] Generate Automatic Fittings Failure',
   props<{ error: any }>()
+);
+
+export const deleteLineItemsAndAnnotations = createAction(
+  '[GraphicalTakeoff] Delete Line Items And Annotations',
+  props<{ itemIds: string[], fittingId: string }>()
 );

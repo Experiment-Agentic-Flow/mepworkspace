@@ -58,6 +58,18 @@ describe('ItemManagerFacade', () => {
     });
   });
 
+  describe('updateLineItemAnnotationGroup', () => {
+    it('should dispatch an action to update annotations', () => {
+      const annotations = <AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] };
+
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(GraphicalTakeoffFacade);
+      subject.updateLineItemAnnotationGroup(annotations, 12.34, 56.78);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(GraphicalTakeoffActions.updateLineItemAnnotationGroup({annotationGroup: annotations, count: 12.34, length: 56.78}));
+    });
+  });
+
   describe('deleteTakeoff', () => {
     it('should dispatch an action to delete a takeoff', () => {
       const storeStub = TestBed.inject(Store);
@@ -65,6 +77,18 @@ describe('ItemManagerFacade', () => {
       const subject = TestBed.inject(GraphicalTakeoffFacade);
       subject.deleteTakeoff('line-item-id', 'description');
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(GraphicalTakeoffActions.deleteTakeoff({estimateLineItemId: 'line-item-id', itemDescription: 'description' }));
+    });
+  });
+
+  describe('deleteLineItemsAndAnnotations', () => {
+    it('should dispatch an action that deletes line items and annotations', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(GraphicalTakeoffFacade);
+
+      subject.deleteLineItemsAndAnnotations(["id1", "id2"], "id1");
+      
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(GraphicalTakeoffActions.deleteLineItemsAndAnnotations({itemIds: ["id1", "id2"], fittingId: "id1" }));
     });
   });
 });

@@ -7,7 +7,7 @@ import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/
 import { FlexGridUpdatableWrapper } from './flexgrid-updatable-wrapper';
 import { SpreadsheetColumnCommandNames } from '../spreadsheet-command/spreadsheetcolumn-commandnames';
 import { SpreadsheetRowCellCommandNames } from '../spreadsheet-command/spreadsheetrowcell-commandnames';
-import { environment } from "apps/ecui/src/environments/environment";
+//import { environment } from "apps/ecui/src/environments/environment";
 
 export class ContextMenuCommand extends UiCommand {
   protected _hitTest: HitTestInfo;

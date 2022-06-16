@@ -39,6 +39,10 @@ export const deleteAssemblyItem = createAction(
 
 export const deleteLineItem = createAction('[EstimateTakeoff] Delete Line Item', props<{ itemId: string }>());
 
+export const deleteLineItems = createAction('[EstimateTakeoff] Delete Line Items', props<{ itemIds: string[], fittingId: string }>());
+
+export const deleteLineItemsSuccess = createAction('[EstimateTakeoff] Delete Line Items Success', props<{ fittingId: string }>());
+
 export const deleteLineItemSuccess = createAction('[EstimateTakeoff] Delete Line Item Success');
 
 export const duplicateAssembly = createAction('[EstimateTakeoff] Duplicate Assembly', props<{ assembly: EstimateLineItem }>());
@@ -84,7 +88,14 @@ export const updateLineItemQuantity = createAction(
   props<{ itemId: string; quantity: number }>()
 );
 
+export const updateLineItemQuantities = createAction(
+  '[EstimateTakeoff] Update Line Item Quantities',
+  props<{ itemId: string; count: number; length: number }>()
+);
+
 export const updateLineItemQuantitySuccess = createAction('[EstimateTakeoff] Update Line Item Quantity Success');
+
+export const updateLineItemQuantitiesSuccess = createAction('[EstimateTakeoff] Update Line Item Quantities Success');
 
 export const setAvailableLineItemSizes = createAction(
   '[EstimateTakeoff] Set Available Line Item Sizes',
@@ -157,12 +168,16 @@ const estimateTakeoffActions = union({
   deleteAssemblyItem,
   deleteLineItem,
   deleteLineItemSuccess,
+  deleteLineItems,
+  deleteLineItemsSuccess,
   duplicateAssembly,
   duplicateAssemblySuccess,
   estimateTakeoffError,
   graphicalQuantityChanged,
   setSelectedLineItem,
   setSelectedLineItemMeasureType,
+  updateLineItemQuantities,
+  updateLineItemQuantitiesSuccess,
   updateSelectedLineItemDescription,
   updateSelectedLineItemQuantity,
   updateSelectedAssemblyQuantities,

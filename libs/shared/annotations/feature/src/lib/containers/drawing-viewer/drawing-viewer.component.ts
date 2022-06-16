@@ -1,10 +1,9 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasComponent} from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
-import { filter, map, takeUntil } from 'rxjs/operators';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 import { SubJob } from '@hcworkspace/shared/estimates/model';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
@@ -13,6 +12,7 @@ import { DrawingViewerStore } from './store/drawing-viewer.component.store';
 import { ActivatedRoute } from '@angular/router';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { MultiWindowService } from 'ngx-multi-window';
 
 @Component({
   selector: 'mep-drawing-viewer',
@@ -46,13 +46,14 @@ export class DrawingViewerComponent implements OnInit {
   ];
   readonly unsubscribe = new Subject();
 
+
   constructor(
     private stateService: StateService,
     private annotationsFacade: AnnotationsFacade,
-    private estimateFacade: EstimatesFacade,
     private annotationSerializer: AnnotationSerializer,
     public drawingViewerStore: DrawingViewerStore,
-    public activeRoute: ActivatedRoute
+    public activeRoute: ActivatedRoute,
+    public  multiWindowService: MultiWindowService,
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -71,22 +72,20 @@ export class DrawingViewerComponent implements OnInit {
         this.drawingViewerStore.updateSelectedDrawing(params.drawingId);
       }
     });
-    this.drawingViewerStore.getSelectedDrawing()
+    this.drawingViewerStore.selectedDrawing$
       .pipe((takeUntil(this.unsubscribe)),
-        filter((drawing) => !!drawing)
+        filter((drawing) => !!drawing),    
       )
       .subscribe((drawing) => {
         this.annotationsFacade.toggleCanvasRefresh(true); // seems unecessary, default state should be true
         this.canvasRefreshEnabled = this.drawingChanged = (this.activeDrawing?.id !== drawing?.id);
         this.activeDrawing = drawing;
         this.activeAnnotations = null;
-        this.drawingViewerStore.selectedDrawingId$.pipe(takeUntil(this.unsubscribe)).subscribe((drawingId) => {
-          this.drawingViewerStore.loadAnnotationsForDrawing(drawingId);
-        });
+          this.drawingViewerStore.loadAnnotationsForDrawing(drawing.id);
       });
     combineLatest([
       this.drawingViewerStore.annotations$,
-      this.estimateFacade.selectedSubJob$
+      this.stateService.selectedSubJob$
     ])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([annotationGroups, selectedSubJob]) => {
@@ -95,13 +94,21 @@ export class DrawingViewerComponent implements OnInit {
         this.loadAnnotations();
       });
 
+    combineLatest([
+      this.multiWindowService.onMessage(),
+      this.drawingViewerStore.selectedDrawingId$]).pipe(distinctUntilChanged(),
+        map(([_, id]) => id)
+      ).subscribe((drawingId) => {
+        this.drawingViewerStore.loadAnnotationsForDrawing(drawingId)
+      })
+
     this.annotationsFacade.isCanvasRefreshEnabled$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((isCanvasRefreshEnabled) =>
         this.canvasRefreshEnabled = isCanvasRefreshEnabled
       );
   }
-
+ 
   loadAnnotations() {
     const objects = this.annotationGroups
       .map((group) => this.annotationSerializer.ungroup(group))

@@ -6,19 +6,20 @@ import {
   Origin,
   WbsNodeExtended,
 } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { BehaviorSubject, combineLatest, merge, of, Subject, Observable } from 'rxjs';
-import { catchError, filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
-import { AbstractControl, FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms';
+import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
+import { FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
 import { LengthCountAssemblyComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
+  TakeoffAddItemQuantityClearedEventArgs,
 } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -32,6 +33,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
   @Input() annotationGroupId: string;
   @Input() isOpen: boolean;
+  @Input() alwaysShowClearButton = false;
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
   @Input() showBusy = true;
@@ -41,6 +43,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   @Output() takeoffCancelled = new EventEmitter();
   @Output() takeoffCommitted = new EventEmitter();
   @Output() componentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
+  @Output() takeoffQuantitiesCleared = new EventEmitter<TakeoffAddItemQuantityClearedEventArgs>();
 
   addAssemblyForm: FormGroup;
   countQuantity = 0;
@@ -50,6 +53,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   isFormInvalid$: Observable<boolean>;
   isFormSubmitted = false;
   isImperialMeasurement: boolean;
+  isDrawingItems: boolean;
   isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
   isServerSideCalculationsEnabled: boolean;
   lengthQuantity = 0;
@@ -76,7 +80,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
   constructor(
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private estimateLineItemService: EstimateLineItemService,
     private takeoffWbsService: TakeoffWbsBuilderService,
     private toastService: ToastService,
     private translocoService: TranslocoService,
@@ -242,8 +245,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       this.showBusy = true;
       this.estimateLineItem.origin = Origin.Manual;
       this.estimateLineItem.annotationGroupId = this.annotationGroupId;
-      this.estimateLineItem.assemblyCount = this.countQuantity;
-      this.estimateLineItem.assemblyLength = this.lengthQuantity;
 
       let wbsNodes: WbsNodeExtended[] = [];
       if (this.addAssemblyForm.value.workBreakdowns != null) {
@@ -263,7 +264,10 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
   onCountEdited(count: number) {
     this.countQuantity = count;
-    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(this.estimateLineItem.assemblyLength, this.countQuantity);
+    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(
+      this.estimateLineItem.assemblyLength,
+      this.countQuantity
+    );
   }
 
   onDeleteAssemblyItemClicked(event: { assemblyItem: EstimateLineItem; assemblyType: AssemblyType }) {
@@ -275,9 +279,15 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
   onLengthEdited(length: number) {
     this.lengthQuantity = length;
-    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(this.lengthQuantity, this.estimateLineItem.assemblyCount);
+    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(
+      this.lengthQuantity,
+      this.estimateLineItem.assemblyCount
+    );
   }
 
+  onQuantitiesCleared() {
+    this.takeoffQuantitiesCleared.emit({ estimateLineItem: this.estimateLineItem });
+  }
   onPanelClosed() {
     this.togglePanel();
     this.estimateTakeoffFacade.clearSelectedLineItem();

@@ -22,7 +22,7 @@ import { MockComponent } from 'ng-mocks';
 import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { AuthFacade } from '@hcworkspace/ecui/twine-persist';
-import { environment } from "apps/ecui/src/environments/environment";
+//import { environment } from "apps/ecui/src/environments/environment";
 
 describe('ProjectComponent', () => {
   let component: ProjectComponent;
@@ -136,7 +136,7 @@ describe('ProjectComponent', () => {
     const projectsFacadeStub = TestBed.inject(ProjectsFacade);
     spyOnProperty(projectsFacadeStub, 'projectUpdated$').and.returnValue(of(projectDetails.project));
 
-    environment.env = 'prod';
+    //environment.env = 'prod';
     component.ngOnInit();
     expect(component.breadcrumbItems.length).toBeGreaterThan(1);
     

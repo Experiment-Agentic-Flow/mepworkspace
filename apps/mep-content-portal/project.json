@@ -74,7 +74,7 @@
             }
           ]
         },
-        "production": {
+        "prod": {
           "budgets": [
             {
               "type": "initial",

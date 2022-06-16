@@ -2,7 +2,7 @@
 // https://karma-runner.github.io/1.0/config/configuration-file.html
 
 const { join } = require('path');
-const getBaseKarmaConfig = require('../../../../karma.conf');
+const getBaseKarmaConfig = require('../../../../../karma.conf');
 
 module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
@@ -10,12 +10,12 @@ module.exports = function(config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../testreports/shared-cost-types-feature',
-      outputFile: 'shared-cost-types-feature.xml'
+      outputDir: '../../../../../testreports/ecui-shared-cost-types-feature',
+      outputFile: 'ecui-shared-cost-types-feature.xml'
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../testreports/shared-cost-types-feature/coverage'),
+      dir: join(__dirname, '../../../../../testreports/ecui-shared-cost-types-feature/coverage'),
       thresholds: {
         emitWarning: false,
         global: {

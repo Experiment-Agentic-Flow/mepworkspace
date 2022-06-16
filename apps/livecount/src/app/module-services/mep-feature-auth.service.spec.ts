@@ -6,7 +6,7 @@ describe('MepFeatureAuthService', () => {
   const mepAuthenticateFacadeStub = <any>{
     logout() {},
   };
-  
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -24,5 +24,5 @@ describe('MepFeatureAuthService', () => {
     subject.logout();
     expect(spy).toHaveBeenCalled();
   });
-  
+
 });

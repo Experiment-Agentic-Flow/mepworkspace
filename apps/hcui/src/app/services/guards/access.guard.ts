@@ -12,9 +12,9 @@ import { switchMap } from 'rxjs/operators';
 })
 export class AccessGuard implements CanActivate {
   constructor(
-    private customerFacade: CustomerFacade, 
-    private licenseFacade: LicenseFacade, 
-    private termsOfServiceFacade: TermsOfServiceFacade, 
+    private customerFacade: CustomerFacade,
+    private licenseFacade: LicenseFacade,
+    private termsOfServiceFacade: TermsOfServiceFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private router: Router) {}

@@ -1,6 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { Annotation, AnnotationGroup, MultiPageRunProperties, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
-import { AnnotationObjectInfo, AnnotationQuantityProcessor, AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import {
+  Annotation,
+  AnnotationGroup,
+  DescriptionByTakeoffIds,
+  MultiPageRunProperties,
+  TakeOffIdsByDrawingId,
+} from '@hcworkspace/shared/annotations/model';
+import {
+  AnnotationObjectInfo,
+  AnnotationQuantityProcessor,
+  AnnotationsConstants,
+} from '@hcworkspace/shared/annotations/util';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -36,7 +46,7 @@ describe('AnnotationsFacade', () => {
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         AnnotationsFacade,
-        provideMockStore()
+        provideMockStore(),
       ],
     });
   });
@@ -92,9 +102,9 @@ describe('AnnotationsFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(AnnotationsFacade);
 
-      subject.updateAnnotationGroup(<any>{ id: "12345" });
+      subject.updateAnnotationGroup(<any>{ id: '12345' });
 
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.updateAnnotationGroup(<any>{ id: "12345" }));
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.updateAnnotationGroup(<any>{ id: '12345' }));
     });
   });
 
@@ -134,9 +144,11 @@ describe('AnnotationsFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(AnnotationsFacade);
 
-      subject.deleteAnnotationGroupByEstimateLineItemId("123456");
+      subject.deleteAnnotationGroupByEstimateLineItemId('123456');
 
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.deleteAnnotationGroupByEstimateLineItemId("123456"));
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+        annotationsActions.deleteAnnotationGroupByEstimateLineItemId('123456')
+      );
     });
   });
 
@@ -146,9 +158,9 @@ describe('AnnotationsFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(AnnotationsFacade);
 
-      subject.deleteAnnotationGroupById("123456");
+      subject.deleteAnnotationGroupById('123456');
 
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.deleteAnnotationGroupById("123456"));
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.deleteAnnotationGroupById('123456'));
     });
   });
 
@@ -165,7 +177,7 @@ describe('AnnotationsFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(AnnotationsFacade);
-      const expected = <any>{ id: "test" };
+      const expected = <any>{ id: 'test' };
 
       subject.saveNonTakeoffAnnotations(expected);
 
@@ -178,7 +190,7 @@ describe('AnnotationsFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(AnnotationsFacade);
-      const expected = <any>{ id: "test" };
+      const expected = <any>{ id: 'test' };
 
       subject.saveAnnotationGroups(expected);
 
@@ -207,7 +219,7 @@ describe('AnnotationsFacade', () => {
       facade.setActiveCanvasCommand(command);
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setActiveCanvasCommand(command));
     });
-  })
+  });
 
   describe('clearActiveCanvasCommand', () => {
     it('clearActiveCanvasCommand should dispath a clearActiveCanvasCommand action', () => {
@@ -216,8 +228,8 @@ describe('AnnotationsFacade', () => {
       const facade = TestBed.inject(AnnotationsFacade);
       facade.clearActiveCanvasCommand();
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.clearActiveCanvasCommand());
-    })
-  })
+    });
+  });
 
   describe('updateAnnotationsScale', () => {
     it('updateAnnotationsScale should dispatch a updateAnnotationScale action', () => {
@@ -228,9 +240,8 @@ describe('AnnotationsFacade', () => {
       const facade = TestBed.inject(AnnotationsFacade);
       facade.updateAnnotationsScale(mockDrawingId, mockMultiplier);
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.updateAnnotationScale(mockDrawingId, mockMultiplier));
-    })
-  })
-
+    });
+  });
 
   describe('isAnnotationScaleUpdated$', () => {
     it('should return the true', () => {
@@ -255,7 +266,7 @@ describe('AnnotationsFacade', () => {
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake((selector) => {
         if (selector === annotationsQuery.getDrawingCompareMatrix) {
-          return of( { a: 1, b:2, c: 4, d: 5, tx: 3, ty: 6 });
+          return of({ a: 1, b: 2, c: 4, d: 5, tx: 3, ty: 6 });
         }
         return EMPTY;
       });
@@ -264,10 +275,9 @@ describe('AnnotationsFacade', () => {
 
       const emits = [];
       subject.drawingCompareMatrix$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual({ a: 1, b:2, c: 4, d: 5, tx: 3, ty: 6 });
+      expect(emits[0]).toEqual({ a: 1, b: 2, c: 4, d: 5, tx: 3, ty: 6 });
     });
   });
-
 
   describe('currentLineItemQuantity$', () => {
     it('should return undefined if currentAnnotation is null', (done) => {
@@ -389,7 +399,7 @@ describe('AnnotationsFacade', () => {
 
       const subject = TestBed.inject(AnnotationsFacade);
       subject.currentAnnotationQuantities$.subscribe((result) => {
-        expect(result).toEqual({countedLength: 12.3456789, countedCount: 3});
+        expect(result).toEqual({ countedLength: 12.3456789, countedCount: 3 });
         done();
       });
     });
@@ -425,50 +435,51 @@ describe('AnnotationsFacade', () => {
       });
     });
 
-    [].forEach(groupType => it(`should return counted length with 2 decimals if group type is ${groupType}`, (done) => {
-      const group = {
-        annotations: [
-          { groupType },
-        ],
-      } as AnnotationGroup;
-      fakeSelector(annotationsQuery.getSelectedAnnotationGroupWithProperties, of({ group: group, properties: null }));
-
-      const subject = TestBed.inject(AnnotationsFacade);
-      subject.annotationLength$.subscribe((result) => {
-        expect(result).toBe(3);
-        done();
-      });
-    }));
-
-    describe('multipage-run', () => {
-      [25, 5, null].forEach(length => it(`should return counted length with ${length}`, (done) => {
-        (annotationObjectInfo.isMultiPageRun as jasmine.Spy).and.returnValue(true);
+    [].forEach((groupType) =>
+      it(`should return counted length with 2 decimals if group type is ${groupType}`, (done) => {
         const group = {
-          annotations: [
-            {},
-          ],
-          multiPageId: 'some-id'
+          annotations: [{ groupType }],
         } as AnnotationGroup;
-
-        const mockProperties = {
-          totalLength: length
-        } as MultiPageRunProperties
-        fakeSelector(annotationsQuery.getSelectedAnnotationGroupWithProperties, of({ group: group, properties: mockProperties }));
+        fakeSelector(annotationsQuery.getSelectedAnnotationGroupWithProperties, of({ group: group, properties: null }));
 
         const subject = TestBed.inject(AnnotationsFacade);
         subject.annotationLength$.subscribe((result) => {
-          expect(result).toBe(length);
+          expect(result).toBe(3);
           done();
         });
-      }));
+      })
+    );
+
+    describe('multipage-run', () => {
+      [25, 5, null].forEach((length) =>
+        it(`should return counted length with ${length}`, (done) => {
+          (annotationObjectInfo.isMultiPageRun as jasmine.Spy).and.returnValue(true);
+          const group = {
+            annotations: [{}],
+            multiPageId: 'some-id',
+          } as AnnotationGroup;
+
+          const mockProperties = {
+            totalLength: length,
+          } as MultiPageRunProperties;
+          fakeSelector(
+            annotationsQuery.getSelectedAnnotationGroupWithProperties,
+            of({ group: group, properties: mockProperties })
+          );
+
+          const subject = TestBed.inject(AnnotationsFacade);
+          subject.annotationLength$.subscribe((result) => {
+            expect(result).toBe(length);
+            done();
+          });
+        })
+      );
 
       it(`should return counted length as null when no result is available`, (done) => {
         (annotationObjectInfo.isMultiPageRun as jasmine.Spy).and.returnValue(true);
         const group = {
-          annotations: [
-            {},
-          ],
-          multiPageId: 'some-id'
+          annotations: [{}],
+          multiPageId: 'some-id',
         } as AnnotationGroup;
 
         fakeSelector(annotationsQuery.getSelectedAnnotationGroupWithProperties, of({ group: group, properties: null }));
@@ -478,7 +489,7 @@ describe('AnnotationsFacade', () => {
           expect(result).toBe(undefined);
           done();
         });
-      })
+      });
     });
   });
 
@@ -557,9 +568,12 @@ describe('AnnotationsFacade', () => {
           annotations: [],
         } as AnnotationGroup;
         const mockProperties = {
-          countDetail: {counted :10, totalCount: 20}
-        } as MultiPageRunProperties
-        fakeSelector(annotationsQuery.getSelectedAnnotationGroupWithProperties, of({ group: group, properties: mockProperties }));
+          countDetail: { counted: 10, totalCount: 20 },
+        } as MultiPageRunProperties;
+        fakeSelector(
+          annotationsQuery.getSelectedAnnotationGroupWithProperties,
+          of({ group: group, properties: mockProperties })
+        );
 
         const subject = TestBed.inject(AnnotationsFacade);
         subject.annotationCount$.subscribe((result) => {
@@ -582,7 +596,6 @@ describe('AnnotationsFacade', () => {
           done();
         });
       });
-
     });
   });
 
@@ -609,7 +622,7 @@ describe('AnnotationsFacade', () => {
         expect(result).toEqual({ countedSegments: 0, totalCount: 0 });
         done();
       });
-    })
+    });
 
     describe('multipage-run', () => {
       it('should return its segment count and total count', (done) => {
@@ -618,9 +631,12 @@ describe('AnnotationsFacade', () => {
           annotations: [],
         } as AnnotationGroup;
         const mockProperties = {
-          segmentDetail: {counted :15, totalCount: 20}
-        } as MultiPageRunProperties
-        fakeSelector(annotationsQuery.getSelectedAnnotationGroupWithProperties, of({ group: group, properties: mockProperties }));
+          segmentDetail: { counted: 15, totalCount: 20 },
+        } as MultiPageRunProperties;
+        fakeSelector(
+          annotationsQuery.getSelectedAnnotationGroupWithProperties,
+          of({ group: group, properties: mockProperties })
+        );
 
         const subject = TestBed.inject(AnnotationsFacade);
         subject.selectedAnnotationSegmentsCount$.subscribe((result) => {
@@ -643,7 +659,6 @@ describe('AnnotationsFacade', () => {
           done();
         });
       });
-
     });
   });
 
@@ -664,10 +679,7 @@ describe('AnnotationsFacade', () => {
     it('should return current annotation', () => {
       const groupDetail = <AnnotationGroup>{
         id: 'id-2',
-        annotations: [
-          <Annotation>{ type: 'line', length: 25 },
-          <Annotation>{ type: 'line', length: 75 }
-        ]
+        annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
       };
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake((selector) => {
@@ -693,7 +705,7 @@ describe('AnnotationsFacade', () => {
 
       facade.setSelectedAnnotationGroup('123');
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setSelectedAnnotation('123'));
-    })
+    });
   });
 
   describe('clearSelectedAnnotation', () => {
@@ -703,7 +715,7 @@ describe('AnnotationsFacade', () => {
       const facade = TestBed.inject(AnnotationsFacade);
       facade.clearSelectedAnnotationGroup();
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.clearSelectedAnnotation());
-    })
+    });
   });
 
   describe('selectedAnnotationStyleChanged', () => {
@@ -714,7 +726,7 @@ describe('AnnotationsFacade', () => {
 
       facade.selectedAnnotationStyleChanged('id-1');
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationStyleChanged('id-1'));
-    })
+    });
   });
 
   describe('setSelectedAnnotationIds', () => {
@@ -725,7 +737,7 @@ describe('AnnotationsFacade', () => {
 
       facade.setSelectedAnnotationIds(['123']);
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setSelectedAnnotationIds(['123']));
-    })
+    });
   });
 
   describe('clearSelectedAnnotationIds', () => {
@@ -735,8 +747,8 @@ describe('AnnotationsFacade', () => {
       const facade = TestBed.inject(AnnotationsFacade);
       facade.clearSelectedAnnotationIds();
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.clearSelectedAnnotationIds());
-    })
-  })
+    });
+  });
 
   describe('includeInCount', () => {
     it('includeInCount should dispatch a includeInCount action', () => {
@@ -745,7 +757,7 @@ describe('AnnotationsFacade', () => {
       const facade = TestBed.inject(AnnotationsFacade);
       facade.includeInCount(true);
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.includeInCount(true));
-    })
+    });
   });
 
   describe('includeInLength', () => {
@@ -832,7 +844,7 @@ describe('AnnotationsFacade', () => {
 
       facade.selectedAnnotationLayerChanged('id-1');
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationLayerChanged('id-1'));
-    })
+    });
   });
 
   describe('selectedAnnotationAdderElevationChanged', () => {
@@ -901,7 +913,7 @@ describe('AnnotationsFacade', () => {
       const takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[] = [
         {
           drawingId: 'drawingId',
-          takeoffIds: ['takeoffId1', 'takeofId2'],
+          takeoffIds: ['takeoffId1', 'takeoffId2'],
         },
       ];
       const payload = {
@@ -910,20 +922,38 @@ describe('AnnotationsFacade', () => {
       };
 
       facade.setAnnotationsVisibilityByTakeoffId(takeOffIdsByDrawingIds, false);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
-        annotationsActions.setAnnotationsVisibilityByTakeoffId(payload)
-      );
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setAnnotationsVisibilityByTakeoffId(payload));
     });
-  })
+  });
+
+  describe('setAnnotationsVisibilityByGroupIds', () => {
+    it('should dispatch a setAnnotationsVisibilityByGroupIds action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+
+      const groupIds: string[] = ['groupId1', 'groupId2'];
+      const payload = {
+        groupIds: groupIds,
+        isVisible: false,
+      };
+
+      facade.setAnnotationsVisibilityByGroupIds(groupIds, false);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setAnnotationsVisibilityByGroupIds(payload));
+    });
+  });
+
   describe('manuallyAlignDrawings', () => {
     it('should dispatch a manuallyAlignDrawings action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const facade = TestBed.inject(AnnotationsFacade);
 
-      facade.manuallyAlignDrawings([{key: "a", value: 456 }]);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.manuallyAlignDrawings([{key: "a", value: 456 }]));
-    })
+      facade.manuallyAlignDrawings([{ key: 'a', value: 456 }]);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+        annotationsActions.manuallyAlignDrawings([{ key: 'a', value: 456 }])
+      );
+    });
   });
 
   describe('automaticallyAlignDrawings', () => {
@@ -932,9 +962,11 @@ describe('AnnotationsFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const facade = TestBed.inject(AnnotationsFacade);
 
-      facade.automaticallyAlignDrawings('a', 'b', 1, 2,"[1,2,3,4,5]",-90);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.automaticallyAlignDrawings('a', 'b', 1, 2,"[1,2,3,4,5]",-90));
-    })
+      facade.automaticallyAlignDrawings('a', 'b', 1, 2, '[1,2,3,4,5]', -90);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+        annotationsActions.automaticallyAlignDrawings('a', 'b', 1, 2, '[1,2,3,4,5]', -90)
+      );
+    });
 
     it('should dispatch a automaticallyAlignDrawings action and set the matrix and rotation to default values if not set', () => {
       const storeStub = TestBed.inject(Store);
@@ -942,8 +974,10 @@ describe('AnnotationsFacade', () => {
       const facade = TestBed.inject(AnnotationsFacade);
 
       facade.automaticallyAlignDrawings('a', 'b', 1, 2);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.automaticallyAlignDrawings('a', 'b', 1, 2,null,0));
-    })
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+        annotationsActions.automaticallyAlignDrawings('a', 'b', 1, 2, null, 0)
+      );
+    });
   });
 
   describe('resetDrawingCompareMatrix', () => {
@@ -954,7 +988,7 @@ describe('AnnotationsFacade', () => {
 
       facade.resetDrawingCompareMatrix();
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.resetDrawingCompareMatrix());
-    })
+    });
   });
 
   describe('cloneAndUnlinkAnnotations', () => {
@@ -965,7 +999,9 @@ describe('AnnotationsFacade', () => {
 
       subject.cloneAndUnlinkAnnotations('originalDrawingId', 'revisedDrawingId');
 
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.cloneAndUnlinkAnnotations('originalDrawingId', 'revisedDrawingId'));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        annotationsActions.cloneAndUnlinkAnnotations('originalDrawingId', 'revisedDrawingId')
+      );
     });
   });
 
@@ -989,9 +1025,11 @@ describe('AnnotationsFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(AnnotationsFacade);
 
-      subject.saveLinkedViewAnnotations(<any>[{id: "123"},{id: "456"}]);
+      subject.saveLinkedViewAnnotations(<any>[{ id: '123' }, { id: '456' }]);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.saveLinkedViewAnnotations(<any>[{id: "123"},{id: "456"}]));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        annotationsActions.saveLinkedViewAnnotations(<any>[{ id: '123' }, { id: '456' }])
+      );
     });
   });
 
@@ -1001,9 +1039,36 @@ describe('AnnotationsFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(AnnotationsFacade);
 
-      subject.deleteLinkedViewAnnotations(<any>[{id: "123"},{id: "456"}]);
+      subject.deleteLinkedViewAnnotations(<any>[{ id: '123' }, { id: '456' }]);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.deleteLinkedViewAnnotations(<any>[{id: "123"},{id: "456"}]));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        annotationsActions.deleteLinkedViewAnnotations(<any>[{ id: '123' }, { id: '456' }])
+      );
+    });
+  });
+
+  describe('updateDescriptionsByTakeoffIds', () => {
+    it('should dispatch an action to update descriptions on annotations groups by takeoffIds', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const descriptionsByTakeoffIds: DescriptionByTakeoffIds[] = [
+        {
+          takeoffIds: ['takeoffId_1', 'takeoffId_2'],
+          description: 'description-1',
+        },
+        {
+          takeoffIds: ['takeoffId_3', 'takeoffId_4'],
+          description: 'description-2',
+        },
+      ];
+
+      subject.updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        annotationsActions.updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds)
+      );
     });
   });
 });

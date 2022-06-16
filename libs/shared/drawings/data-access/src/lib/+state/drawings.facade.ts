@@ -21,8 +21,13 @@ import {
   GetDrawingsWithAnnotations,
   LoadDrawings,
   LoadDrawingScales,
+  NextDrawing,
+  PreviousDrawing,
+  SelectPreviouslySelectedDrawing,
   QueryUploadedDrawings,
+  RefreshDrawings,
   RequestUploadDrawingBatch,
+  RestoreDrawing,
   SaveCalibratedDrawingScale,
   SaveDocumentToConvert,
   SaveLegend,
@@ -30,6 +35,7 @@ import {
   SelectDrawingIds,
   SelectDrawingScale,
   SetCalibratedDrawingScale,
+  SelectNextSelectedDrawing,
   SwapDrawings,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
@@ -105,6 +111,10 @@ export class DrawingsFacade {
     this.store.dispatch(new LoadDrawings(estimateId));
   }
 
+  refreshDrawings(estimateId: string) {
+    this.store.dispatch(new RefreshDrawings(estimateId));
+  }
+
   loadAllScales() {
     this.store.dispatch(new LoadDrawingScales());
   }
@@ -133,6 +143,22 @@ export class DrawingsFacade {
 
   deleteDrawings(drawingIds: string[]) {
     this.store.dispatch(new DeleteDrawings(drawingIds));
+  }
+
+  nextDrawing() {
+    this.store.dispatch(new NextDrawing());
+  }
+
+  previousDrawing() {
+    this.store.dispatch(new PreviousDrawing());
+  }
+
+  selectPreviouslySelectedDrawing() {
+    this.store.dispatch(new SelectPreviouslySelectedDrawing());
+  }
+
+  selectNextSelectedDrawing() {
+    this.store.dispatch(new SelectNextSelectedDrawing());
   }
 
   editDrawingName(drawingId: string, newName: string, oldName: string) {
@@ -200,7 +226,11 @@ export class DrawingsFacade {
     this.store.dispatch(new GetDrawingsWithAnnotations(estimateId));
   }
 
-  downloadDrawings(drawingIds: string[]){
-    this.store.dispatch(new DownloadDrawings(drawingIds));
+  downloadDrawings(drawingIds: string[], estimateName: string){
+    this.store.dispatch(new DownloadDrawings(drawingIds, estimateName));
+  }
+
+  restoreDrawing(drawingId: string) {
+    this.store.dispatch(new RestoreDrawing(drawingId));
   }
 }

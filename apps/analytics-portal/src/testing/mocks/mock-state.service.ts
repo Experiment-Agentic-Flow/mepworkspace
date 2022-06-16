@@ -30,6 +30,7 @@ import { MockFactory } from '../mock-factory';
 })
 export class MockStateService {
   public readonly accessToken$: Observable<string>;
+  public readonly dataSharingAccepted$: Observable<boolean>;
   public readonly conversations$: Observable<ConversationViewModel[]>;
   public readonly currentUser$: Observable<UserViewModel>;
   public readonly hasValidToken$: Observable<boolean>;
@@ -46,6 +47,7 @@ export class MockStateService {
 
   private readonly subjectCurrentUser = new BehaviorSubject<UserViewModel>(null);
   private readonly subjectAccessToken = new BehaviorSubject<string>(null);
+  private readonly subjectDataSharingAccepted = new BehaviorSubject<boolean>(null);
   private readonly subjectSelectedRole = new BehaviorSubject<string>(null);
   private readonly subjectSelectedParentCustomerId = new BehaviorSubject<string>(null);
   private readonly subjectSelectedChildCustomerId = new BehaviorSubject<string>(null);
@@ -61,6 +63,7 @@ export class MockStateService {
 
   constructor() {
     this.accessToken$ = this.subjectAccessToken.asObservable();
+    this.dataSharingAccepted$ = this.subjectDataSharingAccepted.asObservable();
     this.conversations$ = this.subjectConversations.asObservable();
     this.currentUser$ = this.subjectCurrentUser.asObservable();
     this.hasValidToken$ = this.subjectHasValidToken.asObservable();
@@ -81,6 +84,10 @@ export class MockStateService {
 
   public get accessToken(): string {
     return this.subjectAccessToken.getValue();
+  }
+
+  public get dataSharingAccepted(): boolean {
+    return this.subjectDataSharingAccepted.getValue();
   }
 
   public get conversations(): ConversationViewModel[] {
@@ -155,6 +162,10 @@ export class MockStateService {
 
   public setAccessToken(accessToken: string) {
     this.subjectAccessToken.next(accessToken);
+  }
+
+  public setDataSharingAccepted(preference: boolean) {
+    this.subjectDataSharingAccepted.next(preference);
   }
 
   public setCurrentUser(user: UserViewModel) {

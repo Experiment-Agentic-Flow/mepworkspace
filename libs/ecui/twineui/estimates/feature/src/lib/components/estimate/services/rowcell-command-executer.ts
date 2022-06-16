@@ -112,7 +112,7 @@ export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandEx
         }
     }
 
-    doClipboardDelete(changeMethod: ChangeMethod ) {
+    doBatchEndClipboardDelete(changeMethod: ChangeMethod ) {
         const deleteWasCut: boolean = (changeMethod === ChangeMethod.RowCut);
         this.viewState.viewRecManager.batchChangeEnd(ChangeType.Delete, (count: number) => this.batchDeleteCompleted(count, deleteWasCut));
     }

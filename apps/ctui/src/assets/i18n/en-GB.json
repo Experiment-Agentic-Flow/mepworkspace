@@ -20,5 +20,9 @@
       "profile": "Profile"
     },
     "companySettings": "Company Settings"
-  }
+  },
+  "permanentlyDeleteItem": "Confirm you want to delete this assembly",
+  "yesDelete": "Delete",
+  "cancelButton": "Cancel",
+  "noDataText": "There are no items to display."
 }

@@ -4,7 +4,7 @@ Feature: Continue Without Drawing
 Scenario: Create estimate without drawing
 Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project 
-When the user clicks on Continue without drawing button
+When the user selects an option to continue without drawing
 Then the fullscreen takeoff page is displayed
 
    Examples:

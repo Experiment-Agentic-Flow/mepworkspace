@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
-import { CanComponentDeactivate, ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { CanComponentDeactivate, ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   createToolbarItem,
@@ -39,6 +39,7 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDest
   isEdit = false;
   isFormChanged = false;
   selectedContact: Contact;
+  currentSelectedContactIndex: number;
   allContacts: DataSource;
   isNewContact: boolean;
   contactViewModel: Contact;
@@ -171,9 +172,12 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDest
   editContact() {
     this.isNewContact = false;
     this.selectedRows.next(this.mepGrid.dxGrid.instance.getSelectedRowsData());
-    this.selectedRows.asObservable().pipe(filter(row => row?.length > 0)).subscribe((row) => {
-      this.contactViewModel = { ...row[0] };
-    });
+    this.selectedRows
+      .asObservable()
+      .pipe(filter((row) => row?.length > 0))
+      .subscribe((row) => {
+        this.contactViewModel = { ...row[0] };
+      });
     this.selectedContact = this.contactViewModel;
     this.contactsFacade.openPanel();
     this.isCreateContactPopUpVisible = true;
@@ -233,6 +237,13 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDest
   onFormContactChanged(formChanged: any) {
     this.isFormChanged = formChanged.isChangedForm;
     this.isEdit = formChanged.isEdit;
+    this.currentSelectedContactIndex = this.mepGrid.dxGrid.instance.getRowIndexByKey(
+      this.mepGrid.dxGrid.instance.getSelectedRowKeys()[0]
+    );
+  }
+
+  onKeepEditing() {
+    this.mepGrid.dxGrid.instance.selectRowsByIndexes([this.currentSelectedContactIndex]);
   }
 
   private configureGridOptions() {

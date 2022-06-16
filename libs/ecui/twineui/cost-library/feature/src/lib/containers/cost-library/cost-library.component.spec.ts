@@ -286,6 +286,13 @@ describe(CostLibraryComponent.name, () => {
       get() {
         return of([]);
       },
+      getAllWbsEstimateIntersects: (estimateId: string) => of([]),
+      getWbsEstimateIntersects: (estimateId: string, wbsTypeId: string) => of({}),
+      addWbsEstimateIntersects: (items: object[]) => of([]),
+      updateWbsEstimateIntersect: (items: object[]) => of([]),
+      deleteWbsEstimateIntersect: (items: object[]) => of(true),    
+      deleteIntersectsByEstimate: (estimateId: string) => of(true),
+      restoreIntersectsByEstimate: (estimateId: string) => of([])  
     };
     const costtypeServiceStub = <any>{
       getAllCostTypes() {

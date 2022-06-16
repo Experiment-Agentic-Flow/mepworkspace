@@ -8,7 +8,7 @@ import {
   FilterProperties,
   FilterValueType,
 } from '@hcworkspace/teklamep/contentbrowser/util';
-import { ComponentPropertyPathConstants, PropertyPath } from '@hcworkspace/teklamep/shared/content-service';
+import { PropertyPath } from '@hcworkspace/teklamep/shared/content-service';
 import { DropdownFilter, DropdownFilterItem, FilterData, FilterType } from '@hcworkspace/teklamep/shared/filters';
 import { Guid } from 'guid-typescript';
 import { Observable, Subject } from 'rxjs';

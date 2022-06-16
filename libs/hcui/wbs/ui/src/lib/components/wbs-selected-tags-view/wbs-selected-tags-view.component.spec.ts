@@ -3,7 +3,7 @@ import { By } from '@angular/platform-browser';
 import { WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { WbsSelectedTagsViewComponent } from './wbs-selected-tags-view.component';
 import { MockComponent } from 'ng-mocks';
-import { ChipComponent } from '@hcworkspace/shared/ui';
+import { ChipComponent } from '@hcworkspace/shared/legacy/ui';
 
 describe('WbsSelectedTagsViewComponent', () => {
   let component: WbsSelectedTagsViewComponent;
@@ -46,9 +46,7 @@ describe('WbsSelectedTagsViewComponent', () => {
       fixture.detectChanges();
 
       spyOn(component.itemRemoved, 'emit');
-      const chipComponent = fixture.debugElement
-        .query(By.directive(ChipComponent))
-        .injector.get(ChipComponent);
+      const chipComponent = fixture.debugElement.query(By.directive(ChipComponent)).injector.get(ChipComponent);
       const removedTag = items[0];
 
       chipComponent.clearButtonClicked.emit(removedTag.id);
@@ -70,9 +68,7 @@ describe('WbsSelectedTagsViewComponent', () => {
 
       component.items = items;
       fixture.detectChanges();
-      const chipComponent = fixture.debugElement
-        .query(By.directive(ChipComponent))
-        .injector.get(ChipComponent);
+      const chipComponent = fixture.debugElement.query(By.directive(ChipComponent)).injector.get(ChipComponent);
 
       expect(chipComponent.id).toEqual(items[0].id);
       expect(chipComponent.text).toEqual(items[0].nodeName);

@@ -81,6 +81,35 @@ export class QCEffects {
     )
   );
 
+  /**
+   * Retrieving solutions show loading screen effect
+   */
+  retrievingSolutionsShowLoading$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(actions.loadSolutions),
+    map(() => {
+      return actions.retrievingSolutionsShowLoadingScreen({
+        showRetrievingSolutionsLoading: true,
+      });
+    })
+  )
+);
+
+/**
+ * Retrieving solutions hide loading screen effect
+ */
+retrievingSolutionsHideLoading$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(actions.loadDescriptionsSuccess),
+    map(() => {
+      return actions.retrievingSolutionsShowLoadingScreen({
+        showRetrievingSolutionsLoading: false,
+      });
+    })
+  )
+);
+
+
   private getDescription(ent: Entity): string {
     return (
       ent.catalogArticleProperties['articleProviderName'] +

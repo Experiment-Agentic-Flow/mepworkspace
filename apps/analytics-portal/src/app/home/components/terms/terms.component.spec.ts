@@ -1,6 +1,9 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
+import { DataSharingConfig } from '@hcworkspace/shared/data-sharing/util';
+import { IdentityService } from 'apps/analytics-portal/src/app/services/identity.service';
+import { MockIdentityService } from 'apps/analytics-portal/src/testing/mocks/mock-identity-service';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { CustomScrollDirective } from '../../../../../src/app/directives/custom-scroll.directive';
 import { TermsOfServiceComponent } from '../../../../../src/app/shared/terms-of-service/terms-of-service.component';
@@ -10,24 +13,27 @@ import { TermsComponent } from './terms.component';
 describe('TermsComponent', () => {
   let component: TermsComponent;
   let fixture: ComponentFixture<TermsComponent>;
+  const config: DataSharingConfig = {} as any;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  beforeEach(() => {
+    TestBed.configureTestingModule({
       declarations: [
         TermsComponent,
         TermsOfServiceComponent,
         CustomScrollDirective
       ],
-      imports: [ModalModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])]
-    })
-      .compileComponents();
-  });
-
-  beforeEach(() => {
+      providers: [
+        {provides: IdentityService, useClass: MockIdentityService},
+        { provide: DataSharingConfig, useFactory: () => config },
+      ],
+      imports: [ModalModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])],
+    });
     fixture = TestBed.createComponent(TermsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+
   });
+
 
   it('should create', () => {
     expect(component).toBeTruthy();

@@ -111,4 +111,7 @@ export class MockReportsService {
     const powerBiService = new MockPowerBiService();
     return powerBiService.embed(nativeElement, config);
   }
+
+  public resetEmbedToken(embedContainer: HTMLElement, newReport: EmbedReportViewModel){
+  }
 }

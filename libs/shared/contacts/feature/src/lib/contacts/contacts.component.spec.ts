@@ -4,10 +4,10 @@ import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { ContactsConfig, ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { UiCommonTestDoublesModule } from '@hcworkspace/ui-common';
+import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { MockComponent } from 'ng-mocks';
@@ -175,7 +175,7 @@ describe('ContactsComponent', () => {
 
   it('grid should have the spinner disabled by default', () => {
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-    
+
     expect(mepGrid.isLoadPanelDisabled).toEqual(true);
   });
 
@@ -457,16 +457,47 @@ describe('ContactsComponent', () => {
     }));
   });
 
+  describe('onChangeEditingContact', () => {
+    it('should select the row of curentSelectedContactIndex', () => {
+      component.currentSelectedContactIndex = 1;
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            selectRowsByIndexes() {},
+          },
+        },
+      };
+
+      const changeEditingSpy = spyOn(component.mepGrid.dxGrid.instance, 'selectRowsByIndexes');
+      component.onKeepEditing();
+
+      expect(changeEditingSpy).toHaveBeenCalled();
+    });
+  });
+
   describe('canDeactivate', () => {
     using.cases([true], [false]).it('should return true if the component was just created', (isEdit) => {
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
       fixture = TestBed.createComponent(ContactsComponent);
       component = fixture.componentInstance;
+      fixture.detectChanges();
+
       const formChanged = {
         isChangedForm: false,
         isEdit: isEdit,
       };
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            getRowIndexByKey() {},
+            getSelectedRowKeys() {
+              return of([]);
+            },
+          },
+        },
+      };
+
       component.onFormContactChanged(formChanged);
       fixture.detectChanges();
 
@@ -487,6 +518,18 @@ describe('ContactsComponent', () => {
           isChangedForm: true,
           isEdit: isEdit,
         };
+
+        component.mepGrid = <any>{
+          dxGrid: {
+            instance: {
+              getRowIndexByKey() {},
+              getSelectedRowKeys() {
+                return of([]);
+              },
+            },
+          },
+        };
+
         component.onFormContactChanged(formChanged);
         fixture.detectChanges();
 
@@ -520,6 +563,18 @@ describe('ContactsComponent', () => {
           isChangedForm: true,
           isEdit: isEdit,
         };
+
+        component.mepGrid = <any>{
+          dxGrid: {
+            instance: {
+              getRowIndexByKey() {},
+              getSelectedRowKeys() {
+                return of([]);
+              },
+            },
+          },
+        };
+
         component.onFormContactChanged(formChanged);
         fixture.detectChanges();
 

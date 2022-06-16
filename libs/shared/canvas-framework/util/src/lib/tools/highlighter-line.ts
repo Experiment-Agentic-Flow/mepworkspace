@@ -1,15 +1,14 @@
+import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Constants from '../config/constants';
-import { AnnotationsConstants, StyleConstants } from '@hcworkspace/shared/annotations/util';
-import CallbackHandler from '../core/callback-handler';
+import { CancelRunCallBackData } from '../core/callback-handler';
 import Connection, { ObjectConnection } from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { PolarUtils } from '../core/utilities.polar';
 import { AnnotationTool } from './tool.annotation';
-import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 
 export default class HighlighterLineTool extends AnnotationTool {
   private runStarted = false;
@@ -104,17 +103,15 @@ export default class HighlighterLineTool extends AnnotationTool {
     this.canvas.requestRenderAll();
   }
 
-  cancelRun(args: { isExternal?: boolean }) {
+  cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
     this.canvas.remove(...this.objectsToSave);
     this.canvas.requestRenderAll();
 
     this.resetToolState();
 
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.cancelRunCallBack,
-      type: 'notify',
-      data: { isExternal: args.isExternal },
-    });
+    return {
+      isExternal: args.isExternal,
+    };
   }
 
   private buildLine({ x, y }) {

@@ -48,4 +48,26 @@ export class AdditionalFilter {
         (!Array.isArray(this.value) && !!this.value.trim()))
     );
   }
+  equal(otherFilter: AdditionalFilter): boolean {
+    let result =
+      this.name === otherFilter.name &&
+      this.propertyPath.contributorName === otherFilter.propertyPath.contributorName &&
+      this.propertyPath.path === otherFilter.propertyPath.path &&
+      this.serviceCallFilterProperty === otherFilter.serviceCallFilterProperty &&
+      this.valuesType === otherFilter.valuesType &&
+      this.hasValue() === otherFilter.hasValue() &&
+      typeof this.value === typeof otherFilter.value;
+    if (result) {
+      if (Array.isArray(this.value)) {
+        result =
+          result &&
+          Array.isArray(otherFilter.value) &&
+          this.value.length === otherFilter.value.length &&
+          this.value.every((val) => otherFilter.value.includes(val));
+      } else {
+        result = result && this.value === otherFilter.value;
+      }
+    }
+    return result;
+  }
 }

@@ -26,17 +26,6 @@
       "disable": "Désactiver l'élévation"
     }
   },
-  "showLegend": "Activer la légende du dessin",
-  "hideLegend": "Désactiver la légende du dessin",
-  "legendHeader": {
-    "style": "Style",
-    "quantity":"Quantité",
-    "description":"Description",
-    "type":"Type",
-    "estimator":"Calculateur"
-  },
-  "legendItemCount" :"Nombre",  
-  "legendItemLenght":"Longueur",
   "showPointText": "Afficher le texte de puce",
   "hidePointText": "Masquer le texte de puce",
   "toast": {
