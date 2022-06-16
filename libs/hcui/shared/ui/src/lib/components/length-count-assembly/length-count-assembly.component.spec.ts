@@ -573,7 +573,6 @@ describe('LengthCountAssemblyComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
     const spySetValue = spyOn(component.length, 'setValue');
-    component.lengthNumericRepresentation = 0;
 
     component.lengthValue = undefined;
 
@@ -584,10 +583,9 @@ describe('LengthCountAssemblyComponent', () => {
     const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
-    component.lengthNumericRepresentation = 0;
-    const spySetValue = spyOn(component.length, 'setValue');
+    const spySetValue = spyOn(component.count, 'setValue');
 
-    component.countNumericRepresentation = undefined;
+    component.countValue = undefined;
 
     expect(spySetValue).not.toHaveBeenCalled();
   });
