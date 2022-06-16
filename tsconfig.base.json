@@ -238,6 +238,8 @@
       "@hcworkspace/shared/views/feature": ["libs/shared/views/feature/src/index.ts"],
       "@hcworkspace/shared/views/model": ["libs/shared/views/model/src/index.ts"],
       "@hcworkspace/shared/views/ui": ["libs/shared/views/ui/src/index.ts"],
+      "@hcworkspace/sxui/orders/data-access": ["libs/sxui/orders/data-access/src/index.ts"],
+      "@hcworkspace/sxui/orders/model": ["libs/sxui/orders/model/src/index.ts"],
       "@hcworkspace/sxui/procurement-projects/data-access": ["libs/sxui/procurement-projects/data-access/src/index.ts"],
       "@hcworkspace/sxui/procurement-projects/feature": ["libs/sxui/procurement-projects/feature/src/index.ts"],
       "@hcworkspace/sxui/procurement-projects/model": ["libs/sxui/procurement-projects/model/src/index.ts"],
