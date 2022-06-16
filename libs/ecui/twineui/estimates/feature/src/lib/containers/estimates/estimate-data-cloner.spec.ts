@@ -102,7 +102,8 @@ describe(EstDataCloner.name, () => {
         const eiSvc = <any>{
             // IF return undefined, UI MUST handle it properly
             getById(id: string) { return of({ auditList: [item1, assmHeader, item2, assmFooter] }); },
-            batchadd(item: any) { return of(item); }
+            batchadd(item: any) { return of(item); },
+            getByEstimateId(id:string){return of([])}
         };
 
         let cloner = new EstDataCloner(eid, '2', allRootWbsTypes, allWbses, wtSvc, wbsSvc, eiSvc, () => {});

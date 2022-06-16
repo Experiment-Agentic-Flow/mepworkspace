@@ -56,6 +56,7 @@ import { LinkedViewService } from '../../services/linked-view.service';
 import { NotifyDetachedWindowService } from '../../services/notify-detached-window.service';
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
+import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -197,8 +198,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   revisedDrawingForCompare: Drawing;
   showScaleChangeNotificationPopUp = false;
 
-  isLinkedViewSnackBarShown$: Observable<boolean>;
-
   displayHoverPanel = false;
   hoverInfo = null;
   hoverPanelPosition = {
@@ -235,7 +234,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private stylesFacade: StylesFacade,
     private linkedViewService: LinkedViewService,
-    private notifyDetachedWindowService: NotifyDetachedWindowService
+    private notifyDetachedWindowService: NotifyDetachedWindowService,
+    public snackbarService: DrawingCanvasSnackbarService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -287,6 +287,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.featureLengthCountAssemblies$.pipe(take(1)).subscribe((featureLengthCountAssemblies) => {
       this.isLengthCountAssemblies = featureLengthCountAssemblies;
     });
+
+    this.snackbarService.hideAllSnackbars();
   }
 
   getScalesData() {
@@ -347,8 +349,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       })
     );
     this.getScalesData();
-
-    this.isLinkedViewSnackBarShown$ = this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe));
   }
 
   onLinkedViewNextBtnClicked() {
@@ -358,6 +358,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onLinkedViewCancelled() {
     this.linkedViewService.resetTemporaryLinkedViews();
     this.cancelRun();
+    this.snackbarService.toggleLinkedViewNext(false);
   }
 
   startSubscriptions() {
@@ -583,6 +584,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       } else {
         this.isLinkTakeoffToastShown = false;
       }
+    });
+
+    this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe)).subscribe(showSnackbar => {
+      this.snackbarService.toggleLinkedViewNext(showSnackbar);
     });
   }
 

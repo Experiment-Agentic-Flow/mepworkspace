@@ -20,9 +20,12 @@
         "tsConfig": "libs/hcui/automatic-fittings/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/automatic-fittings/data-access/karma.conf.js"
       },
-      "outputs": [
-        "testreports/hcui-automatic-fittings-data-access"
-      ]
+      "outputs": ["testreports/hcui-automatic-fittings-data-access"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
     }
   },
   "tags": ["scope:hcui", "type:data-access"]
