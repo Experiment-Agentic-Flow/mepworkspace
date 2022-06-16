@@ -350,8 +350,8 @@
   <mep-new-style [style]="style"></mep-new-style>
 </dx-popup>
 
-<mep-snackbar *ngIf="snackbarConfig"
-  (snackbarOk)="onSnackbarOk($event)"
-  (snackbarCancel)="onSnackbarCancel($event)"
-  [config]="snackbarConfig"
+<mep-snackbar *ngIf="snackbarService.linkedViewNextConfig"
+  (snackbarOk)="onLinkedViewNextBtnClicked()"
+  (snackbarCancel)="onLinkedViewCancelled()"
+  [config]="snackbarService.linkedViewNextConfig"
 ></mep-snackbar>

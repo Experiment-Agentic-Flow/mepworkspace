@@ -9,11 +9,26 @@
 >
 </mep-compare-drawings-toolbar>
 
-<mep-snackbar *ngIf="snackbarConfig"
-  (snackbarOk)="onSnackbarOk($event)"
-  (snackbarCancel)="onSnackbarCancel($event)"
+<mep-snackbar *ngIf="snackbarService.autoAlignSuccessConfig"
+  [config]="snackbarService.autoAlignSuccessConfig"
+></mep-snackbar>
+
+<mep-snackbar *ngIf="snackbarService.manualAlignSuccessConfig"
+  [config]="snackbarService.manualAlignSuccessConfig"
+></mep-snackbar>
+
+<mep-snackbar *ngIf="snackbarService.manualAlignStepOneConfig"
+  (snackbarOk)="onActivateStep2ManualAlignMode()"
+  (snackbarCancel)="onDeactivateManualAlignMode()"
   [isOkBtnDisabled]="isNextBtnDisabled"
-  [config]="snackbarConfig"
+  [config]="snackbarService.manualAlignStepOneConfig"
+></mep-snackbar>
+
+<mep-snackbar *ngIf="snackbarService.manualAlignStepTwoConfig"
+  (snackbarOk)="onManualAlignmentComplete()"
+  (snackbarCancel)="onDeactivateManualAlignMode()"
+  [isOkBtnDisabled]="isNextBtnDisabled"
+  [config]="snackbarService.manualAlignStepTwoConfig"
 ></mep-snackbar>
 
 <div id="takeoffMasterContainer" 
