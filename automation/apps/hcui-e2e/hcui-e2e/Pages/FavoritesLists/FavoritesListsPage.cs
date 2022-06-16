@@ -117,6 +117,8 @@ namespace hcui_e2e.Pages.FavoritesLists
     public string SizeDisplayed(int elementNo) => ActionsHelper.ReturnText(_allSizes.ElementAt(elementNo), By.CssSelector("[data-test-field=\"size\"]"));
     public string SourceDisplayed(int elementNo) => ActionsHelper.ReturnText(_allSources.ElementAt(elementNo), By.CssSelector("[data-test-field=\"source\"]"));
     public void WaitForCreateButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("createNewContact"), 300);
+    public void WaitForFavoritesListsToBeVisible() => ActionsHelper.IsElementVisible(By.Id("Favorites Lists"), 300);
+    public bool WaitForMyContentToBeVisibile() => ActionsHelper.IsElementVisible(By.Id("menuMyContent"), 300);
     public bool WaitForNoItemsToBeVisibile() => ActionsHelper.IsElementVisible(By.Id("noItemsMessage"), 50);
     public void WaitForSaveButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("createNewContact"), 300);
     public void WaitForYesDeleteButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("modalSubmit"), 300);  

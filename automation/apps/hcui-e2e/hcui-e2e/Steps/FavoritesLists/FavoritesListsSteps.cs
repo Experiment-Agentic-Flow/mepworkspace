@@ -59,7 +59,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     [Then(@"the favorites list is deleted")]
     public void ThenTheFavoritesListIsDeleted()
     {
-      //    Equals(1, 1);
+      
       _favoritesListsHelper.CheckFavoritesListDeleted(favoritesListName);
     }
 
@@ -92,7 +92,8 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
 
     [When(@"the user edits a Favorites List")]
     public void WhenTheUserEditsAFavoritesList()
-    { 
+    {
+      _favoritesListsHelper.DeleteAllFavoritesLists();
       _favoritesListsHelper.CreateFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry, favoritesListName);
       _favoritesListsHelper.EditAFavoritesList(favoritesListName, favoritesListNameEdited);
     }
@@ -140,18 +141,17 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     [When(@"the user deletes items from a Favorites List")]
     public void WhenTheUserDeletesItemsFromAFavoritesList()
     {
-      Thread.Sleep(1000);
+    
       _favoritesListsHelper.SelectAFavoritesList(favoritesListName);
-      Thread.Sleep(1000);
-      _favoritesListsPage.ClickFavoriteItemAt(0);
-      _favoritesListsPage.ClickDeleteButton();
+      
+      _favoritesListsHelper.DeleteItemsFromAFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry);
     }
 
     [Then(@"the items are deleted from the Favorites List")]
     public void ThenTheItemsAreDeletedFromTheFavoritesList()
     {
-      Thread.Sleep(1000);
-      _favoritesListsPage.NoItemsMessageValue().ShouldBe("There are no items here! Click \"Add Item\" to add your first item to this list.");
+      _favoritesListsHelper.CheckNoItemsMessage();
+     
     }
 
   }
