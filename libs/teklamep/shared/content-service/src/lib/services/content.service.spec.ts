@@ -165,18 +165,6 @@ describe('ContentService', () => {
 
   [
     {
-      bendablePipesFeatureFlagValue: false,
-      expectResult: [],
-      returnValue: {
-        id: 'someId',
-        product: {
-          name: 'Flexible Bend',
-        },
-        contributors: [{ provider: 'stabi', data: { templateAttributes: { subcategory: 'BENDABLE' } } }],
-      },
-      fitting: 'elbow',
-    },
-    {
       bendablePipesFeatureFlagValue: true,
       expectResult: [
         {
@@ -209,7 +197,7 @@ describe('ContentService', () => {
       fitting: 'pipe',
     },
   ].forEach((args) => {
-    it('getCollectionList - Flexible Bend - Bendable Pipe', async () => {
+    it('getCollectionList - Bendable Pipe', async () => {
       (UserConfig as any).featureFlags = { ShowBendablePipes: args.bendablePipesFeatureFlagValue };
       const productLine = 'productLine';
 

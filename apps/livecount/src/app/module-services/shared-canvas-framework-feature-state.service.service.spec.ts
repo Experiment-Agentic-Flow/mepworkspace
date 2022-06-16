@@ -30,6 +30,9 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       selectedDrawing$: of(),
       previousDrawing() { },
       nextDrawing() { },
+      selectPreviouslySelectedDrawing() { },
+      selectNextSelectedDrawing() { },
+      
     }
 
     TestBed.configureTestingModule({
@@ -246,6 +249,24 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
 
     subject.selectPreviousDrawing();
+
+    expect(facadeSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should call the selectPreviouslySelectedDrawing on the DrawingsFacade when selectPreviouslySelectedDrawing is called', () => {
+    const facadeSpy = spyOn(drawingFacade, 'selectPreviouslySelectedDrawing');
+    const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+
+    subject.selectPreviouslySelectedDrawing();
+
+    expect(facadeSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should call the selectNextSelectedDrawing on the DrawingsFacade when selectNextSelectedDrawing is called', () => {
+    const facadeSpy = spyOn(drawingFacade, 'selectNextSelectedDrawing');
+    const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+
+    subject.selectNextSelectedDrawing();
 
     expect(facadeSpy).toHaveBeenCalledTimes(1);
   });
