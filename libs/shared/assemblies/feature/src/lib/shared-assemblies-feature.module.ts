@@ -19,6 +19,7 @@ import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-se
 import { DxToolbarModule } from 'devextreme-angular';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { SharedAssembliesModelModule } from '@hcworkspace/shared/assemblies/model';
+import { FlexLayoutModule } from '@angular/flex-layout';
 import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
 import { AssemblyPriceLaborComponent } from './components/assembly-price-labor/assembly-price-labor.component';
 import { AssemblyPriceLaborGridComponent } from './components/assembly-price-labor-grid/assembly-price-labor-grid.component';
@@ -37,6 +38,7 @@ import { AssemblyPriceLaborGridComponent } from './components/assembly-price-lab
     DxToolbarModule,
     AngularSvgIconModule,
     HcuiContentProvidersFeatureModule,
+    FlexLayoutModule,
   ],
   declarations: [
     FolderTreeComponent,
