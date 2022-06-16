@@ -79,6 +79,8 @@
     "addToRun": "Zum Ausführen hinzufügen",
     "previousDrawing": "Vorherige Zeichnung",
     "nextDrawing": "Nächste Zeichnung",
+    "previouslySelectedDrawing": "Zuvor angezeigte Zeichnung",
+    "nextSelectedDrawing": "Anschliessend angezeigte Zeichnung", 
     "previous": "Früher",
     "save": "Speichern",
     "cancel": "Abbrechen",
