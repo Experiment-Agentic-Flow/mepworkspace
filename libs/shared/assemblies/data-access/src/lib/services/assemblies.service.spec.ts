@@ -138,6 +138,16 @@ describe('AssembliesService', () => {
     });
   });
 
+  describe('create folder structure', () => {
+    it('should create the foler structure', () => {
+      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
+
+      const result = [];
+      assembliesService.createFolderStructure().subscribe((res) => result.push(res));
+      expect(result.length > 0);
+    });
+  });
+
   describe('deleteAssembly', () => {
     it('should call delete', () => {
       const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
