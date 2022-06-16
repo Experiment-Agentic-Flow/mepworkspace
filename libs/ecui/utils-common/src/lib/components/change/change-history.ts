@@ -327,7 +327,9 @@ export class HistoryFieldChange implements FieldInfoBase {
                 const elem = value[i];
                 let elemText = elem.toString();
                 if (typeof elem === "object") {
-                  elemText = this.objectHandler(this, elem, i == 0);
+                  if (this.objectHandler) {
+                    elemText = this.objectHandler(this, elem, i == 0);
+                  }
                 }
                 else if (valueToTextMap) {
                   elemText = ValueToText.lookupValueText(valueToTextMap, elem);
@@ -363,6 +365,10 @@ export class HistoryFieldChange implements FieldInfoBase {
             } else {
               text = FormatParse.getFormattedValueText(value, formatString);
             }                
+            break;
+
+          case DataType.Date:
+            text = FormatParse.getFormattedDateText(value, formatString);
             break;
         }
 

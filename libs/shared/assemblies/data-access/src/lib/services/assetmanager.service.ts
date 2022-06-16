@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@angular/core';
 import { IAssetManager } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
 
 import { from, Observable } from 'rxjs';
-import { AssetManagerConfig } from '../config/asseetmanager-config.service';
+import { AssetManagerConfig } from '../config/assetmanager-config.service';
 import { AssembliesConfig } from '../config/assemblies.config';
 
 @Injectable({

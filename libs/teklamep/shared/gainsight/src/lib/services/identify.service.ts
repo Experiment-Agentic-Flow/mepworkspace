@@ -32,6 +32,13 @@ export class IdentifyService {
     Program: 'Platinum', // flat custom attributes
   };
 
+  // Default system manager account
+  public static defaultSMAccount: GainsightAccount = {
+    id: 'SM', // Required
+    name: 'Sysyem Manager',
+    Program: 'Platinum', // flat custom attributes
+  };
+
   /**
    * Setups aptrinsic
    */

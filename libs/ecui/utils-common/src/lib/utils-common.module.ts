@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { BusyDirective } from './directives/busy.directive';
 
 import { ToastService } from './services/toast/toast.service';
-import { VersionComponent } from './components/version/version.component';
 import { UtilsConfig } from './config/models/utils-config';
 import { UtilsConfigService } from './config/services/utils-config.service';
 import './components/extensions/extensions.module';
@@ -25,10 +24,9 @@ import { NonDeletedPipe } from './components/pipes/pipe';
     TranslocoModule,
     TranslocoLocaleModule.init()
   ],
-  declarations: [BusyDirective, VersionComponent, ErrorMessagesComponent, SearchPipe, FormatDatePipe, NonDeletedPipe],
+  declarations: [BusyDirective, ErrorMessagesComponent, SearchPipe, FormatDatePipe, NonDeletedPipe],
   exports: [
     BusyDirective,
-    VersionComponent,
     TwineCommonDirectivesModule,
     TwineDataSourcesModule,
     ErrorMessagesComponent,

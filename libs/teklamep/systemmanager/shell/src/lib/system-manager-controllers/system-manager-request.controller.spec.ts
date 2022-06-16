@@ -45,6 +45,15 @@ describe('SystemManagerRequestController', () => {
     expect(getSelectedDiciplineSpy).toHaveBeenCalledWith('getSelectedDiscipline');
   });
 
+  it('getAccessToken test', () => {
+    const getAccessTokenSpy = spyOn((controller as any).messageHandler, 'sendRequest');
+
+    controller.getAccessToken();
+
+    expect(getAccessTokenSpy).toHaveBeenCalledTimes(1);
+    expect(getAccessTokenSpy).toHaveBeenCalledWith('getAccessToken');
+  });
+
   it('closeWindow test', () => {
     const getSelectedDiciplineSpy = spyOn((controller as any).messageHandler, 'sendRequest');
 

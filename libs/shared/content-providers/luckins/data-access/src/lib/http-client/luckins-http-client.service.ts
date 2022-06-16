@@ -3,7 +3,7 @@ import { HttpClient, HttpHandler, HttpHeaders } from '@angular/common/http';
 import { Observable, of, combineLatest } from 'rxjs';
 import { switchMap, take, map } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
-import { IpAddressFacade } from '@hcworkspace/ipaddress';
+import { IpAddressFacade } from '@hcworkspace/shared/legacy/ipaddress';
 
 @Injectable({
   providedIn: 'root'

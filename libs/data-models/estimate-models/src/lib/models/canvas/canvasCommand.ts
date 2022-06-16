@@ -3,9 +3,3 @@ export interface CanvasCommandRequest {
   commandArgs: any;
   message: string;
 }
-
-export enum CANVAS_INPUT {
-  edit = 'edit',
-  search = 'search',
-  notSelectable = 'notSelectable',
-}
