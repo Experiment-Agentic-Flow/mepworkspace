@@ -14,6 +14,9 @@ import { WebBrowserBridgeModule } from '@mep/web-browser-bridge';
 import { FormsModule } from '@angular/forms';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
+import { TeklamepSharedGainsightModule } from '@hcworkspace/teklamep/shared/gainsight';
+import { TeklamepSharedStateModule } from '@hcworkspace/teklamep/shared/state';
+import { TeklamepSharedUserInfoModule } from '@hcworkspace/teklamep/shared/user-info';
 
 @NgModule({
   imports: [
@@ -25,7 +28,11 @@ import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/
     TranslocoModule,
     TeklamepSharedWarningMessageBoxModule,
     TeklamepSharedErrorModule,
-    TeklamepSharedLoadingScreenModule
+    TeklamepSharedLoadingScreenModule,
+    TeklamepSharedGainsightModule,
+    TeklamepSharedStateModule,
+    TeklamepSharedUserInfoModule
+
   ],
   declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent],
 

@@ -11,7 +11,7 @@ import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/annotations/model';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 import {
   TakeoffAddItemComponentReadyEventArgs,
@@ -50,7 +50,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   private takeoffAddItemPanelApi;
   drawingCompareConfig: DrawingCompareConfig;
   isSpinnerVisible: boolean;
-  showAssemblies$: Observable<boolean>;
+  showAssembliesTakeoff$: Observable<boolean>;
 
   constructor(
     private stateService: StateService,
@@ -92,7 +92,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(take(1))
       .subscribe((featureLengthCountAssemblies) => (this.featureLengthCountAssemblies = featureLengthCountAssemblies));
 
-    this.showAssemblies$ = this.stateService.enableCraftTableAssembly$;
+    this.showAssembliesTakeoff$ = this.stateService.isAssembliesTakeoffEnabled$;
 
     this.setupSaveAnnotations();
   }
@@ -132,8 +132,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.setActiveBottomPanel(TakeoffBottomPanelType.AuditTrail);
   }
 
-  onTakeOffToolbarCraftTableAssembly() {
-    this.setActiveBottomPanel(TakeoffBottomPanelType.CraftTableAssembly);
+  onTakeoffToolbarAssembliesTakeoff() {
+    this.setActiveBottomPanel(TakeoffBottomPanelType.Assemblies);
   }
 
   setActiveBottomPanel(panel: TakeoffBottomPanelType) {

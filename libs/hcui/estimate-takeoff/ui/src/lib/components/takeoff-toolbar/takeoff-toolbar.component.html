@@ -8,10 +8,10 @@
       id="favoritesTakeoffBtn"
     ></dxi-item>
     <dxi-item
-      [template]="'craftTableAssemblyTakeoffTemplate'"
+      [template]="'assembliesTakeoffTemplate'"
       location="before"
-      id="craftTableAssemblyTakeoffBtn"
-      *ngIf="showAssemblies"
+      id="assembliesTakeoffBtn"
+      *ngIf="showAssembliesTakeoff"
     ></dxi-item>
     <dxi-item [template]="'searchTemplate'" location="before"></dxi-item>
     <dxi-item [template]="'customItemTemplate'" location="before"></dxi-item>
@@ -30,15 +30,16 @@
       </a>
     </div>
 
-    <div *dxTemplate="let data of 'craftTableAssemblyTakeoffTemplate'">
+    <div *dxTemplate="let data of 'assembliesTakeoffTemplate'">
       <a
-        id="craftTableAssemblyTakeoff"
+        id="assembliesTakeoff"
         class="btn btn-light trimble-icon-anchor toolbar-icon toolbar-button"
-        [class.active]="activeToolbarItem == toolbarOptions.CraftTableAssembly"
-        (click)="onTakeoffToolbarItemClick(toolbarOptions.CraftTableAssembly)"
+        [class.disabled]="isAddTakeoffDisabled"
+        [class.active]="activeToolbarItem == toolbarOptions.Assemblies"
+        (click)="onTakeoffToolbarItemClick(toolbarOptions.Assemblies)"
       >
         <i class="ticons ticons-3D_group"></i>
-        <span class="custom-item-icon-text toolbar-tab-text"> {{ t('craftTableAssemblyTakeoff') }}</span>
+        <span class="custom-item-icon-text toolbar-tab-text"> {{ t('assembliesTakeoff') }}</span>
       </a>
     </div>
 

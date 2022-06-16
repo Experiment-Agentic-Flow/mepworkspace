@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { NxModule } from '@nrwl/angular';
 import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
@@ -15,7 +15,7 @@ const config: UserSettingsConfig = <any>{
 };
 
 let logsFacade: LogsFacade = <any>{
-  saveLog() { }
+  saveLog() {},
 };
 
 describe('UserSettingsService', () => {
@@ -25,8 +25,8 @@ describe('UserSettingsService', () => {
       providers: [
         UserSettingsService,
         { provide: UserSettingsConfig, useFactory: () => config },
-        { provide: LogsFacade, useFactory: () => logsFacade }
-      ]
+        { provide: LogsFacade, useFactory: () => logsFacade },
+      ],
     })
   );
 
@@ -43,12 +43,12 @@ describe('UserSettingsService', () => {
 
         const results = [];
 
-        service.getUserAppAndCustomerData().subscribe(result => {
+        service.getUserAppAndCustomerData().subscribe((result) => {
           results.push(result);
         });
 
         const resultToReturn = <any>{
-          value: 'mock user app  & customer data'
+          value: 'mock user app  & customer data',
         };
 
         const testRequest = httpTestingController.expectOne(config.applicationSettingsURI + '/userappandcustomerdata');
@@ -71,9 +71,9 @@ describe('UserSettingsService', () => {
         let errors = [];
 
         service.getUserAppAndCustomerData().subscribe({
-          error: result => {
+          error: (result) => {
             errors.push(result);
-          }
+          },
         });
 
         const testRequest = httpTestingController.expectOne(applicationSettingsURI);
@@ -94,12 +94,12 @@ describe('UserSettingsService', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
         const settings = <any>{
-          value: 'mock user app & customer data'
+          value: 'mock user app & customer data',
         };
 
         const results = [];
 
-        service.saveUserAppAndCustomerData(settings).subscribe(result => {
+        service.saveUserAppAndCustomerData(settings).subscribe((result) => {
           results.push(result);
         });
 
@@ -124,9 +124,9 @@ describe('UserSettingsService', () => {
         let errors = [];
 
         service.saveUserAppAndCustomerData(<any>UserData).subscribe({
-          error: result => {
+          error: (result) => {
             errors.push(result);
-          }
+          },
         });
 
         const testRequest = httpTestingController.expectOne(applicationSettingsURI);

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { CropImageService } from './crop-image.service';
 import { PatternSearchArea, SearchResult } from '@hcworkspace/shared/autocount/model';
-import { ImageUtil } from '@hcworkspace/shared/util';
+import { ImageUtil } from '@hcworkspace/shared/legacy/util';
 import { MockService } from 'ng-mocks';
 
 describe('CropImageService', () => {

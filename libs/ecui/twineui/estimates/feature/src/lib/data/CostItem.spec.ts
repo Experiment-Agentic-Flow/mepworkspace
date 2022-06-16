@@ -1,5 +1,5 @@
-import { CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { Undefined } from "@hcworkspace/ecui/utils-common";;
+import { CostCategory,CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { FieldPath, Undefined } from "@hcworkspace/ecui/utils-common";;
 import { CostItem, AdjustmentMethod, CostItemFlags, ConversionUnitKey } from './CostItem';
 import { CostType } from './CostType';
 import { Estimate } from "./Estimate"
@@ -7,10 +7,15 @@ import { EstimateItem } from './EstimateItem';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/units/data-access';
 import { ChangeMethod } from '@hcworkspace/ecui/ui-common';
+import { CostTypeTemplates } from "@hcworkspace/ecui/shared/cost-types/feature";
 
 describe('CostItem', () => {
     let subject: CostItem;
     const costType = CostType.defaultRecord();
+    const mock = CostTypeTemplates.getMockCostTypes();
+    const costTypeMaterial = new CostType("", "", "", "");
+    Object.assign(costTypeMaterial, mock.firstOrDefault(ct => ct.costCategory === CostCategory.Material));
+
 
     const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
@@ -265,6 +270,328 @@ describe('CostItem', () => {
         ei = new EstimateItem(estimate, 'item-id');
         expect(subject.recalcCostItemValueChange(ei, CostItem.nameof('unit'), 'test', 'ft')).toBeTruthy();
     });
+
+
+    function clearEstItemValues(estItem: EstimateItem) {
+      estItem.takeoffQuantity = 0;
+      estItem.takeoffQuantityAdjusted = 0;
+      estItem.takeoffQuantityMultiplier = 1;
+      estItem.totalUnitCost = 0;
+      estItem.total = 0;
+    }
+
+    function clearCostItemValues(costItem: CostItem) {
+      costItem.costAdjustment = 0;
+      costItem.conversion = 0;
+      costItem.conversionAdjusted = 0;
+      costItem.rate = 0;
+      costItem.rateAdjusted = 0;
+      costItem.quantity = 0;
+      costItem.quantityAdjusted = 0;
+      costItem.quantityAdjustment = 0;
+      costItem.total = 0;
+      costItem.totalAdjusted = 0;
+      costItem.unitCost = 0;
+      costItem.unitCostAdjusted = 0;
+      costItem.flags = 0;
+    }
+
+    function setEstItemValues(ei: EstimateItem, fvs: object[]) {
+      for (let ix = 0; ix < fvs.length; ix += 1) {
+        const fv = fvs[ix];
+        Object.keys(fv).forEach(fieldName => {
+          const value: number = fv[fieldName];
+          const oldValue = ei.getFieldValue(fieldName);
+          if (value == undefined) {
+            console.log("setEstItemValues value '" + fieldName + "' is undefined");
+          }
+          if (oldValue == undefined) {
+            console.log("setEstItemValues oldValue '" + fieldName + "' is undefined");
+          }
+
+          ei.setFieldValue(fieldName, value);
+          ei.recalcOnFieldChange(fieldName, oldValue, value);
+        });
+      }
+    }
+
+    function checkCostItemFieldNames(consoleTag, fvs: object[]) {
+      const keys = CostItem.defaultObjectKeys();      
+      const invalid = [];
+      for (let ix = 0; ix < fvs.length; ix++) {
+        const fv = fvs[ix];
+        Object.keys(fv).forEach(fieldName => {
+          if (keys.indexOf(fieldName) < 0)
+              invalid.push(fieldName);
+        });
+      }
+
+      if (invalid.length) {
+        console.log("!!!!!!!InvalidKeys to checkCostItemValues:  " + consoleTag + " " +  JSON.stringify(invalid));
+      }
+    }
+
+    function setCostItemValues(ei: EstimateItem, costItem: CostItem, fvs: object[]) {
+      ei.costItemsByCode[costItem.costType.code] = costItem;
+      
+      checkCostItemFieldNames("", fvs);
+
+      for (let ix = 0; ix < fvs.length; ix++) {
+        const fv = fvs[ix];
+        Object.keys(fv).forEach(fieldName => {
+          const fieldNameEi = FieldPath.makeObjectPath("costItemsByCode", costItem.costType.code, fieldName);
+          const value: number = fv[fieldName];
+          const oldValue = costItem.getFieldValue(fieldName);
+          if (value == undefined) {
+            console.log("setCostItemValues value '" + fieldName + "' is undefined");
+          }
+          if (oldValue == undefined) {
+            console.log("setCostItemValues oldValue '" + fieldName + "' is undefined");
+          }
+
+          costItem.setFieldValue(fieldName, value);
+          ei.recalcOnFieldChange(fieldNameEi, oldValue, value);
+          //costItem.recalcCostItemValueChange(ei, fieldName, ChangeMethod.Edit, oldValue);
+        });
+      }
+    }
+
+    function checkCostItemValues(consoleTag: string, ei: EstimateItem, costItem: CostItem, fvs: object[]) {
+      checkCostItemFieldNames(consoleTag, fvs);
+      console.log("checkCostItemValues " + consoleTag + JSON.stringify(fvs));
+      for (let ix = 0; ix < fvs.length; ix++) {
+        const fv = fvs[ix];
+        Object.keys(fv).forEach(fieldName => {
+          const value: number = fv[fieldName];
+          const expectedValue = costItem.getFieldValue(fieldName);
+          if (value == undefined) {
+            console.log("--------" + (consoleTag ? consoleTag + ": " : "") + "checkCostItemValues value '" + fieldName + "' is undefined");
+          }
+          if (expectedValue == undefined) {
+            console.log("--------" + (consoleTag ? consoleTag + ": " : "") + "checkCostItemValues oldValue '" + fieldName + "' is undefined");
+          }
+
+
+          if ( ! CostItem.isNearlyEqual(expectedValue, value)) {
+              console.log("--------" + (consoleTag ? consoleTag + ": " : "") + "Expected '" + fieldName + "' to be " + (value ?? "undefined")  + " but was '" + (expectedValue ?? "undefined") + "'");
+          }
+          expect(value).toBeCloseTo(expectedValue, 6);
+        });
+      }
+    }
+
+    it('recalcCostItemValueChange Material', () => {
+      subject = new CostItem('est-id', 'item-id');
+      subject.costType = costTypeMaterial;
+
+      const ei = new EstimateItem('est-id', 'item-id');
+      ei.costItemsByCode[subject.costType.code] = subject;
+
+      clearEstItemValues(ei);
+      setEstItemValues(ei, [{takeoffQuantity:10}])
+
+      subject.initializeFromCostType(false, ei.takeoffQuantityAdjusted)      
+
+      clearCostItemValues(subject);
+      setCostItemValues(ei, subject, [
+        {conversion:3}, 
+        {quantityAdjustment:10}, 
+        {rate:10}]);
+      checkCostItemValues("cqAr", ei, subject, [
+        {conversion:3}, 
+        {quantityAdjustment:10}, 
+        {rate:10}, 
+        {unitCost:33}, 
+        {conversionAdjusted:3.3}]);
+
+        //3. Does some strange thing on entering a non zero value into Material Price/Price - Adjusted - 
+        // rest of the material costs should be zero/blank except for Waste and Cost Adjustment before executing this scenario 
+        //DVR: I think I found the problem: we were letting the following situation happen: non-zero material waste (say 10) and zero conversion should always give you an adjusted conversion ("Conversion with Waste") of 1.1, not 0.
+
+        clearEstItemValues(ei);
+        setEstItemValues(ei, [{takeoffQuantity:10}])
+
+        clearCostItemValues(subject);
+        setCostItemValues(ei, subject, [
+          {costAdjustment:2}, 
+          {quantityAdjustment:10}, 
+          {rate:10}]);
+        checkCostItemValues("cAqr", ei, subject, [
+          {costAdjustment:2}, 
+          {conversionAdjusted:1.1}, 
+          {quantityAdjustment:10}, 
+          {rate:10}, 
+          {unitCost:11}, 
+          {unitCostAdjusted:22}, 
+          {quantity:10},
+          {quantityAdjusted:11},
+        ]);
+  
+
+        //Add a non material item, do not define the takeoff qty, 
+        //enter a non zero material total (takeoff qty is forced to 1, qty with waste remains to be blank when the 
+        // conversion with waste is recalculated as 1, and unit price cannot be non zero when conversion with waste is 1 and price is zero)
+
+      // clearEstItemValues(ei);
+      // clearCostItemValues(subject);
+      // setCostItemValues(ei, subject, [
+      //   {total:100}]);
+      // checkCostItemValues(ei, subject, [
+      //   {quantity:1},
+      //   {quantityAdjusted:1},
+        
+      // ]); 
+
+      //Material Price - Adjusted remains unchanged when I changed the Material Total/Total - Adjusted(Whenever there is a change in unit price, Price alone is recalculated and not the Price adjusted) 
+      clearEstItemValues(ei);
+      setEstItemValues(ei, [{takeoffQuantity:10}])
+
+      clearCostItemValues(subject);
+      setCostItemValues(ei, subject, [
+        {costAdjustment:2}, 
+        {rate:10}]);
+      checkCostItemValues("cr", ei, subject, [
+        {rateAdjusted:20}, 
+        {total:100}, 
+        {totalAdjusted:200}, 
+      ]);
+      setCostItemValues(ei, subject, [
+        {total:50}, 
+      ]);
+      checkCostItemValues("cr2", ei, subject, [
+        {totalAdjusted:100}, 
+        {rate:5}, 
+        {rateAdjusted:10}, 
+      ]);
+
+      // Zero out Qty with waste - DVR: this does the trick of setting waste to -100, and I think now every thing recalcs appropriately
+      clearEstItemValues(ei);
+      setEstItemValues(ei, [{takeoffQuantity:10}])
+
+      clearCostItemValues(subject);
+      setCostItemValues(ei, subject, [
+        {quantityAdjustment:10}, 
+        {rate:10}]);
+      checkCostItemValues("0q", ei, subject, [
+        {conversionAdjusted:1.1}, 
+        {quantity:10}, 
+        {quantityAdjusted:11}, 
+        {rateAdjusted:10}, 
+        {total:110}, 
+        {totalAdjusted:110}, 
+      ]);
+      setCostItemValues(ei, subject, [
+        {quantityAdjusted:0}, 
+      ]);
+      checkCostItemValues("0q2", ei, subject, [
+        {quantity:10}, 
+        {quantityAdjustment:-100}, 
+        {rateAdjusted:10},
+        {unitCost:0},
+        {total:0},
+      ]);
+
+
+
+
+      clearEstItemValues(ei);
+      setEstItemValues(ei, [{takeoffQuantity:2}])
+
+      clearCostItemValues(subject);
+      setCostItemValues(ei, subject, [
+        {costAdjustment:2}, 
+        {quantityAdjustment:10},
+        {rate:4}, 
+        {total:0}, 
+      ]);
+      checkCostItemValues("cleartot", ei, subject, [
+        {rate:0}, 
+        {conversion:0}, 
+        {conversionAdjusted:1.1}, 
+        {quantityAdjustment:10}, 
+        {rateAdjusted:0}, 
+        {totalAdjusted:0}, 
+        {unitCost:0}, 
+        {unitCostAdjusted:0}, 
+      ]);
+
+
+      // if the material costItem has zero conversion and zero price and zero waste , changes to UnitCost or total should leave them zero
+      clearEstItemValues(ei);
+      setEstItemValues(ei, [{takeoffQuantity: 3}])
+
+      clearCostItemValues(subject);
+      setCostItemValues(ei, subject, [
+        {costAdjustment:2}, 
+        {unitCost:100}, 
+      ]);
+      checkCostItemValues("rightside1", ei, subject, [
+        {rate:0}, 
+        {rateAdjusted:0}, 
+        {conversion:0}, 
+        {conversionAdjusted:0}, 
+        {quantityAdjustment:0}, 
+        {total:300}, 
+        {totalAdjusted:600}, 
+        {unitCostAdjusted:200}, 
+      ]);      
+      setCostItemValues(ei, subject, [
+        {unitCost:90}, 
+      ]);
+      checkCostItemValues("rightside2", ei, subject, [
+        {rate:0}, 
+        {rateAdjusted:0}, 
+        {conversion:0}, 
+        {conversionAdjusted:0}, 
+        {quantityAdjustment:0}, 
+      ]);      
+      setCostItemValues(ei, subject, [
+        {unitCostAdjusted:10}, 
+      ]);
+      checkCostItemValues("rightside3", ei, subject, [
+        {rate:0}, 
+        {rateAdjusted:0}, 
+        {conversion:0}, 
+        {conversionAdjusted:0}, 
+        {quantityAdjustment:0}, 
+      ]);      
+      setCostItemValues(ei, subject, [
+        {total:10}, 
+      ]);
+      checkCostItemValues("rightside4", ei, subject, [
+        {rate:0}, 
+        {rateAdjusted:0}, 
+        {conversion:0}, 
+        {conversionAdjusted:0}, 
+        {quantityAdjustment:0}, 
+      ]);      
+      setCostItemValues(ei, subject, [
+        {totalAdjusted:10}, 
+      ]);
+      checkCostItemValues("rightside5", ei, subject, [
+        {rate:0}, 
+        {rateAdjusted:0}, 
+        {conversion:0}, 
+        {conversionAdjusted:0}, 
+        {quantityAdjustment:0}, 
+      ]);      
+
+
+     // if the material costItem has zero conversion and zero price and zero waste , changes to UnitCost or total should leave them zero
+    //  clearEstItemValues(ei);
+    //  clearCostItemValues(subject);
+
+    //  setCostItemValues(ei, subject, [
+    //    {total:5.5}, 
+    //    {costAdjustment:2}, 
+    //    {quantityAdjustment:10}, 
+    //  ]);
+    //  checkCostItemValues("mat price to 5", ei, subject, [
+    //    {rate:5}, 
+    //  ]);      
+
+    });
+
 
     it('calculationIsInconsistentOn', () => {
         subject = new CostItem('est-id', 'item-id');

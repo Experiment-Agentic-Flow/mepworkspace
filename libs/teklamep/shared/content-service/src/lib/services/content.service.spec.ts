@@ -9,7 +9,6 @@ import { ContentService } from './content.service';
 import { EMPTY, of } from 'rxjs';
 import { ViewBodyFilter } from '../models/body-filter-property';
 import { PropertyConstants } from '../util/property-constants';
-import { PropertyMapping } from '../util/property-mapping';
 import { using } from 'jasmine-test-cases';
 import { ComponentBodyFilter } from '../models/component-filter-property';
 import { EType } from '../enums/eType';
@@ -55,29 +54,54 @@ describe('ContentService', () => {
     expect(result).toBe(id);
   });
 
-  it('getManufacturersAndProductLines', async () => {
-    const manufacturers = ['manufacturer1', 'manufacturer2'];
-    const manufacturersClassifications = {
-      classifications: {
-        items: manufacturers,
+  [
+    {
+      fittingFilter: {
+        property: PropertyConstants.ProductClass,
+        values: ['elbow'],
       },
-    };
+      fitting: 'elbow',
+    },
+    {
+      fittingFilter: {
+        property: PropertyConstants.ProductType,
+        values: ['saddle'],
+      },
+      fitting: 'saddle',
+    },
+  ].forEach((args) => {
+    it('getManufacturersAndProductLines', async () => {
+      const disciplineFilter: ViewBodyFilter = {
+        property: PropertyConstants.TradeDisciplines,
+        values: [''],
+      };
+      const manufacturers = ['manufacturer1', 'manufacturer2'];
+      const manufacturersClassifications = {
+        classifications: {
+          items: manufacturers,
+        },
+      };
 
-    spyOn(service, 'getProductClassifications').and.returnValue(of(manufacturersClassifications));
+      spyOn(service, 'getProductClassifications').and.returnValue(of(manufacturersClassifications));
 
-    const result = await service.getManufacturersAndProductLines('', ['bend', 'tee']).toPromise();
+      const result = await service.getManufacturersAndProductLines('', args.fitting).toPromise();
 
-    expect(result.length).toEqual(2);
-    expect(result[0].productLineList).toBeDefined();
-    expect(result[1].productLineList).toBeDefined();
-    expect(service.getProductClassifications).toHaveBeenCalledTimes(3);
+      expect(result.length).toEqual(2);
+      expect(result[0].productLineList).toBeDefined();
+      expect(result[1].productLineList).toBeDefined();
+      expect(service.getProductClassifications).toHaveBeenCalledTimes(3);
+      expect(service.getProductClassifications).toHaveBeenCalledWith(PropertyConstants.ManufacturerName, [
+        disciplineFilter,
+        args.fittingFilter,
+      ]);
+    });
   });
 
   it('getManufacturersAndProductLines - emptyResult', async () => {
     spyOn(service, 'getProductClassifications').and.returnValue(of(null));
 
     try {
-      await service.getManufacturersAndProductLines('', ['bend', 'tee']).toPromise();
+      await service.getManufacturersAndProductLines('', 'elbow').toPromise();
     } catch (ex) {
       expect(ex.message).toEqual('No manufacturers found with the provided filters');
     }
@@ -85,36 +109,51 @@ describe('ContentService', () => {
 
   using
     .cases(
-      ['Piping', [], 'bend'],
-      ['Piping', [], 'flowpath'],
       [
-        'Ventilation',
-        [
-          {
-            property: '',
-            values: [],
-          },
-        ],
-        'bend',
+        'Piping',
+        {
+          property: PropertyConstants.ProductClass,
+          values: ['elbow'],
+        },
+        'elbow',
+      ],
+      [
+        'Piping',
+        {
+          property: PropertyConstants.ProductClass,
+          values: ['pipe'],
+        },
+        'pipe',
+      ],
+      [
+        'Sheet Metal',
+        {
+          property: PropertyConstants.ProductClass,
+          values: ['elbow'],
+        },
+        'elbow',
+      ],
+      [
+        'Sheet Metal',
+        {
+          property: PropertyConstants.ProductType,
+          values: ['saddle'],
+        },
+        'saddle',
       ]
     )
-    .it('getCollectionList', (discipline, shapeFilter, fitting) => {
+    .it('getCollectionList', (discipline, fittingFilter, fitting) => {
       const productLine = 'productLine';
 
       const disciplineFilter: ViewBodyFilter = {
         property: PropertyConstants.TradeDisciplines,
         values: [discipline],
       };
-      const fittingsFilter: ViewBodyFilter = {
-        property: PropertyConstants.ProductType,
-        values: PropertyMapping.ProductTypeNameMap.get(fitting)(),
-      };
       const productLineFilter: ViewBodyFilter = {
         property: PropertyConstants.ProductLine,
         values: [productLine],
       };
-      let expectedBodyFilters = [disciplineFilter, fittingsFilter, productLineFilter];
-      expectedBodyFilters = [...expectedBodyFilters, ...shapeFilter];
+      const expectedBodyFilters = [disciplineFilter, fittingFilter, productLineFilter];
 
       spyOn(service, 'getAllComponents').and.returnValue(EMPTY);
 
@@ -125,33 +164,46 @@ describe('ContentService', () => {
     });
 
   [
-    { bendablePipesFeatureFlagValue: false, expectResult: [] },
     {
       bendablePipesFeatureFlagValue: true,
       expectResult: [
         {
           id: 'someId',
           product: {
-            name: 'Flexible Pipe',
+            name: 'Flexible Bend',
           },
+          contributors: [{ provider: 'stabi', data: { templateAttributes: { subcategory: 'BENDABLE' } } }],
         },
       ],
+      returnValue: {
+        id: 'someId',
+        product: {
+          name: 'Flexible Bend',
+        },
+        contributors: [{ provider: 'stabi', data: { templateAttributes: { subcategory: 'BENDABLE' } } }],
+      },
+      fitting: 'elbow',
+    },
+    {
+      bendablePipesFeatureFlagValue: false,
+      expectResult: [],
+      returnValue: {
+        id: 'someId',
+        product: {
+          name: 'Bendable Pipe',
+        },
+        contributors: [{ provider: 'stabi', data: { templateAttributes: { subcategory: 'BENDABLE' } } }],
+      },
+      fitting: 'pipe',
     },
   ].forEach((args) => {
-    it('getCollectionList - Flexible Bend', async () => {
+    it('getCollectionList - Bendable Pipe', async () => {
       (UserConfig as any).featureFlags = { ShowBendablePipes: args.bendablePipesFeatureFlagValue };
       const productLine = 'productLine';
 
-      const flexiblePipe = {
-        id: 'someId',
-        product: {
-          name: 'Flexible Pipe',
-        },
-      };
+      spyOn(service, 'getAllComponents').and.returnValue(of([args.returnValue]));
 
-      spyOn(service, 'getAllComponents').and.returnValue(of([flexiblePipe]));
-
-      const result = await service.getCollectionList('bend', 'Piping', 'shape', productLine).toPromise();
+      const result = await service.getCollectionList(args.fitting, 'Piping', 'shape', productLine).toPromise();
 
       expect(service.getAllComponents).toHaveBeenCalledTimes(1);
       expect(result).toEqual(args.expectResult);
@@ -164,16 +216,43 @@ describe('ContentService', () => {
     const flexiblePipe = {
       id: 'someId',
       product: {
-        name: 'Tee',
+        name: 'Cap',
       },
+      contributors: [{ provider: 'stabi', data: { templateAttributes: { subcategory: 'endpiece' } } }],
     };
 
     spyOn(service, 'getAllComponents').and.returnValue(of([flexiblePipe]));
 
-    const result = await service.getCollectionList('tee', 'Piping', 'shape', productLine).toPromise();
+    const result = await service.getCollectionList('cap', 'Piping', 'shape', productLine).toPromise();
 
     expect(service.getAllComponents).toHaveBeenCalledTimes(1);
     expect(result).toEqual([flexiblePipe]);
+  });
+
+  it('getCollectionList - remomve Saddles from tees', async () => {
+    const productLine = 'productLine';
+
+    const tee = {
+      id: 'someId',
+      product: {
+        name: 'TeeName',
+        type: 'Tee',
+      },
+    };
+    const saddle = {
+      id: 'someId2',
+      product: {
+        name: 'SaddleName',
+        type: 'Saddle',
+      },
+    };
+
+    spyOn(service, 'getAllComponents').and.returnValue(of([tee, saddle]));
+
+    const result = await service.getCollectionList('tee', 'Piping', 'shape', productLine).toPromise();
+
+    expect(service.getAllComponents).toHaveBeenCalledTimes(1);
+    expect(result).toEqual([tee]);
   });
 
   it('getAllComponents', async () => {
@@ -347,6 +426,18 @@ describe('ContentService', () => {
     expect((service as any).getView).toHaveBeenCalledWith([]);
     expect((service as any).helpers.getViewFiltersUrl).toHaveBeenCalledTimes(1);
     expect((service as any).helpers.httpGet).toHaveBeenCalledTimes(1);
+  });
+
+  [
+    { source: undefined, expectedResult: undefined },
+    { source: {}, expectedResult: undefined },
+    { source: { contributors: [{ provider: 'stabi' }] }, expectedResult: { provider: 'stabi' } },
+  ].forEach((args) => {
+    it('getComponentContributors', () => {
+      const result = service.getComponentContributors(args.source, 'stabi');
+
+      expect(result).toEqual(args.expectedResult);
+    });
   });
 
   using

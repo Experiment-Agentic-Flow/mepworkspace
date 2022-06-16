@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SaveProjectConfig } from '@hcworkspace/shared/projects/model';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
@@ -54,7 +54,7 @@ describe('ProjectsEffects', () => {
     const mockProject3 = { id: 'proj3', name: 'Project 3', license: { accounts: [{ accountId: 'abc42' }] } };
     const mockProject4 = { id: 'proj4', name: 'Project 4' };
 
-    it("should fetch all projects for the user (regardless of company) and the users roles and map the user Roles into the projects list and dispatch loadProjectsSuccess", () => {
+    it('should fetch all projects for the user (regardless of company) and the users roles and map the user Roles into the projects list and dispatch loadProjectsSuccess', () => {
       const service = TestBed.inject(ProjectsService);
 
       const expectedResult = [
@@ -612,7 +612,7 @@ describe('ProjectsEffects', () => {
 
       //Assert
       expect(service.getUsersForProject).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(ProjectsActions.loadUsersForProjectFailure({errorMessage: 'error'}));
+      expect(result).toEqual(ProjectsActions.loadUsersForProjectFailure({ errorMessage: 'error' }));
     });
   });
 
@@ -627,7 +627,7 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.getProject('proj1'));
 
       expect(service.getProject).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(ProjectsActions.getProjectSuccess({project: <any>mockProject1}));
+      expect(result).toEqual(ProjectsActions.getProjectSuccess({ project: <any>mockProject1 }));
     });
 
     it('should dispatch loadProjectsError action when error is thrown', () => {
