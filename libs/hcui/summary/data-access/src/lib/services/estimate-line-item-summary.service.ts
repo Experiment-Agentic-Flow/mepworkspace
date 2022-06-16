@@ -36,7 +36,7 @@ export class EstimateLineItemSummaryService {
     const options: Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions),
-      loadUrl: `${this.summaryConfig.estimateLineItemURIV2}/summary/${requestOptions.estimateId}`,
+      loadUrl: `${this.summaryConfig.estimateLineItemURI}/summary/${requestOptions.estimateId}`,
       updateUrl: `${this.summaryConfig.estimateLineItemURI}/estimatelineitem/records`,
       errorHandler: (error) => this.onErrorHandler(error),
     };
@@ -117,7 +117,7 @@ export class EstimateLineItemSummaryService {
 
   getSummary(estimateId: string) {
     return this.httpClient.get<any>(
-      this.summaryConfig.estimateLineItemURIV2 +
+      this.summaryConfig.estimateLineItemURI +
         '/summary/' +
         estimateId +
         `?rollUpKeys=${JSON.stringify([...this.rollUpKeys])}`
