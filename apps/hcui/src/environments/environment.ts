@@ -311,7 +311,7 @@ export const environment: IEnvironment = {
     //return "http://localhost:50291/wbsreferencedata";
   },
   get contentProcurementManagerURI() {
-    return 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager/bom';
-    //return 'http://localhost:39417/contentprocurementmanager/bom';
+    return 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager';
+    //return 'http://localhost:39417/contentprocurementmanager';
   },
 };
