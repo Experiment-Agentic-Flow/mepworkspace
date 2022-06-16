@@ -14,12 +14,16 @@ export class LengthCountAssemblyComponent implements OnInit {
   @Input() assemblyType: AssemblyType;
   @Input() set lengthValue(value: number) {
     this.lengthNumericRepresentation = value !== 0 ? value : null;
-    this.length?.setValue(value);
+    if (value != null) {
+      this.length?.setValue(value);
+    }
   }
 
   @Input() set countValue(value: number) {
     this.countNumericRepresentation = value !== 0 ? value : null;
-    this.count?.setValue(value);
+    if (value != null) {
+      this.count?.setValue(value);
+    }
   }
 
   set lengthCountForm(value: FormGroup) {
@@ -28,6 +32,7 @@ export class LengthCountAssemblyComponent implements OnInit {
   get lengthCountForm(): FormGroup {
     return this._lengthCountForm;
   }
+
   private _lengthCountForm: FormGroup;
   lengthNumericRepresentation: number;
   countNumericRepresentation: number;
