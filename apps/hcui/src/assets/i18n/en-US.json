@@ -854,7 +854,9 @@
       "paste": "Paste",
       "addToRun": "Add to Run",
       "previousDrawing": "Previous Drawing",
-      "nextDrawing": "Next Drawing"
+      "nextDrawing": "Next Drawing",
+      "previouslySelectedDrawing": "Previously Viewed Drawing",
+      "nextSelectedDrawing": "Subsequently Viewed Drawing"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
