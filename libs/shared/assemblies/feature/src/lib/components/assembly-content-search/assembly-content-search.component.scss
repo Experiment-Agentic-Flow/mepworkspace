@@ -1,7 +1,7 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
 .assembly-content-container {
-  height: calc(100vh - 88px)
+  height: 100%;
 }
 
 :host ::ng-deep #assemblyContentSearch {
@@ -65,7 +65,7 @@
     background: $col_gray_half;
   }
 
-  .assembly-dx-toolbar{
+  .assembly-dx-toolbar {
     padding-left: 10px;
   }
 
@@ -95,7 +95,7 @@
       border-bottom-color: $col_blue;
 
       ::ng-deep path {
-          fill: $col_blue !important;
+        fill: $col_blue !important;
       }
     }
 
