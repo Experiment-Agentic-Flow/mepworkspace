@@ -18,6 +18,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
   public items: Observable<AlertViewModel[]> = null;
   public selectedItem: AlertViewModel = null;
   public hasItems = false;
+  public isCreating = false;
   public subscriptions: Subscription[] = [];
 
   constructor(public stateService: StateService, public alertsService: AlertsService, public lifeCycleService: LifeCycleService) { }
@@ -32,5 +33,10 @@ export class AlertsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.lifeCycleService.unsubscribeSubscriptions(this.subscriptions);
+  }
+
+  initiateCreationProcess(){
+    this.isCreating = true;
+    this.selectedItem = new AlertViewModel();
   }
 }

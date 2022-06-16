@@ -1,0 +1,31 @@
+.step-text{
+    float: right ;
+}
+
+.form-container{
+    text-align: center;
+}
+
+.form-frame{
+    margin: 50px 50px 50px 50px;
+    width: max-content;
+    height: max-content;
+}
+
+#send-email{
+    max-width: 20px;
+}
+
+input{
+    max-width: 150px;
+}
+
+.setup-form{
+    width: 80%;
+    border: 1px;
+    display: inline-block;
+    border-style: solid;
+    border-color: black;
+    text-align: left;
+    padding: 20px 20px 20px 20px;
+}
