@@ -20,7 +20,7 @@
                 <div class="form-group col">
                     <label class="theme-input-label">{{t('defaultStyle')}}</label>
                     <dx-select-box [dataSource]="styles$ | async" formControlName="layerDefaultStyle" placeholder="{{t('selectStyle')}}"
-                        displayExpr="name" valueExpr="id">
+                        displayExpr="name" valueExpr="id" [dropDownOptions]="{maxHeight: 200}">
                     </dx-select-box>
                 </div>
             </div>
