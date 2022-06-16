@@ -206,6 +206,8 @@
     "shared-views-ui": "libs/shared/views/ui",
     "sxui": "apps/sxui",
     "sxui-e2e": "apps/sxui-e2e",
+    "sxui-orders-data-access": "libs/sxui/orders/data-access",
+    "sxui-orders-model": "libs/sxui/orders/model",
     "sxui-procurement-projects-data-access": "libs/sxui/procurement-projects/data-access",
     "sxui-procurement-projects-feature": "libs/sxui/procurement-projects/feature",
     "sxui-procurement-projects-model": "libs/sxui/procurement-projects/model",
