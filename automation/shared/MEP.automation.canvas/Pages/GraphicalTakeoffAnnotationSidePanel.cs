@@ -14,12 +14,12 @@ namespace MEP.automation.graphicalTakeoff.Pages
       _webDriverManager = WebDriverManager;
     }
     // By Elements
-    private By _styleDropdown = By.CssSelector("[_nghost-ldi-c528][_ngcontent-ldi-c529] div > div span:nth-of-type(2)");
+    private By _styleDropdown = By.CssSelector("#style-selector > div > div > div.ng-value > span.ng-value-label");
     private By _layerDropdown = By.Id("layer-selector");
     private By _annotationType = By.ClassName("annotation-type");
-    private By _userName = By.ClassName("annotation-type");
-    private By _areaQuantity = By.CssSelector("#annotation-content div:nth-of-type(1) > .annotation-detail-value");
-    private By _perimeterQuantity = By.CssSelector("#annotation-content > [_ngcontent-ldi-c530] > div:nth-of-type(2) > .annotation-detail-value");
+    private By _userName = By.CssSelector("#annotation-content > div.annotation-details > span");
+    private By _areaQuantity = By.CssSelector("#annotation-content > div:nth-child(3) > div:nth-child(1) > span");
+    private By _perimeterQuantity = By.CssSelector("#annotation-content > div:nth-child(3) > div:nth-child(2) > span");
 
 
     // IWebElement elements
