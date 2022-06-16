@@ -144,5 +144,5 @@ export const environment: IEnvironment = {
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com',
   viewsURI: 'https://services.trimbleplatform.com/drawings/view',
   wbsReferenceDataURI: 'https://services.trimbleplatform.com/wbsreferencedata',
-  contentProcurementManagerURI: 'https://services.trimbleplatform.com/contentprocurementmanager/bom',
+  contentProcurementManagerURI: 'https://services.trimbleplatform.com/contentprocurementmanager',
 };
