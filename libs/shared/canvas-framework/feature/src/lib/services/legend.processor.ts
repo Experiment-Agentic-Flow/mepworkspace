@@ -130,10 +130,6 @@ export class LegendProcessor {
    * Method relies on canvas generated width from svg elements.
    */
   private shiftColumnsByMaxDescription(legendItemObjects: fabric.Object[]) {
-    // if (!legendItemObjects) {
-    //   return;
-    // }
-
     const { descriptionItems, itemsToBePushed } = this.populateDescriptionItemsAndItemsToBePushed(legendItemObjects);
 
     const MIN_WIDTH = 35;
@@ -354,7 +350,10 @@ export class LegendProcessor {
      */
     const buildLegendHeader = () => {
       const headerItems = [
-        { id: '', text: this.translocoService.translate(`canvas.legend.header.style`) },//this.translocoService.translate(`${featureScopeName}.legendHeader.style`) },
+        {
+          id: '',
+          text: this.translocoService.translate(`canvas.legend.header.style`),
+        },
         {
           id: LEGEND_CONSTANTS.SORT_QUANTITY,
           text: this.translocoService.translate(`canvas.legend.header.quantity`),

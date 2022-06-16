@@ -17,7 +17,7 @@ import DataSource from 'devextreme/data/data_source';
 import { takeWhile, map, withLatestFrom, switchMap, take, filter } from 'rxjs/operators';
 import { combineLatest, Observable, of, EMPTY, merge } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { ContentDataService, ContentDataFacade, DataFilter } from '@hcworkspace/hcui-legacy-content-data';
+import { ContentDataService, ContentDataFacade, DataFilter } from '@hcworkspace/hcui/legacy/content-data';
 import { HotkeysService, Hotkey, ExtendedKeyboardEvent } from 'angular2-hotkeys';
 import { watch } from 'rxjs-watcher';
 import * as $ from 'jquery';
@@ -39,9 +39,9 @@ import {
   CreateCustomItemService,
   CustomMultiSizeDataViewModel,
   CreateJobItemMultiSizeViewModel,
-} from '@hcworkspace/hcui-legacy-takeoff-data-access';
+} from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import {
   PicklistsFacade,
@@ -50,7 +50,7 @@ import {
   CustomSizeData,
   CreateJobItemModel,
   PricingViewModel,
-} from '@hcworkspace/hcui/picklist/data-access';
+} from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { CanvasCommand, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
 

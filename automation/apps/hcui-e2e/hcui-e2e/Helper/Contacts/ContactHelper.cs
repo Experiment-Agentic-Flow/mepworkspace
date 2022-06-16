@@ -26,7 +26,7 @@ namespace hcui_e2e.Helper.Contacts
 
     public void CancelCreateContact()
     {
-      Contacts contacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"Contacts.json"))[0];
+      Contacts contacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"TestData/Contacts.json"))[0];
       NavigateToContactHelper();
       contactsPage.ClickCreateContactButton();
       CreateOrEditContactHelper(contacts);
@@ -36,7 +36,7 @@ namespace hcui_e2e.Helper.Contacts
 
     public void CancelUpdateContact()
     {
-      Contacts updatedContacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"Contacts.json"))[1];
+      Contacts updatedContacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"TestData/Contacts.json"))[1];
       NavigateToContactHelper();
       contactsPage.ClickFirstContactName();
       contactsPage.ClickEditButton();
@@ -55,7 +55,7 @@ namespace hcui_e2e.Helper.Contacts
 
     public void CreateContact()
     {
-      Contacts contacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"Contacts.json"))[0];
+      Contacts contacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"TestData/Contacts.json"))[0];
       NavigateToContactHelper();
       contactsPage.ClickCreateContactButton();
       CreateOrEditContactHelper(contacts);
@@ -77,7 +77,7 @@ namespace hcui_e2e.Helper.Contacts
     }
     public void UpdateContact()
     {
-      Contacts updatedContacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"Contacts.json"))[1];
+      Contacts updatedContacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"TestData/Contacts.json"))[1];
       NavigateToContactHelper();
       contactsPage.ClickFirstContactName();
       contactsPage.ClickEditButton();

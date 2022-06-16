@@ -172,7 +172,7 @@ describe('LegendProcessor', () => {
             {
               estimator: 'A.D.',
               quantity: 77.68,
-              type: { key: 'test', value: 'Test' },
+              type: { key: '', value: 'Test' },
               description: [],
               showQuantity: true,
               svgShapes: [
@@ -558,7 +558,7 @@ describe('LegendProcessor', () => {
             {
               estimator: 'A.D.',
               quantity: 77.68,
-              type: { key: 'test', value: 'test' },
+              type: { key: '', value: 'test' },
               description: [],
               showQuantity: true,
               svgShapes: [
@@ -1081,7 +1081,7 @@ describe('LegendProcessor', () => {
         {
           estimator: 'A.D.',
           quantity: 5,
-          type: { key: 'test', value: 'test' },
+          type: { key: '', value: 'test' },
           description: [],
           showQuantity: true,
           svgShapes: [
