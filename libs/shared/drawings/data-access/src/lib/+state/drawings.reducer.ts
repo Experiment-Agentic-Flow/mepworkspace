@@ -1,7 +1,7 @@
-import {Scale, UnitOfMeasure} from '@hcworkspace/data-models/estimate-models';
-import {ConversionResult, Drawing, Page, UploadRequestResponse} from '@hcworkspace/shared/drawings/model';
+import { Scale, UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
+import { ConversionResult, Drawing, Page, UploadRequestResponse } from '@hcworkspace/shared/drawings/model';
 import cloneDeep from 'lodash/cloneDeep';
-import {DrawingsAction, DrawingsActionTypes} from './drawings.actions';
+import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
 
 export const DRAWINGS_FEATURE_KEY = 'drawings';
 
