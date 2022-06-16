@@ -1,16 +1,12 @@
 import { Injectable } from '@angular/core';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import {
-  CanvasCommandRequest,
-  linePatternMap,
-  Style
-} from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommandRequest, linePatternMap, Style } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { AnnotationsFacade } from './annotations.facade';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as AnnotationActions from './annotations.actions';
-import { map, catchError, concatMap, mergeMap, withLatestFrom, filter, take } from 'rxjs/operators';
+import { map, catchError, concatMap, mergeMap, withLatestFrom, filter, take, tap } from 'rxjs/operators';
 import { combineLatest, EMPTY, of } from 'rxjs';
 import { AnnotationsService } from '../services/annotations.service';
 import {
@@ -20,7 +16,7 @@ import {
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/annotations/model';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
@@ -28,6 +24,7 @@ import { CanvasCommand, COMMAND } from '@hcworkspace/shared/canvas-framework/mod
 
 @Injectable()
 export class AnnotationsEffects {
+  enableDetachedWindow: boolean;
   constructor(
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
     private annotationsService: AnnotationsService,
@@ -39,7 +36,12 @@ export class AnnotationsEffects {
     private stylesFacade: StylesFacade,
     private drawingCompareService: DrawingCompareService,
     private drawingsFacade: DrawingsFacade
-  ) { }
+  
+  ) { 
+    this.stateService.enableDetachedWindows$.pipe(take(1)).subscribe(enableDetachedWindow => {
+      this.enableDetachedWindow = enableDetachedWindow;
+    });
+  }
 
 
   createAnnotationGroup$ = createEffect(() => this.actions$.pipe(
@@ -184,7 +186,13 @@ export class AnnotationsEffects {
           );
         })
       )
-    })
+    }),
+    tap(() => {
+      if (this.enableDetachedWindow) {
+        this.stateService.notifyDetachedWindows();
+      }
+    }),
+    
   ));
 
   updateAnnotationGroup$ = createEffect(() => this.actions$.pipe(
@@ -406,6 +414,7 @@ export class AnnotationsEffects {
         opacity,
         transparency,
         pointText,
+        symbolPointId: selectedStyle.symbolPointId
       };
       const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectStyle, commandArgs);
       command.executeImmediately = true;
@@ -547,9 +556,33 @@ export class AnnotationsEffects {
           }),
           catchError((_) => {
             this.toastService.error(
-              this.translocoService.translate('sharedAnnotationsDataAccess.softDeleteTakeoffsOnDrawings')
+              this.translocoService.translate('sharedAnnotationsDataAccess.failedSoftDeleteAnnotations')
             );
             return of(AnnotationActions.setAnnotationsVisibilityByTakeoffIdError());
+          })
+        );
+    })
+  ));
+
+  setAnnotationsVisibilityByGroupIds$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(AnnotationActions.setAnnotationsVisibilityByGroupIds),
+    concatMap((action) => {
+      const isVisible = action.isVisible;
+      return this.annotationsService
+        .setAnnotationsVisibilityByGroupIds(action.groupIds, action.isVisible)
+        .pipe(
+          map((groupIds: string[]) => {
+            return AnnotationActions.setAnnotationsVisibilityByGroupIdsSuccess({
+              groupIds,
+              isVisible,
+            });
+          }),
+          catchError((_) => {
+            this.toastService.error(
+              this.translocoService.translate('sharedAnnotationsDataAccess.failedSoftDeleteAnnotations')
+            );
+            return of(AnnotationActions.setAnnotationsVisibilityByGroupIdsError());
           })
         );
     })
@@ -638,4 +671,24 @@ export class AnnotationsEffects {
         );
     })
   ));
+
+  updateDescriptionsByTakeoffIds$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.updateDescriptionsByTakeoffIds),
+      concatMap((action) => {
+        return this.annotationsService.updateDescriptionByTakeoffIds(action.payload).pipe(
+          map((success: Boolean) => {
+            if (success) {
+              return AnnotationActions.updateDescriptionsByTakeoffIdsSuccess(action.payload);
+            } else {
+              return AnnotationActions.updateDescriptionsByTakeoffIdsError();
+            }
+          }),
+          catchError((_) => {
+            return of(AnnotationActions.updateDescriptionsByTakeoffIdsError());
+          })
+        );
+      })
+    )
+  );
 }

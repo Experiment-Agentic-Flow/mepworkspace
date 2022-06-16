@@ -12,7 +12,7 @@ import {
   GroupMode,
   ViewColumnInfo
 } from './view-info';
-import { ConditionCriteria } from "@hcworkspace/ecui/utils-common";
+import { ConditionCriteria, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
 import { DataType } from "@hcworkspace/ecui/utils-common";
 import { FormatValue } from "@hcworkspace/ecui/utils-common";
 
@@ -20,7 +20,7 @@ import { ViewStateRows } from './view-state-rows';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { FilterChangeTypes } from '@hcworkspace/ecui/ui-common';
 import { ChangeMethod } from '../../../../../../utils-common/src/lib/components/change/change-method';
-import { DefaultViewRecManager } from 'libs/ui-common/src/lib/components/spreadsheet/view/default-view-rec-manager';
+import { DefaultViewRecManager } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/default-view-rec-manager';
 import { TestBed } from '@angular/core/testing';
 
 class SimpleGroupRec implements ViewGroupRec {
@@ -338,6 +338,14 @@ describe('ViewState', () => {
 
   it('batchGridOp', () => {
     viewState.batchGridOpBegin();
+    let found = false;
+
+    const vrm = new DefaultViewRecManager('dummy');
+    vrm.getViewRecs = () => recs;
+    viewState.viewRecManager = vrm;
+    const viewInfo = new ViewInfo('test', 'test', 'test', undefined, [new ViewColumnInfo('code', 'Code', DataType.String)]);
+    viewState.setViewInfo(viewInfo);
+
     expect(viewState.batchGridOpActive()).toBeTruthy();
     viewState.batchGridOpEnd();
     expect(viewState.batchGridOpActive()).toBeFalsy();
@@ -347,9 +355,29 @@ describe('ViewState', () => {
   
     viewState.setSelectionByRowIdAndFieldName("1", "name");
     viewState.batchGridOpBegin();
-    viewState.setSelectionByRowIdAndFieldName("1", "name");
+    viewState.setSelectionByRowIdAndFieldName("2", "name");
     expect(viewState.batchGridOpActive()).toBeTruthy();
     viewState.batchGridOpEnd();
+
+    viewState.setSelectionByRowIdAndFieldName("1", undefined);
+
+    viewState.setSelectionByRow("1");
+    viewState.batchGridOpBegin();
+    viewState.setSelectionByRow("2");
+    viewState.batchGridOpEnd();
+    found = viewState.setSelectionByRow("111");
+    expect(found).toBeFalsy();
+
+    let tcu = new TrackableChangeUpdate("1", "1", "name", "1hello", "1goodbye");
+    tcu.changeMethod = ChangeMethod.CellEdit;
+    viewState.applyUserTrackableChange(recs[0], tcu, {});
+
+    viewState.setSelectionByRowIdAndFieldName("1", "name");
+    viewState.queryFilldown(false);
+    //viewState.filldown();
+    viewState.setSelectionByRowIdAndFieldName("1", "name");
+    viewState.queryDeleteSelection(false);
+    //viewState.deleteSelection();
 
   });
 

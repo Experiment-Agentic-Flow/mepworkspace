@@ -185,6 +185,10 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/estimatelineitem';
     //return "http://localhost:50649/estimatelineitem";
   },
+  get estimateLineItemURIV2() {
+    return 'https://dev-services.trimbleplatform.ninja/estimatelineitem/v2';
+    //return "http://localhost:50649/estimatelineitem/v2";
+  },
   get estimateURI() {
     return 'https://dev-services.trimbleplatform.ninja/estimates/estimate';
     //return 'http://localhost:50012/estimates/estimate';
@@ -238,6 +242,9 @@ export const environment: IEnvironment = {
   },
   get mcaaWebLemURI() {
     return 'https://dev-services.trimbleplatform.ninja/mcaaweblems';
+  },
+  get nodesolverURI() {
+    return 'https://dev-nodesolverws.mepdevelopment.com';
   },
   get organizerURI() {
     return 'https://org-api.us-east-1.stage.connect.trimble.com/v1/';
@@ -304,7 +311,7 @@ export const environment: IEnvironment = {
     //return "http://localhost:50291/wbsreferencedata";
   },
   get contentProcurementManagerURI() {
-    return 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager/bom';
-    //return 'http://localhost:39417/contentprocurementmanager/bom';
+    return 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager';
+    //return 'http://localhost:39417/contentprocurementmanager';
   },
 };

@@ -11,6 +11,7 @@
       (canvasDrawingChanged)="onHandleOnCanvasDrawingChanged($event)"
       (canvasCallback)="onCanvasCallback($event)"
       (canvasAnnotationsUpdated)="updateAnnotationGroup($event)"
+      (canvasLineItemAnnotationsUpdated)="updateLineItemAnnotationGroup($event)"
       (canvasAnnotationsDeleted)="onCanvasAnnotationsDeleted($event)"
       (activateDrawingCompareMode)="onActivateDrawingCompareMode($event)"
       (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
@@ -20,6 +21,7 @@
     <div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">
       <div id="takeoff-toolbar" *transloco="let t; read: 'takeoff.footer'">
         <mep-takeoff-toolbar
+          [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
           [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (isTakeoffPanelOpen$ | async)"
           [(activeToolbarItem)]="activeToolbarItem"
           [showNextButton]="false"
@@ -29,6 +31,7 @@
           (favoritesTakeoffClicked)="onTakeOffToolbarFavoritesTakeoff()"
           (addCustomItemClicked)="onTakeOffToolbarAddCustomItem()"
           (auditTrailClicked)="onTakeOffToolbarAuditTrail()"
+          (assembliesTakeoffClicked)="onTakeoffToolbarAssembliesTakeoff()"
           (activeToolbarItemChange)="onActiveToolbarItemChange()"
         ></mep-takeoff-toolbar>
       </div>

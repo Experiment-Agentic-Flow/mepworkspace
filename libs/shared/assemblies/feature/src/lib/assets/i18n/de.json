@@ -1,0 +1,35 @@
+﻿{
+  "assembliesGrid": {
+      "description": "Beschreibung der Baugruppe",
+      "creationDate": "Datum der Erstellung",
+      "createdBy":"Erstellt von",
+      "modificationDate": "Datum der Änderung",
+      "modifiedBy":"Geändert von",
+      "selectFolder": "Ordner auswählen",
+      "selectFolderDescription": "Wählen Sie einen Ordner auf der linken Seite aus, um Ihre Baugruppen zu sehen",
+      "noAssemblies": "Ausgewählter Ordner enthält keine Baugruppen",
+      "noAssembliesDescription": "Gehen Sie nach unten in einen anderen Ordner, um Ihre Baugruppen zu sehen",
+      "deleteButtonTooltip": "Eine Baugruppe löschen",
+      "deleteButtonDisabledTooltip": "Wählen Sie eine zu löschende Baugrupe aus",
+      "successDelete": "Baugruppe wurde gelöscht",
+      "failureDelete": "Baugruppe wurde nicht gelöscht",
+      "createAssemblyButton": "Baugruppe erstellen"
+    },
+    "assemblyDetailsGrid": {
+      "itemDescription": "Artikelbeschreibung",
+      "size": "Abmessung",
+      "base": "Basis",
+      "qty": "Menge",
+      "assemblyQuantityMessage": "Dieser Wert muss eine Zahl grösser als 0 sein"
+    },
+    "assembliesContentSearch": {
+      "library": "Bibliothek"
+    },
+    "assemblyDetails": {
+      "nameLabel": "Baugruppenname",
+      "namePlaceholder": "Name eingeben",
+      "priceLaborLabel": "Preise und Arbeitskosten",
+      "assemblyUnitPrice": "Preis pro Baugruppe Einheit ($)",
+      "assemblyUnitLabor": "Arbeitskosten pro Baugruppe Einheit (h)"
+    }
+}

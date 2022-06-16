@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { TestHelper } from "libs/utils-common/src/lib/test/test-helper"
+import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper"
 //import * as fc from "./filter-conditions"
 import { FilterConditionComponent } from "./filter-condition-component"
 import { TranslocoTestingModule } from '@ngneat/transloco';

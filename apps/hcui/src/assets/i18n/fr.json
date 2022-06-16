@@ -212,7 +212,8 @@
       "showAllRows": "Afficher toutes les lignes",
       "showOnlyRowsWithThisNotification": "Afficher uniquement les lignes avec cette notification",
       "itemsFilteredOn": "Articles filtrés par",
-      "clear": "Supprimer"
+      "clear": "Supprimer",
+      "supplierPriceTooltip": "Prix net défini par le prix du fournisseur"
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",
@@ -530,6 +531,7 @@
     },
     "auditTrail": "Liste d'articles",
     "favoritesTakeoff": "Favoris",
+    "assembliesTakeoff": "Assemblages",
     "library": "Bibliothèque",
     "customItemText": "Articles personnalisés"
   },
@@ -542,7 +544,7 @@
       "success": "Les annotations été fusionnées avec succès",
       "failure": "Les annotations n'ont pas été fusionnées avec succès"
     },
-    "softDeleteTakeoffsOnDrawings": "[Failed to delete the annotation(s)]",
+    "failedSoftDeleteAnnotations": "[Failed to delete the annotation(s)]",
     "drawingCompare": {
       "drawingCompareFailed": "Le processus de comparaison du dessin a échoué. Veuillez réessayer."
     }
@@ -850,7 +852,11 @@
       "undo": "Annuler",
       "copy": "Copier",
       "paste": "Coller",
-      "addToRun": "Ajouter à l'exécution"
+      "addToRun": "Ajouter à l'exécution",
+      "previousDrawing": "Dessin précédent",
+      "nextDrawing": "Dessin suivant",
+      "previouslySelectedDrawing": "Dessin précédemment visualisé",
+      "nextSelectedDrawing": "Dessin subséquemment visualisé"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
@@ -1002,6 +1008,10 @@
         "editItemTooltip": "Impossible de modifier les listes fournies par Trimble",
         "deleteItemTooltip": "Impossible de supprimer les listes fournies par Trimble",
         "disabledButton": "Impossible de mettre à jour les listes fournies par Trimble"
+      },
+      "languages": {
+        "languageGermanSwitzerland": "Allemand (Suisse)",
+        "languageFrenchSwitzerland": "Français (Suisse)"
       }
     },
     "deleteFolderDialog": {
@@ -1084,6 +1094,19 @@
         "cannotPasteOnDrawingWithIsometricScale": "Impossible de coller cette annotation sur un dessin dont l'échelle est isométrique / pas à l'échelle",
         "cannotPasteIsometricAnnotationOnScaledDrawing": "Impossible de coller cette annotation sur un dessin à l'échelle"
       }
+    },
+    "legend": {
+      "show": "Activer la légende du dessin",
+      "hide": "Désactiver la légende du dessin",  
+      "header": {
+        "style": "Style",
+        "quantity":"Quantité",
+        "description":"Description",
+        "type":"Type",
+        "estimator":"Calculateur"
+      },
+      "itemCount" :"Nombre",  
+      "itemLength":"Longueur" 
     }
   },
   "contacts": {

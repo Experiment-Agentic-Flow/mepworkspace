@@ -3,9 +3,9 @@
   "root": "libs/ecui/twineui/cost-types/feature",
   "sourceRoot": "libs/ecui/twineui/cost-types/feature/src",
   "prefix": "twineworkspace",
-  "architect": {
+  "targets": {
     "lint": {
-      "builder": "@angular-eslint/builder:lint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
           "libs/ecui/twineui/cost-types/feature/**/*.ts",
@@ -14,13 +14,13 @@
       }
     },
     "test": {
-      "builder": "@angular-devkit/build-angular:karma",
+      "executor": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "libs/ecui/twineui/cost-types/feature/src/test.ts",
         "tsConfig": "libs/ecui/twineui/cost-types/feature/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/twineui/cost-types/feature/karma.conf.js"
       },
-      "outputs": ["testreports/twineui-cost-types-feature"]
+      "outputs": ["testreports/ecui-cost-types-feature"]
     }
   },
   "schematics": {

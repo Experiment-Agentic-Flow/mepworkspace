@@ -4,15 +4,14 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { ApplicationType, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { Currency } from '@hcworkspace/utils-common';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { CopyJobComponent } from '../copy-job/copy-job.component';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { EstimateGridComponent } from './estimate-grid.component';
@@ -96,10 +95,10 @@ describe('EstimateGridComponent', () => {
       selectedProjectId$: of(''),
       applicationId$: of(ApplicationType.Mep),
       featureCreateJobs$: of(),
-      resetUsedWorkBreakdowns:() => {},
+      resetUsedWorkBreakdowns: () => {},
       featureFlagData$: of({
-        LC_DebugTools: true
-      })
+        LC_DebugTools: true,
+      }),
     };
 
     const estimatesFacadeStub: HcuiEstimatesFacade = <any>{
@@ -111,6 +110,7 @@ describe('EstimateGridComponent', () => {
       },
       selectEstimate() {},
       deleteEstimate() {},
+      loadAll() {},
     };
 
     TestBed.configureTestingModule({
@@ -119,8 +119,7 @@ describe('EstimateGridComponent', () => {
         EstimateGridComponent,
         MockComponent(MEPGridComponent),
         MockComponent(ManageEstimateComponent),
-        MockComponent(MepToolbarComponent),
-        MockComponent(CopyJobComponent)
+        MockComponent(MepToolbarComponent)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -142,12 +141,12 @@ describe('EstimateGridComponent', () => {
   it('should have the spinner disabled by default', () => {
     const fixture = TestBed.createComponent(EstimateGridComponent);
     const component = fixture.componentInstance;
-    component.estimates = <any>[{},{},{}];
+    component.estimates = <any>[{}, {}, {}];
     component.hasEstimates = true;
-    
+
     fixture.detectChanges();
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-    
+
     expect(mepGrid.isLoadPanelDisabled).toEqual(true);
   });
 
@@ -163,7 +162,7 @@ describe('EstimateGridComponent', () => {
       fixture.detectChanges();
 
       let expected: boolean;
-      const deleteButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "deleteEstimate");
+      const deleteButton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'deleteEstimate');
       deleteButton.disableItem$.subscribe((disabled) => (expected = disabled));
       component.gridOptions.onSelectionChanged(<any>{});
 
@@ -182,7 +181,7 @@ describe('EstimateGridComponent', () => {
       fixture.detectChanges();
 
       let expected: boolean;
-      const deleteButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "deleteEstimate");
+      const deleteButton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'deleteEstimate');
       deleteButton.disableItem$.subscribe((disabled) => (expected = disabled));
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
@@ -268,7 +267,7 @@ describe('EstimateGridComponent', () => {
         component.onSelectionChanged(selectedRows);
         fixture.detectChanges();
 
-        const deleteButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "deleteEstimate");
+        const deleteButton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'deleteEstimate');
         deleteButton.itemClicked(undefined);
         fixture.detectChanges();
 
@@ -283,7 +282,7 @@ describe('EstimateGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const createButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "createEstimate")
+      const createButton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'createEstimate');
 
       let expected: boolean;
       createButton.hideItem$.subscribe((hidden) => (expected = hidden));
@@ -298,7 +297,7 @@ describe('EstimateGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const createButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "createEstimate");
+      const createButton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'createEstimate');
 
       let expected: boolean;
       createButton.hideItem$.subscribe((hidden) => (expected = hidden));
@@ -322,7 +321,7 @@ describe('EstimateGridComponent', () => {
       component.onSelectionChanged({});
       fixture.detectChanges();
 
-      const createButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "createEstimate");
+      const createButton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'createEstimate');
       createButton.itemClicked(undefined);
       fixture.detectChanges();
 
@@ -362,7 +361,7 @@ describe('EstimateGridComponent', () => {
         component.onSelectionChanged(selectedRows);
         fixture.detectChanges();
 
-        const editButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "editEstimate");
+        const editButton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'editEstimate');
         editButton.itemClicked(undefined);
         fixture.detectChanges();
 
@@ -425,7 +424,7 @@ describe('EstimateGridComponent', () => {
       fixture.detectChanges();
 
       component.applicationId = ApplicationType.Mep;
-      const editButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "editEstimate")
+      const editButton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'editEstimate');
 
       let expected: boolean;
       editButton.hideItem$.subscribe((hidden) => (expected = hidden));
@@ -435,7 +434,6 @@ describe('EstimateGridComponent', () => {
   });
 
   describe('Projects', () => {
-
     it('should get the projectId from stateService', () => {
       const stateService: StateService = TestBed.inject(StateService);
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
@@ -635,7 +633,7 @@ describe('EstimateGridComponent', () => {
       fixture.detectChanges();
       component.setToolbarItems();
 
-      component.toolbarItems[0].hideItem$.subscribe(value => {
+      component.toolbarItems[0].hideItem$.subscribe((value) => {
         expect(value).toBe(true);
       });
     });
@@ -680,7 +678,7 @@ describe('EstimateGridComponent', () => {
       fixture.detectChanges();
 
       let expected: boolean;
-      const copyButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "copyEstimate");
+      const copyButton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'copyEstimate');
       copyButton.disableItem$.subscribe((disabled) => (expected = disabled));
       component.gridOptions.onSelectionChanged(<any>{});
 
@@ -699,7 +697,7 @@ describe('EstimateGridComponent', () => {
       fixture.detectChanges();
 
       let expected: boolean;
-      const copyButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "copyEstimate");
+      const copyButton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'copyEstimate');
       copyButton.disableItem$.subscribe((disabled) => (expected = disabled));
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
@@ -710,7 +708,7 @@ describe('EstimateGridComponent', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
       const stateService: StateService = TestBed.inject(StateService);
-      stateService.featureFlagData$ = of(<any>{ LC_DebugTools: true});
+      stateService.featureFlagData$ = of(<any>{ LC_DebugTools: true });
       stateService.applicationId$ = of(ApplicationType.Mep);
       const testFixture = TestBed.createComponent(EstimateGridComponent);
 
@@ -724,7 +722,7 @@ describe('EstimateGridComponent', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
       const stateService: StateService = TestBed.inject(StateService);
-      stateService.featureFlagData$ = of(<any>{ LC_DebugTools: false});
+      stateService.featureFlagData$ = of(<any>{ LC_DebugTools: false });
       stateService.applicationId$ = of(ApplicationType.LiveCount);
       const testFixture = TestBed.createComponent(EstimateGridComponent);
 
@@ -733,70 +731,48 @@ describe('EstimateGridComponent', () => {
 
       expect(component.hideCopyEstimateButton$.value).toEqual(true);
     });
-
-
-    [{ selectedRowsData: [{ id: '123456' }] }, { selectedRowsData: undefined }].forEach((selectedRows) => {
-      it('should call copyEstimate when copy icon is clicked', () => {
-        const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates));
-        spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
-        const stateService: StateService = TestBed.inject(StateService);
-        stateService.applicationId$ = of(ApplicationType.LiveCount);
-        stateService.featureFlagData$ = of(<any>{
-          LC_DebugTools: of(true)
-        });
-
-        const fixture = TestBed.createComponent(EstimateGridComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        const copySpy = spyOn(component, 'copyEstimate').and.callThrough();
-
-        component.mepGrid = <any>{
-          dxGrid: {
-            instance: {
-              repaint: jasmine.createSpy('repaint'),
-              refresh: jasmine.createSpy('refresh'),
-              deselectAll: jasmine.createSpy('deselectAll'),
-            },
-          },
-        };
-
-        component.mepGrid.dxGrid = <any>{
-          instance: <any>{
-            getRowIndexByKey: (key: string) => 1,
-          },
-        };
-
-        component.onSelectionChanged(selectedRows);
-        fixture.detectChanges();
-
-        const copyButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "copyEstimate");
-        copyButton.itemClicked(undefined);
-        fixture.detectChanges();
-
-        expect(copySpy).toHaveBeenCalled();
+    
+    it('should emit copyEstimate when copy icon is clicked with the selected estimate', () => {
+      const selectedRows = { selectedRowsData: [{ id: '123456' }] }
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates));
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.applicationId$ = of(ApplicationType.LiveCount);
+      stateService.featureFlagData$ = of(<any>{
+        LC_DebugTools: of(true)
       });
-    });
 
-    it('copyEstimate should set isCopyJobPopUpVisible to true', () => {
       const fixture = TestBed.createComponent(EstimateGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.isCopyJobPopUpVisible = false;
-      component.copyEstimate(<any>{});
-      expect(component.isCopyJobPopUpVisible).toEqual(true);
-    });
+      const copySpy = spyOn(component.copyEstimate, 'emit');
 
-    it('onCloseCopyJobPopup should set isCopyJobPopUpVisible to false', () => {
-      const fixture = TestBed.createComponent(EstimateGridComponent);
-      const component = fixture.componentInstance;
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            repaint: jasmine.createSpy('repaint'),
+            refresh: jasmine.createSpy('refresh'),
+            deselectAll: jasmine.createSpy('deselectAll'),
+          },
+        },
+      };
+
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          getRowIndexByKey: (key: string) => 1,
+        },
+      };
+
+      component.onSelectionChanged(selectedRows);
       fixture.detectChanges();
 
-      component.isCopyJobPopUpVisible = true;
-      component.onCloseCopyJobPopup();
-      expect(component.isCopyJobPopUpVisible).toEqual(false);
+      const copyButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "copyEstimate");
+      copyButton.itemClicked(undefined);
+      fixture.detectChanges();
+
+      expect(copySpy).toHaveBeenCalledWith({ id: '123456' });
     });
   });
 });

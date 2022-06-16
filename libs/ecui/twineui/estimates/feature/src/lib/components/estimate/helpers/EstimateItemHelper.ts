@@ -2,7 +2,7 @@ import {
     MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto,
     TakeoffServiceEstimateItem
 } from '@hcworkspace/ecui/estimates/data-access';
-import { environment } from 'apps/ecui/src/environments/environment';
+//import { environment } from 'apps/ecui/src/environments/environment';
 import { Guid } from 'guid-typescript';
 import { Estimate } from '../../../data/Estimate';
 import { EstimateItem, EstimateItemParentFooter, EstimateItemParentHeader } from '../../../data/EstimateItem';
@@ -11,8 +11,9 @@ export class EstimateItemHelper {
     static readonly endAssemblyConst = "End Assembly";
     static endAssembly: string = EstimateItemHelper.endAssemblyConst;
 
-    static parseEstimateItems(estimateOrId: Estimate | string, dtos: TakeoffServiceEstimateItemDto[], estimateItems: EstimateItem[]): number {
-        let numInvalidItems = 0;
+    // static parseEstimateItems(estimateOrId: Estimate | string, dtos: TakeoffServiceEstimateItemDto[], estimateItems: EstimateItem[]): number { /*** Construct Estimate Item Service***/
+    static parseEstimateItems(estimateOrId: Estimate | string, dtos: EstimateItem[], estimateItems: EstimateItem[]): number { /*** Construct Estimate Item Service***/
+    let numInvalidItems = 0;
         let estimateHeaderItemFixedId = "";
         let estimateAssemblyHeaderItem: EstimateItemParentHeader;
         let lastAssemblyMember: EstimateItem;
@@ -44,8 +45,8 @@ export class EstimateItemHelper {
             const isAssemblyMember = estimateItem.isAssemblyMember;
             const isNormalItem = ! (isAssemblyHeader || isAssemblyMember);
 
-            if (isAssemblyMember && ! estimateAssemblyHeaderItem && ! environment.production)
-                alert("Assembly member with no assembly header at row " + (index + 1));
+            // if (isAssemblyMember && ! estimateAssemblyHeaderItem && ! environment.production)
+            //     alert("Assembly member with no assembly header at row " + (index + 1));
 
             if (index > 0 && (isNormalItem || isAssemblyHeader)) {
                 if (estimateAssemblyHeaderItem) {
@@ -93,6 +94,7 @@ export class EstimateItemHelper {
         const estimateFooterItem = new EstimateItemParentFooter(header.estimateId, Guid.create().toString());
         
         header.estimateItemParentFooter = estimateFooterItem;
+        estimateFooterItem.estimateItemParentHeader = header;
         
         estimateFooterItem.description = `(${EstimateItemHelper.endAssembly}: ${header.description})`;
         estimateFooterItem.parentItemId = header.id;

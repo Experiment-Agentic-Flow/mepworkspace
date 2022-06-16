@@ -2,7 +2,7 @@
 // https://karma-runner.github.io/1.0/config/configuration-file.html
 
 const { join } = require('path');
-const getBaseKarmaConfig = require('../../karma.conf');
+const getBaseKarmaConfig = require('../../../karma.conf');
 
 module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
@@ -10,12 +10,12 @@ module.exports = function(config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../testreports/application-settings',
-      outputFile: 'application-settings.xml'
+      outputDir: '../../../testreports/ecui-application-settings',
+      outputFile: 'ecui-application-settings.xml'
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../testreports/application-settings/coverage'),
+      dir: join(__dirname, '../../../testreports/ecui-application-settings/coverage'),
       thresholds: {
         emitWarning: false,
         global: {

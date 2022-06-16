@@ -1,0 +1,1478 @@
+{
+  "appName": "Estimation Construct",
+  "lastModified": "Last Modified",
+  "lastModifiedBy": "Last Modified By",
+  "createdOn": "Created",
+  "createNew": "Create New",
+  "delete": "Delete",
+  "edit": "Edit",
+  "owner": "Owner",
+  "confirm": "confirm",
+  "create": "CREATE",
+  "cancel": "Cancel",
+  "online": "Active",
+  "offline": "Inactive",
+  "ok": "OK",
+  "yes": "Yes",
+  "no": "No",
+  "move": "Move",
+  "duplicate": "Duplicate",
+  "default": "Default",
+  "undo": "UNDO",
+  "retry": "RETRY",
+  "settings": "Settings",
+  "filterIcon": "Filter",
+  "moreButtonTooltip": "More Options",
+  "somethingWentWrong": "Something Went Wrong",
+  "import": "Import",
+  "add": "Add",
+  "subtract": "Subtract",
+  "search": "SEARCH",
+  "apply": "APPLY",
+  "selectAll":"Select All",
+  "clearAll":"Clear All",
+  "next": "Next",
+  "previous": "Previous",
+  "true": "True",
+  "false": "False",
+  "emptyArray": "(None)", 
+  "loadingProgressText": "Loading...",
+  "app": {
+    "signOut": "Sign Out",
+    "help": "Help",
+    "collapseNav": "Collapse the Navigation panel",
+    "expandNav": "Expand the Navigation panel"
+  },
+  "licenseError": {
+    "notAcceptable": "License - Access Denied! You don't have permission to access Twine application.",
+    "gatewayTimeout": "License - Timeout!",
+    "badGateway": "License - Bad Gateway!",
+    "internalServerError": "License - Internal Server Error",
+    "serviceUnavailable": "License - Service Unavailable",
+    "Unauthorized": "License - Something Went Wrong! Try Again",
+    "default": "License Not Found!"
+  },
+  "addCostCenters": " Add New Cost Center/Location",
+  "productivityUnit": {
+      "hourText": "hour",
+      "unitText": "unit",
+      "timeOverQuantity": "Time/Quantity",
+      "quantityOverTime": "Quantity/Time"
+    },
+  "wbs": {
+    "title": "WBS System-Level Table",
+    "title-est": "Estimate WBS Table",
+    "addButton": "ADD LEVEL {{value}}",
+    "numberOfLevelsInHierarchyTitle": "Number of levels in Hierarchy",
+    "breadcrumbTitle": "WORK BREAKDOWN STRUCTURES",
+    "breadcrumbEstWbs": "WBS",
+    "modalPopup": {
+      "deleteConfirmationTitle": "Confirm Delete WBS Hierarchy",
+      "deleteConfirmationDescription": "Deleting the selected WBS hierarchy will also result in the deletion of any child hierarchy levels.This operation cannot be undone.",
+      "cantDeleteTitle": "WBS Hierarchy Cannot be Deleted",
+      "cantDeleteDescription": "The selected WBS Hierarchy (and/or it's child hierarchy levels) are currently being referenced by a Cost Library and cannot be deleted.",
+      "deleteError": "Error occured while deleting wbs item.",
+      "cantTakeOfflineTitle": "Cannot deactivate WBS System-Level Table",
+      "cantTakeOfflineDescription": "The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be deactivated."
+    },
+    "estimateWbs": {
+      "deleteAndUpdateConfirmationDescription": "The current item is being used. Delete it anyway?",
+      "deletePromptTitle": "Confirm Delete WBS",
+      "deletePromptDescription": "You are about to delete \"{{name}}\". Do you want to continue?"
+    },
+    "itemsContainer": {
+      "deleteSuccess": "WBS Items successfully deleted.",
+      "noWbsImported": "Invalid file or No WBS Items found. No items imported.",
+      "wbsImported": "WBS Items Imported successfully."
+    },
+    "itemRowHeader": {
+      "code": "Code",
+      "description": "Description",
+      "codePlaceholder": "Enter a code",
+      "descriptionPlaceholder": "Enter a description",
+      "addSuccess": "WBS Item successfully added.",
+      "wbsItemDeleteEstimateItemUpdateFailed": "Updates to estimate items failed after WBS Item deletion.",
+      "level": "LEVEL"
+    },
+    "setting": {
+      "namePlaceholder": "Enter a name",
+      "title": "WBS Table Status",
+      "description": "Activate/Deactivate WBS Table",
+      "online": "Active",
+      "offline": "Inactive",
+      "hierarchyLevelsTitle": "WBS Hierarchy Levels",
+      "hierarchyLevelsNumberTitle": "Number of levels"
+    },
+    "settingLevel": {
+      "settingLevelLabel": "Level {{value}}",
+      "settingLevelValue": "Level {{value}}"
+    }
+  },
+  "createCostLibrary": {
+    "titleClWizard": "CREATE NEW COST LIBRARY",
+    "labelName": "Cost Library Name",
+    "escText": "Esc",
+    "createButton": "CREATE",
+    "clLabel": "Cost Library Name",
+    "clPlaceholder": "Cost Library Name",
+    "clChipWbs": "Choose Work Breakdown Structures (WBS)",
+    "costCenterPlaceholder": "Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
+    "enableMultiDimension": "Enable multi-dimensional pricing for items",
+    "costCenterLabelName": "Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
+    "multiPricingOn": "By turning this on, items will support the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences",
+    "defaultCostLibraryName": "Cost Library {{level}}{{value}}"
+  },
+  "wbsCreationWizard": {
+    "escTextWbs": "Esc",
+    "wbsPageTitle": "DEFINE WORK BREAKDOWN STRUCTURE HIERARCHY",
+    "wbsNameLabel": "Name",
+    "wbsNamePlaceholder": "Name",
+    "wbsHierarchy": "WBS hierarchy",
+    "alternateTable": "Alternate table hierarchy",
+    "wbsCreateInfo": "To create your own {{level}}{{type}}, we need to collect some information about the hierarchy you would like to define.",
+    "wbsSpinnerLabel": "Hierarchy Levels",
+    "createButtonWbs": "CREATE",
+    "defaultHierarchyName": "Work Breakdown Structure [{{value}}]",
+    "defaultAlternateName": "Alternate [{{value}}]",
+    "defaultWbsTypeName": "Level {{value}}",
+    "defaultWbsTypeLabel": "Hierarchy Level {{value}}"
+  },
+  "libraries": {
+    "title": "COST LIBRARIES AND SYSTEM-LEVEL TABLES",
+    "costLibraries": {
+      "title": "Cost Libraries",
+      "addButton": "ADD COST LIBRARY",
+      "view": {
+        "costLibraryName": "",
+        "moreButton": {
+          "enableSharing": "Activate Library",
+          "disableSharing": "Deactivate Library"
+        },
+        "modalPopup": {
+          "deleteConfirmationTitle": "Confirm Delete Cost Library",
+          "deleteConfirmationDescription": "Deleting the selected cost library will permanently delete all of the items and assemblies (and associated data). This operation cannot be undone.",
+          "deleteText": "Type \"{{value}}\" to confirm "
+        },
+        "snackBar": {
+          "successfullyDeleted": "Cost library successfully deleted",
+          "successfullySetToOnline": "Cost library successfully activated",
+          "successfullySetToOffline": "Cost library successfully deactivated"
+        }
+      }
+    },
+    "systemLevelTables": {
+      "title": "SYSTEM-LEVEL TABLES",
+      "name": "Name",
+      "status": "Status",
+      "newTable": "NEW TABLE",
+      "tableName": {
+        "costTypeTable": "Cost Type Table",
+        "wbsTable": "Work Breakdown Structures (WBS)",
+        "unitsTable": "Units Table",
+        "costTypes": "Cost Types",
+        "units": "Units",
+        "formulas": "Formulas",
+        "formulasTable": "Formulas Table"
+      },
+      "modalPopup": {
+        "cantDeleteWbsTitle": "Cannot Delete WBS System-Level Table",
+        "cantDeleteWbsDescription": "The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be deleted.",
+        "cantChangeWbsOfflineTitle": "Cannot deactivate WBS System-Level Table",
+        "cantChangeWbsOfflineDescription": "The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be deactivated.",
+        "deleteWbsConfirmationTitle": "Confirm Delete WBS Hierarchy",
+        "deleteWbsConfirmationDescription": "Deleting the selected WBS hierarchy will also result in the deletion of any child hierarchy levels.This operation cannot be undone.",
+        "deleteText": "Type \"{{value}}\" to confirm",
+        "cantDeleteDefaultWbsTypeTitle": "Cannot Delete Default WBS",
+        "cantDeleteDefaultWbsTypeDescription": "The selected Work Breakdown Structure (WBS) system-level table is a default WBS and cannot be deleted."
+      },
+      "moreButton": {
+        "enableSharing": "Activate WBS Table",
+        "disableSharing": "Deactivate WBS Table"
+      },
+      "snackBar": {
+        "successfullyDeleted": "WBS successfully deleted",
+        "successfullySetToOnline": "WBS successfully activated",
+        "successfullySetToOffline": "WBS successfully deactivated"
+      }
+    }
+  },
+  "costTypes": {
+    "title": "Cost Types System-Level Table",
+    "breadcrumbTitle": "COST TYPES",
+    "breadcrumbTableName": "COST TYPE TABLE",
+    "addButton": "ADD",
+    "addSuccess": "Cost Type successfully added.",
+    "deleteSuccess": "Cost Type successfully deleted",
+    "reorderError": "An error occured while changing the order of cost types.",
+    "costTypeNamePlaceHolder": "Enter a Cost Type name",
+    "costCategoryPlaceHolder": "Choose",
+    "costTypesHeader": {
+      "costCategory": "Cost Category",
+      "costType": "Cost Type",
+      "dateModified": "Date Modified"
+    },
+    "modalPopup": {
+      "CostCategoryCantChangeWarningTitle": "Unable to change Cost Category",
+      "CostCategoryCantChangeWarningParagraph": "Changing the selected Cost Category is not supported as item in one or more of your cost libraries are currently referencing it.",
+      "CostTypeCantChangeWarningTitle": "Unable to change Cost Type",
+      "CostTypeCantChangeWarningParagraph": "Changing the selected Cost Type is not supported as item in one or more of your cost libraries are currently referencing it.",
+      "deleteText": "Type \"{{value}}\" to confirm "
+    },
+    "costCategoryTemplate": {
+      "labor": "Labor",
+      "equipment": "Equipment",
+      "material": "Material",
+      "subcontractor": "Subcontractor",
+      "other": "Other"
+    }
+  },
+  "units": {
+    "title": "Units System-Level Table",
+    "breadcrumbTitle": "UNITS",
+    "breadcrumbTableName": "UNITS TABLE",
+    "addButton": "ADD",
+    "addSuccess": "Unit successfully added",
+    "deleteSuccess": "Unit successfully deleted",
+    "codePlaceHolder": "Enter a unit code",
+    "aliasesPlaceHolder": "Separate multiple alias codes with commas (Optional)",
+    "namePlaceHolder": "Optional",
+    "unitsTableHeader": {
+      "code": "Code",
+      "aliases": "Alias Codes",
+      "name": "Name",
+      "type": "Type",
+      "system": "System"
+    },
+    "modalPopup": {
+      "cantDeleteUnit": "Cannot Delete Unit",
+      "cantDeleteUnitParagraph": "The selected unit is currently being used by other units and cannot be deleted."
+    },
+    "rowExpanded": {
+      "convertingUnitsTitle": "Converting units between Unit Systems",
+      "convertingUnitsDescription": "When values with units are converted between US Customary and Metric Units, the unit below will be used to convert to.",
+      "conversionUnitLabel": "Default Conversion Unit",
+      "conversionFactorsTitle": "Conversion Factors",
+      "conversionFactorsDescription": "When values with units are converted to a different unit, we need to know how to calculate a new value.  Describe how this unit ('Convert From') can be converted to some other known unit ('Convert To') that you can select.",
+      "conversionFactorsDescriptionBaseUnit": "This is a Base Unit.",
+      "convertFrom": "Convert From",
+      "convertTo": "Convert To",
+      "isEquivalentToLabel": "is equivalent to",
+      "conversionPlaceHolder": "Enter a conversion value"
+    },
+    "unitType": {
+      "number": "Number",
+      "count": "Count",
+      "length": "Length",
+      "weight": "Weight",
+      "money": "Money",
+      "time": "Time",
+      "area": "Area",
+      "volume": "Volume",
+      "custom": "Custom"
+    },
+    "unitSystem": {
+      "none": "None",
+      "USCustomary": "US Customary",
+      "metric": "Metric"
+    }
+  },
+  "formulaDefinition": {
+    "errorPrefix": "Error: ",
+    "errorLinePrefix": "Error at Line [[lineNumber]]:",
+    "errorLineColumnPrefix": "Error at Line [[lineNumber]], Column [[columnNumber]]:"
+  },
+  "formulas": {
+    "title": "Formulas System-Level Table",
+    "breadcrumbTitle": "FORMULAS",
+    "breadcrumbTableName": "FORMULAS TABLE",
+    "addButton": "ADD",
+    "addSuccess": "Formula successfully added",
+    "deleteSuccess": "Formula successfully deleted",
+    "formulaPlaceHolder": "Enter an expression or procedure. You can enter $ followed by a row number to auto-fill variable names.",
+    "namePlaceHolder": "Enter a Formula Name",
+    "defaultNameFormat": "Formula [[index]]",
+    "formulasTableHeader": {
+      "code": "Code",
+      "name": "Name",
+      "formula": "Formula",
+      "unit": "Unit"
+    },
+    "modalPopup": {
+      "cantDeleteFormula": "Cannot Delete Formula",
+      "cantDeleteFormulaParagraph": "The selected formula is currently being used by items and cannot be deleted."
+    }
+  },
+  "editFormula": {
+    "title": "EDIT SYSTEM FORMULA",
+    "breadcrumb": "FORMULAS TABLE",
+    "breadcrumbFormula": "FORMULA",
+    "formulaName": "Formula Name",
+    "formulaNamePlaceHolder": "Enter a unique Formula Name",
+    "toggleCards": "Toggle Cards:",
+    "variables": "Variables",
+    "addVariable": "Add Variable",
+    "formula": "Formula",
+    "unit": "Unit",
+    "emptyCard": {
+      "noVariable1": "Add Variables",
+      "noVariable2": "Click the Add Variable button at the top right of this card to start adding to your formula."
+    }
+  },
+  "errorMessages": {
+    "fieldMustBeMoreChars": "This field must be at least {{minLength}} characters long",
+    "fieldMustBeFewerChars": "This field must be no more than {{maxLength}} characters long",
+    "blankFieldNotAllowed": "This field cannot be blank",
+    "fieldMustBeNumeric": "This field must be a number",
+    "fieldMustBeNumericInRange": "This field must be a number from {{minimumValue}} to {{maximumValue}}.",
+    "fieldMustBeNumericGreaterThan": "This field must be a number greater than or equal to {{maximumValue}}.",
+    "fieldMustBeNumericLessThan": "This field must be a number less than or equal to {{minimumValue}}.",
+    "fieldMustBeAlphaNumeric": "This field must contain only letters, numbers, and spaces",
+    "fieldMustBeSpecial1": "This field must only have letters, numbers, space, or any of -&apos;&quot;._+!@#$%&amp;*;:,?=~()[]",
+    "fieldMustBeSpecial": "This field must only have letters, numbers, space, or any of -&apos;&quot;._+!@#$%&amp;*^",
+    "fieldMustBeSpecialAlias": "Alias contains an unsupported character (+-/^*;<>(){}[])",
+    "fieldMustBeSpecialUnit": "Unit contains an unsupported character (+-/^*,;<>(){}[])",
+    "fieldMustBeSpecial2": "This field must only have letters, numbers, space, or any of -.,_~:#@()",
+    "fieldMustBeCtrlCharFree": "This field cannot contain characters like Tab, CarriageReturn, NewLine, etc.",
+    "charNotAllowedUnit": "This field must only have letters, numbers, space, or any of -./^*&apos;&quot;@#$%&amp;[]",
+    "nameAlreadyExists": "This name is already in use by another {{assetType}}",
+    "fieldValueAlreadyExists": "This {{value}} is already in use by another {{value}}",
+    "fieldIsRequired": "This field is required",
+    "chipNameCannotBeBlank": "Name cannot be blank",
+    "costCenterAlreadyExists": "Duplicate Cost Center names not permitted",
+    "costTypeAlreadyExists": "Duplicate Cost Type names are not permitted",
+    "wbsItemCodeAlreadyExists": "Duplicate codes not permitted",
+    "wbsItemDescriptionAlreadyExists": "Duplicate descriptions not permitted",
+    "eitherWbsItemCodeOrItemDescriptionIsRequried": "Either code or description is required",
+    "chipNameMaxLength": "Name cannot be more than {{maxLength}} characters long",
+    "costLibraryAlreadyExists": "Duplicate Cost Library names not permitted",
+    "itemCodeAlreadyExists": "Duplicate Item Codes are not permitted",
+    "invalidEmailAddress": "Invalid email address",
+    "emailAddressInProject": "The user is part of the project",
+    "maximumSupportedLevelsReached": "Maximum supported levels 7 reached",
+    "wbsAlreadyExists": "Duplicate WBS hierarchy names not permitted",
+    "wbsHierarchyLevelAlreadyExists": "Duplicate WBS level names not permitted",
+    "mustBeginWithNonNumber": "Cannot begin with a number",
+    "unitMustBeginWithNonNumber": "Unit must begin with a non-number",
+    "mustBeginWithNonNumberAlias": "Alias must begin with a non-number",
+    "unitAlreadyExists": "Duplicate Units not permitted",
+    "unitAliasMaxCharacter": "Alias exceeds the maximum supported character (15) limit",
+    "unitAliasAlreadyExists": "Alias is already defined as a unit",
+    "unitAliasAlreadyDefinedInAnotherAlias": "Alias is already defined in another unit",
+    "unitAliasAlreadyExistsinUnit": "Unit is already defined as an alias for Unit {{assetType}}",
+    "aliasAlreadyExistsinUnit": "Unit is already listed as an alias in another Unit of Measure",
+    "noMatchesFound": "No matches found",
+    "estimateAlreadyExists": "Duplicate Estimate names not permitted",
+    "formulaVariableNameExists": "Duplicate Variable names are not permitted",
+    "formulaNameExists": "Duplicate formula names are not permitted",
+    "formulaVariableNameIsKeyword": "A Variable name cannot be the same as a formula language keyword.",
+    "initialValueBelowMinimum": "Initial Value must not be less than Minimum.",
+    "initialValueAboveMaximum": "Initial Value must not be greater than Maximum.",
+    "minimumAboveInitialValue": "Minimum must not be greater than Initial value.",
+    "maximumBelowInitialValue": "Maximum must not be less than Initial value.",
+    "maximumBelowMinimum": "Maximum is less than Minumum.",
+    "formulaVariableNameInvalid": "Must start with a letter and not contain the '.' character.",
+    "valueBelowMinError": "The value must not be less than the Minimum of {{minimum}}",
+    "valueAboveMaxError": "The value must not be greater than the Maximum of {{maximum}}",
+
+    "viewAlreadyExists": "Duplicate View names not permitted",
+    "viewReplacePrompt": "\"{{name}}\" already exists",
+    "projectNameAlreadyExists": "Duplicate Project names not permitted",
+    "maximumDurationLimitReached": "Maximum supported months 120 reached",
+    "fieldMustBeSpecial3": "{{fieldName}} contains unsupported character ({{specialChar}})",
+    "folderNameAlreadyExists": "A file/folder with same name already exists. Specify different name",
+    "fieldEndsWithDot": "{{fieldName}} should not ends with ({{specialChar}})",
+    "assemblyAlreadyExists": "Duplicate Assembly names not permitted",
+    "variableNameAlreadyExists": "Duplicate Variable names not permitted",
+    "errorUplodingImage": "Error uploading image",
+    "appliesToCircular": "Circular references are not permitted."
+  },
+  "costLibrary": {
+    "title": "Cost Libraries",
+    "addButton": "ADD ITEM",
+    "noMatchesFound": "No Matches Found",
+    "noWbsFound": "No more WBS available",
+    "panelTitleWbs": "WORK BREAKDOWN STRUCTURES",
+    "addButtonTitleWbs": "+ Add WBS",
+    "panelTitleCc": "COST CENTERS",
+    "addButtonTitleCc": "+ Add Cost Center",
+    "filterItemCode": "Item Code",
+    "filterCostType": "Cost Type",
+    "memoPlaceholder": "Optional",
+    "memo": "Memo",
+    "items": "Items",
+    "assemblies": "Assemblies",
+    "variables": {
+      "deletedNamePrefix": "Deleted",
+      "defaultNameFormat": "Variable [[index]]"
+    },
+    "editAssembly": "Edit Assembly",
+    "createAssembly": {
+      "assemblyMembersCheckboxLabel": "Assembly Members",
+      "wbsCheckboxLabel": "WBS",
+      "assemblyFormulaCheckboxLabel": "Assembly Formula",
+      "variablesCheckboxLabel": "Variables",
+      "assemblyMembersCardTitle": "Assembly Members",
+      "variablesCardTitle": "Variables",
+      "assemblyFormulaCardTitle": "Assembly Formula",
+      "wbsCardTitle": "Work Breakdown Structures (WBS)",
+      "createAssemblyButtonText": "Create Assembly",
+      "toggleCards": "Toggle Cards",
+      "item": "Item",
+      "lookup": "Lookup",
+      "pickList": "Pick List",
+      "typeColumnLabel": "Type",
+      "itemCodeColumnLabel": "Item Code",
+      "nameColumnLabel": "Name",
+      "unitColumnLabel": "Unit",
+      "formulaUnitColumnLabel": "Formula Unit",
+      "formulaColumnLabel": "Formula",
+      "initialValueColumnLabel": "Init",
+      "minimumColumnLabel": "Min",
+      "maximumColumnLabel": "Max",
+      "addMemberButtonText": "Add Member",
+      "addVariableButtonText": "Add Variable",
+      "assemblyNamePlaceholder": "Name Your Assembly",
+      "assemblyNameLabel": "Assembly Name",
+      "assemblyCodePlaceholder": "Optional",
+      "assemblyCodeLabel": "Code",
+      "assemblyCodeColumnLabel": "Assembly Code",
+      "assemblyNameColumnLabel": "Assembly Name",
+      "memo": "Optional",
+      "addImage": "Click to Add Image",
+      "assemblyImage": "Assembly Image",
+      "assemblyEditItemMemberTitle": "Edit Item Member",
+      "unitTypeMisMatchErrorMessage": "The Cost Library Item \"{{CLItemDesc}}\" has a takeoff unit of \"{{CLItemUnit}}\" but the formula unit is \"{{newUnit}}\". You should update your formula to calculate a \"{{CLItemUnit}}\" value or a value with the same Unit Type as \"{{CLItemUnit}}\".",
+      "generalTab": "General",
+      "formulaTab": "Formula",
+      "dimensional": "Dimensional",
+      "emptyCard": {
+        "noWbs1": "No WBS Assigned",
+        "noWbs2": "WBS assigned to this cost library will appear here. Return to the Cost Library to assign WBS.",
+        "noVariable1": "Add Variables",
+        "noVariable2": "Click the Add Variable button at the top right of this card to start adding to your assembly.",
+        "noMembers1": "Add Members",
+        "noMembers2": "Click the Add Member button at the top right of this card to start adding to your assembly.",
+        "noDialogue": "Details Panel",
+        "placeholderForEmptyState": "Detailed information and options related to your card selection will be displayed here"
+      },
+      "general": {
+        "addItemToAssembly": "Add Item to Assembly",
+        "normal": "Normal",
+        "pick": "Pick",
+        "selectItem": "Select Item",
+        "item": "Item",
+        "itemPlaceholder": "Choose",
+        "itemDescription": "Item Description",
+        "itemDescPlaceholder": "Enter a Description",
+        "countTitle": "Number of this Member to add (Count)",
+        "countType": "Count Type",
+        "count": "Count",
+        "variableName": "Variable Name",
+        "variableNamePlaceHolder": "Enter a name (required)",
+        "note" : "Note",
+        "notePlaceHolder": "Optional",
+        "errorNotification": "See below for error details "
+      },
+      "formulaHeader": {
+        "definitionLabel": "Formula Definition",
+        "definitionPlaceholder": "Enter an expression or procedure. You can enter $ followed by a Variable row number to auto-fill variable names.",
+        "unit": "Unit",
+        "unitSelect": "Choose",
+        "definitionErrorLabel": "Error in Formula",
+        "formula" :"Formula"
+      },
+      "assemblyEditVariable": "Edit Formula Variable",
+      "unitSettingsTab": "Unit Settings",
+      "unitsSettings": {
+        "variableUnit": "Variable Unit",
+        "minimum": "Minimum",
+        "maximum": "Maximum",
+        "initialValue": "Initial Value",
+        "inputPlaceHolder": "Optional"
+      }
+    },
+    "modalPopup": {
+      "deleteConfirmationTitle": "Confirm Delete Assembly",
+      "deleteConfirmationDescription": "Deleting the selected assembly will permanently delete all of the details and associated data. This operation cannot be undone.",
+      "importConfirmationMessage": "Items Imported Successfully.",
+      "importErrorMessage": "Invalid file or no item data found. No items imported."
+    },
+    "deleteMemberModalPopup": {
+      "deleteConfirmationTitle": "Confirm Delete Member",
+      "deleteConfirmationDescription": "Deleting the selected member will permanently delete all of the details and associated data. This operation cannot be undone."
+    },
+    "deleteVariableModalPopup": {
+      "deleteConfirmationTitle": "Confirm Delete Variable",
+      "deleteConfirmationDescriptionInUse": "The selected Variable is in use by the Formula Definition. Deleting the selected variable will put that Formula Definition into an error state.",
+      "deleteConfirmationDescriptionInUseMulti": "The selected Variable is in use by one or more Formula Definitions. Deleting the selected variable will put those Formula Definitions into an error state.",
+      "deleteConfirmationDescription": "Deleting the selected variable will permanently delete all of the details and associated data. This operation cannot be undone."
+    },
+    "assembliesContainer": {
+      "deleteSuccess": "Assembly successfully deleted",
+      "duplicateSuccess": "Assembly successfully duplicated",
+      "duplicateFailure": "Assembly duplication Failed"
+    },
+    "costLibraryNotFound": "Resource Not Found. Resource you are looking for has been deleted/unavailable.",
+    "timeOut": "Timeout Occured.",
+    "alertMessage": "Loading Cost Library data, Please wait."
+  },
+  "costLibrarySetting": {
+    "namePlaceholder": "Enter a name",
+    "lastModified": "Last Modified",
+    "lastModifiedBy": "Last Modified By",
+    "createdOn": "Created",
+    "sharingTitle": "Cost Library Status",
+    "sharingLabel": "Activate/Deactivate cost library",
+    "online": "Active",
+    "offline": "Inactive",
+    "manageWbsTitle": "Manage Associated WBS",
+    "manageWbsLabel": "Removing previously associated WBS will result in any defined WBS hierarchies also being removed",
+    "pricingTitle": "Multi-Dimensional Pricing",
+    "pricingLabel": "Allow items to support multiple prices",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "manageCostCenterTitle": "Manage Associated Cost Center/Location",
+    "manageCostCenterLabel": "Removing previously associated Cost Center/Location will result in any defined cost type information also being removed",
+    "cantDisableModal_title": "Unable to Disable Multi-Dimensional Pricing",
+    "cantDisableModal_para1": "Disabling multi-dimensional pricing will result in any related cost type information being removed from {{library.name}}.",
+    "cantDisableModal_para2": "In order to disable multi-dimensional pricing, you must first remove any cost centers/locations assigned.",
+    "priceEnabled_title": "Multi-Dimensional Pricing Enabled",
+    "priceEnabled_para1": "You currently have items in {{library.name}} that are not yet assigned to a cost center or location.",
+    "priceEnabled_para2": "To make use of this feature, items need to be assigned to at least one cost center or location. Enter a cost center/location name, and items will be automatically assigned.",
+    "priceEnabled_label": "Cost center or location:",
+    "removeCenter_title": "Confirm Remove Cost Center / Location",
+    "removeCenter_para1": "Removing the selected cost center/location will result in any related cost type information being removed. This operation cannot be undone.",
+    "removeCenter_label": "Type \"remove\" to confirm",
+    "removeCenter_remove": "Remove",
+    "removeLastCenter_title": "Confirm Reassignment of Cost Type Information",
+    "removeLastCenter_para1": "Removing the last cost center/location will result in all cost type information in {{library.name}} being reassigned to the system default, and multi-dimensional pricing being disabled.",
+    "removeWbs_title": "Confirm Remove WBS",
+    "removeWbs_para1": "Removing the selected work breakdown structure will result in any WBS hierarchies associated items in this cost library, being removed. This operation cannot be undone."
+  },
+  "sidePanel": {
+    "close": "Close Drawer",
+    "pinUp": "Pin Toolbar Open",
+    "pinDown": "Unpin Toolbar"
+  },
+  "itemsContainer": {
+    "code": "Item Code",
+    "description": "Description",
+    "takeoffQuantity": "Takeoff Quantity",
+    "takeoffQuantityMultiplier": "Multiplier",
+    "takeoffQuantityAdjusted": "Adjusted Quantity",
+    "takeoffUnit": "Unit",
+    "formulaId": "Formula Name",
+    "costTypes": "Cost Types",
+    "wbs": "WBS",
+    "isTaxable": "Taxable",
+    "placeHolders": {
+      "code": "Enter a code",
+      "description": "Optional",
+      "takeoffUnit": "Choose",
+      "formulaName": "Choose",
+      "costTypes": "Select",
+      "wbs": "Select one or more WBS"
+    },
+    "comingSoon": "Coming Soon",
+    "snackbar": {
+      "itemAdded": "Item successfully added",
+      "itemDeleted": "Item \"[[0]]\" successfully deleted",
+      "itemDuplicated": "Item successfully duplicated",
+      "imageUpoaded": "Image successfully added"
+    }
+  },
+  "itemRowContainer": {
+    "tabTitleCosts": "Costs",
+    "tabTitleWbs": "Work Breakdown Structures",
+    "tabTitleMemo": "Memo / Image",
+    "noCost1": "No Cost Fields",
+    "noCost2": "Try adding a cost type for this item by selecting from the Cost Types list above.",
+    "noCost1FilteredOut": "No Cost Information Available",
+    "noCost2FilteredOut": "Try enabling a cost center filter to view information.",
+    "noWbs1": "No WBS Information Available",
+    "noWbs2": "Try enabling a WBS filter to view information.",
+    "noWbsTypes1": "No WBS Information Available",
+    "noWbsTypes2": "Try adding one or more WBS for this cost library."
+  },
+  "itemFormGrandRow": {
+    "grand": "Grand",
+    "unitCost": "Unit Cost",
+    "total": "Total"
+  },
+  "wbsRow": {
+    "Unassigned_Wbs": "(Unassigned)",
+    "incompleteHierarchyWarning": "The WBS hierarchy is incomplete.",
+    "wbsAssignmentUpdateError": "There was an error saving the WBS assignment."
+  },
+  "filterComboBox": {
+    "filterByValues": "Filter by Values",
+    "selectAll": "Select All",
+    "clear": "Clear",
+    "ok": "OK",
+    "cancel": "Cancel",
+    "filterByConditions": "Filter by Conditions"
+  },
+  "filter": {
+    "FCT_None": "None",
+    "FCT_Empty": "Is empty",
+    "FCT_NotEmpty": "Is not empty",
+    "FCT_Contain": "Text contains",
+    "FCT_NotContain": "Text does not contain",
+    "FCT_StartWith": "Text starts with",
+    "FCT_EndWith": "Text ends with",
+    "FCT_Exact": "Text is exactly",
+    "FCT_DateIs": "Date is",
+    "FCT_DateBefore": "Date is before",
+    "FCT_DateAfter": "Date is after",
+    "FCT_Greater": "Greater than",
+    "FCT_GreaterEqual": "Greater than or equal to",
+    "FCT_Less": "Less than",
+    "FCT_LessEqual": "Less than or equal to",
+    "FCT_Equal": "Is equal to",
+    "FCT_NotEqual": "Is not equal to",
+    "FCT_IsTrue": "Is True",
+    "FCT_IsFalse": "Is False",
+    "FCT_Between": "Is between",
+    "FCT_NotBetween": "Is not between"
+  },
+  "filterToText": {
+    "FTT_AND": "AND",
+    "FTT_OR": "OR",
+    "FTT_None": "[[fieldName]] has values of [[value]]",
+    "FTT_Empty": "[[fieldName]] is empty",
+    "FTT_NotEmpty": "[[fieldName]] is not empty",
+    "FTT_Contain": "[[fieldName]] contains [[value]]",
+    "FTT_NotContain": "[[fieldName]] does not contains [[value]]",
+    "FTT_StartWith": "[[fieldName]] starts with [[value]]",
+    "FTT_EndWith": "[[fieldName]] ends with [[value]]",
+    "FTT_Greater": "[[fieldName]] > [[value]]",
+    "FTT_GreaterEqual": "[[fieldName]] >= [[value]]",
+    "FTT_Less": "[[fieldName]] < [[value]]",
+    "FTT_LessEqual": "[[fieldName]] <= [[value]]",
+    "FTT_Equal": "[[fieldName]] is equal to [[value]]",
+    "FTT_NotEqual": "[[fieldName]] is not equal to [[value]]",
+    "FTT_IsTrue": "[[fieldName]] is True",
+    "FTT_IsFalse": "[[fieldName]] is False",
+    "FTT_Between": "[[fieldName]] is between [[value]] and [[value2]]",
+    "FTT_NotBetween": "[[fieldName]] is not between [[value]] and [[value2]]"
+  },
+  "filterCondition": {
+    "value": "Value",
+    "and": "and"
+  },
+  "filterBlank": "(Blanks)",
+  "changeHistory": {
+    "estimate": "Estimate",
+    "item": "Item",
+    "filterByField": "Filter by Field",
+    "recalculatedChanges": "Recalculated Changes",
+    "changes": "Changes",
+    "initialValues": "Initial Values",
+    "existingValues": "Existing Values",
+    "resultingChanges": "Resulting Changes",
+    "variableValues": "Takeoff Calculator Variable Values",
+    "deletedItem": "Deleted item",
+    "rowNumberPrefix": "Row [[value]] - ",    
+    "to": "to",
+    "missingWBS": "Missing WBS"
+  },
+  "changeHistoryChangeType": {
+    "add": "Added",
+    "update": "Updated",
+    "delete": "Deleted"
+  },
+  "changeHistoryChangeMethod": {
+    "cellEdit": "by editing",
+    "cellPaste": "by pasting",
+    "cellFillDown": "by filling down",
+    "cellFillUp": "by filling up",
+    "cellDelete": "by deleting",
+    "cellCut": "by cutting",
+    "rowPaste": "by pasting",
+    "rowPasteInsert": "by paste inserting",
+    "rowAdd": "by adding",
+    "rowDelete": "by deleting",
+    "rowUpdate": "by updating",
+    "rowCut": "by cutting",
+    "rowDuplicate": "by duplicating",
+    "selectFromList": "by choosing from a list",
+    "addItemFromBrowser": "by adding from the Add Items browser",
+    "addQuantity": "by adding",
+    "subtractQuantity": "by subtracting",
+    "addQuantity2": "by adding [[value]] with the Takeoff Calculator",
+    "subtractQuantity2": "by subtracting [[value]] with the Takeoff Calculator",
+    "undo": "by undoing",
+    "redo": "by redoing",
+    "editItem": "by editing in the Item Explorer",
+    "initialize": "by initializing",
+    "reprice": "by repricing",
+    "referencedItemDeleted": "Referenced item deleted",
+    "referencedItemDeactivated": "Referenced item deactivated",
+    "unknown": "Unknown"
+  },
+
+  "estimates": {
+    "estimate": {
+      "takeoffCalculator": {
+        "calculating": "Calculating...",
+        "loading": "Loading...",
+        "unitsNotConvertible": "The calculated result unit '[[0]]' cannot be converted to the Takeoff Unit '[[1]]' because they have different types.",
+        "memberUnitsNotConvertible": "For one or more assembly members, the calculated result unit cannot be converted to the Takeoff Unit because they have different types.",
+        "failedToLoadFormulaSoLoadedAuto": "Failed to find the formula for the selected item '[[0]].  An auto-formula was loaded instead.",
+        "formulaNotFound": "Failed to find the formula for the selected item '[[0]]'.",
+        "memberItemDeleted": "Selected Member Item '[[0]]' is deleted",
+        "memberItemDeletedOnHeader": "Member Item(s) '[[0]]' of the Selected Assembly is deleted",
+        "quantityResult": "Quantity Result"
+      },
+      "addEstimateItem": {
+        "addItemToEstimate": "Add to Estimate",
+        "takeoffItems": "Takeoff Items ({{count}})",
+        "attributes": "Assignments ({{count}})",
+        "addAttribute": "Add WBS",
+        "attributeWbsPlaceHolder": "Select or search for a WBS",
+        "noItemsSelected": "No items selected yet!",
+        "itemsSelectGuide": "Navigate through your cost library hierarchy to locate the appropriate items",
+        "noItemsAvailable": "No items available!",
+        "duplicateItemLabel": "How many times would you like to duplicate this item?",
+        "searchBarPlaceholder": "Search on Item Description, WBS Heading, Item, or Assembly # (min 3 char)",
+        "assemblies": "Assemblies",
+        "items" : "Items",
+        "browseLabel": "Browse:",
+        "costLibrary": "Cost Library:",
+        "organizedBy": "Organized By:",
+        "noWbsAvailable": "No WBS available",
+        "none": "None"
+      },
+      "addItems": "Add",
+      "manageTotalsPage": {
+        "defaultNetCostsName": "Net Costs",
+        "defaultGrandTotalName": "Grand Total",
+        "defaultNameFormatmarkup": "Markup [[index]]",
+        "defaultNameFormatsubtotal": "Subtotal [[index]]",
+        "dropdown": {
+          "markupOption": "Markup",
+          "subtotalOption" : "Subtotal",
+          "spacerOption": "Spacer"
+        },
+        "manageButton": "Manage",
+        "manageButtonTooltip": "Manage Totals Page",
+        "manageBreadcrumbItemLabel": "Manage Totals Page",
+        "estimateHeaderTitle": "Manage Totals Page",
+        "create": "Create",
+        "emptyCard": {
+          "noMembers1": "Create Markup/Subtotal",
+          "noMembers2": "Use the CREATE button at the top right of this card to start defining a new Markup/Subtotal.",
+          "noDialogue": "Details Panel",
+          "placeholderForEmptyState": "Detailed information and options related to your selection will be displayed here"
+        },
+        "columns": {
+          "active": "Active",
+          "name": "Name",
+          "type": "Type",
+          "value": "Value",
+          "tag": "Tag",
+          "restrictTo": "Restrict to Cost Types"
+        }, 
+        "typeLabels": {
+          "percent": "Percent",
+          "perHour": "Per Hour",
+          "margin": "Margin Percent",
+          "lumpSum": "Lump Sum",
+          "spacer": "Spacer",
+          "subtotal": "Subtotal",
+          "netCosts": "Net Costs",
+          "grandTotal": "Grand Total"
+        },
+        "markupCheckboxes": {
+          "applyOnlyToTaxableItems": "Apply only to Items marked as Taxable",
+          "allocate": "Allocate to Item Gross Unit Cost and Gross Total fields",
+          "hideFromViewOnPrintReport": "Hide from Print/Export"
+        },
+        "modalPopup": {
+          "deleteConfirmationTitle": "Confirm Delete",
+          "deleteConfirmationDescriptionInUse": "This item is being used to calculate other items (Markups or Subtotals), deleting this item will remove references to it and that may affect totals page calculations.",          
+          "deleteConfirmationDescriptionInUseMultiple": "One or more of the items to delete are being used to calculate other items (Markups or Subtotals), deleting these items will remove references to them and that may affect totals page calculations.",
+          "cutConfirmationTitle": "Confirm Cut",
+          "cutConfirmationDescriptionInUse": "This item is being used to calculate other items (Markups or Subtotals), cutting this item will remove references to it and that may affect totals page calculations.",
+          "cutConfirmationDescriptionInUseMultiple": "One or more of the items to cut are being used to calculate other items (Markups or Subtotals), cutting these items will remove references to them and that may affect totals page calculations.",
+          "deactivateConfirmationTitle": "Confirm Deactivate",
+          "deactiveConfirmationDescriptionInUse": "This item is being used to calculate other items (Markups or Subtotals), deactivating this item will remove references to it and that may affect totals page calculations.",
+          "activateConfirmationDescriptionInUse": "You are activating this item, but its Apply To setting points to an inactive Markup or Subtotal. This is not allowed.  If you continue with activating this Markup, it's Apply To setting will be changed to 'Default'.",
+          "activateConfirmationTitle": "Confirm Activate"
+        },
+        "deleteMemberModalPopup": {
+          "deleteConfirmationTitle": "Confirm Delete Member",
+          "deleteConfirmationDescription": "Deleting the selected member will permanently delete all of the details and associated data. This operation cannot be undone."
+        },
+        "deleteSuccess": "successfully deleted",
+        "editMarkup":"Edit Markup",
+        "editSubtotal":"Edit Subtotal",
+        "editNetCostsTotal":"Edit Net Costs",
+        "editGrandTotal":"Edit Grand Total",
+        "editSpacer":"Edit Spacer",
+        "namePlaceHolder": "Optional",
+        "specifyValue": "Optional",
+        "optionalPlaceHolder": "Optional",
+        "applyToPlaceholder":"Select Markup or Subtotal",
+        "itemType": "Item Type",
+        "compoundingSubtotal": "Compounding Subtotal",
+        "simple":"Simple",
+        "compounding":"Compounding",
+        "blankRow":"Blank row after subtotal in 'Totals' view ",
+        "restrictTo": "Restrict to Cost Types",
+        "applyTo": "Apply to",
+        "selectCostTypePlaceholder":"Select",
+        "estimateItemFilter": "Estimate Item Filters",
+        "useThisFeatureTo": "Use this feature to filter what estimate items this Markup is applied to",
+        "filterBy": "Filter by"
+      },
+      "insertColumns": {
+        "title": "Select Fields to Insert",
+        "repriceEstimateItemTitle": "Update Estimate Item Fields",
+        "repriceCostLibraryItemTitle": "Update Cost Library Item Fields",
+        "searchTextPlaceholder": "Search or explore available fields"
+      },
+      "groupSort": {
+        "manageGroup": "Manage Group/Sort",
+        "addGroupSort": "Add Group/Sort",
+        "noSortApplied": "No Sort/Group Applied",
+        "messageToAddSort": "Click add Group/Sort to select the fields you want to sort/group your estimate by.",
+        "placeholderToSelectWbs": "Select a field to sort on",
+        "groupBy": "Group By",
+        "ascendingIcon": "Ascending",
+        "descendingIcon": "Descending",
+        "chipPanelTitle": "Grouping and Sorting:"
+      },
+      "filters": {
+        "chipPanelTitle": "Filters:"
+      },
+      "estimateWbs": {
+        "createPanelTitle": "Define Work Breakdown Structure Hierarchy"
+      },
+      "itemExplorer": {
+        "title": "Edit Estimate Item",
+        "notes": "Notes",
+        "memoOrNotes": "Memo / Notes",
+        "image": "Image",
+        "taxable": "Taxable"
+      },
+      "chooseBox": {
+        "choose": "Choose"
+      },
+      "saveViewTitle": "Confirm Save View",
+      "saveViewPara": "Do you want to save the changes you made to \"{{name}}\"?",
+      "panelToolbar": {
+        "exapnd": "Expand Toolbar",
+        "collapse": "Collapse Toolbar",
+        "estimateInfo": {
+          "itemCaption": "Estimate Info",
+          "panelTitle": "Estimate Info"
+        },
+        "estimateWbs": {
+          "itemCaption": "Estimate WBS",
+          "panelTitle": "Estimate Level WBS"
+        },
+        "groupSort": {
+          "itemCaption": "Group/Sort",
+          "panelTitle": "Manage Grouping/Sorting"
+        },
+        "filter": {
+          "itemCaption": "Filter",
+          "panelTitle": "Manage Estimate View Filters"
+        },
+        "takeoffCalculator": {
+          "itemCaption": "Takeoff Calculator",
+          "panelTitle": "Takeoff Calculator",
+          "definitionErrorLabel": "Error",
+          "warningMessageLabel": "Warning"
+        },
+        "changeHistory": {
+          "itemCaption": "Change History",
+          "panelTitle": "Change History"
+        },
+        "alternate": {
+          "itemCaption": "Alternate",
+          "panelTitle": "Alternates"
+        }
+      },
+      "filter": {
+        "addFilter": "Add Filter",
+        "placeholderToSelectWbs": "Select a field to filter",
+        "and": "AND",
+        "or": "OR"
+      },
+      "deletedEstimate": {
+        "title": "Estimate Not Found",
+        "para": "The estimate you are looking for has been deleted."
+      },
+      "endAssembly": "End Assembly",
+      "printOption": {
+        "title": "Print Options",
+        "showGridlines": "Show gridlines on print:"
+      },
+      "alternate": {
+        "chooseWbs": "Choose an existing WBS Hierarchy that you would like to use as your Alternates, or click Create New.",
+        "baseEstimate": "Base Estimate", 
+        "wbsAlternate": "WBS Alternates",
+        "selectWbs": "Select WBS Hierarchy",
+        "noAlternate": "No WBS Hierarchy Chosen As Alternate",
+        "selectedAlternateWbs": "WBS Hierarchy: ",
+        "estimateLevel": "Estimate Level",
+        "systemLevel": "System Level",
+        "createPanelTitle": "Define Alternates WBS Hierarchy",
+        "changeTable": "Change Table",
+        "changeTableTitle": "Change Alternate Table",
+        "changeWbs": "Choose a new WBS table you would like to use for alternates.",
+        "change": "Change",
+        "editTable": "Edit Table"
+      }
+    },
+    "title": "Estimates",
+    "createButton": "+ CREATE ESTIMATE",
+    "addEstimate": {
+      "text": "ADD ESTIMATE",
+      "item1": "Create New",
+      "item2": "Import from Project"
+    },
+    "importEstimate": {
+      "title": "Import Estimate",
+      "projectLabel": "Project",
+      "projectPlaceholder": "Choose the project you wish to import from",
+      "estimateLabel": "Estimate",
+      "estimatePlaceholder": "Choose the estimate you wish to import",
+      "choose": "Choose what estimate information is retained:",
+      "items": "Estimate Items and Assemblies",
+      "quantities": "Takeoff Quantities",
+      "wbs": "Estimate Level Work Breakdown Structures",
+      "nameLable": "Name this New Estimate",
+      "namePlaceholder": "Give your imported estimate a new name",
+      "titleMove": "Move Estimate to Project",
+      "projectMovePlaceholder": "Choose the project you wish to move to",
+      "noProjects":"No Projects to choose from"
+    },
+    "deleteEstimate": {
+      "title": "Confirm Delete Estimate",
+      "para1": "Deleting {{estimateName}} will remove it permanently.",
+      "label": "Type \"delete\" to confirm",
+      "success": "Estimate successfully deleted"
+    },
+    "duplicateEstimate": {
+      "title": "Duplicate Estimate",
+      "para1": "Enter a new name for your duplicated estimate."
+    },
+    "createEstimate": {
+      "title": "Create New Estimate",
+      "estimateName": "Estimate Name",
+      "projectSize": "Project Size",
+      "projectSizePlaceholder": "Optional",
+      "untitled": "Estimate"
+    },
+    "takeoffItem": {
+      "placeHolder": "Enter a description",
+      "duplicateItemTooltip": "Duplicate Item",
+      "deleteItemTooltip": "Delete Item",
+      "editItemTooltip": "Edit Item Description"
+    },
+    "views": {
+      "twineViews": {
+        "totalsPage": "Totals",
+        "wbsItem": "WBS Table",
+        "takeoff": "Takeoff",
+        "allDetails": "All Details",
+        "labor": "Labor",
+        "materials": "Materials",
+        "equipment": "Equipment",
+        "subcontractor": "Subcontractor",
+        "incompleteTakeoff": "Incomplete Takeoff",
+        "unitPrices": "Unit Costs",
+        "other": "Other"
+      },
+
+      "allDetailsColumns": {},
+      "laborColumns": {},
+      "materialsColumns": {},
+      "equipmentColumns": {},
+      "subcontractorColumns": {},
+      "incompleteTakeoffColumns": {},
+      "unitPricesColumns": {}
+    },
+
+    "estimateGrid": {},
+
+    "viewManager": {
+      "twineViews": "Estimation Construct Views",
+      "userDefinedViews": "User-Defined Views",
+      "manageCurrentView": "Manage Current View",
+      "numberOfEstimates": "# of estimates in project:",
+      "returnToEstimate": "Return To Project Estimates Page",
+      "changeEstimate": "Change Estimate",
+      "projectViews": "Project Views",
+      "companyViews": "Enterprise Views"
+    },
+    "snackbar": {
+      "estimateItemDeletedSuccess": "{{value}} Item(s) successfully deleted",
+      "estimateItemAddedSuccess": "{{value}} Item(s) successfully added",
+      "estimateItemsUpdated": "{{changedCount}} of {{selectedCount}} items have been updated",    
+      "costLibraryItemsUpdated": "{{changedCount}} of {{selectedCount}} costlibrary items have been updated"    
+    }
+  },
+
+  "fieldDisplayNames": {
+    "displayCategory": {
+      "wbsHeader": "Work Breakdown Structures"
+    },
+    "wbsItem": {
+      "wbsType.name": "Level Name",
+      "id": "Id",
+      "code": "Code",
+      "name": "Name",
+      "isActive": "Active",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "unitCost": "Unit Cost",
+      "total": "Total",
+      "isAlternateActive": "TODO: Is Alternate Active"
+    },
+    "totalsPageRowItem": {
+      "id": "Id",
+      "name": "Name",
+      "calculated_total": "Total",
+      "percent": "Percent",
+      "calculated_quantity": "Hours",
+      "tag": "Tag",
+      "calculatedByCostTypeCode_total": "[[costTypeName]] [[displayNameTotal]]",
+      "calculatedByCostTypeCode_quantity": "[[costTypeName]] [[displayNameQuantity]]"
+    },
+    "totalsPageItem": {
+      "id": "Id",
+      "type": "Type",
+      "value": "Value",
+      "name": "Name",
+      "tag": "Tag",
+      "active": "Active",
+      "calcType": "Calculation Type",
+      "restrictToCostTypes": "Restrict To CostTypes",
+      "compoundingSubtotal": "Subtotal Is Compounding",
+      "applyToOnlyTaxableItems": "Apply To Only Taxable Items",
+      "allocatable": "Allocatable",
+      "excludeFromReports": "Exclude From Reports",
+      "applyToMarkupsAndTotals": "Apply To Markups And Totals",
+      "conditions": "Conditions",
+      "order": "Order",
+      "isDeleted": "Is Deleted"
+    },
+    "estimate": {
+      "name": "Name",
+      "info_projectSize": "Project Size",
+      "info_projectUnit": "Project Unit"
+    },
+    "estimateItem": {
+      "id": "Id",
+      "parentItemId": "Parent Id",
+      "formulaId": "Formula Id",
+      "formulaName": "Formula Name",
+      "assemblyHeaderId": "Assembly Header Id",
+      "assemblyMemberId": "Assembly Member Id",
+      "isActive": "Active",
+      "order": "Takeoff Order",
+      "createdOn": "Created",
+      "createdBy": "Created By",
+      "lastModifiedOn": "Last Modified On",
+      "lastModifiedBy": "Last Modified By",
+      "takeoffQuantity": "Takeoff Quantity",
+      "takeoffQuantityAdjusted": "Takeoff Quantity - Adjusted",
+      "takeoffQuantityMultiplier": "Takeoff Multiplier",
+      "takeoffUnit": "Takeoff Unit",
+      "isTaxable": "Taxable",
+      "description": "Description",
+      "code": "Code",
+      "totalUnitCost": "Grand Unit Cost",
+      "total": "Grand Total",
+      "grossUnitCost": "Gross Unit Cost",
+      "grossTotal": "Gross Total",
+      "costItem_material_conversion": "[[costTypeName]] [[displayNameConversion]]",
+      "costItem_conversion": "[[costTypeName]] [[displayNameConversion]] (Time/Qty)",
+      "costItem_conversionInverted": "[[costTypeName]] [[displayNameConversion]] (Qty/Time)",
+      "costItem_conversionByUnit": "[[costTypeName]] [[displayNameConversion]]",
+      "costItem_quantity": "[[costTypeName]] [[displayNameQuantity]]",
+      "costItem_rate": "[[costTypeName]] [[displayNameRate]]",
+      "costItem_unitCost": "[[costTypeName]] [[displayNameUnitCost]]",
+      "costItem_total": "[[costTypeName]] [[displayNameTotal]]",
+      "costItem_unit": "[[costTypeName]] [[displayNameUnit]]",
+      "costItem_isCostItemPopulated": "This item has [[costTypeName]] costs",
+      "costItem_grossUnitCost": "[[costTypeName]] [[displayNameGrossUnitCost]]",
+      "costItem_grossTotal": "[[costTypeName]] [[displayNameGrossTotal]]",
+      "costItem_quantityAdjustment": "[[costTypeName]] [[displayNameQuantityAdjustment]]",
+      "costItem_costAdjustment": "[[costTypeName]] [[displayNameCostAdjustment]]",
+      "costItem_material_conversionAdjusted": "[[costTypeName]] [[displayNameConversionAdjusted]]",
+      "costItem_conversionAdjusted": "[[costTypeName]] [[displayNameConversionAdjusted]] (Time/Qty)",
+      "costItem_conversionAdjustedInverted": "[[costTypeName]] [[displayNameConversionAdjusted]] (Qty/Time)",
+      "costItem_conversionAdjustedByUnit": "[[costTypeName]] [[displayNameConversionAdjusted]]",      
+      "costItem_quantityAdjusted": "[[costTypeName]] [[displayNameQuantityAdjusted]]",
+      "costItem_rateAdjusted": "[[costTypeName]] [[displayNameRateAdjusted]]",
+      "costItem_unitCostAdjusted": "[[costTypeName]] [[displayNameUnitCostAdjusted]]",
+      "costItem_totalAdjusted": "[[costTypeName]] [[displayNameTotalAdjusted]]",
+      "costItem_conversionUnit": "[[costTypeName]] [[displayNameConversionUnit]]",
+      "wbsItem_": "[[wbsTypeName]]",
+      "wbsItem_id": "[[wbsTypeName]] Id",
+      "wbsItem_code": "[[wbsTypeName]] Code",
+      "wbsItem_name": "[[wbsTypeName]] Name",
+      "wbsItem_quantity": "[[wbsTypeName]] Quantity",
+      "wbsItem_unit": "[[wbsTypeName]] Unit",
+      "wbsItem_unitCost": "[[wbsTypeName]] Unit Cost",
+      "wbsItem_total": "[[wbsTypeName]] Total"
+    },
+    "costType": {
+      "laborCode": "Crew",
+      "laborConversion": "Productivity",
+      "laborQuantity": "Hours",
+      "laborRate": "Rate",
+      "laborUnitCost": "Unit Cost",
+      "laborTotal": "Total",
+      "laborConversionUnit": "Productivity Unit",
+      "laborGrossUnitCost": "Gross Unit Cost",
+      "laborGrossTotal": "Gross Total",
+      "laborQuantityAdjustment": "Factor",
+      "laborCostAdjustment": "Cost Adjustment",
+      "laborConversionAdjusted": "Productivity - Factored",
+      "laborQuantityAdjusted": "Hours - Factored",
+      "laborRateAdjusted": "Rate - Adjusted",
+      "laborUnitCostAdjusted": "Unit Cost - Adjusted",
+      "laborTotalAdjusted": "Total - Adjusted",
+
+      "materialCode": "Price Link",
+      "materialConversion": "Conversion",
+      "materialQuantity": "Quantity",
+      "materialRate": "Price",
+      "materialUnitCost": "Unit Cost",
+      "materialTotal": "Total",
+      "materialUnit": "Unit",
+      "materialGrossUnitCost": "Gross Unit Cost",
+      "materialGrossTotal": "Gross Total",
+      "materialQuantityAdjustment": "Waste",
+      "materialCostAdjustment": "Cost Adjustment",
+      "materialConversionAdjusted": "Conversion with Waste",
+      "materialQuantityAdjusted": "Quantity with Waste",
+      "materialRateAdjusted": "Price - Adjusted",
+      "materialUnitCostAdjusted": "Unit Cost - Adjusted",
+      "materialTotalAdjusted": "Total - Adjusted",
+
+      "equipmentCode": "Fleet",
+      "equipmentConversion": "Productivity",
+      "equipmentQuantity": "Hours",
+      "equipmentRate": "Rate",
+      "equipmentUnitCost": "Unit Cost",
+      "equipmentTotal": "Total",
+      "equipmentConversionUnit": "Productivity Unit",
+      "equipmentGrossUnitCost": "Gross Unit Cost",
+      "equipmentGrossTotal": "Gross Total",
+      "equipmentQuantityAdjustment": "Factor",
+      "equipmentCostAdjustment": "Cost Adjustment",
+      "equipmentConversionAdjusted": "Productivity - Factored",
+      "equipmentQuantityAdjusted": "Hours - Factored",
+      "equipmentRateAdjusted": "Rate - Adjusted",
+      "equipmentUnitCostAdjusted": "Unit Cost - Adjusted",
+      "equipmentTotalAdjusted": "Total - Adjusted",
+
+      "subcontractorConversion": "Productivity",
+      "subcontractorQuantity": "Hours",
+      "subcontractorUnitCost": "Unit Cost",
+      "subcontractorTotal": "Total",
+      "subcontractorConversionUnit": "Productivity Unit",
+      "subcontractorGrossUnitCost": "Gross Unit Cost",
+      "subcontractorGrossTotal": "Gross Total",
+      "subcontractorQuantityAdjustment": "Factor",
+      "subcontractorCostAdjustment": "Cost Adjustment",
+      "subcontractorConversionAdjusted": "Productivity - Factored",
+      "subcontractorQuantityAdjusted": "Hours - Factored",
+      "subcontractorUnitCostAdjusted": "Unit Cost - Adjusted",
+      "subcontractorTotalAdjusted": "Total - Adjusted",
+
+      "otherUnitCost": "Unit Cost",
+      "otherTotal": "Total",
+      "otherGrossUnitCost": "Gross Unit Cost",
+      "otherGrossTotal": "Gross Total",
+      "otherCostAdjustment": "Cost Adjustment",
+      "otherUnitCostAdjusted": "Unit Cost - Adjusted",
+      "otherTotalAdjusted": "Total - Adjusted"
+    }
+  },
+  "columnLabelOverride": {
+    "estimateItem": {
+      "takeoffUnit": "Unit",
+      "description": "Item Description"
+    }
+  },
+  "projects": {
+    "title": "Projects",
+    "createButton": "+ CREATE PROJECT",
+    "projectDate": "Project Date",
+    "location": "Location",
+    "locationPlaceholder": "Optional",
+    "accessDenied":"Access Denied",
+    "administration": "Administration",
+    "gridView": "Grid View",
+    "listView": "List View",
+    "createProject": {
+      "title": "Create New Project",
+      "projectName": "Project Name",
+      "dragDrop": "Drag & Drop",
+      "uploadImage": "Upload a Project Image",
+      "browse": "Browse",
+      "projectCode": "Optional",
+      "codeLabel": "Project Code",
+      "projectType": "Choose",
+      "typeLabel": "Project Type",
+      "uploadNew": "Upload New",
+      "projectSize": "Project Size",
+      "projectSizePlaceholder": "Optional",
+      "inviteTitle": "INVITE PROJECT MEMBERS",
+      "screen2Title": "Define Project Attributes",
+      "startDate": "Start Date",
+      "duration": "Duration",
+      "locationPlaceholder": "Optional",
+      "architect": "Architect",
+      "architectPlaceholder": "Optional",
+      "clientName": "Client Name",
+      "clientNamePlaceholder": "Optional",
+      "clientAddress": "Client Address",
+      "clientAddressPlaceholder": "Optional",
+      "noArchitectsAvailable": "No architects currently available - add a new entry",
+      "noClientsAvailable": "No clients currently available - add a new entry",
+      "optional": "Optional",
+      "supportedImageFormat": "png. bmp. jpg. jpeg. gif.",
+      "fileTypeNotSupported": "File type not supported. Supported file types include:",
+      "unableToCreateProject": "Unable to create project",
+      "connectLicenses": "Project License"
+    },
+    "project": {
+      "name": "Name",
+      "description": "Description",
+      "lastModifiedBy": "Last Modified By",
+      "modifiedDate": "Modified Date",
+      "breadcrumbTitle": "PROJECTS",
+      "breadcrumbTableName": "PROJECT INVENTORY",
+      "unableToGetProject": "Unable to get project"
+    },
+    "searchPerson": {
+      "label": "Search for Members",
+      "placeholder": "Invite users to this project by entering their email (Optional)",
+      "inviteBy": "Invite {{value}} by email",
+      "inviteUsing": "Invite using a valid email address"
+    },
+    "invitePerson": {
+      "label": "Added Members"
+    },
+    "deleteProject": {
+      "title": "Confirm Delete Project",
+      "para1": "Deleting {{projectName}} will remove it permanently.",
+      "label": "Type \"delete\" to confirm",
+      "success": "Project successfully deleted"
+    },
+    "projectMember": {
+      "title": "Project Members",
+      "admin": "Admin",
+      "user": "User",
+      "invite": "Invite",
+      "inviteNew": "Invite New",
+      "userEmailAddress": "User's Email Address",
+      "columnName": "Name",
+      "columnRole": "Role",
+      "menuChange": "Change Role",
+      "menuRemove": "Remove From Project",
+      "removeTitle": "Remove User From Project",
+      "removePara": "Are you sure you want to remove the user from the project?",
+      "removeLabel": "Type \"remove\" to confirm",
+      "removeText": "Remove"
+    },
+    "admin": {
+      "title": "Project Administration",
+      "numberOfProjects": "Number of Projects",
+      "architects": "Project Architects",
+      "clients": "Project Clients",
+      "name": "Name",
+      "address": "Address",
+      "softDeletedProjects": "Recently Deleted Projects",
+      "hardDelete": "Hard Delete"
+    }
+  },
+  "error": {
+    "errorPageTitle": "Oops! Something went wrong.",
+    "errorPageCardMessage": "There was an error with your session. Please log out and sign in again to continue your estimate. We're very sorry for the inconvenience!"
+  },
+
+  "commands": {
+    "labels": {
+      "spreadsheetColumn.EditColumnLabel": "Edit Column Label",
+      "spreadsheetColumn.EditColumnFormat": "Edit Column Format",
+      "spreadsheetColumn.InsertColumnLeft": "Insert Column Left",
+      "spreadsheetColumn.InsertColumnRight": "Insert Column Right",
+      "spreadsheetColumn.HideColumn": "Hide Column",
+      "spreadsheetColumn.RemoveColumn": "Remove Column",
+      "spreadsheetColumn.UnhideColumnRight": "Unhide Column Right",
+      "spreadsheetColumn.UnhideColumnLeft": "Unhide Column Left",
+      "spreadsheetColumn.SetFrozenColumn": "Freeze Column",
+      "spreadsheetColumn.ClearFrozenColumn": "Unfreeze Column",
+      "spreadsheetRowCell.ClipboardCut": "Cut",
+      "spreadsheetRowCell.ClipboardCut.Row": "Cut Row",
+      "spreadsheetRowCell.ClipboardCut.Rows": "Cut Rows",
+      "spreadsheetRowCell.ClipboardCut.Cell": "Cut Cell",
+      "spreadsheetRowCell.ClipboardCut.Cells": "Cut Cells",
+      "spreadsheetRowCell.ClipboardCopy": "Copy",
+      "spreadsheetRowCell.ClipboardCopy.Row": "Copy Row",
+      "spreadsheetRowCell.ClipboardCopy.Rows": "Copy Rows",
+      "spreadsheetRowCell.ClipboardCopy.Cell": "Copy Cell",
+      "spreadsheetRowCell.ClipboardCopy.Cells": "Copy Cells",
+      "spreadsheetRowCell.ClipboardPaste": "Paste",
+      "spreadsheetRowCell.ClipboardPaste.Row": "Paste Row",
+      "spreadsheetRowCell.ClipboardPaste.Rows": "Paste Rows",
+      "spreadsheetRowCell.ClipboardPaste.Cell": "Paste Cell",
+      "spreadsheetRowCell.ClipboardPaste.Cells": "Paste Cells",
+      "spreadsheetRowCell.ClipboardPasteInsert": "Paste Insert",
+      "spreadsheetRowCell.Delete": "Delete",
+      "spreadsheetRowCell.Filldown": "Fill Down",
+      "spreadsheetRowCell.Refresh": "Refresh",
+      "spreadsheetRowCell.ExportView": "Export View",
+      "spreadsheetRowCell.PrintView": "Print View",
+      "spreadsheetRowCell.Undo": "Undo",
+      "spreadsheetRowCell.Redo": "Redo",
+      "spreadsheetRowCell.EstimateItemExplorer": "Estimate Item Explorer",
+      "spreadsheetRowCell.RepriceEstimateItem": "Reprice Estimate Items from Cost Library",
+      "spreadsheetRowCell.RepriceCostLibraryItem": "Update Cost Library Items from Estimate"
+      },
+    "tooltips": {
+      "spreadsheetRowCell.Delete": "Delete selected cells or rows",
+      "estimate.AddEstimateItems": "Add Items or Assemblies to Estimate",
+      "estimate.ManageTotalsPageItems": "Manage Totals Page Items"
+    }
+  },
+
+  "spreadsheet": {
+    "columnPopup": {
+     "formatDateType": "Date Format",
+     "formatTimeType": "Time Format",
+     "formatShortDate": "Short Date",
+     "formatMediumDate": "Medium Date",
+     "formatLongDate": "Long Date",
+     "formatFullDate": "Full Date",
+     "formatISODate": "ISO 8601 Date",
+
+     "formatShortTime": "Short Time",
+     "formatMediumTime": "Medium Time",
+     "formatLongTime": "Long Time",
+     "formatFullTime": "Full Time",
+     "formatISOTime": "ISO 8601 Time",
+
+      "formatType": "Format Type",
+      "formatDecimal": "Decimal Places",
+      "showZeros": "Show Zeroes",
+      "showSeparators": "Show Separators",
+      "formatAlignment": "Alignment",
+      "titleColumnLabel": "Edit Column Label",
+      "titleColumnFormat": "Edit Column Format",
+      "columnLabel": "Column Label",
+      "fieldDisplayNameLabel": "Field Name",
+      "numberFixed": "Number with fixed-width decimal places",
+      "numberVariable": "Number with variable-width decimal places",
+      "numberFixedCurrency": "Currency with fixed-width decimal places",
+      "numberAllDecimals": "All",
+      "booleanTrueAndFalse": "\"True\" and \"False\"",
+      "booleanYesAndNo": "\"Yes\" and \"No\"",
+      "booleanXAndBlank": "\"X\" and \" \"",
+      "boolean1And0": "\"1\" and \"0\"",
+      "alignLeft": "Left",
+      "alignCenter": "Center",
+      "alignRight": "Right"      
+    },
+
+    "footerText": {
+      "totals_for_this_view": "Totals for this View"
+    },
+    "headerText": {
+      "unassigned": "(Unassigned)"
+    },
+    "banner": {
+      "message": "If you copy text from a different program, Firefox won't let you paste it into Estimation Construct unless you enable a special Firefox setting.",
+      "buttonText": "Resolve..."
+    },
+    "clipboardInstruction": {
+      "title": "Instructions",
+      "line1": "1) Open a new Tab or new Window in FireFox",
+      "line2": "2) In the address entry box, enter: about:config",
+      "line3": "3) A \"Proceed with Caution\" warning screen will display",
+      "line4": "4) Click the button \"Accept the Risk and Continue\"",
+      "line5": "5) In the search bar, enter: dom.events.testing.asyncClipboard",
+      "line6": "6) Change that setting to true by clicking the toggle button on the far right side of the setting entry",
+      "line7": "7) Also change dom.events.asyncClipboard setting to true",
+      "line8": "8) Refresh the Estimation Construct browser window",
+      "line9": "9) Firefox will remember your setting change.  You won't need to do this again.",
+      "dontAsk": "Don't ask me about this again",
+      "close": "Close"
+    }
+  },
+
+  "view": {
+    "viewManager": {
+      "numberOfViews": "Number of Views",
+      "edited": "EDITED",
+      "manageCurrentView": "Manage Current View",
+      "search": "Search for view",
+      "save": "Save",
+      "saveAs": "Save As",
+      "default": "Set As Default View",
+      "rename": "Change View Name",
+      "duplicate": "Duplicate View",
+      "delete": "Delete View"
+    },
+
+    "snackbar": {
+      "viewDuplicateSuccess": "View successfully duplicated.",
+      "viewUpdateSuccess": "View successfully updated.",
+      "viewDeleteSuccess": "View successfully deleted."
+    },
+    "viewPopup": {
+      "titleRename": "Change Current View Name",
+      "titleSaveAs": "Save Current View As",
+      "viewName": "View Name",
+      "viewType": "View Type",
+      "titleDuplicate": "Duplicate Current View",
+      "duplicate": "Duplicate",
+      "titleDelete": "Confirm Delete Current View",
+      "deleteP1": "Are you sure you want to delete the current view \"{{name}}\"?",
+      "deleteP2": "Type \"{{text}}\" and click OK to confirm.",
+      "replace": "Do you want to replace it?"
+    }
+  },
+
+  "errorMessageForServiceFailures": {
+    "loadingData": "Failed to load data",
+    "gettingData": "Error getting data",
+    "delete": "Failed to delete",
+    "creatingLibrary": "Failed to create library",
+    "gettingAssemblyDatasByCLId": "Failed to get assembly data",
+    "loadingCostLibraries": "Failed to load cost libraries",
+    "getCostLibraryData": "Failed to get cost library data",
+    "loadAllAssemblies": "Failed to load assemblies",
+    "checkingWbsTypeInUse": "Failed on validation",
+    "checkingWbsTypeInUseAndOnline": "Failed on validation",
+    "importItems": "Failed to import items",
+    "deletingLibrary": "Failed to delete library",
+    "updatingLibrary": "Failed to update library",
+    "gettingCostLibraries": "Failed to get cost libraries",
+    "updatingName": "Failed to update name",
+    "updatingOnline": "Failed to update",
+    "deletingImage": "Failed to delete image",
+    "uploadingImage": "Failed to upload image",
+    "downloadingImage": "Failed to download image",
+    "deletingAssembly": "Failed to delete assembly data",
+    "creatingAssembly": "Failed to create/update/delete assembly data",
+    "updatingAssembly": "Failed to update assembly data",
+    "updatingItem": "Failed to update item",
+    "creatingItem": "Failed to create item",
+    "deletingItem": "Failed to delete item",
+    "restoringItem": "Failed to restore item",
+    "manipulateData": "Failed to manipulate assembly data",
+    "fileNameMax": " Filename must be no more than 165 characters long",
+    "projectDetatils":"Failed to get the project details"
+  }
+}

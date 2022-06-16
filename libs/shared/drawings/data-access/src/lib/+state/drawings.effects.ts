@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
@@ -78,6 +78,9 @@ import {
   RefreshDrawingsSuccess,
   RequestUploadDrawingBatch,
   RequestUploadDrawingBatchError,
+  RestoreDrawing,
+  RestoreDrawingError,
+  RestoreDrawingSuccess,
   SaveCalibratedDrawingScale,
   SaveCalibratedDrawingScaleError,
   SaveDocumentToConvertError,
@@ -113,7 +116,7 @@ export class DrawingsEffects implements OnInitEffects {
     private trimbleNotificationsService: TrimbleNotificationsService,
     private stateService: StateService,
     private isometricScaleService: IsometricScalesService
-  ) {}
+  ) { }
 
   ngrxOnInitEffects() {
     // The following subscription is added after effects are initialized, because it depends on state
@@ -138,23 +141,25 @@ export class DrawingsEffects implements OnInitEffects {
 
   loadDrawings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(DrawingsActionTypes.LoadDrawings, DrawingsActionTypes.RefreshDrawings),
-      switchMap((action: any) =>
+      ofType<LoadDrawings | RefreshDrawings>(DrawingsActionTypes.LoadDrawings, DrawingsActionTypes.RefreshDrawings),
+      withLatestFrom(this.stateService.isNoDrawingRequired$),
+      switchMap(([action, isNoDrawingRequired]) =>
         this.drawingService.getDrawingsForEstimate(action.estimateId).pipe(
           map((data) => {
             data = data.map((d) => {
               d.isDigitalDrawing = Boolean(d.imagePath || d.pngPath);
               return d;
             });
-
-            data.push(<any>{
-              id: action.estimateId,
-              estimateId: action.estimateId,
-              name: this.translocoService.translate('ticksheet.noDrawing'),
-              imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
-              isDigitalDrawing: false,
-              order: 1000000,
-            });
+            if (isNoDrawingRequired) {
+              data.push(<any>{
+                id: action.estimateId,
+                estimateId: action.estimateId,
+                name: this.translocoService.translate('ticksheet.noDrawing'),
+                imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
+                isDigitalDrawing: false,
+                order: 1000000,
+              });
+            }
             if (action.type === DrawingsActionTypes.LoadDrawings) {
               return new DrawingsLoaded(data);
             } else {
@@ -479,6 +484,32 @@ export class DrawingsEffects implements OnInitEffects {
     )
   );
 
+  restoreDrawing$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<RestoreDrawing>(DrawingsActionTypes.RestoreDrawing),
+      switchMap((action) => {
+        return this.drawingService.restoreDrawing(action.drawingId).pipe(
+          map(() => {
+            return new RestoreDrawingSuccess(action.drawingId);
+          }),
+          catchError((error) => {
+            return of(new RestoreDrawingError(error, action.drawingId));
+          })
+        );
+      })
+    )
+  );
+
+  restoreDrawingSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<RestoreDrawingSuccess>(DrawingsActionTypes.RestoreDrawingSuccess),
+      withLatestFrom(this.stateService.selectedEstimateId$),
+      map(([_action, selectedEstimateId]) => {
+        return new RefreshDrawings(selectedEstimateId);
+      })
+    )
+  );
+
   // Conversion Serverless
 
   requestUploadDrawingBatch$ = createEffect(() => this.actions$.pipe(
@@ -523,7 +554,7 @@ export class DrawingsEffects implements OnInitEffects {
   downloadDrawings$ = createEffect(() => this.actions$.pipe(
       ofType<DownloadDrawings>(DrawingsActionTypes.DownloadDrawings),
       switchMap((action) => {
-        return this.exportService.exportDrawings(action.drawingIds)
+        return this.exportService.exportDrawings(action.drawingIds, action.estimateName)
           .pipe(
             map(() => new DownloadDrawingsSuccess()),
             catchError( (_) => {

@@ -46,7 +46,7 @@ describe(FilterModel.name, () => {
         const ids = [
             'Contain', 'StartWith', 'EndWith',
             'Less', 'LessEqual', 'GreaterEqual', 'Greater',
-            'Between', 'Exact', 'NotEqual'
+            'Between', 'Equal', 'NotEqual'
         ];
 
         for (let i = 0; i < criterias.length; i++) {

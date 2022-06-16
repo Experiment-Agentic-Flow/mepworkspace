@@ -1,7 +1,7 @@
 
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.drawingUpload.Pages;
-using liveCount_e2e.Pages;
+using liveCount_e2e.Pages.Jobs;
 using liveCount_e2e.Helper;
 using TechTalk.SpecFlow;
 using Shouldly;

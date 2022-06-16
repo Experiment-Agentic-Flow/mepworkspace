@@ -22,6 +22,7 @@ export interface EstimateTakeoffState {
   availableLineItemSizes: ContentItemSize[];
   isLineItemDescriptionUniqueError: boolean;
   lineItemToCreate: EstimateLineItem; // it's used when an item it's submitted from sliders
+  isLineItemQuantitiesUpdated: boolean;
 }
 
 export interface EstimateTakeoffPartialState {
@@ -41,6 +42,7 @@ export const initialState: EstimateTakeoffState = {
   lineItemToCreate: undefined,
   isAuditTrailLoaded: false,
   isAutoFittingsToggled: true,
+  isLineItemQuantitiesUpdated: false,
 };
 
 export function estimatesTakeoffReducer(
@@ -383,6 +385,21 @@ export function estimatesTakeoffReducer(
               : ItemMeasureType.Length
             : state.selectedEstimateLineItem.measureType,
         },
+      };
+      break;
+    }
+    case EstimateTakeoffActions.updateLineItemQuantities.type: {
+      state = {
+        ...state,
+        isLineItemQuantitiesUpdated: false,
+        isEstimateItemError: false,
+      };
+      break;
+    }
+    case EstimateTakeoffActions.updateLineItemQuantitiesSuccess.type: {
+      state = {
+        ...state,
+        isLineItemQuantitiesUpdated: true,
       };
       break;
     }

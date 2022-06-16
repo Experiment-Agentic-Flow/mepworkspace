@@ -2,9 +2,12 @@ import { TestBed } from '@angular/core/testing';
 
 import { CropImageService } from './crop-image.service';
 import { PatternSearchArea, SearchResult } from '@hcworkspace/shared/autocount/model';
+import { ImageUtil } from '@hcworkspace/shared/legacy/util';
+import { MockService } from 'ng-mocks';
 
 describe('CropImageService', () => {
   let service: CropImageService;
+  let imageUtil: ImageUtil;
   const areas: PatternSearchArea[] = [
     {
       patternHeight: 4,
@@ -17,14 +20,11 @@ describe('CropImageService', () => {
   const url = '__Test__';
   const padding = 0;
   const dataUrl = '_Test_Data_URL_';
-  let spyOnCreateImage;
   let spyOnToDataURL;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(CropImageService);
-
-    spyOnCreateImage = spyOn<any>(service, 'createImage').and.returnValue(Promise.resolve({}));
+    imageUtil = MockService(ImageUtil);
+    spyOnAllFunctions(imageUtil);
 
     const canvasRenderingContext2dMock = {
       drawImage: jasmine.createSpy('canvas2D.drawImage'),
@@ -46,6 +46,12 @@ describe('CropImageService', () => {
     spyOnToDataURL = spyOn(canvas, 'toDataURL').and.callThrough();
 
     spyOn(document, 'createElement').and.returnValue(<any>canvas);
+
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [{ provide: ImageUtil, useFactory: () => imageUtil }],
+    });
+    service = TestBed.inject(CropImageService);
   });
 
   it('should be created', () => {
@@ -146,6 +152,10 @@ describe('CropImageService', () => {
   });
 
   describe('getDataUrls()', () => {
+    beforeEach(() => {
+      (imageUtil.loadImage as jasmine.Spy).and.returnValue({});
+    });
+
     [0, 90, 180, 270, 306].forEach((rotation) => {
       it(`should create image url for rotation = "${rotation}"`, async () => {
         const dataUrls = await service.getDataUrls(areas, url, padding, rotation);
@@ -179,24 +189,20 @@ describe('CropImageService', () => {
 
     it('should create image on change url', async () => {
       await service.getDataUrls(areas, url, padding);
-      expect(spyOnCreateImage).toHaveBeenCalledTimes(1);
-
-      spyOnCreateImage.calls.reset();
+      expect(imageUtil.loadImage).toHaveBeenCalledTimes(1);
 
       //change url
       await service.getDataUrls(areas, url + '_', padding);
-      expect(spyOnCreateImage).toHaveBeenCalledTimes(1);
+      expect(imageUtil.loadImage).toHaveBeenCalledTimes(2);
     });
 
     it('should not create image when url remains the same', async () => {
       await service.getDataUrls(areas, url, padding);
-      expect(spyOnCreateImage).toHaveBeenCalledTimes(1);
-
-      spyOnCreateImage.calls.reset();
+      expect(imageUtil.loadImage).toHaveBeenCalledTimes(1);
 
       //change url
       await service.getDataUrls(areas, url, padding);
-      expect(spyOnCreateImage).not.toHaveBeenCalled();
+      expect(imageUtil.loadImage).toHaveBeenCalledTimes(1);
     });
 
     it('should create data url when change area', async () => {

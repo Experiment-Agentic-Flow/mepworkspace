@@ -1,9 +1,9 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ApplicationType } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   createToolbarItem,
@@ -17,8 +17,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
-import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { BehaviorSubject, of, Subject } from 'rxjs';
+import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { NO_PROJECT } from '../../models/estimate-constants';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
@@ -48,8 +48,9 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isCreateEstimatePopUpVisible: boolean;
-  isCopyJobPopUpVisible: boolean;
   hasEstimates: boolean;
+
+  @Output() copyEstimate = new EventEmitter<HcuiEstimateViewModel>();  
 
   constructor(
     private gridConfig: EstimateGridConfig,
@@ -164,7 +165,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         templateCssClass: 't-input-icon t-input-icon-new ticons ticons-file_copy action-icon icon-small',
         iconOnly: true,
         itemClicked: (action: MEPToolbarItem) => {
-          this.copyEstimate(this.selectedRows?.value[0]);
+          this.copyEstimate.emit(this.selectedRows?.value[0]);
         },
       },
       {
@@ -257,13 +258,5 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         text: this.translocoService.translate('mepEstimates.estimates.createEstimate'),
       }),
     ] as MEPToolbarItem[];
-  }
-
-  copyEstimate(estimate: HcuiEstimateViewModel) {
-    this.isCopyJobPopUpVisible = true;
-  }
-
-  onCloseCopyJobPopup() {
-    this.isCopyJobPopUpVisible = false;
   }
 }

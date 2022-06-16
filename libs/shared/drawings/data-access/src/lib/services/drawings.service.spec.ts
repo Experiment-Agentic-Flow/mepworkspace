@@ -502,4 +502,24 @@ describe('DrawingService', () => {
     });
   });
 
+  describe('restoreDrawing', () =>{
+    it('should restore deleted drawing', () => {
+      const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
+      spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: DrawingsService = TestBed.inject(DrawingsService);
+
+      let emittedResult = null;
+      const drawingId = 'drawingId';
+      subject.restoreDrawing(drawingId).subscribe((result) => (emittedResult = result));
+
+      const expectedUrl = configStub.drawingsURI + '/drawing/restore/' + drawingId;
+      const request = httpTestingController.expectOne(expectedUrl);
+
+      expect(request.request.method).toEqual('POST');
+      request.flush('true');
+      expect(emittedResult).toBeTruthy();
+    });
+  })
 })

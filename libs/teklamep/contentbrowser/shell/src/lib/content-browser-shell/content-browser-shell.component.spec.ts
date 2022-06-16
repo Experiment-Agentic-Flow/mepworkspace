@@ -24,7 +24,7 @@ describe('ContentBrowserShellComponent', () => {
   let store: MockStore<{
     TreeView: TreeViewState;
     Error: ErrorState;
-    UserInfo: UserInfoState;
+    userInfo: UserInfoState;
     Entity: EntityState;
   }>;
   let contentBrowserFacade: ContentBrowserFacade;
@@ -123,7 +123,7 @@ describe('ContentBrowserShellComponent', () => {
       filterCategories: filtersMock,
       selectedFilterKeys: [],
     },
-    UserInfo: {
+    userInfo: {
       user: undefined,
     },
     Entity: {
@@ -151,11 +151,11 @@ describe('ContentBrowserShellComponent', () => {
       ],
     }).compileComponents();
     store = TestBed.inject<
-      Store<{ TreeView: TreeViewState; Error: ErrorState; UserInfo: UserInfoState; Entity: EntityState }>
+      Store<{ TreeView: TreeViewState; Error: ErrorState; userInfo: UserInfoState; Entity: EntityState }>
     >(Store) as MockStore<{
       TreeView: TreeViewState;
       Error: ErrorState;
-      UserInfo: UserInfoState;
+      userInfo: UserInfoState;
       Entity: EntityState;
     }>;
     errorService = TestBed.inject(ErrorHandlerService);
@@ -194,6 +194,8 @@ describe('ContentBrowserShellComponent', () => {
     spyOn(component as any, 'setSelectedItem');
     spyOn((component as any).userInfoStore, 'dispatch');
     spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue(trimbleIdMock);
+    spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue(true);
+    spyOnProperty(UserConfig, 'IsEditMode', 'get').and.returnValue(true);
 
     component.ngOnInit();
 
@@ -203,6 +205,7 @@ describe('ContentBrowserShellComponent', () => {
     expect((component as any).userInfoStore.dispatch).toHaveBeenCalledTimes(1);
     expect(component.primaryButtonTextName).toEqual('edit');
     expect(component.trimbleIdForEdit).toEqual(trimbleIdMock);
+    expect(component.navbarDisabled).toEqual(true);
   });
 
   it('SetupGainsight', () => {
@@ -217,7 +220,7 @@ describe('ContentBrowserShellComponent', () => {
 
     store.setState({
       ...mockedState,
-      UserInfo: { ...mockedState.UserInfo, user: testUserDetials },
+      userInfo: { ...mockedState.userInfo, user: testUserDetials },
     });
 
     (component as any).setupGainsight();
@@ -410,6 +413,16 @@ describe('ContentBrowserShellComponent', () => {
     component.alreadyClosed = false;
 
     component.closeWindow();
+
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(component.alreadyClosed).toBeTruthy();
+  });
+
+  it('close window by place button', () => {
+    const spy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
+    component.alreadyClosed = false;
+
+    component.closeWindowByPlacing();
 
     expect(spy).toHaveBeenCalledTimes(1);
     expect(component.alreadyClosed).toBeTruthy();

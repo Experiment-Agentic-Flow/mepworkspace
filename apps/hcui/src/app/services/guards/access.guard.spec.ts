@@ -37,14 +37,12 @@ describe('AccessGuard', () => {
       get sessionAcquired$() {
         return EMPTY;
       },
-      logout() {},
+      logout: () => { },
     };
 
-    const routerStub: Router = <any>{
-      parseUrl() {
-        return of();
-      },
-    };
+    const routerStub: Router = {
+      parseUrl: () => of(),
+    } as any;
 
     TestBed.configureTestingModule({
       providers: [

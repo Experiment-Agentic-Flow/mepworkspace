@@ -4,7 +4,7 @@ import { forkJoin, Observable, of } from 'rxjs';
 import { MepLicenseConfig } from '../config/mep-license.config';
 import { Customer, License, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 import { catchError, map } from 'rxjs/operators';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 
 @Injectable({
   providedIn: 'root',

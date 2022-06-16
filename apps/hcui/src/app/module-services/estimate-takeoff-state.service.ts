@@ -28,6 +28,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   accessToken$: Observable<string>;
   favoritesContentProviders$: Observable<ContentProvider[]>;
   assemblyFavoritesContentProviders$: Observable<ContentProvider[]>;
+  assembliesContentProviders$: Observable<ContentProvider[]>;
   contentProviders$: Observable<ContentProvider[]>;
   currencySymbol$: Observable<string>;
   selectedEstimateId$: Observable<string>;
@@ -56,6 +57,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   isQuantityColumnEnabled$: Observable<boolean>;
   splitPriceAndLaborUnitEnabled$: Observable<boolean>;
+  isAssembliesTakeoffEnabled$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -70,6 +72,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
     this.favoritesContentProviders$ = this.contentProviderFactory.favoritesContentProviders$;
     this.assemblyFavoritesContentProviders$ = this.contentProviderFactory.assemblyFavoritesContentProviders$;
+    this.assembliesContentProviders$ = this.contentProviderFactory.assembliesContentProviders$;
+
     this.splitPriceAndLaborUnitEnabled$ = this.licenseFacade.featureDevPriceLabourUnit$;
 
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
@@ -121,6 +125,13 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isLengthCountAssembliesEnabled$ = this.licenseFacade.featureLengthCountAssemblies$;
     this.isQuantityColumnEnabled$ = this.licenseFacade.featureQuantityColumn$;
     this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
+
+    this.isAssembliesTakeoffEnabled$ = 
+    combineLatest([this.licenseFacade.featureCraftTableAssembly$, this.licenseFacade.isNALicenseFlag$, this.estimatesFacade.selectedEstimateIndustry$]).pipe(
+      takeWhile(() => this.alive),
+      map(([hasCraftTableAssemblyFeature, isNALicense,estimateIndustry]) => {
+        return hasCraftTableAssemblyFeature && isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
+      }));
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {

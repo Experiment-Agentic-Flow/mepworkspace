@@ -337,6 +337,29 @@ describe('TakeoffSearchComponent', () => {
   });
 
   describe('Add takeoff assembly', () => {
+    it('should emit an event when the takeoff assembly quantities are cleared', () => {
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      const component = fixture.componentInstance;
+      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isLengthCountAssembliesEnabled$ = of(true);
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+      component.showAddTakeoffPanel$.next(true);
+      fixture.detectChanges();
+      spyOn(component.takeoffQuantityCleared, 'emit');
+
+      const takeoffAddAssemblyComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddAssemblyComponent))
+        .injector.get(TakeoffAddAssemblyComponent);
+      const takeoffAddItemQuantityClearedEventArgs = <TakeoffAddItemQuantityClearedEventArgs>{
+        estimateLineItem: { id: '1' },
+      };
+      takeoffAddAssemblyComponent.takeoffQuantitiesCleared.emit(takeoffAddItemQuantityClearedEventArgs);
+
+      expect(component.takeoffQuantityCleared.emit).toHaveBeenCalledWith(takeoffAddItemQuantityClearedEventArgs);
+    });
+
     it('should set the top position of add takeoff assembly slider panel to adjust for the application top menu', () => {
       const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
       const stateService: StateService = TestBed.inject(StateService);
@@ -383,6 +406,26 @@ describe('TakeoffSearchComponent', () => {
         .injector.get(TakeoffAddAssemblyComponent);
 
       expect(takeoffAddAssemblyComponent.isOpen).toBeTruthy();
+    });
+
+    it('should emit an event when the takeoff assembly is commited', () => {
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      const component = fixture.componentInstance;
+      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isLengthCountAssembliesEnabled$ = of(true);
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+      component.showAddTakeoffPanel$.next(true);
+      fixture.detectChanges();
+      spyOn(component.takeoffCommitted, 'emit');
+
+      const takeoffAddAssemblyComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddAssemblyComponent))
+        .injector.get(TakeoffAddAssemblyComponent);
+      takeoffAddAssemblyComponent.takeoffCommitted.emit();
+
+      expect(component.takeoffCommitted.emit).toHaveBeenCalled();
     });
 
     it('should update the panel open status when the panel closes', () => {

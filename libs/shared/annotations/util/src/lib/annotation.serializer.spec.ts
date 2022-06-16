@@ -225,8 +225,8 @@ describe('AnnotationSerializer', () => {
               path: [
                 ['M', 15.267, 45.785],
                 ['L', 742.359, 754.324, 985.759],
-              ]
-            } 
+              ],
+            },
           ],
         }),
       ]);
@@ -238,11 +238,7 @@ describe('AnnotationSerializer', () => {
       const result = annotationSerializer.groupRawShapes([
         JSON.stringify({
           id: 1,
-          objects: [
-            {
-              
-            } 
-          ],
+          objects: [{}],
         }),
       ]);
 
@@ -260,6 +256,7 @@ describe('AnnotationSerializer', () => {
         multiPageId: 'test-multipage-id',
         subJobId: 'test-subjob-id',
         totalIsoLength: 100,
+        description: 'test-description',
       } as AnnotationGroup);
 
       expect(result[0]).toEqual({
@@ -271,6 +268,7 @@ describe('AnnotationSerializer', () => {
         multiPageId: 'test-multipage-id',
         subJobId: 'test-subjob-id',
         totalIsoLength: 100,
+        description: 'test-description',
       } as any);
 
       expect(result[1]).toEqual({
@@ -282,6 +280,7 @@ describe('AnnotationSerializer', () => {
         multiPageId: 'test-multipage-id',
         subJobId: 'test-subjob-id',
         totalIsoLength: 100,
+        description: 'test-description',
       } as any);
     });
 
@@ -321,6 +320,15 @@ describe('AnnotationSerializer', () => {
       } as AnnotationGroup);
 
       expect(result[0].userName).toBe('Zaphod Beeblebrox');
+    });
+
+    it('should set description', () => {
+      const result = annotationSerializer.ungroup({
+        description: 'test-description',
+        annotations: [{}],
+      } as AnnotationGroup);
+
+      expect(result[0].description).toBe('test-description');
     });
   });
 });

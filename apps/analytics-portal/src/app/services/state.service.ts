@@ -43,6 +43,7 @@ export class StateService {
   public readonly accessToken$: Observable<string>;
   public readonly conversations$: Observable<ConversationViewModel[]>;
   public readonly currentUser$: Observable<UserViewModel>;
+  public readonly dataSharingAccepted$: Observable<boolean>;
   public readonly hasValidToken$: Observable<boolean>;
   public readonly hideHeaderFooterAndNav$: Observable<boolean>;
   public readonly idToken$: Observable<string>;
@@ -59,6 +60,7 @@ export class StateService {
 
   private readonly subjectCurrentUser = new BehaviorSubject<UserViewModel>(null);
   private readonly subjectAccessToken = new BehaviorSubject<string>(null);
+  private readonly subjectDataSharingAccepted = new BehaviorSubject<boolean>(null);
   private readonly subjectSelectedRole = new BehaviorSubject<string>(null);
   private readonly subjectSelectedParentCustomerId = new BehaviorSubject<string>(null);
   private readonly subjectSelectedChildCustomerId = new BehaviorSubject<string>(null);
@@ -78,6 +80,7 @@ export class StateService {
     this.accessToken$ = this.subjectAccessToken.asObservable();
     this.conversations$ = this.subjectConversations.asObservable();
     this.currentUser$ = this.subjectCurrentUser.asObservable();
+    this.dataSharingAccepted$ = this.subjectDataSharingAccepted.asObservable();
     this.hasValidToken$ = this.subjectHasValidToken.asObservable();
     this.hideHeaderFooterAndNav$ = this.subjectHideHeaderFooterAndNav.asObservable();
     this.idToken$ = this.subjectIdToken.asObservable();
@@ -99,6 +102,10 @@ export class StateService {
 
   public get currentUser(): UserViewModel {
     return this.subjectCurrentUser.getValue();
+  }
+
+  public get dataSharingAccepted(): boolean | null {
+    return this.subjectDataSharingAccepted.getValue();
   }
 
   public get hideHeaderFooterAndNav(): boolean {
@@ -243,6 +250,10 @@ export class StateService {
 
   public setCurrentUser(user: UserViewModel) {
     this.subjectCurrentUser.next(user);
+  }
+
+  public setDataSharingAccepted(dataSharingAccepted: boolean) {
+    this.subjectDataSharingAccepted.next(dataSharingAccepted);
   }
 
   public setHasValidToken(hasValidToken: boolean) {

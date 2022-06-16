@@ -176,11 +176,15 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
         return CostType.defaultCostTypeObject;
     }*/
 
-    defaultObjectKeys(): string[] {
+    static defaultObjectKeys(): string[] {
         if (CostType.defaultCostTypeObject === undefined)
             CostType.setUpCostTypeDefaults();
 
         return Object.keys(CostType.defaultCostTypeObject);
+    }
+
+    defaultObjectKeys(): string[] {
+        return CostType.defaultObjectKeys();
     }
 
     toDto(sparse: boolean = false): object {

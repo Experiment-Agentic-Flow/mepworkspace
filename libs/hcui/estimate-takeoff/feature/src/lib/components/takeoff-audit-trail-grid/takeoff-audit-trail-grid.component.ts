@@ -22,7 +22,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 import * as $ from 'jquery';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { BehaviorSubject, combineLatest } from 'rxjs';
 import {
   CatalogTranslated,
@@ -114,6 +114,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.allowColumnReordering = true;
     this.gridOptions.selection.showRowSelector = true;
+    this.gridOptions.filterRow.showOperationChooser = true;
+    this.gridOptions.stateStoring.type = 'sessionStorage';
 
     this.gridOptions.onContentReady = (event) => {
       this.addNoDataText(event);
@@ -174,7 +176,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           this.openAttachmentsPanel();
         },
         visible: this.isLineItemAttachmentsEnabled,
-        templateCssClass: 't-input-icon ticons ticons-attach_file action-icon'
+        templateCssClass: 't-input-icon ticons ticons-attach_file action-icon',
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -195,7 +197,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           this.replaceSelectedRow();
         },
         visible: this.isLineItemReplaceEnabled,
-        imageSrc: 'assets/estimation/images/icon-replace.svg'
+        imageSrc: 'assets/estimation/images/icon-replace.svg',
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -214,7 +216,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           this.duplicateSelectedRow();
         },
         visible: this.isDuplicateRowAuditTrail,
-        templateCssClass: 't-input-icon ticons ticons-content_copy action-icon'
+        templateCssClass: 't-input-icon ticons ticons-content_copy action-icon',
       },
       {
         ...defaultDeleteToolbarItem,
@@ -381,8 +383,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       e.component.cancelEditData();
     }
 
-    const isCountColumn = (e.name === 'count' && e.row?.data.measureType === ItemMeasureType.Length);
-    const isLengthColumn = (e.name === 'length' && e.row?.data.measureType === ItemMeasureType.Count);
+    const isCountColumn = e.name === 'count' && e.row?.data.measureType === ItemMeasureType.Length;
+    const isLengthColumn = e.name === 'length' && e.row?.data.measureType === ItemMeasureType.Count;
 
     if (e.dataField === 'quantity' && this.isQuantityColumnEnabled && (isLengthColumn || isCountColumn)) {
       e.component.cancelEditData();
@@ -416,7 +418,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     let quantityToDisplay = null;
     let isReadOnlyCell = false;
     let showAnnotation = false;
-    
 
     switch (cell.column.dataField) {
       case wbsColumn?.dataField:
@@ -430,8 +431,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         return {
           cellText: quantityToDisplay,
           isReadOnly: isReadOnlyCell,
-          showAnnotationIcon: showAnnotation
-        }
+          showAnnotationIcon: showAnnotation,
+        };
       }
     }
   };
@@ -486,6 +487,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     isReadOnlyCell = isReadOnlyCell || isWithAnnotation;
     const showAnnotation = shouldDisplayAnnotationIcon && isWithAnnotation;
 
-    return [quantityToDisplay, isReadOnlyCell, showAnnotation]
+    return [quantityToDisplay, isReadOnlyCell, showAnnotation];
   }
 }

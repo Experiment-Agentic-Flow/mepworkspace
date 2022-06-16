@@ -215,7 +215,7 @@ describe('StringExtensions', () => {
 
   it('string to Identifier', () => {
     const str = '3 test 1';
-    expect(str.toIdentifier()).toBe('_3_test 1');
+    expect(str.toIdentifier()).toBe('_3_test_1');
 
     const str1 = 'test 1';
     expect(str1.toIdentifier()).toBe('test_1');

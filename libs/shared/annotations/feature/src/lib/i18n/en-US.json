@@ -70,7 +70,9 @@
     "adderLabel": "Adder",
     "elevationLabel": "Elevation",
     "multipleValues": "Multiple values",
-    "includeInLength": "Include in Length"
+    "includeInLength": "Include in Length",
+    "linked": "Linked",
+    "unlinked": "Unlinked"
   },
   "sidebar": {
     "annotation": "Annotation",

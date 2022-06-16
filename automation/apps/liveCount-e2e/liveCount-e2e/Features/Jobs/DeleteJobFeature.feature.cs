@@ -26,7 +26,8 @@ namespace liveCount_e2e.Features.Jobs
         private static TechTalk.SpecFlow.ITestRunner testRunner;
         
         private static string[] featureTags = new string[] {
-                "Jobs"};
+                "Jobs",
+                "Ignore"};
         
         private Xunit.Abstractions.ITestOutputHelper _testOutputHelper;
         
@@ -82,7 +83,7 @@ namespace liveCount_e2e.Features.Jobs
             this.TestTearDown();
         }
         
-        [Xunit.SkippableTheoryAttribute(DisplayName="Cancel deletion of existing job")]
+        [Xunit.SkippableTheoryAttribute(DisplayName="Cancel deletion of existing job", Skip="Ignored")]
         [Xunit.TraitAttribute("FeatureTitle", "Lcc Delete Job")]
         [Xunit.TraitAttribute("Description", "Cancel deletion of existing job")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -123,7 +124,7 @@ this.ScenarioInitialize(scenarioInfo);
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableTheoryAttribute(DisplayName="Complete deletion of existing job")]
+        [Xunit.SkippableTheoryAttribute(DisplayName="Complete deletion of existing job", Skip="Ignored")]
         [Xunit.TraitAttribute("FeatureTitle", "Lcc Delete Job")]
         [Xunit.TraitAttribute("Description", "Complete deletion of existing job")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -171,12 +172,10 @@ this.ScenarioInitialize(scenarioInfo);
             
             public FixtureData()
             {
-                LccDeleteJobFeature.FeatureSetup();
             }
             
             void System.IDisposable.Dispose()
             {
-                LccDeleteJobFeature.FeatureTearDown();
             }
         }
     }

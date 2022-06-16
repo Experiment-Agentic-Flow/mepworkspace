@@ -9,6 +9,7 @@ export abstract class StateService {
   abstract selectedDrawing$: any;
   abstract selectedEstimateId$: Observable<string>;
   abstract featureLengthCountAssemblies$: Observable<boolean>;
+  abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
   abstract cancelCurrentTakeoff();
   abstract createAnnotationGroup(payload: any);
   abstract clearSelectedLineItem();

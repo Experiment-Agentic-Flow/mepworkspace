@@ -15,6 +15,7 @@ export class EstimateTakeoffFacade {
   isLineItemDuplicated$ = this.store.select(estimateTakeoffQuery.getIsLineItemDuplicated);
   isLineItemError$ = this.store.select(estimateTakeoffQuery.getIsLineItemError);
   isLineItemQuantityUpdated$ = this.store.select(estimateTakeoffQuery.getIsLineItemQuantityUpdated);
+  isLineItemQuantitiesUpdated$ = this.store.select(estimateTakeoffQuery.getIsLineItemQuantitiesUpdated);
   selectedLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedLineItem);
   availableLineItemSizes$ = this.store.select(estimateTakeoffQuery.getAvailableLineItemSizes);
   isLineItemDescriptionUniqueError$ = this.store.select(estimateTakeoffQuery.getIsLineItemDescriptionUniqueError);
@@ -65,6 +66,10 @@ export class EstimateTakeoffFacade {
 
   updateLineItemQuantity(itemId: string, quantity: number) {
     this.store.dispatch(EstimateTakeoffActions.updateLineItemQuantity({ itemId, quantity }));
+  }
+
+  updateLineItemQuantities(itemId: string, count: number, length: number) {
+    this.store.dispatch(EstimateTakeoffActions.updateLineItemQuantities({ itemId, count, length }));
   }
 
   updateSelectedLineItemQuantity(quantity: number) {

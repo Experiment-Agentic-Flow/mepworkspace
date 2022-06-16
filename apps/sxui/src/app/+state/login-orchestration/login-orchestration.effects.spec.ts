@@ -14,24 +14,25 @@ import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
+import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
 
   beforeEach(() => {
-    const router: Router = <any>{
-      navigate() { },
-    };
+    const router: Router = {
+      navigate: () => { },
+    } as any;
 
-    const customerFacadeStub = <any>{
+    const customerFacadeStub = {
       get customer$() {
         return of();
       },
-    };
+    } as any;
 
-    const authenticateFacadeStub = <any>{
-      logout() { },
-    };
+    const authenticateFacadeStub = {
+      logout: () => { },
+    } as any;
 
     TestBed.configureTestingModule({
       providers: [
@@ -63,7 +64,7 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   it('should dispatch CheckoutLicense on TermsActions.userHasAcceptedTerms action', () => {
-    const customer = <any>{ id: '1234' };
+    const customer = { id: '1234' } as any;
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
     spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
 
@@ -76,52 +77,26 @@ describe('LoginOrchestrationEffects', () => {
     );
   });
 
-  it('should logout the user when maximun number of allowed renewal of pooled license occurs', () => {
-    const authenticateFacade: MepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    authenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid' });
-
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-    actions$ = hot('a', { a: LicenseActionTypes.renewLicenseFailureCausedByInactivity() });
-
-    expect(subject.logout$).toBeObservable(
-      hot('a', { a: new Logout('uuid') })
-    );
-  });
-
-  it('should logout the user when the renewal of pooled license failed', () => {
-    const authenticateFacade: MepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    authenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid' });
-    const error = 'failure';
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-    actions$ = hot('a', { a: LicenseActionTypes.renewLicenseFailure({ error }) });
-
-    expect(subject.logout$).toBeObservable(
-      hot('a', { a: new Logout('uuid') })
-    );
-  });
-
   it('should dispatch CustomerSelected on newCustomerSelection action', () => {
-    const customer: Customer = <any>{
+    const customer: Customer = {
       id: '123',
       name: 'foo',
       ebsAccountNumber: '',
       licenseType: LicenseType.EmsPooled,
-    };
+    } as any;
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: LicenseActionTypes.newCustomerSelection({ customer: customer }) });
+    actions$ = hot('a', { a: LicenseActionTypes.newCustomerSelection({ customer }) });
 
     expect(subject.customerSelection$).toBeObservable(
-      hot('a', { a: LicenseActionTypes.CustomerSelected({ customer: customer }) })
+      hot('a', { a: LicenseActionTypes.CustomerSelected({ customer }) })
     );
   });
 
   it('should dispatch clearApplicationSettings on loadLicenseSuccess action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: LicenseActionTypes.loadLicenseSuccess(<any>{}) });
+    actions$ = hot('a', { a: LicenseActionTypes.loadLicenseSuccess({} as any) });
 
     expect(subject.clearApplicationSettings$).toBeObservable(
       hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() })
@@ -138,7 +113,7 @@ describe('LoginOrchestrationEffects', () => {
 
   it('should dispatch loadApplicationSettings on loadInitialFeatureFlagsSuccess action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-    actions$ = hot('a', { a: LicenseActionTypes.loadInitialFeatureFlagsSuccess({ flags: <any>{} }) });
+    actions$ = hot('a', { a: LicenseActionTypes.loadInitialFeatureFlagsSuccess({ flags: {} as any }) });
     expect(subject.loadSettings$).toBeObservable(
       hot('a', {
         a: ApplicationSettingsActionTypes.loadApplicationSettings(),
@@ -166,7 +141,7 @@ describe('LoginOrchestrationEffects', () => {
       region: 'UK',
     };
     actions$ = hot('a', {
-      a: ApplicationSettingsActionTypes.saveApplicationSettingsSuccess(<any>{ applicationSettings: payload }),
+      a: ApplicationSettingsActionTypes.saveApplicationSettingsSuccess({ applicationSettings: payload } as any),
     });
 
     expect(subject.fetchFlagsByRegion$).toBeObservable(
@@ -190,7 +165,7 @@ describe('LoginOrchestrationEffects', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     const payload = FeatureFlagsData.initialFeatureData;
 
-    actions$ = hot('a', { a: LicenseActionTypes.loadInitialFeatureFlagsSuccess(<any>{}) });
+    actions$ = hot('a', { a: LicenseActionTypes.loadInitialFeatureFlagsSuccess({} as any) });
 
     expect(subject.loadSettings$).toBeObservable(
       hot('a', { a: ApplicationSettingsActionTypes.loadApplicationSettings() })
@@ -198,7 +173,7 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   it('should dispatch TermsActions.getAcceptanceTermsStatus on CustomerSelected action with getByTag payload set to true', () => {
-    const customer = <any>{ id: '1234', sku: 'sku22' };
+    const customer = { id: '1234', sku: 'sku22' } as any;
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
     spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
 
@@ -209,5 +184,24 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.getAcceptanceTermsStatus$).toBeObservable(
       hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku22', true) })
     );
+  });
+  it('should dispatch sendGainsightInfo on saveApplicationSettingsSuccess action', () => {
+    const router = TestBed.inject(Router);
+    const routerSpy = spyOn(router, 'navigate');
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+    const payload = {
+      region: 'UK',
+    };
+    actions$ = hot('a', {
+      a: ApplicationSettingsActionTypes.saveApplicationSettingsSuccess({ applicationSettings: payload } as any),
+    });
+
+    expect(subject.dispatchGainSight$).toBeObservable(
+      hot('(a)', {
+        a:  LoginOrchestrationActions.sendGainsightInfo(),
+      })
+    );
+
   });
 });

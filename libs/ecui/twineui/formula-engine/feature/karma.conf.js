@@ -2,7 +2,7 @@
 // https://karma-runner.github.io/1.0/config/configuration-file.html
 
 const { join } = require('path');
-const getBaseKarmaConfig = require('../../../../karma.conf');
+const getBaseKarmaConfig = require('../../../../../karma.conf');
 
 module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
@@ -10,12 +10,12 @@ module.exports = function(config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../testreports/twineui-formula-engine-feature',
-      outputFile: 'twineui-formula-engine-feature.xml'
+      outputDir: '../../../../../testreports/ecui-formula-engine-feature',
+      outputFile: 'ecui-formula-engine-feature.xml'
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../testreports/twineui-formula-engine-feature/coverage'),
+      dir: join(__dirname, '../../../../../testreports/ecui-formula-engine-feature/coverage'),
       thresholds: {
         emitWarning: false,
         global: {

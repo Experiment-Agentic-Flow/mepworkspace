@@ -13,6 +13,7 @@ import { MenuConfigFactory } from './../menu/menu-config-factory';
 @Injectable({ providedIn: 'root' })
 export class NavigationStateService implements StateService {
   isAuthenticated$: Observable<boolean>;
+  canSignOut$: Observable<boolean>;
   userName$: Observable<string>;
   companyName$: Observable<string>;
   showMyTrimbleAccountMenuLink$: Observable<boolean>;
@@ -29,6 +30,7 @@ export class NavigationStateService implements StateService {
     private navigationFacade: NavigationFacade
   ) {
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
+    this.canSignOut$ = this.mepAuthenticationFacade.hasIdToken$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
     this.companyName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer?.name));
 

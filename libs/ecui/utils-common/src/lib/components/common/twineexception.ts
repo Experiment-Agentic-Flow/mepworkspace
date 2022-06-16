@@ -1,4 +1,4 @@
-import { environment } from "apps/ecui/src/environments/environment";
+//import { environment } from "apps/twineui/src/environments/environment";
 
 export interface IExceptionLogger {
     logException(ex: any, showAlert: boolean): void;
@@ -12,8 +12,9 @@ export interface IExceptionLogger {
     logException(ex: any, showAlert: boolean): void {
       console.log("TwnEx", ex);
 
-      if (showAlert && environment.env === "dev")
-        alert("TwineException:\r\n" + JSON.stringify(ex));
+      // if (showAlert && environment.env === "dev") {
+      //   alert("TwineException:\r\n" + JSON.stringify(ex));
+      // }
     }
   
     // Maybe someday

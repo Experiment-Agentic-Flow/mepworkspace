@@ -353,7 +353,7 @@ describe('ContentDataService', () => {
     it('setMateriaImageAndGeometry', () => {
       const element = { image: undefined, trimbimUrl: undefined, displayText: 'noGeometry' };
       const materiaContributors = { data: testCase.data };
-      spyOn(service as any, 'getComponentContributors').and.returnValue(materiaContributors);
+      spyOn((service as any).contentService, 'getComponentContributors').and.returnValue(materiaContributors);
 
       const returnValue = service.setMateriaImageAndGeometry(element);
 
@@ -365,7 +365,7 @@ describe('ContentDataService', () => {
   it('setMateriaImageAndGeometry - undefined', () => {
     const element = { image: undefined, trimbimUrl: undefined, displayText: 'noGeometry' };
     const materiaContributors = undefined;
-    spyOn(service as any, 'getComponentContributors').and.returnValue(materiaContributors);
+    spyOn((service as any).contentService, 'getComponentContributors').and.returnValue(materiaContributors);
 
     service.setMateriaImageAndGeometry(element);
 
@@ -433,17 +433,30 @@ describe('ContentDataService', () => {
         missingCount: 0,
         requestCount: 2,
       };
-      spyOn(service, 'getComponentContributors').and.returnValue(stabiContributors);
+      spyOn((service as any).contentService, 'getComponentContributors').and.returnValue(stabiContributors);
       spyOn(service, 'getComponentFiles').and.returnValue(of(fileResponse));
 
       service.setStabiImageAndGeometry(element);
 
-      expect(service.getComponentContributors).toHaveBeenCalledTimes(1);
+      expect((service as any).contentService.getComponentContributors).toHaveBeenCalledTimes(1);
       expect(service.getComponentFiles).toHaveBeenCalledTimes(testCase.expectedGetComponentFilesCalls);
       expect(element.image).toEqual(testCase.expectedImage);
       expect(element.trimbimUrl).toEqual(testCase.expectedTrimbim);
       expect(element.displayText).toBe(testCase.expectedDisplayText);
     });
+  });
+
+  it('setStabiImageAndGeometry - noFilesProperty', () => {
+    const element = { image: undefined, trimbimUrl: undefined, displayText: 'noGeometry' };
+    const stabiContributors = {};
+
+    spyOn((service as any).contentService, 'getComponentContributors').and.returnValue(stabiContributors);
+    spyOn(service, 'getComponentFiles');
+
+    service.setStabiImageAndGeometry(element);
+
+    expect((service as any).contentService.getComponentContributors).toHaveBeenCalledTimes(1);
+    expect(service.getComponentFiles).toHaveBeenCalledTimes(0);
   });
 
   [
@@ -1254,8 +1267,20 @@ describe('ContentDataService', () => {
 
           productType: 'Valve',
           additionalFilters: [
-            { name: 'diameter', value: '20' },
-            { name: 'productSeries', value: ['R20', 'R60'] },
+            new AdditionalFilter(
+              'diameter',
+              'mockserviceProperty',
+              { contributorName: 'someContributor', path: 'somePath' },
+              FilterValueType.Standard,
+              '20'
+            ),
+            new AdditionalFilter(
+              'productSeries',
+              'mockserviceProperty',
+              { contributorName: 'someContributor', path: 'somePath' },
+              FilterValueType.Standard,
+              ['R20', 'R60']
+            ),
           ],
         },
         {
@@ -1266,8 +1291,20 @@ describe('ContentDataService', () => {
 
           productType: 'Valve',
           additionalFilters: [
-            { name: 'diameter', value: '20' },
-            { name: 'productSeries', value: ['R20', 'R60'] },
+            new AdditionalFilter(
+              'diameter',
+              'mockserviceProperty',
+              { contributorName: 'someContributor', path: 'somePath' },
+              FilterValueType.Standard,
+              '20'
+            ),
+            new AdditionalFilter(
+              'productSeries',
+              'mockserviceProperty',
+              { contributorName: 'someContributor', path: 'somePath' },
+              FilterValueType.Standard,
+              ['R20', 'R60']
+            ),
           ],
         },
         true,
@@ -1322,7 +1359,15 @@ describe('ContentDataService', () => {
           manufacturers: ['Belimo'],
 
           productType: 'Valve',
-          additionalFilters: [{ name: 'diameter', value: '20' }],
+          additionalFilters: [
+            new AdditionalFilter(
+              'diameter',
+              'mockserviceProperty',
+              { contributorName: 'someContributor', path: 'somePath' },
+              FilterValueType.Standard,
+              '20'
+            ),
+          ],
         },
         {
           componentGroup: 'componentGroup',
@@ -1331,7 +1376,15 @@ describe('ContentDataService', () => {
           manufacturers: ['Belimo'],
 
           productType: 'Valve',
-          additionalFilters: [{ name: 'diameter', value: '30' }],
+          additionalFilters: [
+            new AdditionalFilter(
+              'diameter',
+              'mockserviceProperty',
+              { contributorName: 'someContributor', path: 'somePath' },
+              FilterValueType.Standard,
+              '30'
+            ),
+          ],
         },
         false,
       ],
@@ -1406,7 +1459,15 @@ describe('ContentDataService', () => {
           manufacturers: ['Belimo'],
 
           productType: 'Valve',
-          additionalFilters: [{ name: 'diameter', value: '30' }],
+          additionalFilters: [
+            new AdditionalFilter(
+              'diameter',
+              'mockserviceProperty',
+              { contributorName: 'someContributor', path: 'somePath' },
+              FilterValueType.Standard,
+              '30'
+            ),
+          ],
         },
         {
           componentGroup: 'componentGroup',
@@ -1436,7 +1497,15 @@ describe('ContentDataService', () => {
           manufacturers: ['Belimo'],
 
           productType: 'Valve',
-          additionalFilters: [{ name: 'diameter', value: '30' }],
+          additionalFilters: [
+            new AdditionalFilter(
+              'diameter',
+              'mockserviceProperty',
+              { contributorName: 'someContributor', path: 'somePath' },
+              FilterValueType.Standard,
+              '30'
+            ),
+          ],
         },
         false,
       ],
@@ -1469,7 +1538,15 @@ describe('ContentDataService', () => {
           manufacturers: ['Belimo'],
 
           productType: 'Valve',
-          additionalFilters: [{ name: 'diameter2', value: '31' }],
+          additionalFilters: [
+            new AdditionalFilter(
+              'diameter',
+              'mockserviceProperty',
+              { contributorName: 'someContributor', path: 'somePath' },
+              FilterValueType.Standard,
+              '31'
+            ),
+          ],
         },
         {
           componentGroup: 'componentGroup',
@@ -1478,7 +1555,52 @@ describe('ContentDataService', () => {
           manufacturers: ['Belimo'],
 
           productType: 'Valve',
-          additionalFilters: [{ name: 'diameter', value: '30' }],
+          additionalFilters: [
+            new AdditionalFilter(
+              'diameter2',
+              'mockserviceProperty',
+              { contributorName: 'someContributor', path: 'somePath' },
+              FilterValueType.Standard,
+              '31'
+            ),
+          ],
+        },
+        false,
+      ],
+      [
+        {
+          componentGroup: 'componentGroup',
+
+          discipline: 'Piping',
+          manufacturers: ['Belimo'],
+
+          productType: 'Valve',
+          additionalFilters: [
+            new AdditionalFilter(
+              'diameter',
+              'mockserviceProperty',
+              { contributorName: 'someContributor', path: 'somePath' },
+              FilterValueType.Standard,
+              '31'
+            ),
+          ],
+        },
+        {
+          componentGroup: 'componentGroup',
+
+          discipline: 'Piping',
+          manufacturers: ['Belimo'],
+
+          productType: 'Valve',
+          additionalFilters: [
+            new AdditionalFilter(
+              'diameter',
+              'mockserviceProperty',
+              { contributorName: 'someContributor', path: 'somePath' },
+              FilterValueType.Standard,
+              '30'
+            ),
+          ],
         },
         false,
       ]
