@@ -3,8 +3,8 @@ import { Injectable } from '@angular/core';
 import { Resolve, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { Observable, merge } from 'rxjs';
 import { take, filter } from 'rxjs/operators';
-import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
-import { StateService } from '@hcworkspace/hcui-legacy-takeoff-data-access';
+import { PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
+import { StateService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 
 @Injectable({
   providedIn: 'root',
