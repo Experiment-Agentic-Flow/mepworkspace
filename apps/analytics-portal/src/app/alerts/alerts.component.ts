@@ -11,7 +11,6 @@ import { Observable, Subscription } from 'rxjs';
   styleUrls: ['./alerts.component.scss']
 })
 export class AlertsComponent implements OnInit, OnDestroy {
-
   @ViewChild('iframe') iframe: ElementRef;
   @HostBinding('class') class = 'modus-content-rows';
 
@@ -36,7 +35,6 @@ export class AlertsComponent implements OnInit, OnDestroy {
 
   public openNotification(item: AlertViewModel){
     this.selectedItem = item;
-
   }
 
 }

@@ -24,6 +24,7 @@
     </div>
   </div>
   <div role="content-container">
-    <app-alerts-report [alert]="selectedItem" *ngIf="selectedItem"></app-alerts-report>
+    <app-alerts-report [alert]="selectedItem" *ngIf="selectedItem"
+    (deleteEvent)="deleteAlert()"></app-alerts-report>
   </div>
 </div>
