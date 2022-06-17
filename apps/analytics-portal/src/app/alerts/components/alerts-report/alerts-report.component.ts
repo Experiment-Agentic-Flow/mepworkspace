@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Subscription } from 'rxjs';
 import { environment } from '../../../../environments/environment';
@@ -18,7 +18,7 @@ import { ConfirmDeleteComponent } from './confirm-delete/confirm-delete.componen
   templateUrl: './alerts-report.component.html',
   styleUrls: ['./alerts-report.component.scss']
 })
-export class AlertsReportComponent implements OnInit, OnDestroy {
+export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit {
   @Input() alert: AlertViewModel = null;
   @Output() deleteEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() editEvent: EventEmitter<any> = new EventEmitter<any>();
@@ -41,9 +41,6 @@ export class AlertsReportComponent implements OnInit, OnDestroy {
     }
     else if(this.alert.trigger === AlertTrigger.count){
       return 'count';
-    }
-    else{
-      return 'undefined';
     }
   }
 
@@ -70,6 +67,8 @@ export class AlertsReportComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+  }
+  ngAfterViewInit(): void{
     this.initReportsExternal();
   }
   ngOnDestroy(): void {
@@ -91,7 +90,6 @@ export class AlertsReportComponent implements OnInit, OnDestroy {
     const config = this.reportService.getIEmbedConfigurationBase(embedReport);
     const report = this.reportService.embedPowerBiReport(nativeElement, config);
     report.on('loaded', event => {
-      nativeElement.classList.add('loaded');
       this.setTokenExpirationListener(embedReport.embedToken, id, nativeElement);
     } );
   }
