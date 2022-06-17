@@ -128,8 +128,6 @@ export class LegendItemProcessor {
     };
 
     const styleByType = styleMap.find((styleItem) => styleItem.type === type);
-    // if (!styleByType) return result; // TODO: I don't think a unit test can cover this branch
-
     const style = styleByType.style;
 
     let fabricObject: fabric.Object;
@@ -268,8 +266,6 @@ export class LegendItemProcessor {
     const styleMap: { type: string; style: string }[] = [];
 
     styleVoteMap.forEach((voteMapItem) => {
-      // if (!voteMapItem.styles || voteMapItem.styles.length <= 0) return; // TODO: I don't think a unit test can cover this branch
-
       const sortedStyles = sortBy(voteMapItem.styles, (x) => x.votes);
       const votedStyle = sortedStyles[voteMapItem.styles.length - 1].style;
       styleMap.push({ type: voteMapItem.type, style: JSON.parse(votedStyle) });

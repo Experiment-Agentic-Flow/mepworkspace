@@ -166,15 +166,19 @@ describe('ContentService', () => {
   [
     {
       bendablePipesFeatureFlagValue: true,
-      expectResult: [
-        {
-          id: 'someId',
-          product: {
-            name: 'Flexible Bend',
-          },
-          contributors: [{ provider: 'stabi', data: { templateAttributes: { subcategory: 'BENDABLE' } } }],
+      expectResult: [],
+      returnValue: {
+        id: 'someId',
+        product: {
+          name: 'Flexible Bend',
         },
-      ],
+        contributors: [{ provider: 'stabi', data: { templateAttributes: { subcategory: 'BENDABLE' } } }],
+      },
+      fitting: 'elbow',
+    },
+    {
+      bendablePipesFeatureFlagValue: false,
+      expectResult: [],
       returnValue: {
         id: 'someId',
         product: {

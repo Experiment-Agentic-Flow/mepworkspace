@@ -5,15 +5,15 @@ import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { ContentDataService } from '@hcworkspace/hcui-legacy-content-data';
+import { ContentDataService } from '@hcworkspace/hcui/legacy/content-data';
 import { CanvasCommandRequest } from '@hcworkspace/data-models/estimate-models';
 import {
   initialTakeoffState,
   StateService,
   TakeoffFacade,
   takeoffReducer,
-} from '@hcworkspace/hcui-legacy-takeoff-data-access';
-import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
+} from '@hcworkspace/hcui/legacy/takeoff/data-access';
+import { PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import {
   CanvasComponent,
