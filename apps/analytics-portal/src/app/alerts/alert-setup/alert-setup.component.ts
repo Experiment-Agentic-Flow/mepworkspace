@@ -53,6 +53,12 @@ export class AlertSetupComponent implements OnInit {
 
   proceedToNextStep(nextstep: number) {
     console.log(this.stepForm);
+    if(nextstep === 4){
+      this.stepForm.disable();
+    }
+    else{
+      this.stepForm.enable();
+    }
     this.step = nextstep;
   }
 
