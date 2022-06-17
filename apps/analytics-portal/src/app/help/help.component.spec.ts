@@ -248,22 +248,22 @@ describe('HelpComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should open the dataSharing Modal on openModalDataSharing', fakeAsync(() => {
-    const mockModalRef = new BsModalRef();
-    mockModalRef.content = {
-      acceptedResponse: new EventEmitter(),
-      rejectedResponse: new EventEmitter(),
-      acceptSubmitted: new EventEmitter(),
-      rejectSubmitted: new EventEmitter(),
-      errorResponse: new EventEmitter(),
-      closeEvent: new EventEmitter()
-    };
+  // it('should open the dataSharing Modal on openModalDataSharing', fakeAsync(() => {
+  //   const mockModalRef = new BsModalRef();
+  //   mockModalRef.content = {
+  //     acceptedResponse: new EventEmitter(),
+  //     rejectedResponse: new EventEmitter(),
+  //     acceptSubmitted: new EventEmitter(),
+  //     rejectSubmitted: new EventEmitter(),
+  //     errorResponse: new EventEmitter(),
+  //     closeEvent: new EventEmitter()
+  //   };
 
-    const showModalSpy = spyOn(component.modalService, 'show').and.returnValue(mockModalRef);
+  //   const showModalSpy = spyOn(component.modalService, 'show').and.returnValue(mockModalRef);
 
-    component.openModalDataSharing();
-    tick();
+  //   component.openModalDataSharing();
+  //   tick();
 
-    expect(showModalSpy).toHaveBeenCalled();
-  }));
+  //   expect(showModalSpy).toHaveBeenCalled();
+  // }));
 });

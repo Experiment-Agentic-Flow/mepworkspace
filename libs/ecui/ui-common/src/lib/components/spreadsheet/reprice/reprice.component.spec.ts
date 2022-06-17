@@ -62,16 +62,11 @@ describe('RepriceComponent', () => {
 
   it('should work reprice', () => {
     component.setReprice = undefined;
-    component.setSelectedFields = undefined;
     expect(component.displayCategories).toEqual([]);
 
     component.setReprice = new DisplayCategory('categoryName', 'iconName');
     expect(component.displayCategories).toBeDefined();
     expect(component.rightIcon).toBe('');
-
-    component.setSelectedFields = ['code', 'description'];
-    expect(component.selectedFields).toBeDefined();
-    expect(component.fieldNames).toBeDefined();
 
     const spyEmit = spyOn(component.close, 'emit');
     component.onClose();

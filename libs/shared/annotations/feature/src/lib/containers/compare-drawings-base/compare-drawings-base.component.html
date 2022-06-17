@@ -9,21 +9,27 @@
 >
 </mep-compare-drawings-toolbar>
 
-<mep-alignment-success-toast 
-  *ngIf="showAlignmentSuccessToast"
-  [drawingCompareMode]="drawingCompareMode">
-</mep-alignment-success-toast>
+<mep-snackbar *ngIf="snackbarService.autoAlignSuccessConfig"
+  [config]="snackbarService.autoAlignSuccessConfig"
+></mep-snackbar>
 
-<mep-manual-align-toast 
-  *ngIf="isInManualAlignMode"
-  [manualAlignStep]="manualAlignStep"
-  [isNextBtnEnabledStep1]="isNextBtnEnabledStep1"
-  [isNextBtnEnabledStep2]="isNextBtnEnabledStep2"
-  (manualAlignToastCancelled)="onDeactivateManualAlignMode()"
-  (activateStep2)="onActivateStep2ManualAlignMode()"
-  (manualAlignmentComplete)="onManualAlignmentComplete()"
-  >
-</mep-manual-align-toast>
+<mep-snackbar *ngIf="snackbarService.manualAlignSuccessConfig"
+  [config]="snackbarService.manualAlignSuccessConfig"
+></mep-snackbar>
+
+<mep-snackbar *ngIf="snackbarService.manualAlignStepOneConfig"
+  (snackbarOk)="onActivateStep2ManualAlignMode()"
+  (snackbarCancel)="onDeactivateManualAlignMode()"
+  [isOkBtnDisabled]="isNextBtnDisabled"
+  [config]="snackbarService.manualAlignStepOneConfig"
+></mep-snackbar>
+
+<mep-snackbar *ngIf="snackbarService.manualAlignStepTwoConfig"
+  (snackbarOk)="onManualAlignmentComplete()"
+  (snackbarCancel)="onDeactivateManualAlignMode()"
+  [isOkBtnDisabled]="isNextBtnDisabled"
+  [config]="snackbarService.manualAlignStepTwoConfig"
+></mep-snackbar>
 
 <div id="takeoffMasterContainer" 
   [ngClass]="{

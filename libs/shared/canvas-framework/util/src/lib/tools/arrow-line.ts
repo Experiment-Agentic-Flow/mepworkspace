@@ -1,11 +1,10 @@
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { IEvent } from 'fabric/fabric-impl';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
-import CallbackHandler from '../core/callback-handler';
+import { CancelRunCallBackData } from '../core/callback-handler';
 import Connection, { ObjectConnection } from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
@@ -109,7 +108,7 @@ export default class ArrowLineTool extends AnnotationTool {
     }
   }
 
-  cancelRun(args: { isExternal?: boolean }): void {
+  cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
     this.objectsToSave.forEach((objectToSave) => {
       this.canvas.remove(objectToSave);
     });
@@ -117,11 +116,9 @@ export default class ArrowLineTool extends AnnotationTool {
     this.resetToolState();
     this.canvas.requestRenderAll();
 
-    CallbackHandler.invoke({
-      name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
-      type: 'notify',
-      data: { isExternal: args.isExternal },
-    });
+    return {
+      isExternal: args.isExternal,
+    };
   }
 
   protected resetToolState(): void {

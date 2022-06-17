@@ -9,14 +9,13 @@ import { HttpErrorResponse } from '@angular/common/http';
 import * as util from '@hcworkspace/teklamep/elementselector/util';
 import * as fromESShellAction from '../+state/elementselector-shell.actions';
 import * as fromESShellReducer from '../+state/elementselector-shell.reducer';
-import { FilterItem } from '@hcworkspace/teklamep/shared/content-service';
-import { Discipline, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { FilterItem, Property } from '@hcworkspace/teklamep/shared/content-service';
+import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { TranslocoService } from '@ngneat/transloco';
 import { AptrinsicService } from '@hcworkspace/teklamep/elementselector/gainsight';
-import { take } from 'rxjs/operators';
+import { first, take } from 'rxjs/operators';
 import { sortObjectsArrayByProperties } from '@hcworkspace/teklamep/shared/utils/helpers';
 import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
-import { ductCategories, getShapes, pipeCategories } from '@hcworkspace/teklamep/elementselector/util';
 
 @Component({
   selector: 'hcworkspace-element-selector-filters',
@@ -50,55 +49,50 @@ export class FiltersComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    const receivedDiscipline =
-      util.disciplines.find((e) => e.id.toLocaleLowerCase() === UserConfig.Discipline) ?? util.disciplines[0];
+    this.filtersStore
+      .pipe(select(fromESShellReducer.getAvailableDisciplines))
+      .pipe(first((data) => data.disciplines && !!data.disciplines.length))
+      .subscribe((data) => {
+        this.disciplines = data.disciplines;
+        this.currentDiscipline = this.disciplines[0];
+      });
 
-    this.disciplines = UserConfig.IsDisciplineGiven ? [receivedDiscipline] : util.disciplines;
-
-    this.filtersStore.dispatch(fromESShellAction.changeDiscipline({ newDiscipline: receivedDiscipline.id }));
+    this.filtersStore.pipe(select(fromESShellReducer.getAvailableShapes)).subscribe((data) => {
+      if (data.shapes && !!data.shapes.length && !data.shapes.every((shape) => this.shapes.includes(shape))) {
+        this.shapes = data.shapes;
+        this.currentShape = data.shapes[0];
+      }
+    });
 
     this.filtersStore.pipe(select(fromESShellReducer.getFittings)).subscribe((data) => {
-      if (data.fittingsList && data.fittingsList.length > 0) {
-        this.populateAndTranslateCategories(data.fittingsList, data.fitting);
+      if (data.fittingsMap && data.fittingsMap.size > 0) {
+        this.populateAndTranslateFittingsCategories(data.fittingsMap, data.fitting);
       }
     });
 
     this.filtersStore.pipe(select(fromESShellReducer.getFiltersDisabledStatus)).subscribe((data) => {
       this.disabledFilters = data.areFiltersDisabled;
     });
-
-    this.filtersStore.pipe(select(fromESShellReducer.getDiscipline)).subscribe((data) => {
-      if (data.discipline) {
-        this.currentDiscipline = this.disciplines.find((e) => e.id === data.discipline);
-      }
-    });
-
-    this.filtersStore.pipe(select(fromESShellReducer.getShape)).subscribe((data) => {
-      if (data.shape) {
-        this.currentShape = data.shape;
-      }
-    });
   }
 
   /**
    * Populates and translates categories
    */
-  private populateAndTranslateCategories(fittingsList: string[], fitting: string) {
-    if (fittingsList && fittingsList.length > 0) {
+  private populateAndTranslateFittingsCategories(fittingsMap: Map<string, Property[]>, fitting: string) {
+    if (fittingsMap && fittingsMap.size > 0) {
+      const fittingsList = [...fittingsMap.keys()];
       this.translocoService
         .selectTranslate(fittingsList)
         .pipe(take(1))
         .subscribe((translatedValues) => {
-          this.categories = translatedValues.map((translatedValue: string, index: number) => ({ id: fittingsList[index], name: translatedValue }));
+          this.categories = translatedValues.map((translatedValue: string, index: number) => ({
+            id: fittingsList[index],
+            name: translatedValue,
+          }));
           this.categories = sortObjectsArrayByProperties(this.categories, nameof<FilterItem>('name'));
           if (this.categories && fitting) {
-            this.currentFitting =
-              this.categories.find((f) => f.id === fitting) || this.categories[0];
-
-            if (pipeCategories.has(fitting) || ductCategories.has(fitting)) {
-              this.isFitting = false;
-            }
-            this.shapes = [...util.getShapes(this.currentDiscipline?.name, fitting)];
+            this.currentFitting = this.categories.find((f) => f.id === fitting) || this.categories[0];
+            this.isFitting = UserConfig.OpenMode === OpenMode.ForFittings;
           }
         });
     }
@@ -114,27 +108,12 @@ export class FiltersComponent implements OnInit {
 
     if (!this.currentDiscipline || (this.currentDiscipline && this.currentDiscipline.name !== event.itemData.name)) {
       this.currentDiscipline = event.itemData;
-      this.shapes = getShapes(this.currentDiscipline.name, this.currentFitting.name);
-      if (this.currentDiscipline.name === Discipline.Piping) {
-        this.currentShape = this.shapes[0];
-        this.filtersStore.dispatch(
-          fromESShellAction.changeShape({
-            newShape: this.currentShape,
-          })
-        );
-      }
       this.filtersStore.dispatch(
         fromESShellAction.changeDiscipline({
           newDiscipline: event.itemData.id,
         })
       );
     }
-    this.filtersStore.dispatch(
-      fromESShellAction.initializeFilters({
-        editComponent: null,
-        commonProperties: null,
-      })
-    );
   }
 
   /**
@@ -153,12 +132,6 @@ export class FiltersComponent implements OnInit {
         })
       );
     }
-    this.filtersStore.dispatch(
-      fromESShellAction.initializeFilters({
-        editComponent: null,
-        commonProperties: null
-      })
-    );
   }
 
   /**

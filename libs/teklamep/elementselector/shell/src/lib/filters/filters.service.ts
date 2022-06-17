@@ -6,27 +6,63 @@ import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 
 import * as util from '@hcworkspace/teklamep/elementselector/util';
-import { FilterItem } from '@hcworkspace/teklamep/shared/content-service';
+import { ContentService, FilterItem, Property, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
 import { OpenMode, Discipline, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
-import { RoundShape, ductCategories, pipeCategories } from '@hcworkspace/teklamep/elementselector/util';
+import {
+  RoundShape,
+  ductCategories,
+  pipeCategories,
+  RectangularShape,
+  shapesFittings,
+} from '@hcworkspace/teklamep/elementselector/util';
+import { map } from 'rxjs/internal/operators/map';
 
 @Injectable({
   providedIn: 'root',
 })
 export class FiltersService {
-  constructor() {}
+  constructor(private readonly contentService: ContentService) {}
 
   loadCategories(discipline: string, currentShape: FilterItem): Observable<any> {
-    let categoriesList = null;
+    let categoriesMap: Map<string, Property[]>;
+
     if (UserConfig.OpenMode === OpenMode.ForFlowpaths) {
-      const categoriesMap =
+      categoriesMap =
         discipline === Discipline.Piping || currentShape.name === RoundShape ? pipeCategories : ductCategories;
-      categoriesList = Array.from(categoriesMap.keys());
     } else {
-      categoriesList = util.shapesFittingsKeys.get(currentShape.id);
+      categoriesMap = util.shapesFittings.get(currentShape.id);
     }
 
-    const defaultFitting = categoriesList[0];
-    return of({ categoriesList, defaultFitting });
+    const defaultFitting = categoriesMap.keys().next().value;
+    return of({ categoriesMap, defaultFitting });
+  }
+
+  getAvailableShapes(discipline: string): Observable<FilterItem[]> {
+    let shapesList = [];
+    if (discipline === Discipline.Piping) {
+      shapesList = [RoundShape];
+    } else {
+      shapesList =
+        UserConfig.OpenMode === OpenMode.ForFlowpaths ? [RoundShape, RectangularShape] : [...shapesFittings.keys()];
+    }
+    return of(
+      shapesList.map((value) => {
+        return {
+          id: value,
+          name: value,
+        };
+      })
+    );
+  }
+
+  getAvailableDisciplines(): Observable<FilterItem[]> {
+    return this.contentService.getProductClassifications(PropertyConstants.TradeDisciplines).pipe(
+      map((result) =>
+        result?.classifications.items.map((value: any) => ({
+          id: value,
+          name: value,
+        }))
+      )
+    );
   }
 }

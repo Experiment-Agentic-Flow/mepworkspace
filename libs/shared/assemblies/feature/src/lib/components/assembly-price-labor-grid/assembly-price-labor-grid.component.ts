@@ -1,19 +1,31 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, ParamMap } from '@angular/router';
 import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { createScrollOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-
+import { AssemblyPriceLaborGridColumnDefinition } from './configuration/assembly-price-labor-grid-column-definition';
 import { AssemblyPriceLaborGridConfig } from './configuration/assembly-price-labor-grid-config';
+
 
 @Component({
   selector: 'mep-assembly-price-labor-grid',
   templateUrl: './assembly-price-labor-grid.component.html',
   styleUrls: ['./assembly-price-labor-grid.component.scss'],
+  providers: [AssemblyPriceLaborGridConfig, AssemblyPriceLaborGridColumnDefinition],
 })
-export class AssemblyPriceLaborGridComponent {
-  gridOptions: MEPGridOptions;
+export class AssemblyPriceLaborGridComponent implements OnInit {
 
-  constructor(private gridConfig: AssemblyPriceLaborGridConfig, private service: AssembliesService) {
+  gridOptions: MEPGridOptions;
+  selectedAssemblyId: string;
+
+  constructor(private gridConfig: AssemblyPriceLaborGridConfig, private service: AssembliesService, private route: ActivatedRoute) {
+  }
+
+  ngOnInit(): void {
+    this.route.paramMap.subscribe((params: ParamMap) => {
+      this.selectedAssemblyId = params.get('assemblyId');
+    });
+
     this.setupGridOptions();
   }
 
@@ -30,7 +42,7 @@ export class AssemblyPriceLaborGridComponent {
       rowRenderingMode: 'virtual',
     });
 
-    this.gridOptions.dataSource = this.calculatePriceAndLabor(this.service.getAssemblyItems());
+    this.gridOptions.dataSource = this.selectedAssemblyId ? this.calculatePriceAndLabor(this.service.getAssemblyItems()) : [];
   }
 
   // there does not appear to be a reason to save the total price/labor for each item at this point

@@ -23,5 +23,6 @@
   },
   "permanentlyDeleteItem": "Confirm you want to delete this assembly",
   "yesDelete": "Delete",
-  "cancelButton": "Cancel"
+  "cancelButton": "Cancel",
+  "noDataText": "There are no items to display."
 }

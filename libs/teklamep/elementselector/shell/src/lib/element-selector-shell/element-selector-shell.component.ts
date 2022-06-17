@@ -44,14 +44,12 @@ export class ElementSelectorShellComponent implements OnInit {
   constructor(
     private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly handlerService: ErrorHandlerService,
-    private readonly storeError: Store<fromESState.ErrorState>,
+    private readonly storeError: Store<fromSharedState.ErrorState>,
     private readonly storeFilters: Store<fromESState.FiltersState>,
-    private readonly storeTrimbleId: Store<fromESState.TrimbleIdState>,
     private readonly storeSelProps: Store<fromESState.SelectablePropertiesState>,
     private readonly userInfoStore: Store<fromSharedState.UserInfoState>,
     private readonly storeSelectedItem: Store<fromESState.SelectedItemState>,
     private readonly storeEditComponent: Store<fromESState.EditComponentState>,
-    private readonly storeCommonProperties: Store<fromESState.CommonPropertiesState>,
     private readonly aptrinsicService: AptrinsicService,
     private readonly identifyService: IdentifyService
   ) {}
@@ -70,8 +68,7 @@ export class ElementSelectorShellComponent implements OnInit {
     this.setNumberOfPropertyColumns();
     this.setError();
     this.setSelectedItem();
-    this.loadEditComponent();
-    this.loadCommonProperties();
+    this.initialize();
 
     this.userInfoStore.dispatch(fromSharedState.getUserInfo());
   }
@@ -79,24 +76,15 @@ export class ElementSelectorShellComponent implements OnInit {
   /**
    * Loads edit component
    */
-  private loadEditComponent() {
+  private initialize() {
     if (UserConfig.TrimbleIdForEdit) {
       this.storeEditComponent.dispatch(
         fromESShellAction.loadToBeEditedComponent({
           id: UserConfig.TrimbleIdForEdit,
         })
       );
-    } else {
-      this.storeFilters.dispatch(fromESShellAction.initializeFilters({ editComponent: null, commonProperties: null }));
-    }
-  }
-
-  /**
-   * Loads common properties
-   */
-  private loadCommonProperties() {
-    if (UserConfig.CommonProperties && Object.keys(UserConfig.CommonProperties).length) {
-      this.storeCommonProperties.dispatch(
+    } else if (UserConfig.CommonProperties && Object.keys(UserConfig.CommonProperties).length) {
+      this.storeEditComponent.dispatch(
         fromESShellAction.loadCommonProperties({ commonProperties: UserConfig.CommonProperties })
       );
     } else {
@@ -123,20 +111,20 @@ export class ElementSelectorShellComponent implements OnInit {
     this.storeSelectedItem
       .pipe(select(fromESState.getSelectedProductline))
       .subscribe((data) => (this.selectedProductLineName = data));
-    this.storeSelectedItem
-      .pipe(select(fromESState.getSelectedProperties))
-      .subscribe((data) => (this.selectedProperties = data));
+    this.storeSelectedItem.pipe(select(fromESState.getSelectedProperties)).subscribe((data) => {
+      this.selectedProperties = data;
+    });
   }
 
   /**
    * Sets trimble id
    */
   private setTrimbleId() {
-    this.storeTrimbleId.pipe(select(fromESState.getTrimbleId)).subscribe((data) => {
+    this.storeSelectedItem.pipe(select(fromESState.getTrimbleId)).subscribe((data) => {
       this.foundTrimbleId = data;
       this.enablePrimaryButton = !!this.foundTrimbleId;
       this.parsedValue = JSON.stringify({
-        // eslint-disable-next-line 
+        // eslint-disable-next-line
         trimble_id: this.foundTrimbleId,
       });
     });
@@ -155,7 +143,7 @@ export class ElementSelectorShellComponent implements OnInit {
    * Sets error
    */
   private setError() {
-    this.storeError.pipe(select(fromESState.getError)).subscribe((error) => {
+    this.storeError.pipe(select(fromSharedState.getError)).subscribe((error) => {
       if (!error) {
         return;
       }
@@ -185,7 +173,7 @@ export class ElementSelectorShellComponent implements OnInit {
       }
     });
 
-    this.storeError.pipe(select(fromESState.getWarning)).subscribe((warning) => {
+    this.storeError.pipe(select(fromSharedState.getWarning)).subscribe((warning) => {
       // if a warning occurs, the selector will emit the warning, which will be handled by error handling service
       if (!!warning) {
         this.handlerService.toggleWarning(warning);
@@ -198,7 +186,7 @@ export class ElementSelectorShellComponent implements OnInit {
    * Disable the UI interaction for the user (when an error occurs)
    */
   private disableUiInteraction() {
-    this.storeTrimbleId.dispatch(fromESShellAction.foundTrimbleId({ trimbleId: null }));
+    this.storeSelectedItem.dispatch(fromESShellAction.foundTrimbleId({ trimbleId: null }));
     this.storeFilters.dispatch(fromESShellAction.changeFiltersDisabledStatus({ newValue: true }));
     this.productsStore.dispatch(
       fromESShellAction.showTreeViewLoadingScreen({ showTreeViewLoading: true, manufacturers: [], noContent: false })

@@ -1,8 +1,8 @@
 <div id="order-items-container" *transloco="let t; read: translationBaseSelector">
   <h3 id="order-items-title">{{ t('title') }}</h3>
 
-  <div id="order-items-grid" fxFlexFill>
-    <mep-grid #orderItemGrid id="orderItemsGrid" [gridOptions]="gridOptions"></mep-grid>
+  <div id="order-items-grid" class="mep-grid mep-grid-compact" fxFlexFill>
+    <mep-grid #orderItemGrid id="order-items-grid" [gridOptions]="gridOptions"></mep-grid>
   </div>
 
   <div id="order-items-totals">

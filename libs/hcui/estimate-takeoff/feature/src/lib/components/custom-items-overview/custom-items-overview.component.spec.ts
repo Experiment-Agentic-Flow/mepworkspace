@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
 import { CustomItemGridComponent } from '../../components/custom-item-grid/custom-item-grid.component';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ManageExtendedWbsComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TakeoffAddItemComponent } from '../../components/takeoff-add-item/takeoff-add-item.component';
@@ -74,20 +74,20 @@ describe('CustomItemsOverviewComponent', () => {
     describe('Panel configuration', () => {
       let fixture: ComponentFixture<CustomItemsOverviewComponent>;
 
-        beforeEach(() => {
-          fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-          fixture.componentInstance.isTakeoffCreateCustomItemSliderOpened = true;
-          fixture.detectChanges();
-        });
+      beforeEach(() => {
+        fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+        fixture.componentInstance.isTakeoffCreateCustomItemSliderOpened = true;
+        fixture.detectChanges();
+      });
 
-        it('should set panel height and top position for create custom item slider so that it is displayed under the top navigation bar', () => {
-          const createCustomItemSlider = fixture.debugElement
-            .query(By.directive(TakeoffCreateCustomItemComponent))
-            .injector.get(TakeoffCreateCustomItemComponent);
+      it('should set panel height and top position for create custom item slider so that it is displayed under the top navigation bar', () => {
+        const createCustomItemSlider = fixture.debugElement
+          .query(By.directive(TakeoffCreateCustomItemComponent))
+          .injector.get(TakeoffCreateCustomItemComponent);
 
-          expect(createCustomItemSlider.panelHeight).toEqual('calc(100% - 86px)');
-          expect(createCustomItemSlider.panelTopPosition).toEqual('39px');
-        });
+        expect(createCustomItemSlider.panelHeight).toEqual('calc(100% - 86px)');
+        expect(createCustomItemSlider.panelTopPosition).toEqual('39px');
+      });
     });
 
     describe('onCreateCustomItem', () => {
@@ -276,7 +276,6 @@ describe('CustomItemsOverviewComponent', () => {
       let fixture: ComponentFixture<CustomItemsOverviewComponent>;
 
       beforeEach(() => {
-
         fixture = TestBed.createComponent(CustomItemsOverviewComponent);
         fixture.componentInstance.isTakeoffItemSliderOpened = true;
         fixture.detectChanges();
@@ -573,10 +572,9 @@ describe('CustomItemsOverviewComponent', () => {
 
   describe('Setup Datasource', () => {
     let fixture: ComponentFixture<CustomItemsOverviewComponent>;
-    let getDataSourceConfigurationSpy: jasmine.Spy<(
-      dataSource: DataSource,
-      requestOptions: RequestOptions
-    ) => DataSource>;
+    let getDataSourceConfigurationSpy: jasmine.Spy<
+      (dataSource: DataSource, requestOptions: RequestOptions) => DataSource
+    >;
     const dataSource = <any>{ reload: () => {} };
     let selectedEstimateIdSubject: BehaviorSubject<string>;
     let accessTokenSubject: BehaviorSubject<string>;

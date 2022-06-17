@@ -5,7 +5,7 @@ import { TermsService } from '../services/terms.service';
 import { map, switchMap, catchError, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { Router } from '@angular/router';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 @Injectable()
 export class TermsOfServiceEffects {

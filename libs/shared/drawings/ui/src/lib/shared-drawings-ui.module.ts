@@ -5,7 +5,7 @@ import { ThumbnailCellTemplateComponent } from './components/templates/thumbnail
 import { HasAnnotationsCellTemplateComponent } from './components/templates/has-annotations-cell-template/has-annotations-cell-template.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { ScalesWithoutDropdownCellTemplateComponent } from './components/templates/scales-without-dropdown-cell-template/scales-without-dropdown-cell-template.component';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 
@@ -13,20 +13,20 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
   imports: [
     CommonModule,
     DxTemplateModule,
-    SharedUiModule,
+    SharedLegacyUiModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    AngularSvgIconModule
+    AngularSvgIconModule,
   ],
   declarations: [
     ThumbnailCellTemplateComponent,
     HasAnnotationsCellTemplateComponent,
-    ScalesWithoutDropdownCellTemplateComponent
+    ScalesWithoutDropdownCellTemplateComponent,
   ],
   exports: [
     ThumbnailCellTemplateComponent,
     HasAnnotationsCellTemplateComponent,
-    ScalesWithoutDropdownCellTemplateComponent
-  ]
+    ScalesWithoutDropdownCellTemplateComponent,
+  ],
 })
-export class SharedDrawingsUiModule { }
+export class SharedDrawingsUiModule {}

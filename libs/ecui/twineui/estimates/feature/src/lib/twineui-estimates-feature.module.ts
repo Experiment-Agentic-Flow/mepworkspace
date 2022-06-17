@@ -46,6 +46,7 @@ import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components
 import { ItemExplorerComponent } from './components/item-explorer/item-explorer.component';
 import { RepriceComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/reprice.component';
 import { AlternateComponent } from './components/estimate/alternate/alternate.component';
+import { ChangeTableComponent } from './components/estimate/alternate/change-table.component';
 
 const authGuards: any[] = [MepAuthGuard, LicenseGuard, CustomerGuard, TwineFeatureGuard];
 
@@ -69,8 +70,8 @@ export const estimatingRoutes: Route[] = [
     }
 ];
 
-class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
-  handle(key: string, config: TranslocoConfig) {
+export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
+  handle(key: string) {
     // if (environment.env === 'dev') {
     //     const startsWith = ["commands.tooltips.", "fieldDisplayNames.estimateItem.costItem_", "fieldDisplayNames.costType."];
     //     const okIfFails = startsWith.any(sw => key.startsWith(sw));
@@ -116,7 +117,8 @@ class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     //AutoCompareComponent,
     ItemExplorerComponent,
     RepriceComponent,
-    AlternateComponent
+    AlternateComponent,
+    ChangeTableComponent
   ],
   // Commented out to fix errors of ng b twineui -c prod
   // TwineuiProjectsFeatureModule references estimatingRoutes directly, hence the latter doesn't need export

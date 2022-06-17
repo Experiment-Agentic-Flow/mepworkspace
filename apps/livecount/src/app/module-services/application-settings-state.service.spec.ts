@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { LuckinsSetupService } from '@hcworkspace/luckinsmodule';
 import { ApplicationSettingsApiService } from './application-settings-state.service';
 import { EMPTY, of } from 'rxjs';
 import { cold } from 'jasmine-marbles';
@@ -14,10 +13,9 @@ describe('ApplicationSettingsApiService', () => {
     isCHLicenseFlag$: of(),
   };
   const applicationSettingsFacade = <any>{
-    companyIndustry$: of()
+    companyIndustry$: of(),
   };
-  const lauckinsSetupService = <any>{
-  };
+  const lauckinsSetupService = <any>{};
   const customerFacadeStub = <any>{
     sku$: EMPTY,
     selectedCustomer$: EMPTY,
@@ -25,17 +23,18 @@ describe('ApplicationSettingsApiService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [ApplicationSettingsApiService,
+      providers: [
+        ApplicationSettingsApiService,
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacade },
-        { provide: LuckinsSetupService, useFactory: () => lauckinsSetupService },
-        { provide: CustomerFacade, useFactory: () => customerFacadeStub }],
+        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
+      ],
     });
   });
 
- it('should call createLuckinsCustomer and createContractManagementDb', () => {
+  it('should call createLuckinsCustomer and createContractManagementDb', () => {
     const subject: ApplicationSettingsApiService = TestBed.inject(ApplicationSettingsApiService);
-    subject.createLuckinsCustomer('customer-name','UK');
+    subject.createLuckinsCustomer('customer-name', 'UK');
 
     expect(subject).toBeTruthy();
   });
@@ -64,7 +63,7 @@ describe('ApplicationSettingsApiService', () => {
 
     const emits = [];
     const subject = TestBed.inject(ApplicationSettingsApiService);
-    subject.isEUContent$.subscribe(e => emits.push(e));
+    subject.isEUContent$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toBeTruthy();
   });

@@ -8,18 +8,23 @@ import {
   ManualAlignStep,
   OriginalImageConfig,
   RevisedImageConfig,
-  SCALE_TO_BE_CALIBRATED_ID
+  SCALE_TO_BE_CALIBRATED_ID,
 } from '@hcworkspace/shared/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils
+  ObjectUtils,
 } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/autocount/model';
-import { CanvasCommand, CANVAS_CALLBACK_NAME, COMMAND, ISO_METRIC_SCALE_ID } from '@hcworkspace/shared/canvas-framework/model';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
-import { ToastService } from '@hcworkspace/utils-common';
+import {
+  CanvasCommand,
+  CANVAS_CALLBACK_NAME,
+  COMMAND,
+  ISO_METRIC_SCALE_ID,
+} from '@hcworkspace/shared/canvas-framework/model';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -77,15 +82,17 @@ import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 
-
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
   let annotationMergeProcessor: AnnotationMergeProcessor;
-  let annotationSplitProcessor: AnnotationSplitProcessor;
+  let annotationObjectInfo: AnnotationObjectInfo;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
-  let connection: Connection;
+  let annotationSplitProcessor: AnnotationSplitProcessor;
+  let annotationToolsHandler: AnnotationToolsHandler;
   let canvasManager: CanvasManager;
+  let confirmationDialog: ConfirmationDialog;
+  let connection: Connection;
   let cursorEventsHandler: CursorEventsHandler;
   let cursorEventsProcessor: CursorEventsProcessor;
   let dataSerializer: DataSerializer;
@@ -95,12 +102,10 @@ describe('CanvasManager', () => {
   let keyboardEventsHandler: KeyboardEventsHandler;
   let objectEventsHandler: ObjectEventsHandler;
   let panZoomEventsHandler: PanZoomEventsHandler;
-  let utilities: Utilities;
-  let workspaceUtil: WorkspaceUtil;
-  let annotationObjectInfo: AnnotationObjectInfo;
   let toastService: ToastService;
   let translocoService: TranslocoService;
-  let confirmationDialog: ConfirmationDialog;
+  let utilities: Utilities;
+  let workspaceUtil: WorkspaceUtil;
 
   let spyResults;
   let spies;
@@ -118,6 +123,9 @@ describe('CanvasManager', () => {
 
     annotationSplitProcessor = MockService(AnnotationSplitProcessor);
     spyOnAllFunctions(annotationSplitProcessor);
+
+    annotationToolsHandler = MockService(AnnotationToolsHandler);
+    spyOnAllFunctions(annotationToolsHandler);
 
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
@@ -191,7 +199,6 @@ describe('CanvasManager', () => {
       activeToolSpy.and.returnValue(tool);
     });
 
-    spyOn(AnnotationToolsHandler.prototype, 'bindTools');
     spyOn(CalibrateScaleTool, 'bindToolCalibrateScale');
 
     CallbackHandler.invoke = () => {};
@@ -203,7 +210,6 @@ describe('CanvasManager', () => {
     spyOn(CircleTool, 'bindToolCircle');
     spyOn(PaintBrushTool, 'bindToolBrush');
     spyOn(PolygonTool, 'bindTool');
-    spyOn(RectangleTool, 'bindToolRectangle');
     spyOn(SearchResultsTool, 'bindToolSearchResult');
     spyOn(StickyNoteTool, 'bindToolStickyNote');
 
@@ -251,25 +257,26 @@ describe('CanvasManager', () => {
     canvasManager = TestBed.configureTestingModule({
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
+        { provide: AnnotationToolsHandler, useValue: annotationToolsHandler },
         { provide: AnnotationDeleteProcessor, useValue: annotationDeleteProcessor },
+        { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
+        { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
+        { provide: ConfirmationDialog, useValue: confirmationDialog },
         { provide: Connection, useValue: connection },
         { provide: CursorEventsHandler, useValue: cursorEventsHandler },
         { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
         { provide: DataSerializer, useValue: dataSerializer },
         { provide: Decoration, useValue: decoration },
+        { provide: DrawingCompareProcessor, useValue: drawingCompareProcessor },
         { provide: FabricExtensionsService, useValue: fabricExtensionsService },
         { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
         { provide: ObjectEventsHandler, useValue: objectEventsHandler },
         { provide: PanZoomEventsHandler, useValue: panZoomEventsHandler },
-        { provide: Utilities, useValue: utilities },
-        { provide: WorkspaceUtil, useValue: workspaceUtil },
-        { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
-        { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
-        { provide: DrawingCompareProcessor, useValue: drawingCompareProcessor },
         { provide: ToastService, useValue: toastService },
         { provide: TranslocoService, useValue: translocoService },
-        { provide: ConfirmationDialog, useValue: confirmationDialog },
+        { provide: Utilities, useValue: utilities },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
     }).inject(CanvasManager);
   });
@@ -307,27 +314,28 @@ describe('CanvasManager', () => {
     it('should initialize ActiveTool.setToolCallback', () => {
       ActiveTool.setToolCallback = undefined;
       canvasManager = new CanvasManager(
+        fabricExtensionsService,
         activeCanvasService,
         annotationDeleteProcessor,
         annotationMergeProcessor,
-        annotationSplitProcessor,
         annotationObjectInfo,
         annotationQuantityProcessor,
+        annotationSplitProcessor,
+        annotationToolsHandler,
+        confirmationDialog,
         connection,
         cursorEventsHandler,
         cursorEventsProcessor,
         dataSerializer,
         decoration,
         drawingCompareProcessor,
-        fabricExtensionsService,
         keyboardEventsHandler,
         objectEventsHandler,
         panZoomEventsHandler,
-        utilities,
-        workspaceUtil,
         toastService,
-        confirmationDialog,
-        translocoService
+        translocoService,
+        utilities,
+        workspaceUtil
       );
 
       expect(ActiveTool.setToolCallback).toBeDefined();
@@ -347,7 +355,7 @@ describe('CanvasManager', () => {
     it('should bind tools', () => {
       canvasManager.init(initOptions);
 
-      expect(AnnotationToolsHandler.prototype.bindTools).toHaveBeenCalledWith(ActiveCanvas.foregroundCanvas, [
+      expect(annotationToolsHandler.bindTools).toHaveBeenCalledWith(ActiveCanvas.foregroundCanvas, [
         jasmine.any(DimensionLineTool),
         jasmine.any(HighlighterLineTool),
         jasmine.any(LinkedViewTool),
@@ -359,6 +367,7 @@ describe('CanvasManager', () => {
         jasmine.any(HighlighterTool),
         jasmine.any(PatternSearchTool),
         jasmine.any(ArrowLineTool),
+        jasmine.any(RectangleTool),
       ]);
     });
 
@@ -686,13 +695,11 @@ describe('CanvasManager', () => {
       expect(CallbackHandler.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(false);
     });
 
-    it('should call cancelRun and reset the tool on de-active tool from toolbar', () => {
+    it('should cancel run on de-active tool from toolbar', () => {
       ActiveTool.setTool({ name: 'something' } as CanvasTool);
       canvasManager.changeTool({ tool: {}, state: true } as CanvasCommand);
 
       expect(canvasManager.cancelRun).toHaveBeenCalledWith(false);
-      expect(ActiveTool.setDefaultTool).toHaveBeenCalled();
-      expect(CallbackHandler.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(false);
     });
 
     it('should reset cursor', () => {
@@ -3499,28 +3506,6 @@ describe('CanvasManager', () => {
       canvasManager.setTextureSize(42);
 
       expect(fabric.textureSize).toBe(42);
-    });
-  });
-
-  describe('loadLinkedViews()', () => {
-    [
-      { left: 123, top: 456, linkedViewId: 'a' },
-      { left: 456, top: 789, linkedViewId: 'b' },
-      { left: 789, top: 123, linkedViewId: 'c' },
-    ].forEach((test) => {
-      it('should add each link in the array to the canvas passing in the path to the svg icon file ', () => {
-        const addLinkSpy = spyOn(LinkedViewTool.prototype, 'addLink').and.returnValue();
-
-        canvasManager.loadLinkedViews([{ left: test.left, top: test.top, linkedViewId: test.linkedViewId }]);
-
-        expect(addLinkSpy).toHaveBeenCalledWith(
-          `/assets/estimation/images/play2.svg`,
-          { x: test.left, y: test.top },
-          false,
-          test.linkedViewId
-        );
-        expect(addLinkSpy).toHaveBeenCalledTimes(1);
-      });
     });
   });
 

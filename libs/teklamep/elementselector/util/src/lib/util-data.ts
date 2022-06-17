@@ -41,8 +41,8 @@ export const noDataToDisplay = 'noDataToDisplay';
  */
 export const noPropValue = '-';
 export const emptyString = '';
-export const pipeProductClasses = ['pipe']
-export const pipeFittingsProductClasses = ['elbow', 'union', 'coupling', 'cross', 'cap', 'reducer', 'tee', 'saddle']
+export const pipeProductClasses = ['pipe'];
+export const pipeFittingsProductClasses = ['elbow', 'union', 'coupling', 'cross', 'cap', 'reducer', 'tee', 'saddle'];
 
 /**
  *  translation keys are needed in categoriesMap
@@ -183,29 +183,29 @@ export const disciplines: FilterItem[] = [
 /**
  *  categories map
  */
-export const pipeCategories: Map<string, Property[]> = new Map([['flowpath', [type, nominalDiameter]]]);
+export const pipeCategories: Map<string, Property[]> = new Map([['pipe', [type, nominalDiameter]]]);
 
-export const ductCategories: Map<string, Property[]> = new Map([['flowpathrect', [type, height, width]]]);
+export const ductCategories: Map<string, Property[]> = new Map([['duct', [type, height, width]]]);
 
 export const pipeFittingsCategories: Map<string, Property[]> = new Map([
-  ['bend', [type, incomingDiameter, outgoingDiameter]],
+  ['elbow', [type, incomingDiameter, outgoingDiameter]],
 
-  ['connection', [type, incomingDiameter, outgoingDiameter]],
+  ['union', [type, incomingDiameter, outgoingDiameter]],
 
   ['coupling', [type, incomingDiameter, outgoingDiameter]],
-  ['doubletee', [type, incomingDiameter, outgoingDiameter, branchDiameter3, secondBranchDiameter]],
-  ['endpiece', [type, diameter]],
+  ['cross', [type, incomingDiameter, outgoingDiameter, branchDiameter3, secondBranchDiameter]],
+  ['cap', [type, diameter]],
   ['reducer', [type, incomingDiameter, outgoingDiameter]],
-  ['saddleroundround', [type, diameter, branchDiameter2]],
+  ['saddle', [type, diameter, branchDiameter2]],
   ['tee', [type, incomingDiameter, outgoingDiameter, branchDiameter3]],
 ]);
 
 export const ductFittingsCategories: Map<string, Property[]> = new Map([
-  ['bendrect', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth]],
-  ['reducerrect', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth]],
-  ['teerect', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth, branchHeight3, branchWidth3]],
-  ['saddlerect', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth]],
-  ['couplingrect', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth]],
+  ['elbow', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth]],
+  ['reducer', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth]],
+  ['tee', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth, branchHeight3, branchWidth3]],
+  ['saddle', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth]],
+  ['coupling', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth]],
 ]);
 
 export const ductRoundRectangularFittingsCategories: Map<string, Property[]> = new Map([['saddle', [type, diameter]]]);
@@ -222,46 +222,6 @@ export const shapesFittings: Map<string, Map<string, Property[]>> = new Map([
   [RoundRectangularShape, ductRoundRectangularFittingsCategories],
   [RectangularRoundShape, ductRectangularRoundFittingsCategories],
 ]);
-
-export const shapesFittingsKeys: Map<string, string[]> = new Map([
-  [RoundShape, [...pipeFittingsCategories.keys()]],
-  [RectangularShape, [...ductFittingsCategories.keys()]],
-  [RoundRectangularShape, [...ductRoundRectangularFittingsCategories.keys()]],
-  [RectangularRoundShape, [...ductRectangularRoundFittingsCategories.keys()]],
-]);
-
-export const getShapes = (discipline: string, fitting: string): FilterItem[] => {
-  const ventilationShapes =
-    pipeCategories.has(fitting) || ductCategories.has(fitting)
-      ? [RoundShape, RectangularShape]
-      : [...shapesFittings.keys()];
-  const pipingShapes = [RoundShape];
-
-  const shapesList = discipline === Discipline.Piping ? pipingShapes : ventilationShapes;
-  return shapesList.map((value) => {
-    return {
-      id: value,
-      name: value,
-    };
-  });
-};
-
-export const getShape = (discipline: string, fitting: string): FilterItem => {
-  let shape = RoundShape; // default case, example piping flowpath
-  if (discipline === Discipline.Ventilation) {
-    shape = RectangularShape; // default case, example ventilation flowpathrect
-    for (const [key, value] of shapesFittings) {
-      if (value.has(fitting)) {
-        shape = key;
-      }
-    }
-  }
-
-  return {
-    id: shape,
-    name: shape,
-  };
-};
 
 /**
  * scss classes

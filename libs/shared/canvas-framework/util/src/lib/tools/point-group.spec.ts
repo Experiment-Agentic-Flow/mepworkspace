@@ -1,4 +1,3 @@
-import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { MockService } from 'ng-mocks';
@@ -55,7 +54,8 @@ describe('PointGroupTool', () => {
     (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
 
     CallbackHandler.invoke = () => {};
-    spyOnAllFunctions(CallbackHandler);
+    spyOn(CallbackHandler, 'invoke');
+    spyOn(CallbackHandler, 'invokeCancelRunCallback');
 
     (dataSerializer.serializeAllObjects as jasmine.Spy).and.callFake(() => [{ id: 'serialized_object_Id' }]);
 
@@ -96,9 +96,9 @@ describe('PointGroupTool', () => {
   }
 
   describe('isActive', () => {
-    it('should return true if active tool is points group and drawing has set a scale', () => {
+    it('should return true if active tool is points group and drawing has valid scale', () => {
       ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroup;
-      Config.DRAWINGSCALE = { scaleType: ScaleType.Imperial } as Scale;
+      spyOn(Config, 'isValidScale').and.returnValue(true);
       const result = pointGroupTool.isActive();
       expect(result).toBe(true);
     });
@@ -117,6 +117,7 @@ describe('PointGroupTool', () => {
 
     it('should return false if active tool is points group and drawing has not set a scale', () => {
       ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroup;
+      Config.DRAWINGSCALE = Config.getDefaultScale();
       const result = pointGroupTool.isActive();
       expect(result).toBe(false);
     });
@@ -405,7 +406,7 @@ describe('PointGroupTool', () => {
             width: 25,
             height: 25,
             pointText: null,
-            description: 'description'
+            description: 'description',
           })
         );
 
@@ -439,7 +440,7 @@ describe('PointGroupTool', () => {
             height: 25,
             selectable: false,
             pointText: null,
-            description: 'description'
+            description: 'description',
           })
         );
       });
@@ -570,19 +571,18 @@ describe('PointGroupTool', () => {
         (ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).calls.reset();
         (CallbackHandler.invoke as jasmine.Spy).calls.reset();
 
-        pointGroupTool.cancelRun({ isExternal: external });
+        const result = pointGroupTool.cancelRun({ isExternal: external });
 
         expect(ObjectUtils.destroy).toHaveBeenCalledTimes(1);
 
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
 
-        expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-          name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
-          type: 'notify',
-          data: { isExternal: external, groupId: 'newTestGuid' },
+        expect(result).toEqual({
+          isExternal: external,
+          groupId: 'newTestGuid',
         });
 
-        expect(CallbackHandler.invoke).toHaveBeenCalledBefore(Utilities.resetActiveTool as jasmine.Spy);
+        expect(Utilities.resetActiveTool).toHaveBeenCalled();
       });
     });
 

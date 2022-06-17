@@ -12,13 +12,15 @@
       "deleteButtonTooltip": "Delete an assembly",
       "deleteButtonDisabledTooltip": "Select an assembly to delete",
       "successDelete": "Assembly was deleted",
-      "failureDelete": "Assembly was not deleted"
+      "failureDelete": "Assembly was not deleted",
+      "createAssemblyButton": "Create Assembly"
     },
     "assemblyDetailsGrid": {
       "itemDescription": "Item Description",
       "size": "Size",
       "base":"Base",
-      "qty": "Qty"
+      "qty": "Qty",
+      "assemblyQuantityMessage": "This value must be a number greater than 0"
     },
     "assembliesContentSearch": {
       "library": "Library"

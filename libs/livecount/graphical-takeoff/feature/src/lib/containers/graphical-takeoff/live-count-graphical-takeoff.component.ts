@@ -4,7 +4,7 @@ import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/annot
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
@@ -34,10 +34,6 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
     switch (e.name) {
-      case CANVAS_CALLBACK_NAME.cancelRunCallBack: {
-        this.activeCanvasService.cancelRun(Boolean(e.data.isExternal));
-        break;
-      }
       case CANVAS_CALLBACK_NAME.endRunCallBack: {
         this.saveAnnotationGroup(e.data);
         break;
