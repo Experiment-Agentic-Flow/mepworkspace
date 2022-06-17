@@ -5,7 +5,7 @@ import {
   EstimateLineItemSummaryService,
   SummaryFacade,
 } from '@hcworkspace/hcui/summary/data-access';
-import { LuckinsPriceUpdateService } from '@hcworkspace/luckinsmodule';
+import { LuckinsPriceUpdateService } from '@hcworkspace/hcui/legacy/luckinsmodule';
 import { EMPTY, of, throwError } from 'rxjs';
 import { PriceUpdateService } from './price-update.service';
 

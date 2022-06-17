@@ -48,8 +48,8 @@ export default class ConnectedLineTool extends AnnotationTool {
   isActive(methodName?: keyof AnnotationTool) {
     return (
       ActiveTool.tool &&
-      AnnotationsConstants.GROUP_TYPE.connectedLine === ActiveTool.tool.name &&
-      (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale || methodName === 'cancelRun')
+      ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.connectedLine &&
+      (Config.isValidScale(Config.DRAWINGSCALE) || methodName === 'cancelRun')
     );
   }
 
@@ -139,7 +139,7 @@ export default class ConnectedLineTool extends AnnotationTool {
           allCounts: ActiveTool.tool.runInfo?.drawingCounts,
         };
 
-        const linkText = Decoration.drawLink('3', { position: 'left', multiDrawingLink: circle.multiDrawingLink });
+        const linkText = Decoration.drawLink( { position: 'left', multiDrawingLink: circle.multiDrawingLink });
         this.decoration.attach(circle, linkText, true);
         circle.showDecorations(true);
       }

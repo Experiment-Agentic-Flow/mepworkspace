@@ -1,12 +1,12 @@
-import { inlineTranslocoLoader, overrideJSON } from '@hcworkspace/shared/util';
+import { inlineTranslocoLoader, overrideJSON } from '@hcworkspace/shared/legacy/util';
 
 export const scopeName = 'eula';
 
 let _overrideTranslations = {};
 
 export const scopeLoader = inlineTranslocoLoader((lang, root) =>
-  import(`./${root}/${lang}.json`).then(data => {
-    const cloneData = JSON.parse(JSON.stringify(data))
+  import(`./${root}/${lang}.json`).then((data) => {
+    const cloneData = JSON.parse(JSON.stringify(data));
 
     if (_overrideTranslations && _overrideTranslations[lang]) {
       overrideJSON(cloneData, _overrideTranslations[lang]);

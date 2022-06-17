@@ -1,50 +1,38 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { of } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
-import { Store, StoreModule } from '@ngrx/store';
-import { SystemwbsesFacade } from '@hcworkspace/ecui/cost-library/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
 
 import { AlternateComponent } from './alternate.component';
-import { Estimate } from '@hcworkspace/ecui/estimates/feature';
-import { WbsDto, WbsTypeClients, WbsTypeDto } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
+import { ChangeTableComponent } from './change-table.component';
+import { Estimate, EstInfo } from '@hcworkspace/ecui/estimates/feature';
+import { WbsTypeClients } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
+import { WbsType } from "../../../data/WbsType";
+import { WbsHierarchy } from "../../../data/WbsHierarchy";
+import { WbsItem } from "../../../data/WbsItem";
+import { WbsItemFlags } from "../../../data/WbsItemFlags"
 
 describe(AlternateComponent.name, () => {
     let component: AlternateComponent;
     let fixture: ComponentFixture<AlternateComponent>;
-  
-    beforeEach(waitForAsync(() => {
-      const systemWbsesFacadeStub = <any>{
-        get allSystemWbses$() {
-          return of([]);
-        },
-        get getSelectedWbsTypes$() {
-          return of([]);
-        },
-        loadAllSystemWbses() {},
-        selectWbsTypes() {},
-        clearSelectedWbsTypes() {}
-      };
+    let estimate: Estimate;
 
+    beforeEach(waitForAsync(() => {
       TestBed.configureTestingModule({
         imports: [
           FormsModule,
           MatIconModule,
           RouterTestingModule,
-          HttpClientTestingModule,
-          StoreModule.forRoot({}),
           TranslocoTestingModule,
-          UiCommonModule
+          UiCommonModule,
+          TwineSharedComponentsModule
         ],
-        declarations: [AlternateComponent],
+        declarations: [AlternateComponent, ChangeTableComponent],
         providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: Store },
-          { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
         ]
       }).compileComponents();
   }));
@@ -52,90 +40,112 @@ describe(AlternateComponent.name, () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(AlternateComponent);
     component = fixture.componentInstance;
-    component.estimate = new Estimate('1', 'test');
+    estimate = setupEstimate();
     fixture.detectChanges();
   });
 
-  it('should load WBSes and alternate', () => {
-    const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-    const wbsTypes = [];
-    let wbsType = new WbsTypeDto();
-    wbsType.id = '1';
-    wbsType.name = 'Est Wbs'
-    wbsType.wbsTypeClient = WbsTypeClients.estimate;
-    wbsType.clientId = component.estimate.id;
-    wbsTypes.push(wbsType);
+  it("should load WBSes and alternate", () => {
+    expect(component.selectedWbsHierarchyId).toBeFalsy();
 
-    wbsType = new WbsTypeDto();
-    wbsType.id = '2';
-    wbsType.name = 'UniFormat'
-    wbsType.isOnline = true;
-    wbsType.wbsTypeClient = WbsTypeClients.system;
-    wbsType.rootWorkBreakDownTypeId = '3';
-    wbsTypes.push(wbsType);
-    
-    component.estimate.info.alternateWbsTypeIds = [wbsType.id];
+    let wbsHierarchy = estimate.wbsHierarchies.getById("hierId1");
+    wbsHierarchy.wbsTypes[0].wbsItems.getById('wbsItemId1').wbsItemFlags = WbsItemFlags.IsUnassignedWbs;
 
-    const root = new WbsTypeDto();
-    root.code = root.name = 'UniFormat';
+    component.wbsHierarchies = [wbsHierarchy];
+    component.alternateWbsTypeIds = [wbsHierarchy.id];
+    expect(component.wbsHierarchiesPlusEmpty.length).toBe(2);
+    expect(component.selectedWbsHierarchyId).toBe(wbsHierarchy.id);
 
-    const lvl1 = new WbsTypeDto();
-    let wbs1 = new WbsDto();
-    wbs1.id = '1';
-    wbs1.code = 'A';
-    wbs1.name = 'Substructure';
-    lvl1.wbses = [wbs1];
+    component.onItemsChecked([{id: 'hierId1', checked: true}]);
 
-    const lvl2 = new WbsTypeDto();
-    let wbs2 = new WbsDto();
-    wbs2.id = '2';
-    wbs2.code = 'A10';
-    wbs2.name = 'Foundation';
-    wbs2.parentWorkBreakDownId = wbs1.id;
-    lvl2.wbses = [wbs2];
+    const spy = spyOn(component.openWbsItems, 'emit');
+    component.editTable();
+    expect(spy).toHaveBeenCalled();
 
-    const lvl3 = new WbsTypeDto();
-    wbs1 = new WbsDto();
-    wbs1.id = '3';
-    wbs1.code = 'A1010';
-    wbs1.name = 'Standard Foundations';
-    wbs1.parentWorkBreakDownId = wbs2.id;
-    lvl3.wbses = [wbs1];
+    component.changeTable();
+    component.closeChangeTableModal('hierId1');
 
-    spyOnProperty(systemWbsesFacade, 'getSelectedWbsTypes$', 'get').and.returnValue(of([root, lvl1, lvl2, lvl3]));
-
-    const spy = spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbsTypes));
-    component.ngOnInit();
-    expect(component.wbsTypes.length).toBe(3);  // 2 + blank
-    expect(component.alternateIds.length).toBe(1);
-    expect(component.selectedWbsTypeId).toBe(wbsType.id);
-    // else paths
-    spy.and.returnValue(of(['0']));
-    component.ngOnInit();
-    spy.and.returnValue(of(undefined));
-    component.ngOnInit();
+    wbsHierarchy = estimate.wbsHierarchies.getById("hierId2");
+    component.wbsHierarchies = [wbsHierarchy];
+    component.alternateWbsTypeIds = [wbsHierarchy.id];
   });
 
-  it('should select alternate', () => {
-    let wbs = new WbsTypeDto();
-    wbs.id = '1';
-    wbs.name = 'UniFormat'
-    wbs.isOnline = true;
-    wbs.wbsTypeClient = WbsTypeClients.system;
-    component.wbsTypes.push(wbs);
+  it("should select alternate", () => {
+    const wbsHierarchy = estimate.wbsHierarchies.getById("hierId1");
 
-    component.wbsTypeChanged(wbs.id);
-    component.wbsTypeChanged(wbs.id);
-    expect(component.selectedWbsTypeId).toBe(wbs.id);      
+    component.wbsHierarchies = estimate.wbsHierarchies.getAll();
+    component.alternateWbsTypeIds = [wbsHierarchy.id];
+    fixture.detectChanges();
 
-    component.wbsTypeChanged('');
-    expect(component.selectedWbsTypeId).toBe('');
+    component.selectedWbsHierarchyIdChanged("hierId2");
+    expect(component.selectedWbsHierarchyId).toBe("hierId2");
+    component.selectedWbsHierarchyIdChanged("hierId2");  // Coverage
+
+    component.selectedWbsHierarchyIdChanged("");
+    expect(component.selectedWbsHierarchyId).toBe("");
   });
 
-  it('should create new', () => {
+  it("should create new", () => {
     component.addMenuItems[0].action();
-    const spy = spyOn(component.createPanelView, 'emit');
+    const spy = spyOn(component.createPanelView, "emit");
     component.addMenuItems[1].action();
     expect(spy).toHaveBeenCalled();
   })
-});    
+});
+
+export function setupEstimate(): Estimate {
+  const estimate = new Estimate("1", "test");
+  estimate.info = new EstInfo();
+
+  let wbsHierarchy = new WbsHierarchy(estimate, "hierId1", "EstWbsHier");
+  estimate.wbsHierarchies.add(wbsHierarchy);
+  let wbsType = new WbsType(estimate, "wbsTypeId1", "EstWbs", "EstWbs");
+  let wbsItem = new WbsItem(estimate, "wbsItemId1", "3000", "Concrete", wbsType);
+  wbsHierarchy.wbsTypeClient = wbsType.wbsTypeClient = WbsTypeClients.estimate;
+  wbsType.clientId = estimate.id;
+  wbsType.wbsItems.add(wbsItem);
+  wbsType.wbsHierarchy = wbsHierarchy;
+  wbsHierarchy.wbsTypes.push(wbsType);
+  estimate.wbsTypes.add(wbsType);
+  estimate.wbsItems.add(wbsItem);
+
+  wbsHierarchy = new WbsHierarchy(estimate, "hierId2", "UniFormatHier");
+  estimate.wbsHierarchies.add(wbsHierarchy);
+  wbsType = new WbsType(estimate, "wbsTypeId2", "SystemUniFormat1", "SystemUniFormat1");
+  wbsItem = new WbsItem(estimate, "wbsItemId2", "1000", "General Conditions", wbsType);
+  wbsHierarchy.wbsTypeClient = wbsType.wbsTypeClient = WbsTypeClients.system;
+  wbsHierarchy.isOnline = wbsType.isOnline = true;
+  wbsType.clientId = "";
+  wbsType.wbsItems.add(wbsItem);
+  wbsType.wbsHierarchy = wbsHierarchy;
+  wbsHierarchy.wbsTypes.push(wbsType);
+  estimate.wbsTypes.add(wbsType);
+  estimate.wbsItems.add(wbsItem);
+
+  wbsType = new WbsType(estimate, "wbsTypeId3", "SystemUniFormat2", "SystemUniFormat2");
+  wbsItem = new WbsItem(estimate, "wbsItemId3", "1000", "Administration", wbsType, "wbsItemId2");
+  wbsType.parentWbsType = estimate.wbsTypes.getById("wbsTypeId2");
+  wbsItem.parentWbsItem = estimate.wbsItems.getById("wbsItemId2");
+  wbsType.wbsTypeClient = WbsTypeClients.system;
+  wbsType.isOnline = true;
+  wbsType.clientId = "";
+  wbsType.wbsItems.add(wbsItem);
+  wbsType.wbsHierarchy = wbsHierarchy;
+  wbsHierarchy.wbsTypes.push(wbsType);
+  estimate.wbsTypes.add(wbsType);
+  estimate.wbsItems.add(wbsItem);
+
+  wbsHierarchy = new WbsHierarchy(estimate, "hierId3", "MasterFormatHier");
+  estimate.wbsHierarchies.add(wbsHierarchy);
+  wbsType = new WbsType(estimate, "wbsTypeId3", "SystemMasterFormat1", "SystemMasterFormat1");
+  wbsItem = new WbsItem(estimate, "wbsItemId3", "010000", "General Requirements", wbsType);
+  wbsHierarchy.wbsTypeClient = wbsType.wbsTypeClient = WbsTypeClients.system;
+  wbsHierarchy.isOnline = wbsType.isOnline = false;
+  wbsType.clientId = "";
+  wbsType.wbsItems.add(wbsItem);
+  wbsType.wbsHierarchy = wbsHierarchy;
+  wbsHierarchy.wbsTypes.push(wbsType);
+  estimate.wbsTypes.add(wbsType);
+  estimate.wbsItems.add(wbsItem);
+
+  return estimate;
+}

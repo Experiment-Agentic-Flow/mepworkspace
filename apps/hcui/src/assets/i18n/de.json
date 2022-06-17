@@ -531,7 +531,7 @@
     },
     "auditTrail": "Stückliste",
     "favoritesTakeoff": "Favoriten",
-    "craftTableAssemblyTakeoff": "Baugruppe",
+    "assembliesTakeoff": "Baugruppe",
     "library": "Bibliothek",
     "customItemText": "Benutzerdefinierte Artikel"
   },
@@ -854,7 +854,9 @@
       "paste": "Einfügen",
       "addToRun": "Zum Ausführen hinzufügen",
       "previousDrawing": "Vorherige Zeichnung",
-      "nextDrawing": "Nächste Zeichnung"
+      "nextDrawing": "Nächste Zeichnung",
+      "previouslySelectedDrawing": "Zuvor angezeigte Zeichnung",
+      "nextSelectedDrawing": "Anschliessend angezeigte Zeichnung"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Ihre Zeichnungen hochladen",
@@ -1006,6 +1008,10 @@
         "editItemTooltip": "Von Trimble zur Verfügung gestellte Listen können nicht bearbeitet werden",
         "deleteItemTooltip": "Von Trimble zur Verfügung gestellte Listen können nicht gelöscht werden",
         "disabledButton": "Von Trimble zur Verfügung gestellte Listen können nicht aktualisiert werden"
+      },
+      "languages": {
+        "languageGermanSwitzerland": "Deutsch (Schweiz)",
+        "languageFrenchSwitzerland": "Französisch (Schweiz)"
       }
     },
     "deleteFolderDialog": {

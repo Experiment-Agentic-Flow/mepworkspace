@@ -209,13 +209,21 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       })
     );
 
+    const isNoDrawingSelected$ = this.estimateTakeoffFacade.selectedLineItem$.pipe(
+      filter((lineItem) => lineItem != null),
+      map((lineItem) => {
+        return lineItem.drawingId === lineItem.estimateId;
+      })
+    )
+
     this.isAutoFittingsToggleVisible$ = combineLatest([
       this.stateService.isAutomaticFittingsEnabled$,
       this.isLengthMeasureType$,
+      isNoDrawingSelected$
     ]).pipe(
       map(
-        ([isAutomaticFittingsEnabled, isLengthMeasureType]) =>
-          this.showAutomaticFittings === true && isAutomaticFittingsEnabled === true && isLengthMeasureType === true
+        ([isAutomaticFittingsEnabled, isLengthMeasureType, isNoDrawingSelected]) =>
+          this.showAutomaticFittings === true && isAutomaticFittingsEnabled === true && isLengthMeasureType === true && isNoDrawingSelected === false
       )
     );
 
