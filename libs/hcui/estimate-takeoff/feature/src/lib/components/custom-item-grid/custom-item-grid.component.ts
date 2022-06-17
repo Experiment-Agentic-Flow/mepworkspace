@@ -23,7 +23,6 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   isAlive = true;
-  isLineItemReplaceEnabled: boolean;
   @Input() dataSource: DataSource;
   @Input() deselectRow: Observable<boolean>;
   @Input() isGridEditingDisabled = false;
@@ -62,7 +61,6 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
         this.mepGrid.dxGrid?.instance.deselectAll();
       }
     });
-    this.setUpToolbarOptions(true);
   }
 
   setUpGridOptions() {
@@ -88,6 +86,25 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     };
     this.gridOptions.toolbarOptions.items = [
       {
+        ...defaultCustomButtonToolbarItem,
+        id: 'replace',
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
+        tooltipText$: this.selectedRows
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              rows?.length > 0
+                ? this.translocoService.translate('estimateTakeoff.enabledReplaceButtonTooltip')
+                : this.translocoService.translate('estimateTakeoff.disabledReplaceButtonTooltip')
+            )
+          ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.replaceSelectedRow();
+        },
+        visible: true,
+        imageSrc: 'assets/estimation/images/icon-replace.svg',
+      },
+      {
         ...defaultSecondaryButtonToolbarItem,
         text: this.translocoService.translate('estimateTakeoff.customItem.createItem'),
         itemClicked: (_) => this.createCustomItem.emit(),
@@ -100,28 +117,6 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
       },
     ];
     this.gridOptions.trimValues = true;
-  }
-
-  setUpToolbarOptions(enabled) {
-    this.gridOptions.toolbarOptions.items.unshift({
-      ...defaultCustomButtonToolbarItem,
-      id: 'replace',
-      disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
-      tooltipText$: this.selectedRows
-        .asObservable()
-        .pipe(
-          map((rows) =>
-            rows?.length > 0
-              ? this.translocoService.translate('estimateTakeoff.enabledReplaceButtonTooltip')
-              : this.translocoService.translate('estimateTakeoff.disabledReplaceButtonTooltip')
-          )
-        ),
-      itemClicked: (action: MEPToolbarItem) => {
-        this.replaceSelectedRow();
-      },
-      visible: enabled,
-      imageSrc: 'assets/estimation/images/icon-replace.svg',
-    });
   }
 
   onEditingStart(event) {
