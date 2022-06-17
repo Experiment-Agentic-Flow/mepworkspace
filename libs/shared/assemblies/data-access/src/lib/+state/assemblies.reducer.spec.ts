@@ -1,3 +1,4 @@
+import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, reducer } from './assemblies.reducer';
 
@@ -38,7 +39,7 @@ describe('Assemblies Reducer', () => {
     const expectedFolders = [
       { id: '123', path: 'Folder1' },
       { id: '1234', path: 'Folder2' }
-    ]
+    ] as AssemblyFolder[];
     const loadFoldersAction = AssembliesActions.loadFoldersSuccess(
       {
         folders: expectedFolders
@@ -52,11 +53,11 @@ describe('Assemblies Reducer', () => {
   it('loadFoldersSuccess - should remove duplicate folders', () => {
     const initialFolders = [
       { id: '123', path: 'Folder1' },
-    ];
+    ] as AssemblyFolder[];
     const expectedFolders = [
       { id: '123', path: 'Folder1' },
       { id: '1234', path: 'Folder2' }
-    ]
+    ] as AssemblyFolder[];
     initialState.folders = initialFolders;
     const loadFoldersAction = AssembliesActions.loadFoldersSuccess(
       {
@@ -71,14 +72,14 @@ describe('Assemblies Reducer', () => {
   it('createFolderSuccess - should add folder when addToState is true', () => {
     const initialFolders = [
       { id: '123', path: 'Folder1' },
-    ];
+    ] as AssemblyFolder[];
     const expectedFolders = [
       { id: '1234', path: 'Folder2' },
       { id: '123', path: 'Folder1' }
-    ]
+    ] as AssemblyFolder[];
     const createFolderAction = AssembliesActions.createFolderSuccess(
       {
-        newFolder: { id: '1234', path: 'Folder2' },
+        newFolder: { id: '1234', path: 'Folder2' } as AssemblyFolder,
         addToState: true,
       }
     );
@@ -91,13 +92,13 @@ describe('Assemblies Reducer', () => {
   it('createFolderSuccess - should not add folder when addToState is false', () => {
     const initialFolders = [
       { id: '123', path: 'Folder1' },
-    ];
+    ] as AssemblyFolder[];
     const expectedFolders = [
       { id: '123', path: 'Folder1' }
-    ]
+    ] as AssemblyFolder[];
     const createFolderAction = AssembliesActions.createFolderSuccess(
       {
-        newFolder: { id: '1234', path: 'Folder2' },
+        newFolder: { id: '1234', path: 'Folder2' } as AssemblyFolder,
         addToState: false,
       }
     );
@@ -112,11 +113,11 @@ describe('Assemblies Reducer', () => {
       { id: '123', path: 'Folder1', parentId: '25' },
       { id: '1234', path: 'Folder2', parentId: '85' },
       { id: '12345', path: 'Folder3', parentId: '45' }
-    ];
+    ] as AssemblyFolder[];
     const expectedFolders = [
       { id: '123', path: 'Folder1', parentId: '25' },
       { id: '1234', path: 'Folder2', parentId: '85' }
-    ];
+    ] as AssemblyFolder[];
     initialState.folders = initialFolders;
 
     const unloadFoldersAction = AssembliesActions.unloadFolders(
