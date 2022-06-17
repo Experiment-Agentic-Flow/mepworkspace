@@ -18,7 +18,7 @@ import {
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { CustomItemGridComponent } from '../custom-item-grid/custom-item-grid.component';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { Guid } from 'guid-typescript';
@@ -833,7 +833,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
   });
 
   describe('addCustomItemToAssembly with isLengthCountAssembliesEnabled set to true', () => {
-    it('should emit addAssemblyItem and set assemblyItemQuantity and assemblyItemFrequency to 1', () => {
+    it('should emit addAssemblyItem with assemblyItemQuantity and assemblyItemFrequency to 1 and drawing information', () => {
       const toastService: ToastService = TestBed.inject(ToastService);
       const successSpy = spyOn(toastService, 'success');
 
@@ -842,6 +842,8 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
 
       const stateService: StateService = TestBed.inject(StateService);
       stateService.isLengthCountAssembliesEnabled$ = of(true);
+      const selectedDrawing = <any>{ id: '1', name: 'Level 1' };
+      stateService.selectedDrawing$ = of(selectedDrawing);
 
       const expectedId = '112';
       Guid.create = jasmine.createSpy('create').and.returnValue(expectedId);
@@ -866,10 +868,49 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         isAssembly: false,
         assemblyItemQuantity: 1,
         assemblyItemFrequency: 1,
+        drawingId: selectedDrawing.id,
+        drawingName: selectedDrawing.name
       };
       expect(addAssemblyItemSpy).toHaveBeenCalledWith(expectedAssembly);
       expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
       expect(deselectSpy).toHaveBeenCalledWith(true);
+    });
+
+    [null, undefined].forEach(activeDrawing => {
+      it('should emit addAssemblyItem with drawingId set to estimateId and drawingName undefined when activeDrawing is undefined or null', () => {
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.isLengthCountAssembliesEnabled$ = of(true);
+        stateService.selectedDrawing$ = of(activeDrawing)
+        const estimateId = '112346';
+        stateService.selectedEstimateId$ = of(estimateId);
+
+        const expectedId = '112';
+        Guid.create = jasmine.createSpy('create').and.returnValue(expectedId);
+
+        const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.selectedCustomItems = <any>[{ id: '100' }];
+        const addAssemblyItemSpy = spyOn(component.addAssemblyItem, 'emit');
+
+        component.addCustomItemToAssembly();
+
+        const expectedAssembly = <any>{
+          id: expectedId,
+          quantity: 1,
+          laborTotal: 0,
+          netPrice: 0,
+          priceTotal: 0,
+          discountMultiplier: 1,
+          isAssembly: false,
+          assemblyItemQuantity: 1,
+          assemblyItemFrequency: 1,
+          drawingId: estimateId,
+          drawingName: undefined
+        };
+        expect(addAssemblyItemSpy).toHaveBeenCalledWith(expectedAssembly);
+      });
     });
   });
 });

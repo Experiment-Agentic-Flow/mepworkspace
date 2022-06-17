@@ -1,6 +1,6 @@
 import { waitForAsync, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { TakeoffTicksheetComponent } from './takeoff-ticksheet.component';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { By } from '@angular/platform-browser';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
@@ -9,7 +9,7 @@ import {
   ContentDataFacade,
   SearchItemComponent,
   DataFilter,
-} from '@hcworkspace/hcui-legacy-content-data';
+} from '@hcworkspace/hcui/legacy/content-data';
 import { of, EMPTY, BehaviorSubject, Subject } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { DevextremeTestDoublesModule, DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
@@ -35,19 +35,19 @@ import {
   TakeoffService,
   TakeoffFacade,
   StateService,
-} from '@hcworkspace/hcui-legacy-takeoff-data-access';
+} from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { ContentSearchDialogComponent } from '../content-search-dialog/content-search-dialog.component';
 import { JobItemComponent } from '../job-item/job-item.component';
 import { NewSizeComponent } from '../new-size/new-size.component';
 import { TakeoffInstructComponent } from '../takeoff-instruct/takeoff-instruct.component';
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { BusyDirective } from '@hcworkspace/utils-common';
+import { BusyDirective } from '@hcworkspace/shared/legacy/utils-common';
 import {
   PicklistsFacade,
   FlatSystemsView,
   TakeoffPartView,
   CustomSizeData,
-} from '@hcworkspace/hcui/picklist/data-access';
+} from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { DrawingScaleComponent, DrawingSelectComponent } from '@hcworkspace/shared/drawings/feature';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 

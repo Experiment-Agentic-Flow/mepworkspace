@@ -1,0 +1,5 @@
+<div class="form-group">
+  <label *ngIf="labelText">{{ labelText }}</label>
+  <input class="form-control" [disabled]="disabled" [type]="type" [size]="size" [placeholder]="placeholder" />
+  <div *ngIf="errorText" class="invalid-feedback" style="display: block">{{ errorText }}</div>
+</div>

@@ -1,4 +1,4 @@
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { CommonModule } from '@angular/common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -15,16 +15,16 @@ describe('MepCustomerComponent', () => {
   let component: MepCustomerComponent;
   let fixture: ComponentFixture<MepCustomerComponent>;
   const newCustomer = (id: string) =>
-  ({
-    id: id,
-    name: undefined,
-    ebsAccountNumber: '',
-    sku: `sku-product-${id}`
-  } as Customer);
+    ({
+      id: id,
+      name: undefined,
+      ebsAccountNumber: '',
+      sku: `sku-product-${id}`,
+    } as Customer);
 
   const licenseFacade = {
-    sameCustomerSelection() { },
-    newCustomerSelection() { },
+    sameCustomerSelection() {},
+    newCustomerSelection() {},
   };
   const customerFacadeStub = {
     allCustomer$: of(<any>[{}]),
@@ -40,7 +40,7 @@ describe('MepCustomerComponent', () => {
         CommonModule,
         NgSelectModule,
         FormsModule,
-        UtilsCommonModule,
+        SharedLegacyUtilsCommonModule,
       ],
       providers: [
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
@@ -101,7 +101,7 @@ describe('MepCustomerComponent', () => {
   });
 
   it('should trigger mousedownEvent onSelectClicked and localName is ng-select', () => {
-    const dispatchEventFunction = (event) => { };
+    const dispatchEventFunction = (event) => {};
     const event = { target: { localName: 'ng-select', firstElementChild: { dispatchEvent: dispatchEventFunction } } };
     const eventSpy = spyOn(event.target.firstElementChild, 'dispatchEvent');
 
@@ -114,7 +114,7 @@ describe('MepCustomerComponent', () => {
   });
 
   it('should NOT trigger mousedownEvent onSelectClicked and localName is NOT ng-select', () => {
-    const dispatchEventFunction = (event) => { };
+    const dispatchEventFunction = (event) => {};
     const event = { target: { localName: 'test', firstElementChild: { dispatchEvent: dispatchEventFunction } } };
     const eventSpy = spyOn(event.target.firstElementChild, 'dispatchEvent');
 

@@ -25,7 +25,7 @@ import { SummaryGridColumnDefinition } from './configuration/summary-grid-column
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
 import { Catalog, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SendQuoteComponent } from '../send-quote/send-quote.component';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -36,7 +36,7 @@ import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { NotificationService } from '../../services/notification.service';
 import { DialogService } from '@ngneat/dialog';
 import { SelectProjectComponent } from '@hcworkspace/shared/projects/feature';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
 describe('SummaryGridComponent', () => {
   let cases;

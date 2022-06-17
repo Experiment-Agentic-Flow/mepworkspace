@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCommandRequest, linePatternMap, Style } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommandRequest, linePatternMap } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { AnnotationsFacade } from './annotations.facade';
@@ -16,7 +16,7 @@ import {
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/annotations/model';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';

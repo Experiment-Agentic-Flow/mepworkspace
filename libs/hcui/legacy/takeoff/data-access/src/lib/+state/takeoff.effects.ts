@@ -28,7 +28,7 @@ import {
 } from './takeoff.actions';
 import { TakeoffService } from '../services/takeoff.service';
 import { map, tap } from 'rxjs/operators';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { TakeoffDataModel, CanvasCommandRequest, TakeoffViewModel } from '@hcworkspace/data-models/estimate-models';

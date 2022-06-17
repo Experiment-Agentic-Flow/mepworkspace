@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CompanySettingsService } from './company-settings.service';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { NxModule } from '@nrwl/angular';
 import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
@@ -8,12 +8,12 @@ import { ApplicationSettingsConfig } from '../config/application-settings.config
 import { ApplicationSettingsConfigService } from '../config/application-settings-config.service';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 
-const config: ApplicationSettingsConfig = <any> {
-  applicationSettingsURI: 'https://applicationsettingsTest'
+const config: ApplicationSettingsConfig = <any>{
+  applicationSettingsURI: 'https://applicationsettingsTest',
 };
 
 let logsFacade: LogsFacade = <any>{
-  saveLog() {}
+  saveLog() {},
 };
 
 describe('CompanySettingsService', () => {
@@ -23,8 +23,8 @@ describe('CompanySettingsService', () => {
       providers: [
         CompanySettingsService,
         { provide: ApplicationSettingsConfigService, useFactory: () => config },
-        { provide: LogsFacade, useFactory: () => logsFacade }
-      ]
+        { provide: LogsFacade, useFactory: () => logsFacade },
+      ],
     })
   );
 
@@ -39,14 +39,14 @@ describe('CompanySettingsService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const results = [];
-      service.getCompanySettings().subscribe(result => {
+      service.getCompanySettings().subscribe((result) => {
         results.push(result);
       });
 
       const resultToReturn = <any>{
         region: 'UK',
         tenant: '123456',
-        luckinsIdentifier: '94940055004600E4989D000059DF01070007B70037AAD565'
+        luckinsIdentifier: '94940055004600E4989D000059DF01070007B70037AAD565',
       };
 
       const testRequest = httpTestingController.expectOne(config.applicationSettingsURI + '/companydata');
@@ -69,9 +69,9 @@ describe('CompanySettingsService', () => {
 
       let errors = [];
       service.getCompanySettings().subscribe({
-        error: result => {
+        error: (result) => {
           errors.push(result);
-        }
+        },
       });
 
       const testRequest = httpTestingController.expectOne(appSettingsUri);
@@ -97,11 +97,11 @@ describe('CompanySettingsService', () => {
       const settings = <any>{
         region: 'UK',
         tenant: '12345',
-        luckinsIdentifier: '123456789101121321313131314534208018010'
+        luckinsIdentifier: '123456789101121321313131314534208018010',
       };
 
       const results = [];
-      service.saveCompanySettings(settings).subscribe(result => {
+      service.saveCompanySettings(settings).subscribe((result) => {
         results.push(result);
       });
 
@@ -128,9 +128,9 @@ describe('CompanySettingsService', () => {
 
       const errors = [];
       service.saveCompanySettings(<any>CompanySettings).subscribe({
-        error: result => {
+        error: (result) => {
           errors.push(result);
-        }
+        },
       });
 
       const testRequest = httpTestingController.expectOne(appSettingsUri);
