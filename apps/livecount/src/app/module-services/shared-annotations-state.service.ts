@@ -55,6 +55,7 @@ export class SharedAnnotationStateService extends StateService {
   featureQuantityColumn$: Observable<boolean>;
   featureLengthCountAssemblies$: Observable<boolean>;
   selectedSubJob$: Observable<SubJob>;
+  enableDetachedWindows$: Observable<boolean>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -161,6 +162,7 @@ export class SharedAnnotationStateService extends StateService {
     this.keyboardShortcuts$ = this.userSettingsFacade.keyboardShortcuts$;
     this.isDrawingsLoaded$ = this.drawingsFacade.loaded$;
     this.selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
+    this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows));
 
       //end of constructor
   }

@@ -8,7 +8,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { NxModule } from '@nrwl/angular';
 import { AnnotationsEffects } from './annotations.effects';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import * as AnnotationsActions from './annotations.actions';
 import { AnnotationsService } from '../services/annotations.service';
 import {
@@ -21,7 +21,7 @@ import {
 } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsFacade } from './annotations.facade';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { StateService } from '../application-services/state.service';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { DrawingCompareService } from '../services/drawing-compare.service';
@@ -126,6 +126,8 @@ describe('AnnotationEffects', () => {
     const stateServiceStub = {
       userId$: of(''),
       userName$: of(''),
+      enableDetachedWindows$: of(),
+      notifyDetachedWindows() {},
     };
 
     annotationsService = MockService(AnnotationsService);
@@ -151,6 +153,13 @@ describe('AnnotationEffects', () => {
   it('should be created', () => {
     const annotationsEffects = TestBed.inject(AnnotationsEffects);
     expect(annotationsEffects).toBeTruthy();
+  });
+
+  it('should enableDetachedWindow is true when enableDetachedWindows$ is true ', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.enableDetachedWindows$ = of(true);
+    const annotationsEffects = TestBed.inject(AnnotationsEffects);
+    expect(annotationsEffects.enableDetachedWindow).toBeTruthy();
   });
 
   describe('loadAnnotationsForDrawing$', () => {
@@ -1235,11 +1244,15 @@ describe('AnnotationEffects', () => {
       const toastSpy = spyOn(toastService, 'success');
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      const stateServiceStub = TestBed.inject(StateService);
+      annotationsEffects.enableDetachedWindow = true;
+      const spy = spyOn(stateServiceStub, 'notifyDetachedWindows');
 
       expect(annotationsEffects.deleteAnnotationGroupById$).toBeObservable(
         hot('a', { a: AnnotationsActions.deleteAnnotationGroupByIdSuccess('groupid_489783') })
       );
       expect(serviceSpy).toHaveBeenCalledWith('groupid_489783');
+      expect(spy).toHaveBeenCalled();
     });
 
     it('should display a successful toast message when service result is valid', () => {
@@ -1379,6 +1392,7 @@ describe('AnnotationEffects', () => {
           vertexStroke: 'lineColor',
           styleId: 'style1',
           opacity: 0.5,
+          symbolPointId: 'symbolPointId1',
         },
         executeImmediately: true,
       };
@@ -1729,11 +1743,11 @@ describe('AnnotationEffects', () => {
       const takeOffIdsByDrawingId: TakeOffIdsByDrawingId[] = [
         {
           drawingId: 'drawingId1',
-          takeoffIds: ['takeoffId1', 'takeofId2'],
+          takeoffIds: ['takeoffId1', 'takeoffId2'],
         },
         {
           drawingId: 'drawingId2',
-          takeoffIds: ['takeoffId11', 'takeofId21'],
+          takeoffIds: ['takeoffId11', 'takeoffId21'],
         },
       ];
 
@@ -1745,7 +1759,7 @@ describe('AnnotationEffects', () => {
       const expectedTakeOffIdsByDrawingId: TakeOffIdsByDrawingId[] = [
         {
           drawingId: 'drawingId1',
-          takeoffIds: ['takeoffId1', 'takeofId2'],
+          takeoffIds: ['takeoffId1', 'takeoffId2'],
         },
       ];
 
@@ -1777,7 +1791,7 @@ describe('AnnotationEffects', () => {
       const takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[] = [
         {
           drawingId: 'drawingId',
-          takeoffIds: ['takeoffId1', 'takeofId2'],
+          takeoffIds: ['takeoffId1', 'takeoffId2'],
         },
       ];
       const payload = {
@@ -1790,7 +1804,58 @@ describe('AnnotationEffects', () => {
         hot('a', { a: AnnotationsActions.setAnnotationsVisibilityByTakeoffIdError() })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(toastSpy).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.softDeleteTakeoffsOnDrawings');
+      expect(toastSpy).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.failedSoftDeleteAnnotations');
+    });
+  });
+
+  describe('setAnnotationsVisibilityByGroupIds$', () => {
+    it('should dispatch setAnnotationsVisibilityByGroupIdsSuccess action on success', () => {
+      const groupIds: string[] = ['groupId1', 'groupId2'];
+
+      const payload = {
+        groupIds: groupIds,
+        isVisible: false,
+      };
+
+      const expectedGroupIds: string[] = ['groupId1'];
+
+      const expectedPayload = {
+        groupIds: expectedGroupIds,
+        isVisible: false,
+      };
+
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'setAnnotationsVisibilityByGroupIds').and.returnValue(
+        of(expectedGroupIds)
+      );
+
+      actions$ = hot('a', { a: AnnotationsActions.setAnnotationsVisibilityByGroupIds(payload) });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.setAnnotationsVisibilityByGroupIds$).toBeObservable(
+        hot('a', { a: AnnotationsActions.setAnnotationsVisibilityByGroupIdsSuccess(expectedPayload) })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch setAnnotationsVisibilityByGroupIdsError action on failure', () => {
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'setAnnotationsVisibilityByGroupIds').and.returnValue(
+        throwError('error')
+      );
+      const toastService = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastService, 'error');
+      const groupIds: string[] = ['groupId1', 'groupId2'];
+      const payload = {
+        groupIds: groupIds,
+        isVisible: false,
+      };
+      actions$ = hot('a', { a: AnnotationsActions.setAnnotationsVisibilityByGroupIds(payload) });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.setAnnotationsVisibilityByGroupIds$).toBeObservable(
+        hot('a', { a: AnnotationsActions.setAnnotationsVisibilityByGroupIdsError() })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(toastSpy).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.failedSoftDeleteAnnotations');
     });
   });
 

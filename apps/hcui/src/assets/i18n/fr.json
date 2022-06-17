@@ -531,7 +531,7 @@
     },
     "auditTrail": "Liste d'articles",
     "favoritesTakeoff": "Favoris",
-    "craftTableAssemblyTakeoff": "Assemblages",
+    "assembliesTakeoff": "Assemblages",
     "library": "Bibliothèque",
     "customItemText": "Articles personnalisés"
   },
@@ -544,7 +544,7 @@
       "success": "Les annotations été fusionnées avec succès",
       "failure": "Les annotations n'ont pas été fusionnées avec succès"
     },
-    "softDeleteTakeoffsOnDrawings": "[Failed to delete the annotation(s)]",
+    "failedSoftDeleteAnnotations": "[Failed to delete the annotation(s)]",
     "drawingCompare": {
       "drawingCompareFailed": "Le processus de comparaison du dessin a échoué. Veuillez réessayer."
     }
@@ -854,7 +854,9 @@
       "paste": "Coller",
       "addToRun": "Ajouter à l'exécution",
       "previousDrawing": "Dessin précédent",
-      "nextDrawing": "Dessin suivant"
+      "nextDrawing": "Dessin suivant",
+      "previouslySelectedDrawing": "Dessin précédemment visualisé",
+      "nextSelectedDrawing": "Dessin subséquemment visualisé"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
@@ -1006,6 +1008,10 @@
         "editItemTooltip": "Impossible de modifier les listes fournies par Trimble",
         "deleteItemTooltip": "Impossible de supprimer les listes fournies par Trimble",
         "disabledButton": "Impossible de mettre à jour les listes fournies par Trimble"
+      },
+      "languages": {
+        "languageGermanSwitzerland": "Allemand (Suisse)",
+        "languageFrenchSwitzerland": "Français (Suisse)"
       }
     },
     "deleteFolderDialog": {

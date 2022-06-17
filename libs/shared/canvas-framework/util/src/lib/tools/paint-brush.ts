@@ -84,10 +84,8 @@ export default class PaintBrushTool {
 
       resetToolState();
 
-      CallbackHandler.invoke({
-        name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
-        type: 'notify',
-        data: { isExternal: args.isExternal },
+      CallbackHandler.invokeCancelRunCallback({
+        isExternal: args.isExternal,
       });
     }
 

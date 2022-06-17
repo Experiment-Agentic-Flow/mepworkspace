@@ -1,5 +1,4 @@
 import { ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveTool from '../+state/active-tool';
@@ -35,6 +34,7 @@ describe('HighlighterLineTool', () => {
 
     CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'invoke');
+    spyOn(CallbackHandler, 'invokeCancelRunCallback');
 
     (connection.connect as jasmine.Spy).and.callFake((obj) => {
       obj.removeConnection = jasmine.createSpy('obj.removeConnection');
@@ -343,17 +343,9 @@ describe('HighlighterLineTool', () => {
       expect(Utilities.resetActiveTool).toHaveBeenCalled();
     });
 
-    it(`should invoke cancel run callback`, () => {
-      subject.cancelRun({});
-
-      expect(CallbackHandler.invoke).toHaveBeenCalled();
-      const args = (CallbackHandler.invoke as jasmine.Spy).calls.mostRecent().args[0];
-
-      expect(args).toEqual({
-        name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
-        type: 'notify',
-        data: { isExternal: undefined },
-      });
+    it(`should return cancel run callback data`, () => {
+      const result = subject.cancelRun({ isExternal: true });
+      expect(result).toEqual({ isExternal: true });
     });
   });
 

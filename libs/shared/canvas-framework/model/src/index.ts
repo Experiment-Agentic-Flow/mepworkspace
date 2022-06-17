@@ -1,6 +1,6 @@
 export * from './lib/canvas-callback';
 export * from './lib/canvas-command.model';
 export * from './lib/link-types.enum';
+export * from './lib/multi-page-run-info';
 export * from './lib/scale-constants';
 export * from './lib/shared-canvas-framework-model.module';
-

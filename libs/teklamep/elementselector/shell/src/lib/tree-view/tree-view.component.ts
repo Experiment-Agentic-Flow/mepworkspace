@@ -37,8 +37,6 @@ export class TreeViewComponent implements OnInit {
     private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly handlerService: ErrorHandlerService,
     private readonly filtersStore: Store<fromESState.FiltersState>,
-    private readonly editCompStore: Store<fromESState.EditComponentState>,
-    private readonly commonPropertiesStore: Store<fromESState.CommonPropertiesState>,
     private readonly selectedItemStore: Store<fromESState.SelectedItemState>,
     private readonly storeEditComponent: Store<fromESState.EditComponentState>,
     private readonly aptrinsicService: AptrinsicService
@@ -76,11 +74,11 @@ export class TreeViewComponent implements OnInit {
     this.productsStore.pipe(select(fromESState.getTreeViewManufacturers)).subscribe((result) => {
       // after reading the result from state we must create a deep colone
       // to add the additional needed data
-      const data = cloneDeep(result);
+      let data = cloneDeep(result);
 
       if (data.manufacturers && data.manufacturers.length > 0) {
         this.sortProductLinesAndSetTags(data);
-        this.manufacturers = this.placeGenericManufacturer(data.manufacturers);
+        this.manufacturers = data.manufacturers;
 
         if (this.initialPreselection) {
           this.preselectProductLine();
@@ -89,9 +87,9 @@ export class TreeViewComponent implements OnInit {
           this.selectedProductLine = this.emptyProductLine;
         }
       }
-      if (data.noContent && !this.isComponentLoading) {
+      if (data.noContent) {
         // show warning
-        this.handlerService.toggleWarning(errorUtil.noDataWarning)
+        this.handlerService.toggleWarning(errorUtil.noDataWarning);
       } else {
         // close warning
         this.handlerService.toggleWarning(errorUtil.noDataWarning, true);
@@ -108,8 +106,8 @@ export class TreeViewComponent implements OnInit {
   }
 
   /**
-   * sorts the productlines of every manufacturer and sets the coresponding 
-   * 
+   * sorts the productlines of every manufacturer and sets the coresponding
+   *
    * @param data containing the list of manufacturers with their produclines
    */
   private sortProductLinesAndSetTags(data: any): void {
@@ -130,13 +128,13 @@ export class TreeViewComponent implements OnInit {
    * Preselects the productline
    */
   preselectProductLine() {
-    this.commonPropertiesStore.pipe(select(fromESState.getCommonProperties)).subscribe((commonProperties) => {
+    this.storeEditComponent.pipe(select(fromESState.getCommonProperties)).subscribe((commonProperties) => {
       if (commonProperties && Object.keys(commonProperties).length) {
         this.selectProductLine(commonProperties.manufacturerName, commonProperties.productLine);
       }
     });
 
-    this.editCompStore.pipe(select(fromESState.getEditComponent)).subscribe((editComponent) => {
+    this.storeEditComponent.pipe(select(fromESState.getEditComponent)).subscribe((editComponent) => {
       if (editComponent) {
         this.selectProductLine(editComponent.product.manufacturerName, editComponent.product.line);
       }
@@ -150,8 +148,8 @@ export class TreeViewComponent implements OnInit {
       selectedManufacturer.productLineList &&
       selectedManufacturer.productLineList.length > 0
     ) {
-      const selectedProductLine = selectedManufacturer.productLineList.find(
-        (productline) => productline.id === productLine
+      const selectedProductLine = selectedManufacturer.productLineList.find((productline) =>
+        productline.id.includes(productLine)
       );
       if (selectedProductLine) {
         this.selectItem({ itemData: selectedProductLine });
@@ -160,8 +158,8 @@ export class TreeViewComponent implements OnInit {
   }
 
   /**
-   * Selects item 
-   * 
+   * Selects item
+   *
    * @param event:any
    */
   selectItem(event: any) {
@@ -171,7 +169,7 @@ export class TreeViewComponent implements OnInit {
       this.selectedProductLine = itemData.id === this.selectedProductLine.id ? this.emptyProductLine : itemData;
       this.filtersStore.dispatch(
         fromESShellAction.changeProductLine({
-          newSelectedProductLine: this.selectedProductLine.id,
+          newSelectedProductLine: this.selectedProductLine.name,
         })
       );
 
@@ -189,42 +187,6 @@ export class TreeViewComponent implements OnInit {
         );
       }
     }
-  }
-
-  /**
-   * Places generic manufacturer
-   * 
-   * @param manufacturers: Array<Manufacturer>
-   * @returns generic manufacturer
-   */
-  private placeGenericManufacturer(manufacturers: Array<Manufacturer>): Array<Manufacturer> {
-    if (manufacturers && manufacturers.length > 0) {
-      // Unspecified must be placed first, and the rest of array should be sorted alfabetically.
-
-      // find Unspecified manufacturer index
-      const unspecifiedManufacturerIndex = manufacturers.findIndex(
-        (manufacturer) =>
-          manufacturer.name.toLowerCase() === this.unspecifiedManufacturerName.toLowerCase() ||
-          manufacturer.name.toLowerCase() === this.genericManufacturerName.toLowerCase()
-      );
-
-      // Remove Unspecified or Generic manufacurer from list and retain it
-      const unspecifiedManufacturer =
-        unspecifiedManufacturerIndex >= 0 ? manufacturers.splice(unspecifiedManufacturerIndex, 1)[0] : undefined;
-
-      // Sort manufacurer list
-      manufacturers = sortObjectsArrayByProperties(manufacturers, nameof<Manufacturer>('name'));
-
-      // Put Unspecified or Generic manufacturer on the first position in list
-      if (unspecifiedManufacturer) {
-        manufacturers.unshift(unspecifiedManufacturer);
-      }
-      // Rename Unspecified manufacturer
-      if (manufacturers[0].name.toLowerCase() === this.unspecifiedManufacturerName.toLowerCase()) {
-        manufacturers[0].name = this.genericManufacturerName;
-      }
-    }
-    return manufacturers;
   }
 
   /**
@@ -258,10 +220,11 @@ export class TreeViewComponent implements OnInit {
   private findMatchingProductLine() {
     const result = [];
     for (const manufacturer of this.manufacturers) {
-      const matchingProductLines = manufacturer.productLineList.filter((productLine) => (
+      const matchingProductLines = manufacturer.productLineList.filter(
+        (productLine) =>
           productLine.name.toLowerCase().includes(this.searchValue.toLocaleLowerCase()) ||
           (productLine.tags && productLine.tags.toLowerCase().includes(this.searchValue.toLocaleLowerCase()))
-        ));
+      );
       if (matchingProductLines.length > 0) {
         for (const productLine of matchingProductLines) {
           result.push(productLine);
@@ -333,7 +296,7 @@ export class TreeViewComponent implements OnInit {
 
   /**
    * On clicking an item, select the item, expand/collapse if it's a manufacturer or select/deselect the item if it's a ProductLine.
-   * 
+   *
    * @param event any
    */
   onItemClick(event: any) {
@@ -359,7 +322,7 @@ export class TreeViewComponent implements OnInit {
 
   /**
    * On expending an item, sends data to gainsight regarding what kind of manufacturer is selected
-   * 
+   *
    * @param event any
    */
   onItemExpanded(event: any) {
@@ -374,7 +337,7 @@ export class TreeViewComponent implements OnInit {
 
   /**
    * Manages the selection/deselection of the treeView list
-   * 
+   *
    * @param event the event of the selection
    */
   private manageSelection(event: any) {
@@ -407,7 +370,7 @@ export class TreeViewComponent implements OnInit {
 
   /**
    * When items are rendered, applies the style for the selected item
-   * 
+   *
    * @param event any
    */
   onItemRendered(event: any) {
@@ -447,7 +410,7 @@ export class TreeViewComponent implements OnInit {
    * Deselects element.
    * In case the selection was made by pressing enter or losing focus,
    * we can't asign the event ot the selectedItem, so we use the event param.
-   * 
+   *
    * @param event? any
    */
   deselectElement(event?: any): void {
@@ -481,7 +444,7 @@ export class TreeViewComponent implements OnInit {
   /**
    * Sets the TreeView focus state
    * TreeView canot be focused when there are no items displayed.
-   * 
+   *
    * @param event any
    */
   setTreeViewFocusState(event: any) {

@@ -23,5 +23,6 @@
   },
   "permanentlyDeleteItem": "Confirmer que vous voulez supprimer cette assemblage",
   "yesDelete": "Supprimer",
-  "cancelButton": "Annuler"
+  "cancelButton": "Annuler",
+  "noDataText": "Il n'y a pas d'articles à afficher."
 }

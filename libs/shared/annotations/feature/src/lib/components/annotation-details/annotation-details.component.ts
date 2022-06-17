@@ -167,4 +167,9 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
       groupType === AnnotationsConstants.GROUP_TYPE.areaAnnotation
     );
   }
+
+  get canShowAnnotationBadge(): boolean {
+    const { connectedLine, searchResults, pointGroup, areaAnnotation } = AnnotationsConstants.GROUP_TYPE;
+    return [connectedLine, searchResults, pointGroup, areaAnnotation].includes(this.annotationType);
+  }
 }

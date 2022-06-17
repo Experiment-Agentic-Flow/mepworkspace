@@ -268,6 +268,18 @@ export const setAnnotationsVisibilityByTakeoffIdError = createAction(
   '[Annotations] Set Visibility By Takeoff Id Error'
 );
 
+export const setAnnotationsVisibilityByGroupIds = createAction(
+  '[Annotations] Set Visibility By Group Ids ',
+  (payload: { groupIds: string[]; isVisible: boolean }) => payload
+);
+
+export const setAnnotationsVisibilityByGroupIdsSuccess = createAction(
+  '[Annotations] Set Visibility By Group Ids Success',
+  (payload: { groupIds: string[]; isVisible: boolean }) => payload
+);
+
+export const setAnnotationsVisibilityByGroupIdsError = createAction('[Annotations] Set Visibility By Group Ids Error');
+
 export const manuallyAlignDrawings = createAction(
   '[Annotations] Manual Align Drawings',
   (drawingPoints: Array<{key: string,value: number}> ) => ({drawingPoints})
@@ -388,6 +400,9 @@ const allAnnotationActions = union({
   setAnnotationsVisibilityByTakeoffId,
   setAnnotationsVisibilityByTakeoffIdSuccess,
   setAnnotationsVisibilityByTakeoffIdError,
+  setAnnotationsVisibilityByGroupIds,
+  setAnnotationsVisibilityByGroupIdsSuccess,
+  setAnnotationsVisibilityByGroupIdsError,
   manuallyAlignDrawings,
   manuallyAlignDrawingsSuccess,
   manuallyAlignDrawingsError,

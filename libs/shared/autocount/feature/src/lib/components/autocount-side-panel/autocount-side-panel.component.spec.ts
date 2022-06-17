@@ -10,7 +10,7 @@ import { BehaviorSubject, NEVER, of } from 'rxjs';
 import { CropImageService } from '../../application-services/crop-image.service';
 import { StateService } from '../../application-services/state.service';
 import { AutoCountSidePanelComponent, AUTOCOUNT_POLL_INTERVAL_MS } from './autocount-side-panel.component';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { MockComponent } from 'ng-mocks';
 import { hot } from 'jasmine-marbles';
 import { SearchResultService } from '../../application-services/search-result.service';
@@ -760,5 +760,4 @@ describe('AutocountSidePanelComponent', () => {
       expect(searchResultService.getSearchTitle).toHaveBeenCalledWith({});
     });
   });
-
 });

@@ -303,8 +303,8 @@ describe('SystemlevelTablesComponent', () => {
   })
 
   it('navigateToTable', () => {
-    const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-    const spy = spyOn(systemWbsesFacade, 'clearSelectedWbsTypes');
+    //const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
+    //const spy = spyOn(systemWbsesFacade, 'clearSelectedWbsTypes');
     const table =  {
       id: '',
       name: 'libraries.systemLevelTables.tableName.wbsType',
@@ -320,7 +320,7 @@ describe('SystemlevelTablesComponent', () => {
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate').and.returnValue(Promise.resolve(true));
     component.navigateToTable(table, 'wbsType')
-    expect(spy).toHaveBeenCalled();
+    //expect(spy).toHaveBeenCalled();
   });
 
   it('showDeletePopup', () => {
@@ -479,7 +479,7 @@ describe('SystemlevelTablesComponent', () => {
     const routerSpy = spyOn(router, 'navigate');
     const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
     spyOn(systemWbsesFacade, 'loadAllSystemWbses')
-    spyOn(systemWbsesFacade, 'clearSelectedWbsTypes');
+    //spyOn(systemWbsesFacade, 'clearSelectedWbsTypes');
     const item = new DropdownItem('wbs');
     component.ngOnInit();
     expect(systemWbsesFacade.loadAllSystemWbses).toHaveBeenCalled();

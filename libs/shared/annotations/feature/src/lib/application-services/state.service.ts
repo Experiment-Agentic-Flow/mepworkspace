@@ -40,6 +40,7 @@ export abstract class StateService {
     abstract featureQuantityColumn$: Observable<boolean>;
     abstract featureLengthCountAssemblies$: Observable<boolean>;
     abstract selectedSubJob$: Observable<SubJob>;
+    abstract enableDetachedWindows$ : Observable<boolean>;
 
 
     abstract handleDebugMessage(message: { action: string; actionParams: any }): void;

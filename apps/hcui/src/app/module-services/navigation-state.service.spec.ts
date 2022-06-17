@@ -64,6 +64,15 @@ describe('NavigationStateService', () => {
     expect(subject.companyName$).toBeObservable(cold('a', { a: 'test' }));
   });
 
+  it('should set canSignOut as true', (done) => {
+    const subject = TestBed.inject(NavigationStateService);
+
+    subject.canSignOut$.subscribe((canSignOut) => {
+      expect(canSignOut).toEqual(true);
+      done();
+    });
+  });
+
   it('should set companyName to undefined if customer is undefined', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     customerFacade.selectedCustomer$ = cold('a', { a: undefined });

@@ -21,6 +21,7 @@ import { SharedAnnotationStateService } from './shared-annotations-state.service
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
 import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
+import { environment } from '../../environments/environment';
 
 
 describe('SharedAnnotationStateService', () => { 
@@ -217,6 +218,7 @@ describe('SharedAnnotationStateService', () => {
   describe('enableAddersElevation$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        environment.features.addersElevation = false;
         const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
         const subject = TestBed.inject(SharedAnnotationStateService);
@@ -228,6 +230,8 @@ describe('SharedAnnotationStateService', () => {
   describe('enableUnlinkedFeature$', () => {
     [[true, true], [true, false], [false, true], [false, false]].forEach((value) =>
       it(`should provide value (${value[0] || value[1]}) based on feature flag`, () => {
+        environment.features.manualCountTool = false;
+        environment.features.lengthTool = false;
         const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_ManualCountAnnotation: value[0], TruEst_LC_LengthAnnotation: value[1] } });
         const subject = TestBed.inject(SharedAnnotationStateService);
@@ -462,6 +466,17 @@ describe('SharedAnnotationStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_IsometricScale: value } });
         const subject = TestBed.inject(SharedAnnotationStateService);
         expect(subject.isometricScale$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  describe('enableDetachedWindows$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DetachedWindows: value } });
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        expect(subject.enableDetachedWindows$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

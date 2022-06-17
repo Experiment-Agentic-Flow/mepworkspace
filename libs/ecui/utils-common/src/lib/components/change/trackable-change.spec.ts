@@ -35,6 +35,9 @@ describe('TrackableChange', () => {
     expect(keys.indexOf('code') != -1).toBeTruthy();
     expect(subject.fromValues.code).toBe('a');
     expect(subject.fromValues['code1']).toBe('c');
+
+    subject.addFieldChange("code2", "e", "f");
+    expect(subject.toString()).toBeDefined();
   });
 
   it('TrackableChangeAddRecord', () => {
@@ -51,4 +54,12 @@ describe('TrackableChange', () => {
     expect(subject.changeType).toBe(ChangeType.Delete);
   });
 
+  it('Coverage', () => {
+    const subject = new TrackableChangeUpdate('id', 'typeId', '');
+    expect(subject.baseChangeFieldName).toBeDefined();
+
+    subject.addFieldChange('code1', undefined, 'a');
+    subject.addFieldChange('code2', 'b', undefined);
+    subject.toString();
+  })
 });

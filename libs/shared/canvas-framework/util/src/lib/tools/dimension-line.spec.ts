@@ -151,7 +151,7 @@ describe('DimensionLineTool', () => {
         const startVertex = canvasAddCalls[0].args[0];
         const endVertex = canvasAddCalls[2].args[0];
 
-        subject.cancelRun({ isExternal });
+        const result = subject.cancelRun({ isExternal });
 
         const canvasRemoveCalls = (canvas.remove as jasmine.Spy).calls.all();
         expect(canvasRemoveCalls[0].args[0]).toBe(line);
@@ -160,9 +160,7 @@ describe('DimensionLineTool', () => {
 
         expect(Utilities.resetActiveTool).toHaveBeenCalled();
 
-        expect(CallbackHandler.invoke).toHaveBeenCalled();
-        const external = (CallbackHandler.invoke as jasmine.Spy).calls.mostRecent().args[0].data.isExternal;
-        expect(external).toEqual(isExternal);
+        expect(result.isExternal).toBe(isExternal);
       });
     });
   });

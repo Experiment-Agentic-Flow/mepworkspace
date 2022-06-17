@@ -14,10 +14,12 @@ import {
   CustomerSelected,
   loadFeatureFlagsFailure,
   loadInitialFeatureFlags,
+  loadLicense,
   loadLicenseSuccess,
   newCustomerSelection,
   sameCustomerSelection,
 } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 import { acceptedTermsSuccess, userHasAcceptedTerms } from '@hcworkspace/shared/terms-of-service/data-access';
@@ -26,6 +28,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { routerStub } from 'apps/livecount/stubs/angularStubs';
 import { hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ROUTE_PATHS } from './../../app.constants';
@@ -33,23 +36,20 @@ import { LoginEffects } from './login.effects';
 
 describe('LoginEffects', () => {
   let actions$: Observable<any>;
+  let customerFacade: CustomerFacade;
 
   const drawingFacadeStub: DrawingsFacade = <any>{
     selectedDrawing$: of(),
     allDrawings$: of([]),
   };
-
-  const customerFacadeStub = <any>{
-    sku$: EMPTY,
-    get customer$() {
-      return of({ id: 'test', licenseType: 1, sku: 'sku22' });
-    },
-  };
-
-  let estimatesFacadeStub: EstimatesFacade;
+  let estimatesFacade: EstimatesFacade;
 
   beforeEach(() => {
-    estimatesFacadeStub = {
+    customerFacade = MockService(CustomerFacade);
+    customerFacade.customer$ = EMPTY;
+    customerFacade.sku$ = EMPTY;
+
+    estimatesFacade = {
       selectedEstimate$: of({}),
     } as EstimatesFacade;
 
@@ -57,9 +57,9 @@ describe('LoginEffects', () => {
       providers: [
         LoginEffects,
         { provide: Router, useFactory: () => routerStub },
-        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
+        { provide: CustomerFacade, useValue: customerFacade },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacade },
         provideMockActions(() => actions$),
       ],
     });
@@ -120,17 +120,15 @@ describe('LoginEffects', () => {
     expect(subject.loadLicenseSuccess$).toBeObservable(hot('a', { a: new GetSession() }));
   });
 
-  xit('should call userHasAcceptedTerms$ when customer$ having values', (done) => {
-    const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    spyOnProperty(customerFacade, 'customer$').and.returnValue(of({ id: 'test', licenseType: 1 }));
+  it('should call userHasAcceptedTerms$ when customer$ having values', () => {
+    customerFacade.customer$ = of({ id: 'test', licenseType: 1 } as Customer);
 
     actions$ = hot('(ab)', { a: userHasAcceptedTerms, b: acceptedTermsSuccess });
     const subject = TestBed.inject(LoginEffects);
 
-    subject.userHasAcceptedTerms$.subscribe((data) => {
-      expect(data.customerId).toEqual('test');
-      done();
-    });
+    expect(subject.userHasAcceptedTerms$).toBeObservable(
+      hot('(cc)', { c: loadLicense({ customerId: 'test', licenseType: 1 }) })
+    );
   });
 
   it(`should dispatch loadInitialFeatureFlags and "${new RequestLoadUserSettings()}" on "${
@@ -173,7 +171,7 @@ describe('LoginEffects', () => {
       subJobs: mockSubJobs,
     } as Estimate;
 
-    estimatesFacadeStub.selectedEstimate$ = of(mockEstimate);
+    estimatesFacade.selectedEstimate$ = of(mockEstimate);
 
     actions$ = of(EstimateActions.selectEstimate({ id: 'Est Id' }));
     environment.features.subJobs = true;
@@ -249,9 +247,11 @@ describe('LoginEffects', () => {
   });
 
   it('should dispatch TermsActions.getAcceptanceTermsStatus on CustomerSelected action with getByTag payload set to true', () => {
+    customerFacade.customer$ = of({ id: 'test', licenseType: 1, sku: 'sku22' } as Customer);
     actions$ = hot('a', { a: CustomerSelected(<any>{}) });
 
     const effects = TestBed.inject(LoginEffects);
+
     expect(effects.customerSelected$).toBeObservable(
       hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku22', true) })
     );

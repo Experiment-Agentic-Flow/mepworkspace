@@ -109,7 +109,7 @@ export const environment = {
     contractor: {
       sysque: '2b9ae69f-f055-4e3d-b93a-439132b80a2e',
       mepContent: '7691055a-c933-49f7-a220-a690875a5a1f',
-      fabShop: '3d22e6f2-0111-44a6-8fc7-d751927f1004'
+      fabShop: 'b9d40ee5-a2c2-4d93-8680-23ed69e95554'
     },
     internal: {
       trimbleComponents: 'b6ad9f4b-76f5-48f8-9721-f0b0d8ab2004',

@@ -7,7 +7,7 @@ import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import Constants, { MODES } from '../config/constants';
-import CallbackHandler from '../core/callback-handler';
+import CallbackHandler, { CancelRunCallBackData } from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
@@ -15,7 +15,6 @@ import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
 import { AnnotationTool } from './tool.annotation';
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 /**
  *  Creates a collection of points used to count items on the canvas.
@@ -164,7 +163,7 @@ export default class PointGroupTool extends AnnotationTool {
     this.resetToolState();
   }
 
-  cancelRun(args: { isExternal?: boolean }) {
+  cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
     this.objectsToSave.forEach((annotation, index) => {
       if (ActiveTool.tool.isAddition && index < this.additionStarts) {
         //if addition don't erase the last point
@@ -175,20 +174,21 @@ export default class PointGroupTool extends AnnotationTool {
 
     this.canvas.requestRenderAll();
 
-    CallbackHandler.invoke({
-      name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
-      type: 'notify',
-      data: { isExternal: args.isExternal, groupId: this.options.groupId },
-    });
+    const data = {
+      isExternal: args.isExternal,
+      groupId: this.options.groupId,
+    };
 
     this.resetToolState();
+
+    return data;
   }
 
   isActive(methodName?: keyof AnnotationTool): boolean {
     return (
       ActiveTool.tool &&
       ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.pointGroup &&
-      (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale || methodName === 'cancelRun')
+      (Config.isValidScale(Config.DRAWINGSCALE) || methodName === 'cancelRun')
     );
   }
 

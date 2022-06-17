@@ -1,6 +1,5 @@
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -8,7 +7,7 @@ import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
-import CallbackHandler from '../core/callback-handler';
+import { CancelRunCallBackData } from '../core/callback-handler';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
@@ -155,19 +154,20 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
     this.endWorkspaceRun(this.polygon);
   }
 
-  cancelRun(args: { isExternal?: boolean }) {
+  cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
     ActiveRun.inProgress = false;
 
     this.canvas.remove(...this.objectsToRemove);
     this.canvas.requestRenderAll();
 
-    CallbackHandler.invoke({
-      name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
-      type: 'notify',
-      data: { isExternal: args.isExternal, groupId: this.options.groupId },
-    });
+    const data = {
+      isExternal: args.isExternal,
+      groupId: this.options.groupId,
+    };
 
     this.resetToolState();
+
+    return data;
   }
 
   protected getDefaultOptions() {

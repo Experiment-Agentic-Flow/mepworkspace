@@ -125,7 +125,7 @@ namespace hcui_e2e.Pages.CustomItem
     public void EnterPriceLaborUnit(string priceLaborUnit)
     {
       ActionsHelper.Click(_priceLaborUnit);
-      ActionsHelper.ClearAndSendKeys(_priceLaborUnitInputBox, priceLaborUnit);
+      ActionsHelper.BackspaceAndSendKeys(_priceLaborUnitInputBox, priceLaborUnit);
     }
     public void ClickCreateAndCommitButton() => ActionsHelper.Click(_createAndCommitButton);
     public void ClickCancelButton() => ActionsHelper.Click(_cancelButton);

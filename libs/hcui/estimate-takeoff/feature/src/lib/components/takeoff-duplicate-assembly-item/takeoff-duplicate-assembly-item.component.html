@@ -32,8 +32,9 @@
           [countValue]="duplicateItem?.assemblyCount"
           [lengthValue]="duplicateItem?.assemblyLength"
           [assemblyType]="duplicateItem?.assemblyType"
+          [alwaysShowClearButton]="true"
           (countEdited)="onCountEdited($event)"
-          (lengthEdited)="onLengthEdited($event)"   
+          (lengthEdited)="onLengthEdited($event)"
         ></mep-length-count-assembly>
         </div>
         <div class="form-group">
@@ -56,7 +57,7 @@
           [currencySymbol]="currencySymbol$ | async"
           [editable]="false"
           [isTotalsCalculationsEnabled]="false"
-          [isSplitPriceAndLaborUnitEnabled]="isSplitPriceAndLaborUnitEnabled$ | async"
+          [isSplitPriceAndLaborUnitEnabled]="isSplitPriceAndLaborUnitEnabled"
           [(priceLaborQuantity)]="priceLabor"
           [showPriceLaborUnitColumn]="false"
         ></mep-pricing-labor>

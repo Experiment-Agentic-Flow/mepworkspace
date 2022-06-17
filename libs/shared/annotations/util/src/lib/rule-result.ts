@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 export class RuleResult {
   passed: boolean;

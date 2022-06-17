@@ -59,7 +59,7 @@ describe('UserConfig', () => {
         OpenMode.ForFlowpaths,
         undefined,
         undefined,
-        Discipline.Piping.toLocaleLowerCase(),
+        undefined,
         {},
         {},
         'inputObject',
@@ -94,7 +94,7 @@ describe('UserConfig', () => {
         {},
         'wrongInputObjectName',
         false,
-        false
+        false,
       ]
     )
     .it(
@@ -138,6 +138,7 @@ describe('UserConfig', () => {
         expect(UserConfig.IsEditMode).toEqual(isEditMode);
       }
     );
+
   using
     .cases(
       ['', OpenMode.ForFlowpaths],
@@ -155,7 +156,7 @@ describe('UserConfig', () => {
 
   using
     .cases(
-      ['', Discipline.Piping.toLocaleLowerCase()],
+      ['', undefined],
       ['Piping', Discipline.Piping.toLowerCase()],
       ['Ventilation', Discipline.Ventilation.toLowerCase()]
     )
@@ -234,5 +235,11 @@ describe('UserConfig', () => {
     UserConfig.resetPreselectedProductType();
 
     expect(UserConfig.PreselectedProductType).toEqual('');
+  });
+
+  it('set access token', () => {
+    const token = 'token';
+    (UserConfig as any).AccessToken = token;
+    expect(UserConfig.AccessToken).toEqual(token);
   });
 });

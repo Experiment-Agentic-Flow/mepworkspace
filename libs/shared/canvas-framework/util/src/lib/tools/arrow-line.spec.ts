@@ -1,5 +1,4 @@
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
@@ -75,6 +74,7 @@ describe('ArrowLineTool', () => {
     spyOn(Calculate, 'lineAngle');
 
     spyOn(CallbackHandler, 'invoke');
+    spyOn(CallbackHandler, 'invokeCancelRunCallback');
 
     canvas = FabricCanvasMock.getCanvas();
     (canvas.getPointer as jasmine.Spy).and.callFake((e: MouseEvent) => ({
@@ -259,7 +259,7 @@ describe('ArrowLineTool', () => {
       const spyResetToolState = spyOn<any>(arrowLineTool, 'resetToolState');
 
       arrowLineTool.onMouseUp({ e: new MouseEvent('test', { clientX: 100, clientY: 400 }) });
-      arrowLineTool.cancelRun({ isExternal: true });
+      const result = arrowLineTool.cancelRun({ isExternal: true });
 
       const line = (canvas.add as jasmine.Spy).calls.argsFor(0)[0];
       const circle = (canvas.add as jasmine.Spy).calls.argsFor(1)[0];
@@ -270,11 +270,7 @@ describe('ArrowLineTool', () => {
       expect(canvas.remove).toHaveBeenCalledWith(circle);
       expect(canvas.remove).toHaveBeenCalledWith(triangle);
       expect(canvas.requestRenderAll).toHaveBeenCalled();
-      expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-        name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
-        type: 'notify',
-        data: { isExternal: true },
-      });
+      expect(result).toEqual({ isExternal: true });
     });
   });
 });
