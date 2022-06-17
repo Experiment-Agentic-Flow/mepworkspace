@@ -82,6 +82,8 @@ import { SharedContentPricingStateService } from './module-services/shared-conte
 import { StateService as SharedContentPricingStateServiceInterface } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SharedContentDistributorManagementStateService } from './module-services/shared-content-distributor-management-state.service';
 import { StateService as SharedContentDistributorManagementStateServiceInterface } from '@hcworkspace/shared/content/distributor/management/feature';
+import { ordersDataAccessConfig } from './module-configs/orders-data-access.config';
+import { SxuiOrdersDataAccessModule } from '@hcworkspace/sxui/orders/data-access';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 
@@ -176,6 +178,7 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
     SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
     SxuiProcurementProjectsFeatureModule,
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
+    SxuiOrdersDataAccessModule.forRoot(ordersDataAccessConfig),
   ],
 
   bootstrap: [AppComponent],
