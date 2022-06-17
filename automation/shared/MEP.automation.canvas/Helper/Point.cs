@@ -4,12 +4,12 @@ using System.Text;
 
 namespace MEP.automation.graphicalTakeoff
 {
- public class Points
+ public class Point
   {
     public int X { get; }
     public int Y { get; }
 
-    public Points(int x, int y)
+    public Point(int x, int y)
     {
       X = x;
       Y = y;

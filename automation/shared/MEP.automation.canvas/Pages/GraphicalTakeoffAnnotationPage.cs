@@ -3,42 +3,43 @@ using MEP.automation.core.Pages;
 using OpenQA.Selenium;
 using System;
 
-
 namespace MEP.automation.graphicalTakeoff.Pages
 {
   public class GraphicalTakeoffAnnotationPage : BasePageModel
   {
-
     private WebDriverManager _webDriverManager;
-
     public GraphicalTakeoffAnnotationPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
       _webDriverManager = WebDriverManager;
     }
-    //Elements
-    public IWebElement AnnotationCanvas => WebDriver.FindElement(By.ClassName("upper-canvas"));
-    private IWebElement RectangleAnnotationButton => WebDriver.FindElement(By.Id("canvasToolRectangle"));
-    private IWebElement LengthAnnotationButton => WebDriver.FindElement(By.Id("canvasToolLength"));
 
+    // By Elements
+    private By _annotationCanvas = By.ClassName("upper-canvas");
+    private By _rectangleAnnotationButton = By.Id("canvasToolRectangle");
+    private By _lengthAnnotationButton = By.Id("canvasToolLength");
 
-    //Methods
+    // IWebElement elements
+    public IWebElement annotationCanvas => WebDriver.FindElement(_annotationCanvas);
+    private IWebElement rectangleAnnotationButton => WebDriver.FindElement(_rectangleAnnotationButton);
+    private IWebElement lengthAnnotationButton => WebDriver.FindElement(_lengthAnnotationButton);
+
+    // Methods
     public void ClickAnnotationIconDrawToolbar(string annotationType)
     {
       switch (annotationType)
       {
         case "Rectangle":
-          ActionsHelper.Click(RectangleAnnotationButton);
+          ActionsHelper.Click(rectangleAnnotationButton);
         break;
 
         case "UnlinkedLength":
-          ActionsHelper.Click(LengthAnnotationButton);
+          ActionsHelper.Click(lengthAnnotationButton);
         break;
 
         default:
           Console.WriteLine("Annotation Type is invalid !!!" + annotationType);
         break;
       }
-      
     }
   }
 }

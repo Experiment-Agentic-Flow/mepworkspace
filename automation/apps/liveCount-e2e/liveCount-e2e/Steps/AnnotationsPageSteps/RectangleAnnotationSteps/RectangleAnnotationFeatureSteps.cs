@@ -1,8 +1,5 @@
-using liveCount_e2e.Helper;
-using liveCount_e2e.Pages.Jobs;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using MEP.automation.drawingUpload.Helper;
-using MEP.automation.drawingUpload.Pages;
 using MEP.automation.graphicalTakeoff;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
@@ -14,38 +11,29 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
   [Binding]
   public class RectangleAnnotationFeatureSteps
   {
-    private JobsPage _jobsPage;
-    private JobsHelper _jobsHelper;
-    private DrawingsPage _drawingsPage;
     private DrawingsHelper _drawingsHelper;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-    private GraphicalTakeoffSidePanelToolbarPage _graphicalTakeoffSidePanelToolbarPage;
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
-    private GraphicalTakeoffAnnotationSidePanel _graphicalTakeoffAnnotationSidePanel;
+    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
 
     public RectangleAnnotationFeatureSteps
       (
-      JobsPage jobsPage,
-      JobsHelper jobsHelper,
-      DrawingsPage drawingsPage,
       DrawingsHelper drawingsHelper,
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
-      GraphicalTakeoffSidePanelToolbarPage graphicalTakeoffSidePanelToolbarPage,
+      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       CanvasAnnotationHelper canvasAnnotationHelper,
-      GraphicalTakeoffAnnotationSidePanel graphicalTakeoffAnnotationSidePanel
+      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
       )
     {
-      _jobsPage = jobsPage;
-      _jobsHelper = jobsHelper;
-      _drawingsPage = drawingsPage;
       _drawingsHelper = drawingsHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
-      _graphicalTakeoffSidePanelToolbarPage = graphicalTakeoffSidePanelToolbarPage;
+      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasAnnotationHelper = canvasAnnotationHelper;
-      _graphicalTakeoffAnnotationSidePanel = graphicalTakeoffAnnotationSidePanel;
+      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
     }
 
     [Given(@"I upload a (.*) and set (.*)")]
@@ -58,14 +46,14 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [When(@"I draw an annotation with on (.*) with (.*)")]
     public void WhenIDrawAnAnnotationWithOnWith(string layerName, string styleName)
     {
-      Points[] points = new Points[]
+      Point[] points = new Point[]
       {
-        new Points(85, 85),
-        new Points(200, 200),
+        new Point(85, 85),
+        new Point(200, 200),
       };
 
       _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _graphicalTakeoffSidePanelToolbarPage.ClickLeftSidePanelToolbarButton("ActualSize");
+      _canvasLeftHandNavigationToolbarPage.ClickLeftSidePanelToolbarButton("ActualSize");
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Rectangle", "ClickAndDrag", points);
     }
 
@@ -78,12 +66,12 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [Then(@"I validate (.*), (.*), (.*), (.*), (.*), and (.*) from Annotation Properties Side Panel")]
     public void ThenIValidateAndFromAnnotationPropertiesSidePanel(string styleName, string layerName, string annotation, string userName, string area, string perimeter)
     {
-      _graphicalTakeoffAnnotationSidePanel.ReturnTextStyleDropdown().ShouldBe(styleName);
-      _graphicalTakeoffAnnotationSidePanel.ReturnTextLayerDropdown().ShouldBe(layerName);
-      _graphicalTakeoffAnnotationSidePanel.ReturnTextAnnotationType().ShouldBe(annotation);
-      _graphicalTakeoffAnnotationSidePanel.ReturnTextUserName().ShouldBe(userName);
-      _graphicalTakeoffAnnotationSidePanel.ReturnTextAreaQuantity().ShouldBe(area);
-      _graphicalTakeoffAnnotationSidePanel.ReturnTextPerimeterQuantity().ShouldBe(perimeter);
+      _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown().ShouldBe(styleName);
+      _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown().ShouldBe(layerName);
+      _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType().ShouldBe(annotation);
+      _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName().ShouldBe(userName);
+      _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity().ShouldBe(area);
+      _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity().ShouldBe(perimeter);
     }
   }
 }
