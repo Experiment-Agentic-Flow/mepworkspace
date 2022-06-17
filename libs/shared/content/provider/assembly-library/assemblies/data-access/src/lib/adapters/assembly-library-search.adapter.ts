@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
 import {
   ContentSearchAdapter,
   PagedSearchParams,
@@ -10,17 +10,15 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AssemblyDetail, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 import { SharedContentProviderAssemblyLibraryAssembliesDataAccessModule } from '../shared-content-provider-assembly-library-assemblies-data-access.module';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 @Injectable({ providedIn: SharedContentProviderAssemblyLibraryAssembliesDataAccessModule })
-export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
-  isLengthCountAssembliesEnabled = false;
+export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter { 
   cachedSearchResults: AssemblyDetail[] = [];
   cachedLengthCountSearchResults: LengthCountAssemblyDetail[] = [];
 
-  constructor(private assemblyLibrarySearchService: AssemblyLibrarySearchService, private toastService: ToastService, private licenseFacade: LicenseFacade) {
-    this.licenseFacade.featureLengthCountAssemblies$.subscribe(isLengthCountAssembliesEnabled => this.isLengthCountAssembliesEnabled = isLengthCountAssembliesEnabled);
-  }
+  constructor(
+    private assemblyLibrarySearchService: AssemblyLibrarySearchService, 
+    private toastService: ToastService) {}
 
   paginationMode: 'client' | 'server' = 'server';
   filterCategoriesSupported = false;
@@ -28,7 +26,7 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
       const result = this.assemblyLibrarySearchService
-      .searchLengthCountAssemblies(pagedSearchParams.pageNumber, pagedSearchParams.pageSize, pagedSearchParams.searchTerm)
+      .getAssembliesByKeywordSearch(pagedSearchParams.pageNumber, pagedSearchParams.pageSize, pagedSearchParams.searchTerm)
       .pipe(
         tap((response) => (this.cachedLengthCountSearchResults = [...response.items])),
         map((response) => {

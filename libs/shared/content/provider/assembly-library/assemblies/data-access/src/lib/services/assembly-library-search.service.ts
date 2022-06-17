@@ -10,7 +10,7 @@ import { AssemblyDetail, SearchResponse, LengthCountAssemblyDetail } from '@hcwo
 export class AssemblyLibrarySearchService {
   constructor(private config: AssemblyLibraryDataAccessConfig, private httpClient: HttpClient) {}
 
-  searchLengthCountAssemblies(
+  getAssembliesByKeywordSearch(
     pageNumber: number,
     pageSize: number,
     searchWord: string
@@ -52,7 +52,7 @@ export class AssemblyLibrarySearchService {
     });
   }
 
-  searchLengthCountAssembly(assemblyId): Observable<LengthCountAssemblyDetail> {
+  getAssemblyDetails(assemblyId): Observable<LengthCountAssemblyDetail> {
     const url = `${this.config.assemblyLibraryAssembliesURI}/assemblies/${assemblyId}?api-version=3`;
     return this.httpClient.get<LengthCountAssemblyDetail>(url);
   }
