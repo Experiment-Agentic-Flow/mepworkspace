@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@angular/core';
 import { IAssetManager } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
 
-import { from, Observable } from 'rxjs';
+import { from, Observable, of } from 'rxjs';
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
 import { AssembliesConfig } from '../config/assemblies.config';
 
@@ -16,10 +16,10 @@ export class AssetManagerService {
     this.environment = this.assembliesConfig.assetManagerEnvironment as "prod" | "stg";
   }
 
-  configAuth(accessToken: string, idToken: string): Observable<boolean> {
-    const assetManagerConfigured = this.assetManager.configureAuth(this.environment, accessToken, idToken);
+  configAuth(): Observable<boolean> {
+    const assetManagerConfigured = this.assetManager;
     console.log(assetManagerConfigured);
-    return from(assetManagerConfigured);
+    return of(true);
   }
 }
 
