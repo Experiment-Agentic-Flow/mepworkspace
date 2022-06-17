@@ -178,7 +178,7 @@ export class ContentBrowserShellComponent implements OnInit {
   }
 
   closeWindow(): void {
-    var consent = sessionStorage.getItem("consent");
+    let consent = Number(sessionStorage.getItem("consent"));
     if (consent && window[this.boundObjectName]) {
       window[this.boundObjectName][this.boundMethodDataSharingConsent](consent);
     }
@@ -187,7 +187,7 @@ export class ContentBrowserShellComponent implements OnInit {
   }
 
   closeWindowByPlacing(): void {
-    var consent = sessionStorage.getItem("consent");
+    let consent = Number(sessionStorage.getItem("consent"));
     if (consent && window[this.boundObjectName]) {
       window[this.boundObjectName][this.boundMethodDataSharingConsent](consent);
     }
