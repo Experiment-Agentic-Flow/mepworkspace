@@ -132,6 +132,8 @@
     "shared-content-distributor-pricing-feature": "libs/shared/content/distributor/pricing/feature",
     "shared-content-distributor-pricing-model": "libs/shared/content/distributor/pricing/model",
     "shared-content-distributor-shared-ui": "libs/shared/content/distributor/shared/ui",
+    "shared-content-provider-assembly-library-assemblies-data-access": "libs/shared/content/provider/assembly-library/assemblies/data-access",
+    "shared-content-provider-model": "libs/shared/content/provider/model",
     "shared-content-provider-topaz-assemblies-data-access": "libs/shared/content/provider/topaz/assemblies/data-access",
     "shared-content-provider-topaz-discovery-data-access": "libs/shared/content/provider/topaz/discovery/data-access",
     "shared-content-providers-building-data-data-access": "libs/shared/content-providers/building-data/data-access",
