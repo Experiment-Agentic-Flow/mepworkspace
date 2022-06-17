@@ -1,7 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -11,7 +10,6 @@ import { catchError, map, mapTo, mergeMap, switchMap, withLatestFrom } from 'rxj
 import { EstimateDataService } from './../services/estimate-data.service';
 import * as EstimateActions from './estimates.actions';
 import { EstimatesFacade } from './estimates.facade';
-import { EstimatesState } from './estimates.reducer';
 
 @Injectable()
 export class EstimatesEffects {
@@ -109,7 +107,6 @@ export class EstimatesEffects {
       ofType(EstimateActions.selectNextEstimate),
       withLatestFrom(this.estimatesFacade.selectedEstimate$, this.estimatesFacade.pendingUpdate$),
       switchMap(([_action, selectedEstimate, pendingUpdate]) => {
-        this.applyPendingUpdate(selectedEstimate, pendingUpdate);
         return this.estimateDataService.updateEstimate(selectedEstimate).pipe(
           map((estimate) => {
             return EstimateActions.editEstimateSuccess({ estimate });
@@ -169,24 +166,6 @@ export class EstimatesEffects {
   ) {}
 
   errorMessage = { customText: '', error: '' };
-
-  private applyPendingUpdate(estimate: Estimate, pendingUpdate: EstimatesState['pendingUpdate']) {
-    if (estimate.id !== pendingUpdate?.estimateId) {
-      return;
-    }
-
-    if (pendingUpdate.subJobs) {
-      estimate.subJobs ||= [];
-      pendingUpdate.subJobs.forEach((subJob) => {
-        const existingIndex = estimate.subJobs.findIndex((s) => s.id === subJob.id);
-        if (existingIndex < 0) {
-          estimate.subJobs.push(subJob);
-        } else {
-          estimate.subJobs[existingIndex].name = subJob.name;
-        }
-      });
-    }
-  }
 
   protected apiErrorRaise(error: any, action: string) {
     if (error instanceof HttpErrorResponse) {
