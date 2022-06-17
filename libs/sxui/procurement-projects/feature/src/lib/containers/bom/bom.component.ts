@@ -4,6 +4,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
+import { Router } from '@angular/router';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 @Component({
   templateUrl: './bom.component.html',
@@ -12,19 +14,30 @@ import { map, takeUntil } from 'rxjs/operators';
 export class BomComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   breadCrumbs$: Observable<Breadcrumb[]>;
-  selectedBomId$: Observable<string>;
 
-  constructor(private translocoService: TranslocoService, private projectsFacade: SxuiProjectsFacade) {
-    this.selectedBomId$ = this.projectsFacade.selectedBom$.pipe(map(bom => bom.id));
-  }
+  constructor(
+    private translocoService: TranslocoService,
+    private projectsFacade: SxuiProjectsFacade,
+    private router: Router,
+    private toastService: ToastService
+  ) {}
 
   ngOnInit(): void {
     this.breadCrumbs$ = combineLatest([
-      this.projectsFacade.selectedProject$, 
-      this.projectsFacade.selectedBom$.pipe(map(bom => bom.name))
+      this.projectsFacade.selectedProject$,
+      this.projectsFacade.selectedBom$.pipe(map((bom) => bom.name)),
     ]).pipe(
       map(([project, bomName]) => this.setupBreadCrumb(project, bomName)),
-      takeUntil(this.unsubscribe$));
+      takeUntil(this.unsubscribe$)
+    );
+  }
+
+  onCreateOrdersSuccess() {
+    this.router.navigate(['/orders']);
+  }
+
+  onCreateOrdersFailure() {
+    this.toastService.error(this.translocoService.translateObject('procurementProjects.projectDetails.bomGrid.createOrdersFailure'));
   }
 
   private setupBreadCrumb(project, bomName) {
@@ -41,7 +54,7 @@ export class BomComponent implements OnInit, OnDestroy {
         name: this.translocoService.translateObject('procurementProjects.bomList'),
         path: '/bomlist',
       },
-      { name: bomName, path: null }
+      { name: bomName, path: null },
     ];
   }
 

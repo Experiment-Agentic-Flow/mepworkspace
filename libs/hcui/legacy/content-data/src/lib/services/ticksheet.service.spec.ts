@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { TicksheetService } from './ticksheet.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { GridColumn } from '@hcworkspace/hcui-legacy-content-data';
+import { GridColumn } from '@hcworkspace/hcui/legacy/content-data';
 import { NxModule } from '@nrwl/angular';
 import { StoreModule } from '@ngrx/store';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';

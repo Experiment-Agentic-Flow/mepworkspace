@@ -23,6 +23,7 @@ import {
   LoadDrawingScales,
   NextDrawing,
   PreviousDrawing,
+  SelectPreviouslySelectedDrawing,
   QueryUploadedDrawings,
   RefreshDrawings,
   RequestUploadDrawingBatch,
@@ -34,6 +35,8 @@ import {
   SelectDrawingIds,
   SelectDrawingScale,
   SetCalibratedDrawingScale,
+  SelectNextSelectedDrawing, 
+  SortDrawings,
   SwapDrawings,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
@@ -98,6 +101,8 @@ export class DrawingsFacade {
 
   isLoadDrawingsWithAnnotationsSuccess$ = this.store.select(drawingsQuery.getLoadDrawingsWithAnnotationsSuccess);
 
+  activeSort$ = this.store.select(drawingsQuery.getActiveSort);
+
   /** Upload drawing files for conversion via Trimble.Conversion */
   uploadDrawings(files: File[], estimateId: string) {
     return this.trimbleConversionService.uploadFiles(files, (fileName, drawingId) => {
@@ -149,6 +154,14 @@ export class DrawingsFacade {
 
   previousDrawing() {
     this.store.dispatch(new PreviousDrawing());
+  }
+
+  selectPreviouslySelectedDrawing() {
+    this.store.dispatch(new SelectPreviouslySelectedDrawing());
+  }
+
+  selectNextSelectedDrawing() {
+    this.store.dispatch(new SelectNextSelectedDrawing());
   }
 
   editDrawingName(drawingId: string, newName: string, oldName: string) {
@@ -222,5 +235,9 @@ export class DrawingsFacade {
 
   restoreDrawing(drawingId: string) {
     this.store.dispatch(new RestoreDrawing(drawingId));
+  }
+
+  sortDrawings(sortBy: string, sortOrder: 'asc' | 'desc') {
+    this.store.dispatch(new SortDrawings(sortBy, sortOrder));
   }
 }

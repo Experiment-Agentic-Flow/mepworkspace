@@ -1,6 +1,12 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ApplicationType, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import {
+  DrawingsFacade,
+  NextDrawing,
+  NextDrawingSuccess,
+  PreviousDrawing
+} from '@hcworkspace/shared/drawings/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
@@ -58,6 +64,7 @@ import {
   LoadDrawings,
   LoadDrawingScales,
   LowPriorityRefreshDrawings,
+  PreviousDrawingSuccess,
   QueryUploadedDrawings,
   QueryUploadedDrawingsSuccess,
   RefreshDrawings,
@@ -95,6 +102,14 @@ describe('DrawingsEffects', () => {
   let isometricScaleServiceStub: IsometricScalesService;
   let exportService: ExportService;
   let spyResult: any;
+  let drawingsFacadeStub = {
+    allDrawings$: of([
+      { id: 'drawing-1', order: 1 },
+      { id: 'drawing-2', order: 2 },
+      { id: 'drawing-3', order: 3 },
+    ] as any),
+    selectedId$: of()
+  };
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
@@ -160,6 +175,7 @@ describe('DrawingsEffects', () => {
         DrawingsEffects,
         DataPersistence,
         { provide: DrawingsService, useFactory: () => drawingsService },
+        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: ExportService, useFactory: () => exportService },
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
@@ -1476,4 +1492,56 @@ describe('DrawingsEffects', () => {
       );
     });
   });
+
+  describe('nextDrawing$', () => {
+    it('should return the next available drawing from the drawing list ', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      drawingFacade.selectedId$ = of('drawing-1');
+      actions$ = hot('a', { a: new NextDrawing() });
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(drawingsEffects.nextDrawing$).toBeObservable(
+          hot('a', {
+            a: new NextDrawingSuccess('drawing-2')
+          })
+      )
+    });
+
+    it('should return the first drawing from the drawing list if it reaches the last drawing ', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      drawingFacade.selectedId$ = of('drawing-3');
+      actions$ = hot('a', { a: new NextDrawing() });
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(drawingsEffects.nextDrawing$).toBeObservable(
+          hot('a', {
+            a: new NextDrawingSuccess('drawing-1')
+          })
+      )
+    });
+  });
+
+  describe('previousDrawing$', () => {
+    it('should return the previous drawing from the drawing list', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      drawingFacade.selectedId$ = of('drawing-3');
+      actions$ = hot('a', { a: new PreviousDrawing() });
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(drawingsEffects.previousDrawing$).toBeObservable(
+          hot('a', {
+            a: new PreviousDrawingSuccess('drawing-2')
+          })
+      )
+    });
+
+    it('should return the last drawing from the drawing list if it reaches the first drawing', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      drawingFacade.selectedId$ = of('drawing-1');
+      actions$ = hot('a', { a: new PreviousDrawing() });
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(drawingsEffects.previousDrawing$).toBeObservable(
+          hot('a', {
+            a: new PreviousDrawingSuccess('drawing-3')
+          })
+      )
+    });
+  })
 });
