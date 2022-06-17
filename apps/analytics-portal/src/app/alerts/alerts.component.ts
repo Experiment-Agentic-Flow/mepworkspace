@@ -11,12 +11,14 @@ import { Observable, Subscription } from 'rxjs';
   styleUrls: ['./alerts.component.scss']
 })
 export class AlertsComponent implements OnInit, OnDestroy {
+
   @ViewChild('iframe') iframe: ElementRef;
   @HostBinding('class') class = 'modus-content-rows';
 
   public items: Observable<AlertViewModel[]> = null;
   public selectedItem: AlertViewModel = null;
   public hasItems = false;
+  public isCreating = false;
   public subscriptions: Subscription[] = [];
 
   constructor(public stateService: StateService, public alertsService: AlertsService, public lifeCycleService: LifeCycleService) { }
@@ -33,8 +35,8 @@ export class AlertsComponent implements OnInit, OnDestroy {
     this.lifeCycleService.unsubscribeSubscriptions(this.subscriptions);
   }
 
-  public openNotification(item: AlertViewModel){
-    this.selectedItem = item;
+  initiateCreationProcess(){
+    this.isCreating = true;
+    this.selectedItem = new AlertViewModel();
   }
-
 }

@@ -5,9 +5,9 @@ import { Catalog, AssemblyType, Origin, ItemMeasureType } from '@hcworkspace/dat
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { LengthCountAssemblyComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { BusyDirective, ToastService } from '@hcworkspace/utils-common';
+import { BusyDirective, ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockPipe, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject, throwError } from 'rxjs';
@@ -191,7 +191,10 @@ describe('TakeoffAddAssemblyComponent', () => {
 
     it('should call setIsLineItemDescriptionUniqueError with false', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const spySetIsLineItemDescriptionUniqueError = spyOn(estimateTakeoffFacade, 'setIsLineItemDescriptionUniqueError')
+      const spySetIsLineItemDescriptionUniqueError = spyOn(
+        estimateTakeoffFacade,
+        'setIsLineItemDescriptionUniqueError'
+      );
       fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -202,7 +205,7 @@ describe('TakeoffAddAssemblyComponent', () => {
 
     it('should set isLineItemDescriptionUniqueError$ with isLineItemDescriptionUniqueError$ from EstimateTakeoffFacade', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.isLineItemDescriptionUniqueError$= of(false);
+      estimateTakeoffFacade.isLineItemDescriptionUniqueError$ = of(false);
       fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -1024,8 +1027,8 @@ describe('TakeoffAddAssemblyComponent', () => {
       assemblyLengthCountComponent.quantitiesCleared.emit();
 
       expect(spyEvent).toHaveBeenCalled();
-    })
-  })
+    });
+  });
 
   describe('onAssemblyItemAdded', () => {
     [

@@ -9,7 +9,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { LinePatternType } from '@hcworkspace/data-models/estimate-models';
-import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/ui';
+import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { FabricExtensionsService } from '@hcworkspace/shared/canvas-framework/util';
 
 describe('StylesOverviewComponent', () => {
@@ -25,10 +25,10 @@ describe('StylesOverviewComponent', () => {
     isPopupVisible$: of(),
     toggleCreateStyleDialog() {},
     isStyleSaving$: of(),
-    clearSelectedStyle: () => { },
+    clearSelectedStyle: () => {},
     menuItemDisabled$: of(),
-    setSelectedStyle: () => { },
-    deleteStyle: () => { }
+    setSelectedStyle: () => {},
+    deleteStyle: () => {},
   };
 
   const stylesGridConfigMock = {
@@ -53,7 +53,7 @@ describe('StylesOverviewComponent', () => {
     },
   };
   const confirmationDialogStub: ConfirmationDialog = <any>{
-    deleteConfirmation() { }
+    deleteConfirmation() {},
   };
 
   beforeEach(async () => {
@@ -68,7 +68,7 @@ describe('StylesOverviewComponent', () => {
         { provide: StylesOverviewGridConfig, useFactory: () => stylesGridConfigMock },
         { provide: TranslocoService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: ConfirmationDialog, useValue: confirmationDialogStub }
+        { provide: ConfirmationDialog, useValue: confirmationDialogStub },
       ],
     }).compileComponents();
   });
@@ -212,8 +212,8 @@ describe('StylesOverviewComponent', () => {
         toolbarOptions: {
           items: [
             { location: 'before', name: 'searchPanel' },
-            { location: 'after', name: 'editAction' }
-          ]
+            { location: 'after', name: 'editAction' },
+          ],
         },
       };
       component.onToolbarPreparing(args);
@@ -257,9 +257,11 @@ describe('StylesOverviewComponent', () => {
     it('should deselect the rows on the data grid when selectionChangedRaised is false', () => {
       const mockEvent = {
         component: {
-          getSelectedRowKeys() { return 'test-id' },
-          deselectRows() { }
-        }
+          getSelectedRowKeys() {
+            return 'test-id';
+          },
+          deselectRows() {},
+        },
       };
 
       const fixture = TestBed.createComponent(StylesOverviewComponent);
@@ -288,7 +290,7 @@ describe('StylesOverviewComponent', () => {
     it('should call onSelectionChanged() when event.selectedRowsData have data', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
-      const event = <any>{ selectedRowsData: [{ name: 'test', id: '123' }] }
+      const event = <any>{ selectedRowsData: [{ name: 'test', id: '123' }] };
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
@@ -300,7 +302,7 @@ describe('StylesOverviewComponent', () => {
     it('should call onSelectionChanged() when event.selectedRowsData have no data', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
-      const event = <any>{ selectedRowsData: [] }
+      const event = <any>{ selectedRowsData: [] };
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
@@ -319,7 +321,7 @@ describe('StylesOverviewComponent', () => {
       component.mepGrid = <any>{
         dxGrid: <any>{
           instance: <any>{
-            getSelectedRowKeys: () => ['style-id-1']
+            getSelectedRowKeys: () => ['style-id-1'],
           },
         },
       };
@@ -360,9 +362,9 @@ describe('StylesOverviewComponent', () => {
 
       component.mepGrid = <any>{
         dxGrid: {
-          instance: { deselectAll() { } }
-        }
-      }
+          instance: { deselectAll() {} },
+        },
+      };
       const gridSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
       component.deleteStyle();
 
@@ -384,7 +386,7 @@ describe('StylesOverviewComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const deleteStyleSpy  = spyOn(component, 'deleteStyle');
+      const deleteStyleSpy = spyOn(component, 'deleteStyle');
 
       const args = <any>{
         toolbarOptions: {
@@ -401,8 +403,7 @@ describe('StylesOverviewComponent', () => {
       item.itemClicked(undefined);
       fixture.detectChanges();
 
-      expect(deleteStyleSpy ).toHaveBeenCalled();
-    })
+      expect(deleteStyleSpy).toHaveBeenCalled();
+    });
   });
-
 });

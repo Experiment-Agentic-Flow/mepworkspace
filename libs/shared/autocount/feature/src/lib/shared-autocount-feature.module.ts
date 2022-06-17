@@ -19,7 +19,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { AutoCountSearchPopupComponent } from './components/autocount-search-popup/autocount-search-popup.component';
 import { AutoCountSearchResultComponent } from './components/autocount-search-result/autocount-search-result.component';
 import { AutoCountToastComponent } from './components/autocount-toast/autocount-toast.component';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { AutocountResultMatchesComponent } from './components/autocount-result-matches/autocount-result-matches.component';
 import { AutocountRepeatSearchComponent } from './components/autocount-repeat-search/autocount-repeat-search.component';
 
@@ -39,7 +39,7 @@ import { AutocountRepeatSearchComponent } from './components/autocount-repeat-se
     SharedUserInterfaceMepSliderPanelModule,
     SharedUserInterfaceMepToastModule,
     TranslocoModule,
-    SharedUiModule,
+    SharedLegacyUiModule,
   ],
   declarations: [
     AutoCountSidePanelComponent,

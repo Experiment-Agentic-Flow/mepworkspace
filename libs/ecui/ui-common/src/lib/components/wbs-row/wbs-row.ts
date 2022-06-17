@@ -75,11 +75,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     
     this.assembliesFacade?.updateAssemblyError$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(error => {
       if (error) {
-        this.showSnackbar(
-          this.translation.translate('errorMessageForServiceFailures.updatingAssembly'),
-          SnackbarEntryActionType.None,
-          SnackbarEntryMessageType.Error
-        );
+        this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.updatingAssembly'), SnackbarEntryMessageType.Error);
       }
     });
   }
@@ -127,13 +123,13 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
 
   // Snackbar stuff
   // tslint:disable-next-line: no-unnecessary-initializer
-  public showSnackbar(message: string, actionType: SnackbarEntryActionType, messageType:SnackbarEntryMessageType, data: any = undefined) {
+  public showSnackbar(message: string, messageType = SnackbarEntryMessageType.Success, actionType = SnackbarEntryActionType.None, data: any = undefined) {
     this.snackbarService.show('wbs-row', messageType, message, actionType, () => {}, data);
   }
 
   public showSnackbarError(
     message: string,
-    actionType: SnackbarEntryActionType,
+    actionType = SnackbarEntryActionType.None,
     // tslint:disable-next-line: no-unnecessary-initializer
     action: ((data) => void) | undefined = undefined, data: any = undefined
   ) {
@@ -361,7 +357,9 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     let removing = false;
     //unassigned or assigned wbs
     if (codeandname === this.unassignText) {
-      wbs = this.createPlaceHolder(wbsType);
+      wbs = wbsType['unassignedWbsItem'];
+      // Commented out because createPlaceHolder casts {} as WbsItem hence no toDto(), causing problem for change history in ECH
+      //this.createPlaceHolder(wbsType);
       removing = true;
     } else {
       wbs = wbsType.wbses.find(w => w.code + ' ' + w.name === codeandname);
@@ -426,7 +424,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
 
     //incomplete hierarchy
     if (wbs.id && !bottomwbs.id) {
-      this.showSnackbar(this.translate('incompleteHierarchyWarning'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Success);
+      this.showSnackbar(this.translate('incompleteHierarchyWarning'));
 
       //display what we got
       this._wbses = tempWbses.slice();
@@ -486,7 +484,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
         error => {
           //let user know
           if (error !== null) {
-            this.showSnackbarError(this.translate('wbsAssignmentUpdateError'), SnackbarEntryActionType.None);
+            this.showSnackbarError(this.translate('wbsAssignmentUpdateError'));
             console.log('error updating item wbs assignment' + error);
           }
         }

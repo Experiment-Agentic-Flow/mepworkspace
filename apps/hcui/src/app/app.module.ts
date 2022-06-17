@@ -7,9 +7,9 @@ import {
   AppSettingsStateService as AppSettingsStateServiceInterface,
 } from '@hcworkspace/application-settings';
 import {
-  ContentDataModule,
+  HcuiLegacyContentDataModule,
   StateService as ContentDataStateServiceInterface,
-} from '@hcworkspace/hcui-legacy-content-data';
+} from '@hcworkspace/hcui/legacy/content-data';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import {
   HcuiAttachmentsFeatureModule,
@@ -61,14 +61,14 @@ import {
   StateService as McaaFeatureStateServiceInterface,
 } from '@hcworkspace/hcui/mcaa/feature';
 import {
-  HcuiOldTakeoffDataAccessModule,
+  HcuiLegacyTakeoffDataAccessModule,
   StateService as TakeoffStateServiceInterface,
-} from '@hcworkspace/hcui-legacy-takeoff-data-access';
+} from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import {
-  HcuiPicklistDataAccessModule,
+  HcuiLegacyPicklistDataAccessModule,
   StateService as PicklistStateServiceInterface,
-} from '@hcworkspace/hcui/picklist/data-access';
-import { HcuiPicklistFeatureModule, PicklistNavigationService } from '@hcworkspace/hcui/picklist/feature';
+} from '@hcworkspace/hcui/legacy/picklist/data-access';
+import { HcuiLegacyPicklistFeatureModule, PicklistNavigationService } from '@hcworkspace/hcui/legacy/picklist/feature';
 import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-access';
 import {
   HcuiProjectsFeatureModule,
@@ -84,9 +84,10 @@ import {
   HcuiWbsDataAccessModule,
   WbsStateService as WbsStateServiceInterface,
 } from '@hcworkspace/hcui/wbs/data-access';
-import { IpaddressModule } from '@hcworkspace/ipaddress';
-import { LoggerModule } from '@hcworkspace/logger';
-import { LuckinsModule, StateService as LuckinsStateServiceInterface } from '@hcworkspace/hcui-legacy-luckinsmodule';
+import { SharedLegacyIpaddressModule } from '@hcworkspace/shared/legacy/ipaddress';
+import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
+import { HcuiLegacyLuckinsModule, StateService as LuckinsStateServiceInterface } from '@hcworkspace/hcui/legacy/luckinsmodule';
+import { StateService as SharedAnnotationsUtilStateServiceInterface } from '@hcworkspace/shared/annotations/util';
 import {
   SharedAnnotationsDataAccessModule,
   StateService as SharedAnnonationsDataAccessStateServiceInterface,
@@ -156,11 +157,12 @@ import { SharedSitesFeatureModule } from '@hcworkspace/shared/sites/feature';
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
 import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-points/data-access';
+import { HcuiAutomaticFittingsDataAccessModule } from '@hcworkspace/hcui/automatic-fittings/data-access';
 import {
   SharedTermsOfServiceDataAccessModule,
   StateService as TermsStateServiceInterface,
 } from '@hcworkspace/shared/terms-of-service/data-access';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import {
   SharedUserSettingsDataAccessModule,
   StateService as SharedUserSettingsDataAccessStateServiceInterface,
@@ -170,9 +172,12 @@ import {
   SharedViewsDataAccessModule,
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/views/data-access';
-import { TakeoffModule } from '@hcworkspace/hcui-legacy-takeoff-feature';
-import { UiCommonModule } from '@hcworkspace/ui-common';
-import { StateService as UtilsCommonStateServiceInterface, UtilsCommonModule } from '@hcworkspace/utils-common';
+import { HcuiLegacyTakeoffFeatureModule } from '@hcworkspace/hcui/legacy/takeoff/feature';
+import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
+import {
+  StateService as UtilsCommonStateServiceInterface,
+  SharedLegacyUtilsCommonModule,
+} from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
@@ -199,6 +204,7 @@ import { applicationSettingsConfig } from './module-configs/application-settings
 import { assembliesDataAccessConfig } from './module-configs/assemblies-data-access.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
 import { autocountConfig } from './module-configs/autocount.config';
+import { autoFittingsConfig } from './module-configs/automatic-fittings.config';
 import { buildingDataDataAccessConfig } from './module-configs/building-data-data-access.config';
 import { closeoutConfig } from './module-configs/closeout.config';
 import { contactsConfig } from './module-configs/contacts.config';
@@ -264,6 +270,7 @@ import { ProjectsDataAccessStateService } from './module-services/projects-data-
 import { ProjectsFeatureStateService } from './module-services/projects-state.service';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
+import { SharedAnnotationsUtilStateService } from './module-services/shared-annotations-util-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { SharedCanvasFrameworkUtilStateService } from './module-services/shared-canvas-framework-util-state.service';
@@ -283,6 +290,8 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
+import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
+import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -315,6 +324,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     { provide: SharedDrawingsStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
+    { provide: SharedAnnotationsUtilStateServiceInterface, useExisting: SharedAnnotationsUtilStateService },
     { provide: PicklistStateServiceInterface, useExisting: PickListStateService },
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
     {
@@ -411,11 +421,12 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
       provide: GainsightConfigService,
       useValue: gainsightConfig,
     },
+    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     OrchestrationFacade,
     MenuConfigFactory,
   ],
   imports: [
-    UtilsCommonModule,
+    SharedLegacyUtilsCommonModule,
     BrowserModule,
     HttpClientModule,
     DxPopoverModule,
@@ -424,12 +435,12 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     AngularSvgIconModule,
     NxModule.forRoot(),
     HcuiEstimatesFeatureModule.overrideTranslations({}),
-    TakeoffModule,
-    HcuiOldTakeoffDataAccessModule.forRoot(takeoffConfig),
+    HcuiLegacyTakeoffFeatureModule,
+    HcuiLegacyTakeoffDataAccessModule.forRoot(takeoffConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     HcuiItemManagerDataAccessModule.forRoot(itemManagerConfig),
     HcuiItemManagerFeatureModule,
-    LuckinsModule.forRoot(luckinsConfig),
+    HcuiLegacyLuckinsModule.forRoot(luckinsConfig),
     SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
     SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
     SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
@@ -440,13 +451,13 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     HcuiCloseoutFeatureModule,
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
     HcuiEstimatesDataAccessModule,
-    HcuiPicklistFeatureModule,
+    HcuiLegacyPicklistFeatureModule,
     HcuiProjectsDataAccessModule,
-    UiCommonModule,
-    LoggerModule.forRoot(loggerConfig),
-    ContentDataModule.forRoot(contentDataConfig),
-    IpaddressModule.forRoot(ipAddressConfig),
-    HcuiPicklistDataAccessModule.forRoot(picklistDataAccessConfig),
+    SharedLegacyUiCommonModule,
+    SharedLegacyLoggerModule.forRoot(loggerConfig),
+    HcuiLegacyContentDataModule.forRoot(contentDataConfig),
+    SharedLegacyIpaddressModule.forRoot(ipAddressConfig),
+    HcuiLegacyPicklistDataAccessModule.forRoot(picklistDataAccessConfig),
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {
@@ -495,14 +506,15 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     HcuiAttachmentsFeatureModule.forRoot(attachmentsConfig),
     SharedContentDistributorManagementFeatureModule,
     SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
-    SharedUiModule,
+    SharedLegacyUiModule,
     SharedLoginOrchestrationDataAccessModule,
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedNavigationFeatureModule,
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
     SharedContentProviderTopazAssembliesDataAccessModule.forRoot(assembliesDataAccessConfig),
     SharedContentDistributorPricingFeatureModule,
-    HcuiProjectsFeatureModule,
+    HcuiProjectsFeatureModule,   
+    HcuiAutomaticFittingsDataAccessModule.forRoot(autoFittingsConfig),
     MultiWindowModule.forRoot({
       keyPrefix: 'ngxmw_',
       heartbeat: 1000,

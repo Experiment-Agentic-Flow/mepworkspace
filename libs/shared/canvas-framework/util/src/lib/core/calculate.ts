@@ -330,12 +330,12 @@ export default class Calculate {
 
   static getScaleMultiplier(scale: any): number {
     if (scale && scale.scaleType !== ScaleType.NoScale) {
-      if (scale.drawingUoM.isMetric) {
-        let calc1: any = (scale.drawingLength / scale.screenLength / Config.DRAWING_DPI) * Config.CMMULTIPLIER;
-        return parseFloat(calc1);
+      if (scale.screenUoM.isMetric) {
+        return parseFloat(
+          ((scale.drawingLength / scale.screenLength / Config.DRAWING_DPI) * Config.CMMULTIPLIER).toString()
+        );
       } else {
-        let calc2: any = scale.drawingLength / scale.screenLength / Config.DRAWING_DPI;
-        return parseFloat(calc2);
+        return parseFloat((scale.drawingLength / scale.screenLength / Config.DRAWING_DPI).toString());
       }
     }
     return 1; //default scale multiplier

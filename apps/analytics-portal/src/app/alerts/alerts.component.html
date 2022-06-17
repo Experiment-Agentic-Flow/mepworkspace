@@ -1,6 +1,9 @@
 <div class="alerts-header">
   <h4>Notifications</h4>
 </div>
+<div class="add-button-header">
+  <button id="addNewAlert" class="btn btn-primary" (click)="initiateCreationProcess()">Add New</button>
+</div>
 <div class="modus-content-columns">
   <div class="modus-panel panel-lg shadow-1">
     <div class="panel-body">
@@ -23,8 +26,34 @@
       </div>
     </div>
   </div>
-  <div role="content-container">
-    <app-alerts-report [alert]="selectedItem" *ngIf="selectedItem"
-    (deleteEvent)="deleteAlert()"></app-alerts-report>
+  <div role="content-container" >
+    <!-- <div class="modus-content">
+      <div class="p-2">
+        <div class="content-header" aria-describedby="">
+          <div class="content-title">
+            <div class="body-text">{{ selectedItem?.shortSubject }}</div>
+            <div class="card-caption pt-1">
+              {{ selectedItem?.displaySentDate }}
+            </div>
+          </div>
+          <a
+            id="hideSelected"
+            type="button"
+            [class.invisible]="!showSelectedItem"
+            data-dismiss="modal"
+            aria-label="Close"
+            (click)="hideSelected()"
+          >
+            <em class="modus-icon material-icons">close</em>
+          </a>
+        </div>
+      </div>
+      <div class="content-body">
+        <iframe #iframe ng-onload="iframeLoaded()" scrolling="no" title="document"></iframe>
+      </div>
+    </div> -->
+    <div *ngIf="isCreating" class="alert-setup-container">
+      <app-alert-setup [alert]="selectedItem"></app-alert-setup>
+    </div>
   </div>
 </div>
