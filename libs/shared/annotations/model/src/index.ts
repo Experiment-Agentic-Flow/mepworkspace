@@ -17,5 +17,4 @@ export * from './lib/takeoffIds-by-drawingId.model';
 export * from './lib/unlink-takeoffId.model';
 export * from './lib/description-by-takeoffIds.model';
 
-
-
+export * from './lib/snackbar-names.enum';

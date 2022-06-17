@@ -2,6 +2,7 @@
 
 #assemblyDetailsGridContainer {
   height: 100%;
+  overflow: hidden;
 }
 
 :host ::ng-deep #assemblyDetailsGridContainer mep-grid .dx-sort {

@@ -29,7 +29,7 @@ import {
   ToolsService,
   StateService as CanvasStateService,
 } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCommand, CANVAS_CALLBACK_NAME, CANVAS_CALLBACK_TYPE, COMMAND, LinkType, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand, CANVAS_CALLBACK_NAME, CANVAS_CALLBACK_TYPE, COMMAND, LinkType, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framework/model';
 import {
   ActiveCanvasService,
   CanvasManager,
@@ -44,7 +44,6 @@ import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
 import { NotifyDetachedWindowService } from '../../services/notify-detached-window.service';
 import { MultiWindowModule } from 'ngx-multi-window';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -67,7 +66,6 @@ import { CreateWorkspacePopupComponent } from '../../components/create-workspace
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { LinkTakeoffToastComponent } from '../../components/link-takeoff-toast/link-takeoff-toast.component';
 import { LinkTakeoffComponent } from '../../components/link-takeoff/link-takeoff.component';
-import { LinkedViewToastComponent } from '../../components/linked-view-toast/linked-view-toast.component';
 import { MultiPageRunToastComponent } from '../../components/multi-page-run-toast/multi-page-run-toast.component';
 import { ScaleChangeNotificationPopUpComponent } from '../../components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { DrawingFiltersService } from '../../services/drawing-filters.service';
@@ -75,6 +73,7 @@ import { LinkedViewService } from '../../services/linked-view.service';
 import { ScalesService } from '../../services/scales.service';
 import { DrawingsCanvasBaseComponent } from './drawings-canvas-base.component';
 import { CanvasAlertComponent } from '../../components/canvas-alert/canvas-alert.component';
+import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -93,6 +92,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   let linkedViewService: LinkedViewService;
   let notifyDetachedWindowService: NotifyDetachedWindowService;
   let drawingFiltersService: DrawingFiltersService;
+  let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
 
   @Directive({ selector: '[dxTemplate]' })
   class DxTemplateStubDirective {
@@ -316,6 +316,9 @@ describe('DrawingsCanvasBaseComponent', () => {
     drawingFiltersService = MockService(DrawingFiltersService);
     spyOnAllFunctions(drawingFiltersService);
 
+    drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
+    spyOnAllFunctions(drawingCanvasSnackbarService);
+
     notifyDetachedWindowService = MockService(NotifyDetachedWindowService);
 
     await TestBed.configureTestingModule({
@@ -349,8 +352,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(AnnotationSplitToastComponent),
         MockComponent(LinkTakeoffToastComponent),
         MockComponent(ScaleChangeNotificationPopUpComponent),
-        MockComponent(MepInfographicComponent),
-        MockComponent(LinkedViewToastComponent),
+        MockComponent(MepInfographicComponent)
       ],
       imports: [TranslocoTestingModule, MultiWindowModule],
       providers: [
@@ -371,6 +373,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: LinkedViewService, useFactory: () => linkedViewService },
         { provide: NotifyDetachedWindowService, useValue: notifyDetachedWindowService },
         { provide: DrawingFiltersService, useValue: drawingFiltersService },
+        { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
       ],
     }).compileComponents();
 
@@ -590,25 +593,21 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
-  describe('isLinkedViewSnackBarShown$', () => {
-    it('Should set isLinkedViewSnackBarShown$ to true if linkedViewService.linkingInProgress$ is true', () => {
+  describe('linked view service linkingInProgress$', () => {
+    it('should display the linked view next snackbar if linkingInProgress$ is true', () => {
       linkedViewService.linkingInProgress$ = of(true);
 
-      component.defineObservables();
+      component.startSubscriptions();
 
-      component.isLinkedViewSnackBarShown$.subscribe((visible) => {
-        expect(visible).toBe(true);
-      });
+      expect(drawingCanvasSnackbarService.toggleLinkedViewNext).toHaveBeenCalledWith(true);
     });
 
-    it('Should set isLinkedViewSnackBarShown$ to false if linkedViewService.linkingInProgress$ is false', () => {
+    it('should NOT display the linked view next snackbar if linkingInProgress$ is false', () => {
       linkedViewService.linkingInProgress$ = of(false);
 
-      component.defineObservables();
+      component.startSubscriptions();
 
-      component.isLinkedViewSnackBarShown$.subscribe((visible) => {
-        expect(visible).toBe(false);
-      });
+      expect(drawingCanvasSnackbarService.toggleLinkedViewNext).toHaveBeenCalledWith(false);
     });
   });
 
@@ -628,6 +627,12 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(canvasManager.cancelRun).toHaveBeenCalledWith(null);
       expect(linkedViewService.resetTemporaryLinkedViews).toHaveBeenCalled();
+    });
+
+    it('should hide the linked view next snackbar', () => {
+      component.onLinkedViewCancelled();
+
+      expect(drawingCanvasSnackbarService.toggleLinkedViewNext).toHaveBeenCalledWith(false);
     });
   });
 
@@ -1807,6 +1812,28 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(component.takeoffIdToDelete).toBe(null);
         expect(annotationsFacade.deleteAnnotationGroupById).toHaveBeenCalledWith('groupId_234');
+      });
+
+      it('should set takeoffIdsToDelete with all takeoffId from annotation group of the object passed in and set isDeleteTakeoffDialogVisible to true', () => {
+        const groups = <any>[
+          { id: '676', annotations: [ { takeoffId: '123' }, { takeoffId: '456' }] }
+        ];
+
+        const event = { name: CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, data: { takeoffId: '123', groupId: '676' } };
+        spyOn(stateService, 'canDeleteLinkedAnnotations').and.returnValue(true as any);
+        component.annotationGroups = groups;
+        fixture.detectChanges();
+        
+        component.takeoffIdToDelete = null;
+        component.takeoffIdsToDelete = [];
+        component.isDeleteTakeoffDialogVisible = false;
+
+        component.onNotifyUser(event);
+        fixture.detectChanges();
+
+        expect(component.takeoffIdToDelete).toBe('123');
+        expect(component.takeoffIdsToDelete).toEqual(['123', '456']);
+        expect(component.isDeleteTakeoffDialogVisible).toBe(true);
       });
     });
 
@@ -3312,18 +3339,38 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should emit canvasAnnotationsDeleted with takeoff id to delete', () => {
       component.takeoffIdToDelete = '123';
       spyOn(component.canvasAnnotationsDeleted, 'emit');
+
       component.deleteTakeoff();
       fixture.detectChanges();
+      
       expect(component.canvasAnnotationsDeleted.emit).toHaveBeenCalledWith({
         itemId: '123',
-        itemDescription: null,
+        itemDescription: null
       });
     });
 
-    it('should reset the takeoff id to delete', () => {
+    it('should reset the takeoff id to delete and takeoff ids to delete', () => {
       component.takeoffIdToDelete = '123';
+      component.takeoffIdsToDelete = ['123', '456'];
+
       component.deleteTakeoff();
       expect(component.takeoffIdToDelete).toBeFalsy();
+      expect(component.takeoffIdsToDelete).toEqual([]);
+    });
+
+    it('should emit canvasAnnotationsDeleted with itemId and takeoffIdsToDelete to delete', () => {
+      component.takeoffIdToDelete = '123';
+      component.takeoffIdsToDelete = ['123', '456'];
+      spyOn(component.canvasAnnotationsDeleted, 'emit');
+
+      component.deleteTakeoff();
+      fixture.detectChanges();
+
+      expect(component.canvasAnnotationsDeleted.emit).toHaveBeenCalledWith({
+        itemId: '123',
+        itemDescription: null,
+        takeoffIdsToDelete: ['123', '456']
+      });
     });
   });
 
@@ -5266,23 +5313,31 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
-  it('ngOnInit() should set isFeatureQuantityColumn with the value from StateService.featureQuantityColumn$', () => {
-    stateService.featureQuantityColumn$ = of(true);
+  describe('ngOnInit()', () => {
+    it('should ensure all snackbars are hidden', () => {
+      component.ngOnInit();
 
-    fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+      expect(drawingCanvasSnackbarService.hideAllSnackbars).toHaveBeenCalled();
+    });
 
-    expect(component.isFeatureQuantityColumn).toEqual(true);
-  });
-
-  it('ngOnInit() should set isLengthCountAssemblies with the value from StateService.featureLengthCountAssemblies$', () => {
-    stateService.featureLengthCountAssemblies$ = of(true);
-
-    fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.isLengthCountAssemblies).toEqual(true);
+    it('should set isFeatureQuantityColumn with the value from StateService.featureQuantityColumn$', () => {
+      stateService.featureQuantityColumn$ = of(true);
+  
+      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+  
+      expect(component.isFeatureQuantityColumn).toEqual(true);
+    });
+  
+    it('should set isLengthCountAssemblies with the value from StateService.featureLengthCountAssemblies$', () => {
+      stateService.featureLengthCountAssemblies$ = of(true);
+  
+      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+  
+      expect(component.isLengthCountAssemblies).toEqual(true);
+    });
   });
 });
