@@ -20,7 +20,8 @@
       "itemDescription": "Artikelbeschreibung",
       "size": "Abmessung",
       "base": "Basis",
-      "qty": "Menge"
+      "qty": "Menge",
+      "assemblyQuantityMessage": "Dieser Wert muss eine Zahl grösser als 0 sein"
     },
     "assembliesContentSearch": {
       "library": "Bibliothek"

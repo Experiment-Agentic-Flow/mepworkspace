@@ -20,7 +20,8 @@
       "itemDescription": "Item Description",
       "size": "Size",
       "base":"Base",
-      "qty": "Qty"
+      "qty": "Qty",
+      "assemblyQuantityMessage": "This value must be a number greater than 0"
     },
     "assembliesContentSearch": {
       "library": "Library"

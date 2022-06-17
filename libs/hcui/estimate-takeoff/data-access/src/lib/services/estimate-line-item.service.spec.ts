@@ -21,7 +21,7 @@ import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import CustomStore from 'devextreme/data/custom_store';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { using } from 'jasmine-test-cases';
@@ -556,6 +556,19 @@ describe('EstimateLineItemService', () => {
     expect(request.request.method).toEqual('DELETE');
   });
 
+  it('should delete the EstimateLineItems', () => {
+    const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+    config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+    subject.deleteEstimateLineItems(["id1", "id2"], "id3").subscribe();
+
+    const request = httpTestingController.expectOne('http://estimatelineitem.service/v2/estimatelineitem/records');
+    expect(request.request.method).toEqual('DELETE');
+  });
+
   it('should update the EstimateLineItem Quantity', () => {
     const config = TestBed.inject(EstimateTakeoffConfig);
     config.estimateLineItemURI = 'http://estimatelineitem.service';
@@ -580,14 +593,16 @@ describe('EstimateLineItemService', () => {
     const requestData = {
       estimateLineItemId: '123456',
       count: 45.98,
-      length: 12.34
+      length: 12.34,
     };
     subject.updateLineItemQuantities(requestData.estimateLineItemId, requestData.count, requestData.length).subscribe();
 
     const request = httpTestingController.expectOne('http://estimatelineitem.service/estimatelineitem/records');
     expect(request.request.method).toEqual('PUT');
     expect(request.request.body.get('key')).toEqual(requestData.estimateLineItemId);
-    expect(request.request.body.get('values')).toEqual(JSON.stringify({ count: requestData.count, length: requestData.length }));
+    expect(request.request.body.get('values')).toEqual(
+      JSON.stringify({ count: requestData.count, length: requestData.length })
+    );
   });
 
   it('should duplicate the EstimateLineItem', () => {

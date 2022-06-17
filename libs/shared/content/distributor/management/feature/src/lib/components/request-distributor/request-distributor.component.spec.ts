@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { CountrySelectComponent } from '@hcworkspace/shared/ui';
+import { CountrySelectComponent } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { RequestDistributorComponent } from './request-distributor.component';
@@ -55,8 +55,10 @@ describe('RequestDistributorComponent', () => {
   });
 
   it('should restrict the country codes', () => {
-    const countrySelect = fixture.debugElement.query(By.directive(CountrySelectComponent)).injector.get(CountrySelectComponent);
-    expect(countrySelect.restrictedCodes).toEqual("CA,US,GB");
+    const countrySelect = fixture.debugElement
+      .query(By.directive(CountrySelectComponent))
+      .injector.get(CountrySelectComponent);
+    expect(countrySelect.restrictedCodes).toEqual('CA,US,GB');
   });
 
   it('should disable the submit button by default', () => {
@@ -73,9 +75,9 @@ describe('RequestDistributorComponent', () => {
       city: 'test',
       state: 'test',
       postalCode: 'test',
-      countrySelect: 'test'
-    })
+      countrySelect: 'test',
+    });
     fixture.detectChanges();
     expect(submitButton.disabled).toBeFalsy();
-  })
+  });
 });

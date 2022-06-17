@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { StateService } from './application-services/state-service';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import FabricCanvasMock from '../../test/helpers/mocks/fabric-canvas-mock.spec';
@@ -12,6 +13,9 @@ describe('AnnotationReverter', () => {
   let annotationObjectLoader: AnnotationObjectLoader;
   let annotationObjectStyler: AnnotationObjectStyler;
   let annotationSerializer: AnnotationSerializer;
+  const stateServiceStub = {
+    cacheSymbolPoints(symbolPoints:string[]) {}
+  };
 
   let spies;
   beforeEach(() => {
@@ -60,6 +64,10 @@ describe('AnnotationReverter', () => {
           provide: AnnotationSerializer,
           useValue: annotationSerializer,
         },
+        {
+          provide: StateService,
+          useFactory: () => stateServiceStub
+        }
       ],
     }).inject(AnnotationObjectLoader);
   });

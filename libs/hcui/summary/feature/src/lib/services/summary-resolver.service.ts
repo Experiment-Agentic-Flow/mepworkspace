@@ -5,16 +5,16 @@ import { Injectable } from '@angular/core';
 import { throwError, merge } from 'rxjs';
 import { SummaryActionTypes, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class SummaryResolverService implements Resolve<boolean> {
   constructor(
     private summaryFacade: SummaryFacade,
     private actions$: Actions,
     private translocoService: TranslocoService,
-    private logsFacade: LogsFacade,
+    private logsFacade: LogsFacade
   ) {}
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
@@ -22,13 +22,13 @@ export class SummaryResolverService implements Resolve<boolean> {
     const success$ = this.actions$.pipe(
       ofType(SummaryActionTypes.SummaryLoaded),
       switchMapTo(this.summaryFacade.summaryLoaded$),
-      filter(loaded => loaded === true)
+      filter((loaded) => loaded === true)
     );
 
     const error$ = this.actions$.pipe(
       ofType(SummaryActionTypes.SummaryLoadError),
-      tap((_) => {       
-          this.logsFacade.saveLog(this.translocoService.translate('summary.loadSummary'), 'error');        
+      tap((_) => {
+        this.logsFacade.saveLog(this.translocoService.translate('summary.loadSummary'), 'error');
       }),
       switchMap((error) => throwError(error))
     );

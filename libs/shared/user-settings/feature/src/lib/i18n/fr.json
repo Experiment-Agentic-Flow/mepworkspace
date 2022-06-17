@@ -79,6 +79,8 @@
     "addToRun": "Ajouter à l'exécution",
     "previousDrawing": "Dessin précédent",
     "nextDrawing": "Dessin suivant",
+    "previouslySelectedDrawing": "Dessin précédemment visualisé",
+    "nextSelectedDrawing": "Dessin subséquemment visualisé", 
     "previous": "Précédent",
     "save": "Enregistrer",
     "cancel": "Annuler",

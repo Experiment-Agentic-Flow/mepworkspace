@@ -6,7 +6,7 @@ import { EstimateTakeoffEffects } from './estimate-takeoff.effects';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { AssemblyType, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 import { MockService } from 'ng-mocks';
 import { StateService } from '../application-services/state.service';
@@ -928,6 +928,55 @@ describe('EstimateTakeoffEffects', () => {
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       expect(createToastSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("deleteEstimateLineItems$", () => {
+    it('should call deleteEstimateLineItem() method and dispatch deleteLineItemSuccess when the service result is valid', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const toastServiceStub = TestBed.inject(ToastService);
+      stateService.isLengthCountAssembliesEnabled$ = of(true);
+      stateService.selectedEstimateId$ = of("id3");
+
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const serviceSpy = spyOn(estimateItemService, 'deleteEstimateLineItems').and.returnValue(of(true));
+      const createToastSpy = spyOn(toastServiceStub, 'success');
+
+      actions$.next(EstimateTakeoffActions.deleteLineItems({ itemIds: ["id1", "id2"], fittingId: "id"}));
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.deleteEstimateLineItems$.subscribe(
+        (action) => emits.push(action),
+        () => {}
+      );
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.deleteLineItemsSuccess({ fittingId: 'id' }));
+      expect(createToastSpy).toHaveBeenCalledTimes(1);
+      expect(serviceSpy).toHaveBeenCalledWith(["id1", "id2"], 'id3');
+    });
+
+    it('should dispatch estimateTakeoffError when there is an error thrown by estimateItemService.deleteEstimateLineItems()', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isLengthCountAssembliesEnabled$ = of(true);
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'error');
+      stateService.selectedEstimateId$ = of("id1");
+
+      const errorMessage = { message: 'Server error' };
+      spyOn(estimateItemService, 'deleteEstimateLineItems').and.returnValue(throwError(errorMessage));
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+      actions$.next(EstimateTakeoffActions.deleteLineItems({ itemIds: ['id1', 'id2'], fittingId: 'id' }));
+
+      const emits = [];
+      effect.deleteEstimateLineItems$.subscribe(
+        (action) => emits.push(action),
+        () => { }
+      );
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+      expect(createToastSpy).toHaveBeenCalled();
     });
   });
 

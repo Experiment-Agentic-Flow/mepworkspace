@@ -3,7 +3,7 @@ import { ItemManagerListComponent } from './item-list.component';
 import { of } from 'rxjs';
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { AreaType, ItemManagerFacade, PartViewModel } from '@hcworkspace/hcui/item-manager/data-access';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import {
   DxDataGridModule,
   DxColorBoxModule,
@@ -14,11 +14,11 @@ import {
   DxTreeViewModule,
   DxPopupModule,
   DxListModule,
-  DxFileUploaderModule
+  DxFileUploaderModule,
 } from 'devextreme-angular';
-import {  UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
-import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
-import { FormsModule } from "@angular/forms";
+import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { FormsModule } from '@angular/forms';
 import { MepFeatureApi } from '@hcworkspace/shared/feature-flags/data-access';
 import { ItemManagerObject } from '@hcworkspace/hcui/item-manager/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
@@ -48,46 +48,46 @@ describe('ItemManagerListComponent', () => {
   }
 
   const activatedRouteMock = <any>{
-    snapshot:{
+    snapshot: {
       paramMap: {
-        get() { }
-      }
-    }
+        get() {},
+      },
+    },
   };
 
   const mockFolderInfo = <ItemManagerObject>{
-    id: "mock",
-    name: "Mock Folder",
+    id: 'mock',
+    name: 'Mock Folder',
     childFolders: [
       {
-        id: "mockitem1",
-        name: "Mock Item List 1",
+        id: 'mockitem1',
+        name: 'Mock Item List 1',
         isItemList: true,
-        sortOrder: 1
+        sortOrder: 1,
       },
     ],
     parentFolders: [
       {
-        id: "mock",
-        name: "Mock Folder",
-        isItemList: false
+        id: 'mock',
+        name: 'Mock Folder',
+        isItemList: false,
       },
       {
-        id: "mock parent",
-        name: "Mock Parent",
-        isItemList: false
+        id: 'mock parent',
+        name: 'Mock Parent',
+        isItemList: false,
       },
       {
-        id: "mock root",
-        name: "Mock Root",
-        isItemList: false
-      }
-    ]
+        id: 'mock root',
+        name: 'Mock Root',
+        isItemList: false,
+      },
+    ],
   };
 
-  const regionServiceStub = <any> {
-    region$: of('UK')
-  }
+  const regionServiceStub = <any>{
+    region$: of('UK'),
+  };
 
   const translocoServiceStub: TranslocoService = <any>{
     translateObject() {
@@ -108,85 +108,86 @@ describe('ItemManagerListComponent', () => {
   };
 
   const appSettingsFacadeStub = <any>{
-    companySettings$: of()
+    companySettings$: of(),
   };
 
   const itemManagerStateServiceStub = <any>{
     isSwissRegion$: of(),
     isEUContent$: of(),
-    companyIndustry$: of()
+    companyIndustry$: of(),
   };
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(
+    waitForAsync(() => {
+      itemManagerFacadeStub = <any>{
+        childFolders$: of([]),
+        currentFolderInfo$: of(),
+        partList$: of([]),
+        selectedItemId$: of(),
+        selectedPartName$: of(),
+        itemListLoaded$: of(false),
+        itemListPartsLoaded$: of(false),
+        loadFolder() {},
+        saveFolder() {},
+        editFolder() {},
+        setSelectedItem() {},
+        loadItemList() {},
+        loadItemListParts() {},
+        setHeader(header: string) {},
+        setBreadcrumbs(breadcrumbs: string) {},
+        setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
+        onOpen() {},
+        setClearForm(clearForm: boolean) {},
+        updateCreateItemFormState(event) {},
+        createCustomItem(customItem: CustomItemFormModel) {},
+        loadManufacturersList() {},
+        loadItemTypesList() {},
+        loadMaterialsList() {},
+        resetFolderState() {},
+        editCustomItem() {},
+        deletePart() {},
+      };
 
-    itemManagerFacadeStub = <any>{
-      childFolders$: of([]),
-      currentFolderInfo$: of(),
-      partList$: of([]),
-      selectedItemId$: of(),
-      selectedPartName$: of(),
-      itemListLoaded$: of(false),
-      itemListPartsLoaded$: of(false),
-      loadFolder() { },
-      saveFolder() { },
-      editFolder() { },
-      setSelectedItem() { },
-      loadItemList() {},
-      loadItemListParts() {},
-      setHeader(header: string) {},
-      setBreadcrumbs(breadcrumbs: string) { },
-      setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
-      onOpen() {},
-      setClearForm(clearForm: boolean) {},
-      updateCreateItemFormState(event) {},
-      createCustomItem(customItem: CustomItemFormModel) {},
-      loadManufacturersList(){},
-      loadItemTypesList(){},
-      loadMaterialsList(){},
-      resetFolderState() { },
-      editCustomItem() {},
-      deletePart() {},
-    };
+      TestBed.configureTestingModule({
+        imports: [
+          UiCommonTestDoublesModule,
+          FormsModule,
+          DxDataGridModule,
+          DxColorBoxModule,
+          DxSelectBoxModule,
+          DxFileUploaderModule,
+          DxTextBoxModule,
+          DxTooltipModule,
+          DxDropDownBoxModule,
+          DxPopupModule,
+          DxListModule,
+          DxTreeViewModule,
+          TranslocoTestingModule,
+          TranslocoLocaleModule.init(),
+          RouterModule.forRoot([], { relativeLinkResolution: 'legacy' }),
+        ],
+        declarations: [
+          ItemManagerListComponent,
+          MockComponent(CreateCustomItemComponent),
+          MockComponent(SliderPanelComponent),
+          NoItemsComponent,
+          BusyStubDirective,
+        ],
+        providers: [
+          FormBuilder,
+          DecimalPipe,
 
-    TestBed.configureTestingModule({
-      imports: [UiCommonTestDoublesModule,
-        FormsModule,
-        DxDataGridModule,
-        DxColorBoxModule,
-        DxSelectBoxModule,
-        DxFileUploaderModule,
-        DxTextBoxModule,
-        DxTooltipModule,
-        DxDropDownBoxModule,
-        DxPopupModule,
-        DxListModule,
-        DxTreeViewModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
-        RouterModule.forRoot([], { relativeLinkResolution: 'legacy' })
-      ],
-      declarations: [
-        ItemManagerListComponent,
-        MockComponent(CreateCustomItemComponent),
-        MockComponent(SliderPanelComponent),
-        NoItemsComponent,
-        BusyStubDirective
-      ],
-      providers: [
-        FormBuilder,
-        DecimalPipe,
-
-        { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
-        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
-        { provide: MepFeatureApi, useFactory: () => regionServiceStub},
-        { provide: ActivatedRoute, useValue: activatedRouteMock },
-        { provide: StateService, useValue: itemManagerStateServiceStub },
-        { provide: TranslocoService, useValue: translocoServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-      ]
+          { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
+          { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+          { provide: MepFeatureApi, useFactory: () => regionServiceStub },
+          { provide: ActivatedRoute, useValue: activatedRouteMock },
+          { provide: StateService, useValue: itemManagerStateServiceStub },
+          { provide: TranslocoService, useValue: translocoServiceStub },
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        ],
+      }).compileComponents();
     })
-    .compileComponents();
-  }));
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ItemManagerListComponent);
@@ -202,7 +203,6 @@ describe('ItemManagerListComponent', () => {
   });
 
   describe('NgOnInit', () => {
-
     it('should initialize isDataLoaded to false', () => {
       const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       facadeStub.itemListLoaded$ = of(false);
@@ -235,10 +235,10 @@ describe('ItemManagerListComponent', () => {
       facadeStub.itemListLoaded$ = of(true);
       facadeStub.itemListPartsLoaded$ = of(true);
       facadeStub.currentFolderInfo$ = of(<ItemManagerObject>{});
-      facadeStub.partList$ = of([<PartViewModel>{ description: "abc123"}]);
+      facadeStub.partList$ = of([<PartViewModel>{ description: 'abc123' }]);
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const popSpy = spyOn(component, 'populateNavItems').and.callFake(()=>{});
+      const popSpy = spyOn(component, 'populateNavItems').and.callFake(() => {});
 
       fixture.detectChanges(); // ngOnInit
       flush();
@@ -252,10 +252,10 @@ describe('ItemManagerListComponent', () => {
       facadeStub.itemListLoaded$ = of(false);
       facadeStub.itemListPartsLoaded$ = of(true);
       facadeStub.currentFolderInfo$ = of(<ItemManagerObject>{});
-      facadeStub.partList$ = of([<PartViewModel>{ description: "abc123"}]);
+      facadeStub.partList$ = of([<PartViewModel>{ description: 'abc123' }]);
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const popSpy = spyOn(component, 'populateNavItems').and.callFake(()=>{});
+      const popSpy = spyOn(component, 'populateNavItems').and.callFake(() => {});
 
       fixture.detectChanges(); // ngOnInit
       flush();
@@ -267,21 +267,19 @@ describe('ItemManagerListComponent', () => {
       const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       facadeStub.itemListLoaded$ = of(true);
       facadeStub.itemListPartsLoaded$ = of(false);
-      facadeStub.partList$ = of([<PartViewModel>{ description: "abc123"}]);
+      facadeStub.partList$ = of([<PartViewModel>{ description: 'abc123' }]);
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const popSpy = spyOn(component, 'populateNavItems').and.callFake(()=>{});
+      const popSpy = spyOn(component, 'populateNavItems').and.callFake(() => {});
 
       fixture.detectChanges(); // ngOnInit
       flush();
 
       expect(popSpy).not.toHaveBeenCalled();
     }));
-
   });
 
   describe('Constructor', () => {
-
     it('should reset the current folder state', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const resetSpy = spyOn(itemManagerFacadeStub, 'resetFolderState');
@@ -292,70 +290,66 @@ describe('ItemManagerListComponent', () => {
 
     it('should set itemListParts$ with the item list parts', () => {
       const itemManagerFacadeStub: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacadeStub.partList$ = of(<any>["part1", "part2", "part3"]);
+      itemManagerFacadeStub.partList$ = of(<any>['part1', 'part2', 'part3']);
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
 
       component.itemListParts$.subscribe((emit) => {
-        expect(emit).toEqual(<any>["part1", "part2", "part3"]);
+        expect(emit).toEqual(<any>['part1', 'part2', 'part3']);
       });
     });
 
     describe('Region, Industry, Visible Columns', () => {
-
       it('should set the industry and region', () => {
         const appSettingsFacadeStub: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-        appSettingsFacadeStub.companySettings$ = of(<any>{industry: "tourism", region: "mars"});
+        appSettingsFacadeStub.companySettings$ = of(<any>{ industry: 'tourism', region: 'mars' });
         const fixture = TestBed.createComponent(ItemManagerListComponent);
         const component = fixture.componentInstance;
 
         getTestScheduler().flush();
         fixture.detectChanges();
 
-        expect(component.industry).toEqual("tourism");
-        expect(component.region).toEqual("mars");
+        expect(component.industry).toEqual('tourism');
+        expect(component.region).toEqual('mars');
       });
-
     });
 
     it('should set the activeArea object setting the id to the id  passed from the activeRoute', () => {
       const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
-      activatedRouteSub.snapshot.paramMap.get =
-      (param) => {
+      activatedRouteSub.snapshot.paramMap.get = (param) => {
         if (param === 'listId') {
           return 'LIS_123456';
         }
         return '';
-      }
+      };
 
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
 
-      expect(component.activeArea).toEqual({ id: 'LIS_123456', isItemList: true, type: AreaType.ItemLists})
-
+      expect(component.activeArea).toEqual({ id: 'LIS_123456', isItemList: true, type: AreaType.ItemLists });
     });
 
-    it('currentFolderInfo$ should only emit once if the current folder info stays the same', fakeAsync(()  => {
+    it('currentFolderInfo$ should only emit once if the current folder info stays the same', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const mockFolderInfo1 = <any>{
-        id: "mock",
-        name: "Mock Folder",
+        id: 'mock',
+        name: 'Mock Folder',
         isItemList: false,
         parentFolders: [
           {
-            id: "mock",
-            name: "Mock Folder",
-            isItemList: false
-          }
+            id: 'mock',
+            name: 'Mock Folder',
+            isItemList: false,
+          },
         ],
         childFolders: [
           {
-            id: "mockitem1",
-            name: "Mock Item List 1",
+            id: 'mockitem1',
+            name: 'Mock Item List 1',
             isItemList: true,
-            sortOrder: 1
-          }
-        ]
+            sortOrder: 1,
+          },
+        ],
       };
 
       itemManagerFacadeStub.currentFolderInfo$ = <any>of(mockFolderInfo1, mockFolderInfo1, mockFolderInfo1);
@@ -363,75 +357,75 @@ describe('ItemManagerListComponent', () => {
       const component = fixture.componentInstance;
       const emits = [];
 
-      component.currentFolderInfo$.subscribe(e => emits.push(e));
+      component.currentFolderInfo$.subscribe((e) => emits.push(e));
       fixture.detectChanges();
       flush();
       expect(emits.length).toEqual(1);
     }));
 
-    it('currentFolderInfo$ should emit if the current folder info in state has changed', fakeAsync(()  => {
+    it('currentFolderInfo$ should emit if the current folder info in state has changed', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const mockFolderInfo1 = <any>{
-        id: "mock",
-        name: "Mock Folder",
+        id: 'mock',
+        name: 'Mock Folder',
         isItemList: false,
         parentFolders: [
           {
-            id: "mock",
-            name: "Mock Folder",
-            isItemList: false
-          }
+            id: 'mock',
+            name: 'Mock Folder',
+            isItemList: false,
+          },
         ],
         childFolders: [
           {
-            id: "mockitem1",
-            name: "Mock Item List 1",
+            id: 'mockitem1',
+            name: 'Mock Item List 1',
             isItemList: true,
-            sortOrder: 1
-          }
-        ]
+            sortOrder: 1,
+          },
+        ],
       };
 
       const mockFolderInfo2 = <any>{
-        id: "mock",
-        name: "Mock Folder",
+        id: 'mock',
+        name: 'Mock Folder',
         isItemList: false,
         parentFolders: [
           {
-            id: "mock1",
-            name: "Mock Folder",
-            isItemList: false
-          }
+            id: 'mock1',
+            name: 'Mock Folder',
+            isItemList: false,
+          },
         ],
         childFolders: [
           {
-            id: "mockitem1",
-            name: "Mock Item List 1",
+            id: 'mockitem1',
+            name: 'Mock Item List 1',
             isItemList: true,
-            sortOrder: 1
-          }
-        ]
+            sortOrder: 1,
+          },
+        ],
       };
 
       const mockFolderInfo3 = <any>{
-        id: "mock",
-        name: "Mock Folder",
+        id: 'mock',
+        name: 'Mock Folder',
         isItemList: false,
         parentFolders: [
           {
-            id: "mock2",
-            name: "Mock Folder",
-            isItemList: false
-          }
+            id: 'mock2',
+            name: 'Mock Folder',
+            isItemList: false,
+          },
         ],
         childFolders: [
           {
-            id: "mockitem1",
-            name: "Mock Item List 1",
+            id: 'mockitem1',
+            name: 'Mock Item List 1',
             isItemList: true,
-            sortOrder: 1
-          }
-        ]
+            sortOrder: 1,
+          },
+        ],
       };
 
       itemManagerFacadeStub.currentFolderInfo$ = <any>of(mockFolderInfo1, mockFolderInfo2, mockFolderInfo3);
@@ -439,7 +433,7 @@ describe('ItemManagerListComponent', () => {
       const component = fixture.componentInstance;
       const emits = [];
 
-      component.currentFolderInfo$.subscribe(e => emits.push(e));
+      component.currentFolderInfo$.subscribe((e) => emits.push(e));
       fixture.detectChanges();
       flush();
       expect(emits.length).toEqual(3);
@@ -465,7 +459,6 @@ describe('ItemManagerListComponent', () => {
   });
 
   describe('populateNavItems', () => {
-
     it('should call itemManagerFacade.setHeader passing in the name ', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
 
@@ -481,7 +474,6 @@ describe('ItemManagerListComponent', () => {
       component.populateNavItems(mockFolderInfo);
 
       expect(itemManagerFacadeStub.setHeader).toHaveBeenCalledWith('Mock Folder');
-
     }));
 
     it('should call itemManagerFacade.setBreadcrumbs passing in the breadcrumb array ', fakeAsync(() => {
@@ -493,7 +485,7 @@ describe('ItemManagerListComponent', () => {
       const component = fixture.componentInstance;
 
       mockFolderInfo.isItemList = true;
-      component.activeArea = { id: 'mockitem1', isItemList: true, type: AreaType.ItemLists}
+      component.activeArea = { id: 'mockitem1', isItemList: true, type: AreaType.ItemLists };
       fixture.detectChanges();
       flush();
       component.populateNavItems(mockFolderInfo);
@@ -502,7 +494,7 @@ describe('ItemManagerListComponent', () => {
         { name: 'Mock Root', path: '/mycontent/' },
         { name: 'Mock Parent', path: '/mycontent/mock parent' },
         { name: 'Mock Folder', path: '/mycontent/mock' },
-        { name: 'Mock Item List 1', path: '' }
+        { name: 'Mock Item List 1', path: '' },
       ]);
     }));
   });
@@ -582,8 +574,7 @@ describe('ItemManagerListComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
 
-      expect(component.importFiles).toThrowError("Method not implemented.")
-
+      expect(component.importFiles).toThrowError('Method not implemented.');
     });
   });
 
@@ -592,7 +583,7 @@ describe('ItemManagerListComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
       const returnedString = component.calculateQuantityIsValue({
-        quantityIs: QuantityIs.LengthBased
+        quantityIs: QuantityIs.LengthBased,
       });
       expect(returnedString).toEqual('createCustomItem.length-based');
     });
@@ -601,7 +592,7 @@ describe('ItemManagerListComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
       const returnedString = component.calculateQuantityIsValue({
-        quantityIs: QuantityIs.CountBased
+        quantityIs: QuantityIs.CountBased,
       });
       expect(returnedString).toEqual('createCustomItem.count-based');
     });
@@ -609,10 +600,9 @@ describe('ItemManagerListComponent', () => {
     it('should return empty string as default behavior', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const returnedString = component.calculateQuantityIsValue({quantityIs: 'asdf'});
+      const returnedString = component.calculateQuantityIsValue({ quantityIs: 'asdf' });
       expect(returnedString).toEqual('');
     });
-
   });
 
   describe('onCreateCustomItem', () => {
@@ -638,7 +628,7 @@ describe('ItemManagerListComponent', () => {
         material: null,
         itemType: null,
         manufacturer: null,
-        quantityIs: QuantityIs.CountBased
+        quantityIs: QuantityIs.CountBased,
       };
 
       component.onCreateCustomItem(expected);
@@ -658,8 +648,8 @@ describe('ItemManagerListComponent', () => {
       component.selectedItemId = undefined;
 
       const disableSpy = spyOn(component.menuItemDisabled$, 'next');
-      const setSpy = spyOn(itemManagerFacadeStub, "setSelectedItem");
-      const testObj = {id: "test"} as CustomItemFormModel;
+      const setSpy = spyOn(itemManagerFacadeStub, 'setSelectedItem');
+      const testObj = { id: 'test' } as CustomItemFormModel;
 
       component.onRowSelection(testObj);
 
@@ -679,12 +669,12 @@ describe('ItemManagerListComponent', () => {
       const closePanelSpy = spyOn(component, 'closePanel');
       const clearItemSpy = spyOn(component, 'clearSelectedItem');
 
-      component.activeArea = <any>{ id: "active area id" };
-      component.selectedItemId = "item selected to be edited"
+      component.activeArea = <any>{ id: 'active area id' };
+      component.selectedItemId = 'item selected to be edited';
 
       const customItem = <CustomItemFormModel>{
-        parentId: "",
-        id: "",
+        parentId: '',
+        id: '',
         description: '',
         price: null,
         pricePer: '1',
@@ -696,13 +686,13 @@ describe('ItemManagerListComponent', () => {
         material: null,
         itemType: null,
         manufacturer: null,
-        quantityIs: QuantityIs.CountBased
+        quantityIs: QuantityIs.CountBased,
       };
 
       const expectedCustomItem = <CustomItemFormModel>{
         ...customItem,
-        parentId: "active area id",
-        id: "item selected to be edited",
+        parentId: 'active area id',
+        id: 'item selected to be edited',
       };
 
       component.onEditCustomItem(customItem);
@@ -711,7 +701,6 @@ describe('ItemManagerListComponent', () => {
       expect(closePanelSpy).toHaveBeenCalled();
       expect(clearItemSpy).toHaveBeenCalledWith(true);
     });
-
   });
 
   describe('addItem()', () => {
@@ -782,7 +771,7 @@ describe('ItemManagerListComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      component.activeArea.id = "selectedItemListId";
+      component.activeArea.id = 'selectedItemListId';
 
       const spy = spyOn(itemManagerFacadeStub, 'updateCreateItemFormState');
 
@@ -799,7 +788,7 @@ describe('ItemManagerListComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
       const closePanelspy = spyOn(component, 'closePanel');
-      component.selectedItemId = "12346111"
+      component.selectedItemId = '12346111';
       component.onCancelEditClicked();
       expect(closePanelspy).toHaveBeenCalledWith();
     });
@@ -808,14 +797,13 @@ describe('ItemManagerListComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
       const closePanelspy = spyOn(component, 'closePanel');
-      component.selectedItemId = ""
+      component.selectedItemId = '';
       component.onCancelEditClicked();
       expect(closePanelspy).not.toHaveBeenCalledWith();
     });
   });
 
   describe('ngOnDestroy', () => {
-
     it('should reset the current folder state', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const resetSpy = spyOn(itemManagerFacadeStub, 'resetFolderState');
@@ -836,7 +824,6 @@ describe('ItemManagerListComponent', () => {
 
       expect(component.alive).toEqual(false);
     });
-
   });
 
   describe('setToolbarItems', () => {
@@ -862,10 +849,9 @@ describe('ItemManagerListComponent', () => {
 
       expect(component.toolbarItems[0].disableItem$).toEqual(component.menuItemDisabled$);
       expect(component.toolbarItems[1].disableItem$).toEqual(component.menuItemDisabled$);
-      component.toolbarItems[2].disableItem$.subscribe(value => {
+      component.toolbarItems[2].disableItem$.subscribe((value) => {
         expect(value).toBe(false);
       });
     });
   });
-
 });
