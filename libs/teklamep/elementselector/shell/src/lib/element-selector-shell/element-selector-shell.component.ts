@@ -226,7 +226,7 @@ export class ElementSelectorShellComponent implements OnInit {
    * Method called on place/edit button
    */
   primaryButtonMethod() {
-    var consent = sessionStorage.getItem("consent");
+    let consent = Number(sessionStorage.getItem("consent"));
     if (consent && window[this.boundObjectName]) {
       window[this.boundObjectName][this.boundMethodDataSharingConsent](consent);
     }
@@ -241,7 +241,7 @@ export class ElementSelectorShellComponent implements OnInit {
    * Method called on cancel button
    */
   secondaryButtonMethod() {
-    var consent = sessionStorage.getItem("consent");
+    let consent = Number(sessionStorage.getItem("consent"));;
     if (consent && window[this.boundObjectName]) {
       window[this.boundObjectName][this.boundMethodDataSharingConsent](consent);
     }

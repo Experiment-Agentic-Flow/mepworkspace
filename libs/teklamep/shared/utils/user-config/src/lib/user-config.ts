@@ -43,7 +43,7 @@ export class UserConfig {
   private static resultBoundObjectName: string;
   private static isDisciplineGiven: boolean = false;
   private static isEditMode: boolean = false;
-  private static consent: boolean = false;
+  private static consent: number = -1;
 
   public static showBendablePipes = 'ShowBendablePipes';
 
@@ -83,7 +83,7 @@ export class UserConfig {
     return UserConfig.isEditMode;
   }
 
-  static get Consent(): boolean {
+  static get Consent(): number {
     return UserConfig.consent;
   }
 
