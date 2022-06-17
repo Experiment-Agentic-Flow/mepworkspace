@@ -16,13 +16,13 @@ describe('AssemblyLibrarySearchService', () => {
     expect(subject).toBeDefined();
   });
 
-  describe('searchLengthCountAssemblies', () => {
+  describe('getAssembliesByKeywordSearch', () => {
     it('should return mock data', () => {
       const config = TestBed.inject(AssemblyLibraryDataAccessConfig);
       const subject = TestBed.inject(AssemblyLibrarySearchService);
 
       const emits = <any>[];
-      subject.searchLengthCountAssemblies(0, 0, "").subscribe((searchResults) => emits.push(searchResults));
+      subject.getAssembliesByKeywordSearch(0, 0, "").subscribe((searchResults) => emits.push(searchResults));
      
       expect(emits[0]).toEqual({
         pageNumber: 1,
@@ -61,7 +61,7 @@ describe('AssemblyLibrarySearchService', () => {
     });
   });
 
-  describe('Search Length Count Assembly', () => {
+  describe('getAssemblyDetails', () => {
     it('should make a request to the API endpoint with the correct paramaters', () => {
       const config = TestBed.inject(AssemblyLibraryDataAccessConfig);
       config.assemblyLibraryAssembliesURI = 'https://assemblylibrary.com/assembly';
@@ -69,7 +69,7 @@ describe('AssemblyLibrarySearchService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const subject = TestBed.inject(AssemblyLibrarySearchService);
-      subject.searchLengthCountAssembly(assemblyId).subscribe();
+      subject.getAssemblyDetails(assemblyId).subscribe();
 
       const expectedUrl = `${config.assemblyLibraryAssembliesURI}/assemblies/${assemblyId}?api-version=3`;
       const requestWrapper = httpTestingController.expectOne(expectedUrl);

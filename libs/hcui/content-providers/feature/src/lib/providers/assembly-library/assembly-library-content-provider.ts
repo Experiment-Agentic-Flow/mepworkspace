@@ -67,7 +67,7 @@ export class AssemblyLibraryContentProvider implements ContentProvider {
           return of(cloneDeep(assembly[1]));
         }
       
-        return this.assemblyLibrarySearchService.searchLengthCountAssembly(assemblyId);
+        return this.assemblyLibrarySearchService.getAssemblyDetails(assemblyId);
         
       }),
       withLatestFrom(this.stateService.isSplitPriceLaborEnabled$),
