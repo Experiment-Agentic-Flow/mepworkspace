@@ -284,38 +284,43 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   }
 
   private createOrders() {
+    this.isBusy = true;
     this.stateService.createOrders({
       projectId: this.selectedProject.id,
       projectName: this.selectedProject.name,
       bomId: this.selectedBom.id,
       bomName: this.selectedBom.name,
       items: [
-        ...this.selectedRows$.value.filter((row) => !!row.supplierName?.trim()).map(
-          (row) =>
-            <CreateOrderLineViewModel>{
-              bomLineId: row.id,
-              catalogNumber: row.catalogNumber,
-              componentId: row.componentId,
-              currency: 'USD',
-              description: row.description,
-              manufacturer: row.manufacturerName,
-              quantity: row.requiredQuantity,
-              size: row.size,
-              supplierId: row.supplierId,
-              supplierName: row.supplierName,
-              totalPrice: row.sourcePrice,
-              unitPrice: row.unitPrice,
-              uom: row.priceQuantity,
-            }
-        ),
+        ...this.selectedRows$.value
+          .filter((row) => !!row.supplierName?.trim())
+          .map(
+            (row) =>
+              <CreateOrderLineViewModel>{
+                bomLineId: row.id,
+                catalogNumber: row.catalogNumber,
+                componentId: row.componentId,
+                currency: 'USD',
+                description: row.description,
+                manufacturer: row.manufacturerName,
+                quantity: row.requiredQuantity,
+                size: row.size,
+                supplierId: row.supplierId,
+                supplierName: row.supplierName,
+                totalPrice: row.sourcePrice,
+                unitPrice: row.unitPrice,
+                uom: row.priceQuantity,
+              }
+          ),
       ],
     });
 
     this.stateService.isCreateOrdersSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.isBusy = false;
       this.createOrdersSuccess.emit();
     });
 
     this.stateService.isCreateOrdersFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.isBusy = false;
       this.createOrdersFailure.emit();
     });
   }
