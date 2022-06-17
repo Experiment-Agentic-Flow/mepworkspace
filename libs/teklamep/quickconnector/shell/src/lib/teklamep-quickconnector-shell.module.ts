@@ -27,6 +27,7 @@ import { SolutionListComponent } from './solution-list/solution-list.component';
 import { SolutionDetailsComponent } from './solution-details/solution-details.component';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { DiscoveryService } from './discovery-service/discovery.service';
+import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
 
 @NgModule({
   imports: [
@@ -41,7 +42,8 @@ import { DiscoveryService } from './discovery-service/discovery.service';
     StoreModule.forFeature('Error', reducerError),
     EffectsModule.forRoot([QCEffects]),
     EffectsModule.forFeature([QCEffects]),
-    TranslocoModule
+    TranslocoModule,
+    TeklamepSharedDataSharingModule
   ],
   declarations: [
     QuickConnectorShellComponent,

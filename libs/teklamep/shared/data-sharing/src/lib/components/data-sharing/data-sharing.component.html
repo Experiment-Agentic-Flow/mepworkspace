@@ -1,13 +1,7 @@
 <div class="component-wrapper">
     <div class="max-width-wrapper">
-      <div *ngIf="closeButton" class="header">
-        <h5>Data Sharing</h5>
-        <button  type="button" class="close" aria-label="Close" (click)="close()">
-          <span aria-hidden="true">×</span>
-        </button>
-      </div>
-      <img class="top-image" [ngClass]="{'with-button': closeButton}" src={{imagePath}}/>
-      <img class="logo" src={{logoPath}}/>
+      <!-- <img class="top-image" src={{imagePath}}/>
+      <img class="logo" src={{logoPath}}/> -->
       <h2>{{title}}</h2>
       <p class="info-text">{{text}}</p>
       <div class="form-group ">

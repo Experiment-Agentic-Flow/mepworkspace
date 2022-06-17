@@ -18,16 +18,11 @@ export class DataSharingComponent implements OnInit {
   @Input() title = '';
   @Input() text = '';
   @Input() buttonText = '';
-  @Input() closeButton = false;
   @Input() accepted = false;
   @Output() consent = new EventEmitter<boolean>();
   @Output() errorResponse = new EventEmitter();
 
   ngOnInit(): void{
-  }
-
-  public close() {
-    this.consent.emit(false);
   }
 
   public submit(){
