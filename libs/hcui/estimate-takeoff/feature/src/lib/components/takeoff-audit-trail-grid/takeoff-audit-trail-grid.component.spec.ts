@@ -1401,7 +1401,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     it('should be visible if isLineItemReplaceEnabled is true', () => {
       const stateService = TestBed.inject(StateService);
-      // spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(true));
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
 
