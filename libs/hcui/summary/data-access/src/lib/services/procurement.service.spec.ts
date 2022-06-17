@@ -27,7 +27,7 @@ describe('Procurement Service', () => {
 
       subject.publishItemsForContentProcurement('project-id', 'estimate-id', 'estimate-name').subscribe();
 
-      const expectedUrl = config.contentProcurementManagerURI + '/createbom';
+      const expectedUrl = config.contentProcurementManagerURI + '/bom/createbom';
       const request = httpTestingController.expectOne(expectedUrl);
 
       expect(request.request.method).toEqual('POST');

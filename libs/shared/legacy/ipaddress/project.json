@@ -1,0 +1,25 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/legacy/ipaddress",
+  "sourceRoot": "libs/shared/legacy/ipaddress/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/shared/legacy/ipaddress/**/*.ts", "libs/shared/legacy/ipaddress/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/legacy/ipaddress/src/test.ts",
+        "tsConfig": "libs/shared/legacy/ipaddress/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/legacy/ipaddress/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-legacy-ipaddress"]
+    }
+  },
+  "generators": {},
+  "tags": ["scope:shared", "type:util"]
+}

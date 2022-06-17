@@ -5,16 +5,16 @@ import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { ContentDataService } from '@hcworkspace/hcui-legacy-content-data';
+import { ContentDataService } from '@hcworkspace/hcui/legacy/content-data';
 import { CanvasCommandRequest } from '@hcworkspace/data-models/estimate-models';
 import {
   initialTakeoffState,
   StateService,
   TakeoffFacade,
   takeoffReducer,
-} from '@hcworkspace/hcui-legacy-takeoff-data-access';
-import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
-import { LogsFacade } from '@hcworkspace/logger';
+} from '@hcworkspace/hcui/legacy/takeoff/data-access';
+import { PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import {
   CanvasComponent,
   HoverPanelComponent,
@@ -40,7 +40,7 @@ import {
 } from '@hcworkspace/shared/drawings/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
-import { Currency } from '@hcworkspace/utils-common';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';

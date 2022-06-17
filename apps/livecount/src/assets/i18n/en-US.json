@@ -114,7 +114,9 @@
       "paste": "Paste",
       "addToRun": "Add to Run",
       "previousDrawing": "Previous Drawing",
-      "nextDrawing": "Next Drawing"
+      "nextDrawing": "Next Drawing",
+      "previouslySelectedDrawing": "Previously Viewed Drawing",
+      "nextSelectedDrawing": "Subsequently Viewed Drawing"
     },
     "drawingScale": {
       "noScale": "No Scale",

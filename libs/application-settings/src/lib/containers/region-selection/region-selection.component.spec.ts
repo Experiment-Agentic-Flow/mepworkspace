@@ -13,7 +13,7 @@ import { MockComponent } from 'ng-mocks';
 import { ApplicationSettingsFacade } from '../../+state/application-settings.facade';
 import { AppSettingsStateService } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
-import { BusyDirective } from '@hcworkspace/utils-common';
+import { BusyDirective } from '@hcworkspace/shared/legacy/utils-common';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsConfig } from '../../config/application-settings.config';
 import { ApplicationSettingsConfigService } from '../../config/application-settings-config.service';
@@ -32,33 +32,33 @@ describe('RegionSelectionComponent', () => {
       config: {
         availableLangs: ['ro-ro'],
         defaultLang: 'ro-ro',
-        reRenderOnLangChange: false
+        reRenderOnLangChange: false,
       },
-      langChanges$: of()
+      langChanges$: of(),
     };
 
     const routerStub: Router = <any>{
-      navigate: () => {}
+      navigate: () => {},
     };
 
     const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
       companySettings$: of(<any>{ region: null }),
       buildCompanySettingsByRegion: () => {},
-      isCompanySettingsPending$: of(false)
+      isCompanySettingsPending$: of(false),
     };
 
     const appSettingsStateServiceStub: AppSettingsStateService = <any>{
       customerId$: of('testId123'),
       isIndustryRequired$: of(true),
       productSku$: of(''), // Empty productSku should not restrict the region options at all
-      appUserRoutePath$: of()
+      appUserRoutePath$: of(),
     };
 
     const configStub: ApplicationSettingsConfig = <any>{
-      get productSkus(){
+      get productSkus() {
         return [<any>{}];
       },
-      get trialProductSkus(){
+      get trialProductSkus() {
         return [<any>{}];
       },
     };
@@ -70,7 +70,7 @@ describe('RegionSelectionComponent', () => {
         DevextremeTestDoublesModule,
         FormsModule,
         CommonModule,
-        NgSelectModule
+        NgSelectModule,
       ],
       declarations: [RegionSelectionComponent, MockComponent(BusyDirective)],
       providers: [
@@ -80,7 +80,7 @@ describe('RegionSelectionComponent', () => {
         { provide: Router, useValue: routerStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: ApplicationSettingsConfigService, useFactory: () => configStub },
-      ]
+      ],
     });
   });
 
@@ -118,18 +118,18 @@ describe('RegionSelectionComponent', () => {
       expect(component.regions).toBeDefined();
 
       expect(component.regions.length).toEqual(4);
-      expect(component.regions.findIndex(option => option.region === 'US')).not.toEqual(-1);
-      expect(component.regions.findIndex(option => option.region === 'UK')).not.toEqual(-1);
-      expect(component.regions.findIndex(option => option.region === 'CA')).not.toEqual(-1);
-      expect(component.regions.findIndex(option => option.region === 'CH')).not.toEqual(-1);
+      expect(component.regions.findIndex((option) => option.region === 'US')).not.toEqual(-1);
+      expect(component.regions.findIndex((option) => option.region === 'UK')).not.toEqual(-1);
+      expect(component.regions.findIndex((option) => option.region === 'CA')).not.toEqual(-1);
+      expect(component.regions.findIndex((option) => option.region === 'CH')).not.toEqual(-1);
     });
 
     it('should populate industry options on init', () => {
       expect(component.industries).toBeDefined();
 
       expect(component.industries.length).toEqual(2);
-      expect(component.industries.findIndex(option => option.industry === 'Mechanical')).not.toEqual(-1);
-      expect(component.industries.findIndex(option => option.industry === 'Electrical')).not.toEqual(-1);
+      expect(component.industries.findIndex((option) => option.industry === 'Mechanical')).not.toEqual(-1);
+      expect(component.industries.findIndex((option) => option.industry === 'Electrical')).not.toEqual(-1);
     });
 
     it('should set isIndustryEnabled to true if the selectedRegion is in industryRegions', () => {
@@ -175,7 +175,7 @@ describe('RegionSelectionComponent', () => {
     });
 
     it('should trigger mousedownEvent onSelectClicked and localName is ng-select', () => {
-      const dispatchEventFunction = event => {};
+      const dispatchEventFunction = (event) => {};
       const event = { target: { localName: 'ng-select', firstElementChild: { dispatchEvent: dispatchEventFunction } } };
       const eventSpy = spyOn(event.target.firstElementChild, 'dispatchEvent');
 
@@ -185,7 +185,7 @@ describe('RegionSelectionComponent', () => {
     });
 
     it('should NOT trigger mousedownEvent onSelectClicked and localName is NOT ng-select', () => {
-      const dispatchEventFunction = event => {};
+      const dispatchEventFunction = (event) => {};
       const event = { target: { localName: 'test', firstElementChild: { dispatchEvent: dispatchEventFunction } } };
       const eventSpy = spyOn(event.target.firstElementChild, 'dispatchEvent');
 
@@ -236,22 +236,21 @@ describe('RegionSelectionComponent', () => {
 
       expect(routerSpy).toHaveBeenCalledWith(['estimates']);
     });
-
   });
 
   describe('in Edit mode', () => {
     beforeEach(() => {
       const appSettingsFacadeStub = {
         companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
-        isCompanySettingsPending$: of(false)
+        isCompanySettingsPending$: of(false),
       };
       const configStub: ApplicationSettingsConfig = <any>{
-        get productSkus(){
+        get productSkus() {
           return [<any>{}];
         },
-        get trialProductSkus(){
+        get trialProductSkus() {
           return [<any>{}];
-        }
+        },
       };
       TestBed.configureTestingModule({
         providers: [
@@ -261,10 +260,10 @@ describe('RegionSelectionComponent', () => {
             provide: Router,
             useValue: {
               navigate: () => {},
-              url: '/companysettings'
-            }
-          }
-        ]
+              url: '/companysettings',
+            },
+          },
+        ],
       }).compileComponents();
     });
 
@@ -294,7 +293,7 @@ describe('RegionSelectionComponent', () => {
       fixture.detectChanges();
 
       for (let i = 0; i < component.industryRegions.length; i++) {
-        expect(component.regions.find(x => x.region === component.industryRegions[i])).toBeTruthy();
+        expect(component.regions.find((x) => x.region === component.industryRegions[i])).toBeTruthy();
       }
     });
 
@@ -355,7 +354,7 @@ describe('RegionSelectionComponent', () => {
       fixture.detectChanges();
 
       const emits = [];
-      component.isCompanySettingsPending$.subscribe(result => emits.push(result));
+      component.isCompanySettingsPending$.subscribe((result) => emits.push(result));
 
       companySettingsPending.next(true);
       fixture.destroy();
@@ -369,7 +368,7 @@ describe('RegionSelectionComponent', () => {
 
   it('should set companySettingsModel.estimationSettings with values from application settings on init', () => {
     const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-    const expectedEstimationSettings = { wbsForestId : "WbsCustomerForest" };
+    const expectedEstimationSettings = { wbsForestId: 'WbsCustomerForest' };
     appSettingsFacade.companySettings$ = of(<any>{ region: 'UK', estimationSettings: expectedEstimationSettings });
 
     fixture = TestBed.createComponent(RegionSelectionComponent);
@@ -381,15 +380,17 @@ describe('RegionSelectionComponent', () => {
 
   it('should set skuRegionMappings', () => {
     const productSkus = [
-      <any>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRUEST', regions: [ 'UK', 'CH' ] },
-      <any>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', regions: [ 'US', 'CA' ] },
+      <any>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRUEST', regions: ['UK', 'CH'] },
+      <any>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', regions: ['US', 'CA'] },
     ];
     const trialProductSkus = [
-      <any>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRUEST', regions: [ 'UK', 'CH' ] },
-      <any>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', regions: [ 'US', 'CA' ] },
+      <any>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRUEST', regions: ['UK', 'CH'] },
+      <any>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', regions: ['US', 'CA'] },
     ];
 
-    const applicationSettingsConfigService: ApplicationSettingsConfig = TestBed.inject(ApplicationSettingsConfigService);
+    const applicationSettingsConfigService: ApplicationSettingsConfig = TestBed.inject(
+      ApplicationSettingsConfigService
+    );
     spyOnProperty(applicationSettingsConfigService, 'productSkus').and.returnValue(productSkus);
     spyOnProperty(applicationSettingsConfigService, 'trialProductSkus').and.returnValue(trialProductSkus);
 

@@ -1,6 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { UiCommonTestDoublesModule } from '@hcworkspace/ui-common';
+import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common';
 import { EstimateTakeoffComponent } from './estimate-takeoff.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import {
@@ -21,7 +21,7 @@ describe('EstimateTakeoffComponent', () => {
   beforeEach(
     waitForAsync(() => {
       const stateService = MockService(StateService);
-      
+
       TestBed.configureTestingModule({
         imports: [
           UiCommonTestDoublesModule,
@@ -34,7 +34,6 @@ describe('EstimateTakeoffComponent', () => {
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: StateService, useFactory: () => stateService },
-
         ],
       }).compileComponents();
     })
@@ -113,12 +112,18 @@ describe('EstimateTakeoffComponent', () => {
         spyOnProperty(router, 'url').and.returnValue(`/${toolbarOption}`);
 
         const fixture = TestBed.createComponent(EstimateTakeoffComponent);
+        const component = fixture.componentInstance;
+
+        const spyDoCheck = spyOn(component, 'ngDoCheck').and.callThrough();
+        component.ngDoCheck();
+
         fixture.detectChanges();
 
         const takeoffToolbar = fixture.debugElement
           .query(By.directive(TakeoffToolbarComponent))
           .injector.get(TakeoffToolbarComponent);
         expect(takeoffToolbar.activeToolbarItem).toEqual(toolbarOption);
+        expect(spyDoCheck).toHaveBeenCalled();
       });
     });
   });
