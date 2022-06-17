@@ -32,6 +32,9 @@ describe('GraphicalTakeoffComponent', () => {
       const stateServiceStub = MockService(StateService, {
         currentAnnotation$: EMPTY,
         isAnnotationGroupUpdated$: EMPTY,
+        featureDevAutomaticFittings$: EMPTY,
+        featureAutomaticFittings$: EMPTY,
+        isAnnotationGroupDeleted$: EMPTY,
         currentLineItemQuantity$: EMPTY,
         selectedDrawing$: EMPTY,
         selectedEstimateId$: EMPTY,
@@ -170,6 +173,26 @@ describe('GraphicalTakeoffComponent', () => {
       expect(refreshAuditTrailSpy).toHaveBeenCalled();
     });
 
+    it('should refresh audit trail when annotation group was deleted and featureDevAutomaticFittings is true', () => {
+      const stateService = TestBed.inject(StateService);
+      const deletedSubject = new BehaviorSubject(false);
+      stateService.isAnnotationGroupDeleted$ = deletedSubject.asObservable();
+      stateService.featureDevAutomaticFittings$ = of(true);
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
+      component.takeoffBottomPanel.auditTrail = <any>{
+        refreshAuditTrail() {},
+      };
+      const refreshAuditTrailSpy = spyOn(component.takeoffBottomPanel.auditTrail, 'refreshAuditTrail');
+      fixture.detectChanges();
+      deletedSubject.next(true);
+
+      expect(refreshAuditTrailSpy).toHaveBeenCalled();
+    });
+
     it('should not refresh audit trail when scale was not updated successfully', () => {
       const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
       graphicalTakeoffFacade.updateScaleSuccess$ = of(false);
@@ -248,6 +271,62 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(refreshAuditTrailSpy).not.toHaveBeenCalled();
     });
+
+    it('should not refresh audit trail when annotations were not deleted successfully', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isAnnotationGroupDeleted$ = of(false);
+      stateService.featureDevAutomaticFittings$ = of(true);
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
+      component.takeoffBottomPanel.auditTrail = <any>{
+        refreshAuditTrail() {},
+      };
+      const refreshAuditTrailSpy = spyOn(component.takeoffBottomPanel.auditTrail, 'refreshAuditTrail');
+      fixture.detectChanges();
+
+      expect(refreshAuditTrailSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not refresh audit trail when featureDevAutomaticFittings is false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isAnnotationGroupDeleted$ = of(true);
+      stateService.featureDevAutomaticFittings$ = of(false);
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
+      component.takeoffBottomPanel.auditTrail = <any>{
+        refreshAuditTrail() {},
+      };
+      const refreshAuditTrailSpy = spyOn(component.takeoffBottomPanel.auditTrail, 'refreshAuditTrail');
+      fixture.detectChanges();
+
+      expect(refreshAuditTrailSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not refresh audit trail when scale was deleted and if selected tab is not AuditTrail', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isAnnotationGroupDeleted$ = of(true);
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.activeBottomPanel = TakeoffBottomPanelType.Library;
+      component.takeoffBottomPanel.auditTrail = <any>{
+        refreshAuditTrail() {},
+      };
+      const refreshAuditTrailSpy = spyOn(component.takeoffBottomPanel.auditTrail, 'refreshAuditTrail');
+      fixture.detectChanges();
+
+      expect(refreshAuditTrailSpy).not.toHaveBeenCalled();
+    });
   });
 
   describe('onActiveToolbarItemChange', () => {
@@ -321,6 +400,25 @@ describe('GraphicalTakeoffComponent', () => {
       drawingsCanvasBaseComponent.canvasAnnotationsDeleted.emit({});
 
       expect(graphicalTakeoffFacade.deleteTakeoff).not.toHaveBeenCalled();
+    });
+
+    it('sholuld delete line items when related canvas deleted and automatic fittings', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureAutomaticFittings$ = of(true);
+      stateService.featureDevAutomaticFittings$ = of(true);
+
+      graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+      spyOn(graphicalTakeoffFacade, 'deleteLineItemsAndAnnotations');
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const drawingsCanvasBaseComponent = fixture.debugElement
+        .query(By.directive(DrawingsCanvasBaseComponent))
+        .injector.get(DrawingsCanvasBaseComponent);
+      drawingsCanvasBaseComponent.canvasAnnotationsDeleted.emit({ itemId: '1', itemDescription: 'Item Description', takeoffIdsToDelete: ["1", "2"] });
+
+      expect(graphicalTakeoffFacade.deleteLineItemsAndAnnotations).toHaveBeenCalledWith(["1", "2"], '1');
     });
   });
 
@@ -1107,6 +1205,28 @@ describe('GraphicalTakeoffComponent', () => {
     fixture.detectChanges();
 
     expect(component.featureLengthCountAssemblies).toEqual(false);
+  });
+
+  it("should set isAutomaticFittings from StateService", () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureAutomaticFittings$ = of(false);
+
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.isAutomaticFittings).toEqual(false);
+  });
+
+  it("should set isDevAutomaticFittings from StateService", () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureDevAutomaticFittings$ = of(false);
+
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.isDevAutomaticFittings).toEqual(false);
   });
 
   describe('onToggleSpinner()', () => {

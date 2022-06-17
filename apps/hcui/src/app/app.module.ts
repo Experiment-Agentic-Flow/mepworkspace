@@ -7,7 +7,7 @@ import {
   AppSettingsStateService as AppSettingsStateServiceInterface,
 } from '@hcworkspace/application-settings';
 import {
-  ContentDataModule,
+  HcuiLegacyContentDataModule,
   StateService as ContentDataStateServiceInterface,
 } from '@hcworkspace/hcui/legacy/content-data';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
@@ -65,10 +65,10 @@ import {
   StateService as TakeoffStateServiceInterface,
 } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import {
-  HcuiPicklistDataAccessModule,
+  HcuiLegacyPicklistDataAccessModule,
   StateService as PicklistStateServiceInterface,
 } from '@hcworkspace/hcui/legacy/picklist/data-access';
-import { HcuiPicklistFeatureModule, PicklistNavigationService } from '@hcworkspace/hcui/legacy/picklist/feature';
+import { HcuiLegacyPicklistFeatureModule, PicklistNavigationService } from '@hcworkspace/hcui/legacy/picklist/feature';
 import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-access';
 import {
   HcuiProjectsFeatureModule,
@@ -86,7 +86,7 @@ import {
 } from '@hcworkspace/hcui/wbs/data-access';
 import { SharedLegacyIpaddressModule } from '@hcworkspace/shared/legacy/ipaddress';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
-import { LuckinsModule, StateService as LuckinsStateServiceInterface } from '@hcworkspace/hcui/legacy/luckinsmodule';
+import { HcuiLegacyLuckinsModule, StateService as LuckinsStateServiceInterface } from '@hcworkspace/hcui/legacy/luckinsmodule';
 import { StateService as SharedAnnotationsUtilStateServiceInterface } from '@hcworkspace/shared/annotations/util';
 import {
   SharedAnnotationsDataAccessModule,
@@ -172,7 +172,7 @@ import {
   SharedViewsDataAccessModule,
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/views/data-access';
-import { TakeoffModule } from '@hcworkspace/hcui/legacy/takeoff/feature';
+import { HcuiLegacyTakeoffFeatureModule } from '@hcworkspace/hcui/legacy/takeoff/feature';
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import {
   StateService as UtilsCommonStateServiceInterface,
@@ -435,12 +435,12 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
     AngularSvgIconModule,
     NxModule.forRoot(),
     HcuiEstimatesFeatureModule.overrideTranslations({}),
-    TakeoffModule,
+    HcuiLegacyTakeoffFeatureModule,
     HcuiLegacyTakeoffDataAccessModule.forRoot(takeoffConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     HcuiItemManagerDataAccessModule.forRoot(itemManagerConfig),
     HcuiItemManagerFeatureModule,
-    LuckinsModule.forRoot(luckinsConfig),
+    HcuiLegacyLuckinsModule.forRoot(luckinsConfig),
     SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
     SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
     SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
@@ -451,13 +451,13 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
     HcuiCloseoutFeatureModule,
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
     HcuiEstimatesDataAccessModule,
-    HcuiPicklistFeatureModule,
+    HcuiLegacyPicklistFeatureModule,
     HcuiProjectsDataAccessModule,
     SharedLegacyUiCommonModule,
     SharedLegacyLoggerModule.forRoot(loggerConfig),
-    ContentDataModule.forRoot(contentDataConfig),
+    HcuiLegacyContentDataModule.forRoot(contentDataConfig),
     SharedLegacyIpaddressModule.forRoot(ipAddressConfig),
-    HcuiPicklistDataAccessModule.forRoot(picklistDataAccessConfig),
+    HcuiLegacyPicklistDataAccessModule.forRoot(picklistDataAccessConfig),
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {
