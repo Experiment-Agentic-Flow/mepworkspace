@@ -1,4 +1,4 @@
-import { CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { ConversionUnitKey, CostItemFlags,CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { EstimateItem } from 'libs/ecui/twineui/estimates/feature/src/lib/data/EstimateItem';
 import { Observable, of, Subject } from 'rxjs';
@@ -36,7 +36,7 @@ export class RepriceEstimateItem {
       for (let ei = 0; ei < this.estimateItems.length; ei++) {
         this.itemRepriced = false;
         const estimateItem = this.estimateItems[ei];
-        let item = items.firstOrDefault((x: { id: string }) => x.id === estimateItem.costLibraryItemId);
+        let item = items?.firstOrDefault((x: { id: string }) => x.id === estimateItem.costLibraryItemId);
         if (item) {
           data.fieldNames.forEach((fieldName: string) => {
             let fields: string[] = fieldName.split('.');
@@ -76,8 +76,18 @@ export class RepriceEstimateItem {
   }
 
   costsRepricing(estimateItem: EstimateItem, fieldName: string, sourceValue: any, propertyName: any) {
-    const oldValue = estimateItem.getFieldValue(fieldName);
-    const newValue = FieldPath.getValueFromPropertyPath(sourceValue, propertyName);
+    let oldValue = estimateItem.getFieldValue(fieldName);
+    let newValue = FieldPath.getValueFromPropertyPath(sourceValue, propertyName);
+
+    if(propertyName === "flags") {
+      propertyName = "conversionUnit";
+      newValue = newValue == CostItemFlags.None ? ConversionUnitKey.TimePerQty : ConversionUnitKey.QtyPerTime
+    }
+    if(newValue === 0) 
+       newValue = undefined;
+    if(oldValue === ConversionUnitKey.TimePerQty) 
+       oldValue = undefined;
+
     if (oldValue !== newValue) {
       this.itemRepriced = true;
       estimateItem.setFieldValue(fieldName, newValue);
@@ -89,20 +99,26 @@ export class RepriceEstimateItem {
     const wbsFieldNameParts = EstimateItem.getAndSplitWbsItemFieldName(fieldName);
     if (wbsFieldNameParts) {
       //this.itemRepriced = true; to do
-      const wbsTypes = estimateItem.estimate.wbsHierarchies.getAll();
-      const wbsType = wbsTypes.find((wt) => wt.name === wbsFieldNameParts[1]);
+      const wbsTypes = estimateItem.estimate.wbsTypes.getAll();
+      const wbsType = wbsTypes.find((wt) => wt.code === wbsFieldNameParts[1]);
       if (wbsType) {
-        const bottomWbsType = wbsType.wbsTypes.last();
+        const bottomWbsType = wbsType.wbsHierarchy.wbsTypes.last();
         if (bottomWbsType) {
           let wbsItemId = item.workBreakDownIds[bottomWbsType.code.split('#')[0]];
+          let oldValue = estimateItem.getFieldValue(fieldName);
+          if (oldValue.code === '') {
+            oldValue = undefined;
+          }
           const wbsItem = estimateItem.estimate.wbsItems.getById(wbsItemId);
-          const trackableChangeUpdate = estimateItem.assignWbsItemByWbsTypeCode(
-            bottomWbsType.code,
-            wbsItem ? wbsItem : undefined
-          );
+          if (wbsItem?.code !== oldValue?.code) {
+            this.itemRepriced = true;
+            const trackableChangeUpdate = estimateItem.assignWbsItemByWbsTypeCode(
+              bottomWbsType.code,
+              wbsItem ? wbsItem : undefined
+            );
+          }
         }
-      }
-    }
+    }}
   }
 
   getSourceItemCostsDetail(item: any, costTypeName: string, estimateItem: EstimateItem): any {
@@ -142,4 +158,5 @@ export class RepriceDetails {
   costCenterId: string;
   toShowSnackBar: boolean;
   itemsToUpdate: { [itemId: string]: object[] };
+  costTypesToAdd: { [itemId: string]: object[] };
 }

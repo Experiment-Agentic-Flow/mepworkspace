@@ -3,11 +3,6 @@ import { CommonModule } from '@angular/common';
 import { CanvasComponent } from './components/canvas/canvas.component';
 import { ToolbarComponent } from './components/toolbar/toolbar.component';
 import { ContextMenuComponent } from './components/context-menu/context-menu.component';
-import { EditObjectComponent } from './components/edit-object/edit-object.component';
-import { SelectedObjectBarComponent } from './components/selected-object-bar/selected-object-bar.component';
-import { EditStyleComponent } from './components/edit-object/edit-style/edit-style.component';
-import { EditTextComponent } from './components/edit-object/edit-text/edit-text.component';
-import { EditTakeoffComponent } from './components/edit-object/edit-takeoff/edit-takeoff.component';
 import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
 import { NotificationPanelComponent } from './components/notification-panel/notification-panel.component';
 import { SvgObjectsComponent } from './components/svg-objects/svg-objects.component';
@@ -57,11 +52,6 @@ import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
     CanvasComponent,
     ToolbarComponent,
     ContextMenuComponent,
-    EditObjectComponent,
-    SelectedObjectBarComponent,
-    EditStyleComponent,
-    EditTextComponent,
-    EditTakeoffComponent,
     HoverPanelComponent,
     NotificationPanelComponent,
     SvgObjectsComponent,
@@ -71,11 +61,6 @@ import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
     CanvasComponent,
     ToolbarComponent,
     ContextMenuComponent,
-    EditObjectComponent,
-    SelectedObjectBarComponent,
-    EditStyleComponent,
-    EditTextComponent,
-    EditTakeoffComponent,
     HoverPanelComponent,
     NotificationPanelComponent,
     SvgObjectsComponent,

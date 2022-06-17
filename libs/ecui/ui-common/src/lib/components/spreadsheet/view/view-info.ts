@@ -485,7 +485,7 @@ export class ViewConditionInfo implements ConditionInfo {
         }
 
         return text;
-    }   
+    }
 /*
     // Add ViewRec to setOfValues
     addValue(viewRec: ViewRec, checks: Array<[string, boolean]>) {

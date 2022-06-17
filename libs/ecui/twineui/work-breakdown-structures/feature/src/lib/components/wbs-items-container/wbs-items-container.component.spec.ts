@@ -15,12 +15,12 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WbsComponent } from '../../containers/wbs/wbs.component';
 import { EditingWbsRow } from '../../../../../data-access/src/lib/models/wbs-model';
-import { WbsService } from '../../../../../data-access/src/lib/services/wbs.service';
 import { WbsItemsFacade } from '../../../../../data-access/src/lib/+state/wbs-items.facade';
 import { WorkBreakdownStructuresConfig } from '../../../../../data-access/src/lib/config/work-breakdown-structures.config';
 import { EstimatesConfig } from '@hcworkspace/ecui/estimates/data-access';
 import { BsConfirmModalComponent, BsSimpleModalComponent, MoreMenuComponent, PrimaryButtonComponent, TextInputComponent, TextInputErrorComponent, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
+import { WbsServiceStub } from '../../../../../data-access/src/lib/services/wbs.service.spec';
 
 const config: EstimatesConfig = <any>{ estimateURI: 'https://dev-estimateTest' };
 
@@ -41,6 +41,7 @@ describe('WbsItemsContainerComponent', () => {
       clearCreatedWbsItem: () => {},
       clearUpdatedWbsItem: () => {}
     };
+
     TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
@@ -64,7 +65,7 @@ describe('WbsItemsContainerComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store },
         { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
-        { provide: WbsService },
+        WbsServiceStub.provide(),
         { provide: SystemwbsesFacade },
         { provide: TwinePersistConfigService, useValue: { } },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:60888/wbs' } },

@@ -8,18 +8,23 @@ import {
   ManualAlignStep,
   OriginalImageConfig,
   RevisedImageConfig,
-  SCALE_TO_BE_CALIBRATED_ID
+  SCALE_TO_BE_CALIBRATED_ID,
 } from '@hcworkspace/shared/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils
+  ObjectUtils,
 } from '@hcworkspace/shared/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/autocount/model';
-import { CanvasCommand, CANVAS_CALLBACK_NAME, COMMAND, ISO_METRIC_SCALE_ID } from '@hcworkspace/shared/canvas-framework/model';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
-import { ToastService } from '@hcworkspace/utils-common';
+import {
+  CanvasCommand,
+  CANVAS_CALLBACK_NAME,
+  COMMAND,
+  ISO_METRIC_SCALE_ID,
+} from '@hcworkspace/shared/canvas-framework/model';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -76,7 +81,6 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
-
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -206,7 +210,6 @@ describe('CanvasManager', () => {
     spyOn(CircleTool, 'bindToolCircle');
     spyOn(PaintBrushTool, 'bindToolBrush');
     spyOn(PolygonTool, 'bindTool');
-    spyOn(RectangleTool, 'bindToolRectangle');
     spyOn(SearchResultsTool, 'bindToolSearchResult');
     spyOn(StickyNoteTool, 'bindToolStickyNote');
 
@@ -364,6 +367,7 @@ describe('CanvasManager', () => {
         jasmine.any(HighlighterTool),
         jasmine.any(PatternSearchTool),
         jasmine.any(ArrowLineTool),
+        jasmine.any(RectangleTool),
       ]);
     });
 
@@ -2130,8 +2134,8 @@ describe('CanvasManager', () => {
         Object.assign({ specialType: 'textDecoration', text: text, set: jasmine.createSpy('decoration.set') }, options)
       );
 
-      spyOn(Decoration, 'drawLink').and.callFake((text: string, options) =>
-        Object.assign({ specialType: 'textDecoration', text: text, set: jasmine.createSpy('decoration.set') }, options)
+      spyOn(Decoration, 'drawLink').and.callFake((options) =>
+        Object.assign({ specialType: 'textDecoration', set: jasmine.createSpy('decoration.set') }, options)
       );
 
       spyOn(Decoration, 'drawLengthText').and.callFake((text: string, options) =>
@@ -3502,28 +3506,6 @@ describe('CanvasManager', () => {
       canvasManager.setTextureSize(42);
 
       expect(fabric.textureSize).toBe(42);
-    });
-  });
-
-  describe('loadLinkedViews()', () => {
-    [
-      { left: 123, top: 456, linkedViewId: 'a' },
-      { left: 456, top: 789, linkedViewId: 'b' },
-      { left: 789, top: 123, linkedViewId: 'c' },
-    ].forEach((test) => {
-      it('should add each link in the array to the canvas passing in the path to the svg icon file ', () => {
-        const addLinkSpy = spyOn(LinkedViewTool.prototype, 'addLink').and.returnValue();
-
-        canvasManager.loadLinkedViews([{ left: test.left, top: test.top, linkedViewId: test.linkedViewId }]);
-
-        expect(addLinkSpy).toHaveBeenCalledWith(
-          `/assets/estimation/images/play2.svg`,
-          { x: test.left, y: test.top },
-          false,
-          test.linkedViewId
-        );
-        expect(addLinkSpy).toHaveBeenCalledTimes(1);
-      });
     });
   });
 

@@ -16,8 +16,8 @@ describe('BomItemGridConfig', () => {
     };
 
     const bomGridColumnDefinitionStub = MockService(BomGridColumnDefinition, {
-      itemId: {
-        dataField: 'itemId',
+      componentId: {
+        dataField: 'componentId',
       },
       manufacturerName: {
         dataField: 'manufacturerName',
@@ -25,11 +25,11 @@ describe('BomItemGridConfig', () => {
       catalogNumber: {
         dataField: 'catalogNumber',
       },
-      itemDescription: {
-        dataField: 'itemDescription',
+      description: {
+        dataField: 'description',
       },
       commodity: {
-        dataField: 'itemType',
+        dataField: 'productType',
       },
       sourcePrice: {
         dataField: 'sourcePrice',
@@ -71,13 +71,13 @@ describe('BomItemGridConfig', () => {
     });
   });
 
-  it('should provide the right columns to Bom grid', () => {
+  it('should provide the right columns to BOM grid', () => {
     const dataFields = [
-      'itemId',
+      'componentId',
       'manufacturerName',
       'catalogNumber',
-      'itemDescription',
-      'itemType',
+      'description',
+      'productType',
       'sourcePrice',
       'priceQuantity',
       'supplierName',
@@ -97,7 +97,7 @@ describe('BomItemGridConfig', () => {
   });
 
   describe('getGridOptions', () => {
-    it('should  return the grid options', () => {
+    it('should return the grid options', () => {
       const gridConfig = TestBed.inject(BomItemGridConfig);
       const gridOptions = gridConfig.getGridOptions();
 

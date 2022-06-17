@@ -112,6 +112,20 @@ describe('ContentProviderFactory ', () => {
     });
   });
 
+  describe('assembliesContentProviders$', () => {
+    it('should return the assemblies content providers', () => {
+      const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
+      assembliesContentProvider.providerKey = 'assemblies';
+
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      let assembliesProviders;
+      subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
+
+      expect(assembliesProviders).toEqual([assembliesContentProvider]);
+    });
+  });
+
   describe('contentProviders$', () => {
     it('should ALWAYS return the Luckins provider and Item Library Provider when the license is UK', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);

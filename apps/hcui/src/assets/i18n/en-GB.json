@@ -530,7 +530,7 @@
     },
     "auditTrail": "Audit Trail",
     "favoritesTakeoff": "Favourites",
-    "craftTableAssemblyTakeoff": "Assemblies",
+    "assembliesTakeoff": "Assemblies",
     "library": "Library",
     "customItemText": "Custom Items"
   },
@@ -854,7 +854,9 @@
       "paste": "Paste",
       "addToRun": "Add to Run",
       "previousDrawing": "Previous Drawing",
-      "nextDrawing": "Next Drawing"
+      "nextDrawing": "Next Drawing",
+      "previouslySelectedDrawing": "Previously Viewed Drawing",
+      "nextSelectedDrawing": "Subsequently Viewed Drawing"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
@@ -1006,6 +1008,10 @@
         "editItemTooltip": "Trimble-provided lists cannot be edited",
         "deleteItemTooltip": "Trimble-provided lists cannot be deleted",
         "disabledButton": "Trimble-provided lists cannot be updated"
+      },
+      "languages": {
+        "languageGermanSwitzerland": "German (Switzerland)",
+        "languageFrenchSwitzerland": "French (Switzerland)"
       }
     },
     "deleteFolderDialog": {

@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Resolve, Router, RouterStateSnapshot } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
+import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { merge, throwError } from 'rxjs';
@@ -15,12 +16,13 @@ export class EstimatesResolverService implements Resolve<boolean> {
     private estimatesFacade: HcuiEstimatesFacade,
     private actions$: Actions,
     private stylesFacade: StylesFacade,
-    private router: Router
+    private router: Router,
+    private layersFacade: LayersFacade
   ) {}
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
     this.stylesFacade.resetActiveStyle();
-
+    this.layersFacade.resetActiveLayer();  
     const success$ = this.estimatesFacade.nextEstimate$.pipe(
       take(1),
       switchMap((nextEstimate) => {
