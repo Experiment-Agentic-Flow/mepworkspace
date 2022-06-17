@@ -24,6 +24,7 @@ export class QuickConnectorShellComponent implements OnInit {
   boundObjectName: string;
   boundMethodNamePrimaryButton = 'getSelectionResult';
   boundMethodNameSecondaryButton = 'cancelSelection';
+  boundMethodDataSharingConsent = 'setDataSharingConsent';
   primaryButtonTextName = 'connect';
   secondaryButtonTextName = 'cancel';
   primaryButtonEnableState = true;
@@ -82,5 +83,25 @@ export class QuickConnectorShellComponent implements OnInit {
         );
       }
     });
+  }
+
+  /**
+   * Method called on place/edit button
+   */
+   primaryButtonMethod() {
+    var consent = sessionStorage.getItem("consent");
+    if (consent && window[this.boundObjectName]) {
+      window[this.boundObjectName][this.boundMethodDataSharingConsent](consent);
+    }
+  }
+
+  /**
+   * Method called on cancel button
+   */
+  secondaryButtonMethod() {
+    var consent = sessionStorage.getItem("consent");
+    if (consent && window[this.boundObjectName]) {
+      window[this.boundObjectName][this.boundMethodDataSharingConsent](consent);
+    }
   }
 }

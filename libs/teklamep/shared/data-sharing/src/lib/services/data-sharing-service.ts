@@ -28,14 +28,14 @@ export class DataSharingService implements OnDestroy{
             logoPath: '../../../../assets/images/LOGO.png',
             title: 'Welcome to Tekla MEP',
             // eslint-disable-next-line max-len
-            text: 'To be added!',
+            text: 'Do you consent to have your data collected?',
             buttonText: 'Continue',
-            accepted: false,
+            accepted: true,
             userUuid: "",
-            closeButton: true
           });
           this.subscriptions.push(this.modalRef.content.consent.subscribe((userConsent: boolean) => {
-            this.modalService.hide(this.modalRef)
+            sessionStorage.setItem("consent", JSON.stringify(userConsent));
+            this.modalService.hide(this.modalRef);
           }));
       }
 }

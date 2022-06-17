@@ -14,6 +14,7 @@ import { IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { UNAUTHORIZED, FORBIDDEN } from 'http-status-codes';
 import { SelectedItem } from '@hcworkspace/teklamep/elementselector/util';
 import { AptrinsicService } from '@hcworkspace/teklamep/elementselector/gainsight';
+import { DataSharingService } from '@hcworkspace/teklamep/shared/data-sharing';
 
 @Component({
   selector: 'hcworkspace-element-selector-shell',
@@ -39,6 +40,7 @@ export class ElementSelectorShellComponent implements OnInit {
   readonly totalColumnsNumberRef = 4;
   readonly boundMethodNamePrimaryButton = 'getSelectionResult';
   readonly boundMethodNameSecondaryButton = 'closeWindow';
+  readonly boundMethodDataSharingConsent = 'setDataSharingConsent';
   readonly secondaryButtonTextName = 'cancel';
 
   constructor(
@@ -51,6 +53,7 @@ export class ElementSelectorShellComponent implements OnInit {
     private readonly storeSelectedItem: Store<fromESState.SelectedItemState>,
     private readonly storeEditComponent: Store<fromESState.EditComponentState>,
     private readonly aptrinsicService: AptrinsicService,
+    private readonly dataSharingService: DataSharingService,
     private readonly identifyService: IdentifyService
   ) {}
 
@@ -62,6 +65,7 @@ export class ElementSelectorShellComponent implements OnInit {
     this.boundObjectName = UserConfig.setBoundObject(url);
     this.isFlowpathSelector = OpenMode.ForFlowpaths === UserConfig.OpenMode;
 
+    this.setupDataSharing();
     this.setupGainsight();
     this.setPrimaryButtonText();
     this.setTrimbleId();
@@ -89,6 +93,16 @@ export class ElementSelectorShellComponent implements OnInit {
       );
     } else {
       this.storeFilters.dispatch(fromESShellAction.initializeFilters({ editComponent: null, commonProperties: null }));
+    }
+  }
+
+ /**
+   * Show the modal for collecting data and store the consent in sessionStorage
+   */
+  private setupDataSharing(){
+    if(UserConfig.Consent)
+    {
+      this.dataSharingService.setUpDataSharingModal();
     }
   }
 
@@ -212,6 +226,10 @@ export class ElementSelectorShellComponent implements OnInit {
    * Method called on place/edit button
    */
   primaryButtonMethod() {
+    var consent = sessionStorage.getItem("consent");
+    if (consent && window[this.boundObjectName]) {
+      window[this.boundObjectName][this.boundMethodDataSharingConsent](consent);
+    }
     this.aptrinsicService.aptrinsicTrack(
       this.primaryButtonTextName === 'place' ? AptrinsicService.placeButton : AptrinsicService.editButton,
       {}
@@ -223,6 +241,10 @@ export class ElementSelectorShellComponent implements OnInit {
    * Method called on cancel button
    */
   secondaryButtonMethod() {
+    var consent = sessionStorage.getItem("consent");
+    if (consent && window[this.boundObjectName]) {
+      window[this.boundObjectName][this.boundMethodDataSharingConsent](consent);
+    }
     this.aptrinsicService.aptrinsicTrack(AptrinsicService.cancelButton, {});
     if (this.enablePrimaryButton) {
       this.sendSelectedItemDataToGainsight();

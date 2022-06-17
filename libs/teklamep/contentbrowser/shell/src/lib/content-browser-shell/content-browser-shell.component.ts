@@ -14,6 +14,7 @@ import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
 import { Router } from '@angular/router';
 import { AptrinsicService, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
+import { DataSharingService } from '@hcworkspace/teklamep/shared/data-sharing';
 
 @Component({
   selector: 'mep-content-browser-shell',
@@ -33,6 +34,7 @@ export class ContentBrowserShellComponent implements OnInit {
   parsedValue: string;
   trimbleIdForEdit: string;
   boundMethodNamePrimaryButton = 'getSelectionResult';
+  boundMethodDataSharingConsent = 'setDataSharingConsent';
   boundMethodNameSecondaryButton = 'closeWindow';
   isPrimaryButtonEnabled = false;
   navbarDisabled = false;
@@ -50,6 +52,7 @@ export class ContentBrowserShellComponent implements OnInit {
     private readonly handlerService: ErrorHandlerService,
     private readonly identifyService: IdentifyService,
     private readonly aptrinsicService: AptrinsicService,
+    private readonly dataSharingService: DataSharingService,
     private router: Router
   ) {
     combineLatest([
@@ -65,6 +68,7 @@ export class ContentBrowserShellComponent implements OnInit {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
 
+    this.setupDataSharing();
     this.setupGainsight();
     this.setError();
     this.setSelectedItem();
@@ -75,6 +79,16 @@ export class ContentBrowserShellComponent implements OnInit {
     if (UserConfig.IsEditMode) {
       this.trimbleIdForEdit = UserConfig.TrimbleIdForEdit;
       this.primaryButtonTextName = 'edit';
+    }
+  }
+
+  /**
+   * Show the modal for collecting data and store the consent in sessionStorage
+   */
+  private setupDataSharing(){
+    if(UserConfig.Consent)
+    {
+      this.dataSharingService.setUpDataSharingModal();
     }
   }
 
@@ -164,11 +178,19 @@ export class ContentBrowserShellComponent implements OnInit {
   }
 
   closeWindow(): void {
+    var consent = sessionStorage.getItem("consent");
+    if (consent && window[this.boundObjectName]) {
+      window[this.boundObjectName][this.boundMethodDataSharingConsent](consent);
+    }
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByCloseButton, {});
     this.alreadyClosed = true;
   }
 
   closeWindowByPlacing(): void {
+    var consent = sessionStorage.getItem("consent");
+    if (consent && window[this.boundObjectName]) {
+      window[this.boundObjectName][this.boundMethodDataSharingConsent](consent);
+    }
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByPlaceButton, {});
     this.alreadyClosed = true;
   }

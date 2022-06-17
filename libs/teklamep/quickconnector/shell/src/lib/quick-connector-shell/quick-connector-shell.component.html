@@ -21,6 +21,8 @@
           [boundObjectName]="boundObjectName"
           [boundMethodNamePrimaryButton]="boundMethodNamePrimaryButton"
           [boundMethodNameSecondaryButton]="boundMethodNameSecondaryButton"
+          (primaryMethod)="primaryButtonMethod()"
+          (secondaryMethod)="secondaryButtonMethod()"
         >
         </hcworkspace-ok-cancel-buttons>
       </div>
