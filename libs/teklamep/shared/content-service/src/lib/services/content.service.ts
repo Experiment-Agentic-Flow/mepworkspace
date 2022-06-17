@@ -108,16 +108,17 @@ export class ContentService implements IContentService {
     let bodyFilters = [disciplineFilter, fittingsFilter, productLineFilter];
     return this.getAllComponents(bodyFilters).pipe(
       map((data) => {
-        if (!UserConfig.FeatureFlags[UserConfig.showBendablePipes]) {
-          if (fitting.toLocaleUpperCase() === 'PIPE') {
-            return data.filter(
-              (item) =>
-                !this.getJsonProperty(
-                  this.getComponentContributors(item, ComponentPropertyPathConstants.subcategoryPath.contributorName),
-                  ComponentPropertyPathConstants.subcategoryPath.path
-                ).includes('BENDABLE')
-            );
-          }
+        if (
+          (!UserConfig.FeatureFlags[UserConfig.showBendablePipes] && fitting.toLocaleUpperCase() === 'PIPE') ||
+          fitting.toLocaleUpperCase() === 'ELBOW'
+        ) {
+          return data.filter(
+            (item) =>
+              !this.getJsonProperty(
+                this.getComponentContributors(item, ComponentPropertyPathConstants.subcategoryPath.contributorName),
+                ComponentPropertyPathConstants.subcategoryPath.path
+              ).includes('BENDABLE')
+          );
         }
         if (fitting.toLocaleUpperCase() === 'TEE') {
           return data.filter((item) => !item.product.type.includes('Saddle'));
