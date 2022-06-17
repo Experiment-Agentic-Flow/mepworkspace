@@ -55,7 +55,7 @@
     "@grapecity/wijmo.angular2.input": "5.20212.812",
     "@grapecity/wijmo.xlsx": "5.20212.812",
     "@iconfu/svg-inject": "1.2.3",
-    "@materia/materia-client-sdk": "file:trimble-creator/materia-client-sdk-2.4.3.tgz",
+    "@materia/materia-client-sdk": "file:trimble-creator/materia-client-sdk-2.5.0.tgz",
     "@materia/materia-graph-plugin-creator": "file:trimble-creator/materia-graph-plugin-creator-1.0.0-dev.22.tgz",
     "@materia/materia-graph-plugin-engine": "file:trimble-creator/materia-graph-plugin-engine-1.0.0-dev.22.tgz",
     "@mep/web-browser-bridge": "file:web-browser-bridge",
