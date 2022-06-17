@@ -1,10 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
 import { defaultSecondaryButtonToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, Observable, Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { filter, map, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-orders',
@@ -15,14 +16,28 @@ export class OrdersComponent implements OnInit {
   private readonly unsubscribe$ = new Subject<void>();
   breadCrumbs$: Observable<Breadcrumb[]>;
   ordersToolbarItems: MEPToolbarItem[];
+  isBusy = true;
 
-  constructor(private translocoService: TranslocoService, private projectsFacade: SxuiProjectsFacade) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private projectsFacade: SxuiProjectsFacade,
+    private ordersFacade: OrdersFacade
+  ) {}
 
   ngOnInit() {
     this.breadCrumbs$ = combineLatest([this.projectsFacade.selectedProject$, this.projectsFacade.selectedBom$]).pipe(
       map(([project, bom]) => this.setupBreadcrumb(project, bom)),
       takeUntil(this.unsubscribe$)
     );
+
+    this.ordersFacade.order$
+      .pipe(
+        filter((order) => !!order),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        this.isBusy = false;
+      });
 
     this.setupToolbar();
   }
