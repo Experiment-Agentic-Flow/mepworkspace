@@ -32,10 +32,9 @@ export class DrawingCanvasSnackbarService {
     if (isShown) {
       this.annotationMergeConfig = {
         id: SnackbarNames.AnnotationMerge,
-        content: this.translocoService.translate(''),
+        content: this.translocoService.translate('graphicalTakeoff.annotationMergeToast.toastContent'),
         type: 'snack-info',
-        okBtnText: this.translocoService.translate(''),
-        cancelBtnText: this.translocoService.translate('')
+        cancelBtnText: this.translocoService.translate('graphicalTakeoff.annotationMergeToast.cancelButton')
       };
     }
     else {
@@ -47,10 +46,9 @@ export class DrawingCanvasSnackbarService {
     if (isShown) {
       this.annotationSplitConfig = {
         id: SnackbarNames.AnnotationSplit,
-        content: this.translocoService.translate(''),
+        content: this.translocoService.translate('graphicalTakeoff.annotationSplitToast.toastContent'),
         type: 'snack-info',
-        okBtnText: this.translocoService.translate(''),
-        cancelBtnText: this.translocoService.translate('')
+        cancelBtnText: this.translocoService.translate('graphicalTakeoff.annotationSplitToast.cancelButton')
       };
     }
     else {
@@ -60,5 +58,7 @@ export class DrawingCanvasSnackbarService {
 
   hideAllSnackbars() {
     this.toggleLinkedViewNext(false);
+    this.toggleAnnotationMerge(false);
+    this.toggleAnnotationSplit(false);
   }
 }
