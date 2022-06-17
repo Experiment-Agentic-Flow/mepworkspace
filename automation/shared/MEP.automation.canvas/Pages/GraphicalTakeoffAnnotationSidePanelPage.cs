@@ -2,17 +2,17 @@ using MEP.automation.core;
 using MEP.automation.core.Pages;
 using OpenQA.Selenium;
 
-
 namespace MEP.automation.graphicalTakeoff.Pages
 {
-  public class GraphicalTakeoffAnnotationSidePanel : BasePageModel
+  public class GraphicalTakeoffAnnotationSidePanelPage : BasePageModel
   {
     private WebDriverManager _webDriverManager;
 
-    public GraphicalTakeoffAnnotationSidePanel(WebDriverManager WebDriverManager) : base(WebDriverManager)
+    public GraphicalTakeoffAnnotationSidePanelPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
       _webDriverManager = WebDriverManager;
     }
+
     // By Elements
     private By _styleDropdown = By.CssSelector("#style-selector > div > div > div.ng-value > span.ng-value-label");
     private By _layerDropdown = By.Id("layer-selector");
@@ -20,7 +20,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _userName = By.CssSelector("#annotation-content > div.annotation-details > span");
     private By _areaQuantity = By.CssSelector("#annotation-content > div:nth-child(3) > div:nth-child(1) > span");
     private By _perimeterQuantity = By.CssSelector("#annotation-content > div:nth-child(3) > div:nth-child(2) > span");
-
 
     // IWebElement elements
     private IWebElement styleDropdown => WebDriver.FindElement(_styleDropdown);

@@ -7,19 +7,19 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public class GraphicalTakeoffAnnotationDrawHelper
     {
     private WebDriverManager _webDriverManager;
-    private GraphicalTakeoffAnnotationPage _canvasAnnotationToolbarPage;
+    private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
 
     public GraphicalTakeoffAnnotationDrawHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
-      _canvasAnnotationToolbarPage = new GraphicalTakeoffAnnotationPage(_webDriverManager);
+      _graphicalTakeoffAnnotationPage = new GraphicalTakeoffAnnotationPage(_webDriverManager);
       _canvasAnnotationHelper = new CanvasAnnotationHelper(_webDriverManager);
     }
 
-    public void DrawAnyBasicAnnotation(string annotationType, string drawType, Points[] points)
+    public void DrawAnyBasicAnnotation(string annotationType, string drawType, Point[] points)
     {
-      _canvasAnnotationToolbarPage.ClickAnnotationIconDrawToolbar(annotationType);
+      _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar(annotationType);
 
       switch (drawType)
       {
