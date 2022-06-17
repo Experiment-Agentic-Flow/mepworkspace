@@ -17,9 +17,9 @@ export class OrderItemsGridConfig {
   private getGridColumns() {
     return [
       this.columnDefinitions.id,
-      this.columnDefinitions.itemDescription,
+      this.columnDefinitions.description,
       this.columnDefinitions.size,
-      this.columnDefinitions.price,
+      this.columnDefinitions.totalPrice,
       this.columnDefinitions.quantity,
     ];
   }
