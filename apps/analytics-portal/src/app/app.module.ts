@@ -89,6 +89,7 @@ import { DataSharingWrapperComponent } from './data-sharing-wrapper/data-sharing
 import { AlertsComponent } from './alerts/alerts.component';
 import { SortAlerts } from 'apps/analytics-portal/src/app/pipes/sort-alerts.pipe';
 import { AlertSetupComponent } from './alerts/alert-setup/alert-setup.component';
+import { AlertsReportComponent } from './alerts/components/alerts-report/alerts-report.component';
 
 @NgModule({
   declarations: [
@@ -132,6 +133,7 @@ import { AlertSetupComponent } from './alerts/alert-setup/alert-setup.component'
     ReportsTabbedComponent,
     DataSharingWrapperComponent,
     AlertsComponent,
+    AlertsReportComponent,
     AlertSetupComponent,
   ],
   imports: [
@@ -167,7 +169,7 @@ import { AlertSetupComponent } from './alerts/alert-setup/alert-setup.component'
       style: {
         bottom: '0'
       }
-    }),
+    })
   ],
   providers: [
     BsModalService,
