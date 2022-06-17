@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
 import { Estimate, EstimateWithCustomerId } from '@hcworkspace/shared/estimates/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
@@ -26,6 +27,9 @@ describe('EstimatesResolverService', () => {
     spyOnAllFunctions(stylesFacadeStub);
     spyOnAllFunctions(layersFacadeStub);
 
+    const drawingsFacadeStub = MockService(DrawingsFacade);
+    spyOnAllFunctions(drawingsFacadeStub);
+
     const router = MockService(Router);
     spyOnAllFunctions(router);
 
@@ -34,6 +38,7 @@ describe('EstimatesResolverService', () => {
         EstimatesResolverService,
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
+        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
         { provide: Router, useFactory: () => router },
         provideMockActions(() => actions$),
@@ -95,6 +100,12 @@ describe('EstimatesResolverService', () => {
     expect(stylesFacade.resetActiveStyle).toHaveBeenCalled();
   });
 
+  it('should call sort drawings to reset activeSort to name and asc', () => {
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
+    subject.resolve(<any>{}, <any>{});
+    expect(drawingsFacade.sortDrawings).toHaveBeenCalled();
+  });
+  
   it('should reset the selected layer to default', () => {
     const layersFacade = TestBed.inject(LayersFacade);
     subject.resolve(<any>{}, <any>{});
