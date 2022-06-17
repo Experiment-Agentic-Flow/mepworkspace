@@ -1,3 +1,4 @@
+import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
@@ -6,7 +7,7 @@ export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
 
 export interface AssembliesState {
   isAssetManagerLoaded: boolean;
-  folders: any[]
+  folders: AssemblyFolder[]
 }
 
 export interface AssembliesPartialState {

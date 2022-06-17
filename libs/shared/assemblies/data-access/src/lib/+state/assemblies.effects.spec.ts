@@ -102,7 +102,7 @@ describe('AssembliesEffects', () => {
       });
 
       expect(subject.loadFolders$).toBeObservable(
-        hot('-a', { a: AssembliesActions.loadFoldersSuccess({ folders: foldersResponse }) })
+        hot('-a', { a: AssembliesActions.loadFoldersSuccess({ folders: <any>foldersResponse }) })
       );
       expect(serviceSpy).toHaveBeenCalled();
     });
@@ -130,7 +130,7 @@ describe('AssembliesEffects', () => {
       });
 
       expect(subject.loadFolders$).toBeObservable(
-        hot('-a', { a: AssembliesActions.loadFoldersSuccess({ folders: foldersResponse }) })
+        hot('-a', { a: AssembliesActions.loadFoldersSuccess({ folders: <any>foldersResponse }) })
       );
       expect(serviceSpy).toHaveBeenCalled();
     });
@@ -175,7 +175,7 @@ describe('AssembliesEffects', () => {
       });
 
       expect(subject.createFolder$).toBeObservable(
-        hot('-a', { a: AssembliesActions.createFolderSuccess({ newFolder: foldersResponse, addToState: true }) })
+        hot('-a', { a: AssembliesActions.createFolderSuccess({ newFolder: <any>foldersResponse, addToState: true }) })
       );
       expect(serviceSpy).toHaveBeenCalled();
     });
@@ -196,7 +196,7 @@ describe('AssembliesEffects', () => {
       });
 
       expect(subject.createFolder$).toBeObservable(
-        hot('-a', { a: AssembliesActions.createFolderSuccess({ newFolder: foldersResponse, addToState: true }) })
+        hot('-a', { a: AssembliesActions.createFolderSuccess({ newFolder: <any>foldersResponse, addToState: true }) })
       );
       expect(serviceSpy).toHaveBeenCalled();
     });
