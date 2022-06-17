@@ -633,7 +633,6 @@ describe('CustomItemsOverviewComponent', () => {
     it('should open the replace item panel when there is a selection for replace', () => {
       const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
       const component = fixture.componentInstance;
-      const stateService = TestBed.inject(StateService);
       const customItemGrid = fixture.debugElement
         .query(By.directive(CustomItemGridComponent))
         .injector.get(CustomItemGridComponent);
@@ -653,7 +652,6 @@ describe('CustomItemsOverviewComponent', () => {
     it('should set id to first from list on the replace grouped custom items', () => {
       const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
       const component = fixture.componentInstance;
-      const stateService = TestBed.inject(StateService);
       const customItemGrid = fixture.debugElement
         .query(By.directive(CustomItemGridComponent))
         .injector.get(CustomItemGridComponent);
@@ -673,7 +671,6 @@ describe('CustomItemsOverviewComponent', () => {
     it('should set the item for replace on the replace custom item panel', () => {
       const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
       const component = fixture.componentInstance;
-      const stateService = TestBed.inject(StateService);
       const customItemGrid = fixture.debugElement
         .query(By.directive(CustomItemGridComponent))
         .injector.get(CustomItemGridComponent);

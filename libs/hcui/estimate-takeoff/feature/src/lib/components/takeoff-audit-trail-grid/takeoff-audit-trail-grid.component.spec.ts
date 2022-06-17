@@ -1331,7 +1331,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       { tooltip: 'estimateTakeoff.disabledReplaceButtonTooltip', state: 'disabled', selectedRowsData: [] },
     ].forEach((testcase) => {
       it(`should provide a translated tooltip of replace button if button is ${testcase.state} `, () => {
-        const stateService = TestBed.inject(StateService);
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         fixture.detectChanges();
         const translateService = TestBed.inject(TranslocoService);
@@ -1351,7 +1350,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should be disabled if row has NOT been selected', () => {
-      const stateService = TestBed.inject(StateService);
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
 
@@ -1367,7 +1365,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should be enabled if row has been selected', () => {
-      const stateService = TestBed.inject(StateService);
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
 
@@ -1383,7 +1380,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should not be enabled if selected row has been assembly', () => {
-      const stateService = TestBed.inject(StateService);
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
 
@@ -1398,8 +1394,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(buttonIsDisabled).toEqual(true);
     });
 
-    it('should be visible if isLineItemReplaceEnabled is true', () => {
-      const stateService = TestBed.inject(StateService);
+    it('should always be visible', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
 

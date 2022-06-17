@@ -390,7 +390,6 @@ describe('TakeoffAuditTrailComponent', () => {
 
     it('should open the replace item panel when there is a selection for replace', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-      const stateService = TestBed.inject(StateService);
       const auditTrailGrid = fixture.debugElement
         .query(By.directive(TakeoffAuditTrailGridComponent))
         .injector.get(TakeoffAuditTrailGridComponent);

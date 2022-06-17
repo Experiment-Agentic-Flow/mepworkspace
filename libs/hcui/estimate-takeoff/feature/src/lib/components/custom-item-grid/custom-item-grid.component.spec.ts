@@ -549,7 +549,7 @@ describe('CustomItemGridComponent', () => {
       expect(buttonIsDisabled).toEqual(false);
     });
 
-    it('should be visible if isLineItemReplaceEnabled is true', () => {
+    it('should always be visible', () => {
       const stateService = TestBed.inject(StateService);
       stateService.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
