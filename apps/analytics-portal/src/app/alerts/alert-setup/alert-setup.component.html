@@ -82,26 +82,30 @@
                     </div>
                 </div>
             </div>
-            <button class="btn btn-primary" style="float: right;" type="submit">Submit</button>
+            <button class="btn btn-primary next-button" type="submit">Next</button>
         </form>
     </div>
 </div>
 <div id="step-2" *ngIf="step===2">
     <p>Details <span class="step-text"><em>Step 2 of 4</em></span></p>
     <div class="form-container">
+
         <form class="setup-form" (ngSubmit)="proceedToNextStep(3)">
+            <div class="form-border">
 
 
-            <div *ngFor="let ad of adList">
-                <div class="form-group">
-                    <div style="display: flex;">
-                        <input class="form-control" type="checkbox">
-                        <p>{{ ad.adId }}</p>
+                <div *ngFor="let ad of adList">
+                    <div class="form-group">
+                        <div style="display: flex;">
+                            <input class="form-control" type="checkbox">
+                            <p class="description-text">{{ad.description}}</p>
+                        </div>
+                        <img src={{ad.adUrl}} alt="Ad-Image">
                     </div>
                 </div>
             </div>
-
-            <button class="btn btn-primary" type="submit">Submit</button>
+            <button class="btn btn-primary next-button" type="submit">Next</button>
+            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(1)" type="submit">Back</button>   
         </form>
     </div>
 </div>
@@ -109,21 +113,120 @@
     <p>Details <span class="step-text"><em>Step 3 of 4</em></span></p>
     <div class="form-container">
         <form [formGroup]="stepForm" class="setup-form" (ngSubmit)="proceedToNextStep(4)">
+            <div class="form-border">
+                <div class="form-group">
+                    <label for="trigger-name">What is the name of this alert?</label>
+                    <div><input class="form-control" id="trigger-name" placeholder="Name" name="alertName"
+                            formControlName="alertName">
+                    </div>
+                </div>
 
-            <div class="form-group">
-                <label for="trigger-name">What is the name of this alert?</label>
-                <div><input class="form-control" id="trigger-name" placeholder="Name" name="alertName"
-                        formControlName="alertName">
+                <div class="form-group">
+                    <label for="notification-end-date">When did you want to stop receiving notifications?</label>
+                    <input class="form-control" id="notification-end-date" type="date"
+                        placeholder="Notification End Date" name="notificationEndDate"
+                        formControlName="notificationEndDate">
                 </div>
             </div>
+            <button class="btn btn-primary next-button" type="submit">Next</button>
+            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(2)" type="submit">Back</button> 
+        </form>
+    </div>
+</div>
+<div id="step-4" *ngIf="step===4">
+    <p>Details <span class="step-text"><em>Step 4 of 4</em></span></p>
+    <div class="form-container">
+        <form [formGroup]="stepForm" class="setup-form" (ngSubmit)="proceedToNextStep(4)">
+            <div class="form-border">
+                <div class="form-group">
+                    <label for="monitorSelection">What do you want to monitor?</label>
+                    <div>
+                        <input id="ad-impressions-count" type="radio" value="AdImpressions" name="monitorSelection"
+                            formControlName="monitorSelection">
+                        <label for="ad-impressions-count">Ad Impressions Count</label>
+                    </div>
 
-            <div class="form-group">
-                <label for="notification-end-date">When did you want to stop receiving notifications?</label>
-                <input class="form-control" id="notification-end-date" type="date" placeholder="Notification End Date"
-                    name="notificationEndDate" formControlName="notificationEndDate">
+                    <div>
+                        <input id="ad-click-count" type="radio" value="AdClick" name="monitorSelection"
+                            formControlName="monitorSelection">
+                        <label for="ad-click-count">Ad Click Count</label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="triggerSelection">How frequently do you want to receive notifications?</label>
+                    <div>
+                        <input id="daily" type="radio" value="Daily" name="triggerSelection"
+                            formControlName="triggerSelection">
+                        <label for="daily">Daily</label>
+                    </div>
+
+                    <div>
+                        <input id="weekly" type="radio" value="Weekly" name="triggerSelection"
+                            formControlName="triggerSelection">
+                        <label for="weekly">Weekly</label>
+                    </div>
+
+                    <div>
+                        <input id="monthly" type="radio" value="Monthly" name="triggerSelection"
+                            formControlName="triggerSelection">
+                        <label for="monthly">Monthly</label>
+                    </div>
+
+                    <div>
+                        <input id="specific-count" type="radio" value="Count" name="triggerSelection"
+                            formControlName="triggerSelection">
+                        <label for="specific-count">Only when a specific count is reached</label>
+                    </div>
+                    <div class="form-group">
+                        <label for="trigger-count">What count should trigger a notification?</label>
+                        <div><input class="form-control" id="trigger-count" type="number" placeholder="e.g. 20"
+                                name="triggerCount" formControlName="triggerCount">
+                        </div>
+                    </div>
+                </div>
+
+
+                <div style="display: flex;">
+                    <div class="form-group">
+                        <label for="start-date">Start Date</label>
+                        <input class="form-control" id="start-date" type="date" placeholder="Start Date" name="start"
+                            formControlName="start">
+                    </div>
+
+                    <div class="form-group" style="margin-left: 20px;">
+                        <label for="end-date">End Date</label>
+                        <input class="form-control" id="end-date" type="date" placeholder="End Date" name="end"
+                            formControlName="end">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="send-email">Do you want to receive email notifications?</label>
+                    <div style="display: flex;">
+                        <input class="form-control" id="send-email" type="checkbox" name="sendEmail"
+                            formControlName="sendEmail">
+                        <label for="send-email" style="margin-left: 10px; margin-top: 10px;">Send email notifications
+                            to:
+                            {{userEmail}}</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="trigger-name">What is the name of this alert?</label>
+                    <div><input class="form-control" id="trigger-name" placeholder="Name" name="alertName"
+                            formControlName="alertName">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="notification-end-date">When did you want to stop receiving notifications?</label>
+                    <input class="form-control" id="notification-end-date" type="date"
+                        placeholder="Notification End Date" name="notificationEndDate"
+                        formControlName="notificationEndDate">
+                </div>
             </div>
-
-            <button class="btn btn-primary" type="submit">Submit</button>
+            <button class="btn btn-primary next-button" type="submit">Submit</button>
+            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(3)" type="submit">Back</button> 
         </form>
     </div>
 </div>
