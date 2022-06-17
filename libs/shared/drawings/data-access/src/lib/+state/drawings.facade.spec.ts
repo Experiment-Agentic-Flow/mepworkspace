@@ -25,6 +25,7 @@ import {
   LoadDrawingScales,
   NextDrawing,
   PreviousDrawing,
+  SelectPreviouslySelectedDrawing,
   QueryUploadedDrawings,
   RefreshDrawings,
   RequestUploadDrawingBatch,
@@ -36,7 +37,9 @@ import {
   SelectDrawingIds,
   SelectDrawingScale,
   SetCalibratedDrawingScale,
+  SelectNextSelectedDrawing,
   SwapDrawings,
+  SortDrawings,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
@@ -332,6 +335,30 @@ describe('DrawingsFacade', () => {
     });
   });
 
+  describe('SelectPreviouslySelectedDrawing', () => {
+    it('should dispatch SelectPreviouslySelectedDrawing', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.selectPreviouslySelectedDrawing();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new SelectPreviouslySelectedDrawing());
+    });
+  });
+
+  describe('SelectNextSelectedDrawing', () => {
+    it('should dispatch SelectNextSelectedDrawing', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.selectNextSelectedDrawing();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new SelectNextSelectedDrawing());
+    });
+  });
+
   describe('editDrawingName', () => {
     it('should dispatch an EditDrawingName action', () => {
       const mockStore = TestBed.inject(Store);
@@ -605,6 +632,16 @@ describe('DrawingsFacade', () => {
       subject.restoreDrawing('drawing-id');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(new RestoreDrawing('drawing-id'));
+    });
+  });
+
+  describe('sortDrawings', () => {
+    it('should dispatch an action to sort drawings', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      subject.sortDrawings('scale','asc');
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new SortDrawings('scale', 'asc'));
     });
   });
 });

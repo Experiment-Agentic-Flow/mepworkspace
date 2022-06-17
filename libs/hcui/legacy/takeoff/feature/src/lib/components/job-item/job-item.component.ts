@@ -6,8 +6,8 @@ import {
   StateService,
   CreateJobItemViewModel,
   CreateJobItemMultiSizeViewModel,
-} from '@hcworkspace/hcui-legacy-takeoff-data-access';
-import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
+} from '@hcworkspace/hcui/legacy/takeoff/data-access';
+import { PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
 
 @Component({
   selector: 'mep-job-item',

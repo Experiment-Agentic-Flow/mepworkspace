@@ -2,7 +2,7 @@ import { getBrowserCultureLang } from '@ngneat/transloco';
 import { Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { EMPTY, Observable, of, ReplaySubject } from 'rxjs';
+import { Observable, of, ReplaySubject } from 'rxjs';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
@@ -25,6 +25,7 @@ import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AssembliesActions } from '@hcworkspace/shared/assemblies/data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -163,9 +164,7 @@ describe('LoginOrchestrationEffects', () => {
     expect(routerSpy).toHaveBeenCalledWith(['region']);
   });
 
-  it('should dispatch updateApplicationSettingsLoading and loadFeatureFlagsByGroup on saveApplicationSettingsSuccess action', () => {
-    const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
+  it('should dispatch updateApplicationSettingsLoading, loadFeatureFlagsByGroup and AssembliesActions.createFolderStructure on saveApplicationSettingsSuccess action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
     const payload = {
@@ -176,12 +175,12 @@ describe('LoginOrchestrationEffects', () => {
     });
 
     expect(subject.fetchFlagsByRegion$).toBeObservable(
-      hot('(ab)', {
+      hot('(abc)', {
         a: LicenseActionTypes.loadFeatureFlagsByGroup({ region: 'UK' }),
         b: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+        c: AssembliesActions.createFolderStructure()
       })
     );
-    expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
   });
 
   it('should dispatch loadInitialFeatureFlags on SessionAcquired action', () => {
@@ -201,6 +200,17 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.loadSettings$).toBeObservable(
       hot('a', { a: ApplicationSettingsActionTypes.loadApplicationSettings() })
     );
+  });
+
+  it('should navigate to assemblies page on createFolderStructureSuccess action', () => {
+    const router = TestBed.inject(Router);
+    const routerSpy = spyOn(router, 'navigate');
+    const subject = TestBed.inject(LoginOrchestrationEffects);
+
+    actions$ = hot('a', { a: AssembliesActions.createFolderStructureSuccess() });
+
+    expect(subject.navigateToHome$).toBeObservable(actions$);
+    expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
   });
 
   it('should dispatch TermsActions.getAcceptanceTermsStatus on CustomerSelected action with getByTag payload set to true', () => {

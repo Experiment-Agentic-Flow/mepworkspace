@@ -66,6 +66,7 @@ export interface IEnvironment {
   readonly luckinsURI: string;
   readonly luckinsURIv2: string;
   readonly mcaaWebLemURI: string;
+  readonly nodesolverURI: string;
   readonly organizerURI: string;
   readonly picklistURI: string;
   readonly pricingUpdateURI: string;
@@ -185,6 +186,7 @@ export class IEnvironmentTest implements IEnvironment {
   luckinsURI = null;
   luckinsURIv2 = null;
   mcaaWebLemURI = null;
+  nodesolverURI = null;
   organizerURI = null;
   picklistURI = null;
   pricingUpdateURI = null;

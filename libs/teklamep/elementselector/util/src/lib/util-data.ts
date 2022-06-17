@@ -183,29 +183,29 @@ export const disciplines: FilterItem[] = [
 /**
  *  categories map
  */
-export const pipeCategories: Map<string, Property[]> = new Map([['flowpath', [type, nominalDiameter]]]);
+export const pipeCategories: Map<string, Property[]> = new Map([['pipe', [type, nominalDiameter]]]);
 
-export const ductCategories: Map<string, Property[]> = new Map([['flowpathrect', [type, height, width]]]);
+export const ductCategories: Map<string, Property[]> = new Map([['duct', [type, height, width]]]);
 
 export const pipeFittingsCategories: Map<string, Property[]> = new Map([
-  ['bend', [type, incomingDiameter, outgoingDiameter]],
+  ['elbow', [type, incomingDiameter, outgoingDiameter]],
 
-  ['connection', [type, incomingDiameter, outgoingDiameter]],
+  ['union', [type, incomingDiameter, outgoingDiameter]],
 
   ['coupling', [type, incomingDiameter, outgoingDiameter]],
-  ['doubletee', [type, incomingDiameter, outgoingDiameter, branchDiameter3, secondBranchDiameter]],
-  ['endpiece', [type, diameter]],
+  ['cross', [type, incomingDiameter, outgoingDiameter, branchDiameter3, secondBranchDiameter]],
+  ['cap', [type, diameter]],
   ['reducer', [type, incomingDiameter, outgoingDiameter]],
-  ['saddleroundround', [type, diameter, branchDiameter2]],
+  ['saddle', [type, diameter, branchDiameter2]],
   ['tee', [type, incomingDiameter, outgoingDiameter, branchDiameter3]],
 ]);
 
 export const ductFittingsCategories: Map<string, Property[]> = new Map([
-  ['bendrect', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth]],
-  ['reducerrect', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth]],
-  ['teerect', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth, branchHeight3, branchWidth3]],
-  ['saddlerect', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth]],
-  ['couplingrect', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth]],
+  ['elbow', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth]],
+  ['reducer', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth]],
+  ['tee', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth, branchHeight3, branchWidth3]],
+  ['saddle', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth]],
+  ['coupling', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth]],
 ]);
 
 export const ductRoundRectangularFittingsCategories: Map<string, Property[]> = new Map([['saddle', [type, diameter]]]);
