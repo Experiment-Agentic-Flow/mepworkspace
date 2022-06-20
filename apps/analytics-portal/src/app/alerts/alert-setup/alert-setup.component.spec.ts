@@ -26,11 +26,11 @@ describe('AlertSetupComponent', () => {
     fixture.detectChanges();
   });
 
-  fit('should create', () => {
+  it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  fit('should run onTriggerFreqChange() for daily', () => {
+  it('should run onTriggerFreqChange() for daily', () => {
     expect(component).toBeTruthy();
 
     component.onTriggerFreqChange(AlertTrigger.daily);
@@ -41,7 +41,7 @@ describe('AlertSetupComponent', () => {
     expect(countControl.hasValidator(Validators.required)).toBeFalsy();
   });
 
-  fit('should run onTriggerFreqChange() for weekly', () => {
+  it('should run onTriggerFreqChange() for weekly', () => {
     expect(component).toBeTruthy();
 
     component.onTriggerFreqChange("Weekly");
@@ -52,7 +52,7 @@ describe('AlertSetupComponent', () => {
     expect(countControl.hasValidator(Validators.required)).toBeFalsy();
   });
 
-  fit('should run onTriggerFreqChange() for monthly', () => {
+  it('should run onTriggerFreqChange() for monthly', () => {
     expect(component).toBeTruthy();
 
     component.onTriggerFreqChange(AlertTrigger.monthly);
@@ -63,7 +63,7 @@ describe('AlertSetupComponent', () => {
     expect(countControl.hasValidator(Validators.required)).toBeFalsy();
   });
 
-  fit('should run onTriggerFreqChange() for count', () => {
+  it('should run onTriggerFreqChange() for count', () => {
     expect(component).toBeTruthy();
 
     component.onTriggerFreqChange(AlertTrigger.count);
