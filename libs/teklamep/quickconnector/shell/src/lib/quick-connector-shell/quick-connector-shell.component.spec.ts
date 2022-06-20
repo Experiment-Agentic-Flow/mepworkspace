@@ -17,6 +17,7 @@ import {
 import { DxDataGridModule, DxLoadPanelModule } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
 import { HttpErrorResponse } from '@angular/common/http';
+import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
 
 describe('QuickConnectorShellComponent', () => {
   let component: QuickConnectorShellComponent;
@@ -51,7 +52,8 @@ describe('QuickConnectorShellComponent', () => {
         TeklamepSharedButtonsModule,
         TranslocoTestingModule,
         DxDataGridModule,
-        DxLoadPanelModule
+        DxLoadPanelModule,
+        TeklamepSharedDataSharingModule
       ],
       providers: [
         ErrorHandlerService,
@@ -158,6 +160,50 @@ describe('QuickConnectorShellComponent', () => {
         expect(
           (component as any).handlerService.handleError
         ).toHaveBeenCalledTimes(handleErrorCalledTimes);
+      }
+    );
+
+    using.cases(
+      ['true', 1],
+      ['true', 1],
+      [undefined, 0],
+    )
+    .it(
+      'primaryButtonMethod', (consentValue, expectedCallTimes) => {
+        component.boundObjectName = 'bndObjName';
+        window[component.boundObjectName] = {
+          setDataSharingConsent(param: string) {
+            return param;
+          },
+        };
+        spyOn(window[component.boundObjectName], 'setDataSharingConsent');
+        spyOn(sessionStorage, 'getItem').and.returnValue(consentValue);
+    
+        component.primaryButtonMethod();
+  
+        expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(expectedCallTimes);
+      }
+    );
+
+    using.cases(
+      ['true', 1],
+      ['true', 1],
+      [undefined, 0],
+    )
+    .it(
+      'secondaryButtonMethod', (consentValue, expectedCallTimes) => {
+        component.boundObjectName = 'bndObjName';
+        window[component.boundObjectName] = {
+          setDataSharingConsent(param: string) {
+            return param;
+          },
+        };
+        spyOn(window[component.boundObjectName], 'setDataSharingConsent');
+        spyOn(sessionStorage, 'getItem').and.returnValue(consentValue);
+    
+        component.secondaryButtonMethod();
+  
+        expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(expectedCallTimes);
       }
     );
 });
