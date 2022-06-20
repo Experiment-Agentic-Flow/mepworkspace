@@ -122,7 +122,7 @@ this.ScenarioInitialize(scenarioInfo);
 #line 8
  testRunner.And("the estimator has selected to continue without drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table19 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table26 = new TechTalk.SpecFlow.Table(new string[] {
                             "itemDescription",
                             "catalogueNumber",
                             "itemIs",
@@ -136,7 +136,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "price",
                             "priceLaborUnit",
                             "labor"});
-                table19.AddRow(new string[] {
+                table26.AddRow(new string[] {
                             "CustomItem1",
                             "Cat123",
                             "LengthBased",
@@ -150,7 +150,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "9.99",
                             "10",
                             "2.250"});
-                table19.AddRow(new string[] {
+                table26.AddRow(new string[] {
                             "CustomItem2",
                             "Cat456",
                             "CountBased",
@@ -165,7 +165,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "20",
                             "9.999"});
 #line 9
-  testRunner.And("the estimator creates and commits a custom item with WBS", ((string)(null)), table19, "And ");
+  testRunner.And("the estimator creates and commits a custom item with WBS", ((string)(null)), table26, "And ");
 #line hidden
 #line 13
   testRunner.When("the user navigates to closeout labout breakdown factoring and add wbs breakdown", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");

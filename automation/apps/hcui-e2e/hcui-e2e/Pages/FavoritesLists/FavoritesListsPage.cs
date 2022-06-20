@@ -68,7 +68,7 @@ namespace hcui_e2e.Pages.FavoritesLists
       NavigationHelper.ClickOnNavigationLink(_favoritesListsLink);
       WaitHelper.WaitUntilUrlContains("favorites", Times.MINUTE);
     }
-  public void ClickFirstInFavoritesList() => ActionsHelper.Click(_allCatalogNumbers.ElementAt(0));
+    public void ClickFirstInFavoritesList() => ActionsHelper.Click(_allCatalogNumbers.ElementAt(0));
     public void ClickFirstList() => ActionsHelper.Click(_allFavoritesListsNames.ElementAt(0));    
     public void ClickFavoritesLists() => ActionsHelper.Click(_favoritesLists);
     public void ClickIndustryDropdownArrow() => ActionsHelper.Click(_industryDropdownArrow);
@@ -95,6 +95,12 @@ namespace hcui_e2e.Pages.FavoritesLists
     public int CountOfAllListsDisplayed() => _allFavoritesListsNames.Count;
     public int CountNameDisplayed() => ActionsHelper.ReturnCount(_allNameDisplayed, By.CssSelector("[data-test-field=\"name\"]"), 300);
     public string DescriptionDisplayed(int elementNo) => ActionsHelper.ReturnText(_allDescriptions.ElementAt(elementNo), By.CssSelector("[data-test-field=\"description\"]"));
+    public void DoubleClickListAt(int elementNo) => ActionsHelper.DblClick(_allFavoritesListsNames.ElementAt(elementNo));
+    public void ClearName()
+    {  
+      ActionsHelper.DblClick(_nameTextbox);
+      _nameTextbox.SendKeys(Keys.Delete);    
+    }
     public void EnterName(string listName) => ActionsHelper.SendKeys(_nameTextbox, listName);    
     public string IndustryDisplayed() => ActionsHelper.ReturnText(_industryDisplayed, By.CssSelector("[data-test-field=\"industry\"]"));
     public string ItemTypeDisplayed(int elementNo) => ActionsHelper.ReturnText(_allItemTypes.ElementAt(elementNo), By.CssSelector("[data-test-field=\"itemType\"]"));

@@ -29,7 +29,7 @@ Scenario: Edit net price - boundary values
 		| USElec         |
 		| USMech         |
 
-Scenario: Edit net price - boundary values
+Scenario: Edit net price - boundary values upper
 	Given the user for <regionIndustry> has logged in
 	And the user has created an estimate in a project
 	And the estimator has selected to continue without drawing
