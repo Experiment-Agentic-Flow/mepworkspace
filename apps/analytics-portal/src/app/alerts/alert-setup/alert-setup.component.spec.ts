@@ -38,6 +38,7 @@ describe('AlertSetupComponent', () => {
     let countControl = component.alertForm.get('triggerCount');
 
     expect(endDateControl.hasValidator(Validators.required)).toBeTruthy();
+    expect(countControl.hasValidator(Validators.required)).toBeFalsy();
   });
 
   fit('should run onTriggerFreqChange() for weekly', () => {
@@ -48,6 +49,7 @@ describe('AlertSetupComponent', () => {
     let countControl = component.alertForm.get('triggerCount'); 
 
     expect(endDateControl.hasValidator(Validators.required)).toBeTruthy();
+    expect(countControl.hasValidator(Validators.required)).toBeFalsy();
   });
 
   fit('should run onTriggerFreqChange() for monthly', () => {
@@ -58,6 +60,7 @@ describe('AlertSetupComponent', () => {
     let countControl = component.alertForm.get('triggerCount');
 
     expect(endDateControl.hasValidator(Validators.required)).toBeTruthy();
+    expect(countControl.hasValidator(Validators.required)).toBeFalsy();
   });
 
   fit('should run onTriggerFreqChange() for count', () => {
@@ -68,5 +71,6 @@ describe('AlertSetupComponent', () => {
     let countControl = component.alertForm.get('triggerCount');
 
     expect(endDateControl.hasValidator(Validators.required)).toBeTruthy();
+    expect(countControl.hasValidator(Validators.required)).toBeTruthy();
   });
 });
