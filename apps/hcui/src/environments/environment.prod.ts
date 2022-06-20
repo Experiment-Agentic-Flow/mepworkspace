@@ -145,4 +145,11 @@ export const environment: IEnvironment = {
   viewsURI: 'https://services.trimbleplatform.com/drawings/view',
   wbsReferenceDataURI: 'https://services.trimbleplatform.com/wbsreferencedata',
   contentProcurementManagerURI: 'https://services.trimbleplatform.com/contentprocurementmanager',
+
+  mantaEmailServiceURI: 'http://localhost:50015/emails/Email/sendemail',
+
+  requestSupplierFromAddress: 'noreply@trimble.com',
+  requestSupplierFromName: 'Trade Service',
+  requestSupplierToAddress: 'tod_moore@trimble.com',
+  requestSupplierToName: 'Tod Moore',
 };

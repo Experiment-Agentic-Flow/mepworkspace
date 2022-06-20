@@ -1,0 +1,18 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/platform/mep-email/data-access",
+  "sourceRoot": "libs/shared/platform/mep-email/data-access/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/platform/mep-email/data-access/src/test.ts",
+        "tsConfig": "libs/shared/platform/mep-email/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/platform/mep-email/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-platform-mep-email-data-access"]
+    }
+  },
+  "tags": ["scope:shared", "type:data-access"]
+}
