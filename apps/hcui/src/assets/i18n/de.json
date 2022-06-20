@@ -786,8 +786,7 @@
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
     "TopazNaElectrical": "Trade Service",
-    "CustomAssembly": "Benutzerdefinierte Baugruppe",
-    "AssemblyLibrary": "Assembly Library"
+    "CustomAssembly": "Benutzerdefinierte Baugruppe"
   },
   "takeoff": {
     "countBased": "Anzahl",
