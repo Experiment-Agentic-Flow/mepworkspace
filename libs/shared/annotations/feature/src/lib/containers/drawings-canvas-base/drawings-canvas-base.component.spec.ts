@@ -56,8 +56,6 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, ReplaySubject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
-import { AnnotationMergeToastComponent } from '../../components/annotation-merge-toast/annotation-merge-toast.component';
-import { AnnotationSplitToastComponent } from '../../components/annotation-split-toast/annotation-split-toast.component';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
@@ -343,13 +341,11 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(LinkTakeoffComponent),
         MockComponent(AutoCountSearchResultComponent),
         MockComponent(AutoCountToastComponent),
-        MockComponent(AnnotationMergeToastComponent),
         MockComponent(AutocountRepeatSearchComponent),
         MockComponent(CompareDrawingsListComponent),
         MockComponent(MultiPageRunToastComponent),
         MockComponent(CompareDrawingsToolbarComponent),
         MockComponent(HoverPanelComponent),
-        MockComponent(AnnotationSplitToastComponent),
         MockComponent(LinkTakeoffToastComponent),
         MockComponent(ScaleChangeNotificationPopUpComponent),
         MockComponent(MepInfographicComponent)
@@ -3243,8 +3239,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       const changeSpy = spyOn(component, 'onAnnotationFilterChange');
       spyOn<any>(component, 'getDifferenceBetweenOldAndNewAnnotationsByPosition').and.returnValue(groups);
       component.annotationFilterState = new AnnotationFilterState();
-      component.isMergeToastShown = true;
-      component.isSplitToastShown = true;
+      component.snackbarService.toggleAnnotationMerge(true);
+      component.snackbarService.toggleAnnotationSplit(true);
 
       component.ngOnInit();
 
@@ -3254,8 +3250,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       ]);
       expect(updateSpy).toHaveBeenCalled();
       expect(changeSpy).toHaveBeenCalledWith({ state: component.annotationFilterState });
-      expect(component.isMergeToastShown).toEqual(false);
-      expect(component.isSplitToastShown).toEqual(false);
+      expect(drawingCanvasSnackbarService.toggleAnnotationMerge).toHaveBeenCalledWith(false);
+      expect(drawingCanvasSnackbarService.toggleAnnotationSplit).toHaveBeenCalledWith(false);
     });
 
     it('should set default annotation filter state if a drawing change occurred', () => {
@@ -4598,22 +4594,22 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('onMergeModeActivated', () => {
     it('should set isMergeToastShown to true', () => {
-      component.isMergeToastShown = false;
+      component.snackbarService.toggleAnnotationMerge(false);
 
       component.onMergeModeActivated();
 
-      expect(component.isMergeToastShown).toBe(true);
+      expect(drawingCanvasSnackbarService.toggleAnnotationMerge).toHaveBeenCalledWith(true);
     });
   });
 
   describe('cancelMerge', () => {
     it('should set isMergeToastShown to false and call cancelMerge on the canvasManager', () => {
-      component.isMergeToastShown = true;
+      component.snackbarService.toggleAnnotationMerge(true);
 
       component.onMergeModeCancelled();
 
       expect(canvasManager.cancelMerge).toHaveBeenCalled();
-      expect(component.isMergeToastShown).toBe(false);
+      expect(drawingCanvasSnackbarService.toggleAnnotationMerge).toHaveBeenCalledWith(false);
     });
   });
 
@@ -4625,15 +4621,21 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(component.cancelMerge).toHaveBeenCalled();
     });
+
+    it('should hide the merge snackbar', () => {
+      component.onMergeModeCancelled();
+
+      expect(drawingCanvasSnackbarService.toggleAnnotationMerge).toHaveBeenCalledWith(false);
+    });
   });
 
   describe('onSplitModeActivated', () => {
     it('should set isSplitToastShown to true', () => {
-      component.isSplitToastShown = false;
+      component.snackbarService.toggleAnnotationSplit(false);
 
       component.onSplitModeActivated();
 
-      expect(component.isSplitToastShown).toBe(true);
+      expect(drawingCanvasSnackbarService.toggleAnnotationSplit).toHaveBeenCalledWith(true);
     });
   });
 
@@ -4645,15 +4647,21 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(component.cancelSplit).toHaveBeenCalled();
     });
+
+    it('should hide the split snackbar', () => {
+      component.onSplitModeCancelled();
+
+      expect(drawingCanvasSnackbarService.toggleAnnotationSplit).toHaveBeenCalledWith(false);
+    });
   });
 
   describe('cancelSplit', () => {
     it('should set isSplitToastShown to false and cancel the split operation', () => {
-      component.isSplitToastShown = true;
+      component.snackbarService.toggleAnnotationSplit(true);
 
       component.cancelSplit();
 
-      expect(component.isSplitToastShown).toBe(false);
+      expect(drawingCanvasSnackbarService.toggleAnnotationSplit).toHaveBeenCalledWith(false);
       expect(canvasManager.cancelSplit).toHaveBeenCalled();
     });
   });
