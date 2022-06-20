@@ -25,6 +25,7 @@ export const environment: IEnvironment = {
   loggerURI: '',
   logoutUrl: '',
   logRocketKey: 'nrtgow/construction-xchange',
+  procurementOrderURI: 'https://euservices.trimbleplatform.com/procurementorder',
   productId: '',
   production: true,
   redirectUrl: '',
