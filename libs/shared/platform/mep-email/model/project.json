@@ -1,0 +1,18 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/platform/mep-email/model",
+  "sourceRoot": "libs/shared/platform/mep-email/model/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/platform/mep-email/model/src/test.ts",
+        "tsConfig": "libs/shared/platform/mep-email/model/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/platform/mep-email/model/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-platform-mep-email-model"]
+    }
+  },
+  "tags": ["scope:shared", "type:model"]
+}
