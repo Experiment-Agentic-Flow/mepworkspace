@@ -182,6 +182,7 @@ describe('Drawings Reducer', () => {
         const drawings = [createDrawings('drawing-1'), createDrawings('drawing-2')];
         drawings[0].imagePath = "drawing-1.svg";
         drawings[1].imagePath = "drawing-2.svg";
+        drawings[0].order = 1000000;
         const action = new DrawingsLoaded(drawings);
         const result: DrawingsState = drawingsReducer(initialState, action);
 
@@ -210,6 +211,7 @@ describe('Drawings Reducer', () => {
         drawings[0].imagePath = "drawing-1.svg";
         drawings[1].imagePath = "drawing-2.svg";
         drawings[2].imagePath = "drawing-3.svg";
+       
         const convertingList = [<Drawing>{ id: 'drawing-1', name: 'drawing-name', estimateId: 'estimate-id', isConverting: false }];
         const nextSelectedIds = ['drawing-3', 'drawing-4', 'drawing-5'];
         const previousSelectedIds = ['drawing-3', 'drawing-4', 'drawing-5'];
@@ -237,11 +239,25 @@ describe('Drawings Reducer', () => {
         const action = new DrawingsLoaded(drawings);
         const result: DrawingsState = drawingsReducer(state, action);
 
-        expect(result.selectedId).toEqual('drawing-1');
-        expect(result.nextSelectedIds).toEqual([]);
+        expect(result.selectedId).toEqual('drawing-2');
+        expect(result.nextSelectedIds.length).toBe(1);
         expect(result.nextSelectedIds).not.toEqual(state.nextSelectedIds);
-        expect(result.previousSelectedIds).toEqual(['drawing-3','drawing-2']);
+        expect(result.previousSelectedIds).toEqual(['drawing-3']);
         expect(result.previousSelectedIds).not.toEqual(state.previousSelectedIds);
+      });
+
+      it('should add the last selected drawing id to selectedId', () => {
+        const drawings = [createDrawings('drawing-1')];
+        drawings[0].imagePath = 'drawing-1.svg';
+        drawings[0].order = 1000000;
+        initialState.selectedId = 'drawing-1';
+  
+        const action = new DrawingsLoaded(drawings);
+        const result: DrawingsState = drawingsReducer(initialState, action);
+  
+        expect(result.drawingsList.length).toBe(1);
+        expect(result.selectedId).toBe('drawing-1');
+        expect(result.loaded).toBe(true);
       });
     });
 
