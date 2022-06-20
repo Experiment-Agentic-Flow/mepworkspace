@@ -161,9 +161,9 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
     case DrawingsActionTypes.DrawingsLoaded: {
       //filter the drawings that are already added from converting drawings
-      const convertedDrawings = action.payload.map((x) => x.imagePath);
+      const drawingPaths = action.payload.map((drawing) => drawing.imagePath || drawing.pngPath);
       const convertingList = state.convertingList.filter((c) =>
-        convertedDrawings.every((imgPath) => !imgPath.includes(c.id))
+        drawingPaths.every((imgPath) => !imgPath?.includes(c.id))
       );
       const drawingIds = action.payload.map((x) => x.id);
       const selectedId = getDigitalDrawingIdOrDefault(action.payload);
