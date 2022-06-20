@@ -53,15 +53,7 @@ import {
 import { drawingsReducer, DrawingsState, getDigitalDrawingIdOrDefault, initialState } from './drawings.reducer';
 
 describe('Drawings Reducer', () => {
-  let createDrawings;
-
   beforeEach(() => {
-    createDrawings = (id: string, name = ''): Drawing =>
-      <any>{
-        id: id,
-        name: name,
-      };
-
     const stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.isometricScale$ = of(false);
@@ -70,6 +62,13 @@ describe('Drawings Reducer', () => {
       providers: [{ provide: StateService, useFactory: () => stateService }],
     });
   });
+
+  function createDrawings(id: string, name = '') {
+    return {
+      id: id,
+      name: name,
+    } as Drawing;
+  }
 
   describe('valid Drawings actions ', () => {
     it('EffectsInit - should remove the drawing conversion list', () => {
@@ -171,31 +170,48 @@ describe('Drawings Reducer', () => {
     describe('DrawingsLoaded', () => {
       it('should replace the list of known drawings and update loaded', () => {
         const drawings = [createDrawings('drawing-1'), createDrawings('drawing-2')];
-        drawings[0].imagePath = "drawing-1.svg";
-        drawings[1].imagePath = "drawing-2.svg";
+
         const action = new DrawingsLoaded(drawings);
         const result: DrawingsState = drawingsReducer(initialState, action);
-  
+
         expect(result.drawingsList.length).toBe(2);
         expect(result.loaded).toBe(true);
       });
-  
-      it('should filter drawings that are already added from conversion list', () => {
+
+      it('should filter svg drawings that are already added from conversion list', () => {
         const drawings = [createDrawings('drawing-1'), createDrawings('drawing-2')];
-        drawings[0].imagePath = "drawing-1.svg";
-        drawings[1].imagePath = "drawing-2.svg";
-        initialState.convertingList =  [
+        drawings[0].imagePath = 'domain/drawing-1.svg';
+        drawings[1].imagePath = 'domain/drawing-2.svg';
+        initialState.convertingList = [
           <Drawing>{ id: 'drawing-1', name: 'drawing-name', estimateId: 'estimate-id', isConverting: false },
-        ]
-  
+        ];
+
         const action = new DrawingsLoaded(drawings);
         const result: DrawingsState = drawingsReducer(initialState, action);
-  
+
         expect(result.drawingsList.length).toBe(2);
         expect(result.convertingList.length).toEqual(0);
         expect(result.loaded).toBe(true);
       });
-  
+
+      it('should filter png drawings that are already added from conversion list', () => {
+        const drawings = [createDrawings('drawing-1'), createDrawings('drawing-2')];
+        drawings[0].imagePath = null;
+        drawings[0].pngPath = 'domain/drawing-1.png';
+        drawings[1].imagePath = null;
+        drawings[1].pngPath = 'domain/drawing-2.png';
+        initialState.convertingList = [
+          <Drawing>{ id: 'drawing-1', name: 'drawing-name', estimateId: 'estimate-id', isConverting: false },
+        ];
+
+        const action = new DrawingsLoaded(drawings);
+        const result = drawingsReducer(initialState, action);
+
+        expect(result.drawingsList.length).toBe(2);
+        expect(result.convertingList.length).toEqual(0);
+        expect(result.loaded).toBe(true);
+      });
+
       it('should filter previous selected ids and next selected ids that are already from the drawings list', () => {
         const drawings = [createDrawings('drawing-1'), createDrawings('drawing-2'), createDrawings('drawing-3')];
         drawings[0].imagePath = "drawing-1.svg";
