@@ -86,6 +86,22 @@ namespace MEP.automation.core.Helper
       }
     }
 
+
+
+    public bool IsElementEnabled(IWebElement elementName)
+    {
+      try
+      {
+        _waitHelper.WaitUntilElementToBeClickable(elementName);
+        return true;
+      }
+      catch (System.Exception)
+      {
+        return false;
+      }
+    }
+
+
     public int ReturnCount(IList<IWebElement> elementNames, By locator, double maxWaitMs = Times.MINUTE)
     {
       try
