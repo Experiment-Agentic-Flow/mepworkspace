@@ -61,9 +61,9 @@ export class AssemblyLibraryContentProvider implements ContentProvider {
       this.assemblyLibrarySearchAdapter.cachedLengthCountSearchResults.find((assembly) => assembly.assemblyId === assemblyId),
     ]).pipe(
       switchMap((assembly) => {
-        if (assembly[0]) {
+        if (assembly[0]?.components?.length > 0) {
           return of(cloneDeep(assembly[0]));
-        } else if (assembly[1]) {
+        } else if (assembly[1]?.components?.length > 0) {
           return of(cloneDeep(assembly[1]));
         }
       
