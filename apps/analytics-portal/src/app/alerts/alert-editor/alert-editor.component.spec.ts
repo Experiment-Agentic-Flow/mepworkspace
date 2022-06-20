@@ -15,3 +15,76 @@
 * application design, are confidential and proprietary trade secrets of
 * Trimble Inc.
 */
+
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { AlertEditorComponent } from './alert-editor.component'
+import { AlertTrigger } from '../../models/alert-trigger';
+import { Validators } from '@angular/forms';
+
+describe('AlertEditorComponent', () => {
+    let component: AlertEditorComponent;
+    let fixture: ComponentFixture<AlertEditorComponent>;
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+        declarations: [ AlertEditorComponent ],
+        providers: []
+        })
+        .compileComponents();
+    });
+
+    beforeEach(() => {
+        fixture = TestBed.createComponent(AlertEditorComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
+
+    fit('should create', () => {
+        expect(component).toBeTruthy();
+    });
+
+    fit('should run onTriggerFreqChange() for daily', () => {
+        expect(component).toBeTruthy();
+
+        component.onTriggerFreqChange(AlertTrigger.daily);
+        let endDateControl = component.alertFinalDetailsForm.get('endDateValidation');
+        let countControl = component.alertDetailsForm.get('customCountValidation');
+
+        expect(endDateControl.validator(endDateControl)).toEqual([Validators.required, Validators.minLength(1)]);
+        expect(countControl.validator(countControl)).toEqual(Validators.minLength(1));
+    });
+
+    fit('should run onTriggerFreqChange() for weekly', () => {
+        expect(component).toBeTruthy();
+
+        component.onTriggerFreqChange(AlertTrigger.weekly);
+        let endDateControl = component.alertFinalDetailsForm.get('endDateValidation');
+        let countControl = component.alertDetailsForm.get('customCountValidation');
+
+        expect(endDateControl.validator(endDateControl)).toEqual([Validators.required, Validators.minLength(7)]);
+        expect(countControl.validator(countControl)).toEqual(Validators.minLength(1));
+    });
+
+    fit('should run onTriggerFreqChange() for monthly', () => {
+        expect(component).toBeTruthy();
+
+        component.onTriggerFreqChange(AlertTrigger.monthly);
+        let endDateControl = component.alertFinalDetailsForm.get('endDateValidation');
+        let countControl = component.alertDetailsForm.get('customCountValidation');
+
+        expect(endDateControl.validator(endDateControl)).toEqual([Validators.required, Validators.minLength(30)]);
+        expect(countControl.validator(countControl)).toEqual(Validators.minLength(1));
+    });
+
+    fit('should run onTriggerFreqChange() for count', () => {
+        expect(component).toBeTruthy();
+
+        component.onTriggerFreqChange(AlertTrigger.count);
+        let endDateControl = component.alertFinalDetailsForm.get('endDateValidation');
+        let countControl = component.alertDetailsForm.get('customCountValidation');
+
+        expect(endDateControl.validator(endDateControl)).toEqual([Validators.required, Validators.minLength(1)]);
+        expect(countControl.validator(countControl)).toEqual([Validators.required, Validators.minLength(1)]);
+    });
+});
