@@ -58,6 +58,76 @@ describe('DrawingCanvasSnackbarService', () => {
     });
   });
 
+  describe('toggleAnnotationMerge', () => {
+    it(`should set the merge config if argument is true`, () => {
+      const expected: SnackbarConfig = {
+        id: SnackbarNames.AnnotationMerge,
+        content: 'translatedContent',
+        type: 'snack-info',
+        cancelBtnText: 'translatedCancel'
+      };
+
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
+        'translatedContent',
+        'translatedCancel'
+      );
+
+      service.toggleAnnotationMerge(true);
+
+      expect(service.annotationMergeConfig).toEqual(expected);
+      expect(translateSpy.calls.all()[0].args[0]).toEqual('graphicalTakeoff.annotationMergeToast.toastContent');
+      expect(translateSpy.calls.all()[1].args[0]).toEqual('graphicalTakeoff.annotationMergeToast.cancelButton');
+    });
+
+    it(`should set the merge config to null if argument is false`, () => {
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+  
+      service.toggleAnnotationMerge(false);
+  
+      expect(service.annotationMergeConfig).toBeNull();
+      expect(translateSpy).not.toHaveBeenCalled();
+    }); 
+  });
+
+  describe('toggleAnnotationSplit', () => {
+    it(`should set the split config if argument is true`, () => {
+      const expected: SnackbarConfig = {
+        id: SnackbarNames.AnnotationSplit,
+        content: 'translatedContent',
+        type: 'snack-info',
+        cancelBtnText: 'translatedCancel'
+      };
+
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
+        'translatedContent',
+        'translatedCancel'
+      );
+
+      service.toggleAnnotationSplit(true);
+
+      expect(service.annotationSplitConfig).toEqual(expected);
+      expect(translateSpy.calls.all()[0].args[0]).toEqual('graphicalTakeoff.annotationSplitToast.toastContent');
+      expect(translateSpy.calls.all()[1].args[0]).toEqual('graphicalTakeoff.annotationSplitToast.cancelButton');
+    });
+
+    it(`should set the split config to null if argument is false`, () => {
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+  
+      service.toggleAnnotationSplit(false);
+  
+      expect(service.annotationSplitConfig).toBeNull();
+      expect(translateSpy).not.toHaveBeenCalled();
+    }); 
+  });
+
   describe('hideAllSnackbars', () => {
     it(`should hide all the snackbars`, () => {
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
