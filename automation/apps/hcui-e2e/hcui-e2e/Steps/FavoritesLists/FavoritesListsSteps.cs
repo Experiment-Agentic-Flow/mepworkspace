@@ -4,7 +4,6 @@ using hcui_e2e.Pages.FavoritesLists;
 using MEP.automation.core;
 using Newtonsoft.Json;
 using Shouldly;
-using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -58,16 +57,13 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
 
     [Then(@"the favorites list is deleted")]
     public void ThenTheFavoritesListIsDeleted()
-    {
-      
+    { 
       _favoritesListsHelper.CheckFavoritesListDeleted(favoritesListName);
     }
 
     [When(@"the user deletes all favorites lists")]
     public void WhenTheUserDeletesAllFavoritesLists()
     {
-  //    _favoritesListsHelper.CreateFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry);
-
       _favoritesListsHelper.DeleteAllFavoritesLists();
     }
 

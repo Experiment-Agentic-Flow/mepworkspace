@@ -50,15 +50,7 @@ Scenario: Delete Favorites List
 		| USElec         |
 		| USMech         |
 
-  Scenario: Search for a Favorites List
-	Given the user for <regionIndustry> has logged in
-	When the user searches for a Favorites List
-	Then the favorites list is found
-
-   Examples:
-		| regionIndustry |
-		| USElec         |
-
+ 
 Scenario: Edit a Favorites List
 	Given the user for <regionIndustry> has logged in
 	When the user edits a Favorites List

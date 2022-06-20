@@ -117,7 +117,7 @@ this.ScenarioInitialize(scenarioInfo);
 #line 8
  testRunner.And("the estimator has selected to continue without drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table13 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table20 = new TechTalk.SpecFlow.Table(new string[] {
                             "itemDescription",
                             "catalogueNumber",
                             "itemIs",
@@ -130,7 +130,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "price",
                             "priceLaborUnit",
                             "labor"});
-                table13.AddRow(new string[] {
+                table20.AddRow(new string[] {
                             "CustomItem1",
                             "Cat123",
                             "LengthBased",
@@ -143,7 +143,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "9.99",
                             "10",
                             "2.250"});
-                table13.AddRow(new string[] {
+                table20.AddRow(new string[] {
                             "CustomItem2",
                             "Cat456",
                             "CountBased",
@@ -157,7 +157,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "20",
                             "9.999"});
 #line 9
- testRunner.And("the estimator creates and commits a custom item with following data:", ((string)(null)), table13, "And ");
+ testRunner.And("the estimator creates and commits a custom item with following data:", ((string)(null)), table20, "And ");
 #line hidden
 #line 13
   testRunner.And("the user searches for content", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -220,7 +220,7 @@ this.ScenarioInitialize(scenarioInfo);
 #line 35
  testRunner.And("the estimator has selected to continue without drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table14 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table21 = new TechTalk.SpecFlow.Table(new string[] {
                             "itemDescription",
                             "catalogueNumber",
                             "itemIs",
@@ -233,7 +233,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "price",
                             "priceLaborUnit",
                             "labor"});
-                table14.AddRow(new string[] {
+                table21.AddRow(new string[] {
                             "CustomItem1",
                             "Cat123",
                             "LengthBased",
@@ -246,7 +246,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "9.99",
                             "10",
                             "2.250"});
-                table14.AddRow(new string[] {
+                table21.AddRow(new string[] {
                             "CustomItem2",
                             "Cat456",
                             "CountBased",
@@ -260,7 +260,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "20",
                             "9.999"});
 #line 36
- testRunner.And("the estimator creates and commits a custom item with following data:", ((string)(null)), table14, "And ");
+ testRunner.And("the estimator creates and commits a custom item with following data:", ((string)(null)), table21, "And ");
 #line hidden
 #line 40
   testRunner.And("the user searches for content", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
