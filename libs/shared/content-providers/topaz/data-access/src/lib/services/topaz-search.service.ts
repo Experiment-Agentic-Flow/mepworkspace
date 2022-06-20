@@ -27,7 +27,7 @@ export class TopazSearchService {
   }
 
   //at the moment this is mock data, swap for real uri when service endpoints are available
-  getMulitpleItemsDetails(itemIds: string[], isNoToasterOnError: boolean = false): Observable<TopazItemViewModel[]> {
+  getMulitpleItemsDetails(itemIds: string[], isNoToasterOnError: boolean = false): Observable<any[]> {
     return of(
       [
         {
@@ -76,7 +76,7 @@ export class TopazSearchService {
             manufacturerName: "B-Line",
             description: "1-5/8\" W Channel Solid - Steel Pre-Galvanized 14 Gauge 10' Lengths",
             material: "Steel",
-            measureType: "Length",
+            measureType: "Count",
             componentGroup: "Hardware",
             accubid: {
                 description: "1-5/8\" W Channel Solid - Steel Pre-Galvanized 14 Gauge 10' Lengths",
@@ -135,9 +135,7 @@ export class TopazSearchService {
                 packageQuantity: "50.0000"
             }
         }
-      ]).pipe(map((topazItems) => {
-          return topazItems.map((topazItem) => this.mapTopazResponseToViewModel(<any>topazItem));
-      }));
+      ]);
   }
 
   doSearchRequests(searchConfig: TopazDataFilter): Observable<TopazItemResponse[]> {
