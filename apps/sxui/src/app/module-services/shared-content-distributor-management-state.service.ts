@@ -6,9 +6,17 @@ import { StateService } from '@hcworkspace/shared/content/distributor/management
 export class SharedContentDistributorManagementStateService extends StateService {
   isRecommendDistributorsEnabled$: Observable<boolean>;
 
+  companyName$: Observable<string>;
+
+  requestSupplierFromAddress: string;
+  requestSupplierFromName: string;
+  requestSupplierToAddress: string;
+  requestSupplierToName: string;
+
   constructor() {
     super();
 
     this.isRecommendDistributorsEnabled$ = of(false);
+    this.companyName$ = of('false');
   }
 }
