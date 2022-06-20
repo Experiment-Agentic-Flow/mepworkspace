@@ -164,6 +164,10 @@
         "libs/shared/content/distributor/pricing/model/src/index.ts"
       ],
       "@hcworkspace/shared/content/distributor/shared/ui": ["libs/shared/content/distributor/shared/ui/src/index.ts"],
+      "@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access": [
+        "libs/shared/content/provider/assembly-library/assemblies/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/content/provider/model": ["libs/shared/content/provider/model/src/index.ts"],
       "@hcworkspace/shared/content/provider/topaz/assemblies/data-access": [
         "libs/shared/content/provider/topaz/assemblies/data-access/src/index.ts"
       ],

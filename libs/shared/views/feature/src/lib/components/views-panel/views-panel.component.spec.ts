@@ -364,4 +364,14 @@ describe('ViewsPanelComponent', () => {
       expect(resetSpy).toHaveBeenCalled();
     });
   });
+
+  describe('ngOnDestroy', () => {
+    it('should call next on unsubscribe to terminate subscriptions', () => {
+      const subSpy = spyOn(component.unsubscribe, 'next');
+
+      component.ngOnDestroy();
+      
+      expect(subSpy).toHaveBeenCalled();
+    });
+  });
 });
