@@ -7,7 +7,7 @@ import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
 import { loadBomLinesSuccess } from '../+state/projects.actions';
 import { Store } from '@ngrx/store';
 import { ProjectsPartialState } from '@hcworkspace/shared/projects/data-access';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { BomConfig } from '../config/bomConfig';
 
 @Injectable({
@@ -20,12 +20,12 @@ export class BomService {
     private store: Store<ProjectsPartialState>,
     private logsFacade: LogsFacade
   ) {}
-  getBoms( projectId:string) {
-    return this.httpClient.get<BomModel[]>(`${this.config.contentProcurementManagerURI}/${projectId}`);
+  getBoms(projectId: string) {
+    return this.httpClient.get<BomModel[]>(`${this.config.contentProcurementManagerURI}/bom/${projectId}`);
   }
 
   getBomsCount(projectId: string) {
-    return this.httpClient.get<number>(`${this.config.contentProcurementManagerURI}/count/${projectId}`);
+    return this.httpClient.get<number>(`${this.config.contentProcurementManagerURI}/bom/count/${projectId}`);
   }
 
   getDataSourceConfiguration(requestOptions: BomRequestOptions): { store: CustomStore; dataSource: DataSource } {
@@ -35,8 +35,8 @@ export class BomService {
     const options: Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions),
-      loadUrl: `${this.config.contentProcurementManagerURI}/bom-lines/${requestOptions.bomId}`,
-      updateUrl: `${this.config.contentProcurementManagerURI}/bom-lines`,
+      loadUrl: `${this.config.contentProcurementManagerURI}/bomlines/${requestOptions.bomId}`,
+      updateUrl: `${this.config.contentProcurementManagerURI}/bomlines`,
       errorHandler: (error) => this.onErrorHandler(error),
     };
 

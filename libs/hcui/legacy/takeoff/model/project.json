@@ -17,7 +17,7 @@
         "tsConfig": "libs/hcui/legacy/takeoff/model/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/legacy/takeoff/model/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-old-takeoff-model"]
+      "outputs": ["testreports/hcui-legacy-takeoff-model"]
     }
   },
   "generators": {

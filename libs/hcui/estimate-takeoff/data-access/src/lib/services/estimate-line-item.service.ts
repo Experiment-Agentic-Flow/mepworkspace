@@ -21,7 +21,7 @@ import { map, tap } from 'rxjs/operators';
 import { CalculateAssemblyPriceLaborRequest } from '../models/calculate-assembly-price-labor-request.model';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { TranslocoService } from '@ngneat/transloco';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Store } from '@ngrx/store';
 import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { EstimateTakeoffPartialState } from '../+state/estimate-takeoff.reducer';
@@ -221,8 +221,7 @@ export class EstimateLineItemService {
 
     if (requestOptions.filterOptions.catalog === Catalog.Custom) {
       loadUrl += '/customlineitem/records/custom-items';
-    }
-    else {
+    } else {
       loadUrl += '/estimatelineitem/records';
     }
 
@@ -342,6 +341,22 @@ export class EstimateLineItemService {
         );
         return estimateLineItem;
       })
+    );
+  }
+
+  deleteEstimateLineItems(keys: string[], estimateId: string) {
+    const request = {
+      keys,
+      estimateId,
+    };
+
+    const httpOptions = {
+      body: request,
+    };
+
+    return this.httpClient.delete(
+      `${this.takeoffConfig.estimateLineItemURI}/v2/estimatelineitem/records`,
+      httpOptions
     );
   }
 

@@ -10,7 +10,7 @@ import { hot, cold } from 'jasmine-marbles';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
 import { ContactsFacade } from './contacts.facade';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 
 describe('Contacts effects', () => {

@@ -1,9 +1,10 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
 import { ActivatedRoute, ParamMap } from '@angular/router';
 import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import * as $ from 'jquery';
+
 import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 
@@ -14,12 +15,17 @@ import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid
   providers: [AssemblyDetailsGridConfig, AssemblyDetailsGridColumnDefinition],
 })
 export class AssemblyDetailsGridComponent implements OnInit {
+  @Output() validateAssembly = new EventEmitter<boolean>();
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
 
-  constructor(private gridConfig: AssemblyDetailsGridConfig, private service: AssembliesService, private route: ActivatedRoute, private translocoService: TranslocoService,) {
-  }
+  constructor(
+    private gridConfig: AssemblyDetailsGridConfig,
+    private service: AssembliesService,
+    private route: ActivatedRoute,
+    private translocoService: TranslocoService
+  ) {}
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params: ParamMap) => {
@@ -42,6 +48,7 @@ export class AssemblyDetailsGridComponent implements OnInit {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [];
     this.gridOptions.wordWrapEnabled = true;
+    this.gridOptions.onRowValidating = this.onRowValidating;
     this.gridOptions.width = '100%';
     this.gridOptions.scrolling = createScrollOptions({
       showScrollbar: 'onHover',
@@ -61,13 +68,15 @@ export class AssemblyDetailsGridComponent implements OnInit {
     if (noDataSpan.length > 0) {
       const replaceNoDataSpan = document.createElement('span');
       replaceNoDataSpan.id = 'noDataSpan';
-      replaceNoDataSpan.append(
-        `${this.translocoService.translate('noDataText')}`
-      );
+      replaceNoDataSpan.append(`${this.translocoService.translate('noDataText')}`);
 
       setTimeout(() => {
         noDataSpan.html(replaceNoDataSpan);
       }, 100);
     }
   }
+
+  onRowValidating = (e) => {
+    this.validateAssembly.emit(e.isValid);
+  };
 }
