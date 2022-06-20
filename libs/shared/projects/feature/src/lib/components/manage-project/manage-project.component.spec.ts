@@ -4,10 +4,9 @@ import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { ProjectModel, ProjectStatus, SaveProjectConfig } from '@hcworkspace/shared/projects/model';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { EmailInputComponent, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
-import { EmailInputComponent } from 'libs/shared/ui/src/lib/components/email-input/email-input.component';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 

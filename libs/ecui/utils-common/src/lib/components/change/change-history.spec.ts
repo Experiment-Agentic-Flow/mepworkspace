@@ -68,6 +68,10 @@ describe(ChangeHelper.name, () => {
         expect(subject.groups.length).toBe(1);
         subject.languageChanged();
 
+        subject.isLoading = true;
+        subject.isLoading = false;
+        expect(subject.isLoading).toBeFalsy();
+
         let cm = MyChangeHelper.createChangeModel(ChangeType.Add);
         cm.baseFieldName = 'code';
         cm.values.push(MyChangeHelper.createStringChange('code', 'Code', undefined, 'ABC'));
@@ -85,6 +89,10 @@ describe(ChangeHelper.name, () => {
 
         subject.selectItems([{id: cm.objectId, label: "test"}], MyChangeHelper.typeId);
         subject.refreshChanges('gid');
+
+        subject.groups[0].selectedFilter = 'code';
+        subject.selectItems([{id: cm.objectId, label: "test"}, {id: cm.objectId, label: "test1"}], MyChangeHelper.typeId);
+        subject.refreshChanges('gid');
     });
 
     it('should format value', () => {
@@ -95,6 +103,7 @@ describe(ChangeHelper.name, () => {
         valueToTextMap: [],
         format: ''
       }, undefined, {});
+      expect(oc.formatValue({})).toBeDefined();
       oc.objectHandler = (fc: HistoryFieldChange, value: any, first?: boolean) => 'obj';
       expect(oc.formatValue({})).toBeDefined();
 
@@ -102,19 +111,24 @@ describe(ChangeHelper.name, () => {
         fieldName: 'name',
         fieldDisplayName: 'display',
         dataType: DataType.Array,
-        valueToTextMap: [],
+        valueToTextMap: [new ValueToText(1, 'one')],
         format: ''
       }, undefined, {});
-      ac.objectHandler = (fc: HistoryFieldChange, value: any, first?: boolean) => 'obj';
       expect(ac.formatValue([{}])).toBeDefined();
+      ac.objectHandler = (fc: HistoryFieldChange, value: any, first?: boolean) => 'obj';
+      expect(ac.formatValue([{}, 1])).toBeDefined();
+      ac.emptyArrayHandler = (fc) => 'empty';
+      expect(ac.formatValue([])).toBeDefined();
 
       const nc = new HistoryFieldChange({
         fieldName: 'name',
         fieldDisplayName: 'display',
         dataType: DataType.Number,
-        valueToTextMap: [new ValueToText(1, 'one')],
+        valueToTextMap: undefined,
         format: ''
       }, undefined, {});
+      expect(nc.formatValue(1)).toBeDefined();
+      nc.valueToTextMap = [new ValueToText(1, 'one')];
       nc.objectHandler = (fc: HistoryFieldChange, value: any, first?: boolean) => 'obj';
       expect(nc.formatValue(1)).toBeDefined();
 
@@ -122,10 +136,24 @@ describe(ChangeHelper.name, () => {
         fieldName: 'name',
         fieldDisplayName: 'display',
         dataType: DataType.Boolean,
-        valueToTextMap: [new ValueToText(true, 'yes')],
+        valueToTextMap: undefined,
         format: ''
       }, undefined, {});
+      //expect(bc.formatValue(true)).toBeDefined();
+      bc.valueToTextMap = [new ValueToText(true, 'yes')];
       bc.objectHandler = (fc: HistoryFieldChange, value: any, first?: boolean) => 'obj';
       expect(bc.formatValue(true)).toBeDefined();
+
+      const dc = new HistoryFieldChange({
+        fieldName: 'name',
+        fieldDisplayName: 'display',
+        dataType: DataType.Date,
+        valueToTextMap: undefined,
+        format: ''
+      }, undefined, {});
+      //expect(bc.formatValue(true)).toBeDefined();
+      dc.valueToTextMap = undefined;
+      dc.objectHandler = (fc: HistoryFieldChange, value: any, first?: boolean) => 'obj';
+      expect(dc.formatValue('')).toBeDefined();
     });
 });

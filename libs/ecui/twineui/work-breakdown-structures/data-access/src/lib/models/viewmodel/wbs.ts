@@ -19,7 +19,8 @@ export class Wbs {
   lastModifiedBy: string;
 
   // this is just to help cost library and estimate records to share certain code.
-  get parentWbsItem(): Wbs { return this.parent };
+  get parentWbsItem(): Wbs { return this.parent }
+  get parentWbsItemId(): string {return this.parentWorkBreakDownId }
 
   static compareWbsItems(a: {code: string; name: string; }, b: {code: string; name: string; }) {
     let cmp = FieldUtils.compareStrings(a.code, b.code);
@@ -78,8 +79,8 @@ export class Wbs {
     this.libraryId = dto.libraryId;
     this.code = dto.code;
     this.name = dto.name;
-    this.quantity = dto.quantity;
-    this.unit = dto.unit;
+    //this.quantity = dto.quantity;
+    //this.unit = dto.unit;
     this.parentWorkBreakDownId = dto.parentWorkBreakDownId;
     this.workBreakDownTypeId = dto.workBreakDownTypeId;
     this.rootWorkBreakDownTypeId = dto.rootWorkBreakDownTypeId;
@@ -93,8 +94,8 @@ export class Wbs {
     dto.libraryId = this.libraryId;
     dto.code = this.code != null ? this.code.trim() : undefined;
     dto.name = this.name != null ? this.name.trim() : undefined;
-    dto.quantity = this.quantity;
-    dto.unit = this.unit;
+    //dto.quantity = this.quantity;
+    //dto.unit = this.unit;
     dto.parentWorkBreakDownId = this.parentWorkBreakDownId;
     dto.workBreakDownTypeId = this.workBreakDownTypeId;
     dto.rootWorkBreakDownTypeId = this.rootWorkBreakDownTypeId;

@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-//import { CostLibrary } from './costlibraries.reducer';
+import { CostLibrary, LibraryForSpreadsheet } from './costlibraries.reducer';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { LibraryDataDto } from '../../models/dto/costlibraries/librarydata';
 
@@ -41,7 +41,7 @@ export class CostLibrariesLoadError implements Action {
 
 export class CostLibrariesLoaded implements Action {
   readonly type = CostLibrariesActionTypes.CostLibrariesLoaded;
-  constructor(public payload: any) {}
+  constructor(public payload: CostLibrary[]) {}
 }
 
 export class CreateCostLibrary implements Action {

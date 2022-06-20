@@ -6,8 +6,8 @@ import { EMPTY, Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { hot, getTestScheduler, cold } from 'jasmine-marbles';
 import { LicenseFacade, RestLicenseService } from '@hcworkspace/shared/mep-license/data-access';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
-import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui-legacy-takeoff-data-access';
-import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
+import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/legacy/takeoff/data-access';
+import { CustomSizeAdded } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
@@ -36,7 +36,7 @@ import {
   BuildingDataSearchService,
   UpdateFittingItemLaborViewModel,
 } from '@hcworkspace/shared/content-providers/building-data/data-access';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
@@ -46,6 +46,7 @@ import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/m
 import * as GraphicalTakeoffActions from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -53,6 +54,10 @@ describe('Orchestration effects', () => {
   beforeEach(() => {
     const router: Router = <any>{
       navigate() {},
+    };
+
+    const annotationsFacadeStub: AnnotationsFacade = <any>{
+      deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string) {},
     };
 
     const estimateTakeoffFacadeStub = <any>{
@@ -77,6 +82,9 @@ describe('Orchestration effects', () => {
       license$: EMPTY,
       loaded$: EMPTY,
       get featureAutomaticFittings$() {
+        return EMPTY;
+      },
+      get featureDevAutomaticFittings$() {
         return EMPTY;
       },
     };
@@ -133,6 +141,7 @@ describe('Orchestration effects', () => {
         { provide: RestLicenseService, useFactory: () => licenseServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: HcuiEstimatesFacade, useFactory: () => hcuiEstimatesFacadeStub },
+        { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -249,6 +258,22 @@ describe('Orchestration effects', () => {
         })
       );
     });
+  });
+
+  describe("deleteEstimateLineItemsSuccess$", () => {
+    it("should call annotationsFacade.deleteAnnotationGroupByEstimateLineItemId with the fittingId from the deleteLineItemsSuccess action", () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureDevAutomaticFittings$').and.returnValue(of(true));
+
+      actions$ = hot('a', { a: EstimateTakeoffActions.deleteLineItemsSuccess({ fittingId: "id" }) });
+      const subject = TestBed.inject(OrchestrationEffects);
+      subject.deleteEstimateLineItemsSuccess$.subscribe();
+      getTestScheduler().flush();
+
+      expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalledWith("id");
+    })
   });
 
   describe('navigateToDrawings$', () => {

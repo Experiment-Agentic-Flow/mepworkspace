@@ -1,0 +1,25 @@
+{
+  "root": "libs/shared/legacy/utils-common",
+  "sourceRoot": "libs/shared/legacy/utils-common/src",
+  "projectType": "library",
+  "prefix": "mep",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/legacy/utils-common/src/test.ts",
+        "tsConfig": "libs/shared/legacy/utils-common/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/legacy/utils-common/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-legacy-utils-common"]
+    },
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/shared/legacy/utils-common/**/*.ts", "libs/shared/legacy/utils-common/**/*.html"]
+      }
+    }
+  },
+  "generators": {},
+  "tags": ["scope:shared", "type:util"]
+}
