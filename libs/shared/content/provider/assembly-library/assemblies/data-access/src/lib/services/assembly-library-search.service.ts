@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
-import { SearchResponse, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
+import { SearchResponse, LengthCountAssemblyDetail, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
 import { take, concatMap, map, switchMap } from 'rxjs/operators';
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 @Injectable({
@@ -59,18 +59,64 @@ export class AssemblyLibrarySearchService {
 
   getAssemblyDetails(assemblyId): Observable<any> {
 
-   return this.getComponentsForAssembly(assemblyId).pipe(
-    switchMap((assemblyComponents) => {
-     return this.topazSearchService.getMulitpleItemsDetails(assemblyComponents.components).pipe(
-      map(components => {
-        assemblyComponents.components = components;
-        return assemblyComponents;
+   return this.getAssembly(assemblyId).pipe(
+    switchMap((assembly) => {
+      const componentList = assembly.components.map(component => component.componentId)
+      return this.topazSearchService.getMulitpleItemsDetails(componentList).pipe(
+      map(items => {
+        const assemblyComponents =  assembly.components.map(component => this.mapItemDetailsToAssemblyComponent(items.find(x => x.componentId === component.componentId), component));
+
+        assembly.components = assemblyComponents;
+        console.log(assembly);
+        return assembly;
       })
      );
     }));
   }
 
-  getComponentsForAssembly(assemblyId): Observable<any>{
+  mapItemDetailsToAssemblyComponent(itemDetails, assemblyComponentSummary){
+    if (!itemDetails){
+      throw new Error("item details not found"); 
+    }
+  
+    let mappedData = <LengthCountAssemblyComponent>{};
+  
+    mappedData.componentId = itemDetails.componentId;
+    mappedData.componentName = itemDetails.componentName;
+    mappedData.calculationType = itemDetails.measureType;
+    mappedData.quantity = assemblyComponentSummary.quantity;
+    mappedData.frequency = assemblyComponentSummary.frequency;
+    mappedData.catalogNumber = itemDetails.catalogNumber;
+    mappedData.productName = itemDetails.productName;
+    mappedData.componentGroup = itemDetails.componentGroup;
+    mappedData.productClass = itemDetails.productClass;
+    mappedData.productType = itemDetails.productType;
+    mappedData.productLine = itemDetails.productLine;
+    mappedData.material = itemDetails.material;
+    mappedData.manufacturerName = itemDetails.manufacturerName;
+
+    if ('traser' in itemDetails) {
+      mappedData.pricing = <any>{
+        provider: "traser",
+        list: Number(itemDetails.traser.listPrice),
+        currency: itemDetails.traser.currency,
+        uom: itemDetails.traser.uom?.trim(),
+        uomQuantity: Number(itemDetails.traser.uomQuantity),
+      }
+    }
+    
+    if ('accubid' in itemDetails) {
+      mappedData.labor = <any>{
+        provider: "accubid",
+        value: Number(itemDetails.accubid.accubidLabor),
+        uom: itemDetails.accubid.uom?.trim(),
+        uomQuantity: Number(itemDetails.accubid.uomQuantity)
+      }
+    }
+    return mappedData;
+  }
+
+  getAssembly(assemblyId): Observable<any>{
     return of({
       assemblyId: "01020002-0200-0500-0001-000404070507",
       assemblyType: "C",
