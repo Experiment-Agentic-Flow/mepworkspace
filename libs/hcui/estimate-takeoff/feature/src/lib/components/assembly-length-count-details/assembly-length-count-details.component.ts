@@ -155,6 +155,9 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
     if (event.newData.quantity) {
       event.oldData.quantityManuallyChanged = true;
     }
+    if (event.newData.assemblyItemQuantity) {
+      this.resetAssemblyType = false;
+    }
     if (event.newData.assemblyItemFrequency) {
       event.oldData.assemblyItemFrequencyManuallyChanged = true;
     }
