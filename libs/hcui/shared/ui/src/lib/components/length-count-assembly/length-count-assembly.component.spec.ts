@@ -568,8 +568,6 @@ describe('LengthCountAssemblyComponent', () => {
     expect(component.lengthNumericRepresentation).toBe(1.0);
   });
 
-
-
   it('should set countNumericRepresentation upon setting value', () => {
     const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
     const component = fixture.componentInstance;
