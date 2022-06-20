@@ -786,8 +786,7 @@
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
     "TopazNaElectrical": "Trade Service",
-    "CustomAssembly": "Custom Assembly",
-    "AssemblyLibrary": "Assembly Library"
+    "CustomAssembly": "Custom Assembly"
   },
   "takeoff": {
     "countBased": "Count Based",
