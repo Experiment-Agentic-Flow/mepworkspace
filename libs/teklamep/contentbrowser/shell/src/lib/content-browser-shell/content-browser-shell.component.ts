@@ -86,7 +86,7 @@ export class ContentBrowserShellComponent implements OnInit {
    * Show the modal for collecting data and store the consent in sessionStorage
    */
   private setupDataSharing(){
-    if(UserConfig.Consent)
+    if(UserConfig.Consent === '')
     {
       this.dataSharingService.setUpDataSharingModal();
     }
@@ -178,7 +178,7 @@ export class ContentBrowserShellComponent implements OnInit {
   }
 
   closeWindow(): void {
-    let consent = Number(sessionStorage.getItem("consent"));
+    let consent = sessionStorage.getItem("consent");
     if (consent && window[this.boundObjectName]) {
       window[this.boundObjectName][this.boundMethodDataSharingConsent](consent);
     }
@@ -187,7 +187,7 @@ export class ContentBrowserShellComponent implements OnInit {
   }
 
   closeWindowByPlacing(): void {
-    let consent = Number(sessionStorage.getItem("consent"));
+    let consent = sessionStorage.getItem("consent");
     if (consent && window[this.boundObjectName]) {
       window[this.boundObjectName][this.boundMethodDataSharingConsent](consent);
     }

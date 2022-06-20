@@ -43,7 +43,7 @@ export class UserConfig {
   private static resultBoundObjectName: string;
   private static isDisciplineGiven: boolean = false;
   private static isEditMode: boolean = false;
-  private static consent: number = -1;
+  private static consent = UserConfig.stringEmpty;
 
   public static showBendablePipes = 'ShowBendablePipes';
 
@@ -83,7 +83,7 @@ export class UserConfig {
     return UserConfig.isEditMode;
   }
 
-  static get Consent(): number {
+  static get Consent(): string {
     return UserConfig.consent;
   }
 
@@ -245,7 +245,7 @@ export class UserConfig {
 
     this.consent = window[this.inputObjectName][wpfDataCollectionConsent]
     ? window[this.inputObjectName][wpfDataCollectionConsent]
-    : false;
+    : this.stringEmpty;
   }
 
   /**
