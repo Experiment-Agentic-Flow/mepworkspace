@@ -55,7 +55,7 @@ export class OrdersComponent implements OnInit {
     this.ordersToolbarItems = [
       {
         location: 'before',
-        html: `<a id="returnToBOM" href="/bomlist" style="color: #1B1A26; font-weight: 400; font-size: 14px;">&lt;&nbsp;${this.translocoService.translateObject(
+        html: `<a id="returnToBOM" href="/bom" style="color: #1B1A26; font-weight: 400; font-size: 14px;">&lt;&nbsp;${this.translocoService.translateObject(
           'procurementProjects.returnToBOM'
         )}</a>`,
       },
