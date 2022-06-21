@@ -129,6 +129,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
         assemblyItem: event.data,
         assemblyType: this.assemblyType,
       });
+      this.resetAssemblyType = !this.resetAssemblyType;
       return;
     }
     this.deleteItemClicked.emit({
@@ -143,6 +144,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
         assemblyItem: event.data,
         assemblyType: this.assemblyType,
       });
+      this.resetAssemblyType = !this.resetAssemblyType;
       return;
     }
     this.assemblyItemChanged.emit({
@@ -152,11 +154,8 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
   };
 
   onRowUpdating = (event) => {
-    if (event.newData.quantity) {
-      event.oldData.quantityManuallyChanged = true;
-    }
     if (event.newData.assemblyItemQuantity) {
-      this.resetAssemblyType = false;
+      event.oldData.quantityManuallyChanged = true;
     }
     if (event.newData.assemblyItemFrequency) {
       event.oldData.assemblyItemFrequencyManuallyChanged = true;
