@@ -1005,6 +1005,8 @@ describe('BomGridComponent', () => {
             requiredQuantity: 20,
             size: 'size-2',
             sourcePrice: 400,
+            supplierId: 'supplier-id-2',
+            supplierName: 'supplier-name-2',
             unitPrice: 20,
             priceQuantity: 1,
           },
