@@ -763,7 +763,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
         currentAssemblyType: AssemblyType.LengthAndCount,
         deletedItem: { id: '3', measureType: ItemMeasureType.Length },
         expectedAssemblyType: AssemblyType.Count,
-        resetAssemblyType: true,
+        resetAssemblyType: false,
       },
       {
         gridItems: <EstimateLineItem[]>[
@@ -773,7 +773,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
         currentAssemblyType: AssemblyType.LengthAndCount,
         deletedItem: { id: '3', measureType: ItemMeasureType.Count },
         expectedAssemblyType: AssemblyType.Length,
-        resetAssemblyType: true,
+        resetAssemblyType: false,
       },
     ].forEach((testCase) => {
       it('should emit deleteItemClicked with the line item and assembly type on onRowRemoved event', () => {
@@ -910,6 +910,20 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       expect(spyAssemblyItemChanged).toHaveBeenCalledWith({ assemblyItem: event.data, assemblyType: null });
       expect(spyAssemblyItemChanged).toHaveBeenCalledTimes(1);
     });
+
+    it('should set resetAssemblyType as false when it is initially true', () => {
+      const event = {
+        data: {},
+      };
+      const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      const component = fixture.componentInstance;
+      component.resetAssemblyType = true;
+      fixture.detectChanges();
+
+      component.onRowUpdated(event);
+
+      expect(component.resetAssemblyType).toEqual(false);
+    });
   });
 
   describe('onRowUpdating', () => {
@@ -918,7 +932,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const event = <any>{ newData: { quantity: 5 }, oldData: {} };
+      const event = <any>{ newData: { assemblyItemQuantity: 5 }, oldData: {} };
       component.onRowUpdating(event);
 
       expect((<any>event).oldData.quantityManuallyChanged).toBe(true);
@@ -933,18 +947,6 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       component.onRowUpdating(event);
 
       expect((<any>event).oldData.assemblyItemFrequencyManuallyChanged).toBe(true);
-    });
-
-    it("should set the resetAssemblyType property as false when the event's newData field assemblyItemQuantity is defined", () => {
-      const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
-      const component = fixture.componentInstance;
-      component.resetAssemblyType = true;
-      fixture.detectChanges();
-
-      const event = { newData: { assemblyItemQuantity: 10 } };
-      component.onRowUpdating(event);
-
-      expect(component.resetAssemblyType).toBe(false);
     });
 
     [
