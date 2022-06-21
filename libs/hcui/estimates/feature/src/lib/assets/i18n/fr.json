@@ -22,8 +22,6 @@
       "DECH": "Allemand (Suisse)",
       "FRCH": "Français (Suisse)"
     },
-    "languageGermanSwitzerland": "Allemand (Suisse)",
-    "languageFrenchSwitzerland": "Français (Suisse)",
     "deleteEstimate": "Supprimer l'offre",
     "laborNotHavingMCAA": "Impossible de copier les unités de main d'œuvre MCAA car il n'y a pas de token MCAA. Cliquez",
     "laborExpiredMCAA": "Impossible de copier les unités de main d'œuvre MCAA en raison d'un token MCCA expiré. Cliquez",

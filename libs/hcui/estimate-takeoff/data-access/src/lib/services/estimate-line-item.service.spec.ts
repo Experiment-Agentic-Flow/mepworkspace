@@ -556,6 +556,19 @@ describe('EstimateLineItemService', () => {
     expect(request.request.method).toEqual('DELETE');
   });
 
+  it('should delete the EstimateLineItems', () => {
+    const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
+    config.estimateLineItemURI = 'http://estimatelineitem.service';
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+    subject.deleteEstimateLineItems(["id1", "id2"], "id3").subscribe();
+
+    const request = httpTestingController.expectOne('http://estimatelineitem.service/v2/estimatelineitem/records');
+    expect(request.request.method).toEqual('DELETE');
+  });
+
   it('should update the EstimateLineItem Quantity', () => {
     const config = TestBed.inject(EstimateTakeoffConfig);
     config.estimateLineItemURI = 'http://estimatelineitem.service';
