@@ -9,8 +9,8 @@ import {
   ScaleType,
   TakeoffViewModel,
 } from '@hcworkspace/data-models/estimate-models';
-import { SettingsService, StateService, TakeoffFacade } from '@hcworkspace/hcui-legacy-takeoff-data-access';
-import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
+import { SettingsService, StateService, TakeoffFacade } from '@hcworkspace/hcui/legacy/takeoff/data-access';
+import { PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCommand,

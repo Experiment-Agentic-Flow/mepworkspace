@@ -116,6 +116,7 @@
       "priceQuantity": "Unité de prix",
       "laborQuantity": "Unité de travail",
       "priceUpdateSuccessMessage": "Les prix ont été mis à jour",
+      "priceUpdateFailedMessage": "Erreur lors de l'application des mises à jour de prix. Veuillez réessayer",
       "discountMultiplier": "Facteur de réduction",
       "netPrice": "Prix net",
       "totalPrice": "Prix total",
@@ -854,7 +855,9 @@
       "paste": "Coller",
       "addToRun": "Ajouter à l'exécution",
       "previousDrawing": "Dessin précédent",
-      "nextDrawing": "Dessin suivant"
+      "nextDrawing": "Dessin suivant",
+      "previouslySelectedDrawing": "Dessin précédemment visualisé",
+      "nextSelectedDrawing": "Dessin subséquemment visualisé"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
@@ -1095,7 +1098,7 @@
     },
     "legend": {
       "show": "Activer la légende du dessin",
-      "hide": "Désactiver la légende du dessin",  
+      "hide": "Désactiver la légende du dessin",
       "header": {
         "style": "Style",
         "quantity":"Quantité",
@@ -1103,8 +1106,8 @@
         "type":"Type",
         "estimator":"Calculateur"
       },
-      "itemCount" :"Nombre",  
-      "itemLength":"Longueur" 
+      "itemCount" :"Nombre",
+      "itemLength":"Longueur"
     }
   },
   "contacts": {
