@@ -18,6 +18,8 @@ import {
   updateAnnotationGroupSuccess,
   saveNonTakeoffAnnotationsSuccess,
   saveAnnotationGroupsSuccess,
+  splitSaveAnnotationGroupsSuccess,
+  mergeSaveAnnotationGroupsSuccess,
   annotationsError,
   updateAnnotationGroup,
   deleteAnnotationGroupById,
@@ -167,7 +169,9 @@ export function annotationsReducer(
       };
       break;
     }
-    case saveAnnotationGroupsSuccess.type: {
+    case saveAnnotationGroupsSuccess.type:
+    case splitSaveAnnotationGroupsSuccess.type:
+    case mergeSaveAnnotationGroupsSuccess.type: {
       const updatedGroups = [...state.annotationGroups];
       const savedGroupIds: string[] = [];
 
