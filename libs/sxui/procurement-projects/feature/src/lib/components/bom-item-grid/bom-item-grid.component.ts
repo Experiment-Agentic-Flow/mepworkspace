@@ -24,6 +24,7 @@ import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 import { Column } from 'devextreme/ui/data_grid';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 import { CreateOrderLineViewModel } from '@hcworkspace/sxui/orders/model';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 
 @Component({
   selector: 'mep-sxui-bom-item-grid',
@@ -56,6 +57,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject();
   isBusy = false;
   isGridLoadPanelDisabled = true;
+  private orderDialogContent: "noSupplierSet" | "someSupplierNotSet" = "someSupplierNotSet";
 
   constructor(
     private gridConfig: BomItemGridConfig,
@@ -66,7 +68,8 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private toastService: ToastService,
     private bomService: BomService,
-    private projectsFacade: SxuiProjectsFacade
+    private projectsFacade: SxuiProjectsFacade,
+    private confrimationDialog: ConfirmationDialog
   ) {
     this.projectsFacade.selectedBom$
       .pipe(takeUntil(this.unsubscribe$))
@@ -198,7 +201,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         templateCssClass: 'theme-button-outline',
         text: this.translocoService.translate(`${this.bomGridTranslationKey}.orderButton.text`),
         itemClicked: () => {
-          this.createOrders();
+          this.checkSuppliersName()
         },
         tooltipText$: this.selectedRows$
           .asObservable()
@@ -317,6 +320,26 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
 
     this.stateService.isCreateOrdersFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.createOrdersFailure.emit();
+    });
+  }
+
+  private checkSuppliersName() {
+    const missingSupplierName = this.selectedRows$.value.map((row: any) => row.supplierName).some(value => !!!value)
+
+    if(!missingSupplierName) {
+      this.createOrders();
+      return;
+    }
+
+    const result = this.confrimationDialog.customOkConfirmation(
+      this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.title.${this.orderDialogContent}`),
+      this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.message.${this.orderDialogContent}`),
+      this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.continue`),
+      this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.cancel`)
+    )
+
+    result.afterClosed$.subscribe((result: boolean) => {
+      if(result) this.createOrders();
     });
   }
 

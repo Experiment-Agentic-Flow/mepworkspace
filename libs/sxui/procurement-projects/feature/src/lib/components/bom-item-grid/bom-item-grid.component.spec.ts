@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { MEPGridComponent, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -11,7 +11,7 @@ import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { IdentifierSource } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { ConfirmationDialog, CustomDialogComponent, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { BomService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
@@ -19,10 +19,12 @@ import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { using } from 'jasmine-test-cases';
 
 describe('BomGridComponent', () => {
   let component: BomItemGridComponent;
   let fixture: ComponentFixture<BomItemGridComponent>;
+  let mockConfirmationDialog: ConfirmationDialog
 
   beforeEach(
     waitForAsync(() => {
@@ -52,6 +54,12 @@ describe('BomGridComponent', () => {
         createOrders: () => {},
         publishItemsForDistributorPricing: () => {},
       });
+
+      mockConfirmationDialog = MockService(ConfirmationDialog, {
+        customOkConfirmation: () => ({
+          afterClosed$: EMPTY
+        })
+      })
 
       const projectsFacadeStub = MockService(SxuiProjectsFacade, {
         selectedBom$: EMPTY,
@@ -95,6 +103,7 @@ describe('BomGridComponent', () => {
           { provide: BomGridColumnDefinition, useFactory: () => bomGridColumnDefinitionStub },
           { provide: BomItemGridConfig, useFactory: () => gridConfigFactoryStub },
           { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
+          { provide: ConfirmationDialog, useFactory: () => mockConfirmationDialog }
         ],
       }).compileComponents();
     })
@@ -791,6 +800,48 @@ describe('BomGridComponent', () => {
       );
     });
 
+    using.cases(true, false).it("should show dialog if there are selected rows without supplier name", fakeAsync((dialogReturnValue) => {
+
+      spyOn(mockConfirmationDialog, 'customOkConfirmation').and.returnValue({
+        afterClosed$: of(dialogReturnValue)
+      })
+
+      fixture.componentInstance.selectedRows$.next([
+        {
+          id: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          description: 'description-1',
+          manufacturerName: 'manufacturer-name-1',
+          requiredQuantity: 10,
+          size: 'size-1',
+          supplierId: 'supplier-id-1',
+          supplierName: 'supplier-name-1',
+          sourcePrice: 100,
+          unitPrice: 10,
+          priceQuantity: 1,
+        },
+        {
+          id: 'bom-line-id-2',
+          catalogNumber: 'catalog-number-2',
+          componentId: 'component-id-2',
+          description: 'description-2',
+          manufacturerName: 'manufacturer-name-2',
+          requiredQuantity: 10,
+          size: 'size-2',
+          supplierId: 'supplier-id-1',
+          sourcePrice: 100,
+          unitPrice: 10,
+          priceQuantity: 1,
+        }
+      ]);
+
+      orderButtonToolbarItem.itemClicked({})
+      fixture.detectChanges();
+
+      expect(stateService.createOrders).toHaveBeenCalledTimes(dialogReturnValue ? 1 : 0);
+    }));
+
     it('should disable order button if no row is selected', () => {
       let disabled: boolean;
       orderButtonToolbarItem.disableItem$.subscribe((result) => (disabled = result));
@@ -875,12 +926,14 @@ describe('BomGridComponent', () => {
             componentId: 'component-id-2',
             description: 'description-2',
             manufacturerName: 'manufacturer-name-2',
-            requiredQuantity: 20,
+            requiredQuantity: 10,
             size: 'size-2',
-            sourcePrice: 400,
-            unitPrice: 20,
+            supplierId: 'supplier-id-1',
+            supplierName: 'supplier-name-1',
+            sourcePrice: 100,
+            unitPrice: 10,
             priceQuantity: 1,
-          },
+          }
         ],
       } as any);
 
@@ -907,6 +960,21 @@ describe('BomGridComponent', () => {
             unitPrice: 10,
             uom: 1,
           },
+          {
+            bomLineId: 'bom-line-id-2',
+            catalogNumber: 'catalog-number-2',
+            componentId: 'component-id-2',
+            currency: 'USD',
+            description: 'description-2',
+            manufacturer: 'manufacturer-name-2',
+            quantity: 10,
+            size: 'size-2',
+            supplierId: 'supplier-id-1',
+            supplierName: 'supplier-name-1',
+            totalPrice: 100,
+            unitPrice: 10,
+            uom: 1,
+          }
         ],
       });
     });
