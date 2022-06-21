@@ -856,7 +856,8 @@
       "previousDrawing": "Previous Drawing",
       "nextDrawing": "Next Drawing",
       "previouslySelectedDrawing": "Previously Viewed Drawing",
-      "nextSelectedDrawing": "Subsequently Viewed Drawing"
+      "nextSelectedDrawing": "Subsequently Viewed Drawing",
+      "setActiveStyle": "Set Active Style"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",

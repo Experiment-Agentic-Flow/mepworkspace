@@ -39,6 +39,7 @@
   <div class="control-section" *ngIf="(enableStylesFeature$ | async)">
     <div class="inner-container right-separator styles-container">
       <mep-style-selector
+          #styleSelector
           [selectedStyle]="this.stateService.activeStyleId$ | async"
           (styleSelectionChanged)="this.stateService.setActiveStyle($event)"></mep-style-selector>
     </div>

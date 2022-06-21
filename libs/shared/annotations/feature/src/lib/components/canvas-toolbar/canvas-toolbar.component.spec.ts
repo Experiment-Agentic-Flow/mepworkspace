@@ -19,6 +19,7 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { LayerSelectorComponent } from '@hcworkspace/shared/layers/feature';
+import { StyleSelectorComponent } from '@hcworkspace/shared/styles/feature';
 
 describe('CanvasToolbarComponent', () => {
   let component: CanvasToolbarComponent;
@@ -224,6 +225,15 @@ describe('CanvasToolbarComponent', () => {
     fixture.detectChanges();
 
     expect(component.isScaleSelectorDisabled).toBe(true);
+  });
+
+  it('openStyleSelector should open StyleSelector', () => {
+    const styleSelectorComponent = jasmine.createSpyObj('StyleSelectorComponent', ['openStyleSelector']);
+    component.styleSelector = styleSelectorComponent;
+    component.openStyleSelector();
+    fixture.detectChanges();
+
+    expect(styleSelectorComponent.openStyleSelector).toHaveBeenCalledTimes(1);
   });
 
   describe('featureLayers$', () => {

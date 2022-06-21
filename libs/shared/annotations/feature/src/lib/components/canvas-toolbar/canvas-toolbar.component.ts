@@ -13,6 +13,7 @@ import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { CanvasCommand, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framework/model';
+import { StyleSelectorComponent } from '@hcworkspace/shared/styles/feature';
 
 @Component({
   selector: 'mep-canvas-toolbar',
@@ -21,6 +22,7 @@ import { CanvasCommand, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framewo
 })
 export class CanvasToolbarComponent implements OnInit {
   @ViewChild('scaleSelector', { static: false }) scaleSelector;
+  @ViewChild('styleSelector') styleSelector: StyleSelectorComponent;
   _selectedScaleId: string = '';
   TOOL_CATEGORY = TOOL_CATEGORY;
   activeCommand: CanvasCommand = null;
@@ -88,6 +90,10 @@ export class CanvasToolbarComponent implements OnInit {
     if(!this.isScaleSelectorDisabled) {
       this.scaleSelector.open();
     }
+  }
+
+  openStyleSelector() {
+    this.styleSelector.openStyleSelector();
   }
 
   setActiveLayerAndStyle(layer: LayerNode) {
