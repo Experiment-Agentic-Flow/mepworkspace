@@ -11,7 +11,7 @@ import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { IdentifierSource } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { ConfirmationDialog, CustomDialogComponent, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { BomService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
@@ -979,7 +979,48 @@ describe('BomGridComponent', () => {
       });
     });
 
-    it('should navigate to orders page when create orders got success', () => {
+    it('should show busy spinner while creating orders', () => {
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: [
+          {
+            id: 'bom-line-id-1',
+            catalogNumber: 'catalog-number-1',
+            componentId: 'component-id-1',
+            description: 'description-1',
+            manufacturerName: 'manufacturer-name-1',
+            requiredQuantity: 10,
+            size: 'size-1',
+            supplierId: 'supplier-id-1',
+            supplierName: 'supplier-name-1',
+            sourcePrice: 100,
+            unitPrice: 10,
+            priceQuantity: 1,
+          },
+          {
+            id: 'bom-line-id-2',
+            catalogNumber: 'catalog-number-2',
+            componentId: 'component-id-2',
+            description: 'description-2',
+            manufacturerName: 'manufacturer-name-2',
+            requiredQuantity: 20,
+            size: 'size-2',
+            sourcePrice: 400,
+            unitPrice: 20,
+            priceQuantity: 1,
+          },
+        ],
+      } as any);
+
+      orderButtonToolbarItem.itemClicked({});
+      fixture.detectChanges();
+
+      const spinnerDirective = fixture.debugElement
+        .query(By.directive(SpinnerDirective))
+        .injector.get(SpinnerDirective);
+      expect(spinnerDirective.mepSpinner).toBeTruthy();
+    });
+
+    it('should emit an event when create orders got success', () => {
       spyOn(fixture.componentInstance.createOrdersSuccess, 'emit');
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
         selectedRowsData: [
@@ -1006,12 +1047,38 @@ describe('BomGridComponent', () => {
       expect(fixture.componentInstance.createOrdersSuccess.emit).toHaveBeenCalled();
     });
 
-    it('should show red tosat when create orders got failure', () => {
+    it('should stop busy spinner when create orders got success', () => {
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: [
+          {
+            id: 'bom-line-id-1',
+            catalogNumber: 'catalog-number-1',
+            componentId: 'component-id-1',
+            description: 'description-1',
+            manufacturerName: 'manufacturer-name-1',
+            requiredQuantity: 10,
+            size: 'size-1',
+            supplierId: 'supplier-id-1',
+            supplierName: 'supplier-name-1',
+            sourcePrice: 100,
+            unitPrice: 10,
+            priceQuantity: 1,
+          },
+        ],
+      } as any);
+      orderButtonToolbarItem.itemClicked({});
+
+      isCreateOrdersSuccessSubject.next({});
+      fixture.detectChanges();
+
+      const spinnerDirective = fixture.debugElement
+        .query(By.directive(SpinnerDirective))
+        .injector.get(SpinnerDirective);
+      expect(spinnerDirective.mepSpinner).toBeFalsy();
+    });
+
+    it('should emit an event when create orders got failure', () => {
       spyOn(fixture.componentInstance.createOrdersFailure, 'emit');
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translateObject')
-        .withArgs('procurementProjects.projectDetails.bomGrid.createOrdersFailure')
-        .and.returnValue(<any>'createOrdersFailure');
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
         selectedRowsData: [
           {
@@ -1035,6 +1102,36 @@ describe('BomGridComponent', () => {
       isCreateOrdersFailureSubject.next({});
 
       expect(fixture.componentInstance.createOrdersFailure.emit).toHaveBeenCalled();
+    });
+
+    it('should stop busy spinner when create orders got failure', () => {
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: [
+          {
+            id: 'bom-line-id-1',
+            catalogNumber: 'catalog-number-1',
+            componentId: 'component-id-1',
+            description: 'description-1',
+            manufacturerName: 'manufacturer-name-1',
+            requiredQuantity: 10,
+            size: 'size-1',
+            supplierId: 'supplier-id-1',
+            supplierName: 'supplier-name-1',
+            sourcePrice: 100,
+            unitPrice: 10,
+            priceQuantity: 1,
+          },
+        ],
+      } as any);
+      orderButtonToolbarItem.itemClicked({});
+
+      isCreateOrdersFailureSubject.next({});
+      fixture.detectChanges();
+
+      const spinnerDirective = fixture.debugElement
+        .query(By.directive(SpinnerDirective))
+        .injector.get(SpinnerDirective);
+      expect(spinnerDirective.mepSpinner).toBeFalsy();
     });
   });
 
