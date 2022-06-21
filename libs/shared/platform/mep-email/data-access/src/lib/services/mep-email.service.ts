@@ -12,7 +12,7 @@ export class SharedMepEmailService {
   mantaEmailServiceURI = '';
 
   constructor(private httpClient: HttpClient, mepEmailConfig: MepEmailConfig) {
-    this.mantaEmailServiceURI = mepEmailConfig.mantaEmailServiceURI;
+    this.mantaEmailServiceURI = this.mepEmailConfig.mantaEmailServiceURI;
   }
 
   sendEmail(emailModel: MepEmailModel): Observable<any> {
