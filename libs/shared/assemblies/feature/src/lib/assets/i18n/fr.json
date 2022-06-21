@@ -36,13 +36,13 @@
       "addAssembliesFolder": "Ajouter un dossier"
     },
     "manageFolder": {
-      "createNewFolder": "Create New Folder",
-      "folderNameLabel": "Folder Name",
-      "folderNameRequired": "Folder name is required",
-      "create": "Create",
-      "cancel": "Cancel",
-      "addTopLevelFolder":"Add top level folder",
-      "folderNamePlaceholder": "Enter name",
-      "createNewFolderSuccess": "New folder was successfully created"
+      "createNewFolder": "Créer un nouveau dossier",
+      "folderNameLabel": "Nom du dossier",
+      "folderNameRequired": "Nom de dossier requis",
+      "create": "Créer",
+      "cancel": "Annuler",
+      "addTopLevelFolder":"Ajouter un dossier racine",
+      "folderNamePlaceholder": "Entrer un nom",
+      "createNewFolderSuccess": "Le nouveau dossier a été créé avec succès."
     }
 }
