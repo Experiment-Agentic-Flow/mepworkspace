@@ -27,6 +27,23 @@ export class ConfirmationDialog {
     return result;
   }
 
+  customOkConfirmation (title?: string, message?: string, primaryButtonTest?: string, secondaryButtonTest?: string, isClosedDisabled?: boolean) {
+    const dialogHeight = 'auto';
+    const dialogWidth = '307px';
+    const dialogMinHeight = '120px';
+
+    return this.customDialog(
+      title,
+      message,
+      primaryButtonTest,
+      secondaryButtonTest,
+      isClosedDisabled,
+      dialogHeight,
+      dialogMinHeight,
+      dialogWidth
+    )
+  }
+
   deleteConfirmation(message?: string) {
     const currentLanguage = this.translocoService.getActiveLang().substring(0, 2);
     const dialogHeight = 'auto';
