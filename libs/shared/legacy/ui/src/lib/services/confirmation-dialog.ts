@@ -27,7 +27,13 @@ export class ConfirmationDialog {
     return result;
   }
 
-  customOkConfirmation (title?: string, message?: string, primaryButtonTest?: string, secondaryButtonTest?: string, isClosedDisabled?: boolean) {
+  customOkConfirmation(
+    title?: string,
+    message?: string,
+    primaryButtonText?: string,
+    secondaryButtonText?: string,
+    isClosedDisabled?: boolean
+  ) {
     const dialogHeight = 'auto';
     const dialogWidth = '307px';
     const dialogMinHeight = '120px';
@@ -35,13 +41,13 @@ export class ConfirmationDialog {
     return this.customDialog(
       title,
       message,
-      primaryButtonTest,
-      secondaryButtonTest,
+      primaryButtonText,
+      secondaryButtonText,
       isClosedDisabled,
       dialogHeight,
       dialogMinHeight,
       dialogWidth
-    )
+    );
   }
 
   deleteConfirmation(message?: string) {

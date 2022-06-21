@@ -57,7 +57,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject();
   isBusy = false;
   isGridLoadPanelDisabled = true;
-  private orderDialogContent: "noSupplierSet" | "someSupplierNotSet" = "someSupplierNotSet";
+  private orderDialogContent: 'noSupplierSet' | 'someSupplierNotSet' = 'someSupplierNotSet';
 
   constructor(
     private gridConfig: BomItemGridConfig,
@@ -201,7 +201,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         templateCssClass: 'theme-button-outline',
         text: this.translocoService.translate(`${this.bomGridTranslationKey}.orderButton.text`),
         itemClicked: () => {
-          this.checkSuppliersName()
+          this.checkSuppliersName();
         },
         tooltipText$: this.selectedRows$
           .asObservable()
@@ -329,22 +329,39 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   }
 
   private checkSuppliersName() {
-    const missingSupplierName = this.selectedRows$.value.map((row: any) => row.supplierName).some(value => !!!value)
+    const missingSupplierName = this.selectedRows$.value
+      .map((row) => row.supplierName?.trim())
+      .some((supplierName) => !supplierName);
 
-    if(!missingSupplierName) {
+    if (!missingSupplierName) {
       this.createOrders();
       return;
     }
 
+    const orderDialogTitle = this.translocoService.translate(
+      `${this.bomGridTranslationKey}.orderDialog.title.${this.orderDialogContent}`
+    );
+    const orderDialogMessage = this.translocoService.translate(
+      `${this.bomGridTranslationKey}.orderDialog.message.${this.orderDialogContent}`
+    );
+    const orderDialogContinueButtonText = this.translocoService.translate(
+      `${this.bomGridTranslationKey}.orderDialog.continue`
+    );
+    const orderDialogCancelButtonText = this.translocoService.translate(
+      `${this.bomGridTranslationKey}.orderDialog.cancel`
+    );
+
     const result = this.confrimationDialog.customOkConfirmation(
-      this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.title.${this.orderDialogContent}`),
-      this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.message.${this.orderDialogContent}`),
-      this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.continue`),
-      this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.cancel`)
-    )
+      orderDialogTitle,
+      orderDialogMessage,
+      orderDialogContinueButtonText,
+      orderDialogCancelButtonText
+    );
 
     result.afterClosed$.subscribe((result: boolean) => {
-      if(result) this.createOrders();
+      if (result) {
+        this.createOrders();
+      }
     });
   }
 
