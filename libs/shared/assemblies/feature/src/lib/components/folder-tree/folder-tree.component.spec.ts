@@ -67,7 +67,7 @@ describe('FolderTreeComponent', () => {
     it('should emit the row selection event when call onSelectionChanged', () => {
       const fixture = TestBed.createComponent(FolderTreeComponent);
       component = fixture.componentInstance;
-      const spyOnSelectedFolderChanged = spyOn(component.selectedFolder, 'emit');
+      const spyOnSelectedFolderChanged = spyOn(component.selectedFolderChanged, 'emit');
 
       const assembliesFolders: AssemblyFolder = <any>{ folderName: 'Folder 1' };
 
