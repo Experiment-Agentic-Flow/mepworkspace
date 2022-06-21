@@ -4,7 +4,7 @@
 <div id="step-1" *ngIf="step===1">
     <p>Details <span class="step-text"><em>Step 1 of 4</em></span></p>
     <div class="form-container">
-        <form [formGroup]="stepForm" class="setup-form" (ngSubmit)="proceedToNextStep(2)">
+        <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(2)">
             <div class="form-border">
 
 
@@ -27,25 +27,25 @@
                     <label for="triggerSelection">How frequently do you want to receive notifications?</label>
                     <div>
                         <input id="daily" type="radio" value="Daily" name="triggerSelection"
-                            formControlName="triggerSelection">
+                            formControlName="triggerSelection" (click)="onTriggerFreqChange('Daily')">
                         <label for="daily">Daily</label>
                     </div>
 
                     <div>
                         <input id="weekly" type="radio" value="Weekly" name="triggerSelection"
-                            formControlName="triggerSelection">
+                            formControlName="triggerSelection" (click)="onTriggerFreqChange('Weekly')">
                         <label for="weekly">Weekly</label>
                     </div>
 
                     <div>
                         <input id="monthly" type="radio" value="Monthly" name="triggerSelection"
-                            formControlName="triggerSelection">
+                            formControlName="triggerSelection" (click)="onTriggerFreqChange('Monthly')">
                         <label for="monthly">Monthly</label>
                     </div>
 
                     <div>
                         <input id="specific-count" type="radio" value="Count" name="triggerSelection"
-                            formControlName="triggerSelection">
+                            formControlName="triggerSelection" (click)="onTriggerFreqChange('Count')">
                         <label for="specific-count">Only when a specific count is reached</label>
                     </div>
                     <div class="form-group">
@@ -90,14 +90,14 @@
     <p>Details <span class="step-text"><em>Step 2 of 4</em></span></p>
     <div class="form-container">
 
-        <form class="setup-form" (ngSubmit)="proceedToNextStep(3)">
+        <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(3)">
             <div class="form-border">
 
 
                 <div *ngFor="let ad of adList">
                     <div class="form-group">
                         <div style="display: flex;">
-                            <input class="form-control" type="checkbox">
+                            <input class="form-control" type="checkbox" formControlName="selectedAds">
                             <p class="description-text">{{ad.description}}</p>
                         </div>
                         <img src={{ad.adUrl}} alt="Ad-Image">
@@ -112,7 +112,7 @@
 <div id="step-3" *ngIf="step===3">
     <p>Details <span class="step-text"><em>Step 3 of 4</em></span></p>
     <div class="form-container">
-        <form [formGroup]="stepForm" class="setup-form" (ngSubmit)="proceedToNextStep(4)">
+        <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(4)">
             <div class="form-border">
                 <div class="form-group">
                     <label for="trigger-name">What is the name of this alert?</label>
@@ -136,7 +136,7 @@
 <div id="step-4" *ngIf="step===4">
     <p>Details <span class="step-text"><em>Step 4 of 4</em></span></p>
     <div class="form-container">
-        <form [formGroup]="stepForm" class="setup-form" (ngSubmit)="submit()">
+        <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="submit()">
             <div class="form-border">
                 <div class="form-group">
                     <label for="monitorSelection">What do you want to monitor?</label>
