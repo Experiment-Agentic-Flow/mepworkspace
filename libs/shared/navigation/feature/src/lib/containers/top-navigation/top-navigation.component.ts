@@ -2,7 +2,7 @@ import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
-import { combineLatest, Subject } from 'rxjs';
+import { combineLatest, Observable, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-services/state.service';
 
@@ -24,6 +24,8 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
     isGainsightHidden: false,
     isUserSettingsHidden: false,
   };
+  activeMenu$: Observable<boolean>;
+  headerText$: Observable<string>;
 
   constructor(
     @Inject(NAVIGATION_STATE_SERVICE) private stateService: StateService,
@@ -52,6 +54,9 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
     this.navigationFacade.homeRoute$.pipe(takeUntil(this.unsubscribe$)).subscribe((homeRoute) => {
       this.userHome = homeRoute;
     });
+
+    this.headerText$ = this.stateService.headerText$;
+    this.activeMenu$ = this.stateService.activeMenu$;
   }
 
   toggleSidebar() {
