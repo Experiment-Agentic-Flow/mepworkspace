@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { NotifyDetachedWindowService } from '@hcworkspace/shared/annotations/feature';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { of } from 'rxjs';
 
 import { SharedAnnotationsDataAccessStateService } from './shared-annotations-data-access-state.service';
