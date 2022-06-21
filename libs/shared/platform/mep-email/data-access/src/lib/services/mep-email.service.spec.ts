@@ -58,7 +58,7 @@ describe('SharedMepEmailService', () => {
       const testRequest = httpTestingController.expectOne(applicationSettingsURI);
 
       const message = 'Server Error';
-      const code: number = 500;
+      const code = 500;
       testRequest.flush(null, { status: code, statusText: `${message}` });
 
       expect(errors.length).toEqual(1);
