@@ -136,7 +136,7 @@
 <div id="step-4" *ngIf="step===4">
     <p>Details <span class="step-text"><em>Step 4 of 4</em></span></p>
     <div class="form-container">
-        <form [formGroup]="stepForm" class="setup-form" (ngSubmit)="proceedToNextStep(4)">
+        <form [formGroup]="stepForm" class="setup-form" (ngSubmit)="submit()">
             <div class="form-border">
                 <div class="form-group">
                     <label for="monitorSelection">What do you want to monitor?</label>
