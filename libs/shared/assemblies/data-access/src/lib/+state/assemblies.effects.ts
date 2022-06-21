@@ -76,7 +76,6 @@ export class AssembliesEffects {
         ofType(AssembliesActions.deleteFolder),
         switchMap((action) => {
           const deletedFolderId = action.folderId;
-
           return this.assembliesService.deleteAssembliesFolder(deletedFolderId).pipe(
             map(() => {
               this.toastService.success(this.translocoService.translate('assemblies.assembliesFoldersTree.successDelete'));
