@@ -34,7 +34,8 @@ export class AlertSetupComponent implements OnInit {
       alertName: new FormControl(this.alert.name),
       notificationEndDate: new FormControl(this.alert.notificationEndDate)
     });
-    this.adList = [{adId: '123', adUrl:'', description: 'item1'}, {adId: '456', adUrl:'', description: 'item2'}];
+    this.adList = [{adId: '123', adUrl:'',
+    description: 'item1'} ];
     this.userEmail = this.stateService.currentUser.email;
     this.onChanges();
   }
