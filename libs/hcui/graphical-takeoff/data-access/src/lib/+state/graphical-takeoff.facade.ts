@@ -36,4 +36,8 @@ export class GraphicalTakeoffFacade {
   deleteTakeoff(estimateLineItemId: string, itemDescription: string) {
       this.store.dispatch(GraphicalTakeoffActions.deleteTakeoff({ estimateLineItemId: estimateLineItemId, itemDescription: itemDescription }));
   }
+
+  deleteLineItemsAndAnnotations(itemIds: string[], fittingId: string) {
+    this.store.dispatch(GraphicalTakeoffActions.deleteLineItemsAndAnnotations({ itemIds: itemIds, fittingId: fittingId }));
+  }
 }
