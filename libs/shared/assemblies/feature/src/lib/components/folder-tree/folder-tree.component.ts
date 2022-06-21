@@ -1,17 +1,15 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { createToolbarItem, defaultAddToolbarItem, defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject } from 'rxjs';
-import { map } from 'rxjs/operators';
 import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
 
 export const ROOT_FOLDER = 'root';
 @Component({
@@ -151,21 +149,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
   }
 
   deleteSelectedFolderAction(assemblyFolderToDetele: AssemblyFolder) {
-    this.isSpinnerVisible = true;
-    this.service.deleteAssembliesFolder(assemblyFolderToDetele.id).subscribe(
-      () => {
-        // TODO: delete folder from tree
-
-        // const selectedRowKey = this.mepGrid.dxGrid.instance.getSelectedRowKeys()[0];
-        // this.deleteRowFromGridDataSource(selectedRowKey);
-        this.toastService.success(this.translocoService.translate('assemblies.assembliesFoldersTree.successDelete'));
-        this.isSpinnerVisible = false;
-      },
-      () => {
-        this.toastService.error(this.translocoService.translate('assemblies.assembliesFoldersTree.failureDelete'));
-        this.isSpinnerVisible = false;
-      }
-    );
+    this.assembliesFacade.deleteFolder(assemblyFolderToDetele.id);
   }
 
   onClosePopup() {
