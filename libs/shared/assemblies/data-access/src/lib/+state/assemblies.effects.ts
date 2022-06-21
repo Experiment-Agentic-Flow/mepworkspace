@@ -1,12 +1,11 @@
 import { Injectable } from '@angular/core';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { createEffect, Actions, ofType } from '@ngrx/effects';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { of } from 'rxjs';
 import { catchError, exhaustMap, map, switchMap } from 'rxjs/operators';
 import { AssembliesService } from '../services/assemblies.service';
 import { AssetManagerService } from '../services/assetmanager.service';
-import { of } from 'rxjs';
-
 import * as AssembliesActions from './assemblies.actions';
 
 @Injectable()
@@ -70,6 +69,28 @@ export class AssembliesEffects {
         })
       )
   );
+
+  deleteFolder$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AssembliesActions.deleteFolder),
+        switchMap((action) => {
+          const deletedFolderId = action.folderId;
+
+          return this.assembliesService.deleteAssembliesFolder(deletedFolderId).pipe(
+            map(() => {
+              this.toastService.success(this.translocoService.translate('assemblies.assembliesFoldersTree.successDelete'));
+              return AssembliesActions.deleteFolderSuccess({ folderId: deletedFolderId });
+            }),
+            catchError((error) => {
+              this.toastService.error(this.translocoService.translate('assemblies.assembliesFoldersTree.failureDelete'));
+              return of(AssembliesActions.deleteFolderFailure({ error }));
+            })
+          )
+        }
+        )
+      )
+  )
 
   constructor(
     private readonly actions$: Actions,
