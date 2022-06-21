@@ -177,15 +177,15 @@ describe('OrdersFacade', () => {
     });
   });
 
-  describe('loadOrder', () => {
-    it('should dispatch an action to load order', () => {
+  describe('orderSelected', () => {
+    it('should dispatch an action to selected order', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
 
       const subject = TestBed.inject(OrdersFacade);
-      subject.loadOrder('1');
+      subject.orderSelected('1');
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.loadOrder({ id: '1' }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.orderSelected({ id: '1' }));
     });
   });
 });

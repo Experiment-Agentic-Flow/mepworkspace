@@ -1,6 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
-import { defaultSecondaryButtonToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import {
+  defaultCustomHtmlToolbarItem,
+  defaultSecondaryButtonToolbarItem,
+  MEPToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -18,6 +22,8 @@ export class OrdersComponent implements OnInit {
   ordersToolbarItems: MEPToolbarItem[];
   isBusy = true;
 
+  @ViewChild('orderSelection', { static: true }) orderSelectionComponent: any;
+
   constructor(
     private translocoService: TranslocoService,
     private projectsFacade: SxuiProjectsFacade,
@@ -29,6 +35,10 @@ export class OrdersComponent implements OnInit {
       map(([project, bom]) => this.setupBreadcrumb(project, bom)),
       takeUntil(this.unsubscribe$)
     );
+
+    this.ordersFacade.isLoadOrder$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.isBusy = true;
+    });
 
     this.ordersFacade.order$
       .pipe(
@@ -77,6 +87,12 @@ export class OrdersComponent implements OnInit {
       {
         ...defaultSecondaryButtonToolbarItem,
         text: this.translocoService.translateObject('procurementProjects.projectDetails.orders.save'),
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        htmlTemplateRef: this.orderSelectionComponent,
+        id: 'order-selection',
+        location: 'center',
       },
     ] as MEPToolbarItem[];
   }
