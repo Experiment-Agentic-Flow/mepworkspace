@@ -1,3 +1,4 @@
+import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { assembliesQuery } from './assemblies.selectors';
 
 describe('Assemblies Selectors', () => {
@@ -43,7 +44,7 @@ describe('Assemblies Selectors', () => {
         const expectedFolders = [
           { id: '123', path: 'Folder1' },
           { id: '1234', path: 'Folder2' }
-          ];
+          ] as AssemblyFolder[];
           storeState.assemblies.folders = expectedFolders;
           const result = assembliesQuery.getAllFolders(storeState);
 

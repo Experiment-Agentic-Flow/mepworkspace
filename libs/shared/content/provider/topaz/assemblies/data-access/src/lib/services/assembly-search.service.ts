@@ -3,10 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpUrlEncodingCodec } from '@angular/common/http';
 import { AssembliesDataAccessConfig } from '../config/assemblies-data-access.config';
-import { AssemblyDetail } from '../models/assembly-detail.model';
-import { SearchResponse } from '../models/search-response.model';
-import { LengthCountAssemblyDetail } from '../models/length-count-assembly-detail.model';
-
+import { AssemblyDetail, SearchResponse, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 @Injectable({
   providedIn: 'root',
 })
