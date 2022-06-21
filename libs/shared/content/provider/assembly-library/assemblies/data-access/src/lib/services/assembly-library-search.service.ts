@@ -58,7 +58,6 @@ export class AssemblyLibrarySearchService {
   }
 
   getAssemblyDetails(assemblyId): Observable<any> {
-
    return this.getAssembly(assemblyId).pipe(
     switchMap((assembly) => {
       const componentList = assembly.components.map(component => component.componentId)
@@ -67,7 +66,6 @@ export class AssemblyLibrarySearchService {
         const assemblyComponents =  assembly.components.map(component => this.mapItemDetailsToAssemblyComponent(items.find(x => x.componentId === component.componentId), component));
 
         assembly.components = assemblyComponents;
-        console.log(assembly);
         return assembly;
       })
      );
