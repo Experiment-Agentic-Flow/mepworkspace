@@ -94,6 +94,9 @@
           "enabled": "Artikel aus der Bestellung entfernen",
           "disabled": "Wählen Sie einen Artikel aus, um ihn aus der Bestellung zu entfernen"
         }
+      },
+      "orderSelection": {
+        "orderNavigationLabel": "{{selectedOrderIndex}} von {{ordersCount}} Bestellungen"
       }
     }
   },

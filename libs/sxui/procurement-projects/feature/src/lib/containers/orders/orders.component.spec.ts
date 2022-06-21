@@ -8,7 +8,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { OrdersComponent } from './orders.component';
 import {
   defaultSecondaryButtonToolbarItem,
@@ -18,6 +18,7 @@ import {
 import { OrderItemsComponent } from '../../components/order-items/order-items.component';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
+import { OrderSelectionComponent } from '../../components/order-selection/order-selection.component';
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
@@ -32,6 +33,7 @@ describe('OrdersComponent', () => {
 
       const ordersFacadeStub = MockService(OrdersFacade, {
         order$: EMPTY,
+        isLoadOrder$: EMPTY,
       });
 
       TestBed.configureTestingModule({
@@ -43,6 +45,7 @@ describe('OrdersComponent', () => {
           MockComponent(NavigationBreadcrumbsComponent),
           MockComponent(MepToolbarComponent),
           MockComponent(SpinnerDirective),
+          MockComponent(OrderSelectionComponent),
         ],
         providers: [
           { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
@@ -183,7 +186,10 @@ describe('OrdersComponent', () => {
       });
       fixture = TestBed.createComponent(OrdersComponent);
       fixture.detectChanges();
-      ordersToolbarItems = fixture.componentInstance.ordersToolbarItems;
+      const mepToolbarComponent = fixture.debugElement
+        .query(By.directive(MepToolbarComponent))
+        .injector.get(MepToolbarComponent);
+      ordersToolbarItems = mepToolbarComponent.toolbarItems;
     });
 
     describe('Return to BOM', () => {
@@ -215,10 +221,61 @@ describe('OrdersComponent', () => {
         expect(saveButton.text).toEqual('save');
       });
     });
+
+    describe('Order Selection', () => {
+      let orderSelectionToolbarItem: MEPToolbarItem;
+
+      beforeEach(() => {
+        orderSelectionToolbarItem = ordersToolbarItems[2];
+      });
+
+      it('should assign id for order selection', () => {
+        expect(orderSelectionToolbarItem.id).toEqual('order-selection');
+      });
+
+      it('should place order selection center of the toolbar', () => {
+        expect(orderSelectionToolbarItem.location).toEqual('center');
+      });
+
+      it('should assign order selection component as html template ref', () => {
+        expect(orderSelectionToolbarItem.htmlTemplateRef).toEqual(fixture.componentInstance.orderSelectionComponent);
+      });
+    });
   });
 
   describe('Busy Spinner', () => {
+    it('should show busy spinner after navigating to orders page', () => {
+      const busySpinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(busySpinner.mepSpinner).toBeTruthy();
+    });
+
     it('should show busy spinner while loading order', () => {
+      const isLoadOrderSubject = new Subject<any>();
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = of({
+        accountNo: 'account-no-1',
+        billingAddress: 'billing-address-1',
+        bomName: 'bom-name-1',
+        contactEmails: ['contact-email-1'],
+        id: 'id-1',
+        internalNotes: 'internal-notes-1',
+        isEmailToSupplier: false,
+        projectName: 'project-name-1',
+        purchaseOrderNo: 'purchase-order-no-1',
+        requiredByDate: new Date(),
+        shippingAddress: 'shipping-address-1',
+        status: OrderStatusEnum.Draft,
+        supplierName: 'supplier-name-1',
+        totalOrderCost: 1000,
+        totalOrderQuantity: 10,
+      });
+      ordersFacade.isLoadOrder$ = isLoadOrderSubject.asObservable();
+      fixture = TestBed.createComponent(OrdersComponent);
+      fixture.detectChanges();
+
+      isLoadOrderSubject.next({});
+      fixture.detectChanges();
+
       const busySpinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
       expect(busySpinner.mepSpinner).toBeTruthy();
     });
