@@ -8,6 +8,7 @@ import { MockModalService } from 'apps/analytics-portal/src/testing/mocks/mock-m
 import { ModalService } from 'apps/analytics-portal/src/app/services/modal.service';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { EventEmitter } from '@angular/core';
+import { using } from 'jasmine-test-cases';
 
 describe('DataSharingService', () => {
   let service: DataSharingService;
@@ -53,11 +54,15 @@ describe('DataSharingService', () => {
     expect(service.modalService.show).toHaveBeenCalledTimes(1);
   });
 
-  it('hide modal on consent emit', () => {
+  using.cases(
+    true,
+    false
+  )
+  .it('hide modal on consent emit', (consentValue) => {
     spyOn(service.modalService, 'hide');
 
     service.setUpDataSharingModal();
-    service.modalRef.content.consent.emit(true);
+    service.modalRef.content.consent.emit(consentValue);
 
     expect(service.modalService.hide).toHaveBeenCalledTimes(1);
   });
