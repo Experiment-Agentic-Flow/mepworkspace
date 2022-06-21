@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { SubJob } from '@hcworkspace/shared/estimates/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
@@ -19,6 +21,8 @@ export class NavigationStateService implements StateService {
   showMyTrimbleAccountMenuLink$: Observable<boolean>;
   myTrimbleAccountURI$: Observable<string>;
   menuOptions$: Observable<MenuOptions>;
+  activeMenu$: Observable<boolean>;
+  headerText$: Observable<string>;
 
   //using v2 licensing + application settings for hcui, should provided v3 for sxui or other new apps
   constructor(
@@ -27,7 +31,8 @@ export class NavigationStateService implements StateService {
     private licenseFacade: LicenseFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private menuConfigFactory: MenuConfigFactory,
-    private navigationFacade: NavigationFacade
+    private navigationFacade: NavigationFacade,
+    private estimateFacade: EstimatesFacade
   ) {
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.canSignOut$ = this.mepAuthenticationFacade.hasIdToken$;
@@ -47,6 +52,23 @@ export class NavigationStateService implements StateService {
         return this.menuConfigFactory.getMenuOptions(menuType);
       })
     );
+
+    this.headerText$ = combineLatest([this.navigationFacade.title$, this.estimateFacade.selectedSubJob$]).pipe(
+      map(([title, selectedSubJob]) => {
+        const subJob = selectedSubJob?.name;
+        return subJob
+          ? this.stringTruncate(title).concat(' - ', this.stringTruncate(subJob))
+          : this.stringTruncate(title);
+      })
+    );
+
+    this.activeMenu$ = this.navigationFacade.activeMenu$.pipe(
+      map((activeMenu) => {
+        if (activeMenu) {
+          return ['menuDrawings', 'menuGraphicalTakeoff'].includes(activeMenu[0]);
+        }
+      })
+    );
   }
 
   logout() {
@@ -55,5 +77,9 @@ export class NavigationStateService implements StateService {
 
   getHeaderIcon() {
     return '../assets/images/LiveCountLogo.svg';
+  }
+
+  stringTruncate(string) {
+    return string?.length > 60 ? string.substr(0, 60) + '...' : string;
   }
 }

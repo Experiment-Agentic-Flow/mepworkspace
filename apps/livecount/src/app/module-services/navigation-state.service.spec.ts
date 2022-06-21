@@ -10,6 +10,7 @@ import { EMPTY, of } from 'rxjs';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
 import { NavigationStateService } from './navigation-state.service';
 import { menuType } from '../menu/menu-type';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 
 describe('NavigationStateService', () => {
   beforeEach(() => {
@@ -54,6 +55,15 @@ describe('NavigationStateService', () => {
             MockService(NavigationFacade, {
               menuType$: EMPTY,
               isMenuTypeLoaded$: EMPTY,
+              title$: of('Header-Text'),
+              activeMenu$: of(['menuDrawings']),
+            }),
+        },
+        {
+          provide: EstimatesFacade,
+          useFactory: () =>
+            MockService(EstimatesFacade, {
+              selectedSubJob$: EMPTY,
             }),
         },
       ],
@@ -147,5 +157,53 @@ describe('NavigationStateService', () => {
     const subject: NavigationStateService = TestBed.inject(NavigationStateService);
     const result = subject.getHeaderIcon();
     expect(result).toEqual('../assets/images/LiveCountLogo.svg');
+  });
+
+  it('should get the headerText when have jobname and sub job name', () => {
+    const estimateFacade = TestBed.inject(EstimatesFacade);
+    estimateFacade.selectedSubJob$ = of({ id: '1', name: 'test' });
+
+    const navigationFacade = TestBed.inject(NavigationFacade);
+    navigationFacade.title$ = of('Header-Text');
+    const subject: NavigationStateService = TestBed.inject(NavigationStateService);
+
+    const emits = [];
+    subject.headerText$.subscribe((headerText) => emits.push(headerText));
+    expect(emits[0]).toEqual('Header-Text - test');
+  });
+
+  it('should get the headerText only when there is jobname', () => {
+    const estimateFacade = TestBed.inject(EstimatesFacade);
+    estimateFacade.selectedSubJob$ = of(null);
+
+    const navigationFacade = TestBed.inject(NavigationFacade);
+    navigationFacade.title$ = of('Header-Text');
+    const subject: NavigationStateService = TestBed.inject(NavigationStateService);
+
+    const emits = [];
+    subject.headerText$.subscribe((headerText) => emits.push(headerText));
+    expect(emits[0]).toEqual('Header-Text');
+  });
+
+  it('should return activeMenu as true for drawings page', () => {
+    const navigationFacade = TestBed.inject(NavigationFacade);
+    navigationFacade.activeMenu$ = of(['menuDrawings']);
+    const subject: NavigationStateService = TestBed.inject(NavigationStateService);
+
+    const emits = [];
+    subject.activeMenu$.subscribe((activeMenu) => emits.push(activeMenu));
+
+    expect(emits[0]).toBeTruthy();
+  });
+
+  it('should return activeMenu as false for jobs page', () => {
+    const navigationFacade = TestBed.inject(NavigationFacade);
+    navigationFacade.activeMenu$ = of(['menuJobs']);
+    const subject: NavigationStateService = TestBed.inject(NavigationStateService);
+
+    const emits = [];
+    subject.activeMenu$.subscribe((activeMenu) => emits.push(activeMenu));
+
+    expect(emits[0]).toBeFalsy();
   });
 });
