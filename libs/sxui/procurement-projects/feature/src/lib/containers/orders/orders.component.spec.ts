@@ -307,4 +307,38 @@ describe('OrdersComponent', () => {
       expect(busySpinner.mepSpinner).toBeFalsy();
     });
   });
+
+  describe('Busy Spinner', () => {
+    it('should show busy spinner while loading order', () => {
+      const busySpinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(busySpinner.mepSpinner).toBeTruthy();
+    });
+
+    it('should stop busy spinner while order details have been received', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = of({
+        accountNo: 'account-no-1',
+        billingAddress: 'billing-address-1',
+        bomName: 'bom-name-1',
+        contactEmails: ['contact-email-1'],
+        id: 'id-1',
+        internalNotes: 'internal-notes-1',
+        isEmailToSupplier: false,
+        projectName: 'project-name-1',
+        purchaseOrderNo: 'purchase-order-no-1',
+        requiredByDate: new Date(),
+        shippingAddress: 'shipping-address-1',
+        status: OrderStatusEnum.Draft,
+        supplierName: 'supplier-name-1',
+        totalOrderCost: 1000,
+        totalOrderQuantity: 10,
+      });
+
+      fixture = TestBed.createComponent(OrdersComponent);
+      fixture.detectChanges();
+
+      const busySpinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(busySpinner.mepSpinner).toBeFalsy();
+    });
+  });
 });
