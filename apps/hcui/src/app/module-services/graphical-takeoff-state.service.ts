@@ -15,12 +15,15 @@ export class GraphicalTakeoffStateService extends StateService {
   alive = true;
   currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
   isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
+  isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
   currentLineItemQuantity$ = this.annotationsFacade.currentLineItemQuantity$;
   currentAnnotationQuantities$ = this.annotationsFacade.currentAnnotationQuantities$;
   selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
   featureLengthCountAssemblies$: Observable<boolean>;
-  isAssembliesTakeoffEnabled$: Observable<boolean>
+  featureDevAutomaticFittings$: Observable<boolean>;
+  featureAutomaticFittings$: Observable<boolean>;
+  isAssembliesTakeoffEnabled$: Observable<boolean>;
 
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
@@ -41,12 +44,14 @@ export class GraphicalTakeoffStateService extends StateService {
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.featureLengthCountAssemblies$ = this.licenseFacade.featureLengthCountAssemblies$;
-    this.isAssembliesTakeoffEnabled$ = 
+    this.featureDevAutomaticFittings$ = this.licenseFacade.featureDevAutomaticFittings$;
+    this.isAssembliesTakeoffEnabled$ =
     combineLatest([this.licenseFacade.featureCraftTableAssembly$, this.licenseFacade.isNALicenseFlag$, this.estimatesFacade.selectedEstimateIndustry$]).pipe(
       takeWhile(() => this.alive),
       map(([hasCraftTableAssemblyFeature, isNALicense,estimateIndustry]) => {
         return hasCraftTableAssemblyFeature && isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
       }));
+    this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
   }
 
   updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number) {

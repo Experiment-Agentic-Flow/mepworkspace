@@ -247,13 +247,12 @@ export class CanvasManager {
       }
 
       if (object.type === 'circle' && object.multiDrawingLink && object.multiDrawingLink.linkRevisionId !== 'PENDING') {
-        var character = object.ordinal === 1 ? '3' : '4';
-        var position = object.ordinal === 1 ? 'left' : 'right';
-        var linkText = Decoration.drawLink(character, {
+        const position = object.ordinal === 1 ? 'left' : 'right';
+        const link = Decoration.drawLink( {
           position: position,
           multiDrawingLink: object.multiDrawingLink,
         });
-        _this.decoration.attach(object, linkText, true);
+        _this.decoration.attach(object, link, true);
         object.updateDecorations(false);
         object.showDecorations(true);
       }
@@ -361,7 +360,6 @@ export class CanvasManager {
     //tools
     PolygonTool.bindTool(this.dataSerializer, this.utilities, this.workspaceUtil);
     CalibrateScaleTool.bindToolCalibrateScale(this.connection);
-    RectangleTool.bindToolRectangle(this.utilities, this.workspaceUtil);
     CircleTool.bindToolCircle(this.utilities, this.workspaceUtil);
     StickyNoteTool.bindToolStickyNote();
     SearchResultsTool.bindToolSearchResult(this.dataSerializer, this.utilities);
@@ -387,6 +385,7 @@ export class CanvasManager {
       new HighlighterTool(this.dataSerializer),
       new PatternSearchTool(this.utilities, this.toastService, this.translocoService),
       new ArrowLineTool(this.connection, this.dataSerializer),
+      new RectangleTool(this.utilities, this.workspaceUtil),
     ]);
 
     Utilities.resetCursorForActiveMode();
