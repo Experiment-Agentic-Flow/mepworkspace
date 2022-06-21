@@ -54,7 +54,8 @@
         "priceUpdateSuccessMessage": "Les prix ont été mis à jour",
         "priceUpdateFailedMessage": "Erreur lors de l'application des mises à jour de prix. Veuillez réessayer",
         "userDefinedPriceTooltip": "Prix du fournisseur défini par l'utilisateur"
-      }
+      },
+      "createOrdersFailure": "Une erreur s'est produite lors de la création de la ou des commandes, veuillez réessayer"
     },
     "orders": {
       "orderDetails": "Détails de la commande",
@@ -90,8 +91,8 @@
         "totalQuantity": "Quantité totale de la commande",
         "quantityTooltip": "La quantité doit être supérieure à 0 ou l'article doit être supprimé",
         "deleteIconTooltip": {
-          "enabled": "Remove item from order.",
-          "disabled": "Select an item to remove it from the order."
+          "enabled": "Supprimer l'article de la commande",
+          "disabled": "Sélectionnez un article pour le supprimer de la commande"
         }
       }
     }

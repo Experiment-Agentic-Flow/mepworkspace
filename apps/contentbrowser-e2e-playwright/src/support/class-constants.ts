@@ -7,4 +7,5 @@ export class ClassNames {
   static readonly dropDownActiveClass = new RegExp('dx-dropdowneditor-active');
   static readonly enabledClass = new RegExp('dx-state-enabled');
   static readonly disabledClass = new RegExp('dx-state-disabled');
+  static readonly emptyFilter = new RegExp('dx-texteditor-empty');
 }

@@ -19,7 +19,8 @@
       "itemDescription": "Description de l'élément",
       "size": "Taille",
       "base":"Base",
-      "qty": "Qté"
+      "qty": "Qté",
+      "assemblyQuantityMessage": "Cette valeur doit être un nombre supérieur à 0"
     },
     "assembliesContentSearch": {
       "library": "Bibliothèque"

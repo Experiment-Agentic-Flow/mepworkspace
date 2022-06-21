@@ -13,8 +13,10 @@ describe('ToolsProvider', () => {
   beforeEach(() => {
 
     stateService = <any>{
-      selectNextDrawing(){},
-      selectPreviousDrawing(){}
+      selectNextDrawing() { },
+      selectPreviousDrawing() { },
+      selectPreviouslySelectedDrawing() { },
+      selectNextSelectedDrawing() { },
     }
     spyOnAllFunctions(stateService);
 
@@ -177,6 +179,22 @@ describe('ToolsProvider', () => {
       const canvasCommand = toolsProvider.previousDrawing;
       canvasCommand.callback();
       expect(stateService.selectPreviousDrawing).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('previouslySelectedDrawing', () => {
+    it('should call selectPreviouslySelectedDrawing', () => {
+      const canvasCommand = toolsProvider.previouslySelectedDrawing;
+      canvasCommand.callback();
+      expect(stateService.selectPreviouslySelectedDrawing).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('nextSelectedDrawing', () => {
+    it('should call selectNextSelectedDrawing', () => {
+      const canvasCommand = toolsProvider.nextSelectedDrawing;
+      canvasCommand.callback();
+      expect(stateService.selectNextSelectedDrawing).toHaveBeenCalledTimes(1);
     });
   });
 });

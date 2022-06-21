@@ -53,11 +53,13 @@
         "libs/ecui/twineui/work-breakdown-structures/feature/src/index.ts"
       ],
       "@hcworkspace/hangers/data-access": ["libs/hangers/data-access/src/index.ts"],
-      "@hcworkspace/hcui-legacy-content-data": ["libs/hcui/legacy/content-data/src/index.ts"],
-      "@hcworkspace/hcui-legacy-luckinsmodule": ["libs/hcui/legacy/luckinsmodule/src/index.ts"],
-      "@hcworkspace/hcui-legacy-takeoff-data-access": ["libs/hcui/legacy/takeoff/data-access/src/index.ts"],
-      "@hcworkspace/hcui-legacy-takeoff-feature": ["libs/hcui/legacy/takeoff/feature/src/index.ts"],
-      "@hcworkspace/hcui-legacy-takeoff-model": ["libs/hcui/legacy/takeoff/model/src/index.ts"],
+      "@hcworkspace/hcui/legacy/content-data": ["libs/hcui/legacy/content-data/src/index.ts"],
+      "@hcworkspace/hcui/legacy/luckinsmodule": ["libs/hcui/legacy/luckinsmodule/src/index.ts"],
+      "@hcworkspace/hcui/legacy/picklist/data-access": ["libs/hcui/legacy/picklist/data-access/src/index.ts"],
+      "@hcworkspace/hcui/legacy/picklist/feature": ["libs/hcui/legacy/picklist/feature/src/index.ts"],
+      "@hcworkspace/hcui/legacy/takeoff/data-access": ["libs/hcui/legacy/takeoff/data-access/src/index.ts"],
+      "@hcworkspace/hcui/legacy/takeoff/feature": ["libs/hcui/legacy/takeoff/feature/src/index.ts"],
+      "@hcworkspace/hcui/legacy/takeoff/model": ["libs/hcui/legacy/takeoff/model/src/index.ts"],
       "@hcworkspace/hcui/attachments/feature": ["libs/hcui/attachments/feature/src/index.ts"],
       "@hcworkspace/hcui/automatic-fittings/data-access": ["libs/hcui/automatic-fittings/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"],
@@ -86,8 +88,6 @@
       "@hcworkspace/hcui/item-manager/model": ["libs/hcui/item-manager/model/src/index.ts"],
       "@hcworkspace/hcui/mcaa/data-access": ["libs/hcui/mcaa/data-access/src/index.ts"],
       "@hcworkspace/hcui/mcaa/feature": ["libs/hcui/mcaa/feature/src/index.ts"],
-      "@hcworkspace/hcui/picklist/data-access": ["libs/hcui/picklist/data-access/src/index.ts"],
-      "@hcworkspace/hcui/picklist/feature": ["libs/hcui/picklist/feature/src/index.ts"],
       "@hcworkspace/hcui/projects/data-access": ["libs/hcui/projects/data-access/src/index.ts"],
       "@hcworkspace/hcui/projects/feature": ["libs/hcui/projects/feature/src/index.ts"],
       "@hcworkspace/hcui/projects/model": ["libs/hcui/projects/model/src/index.ts"],
@@ -164,6 +164,10 @@
         "libs/shared/content/distributor/pricing/model/src/index.ts"
       ],
       "@hcworkspace/shared/content/distributor/shared/ui": ["libs/shared/content/distributor/shared/ui/src/index.ts"],
+      "@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access": [
+        "libs/shared/content/provider/assembly-library/assemblies/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/content/provider/model": ["libs/shared/content/provider/model/src/index.ts"],
       "@hcworkspace/shared/content/provider/topaz/assemblies/data-access": [
         "libs/shared/content/provider/topaz/assemblies/data-access/src/index.ts"
       ],
@@ -228,6 +232,7 @@
       "@hcworkspace/shared/user-interface/mep-slider-panel": [
         "libs/shared/user-interface/mep-slider-panel/src/index.ts"
       ],
+      "@hcworkspace/shared/user-interface/mep-snackbar": ["libs/shared/user-interface/mep-snackbar/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-toast": ["libs/shared/user-interface/mep-toast/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-toolbar": ["libs/shared/user-interface/mep-toolbar/src/index.ts"],
       "@hcworkspace/shared/user-settings/data-access": ["libs/shared/user-settings/data-access/src/index.ts"],
@@ -237,6 +242,8 @@
       "@hcworkspace/shared/views/feature": ["libs/shared/views/feature/src/index.ts"],
       "@hcworkspace/shared/views/model": ["libs/shared/views/model/src/index.ts"],
       "@hcworkspace/shared/views/ui": ["libs/shared/views/ui/src/index.ts"],
+      "@hcworkspace/sxui/orders/data-access": ["libs/sxui/orders/data-access/src/index.ts"],
+      "@hcworkspace/sxui/orders/model": ["libs/sxui/orders/model/src/index.ts"],
       "@hcworkspace/sxui/procurement-projects/data-access": ["libs/sxui/procurement-projects/data-access/src/index.ts"],
       "@hcworkspace/sxui/procurement-projects/feature": ["libs/sxui/procurement-projects/feature/src/index.ts"],
       "@hcworkspace/sxui/procurement-projects/model": ["libs/sxui/procurement-projects/model/src/index.ts"],

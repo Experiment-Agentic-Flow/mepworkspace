@@ -109,7 +109,7 @@ describe('AssembliesService', () => {
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
 
       const result: AssemblyItem[] = assembliesService.getAssemblyItems();
-      expect(result.length).toEqual(2);
+      expect(result.length).toEqual(30);
     });
   });
 
