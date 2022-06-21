@@ -9,7 +9,7 @@ import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { filter, map, takeUntil } from 'rxjs/operators';
 
 export const ROOT_FOLDER = 'root';
 @Component({
@@ -25,11 +25,10 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
   @Output() selectedFolderChanged = new EventEmitter<AssemblyFolder>();
 
   unsubscribe$ = new Subject();
-  assembliesFoldersDataSource;
+  assembliesFoldersDataSource: DataSource;
   toolbarItems = [];
   isCreateFolderPopUpVisible: boolean;
   selectedFolder = new BehaviorSubject<AssemblyFolder>(undefined);
-  newFolder: AssemblyFolder;
 
   isSpinnerVisible = false;
 
@@ -39,14 +38,17 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.assembliesFacade.loadFolders('');
-    this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
-      this.assembliesFoldersDataSource = new DataSource({
-        store: new ArrayStore({
-          key: 'id',
-          data: folders,
+    this.assembliesFacade.folders$.pipe(
+      filter((folders) => folders.length !== 0),
+      takeUntil(this.unsubscribe$))
+      .subscribe((folders) => {
+        this.assembliesFoldersDataSource = new DataSource({
+          store: new ArrayStore({
+            key: 'id',
+            data: folders,
+          })
         })
       })
-    })
   }
 
   isRowSelected(currentRowKey: string, tree: any) {

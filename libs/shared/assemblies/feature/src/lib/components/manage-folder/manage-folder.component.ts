@@ -15,7 +15,6 @@ export class ManageFolderComponent implements OnInit {
 
   manageFolderForm: FormGroup;
   isOnSubmit = false;
-  isAddTopLevelFolderChecked = false;
 
   constructor(
     private formBuilder: FormBuilder

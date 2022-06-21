@@ -1,9 +1,7 @@
-/* eslint-disable @typescript-eslint/consistent-type-assertions */
-/* eslint-disable @typescript-eslint/naming-convention */
 import { HttpErrorResponse } from '@angular/common/http';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -13,7 +11,6 @@ import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
 import { AssembliesConfig } from '../config/assemblies.config';
 
-import { AssembliesService } from '../services/assemblies.service';
 import { AssetManagerService } from '../services/assetmanager.service';
 
 import * as AssembliesActions from './assemblies.actions';
@@ -67,6 +64,20 @@ describe('AssembliesEffects', () => {
     );
   });
 
+  it('should dispatch an action to createFolderStructureSuccess when an createFolderStructure action is triggered', () => {
+    const serviceStub = TestBed.inject(AssembliesService);
+    const subject = TestBed.inject(AssembliesEffects);
+
+    spyOn(serviceStub, 'createFolderStructure').and.returnValue(of({}));
+    actions$ = hot('-a', {
+      a: AssembliesActions.createFolderStructure()
+    });
+
+    expect(subject.createFolderStructure$).toBeObservable(
+      hot('-a', { a: AssembliesActions.createFolderStructureSuccess() })
+    );
+  });
+
   describe('loadFolders$', () => {
     it('should dispatch an action to loadFoldersSuccess after success retrieving folders', () => {
       const serviceStub = TestBed.inject(AssembliesService);
@@ -91,7 +102,7 @@ describe('AssembliesEffects', () => {
       });
 
       expect(subject.loadFolders$).toBeObservable(
-        hot('-a', { a: AssembliesActions.loadFoldersSuccess({ folders: foldersResponse }) })
+        hot('-a', { a: AssembliesActions.loadFoldersSuccess({ folders: <any>foldersResponse }) })
       );
       expect(serviceSpy).toHaveBeenCalled();
     });
@@ -119,7 +130,7 @@ describe('AssembliesEffects', () => {
       });
 
       expect(subject.loadFolders$).toBeObservable(
-        hot('-a', { a: AssembliesActions.loadFoldersSuccess({ folders: foldersResponse }) })
+        hot('-a', { a: AssembliesActions.loadFoldersSuccess({ folders: <any>foldersResponse }) })
       );
       expect(serviceSpy).toHaveBeenCalled();
     });
@@ -164,7 +175,7 @@ describe('AssembliesEffects', () => {
       });
 
       expect(subject.createFolder$).toBeObservable(
-        hot('-a', { a: AssembliesActions.createFolderSuccess({ newFolder: foldersResponse, addToState: true }) })
+        hot('-a', { a: AssembliesActions.createFolderSuccess({ newFolder: <any>foldersResponse, addToState: true }) })
       );
       expect(serviceSpy).toHaveBeenCalled();
     });
@@ -185,7 +196,7 @@ describe('AssembliesEffects', () => {
       });
 
       expect(subject.createFolder$).toBeObservable(
-        hot('-a', { a: AssembliesActions.createFolderSuccess({ newFolder: foldersResponse, addToState: true }) })
+        hot('-a', { a: AssembliesActions.createFolderSuccess({ newFolder: <any>foldersResponse, addToState: true }) })
       );
       expect(serviceSpy).toHaveBeenCalled();
     });

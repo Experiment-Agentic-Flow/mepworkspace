@@ -11,7 +11,6 @@ const config: PlaywrightTestConfig<TestOptions> = {
   expect: {
     timeout: 5000,
   },
-  reporter: 'dot',
   use: {
     headless: false,
     baseURL: 'http://localhost:4200/',
