@@ -10,13 +10,13 @@ import { TeklamepSharedButtonsModule } from '@hcworkspace/teklamep/shared/button
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
-import {
-  SolutionsState,
-  ErrorState
-} from '../+state/quick-connector-shell.reducer';
+import { SolutionsState, ErrorState } from '../+state/quick-connector-shell.reducer';
 import { DxDataGridModule, DxLoadPanelModule } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
 import { HttpErrorResponse } from '@angular/common/http';
+import { IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
+import { UserDetails } from '@hcworkspace/teklamep/shared/user-info';
+import { UserInfoState } from '@hcworkspace/teklamep/shared/state';
 
 describe('QuickConnectorShellComponent', () => {
   let component: QuickConnectorShellComponent;
@@ -25,58 +25,59 @@ describe('QuickConnectorShellComponent', () => {
   let store: MockStore<{
     Solutions: SolutionsState;
     Error: ErrorState;
+    userInfo: UserInfoState;
   }>;
   const mockedState = {
     Error: {
-      error: null
+      error: null,
     },
     Solutions: {
       solutions: [],
       selectedSolution: undefined,
-      showRetrievingSolutionsLoading: false
+      showRetrievingSolutionsLoading: false,
     },
     ProductLines: {
-      productLines: {}
-    }
+      productLines: {},
+    },
+    userInfo: {
+      user: undefined,
+    },
   };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [
-        QuickConnectorShellComponent,
-        SolutionDetailsComponent,
-        SolutionListComponent
-      ],
-      imports: [
-        TeklamepSharedButtonsModule,
-        TranslocoTestingModule,
-        DxDataGridModule,
-        DxLoadPanelModule
-      ],
+      declarations: [QuickConnectorShellComponent, SolutionDetailsComponent, SolutionListComponent],
+      imports: [TeklamepSharedButtonsModule, TranslocoTestingModule, DxDataGridModule, DxLoadPanelModule],
       providers: [
         ErrorHandlerService,
+        IdentifyService,
         provideMockStore({ initialState: mockedState }),
         {
+          provide: 'trimbleIdentityUrl',
+          useValue: '',
+        },
+        {
           provide: 'discoveryApiUrl',
-          useValue: ''
+          useValue: '',
         },
         {
           provide: 'nsApiUrl',
-          useValue: ''
+          useValue: '',
         },
         {
           provide: TRANSLOCO_CONFIG,
           useValue: {
             prodMode: true,
-            missingHandler: { logMissingKey: false }
-          }
-        }
-      ]
+            missingHandler: { logMissingKey: false },
+          },
+        },
+      ],
     }).compileComponents();
     store = TestBed.inject<
       MockStore<{
         Solutions: SolutionsState;
         Error: ErrorState;
+        userInfo: UserInfoState;
       }>
     >(MockStore);
     fixture = TestBed.createComponent(QuickConnectorShellComponent);
@@ -96,7 +97,7 @@ describe('QuickConnectorShellComponent', () => {
   it('check if there is content or not', () => {
     store.setState({
       ...mockedState,
-      Solutions: { ...mockedState.Solutions, selectedSolution: null, showRetrievingSolutionsLoading:false }
+      Solutions: { ...mockedState.Solutions, selectedSolution: null, showRetrievingSolutionsLoading: false },
     });
 
     component.ngOnInit();
@@ -112,52 +113,95 @@ describe('QuickConnectorShellComponent', () => {
       [{ errorMessage: 'error' }, undefined, 0, 1],
       [
         new HttpErrorResponse({ error: 'unauthorized', status: 401 }),
-        JSON.stringify(
-          new HttpErrorResponse({ error: 'unauthorized', status: 401 })
-        ),
-        1, 1
+        JSON.stringify(new HttpErrorResponse({ error: 'unauthorized', status: 401 })),
+        1,
+        1,
       ],
       [
         new HttpErrorResponse({ error: 'forbidden', status: 403 }),
-        JSON.stringify(
-          new HttpErrorResponse({ error: 'forbidden', status: 403 })
-        ),
-        1, 1
+        JSON.stringify(new HttpErrorResponse({ error: 'forbidden', status: 403 })),
+        1,
+        1,
       ],
       [new HttpErrorResponse({ error: 'not found', status: 404 }), undefined, 0, 0],
       [new HttpErrorResponse({ error: 'not found', status: 404 }), undefined, 0, 0],
       [new HttpErrorResponse({ error: 'not acceptable', status: 406 }), undefined, 0, 1]
     )
-    .it(
-      'setError',
-      (mockedError, expectedCurrentError, setErrorCodeCalledTimes, handleErrorCalledTimes) => {
-        store.setState({
-          ...mockedState,
-          Error: { error: mockedError }
-        });
-        component.boundObjectName = 'bndObjName';
-        window[component.boundObjectName] = {
-          setErrorCode(param: string) {
-            return param;
-          }
-        };
-        spyOn(window[component.boundObjectName], 'setErrorCode').and.callFake(
-          () => {}
-        );
-        spyOn((component as any).handlerService, 'handleError').and.callFake(
-          () => {}
-        );
-        component.currentError = undefined;
+    .it('setError', (mockedError, expectedCurrentError, setErrorCodeCalledTimes, handleErrorCalledTimes) => {
+      store.setState({
+        ...mockedState,
+        Error: { error: mockedError },
+      });
+      component.boundObjectName = 'bndObjName';
+      window[component.boundObjectName] = {
+        setErrorCode(param: string) {
+          return param;
+        },
+      };
+      spyOn(window[component.boundObjectName], 'setErrorCode').and.callFake(() => {});
+      spyOn((component as any).handlerService, 'handleError').and.callFake(() => {});
+      component.currentError = undefined;
 
-        (component as any).setError();
+      (component as any).setError();
 
-        expect(component.currentError).toEqual(expectedCurrentError);
-        expect(
-          window[component.boundObjectName].setErrorCode
-        ).toHaveBeenCalledTimes(setErrorCodeCalledTimes);
-        expect(
-          (component as any).handlerService.handleError
-        ).toHaveBeenCalledTimes(handleErrorCalledTimes);
-      }
+      expect(component.currentError).toEqual(expectedCurrentError);
+      expect(window[component.boundObjectName].setErrorCode).toHaveBeenCalledTimes(setErrorCodeCalledTimes);
+      expect((component as any).handlerService.handleError).toHaveBeenCalledTimes(handleErrorCalledTimes);
+    });
+
+  it('SetupGainsight', () => {
+    const testUserDetials: UserDetails = {
+      localization: 'en',
+      email: 'test@mock.com',
+      firstName: 'mockFirstName',
+      id: 'mockId',
+      lastName: 'mockLastName',
+    };
+    spyOn((component as any).identifyService, 'setupAptrinsic');
+
+    store.setState({
+      ...mockedState,
+      userInfo: { ...mockedState.userInfo, user: testUserDetials },
+    });
+
+    (component as any).setupGainsight();
+
+    expect((component as any).identifyService.setupAptrinsic).toHaveBeenCalledWith(
+      testUserDetials,
+      IdentifyService.defaultQCAccount
     );
+  });
+
+  it('close window', () => {
+    const spy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
+    component.alreadyClosed = false;
+
+    component.closeWindow();
+
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(component.alreadyClosed).toBeTruthy();
+  });
+
+  it('close window by place button', () => {
+    const spy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
+    component.alreadyClosed = false;
+
+    component.pressConnect();
+
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(component.alreadyClosed).toBeTruthy();
+  });
+  [
+    { alreadyClosedState: false, expectedCallTimes: 1 },
+    { alreadyClosedState: true, expectedCallTimes: 0 },
+  ].forEach((args) => {
+    it('beforeUnloadHandler', () => {
+      const spy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
+      component.alreadyClosed = args.alreadyClosedState;
+
+      component.beforeUnloadHandler();
+
+      expect(spy).toHaveBeenCalledTimes(args.expectedCallTimes);
+    });
+  });
 });
