@@ -191,7 +191,7 @@ describe('NavigationStateService', () => {
     const subject: NavigationStateService = TestBed.inject(NavigationStateService);
 
     const emits = [];
-    subject.activeMenu$.subscribe((activeMenu) => emits.push(activeMenu));
+    subject.isHeaderTextVisible$.subscribe((isHeaderTextVisible) => emits.push(isHeaderTextVisible));
 
     expect(emits[0]).toBeTruthy();
   });
@@ -202,7 +202,7 @@ describe('NavigationStateService', () => {
     const subject: NavigationStateService = TestBed.inject(NavigationStateService);
 
     const emits = [];
-    subject.activeMenu$.subscribe((activeMenu) => emits.push(activeMenu));
+    subject.isHeaderTextVisible$.subscribe((isHeaderTextVisible) => emits.push(isHeaderTextVisible));
 
     expect(emits[0]).toBeFalsy();
   });

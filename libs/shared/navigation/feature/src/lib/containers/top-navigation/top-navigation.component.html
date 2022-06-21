@@ -1,6 +1,6 @@
 <header *transloco="let t; read: 'settingsMenu'">
   <div id="topNavigation" class="row nav fixed-top p-2">
-    <div id="leftSideTopNavigation" [ngClass]=" !(activeMenu$ | async) ? 'col-10' : 'col'">
+    <div id="leftSideTopNavigation" [ngClass]=" !(isHeaderTextVisible$ | async) ? 'col-10' : 'col'">
       <img
         *ngIf="!currentTopBarElements.isToggleAndTitleHidden"
         id="topNavigationHamburger"
@@ -37,7 +37,7 @@
         <div class="col-1 text-right">
           <mep-logs></mep-logs>
         </div> -->
-    <div class="col text-center" *ngIf="activeMenu$ | async">
+    <div class="col text-center" *ngIf="isHeaderTextVisible$ | async">
       {{headerText$ | async}}
     </div>
     <div class="col text-right">

@@ -19,7 +19,7 @@ export class NavigationStateService implements StateService {
   showMyTrimbleAccountMenuLink$: Observable<boolean>;
   myTrimbleAccountURI$: Observable<string>;
   menuOptions$: Observable<MenuOptions>;
-  activeMenu$: Observable<boolean>;
+  isHeaderTextVisible$: Observable<boolean>;
   headerText$: Observable<string>;
 
   //using v2 licensing + application settings for hcui, should provided v3 for sxui or other new apps
@@ -51,7 +51,7 @@ export class NavigationStateService implements StateService {
       filter(([menuType, isLoaded]) => menuType && isLoaded),
       switchMap(([menuType, isLoaded]) => this.menuConfigFactory.getMenuOptions(menuType))
     );
-    this.activeMenu$ = of();
+    this.isHeaderTextVisible$ = of();
     this.headerText$ = of();
   }
 
