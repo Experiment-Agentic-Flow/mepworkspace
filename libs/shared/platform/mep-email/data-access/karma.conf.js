@@ -16,6 +16,15 @@ module.exports = function (config) {
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
       dir: join(__dirname, '../../../../../testreports/shared-platform-mep-email-data-access/coverage'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100,
+        }
+      }
     },
   });
 };
