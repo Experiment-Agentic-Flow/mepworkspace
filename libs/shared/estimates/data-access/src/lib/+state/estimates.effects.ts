@@ -105,8 +105,8 @@ export class EstimatesEffects {
   selectNextEstimate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.selectNextEstimate),
-      withLatestFrom(this.estimatesFacade.selectedEstimate$, this.estimatesFacade.pendingUpdate$),
-      switchMap(([_action, selectedEstimate, pendingUpdate]) => {
+      withLatestFrom(this.estimatesFacade.selectedEstimate$),
+      switchMap(([_action, selectedEstimate]) => {
         return this.estimateDataService.updateEstimate(selectedEstimate).pipe(
           map((estimate) => {
             return EstimateActions.editEstimateSuccess({ estimate });

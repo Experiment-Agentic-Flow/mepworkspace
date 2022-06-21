@@ -553,7 +553,6 @@ describe('EstimatesEffects', () => {
         id: 'estimate-id',
         name: 'Selected Estimate',
       } as Estimate);
-      estimatesFacade.pendingUpdate$ = of({ estimateId: 'estimate-id' });
 
       const subject = TestBed.inject(EstimatesEffects);
 
@@ -577,7 +576,6 @@ describe('EstimatesEffects', () => {
 
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedEstimate$ = of({ id: 'estimate-id' } as Estimate);
-      estimatesFacade.pendingUpdate$ = of(null);
 
       const subject = TestBed.inject(EstimatesEffects);
 

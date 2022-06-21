@@ -453,7 +453,7 @@ describe('NotificationsHandler', () => {
         expect(estimatesFacade.updateMeasurementAndIndustry).not.toHaveBeenCalled();
       });
 
-      it('should edit estimate if the job is not found by Id', () => {
+      it('should not edit estimate if the job is not found by Id', () => {
         const estimate = {
           id: 'estimate-id',
           name: 'estimate_name',
