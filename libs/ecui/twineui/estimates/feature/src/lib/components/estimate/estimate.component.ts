@@ -872,7 +872,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.wbsItemsService.get<WbsDto[]>(),
       this.wbsItemsService.getAllWbsEstimateIntersects(estimateId),
       this.estimatesService.getById(estimateId),
-      this.estimateItemsService.getById(estimateId),
+    // this.estimateItemsService.getById(estimateId), /*** Construct Estimate Item Service***/
+       this.estimateItemsService.getByEstimateId(estimateId), /*** Construct Estimate Item Service***/
       this.estimateTotalsService.getEstimateTotalsByEstimateId(estimateId),
     ])
       .pipe(takeUntil(this.unsubscribe))
@@ -970,8 +971,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     // Check against UT w/ null
     if (takeoffServiceResults) {
-      this.estimateItemsLoaded(takeoffServiceResults.auditList);
-    }
+      // this.estimateItemsLoaded(takeoffServiceResults.auditList); /*** Construct Estimate Item Service***/
+      this.estimateItemsLoaded(takeoffServiceResults); /*** Construct Estimate Item Service***/
+     }
     this.repriceItemDisplayCategories = this.transition.getRepriceFieldDisplayCategories(this.estimate.costTypes.getAll(), this.estimate.wbsTypes.getAll());
     // At this time, TWINE views can be created properly since cost types are loaded
     this.initialize();
@@ -1004,7 +1006,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return this.transition?.estimateViewRecManager;
   }
 
-  private estimateItemsLoaded(dtos: TakeoffServiceEstimateItemDto[]) {
+  private estimateItemsLoaded(dtos: EstimateItem[]) { /*** Construct Estimate Item Service***/
+  //private estimateItemsLoaded(dtos: TakeoffServiceEstimateItemDto[]) {
     // Check against UT w/ null
     if (dtos) {
       const estimateItems = [];

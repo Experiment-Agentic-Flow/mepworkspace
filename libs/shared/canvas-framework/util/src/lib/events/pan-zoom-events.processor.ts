@@ -38,7 +38,7 @@ export default class PanZoomEventsProcessor {
   }
 
   onKeyDown(e: KeyboardEvent) {
-    if (this.panKey(e.keyCode)) {
+    if (this.panKey(e.keyCode) && e.ctrlKey) {
       let delta: Point;
 
       const step = Config.PANSTEP * ActiveCanvas.backgroundCanvas.getZoom();

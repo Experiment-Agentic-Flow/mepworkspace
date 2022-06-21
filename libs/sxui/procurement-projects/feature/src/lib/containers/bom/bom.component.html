@@ -3,7 +3,6 @@
     <mep-navigation-breadcrumbs [breadcrumbList]="breadCrumbs$ | async"></mep-navigation-breadcrumbs>
   </div>
   <div class="bom-item-grid-container">
-    <mep-sxui-bom-item-grid [bomId]="(selectedBomId$ | async)"></mep-sxui-bom-item-grid>
+    <mep-sxui-bom-item-grid (createOrdersSuccess)="onCreateOrdersSuccess()" (createOrdersFailure)="onCreateOrdersFailure()"></mep-sxui-bom-item-grid>
   </div>
-
 </div>

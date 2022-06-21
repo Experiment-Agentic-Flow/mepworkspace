@@ -140,7 +140,7 @@ describe('Decoration', () => {
             expect(decorations[0].visible).toBe(true);
             expect(decorations[0].isVisible).toBe(true);
             expect(decorations[0].hidden).toBe(false);
-        
+
           });
 
 
@@ -448,11 +448,16 @@ describe('Decoration', () => {
     });
   });
 
-  
+
   describe('drawCrossPoint', () => {
     it('should return two fabric Lines', () => {
-      const results = Decoration.drawLink("1",  { position: 'left', multiDrawingLink: <any>{}});
-      expect(results.text).toEqual("1");
+      const results = <any> Decoration.drawLink( { position: 'left', multiDrawingLink: <any>{}});
+      const expected = <any> {
+        fill: "#FFBE00",
+        specialType: 'linkDecoration',
+      }
+      expect(results.specialType).toEqual(expected.specialType);
+      expect(results.fill).toEqual(expected.fill);
     });
   });
 
