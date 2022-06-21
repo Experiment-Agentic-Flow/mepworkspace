@@ -38,12 +38,4 @@ describe('DataSharingComponent', () => {
 
     expect(component.consent.emit).toHaveBeenCalledWith(consentAccepted);
   });
-
-  it('close', () => {
-    spyOn(component.consent, 'emit');
-
-    component.close();
-
-    expect(component.consent.emit).toHaveBeenCalledWith(false);
-  });
 });
