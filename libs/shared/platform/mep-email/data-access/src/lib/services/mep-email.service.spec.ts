@@ -26,7 +26,7 @@ describe('SharedMepEmailService', () => {
       const service: SharedMepEmailService = TestBed.inject(SharedMepEmailService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      const emailModel: MepEmailModel = <any>{};
+      const emailModel = <MepEmailModel>{};
 
       const results = [];
       service.sendEmail(emailModel).subscribe((result) => {
