@@ -316,6 +316,17 @@ export class GraphicalTakeoffEffects {
     )
   );
 
+  deleteLineItems$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(GraphicalTakeoffActions.deleteLineItemsAndAnnotations),
+      withLatestFrom(this.stateService.featureDevAutomaticFittings$),
+      filter(([_, isDevAutomaticFittings]) => isDevAutomaticFittings === true),
+      tap(([action, _]) => {
+        this.estimateTakeoffFacade.deleteLineItems(action.itemIds, action.fittingId);
+      })
+    ), { dispatch: false }
+  );
+
   deleteTakeoffSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.deleteTakeoffSuccess),

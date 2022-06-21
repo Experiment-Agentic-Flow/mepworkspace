@@ -1,8 +1,6 @@
 import { Scale, UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
+import { ConversionResult, Drawing, Page, UploadRequestResponse } from '@hcworkspace/shared/drawings/model';
 import cloneDeep from 'lodash/cloneDeep';
-import { ConversionResult, Page } from '@hcworkspace/shared/drawings/model';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { UploadRequestResponse } from '@hcworkspace/shared/drawings/model';
 import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
 
 export const DRAWINGS_FEATURE_KEY = 'drawings';
@@ -31,6 +29,7 @@ export interface DrawingsState {
   isDrawingSwapComplete: boolean;
   isDrawingSwapError: boolean;
   isLoadDrawingsWithAnnotationsSuccess: boolean;
+  activeSort: { sortBy: string, sortOrder: 'asc' | 'desc' };
 }
 
 export const initialState: DrawingsState = {
@@ -53,7 +52,8 @@ export const initialState: DrawingsState = {
   drawingsWithAnnotations: [],
   isDrawingSwapComplete: false,
   isDrawingSwapError: false,
-  isLoadDrawingsWithAnnotationsSuccess: false
+  isLoadDrawingsWithAnnotationsSuccess: false,
+  activeSort:  undefined,
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
@@ -165,8 +165,14 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       const convertingList = state.convertingList.filter((c) =>
         convertedDrawings.every((imgPath) => !imgPath.includes(c.id))
       );
+      const selectedIdExists = action.payload.find((d) => d.id === state.selectedId);
+      const noDrawingId = action.payload.find((drawing) => drawing.order === 1000000)?.id;
+       
       const drawingIds = action.payload.map((x) => x.id);
-      const selectedId = getDigitalDrawingIdOrDefault(action.payload);
+      const selectedId =
+        noDrawingId === state.selectedId || !selectedIdExists || !state.selectedId
+          ? getDigitalDrawingIdOrDefault(action.payload)
+          : state.selectedId;
       const { previousSelectedIds, nextSelectedIds } = getUpdatedSelectedIds(
         state.selectedId,
         selectedId,
@@ -247,28 +253,10 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-    case DrawingsActionTypes.NextDrawing: {
-      const drawingList = state.drawingsList;
+    case DrawingsActionTypes.NextDrawingSuccess:
+    case DrawingsActionTypes.PreviousDrawingSuccess:{
       const currentDrawingId = state.selectedId;
-      const idToSelect =  getNextDrawingId(drawingList, currentDrawingId)
-      const { previousSelectedIds, nextSelectedIds } = getUpdatedSelectedIds(
-        currentDrawingId,
-        idToSelect,
-        state.previousSelectedIds,
-        state.nextSelectedIds
-      );
-      state = {
-        ...state,
-        selectedId: idToSelect,
-        previousSelectedIds,
-        nextSelectedIds,
-      };
-      break;
-    }
-    case DrawingsActionTypes.PreviousDrawing: {
-      const drawingList = state.drawingsList;
-      const currentDrawingId = state.selectedId;
-      const idToSelect =  getPreviousDrawingId(drawingList, currentDrawingId)
+      const idToSelect =  action.drawingId;
       const { previousSelectedIds, nextSelectedIds } = getUpdatedSelectedIds(
         currentDrawingId,
         idToSelect,
@@ -287,7 +275,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       if (state.previousSelectedIds.length === 0) {
         break;
       }
-      
+
       const nextSelectedIds = [...state.nextSelectedIds, state.selectedId];
       const previousSelectedIds = [...state.previousSelectedIds];
       const selectedId = previousSelectedIds.pop();
@@ -625,6 +613,17 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
+
+    case DrawingsActionTypes.SortDrawings: {
+      state = {
+        ...state,
+        activeSort: {
+          sortBy: action.sortName,
+          sortOrder: action.sortOrder
+        },
+      }
+    }
+
   }
   return state;
 }
@@ -641,16 +640,9 @@ function getTotalTimeSeconds(uploaded: Date, finished: Date) {
   return (finished.getTime() - uploaded.getTime()) / 1000;
 }
 
-function getNextDrawingId(drawingList: Drawing[], currentDrawingId: string) {
-  const drawingIndex = drawingList.findIndex((drawing) => drawing.id === currentDrawingId);
-  return (drawingIndex == drawingList.length - 1) ? drawingList[0].id : drawingList[drawingIndex + 1].id;
-}
-
-function getPreviousDrawingId(drawingList: Drawing[], currentDrawingId: string) {
-  const drawingIndex = drawingList.findIndex((drawing) => drawing.id === currentDrawingId);
-  return (drawingIndex == 0) ? drawingList[drawingList.length - 1].id : drawingList[drawingIndex - 1].id;
-}
-
+/*This function is used to maintain the stacks for historical previous and next drawings
+that the user can go through using the keyboard shortcuts <-Left and Right-> keys
+*/
 function getUpdatedSelectedIds(currentSelectedId: string, idToSelect: string,  previousSelectedIds: string[], nextSelectedIds: string[]) {
   if (currentSelectedId === idToSelect || !idToSelect) {
     return { previousSelectedIds, nextSelectedIds };

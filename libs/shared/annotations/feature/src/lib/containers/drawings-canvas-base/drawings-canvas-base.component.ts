@@ -172,6 +172,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete: string = null;
+  public takeoffIdsToDelete: string[] = [];
   public annotationGroups: AnnotationGroup[];
   public canvasRefreshEnabled: boolean;
   public annotationUsers: AnnotationUser[] = [];
@@ -324,7 +325,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
               drawing.name.toLowerCase().includes(searchText.toLowerCase())
             );
           }
-          sortedFiltered = sortedFiltered.sort((a, b) => (a.order > b.order ? 1 : a.order < b.order ? -1 : 0));
           // Now manually reorder "No Drawing" to the head/top of the list
           const ndIndex = sortedFiltered.findIndex((drawing) => drawing.order === 1000000);
           if (ndIndex > -1) {
@@ -1083,9 +1083,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   private deleteAnnotationGroup(args: { takeoffId?: string; groupId: string }) {
+    let annotationsList = [];
+    annotationsList = this.annotationGroups?.find((annotationGroup) => {
+      return annotationGroup.id === args.groupId;
+    })?.annotations;
+    
+    //get all the takeoff ids from an annotation, including fittings and line item ids
+    let takeoffIds = [...new Set(annotationsList?.map((annotation) => annotation.takeoffId))] as string[];
+
     if (args.takeoffId) {
       if (this.stateService.canDeleteLinkedAnnotations()) {
         this.takeoffIdToDelete = args.takeoffId;
+        this.takeoffIdsToDelete = takeoffIds;
         this.isDeleteTakeoffDialogVisible = true;
       } else {
         this.toastService.warning(this.translocoService.translate('cannotDeleteTakeoffToast'));
@@ -1331,11 +1340,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   deleteTakeoff() {
-    this.canvasAnnotationsDeleted.emit({
+    const deleteTakeoff = <any>{
       itemId: this.takeoffIdToDelete,
-      itemDescription: null,
-    });
+      itemDescription: null
+    };
+
+    if(this.takeoffIdsToDelete != null && this.takeoffIdsToDelete.length > 0) {
+      deleteTakeoff.takeoffIdsToDelete = this.takeoffIdsToDelete;
+    }
+
+    this.canvasAnnotationsDeleted.emit(deleteTakeoff);
     this.takeoffIdToDelete = null;
+    this.takeoffIdsToDelete = [];
 
     this.hideDeleteTakeoffDialog();
   }
