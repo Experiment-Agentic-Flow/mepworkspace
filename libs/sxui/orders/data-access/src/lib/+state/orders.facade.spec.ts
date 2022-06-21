@@ -9,7 +9,12 @@ import * as OrdersSelectors from './orders.selectors';
 import { OrdersFacade } from './orders.facade';
 import { OrdersPartialState, initialState } from './orders.reducer';
 
-import { CreateOrdersRequest, OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import {
+  CreateOrdersRequest,
+  OrderLineViewModel,
+  OrderStatusEnum,
+  OrderViewModel,
+} from '@hcworkspace/sxui/orders/model';
 
 describe('OrdersFacade', () => {
   let store: MockStore<OrdersPartialState>;
