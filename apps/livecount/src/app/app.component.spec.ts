@@ -8,7 +8,7 @@ import { LogRocketService, MepAuthenticateFacade, SessionToken } from '@hcworksp
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { LayoutComponent } from '@hcworkspace/shared/navigation/feature';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Store } from '@ngrx/store';
 import { storeStub } from 'apps/livecount/stubs/angularStubs';
@@ -118,6 +118,19 @@ describe('AppComponent', () => {
     fixture.detectChanges();
 
     expect(navigationFacadeSpy).toHaveBeenCalledWith('test-job');
+  });
+
+  it('it should set user settings after the translations are loaded', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+
+    const translocoService = TestBed.inject(TranslocoService);
+    translocoService.events$ = of({ type: 'translationLoadSuccess', payload: { scope: null } } as any);
+
+    const navigationFacade = TestBed.inject(NavigationFacade);
+    const navigationFacadeSpy = spyOn(navigationFacade, 'setUserSettings');
+    fixture.detectChanges();
+
+    expect(navigationFacadeSpy).toHaveBeenCalled();
   });
 
   [
