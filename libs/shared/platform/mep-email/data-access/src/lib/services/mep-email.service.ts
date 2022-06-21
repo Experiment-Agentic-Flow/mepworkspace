@@ -11,8 +11,8 @@ import { MepEmailModel } from '@hcworkspace/shared-platform-mep-email-model';
 export class SharedMepEmailService {
   mantaEmailServiceURI = '';
 
-  constructor(private httpClient: HttpClient, mepEmailConfig: MepEmailConfig) {
-    this.mantaEmailServiceURI = mepEmailConfig.mantaEmailServiceURI;
+  constructor(private httpClient: HttpClient, private mepEmailConfig: MepEmailConfig) {
+    this.mantaEmailServiceURI = this.mepEmailConfig.mantaEmailServiceURI;
   }
 
   sendEmail(emailModel: MepEmailModel): Observable<any> {

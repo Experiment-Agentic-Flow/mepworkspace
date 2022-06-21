@@ -26,7 +26,7 @@ describe('SharedMepEmailService', () => {
       const service: SharedMepEmailService = TestBed.inject(SharedMepEmailService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      const emailModel: MepEmailModel = <any>{};
+      const emailModel = <MepEmailModel>{};
 
       const results = [];
       service.sendEmail(emailModel).subscribe((result) => {
@@ -43,8 +43,8 @@ describe('SharedMepEmailService', () => {
     });
 
     it('should catch error when the httpClient POST throws an error', () => {
-      const service: SharedMepEmailService = TestBed.inject(SharedMepEmailService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const service = TestBed.inject(SharedMepEmailService);
+      const httpTestingController = TestBed.inject(HttpTestingController);
 
       const applicationSettingsURI = config.mantaEmailServiceURI;
 
@@ -58,7 +58,7 @@ describe('SharedMepEmailService', () => {
       const testRequest = httpTestingController.expectOne(applicationSettingsURI);
 
       const message = 'Server Error';
-      const code: number = 500;
+      const code = 500;
       testRequest.flush(null, { status: code, statusText: `${message}` });
 
       expect(errors.length).toEqual(1);
