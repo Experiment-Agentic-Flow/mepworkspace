@@ -44,7 +44,7 @@ describe('SharedMepEmailService', () => {
 
     it('should catch error when the httpClient POST throws an error', () => {
       const service = TestBed.inject(SharedMepEmailService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const httpTestingController = TestBed.inject(HttpTestingController);
 
       const applicationSettingsURI = config.mantaEmailServiceURI;
 
