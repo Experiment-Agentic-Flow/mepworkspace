@@ -2853,6 +2853,8 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
         expect(annotationsFacade.saveAnnotationGroups).not.toHaveBeenCalled();
+        expect(annotationsFacade.splitSaveAnnotationGroups).not.toHaveBeenCalled();
+        expect(annotationsFacade.mergeSaveAnnotationGroups).not.toHaveBeenCalled();
       });
 
       it('should append takeoffIds to actual takeoff filters', () => {
@@ -2917,7 +2919,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         component.onDataChanged(fakeEvent);
 
-        expect(annotationsFacade.saveAnnotationGroups).toHaveBeenCalledWith([
+        expect(annotationsFacade.splitSaveAnnotationGroups).toHaveBeenCalledWith([
           {
             annotationGroup: { ...existingGroup, annotations: mockCanvasObjects },
             crudOperation: 'save',
@@ -2927,7 +2929,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(mockCanvasObjects);
       });
 
-      it(`should call saveAnnotationGroups on the facade passing in an array containing a new annotation group and an updated annotation group when splitting unlinked annotations`, () => {
+      it(`should call splitSaveAnnotationGroups on the facade passing in an array containing a new annotation group and an updated annotation group when splitting unlinked annotations`, () => {
         const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'test1', takeoffId };
         const mockCanvasObjects = [mockObject, { ...mockObject, id: 'annotation1' }];
         const mockObject2 = <any>{ groupType: 'shapeName', groupId: 'a2', id: 'test2', takeoffId };
@@ -2996,10 +2998,10 @@ describe('DrawingsCanvasBaseComponent', () => {
           actionType: 'split',
         };
 
-        expect(annotationsFacade.saveAnnotationGroups).toHaveBeenCalledWith([saveObject1, saveObject2]);
+        expect(annotationsFacade.splitSaveAnnotationGroups).toHaveBeenCalledWith([saveObject1, saveObject2]);
       });
 
-      it(`should call saveAnnotationGroups on the facade passing in an array containing an updated annotation group and an annotation group that is to be deleted when merging unlinked annotations`, () => {
+      it(`should call mergeSaveAnnotationGroups on the facade passing in an array containing an updated annotation group and an annotation group that is to be deleted when merging unlinked annotations`, () => {
         const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'test1', takeoffId };
         const mockCanvasObjects = [
           mockObject,
@@ -3082,7 +3084,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           actionType: 'merge',
         };
 
-        expect(annotationsFacade.saveAnnotationGroups).toHaveBeenCalledWith([saveObject1, saveObject2]);
+        expect(annotationsFacade.mergeSaveAnnotationGroups).toHaveBeenCalledWith([saveObject1, saveObject2]);
       });
 
       it(`should call deleteLinkedViewAnnotations on the facade passing in an array containing the groups to delete when actionType is linkedViewDelete `, () => {
@@ -3123,6 +3125,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.onDataChanged(fakeEvent);
 
         expect(annotationsFacade.saveAnnotationGroups).not.toHaveBeenCalled();
+        expect(annotationsFacade.splitSaveAnnotationGroups).not.toHaveBeenCalled();
+        expect(annotationsFacade.mergeSaveAnnotationGroups).not.toHaveBeenCalled();
       });
     });
   });
