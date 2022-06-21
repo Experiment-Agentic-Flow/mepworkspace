@@ -3226,7 +3226,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('annotationGroups$ subscribe in ngOnInit', () => {
     it(`should set value for annotationGroups and filter by drawing id is the same as the selected drawing,
-    update the annotation filter categories, and run filtering on the annotation groups and set isMergeToastShown to false`, () => {
+    update the annotation filter categories, and run filtering on the annotation groups and hideAllSnackbars`, () => {
       stateService.selectedDrawing$ = of(<any>{ id: '123' });
       const groups = <any>[
         { id: 'gid0', drawingId: '123' },
@@ -3239,8 +3239,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       const changeSpy = spyOn(component, 'onAnnotationFilterChange');
       spyOn<any>(component, 'getDifferenceBetweenOldAndNewAnnotationsByPosition').and.returnValue(groups);
       component.annotationFilterState = new AnnotationFilterState();
-      component.snackbarService.toggleAnnotationMerge(true);
-      component.snackbarService.toggleAnnotationSplit(true);
 
       component.ngOnInit();
 
@@ -3250,8 +3248,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       ]);
       expect(updateSpy).toHaveBeenCalled();
       expect(changeSpy).toHaveBeenCalledWith({ state: component.annotationFilterState });
-      expect(drawingCanvasSnackbarService.toggleAnnotationMerge).toHaveBeenCalledWith(false);
-      expect(drawingCanvasSnackbarService.toggleAnnotationSplit).toHaveBeenCalledWith(false);
+      expect(drawingCanvasSnackbarService.hideAllSnackbars).toHaveBeenCalled();
     });
 
     it('should set default annotation filter state if a drawing change occurred', () => {
@@ -4593,8 +4590,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onMergeModeActivated', () => {
-    it('should set isMergeToastShown to true', () => {
-      component.snackbarService.toggleAnnotationMerge(false);
+    it('should call toggleAnnotationMerge with true', () => {
 
       component.onMergeModeActivated();
 
@@ -4603,8 +4599,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('cancelMerge', () => {
-    it('should set isMergeToastShown to false and call cancelMerge on the canvasManager', () => {
-      component.snackbarService.toggleAnnotationMerge(true);
+    it('should call toggleAnnotationMerge with false and call cancelMerge on the canvasManager', () => {
 
       component.onMergeModeCancelled();
 
@@ -4621,17 +4616,10 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(component.cancelMerge).toHaveBeenCalled();
     });
-
-    it('should hide the merge snackbar', () => {
-      component.onMergeModeCancelled();
-
-      expect(drawingCanvasSnackbarService.toggleAnnotationMerge).toHaveBeenCalledWith(false);
-    });
   });
 
   describe('onSplitModeActivated', () => {
-    it('should set isSplitToastShown to true', () => {
-      component.snackbarService.toggleAnnotationSplit(false);
+    it('should call toggleAnnotationSplit with true', () => {
 
       component.onSplitModeActivated();
 
@@ -4647,17 +4635,10 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(component.cancelSplit).toHaveBeenCalled();
     });
-
-    it('should hide the split snackbar', () => {
-      component.onSplitModeCancelled();
-
-      expect(drawingCanvasSnackbarService.toggleAnnotationSplit).toHaveBeenCalledWith(false);
-    });
   });
 
   describe('cancelSplit', () => {
-    it('should set isSplitToastShown to false and cancel the split operation', () => {
-      component.snackbarService.toggleAnnotationSplit(true);
+    it('should call toggleAnnotationSplit with false and cancel the split operation', () => {
 
       component.cancelSplit();
 

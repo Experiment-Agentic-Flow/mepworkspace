@@ -131,11 +131,15 @@ describe('DrawingCanvasSnackbarService', () => {
   describe('hideAllSnackbars', () => {
     it(`should hide all the snackbars`, () => {
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
-      spyOn(service, 'toggleLinkedViewNext');
+      const linkedViewNextSpy = spyOn(service, 'toggleLinkedViewNext');
+      const annotationMergeSpy = spyOn(service, 'toggleAnnotationMerge');
+      const annotationSplitSpy = spyOn(service, 'toggleAnnotationSplit');
 
       service.hideAllSnackbars();
 
-      expect(service.toggleLinkedViewNext).toHaveBeenCalledWith(false);
+      expect(linkedViewNextSpy).toHaveBeenCalledWith(false);
+      expect(annotationMergeSpy).toHaveBeenCalledWith(false);
+      expect(annotationSplitSpy).toHaveBeenCalledWith(false);
     });
   });
 });
