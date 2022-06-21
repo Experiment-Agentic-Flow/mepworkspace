@@ -33,20 +33,21 @@ describe('SharedMepEmailService', () => {
         results.push(result);
       });
 
-      const testRequest = httpTestingController.expectOne(config.mantaEmailServiceURI);
+      const serviceUri = config.mantaEmailServiceURI + '/emails/Email/sendemail';
+      const testRequest = httpTestingController.expectOne(serviceUri);
       testRequest.flush(emailModel);
 
       expect(results).toBeDefined();
       expect(results[0]).toBeDefined();
       expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(config.mantaEmailServiceURI);
+      expect(testRequest.request.url).toEqual(serviceUri);
     });
 
     it('should catch error when the httpClient POST throws an error', () => {
       const service = TestBed.inject(SharedMepEmailService);
       const httpTestingController = TestBed.inject(HttpTestingController);
 
-      const applicationSettingsURI = config.mantaEmailServiceURI;
+      const applicationSettingsURI = config.mantaEmailServiceURI + '/emails/Email/sendemail';
 
       let errors = [];
       service.sendEmail(<any>{}).subscribe({

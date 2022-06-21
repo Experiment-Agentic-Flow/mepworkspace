@@ -1,16 +1,17 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
+import { delay } from 'rxjs/operators';
 import { FormBuilder } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { CountrySelectComponent } from '@hcworkspace/shared/legacy/ui';
+import { CountrySelectComponent, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
+import { BusyDirective, ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { RequestDistributorComponent } from './request-distributor.component';
 import { SharedMepEmailService } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { MepEmailModel } from '@hcworkspace/shared-platform-mep-email-model';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('RequestDistributorComponent', () => {
   let component: RequestDistributorComponent;
@@ -39,7 +40,12 @@ describe('RequestDistributorComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [RequestDistributorComponent, MockComponent(CountrySelectComponent)],
+      declarations: [
+        RequestDistributorComponent,
+        MockComponent(CountrySelectComponent),
+        MockDirective(BusyDirective),
+        MockComponent(SpinnerDirective),
+      ],
       providers: [
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -164,19 +170,35 @@ describe('RequestDistributorComponent', () => {
       expect(navigateSpy).toHaveBeenCalledWith(['/mydistributors/add']);
     });
 
-    it('should stop the busy indicator when email has been sent successfully', () => {
+    it('should show the busy indicator until the form has successfully submitted', fakeAsync(() => {
+      const spinnerStates = [];
+
+      const mepEmailService = TestBed.inject(SharedMepEmailService);
+      spyOn(mepEmailService, 'sendEmail').and.returnValue(of({}).pipe(delay(10)));
+
       component.onSubmitForm();
+      fixture.detectChanges();
 
-      expect(component.showBusy).toBeFalsy();
-    });
+      let spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      spinnerStates.push(spinner.mepSpinner);
+      tick(100);
+      fixture.detectChanges();
 
-    it('should stop the busy indicator when email has NOT been sent successfully', () => {
+      spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      spinnerStates.push(spinner.mepSpinner);
+
+      expect(spinnerStates).toEqual([true, false]);
+    }));
+
+    it('should hide the busy indicator when email has NOT been sent successfully', () => {
       const mepEmailService = TestBed.inject(SharedMepEmailService);
       spyOn(mepEmailService, 'sendEmail').and.returnValue(throwError('error'));
 
       component.onSubmitForm();
+      fixture.detectChanges();
 
-      expect(component.showBusy).toBeFalsy();
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toBeFalsy();
     });
   });
 });
