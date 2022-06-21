@@ -1,3 +1,4 @@
+import { OrderLineViewModel, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as OrdersActions from './orders.actions';
@@ -5,7 +6,9 @@ import * as OrdersActions from './orders.actions';
 export const ORDERS_FEATURE_KEY = 'orders';
 
 export interface OrdersState {
-  orderHeaderIds: string[];
+  orderIds: string[];
+  order: OrderViewModel;
+  orderLines: OrderLineViewModel[];
 }
 
 export interface OrdersPartialState {
@@ -13,13 +16,21 @@ export interface OrdersPartialState {
 }
 
 export const initialState: OrdersState = {
-  orderHeaderIds: [],
+  orderIds: [],
+  order: undefined,
+  orderLines: [],
 };
 
 const ordersReducer = createReducer(
   initialState,
-  on(OrdersActions.createOrders, (state) => ({ ...state, orderHeaderIds: [] })),
-  on(OrdersActions.createOrdersSuccess, (state, { orderHeaderIds }) => ({ ...state, orderHeaderIds }))
+  on(OrdersActions.createOrders, (state) => ({ ...state, orderIds: [] })),
+  on(OrdersActions.createOrdersSuccess, (state, { orderIds: orderIds }) => ({ ...state, orderIds: orderIds })),
+  on(OrdersActions.loadOrder, (state) => ({ ...state, order: undefined, orderLines: [] })),
+  on(OrdersActions.loadOrderSuccess, (state, { orderView, orderLineViews }) => ({
+    ...state,
+    order: orderView,
+    orderLines: orderLineViews,
+  }))
 );
 
 export function reducer(state: OrdersState | undefined, action: Action) {
