@@ -53,22 +53,16 @@ export class AssemblyLibraryContentProvider implements ContentProvider {
       });
   }
 
-  //Note: Left all this code in as it will probably be needed in the next story, however some of the mapping will probably need to be changed.
-  //Please remove this note when mapping story is finished
   getContentDetails(assemblyId: string) {
-    return of([
-      this.assemblyLibrarySearchAdapter.cachedSearchResults.find((assembly) => assembly.assemblyId === assemblyId),
+    return of(
       this.assemblyLibrarySearchAdapter.cachedLengthCountSearchResults.find((assembly) => assembly.assemblyId === assemblyId),
-    ]).pipe(
+    ).pipe(
       switchMap((assembly) => {
-        if (assembly[0]?.components?.length > 0) {
-          return of(cloneDeep(assembly[0]));
-        } else if (assembly[1]?.components?.length > 0) {
-          return of(cloneDeep(assembly[1]));
+        //Only take cached version if it has components, as not the full details are contained in the search results
+        if (assembly?.components?.length > 0) {
+          return of(cloneDeep(assembly));
         }
-      
         return this.assemblyLibrarySearchService.getAssemblyDetails(assemblyId);
-        
       }),
       withLatestFrom(this.stateService.isSplitPriceLaborEnabled$),
       map(([assembly, isSplitPriceLaborEnabled]) => {
