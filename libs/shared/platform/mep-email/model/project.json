@@ -2,7 +2,7 @@
   "projectType": "library",
   "root": "libs/shared/platform/mep-email/model",
   "sourceRoot": "libs/shared/platform/mep-email/model/src",
-  "prefix": "hcworkspace",
+  "prefix": "mep",
   "targets": {
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
