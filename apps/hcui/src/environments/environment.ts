@@ -316,7 +316,7 @@ export const environment: IEnvironment = {
   },
 
   get mantaEmailServiceURI() {
-    return 'http://localhost:50015/emails/Email/sendemail';
+    return 'http://localhost:50015';
   },
 
   get requestSupplierFromAddress() {
