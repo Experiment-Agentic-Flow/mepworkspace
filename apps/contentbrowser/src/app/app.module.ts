@@ -19,7 +19,6 @@ import {
 } from '@hcworkspace/teklamep/shared/error';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { AuthorizationInterceptor, CacheInterceptor } from '@hcworkspace/teklamep/shared/content-service';
-import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
 
 @NgModule({
   declarations: [AppComponent],
@@ -29,7 +28,6 @@ import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/da
     TeklamepSharedErrorModule,
     TranslocoModule,
     HttpClientModule,
-    TeklamepSharedDataSharingModule,
     EffectsModule.forRoot([]),
     StoreModule.forRoot(
       {},
