@@ -1486,6 +1486,32 @@ describe('SummaryGridComponent', () => {
 
       expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
     });
+
+    it('should show an error message when the pricing request completes unsuccessfully', () => {
+      const toastService = TestBed.inject(ToastService);
+      toastService.error = jasmine.createSpy('error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.callFake((key) => {
+        if (key === 'summary.grid.priceUpdateFailedMessage') {
+          return <any>'translated-failure-message';
+        }
+
+        return <any>'';
+      });
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      component.mepGrid.dxGrid = {
+        instance: {
+          refresh: jasmine.createSpy('refresh'),
+        },
+      } as any;
+
+      component.onPricingStatusHidden({ isSuccess: false, isFinal: true });
+
+      expect(toastService.error).toHaveBeenCalledWith('translated-failure-message');
+    });
   });
 
   describe('Get Supplier Prices', () => {
