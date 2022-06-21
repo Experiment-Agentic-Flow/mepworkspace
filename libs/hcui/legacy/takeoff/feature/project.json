@@ -12,7 +12,7 @@
         "karmaConfig": "libs/hcui/legacy/takeoff/feature/karma.conf.js",
         "sourceMap": true
       },
-      "outputs": ["testreports/takeoff"]
+      "outputs": ["testreports/hcui-legacy-takeoff-feature"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",

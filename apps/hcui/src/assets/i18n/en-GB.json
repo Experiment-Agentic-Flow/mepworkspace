@@ -116,6 +116,7 @@
       "priceQuantity": "Price Unit",
       "laborQuantity": "Labour Unit",
       "priceUpdateSuccessMessage": "Prices have been updated",
+      "priceUpdateFailedMessage": "Failed to apply pricing updates, please try again",
       "discountMultiplier": "Discount Multiplier",
       "netPrice": "Net Price",
       "totalPrice": "Total Price",
@@ -854,7 +855,9 @@
       "paste": "Paste",
       "addToRun": "Add to Run",
       "previousDrawing": "Previous Drawing",
-      "nextDrawing": "Next Drawing"
+      "nextDrawing": "Next Drawing",
+      "previouslySelectedDrawing": "Previously Viewed Drawing",
+      "nextSelectedDrawing": "Subsequently Viewed Drawing"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
@@ -1095,7 +1098,7 @@
     },
     "legend": {
       "show": "Activate Drawing Legend",
-      "hide": "Deactivate Drawing Legend",  
+      "hide": "Deactivate Drawing Legend",
       "header": {
         "style": "Style",
         "quantity":"Quantity",
@@ -1103,8 +1106,8 @@
         "type":"Type",
         "estimator":"Estimator"
       },
-      "itemCount" :"Count",  
-      "itemLength":"Length" 
+      "itemCount" :"Count",
+      "itemLength":"Length"
     }
   },
   "contacts": {

@@ -4,6 +4,10 @@ import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributo
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { CreateOrdersRequest } from '@hcworkspace/sxui/orders/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ProcurementProjectsStateService } from './procurement-projects-state.service';
@@ -27,6 +31,14 @@ describe('Service: ProjectsSharedStateService', () => {
     const mepAuthenticateFacadeStub = MockService(MepAuthenticateFacade, {
       sessionToken$: EMPTY,
     });
+    const ordersFacadeStub = MockService(OrdersFacade, {
+      isCreateOrdersSuccess$: EMPTY,
+      isCreateOrdersFailure$: EMPTY,
+      createOrders: () => {},
+    });
+    const projectsFacadeStub = MockService(ProjectsFacade, {
+      selectedProject$: EMPTY,
+    });
 
     TestBed.configureTestingModule({
       providers: [
@@ -35,6 +47,8 @@ describe('Service: ProjectsSharedStateService', () => {
         { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
         { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
+        { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+        { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
       ],
     });
   });
@@ -73,6 +87,18 @@ describe('Service: ProjectsSharedStateService', () => {
       const emits = [];
       subject.userId$.subscribe((e) => emits.push(e));
       expect(emits[0]).toBeUndefined();
+    });
+  });
+
+  describe('loadMyDistributors', () => {
+    it('should load my distributors', () => {
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      spyOn(distributorManagementFacade, 'loadMyDistributors');
+
+      const subject = TestBed.inject(ProcurementProjectsStateService);
+      subject.loadMyDistributors();
+
+      expect(distributorManagementFacade.loadMyDistributors).toHaveBeenCalled();
     });
   });
 
@@ -120,5 +146,62 @@ describe('Service: ProjectsSharedStateService', () => {
     subject.sessionToken$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual({ accessToken: 'Access Token' });
+  });
+
+  describe('orders', () => {
+    it('should return success status if create orders succeed', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.isCreateOrdersSuccess$ = of(<any>{});
+
+      const subject = TestBed.inject(ProcurementProjectsStateService);
+      const emits = [];
+      subject.isCreateOrdersSuccess$.subscribe((e) => emits.push(e));
+
+      expect(emits[0]).toEqual({});
+    });
+
+    it('should return failure status if create orders failed', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.isCreateOrdersFailure$ = of(<any>{});
+
+      const subject = TestBed.inject(ProcurementProjectsStateService);
+      const emits = [];
+      subject.isCreateOrdersFailure$.subscribe((e) => emits.push(e));
+
+      expect(emits[0]).toEqual({});
+    });
+
+    it('should create orders for selected items', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      spyOn(ordersFacade, 'createOrders');
+
+      const subject = TestBed.inject(ProcurementProjectsStateService);
+      const request: CreateOrdersRequest = {
+        bomId: 'bom-id-1',
+        bomName: 'bom-name-1',
+        projectId: 'project-id-1',
+        projectName: 'project-name-1',
+        items: [
+          {
+            bomLineId: 'bom-line-id-1',
+            catalogNumber: 'catalog-number-1',
+            componentId: 'component-id-1',
+            currency: 'USD',
+            description: 'description-1',
+            manufacturer: 'manufacturer-1',
+            quantity: 10,
+            size: 'size-1',
+            supplierId: 'supplier-id-1',
+            supplierName: 'supplier-name-1',
+            totalPrice: 100,
+            unitPrice: 10,
+            uom: 1,
+          },
+        ],
+      };
+      subject.createOrders(request);
+
+      expect(ordersFacade.createOrders).toHaveBeenCalledWith(request);
+    });
   });
 });

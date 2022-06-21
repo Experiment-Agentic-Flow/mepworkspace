@@ -222,7 +222,7 @@ describe('TreeViewComponent', () => {
     )
     .it('test select item event', (event, expectedResult) => {
       spyOn((component as any).filtersStore, 'dispatch');
-      spyOn(component, 'selectItem').and.callThrough();
+
       const manufacturerName = 'testManufacturer';
       component.manufacturers = [
         {
@@ -245,7 +245,7 @@ describe('TreeViewComponent', () => {
         expect((component as any).filtersStore.dispatch).toHaveBeenCalledWith(
           fromESActions.changeProductLine({
             newSelectedProductLine:
-              event.itemData.id === TreeViewComponentMocks.productLine.id ? '' : event.itemData.id,
+              event.itemData.id === TreeViewComponentMocks.productLine.id ? '' : event.itemData.name,
           })
         );
 
@@ -404,26 +404,6 @@ describe('TreeViewComponent', () => {
 
     expect(service.toggleWarning).toHaveBeenCalledTimes(1);
     expect(service.toggleWarning).toHaveBeenCalledWith(errorUtil.noDataWarning);
-  });
-
-  it('test on init close warning when component is loading', () => {
-    (component as any).handlerService = service;
-    spyOn(service, 'toggleWarning');
-    store.setState({
-      ...mockedState,
-      editComponent: {
-        ...mockedState.editComponent,
-        isComponentLoading: true,
-      },
-      treeView: {
-        ...mockedState.treeView,
-        manufacturers: [],
-        noContent: true,
-      },
-    });
-
-    expect(service.toggleWarning).toHaveBeenCalledTimes(1);
-    expect(service.toggleWarning).toHaveBeenCalledWith(errorUtil.noDataWarning, true);
   });
 
   using

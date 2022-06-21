@@ -20,7 +20,7 @@
         "tsConfig": "libs/hcui/legacy/takeoff/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/legacy/takeoff/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-old-takeoff-data-access"]
+      "outputs": ["testreports/hcui-legacy-takeoff-data-access"]
     }
   },
   "generators": {
