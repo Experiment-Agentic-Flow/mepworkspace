@@ -24,7 +24,7 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
     isGainsightHidden: false,
     isUserSettingsHidden: false,
   };
-  activeMenu$: Observable<boolean>;
+  isHeaderTextVisible$: Observable<boolean>;
   headerText$: Observable<string>;
 
   constructor(
@@ -56,7 +56,7 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
     });
 
     this.headerText$ = this.stateService.headerText$;
-    this.activeMenu$ = this.stateService.activeMenu$;
+    this.isHeaderTextVisible$ = this.stateService.isHeaderTextVisible$;
   }
 
   toggleSidebar() {

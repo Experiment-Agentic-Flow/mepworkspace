@@ -15,7 +15,7 @@ export class NavigationStateService implements StateService {
   showMyTrimbleAccountMenuLink$: Observable<boolean>;
   myTrimbleAccountURI$: Observable<string>;
   menuOptions$: Observable<MenuOptions>;
-  activeMenu$: Observable<boolean>;
+  isHeaderTextVisible$: Observable<boolean>;
   headerText$: Observable<string>;
 
   constructor(private mepAuthenticationFacade: MepAuthenticateFacade, private customerFacade: CustomerFacade) {
@@ -29,7 +29,7 @@ export class NavigationStateService implements StateService {
     };
 
     this.menuOptions$ = of(menuOptions);
-    this.activeMenu$ = of();
+    this.isHeaderTextVisible$ = of();
     this.headerText$ = of();
   }
 
