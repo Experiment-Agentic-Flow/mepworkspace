@@ -113,7 +113,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   showFilters = false;
   isAutoCountPanelOpen = false;
   isDebugToolsPanelOpen = false;
-  isAutoCountToasterShown = false;
   annotationFilterState: AnnotationFilterState;
   isInAdderMode = false;
   isAddersAndElevationsEnabled = false;
@@ -614,21 +613,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     isReviewOnDrawingInProgress: boolean,
     isSecondarySearchAreaInProgress: boolean
   ) {
-    this.isAutoCountToasterShown = isAutoCountTool || isReviewOnDrawingInProgress;
 
     if (isReviewOnDrawingInProgress) {
-      this.autoCountToastContent = this.translocoService.translate('autoCount.toast.contentReviewOnDrawing');
-      this.autoCountToastCancelButton = this.translocoService.translate('autoCount.toast.cancelButtonReviewOnDrawing');
+      this.snackbarService.toggleAutoCountReview(true);
     } else if (isAutoCountTool) {
-      this.autoCountToastContent = this.translocoService.translate('autoCount.toast.toastContent');
 
       if (isSecondarySearchAreaInProgress) {
-        this.autoCountToastContent = this.translocoService.translate(
-          'autoCount.toast.toastContentDefineSecondarySearchArea'
-        );
+        this.snackbarService.toggleAutoCountDrawSecondary(true);
+      } else {
+        this.snackbarService.toggleAutoCountDraw(true);
       }
-
-      this.autoCountToastCancelButton = this.translocoService.translate('autoCount.toast.cancelButton');
+    } else {
+      this.snackbarService.hideAllSnackbars();
     }
   }
 
