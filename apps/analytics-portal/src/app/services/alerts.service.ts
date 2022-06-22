@@ -1,8 +1,6 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AlertMonitor } from 'apps/analytics-portal/src/app/models/alert-monitor';
 import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
-import { environment } from 'apps/analytics-portal/src/environments/environment';
 import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
@@ -10,9 +8,14 @@ import { BehaviorSubject } from 'rxjs';
 })
 export class AlertsService {
 
-  constructor(public http: HttpClient) { }
+  constructor() { }
 
   public getAlerts() {
-    return this.http.get(`${environment.notificationServiceUrl}Alerts/AlertDefinitions`);
+    const alertViewModel2 = new AlertViewModel();
+    const alertViewModel1 = new AlertViewModel();
+    alertViewModel2.name = "abraasdfasdfasdfasdfsadfsdafasdfasdfasdfasdfasdfasdfasdfasdfasdfasdfasdfasdfsda sdadsfsdafasdfasd asdfasd";
+    alertViewModel1.name = "acbra";
+
+    return new BehaviorSubject([alertViewModel1, alertViewModel2]);
   }
 }
