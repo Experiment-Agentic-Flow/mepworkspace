@@ -24,17 +24,18 @@ export class TakeoffContentService {
       this.stateService.selectedDrawing$,
       contentProvider$,
       this.stateService.isLengthCountAssembliesEnabled$,
+      this.stateService.splitPriceAndLaborUnitEnabled$
     ])
       .pipe(
         take(1),
-        switchMap(([selectedEstimateId, selectedDrawing, contentProvider, isLengthCountAssembliesEnabled]) => {
+        switchMap(([selectedEstimateId, selectedDrawing, contentProvider, isLengthCountAssembliesEnabled, isPriceLaborSplitEnabled]) => {
           return contentProvider.getContentDetails(contentItemId, isLengthCountAssembliesEnabled).pipe(
             map((contentItem) => {
               const drawingId = selectedDrawing === undefined ? selectedEstimateId : selectedDrawing.id;
               const drawingName = selectedDrawing?.name;
-              const estimateLineItem = this.mapToEstimateLine(contentItem, selectedEstimateId, drawingId, drawingName);
+              const estimateLineItem = this.mapToEstimateLine(contentItem, selectedEstimateId, drawingId, drawingName, isPriceLaborSplitEnabled);
               estimateLineItem.children = contentItem.children?.map((component) =>
-                this.mapToEstimateLine(component, selectedEstimateId, drawingId, drawingName)
+                this.mapToEstimateLine(component, selectedEstimateId, drawingId, drawingName, isPriceLaborSplitEnabled)
               );
               return { estimateLineItem, availableSizes: contentItem.availableSizes || [] };
             })
@@ -47,7 +48,7 @@ export class TakeoffContentService {
       });
   }
 
-  private mapToEstimateLine(contentItem: ContentItem, estimateId, drawingId = null, drawingName = null) {
+  private mapToEstimateLine(contentItem: ContentItem, estimateId, drawingId = null, drawingName = null, isPriceLaborSplitEnabled) {
     const estimateLineItem: EstimateLineItem = {
       assemblyType: contentItem.assemblyType,
       id: Guid.create().toString(),
@@ -65,12 +66,10 @@ export class TakeoffContentService {
       material: contentItem.materialName,
       measureType: contentItem.measureType,
       origin: Origin.Manual,
-      priceQuantity: contentItem.priceQuantity || 1,
-      laborQuantity: contentItem.laborQuantity || 1,
-      priceLaborUnit: contentItem.priceLaborUnit || 1,
-      priceLaborUnitDisplayValue: !!contentItem.priceLaborUnit
-        ? `${contentItem.priceLaborUnit} ${contentItem.priceLaborUnitMeasure}`
-        : '',
+      priceQuantity: isPriceLaborSplitEnabled ? contentItem.priceQuantity : 0,
+      laborQuantity: isPriceLaborSplitEnabled ? contentItem.laborQuantity : 0,
+      priceLaborUnit: isPriceLaborSplitEnabled ? 0 : contentItem.priceLaborUnit,
+      priceLaborUnitDisplayValue: this.generatePriceLaborUnitDisplayValue(contentItem, isPriceLaborSplitEnabled),
       quantity: contentItem.quantity ?? 0,
       sizeString: contentItem.size,
       sizes: contentItem.availableSizes != null ? contentItem.availableSizes.map((availableSizes) => availableSizes.size) : [],
@@ -90,5 +89,12 @@ export class TakeoffContentService {
     }
 
     return estimateLineItem;
+  }
+
+  private generatePriceLaborUnitDisplayValue(contentItem: ContentItem, isPriceLaborSplitEnabled) {
+    if(!isPriceLaborSplitEnabled && contentItem.priceLaborUnit > 0) {
+      return `${contentItem.priceLaborUnit} ${contentItem.priceLaborUnitMeasure}`
+    }
+    return '';
   }
 }
