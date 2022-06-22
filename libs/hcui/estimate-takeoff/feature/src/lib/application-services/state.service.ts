@@ -24,7 +24,6 @@ export abstract class StateService {
   abstract estimateIndustry$: Observable<DiscriminatorIndustry>;
   abstract isSwissRegion$: Observable<boolean>;
   abstract featureLineItemAttachments$: Observable<boolean>;
-  abstract featureReplaceLineItem$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
   abstract wbsLastCreatedNode$: Observable<WbsNode>;
   abstract estimateReferenceTrees$: Observable<WbsReferenceData[]>;

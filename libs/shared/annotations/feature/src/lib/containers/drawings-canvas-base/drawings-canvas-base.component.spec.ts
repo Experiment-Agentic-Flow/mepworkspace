@@ -29,7 +29,7 @@ import {
   ToolsService,
   StateService as CanvasStateService,
 } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCommand, CANVAS_CALLBACK_NAME, CANVAS_CALLBACK_TYPE, COMMAND, LinkType, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand, CANVAS_CALLBACK_NAME, CANVAS_CALLBACK_TYPE, COMMAND, LinkType, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framework/model';
 import {
   ActiveCanvasService,
   CanvasManager,
@@ -44,7 +44,6 @@ import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
 import { NotifyDetachedWindowService } from '../../services/notify-detached-window.service';
 import { MultiWindowModule } from 'ngx-multi-window';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -1814,6 +1813,28 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.takeoffIdToDelete).toBe(null);
         expect(annotationsFacade.deleteAnnotationGroupById).toHaveBeenCalledWith('groupId_234');
       });
+
+      it('should set takeoffIdsToDelete with all takeoffId from annotation group of the object passed in and set isDeleteTakeoffDialogVisible to true', () => {
+        const groups = <any>[
+          { id: '676', annotations: [ { takeoffId: '123' }, { takeoffId: '456' }] }
+        ];
+
+        const event = { name: CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, data: { takeoffId: '123', groupId: '676' } };
+        spyOn(stateService, 'canDeleteLinkedAnnotations').and.returnValue(true as any);
+        component.annotationGroups = groups;
+        fixture.detectChanges();
+        
+        component.takeoffIdToDelete = null;
+        component.takeoffIdsToDelete = [];
+        component.isDeleteTakeoffDialogVisible = false;
+
+        component.onNotifyUser(event);
+        fixture.detectChanges();
+
+        expect(component.takeoffIdToDelete).toBe('123');
+        expect(component.takeoffIdsToDelete).toEqual(['123', '456']);
+        expect(component.isDeleteTakeoffDialogVisible).toBe(true);
+      });
     });
 
     describe('deletePreventedCallBack', () => {
@@ -3318,18 +3339,38 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should emit canvasAnnotationsDeleted with takeoff id to delete', () => {
       component.takeoffIdToDelete = '123';
       spyOn(component.canvasAnnotationsDeleted, 'emit');
+
       component.deleteTakeoff();
       fixture.detectChanges();
+      
       expect(component.canvasAnnotationsDeleted.emit).toHaveBeenCalledWith({
         itemId: '123',
-        itemDescription: null,
+        itemDescription: null
       });
     });
 
-    it('should reset the takeoff id to delete', () => {
+    it('should reset the takeoff id to delete and takeoff ids to delete', () => {
       component.takeoffIdToDelete = '123';
+      component.takeoffIdsToDelete = ['123', '456'];
+
       component.deleteTakeoff();
       expect(component.takeoffIdToDelete).toBeFalsy();
+      expect(component.takeoffIdsToDelete).toEqual([]);
+    });
+
+    it('should emit canvasAnnotationsDeleted with itemId and takeoffIdsToDelete to delete', () => {
+      component.takeoffIdToDelete = '123';
+      component.takeoffIdsToDelete = ['123', '456'];
+      spyOn(component.canvasAnnotationsDeleted, 'emit');
+
+      component.deleteTakeoff();
+      fixture.detectChanges();
+
+      expect(component.canvasAnnotationsDeleted.emit).toHaveBeenCalledWith({
+        itemId: '123',
+        itemDescription: null,
+        takeoffIdsToDelete: ['123', '456']
+      });
     });
   });
 

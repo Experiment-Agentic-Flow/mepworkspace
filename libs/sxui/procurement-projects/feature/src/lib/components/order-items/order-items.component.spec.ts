@@ -1,14 +1,17 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { EMPTY, of } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
+
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
 import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definitions';
-
 import { OrderItemsComponent } from './order-items.component';
-import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { OrderLineViewModel } from '@hcworkspace/sxui/orders/model';
 
 describe('OrderItemsComponent', () => {
   let component: OrderItemsComponent;
@@ -20,6 +23,7 @@ describe('OrderItemsComponent', () => {
         height: '500px',
         editing: {},
         columns: [{}] as any,
+        dataSource: []
       });
 
       const gridConfigFactoryStub = MockService(OrderItemsGridConfig, {
@@ -30,11 +34,11 @@ describe('OrderItemsComponent', () => {
         id: {
           dataField: 'id',
         },
-        itemDescription: {
-          dataField: 'itemDescription',
+        description: {
+          dataField: 'description',
         },
-        price: {
-          dataField: 'price',
+        totalPrice: {
+          dataField: 'totalPrice',
         },
         quantity: {
           dataField: 'quantity',
@@ -44,6 +48,10 @@ describe('OrderItemsComponent', () => {
         },
       });
 
+      const ordersFacadeStub = MockService(OrdersFacade, {
+        orderLines$: EMPTY,
+      });
+
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
         declarations: [OrderItemsComponent, MockComponent(MEPGridComponent)],
@@ -51,16 +59,15 @@ describe('OrderItemsComponent', () => {
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: OrderItemsGridColumnDefinitions, useFactory: () => gridColumndefinitionsStub },
           { provide: OrderItemsGridConfig, useFactory: () => gridConfigFactoryStub },
+          { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
         ],
       }).compileComponents();
+
+      fixture = TestBed.createComponent(OrderItemsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
     })
   );
-
-  beforeEach(() => {
-    fixture = TestBed.createComponent(OrderItemsComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -138,6 +145,36 @@ describe('OrderItemsComponent', () => {
       })
     );
   });
+
+  describe('Datasource', () => {
+    it('should show order lines', () => {
+      const orderLineViews: OrderLineViewModel[] = [
+        {
+          bomLineId: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          currency: 'USD',
+          description: 'description-1',
+          id: 'id-1',
+          manufacturer: 'manufacturer-1',
+          orderId: 'order-id-1',
+          quantity: 10,
+          size: 'size-1',
+          totalPrice: 100,
+          unitPrice: 10,
+          uom: 1,
+        },
+      ];
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.orderLines$ = of(orderLineViews);
+
+      fixture = TestBed.createComponent(OrderItemsComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.dataSource).toEqual(orderLineViews);
+    })
+  })
 
   describe('Delete button', () => {
     let deleteButton: MEPToolbarItem;
