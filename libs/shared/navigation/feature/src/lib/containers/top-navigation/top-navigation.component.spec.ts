@@ -58,7 +58,6 @@ describe('TopNavigationComponent', () => {
                 menuTop: [],
                 menuBottom: [],
               }),
-              isHeaderTextVisible$: of(true),
               headerText$: of('test')
             }),
         },
@@ -190,7 +189,6 @@ describe('TopNavigationComponent', () => {
   it('should show headerText for livecount application', () => {
     const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
     stateService.getHeaderIcon = jasmine.createSpy('getHeaderIcon', () => 'test');
-    stateService.isHeaderTextVisible$ = of(true);
     stateService.headerText$ = of('Header-Text');
 
     const fixture = TestBed.createComponent(TopNavigationComponent);
