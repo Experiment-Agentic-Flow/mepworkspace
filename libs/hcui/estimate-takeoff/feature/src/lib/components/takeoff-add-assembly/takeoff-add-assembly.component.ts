@@ -288,6 +288,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   onQuantitiesCleared() {
     this.takeoffQuantitiesCleared.emit({ estimateLineItem: this.estimateLineItem });
   }
+
   onPanelClosed() {
     this.togglePanel();
     this.estimateTakeoffFacade.clearSelectedLineItem();
