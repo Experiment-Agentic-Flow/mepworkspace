@@ -13,7 +13,7 @@ import {
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockProvider } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
 import { TakeoffCreateCustomItemComponent } from './takeoff-create-custom-item.component';
@@ -27,9 +27,11 @@ import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.ser
 describe('TakeoffCreateCustomItemComponent', () => {
   let component: TakeoffCreateCustomItemComponent;
   let fixture: ComponentFixture<TakeoffCreateCustomItemComponent>;
+  let splitPriceAndLaborUnitEnabledSubject: BehaviorSubject<boolean>;
 
   beforeEach(
     waitForAsync(() => {
+      splitPriceAndLaborUnitEnabledSubject = new BehaviorSubject(false);
       const stateServiceStub = MockProvider(StateService, {
         selectedDrawing$: of(<any>{}),
         selectedEstimateId$: of(''),
@@ -40,6 +42,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         get isAutomaticFittingsEnabled$() {
           return of(false);
         },
+        splitPriceAndLaborUnitEnabled$: splitPriceAndLaborUnitEnabledSubject.asObservable(),
       });
       const estimateTakeoffFacadeStub = MockProvider(EstimateTakeoffFacade, {
         isLineItemDescriptionUniqueError$: EMPTY,
@@ -487,7 +490,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         spyOnProperty(component.itemForm, 'invalid', 'get').and.returnValue(false);
       };
 
-      it('should commit takeoff using the current form values and catalog "Custom"', () => {
+      it('should commit takeoff using the current form values and catalog "Custom", with combined price & labor units', () => {
         const facade = TestBed.inject(EstimateTakeoffFacade);
         facade.createLineItem = jasmine.createSpy('createLineItem');
 
@@ -541,6 +544,66 @@ describe('TakeoffCreateCustomItemComponent', () => {
             quantity: 100,
             priceLaborUnit: 1,
             priceLaborUnitDisplayValue: '1',
+          })
+        );
+      });
+
+      it('should commit takeoff using the current form values and catalog "Custom", with split price & labor units', () => {
+        splitPriceAndLaborUnitEnabledSubject.next(true);
+
+        const facade = TestBed.inject(EstimateTakeoffFacade);
+        facade.createLineItem = jasmine.createSpy('createLineItem');
+
+        setupFixture();
+
+        component.itemForm = <any>{
+          value: {
+            sizeOne: '1',
+            sizeTwo: '2',
+            sizeThree: '3',
+            catalogNumber: 'catalog',
+            description: 'description',
+            itemType: 'type',
+            manufacturer: 'manufacturer',
+            material: 'material',
+            measureType: 'length',
+          },
+        };
+
+        component.priceLaborQuantity = {
+          labor: { labor: 1, totalLabor: 100 },
+          price: { price: 2, totalPrice: 200 },
+          priceLaborUnit: 0,
+          priceUnit: 1,
+          laborUnit: 1,
+          quantity: 100,
+          priceLaborUnitDisplayValue: '',
+        };
+
+        // Button click
+        const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+        commitButton.nativeElement.click(new Event('click'));
+
+        expect(facade.createLineItem).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            catalog: Catalog.Custom,
+            sizeString: '1x2x3',
+            sizes: ['1', '2', '3'],
+            catalogNumber: 'catalog',
+            itemDescription: 'description',
+            itemType: 'type',
+            manufacturer: 'manufacturer',
+            material: 'material',
+            measureType: 'length',
+            discountMultiplier: 1,
+            labor: 1,
+            laborTotal: 100,
+            netPrice: 2,
+            priceTotal: 200,
+            unitPrice: 2,
+            quantity: 100,
+            priceLaborUnit: 0,
+            priceLaborUnitDisplayValue: '',
           })
         );
       });
@@ -946,7 +1009,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       const component = fixture.componentInstance;
       component.showAutomaticFittings = true;
       component.measureTypeValue$ = of(ItemMeasureType.Length);
-      stateService.selectedDrawing$ = of(<any>{id: "100", estimateId: "100"});
+      stateService.selectedDrawing$ = of(<any>{ id: '100', estimateId: '100' });
       fixture.detectChanges();
 
       const automaticFittingsToggle = fixture.debugElement.query(By.directive(ToggleButtonComponent));
