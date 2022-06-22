@@ -18,7 +18,7 @@ import {
   AutoCountSearchResultComponent,
   AutoCountSidePanelComponent,
   AutoCountToastComponent,
-} from '@hcworkspace/shared-estimating-autocount-feature';
+} from '@hcworkspace/shared/estimating/autocount/feature';
 import {
   Count,
   PatternSearchArea,
@@ -26,7 +26,7 @@ import {
   SearchResult,
   SecondarySearchArea,
   SelectedMatch,
-} from '@hcworkspace/shared-estimating-autocount-model';
+} from '@hcworkspace/shared/estimating/autocount/model';
 import {
   CanvasComponent,
   HoverPanelComponent,

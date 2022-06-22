@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { AutocountFacade } from '@hcworkspace/shared-estimating-autocount-data-access';
-import { Count, SelectedMatch } from '@hcworkspace/shared-estimating-autocount-model';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { Count, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';

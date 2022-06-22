@@ -1,6 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Count, SearchResult, SearchTemplate } from '@hcworkspace/shared-estimating-autocount-model';
+import { Count, SearchResult, SearchTemplate } from '@hcworkspace/shared/estimating/autocount/model';
 import { cold } from 'jasmine-marbles';
 import { AutocountConfig } from '../config/autocount.config';
 import { AutocountService } from './autocount.service';

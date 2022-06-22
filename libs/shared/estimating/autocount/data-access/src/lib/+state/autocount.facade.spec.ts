@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Count, SearchResult, SearchTemplate, SelectedMatch } from '@hcworkspace/shared-estimating-autocount-model';
+import { Count, SearchResult, SearchTemplate, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';

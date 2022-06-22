@@ -5,8 +5,8 @@ import {
   DxPopupTestDoubleComponent,
   DxSliderTestDoubleComponent,
 } from '@hcworkspace/devextreme-test-doubles';
-import { AutocountFacade } from '@hcworkspace/shared-estimating-autocount-data-access';
-import { PatternSearchArea } from '@hcworkspace/shared-estimating-autocount-model';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';

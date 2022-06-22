@@ -1,4 +1,4 @@
-import { SearchResult, SelectedMatch } from '@hcworkspace/shared-estimating-autocount-model';
+import { SearchResult, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
 import { copyJob, copyJobFailure, copyJobSuccess } from './jobs.actions';
 import { jobsReducer, LivecountJobsState } from './jobs.reducer';
 
