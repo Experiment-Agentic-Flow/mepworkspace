@@ -42,7 +42,7 @@ export class GridSelectionListComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.categoryImages = ImagesMapping.CategoryImages;
+    this.categoryImages = ImagesMapping.CategoryImagesPath;
     this.setError();
   }
 

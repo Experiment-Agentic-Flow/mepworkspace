@@ -119,7 +119,7 @@ describe('GridSelectionListComponent', () => {
   it('initialize images', () => {
     component.ngOnInit();
 
-    expect(component.categoryImages).toEqual(ImagesMapping.CategoryImages);
+    expect(component.categoryImages).toEqual(ImagesMapping.CategoryImagesPath);
   });
 
   it('initialize filters', () => {

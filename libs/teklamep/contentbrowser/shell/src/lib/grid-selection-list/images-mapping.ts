@@ -5,7 +5,7 @@
 export class ImagesMapping {
   static assetsPath = './assets/category-images/';
 
-  public static categoryImages: Map<string, string> = new Map([
+  public static categoryImagesPath: Map<string, string> = new Map([
     ['Accessories', ImagesMapping.assetsPath + 'Accessories.png'],
     ['Belimo', ImagesMapping.assetsPath + 'Belimo.png'],
     ['Danfoss', ImagesMapping.assetsPath + 'Danfoss.png'],
@@ -50,7 +50,7 @@ export class ImagesMapping {
     ['Centrifugal pump', "https://3dwarehouse.sketchup.com/warehouse/v1.0/entities/aa5464b2-b5f2-4617-b094-636559f75665/binaries/thumbnail?download=true"],
   ]);
 
-  static get CategoryImages(): Map<string, string> {
-    return this.categoryImages;
+  static get CategoryImagesPath(): Map<string, string> {
+    return this.categoryImagesPath;
   }
 }
