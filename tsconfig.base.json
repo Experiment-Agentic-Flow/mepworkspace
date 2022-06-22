@@ -108,11 +108,11 @@
       "@hcworkspace/livecount/jobs/data-access": ["libs/livecount/jobs/data-access/src/index.ts"],
       "@hcworkspace/livecount/jobs/feature": ["libs/livecount/jobs/feature/src/index.ts"],
       "@hcworkspace/meplicense": ["libs/meplicense/src/index.ts"],
-      "@hcworkspace/shared-estimating-autocount-data-access": [
+      "@hcworkspace/shared/estimating/autocount/data-access": [
         "libs/shared/estimating/autocount/data-access/src/index.ts"
       ],
-      "@hcworkspace/shared-estimating-autocount-feature": ["libs/shared/estimating/autocount/feature/src/index.ts"],
-      "@hcworkspace/shared-estimating-autocount-model": ["libs/shared/estimating/autocount/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/autocount/feature": ["libs/shared/estimating/autocount/feature/src/index.ts"],
+      "@hcworkspace/shared/estimating/autocount/model": ["libs/shared/estimating/autocount/model/src/index.ts"],
       "@hcworkspace/shared-platform-mep-email-data-access": ["libs/shared/platform/mep-email/data-access/src/index.ts"],
       "@hcworkspace/shared-platform-mep-email-model": ["libs/shared/platform/mep-email/model/src/index.ts"],
       "@hcworkspace/shared/annotations/data-access": ["libs/shared/annotations/data-access/src/index.ts"],

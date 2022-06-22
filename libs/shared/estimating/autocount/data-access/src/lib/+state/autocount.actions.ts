@@ -1,4 +1,4 @@
-import { Count, SearchResult, SearchTemplate, SelectedMatch } from '@hcworkspace/shared-estimating-autocount-model';
+import { Count, SearchResult, SearchTemplate, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
 import { createAction, props } from '@ngrx/store';
 
 export const loadSearches = createAction('[Autocount] Load Searches', (drawingUrl: string) => ({ drawingUrl }));
