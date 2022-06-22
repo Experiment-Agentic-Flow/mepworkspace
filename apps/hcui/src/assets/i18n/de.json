@@ -116,6 +116,7 @@
       "priceQuantity": "Preis Einheit",
       "laborQuantity": "Arbeit Einheit",
       "priceUpdateSuccessMessage": "Die Preise wurden aktualisiert",
+      "priceUpdateFailedMessage": "Preisaktualisierungen konnten nicht angewendet, bitte versuchen Sie es erneut",
       "discountMultiplier": "Rabattfaktor",
       "netPrice": "Nettopreis",
       "totalPrice": "Gesamtpreis",
@@ -1097,7 +1098,7 @@
     },
     "legend": {
       "show": "Zeichnungslegende aktivieren",
-      "hide": "Zeichnungslegende deaktivieren",  
+      "hide": "Zeichnungslegende deaktivieren",
       "header": {
         "style": "Stil",
         "quantity":"Menge",
@@ -1105,8 +1106,8 @@
         "type":"Typ",
         "estimator":"Kalkulator"
       },
-      "itemCount" :"Anzahl",  
-      "itemLength":"Länge"  
+      "itemCount" :"Anzahl",
+      "itemLength":"Länge"
     }
   },
   "contacts": {
