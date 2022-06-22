@@ -1,4 +1,4 @@
-import { SearchResult, SelectedMatch } from '@hcworkspace/shared-estimating-autocount-model';
+import { SearchResult, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
 import { AutocountPartialState, AUTOCOUNT_FEATURE_KEY, initialState } from './autocount.reducer';
 import {
   getActiveDrawingSearches,

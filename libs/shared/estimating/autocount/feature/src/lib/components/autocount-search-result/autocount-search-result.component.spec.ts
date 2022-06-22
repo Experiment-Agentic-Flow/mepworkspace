@@ -1,7 +1,7 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { DxoTooltipTestDoubleComponent, DxSliderTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
-import { AutocountFacade } from '@hcworkspace/shared-estimating-autocount-data-access';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   ResultsToDraw,
   Match,
@@ -9,7 +9,7 @@ import {
   MatchExtended,
   SelectedMatch,
   PatternSearchArea,
-} from '@hcworkspace/shared-estimating-autocount-model';
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';

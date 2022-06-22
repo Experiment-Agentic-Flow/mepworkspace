@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DxScrollViewTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
-import { AutocountFacade } from '@hcworkspace/shared-estimating-autocount-data-access';
-import { SearchResult } from '@hcworkspace/shared-estimating-autocount-model';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { NEVER, of } from 'rxjs';

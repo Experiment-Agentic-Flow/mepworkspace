@@ -1,4 +1,4 @@
-import { SearchResult, SelectedMatch } from '@hcworkspace/shared-estimating-autocount-model';
+import { SearchResult, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
 import { LivecountJobsPartialState, JOBS_FEATURE_KEY, initialState } from './jobs.reducer';
 import { getCopyJobResult, getCopyJobError } from './jobs.selectors';
 
