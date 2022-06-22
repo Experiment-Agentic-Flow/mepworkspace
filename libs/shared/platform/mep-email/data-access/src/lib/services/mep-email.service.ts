@@ -31,6 +31,6 @@ export class SharedMepEmailService {
       categories: [''], // Doesn't send w/o a category
     };
 
-    return this.httpClient.post<any>(this.mantaEmailServiceURI + '/emails/Email/sendemail', body);
+    return this.httpClient.post<any>(this.mantaEmailServiceURI + '/email/sendemail', body);
   }
 }

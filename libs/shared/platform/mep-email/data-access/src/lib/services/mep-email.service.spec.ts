@@ -33,7 +33,7 @@ describe('SharedMepEmailService', () => {
         results.push(result);
       });
 
-      const serviceUri = config.mantaEmailServiceURI + '/emails/Email/sendemail';
+      const serviceUri = config.mantaEmailServiceURI + '/email/sendemail';
       const testRequest = httpTestingController.expectOne(serviceUri);
       testRequest.flush(emailModel);
 
@@ -47,7 +47,7 @@ describe('SharedMepEmailService', () => {
       const service = TestBed.inject(SharedMepEmailService);
       const httpTestingController = TestBed.inject(HttpTestingController);
 
-      const applicationSettingsURI = config.mantaEmailServiceURI + '/emails/Email/sendemail';
+      const applicationSettingsURI = config.mantaEmailServiceURI + '/email/sendemail';
 
       let errors = [];
       service.sendEmail(<any>{}).subscribe({
