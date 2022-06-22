@@ -162,8 +162,8 @@ export class AnnotationQuantityProcessor {
       countedCount,
       totalSegments,
       countedSegments,
-      totalLength,
-      countedLength,
+      totalLength: Number(totalLength.toFixed(2)),
+      countedLength: Number(countedLength.toFixed(2)),
       adderCounts,
     };
   }
