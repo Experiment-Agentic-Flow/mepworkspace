@@ -209,7 +209,6 @@ describe('CanvasManager', () => {
 
     spyOn(CircleTool, 'bindToolCircle');
     spyOn(PaintBrushTool, 'bindToolBrush');
-    spyOn(PolygonTool, 'bindTool');
     spyOn(SearchResultsTool, 'bindToolSearchResult');
     spyOn(StickyNoteTool, 'bindToolStickyNote');
 
@@ -363,11 +362,13 @@ describe('CanvasManager', () => {
         jasmine.any(PointGroupTool),
         jasmine.any(PointGroupDrawingCompareTool),
         jasmine.any(ConnectedLineTool),
+        jasmine.any(PolygonTool),
         jasmine.any(PolygonWorkspaceTool),
         jasmine.any(HighlighterTool),
         jasmine.any(PatternSearchTool),
         jasmine.any(ArrowLineTool),
         jasmine.any(RectangleTool),
+        
       ]);
     });
 
