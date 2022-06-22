@@ -6,11 +6,13 @@ import { of } from 'rxjs';
 import { scopeName } from '../../transloco.scope';
 import { AssembliesContentProvider } from './assemblies-content-provider';
 import {
-  AssemblyDetail,
   AssemblySearchAdapter,
   AssemblySearchService,
-  LengthCountAssemblyDetail,
 } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
+import {
+  AssemblyDetail,
+  LengthCountAssemblyDetail,
+} from '@hcworkspace/shared/content/provider/model';
 import { StateService } from '../../application-services/state.service';
 
 describe('AssembliesContentProvider', () => {

@@ -344,6 +344,22 @@ export class EstimateLineItemService {
     );
   }
 
+  deleteEstimateLineItems(keys: string[], estimateId: string) {
+    const request = {
+      keys,
+      estimateId,
+    };
+
+    const httpOptions = {
+      body: request,
+    };
+
+    return this.httpClient.delete(
+      `${this.takeoffConfig.estimateLineItemURI}/v2/estimatelineitem/records`,
+      httpOptions
+    );
+  }
+
   private isNewCustomItem(estimateLineItem: EstimateLineItem) {
     return (
       estimateLineItem.catalog.toLowerCase() === 'custom' &&

@@ -1,19 +1,23 @@
-import { AfterViewChecked, Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { AfterViewChecked, Component, EventEmitter, Input, OnInit, OnDestroy, Output, ViewChild } from '@angular/core';
 import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
 import { View } from '@hcworkspace/shared/views/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-views-panel',
   templateUrl: './views-panel.component.html',
   styleUrls: ['./views-panel.component.scss'],
 })
-export class ViewsPanelComponent implements OnInit, AfterViewChecked {
+export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked {
   @Input() drawingId: string;
   @Input() estimateJobId: string;
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
   @ViewChild('viewsListSection') viewsListSection;
+
+  unsubscribe = new Subject();
   saveViewForm: FormGroup;
   allViews: View[] = [];
   filteredViews: View[];
@@ -30,7 +34,7 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
 
   ngOnInit(): void {
     this.initForm();
-    this.viewsFacade.allViews$.subscribe(x => {
+    this.viewsFacade.allViews$.pipe(takeUntil(this.unsubscribe)).subscribe(x => {
       if (x.length > this.allViews.length) {
         this.resetForm();
       }
@@ -41,7 +45,7 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
       this.filterViews(this.filterValue);
     });
     this.viewsFacade.loadViewsForEstimate(this.estimateJobId);
-    this.viewsFacade.loaded$.subscribe(x => this.viewsLoaded = x);
+    this.viewsFacade.loaded$.pipe(takeUntil(this.unsubscribe)).subscribe(x => this.viewsLoaded = x);
   }
 
   ngAfterViewChecked() {
@@ -49,6 +53,10 @@ export class ViewsPanelComponent implements OnInit, AfterViewChecked {
       this.viewsListSection.nativeElement.scrollTop = this.viewsListSection.nativeElement.scrollHeight;
       this.viewsCountCheck = this.allViews.length;
     }
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe.next();
   }
 
   initForm() {
