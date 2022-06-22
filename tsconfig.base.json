@@ -108,6 +108,8 @@
       "@hcworkspace/livecount/jobs/data-access": ["libs/livecount/jobs/data-access/src/index.ts"],
       "@hcworkspace/livecount/jobs/feature": ["libs/livecount/jobs/feature/src/index.ts"],
       "@hcworkspace/meplicense": ["libs/meplicense/src/index.ts"],
+      "@hcworkspace/shared-platform-mep-email-data-access": ["libs/shared/platform/mep-email/data-access/src/index.ts"],
+      "@hcworkspace/shared-platform-mep-email-model": ["libs/shared/platform/mep-email/model/src/index.ts"],
       "@hcworkspace/shared/annotations/data-access": ["libs/shared/annotations/data-access/src/index.ts"],
       "@hcworkspace/shared/annotations/feature": ["libs/shared/annotations/feature/src/index.ts"],
       "@hcworkspace/shared/annotations/model": ["libs/shared/annotations/model/src/index.ts"],
@@ -164,6 +166,10 @@
         "libs/shared/content/distributor/pricing/model/src/index.ts"
       ],
       "@hcworkspace/shared/content/distributor/shared/ui": ["libs/shared/content/distributor/shared/ui/src/index.ts"],
+      "@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access": [
+        "libs/shared/content/provider/assembly-library/assemblies/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/content/provider/model": ["libs/shared/content/provider/model/src/index.ts"],
       "@hcworkspace/shared/content/provider/topaz/assemblies/data-access": [
         "libs/shared/content/provider/topaz/assemblies/data-access/src/index.ts"
       ],
@@ -252,6 +258,7 @@
       "@hcworkspace/teklamep/shared/button": ["libs/teklamep/shared/button/src/index.ts"],
       "@hcworkspace/teklamep/shared/buttons": ["libs/teklamep/shared/buttons/src/index.ts"],
       "@hcworkspace/teklamep/shared/content-service": ["libs/teklamep/shared/content-service/src/index.ts"],
+      "@hcworkspace/teklamep/shared/data-sharing": ["libs/teklamep/shared/data-sharing/src/index.ts"],
       "@hcworkspace/teklamep/shared/devextreme-imports": ["libs/teklamep/shared/devextreme-imports/src/index.ts"],
       "@hcworkspace/teklamep/shared/entity-details": ["libs/teklamep/shared/entity-details/src/index.ts"],
       "@hcworkspace/teklamep/shared/entity-list": ["libs/teklamep/shared/entity-list/src/index.ts"],

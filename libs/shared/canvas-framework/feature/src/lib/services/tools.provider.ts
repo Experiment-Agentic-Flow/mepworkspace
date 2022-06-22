@@ -312,6 +312,22 @@ export class ToolsProvider {
     };
   }
 
+  get openLayerSelector(): CanvasCommand {
+    return {
+      id: 'setActiveLayer',
+      type: TOOL_TYPE.toggle,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.setActiveLayer'),
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      command: COMMAND.openLayerSelector,
+      hotkey: KEY_BINDING_ACTION.setActiveLayer,
+    };
+  }
+
   get polygonWorkspace() {
     return {
       id: 'canvasPolygonWorkspace',
