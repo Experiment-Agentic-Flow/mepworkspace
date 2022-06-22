@@ -734,6 +734,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (command.command === COMMAND.openLayerSelector) {
+      this.openLayerSelector();
+      return;
+    }
+
     //cancel merge and split if another annotation tool is selected
     if (command.category === TOOL_CATEGORY.annotations) {
       this.cancelMerge();
@@ -1446,6 +1451,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   cancelSplit() {
     this.isSplitToastShown = false;
     this.canvasManager.cancelSplit();
+  }
+
+  private openLayerSelector() {
+    this.canvasToolbar.openLayerSelector();
   }
 
   toggleAdderMode(state: boolean): void {
