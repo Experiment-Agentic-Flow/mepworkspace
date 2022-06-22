@@ -11,6 +11,7 @@ import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
+import { ImagesMapping } from './images-mapping';
 
 @Component({
   selector: 'mep-grid-selection-list',
@@ -20,6 +21,7 @@ import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 export class GridSelectionListComponent implements OnInit {
   filterCategories: SearchFilterCategory[] = [];
   selectedCategoriesIds: string[] = [];
+  categoryImages: Map<string, string>;
 
   constructor(
     private contentBrowserFacade: ContentBrowserFacade,
@@ -40,6 +42,7 @@ export class GridSelectionListComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.categoryImages = ImagesMapping.categoryImagePath;
     this.setError();
   }
 
