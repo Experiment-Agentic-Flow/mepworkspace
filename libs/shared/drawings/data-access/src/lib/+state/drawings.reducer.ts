@@ -60,7 +60,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
   switch (action.type) {
     // Remove any converting items when ngrx bootstraps (stale data will be restored from local storage otherwise).
     case DrawingsActionTypes.EffectsInit: {
-      state = { ...state, convertingList: [] }
+      state = { ...state, busy: false, convertingList: [] }
       break;
     }
     case DrawingsActionTypes.SaveDocumentToConvert: {

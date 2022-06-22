@@ -87,6 +87,13 @@ describe('Drawings Reducer', () => {
       expect(result.convertingList).toEqual([]);
     });
 
+    it('EffectsInit - should reset busy', () => {
+      const state = { busy: true };
+      const result = drawingsReducer(<any>state, new EffectsInit());
+
+      expect(result.busy).toBe(false);
+    });
+
     it('SaveDocumentToConvert - should add a drawing flagged as converting to the drawing conversion list', () => {
       const state = { convertingList: [] };
       const result = drawingsReducer(<any>state, new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id'));
