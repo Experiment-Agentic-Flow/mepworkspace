@@ -3,15 +3,24 @@ import { StateService } from '../application-services/state.service';
 import { TakeoffContentService } from './takeoff-content.service';
 import { MockService } from 'ng-mocks';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { AssemblyType, Catalog, EstimateLineItem, ItemMeasureType, Origin } from '@hcworkspace/data-models/estimate-models';
-import { of } from 'rxjs';
+import {
+  AssemblyType,
+  Catalog,
+  EstimateLineItem,
+  ItemMeasureType,
+  Origin,
+} from '@hcworkspace/data-models/estimate-models';
+import { BehaviorSubject, of } from 'rxjs';
 
 describe('TakeoffContentService', () => {
+  let splitPriceAndLaborUnitEnabledSubject: BehaviorSubject<boolean>;
   beforeEach(() => {
+    splitPriceAndLaborUnitEnabledSubject = new BehaviorSubject(false);
     const stateServiceStub: StateService = MockService(StateService, {
       selectedEstimateId$: of(undefined),
       selectedDrawing$: of(undefined),
-      isLengthCountAssembliesEnabled$: of(false)
+      isLengthCountAssembliesEnabled$: of(false),
+      splitPriceAndLaborUnitEnabled$: splitPriceAndLaborUnitEnabledSubject.asObservable(),
     });
     const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade);
 
@@ -198,11 +207,11 @@ describe('TakeoffContentService', () => {
           sizes: [],
           unitPrice: 3,
           children: [],
-          assemblyItemFrequency: 1
+          assemblyItemFrequency: 1,
         };
       };
 
-      it('should map the content item details', () => {
+      it('should map the content item details, with combined price & labor units', () => {
         const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
         estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
 
@@ -237,7 +246,49 @@ describe('TakeoffContentService', () => {
             unitPrice: 3,
             sizeString: 'item-size',
             isAssembly: false,
-            assemblyItemFrequency: getMockContentItem().assemblyItemFrequency
+            assemblyItemFrequency: getMockContentItem().assemblyItemFrequency,
+          })
+        );
+      });
+
+      it('should map the content item details, with split price & labor units', () => {
+        splitPriceAndLaborUnitEnabledSubject.next(true);
+
+        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+
+        const stateService = TestBed.inject(StateService);
+        stateService.contentProviders$ = of(<any>[
+          {
+            providerKey: 'provider-key',
+            getContentDetails() {
+              return of(getMockContentItem());
+            },
+          },
+        ]);
+
+        const subject = TestBed.inject(TakeoffContentService);
+        subject.prepareContentForTakeoff('item-id', 'provider-key');
+
+        expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
+          jasmine.objectContaining<EstimateLineItem>({
+            catalog: Catalog.Topaz,
+            catalogNumber: 'item-catalog-number',
+            itemDescription: 'item-description',
+            itemId: 'item-id',
+            itemType: 'item-type',
+            labor: 0.03,
+            manufacturer: 'item-manufacturer',
+            material: 'item-material',
+            measureType: ItemMeasureType.Count,
+            origin: Origin.Manual,
+            priceLaborUnit: 0,
+            priceLaborUnitDisplayValue: '',
+            quantity: 1,
+            unitPrice: 3,
+            sizeString: 'item-size',
+            isAssembly: false,
+            assemblyItemFrequency: getMockContentItem().assemblyItemFrequency,
           })
         );
       });
@@ -273,7 +324,7 @@ describe('TakeoffContentService', () => {
         );
       });
 
-      it('should map assembly content details', () => {
+      it('should map assembly content details, with combined price & labor units', () => {
         const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
         estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
 
@@ -316,21 +367,78 @@ describe('TakeoffContentService', () => {
                 unitPrice: 3,
                 sizeString: 'item-size',
                 isAssembly: false,
-                assemblyItemFrequency: getMockContentItem().assemblyItemFrequency
+                assemblyItemFrequency: getMockContentItem().assemblyItemFrequency,
               }),
             ]),
           })
         );
       });
 
-      [{
-        availableSizes: [{
-          size: '1'
-        },
+      it('should map assembly content details, with split price & labor units', () => {
+        splitPriceAndLaborUnitEnabledSubject.next(true);
+
+        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+
+        const stateService = TestBed.inject(StateService);
+        stateService.contentProviders$ = of(<any>[
+          {
+            providerKey: 'provider-key',
+            getContentDetails() {
+              return of({
+                ...getMockContentItem(),
+                quantity: 0,
+                catalog: Catalog.Assemblies,
+                children: [{ ...getMockContentItem() }],
+              });
+            },
+          },
+        ]);
+
+        const subject = TestBed.inject(TakeoffContentService);
+        subject.prepareContentForTakeoff('item-id', 'provider-key');
+
+        expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            quantity: undefined, // 0 quantity for asemblies is not allowed.
+            isAssembly: true,
+            children: jasmine.arrayContaining([
+              jasmine.objectContaining({
+                catalog: Catalog.Topaz,
+                catalogNumber: 'item-catalog-number',
+                itemDescription: 'item-description',
+                itemId: 'item-id',
+                itemType: 'item-type',
+                labor: 0.03,
+                manufacturer: 'item-manufacturer',
+                material: 'item-material',
+                measureType: ItemMeasureType.Count,
+                priceLaborUnit: 0,
+                priceLaborUnitDisplayValue: '',
+                quantity: 1,
+                unitPrice: 3,
+                sizeString: 'item-size',
+                isAssembly: false,
+                assemblyItemFrequency: getMockContentItem().assemblyItemFrequency,
+              }),
+            ]),
+          })
+        );
+      });
+
+      [
         {
-          size: '2'
-        }]
-      }, { availableSizes: [] }].forEach((testcase) => {
+          availableSizes: [
+            {
+              size: '1',
+            },
+            {
+              size: '2',
+            },
+          ],
+        },
+        { availableSizes: [] },
+      ].forEach((testcase) => {
         it('should map sizes content details', () => {
           const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
           estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
@@ -342,7 +450,7 @@ describe('TakeoffContentService', () => {
               getContentDetails() {
                 return of({
                   ...getMockContentItem(),
-                  availableSizes: testcase.availableSizes
+                  availableSizes: testcase.availableSizes,
                 });
               },
             },
@@ -354,10 +462,10 @@ describe('TakeoffContentService', () => {
           expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
             jasmine.objectContaining({
               sizes: testcase.availableSizes.map((availableSize) => availableSize.size),
-            }),
+            })
           );
         });
-      })
+      });
     });
   });
 });
