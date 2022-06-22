@@ -24,7 +24,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.subscriptions.push(this.alertsService.getAlerts().subscribe((alerts: AlertViewModel[]) => {
-      this.stateService.setAlerts(alerts);
+      this.stateService.setAlerts(alerts? alerts: []);
     }));
     this.items = this.stateService.alerts$;
     this.items.subscribe((items) => this.hasItems = items.length > 0);
