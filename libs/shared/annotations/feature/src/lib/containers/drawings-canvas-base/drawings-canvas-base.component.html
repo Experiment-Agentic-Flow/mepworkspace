@@ -289,13 +289,20 @@
 >
 </mep-autocount-side-panel>
 
-<mep-autocount-toast-component
-  [isShown]="isAutoCountToasterShown"
-  (autoCountToastCancelled)="onAutoCountToastCancelled()"
-  [content]="autoCountToastContent"
-  [cancelButton] = "autoCountToastCancelButton"
->
-</mep-autocount-toast-component>
+<mep-snackbar *ngIf="snackbarService.autoCountDrawConfig"
+  (snackbarCancel)="onAutoCountToastCancelled()"
+  [config]="snackbarService.autoCountDrawConfig"
+></mep-snackbar>
+
+<mep-snackbar *ngIf="snackbarService.autoCountDrawSecondaryConfig"
+  (snackbarCancel)="onAutoCountToastCancelled()"
+  [config]="snackbarService.autoCountDrawSecondaryConfig"
+></mep-snackbar>
+
+<mep-snackbar *ngIf="snackbarService.autoCountReviewConfig"
+  (snackbarCancel)="onAutoCountToastCancelled()"
+  [config]="snackbarService.autoCountReviewConfig"
+></mep-snackbar>
 
 <mep-multi-page-run-toast
   [isShown]="isMultiPageRunInProgress$ | async"
