@@ -6,30 +6,7 @@ describe('Assemblies Reducer', () => {
 
     beforeEach(() => {
         initialState = {
-            isAssetManagerLoaded: false
+            
         };
-    });
-
-    it('SetAssetManager - should set to false the isAssetManagerLoaded', () => {
-        const setAssetManagerAction = AssembliesActions.setAssetManager(
-            {
-                accessToken: '',
-                idToken: ''
-            }
-        );
-
-        const newState = reducer(initialState, setAssetManagerAction);
-        expect(newState).toEqual({ ...initialState, isAssetManagerLoaded: false });
-    });
-
-    it('SetAssetManagerSuccess - should set to true the isAssetManagerLoaded', () => {
-        const setAssetManagerAction = AssembliesActions.setAssetManagerSuccess(
-            {
-                isConfigured: true
-            }
-        );
-
-        const newState = reducer(initialState, setAssetManagerAction);
-        expect(newState).toEqual({ ...initialState, isAssetManagerLoaded: true });
     });
 });
