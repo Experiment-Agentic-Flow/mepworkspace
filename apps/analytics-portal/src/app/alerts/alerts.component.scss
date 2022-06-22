@@ -11,9 +11,15 @@
     color: #fff;
   }
 }
+.scroll-container{
+  width: calc(100vw - 60px);
+}
+.body-text-wrapper{
+  width: calc(100% - 12px);
+}
 .modus-panel.panel-lg {
   min-width: 30%;
-  max-width: 50%;
+  max-width: 400px;
   transition: min-width 0.2s;
   transition-timing-function: ease-out;
 
@@ -36,6 +42,7 @@
   .list-group-item {
     cursor: pointer;
     font-size: 0.875rem;
+    text-overflow: ellipsis;
 
     .modus-icon {
       margin-right: 8px;
@@ -43,9 +50,16 @@
 
     .body-text {
       font-weight: bold;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      width: 99%;
+      display: block;
+      overflow: hidden;
     }
   }
 }
+
+
 
 [role="content-container"] {
   width: 100%;
@@ -84,5 +98,12 @@
         color: #000;
       }
     }
+  }
+}
+
+@media only screen and (min-width: 576px) {
+  .list-group {
+    width: calc(50% - 8px);
+    max-width: 384px;
   }
 }
