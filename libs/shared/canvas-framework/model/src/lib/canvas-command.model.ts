@@ -120,4 +120,5 @@ export enum COMMAND {
   previouslySelectedDrawing = 'previouslySelectedDrawing',
   nextSelectedDrawing = 'nextSelectedDrawing',
   openStyleSelector = 'openStyleSelector',
+  openLayerSelector = 'openLayerSelector',
 }

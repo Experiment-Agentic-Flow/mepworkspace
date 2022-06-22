@@ -19,6 +19,7 @@ export enum KEY_BINDING_ACTION {
   previouslySelectedDrawing = 'previouslySelectedDrawing',
   nextSelectedDrawing = 'nextSelectedDrawing',
   setActiveStyle = 'setActiveStyle',
+  setActiveLayer = 'setActiveLayer',
 }
 
 export type KeyboardShortcuts = {

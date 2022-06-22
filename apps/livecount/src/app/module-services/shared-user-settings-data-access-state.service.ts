@@ -27,6 +27,7 @@ export class SharedUserSettingsDataAccessStateService extends StateService {
     [KEY_BINDING_ACTION.previousDrawing]: 'pageup',
     [KEY_BINDING_ACTION.previouslySelectedDrawing]: 'left',
     [KEY_BINDING_ACTION.nextSelectedDrawing]: 'right',
+    [KEY_BINDING_ACTION.setActiveLayer]: 'shift+l',
     [KEY_BINDING_ACTION.setActiveStyle]: 'shift+s',
   });
 }

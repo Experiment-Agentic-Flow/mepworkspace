@@ -17,6 +17,7 @@ import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/
 import { TeklamepSharedGainsightModule } from '@hcworkspace/teklamep/shared/gainsight';
 import { TeklamepSharedStateModule } from '@hcworkspace/teklamep/shared/state';
 import { TeklamepSharedUserInfoModule } from '@hcworkspace/teklamep/shared/user-info';
+import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
 
 @NgModule({
   imports: [
@@ -31,8 +32,8 @@ import { TeklamepSharedUserInfoModule } from '@hcworkspace/teklamep/shared/user-
     TeklamepSharedLoadingScreenModule,
     TeklamepSharedGainsightModule,
     TeklamepSharedStateModule,
-    TeklamepSharedUserInfoModule
-
+    TeklamepSharedUserInfoModule,
+    TeklamepSharedDataSharingModule
   ],
   declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent],
 

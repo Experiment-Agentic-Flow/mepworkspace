@@ -82,6 +82,7 @@
     "previouslySelectedDrawing": "Zuvor angezeigte Zeichnung",
     "nextSelectedDrawing": "Anschliessend angezeigte Zeichnung",
     "setActiveStyle": "Aktiven Stil festlegen",
+    "setActiveLayer": "Aktive Ebene festlegen",
     "previous": "Früher",
     "save": "Speichern",
     "cancel": "Abbrechen",

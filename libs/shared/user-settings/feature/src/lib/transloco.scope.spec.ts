@@ -87,6 +87,7 @@ describe('Shared settings feature transloco scope', () => {
       'previouslySelectedDrawing',
       'nextSelectedDrawing',
       'setActiveStyle',
+      'setActiveLayer',
       'previous',
       'save',
       'cancel',
