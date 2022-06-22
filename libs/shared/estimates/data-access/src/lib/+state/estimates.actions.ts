@@ -1,6 +1,6 @@
-import { createAction, props, union } from '@ngrx/store';
-import { Estimate, EstimateWithCustomerId, SubJob } from '@hcworkspace/shared/estimates/model';
-import { DrawingView, LaborUnits } from '@hcworkspace/data-models/estimate-models';
+import { createAction, props } from '@ngrx/store';
+import { Estimate, EstimateWithCustomerId, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimates/model';
+import { DiscriminatorIndustry, DrawingView, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 
 export const apiErrorEstimates = createAction('[Estimates] API Error Estimates', props<{ error: any }>());
 
@@ -85,8 +85,16 @@ export const revertEditedEstimateLaborUnits = createAction(
   props<{ estimate: Estimate }>()
 );
 
-export const setNextSubJob = createAction('[Estimates] Set Next Sub Job', props<{ estimateId: string, subJob: SubJob }>());
+export const setNextSubJob = createAction(
+  '[Estimates] Set Next Sub Job',
+  props<{ estimateId: string; subJob: SubJob }>()
+);
 
 export const selectSubJob = createAction('[Estimates] Select Sub Job', props<{ subJob: SubJob }>());
 
 export const clearSelectedSubJob = createAction('[Estimates] Clear Selected Sub Job');
+
+export const updateMeasurementAndIndustry = createAction(
+  '[Estimates] Update Measurement And Industry',
+  props<{ estimateId: string; systemOfMeasurement: MeasurementSystem; industry: DiscriminatorIndustry }>()
+);

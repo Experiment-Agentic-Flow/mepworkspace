@@ -15,14 +15,14 @@ module.exports = function (config) {
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/hcui/automatic-fittings/data-access'),
+      dir: join(__dirname, '../../../../testreports/hcui-automatic-fittings-data-access/coverage'),
       thresholds: {
         emitWarning: false,
         global: {
-          statements: 100,
-          branches: 100,
+          statements: 97,
+          branches: 93,
           functions: 100,
-          lines: 100
+          lines: 97
         }
       }
     },

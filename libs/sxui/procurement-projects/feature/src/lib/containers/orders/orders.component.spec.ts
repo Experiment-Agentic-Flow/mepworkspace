@@ -189,7 +189,7 @@ describe('OrdersComponent', () => {
         const returnToBOM = ordersToolbarItems[0];
 
         expect(returnToBOM.html).toEqual(
-          `<a id="returnToBOM" href="/bomlist" style="color: #1B1A26; font-weight: 400; font-size: 14px;">&lt;&nbsp;returnToBOM</a>`
+          `<a id="returnToBOM" href="/bom" style="color: #1B1A26; font-weight: 400; font-size: 14px;">&lt;&nbsp;returnToBOM</a>`
         );
       });
     });
