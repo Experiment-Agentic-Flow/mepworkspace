@@ -736,6 +736,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     if (command.command === COMMAND.openStyleSelector) {
       this.openStyleSelector();
+    }
+    
+    if (command.command === COMMAND.openLayerSelector) {
+      this.openLayerSelector();
       return;
     }
 
@@ -1455,6 +1459,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private openStyleSelector() {
     this.canvasToolbar.openStyleSelector();
+  }
+  
+  private openLayerSelector() {
+    this.canvasToolbar.openLayerSelector();
   }
 
   toggleAdderMode(state: boolean): void {

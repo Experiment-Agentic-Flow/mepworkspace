@@ -55,7 +55,19 @@
         "priceUpdateFailedMessage": "Failed to apply pricing updates, please try again",
         "userDefinedPriceTooltip": "Supplier Price set by user"
       },
-      "createOrdersFailure": "An error occurred creating the order(s), please try again"
+      "createOrdersFailure": "An error occurred creating the order(s), please try again",
+      "orderDialog": {
+        "continue": "Continue",
+        "cancel": "Cancel",
+        "title": {
+          "noSupplierSet": "No Suppliers Set",
+          "someSupplierNotSet": "Item Without Supplier"
+        },
+        "message": {
+          "noSupplierSet": "All selected items have no supplier. An order can not be created.",
+          "someSupplierNotSet": "You've selected items that have no supplier. They will not be part of an order."
+        }
+      }
     },
     "orders": {
       "orderDetails": "Order Details",

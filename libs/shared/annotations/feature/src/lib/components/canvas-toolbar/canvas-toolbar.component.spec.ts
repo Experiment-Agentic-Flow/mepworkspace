@@ -235,6 +235,15 @@ describe('CanvasToolbarComponent', () => {
 
     expect(styleSelectorComponent.openStyleSelector).toHaveBeenCalledTimes(1);
   });
+  
+  it('openLayerSelector should open LayerSelector', () => {
+    const layerSelectorComponent = jasmine.createSpyObj('LayerSelectorComponent', ['openLayerSelector']);
+    component.layerSelector = layerSelectorComponent;
+    component.openLayerSelector();
+    fixture.detectChanges();
+
+    expect(layerSelectorComponent.openLayerSelector).toHaveBeenCalledTimes(1);
+  });
 
   describe('featureLayers$', () => {
     [true, false].forEach((value) =>

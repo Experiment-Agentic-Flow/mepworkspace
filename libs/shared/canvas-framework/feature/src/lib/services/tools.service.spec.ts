@@ -510,6 +510,7 @@ describe('ToolsService', () => {
         toolsProvider.previousDrawing,
         toolsProvider.previouslySelectedDrawing,
         toolsProvider.nextSelectedDrawing,
+        toolsProvider.openLayerSelector,
         toolsProvider.openStyleSelector,
       ]);
     });
