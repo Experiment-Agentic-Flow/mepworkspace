@@ -56,7 +56,6 @@ describe('NavigationStateService', () => {
               menuType$: EMPTY,
               isMenuTypeLoaded$: EMPTY,
               title$: of('Header-Text'),
-              activeMenu$: of(['menuDrawings']),
             }),
         },
         {
@@ -183,27 +182,5 @@ describe('NavigationStateService', () => {
     const emits = [];
     subject.headerText$.subscribe((headerText) => emits.push(headerText));
     expect(emits[0]).toEqual('Header-Text');
-  });
-
-  it('should return activeMenu as true for drawings page', () => {
-    const navigationFacade = TestBed.inject(NavigationFacade);
-    navigationFacade.activeMenu$ = of(['menuDrawings']);
-    const subject: NavigationStateService = TestBed.inject(NavigationStateService);
-
-    const emits = [];
-    subject.isHeaderTextVisible$.subscribe((isHeaderTextVisible) => emits.push(isHeaderTextVisible));
-
-    expect(emits[0]).toBeTruthy();
-  });
-
-  it('should return activeMenu as false for jobs page', () => {
-    const navigationFacade = TestBed.inject(NavigationFacade);
-    navigationFacade.activeMenu$ = of(['menuJobs']);
-    const subject: NavigationStateService = TestBed.inject(NavigationStateService);
-
-    const emits = [];
-    subject.isHeaderTextVisible$.subscribe((isHeaderTextVisible) => emits.push(isHeaderTextVisible));
-
-    expect(emits[0]).toBeFalsy();
   });
 });
