@@ -4,7 +4,7 @@ import { map, mergeMap, tap, withLatestFrom, filter } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { MepAuthenticateActionTypes, GetSession, SetToken, TokenRefreshSuccess } from '@hcworkspace/shared/mep-authenticate/data-access';
-import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
+import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { AssembliesActions } from '@hcworkspace/shared/assemblies/data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
