@@ -69,7 +69,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   isDuplicateRowAuditTrail: boolean;
   isLineItemAttachmentsEnabled: boolean;
-  isLineItemReplaceEnabled: boolean;
   isQuantityColumnEnabled: boolean;
 
   @Input() dataSource: DataSource;
@@ -196,8 +195,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         itemClicked: (action: MEPToolbarItem) => {
           this.replaceSelectedRow();
         },
-        visible: this.isLineItemReplaceEnabled,
-        imageSrc: 'assets/estimation/images/icon-replace.svg',
+        visible: true,
+        imageSrc: 'assets/estimation/images/icon-replace.svg'
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -273,9 +272,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     });
     this.stateService.featureLineItemAttachments$.pipe(take(1)).subscribe((enabled) => {
       this.isLineItemAttachmentsEnabled = enabled;
-    });
-    this.stateService.featureReplaceLineItem$.pipe(take(1)).subscribe((enabled) => {
-      this.isLineItemReplaceEnabled = enabled;
     });
     this.stateService.userId$
       .pipe(

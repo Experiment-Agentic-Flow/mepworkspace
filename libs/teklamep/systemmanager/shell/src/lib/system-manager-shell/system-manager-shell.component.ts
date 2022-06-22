@@ -12,6 +12,7 @@ import { AptrinsicService, IdentifyService } from '@hcworkspace/teklamep/shared/
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { select, Store } from '@ngrx/store';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { DataSharingService } from '@hcworkspace/teklamep/shared/data-sharing';
 
 @Component({
   selector: 'hcworkspace-system-manager-shell',
@@ -62,12 +63,14 @@ export class SystemManagerShellComponent implements OnInit {
     private readonly cdr: ChangeDetectorRef,
     private readonly aptrinsicService: AptrinsicService,
     private readonly userInfoStore: Store<fromSharedState.UserInfoState>,
-    private readonly identifyService: IdentifyService
+    private readonly identifyService: IdentifyService,
+    private readonly dataSharingService: DataSharingService
   ) {}
 
   ngOnInit() {
     this.populateLists();
     UserConfig.AccessToken = this.dataManager.getAccessToken();
+    this.setupDataSharing();
     this.setupGainsight();
     this.userInfoStore.dispatch(fromSharedState.getUserInfo());
 
@@ -80,6 +83,16 @@ export class SystemManagerShellComponent implements OnInit {
     }
 
     this.cdr.detectChanges();
+  }
+
+  /**
+   * Show the modal for collecting data and store the consent in sessionsStorage
+   */
+   private setupDataSharing(){
+    if(UserConfig.Consent)
+    {
+      this.dataSharingService.setUpDataSharingModal();
+    }
   }
 
   /**
