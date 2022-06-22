@@ -1,0 +1,38 @@
+{
+  "projectType": "library",
+  "root": "libs/teklamep/shared/data-sharing",
+  "sourceRoot": "libs/teklamep/shared/data-sharing/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/teklamep/shared/data-sharing/**/*.ts",
+          "libs/teklamep/shared/data-sharing/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/teklamep/shared/data-sharing/src/test.ts",
+        "tsConfig": "libs/teklamep/shared/data-sharing/tsconfig.spec.json",
+        "karmaConfig": "libs/teklamep/shared/data-sharing/karma.conf.js",
+        "codeCoverageExclude": [
+          "**/*.mocks.ts",
+          "**/*.mock.ts"
+        ]
+      },
+      "outputs": [
+        "testreports/teklamep-shared-data-sharing"
+      ]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": []
+}

@@ -34,6 +34,7 @@ export class QuickConnectorShellComponent implements OnInit {
   boundObjectName: string;
   boundMethodNamePrimaryButton = 'getSelectionResult';
   boundMethodNameSecondaryButton = 'cancelSelection';
+  boundMethodDataSharingConsent = 'setDataSharingConsent';
   primaryButtonTextName = 'connect';
   secondaryButtonTextName = 'cancel';
   primaryButtonEnableState = true;
@@ -109,6 +110,10 @@ export class QuickConnectorShellComponent implements OnInit {
    * Function called when the cancel buton is pressed
    */
   closeWindow(): void {
+    let consent = sessionStorage.getItem("consent");
+    if (consent && window[this.boundObjectName]) {
+      window[this.boundObjectName][this.boundMethodDataSharingConsent](consent);
+    }
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByCloseButton, {});
     this.alreadyClosed = true;
   }
@@ -117,6 +122,10 @@ export class QuickConnectorShellComponent implements OnInit {
    * Function called when the connect button is pressed
    */
   pressConnect(): void {
+    let consent = sessionStorage.getItem("consent");
+    if (consent && window[this.boundObjectName]) {
+      window[this.boundObjectName][this.boundMethodDataSharingConsent](consent);
+    }
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.pressedConnect, {});
     this.alreadyClosed = true;
   }

@@ -26,10 +26,10 @@ describe('OrderItemsGridColumnDefinitions', () => {
         },
       },
       {
-        propertyName: 'itemDescription',
+        propertyName: 'description',
         expect: {
-          dataField: 'itemDescription',
-          name: 'itemDescription',
+          dataField: 'description',
+          name: 'description',
         },
       },
       {
@@ -40,10 +40,10 @@ describe('OrderItemsGridColumnDefinitions', () => {
         },
       },
       {
-        propertyName: 'price',
+        propertyName: 'totalPrice',
         expect: {
-          dataField: 'price',
-          name: 'price',
+          dataField: 'totalPrice',
+          name: 'totalPrice',
         },
       },
       {
