@@ -2,9 +2,11 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { Observable } from 'rxjs/internal/Observable';
-import { OrderDetailsModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { filter, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-sxui-order-details',
@@ -13,76 +15,99 @@ import { OrderDetailsModel } from '@hcworkspace/sxui/procurement-projects/model'
 })
 export class OrderDetailsComponent implements OnInit {
   contacts$: Observable<Contact[]> = of([<any>{ firstName: 'John', lastName: 'Doe', email: 'johndoe@yahooo.com' }]);
-  orderStatuses: { key: string; translation: any }[];
+  orderStatuses: { key: OrderStatusEnum; translation: any }[];
   orderForm: FormGroup;
-  orderDetailsModel: OrderDetailsModel;
+  order = <OrderViewModel>{};
   INTERNAL_NOTES_MAX_LENGTH = 500;
 
-  public get internalNotesControl() {
+  private unsubscribe$ = new Subject();
+
+  get internalNotesControl() {
     return this.orderForm?.get('internalNotes');
   }
 
-  public get emailOrderToSupplierControl() {
-    return this.orderForm?.get('emailOrderToSupplier');
+  get isEmailToSupplierControl() {
+    return this.orderForm?.get('isEmailToSupplier');
   }
 
-  constructor(private translocoService: TranslocoService, private formBuilder: FormBuilder) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private formBuilder: FormBuilder,
+    private ordersFacade: OrdersFacade
+  ) {}
 
   ngOnInit(): void {
-    this.setupOrderStatuses();
     this.setupOrderForm();
+    this.setupOrderStatuses();
+    this.ordersFacade.order$
+      .pipe(
+        filter((order) => !!order),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((order) => {
+        this.order = { ...order };
+        this.resetForm();
+      });
   }
 
   onSelectedContactsChange(event) {
-    const contactEmail = event.map((contact) => contact.email);
-    this.orderDetailsModel.contactEmail = contactEmail;
-    this.orderForm.get('contactEmail').setValue(contactEmail);
+    const contactEmails = event.map((contact) => contact.email);
+    this.order.contactEmails = contactEmails;
+    this.orderForm.get('contactEmails').setValue(contactEmails);
   }
 
   private setupOrderStatuses() {
     this.orderStatuses = [
       {
-        key: 'draft',
-        translation: this.translocoService.translateObject('procurementProjects.projectDetails.orders.orderStatuses.draft')
+        key: OrderStatusEnum.Draft,
+        translation: this.translocoService.translateObject(
+          'procurementProjects.projectDetails.orders.orderStatuses.draft'
+        ),
       },
       {
-        key: 'submitted',
-        translation: this.translocoService.translateObject('procurementProjects.projectDetails.orders.orderStatuses.submitted')
+        key: OrderStatusEnum.Submitted,
+        translation: this.translocoService.translateObject(
+          'procurementProjects.projectDetails.orders.orderStatuses.submitted'
+        ),
       },
       {
-        key: 'ordered',
-        translation: this.translocoService.translateObject('procurementProjects.projectDetails.orders.orderStatuses.ordered')
+        key: OrderStatusEnum.Ordered,
+        translation: this.translocoService.translateObject(
+          'procurementProjects.projectDetails.orders.orderStatuses.ordered'
+        ),
       },
       {
-        key: 'declined',
-        translation: this.translocoService.translateObject('procurementProjects.projectDetails.orders.orderStatuses.declined')
-      }
+        key: OrderStatusEnum.Declined,
+        translation: this.translocoService.translateObject(
+          'procurementProjects.projectDetails.orders.orderStatuses.declined'
+        ),
+      },
     ];
   }
 
   private setupOrderForm() {
-    this.orderDetailsModel = {
-      orderStatus: this.orderStatuses.find((status) => status.key === 'draft').translation,
-      projectName: 'Con-Way Blocks',
-      bomName: 'CWB BOM 3',
-      purchaseOrder: 'PO23235',
-      supplier: 'Graybar',
-      account: '304812341',
-      emailOrderToSupplier: false,
-      contactEmail: [],
-      requiredDate: undefined,
-      shippingAddress: '',
-      billingAddress: '33206 Tanglewood Road, Jamestown, NY 14701',
-      internalNotes: '',
-    };
-
     this.orderForm = this.formBuilder.group({
-      orderStatus: this.orderDetailsModel.orderStatus,
-      emailOrderToSupplier: this.orderDetailsModel.emailOrderToSupplier,
-      contactEmail: this.orderDetailsModel.contactEmail,
-      requiredDate: [this.orderDetailsModel.requiredDate, Validators.required],
-      shippingAddress: [this.orderDetailsModel.shippingAddress, Validators.required],
-      internalNotes: this.orderDetailsModel.internalNotes,
+      status: null,
+      isEmailToSupplier: false,
+      contactEmails: [],
+      requiredByDate: [null, Validators.required],
+      shippingAddress: [null, Validators.required],
+      internalNotes: null,
     });
+  }
+
+  private resetForm() {
+    this.orderForm.reset({
+      status: this.order.status,
+      isEmailToSupplier: this.order.isEmailToSupplier,
+      contactEmails: this.order.contactEmails,
+      requiredByDate: this.order.requiredByDate,
+      shippingAddress: this.order.shippingAddress,
+      internalNotes: this.order.internalNotes,
+    });
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 }
