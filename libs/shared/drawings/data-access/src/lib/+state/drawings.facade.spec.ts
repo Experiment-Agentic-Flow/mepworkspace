@@ -39,6 +39,7 @@ import {
   SetCalibratedDrawingScale,
   SelectNextSelectedDrawing,
   SwapDrawings,
+  SortDrawings,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
@@ -631,6 +632,16 @@ describe('DrawingsFacade', () => {
       subject.restoreDrawing('drawing-id');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(new RestoreDrawing('drawing-id'));
+    });
+  });
+
+  describe('sortDrawings', () => {
+    it('should dispatch an action to sort drawings', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      subject.sortDrawings('scale','asc');
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new SortDrawings('scale', 'asc'));
     });
   });
 });
