@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { StateService } from '@hcworkspace/shared-estimating-autocount-feature';
+import { StateService } from '@hcworkspace/shared/estimating/autocount/feature';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { Observable } from 'rxjs';

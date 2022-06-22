@@ -1,4 +1,4 @@
-import { SecondarySearchArea } from '@hcworkspace/shared-estimating-autocount-model';
+import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import Constants from '../config/constants';
 

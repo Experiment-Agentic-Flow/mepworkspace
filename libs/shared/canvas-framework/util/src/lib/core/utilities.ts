@@ -7,7 +7,7 @@ import {
   ObjectUtils,
   StyleConstants,
 } from '@hcworkspace/shared/annotations/util';
-import { SecondarySearchArea } from '@hcworkspace/shared-estimating-autocount-model';
+import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { Object as FabricObject } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
