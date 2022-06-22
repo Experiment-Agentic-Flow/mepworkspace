@@ -1,8 +1,5 @@
 using hcui_e2e.Pages.NavigationMenu;
-using hcui_e2e.Pages.TakeoffOptions;
-using MEP.automation.core;
-using MEP.automation.core.Configuration;
-using System;
+using MEP.automation.core.Helpers;
 using System.Threading;
 using TechTalk.SpecFlow;
 using Xunit;
@@ -13,38 +10,26 @@ namespace hcui_e2e.Steps.NavigationSteps
   public class NavigateToCloseoutSteps
   {
     private NavigationMenuPage _navigationMenuPage;
-    private TakeoffOptionsPage _takeoffOptionsPage;
-    private WebDriverManager _webDriverManager;
+    private NavigationHelper _navigationHelper;
 
-    public NavigateToCloseoutSteps(NavigationMenuPage navigationMenuPage, TakeoffOptionsPage takeoffOptionsPage, WebDriverManager webDriverManager)
+    public NavigateToCloseoutSteps(NavigationMenuPage navigationMenuPage, NavigationHelper navigationHelper)
     {
       _navigationMenuPage = navigationMenuPage;
-      _takeoffOptionsPage = takeoffOptionsPage;
-      _webDriverManager = webDriverManager;
+      _navigationHelper = navigationHelper;
     }
 
-    [Given(@"the user selects an option to continue without drawing")]
-    public void GivenTheUserSelectsAnOptionToContinueWithoutDrawing()
+    [When(@"the user clicks on Closeout link")]
+    public void WhenTheUserClicksOnCloseoutLink()
     {
-      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
-    }
-
-
-    [When(@"the user clicks on Closeout button")]
-    public void WhenTheUserClicksOnCloseoutButton()
-    {
-      Thread.Sleep(5000);
       _navigationMenuPage.ClickCloseoutLink();
     }
 
-    [Then(@"Closeout page is displayed")]
+    [Then(@"closeout page is displayed")]
     public void ThenCloseoutPageIsDisplayed()
     {
       _navigationMenuPage.ClickLabourLink();
-      Thread.Sleep(5000);
-      var env = ConfigurationHelper.EnvironmentConfiguration;
-      Assert.Equal(env.BaseUrl + "/estimate-closeout/labor", _webDriverManager.WebDriver.Url);
-
+      Thread.Sleep(2000);
+      Assert.Equal(_navigationHelper.GetExpectedUrl("/estimate-closeout/labor"),_navigationHelper.GetCurrentUrl());
     }
   }
 }
