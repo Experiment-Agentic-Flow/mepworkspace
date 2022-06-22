@@ -55,7 +55,7 @@ describe('SystemManagerRequestController', () => {
   });
 
   it('getConsent test', () => {
-    const getConsentSpy = spyOn((controller as any).consent, 'sendRequest');
+    const getConsentSpy = spyOn((controller as any).messageHandler, 'sendRequest');
 
     controller.getConsent();
 
