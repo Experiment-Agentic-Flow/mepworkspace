@@ -8,21 +8,6 @@ import * as AssembliesActions from './assemblies.actions';
 
 @Injectable()
 export class AssembliesEffects {
-  init$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(AssembliesActions.setAssetManager),
-        switchMap((action) => {
-          debugger;
-          return this.assetManagerService.configAuth()
-            .pipe(
-              map(isConfigured => {
-                return AssembliesActions.setAssetManagerSuccess({ isConfigured });
-              })
-            );
-        })
-      )
-  );
 
   createFolderStructure$ = createEffect(
     () =>

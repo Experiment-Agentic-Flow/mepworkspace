@@ -4,18 +4,12 @@ import * as AssembliesActions from './assemblies.actions';
 
 export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
 
-export interface AssembliesState {
-    isAssetManagerLoaded: boolean;
-}
+export interface AssembliesState {}
 
-export const initialState: AssembliesState = {
-    isAssetManagerLoaded: false,
-};
+export const initialState: AssembliesState = {};
 
 const assembliesReducer = createReducer(
     initialState,
-    on(AssembliesActions.setAssetManager, (state) => ({ ...state, isAssetManagerLoaded: false })),
-    on(AssembliesActions.setAssetManagerSuccess, (state, { isConfigured }) => ({ ...state, isAssetManagerLoaded: isConfigured })),
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {
