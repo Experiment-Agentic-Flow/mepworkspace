@@ -143,7 +143,7 @@ export const environment: IEnvironment = {
   wbsReferenceDataURI: 'https://services.trimbleplatform.com/wbsreferencedata',
   contentProcurementManagerURI: 'https://services.trimbleplatform.com/contentprocurementmanager',
 
-  mantaEmailServiceURI: 'http://localhost:50015',
+  mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',
 
   requestSupplierFromAddress: 'noreply@trimble.com',
   requestSupplierFromName: 'Trade Service',

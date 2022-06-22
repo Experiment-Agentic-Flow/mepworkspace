@@ -153,7 +153,7 @@ export const environment: IEnvironment = {
   wbsReferenceDataURI: 'https://dev-services.trimbleplatform.ninja/wbsreferencedata',
   contentProcurementManagerURI: 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager',
 
-  mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/mantaemail',
+  mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
 
   requestSupplierFromAddress: 'noreply@trimble.com',
   requestSupplierFromName: 'Trade Service',

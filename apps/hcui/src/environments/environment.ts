@@ -316,7 +316,8 @@ export const environment: IEnvironment = {
   },
 
   get mantaEmailServiceURI() {
-    return 'http://localhost:50015';
+    //return 'http://localhost:50015/emails';
+    return 'https://dev-services.trimbleplatform.ninja/emails';
   },
 
   get requestSupplierFromAddress() {
