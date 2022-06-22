@@ -61,7 +61,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   isAutoFittingsToggled$: Observable<boolean>;
   isAutoFittingsToggleVisible$: Observable<boolean>;
   isLengthMeasureType$: Observable<boolean>;
-  isSplitPriceAndLaborUnitEnabled: boolean;
+  isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
   generateAutomaticFittings = false;
 
   get assemblyDescriptionControl() {
@@ -233,10 +233,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       .subscribe(([isAutoFittingsToggleVisible, isAutoFittingsToggled]) => {
         this.generateAutomaticFittings = isAutoFittingsToggleVisible === true && isAutoFittingsToggled === true;
       });
-
-      this.stateService.splitPriceAndLaborUnitEnabled$.pipe(
-        takeUntil(this.unsubscribe)
-      ).subscribe(isSplitPriceAndLaborUnitEnabled => { this.isSplitPriceAndLaborUnitEnabled = isSplitPriceAndLaborUnitEnabled });
   }
 
   uniqueAssemblyDescriptionValidatorFn(control: AbstractControl) {
