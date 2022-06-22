@@ -14,6 +14,7 @@ import { SolutionsState, ErrorState } from '../+state/quick-connector-shell.redu
 import { DxDataGridModule, DxLoadPanelModule } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
 import { HttpErrorResponse } from '@angular/common/http';
+import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
 import { IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { UserDetails } from '@hcworkspace/teklamep/shared/user-info';
 import { UserInfoState } from '@hcworkspace/teklamep/shared/state';
@@ -47,7 +48,7 @@ describe('QuickConnectorShellComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [QuickConnectorShellComponent, SolutionDetailsComponent, SolutionListComponent],
-      imports: [TeklamepSharedButtonsModule, TranslocoTestingModule, DxDataGridModule, DxLoadPanelModule],
+      imports: [TeklamepSharedButtonsModule, TranslocoTestingModule, DxDataGridModule, DxLoadPanelModule, TeklamepSharedDataSharingModule],
       providers: [
         ErrorHandlerService,
         IdentifyService,
@@ -171,6 +172,51 @@ describe('QuickConnectorShellComponent', () => {
       IdentifyService.defaultQCAccount
     );
   });
+
+  
+  using.cases(
+    ['true', 1],
+    ['true', 1],
+    [undefined, 0],
+  )
+  .it(
+    'pressConnect dataSharing', (consentValue, expectedCallTimes) => {
+      component.boundObjectName = 'bndObjName';
+      window[component.boundObjectName] = {
+        setDataSharingConsent(param: string) {
+          return param;
+        },
+      };
+      spyOn(window[component.boundObjectName], 'setDataSharingConsent');
+      spyOn(sessionStorage, 'getItem').and.returnValue(consentValue);
+  
+      component.pressConnect();
+
+      expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(expectedCallTimes);
+    }
+  );
+
+  using.cases(
+    ['true', 1],
+    ['true', 1],
+    [undefined, 0],
+  )
+  .it(
+    'closeWindow dataSharing', (consentValue, expectedCallTimes) => {
+      component.boundObjectName = 'bndObjName';
+      window[component.boundObjectName] = {
+        setDataSharingConsent(param: string) {
+          return param;
+        },
+      };
+      spyOn(window[component.boundObjectName], 'setDataSharingConsent');
+      spyOn(sessionStorage, 'getItem').and.returnValue(consentValue);
+  
+      component.closeWindow();
+
+      expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(expectedCallTimes);
+    }
+  );
 
   it('close window', () => {
     const spy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');

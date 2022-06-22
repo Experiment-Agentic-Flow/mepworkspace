@@ -30,6 +30,7 @@ import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { TeklamepElementselectorGainsightModule } from '@hcworkspace/teklamep/elementselector/gainsight';
 import { TeklamepSharedContentServiceModule } from '@hcworkspace/teklamep/shared/content-service';
 import { TeklamepSharedGainsightModule } from '@hcworkspace/teklamep/shared/gainsight';
+import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
 
 @NgModule({
   imports: [
@@ -53,6 +54,7 @@ import { TeklamepSharedGainsightModule } from '@hcworkspace/teklamep/shared/gain
     TranslocoModule,
     TeklamepSharedStateModule,
     TeklamepSharedUserInfoModule,
+    TeklamepSharedDataSharingModule
   ],
   declarations: [ElementSelectorShellComponent, FiltersComponent, PropertiesTableComponent, TreeViewComponent],
   providers: [ErrorHandlerService, UtilsService, { provide: ErrorHandler, useClass: ErrorHandlerService }],

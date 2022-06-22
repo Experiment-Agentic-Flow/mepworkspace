@@ -3,4 +3,8 @@ import { ORDERS_FEATURE_KEY, OrdersState } from './orders.reducer';
 
 export const getOrdersState = createFeatureSelector<OrdersState>(ORDERS_FEATURE_KEY);
 
-export const getOrderHeaderIds = createSelector(getOrdersState, (state: OrdersState) => state.orderHeaderIds);
+export const getOrderIds = createSelector(getOrdersState, (state: OrdersState) => state.orderIds);
+
+export const getOrder = createSelector(getOrdersState, (state: OrdersState) => state.order);
+
+export const getOrderLines = createSelector(getOrdersState, (state: OrdersState) => state.orderLines);
