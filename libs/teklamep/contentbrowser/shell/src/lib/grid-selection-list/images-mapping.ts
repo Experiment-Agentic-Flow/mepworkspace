@@ -5,7 +5,7 @@
 export class ImagesMapping {
   static assetsPath = './assets/category-images/';
 
-  public static categoryImagePath: Map<string, string> = new Map([
+  public static categoryImages: Map<string, string> = new Map([
     ['Accessories', ImagesMapping.assetsPath + 'Accessories.png'],
     ['Belimo', ImagesMapping.assetsPath + 'Belimo.png'],
     ['Danfoss', ImagesMapping.assetsPath + 'Danfoss.png'],
@@ -21,6 +21,7 @@ export class ImagesMapping {
     ['Trimble Generic', ImagesMapping.assetsPath + 'Trimble generic.png'],
     ['Valves', ImagesMapping.assetsPath + 'Valves.png'],
     ['Wilo', ImagesMapping.assetsPath + 'Wilo.png'],
+    ['No Image', ImagesMapping.assetsPath + 'NoImage.png'],
     ['Angle Valve', "https://3dwarehouse.sketchup.com/warehouse/v1.0/entities/327a4048-e5c2-423e-bc51-92cf46627817/binaries/thumbnail?download=true"],
     ['Control', "https://3dwarehouse.sketchup.com/warehouse/v1.0/entities/4893571f-859d-4a6e-ab0b-3deec59fe131/binaries/thumbnail?download=true"],
     ['Flow Meter', "https://3dwarehouse.sketchup.com/warehouse/v1.0/entities/aedf2cd7-9d0b-472a-af9b-0e30c27aa1ba/binaries/thumbnail?download=true"],
@@ -49,7 +50,7 @@ export class ImagesMapping {
     ['Centrifugal pump', "https://3dwarehouse.sketchup.com/warehouse/v1.0/entities/aa5464b2-b5f2-4617-b094-636559f75665/binaries/thumbnail?download=true"],
   ]);
 
-  static get CategoryImagePath(): Map<string, string> {
-    return this.categoryImagePath;
+  static get CategoryImages(): Map<string, string> {
+    return this.categoryImages;
   }
 }
