@@ -1,6 +1,6 @@
 import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
-import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { PatternSearchArea, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { PatternSearchArea, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
