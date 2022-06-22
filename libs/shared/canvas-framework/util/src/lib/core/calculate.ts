@@ -408,7 +408,7 @@ export default class Calculate {
   public static getCanvasCoordsFromPatternCoords(patternX: number, patternY: number) {
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
-    const vectorRasterDpiRatio = Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI;
+    const vectorRasterDpiRatio = Config.PNG_IMAGE_DPI / Config.DRAWING_DPI;
 
     let x = patternX / vectorRasterDpiRatio;
 
@@ -431,7 +431,7 @@ export default class Calculate {
   static getPatternCoordsFromCanvasCoords(left: number, top: number) {
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
-    const vectorRasterDpiRatio = Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI;
+    const vectorRasterDpiRatio = Config.PNG_IMAGE_DPI / Config.DRAWING_DPI;
 
     const rotatedCoords = this.rotateCoordinatesAroundCenterImage(left, top, true);
 
