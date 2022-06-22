@@ -10,23 +10,23 @@ export class AssetManagerService {
 
   constructor(@Inject(AssetManagerConfig) private assetManager: IAssetManager) { }
 
-  addItem(topazItem: {
-    binaryUrl: string;
-    id: string;
-    name: string;
-    owner: string;
-    creationDate: Date;
-  }, metadata?: Map<string, string> | undefined) {
-    this.assetManager.addItem(topazItem, metadata);
-  }
+  // addItem(topazItem: {
+  //   binaryUrl: string;
+  //   id: string;
+  //   name: string;
+  //   owner: string;
+  //   creationDate: Date;
+  // }, metadata?: Map<string, string> | undefined) {
+  //   this.assetManager.addItem(topazItem, metadata);
+  // }
 
-  createAssembly(name: string) {
-    this.assetManager.createAssembly(name);
-  }
+  // createAssembly(name: string) {
+  //   this.assetManager.createAssembly(name);
+  // }
 
-  updateAssemblyName(name: string) {
-    this.assetManager.updateAssemblyName(name);
-  }
+  // updateAssemblyName(name: string) {
+  //   this.assetManager.updateAssemblyName(name);
+  // }
 }
 
 
