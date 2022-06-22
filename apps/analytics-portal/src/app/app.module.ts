@@ -28,7 +28,7 @@ import { BsModalService, ModalModule } from 'ngx-bootstrap/modal';
 import { ButtonsModule } from 'ngx-bootstrap/buttons';
 import { CarouselModule } from 'ngx-bootstrap/carousel';
 import { CollapseModule } from 'ngx-bootstrap/collapse';
-import { DatepickerModule } from 'ngx-bootstrap/datepicker';
+import { BsDatepickerModule, DatepickerModule } from 'ngx-bootstrap/datepicker';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HelpComponent } from './help/help.component';
 import { HomeComponent } from './home/home.component';
@@ -168,6 +168,7 @@ import { AlertSetupComponent } from './alerts/alert-setup/alert-setup.component'
         bottom: '0'
       }
     }),
+    BsDatepickerModule.forRoot()
   ],
   providers: [
     BsModalService,

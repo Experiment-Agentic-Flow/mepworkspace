@@ -1,6 +1,7 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { AdViewModel } from '../../models/ad-view-model';
+import { AlertMonitor } from '../../models/alert-monitor';
 import { AlertTrigger } from '../../models/alert-trigger';
 import { AlertViewModel } from '../../models/alert-view-model';
 import { StateService } from '../../services/state.service';
@@ -12,14 +13,21 @@ import { StateService } from '../../services/state.service';
 })
 export class AlertSetupComponent implements OnInit {
   @Input() alert = new AlertViewModel();
+  @Output() returnEvent = new EventEmitter<any>();
 
   public step = 1;
   public userEmail = '';
   public alertForm: FormGroup;
   public textBoxDisabled = true;
   public adList: AdViewModel[];
+  bsInlineValue = new Date();
+  bsInlineRangeValue: Date[];
+  maxDate = new Date();
 
-  constructor(public stateService: StateService) { }
+  constructor(public stateService: StateService) {
+    this.maxDate.setDate(this.maxDate.getDate() + 7);
+    this.bsInlineRangeValue = [this.bsInlineValue, this.maxDate];
+  }
 
   ngOnInit(): void {
     this.alertForm = new FormGroup({
@@ -29,7 +37,7 @@ export class AlertSetupComponent implements OnInit {
       start: new FormControl(this.alert.dataStartDate),
       end: new FormControl(this.alert.dataEndDate),
       sendEmail: new FormControl(this.alert.isNotifiedByEmail),
-      selectedAds: new FormControl(this.alert.ads, [Validators.required, Validators.minLength(1)]),
+      selectedAds: new FormControl([], [Validators.required, Validators.minLength(1)]),
       alertName: new FormControl(this.alert.name, [Validators.required, Validators.max(100)]),
       notificationEndDate: new FormControl(this.alert.notificationEndDate, [Validators.required, Validators.min(1)])
     });
@@ -61,8 +69,18 @@ export class AlertSetupComponent implements OnInit {
     this.step = nextstep;
   }
 
-  submit(){
+  submit(flag: boolean){
     console.log(this.alertForm.value);
+    if(flag){
+      this.returnEvent.emit(this.processNewAlert());
+    }
+    else{
+      this.returnEvent.emit(null);
+    }
+  }
+
+  cancel(){
+    this.returnEvent.emit(null);
   }
 
   onTriggerFreqChange(trigFreq) {
@@ -99,4 +117,38 @@ export class AlertSetupComponent implements OnInit {
         break;
     }
   }
+
+  processNewAlert(): AlertViewModel{
+    const ret: AlertViewModel = {
+      name: this.alertForm.value.alertName,
+      alertDefinitionId: this.alert.alertDefinitionId,
+      trigger: AlertTrigger[this.alertForm.value.triggerSelection],
+      count: this.alertForm.value.triggerCount,
+      monitor: AlertMonitor[this.alertForm.value.monitorSelection],
+      ads: this.alertForm.value.selectedAds,
+      dataEndDate: this.alertForm.value.start[1],
+      dataStartDate: this.alertForm.value.start[0],
+      notificationEndDate: this.alertForm.value.notificationEndDate,
+      isNotifiedByEmail: this.alertForm.value.sendEmail,
+    };
+
+    return ret;
+  }
+
+  onCheckChange(event) {
+    const formArray = this.alertForm.value.selectedAds;
+
+    /* Selected */
+    if(event.target.checked){
+      // Add a new control in the arrayForm
+      formArray.push(event.target.value);
+    }
+    /* unselected */
+    else{
+
+      this.alertForm.value.selectedAds = this.alertForm.value.selectedAds.filter(x => x !== event.target.value);
+
+    }
+    console.log(this.alertForm.value.selectedAds);
+}
 }

@@ -57,18 +57,16 @@
                 </div>
 
 
-                <div style="display: flex;">
-                    <div class="form-group">
-                        <label for="start-date">Start Date</label>
-                        <input class="form-control" id="start-date" type="date" placeholder="Start Date" name="start"
-                            formControlName="start">
-                    </div>
-
-                    <div class="form-group" style="margin-left: 20px;">
-                        <label for="end-date">End Date</label>
-                        <input class="form-control" id="end-date" type="date" placeholder="End Date" name="end"
-                            formControlName="end">
-                    </div>
+                <div class="form-group">
+                    <label for="start-date">Start Date</label>
+                    <input type="text"
+                        placeholder="Daterangepicker"
+                        class="form-control"
+                        id="start-date"
+                        name="start"
+                        formControlName="start"
+                        bsDaterangepicker
+                        [bsConfig]="{ adaptivePosition: true }" >
                 </div>
 
                 <div class="form-group">
@@ -82,7 +80,10 @@
                     </div>
                 </div>
             </div>
-            <button class="btn btn-primary next-button" type="submit">Next</button>
+            <button class="btn btn-primary next-button" [disabled]="this.alertForm.value.monitorSelection === '' || 
+              this.alertForm.value.triggerSelection === '' ||
+              this.alertForm.value.start === null " type="submit">Next</button>
+            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button> 
         </form>
     </div>
 </div>
@@ -97,15 +98,16 @@
                 <div *ngFor="let ad of adList">
                     <div class="form-group">
                         <div style="display: flex;">
-                            <input class="form-control" type="checkbox" formControlName="selectedAds">
+                            <input class="form-control" type="checkbox" [value]="ad.adId" (change)="onCheckChange($event)">
                             <p class="description-text">{{ad.description}}</p>
                         </div>
                         <img src={{ad.adUrl}} alt="Ad-Image">
                     </div>
-                </div>
+                </div> 
             </div>
-            <button class="btn btn-primary next-button" type="submit">Next</button>
-            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(1)" type="submit">Back</button>   
+            <button class="btn btn-primary next-button" [disabled]="this.alertForm.value.selectedAds.length < 1" type="submit">Next</button>
+            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(1)" type="submit">Back</button> 
+            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button>   
         </form>
     </div>
 </div>
@@ -128,15 +130,18 @@
                         formControlName="notificationEndDate">
                 </div>
             </div>
-            <button class="btn btn-primary next-button" type="submit">Next</button>
+            <button class="btn btn-primary next-button" type="submit"
+            [disabled]="this.alertForm.value.alertName === null || 
+            this.alertForm.value.notificationEndDate === null">Next</button>
             <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(2)" type="submit">Back</button> 
+            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button> 
         </form>
     </div>
 </div>
 <div id="step-4" *ngIf="step===4">
     <p>Details <span class="step-text"><em>Step 4 of 4</em></span></p>
     <div class="form-container">
-        <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="submit()">
+        <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="submit(true)">
             <div class="form-border">
                 <div class="form-group">
                     <label for="monitorSelection">What do you want to monitor?</label>
@@ -227,6 +232,7 @@
             </div>
             <button class="btn btn-primary next-button" type="submit">Submit</button>
             <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(3)" type="submit">Back</button> 
+            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button> 
         </form>
     </div>
 </div>

@@ -53,7 +53,7 @@
       </div>
     </div> -->
     <div *ngIf="isCreating" class="alert-setup-container">
-      <app-alert-setup [alert]="selectedItem"></app-alert-setup>
+      <app-alert-setup [alert]="selectedItem" (returnEvent)="disableEditorComponent($event)"></app-alert-setup>
     </div>
   </div>
 </div>
