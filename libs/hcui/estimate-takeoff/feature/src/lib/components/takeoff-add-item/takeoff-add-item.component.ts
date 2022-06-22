@@ -61,7 +61,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   isAutoFittingsToggled$: Observable<boolean>;
   isAutoFittingsToggleVisible$: Observable<boolean>;
   isLengthMeasureType$: Observable<boolean>;
-  isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
+  isSplitPriceAndLaborUnitEnabled: boolean;
   generateAutomaticFittings = false;
 
   get assemblyDescriptionControl() {
@@ -103,6 +103,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.initalizeLaborAndPriceModel();
+
     this.addTakeoffForm = this.formBuilder.group({
       selectedSizeFormControl: new FormControl(null, [this.sizeRequiredValidator.bind(this)]),
     });
@@ -233,7 +234,9 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
         this.generateAutomaticFittings = isAutoFittingsToggleVisible === true && isAutoFittingsToggled === true;
       });
 
-      this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
+      this.stateService.splitPriceAndLaborUnitEnabled$.pipe(
+        takeUntil(this.unsubscribe)
+      ).subscribe(isSplitPriceAndLaborUnitEnabled => { this.isSplitPriceAndLaborUnitEnabled = isSplitPriceAndLaborUnitEnabled });
   }
 
   uniqueAssemblyDescriptionValidatorFn(control: AbstractControl) {

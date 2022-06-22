@@ -80,7 +80,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   measureTypeSubject = new BehaviorSubject<ItemMeasureType>(ItemMeasureType.Count);
   measureTypeValue$ = this.measureTypeSubject.asObservable();
   isAutoFittingsToggleVisible$: Observable<boolean>;
-  isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
+  isSplitPriceAndLaborUnitEnabled: boolean;
   generateAutomaticFittings = false;
 
   //For graphical takeoff need to create id for annotation mapping
@@ -104,7 +104,11 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
     this.isFeatureServerSideCalculations$ = this.stateService.featureServerSideCalculations$;
     this.isLineItemDescriptionUniqueError$ = this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$;
     this.isSwissRegion$ = this.stateService.isSwissRegion$;
-    this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
+    this.stateService.splitPriceAndLaborUnitEnabled$.pipe(
+      takeUntil(this.unsubscribe))
+      .subscribe(isSplitPriceAndLaborUnitEnabled => {
+      this.isSplitPriceAndLaborUnitEnabled = isSplitPriceAndLaborUnitEnabled
+    });;
 
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.selectedDrawing$])
       .pipe(take(1))
@@ -334,10 +338,10 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
       measureType,
       netPrice: price * discountMultiplier,
       origin: Origin.Manual,
-      priceLaborUnit: priceLaborUnit,
+      priceLaborUnit: this.isSplitPriceAndLaborUnitEnabled ? 0 : priceLaborUnit,
       priceLaborUnitDisplayValue: priceLaborUnitDisplayValue,
-      priceQuantity: priceUnit,
-      laborQuantity: laborUnit,
+      priceQuantity: this.isSplitPriceAndLaborUnitEnabled ? priceUnit : 0,
+      laborQuantity: this.isSplitPriceAndLaborUnitEnabled ? laborUnit : 0,
       priceTotal,
       sizeString: sizesDisplayValue,
       sizes: [sizeOne, sizeTwo, sizeThree],
