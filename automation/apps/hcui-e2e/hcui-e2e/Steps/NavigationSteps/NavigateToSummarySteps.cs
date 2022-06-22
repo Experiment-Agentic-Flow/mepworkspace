@@ -1,8 +1,5 @@
 using hcui_e2e.Pages.NavigationMenu;
-using hcui_e2e.Pages.TakeoffOptions;
-using MEP.automation.core;
-using MEP.automation.core.Configuration;
-using System;
+using MEP.automation.core.Helpers;
 using System.Threading;
 using TechTalk.SpecFlow;
 using Xunit;
@@ -13,34 +10,24 @@ namespace hcui_e2e.Steps.NavigationSteps
   public class NavigateToSummarySteps
   {
     private NavigationMenuPage _navigationMenuPage;
-    private TakeoffOptionsPage _takeoffOptionsPage;
-    private WebDriverManager _webDriverManager;
+    private NavigationHelper _navigationHelper;
 
-    public NavigateToSummarySteps(NavigationMenuPage navigationMenuPage, TakeoffOptionsPage takeoffOptionsPage, WebDriverManager webDriverManager)
+    public NavigateToSummarySteps(NavigationMenuPage navigationMenuPage, NavigationHelper navigationHelper)
     {
       _navigationMenuPage = navigationMenuPage;
-      _takeoffOptionsPage = takeoffOptionsPage;
-      _webDriverManager = webDriverManager;
-    }
-    [Given(@"the user selects an option to continue without drawing")]
-    public void GivenTheUserSelectsAnOptionToContinueWithoutDrawing()
-    {
-      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+      _navigationHelper = navigationHelper;
     }
 
-    [When(@"the user clicks on Summary button")]
-    public void WhenTheUserClicksOnSummaryButton()
+    [When(@"the user clicks on Summary link")]
+    public void WhenTheUserClicksOnSummaryLink()
     {
-      Thread.Sleep(5000);
       _navigationMenuPage.ClickSummaryLink();
     }
 
-    [Then(@"Summary page is displayed")]
+    [Then(@"summary page is displayed")]
     public void ThenSummaryPageIsDisplayed()
     {
-      Thread.Sleep(5000);
-      var env = ConfigurationHelper.EnvironmentConfiguration;
-      Assert.Equal(env.BaseUrl + "/summary", _webDriverManager.WebDriver.Url);
+      Assert.Equal(_navigationHelper.GetExpectedUrl("/summary"), _navigationHelper.GetCurrentUrl());
     }
   }
 }
