@@ -154,7 +154,7 @@
             [currencySymbol]="currencySymbol"
             [showPriceLaborUnitColumn]="!estimateLineItem?.isAssembly"
             [isTotalsCalculationsEnabled]="!estimateLineItem?.isAssembly"
-            [isSplitPriceAndLaborUnitEnabled]="isSplitPriceAndLaborUnitEnabled"
+            [isSplitPriceAndLaborUnitEnabled]="isSplitPriceAndLaborUnitEnabled$ | async"
             [editable]="false"
           ></mep-pricing-labor>
         </div>
