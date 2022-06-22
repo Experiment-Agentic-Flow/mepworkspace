@@ -1,0 +1,62 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import {
+  Component,
+  Input,
+  TemplateRef,
+  ContentChildren,
+  QueryList,
+  EventEmitter,
+  Output,
+  forwardRef
+} from '@angular/core';
+import { DxPopupComponent } from 'devextreme-angular';
+
+@Component({
+  selector: 'dx-popup',
+  template: `
+    <ng-container *ngIf="visible">
+      <ng-template
+        *ngFor="let contentTemplateRef of contentTemplateRefs.toArray()"
+        [ngTemplateOutlet]="contentTemplateRef"
+      ></ng-template>
+    </ng-container>
+    <ng-content></ng-content>
+  `,
+  providers: [
+    {
+      provide: DxPopupComponent,
+      useExisting: forwardRef(() => DxPopupTestDoubleComponent)
+    }
+  ]
+})
+export class DxPopupTestDoubleComponent {
+  @Input() title: any;
+  @Input() width;
+  @Input() height;
+  @Input() showTitle;
+  @Input() visible;
+  @Input() dragEnabled;
+  @Input() closeOnOutsideClick;
+  @Input() resizeEnabled;
+  @Input() shading;
+  @Input() showCloseButton;
+  @Input() deferRendering;
+  @Input() contentTemplate = 'content';
+  @Input() elementAttr;
+  @Input() fullScreen;
+  @Input() wrapperAttr;
+  @Output() onInitialized = new EventEmitter();
+  @Output() onShown = new EventEmitter();
+  @Output() onHiding = new EventEmitter();
+  @Output() onContentReady = new EventEmitter();
+
+  @ContentChildren(TemplateRef) contentTemplateRefs: QueryList<TemplateRef<any>>;
+}
+
+@Component({ selector: 'dxo-position', template: '' })
+export class DxoPositionTestDoubleComponent {
+  @Input() of;
+}

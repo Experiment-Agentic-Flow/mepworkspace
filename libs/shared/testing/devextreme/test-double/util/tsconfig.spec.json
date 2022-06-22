@@ -1,7 +1,7 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "../../../../../../tsconfig.base.json",
   "compilerOptions": {
-    "outDir": "../../dist/out-tsc/libs/devextreme-test-doubles",
+    "outDir": "../../../../../../dist/out-tsc/libs/devextreme-test-doubles",
     "types": ["jasmine", "node"]
   },
   "files": ["src/test.ts"],

@@ -10,7 +10,7 @@
     "contentbrowser-e2e-playwright": "apps/contentbrowser-e2e-playwright",
     "ctui": "apps/ctui",
     "ctui-e2e": "apps/ctui-e2e",
-    "devextreme-test-doubles": "libs/devextreme-test-doubles",
+    "shared-testing-devextreme-test-double-util": "libs/shared/testing/devextreme/test-double/util",
     "ecui": "apps/ecui",
     "ecui-application-settings": "libs/ecui/application-settings",
     "ecui-cost-library-data-access": "libs/ecui/twineui/cost-library/data-access",

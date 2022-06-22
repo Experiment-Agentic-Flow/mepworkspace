@@ -2,7 +2,7 @@ import { Component, Directive, EventEmitter, Input, Output } from '@angular/core
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import {
   ActionType,

@@ -4,7 +4,7 @@ import {
   DxoTooltipTestDoubleComponent,
   DxPopupTestDoubleComponent,
   DxSliderTestDoubleComponent,
-} from '@hcworkspace/devextreme-test-doubles';
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 import { NgSelectModule } from '@ng-select/ng-select';
