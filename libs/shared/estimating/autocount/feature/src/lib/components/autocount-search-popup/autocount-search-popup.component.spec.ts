@@ -1,0 +1,438 @@
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import {
+  DxoTooltipTestDoubleComponent,
+  DxPopupTestDoubleComponent,
+  DxSliderTestDoubleComponent,
+} from '@hcworkspace/devextreme-test-doubles';
+import { AutocountFacade } from '@hcworkspace/shared-estimating-autocount-data-access';
+import { PatternSearchArea } from '@hcworkspace/shared-estimating-autocount-model';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
+import { CropImageService } from '../../application-services/crop-image.service';
+import { AutoCountSearchPopupComponent } from './autocount-search-popup.component';
+import { featureScopeName } from '../../transloco.scope';
+import { of } from 'rxjs';
+
+describe('AutocountSearchPopupComponent', () => {
+  let component: AutoCountSearchPopupComponent;
+  let fixture: ComponentFixture<AutoCountSearchPopupComponent>;
+
+  let autocountFacade: AutocountFacade;
+  let cropImageService: CropImageService;
+  const dataUrls = ['__test__'];
+
+  beforeEach(async () => {
+    autocountFacade = MockService(AutocountFacade);
+    spyOnAllFunctions(autocountFacade);
+    autocountFacade.isTranslationLoaded$ = of(false);
+
+    cropImageService = MockService(CropImageService);
+    spyOn(cropImageService, 'getDataUrls').and.returnValue(Promise.resolve(dataUrls));
+
+    const translocoServiceStub: TranslocoService = <any>{
+      events$: of({ type: 'translationLoadSuccess', payload: { scope: featureScopeName } }),
+      translate(item) {
+        return item;
+      },
+      config: {
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    };
+
+    await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, NgSelectModule, FormsModule],
+      declarations: [
+        DxPopupTestDoubleComponent,
+        DxSliderTestDoubleComponent,
+        DxoTooltipTestDoubleComponent,
+        AutoCountSearchPopupComponent,
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        {
+          provide: AutocountFacade,
+          useValue: autocountFacade,
+        },
+        {
+          provide: CropImageService,
+          useValue: cropImageService,
+        },
+      ],
+    }).compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(AutoCountSearchPopupComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  describe('constructor', () => {
+    it('should setTranslationLoaded', () => {
+      expect(autocountFacade.setTranslationLoaded).toHaveBeenCalledWith(true);
+    });
+
+    it('should call translation if translation is loaded', () => {
+      const autoCountFacadeStub = TestBed.inject(AutocountFacade);
+      autoCountFacadeStub.isTranslationLoaded$ = of(true);
+      const translocoServiceStub = TestBed.inject(TranslocoService);
+      const spy = spyOn(translocoServiceStub, 'translate');
+
+      TestBed.createComponent(AutoCountSearchPopupComponent);
+
+      expect(spy).toHaveBeenCalledTimes(3);
+    });
+
+    it('should not call translation if translation is not loaded', () => {
+      const autoCountFacadeStub = TestBed.inject(AutocountFacade);
+      autoCountFacadeStub.isTranslationLoaded$ = of(false);
+      const translocoServiceStub = TestBed.inject(TranslocoService);
+      const spy = spyOn(translocoServiceStub, 'translate');
+
+      TestBed.createComponent(AutoCountSearchPopupComponent);
+
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should select default rotation', () => {
+      const autoCountFacadeStub = TestBed.inject(AutocountFacade);
+      autoCountFacadeStub.isTranslationLoaded$ = of(true);
+
+      fixture = TestBed.createComponent(AutoCountSearchPopupComponent);
+      component = fixture.componentInstance;
+
+      expect(component.selectedRotation).not.toBeNull();
+      expect(component.selectedRotation.value).toEqual('original');
+    });
+  });
+
+  describe('init()', () => {
+    it('should call getDataUrls', () => {
+      component.init('', {} as PatternSearchArea, 0);
+
+      expect(cropImageService.getDataUrls).toHaveBeenCalled();
+    });
+
+    it('should set image data url', async () => {
+      await component.init('', {} as PatternSearchArea, 0);
+
+      expect(component.imgDataURL).toEqual(dataUrls[0]);
+    });
+  });
+
+  describe('isSecondary()', () => {
+    it('should return true if area has secondary area', () => {
+      component.init(
+        '',
+        {
+          secondarySearchArea: {
+            searchId: 'parent-search-id',
+          },
+        } as PatternSearchArea,
+        0
+      );
+
+      expect(component.isSecondary()).toBe(true);
+    });
+
+    it('should return false if area does NOT have secondary area', () => {
+      component.init(
+        '',
+        {
+          secondarySearchArea: undefined,
+        } as PatternSearchArea,
+        0
+      );
+
+      expect(component.isSecondary()).toBe(false);
+    });
+  });
+
+  describe('search()', () => {
+    it('should emit close event without parent search id', () => {
+      component.init(
+        '',
+        {
+          secondarySearchArea: { searchId: 'parent-search-id' },
+        } as PatternSearchArea,
+        0
+      );
+      const closedSpy = spyOn(component.close, 'emit');
+
+      component.search();
+
+      expect(closedSpy).toHaveBeenCalledWith(undefined);
+    });
+
+    it('should create primary pattern search', () => {
+      component.searchName = 'My Fixture';
+      component.selectedConfidence = 65;
+
+      component.init(
+        'test-url',
+        {
+          patternHeight: 4,
+          patternWidth: 5,
+          patternX: 6,
+          patternY: 7,
+        },
+        0
+      );
+      component.search();
+
+      expect(autocountFacade.createPatternSearch).toHaveBeenCalledWith({
+        searchId: undefined,
+        x: 6,
+        y: 7,
+        width: 5,
+        height: 4,
+        confidence: 0.65,
+        rotations: [0],
+        url: 'test-url',
+        name: 'My Fixture',
+      });
+    });
+
+    it('should create secondary pattern search', () => {
+      component.searchName = 'My Fixture';
+      component.selectedConfidence = 65;
+
+      component.init(
+        'test-url',
+        {
+          patternHeight: 4,
+          patternWidth: 5,
+          patternX: 6,
+          patternY: 7,
+          secondarySearchArea: {
+            searchId: 'parent-search-id',
+            centerX: 8,
+            centerY: 9,
+            height: 2,
+            width: 3,
+          },
+        },
+        0
+      );
+      component.search();
+
+      expect(autocountFacade.createPatternSearch).toHaveBeenCalledWith({
+        searchId: 'parent-search-id',
+        x: 6,
+        y: 7,
+        width: 5,
+        height: 4,
+        confidence: 0.65,
+        rotations: [0],
+        url: 'test-url',
+        name: 'My Fixture',
+      });
+    });
+
+    it('should reset image data url', () => {
+      component.init('', {} as PatternSearchArea, 0);
+      component.imgDataURL = '_Test_Image_URL_';
+
+      component.search();
+
+      expect(component.imgDataURL).toEqual('');
+    });
+
+    it('should reset name', () => {
+      component.init('', {} as PatternSearchArea, 0);
+      component.searchName = 'My Fixture';
+
+      component.search();
+
+      expect(component.searchName).toEqual('');
+    });
+  });
+
+  describe('cancel()', () => {
+    it('if primary, should emit close event with no id', () => {
+      const closedSpy = spyOn(component.close, 'emit');
+
+      component.cancel();
+
+      expect(closedSpy).toHaveBeenCalledWith(undefined);
+    });
+
+    it('if secondary, it should emit close event with parent search id', () => {
+      const closedSpy = spyOn(component.close, 'emit');
+
+      component.init(
+        '',
+        {
+          secondarySearchArea: { searchId: 'parent-search-id' },
+        } as PatternSearchArea,
+        0
+      );
+      component.cancel();
+
+      expect(closedSpy).toHaveBeenCalledWith('parent-search-id');
+    });
+
+    it('should reset name', () => {
+      component.searchName = 'My Fixture';
+
+      component.cancel();
+
+      expect(component.searchName).toEqual('');
+    });
+
+    it('should reset image data url', () => {
+      component.imgDataURL = '_Test_Image_URL_';
+
+      component.cancel();
+
+      expect(component.imgDataURL).toEqual('');
+    });
+  });
+
+  describe('formatConfidence()', () => {
+    it('result should contain %', () => {
+      expect(component.formatConfidence(80)).toEqual('80%');
+    });
+  });
+
+  describe('formatDegrees()', () => {
+    it('result should contain degrees char', () => {
+      expect(component.formatDegrees(10)).toEqual('10°');
+    });
+  });
+
+  describe('formatRangeSliderLabel()', () => {
+    it('should return "Start" if the value = 0', () => {
+      const value = 0;
+      const result = component.formatRangeSliderLabel(value);
+
+      expect(result).toEqual(`${featureScopeName}.search.customRotationStartLabel`);
+    });
+
+    it('should return "End" if the value = 360', () => {
+      const value = 360;
+      const result = component.formatRangeSliderLabel(value);
+
+      expect(result).toEqual(`${featureScopeName}.search.customRotationEndLabel`);
+    });
+
+    it('should return the value as string if value !== 0 or value !==360', () => {
+      const value = 10;
+      const result = component.formatRangeSliderLabel(value);
+
+      expect(result).toEqual('10');
+    });
+  });
+
+  describe('editSelection()', () => {
+    it('should emit close event without parent search id', () => {
+      component.init(
+        '',
+        {
+          secondarySearchArea: { searchId: 'parent-search-id' },
+        } as PatternSearchArea,
+        0
+      );
+      const closedSpy = spyOn(component.close, 'emit');
+
+      component.editSelection();
+
+      expect(closedSpy).toHaveBeenCalledWith(undefined);
+    });
+
+    it('if primary, should emit editSearchArea event without secondary area', () => {
+      spyOn(component.editSearchArea, 'emit');
+
+      component.editSelection();
+
+      expect(component.editSearchArea.emit).toHaveBeenCalledWith(undefined);
+    });
+
+    it('if secondary, should emit editSearchArea event with secondary area', () => {
+      spyOn(component.editSearchArea, 'emit');
+      const secondarySearchArea = {
+        searchId: 'parent-search-id',
+        centerX: 8,
+        centerY: 9,
+        height: 2,
+        width: 3,
+      };
+      component.init('', { secondarySearchArea } as PatternSearchArea, 0);
+
+      component.editSelection();
+
+      expect(component.editSearchArea.emit).toHaveBeenCalledWith(secondarySearchArea);
+    });
+
+    it('should reset image data url', () => {
+      component.imgDataURL = '_Test_Image_URL_';
+
+      component.editSelection();
+
+      expect(component.imgDataURL).toEqual('');
+    });
+
+    it('should reset name', () => {
+      component.searchName = 'My Fixture';
+
+      component.editSelection();
+
+      expect(component.searchName).toEqual('');
+    });
+  });
+
+  describe('onChangeRotation()', () => {
+    it('should set rotations list for original rotation', () => {
+      component.selectedRotation = { value: 'original', label: 'original' };
+      component.onChangeRotation();
+
+      expect(component.rotations).toEqual([0]);
+      expect(component.customRotationResults).toEqual('0');
+    });
+
+    it('should set rotations list for cardinal rotation', () => {
+      component.selectedRotation = { value: '90', label: '90' };
+      component.onChangeRotation();
+
+      expect(component.rotations).toEqual([0, 90, 180, 270]);
+      expect(component.customRotationResults).toEqual('0,90,180,270');
+    });
+
+    it('should set rotations list for custom rotation', fakeAsync(() => {
+      component.selectedRotation = { value: 'custom', label: 'custom' };
+      component.customRotationStart = 15;
+      component.customRotationEnd = 85;
+      component.customRotationInterval = 15;
+      component.onChangeRotation();
+
+      tick(10);
+
+      expect(component.rotations).toEqual([15, 30, 45, 60, 75]);
+      expect(component.customRotationResults).toEqual('15,30,45,60,75');
+    }));
+  });
+
+  describe('onChangedInterval()', () => {
+    it('should set custom rotation results', fakeAsync(() => {
+      component.selectedRotation = { value: 'custom', label: 'custom' };
+      component.customRotationStart = 12;
+      component.customRotationEnd = 90;
+      component.customRotationInterval = 10;
+
+      component.onChangedInterval();
+
+      tick(10);
+
+      expect(component.rotations).toEqual([12, 22, 32, 42, 52, 62, 72, 82]);
+      expect(component.customRotationResults).toEqual('12,22,32,42,52,62,72,82');
+    }));
+  });
+});

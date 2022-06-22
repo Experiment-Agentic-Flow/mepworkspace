@@ -1,4 +1,4 @@
-import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
+import { PatternSearchArea } from '@hcworkspace/shared-estimating-autocount-model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';

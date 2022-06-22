@@ -1,7 +1,6 @@
 import { ScaleType, UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
-import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
+import { PatternSearchArea } from '@hcworkspace/shared-estimating-autocount-model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-
 
 export default class CallbackHandler {
   static invoke = function (args: {
