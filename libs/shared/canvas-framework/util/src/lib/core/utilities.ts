@@ -5,9 +5,9 @@ import {
   AnnotationObjectStyler,
   AnnotationsConstants,
   ObjectUtils,
-  StyleConstants
+  StyleConstants,
 } from '@hcworkspace/shared/annotations/util';
-import { SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { SecondarySearchArea } from '@hcworkspace/shared-estimating-autocount-model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { Object as FabricObject } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
@@ -21,7 +21,6 @@ import CallbackHandler from './callback-handler';
 import Connection, { ObjectConnection } from './connection';
 import Decoration from './decoration';
 import Selector from './selector';
-
 
 @Injectable({
   providedIn: 'root',

@@ -1,4 +1,4 @@
-import { SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { SecondarySearchArea } from '@hcworkspace/shared-estimating-autocount-model';
 import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import Constants from '../config/constants';
 
@@ -17,7 +17,7 @@ export interface CanvasTool {
   runInfo?: MultiPageRunInfo;
   secondarySearchArea?: SecondarySearchArea;
   pointStyleSVG?: string;
-  drawingCompare?: boolean; 
+  drawingCompare?: boolean;
   paused?: boolean;
 }
 
@@ -32,7 +32,7 @@ export default class ActiveTool {
     secondarySearchArea: null,
     pointStyleSVG: '',
     drawingCompare: false,
-    paused: false    
+    paused: false,
   };
 
   static get tool(): CanvasTool {
@@ -68,7 +68,7 @@ export default class ActiveTool {
     circleStyle: Constants.CIRCLE_STYLES.circle,
     symbolPointId: null,
     layerId: 'default',
-    pointText: null
+    pointText: null,
   };
 
   static changeProperties(properties) {
@@ -89,10 +89,10 @@ export default class ActiveTool {
       ActiveTool.properties.label = props.label;
     }
     if (props.hasOwnProperty('highlighterColor')) {
-      ActiveTool.properties.highlighterStroke = props.highlighterColor
+      ActiveTool.properties.highlighterStroke = props.highlighterColor;
     }
     if (props.hasOwnProperty('highlighterWidth')) {
-      ActiveTool.properties.highlighterWidth = props.highlighterWidth
+      ActiveTool.properties.highlighterWidth = props.highlighterWidth;
     }
     if (props.hasOwnProperty('linePattern')) {
       ActiveTool.properties.linePattern = props.linePattern;
@@ -112,10 +112,10 @@ export default class ActiveTool {
     if (props.hasOwnProperty('opacity')) {
       ActiveTool.properties.opacity = props.opacity;
     }
-    if (props.hasOwnProperty('pointText')){
+    if (props.hasOwnProperty('pointText')) {
       ActiveTool.properties.pointText = props.pointText;
     }
-    if (props.hasOwnProperty('symbolPointId')){
+    if (props.hasOwnProperty('symbolPointId')) {
       ActiveTool.properties.symbolPointId = props.symbolPointId;
     }
   }
