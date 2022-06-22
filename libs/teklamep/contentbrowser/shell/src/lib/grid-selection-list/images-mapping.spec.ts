@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ImagesMapping } from './images-mapping';
 
 describe('ImagesMapping', () => {
