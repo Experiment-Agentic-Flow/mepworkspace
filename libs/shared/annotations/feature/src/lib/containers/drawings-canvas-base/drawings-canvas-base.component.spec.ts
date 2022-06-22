@@ -4952,7 +4952,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('updateCounted', () => {
-    it('should not to be called if active drawing is not loaded', () => {
+    it('should not update counts if active drawing is not loaded', () => {
       const searchResult = {
         isDone: true,
       } as SearchResult;
@@ -4969,8 +4969,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(stateService.updateCounts as jasmine.Spy).not.toHaveBeenCalled();
     });
 
-    it('should not to be called if there are difference between old and new counted annotations ', () => {
-      const oldAnnoations = <any>[
+    it('should update counts if there are difference between old and new counted annotations ', () => {
+      const oldAnnotations = <any>[
         { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 150, top: 150 },
       ];
       const newGroups = <any>[
@@ -4991,7 +4991,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       ];
 
       annotationsFacade.annotationGroups$ = of(newGroups);
-      component.allCountableAnnotations = oldAnnoations;
+      component.allCountableAnnotations = oldAnnotations;
 
       component.activeDrawing.imagePath = '_imagePath_';
       canvasManager.loadedDrawingUrl$ = of('_imagePath_');
@@ -5006,7 +5006,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(spyUpdateCounted).toHaveBeenCalledWith(expected);
     });
 
-    it('should not to be called if no search result is done', () => {
+    it('should not update counts if no search result is done', () => {
       const searchResult = {
         isDone: false,
         url: '_url_',
@@ -5024,7 +5024,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(stateService.updateCounts as jasmine.Spy).not.toHaveBeenCalled();
     });
 
-    it('should not to be called if no search result does not belong to active drawing', () => {
+    it('should not update counts if no search result does not belong to active drawing', () => {
       const searchResult = {
         isDone: true,
         url: '_other_url_',
@@ -5042,7 +5042,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(stateService.updateCounts as jasmine.Spy).not.toHaveBeenCalled();
     });
 
-    it('should not to be called if search result is done, drawing is loaded and no update count ', () => {
+    it('should update counts if search result is done, svg drawing is loaded and counted is not updated', () => {
       const searchResult = {
         isDone: true,
         url: '_pngPath_',
@@ -5069,8 +5069,35 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(stateService.updateCounts as jasmine.Spy).toHaveBeenCalledWith('_pngPath_', [count]);
     });
 
-    it('should not to be called if there are no changes for counted ', () => {
-      const oldAnnoations = <any>[
+    it('should update counts if search result is done, png drawing is loaded and counted is not updated', () => {
+      const searchResult = {
+        isDone: true,
+        url: '_pngPath_',
+      } as SearchResult;
+      const count: Count = {
+        centerX: 20,
+        centerY: 40,
+        height: 100,
+        width: 200,
+      };
+
+      component.activeDrawing.imagePath = undefined;
+      component.activeDrawing.pngPath = '_pngPath_';
+
+      (canvasManager.getExistingCounts as jasmine.Spy).and.returnValue([count]);
+      canvasManager.loadedDrawingUrl$ = of('_pngPath_');
+
+      stateService.isCountedUpdated$ = of(false);
+      stateService.activeDrawingSearches$ = of([searchResult]);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(stateService.updateCounts as jasmine.Spy).toHaveBeenCalledWith('_pngPath_', [count]);
+    });
+
+    it('should not update counts if there are no changes for counted ', () => {
+      const oldAnnotations = <any>[
         { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 },
         { id: '12', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 },
       ];
@@ -5088,13 +5115,13 @@ describe('DrawingsCanvasBaseComponent', () => {
         },
       ];
       annotationsFacade.annotationGroups$ = of(groups);
-      component.allCountableAnnotations = oldAnnoations;
+      component.allCountableAnnotations = oldAnnotations;
 
       component.activeDrawing.imagePath = '_imagePath_';
       canvasManager.loadedDrawingUrl$ = of('_imagePath_');
       stateService.isCountedUpdated$ = of(true);
 
-      (annotationObjectInfo.getCountableAnnotationsForGroups as jasmine.Spy).and.returnValue(oldAnnoations);
+      (annotationObjectInfo.getCountableAnnotationsForGroups as jasmine.Spy).and.returnValue(oldAnnotations);
       const spyUpdateCounted = spyOn<any>(component, 'updateCounted');
 
       component.ngOnInit();
