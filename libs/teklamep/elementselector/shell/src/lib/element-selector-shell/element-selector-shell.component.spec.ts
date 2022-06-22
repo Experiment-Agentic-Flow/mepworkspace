@@ -44,6 +44,7 @@ import { IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { emptyString } from '@hcworkspace/teklamep/elementselector/util';
 import { By } from '@angular/platform-browser';
 import { ErrorState } from '@hcworkspace/teklamep/shared/state';
+import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
 
 describe('ElementSelectorShellComponent', () => {
   let store: MockStore<{
@@ -180,6 +181,7 @@ describe('ElementSelectorShellComponent', () => {
         DevextremeTestDoublesModule,
         TeklamepSharedLoadingScreenModule,
         HttpClientTestingModule,
+        TeklamepSharedDataSharingModule
       ],
 
       providers: [
@@ -510,6 +512,14 @@ describe('ElementSelectorShellComponent', () => {
   using
     .cases(['place', AptrinsicService.placeButton], ['edit', AptrinsicService.editButton])
     .it('primaryButtonMethod', (primaryButtonName, aptrinsicTag) => {
+      component.boundObjectName = 'bndObjName';
+        window[component.boundObjectName] = {
+          setDataSharingConsent(param: string) {
+            return param;
+          },
+        };
+      spyOn(window[component.boundObjectName], 'setDataSharingConsent');
+      spyOn(sessionStorage, 'getItem').and.returnValue('true');
       spyOn(component as any, 'sendSelectedItemDataToGainsight').and.callFake(() => {});
       spyOn((component as any).aptrinsicService, 'aptrinsicTrack').and.callFake(() => {});
 
@@ -518,6 +528,7 @@ describe('ElementSelectorShellComponent', () => {
 
       expect((component as any).aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(aptrinsicTag, {});
       expect((component as any).sendSelectedItemDataToGainsight).toHaveBeenCalledTimes(1);
+      expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(1);
     });
 
   it('sendErrorHandlingInfo', () => {
@@ -536,6 +547,14 @@ describe('ElementSelectorShellComponent', () => {
 
   using.cases([true, 1], [false, 0]).it('secondaryButtonMethod', (enableButtonValue, expectedCallTimes) => {
     component.enablePrimaryButton = enableButtonValue;
+    component.boundObjectName = 'bndObjName';
+        window[component.boundObjectName] = {
+          setDataSharingConsent(param: string) {
+            return param;
+          },
+        };
+    spyOn(window[component.boundObjectName], 'setDataSharingConsent');
+    spyOn(sessionStorage, 'getItem').and.returnValue('true');
     spyOn(component as any, 'sendSelectedItemDataToGainsight').and.callFake(() => {});
     spyOn((component as any).aptrinsicService, 'aptrinsicTrack').and.callFake(() => {});
 
@@ -543,6 +562,7 @@ describe('ElementSelectorShellComponent', () => {
 
     expect((component as any).aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(AptrinsicService.cancelButton, {});
     expect((component as any).sendSelectedItemDataToGainsight).toHaveBeenCalledTimes(expectedCallTimes);
+    expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(1);
   });
 
   it('sendSelectedItemDataToGainsight', () => {
