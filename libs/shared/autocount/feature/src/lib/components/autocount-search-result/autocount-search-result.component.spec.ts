@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { DxoTooltipTestDoubleComponent, DxSliderTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DxoTooltipTestDoubleComponent, DxSliderTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import {
   ResultsToDraw,

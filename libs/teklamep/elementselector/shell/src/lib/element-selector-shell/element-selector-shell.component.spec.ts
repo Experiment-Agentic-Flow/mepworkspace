@@ -24,7 +24,7 @@ import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-co
 import { TeklamepSharedButtonsModule } from '@hcworkspace/teklamep/shared/buttons';
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { Property } from '@hcworkspace/teklamep/shared/content-service';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import {
