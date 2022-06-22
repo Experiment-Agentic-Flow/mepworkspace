@@ -358,7 +358,6 @@ export class CanvasManager {
     this.panZoomEventsHandler.bindPanZoomEvents();
 
     //tools
-    PolygonTool.bindTool(this.dataSerializer, this.utilities, this.workspaceUtil);
     CalibrateScaleTool.bindToolCalibrateScale(this.connection);
     CircleTool.bindToolCircle(this.utilities, this.workspaceUtil);
     StickyNoteTool.bindToolStickyNote();
@@ -381,6 +380,7 @@ export class CanvasManager {
         this.utilities,
         this.workspaceUtil
       ),
+      new PolygonTool(this.dataSerializer, this.utilities, this.workspaceUtil),
       new PolygonWorkspaceTool(this.utilities, this.workspaceUtil),
       new HighlighterTool(this.dataSerializer),
       new PatternSearchTool(this.utilities, this.toastService, this.translocoService),
