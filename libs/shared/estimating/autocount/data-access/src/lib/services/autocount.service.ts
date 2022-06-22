@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { Count, SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
+import { Count, SearchResult, SearchTemplate } from '@hcworkspace/shared/estimating/autocount/model';
 import { throwError } from 'rxjs';
 import { AutocountConfig } from '../config/autocount.config';
 

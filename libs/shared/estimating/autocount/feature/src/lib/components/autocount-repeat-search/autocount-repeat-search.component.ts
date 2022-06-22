@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output, ViewChild } from '@angular/core';
-import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { SearchResult } from '@hcworkspace/shared/autocount/model';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { combineLatest, Observable } from 'rxjs';
 import { filter, map } from 'rxjs/operators';

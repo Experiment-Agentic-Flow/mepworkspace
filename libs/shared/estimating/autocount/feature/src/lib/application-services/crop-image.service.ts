@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { PatternSearchArea, SearchResult } from '@hcworkspace/shared/autocount/model';
+import { PatternSearchArea, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { ImageUtil } from '@hcworkspace/shared/legacy/util';
 
 @Injectable({

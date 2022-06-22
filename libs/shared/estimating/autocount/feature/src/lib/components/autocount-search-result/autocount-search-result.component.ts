@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Output, OnDestroy } from '@angular/core';
-import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   Match,
   MatchExtended,
@@ -8,7 +8,7 @@ import {
   SecondarySearchArea,
   PatternSearchArea,
   SelectedMatch,
-} from '@hcworkspace/shared/autocount/model';
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
 import { map, take, takeUntil } from 'rxjs/operators';
