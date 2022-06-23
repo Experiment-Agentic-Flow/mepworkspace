@@ -60,7 +60,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
   switch (action.type) {
     // Remove any converting items when ngrx bootstraps (stale data will be restored from local storage otherwise).
     case DrawingsActionTypes.EffectsInit: {
-      state = { ...state, convertingList: [] }
+      state = { ...state, busy: false, convertingList: [] }
       break;
     }
     case DrawingsActionTypes.SaveDocumentToConvert: {
@@ -161,9 +161,9 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
     case DrawingsActionTypes.DrawingsLoaded: {
       //filter the drawings that are already added from converting drawings
-      const convertedDrawings = action.payload.map((x) => x.imagePath);
+      const drawingPaths = action.payload.map((drawing) => drawing.imagePath || drawing.pngPath);
       const convertingList = state.convertingList.filter((c) =>
-        convertedDrawings.every((imgPath) => !imgPath.includes(c.id))
+        drawingPaths.every((imgPath) => !imgPath?.includes(c.id))
       );
       const selectedIdExists = action.payload.find((d) => d.id === state.selectedId);
       const noDrawingId = action.payload.find((drawing) => drawing.order === 1000000)?.id;

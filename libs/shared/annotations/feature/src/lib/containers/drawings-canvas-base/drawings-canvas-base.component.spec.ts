@@ -1148,6 +1148,19 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(dummyCanvasCommand.callback).toHaveBeenCalledTimes(1);
         expect(component.processCommand).not.toHaveBeenCalled();
       });
+
+      it(`should call openLayerSelector when the command is openLayerSelector`, () => {
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.openLayerSelector
+        };
+        spyOn(component.canvasToolbar, 'openLayerSelector');
+
+        component.onToolSelected(dummyCanvasCommand);
+
+        expect(component.canvasToolbar.openLayerSelector).toHaveBeenCalledTimes(1);
+        expect(component.processCommand).not.toHaveBeenCalled();
+      });
     });
 
     describe('processCommand', () => {
@@ -2853,6 +2866,8 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
         expect(annotationsFacade.saveAnnotationGroups).not.toHaveBeenCalled();
+        expect(annotationsFacade.splitSaveAnnotationGroups).not.toHaveBeenCalled();
+        expect(annotationsFacade.mergeSaveAnnotationGroups).not.toHaveBeenCalled();
       });
 
       it('should append takeoffIds to actual takeoff filters', () => {
@@ -2917,7 +2932,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         component.onDataChanged(fakeEvent);
 
-        expect(annotationsFacade.saveAnnotationGroups).toHaveBeenCalledWith([
+        expect(annotationsFacade.splitSaveAnnotationGroups).toHaveBeenCalledWith([
           {
             annotationGroup: { ...existingGroup, annotations: mockCanvasObjects },
             crudOperation: 'save',
@@ -2927,7 +2942,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(mockCanvasObjects);
       });
 
-      it(`should call saveAnnotationGroups on the facade passing in an array containing a new annotation group and an updated annotation group when splitting unlinked annotations`, () => {
+      it(`should call splitSaveAnnotationGroups on the facade passing in an array containing a new annotation group and an updated annotation group when splitting unlinked annotations`, () => {
         const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'test1', takeoffId };
         const mockCanvasObjects = [mockObject, { ...mockObject, id: 'annotation1' }];
         const mockObject2 = <any>{ groupType: 'shapeName', groupId: 'a2', id: 'test2', takeoffId };
@@ -2996,10 +3011,10 @@ describe('DrawingsCanvasBaseComponent', () => {
           actionType: 'split',
         };
 
-        expect(annotationsFacade.saveAnnotationGroups).toHaveBeenCalledWith([saveObject1, saveObject2]);
+        expect(annotationsFacade.splitSaveAnnotationGroups).toHaveBeenCalledWith([saveObject1, saveObject2]);
       });
 
-      it(`should call saveAnnotationGroups on the facade passing in an array containing an updated annotation group and an annotation group that is to be deleted when merging unlinked annotations`, () => {
+      it(`should call mergeSaveAnnotationGroups on the facade passing in an array containing an updated annotation group and an annotation group that is to be deleted when merging unlinked annotations`, () => {
         const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'test1', takeoffId };
         const mockCanvasObjects = [
           mockObject,
@@ -3082,7 +3097,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           actionType: 'merge',
         };
 
-        expect(annotationsFacade.saveAnnotationGroups).toHaveBeenCalledWith([saveObject1, saveObject2]);
+        expect(annotationsFacade.mergeSaveAnnotationGroups).toHaveBeenCalledWith([saveObject1, saveObject2]);
       });
 
       it(`should call deleteLinkedViewAnnotations on the facade passing in an array containing the groups to delete when actionType is linkedViewDelete `, () => {
@@ -3123,6 +3138,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.onDataChanged(fakeEvent);
 
         expect(annotationsFacade.saveAnnotationGroups).not.toHaveBeenCalled();
+        expect(annotationsFacade.splitSaveAnnotationGroups).not.toHaveBeenCalled();
+        expect(annotationsFacade.mergeSaveAnnotationGroups).not.toHaveBeenCalled();
       });
     });
   });
@@ -4935,7 +4952,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('updateCounted', () => {
-    it('should not to be called if active drawing is not loaded', () => {
+    it('should not update counts if active drawing is not loaded', () => {
       const searchResult = {
         isDone: true,
       } as SearchResult;
@@ -4952,8 +4969,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(stateService.updateCounts as jasmine.Spy).not.toHaveBeenCalled();
     });
 
-    it('should not to be called if there are difference between old and new counted annotations ', () => {
-      const oldAnnoations = <any>[
+    it('should update counts if there are difference between old and new counted annotations ', () => {
+      const oldAnnotations = <any>[
         { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 150, top: 150 },
       ];
       const newGroups = <any>[
@@ -4974,7 +4991,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       ];
 
       annotationsFacade.annotationGroups$ = of(newGroups);
-      component.allCountableAnnotations = oldAnnoations;
+      component.allCountableAnnotations = oldAnnotations;
 
       component.activeDrawing.imagePath = '_imagePath_';
       canvasManager.loadedDrawingUrl$ = of('_imagePath_');
@@ -4989,7 +5006,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(spyUpdateCounted).toHaveBeenCalledWith(expected);
     });
 
-    it('should not to be called if no search result is done', () => {
+    it('should not update counts if no search result is done', () => {
       const searchResult = {
         isDone: false,
         url: '_url_',
@@ -5007,7 +5024,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(stateService.updateCounts as jasmine.Spy).not.toHaveBeenCalled();
     });
 
-    it('should not to be called if no search result does not belong to active drawing', () => {
+    it('should not update counts if no search result does not belong to active drawing', () => {
       const searchResult = {
         isDone: true,
         url: '_other_url_',
@@ -5025,7 +5042,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(stateService.updateCounts as jasmine.Spy).not.toHaveBeenCalled();
     });
 
-    it('should not to be called if search result is done, drawing is loaded and no update count ', () => {
+    it('should update counts if search result is done, svg drawing is loaded and counted is not updated', () => {
       const searchResult = {
         isDone: true,
         url: '_pngPath_',
@@ -5052,8 +5069,35 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(stateService.updateCounts as jasmine.Spy).toHaveBeenCalledWith('_pngPath_', [count]);
     });
 
-    it('should not to be called if there are no changes for counted ', () => {
-      const oldAnnoations = <any>[
+    it('should update counts if search result is done, png drawing is loaded and counted is not updated', () => {
+      const searchResult = {
+        isDone: true,
+        url: '_pngPath_',
+      } as SearchResult;
+      const count: Count = {
+        centerX: 20,
+        centerY: 40,
+        height: 100,
+        width: 200,
+      };
+
+      component.activeDrawing.imagePath = undefined;
+      component.activeDrawing.pngPath = '_pngPath_';
+
+      (canvasManager.getExistingCounts as jasmine.Spy).and.returnValue([count]);
+      canvasManager.loadedDrawingUrl$ = of('_pngPath_');
+
+      stateService.isCountedUpdated$ = of(false);
+      stateService.activeDrawingSearches$ = of([searchResult]);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(stateService.updateCounts as jasmine.Spy).toHaveBeenCalledWith('_pngPath_', [count]);
+    });
+
+    it('should not update counts if there are no changes for counted ', () => {
+      const oldAnnotations = <any>[
         { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 },
         { id: '12', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 },
       ];
@@ -5071,13 +5115,13 @@ describe('DrawingsCanvasBaseComponent', () => {
         },
       ];
       annotationsFacade.annotationGroups$ = of(groups);
-      component.allCountableAnnotations = oldAnnoations;
+      component.allCountableAnnotations = oldAnnotations;
 
       component.activeDrawing.imagePath = '_imagePath_';
       canvasManager.loadedDrawingUrl$ = of('_imagePath_');
       stateService.isCountedUpdated$ = of(true);
 
-      (annotationObjectInfo.getCountableAnnotationsForGroups as jasmine.Spy).and.returnValue(oldAnnoations);
+      (annotationObjectInfo.getCountableAnnotationsForGroups as jasmine.Spy).and.returnValue(oldAnnotations);
       const spyUpdateCounted = spyOn<any>(component, 'updateCounted');
 
       component.ngOnInit();

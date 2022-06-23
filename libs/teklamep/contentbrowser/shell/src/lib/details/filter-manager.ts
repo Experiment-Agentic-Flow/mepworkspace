@@ -54,12 +54,12 @@ export class FilterManager {
       //Check if the user is changing selection
       existingFilter
     ) {
-      (existingFilter.values = Array.isArray(selection) ? selection : [selection]),
-        this.UpdateAvailableFiltersSubject.next({
-          filters: this.selectedPropertyFilters,
-          selectionFilter: filter,
-          resetFilters: true,
-        });
+      existingFilter.values = Array.isArray(selection) ? selection : [selection];
+      this.UpdateAvailableFiltersSubject.next({
+        filters: this.selectedPropertyFilters,
+        selectionFilter: filter,
+        resetFilters: true,
+      });
     } else {
       //user is selecting a filter
       const propertyFilter: SelectedPropertyFilter = {

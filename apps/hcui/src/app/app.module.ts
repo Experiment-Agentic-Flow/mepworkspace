@@ -86,7 +86,10 @@ import {
 } from '@hcworkspace/hcui/wbs/data-access';
 import { SharedLegacyIpaddressModule } from '@hcworkspace/shared/legacy/ipaddress';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
-import { HcuiLegacyLuckinsModule, StateService as LuckinsStateServiceInterface } from '@hcworkspace/hcui/legacy/luckinsmodule';
+import {
+  HcuiLegacyLuckinsModule,
+  StateService as LuckinsStateServiceInterface,
+} from '@hcworkspace/hcui/legacy/luckinsmodule';
 import { StateService as SharedAnnotationsUtilStateServiceInterface } from '@hcworkspace/shared/annotations/util';
 import {
   SharedAnnotationsDataAccessModule,
@@ -179,6 +182,8 @@ import {
   StateService as UtilsCommonStateServiceInterface,
   SharedLegacyUtilsCommonModule,
 } from '@hcworkspace/shared/legacy/utils-common';
+import { mepEmailConfig } from './module-configs/mep-email.config';
+import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
@@ -420,6 +425,10 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
       useValue: projectsConfig,
     },
     {
+      provide: MepEmailConfig,
+      useValue: mepEmailConfig,
+    },
+    {
       provide: GainsightConfigService,
       useValue: gainsightConfig,
     },
@@ -516,7 +525,7 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
     SharedContentProviderTopazAssembliesDataAccessModule.forRoot(assembliesDataAccessConfig),
     SharedContentProviderAssemblyLibraryAssembliesDataAccessModule.forRoot(assemblyLibraryDataAccessConfig),
     SharedContentDistributorPricingFeatureModule,
-    HcuiProjectsFeatureModule,   
+    HcuiProjectsFeatureModule,
     HcuiAutomaticFittingsDataAccessModule.forRoot(autoFittingsConfig),
     MultiWindowModule.forRoot({
       keyPrefix: 'ngxmw_',

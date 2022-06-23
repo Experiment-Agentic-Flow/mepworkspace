@@ -542,7 +542,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     ])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([activeDrawingSearches, isCountedUpdated, loadedDrawingUrl, annotationGroups]) => {
-        const isActiveDrawingLoaded = loadedDrawingUrl === this.activeDrawing?.imagePath;
+        const isActiveDrawingLoaded =
+          loadedDrawingUrl === this.activeDrawing?.imagePath || loadedDrawingUrl === this.activeDrawing?.pngPath;
         if (isActiveDrawingLoaded) {
           const allCountableAnnotations = this.annotationObjectInfo.getCountableAnnotationsForGroups(annotationGroups);
           if (isCountedUpdated) {
@@ -731,6 +732,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onToolSelected(command: CanvasCommand) {
     if (command.callback) {
       command.callback();
+      return;
+    }
+
+    if (command.command === COMMAND.openLayerSelector) {
+      this.openLayerSelector();
       return;
     }
 
@@ -1167,7 +1173,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
           this.drawingFiltersService.appendTakeoffIdsToFilter(takeoffIds);
         } else if (annotationGroupSaveObjects.length > 0) {
-          this.annotationsFacade.saveAnnotationGroups(annotationGroupSaveObjects);
+          if(event?.data?.options?.actionType === ActionType.split) {
+            this.annotationsFacade.splitSaveAnnotationGroups(annotationGroupSaveObjects);
+          }
+          else if(event?.data?.options?.actionType === ActionType.merge) {
+            this.annotationsFacade.mergeSaveAnnotationGroups(annotationGroupSaveObjects);
+          }
+          else {
+            this.annotationsFacade.saveAnnotationGroups(annotationGroupSaveObjects);
+          }
         }
         break;
       }
@@ -1446,6 +1460,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   cancelSplit() {
     this.isSplitToastShown = false;
     this.canvasManager.cancelSplit();
+  }
+
+  private openLayerSelector() {
+    this.canvasToolbar.openLayerSelector();
   }
 
   toggleAdderMode(state: boolean): void {
