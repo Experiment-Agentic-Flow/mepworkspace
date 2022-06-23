@@ -8,11 +8,13 @@
 
 .form-frame{
     margin: 50px 50px 50px 50px;
-    width: max-content;
-    height: max-content;
 }
 
 #send-email{
+    max-width: 20px;
+}
+
+input[type='checkbox']{
     max-width: 20px;
 }
 
@@ -29,6 +31,19 @@ input{
 .form-border{
     border-style: solid;
     border-color: black;
+    border-width: 1px;
     text-align: left;
     padding: 20px 20px 20px 20px;
+    overflow: auto;
+}
+
+.next-button{
+    float: right;
+    margin-top: 15px;
+    margin-left: 15px;;
+}
+
+.description-text{
+    margin-left: 10px;
+    margin-top: 5px;
 }

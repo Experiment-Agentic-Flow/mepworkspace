@@ -1,5 +1,5 @@
 <div class="alerts-header">
-  <h4>Notifications</h4>
+  <h4>Alerts</h4>
 </div>
 <div class="add-button-header">
   <button id="addNewAlert" class="btn btn-primary" (click)="initiateCreationProcess()">Add New</button>
@@ -15,7 +15,7 @@
             (click)="openNotification(item)"
           >
           <em class="modus-icon material-icons">notifications</em>
-          <div>
+          <div class="body-text-wrapper">
             <div class="body-text">{{ item.name }} - {{ 'test' }}</div>
           </div>
           </li>
@@ -27,11 +27,8 @@
     </div>
   </div>
   <div role="content-container" >
-    <app-alerts-report [alert]="selectedItem" *ngIf="selectedItem && !isCreating"
-    (deleteEvent)="deleteAlert()"
-    (editEvent)="editAlert()"></app-alerts-report>
     <div *ngIf="isCreating" class="alert-setup-container">
-      <app-alert-setup [alert]="selectedItem"></app-alert-setup>
+      <app-alert-setup [alert]="selectedItem" (returnEvent)="disableEditorComponent($event)"></app-alert-setup>
     </div>
   </div>
 </div>
