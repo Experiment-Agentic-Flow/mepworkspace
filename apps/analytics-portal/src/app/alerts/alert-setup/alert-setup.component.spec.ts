@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Validators } from '@angular/forms';
 import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
+import { AlertMonitor } from '../../models/alert-monitor';
 import { AlertTrigger } from '../../models/alert-trigger';
 import { StateService } from '../../services/state.service';
 
@@ -104,5 +105,15 @@ describe('AlertSetupComponent', () => {
 
     expect(endDateControl.hasValidator(Validators.required)).toBeTruthy();
     expect(countControl.hasValidator(Validators.required)).toBeTruthy();
+  });
+
+  it('should fill out the form on init', () => {
+    component.alert.monitor = AlertMonitor.AdClick;
+    component.alert.trigger = AlertTrigger.Weekly;
+
+    component.ngOnInit();
+
+    expect(component.alertForm.value.monitorSelection).not.toEqual('');
+    expect(component.alertForm.value.triggerSelection).not.toEqual('');
   });
 });
