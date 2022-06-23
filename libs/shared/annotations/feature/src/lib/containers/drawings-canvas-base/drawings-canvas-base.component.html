@@ -321,10 +321,10 @@
   (quantityCanceled)="onQuantityCanceled()">
 </mep-quantity-popup>
 
-<mep-link-takeoff-toast
-  [isShown]="isLinkTakeoffToastShown"
-  [content]="linkTakeoffToastContent">
-</mep-link-takeoff-toast>
+<mep-snackbar *ngIf="snackbarService.linkTakeoffConfig"
+  [content]="linkTakeoffToastContent"
+  [config]="snackbarService.linkTakeoffConfig"
+></mep-snackbar>
 
 <mep-scale-change-notification-pop-up
   [visible]="showScaleChangeNotificationPopUp"
