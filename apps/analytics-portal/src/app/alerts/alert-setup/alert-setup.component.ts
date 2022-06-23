@@ -53,6 +53,7 @@ export class AlertSetupComponent implements OnInit {
     this.alertForm.get('triggerSelection').valueChanges.subscribe(() => {
       if(this.alertForm.get('triggerSelection').value !== 'Count'){
         this.alertForm.controls['triggerCount'].disable();
+        this.alertForm.get('triggerCount').patchValue(null);
       }
       else{
         this.alertForm.controls['triggerCount'].enable();
