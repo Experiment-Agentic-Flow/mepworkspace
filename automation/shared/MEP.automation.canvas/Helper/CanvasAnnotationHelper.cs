@@ -15,26 +15,21 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAnnotationPage = new GraphicalTakeoffAnnotationPage(_webDriverManager);
     }
 
-    public void MoveMouseToXYCoordsLeftClick(int start, int end)
+    public void MoveMouseToXYCoordsLeftClick(int[] xyCoords)
     {
       Actions actions = new Actions(_webDriverManager.WebDriver);
-      actions.MoveToElement(_graphicalTakeoffAnnotationPage.annotationCanvas, start, end).Click().Perform();
-    }
 
-    public void MoveMouseToXYCoordsClick(Point[] points)
-    {
-      foreach (var point in points)
+      for (int i = 0; i < xyCoords.Length; i+=2)
       {
-        Actions actions = new Actions(_webDriverManager.WebDriver);
-          actions.MoveToElement(_graphicalTakeoffAnnotationPage.annotationCanvas, point.X, point.Y).Click().Perform();
+        actions.MoveToElement(_graphicalTakeoffAnnotationPage.annotationCanvas, xyCoords[i], xyCoords[i+1]).Click().Perform();
       }
     }
 
-    public void ClickAndDragMouseFromOneLocationToAnother(Point start, Point end)
+    public void ClickAndDragMouseFromOneLocationToAnother(int[] xyCoords)
     {
       Actions actions = new Actions(_webDriverManager.WebDriver);
-       actions.MoveToElement(_graphicalTakeoffAnnotationPage.annotationCanvas, start.X, start.Y).ClickAndHold()
-         .MoveToElement(_graphicalTakeoffAnnotationPage.annotationCanvas, end.X, end.Y).Release().Perform();
+       actions.MoveToElement(_graphicalTakeoffAnnotationPage.annotationCanvas, xyCoords[0], xyCoords[1]).ClickAndHold()
+         .MoveToElement(_graphicalTakeoffAnnotationPage.annotationCanvas, xyCoords[2], xyCoords[3]).Release().Perform();
     }
   }
 }

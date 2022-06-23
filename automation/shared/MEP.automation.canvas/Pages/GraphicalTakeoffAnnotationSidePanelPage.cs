@@ -7,7 +7,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
   public class GraphicalTakeoffAnnotationSidePanelPage : BasePageModel
   {
     private WebDriverManager _webDriverManager;
-
     public GraphicalTakeoffAnnotationSidePanelPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
       _webDriverManager = WebDriverManager;

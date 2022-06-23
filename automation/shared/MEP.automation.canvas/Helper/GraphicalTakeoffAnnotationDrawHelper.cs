@@ -1,10 +1,10 @@
-using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.core;
+using MEP.automation.graphicalTakeoff.Pages;
 using System;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
-    public class GraphicalTakeoffAnnotationDrawHelper
+  public class GraphicalTakeoffAnnotationDrawHelper
     {
     private WebDriverManager _webDriverManager;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
@@ -17,18 +17,18 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _canvasAnnotationHelper = new CanvasAnnotationHelper(_webDriverManager);
     }
 
-    public void DrawAnyBasicAnnotation(string annotationType, string drawType, Point[] points)
+    public void DrawAnyBasicAnnotation(string annotationType, string drawType, int[] xyCoords)
     {
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar(annotationType);
 
       switch (drawType)
       {
         case "Click":
-          _canvasAnnotationHelper.MoveMouseToXYCoordsClick(points);
+          _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
         break;
 
         case "ClickAndDrag":
-          _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(points[0], points[1]);
+          _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoords);
         break;
 
         default:
