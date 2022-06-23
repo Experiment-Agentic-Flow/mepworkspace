@@ -15,7 +15,7 @@ import {
   AnnotationsConstants,
   ObjectUtils,
 } from '@hcworkspace/shared/annotations/util';
-import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import {
   CanvasCommand,
   CANVAS_CALLBACK_NAME,

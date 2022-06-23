@@ -1,0 +1,32 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/estimating/autocount/data-access",
+  "sourceRoot": "libs/shared/estimating/autocount/data-access/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/autocount/data-access/**/*.ts",
+          "libs/shared/estimating/autocount/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/estimating/autocount/data-access/src/test.ts",
+        "tsConfig": "libs/shared/estimating/autocount/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/estimating/autocount/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-autocount-data-access"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:data-access"]
+}
