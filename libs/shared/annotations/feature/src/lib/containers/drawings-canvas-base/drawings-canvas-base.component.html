@@ -305,16 +305,15 @@
 >
 </mep-multi-page-run-toast>
 
-<mep-annotation-merge-toast-component
-  [isShown]="isMergeToastShown"
-  (mergeToastCancelled)="onMergeModeCancelled()"
->
-</mep-annotation-merge-toast-component>
+<mep-snackbar *ngIf="snackbarService.annotationMergeConfig"
+  (snackbarCancel)="onMergeModeCancelled()"
+  [config]="snackbarService.annotationMergeConfig"
+></mep-snackbar>
 
-<mep-annotation-split-toast
-  [isShown]="isSplitToastShown"
-  (splitToastCancelled)="onSplitModeCancelled()"
-></mep-annotation-split-toast>
+<mep-snackbar *ngIf="snackbarService.annotationSplitConfig"
+  (snackbarCancel)="onSplitModeCancelled()"
+  [config]="snackbarService.annotationSplitConfig"
+></mep-snackbar>
 
 <mep-quantity-popup
   [showQuantityPopup]="!isIsoQuantityHandled"

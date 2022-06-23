@@ -16,13 +16,14 @@ import {
   AnnotationsConstants,
   ObjectUtils,
 } from '@hcworkspace/shared/annotations/util';
-import { Count, ResultsToDraw } from '@hcworkspace/shared/autocount/model';
+import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import {
   CanvasCommand,
   CANVAS_CALLBACK_NAME,
   COMMAND,
   ISO_METRIC_SCALE_ID,
 } from '@hcworkspace/shared/canvas-framework/model';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -887,11 +888,11 @@ describe('CanvasManager', () => {
         let expectedWidth = is90DegreesRotation
           ? command.tool.secondarySearchArea.height
           : command.tool.secondarySearchArea.width;
-        expectedWidth = expectedWidth / (Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI);
+        expectedWidth = expectedWidth / (Config.PNG_IMAGE_DPI / Config.DRAWING_DPI);
         let expectedHeight = is90DegreesRotation
           ? command.tool.secondarySearchArea.width
           : command.tool.secondarySearchArea.height;
-        expectedHeight = expectedHeight / (Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI);
+        expectedHeight = expectedHeight / (Config.PNG_IMAGE_DPI / Config.DRAWING_DPI);
         expect(spyBuildRectangle).toHaveBeenCalledWith(options, coords.y, coords.x, expectedWidth, expectedHeight);
       })
     );
@@ -1362,7 +1363,7 @@ describe('CanvasManager', () => {
         return ActiveCanvas.canvas;
       });
 
-      canvasManager.setBackgroundImage('image-url', 90);
+      canvasManager.setBackgroundImage('image-url', 90, undefined);
     });
 
     it('should include the crossOrigin option to ensure a CORS request is made', (done) => {
@@ -1373,7 +1374,7 @@ describe('CanvasManager', () => {
         return ActiveCanvas.canvas;
       });
 
-      canvasManager.setBackgroundImage('image-url');
+      canvasManager.setBackgroundImage('image-url', 0, undefined);
     });
 
     it('should apply the transform matrix to the image if one has been set', (done) => {
@@ -1444,7 +1445,7 @@ describe('CanvasManager', () => {
         return ActiveCanvas.canvas;
       });
 
-      canvasManager.setBackgroundImage('image-url', 90);
+      canvasManager.setBackgroundImage('image-url', 90, undefined);
     });
 
     it('should notify drawing loaded after background is set and fit to viewport', (done) => {
@@ -1473,7 +1474,7 @@ describe('CanvasManager', () => {
         return ActiveCanvas.canvas;
       });
 
-      canvasManager.setBackgroundImage('image-url');
+      canvasManager.setBackgroundImage('image-url', 0, undefined);
     });
   });
 
@@ -1669,8 +1670,8 @@ describe('CanvasManager', () => {
           isDigitalDrawing: false,
           isNoDrawing: false,
           hasAnnotations: false,
-          transformMatrix: { test: 123.45 },
-        };
+          transformMatrix: { a: 123.45 },
+        } as Drawing;
 
         spyOn(canvasManager, 'setBackgroundImage');
         spyOn(canvasManager, 'setActiveRevisionId');
@@ -1681,7 +1682,7 @@ describe('CanvasManager', () => {
         canvasManager.loadDrawing(drawing);
 
         expect(canvasManager.setBackgroundImage).toHaveBeenCalledWith(drawing.imagePath, drawing.rotation, {
-          test: 123.45,
+          a: 123.45,
         });
         expect(canvasManager.setActiveRevisionId).toHaveBeenCalledWith(drawing.id);
         expect(canvasManager.setActiveRevisionName).toHaveBeenCalledWith(drawing.name);
@@ -1690,7 +1691,7 @@ describe('CanvasManager', () => {
       });
     });
 
-    it(`should set drawing DPI as ${Config.RASTER_IMAGE_DPI} if drawing has no imagePath`, () => {
+    it(`should set drawing DPI as ${Config.PNG_IMAGE_DPI} if drawing has no imagePath`, () => {
       const drawing = {
         id: 'Test',
         userId: 'Test',
@@ -1711,16 +1712,16 @@ describe('CanvasManager', () => {
         isDigitalDrawing: false,
         isNoDrawing: false,
         hasAnnotations: false,
-        transformMatrix: { test: 123.45 },
-      };
+        transformMatrix: { a: 123.45 },
+      } as Drawing;
 
       spyOn(canvasManager, 'setBackgroundImage');
       spyOn(canvasManager, 'setDrawingDPI');
       canvasManager.loadDrawing(drawing);
       expect(canvasManager.setBackgroundImage).toHaveBeenCalledWith(drawing.pngPath, drawing.rotation, {
-        test: 123.45,
+        a: 123.45,
       });
-      expect(canvasManager.setDrawingDPI).toHaveBeenCalledWith(Config.RASTER_IMAGE_DPI);
+      expect(canvasManager.setDrawingDPI).toHaveBeenCalledWith(Config.PNG_IMAGE_DPI);
     });
   });
 
