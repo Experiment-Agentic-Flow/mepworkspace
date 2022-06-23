@@ -16,7 +16,7 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Quantum                andra_musca@trimble.com ioana_chiriacescu@trimble.com luizagabriela_lazaschievici@trimble.com radu_andrei@trimble.com raluca_corb@trimble.com cosmin_rotariu@trimble.com danut_iarca@trimble.com nicolae_tipeiu@trimble.com matthew_dexter@trimble.com
 @@@Galaxy                 mihir_kale@trimble.com vasistan_shakkaravarthi@trimble.com sravani_somepalli@trimble.com sravanthi_darshanala@trimble.com dinesh_chandramohan@trimble.com
 @@@Analytics              andy_seracuse@trimble.com ty_hockett@trimble.com michael_wermert@trimble.com rekha_bhupatiraju@trimble.com ron_niave@trimble.com
-
+@@@Twine				  gayathri_manivannan@trimble.com dinesh_chandramohan@trimble.com saisree_krishnarajendran@trimble.com dan_roberts@trimble.com
 CODEOWNERS               @@OwnersGroup
 *               			   @@OwnersGroup
 
@@ -117,3 +117,7 @@ libs/hangers/        		   @@Pulsar
 apps/quickconnector/           @@Raptor
 apps/quickconnector-e2e/       @@Raptor
 libs/teklamep/quickconnector/  @@Raptor
+
+apps/ecui/                     @@Twine
+apps/ecui-e2e/                 @@Twine
+libs/ecui/                     @@Twine
