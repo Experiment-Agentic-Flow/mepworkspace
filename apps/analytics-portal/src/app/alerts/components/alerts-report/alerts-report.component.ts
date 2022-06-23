@@ -44,6 +44,20 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
+  public get trigger(): string {
+    if(this.alert.trigger === AlertTrigger.count) {
+      if(this.alert.monitor === AlertMonitor.adClick) {
+        return this.alert.count + ' Clicks';
+      }
+      else if(this.alert.monitor === AlertMonitor.adImpressions) {
+        return this.alert.count + ' Impressions';
+      }
+    }
+    else {
+      return this.alert.trigger;
+    }
+  }
+
   public get dataFilter(): string {
     if(this.alert.ads.length > 1){
       return 'Multiple Ads Selected';
