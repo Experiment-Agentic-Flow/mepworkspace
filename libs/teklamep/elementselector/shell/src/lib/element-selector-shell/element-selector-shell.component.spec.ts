@@ -44,6 +44,8 @@ import { IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { emptyString } from '@hcworkspace/teklamep/elementselector/util';
 import { By } from '@angular/platform-browser';
 import { ErrorState } from '@hcworkspace/teklamep/shared/state';
+import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
+import { of } from 'rxjs';
 
 describe('ElementSelectorShellComponent', () => {
   let store: MockStore<{
@@ -180,6 +182,7 @@ describe('ElementSelectorShellComponent', () => {
         DevextremeTestDoublesModule,
         TeklamepSharedLoadingScreenModule,
         HttpClientTestingModule,
+        TeklamepSharedDataSharingModule,
       ],
 
       providers: [
@@ -289,7 +292,12 @@ describe('ElementSelectorShellComponent', () => {
     spyOn(component as any, 'initialize').and.callFake(() => {});
     spyOn(component as any, 'setSelectedItem').and.callFake(() => {});
     spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFlowpaths);
-    spyOn((component as any).userInfoStore, 'dispatch');
+    component.boundObjectName = 'bndObjName';
+    window[component.boundObjectName] = {
+      setErrorCode(param: string) {
+        return param;
+      },
+    };
 
     component.ngOnInit();
 
@@ -301,7 +309,6 @@ describe('ElementSelectorShellComponent', () => {
     expect((component as any).setError).toHaveBeenCalledTimes(1);
     expect((component as any).initialize).toHaveBeenCalledTimes(1);
     expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
-    expect((component as any).userInfoStore.dispatch).toHaveBeenCalledWith(fromSharedState.getUserInfo());
   });
 
   using
@@ -510,6 +517,14 @@ describe('ElementSelectorShellComponent', () => {
   using
     .cases(['place', AptrinsicService.placeButton], ['edit', AptrinsicService.editButton])
     .it('primaryButtonMethod', (primaryButtonName, aptrinsicTag) => {
+      component.boundObjectName = 'bndObjName';
+      window[component.boundObjectName] = {
+        setDataSharingConsent(param: string) {
+          return param;
+        },
+      };
+      spyOn(window[component.boundObjectName], 'setDataSharingConsent');
+      component.consent = 'true';
       spyOn(component as any, 'sendSelectedItemDataToGainsight').and.callFake(() => {});
       spyOn((component as any).aptrinsicService, 'aptrinsicTrack').and.callFake(() => {});
 
@@ -518,6 +533,7 @@ describe('ElementSelectorShellComponent', () => {
 
       expect((component as any).aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(aptrinsicTag, {});
       expect((component as any).sendSelectedItemDataToGainsight).toHaveBeenCalledTimes(1);
+      expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(1);
     });
 
   it('sendErrorHandlingInfo', () => {
@@ -536,6 +552,14 @@ describe('ElementSelectorShellComponent', () => {
 
   using.cases([true, 1], [false, 0]).it('secondaryButtonMethod', (enableButtonValue, expectedCallTimes) => {
     component.enablePrimaryButton = enableButtonValue;
+    component.boundObjectName = 'bndObjName';
+    window[component.boundObjectName] = {
+      setDataSharingConsent(param: string) {
+        return param;
+      },
+    };
+    spyOn(window[component.boundObjectName], 'setDataSharingConsent');
+    component.consent = 'true';
     spyOn(component as any, 'sendSelectedItemDataToGainsight').and.callFake(() => {});
     spyOn((component as any).aptrinsicService, 'aptrinsicTrack').and.callFake(() => {});
 
@@ -543,6 +567,7 @@ describe('ElementSelectorShellComponent', () => {
 
     expect((component as any).aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(AptrinsicService.cancelButton, {});
     expect((component as any).sendSelectedItemDataToGainsight).toHaveBeenCalledTimes(expectedCallTimes);
+    expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(1);
   });
 
   it('sendSelectedItemDataToGainsight', () => {
@@ -580,11 +605,12 @@ describe('ElementSelectorShellComponent', () => {
       lastName: 'mockLastName',
     };
     spyOn((component as any).identifyService, 'setupAptrinsic');
-
+    
     store.setState({
       ...mockedState,
       userInfo: { ...mockedState.userInfo, user: testUserDetials },
     });
+    spyOn((component as any).userInfoStore, 'dispatch');
 
     (component as any).setupGainsight();
 
@@ -592,5 +618,20 @@ describe('ElementSelectorShellComponent', () => {
       testUserDetials,
       IdentifyService.defaultESAccount
     );
+    expect((component as any).userInfoStore.dispatch).toHaveBeenCalledTimes(1);
   });
+
+  using
+    .cases(['true', false, 1], ['false', false, 0], ['', false, 0], ['', true, 1])
+    .it('setupDataSharing', (consentValue, modalValue, gainsightCalls) => {
+      spyOnProperty(UserConfig, 'Consent', 'get').and.returnValue(consentValue);
+
+      spyOn((component as any).dataSharingService, 'setUpDataSharingModal').and.returnValue(of(modalValue));
+
+      var spy = spyOn(component as any, 'setupGainsight');
+
+      (component as any).setupDataSharing();
+
+      expect(spy).toHaveBeenCalledTimes(gainsightCalls);
+    });
 });

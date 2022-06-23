@@ -31,12 +31,10 @@ export class ExportProcessor {
   ) {}
 
   async createCanvasForExport(drawing: Drawing, annotationGroups: AnnotationGroup[]) {
-    const imagePath = drawing.imagePath;
+    const imagePath = drawing.imagePath || drawing.pngPath;
     const canvasId = `canvas-${Guid.create()}`;
 
     const img = await this.imageUtil.loadImage(imagePath + '?_');
-
-    this.canvasManager.loadDrawing(drawing);
 
     const canvas = new fabric.Canvas(canvasId, {
       renderOnAddRemove: false,
@@ -50,6 +48,7 @@ export class ExportProcessor {
 
     const objects = await this.annotationObjectLoader.load(annotationGroups, { canvas });
 
+    this.canvasManager.setDrawingScale(drawing.scale);
     this.connection.bindConnectedObjects(objects);
     this.canvasManager.bindObjectDecorations(objects);
 
