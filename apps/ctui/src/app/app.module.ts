@@ -83,8 +83,8 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {
-        strictStateImmutability: false,
-        strictActionImmutability: false,
+        strictStateImmutability: true,
+        strictActionImmutability: true,
         strictStateSerializability: false,
         strictActionSerializability: false,
       },
