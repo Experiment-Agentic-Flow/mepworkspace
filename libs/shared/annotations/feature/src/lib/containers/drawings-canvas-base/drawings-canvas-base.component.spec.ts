@@ -4581,7 +4581,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('reviewOnDrawingInProgress$', () => {
-    it('should show toaster when review on drawing is in progress', () => {
+    it('should show Autocount review toaster when review on drawing is in progress', () => {
       component.activeTool = '_test_';
       activeCanvasService.reviewOnDrawingInProgress$ = of(true);
 
