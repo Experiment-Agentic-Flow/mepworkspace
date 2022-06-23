@@ -13,6 +13,7 @@ export const environment: IEnvironment = {
     annotationsURI: 'https://dev-migration-services.trimbleplatform.ninja/annotations',
     annotationsStylesURI: 'https://dev-migration-services.trimbleplatform.ninja/annotationsstyles',
     drawingsURI: 'https://dev-migration-services.trimbleplatform.ninja/drawings',
+    viewsURI: 'https://dev-migration-services.trimbleplatform.ninja/drawings/view',
 
     get estimateDataURI() {
       return 'https://dev-migration-services.trimbleplatform.ninja/estimatedata/estimate';

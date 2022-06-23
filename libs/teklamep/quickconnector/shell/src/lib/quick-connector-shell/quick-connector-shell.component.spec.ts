@@ -18,6 +18,8 @@ import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/da
 import { IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { UserDetails } from '@hcworkspace/teklamep/shared/user-info';
 import { UserInfoState } from '@hcworkspace/teklamep/shared/state';
+import { UserConfig } from '../user-config/user-config';
+import { of } from 'rxjs';
 
 describe('QuickConnectorShellComponent', () => {
   let component: QuickConnectorShellComponent;
@@ -48,7 +50,13 @@ describe('QuickConnectorShellComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [QuickConnectorShellComponent, SolutionDetailsComponent, SolutionListComponent],
-      imports: [TeklamepSharedButtonsModule, TranslocoTestingModule, DxDataGridModule, DxLoadPanelModule, TeklamepSharedDataSharingModule],
+      imports: [
+        TeklamepSharedButtonsModule,
+        TranslocoTestingModule,
+        DxDataGridModule,
+        DxLoadPanelModule,
+        TeklamepSharedDataSharingModule,
+      ],
       providers: [
         ErrorHandlerService,
         IdentifyService,
@@ -105,6 +113,20 @@ describe('QuickConnectorShellComponent', () => {
 
     expect(component.enablePrimaryButton).toEqual(false);
   });
+
+  using
+    .cases(['true', false, 1], ['false', false, 0], ['', false, 0], ['', true, 1])
+    .it('setupDataSharing', (consentValue, modalValue, gainsightCalls) => {
+      spyOnProperty(UserConfig, 'Consent', 'get').and.returnValue(consentValue);
+
+      spyOn((component as any).dataSharingService, 'setUpDataSharingModal').and.returnValue(of(modalValue));
+
+      var spy = spyOn(component as any, 'setupGainsight');
+
+      (component as any).setupDataSharing();
+
+      expect(spy).toHaveBeenCalledTimes(gainsightCalls);
+    });
 
   using
     .cases(
@@ -164,23 +186,19 @@ describe('QuickConnectorShellComponent', () => {
       ...mockedState,
       userInfo: { ...mockedState.userInfo, user: testUserDetials },
     });
-
+    spyOn((component as any).userInfoStore, 'dispatch');
     (component as any).setupGainsight();
 
     expect((component as any).identifyService.setupAptrinsic).toHaveBeenCalledWith(
       testUserDetials,
       IdentifyService.defaultQCAccount
     );
+    expect((component as any).userInfoStore.dispatch).toHaveBeenCalledTimes(1);
   });
 
-  
-  using.cases(
-    ['true', 1],
-    ['true', 1],
-    [undefined, 0],
-  )
-  .it(
-    'pressConnect dataSharing', (consentValue, expectedCallTimes) => {
+  using
+    .cases(['true', 1], ['true', 1], [undefined, 0])
+    .it('pressConnect dataSharing', (consentValue, expectedCallTimes) => {
       component.boundObjectName = 'bndObjName';
       window[component.boundObjectName] = {
         setDataSharingConsent(param: string) {
@@ -188,21 +206,16 @@ describe('QuickConnectorShellComponent', () => {
         },
       };
       spyOn(window[component.boundObjectName], 'setDataSharingConsent');
-      spyOn(sessionStorage, 'getItem').and.returnValue(consentValue);
-  
+      component.consent = consentValue;
+
       component.pressConnect();
 
       expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(expectedCallTimes);
-    }
-  );
+    });
 
-  using.cases(
-    ['true', 1],
-    ['true', 1],
-    [undefined, 0],
-  )
-  .it(
-    'closeWindow dataSharing', (consentValue, expectedCallTimes) => {
+  using
+    .cases(['true', 1], ['true', 1], [undefined, 0])
+    .it('closeWindow dataSharing', (consentValue, expectedCallTimes) => {
       component.boundObjectName = 'bndObjName';
       window[component.boundObjectName] = {
         setDataSharingConsent(param: string) {
@@ -210,13 +223,12 @@ describe('QuickConnectorShellComponent', () => {
         },
       };
       spyOn(window[component.boundObjectName], 'setDataSharingConsent');
-      spyOn(sessionStorage, 'getItem').and.returnValue(consentValue);
-  
+      component.consent = consentValue;
+
       component.closeWindow();
 
       expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(expectedCallTimes);
-    }
-  );
+    });
 
   it('close window', () => {
     const spy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');

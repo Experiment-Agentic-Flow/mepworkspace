@@ -1,8 +1,7 @@
+using MEP.automation.core.Configuration;
 using MEP.automation.core.Helper;
 using OpenQA.Selenium;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using System.Threading;
 
 namespace MEP.automation.core.Helpers
 {
@@ -20,6 +19,17 @@ namespace MEP.automation.core.Helpers
     {
       ActionsHelper = new ActionsHelper(_webDriverManager);
       ActionsHelper.Click(elementName);
+    }
+    public string GetCurrentUrl()
+    {
+      Thread.Sleep(2000);
+      return _webDriverManager.WebDriver.Url;
+    }
+
+    public string GetExpectedUrl(string expectedUrlString)
+    {
+      var env = ConfigurationHelper.EnvironmentConfiguration;
+      return env.BaseUrl + expectedUrlString;
     }
   }
 }
