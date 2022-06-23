@@ -169,7 +169,7 @@ export default class PatternSearchTool extends AnnotationTool {
 
   private calculatePatternArea(object: fabric.Rect) {
     const { x, y } = Calculate.getPatternCoordsFromCanvasCoords(object.left, object.top);
-    const vectorRasterDpiRatio = Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI;
+    const vectorRasterDpiRatio = Config.PNG_IMAGE_DPI / Config.DRAWING_DPI;
 
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     const is90DegreesRotation = Calculate.is90DegreesRotation(img.angle);

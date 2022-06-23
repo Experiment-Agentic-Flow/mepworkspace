@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
@@ -71,6 +72,10 @@ import {
   LoadDrawings,
   LoadDrawingScales,
   LowPriorityRefreshDrawings,
+  NextDrawing,
+  NextDrawingSuccess,
+  PreviousDrawing,
+  PreviousDrawingSuccess,
   QueryUploadedDrawings,
   QueryUploadedDrawingsError,
   QueryUploadedDrawingsSuccess,
@@ -115,7 +120,8 @@ export class DrawingsEffects implements OnInitEffects {
     private trimbleConversionService: TrimbleConversionService,
     private trimbleNotificationsService: TrimbleNotificationsService,
     private stateService: StateService,
-    private isometricScaleService: IsometricScalesService
+    private isometricScaleService: IsometricScalesService,
+    private drawingFacade: DrawingsFacade
   ) { }
 
   ngrxOnInitEffects() {
@@ -557,7 +563,8 @@ export class DrawingsEffects implements OnInitEffects {
         return this.exportService.exportDrawings(action.drawingIds, action.estimateName)
           .pipe(
             map(() => new DownloadDrawingsSuccess()),
-            catchError( (_) => {
+            catchError((err) => {
+              console.error(err);
               this.toastService.error(this.translocoService.translate('drawings.drawingExportError'));
               return of(new DownloadDrawingsError())
             })
@@ -565,4 +572,23 @@ export class DrawingsEffects implements OnInitEffects {
       })
   ))
 
+  nextDrawing$ = createEffect(() => this.actions$.pipe(
+    ofType<NextDrawing>(DrawingsActionTypes.NextDrawing),
+    withLatestFrom(this.drawingFacade.allDrawings$, this.drawingFacade.selectedId$),
+    switchMap(([_, drawings, selectedDrawingId]) => {
+      const drawingIndex = drawings.findIndex((drawing) => drawing.id === selectedDrawingId);
+      const nextDrawingId = (drawingIndex == drawings.length - 1) ? drawings[0].id : drawings[drawingIndex + 1].id;
+      return of(new NextDrawingSuccess(nextDrawingId));
+    })
+  ));
+
+  previousDrawing$ = createEffect(() => this.actions$.pipe(
+      ofType<PreviousDrawing>(DrawingsActionTypes.PreviousDrawing),
+      withLatestFrom(this.drawingFacade.allDrawings$, this.drawingFacade.selectedId$),
+      switchMap(([_, drawings, selectedDrawingId]) => {
+        const drawingIndex = drawings.findIndex((drawing) => drawing.id === selectedDrawingId);
+        const previousDrawingId = (drawingIndex == 0) ? drawings[drawings.length - 1].id : drawings[drawingIndex - 1].id;
+        return of(new PreviousDrawingSuccess(previousDrawingId));
+      })
+  ));
 }

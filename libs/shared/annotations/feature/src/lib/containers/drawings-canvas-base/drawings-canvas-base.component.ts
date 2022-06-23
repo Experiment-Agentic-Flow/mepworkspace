@@ -15,8 +15,8 @@ import {
   UNKNOWN_USER,
 } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
-import { AutoCountSearchPopupComponent, AutoCountSearchResultComponent } from '@hcworkspace/shared/autocount/feature';
-import { ResultsToDraw, SearchResult, SecondarySearchArea, SelectedMatch } from '@hcworkspace/shared/autocount/model';
+import { AutoCountSearchPopupComponent, AutoCountSearchResultComponent } from '@hcworkspace/shared/estimating/autocount/feature';
+import { ResultsToDraw, SearchResult, SecondarySearchArea, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
 import { CanvasComponent, ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCallback,
@@ -127,8 +127,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   readonly autoCountSearchResultPopupId = 'autoCountSearchResultPopup';
   readonly autoCountSearchPatternPopupId = 'autoCountSearchPatternPopup';
   readonly autoCountRepeatSearchPopupId = 'autoCountRepeatSearchPopup';
-  isMergeToastShown = false;
-  isSplitToastShown = false;
   isIsoQuantityHandled = true;
   isIsometric = false;
   quantityEventData;
@@ -325,7 +323,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
               drawing.name.toLowerCase().includes(searchText.toLowerCase())
             );
           }
-          sortedFiltered = sortedFiltered.sort((a, b) => (a.order > b.order ? 1 : a.order < b.order ? -1 : 0));
           // Now manually reorder "No Drawing" to the head/top of the list
           const ndIndex = sortedFiltered.findIndex((drawing) => drawing.order === 1000000);
           if (ndIndex > -1) {
@@ -433,8 +430,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.annotationGroups = this.selectedSubJob
           ? annotationGroups.filter((annotationGroup) => annotationGroup.subJobId === this.selectedSubJob.id)
           : annotationGroups;
-        this.isMergeToastShown = false;
-        this.isSplitToastShown = false;
+        this.snackbarService.toggleAnnotationMerge(false);
+        this.snackbarService.toggleAnnotationSplit(false);
 
         //remove annotation groups from a different drawing this is needed to handle linked views created across drawings
         this.annotationGroups = this.annotationGroups.filter((group) => group.drawingId === this.activeDrawing.id);
@@ -543,7 +540,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     ])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([activeDrawingSearches, isCountedUpdated, loadedDrawingUrl, annotationGroups]) => {
-        const isActiveDrawingLoaded = loadedDrawingUrl === this.activeDrawing?.imagePath;
+        const isActiveDrawingLoaded =
+          loadedDrawingUrl === this.activeDrawing?.imagePath || loadedDrawingUrl === this.activeDrawing?.pngPath;
         if (isActiveDrawingLoaded) {
           const allCountableAnnotations = this.annotationObjectInfo.getCountableAnnotationsForGroups(annotationGroups);
           if (isCountedUpdated) {
@@ -732,6 +730,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onToolSelected(command: CanvasCommand) {
     if (command.callback) {
       command.callback();
+      return;
+    }
+
+    if (command.command === COMMAND.openLayerSelector) {
+      this.openLayerSelector();
       return;
     }
 
@@ -1168,7 +1171,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
           this.drawingFiltersService.appendTakeoffIdsToFilter(takeoffIds);
         } else if (annotationGroupSaveObjects.length > 0) {
-          this.annotationsFacade.saveAnnotationGroups(annotationGroupSaveObjects);
+          if(event?.data?.options?.actionType === ActionType.split) {
+            this.annotationsFacade.splitSaveAnnotationGroups(annotationGroupSaveObjects);
+          }
+          else if(event?.data?.options?.actionType === ActionType.merge) {
+            this.annotationsFacade.mergeSaveAnnotationGroups(annotationGroupSaveObjects);
+          }
+          else {
+            this.annotationsFacade.saveAnnotationGroups(annotationGroupSaveObjects);
+          }
         }
         break;
       }
@@ -1424,7 +1435,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onMergeModeActivated(): void {
-    this.isMergeToastShown = true;
+    this.snackbarService.toggleAnnotationMerge(true);
   }
 
   onMergeModeCancelled(): void {
@@ -1432,12 +1443,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   cancelMerge() {
-    this.isMergeToastShown = false;
+    this.snackbarService.toggleAnnotationMerge(false);
     this.canvasManager.cancelMerge();
   }
 
   onSplitModeActivated(): void {
-    this.isSplitToastShown = true;
+    this.snackbarService.toggleAnnotationSplit(true);
   }
 
   onSplitModeCancelled(): void {
@@ -1445,8 +1456,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   cancelSplit() {
-    this.isSplitToastShown = false;
+    this.snackbarService.toggleAnnotationSplit(false);
     this.canvasManager.cancelSplit();
+  }
+
+  private openLayerSelector() {
+    this.canvasToolbar.openLayerSelector();
   }
 
   toggleAdderMode(state: boolean): void {

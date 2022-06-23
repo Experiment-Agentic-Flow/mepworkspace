@@ -1,4 +1,5 @@
-import { Estimate, EstimateWithCustomerId, SubJob } from '@hcworkspace/shared/estimates/model';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Estimate, EstimateWithCustomerId, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimates/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 import * as EstimateActions from './estimates.actions';
@@ -21,6 +22,8 @@ export interface EstimatesState {
   pendingUpdate?: {
     estimateId: string;
     subJobs?: SubJob[];
+    systemOfMeasurement?: MeasurementSystem;
+    industry?: DiscriminatorIndustry;
   };
 }
 
@@ -118,12 +121,14 @@ const estimatesReducer = createReducer(
       return state;
     }
 
+    const estimate = applyPendingUpdate(state.nextEstimate, state.pendingUpdate);
+
     const estimateList = [...state.estimateList];
-    const indexOfNext = estimateList.findIndex((x) => x.id === state.nextEstimate.id);
+    const indexOfNext = estimateList.findIndex((x) => x.id === estimate.id);
     if (indexOfNext < 0) {
-      estimateList.push(state.nextEstimate);
+      estimateList.push(estimate);
     } else {
-      estimateList[indexOfNext] = state.nextEstimate;
+      estimateList[indexOfNext] = estimate;
     }
 
     return {
@@ -218,9 +223,48 @@ const estimatesReducer = createReducer(
   on(EstimateActions.setNextEstimate, (state, action) => ({
     ...state,
     nextEstimate: action.estimate,
-  }))
+  })),
+  on(EstimateActions.updateMeasurementAndIndustry, (state, action) => {
+    const { estimateId, systemOfMeasurement, industry } = action;
+
+    const pendingUpdate: EstimatesState['pendingUpdate'] =
+      state.pendingUpdate?.estimateId == estimateId ? { ...state.pendingUpdate } : { estimateId };
+    pendingUpdate.systemOfMeasurement = systemOfMeasurement;
+    pendingUpdate.industry = industry;
+
+    return {
+      ...state,
+      pendingUpdate,
+    };
+  })
 );
 
 export function reducer(state: EstimatesState | undefined, action: Action) {
   return estimatesReducer(state, action);
+}
+
+function applyPendingUpdate(nextEstimate: Estimate, pendingUpdate: EstimatesState['pendingUpdate']): Estimate {
+  if (nextEstimate.id !== pendingUpdate?.estimateId) {
+    return nextEstimate;
+  }
+
+  const estimate = { ...nextEstimate };
+  if (pendingUpdate.subJobs) {
+    estimate.subJobs ||= [];
+    pendingUpdate.subJobs.forEach((subJob) => {
+      const existingIndex = estimate.subJobs.findIndex((s) => s.id === subJob.id);
+      if (existingIndex < 0) {
+        estimate.subJobs.push(subJob);
+      } else {
+        estimate.subJobs[existingIndex].name = subJob.name;
+      }
+    });
+  }
+
+  if (pendingUpdate.industry || pendingUpdate.systemOfMeasurement) {
+    estimate.measurementSystem = pendingUpdate.systemOfMeasurement;
+    estimate.industry = pendingUpdate.industry;
+  }
+
+  return estimate;
 }
