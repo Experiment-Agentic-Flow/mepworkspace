@@ -35,7 +35,7 @@ describe('AlertsComponent', () => {
 
   it('should call getAlerts and init alerts on init', fakeAsync(() => {
     const alerts = [new AlertViewModel()];
-    const getAlertsSpy = spyOn(component.alertsService, 'getAlerts').and.returnValue(new BehaviorSubject(alerts));
+    const getAlertsSpy = spyOn(component.alertsService, 'getAlerts').and.returnValue(new BehaviorSubject({data: alerts}));
     const setAlertsSpy = spyOn(component.stateService, 'setAlerts');
     component.ngOnInit();
     tick();
