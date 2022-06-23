@@ -10,6 +10,8 @@ export class DrawingCanvasSnackbarService {
   constructor(private translocoService: TranslocoService) { }
 
   linkedViewNextConfig: SnackbarConfig = null;
+  annotationMergeConfig: SnackbarConfig = null;
+  annotationSplitConfig: SnackbarConfig = null;
   autoCountDrawConfig: SnackbarConfig = null;
   autoCountDrawSecondaryConfig: SnackbarConfig = null;
   autoCountReviewConfig: SnackbarConfig = null;
@@ -28,6 +30,34 @@ export class DrawingCanvasSnackbarService {
       this.linkedViewNextConfig = null;
     }
   }
+
+  toggleAnnotationMerge(isShown) {
+    if (isShown) {
+      this.annotationMergeConfig = {
+        id: SnackbarNames.AnnotationMerge,
+        content: this.translocoService.translate('graphicalTakeoff.annotationMergeToast.toastContent'),
+        type: 'snack-info',
+        cancelBtnText: this.translocoService.translate('graphicalTakeoff.annotationMergeToast.cancelButton')
+      };
+    }
+    else {
+      this.annotationMergeConfig = null;
+    }
+  };
+
+  toggleAnnotationSplit(isShown) {
+    if (isShown) {
+      this.annotationSplitConfig = {
+        id: SnackbarNames.AnnotationSplit,
+        content: this.translocoService.translate('graphicalTakeoff.annotationSplitToast.toastContent'),
+        type: 'snack-info',
+        cancelBtnText: this.translocoService.translate('graphicalTakeoff.annotationSplitToast.cancelButton')
+      };
+    }
+    else {
+      this.annotationSplitConfig = null;
+    }
+  };
 
   toggleAutoCountDraw(isShown) {
     if (isShown) {
@@ -73,6 +103,8 @@ export class DrawingCanvasSnackbarService {
 
   hideAllSnackbars() {
     this.toggleLinkedViewNext(false);
+    this.toggleAnnotationMerge(false);
+    this.toggleAnnotationSplit(false);
     this.toggleAutoCountDraw(false);
     this.toggleAutoCountDrawSecondary(false);
     this.toggleAutoCountReview(false);

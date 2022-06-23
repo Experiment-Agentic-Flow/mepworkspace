@@ -4,6 +4,8 @@ export enum SnackbarNames {
   ManualAlignStepTwo = 'manualAlignStepTwo',
   ManualAlignmentSuccess = 'manualAlignmentSuccess',
   LinkedViewNextStep = 'linkedViewNextStep',
+  AnnotationMerge = 'annotationMerge',
+  AnnotationSplit = 'annotationSplit',
   AutoCountDraw = 'autoCountDraw',
   AutoCountDrawSecondary = 'autoCountDrawSecondary',
   AutoCountReview = 'autoCountReview'
