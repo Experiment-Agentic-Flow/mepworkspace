@@ -28,6 +28,7 @@ export class LengthCountAssemblyComponent implements OnInit {
   get lengthCountForm(): FormGroup {
     return this._lengthCountForm;
   }
+
   private _lengthCountForm: FormGroup;
   lengthNumericRepresentation: number;
   countNumericRepresentation: number;

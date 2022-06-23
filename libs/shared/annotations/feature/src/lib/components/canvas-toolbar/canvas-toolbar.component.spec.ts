@@ -226,6 +226,15 @@ describe('CanvasToolbarComponent', () => {
     expect(component.isScaleSelectorDisabled).toBe(true);
   });
 
+  it('openLayerSelector should open LayerSelector', () => {
+    const layerSelectorComponent = jasmine.createSpyObj('LayerSelectorComponent', ['openLayerSelector']);
+    component.layerSelector = layerSelectorComponent;
+    component.openLayerSelector();
+    fixture.detectChanges();
+
+    expect(layerSelectorComponent.openLayerSelector).toHaveBeenCalledTimes(1);
+  });
+
   describe('featureLayers$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {

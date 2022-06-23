@@ -1,4 +1,21 @@
-import { createAction } from '@ngrx/store';
+import { createAction, props } from '@ngrx/store';
+
+import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
+
+export const loadFolders = createAction('[Assemblies] Load Folders', props<{ parentFolderId: string }>());
+
+export const loadFoldersSuccess = createAction('[Assemblies] Load Folders Success', props<{ folders: AssemblyFolder[] }>());
+
+export const loadFoldersFailure = createAction('[Assemblies] Load Folders Failure', props<{ error: any }>());
+
+export const unloadFolders = createAction('[Assemblies] Unload Folders', props<{ parentFolderId: string }>());
+
+export const createFolder = createAction('[Assemblies] Create Folder', props<{ newFolderName: string, parentFolderId: string, addToState: boolean }>());
+
+export const createFolderSuccess = createAction('[Assemblies] Create Folder Success', props<{ newFolder: AssemblyFolder, addToState: boolean }>());
+
+export const createFolderFailure = createAction('[Assemblies] Create Folder Failure', props<{ error: any }>());
 
 export const createFolderStructure = createAction('[Assemblies] CreateFolderStructure');
+
 export const createFolderStructureSuccess = createAction('[Assemblies] CreateFolderStructureSuccess');
