@@ -4,7 +4,7 @@ import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application
 import { GetSession, MepAuthenticateActionTypes, MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
+import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
