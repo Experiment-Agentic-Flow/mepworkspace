@@ -104,11 +104,17 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit {
   ngOnInit(): void {
   }
   ngAfterViewInit(): void{
-    this.initReportsExternal();
+    //don't have the report yet
+    //this.initReportsExternal();
   }
   ngOnDestroy(): void {
     this.expirationTimers.forEach(e => clearInterval(e));
     this.subscriptions.forEach(s => s.unsubscribe());
+  }
+
+  public formatDate(inputDate: string){
+    const date = new Date(inputDate);
+    return date.toLocaleDateString();
   }
 
   public initReportsExternal(): void {
@@ -116,8 +122,8 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit {
     const customerGuid = this.stateService.currentUser.customerCTidv1;
 
     this.subscriptions.push(
-      this.reportService.getEmbedReport(customerGuid, ids.ads).subscribe((x: EmbedReportViewModel) => {
-        this.embedReport(x, this.report.nativeElement, ids.ads);
+      this.reportService.getEmbedReport(customerGuid, this.alert.alertDefinitionId).subscribe((x: EmbedReportViewModel) => {
+        this.embedReport(x, this.report.nativeElement, this.alert.alertDefinitionId);
       }));
   }
 
