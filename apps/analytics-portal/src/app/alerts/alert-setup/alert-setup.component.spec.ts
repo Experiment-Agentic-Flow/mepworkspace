@@ -33,9 +33,9 @@ describe('AlertSetupComponent', () => {
   it('should run onTriggerFreqChange() for daily', () => {
     expect(component).toBeTruthy();
 
-    component.onTriggerFreqChange(AlertTrigger.daily);
-    let endDateControl = component.alertForm.get('notificationEndDate');
-    let countControl = component.alertForm.get('triggerCount');
+    component.onTriggerFreqChange(AlertTrigger.Daily);
+    const endDateControl = component.alertForm.get('notificationEndDate');
+    const countControl = component.alertForm.get('triggerCount');
 
     expect(endDateControl.hasValidator(Validators.required)).toBeTruthy();
     expect(countControl.hasValidator(Validators.required)).toBeFalsy();
@@ -44,9 +44,20 @@ describe('AlertSetupComponent', () => {
   it('should run onTriggerFreqChange() for weekly', () => {
     expect(component).toBeTruthy();
 
-    component.onTriggerFreqChange("Weekly");
-    let endDateControl = component.alertForm.get('notificationEndDate');
-    let countControl = component.alertForm.get('triggerCount'); 
+    component.onTriggerFreqChange(AlertTrigger.Weekly);
+    const endDateControl = component.alertForm.get('notificationEndDate');
+    const countControl = component.alertForm.get('triggerCount');
+
+    expect(endDateControl.hasValidator(Validators.required)).toBeTruthy();
+    expect(countControl.hasValidator(Validators.required)).toBeFalsy();
+  });
+
+  it('should run onTriggerFreqChange() for default', () => {
+    expect(component).toBeTruthy();
+
+    component.onTriggerFreqChange(undefined);
+    const endDateControl = component.alertForm.get('notificationEndDate');
+    const countControl = component.alertForm.get('triggerCount');
 
     expect(endDateControl.hasValidator(Validators.required)).toBeTruthy();
     expect(countControl.hasValidator(Validators.required)).toBeFalsy();
@@ -55,20 +66,41 @@ describe('AlertSetupComponent', () => {
   it('should run onTriggerFreqChange() for monthly', () => {
     expect(component).toBeTruthy();
 
-    component.onTriggerFreqChange(AlertTrigger.monthly);
-    let endDateControl = component.alertForm.get('notificationEndDate');
-    let countControl = component.alertForm.get('triggerCount');
+    component.onTriggerFreqChange(AlertTrigger.Monthly);
+    const endDateControl = component.alertForm.get('notificationEndDate');
+    const countControl = component.alertForm.get('triggerCount');
 
     expect(endDateControl.hasValidator(Validators.required)).toBeTruthy();
     expect(countControl.hasValidator(Validators.required)).toBeFalsy();
   });
 
+  it('should disable the alert form and set step to the input if the nextstep is 4 when proceedToNextStep is called', () => {
+    const disableSpy = spyOn(component.alertForm, 'disable');
+    component.proceedToNextStep(4);
+    expect(disableSpy).toHaveBeenCalled();
+    expect(component.step).toBe(4);
+  });
+
+  it('should enable the alert form if the nextstep is not 4 when proceedToNextStep is called', () => {
+    const enableSpy = spyOn(component.alertForm, 'enable');
+    component.proceedToNextStep(1);
+    expect(enableSpy).toHaveBeenCalled();
+    expect(component.step).toBe(1);
+  });
+
+  it('should emit a null returnEvent when cancel is called', () => {
+    const returnSpy = spyOn(component.returnEvent, 'emit');
+    component.cancel();
+    expect(returnSpy).toHaveBeenCalled();
+  })
+
+
   it('should run onTriggerFreqChange() for count', () => {
     expect(component).toBeTruthy();
 
-    component.onTriggerFreqChange(AlertTrigger.count);
-    let endDateControl = component.alertForm.get('notificationEndDate');
-    let countControl = component.alertForm.get('triggerCount');
+    component.onTriggerFreqChange(AlertTrigger.Count);
+    const endDateControl = component.alertForm.get('notificationEndDate');
+    const countControl = component.alertForm.get('triggerCount');
 
     expect(endDateControl.hasValidator(Validators.required)).toBeTruthy();
     expect(countControl.hasValidator(Validators.required)).toBeTruthy();

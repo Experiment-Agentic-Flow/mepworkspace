@@ -31,8 +31,8 @@ export class AlertSetupComponent implements OnInit {
 
   ngOnInit(): void {
     this.alertForm = new FormGroup({
-      monitorSelection: new FormControl(this.alert.monitor !== undefined ? this.alert.monitor.toString() : '', [Validators.required]),
-      triggerSelection: new FormControl(this.alert.trigger !== undefined ? this.alert.trigger.toString() : '', [Validators.required]),
+      monitorSelection: new FormControl(this.alert.monitor !== undefined ? this.alert.monitor : '', [Validators.required]),
+      triggerSelection: new FormControl(this.alert.trigger !== undefined ? this.alert.trigger : '', [Validators.required]),
       triggerCount: new FormControl(this.alert.count, [Validators.min(1)]),
       start: new FormControl(this.alert.dataStartDate),
       end: new FormControl(this.alert.dataEndDate),
@@ -85,28 +85,28 @@ export class AlertSetupComponent implements OnInit {
 
   onTriggerFreqChange(trigFreq) {
     switch(trigFreq) {
-      case AlertTrigger.daily:
+      case AlertTrigger.Daily:
         this.alertForm.get('triggerCount').setValidators(Validators.min(1));
         this.alertForm.get('triggerCount').updateValueAndValidity();
 
         this.alertForm.get('notificationEndDate').setValidators([Validators.required, Validators.min(1)]);
         this.alertForm.get('notificationEndDate').updateValueAndValidity();
         break;
-      case AlertTrigger.weekly:
+      case AlertTrigger.Weekly:
         this.alertForm.get('triggerCount').setValidators(Validators.min(1));
         this.alertForm.get('triggerCount').updateValueAndValidity();
 
         this.alertForm.get('notificationEndDate').setValidators([Validators.required, Validators.min(7)]);
         this.alertForm.get('notificationEndDate').updateValueAndValidity();
         break;
-      case AlertTrigger.monthly:
+      case AlertTrigger.Monthly:
         this.alertForm.get('triggerCount').setValidators(Validators.min(1));
         this.alertForm.get('triggerCount').updateValueAndValidity();
 
         this.alertForm.get('notificationEndDate').setValidators([Validators.required, Validators.min(30)]);
         this.alertForm.get('notificationEndDate').updateValueAndValidity();
         break;
-      case AlertTrigger.count:
+      case AlertTrigger.Count:
         this.alertForm.get('triggerCount').setValidators([Validators.required, Validators.min(1)]);
         this.alertForm.get('triggerCount').updateValueAndValidity();
 
@@ -122,9 +122,9 @@ export class AlertSetupComponent implements OnInit {
     const ret: AlertViewModel = {
       name: this.alertForm.value.alertName,
       alertDefinitionId: this.alert.alertDefinitionId,
-      trigger: AlertTrigger[this.alertForm.value.triggerSelection],
+      trigger: +AlertTrigger[this.alertForm.value.triggerSelection],
       count: this.alertForm.value.triggerCount,
-      monitor: AlertMonitor[this.alertForm.value.monitorSelection],
+      monitor: +AlertMonitor[this.alertForm.value.monitorSelection],
       ads: this.alertForm.value.selectedAds,
       dataEndDate: this.alertForm.value.start[1],
       dataStartDate: this.alertForm.value.start[0],
@@ -147,8 +147,6 @@ export class AlertSetupComponent implements OnInit {
     else{
 
       this.alertForm.value.selectedAds = this.alertForm.value.selectedAds.filter(x => x !== event.target.value);
-
     }
-    console.log(this.alertForm.value.selectedAds);
-}
+  }
 }
