@@ -92,7 +92,7 @@ describe('AlertSetupComponent', () => {
     const returnSpy = spyOn(component.returnEvent, 'emit');
     component.cancel();
     expect(returnSpy).toHaveBeenCalled();
-  })
+  });
 
 
   it('should run onTriggerFreqChange() for count', () => {
