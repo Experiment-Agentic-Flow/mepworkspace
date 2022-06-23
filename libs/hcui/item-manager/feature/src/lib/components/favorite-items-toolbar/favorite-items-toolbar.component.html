@@ -1,0 +1,16 @@
+<div class="takeoff-toolbar-container" *transloco="let t; read: 'ticksheet'">
+  <dx-toolbar class="takeoff-dx-toolbar">
+    <dxi-item [template]="'libraryTemplate'" location="before"></dxi-item>
+    <div *dxTemplate="let data of 'libraryTemplate'">
+      <a
+        id="favouritesSearch"
+        class="btn btn-light trimble-icon-anchor toolbar-button"     
+        [class.active]="activeToolbarItem == toolbarOptions.Library"
+        (click)="onTakeoffToolbarItemClick(toolbarOptions.Library)"
+      >
+        <svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/icon-library.svg"></svg-icon>
+        <span class="custom-item-icon-text toolbar-tab-text"> {{ t('library') }}</span>
+      </a>
+    </div>
+  </dx-toolbar>
+</div>
