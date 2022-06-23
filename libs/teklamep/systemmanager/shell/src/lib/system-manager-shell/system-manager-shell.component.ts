@@ -56,6 +56,7 @@ export class SystemManagerShellComponent implements OnInit {
   sortListsProperty = 'name';
   sortListsCriteria = SortingCriteria.Ascending;
   isWindowClosed = false;
+  consent = undefined;
 
   constructor(
     private readonly dataManager: DataManagerService,
@@ -70,10 +71,7 @@ export class SystemManagerShellComponent implements OnInit {
   ngOnInit() {
     this.populateLists();
     UserConfig.AccessToken = this.dataManager.getAccessToken();
-    this.setupDataSharing();
-    this.setupGainsight();
-    this.userInfoStore.dispatch(fromSharedState.getUserInfo());
-
+    UserConfig.Consent = this.dataManager.getConsent();
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.openSystemManager, {});
     if (this.disciplineList) {
       this.preselectedDiscipline = this.getSelectedDiscipline();
@@ -82,16 +80,23 @@ export class SystemManagerShellComponent implements OnInit {
       }
     }
 
+    //this.setupDataSharing();
     this.cdr.detectChanges();
   }
 
   /**
-   * Show the modal for collecting data and store the consent in sessionsStorage
+   * Show the modal for collecting data and store the consent
    */
-   private setupDataSharing(){
-    if(UserConfig.Consent)
-    {
-      this.dataSharingService.setUpDataSharingModal();
+  private setupDataSharing() {
+    if (UserConfig.Consent === '') {
+      this.dataSharingService.setUpDataSharingModal().subscribe((userConsent) => {
+        this.consent = userConsent.toString();
+        if (userConsent) {
+          this.setupGainsight();
+        }
+      });
+    } else if (UserConfig.Consent === 'true') {
+      this.setupGainsight();
     }
   }
 
@@ -99,6 +104,7 @@ export class SystemManagerShellComponent implements OnInit {
    * Sets the user details
    */
   private setupGainsight() {
+    this.userInfoStore.dispatch(fromSharedState.getUserInfo());
     this.userInfoStore.pipe(select(fromSharedState.getUserDetails)).subscribe((user) => {
       this.identifyService.setupAptrinsic(user, IdentifyService.defaultSMAccount);
     });
