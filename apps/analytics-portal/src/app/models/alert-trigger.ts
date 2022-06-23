@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 /*
 * Copyright © 2021, Trimble Inc.
 * All rights reserved.
@@ -17,8 +18,8 @@
 */
 
 export enum AlertTrigger {
-  daily = 'Daily',
-  weekly = 'Weekly',
-  monthly = 'Monthly',
-  count = 'Count'
+  Daily = 0,
+  Weekly = 1,
+  Monthly = 2,
+  Count = 3
 }

@@ -1,10 +1,12 @@
 import { Component, ElementRef, HostBinding, OnDestroy, OnInit, Pipe, PipeTransform, ViewChild } from '@angular/core';
+import { AlertTrigger } from 'apps/analytics-portal/src/app/models/alert-trigger';
 import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
 import { AlertWrapperModel } from 'apps/analytics-portal/src/app/models/alert-wrapper-model';
 import { AlertsService } from 'apps/analytics-portal/src/app/services/alerts.service';
 import { LifeCycleService } from 'apps/analytics-portal/src/app/services/life-cycle.service';
 import { StateService } from 'apps/analytics-portal/src/app/services/state.service';
 import { Observable, Subscription } from 'rxjs';
+import { ToastService } from '../services/toast.service';
 
 @Component({
   selector: 'app-alerts',
@@ -19,9 +21,11 @@ export class AlertsComponent implements OnInit, OnDestroy {
   public items: Observable<AlertViewModel[]> = null;
   public selectedItem: AlertViewModel = null;
   public hasItems = false;
+  public isCreating = false;
   public subscriptions: Subscription[] = [];
 
-  constructor(public stateService: StateService, public alertsService: AlertsService, public lifeCycleService: LifeCycleService) { }
+  constructor(public stateService: StateService, public alertsService: AlertsService, public lifeCycleService: LifeCycleService,
+     public toastService: ToastService) { }
 
   ngOnInit(): void {
     this.subscriptions.push(this.alertsService.getAlerts().subscribe((response: AlertWrapperModel) => {
@@ -34,5 +38,19 @@ export class AlertsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.lifeCycleService.unsubscribeSubscriptions(this.subscriptions);
+  }
+
+  initiateCreationProcess(){
+    this.isCreating = true;
+    this.selectedItem = new AlertViewModel();
+  }
+
+  disableEditorComponent(alert: AlertViewModel){
+    this.isCreating = false;
+    if (alert !== null){
+      console.log('alert is not null');
+      console.log(alert);
+      this.toastService.success('Alert successfully created!');
+    }
   }
 }
