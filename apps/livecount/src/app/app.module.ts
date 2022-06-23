@@ -17,12 +17,15 @@ import {
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/livecount/graphical-takeoff/feature';
 import { LivecountJobsDataAccessModule } from '@hcworkspace/livecount/jobs/data-access';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
-import { SharedAnnotationsDataAccessModule, StateService as SharedAnnonationsDataAccessStateServiceInterface } from '@hcworkspace/shared/annotations/data-access';
-import { StateService as SharedAnnotationsUtilStateServiceInterface} from '@hcworkspace/shared/annotations/util';
+import {
+  SharedAnnotationsDataAccessModule,
+  StateService as SharedAnnonationsDataAccessStateServiceInterface,
+} from '@hcworkspace/shared/annotations/data-access';
+import { StateService as SharedAnnotationsUtilStateServiceInterface } from '@hcworkspace/shared/annotations/util';
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
 import { SharedApplicationGuardDataAccessModule } from '@hcworkspace/shared/application-guard/data-access';
-import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/autocount/data-access';
-import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/autocount/feature';
+import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
 import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService as SharedCanvasFrameworkUtilStateServiceInterface } from '@hcworkspace/shared/canvas-framework/util';
 import {
@@ -235,7 +238,10 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: GraphicalTakeoffStateServiceInterface, useExisting: LiveCountGraphicalTakeoffStateService },
     { provide: JobsFeatureStateServiceInterface, useExisting: LivecountJobsFeatureStateService },
-    { provide: GraphicalTakeoffDataAccessStateServiceInterface, useExisting: LiveCountGraphicalTakeoffDataAccessStateService },
+    {
+      provide: GraphicalTakeoffDataAccessStateServiceInterface,
+      useExisting: LiveCountGraphicalTakeoffDataAccessStateService,
+    },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
     { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
