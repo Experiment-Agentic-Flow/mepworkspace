@@ -58,7 +58,7 @@ export class CommonSvgIconCollection {
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "sortdes",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-table-sort-descending.svg")));*/
-      /*  registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
+        registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "moreicon",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-more-icon.svg")));
         /*registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
@@ -79,7 +79,7 @@ export class CommonSvgIconCollection {
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "membericon",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-member-icon.svg")));*/
-       /* registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
+        registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "filtericon",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-filter-icon.svg")));
         /*registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
@@ -118,10 +118,10 @@ export class CommonSvgIconCollection {
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "launchbrowser",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-launch-browser.svg")));*/
-       /* registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
+        registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "expand",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-expand.svg")));
-       registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
+        registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "collapse",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-collapse.svg")));
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
@@ -139,7 +139,7 @@ export class CommonSvgIconCollection {
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "unfoldmore",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./unfold-more.svg")));*/
-       /* registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
+        registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "chipremove",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./chip-remove.svg")));
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
@@ -180,7 +180,7 @@ export class CommonSvgIconCollection {
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./reprice.svg")));
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "alternate",
-            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./alternate.svg"))); 
+            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./alternate.svg")));
         /*registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "equipment",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-equipment.svg")));

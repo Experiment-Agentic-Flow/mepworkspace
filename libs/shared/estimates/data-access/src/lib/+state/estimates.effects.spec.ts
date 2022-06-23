@@ -553,7 +553,6 @@ describe('EstimatesEffects', () => {
         id: 'estimate-id',
         name: 'Selected Estimate',
       } as Estimate);
-      estimatesFacade.pendingUpdate$ = of({ estimateId: 'estimate-id' });
 
       const subject = TestBed.inject(EstimatesEffects);
 
@@ -577,7 +576,6 @@ describe('EstimatesEffects', () => {
 
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedEstimate$ = of({ id: 'estimate-id' } as Estimate);
-      estimatesFacade.pendingUpdate$ = of(null);
 
       const subject = TestBed.inject(EstimatesEffects);
 
@@ -589,121 +587,6 @@ describe('EstimatesEffects', () => {
         hot('-a', { a: EstimateActions.editEstimateFailure({ error: 'error' }) })
       );
       expect(console.error).toHaveBeenCalledTimes(1);
-    });
-
-    describe('if pending subJob update', () => {
-      it('should insert a first subJob', () => {
-        const serviceStub = TestBed.inject(EstimateDataService);
-
-        const updatedEstimate = {
-          id: 'estimate-id',
-          name: 'Updated Estimate',
-          subJobs: [{ id: 'subJob-id', name: 'SubJob Name' }],
-        } as Estimate;
-        spyOn(serviceStub, 'updateEstimate').and.returnValue(cold('a', { a: updatedEstimate }));
-
-        const estimatesFacade = TestBed.inject(EstimatesFacade);
-        estimatesFacade.selectedEstimate$ = of({
-          id: 'estimate-id',
-          name: 'Selected Estimate',
-        } as Estimate);
-        estimatesFacade.pendingUpdate$ = of({
-          estimateId: 'estimate-id',
-          subJobs: [{ id: 'subJob-id', name: 'SubJob Name' }],
-        });
-
-        const subject = TestBed.inject(EstimatesEffects);
-
-        actions$ = hot('-a', {
-          a: EstimateActions.selectNextEstimate(),
-        });
-
-        expect(subject.selectNextEstimate$).toBeObservable(
-          hot('-a', { a: EstimateActions.editEstimateSuccess({ estimate: updatedEstimate }) })
-        );
-        expect(serviceStub.updateEstimate).toHaveBeenCalledWith({
-          id: 'estimate-id',
-          name: 'Selected Estimate',
-          subJobs: [{ id: 'subJob-id', name: 'SubJob Name' }],
-        } as Estimate);
-      });
-
-      it('should insert an additional subJob', () => {
-        const serviceStub = TestBed.inject(EstimateDataService);
-
-        const updatedEstimate = {
-          id: 'estimate-id',
-          name: 'Updated Estimate',
-          subJobs: [{ id: 'existing-subJob-id', name: 'Existing SubJob Name' }],
-        } as Estimate;
-        spyOn(serviceStub, 'updateEstimate').and.returnValue(cold('a', { a: updatedEstimate }));
-
-        const estimatesFacade = TestBed.inject(EstimatesFacade);
-        estimatesFacade.selectedEstimate$ = of({
-          id: 'estimate-id',
-          name: 'Selected Estimate',
-          subJobs: [{ id: 'existing-subJob-id', name: 'Existing SubJob Name' }],
-        } as Estimate);
-        estimatesFacade.pendingUpdate$ = of({
-          estimateId: 'estimate-id',
-          subJobs: [{ id: 'subJob-id', name: 'SubJob Name' }],
-        });
-
-        const subject = TestBed.inject(EstimatesEffects);
-
-        actions$ = hot('-a', {
-          a: EstimateActions.selectNextEstimate(),
-        });
-
-        expect(subject.selectNextEstimate$).toBeObservable(
-          hot('-a', { a: EstimateActions.editEstimateSuccess({ estimate: updatedEstimate }) })
-        );
-        expect(serviceStub.updateEstimate).toHaveBeenCalledWith({
-          id: 'estimate-id',
-          name: 'Selected Estimate',
-          subJobs: [
-            { id: 'existing-subJob-id', name: 'Existing SubJob Name' },
-            { id: 'subJob-id', name: 'SubJob Name' },
-          ],
-        } as Estimate);
-      });
-
-      it('should rename an existing subJob', () => {
-        const serviceStub = TestBed.inject(EstimateDataService);
-
-        const updatedEstimate = {
-          id: 'estimate-id',
-          name: 'Updated Estimate',
-          subJobs: [{ id: 'existing-subJob-id', name: 'Updated SubJob Name' }],
-        } as Estimate;
-        spyOn(serviceStub, 'updateEstimate').and.returnValue(cold('a', { a: updatedEstimate }));
-
-        const estimatesFacade = TestBed.inject(EstimatesFacade);
-        estimatesFacade.selectedEstimate$ = of({
-          id: 'estimate-id',
-          name: 'Selected Estimate',
-          subJobs: [{ id: 'existing-subJob-id', name: 'Existing SubJob Name' }],
-        } as Estimate);
-        estimatesFacade.pendingUpdate$ = of({
-          estimateId: 'estimate-id',
-          subJobs: [{ id: 'existing-subJob-id', name: 'Updated SubJob Name' }],
-        });
-
-        const subject = TestBed.inject(EstimatesEffects);
-
-        actions$ = hot('-a', {
-          a: EstimateActions.selectNextEstimate(),
-        });
-
-        expect(subject.selectNextEstimate$).toBeObservable(
-          hot('-a', { a: EstimateActions.editEstimateSuccess({ estimate: updatedEstimate }) })
-        );
-        expect(serviceStub.updateEstimate).toHaveBeenCalledWith({
-          id: 'estimate-id',
-          name: 'Selected Estimate',
-          subJobs: [{ id: 'existing-subJob-id', name: 'Updated SubJob Name' }],
-        } as Estimate);
-      });
     });
   });
 
