@@ -3,7 +3,7 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "../../dist/out-tsc/apps/ecui",
-    "types": [],
+    "types": ["node"],
     "resolveJsonModule": true
   },
   "exclude": ["src/test.ts", "**/*.spec.ts"],

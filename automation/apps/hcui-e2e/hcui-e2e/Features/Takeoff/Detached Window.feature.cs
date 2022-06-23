@@ -19,19 +19,20 @@ namespace hcui_e2e.Features.Takeoff
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("TechTalk.SpecFlow", "3.9.0.0")]
     [System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    public partial class CustomItemFeature : object, Xunit.IClassFixture<CustomItemFeature.FixtureData>, System.IDisposable
+    public partial class DetachedWindowsFeature : object, Xunit.IClassFixture<DetachedWindowsFeature.FixtureData>, System.IDisposable
     {
         
         private static TechTalk.SpecFlow.ITestRunner testRunner;
         
-        private static string[] featureTags = ((string[])(null));
+        private static string[] featureTags = new string[] {
+                "ignore"};
         
         private Xunit.Abstractions.ITestOutputHelper _testOutputHelper;
         
-#line 1 "CustomItemFeature.feature"
+#line 1 "Detached Window.feature"
 #line hidden
         
-        public CustomItemFeature(CustomItemFeature.FixtureData fixtureData, hcui_e2e_XUnitAssemblyFixture assemblyFixture, Xunit.Abstractions.ITestOutputHelper testOutputHelper)
+        public DetachedWindowsFeature(DetachedWindowsFeature.FixtureData fixtureData, hcui_e2e_XUnitAssemblyFixture assemblyFixture, Xunit.Abstractions.ITestOutputHelper testOutputHelper)
         {
             this._testOutputHelper = testOutputHelper;
             this.TestInitialize();
@@ -40,7 +41,7 @@ namespace hcui_e2e.Features.Takeoff
         public static void FeatureSetup()
         {
             testRunner = TechTalk.SpecFlow.TestRunnerManager.GetTestRunner();
-            TechTalk.SpecFlow.FeatureInfo featureInfo = new TechTalk.SpecFlow.FeatureInfo(new System.Globalization.CultureInfo("en-US"), "Features/Takeoff", "CustomItem", "\tCreate and commit custom item tests", ProgrammingLanguage.CSharp, featureTags);
+            TechTalk.SpecFlow.FeatureInfo featureInfo = new TechTalk.SpecFlow.FeatureInfo(new System.Globalization.CultureInfo("en-US"), "Features/Takeoff", "Detached Windows", "\tDetached Windows tests", ProgrammingLanguage.CSharp, featureTags);
             testRunner.OnFeatureStart(featureInfo);
         }
         
@@ -80,9 +81,9 @@ namespace hcui_e2e.Features.Takeoff
             this.TestTearDown();
         }
         
-        [Xunit.SkippableTheoryAttribute(DisplayName="Estimator creates and commits custom items")]
-        [Xunit.TraitAttribute("FeatureTitle", "CustomItem")]
-        [Xunit.TraitAttribute("Description", "Estimator creates and commits custom items")]
+        [Xunit.SkippableTheoryAttribute(DisplayName="Detached Windows - Open", Skip="Ignored")]
+        [Xunit.TraitAttribute("FeatureTitle", "Detached Windows")]
+        [Xunit.TraitAttribute("Description", "Detached Windows - Open")]
         [Xunit.InlineDataAttribute("CAElec", new string[0])]
         [Xunit.InlineDataAttribute("CAMech", new string[0])]
         [Xunit.InlineDataAttribute("CHElec", new string[0])]
@@ -91,13 +92,13 @@ namespace hcui_e2e.Features.Takeoff
         [Xunit.InlineDataAttribute("UKMech", new string[0])]
         [Xunit.InlineDataAttribute("USElec", new string[0])]
         [Xunit.InlineDataAttribute("USMech", new string[0])]
-        public void EstimatorCreatesAndCommitsCustomItems(string regionIndustry, string[] exampleTags)
+        public void DetachedWindows_Open(string regionIndustry, string[] exampleTags)
         {
             string[] tagsOfScenario = exampleTags;
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Estimator creates and commits custom items", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 4
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Detached Windows - Open", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 6
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -107,67 +108,62 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 5
+#line 7
  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 6
+#line 8
  testRunner.And("the user has created an estimate in a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 7
- testRunner.And("the estimator has selected to continue without drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line 9
+ testRunner.And("the estimator has Uploaded drawings with setting scales", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table1 = new TechTalk.SpecFlow.Table(new string[] {
-                            "itemDescription",
-                            "catalogueNumber",
-                            "itemIs",
-                            "quantity",
-                            "sizeOne",
-                            "sizeTwo",
-                            "sizeThree",
-                            "itemType",
-                            "manufacturer",
-                            "price",
-                            "priceLaborUnit",
-                            "labor"});
-                table1.AddRow(new string[] {
-                            "CustomItem1",
-                            "Cat123",
-                            "LengthBased",
-                            "3.33",
-                            "1",
-                            "2",
-                            "3",
-                            "Cable",
-                            "Manufacturer1",
-                            "9.99",
-                            "10",
-                            "2.250"});
-                table1.AddRow(new string[] {
-                            "CustomItem2",
-                            "Cat456",
-                            "CountBased",
-                            "100",
-                            "1/4",
-                            "2/3",
-                            "",
-                            "Connector",
-                            "Manufacturer2",
-                            "4.44",
-                            "20",
-                            "9.999"});
-#line 8
- testRunner.When("the estimator creates and commits a custom item with following data:", ((string)(null)), table1, "When ");
+#line 10
+ testRunner.And("Navigate to takeoff page", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 11
+ testRunner.And("Draw a length and count annotations", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 12
- testRunner.Then("the custom item is created", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+ testRunner.When("the user click on Drawing List", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 13
+ testRunner.And("the user click on Detach Window icon right alinged to drawing name in list", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 14
+ testRunner.Then("canvas opens in detached window", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 15
+ testRunner.And("annotations on main window should also be visible on detach window", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 16
+ testRunner.And(@"The top bar shall not show Hamburger menu to expand/collapse the side navigation, Gainsight / Question mark icon, Profile icon	 And The side navigation shall not be shown on a detached window( do not want user to be able to navigate to other pages within the application from DW.)", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 17
+  testRunner.And("The topbar shall show the LiveCount logo but the user is not able to click on it." +
+                        "", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 18
+  testRunner.And("The canvas toolbar (with the scale, style, layer, annotation icons, etc.) shall n" +
+                        "ot be shown on a detached window", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 19
+ testRunner.And("the user shall always be in Pan mode on a detached window and therefore not be ab" +
+                        "le to select or modify annotations on the drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 20
+ testRunner.And("The left toolbar on a detached window shall be shown Pan mode,Zoom in, Zoom out, " +
+                        "Actual Size, Fit to Window, Rotate Left, Rotate Right", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 21
+ testRunner.And("The drawing list dropdown shall be shown on a detached window", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableTheoryAttribute(DisplayName="Estimator cancels create and commit custom item")]
-        [Xunit.TraitAttribute("FeatureTitle", "CustomItem")]
-        [Xunit.TraitAttribute("Description", "Estimator cancels create and commit custom item")]
+        [Xunit.SkippableTheoryAttribute(DisplayName="change drawings on the detached window", Skip="Ignored")]
+        [Xunit.TraitAttribute("FeatureTitle", "Detached Windows")]
+        [Xunit.TraitAttribute("Description", "change drawings on the detached window")]
         [Xunit.InlineDataAttribute("CAElec", new string[0])]
         [Xunit.InlineDataAttribute("CAMech", new string[0])]
         [Xunit.InlineDataAttribute("CHElec", new string[0])]
@@ -176,13 +172,13 @@ this.ScenarioInitialize(scenarioInfo);
         [Xunit.InlineDataAttribute("UKMech", new string[0])]
         [Xunit.InlineDataAttribute("USElec", new string[0])]
         [Xunit.InlineDataAttribute("USMech", new string[0])]
-        public void EstimatorCancelsCreateAndCommitCustomItem(string regionIndustry, string[] exampleTags)
+        public void ChangeDrawingsOnTheDetachedWindow(string regionIndustry, string[] exampleTags)
         {
             string[] tagsOfScenario = exampleTags;
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Estimator cancels create and commit custom item", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 24
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("change drawings on the detached window", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 34
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -192,23 +188,157 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 25
- testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line 35
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 26
+#line 36
  testRunner.And("the user has created an estimate in a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 27
- testRunner.And("the estimator has selected to continue without drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line 37
+ testRunner.And("the estimator has Uploaded drawings with setting scales", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 28
-  testRunner.And("the estimator has Create and Commit Custom Item slider open", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line 38
+ testRunner.And("Navigate to takeoff page", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 29
- testRunner.When("the estimator cancels the creation of custom item", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 39
+ testRunner.And("Draw a length and count annotations", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 30
- testRunner.Then("the custom item slider is closed", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 40
+ testRunner.And("the user click on Drawing List", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 41
+ testRunner.And("the opens a detach window for a drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 42
+  testRunner.When("a user selects/change a drawing from the drawing list dropdown on a detach window" +
+                        "", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 43
+ testRunner.Then("the selected drawing will be displayed on the canvas", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 44
+ testRunner.And("Only the selected drawing (drawing that is shown on the canvas) shall be highligh" +
+                        "ted in the drawing list dropdown (in blue)", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+            }
+            this.ScenarioCleanup();
+        }
+        
+        [Xunit.SkippableTheoryAttribute(DisplayName="Different detached windows", Skip="Ignored")]
+        [Xunit.TraitAttribute("FeatureTitle", "Detached Windows")]
+        [Xunit.TraitAttribute("Description", "Different detached windows")]
+        [Xunit.InlineDataAttribute("CAElec", new string[0])]
+        [Xunit.InlineDataAttribute("CAMech", new string[0])]
+        [Xunit.InlineDataAttribute("CHElec", new string[0])]
+        [Xunit.InlineDataAttribute("CHMech", new string[0])]
+        [Xunit.InlineDataAttribute("UKElec", new string[0])]
+        [Xunit.InlineDataAttribute("UKMech", new string[0])]
+        [Xunit.InlineDataAttribute("USElec", new string[0])]
+        [Xunit.InlineDataAttribute("USMech", new string[0])]
+        public void DifferentDetachedWindows(string regionIndustry, string[] exampleTags)
+        {
+            string[] tagsOfScenario = exampleTags;
+            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("regionIndustry", regionIndustry);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Different detached windows", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 57
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
+#line 58
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line hidden
+#line 59
+ testRunner.And("the user has created an estimate in a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 60
+ testRunner.And("the estimator has Uploaded drawings with setting scales", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 61
+ testRunner.And("Navigate to takeoff page", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 62
+ testRunner.And("Draw a length and count annotations", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 63
+ testRunner.And("the user click on Drawing List", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 64
+ testRunner.And("the opens a detach window for a drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 65
+  testRunner.When("the user click on Drawing List again to opens different detached windows for a di" +
+                        "fferent drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 66
+  testRunner.Then("Different detached windows can display different drawings", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+            }
+            this.ScenarioCleanup();
+        }
+        
+        [Xunit.SkippableTheoryAttribute(DisplayName="Update detach window when add/edit/delete annotations", Skip="Ignored")]
+        [Xunit.TraitAttribute("FeatureTitle", "Detached Windows")]
+        [Xunit.TraitAttribute("Description", "Update detach window when add/edit/delete annotations")]
+        [Xunit.InlineDataAttribute("CAElec", new string[0])]
+        [Xunit.InlineDataAttribute("CAMech", new string[0])]
+        [Xunit.InlineDataAttribute("CHElec", new string[0])]
+        [Xunit.InlineDataAttribute("CHMech", new string[0])]
+        [Xunit.InlineDataAttribute("UKElec", new string[0])]
+        [Xunit.InlineDataAttribute("UKMech", new string[0])]
+        [Xunit.InlineDataAttribute("USElec", new string[0])]
+        [Xunit.InlineDataAttribute("USMech", new string[0])]
+        public void UpdateDetachWindowWhenAddEditDeleteAnnotations(string regionIndustry, string[] exampleTags)
+        {
+            string[] tagsOfScenario = exampleTags;
+            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("regionIndustry", regionIndustry);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Update detach window when add/edit/delete annotations", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 79
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
+#line 80
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line hidden
+#line 81
+ testRunner.And("the user has created an estimate in a project", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 82
+ testRunner.And("the estimator has Uploaded drawings with setting scales", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 83
+ testRunner.And("Navigate to takeoff page", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 84
+ testRunner.And("Draw a length and count annotations", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 85
+ testRunner.And("the user click on Drawing List", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 86
+ testRunner.And("the opens a detach window for a drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 87
+  testRunner.When("the user makes changes(add/edit/delete) to a drawing on the main window", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 88
+ testRunner.And("the same drawing is opened on a detached window", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 89
+  testRunner.Then("the drawing on the detached window shall be updated with these changes.", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
@@ -221,12 +351,10 @@ this.ScenarioInitialize(scenarioInfo);
             
             public FixtureData()
             {
-                CustomItemFeature.FeatureSetup();
             }
             
             void System.IDisposable.Dispose()
             {
-                CustomItemFeature.FeatureTearDown();
             }
         }
     }
