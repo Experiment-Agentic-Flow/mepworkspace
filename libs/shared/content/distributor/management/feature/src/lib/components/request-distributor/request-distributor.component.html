@@ -1,4 +1,6 @@
-<div class="request-supplier-container bg-white" *transloco="let t; read: 'distributorManagement.addDistributors'">
+<div class="request-supplier-container bg-white" *transloco="let t; read: 'distributorManagement.addDistributors'"
+    [mepSpinner]="showBusy"
+    mepSpinnerSize="medium">
     <div [formGroup]="formGroup">
         <div id="topSection">
             <label id="supplierInfoTitle">{{ t('supplierInfo') }}</label><br>
@@ -310,6 +312,7 @@
                     type="button"
                     class="theme-button-primary submit-button"
                     [disabled]="!formGroup.valid"
+                    (click)="onSubmitForm()"
                 >
                     {{ t('submit') }}
                 </button>

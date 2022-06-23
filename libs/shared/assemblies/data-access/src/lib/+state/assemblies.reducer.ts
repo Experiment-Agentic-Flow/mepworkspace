@@ -1,17 +1,48 @@
-import { createReducer, on, Action } from '@ngrx/store';
+import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
+import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
 
 export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
 
-export interface AssembliesState {}
+export interface AssembliesState {
+  folders: AssemblyFolder[]
+}
 
-export const initialState: AssembliesState = {};
+export interface AssembliesPartialState {
+  readonly [ASSEMBLIES_FEATURE_KEY]: AssembliesState;
+}
+
+export const initialState: AssembliesState = {
+  folders: []
+};
 
 const assembliesReducer = createReducer(
-    initialState,
+  initialState,
+  on(AssembliesActions.loadFoldersSuccess, (state, action) => {
+    //Take latest folders information from the service
+    //Concat new data to existing state data
+    //Map based on id to exclude duplicate folders
+    //Set unique folders into state
+    const allFolders = action.folders.concat(state.folders);
+    const uniqueFolders = [...new Map(allFolders.map(folder => [folder.id, folder])).values()];
+    return {
+      ...state,
+      folders: [...uniqueFolders],
+    }
+  }),
+  on(AssembliesActions.createFolderSuccess, (state, action) => ({
+    ...state,
+    folders: action.addToState ? [action.newFolder, ...state.folders] : [...state.folders],
+  })),
+  on(AssembliesActions.unloadFolders, (state, action) => ({
+    ...state,
+    folders: (state.folders.filter((obj) => {
+      return obj.parentId !== action.parentFolderId
+    }))
+  })),
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {
-    return assembliesReducer(state, action);
+  return assembliesReducer(state, action);
 }
