@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/annotations/model';
+import { ActionType, AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/annotations/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
@@ -40,7 +40,15 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
       }
       case CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack: {
         if (e.data.length > 0) {
-          this.annotationsFacade.saveAnnotationGroups(e.data);
+          if(e.data[0].actionType === ActionType.split) {
+            this.annotationsFacade.splitSaveAnnotationGroups(e.data);
+          }
+          else if(e.data[0].actionType === ActionType.merge) {
+            this.annotationsFacade.mergeSaveAnnotationGroups(e.data);
+          }
+          else {
+            this.annotationsFacade.saveAnnotationGroups(e.data);
+          }
         }
         break;
       }

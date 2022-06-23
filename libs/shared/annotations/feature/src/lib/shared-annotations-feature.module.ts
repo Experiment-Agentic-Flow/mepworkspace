@@ -29,7 +29,6 @@ import { LinkTakeoffComponent } from './components/link-takeoff/link-takeoff.com
 import { AnnotationDetailsComponent } from './components/annotation-details/annotation-details.component';
 import { AnnotationStyleComponent } from './components/annotation-style/annotation-style.component';
 import { AnnotationPointTextComponent } from './components/annotation-point-text/annotation-point-text.component';
-import { AnnotationMergeToastComponent } from './components/annotation-merge-toast/annotation-merge-toast.component';
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AnnotationAdderElevationComponent } from './components/annotation-adder-elevation/annotation-adder-elevation.component';
@@ -38,7 +37,6 @@ import { CompareDrawingsBaseComponent } from './containers/compare-drawings-base
 import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
 import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-tools-panel.component';
-import { AnnotationSplitToastComponent } from './components/annotation-split-toast/annotation-split-toast.component';
 import { LinkTakeoffToastComponent } from './components/link-takeoff-toast/link-takeoff-toast.component';
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
@@ -85,7 +83,6 @@ import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-view
     LinkTakeoffComponent,
     AnnotationDetailsComponent,
     AnnotationPointTextComponent,
-    AnnotationMergeToastComponent,
     CompareDrawingsListComponent,
     QuantityPopupComponent,
     CompareDrawingsToolbarComponent,
@@ -93,7 +90,6 @@ import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-view
     CompareDrawingsBaseComponent,
     MultiPageRunToastComponent,
     DebugToolsPanelComponent,
-    AnnotationSplitToastComponent,
     LinkTakeoffToastComponent,
     ScaleChangeNotificationPopUpComponent,
     DrawingViewerComponent

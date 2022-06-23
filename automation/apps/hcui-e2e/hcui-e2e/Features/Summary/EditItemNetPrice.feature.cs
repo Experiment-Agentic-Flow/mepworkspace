@@ -81,9 +81,9 @@ namespace hcui_e2e.Features.Summary
             this.TestTearDown();
         }
         
-        [Xunit.SkippableTheoryAttribute(DisplayName="Edit net price - boundary values - below minimum value", Skip="Ignored")]
+        [Xunit.SkippableTheoryAttribute(DisplayName="Edit net price - boundary values", Skip="Ignored")]
         [Xunit.TraitAttribute("FeatureTitle", "EditItemNetPrice")]
-        [Xunit.TraitAttribute("Description", "Edit net price - boundary values - below minimum value")]
+        [Xunit.TraitAttribute("Description", "Edit net price - boundary values")]
         [Xunit.InlineDataAttribute("CAElec", new string[0])]
         [Xunit.InlineDataAttribute("CAMech", new string[0])]
         [Xunit.InlineDataAttribute("CHElec", new string[0])]
@@ -92,12 +92,12 @@ namespace hcui_e2e.Features.Summary
         [Xunit.InlineDataAttribute("UKMech", new string[0])]
         [Xunit.InlineDataAttribute("USElec", new string[0])]
         [Xunit.InlineDataAttribute("USMech", new string[0])]
-        public void EditNetPrice_BoundaryValues_BelowMinimumValue(string regionIndustry, string[] exampleTags)
+        public void EditNetPrice_BoundaryValues(string regionIndustry, string[] exampleTags)
         {
             string[] tagsOfScenario = exampleTags;
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Edit net price - boundary values - below minimum value", null, tagsOfScenario, argumentsOfScenario, featureTags);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Edit net price - boundary values", null, tagsOfScenario, argumentsOfScenario, featureTags);
 #line 5
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
@@ -117,7 +117,7 @@ this.ScenarioInitialize(scenarioInfo);
 #line 8
  testRunner.And("the estimator has selected to continue without drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table13 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table9 = new TechTalk.SpecFlow.Table(new string[] {
                             "itemDescription",
                             "catalogueNumber",
                             "itemIs",
@@ -130,7 +130,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "price",
                             "priceLaborUnit",
                             "labor"});
-                table13.AddRow(new string[] {
+                table9.AddRow(new string[] {
                             "CustomItem1",
                             "Cat123",
                             "LengthBased",
@@ -143,7 +143,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "9.99",
                             "10",
                             "2.250"});
-                table13.AddRow(new string[] {
+                table9.AddRow(new string[] {
                             "CustomItem2",
                             "Cat456",
                             "CountBased",
@@ -157,32 +157,32 @@ this.ScenarioInitialize(scenarioInfo);
                             "20",
                             "9.999"});
 #line 9
- testRunner.And("the estimator creates and commits a custom item with following data:", ((string)(null)), table13, "And ");
+ testRunner.And("the estimator creates and commits a custom item with following data:", ((string)(null)), table9, "And ");
 #line hidden
 #line 13
  testRunner.And("the user navigates to Summary", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table14 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table10 = new TechTalk.SpecFlow.Table(new string[] {
                             "NetPrice"});
-                table14.AddRow(new string[] {
+                table10.AddRow(new string[] {
                             "-1"});
 #line 14
- testRunner.When("the user enters following value in the net price column", ((string)(null)), table14, "When ");
+ testRunner.When("the user enters following value in the net price column", ((string)(null)), table10, "When ");
 #line hidden
-                TechTalk.SpecFlow.Table table15 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table11 = new TechTalk.SpecFlow.Table(new string[] {
                             "ErrorMessage"});
-                table15.AddRow(new string[] {
+                table11.AddRow(new string[] {
                             "Net price must be between 0.00 and 99999.00"});
 #line 17
- testRunner.Then("An error message is displayed", ((string)(null)), table15, "Then ");
+ testRunner.Then("An error message is displayed", ((string)(null)), table11, "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableTheoryAttribute(DisplayName="Edit net price - boundary values - above maximum value", Skip="Ignored")]
+        [Xunit.SkippableTheoryAttribute(DisplayName="Edit1 net price1 - boundary values1", Skip="Ignored")]
         [Xunit.TraitAttribute("FeatureTitle", "EditItemNetPrice")]
-        [Xunit.TraitAttribute("Description", "Edit net price - boundary values - above maximum value")]
+        [Xunit.TraitAttribute("Description", "Edit1 net price1 - boundary values1")]
         [Xunit.InlineDataAttribute("CAElec", new string[0])]
         [Xunit.InlineDataAttribute("CAMech", new string[0])]
         [Xunit.InlineDataAttribute("CHElec", new string[0])]
@@ -191,12 +191,12 @@ this.ScenarioInitialize(scenarioInfo);
         [Xunit.InlineDataAttribute("UKMech", new string[0])]
         [Xunit.InlineDataAttribute("USElec", new string[0])]
         [Xunit.InlineDataAttribute("USMech", new string[0])]
-        public void EditNetPrice_BoundaryValues_AboveMaximumValue(string regionIndustry, string[] exampleTags)
+        public void Edit1NetPrice1_BoundaryValues1(string regionIndustry, string[] exampleTags)
         {
             string[] tagsOfScenario = exampleTags;
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Edit net price - boundary values - above maximum value", null, tagsOfScenario, argumentsOfScenario, featureTags);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Edit1 net price1 - boundary values1", null, tagsOfScenario, argumentsOfScenario, featureTags);
 #line 32
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
@@ -216,7 +216,7 @@ this.ScenarioInitialize(scenarioInfo);
 #line 35
  testRunner.And("the estimator has selected to continue without drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table16 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table12 = new TechTalk.SpecFlow.Table(new string[] {
                             "itemDescription",
                             "catalogueNumber",
                             "itemIs",
@@ -229,7 +229,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "price",
                             "priceLaborUnit",
                             "labor"});
-                table16.AddRow(new string[] {
+                table12.AddRow(new string[] {
                             "CustomItem1",
                             "Cat123",
                             "LengthBased",
@@ -242,7 +242,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "9.99",
                             "10",
                             "2.250"});
-                table16.AddRow(new string[] {
+                table12.AddRow(new string[] {
                             "CustomItem2",
                             "Cat456",
                             "CountBased",
@@ -256,24 +256,24 @@ this.ScenarioInitialize(scenarioInfo);
                             "20",
                             "9.999"});
 #line 36
- testRunner.And("the estimator creates and commits a custom item with following data:", ((string)(null)), table16, "And ");
+ testRunner.And("the estimator creates and commits a custom item with following data:", ((string)(null)), table12, "And ");
 #line hidden
 #line 40
  testRunner.And("the user navigates to Summary", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table17 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table13 = new TechTalk.SpecFlow.Table(new string[] {
                             "NetPrice"});
-                table17.AddRow(new string[] {
+                table13.AddRow(new string[] {
                             "100000"});
 #line 41
- testRunner.When("the user enters following value in the net price column", ((string)(null)), table17, "When ");
+ testRunner.When("the user enters following value in the net price column", ((string)(null)), table13, "When ");
 #line hidden
-                TechTalk.SpecFlow.Table table18 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table14 = new TechTalk.SpecFlow.Table(new string[] {
                             "ErrorMessage"});
-                table18.AddRow(new string[] {
+                table14.AddRow(new string[] {
                             "Net price must be between 0.00 and 99999.00"});
 #line 44
- testRunner.Then("An error message is displayed", ((string)(null)), table18, "Then ");
+ testRunner.Then("An error message is displayed", ((string)(null)), table14, "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
@@ -315,7 +315,7 @@ this.ScenarioInitialize(scenarioInfo);
 #line 62
  testRunner.And("the estimator has selected to continue without drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table19 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table15 = new TechTalk.SpecFlow.Table(new string[] {
                             "itemDescription",
                             "catalogueNumber",
                             "itemIs",
@@ -328,7 +328,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "price",
                             "priceLaborUnit",
                             "labor"});
-                table19.AddRow(new string[] {
+                table15.AddRow(new string[] {
                             "CustomItem1",
                             "Cat123",
                             "LengthBased",
@@ -341,7 +341,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "9.99",
                             "10",
                             "2.250"});
-                table19.AddRow(new string[] {
+                table15.AddRow(new string[] {
                             "CustomItem2",
                             "Cat456",
                             "CountBased",
@@ -355,7 +355,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "20",
                             "9.999"});
 #line 63
- testRunner.And("the estimator creates and commits a custom item with following data:", ((string)(null)), table19, "And ");
+ testRunner.And("the estimator creates and commits a custom item with following data:", ((string)(null)), table15, "And ");
 #line hidden
 #line 67
  testRunner.And("the user navigates to Summary", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");

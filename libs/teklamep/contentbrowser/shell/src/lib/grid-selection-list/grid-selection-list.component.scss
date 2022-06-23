@@ -11,16 +11,24 @@
 
   .selection-button {
     margin: 8px;
-    width: 120px;
-    height: 48px;
+    width: 150px;
+    height: 150px;
+    max-height: 150px;
     padding: 8px;
+    padding-bottom: 5px;
     font-size: 12px;
     text-overflow: ellipsis;
     overflow: hidden;
-    white-space: nowrap;
-    display: inline-block;
+    white-space: normal;
+    display: inline-flex;
+    flex-direction: column;
     border: 1px solid $col_gray_1;
     background-color: white;
+    align-items: center;
+
+    span {
+      margin-top: 10px;
+    }
   }
 
   .selection-button:focus {

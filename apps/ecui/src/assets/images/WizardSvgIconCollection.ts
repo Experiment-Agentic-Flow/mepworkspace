@@ -31,7 +31,7 @@ export class WizardSvgIconCollection {
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "email",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-email.svg")));*/
-       /* registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
+        registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "leftarrow",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-button-left-arrow.svg")));
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
@@ -52,7 +52,7 @@ export class WizardSvgIconCollection {
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "searchmember",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-search-member.svg")));*/
-       /* registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
+        registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "chevrondown",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-chevron-down.svg")));
         /*registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
@@ -65,7 +65,7 @@ export class WizardSvgIconCollection {
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "teammember",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-activity.svg")));*/
-       /* registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
+        registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "switchoff",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-switch-off.svg")));
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
@@ -80,7 +80,7 @@ export class WizardSvgIconCollection {
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "projectsize",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-form-business.svg")));*/
-       /* registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
+        registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "eststep10f2complete",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./est-wizard-steps-1-complete.svg")));
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
@@ -89,7 +89,7 @@ export class WizardSvgIconCollection {
         /*registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "estimatemembers",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-estimate-person.svg")));*/
-       /* registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
+        registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "tickmark",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-tick-icon.svg")));
         /*registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
@@ -104,11 +104,11 @@ export class WizardSvgIconCollection {
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "membersicon",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-members-icon.svg")));*/
-      /*  registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
+        registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "radiochecked",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./radio-button-checked.svg")));
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "radiounchecked",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./radio-button-unchecked.svg")));
-        */ }
+    }
 }
