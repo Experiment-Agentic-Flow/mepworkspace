@@ -34,27 +34,48 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit {
     public logService: LogService ) { }
 
   public get triggerType(): string {
-    if(this.alert.trigger === AlertTrigger.daily ||
-       this.alert.trigger === AlertTrigger.monthly ||
-       this.alert.trigger === AlertTrigger.weekly){
+    if(this.alert.trigger === AlertTrigger.Daily ||
+       this.alert.trigger === AlertTrigger.Monthly ||
+       this.alert.trigger === AlertTrigger.Weekly){
       return 'frequency';
     }
-    else if(this.alert.trigger === AlertTrigger.count){
+    else if(this.alert.trigger === AlertTrigger.Count){
       return 'count';
     }
   }
 
   public get trigger(): string {
-    if(this.alert.trigger === AlertTrigger.count) {
-      if(this.alert.monitor === AlertMonitor.adClick) {
+    if(this.alert.trigger === AlertTrigger.Count) {
+      if(this.alert.monitor === AlertMonitor.AdClick) {
         return this.alert.count + ' Clicks';
       }
-      else if(this.alert.monitor === AlertMonitor.adImpressions) {
+      else if(this.alert.monitor === AlertMonitor.AdImpressions) {
         return this.alert.count + ' Impressions';
       }
     }
-    else {
-      return this.alert.trigger;
+    else if(this.alert.trigger === AlertTrigger.Daily){
+      return 'Daily';
+    }
+    else if(this.alert.trigger === AlertTrigger.Weekly){
+      return 'Weekly';
+    }
+    else if(this.alert.trigger === AlertTrigger.Monthly){
+      return 'Monthly';
+    }
+  }
+
+  public get monitor(): string {
+    switch(this.alert.monitor){
+      case AlertMonitor.AdClick:
+        return 'Ad Clicks';
+      case AlertMonitor.AdImpressions:
+        return 'Ad Impressions';
+      case AlertMonitor.ItemSearches:
+        return 'Item Searches';
+      case AlertMonitor.ModelDownloads:
+        return 'Model Downloads';
+      case AlertMonitor.ProductDownloads:
+        return 'Product Downloads';
     }
   }
 
@@ -71,8 +92,8 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   public get reportLink(): string {
-    if(this.alert.monitor === AlertMonitor.adClick ||
-      this.alert.monitor === AlertMonitor.adImpressions){
+    if(this.alert.monitor === AlertMonitor.AdClick ||
+      this.alert.monitor === AlertMonitor.AdImpressions){
         return '/reports/ads';
     }
     else {

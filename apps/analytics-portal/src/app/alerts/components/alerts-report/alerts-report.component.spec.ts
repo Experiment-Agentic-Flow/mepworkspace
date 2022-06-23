@@ -48,9 +48,9 @@ describe('AlertsReportComponent', () => {
     component.alert =  {
       alertDefinitionId: 'alert1',
       name: 'abra',
-      trigger: AlertTrigger.count,
+      trigger: AlertTrigger.Count,
       count: 10,
-      monitor: AlertMonitor.adClick,
+      monitor: AlertMonitor.AdClick,
       ads: ['anad'],
       notificationEndDate: '2025/05/17',
       dataStartDate: '2020/2/03',
@@ -71,7 +71,7 @@ describe('AlertsReportComponent', () => {
   });
 
   it('should return frequency from triggerType when they trigger is daily', () => {
-    component.alert.trigger = AlertTrigger.daily;
+    component.alert.trigger = AlertTrigger.Daily;
     expect(component.triggerType).toEqual('frequency');
   });
 
@@ -86,12 +86,12 @@ describe('AlertsReportComponent', () => {
   });
 
   it('should return /reports/ads for reportLink if monitor is adImpressions', () => {
-    component.alert.monitor = AlertMonitor.adImpressions;
+    component.alert.monitor = AlertMonitor.AdImpressions;
     expect(component.reportLink).toEqual('/reports/ads');
   });
 
   it('should return /reports for reportLink if monitor is not for ads', () => {
-    component.alert.monitor = AlertMonitor.productDownloads;
+    component.alert.monitor = AlertMonitor.ProductDownloads;
     expect(component.reportLink).toEqual('/reports');
   });
 

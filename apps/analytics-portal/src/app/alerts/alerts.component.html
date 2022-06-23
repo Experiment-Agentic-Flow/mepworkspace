@@ -27,6 +27,9 @@
     </div>
   </div>
   <div role="content-container" >
+    <app-alerts-report [alert]="selectedItem" *ngIf="!isCreating && selectedItem"
+    (deleteEvent)="deleteAlert()"
+    (editEvent)="editAlert()"></app-alerts-report>
     <div *ngIf="isCreating" class="alert-setup-container">
       <app-alert-setup [alert]="selectedItem" (returnEvent)="disableEditorComponent($event)"></app-alert-setup>
     </div>
