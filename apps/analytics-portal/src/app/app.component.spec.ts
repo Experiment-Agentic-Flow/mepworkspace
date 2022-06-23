@@ -56,13 +56,10 @@ describe('AppComponent', () => {
     expect(component.subscriptions.length).toEqual(4);
   });
 
-  it('should unsubscribe from all subscriptions when calling ngOnDestroy', () => {
-    component.subscriptions.push(of('test').subscribe(() => {
-      component.ngOnDestroy();
-      component.subscriptions.forEach((s: Subscription) => {
-        expect(s.closed).toEqual(true);
-      });
-    }));
+  it('should call unsubscribeSubscriptiosn on ngOnDestroy', () => {
+    const unsubSpy = spyOn(component.lifeCycleService, 'unsubscribeSubscriptions');
+    component.ngOnDestroy();
+    expect(unsubSpy).toHaveBeenCalled();
   });
 
   it('should toggle isSidebarOpen when calling setIsSidebarOpen', () => {

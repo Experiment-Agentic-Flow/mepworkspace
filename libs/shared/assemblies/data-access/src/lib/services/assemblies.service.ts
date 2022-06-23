@@ -14,7 +14,7 @@ export class AssembliesService {
     return this.httpClient.post(`${this.assembliesConfig.assetURI}/folder/folders/create-structure`, {});
   }
 
-  getAssembliesForFolderByParentId(parentId: string) {
+  getFoldersByParentId(parentId: string) {
     return this.httpClient
       .get<AssemblyFolderResponse[]>(`${this.assembliesConfig.assetURI}/folder/folders/${parentId}`)
       .pipe(
@@ -25,15 +25,6 @@ export class AssembliesService {
           return newItems;
         })
       );
-  }
-
-  getAssembliesForFolderByParentPath() {
-    return this.httpClient.get<AssemblyFolderResponse[]>(`${this.assembliesConfig.assetURI}/folder/folders`).pipe(
-      map((items) => {
-        const newItems = items.map((assemblyFolder) => this.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolder));
-        return newItems;
-      })
-    );
   }
 
   mapAssemblyFolderResponseToAssemblyFolder(assemblyFolder: AssemblyFolderResponse, parentId?: string): AssemblyFolder {
@@ -328,5 +319,14 @@ export class AssembliesService {
 
   deleteAssembly(fileId: string) {
     return this.httpClient.delete<any>(`${this.assembliesConfig.assetURI}/file/files/delete?fileId=${fileId}`);
+  }
+
+  addNewFolder(folderName: string, parentFolderId: string) {
+    return this.httpClient.post<AssemblyFolderResponse>(`${this.assembliesConfig.assetURI}/folder/folders/create`, { folderName: folderName, parentFolderId: parentFolderId }).pipe(
+      map((item) => {
+        const newItem = this.mapAssemblyFolderResponseToAssemblyFolder(item, parentFolderId);
+        return newItem;
+      })
+    );
   }
 }

@@ -345,4 +345,22 @@ describe('DataManagerService', () => {
 
     expect(resultAccessToken).toBe(expectedAccessToken);
   });
+
+  it('Get consent test', () => {
+    const expectedConsent = 'true';
+    spyOn((service as any).controller, 'getConsent').and.returnValue(expectedConsent);
+
+    const resultConsent = service.getConsent();
+
+    expect(resultConsent).toBe(expectedConsent);
+  });
+
+  it('Get aconsent test - controller throws exception', () => {
+    const expectedConsent = undefined;
+    spyOn((service as any).controller, 'getConsent').and.throwError(undefined);
+
+    const resultConsent = service.getConsent();
+
+    expect(resultConsent).toBe(expectedConsent);
+  });
 });
