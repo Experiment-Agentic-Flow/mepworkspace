@@ -37,6 +37,14 @@ export class SystemManagerRequestController {
   }
 
   /**
+   * Gets the user consent
+   * @returns  consent
+   */
+  public getConsent(): string {
+    return this.messageHandler.sendRequest('getConsent');
+  }
+
+  /**
    * Closes window
    */
   public closeWindow(output: string) {
