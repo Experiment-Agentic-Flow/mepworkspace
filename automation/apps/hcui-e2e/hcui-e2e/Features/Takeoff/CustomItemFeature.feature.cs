@@ -116,7 +116,7 @@ this.ScenarioInitialize(scenarioInfo);
 #line 7
  testRunner.And("the estimator has selected to continue without drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table22 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table28 = new TechTalk.SpecFlow.Table(new string[] {
                             "itemDescription",
                             "catalogueNumber",
                             "itemIs",
@@ -129,7 +129,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "price",
                             "priceLaborUnit",
                             "labor"});
-                table22.AddRow(new string[] {
+                table28.AddRow(new string[] {
                             "CustomItem1",
                             "Cat123",
                             "LengthBased",
@@ -142,7 +142,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "9.99",
                             "10",
                             "2.250"});
-                table22.AddRow(new string[] {
+                table28.AddRow(new string[] {
                             "CustomItem2",
                             "Cat456",
                             "CountBased",
@@ -156,7 +156,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "20",
                             "9.999"});
 #line 8
- testRunner.When("the estimator creates and commits a custom item with following data:", ((string)(null)), table22, "When ");
+ testRunner.When("the estimator creates and commits a custom item with following data:", ((string)(null)), table28, "When ");
 #line hidden
 #line 12
  testRunner.Then("the custom item is created", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");

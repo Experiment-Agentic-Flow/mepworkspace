@@ -13,7 +13,6 @@ import { SharedContentProviderAssemblyLibraryAssembliesDataAccessModule } from '
 
 @Injectable({ providedIn: SharedContentProviderAssemblyLibraryAssembliesDataAccessModule })
 export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter { 
-  cachedSearchResults: AssemblyDetail[] = [];
   cachedLengthCountSearchResults: LengthCountAssemblyDetail[] = [];
 
   constructor(

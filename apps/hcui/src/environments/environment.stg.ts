@@ -6,7 +6,8 @@ export const environment: IEnvironment = {
   production: true,
   type: 'stg',
   showToasts: true,
-  tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_stg&response_type=code&redirect_uri=',
+  tpaasUrl:
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_stg&response_type=code&redirect_uri=',
   redirectUrl: 'https://stg-hcui.trimbleplatform.ninja/login',
   clientIdQ: '&client_id=',
   consumerKey: '48af96a3-ad5a-46e7-89b2-268c66fccb08',
@@ -78,7 +79,7 @@ export const environment: IEnvironment = {
     selectionOutline: false,
     pinnedViews: false,
     linkedViews: false,
-    craftTableAssemblyTakeoff: false
+    craftTableAssemblyTakeoff: false,
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -146,8 +147,16 @@ export const environment: IEnvironment = {
   topazAssembliesURI: 'https://stg-topaz.mepdevelopment.net/assembly',
   topazDiscoveryURI: 'https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3',
   topazURI: 'https://stg-topaz.mepdevelopment.net/consumer/v3',
-  trimbleEcom: 'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja',
+  trimbleEcom:
+    'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja',
   viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view',
   wbsReferenceDataURI: 'https://stg-services.trimbleplatform.ninja/wbsreferencedata',
   contentProcurementManagerURI: 'https://stg-services.trimbleplatform.ninja//contentprocurementmanager',
+
+  mantaEmailServiceURI: 'https://stg-services.trimbleplatform.ninja/emails',
+
+  requestSupplierFromAddress: 'noreply@trimble.com',
+  requestSupplierFromName: 'Trade Service',
+  requestSupplierToAddress: 'mike_warden@trimble.com',
+  requestSupplierToName: 'Mike Warden',
 };

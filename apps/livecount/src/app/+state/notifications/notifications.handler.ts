@@ -180,7 +180,7 @@ export class NotificationsHandler {
         }
 
         this.setAnnotationsVisibilityByGroupIds(message.actionParams.measurementIds, true);
-        
+
         break;
       }
       case NOTIFICATION_COMMANDS.rejectDrawingDelete: {
@@ -313,6 +313,8 @@ export class NotificationsHandler {
 
           this.estimatesFacade.editEstimate(estimate);
         }
+      } else {
+        this.estimatesFacade.updateMeasurementAndIndustry(id, measurementSystem, industryEnum);
       }
     });
   }

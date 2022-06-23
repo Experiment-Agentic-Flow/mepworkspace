@@ -60,7 +60,7 @@ describe('ExportProcessor', () => {
   });
 
   describe('createCanvasForExport', () => {
-    it('should return a canvas with given annotations and background drawing', async () => {
+    it('should return a canvas with given annotations and svg background drawing', async () => {
       // ARRANGE
       const canvas = {
         add: jasmine.createSpy('canvas.add'),
@@ -108,6 +108,7 @@ describe('ExportProcessor', () => {
       const result = await exportProcessor.createCanvasForExport(
         {
           imagePath: 'test-image-path',
+          scale: { id: 'test-drawing-scale-id' },
         } as Drawing,
         annotationGroups
       );
@@ -121,10 +122,81 @@ describe('ExportProcessor', () => {
       expect(canvas.setHeight).toHaveBeenCalledWith(480);
 
       expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas });
+      expect(canvasManager.setDrawingScale).toHaveBeenCalledWith({ id: 'test-drawing-scale-id' });
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects);
-      expect(canvasManager.loadDrawing).toHaveBeenCalledWith( {
-        imagePath: 'test-image-path',
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects);
+      expect(loadedObjects[0].top).toBe(165);
+      expect(loadedObjects[0].left).toBe(170);
+      expect(loadedObjects[1].top).toBe(155);
+      expect(loadedObjects[1].left).toBe(200);
+      expect(loadedObjects[1].decorations[0].top).toBe(185);
+      expect(loadedObjects[1].decorations[0].left).toBe(130);
+    });
+
+    it('should return a canvas with given annotations and png background drawing', async () => {
+      // ARRANGE
+      const canvas = {
+        add: jasmine.createSpy('canvas.add'),
+        setWidth: jasmine.createSpy('canvas.setWidth'),
+        setHeight: jasmine.createSpy('canvas.setHeight'),
+        setBackgroundImage: jasmine.createSpy('canvas.setBackgroundImage'),
+        requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
+        toSVG: jasmine.createSpy('canvas.toSVG'),
+      } as any as fabric.Canvas;
+      (fabric.Canvas as any as jasmine.Spy).and.callFake(function (el, options) {
+        Object.assign(canvas, options);
+        return canvas;
       });
+
+      const fabricImage = { name: 'test-fabric-image' } as fabric.Image;
+      (fabric.Image as any as jasmine.Spy).and.callFake(function (el, options) {
+        return fabricImage;
+      });
+
+      (imageUtil.loadImage as jasmine.Spy).and.returnValue({
+        width: 640,
+        height: 480,
+      });
+
+      const loadedObjects = [
+        {
+          top: 0,
+          left: 0,
+        },
+        {
+          top: -10,
+          left: 30,
+          decorations: [
+            {
+              top: 20,
+              left: -40,
+            },
+          ],
+        },
+      ];
+      (annotationObjectLoader.load as jasmine.Spy).and.returnValue(Promise.resolve(loadedObjects));
+
+      // ACT
+      const annotationGroups = [{ id: 'annotation-id-0' }, { id: 'annotation-id-1' }] as AnnotationGroup[];
+      const result = await exportProcessor.createCanvasForExport(
+        {
+          pngPath: 'test-image-path',
+          scale: { id: 'test-drawing-scale-id' },
+        } as Drawing,
+        annotationGroups
+      );
+
+      // ASSERT
+      expect(result).toBe(canvas);
+
+      expect(imageUtil.loadImage).toHaveBeenCalledWith('test-image-path?_');
+      expect(canvas.setBackgroundImage).toHaveBeenCalledWith(fabricImage, null, { originX: 'left', originY: 'top' });
+      expect(canvas.setWidth).toHaveBeenCalledWith(640);
+      expect(canvas.setHeight).toHaveBeenCalledWith(480);
+
+      expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas });
+      expect(canvasManager.setDrawingScale).toHaveBeenCalledWith({ id: 'test-drawing-scale-id' });
+      expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects);
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects);
       expect(loadedObjects[0].top).toBe(165);
       expect(loadedObjects[0].left).toBe(170);
