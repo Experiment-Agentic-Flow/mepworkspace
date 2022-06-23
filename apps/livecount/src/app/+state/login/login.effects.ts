@@ -19,7 +19,7 @@ import {
   sameCustomerSelection
 } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
-import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
+import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { RouterNavigationAction, ROUTER_NAVIGATED } from '@ngrx/router-store';

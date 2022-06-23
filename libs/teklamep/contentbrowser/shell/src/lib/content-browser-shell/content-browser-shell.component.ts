@@ -41,7 +41,7 @@ export class ContentBrowserShellComponent implements OnInit {
   selectedFilterIds: string[] = [];
   breadCrumbs: Breadcrumb[] = [{ name: 'test' }, { name: 'test' }];
   alreadyClosed = false;
-
+  consent = undefined;
   private selectedItem: any;
   private currentWarning: { name: string; type: string };
 
@@ -68,11 +68,9 @@ export class ContentBrowserShellComponent implements OnInit {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
 
-    this.setupDataSharing();
-    this.setupGainsight();
+    //this.setupDataSharing();
     this.setError();
     this.setSelectedItem();
-    this.userInfoStore.dispatch(fromSharedState.getUserInfo());
     if (UserConfig.PreselectedProductType) {
       this.navbarDisabled = true;
     }
@@ -83,22 +81,29 @@ export class ContentBrowserShellComponent implements OnInit {
   }
 
   /**
-   * Show the modal for collecting data and store the consent in sessionStorage
-   */
-  private setupDataSharing(){
-    if(UserConfig.Consent === '')
-    {
-      this.dataSharingService.setUpDataSharingModal();
-    }
-  }
-
-  /**
    * Sets the user details and
    */
   private setupGainsight() {
+    this.userInfoStore.dispatch(fromSharedState.getUserInfo());
     this.userInfoStore.pipe(select(fromSharedState.getUserDetails)).subscribe((user) => {
       this.identifyService.setupAptrinsic(user, IdentifyService.defaultCBAccount);
     });
+  }
+
+  /**
+   * Show the modal for collecting data and store the consent
+   */
+  private setupDataSharing() {
+    if (UserConfig.Consent === '') {
+      this.dataSharingService.setUpDataSharingModal().subscribe((userConsent) => {
+        this.consent = userConsent.toString();
+        if (userConsent) {
+          this.setupGainsight();
+        }
+      });
+    } else if (UserConfig.Consent === 'true') {
+      this.setupGainsight();
+    }
   }
 
   /**
@@ -178,18 +183,16 @@ export class ContentBrowserShellComponent implements OnInit {
   }
 
   closeWindow(): void {
-    let consent = sessionStorage.getItem("consent");
-    if (consent && window[this.boundObjectName]) {
-      window[this.boundObjectName][this.boundMethodDataSharingConsent](consent);
+    if (this.consent && window[this.boundObjectName]) {
+      window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
     }
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByCloseButton, {});
     this.alreadyClosed = true;
   }
 
   closeWindowByPlacing(): void {
-    let consent = sessionStorage.getItem("consent");
-    if (consent && window[this.boundObjectName]) {
-      window[this.boundObjectName][this.boundMethodDataSharingConsent](consent);
+    if (this.consent && window[this.boundObjectName]) {
+      window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
     }
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByPlaceButton, {});
     this.alreadyClosed = true;

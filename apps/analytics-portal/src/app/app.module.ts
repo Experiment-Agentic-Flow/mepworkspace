@@ -86,6 +86,8 @@ import { ReportsTabbedComponent } from './reports/components/reports-tabbed/repo
 import { dataSharingConfig } from 'apps/analytics-portal/src/app/module-configs/data-sharing.config';
 import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/profiles.service';
 import { DataSharingWrapperComponent } from './data-sharing-wrapper/data-sharing-wrapper.component';
+import { AlertsComponent } from './alerts/alerts.component';
+import { SortAlerts } from 'apps/analytics-portal/src/app/pipes/sort-alerts.pipe';
 
 @NgModule({
   declarations: [
@@ -122,11 +124,13 @@ import { DataSharingWrapperComponent } from './data-sharing-wrapper/data-sharing
     SuggestedConnectionDetailComponent,
     ContactDetailComponent,
     FilterPipe,
+    SortAlerts,
     HomeDefaultComponent,
     HomeManufacturerComponent,
     ReportsDefaultComponent,
     ReportsTabbedComponent,
-    DataSharingWrapperComponent
+    DataSharingWrapperComponent,
+    AlertsComponent
   ],
   imports: [
     AccordionModule.forRoot(),
