@@ -13,6 +13,6 @@ export class AlertsService {
   constructor(public http: HttpClient) { }
 
   public getAlerts() {
-    return this.http.get(`${environment.notificationServiceUrl}/Alerts/AlertDefinitions}`);
+    return this.http.get(`${environment.notificationServiceUrl}Alerts/AlertDefinitions`);
   }
 }
