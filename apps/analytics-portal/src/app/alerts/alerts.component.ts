@@ -42,6 +42,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
 
   public openNotification(item: AlertViewModel){
     this.selectedItem = item;
+    this.isCreating = false;
   }
 
   public deleteAlert() {
