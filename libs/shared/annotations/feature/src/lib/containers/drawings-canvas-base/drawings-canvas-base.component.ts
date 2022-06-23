@@ -147,8 +147,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isMultiPageRunInProgress$ = this.activeCanvasService.multiPageRunInprogress$;
   isMultiPageRunDrawingChanged = false;
 
-  autoCountToastContent: string;
-  autoCountToastCancelButton: string;
   private selectedSearchId: string;
   private activeDrawingSearches: SearchResult[];
   private selectedSubJob: SubJob;
@@ -622,7 +620,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.snackbarService.toggleAutoCountDraw(true);
       }
     } else {
-      this.snackbarService.hideAllSnackbars();
+      this.snackbarService.toggleAutoCountDraw(false);
+      this.snackbarService.toggleAutoCountDrawSecondary(false);
+      this.snackbarService.toggleAutoCountReview(false);
     }
   }
 

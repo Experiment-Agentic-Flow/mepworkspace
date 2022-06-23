@@ -17,7 +17,6 @@ import {
   AutoCountSearchPopupComponent,
   AutoCountSearchResultComponent,
   AutoCountSidePanelComponent,
-  AutoCountToastComponent,
 } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
   Count,
@@ -351,7 +350,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(CanvasAlertComponent),
         MockComponent(LinkTakeoffComponent),
         MockComponent(AutoCountSearchResultComponent),
-        MockComponent(AutoCountToastComponent),
         MockComponent(AutocountRepeatSearchComponent),
         MockComponent(CompareDrawingsListComponent),
         MockComponent(MultiPageRunToastComponent),
@@ -725,31 +723,28 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.toggleAdderElevationPane).not.toHaveBeenCalled();
       });
 
-      it('should show the AutoCount toaster if the active tool is AutoCount', () => {
-        component.isAutoCountToasterShown = false;
+      it('should show the AutoCount draw toaster if the active tool is AutoCount for new search', () => {
+        spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(false);
 
         activeCanvasService.activeTool$.next(TOOLS.autoCount);
 
-        expect(component.isAutoCountToasterShown).toBeTruthy();
+        expect(drawingCanvasSnackbarService.toggleAutoCountDraw).toHaveBeenCalledWith(true);
       });
 
-      it('should show the AutoCount toaster if the active tool is AutoCount for secondary search', () => {
-        component.isAutoCountToasterShown = false;
-
+      it('should show the AutoCount draw secondary toaster if the active tool is AutoCount for secondary search', () => {
         spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
 
         activeCanvasService.activeTool$.next(TOOLS.autoCount);
 
-        expect(component.isAutoCountToasterShown).toBeTruthy();
-        expect(component.autoCountToastContent).toEqual('en.autoCount.toast.toastContentDefineSecondarySearchArea');
+        expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).toHaveBeenCalledWith(true);
       });
 
-      it('should hide the AutoCount toaster if the active tool is not AutoCount', () => {
-        component.isAutoCountToasterShown = true;
-
+      it('should hide the AutoCount toasters if the active tool is not AutoCount', () => {
         activeCanvasService.activeTool$.next('connectedLine');
 
-        expect(component.isAutoCountToasterShown).toBeFalsy();
+        expect(drawingCanvasSnackbarService.toggleAutoCountDraw).toHaveBeenCalledWith(false);
+        expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).toHaveBeenCalledWith(false);
+        expect(drawingCanvasSnackbarService.toggleAutoCountReview).toHaveBeenCalledWith(false);
       });
 
       it('should hide the auto count search result if the active tool is AutoCount', (done) => {
@@ -4588,13 +4583,12 @@ describe('DrawingsCanvasBaseComponent', () => {
   describe('reviewOnDrawingInProgress$', () => {
     it('should show toaster when review on drawing is in progress', () => {
       component.activeTool = '_test_';
-      component.isAutoCountToasterShown = false;
       activeCanvasService.reviewOnDrawingInProgress$ = of(true);
 
       component.ngOnInit();
       fixture.detectChanges();
 
-      expect(component.isAutoCountToasterShown).toEqual(true);
+      expect(drawingCanvasSnackbarService.toggleAutoCountReview).toHaveBeenCalledWith(true);
     });
 
     it('should hide AutocountPanel when review on drawing is in progress', () => {
