@@ -1,8 +1,8 @@
 <h1>Alerts Setup</h1>
-<h4>create and manage alerts to receive an email notification for product-related activity.</h4>
+<p>create and manage alerts to receive an email notification for product-related activity.</p>
 <hr>
 <div id="step-1" *ngIf="step===1">
-    <p>Details <span class="step-text"><em>Step 1 of 4</em></span></p>
+    <p class="info-text">Details <span class="step-text"><em>Step 1 of 4</em></span></p>
     <div class="form-container">
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(2)">
             <div class="form-border">
@@ -58,7 +58,7 @@
 
 
                 <div class="form-group">
-                    <label for="start-date">Start Date</label>
+                    <label for="start-date">What date range should be included in the notification?</label>
                     <input type="text"
                         placeholder="Daterangepicker"
                         class="form-control"
@@ -74,7 +74,7 @@
                     <div style="display: flex;">
                         <input class="form-control" id="send-email" type="checkbox" name="sendEmail"
                             formControlName="sendEmail">
-                        <label for="send-email" style="margin-left: 10px; margin-top: 10px;">Send email notifications
+                        <label for="send-email" style="margin-left: 10px;">Send email notifications
                             to:
                             {{userEmail}}</label>
                     </div>
@@ -88,9 +88,10 @@
     </div>
 </div>
 <div id="step-2" *ngIf="step===2">
-    <p>Details <span class="step-text"><em>Step 2 of 4</em></span></p>
+    <p class="info-text">Notification Filters <span class="step-text"><em>Step 2 of 4</em></span></p>
+    <p class="info-text">Which advertisement(s) do you want to include in each notification report?</p>
     <div class="form-container">
-
+        
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(3)">
             <div class="form-border">
 
@@ -112,7 +113,7 @@
     </div>
 </div>
 <div id="step-3" *ngIf="step===3">
-    <p>Details <span class="step-text"><em>Step 3 of 4</em></span></p>
+    <p class="info-text">Details <span class="step-text"><em>Step 3 of 4</em></span></p>
     <div class="form-container">
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(4)">
             <div class="form-border">
@@ -139,7 +140,7 @@
     </div>
 </div>
 <div id="step-4" *ngIf="step===4">
-    <p>Details <span class="step-text"><em>Step 4 of 4</em></span></p>
+    <p class="info-text">Summary <span class="step-text"><em>Step 4 of 4</em></span></p>
     <div class="form-container">
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="submit(true)">
             <div class="form-border">
@@ -192,18 +193,16 @@
                 </div>
 
 
-                <div style="display: flex;">
-                    <div class="form-group">
-                        <label for="start-date">Start Date</label>
-                        <input class="form-control" id="start-date" type="date" placeholder="Start Date" name="start"
-                            formControlName="start">
-                    </div>
-
-                    <div class="form-group" style="margin-left: 20px;">
-                        <label for="end-date">End Date</label>
-                        <input class="form-control" id="end-date" type="date" placeholder="End Date" name="end"
-                            formControlName="end">
-                    </div>
+                <div class="form-group">
+                    <label for="start-date">What date range should be included in the notification?</label>
+                    <input type="text"
+                        placeholder="Daterangepicker"
+                        class="form-control"
+                        id="start-date"
+                        name="start"
+                        formControlName="start"
+                        bsDaterangepicker
+                        [bsConfig]="{ adaptivePosition: true }" >
                 </div>
 
                 <div class="form-group">
@@ -211,9 +210,16 @@
                     <div style="display: flex;">
                         <input class="form-control" id="send-email" type="checkbox" name="sendEmail"
                             formControlName="sendEmail">
-                        <label for="send-email" style="margin-left: 10px; margin-top: 10px;">Send email notifications
+                        <label for="send-email" style="margin-left: 10px;">Send email notifications
                             to:
                             {{userEmail}}</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="ads-selection">Ads Selection</label>
+                    <div style="display: flex;">
+                        <input class="form-control" id="ads-selection" type="checkbox" [disabled]="true" [checked]="this.alertForm.value.selectedAds.length > 1" >
+                        <label for="send-email" style="margin-left: 10px;">Multiple Ads Selected</label>
                     </div>
                 </div>
                 <div class="form-group">
