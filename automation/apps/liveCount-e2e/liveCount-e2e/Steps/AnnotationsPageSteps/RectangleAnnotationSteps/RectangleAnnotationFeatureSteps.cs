@@ -1,16 +1,28 @@
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
+using liveCount_e2e.TestData;
 using MEP.automation.drawingUpload.Helper;
-using MEP.automation.graphicalTakeoff;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
-using TechTalk.SpecFlow;
+using MEP.automation.graphicalTakeoff.TestData;
+using Newtonsoft.Json;
 using Shouldly;
+using System.Collections.Generic;
+using System.IO;
+using TechTalk.SpecFlow;
 
 namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
 {
   [Binding]
   public class RectangleAnnotationFeatureSteps
   {
+    //Data
+    DrawingScale imperialScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/DrawingScale.json"))[0];
+    DrawingScale metricScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/DrawingScale.json"))[1];
+    CanvasDrawings canvasDrawings = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
+    AnnotationProperties annotationProperties = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[0];
+    CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+    CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
+
     private DrawingsHelper _drawingsHelper;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
@@ -36,42 +48,72 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
     }
 
-    [Given(@"I upload a (.*) and set (.*)")]
-    public void GivenIUploadAAndSet(string drawing, string scale)
+    [Given(@"I upload the drawing and set (.*) scale")]
+    public void GivenIUploadTheDrawingAndSetScale(string unitOfMeasure)
     {
-      _drawingsHelper.UploadAnyPdfDrawing(drawing);
-      _drawingsHelper.ClickScaleDropdownSelectScale(1, scale);
+      _drawingsHelper.UploadAnyPdfDrawing(canvasDrawings.singlePageDrawing);
+      _drawingsHelper.WaitForAllDrawingsToBeUploaded(1);
+
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+          _drawingsHelper.ClickScaleDropdownSelectScale(1, imperialScales.oneEighthToOne);
+          break;
+        case "Metric (centimeters, meters)":
+          _drawingsHelper.ClickScaleDropdownSelectScale(1, metricScales.oneTo500);
+          break;
+        default:
+          break;
+      }
     }
 
-    [When(@"I draw an annotation with on (.*) with (.*)")]
-    public void WhenIDrawAnAnnotationWithOnWith(string layerName, string styleName)
+  [When(@"I draw a rectangle annotation on default layer with default style")]
+    public void WhenIDrawARectangleAnnotationOnDefaultLayerWithDefaultStyle()
     {
-      Point[] points = new Point[]
-      {
-        new Point(85, 85),
-        new Point(200, 200),
+      int[] xyCoords = {
+        //start xy
+        xy85CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+        //end xy
+        xy200CanvasCoordinates.xCoord,
+        xy200CanvasCoordinates.yCoord
       };
 
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickLeftSidePanelToolbarButton("ActualSize");
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Rectangle", "ClickAndDrag", points);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Rectangle", "ClickAndDrag", xyCoords);
     }
+
 
     [When(@"I select the annotation")]
     public void WhenISelectTheAnnotation()
     {
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(100, 150);
+      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 
-    [Then(@"I validate (.*), (.*), (.*), (.*), (.*), and (.*) from Annotation Properties Side Panel")]
-    public void ThenIValidateAndFromAnnotationPropertiesSidePanel(string styleName, string layerName, string annotation, string userName, string area, string perimeter)
+    [Then(@"I validate the Annotation Properties Side Panel for (.*)")]
+    public void ThenIValidateTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
-      _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown().ShouldBe(styleName);
-      _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown().ShouldBe(layerName);
-      _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType().ShouldBe(annotation);
-      _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName().ShouldBe(userName);
-      _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity().ShouldBe(area);
-      _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity().ShouldBe(perimeter);
+      _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown().ShouldBe(annotationProperties.defaultStyle);
+      _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown().ShouldBe(annotationProperties.defaultLayer);
+      _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType().ShouldBe(annotationProperties.annotationType);
+      _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName().ShouldBe(annotationProperties.userName);
+
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity().ShouldBe(annotationProperties.areaImperial);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity().ShouldBe(annotationProperties.perimeterImperial);
+          break;
+
+        case "Metric (centimeters, meters)":
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity().ShouldBe(annotationProperties.areaMetric);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity().ShouldBe(annotationProperties.perimeterMetric);
+          break;
+        default:
+          break;
+      }
     }
   }
 }

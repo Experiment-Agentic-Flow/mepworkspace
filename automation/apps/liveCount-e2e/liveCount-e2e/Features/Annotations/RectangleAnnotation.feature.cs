@@ -82,28 +82,18 @@ namespace liveCount_e2e.Features.Annotations
             this.TestTearDown();
         }
         
-        [Xunit.SkippableTheoryAttribute(DisplayName="Draw rectangle annotation using layer and style")]
+        [Xunit.SkippableTheoryAttribute(DisplayName="Draw rectangle annotation using default layer and style")]
         [Xunit.TraitAttribute("FeatureTitle", "Rectangle Annotation Create and Modify")]
-        [Xunit.TraitAttribute("Description", "Draw rectangle annotation using layer and style")]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1/8\" = 1\'", "Default", "Default", "Rectangle", "lcselenium@trimbleautomation.com trimbleautomation.com", "91.84 ft", "38.33 ft", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1 : 500", "Default", "Default", "Rectangle", "lcselenium@trimbleautomation.com trimbleautomation.com", "231.45 m", "60.85 m", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1/8\" = 1\'", "CustomLayer", "CustomStyle", "Rectangle", "lcselenium@trimbleautomation.com trimbleautomation.com", "91.84 ft", "38.33 ft", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1 : 500", "CustomLayer", "CustomStyle", "Rectangle", "lcselenium@trimbleautomation.com trimbleautomation.com", "231.45 m", "60.85 m", new string[0])]
-        public void DrawRectangleAnnotationUsingLayerAndStyle(string regionIndustry, string unitOfMeasure, string drawing, string scale, string layerName, string styleName, string annotation, string userName, string area, string perimeter, string[] exampleTags)
+        [Xunit.TraitAttribute("Description", "Draw rectangle annotation using default layer and style")]
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
+        public void DrawRectangleAnnotationUsingDefaultLayerAndStyle(string regionIndustry, string unitOfMeasure, string[] exampleTags)
         {
             string[] tagsOfScenario = exampleTags;
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
-            argumentsOfScenario.Add("drawing", drawing);
-            argumentsOfScenario.Add("scale", scale);
-            argumentsOfScenario.Add("layerName", layerName);
-            argumentsOfScenario.Add("styleName", styleName);
-            argumentsOfScenario.Add("annotation", annotation);
-            argumentsOfScenario.Add("userName", userName);
-            argumentsOfScenario.Add("area", area);
-            argumentsOfScenario.Add("perimeter", perimeter);
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Draw rectangle annotation using layer and style", null, tagsOfScenario, argumentsOfScenario, featureTags);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Draw rectangle annotation using default layer and style", null, tagsOfScenario, argumentsOfScenario, featureTags);
 #line 4
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
@@ -121,15 +111,73 @@ this.ScenarioInitialize(scenarioInfo);
   testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 7
-  testRunner.And(string.Format("I upload a {0} and set {1}", drawing, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+  testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 8
-  testRunner.When(string.Format("I draw an annotation with on {0} with {1}", layerName, styleName), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+  testRunner.When("I draw a rectangle annotation on default layer with default style", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
 #line 9
   testRunner.And("I select the annotation", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 10
+  testRunner.Then("I validate the Annotation Properties Side Panel for <unitofMeasure>", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+            }
+            this.ScenarioCleanup();
+        }
+        
+        [Xunit.SkippableTheoryAttribute(DisplayName="Draw rectangle annotation using custom layer and style", Skip="Ignored")]
+        [Xunit.TraitAttribute("FeatureTitle", "Rectangle Annotation Create and Modify")]
+        [Xunit.TraitAttribute("Description", "Draw rectangle annotation using custom layer and style")]
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1/8\" = 1\'", "CustomLayer", "CustomStyle", "Rectangle", "lcselenium@trimbleautomation.com trimbleautomation.com", "91.84 ft", "38.33 ft", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1 : 500", "CustomLayer", "CustomStyle", "Rectangle", "lcselenium@trimbleautomation.com trimbleautomation.com", "231.45 m", "60.85 m", new string[0])]
+        public void DrawRectangleAnnotationUsingCustomLayerAndStyle(string regionIndustry, string unitOfMeasure, string drawing, string scale, string layerName, string styleName, string annotation, string userName, string area, string perimeter, string[] exampleTags)
+        {
+            string[] @__tags = new string[] {
+                    "ignore"};
+            if ((exampleTags != null))
+            {
+                @__tags = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(@__tags, exampleTags));
+            }
+            string[] tagsOfScenario = @__tags;
+            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("regionIndustry", regionIndustry);
+            argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
+            argumentsOfScenario.Add("drawing", drawing);
+            argumentsOfScenario.Add("scale", scale);
+            argumentsOfScenario.Add("layerName", layerName);
+            argumentsOfScenario.Add("styleName", styleName);
+            argumentsOfScenario.Add("annotation", annotation);
+            argumentsOfScenario.Add("userName", userName);
+            argumentsOfScenario.Add("area", area);
+            argumentsOfScenario.Add("perimeter", perimeter);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Draw rectangle annotation using custom layer and style", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 18
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
+#line 19
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line hidden
+#line 20
+  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 21
+  testRunner.And(string.Format("I upload a {0} and set {1}", drawing, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 22
+  testRunner.When(string.Format("I draw an {0} on {1} with {2}", annotation, layerName, styleName), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 23
+  testRunner.And("I select the annotation", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 24
   testRunner.Then(string.Format("I validate {0}, {1}, {2}, {3}, {4}, and {5} from Annotation Properties Side Panel" +
                             "", layerName, styleName, annotation, userName, area, perimeter), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
@@ -163,7 +211,7 @@ this.ScenarioInitialize(scenarioInfo);
             argumentsOfScenario.Add("area", area);
             argumentsOfScenario.Add("perimeter", perimeter);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Update Layer and Style for placed rectangle annotation", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 20
+#line 33
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -173,25 +221,25 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 21
+#line 34
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 22
+#line 35
   testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 23
+#line 36
   testRunner.And(string.Format("I upload a {0} and set {1}", drawing, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 24
+#line 37
   testRunner.When(string.Format("I draw an annotation with on {0} with {1}", layerName, styleName), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 25
+#line 38
   testRunner.And(string.Format("I update {0} and {1}", layerName, styleName), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 26
+#line 39
   testRunner.And("I select the annotation", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 27
+#line 40
   testRunner.Then(string.Format("I validate {0}, {1}, {2}, {3}, {4}, and {5} from Annotation Properties Side Panel" +
                             "", layerName, styleName, annotation, userName, area, perimeter), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
@@ -227,7 +275,7 @@ this.ScenarioInitialize(scenarioInfo);
             argumentsOfScenario.Add("area", area);
             argumentsOfScenario.Add("perimeter", perimeter);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Move placed rectangle annotation", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 35
+#line 48
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -237,28 +285,28 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 36
+#line 49
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 37
+#line 50
   testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 38
+#line 51
   testRunner.And(string.Format("I upload a {0} and set {1}", drawing, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 39
+#line 52
   testRunner.When(string.Format("I draw an annotation with on {0} with {1}", layerName, styleName), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 40
+#line 53
   testRunner.And("I move the annotation to a new location", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 41
+#line 54
   testRunner.And("I leave and return to the canvas", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 42
+#line 55
   testRunner.And("I select the annotation", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 43
+#line 56
   testRunner.Then(string.Format("I validate {0}, {1}, {2}, {3}, {4}, and {5} from Annotation Properties Side Panel" +
                             "", layerName, styleName, annotation, userName, area, perimeter), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
@@ -293,7 +341,7 @@ this.ScenarioInitialize(scenarioInfo);
             argumentsOfScenario.Add("styleName", styleName);
             argumentsOfScenario.Add("delete", delete);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Delete placed rectangle annotation", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 53
+#line 66
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -303,22 +351,22 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 54
+#line 67
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 55
+#line 68
   testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 56
+#line 69
   testRunner.And(string.Format("I upload a {0} and set {1}", drawing, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 57
+#line 70
   testRunner.When(string.Format("I draw an annotation with on {0} with {1}", layerName, styleName), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 58
+#line 71
   testRunner.And(string.Format("I {0} the annotation", delete), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 59
+#line 72
   testRunner.Then("I validate the toaster", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
@@ -353,7 +401,7 @@ this.ScenarioInitialize(scenarioInfo);
             argumentsOfScenario.Add("area", area);
             argumentsOfScenario.Add("perimeter", perimeter);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Copy paste rectangle annotation on same drawing", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 69
+#line 82
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -363,25 +411,25 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 70
+#line 83
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 71
+#line 84
   testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 72
+#line 85
   testRunner.And(string.Format("I upload a {0} and set {1}", drawing, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 73
+#line 86
   testRunner.When(string.Format("I draw an annotation with on {0} with {1}", layerName, styleName), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 74
+#line 87
   testRunner.And("I copy and paste the annotation on the same drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 75
+#line 88
   testRunner.And("I select the annotation", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 76
+#line 89
   testRunner.Then(string.Format("I validate {0}, {1}, {2}, {3}, {4}, and {5} from Annotation Properties Side Panel" +
                             "", layerName, styleName, annotation, userName, area, perimeter), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
@@ -417,7 +465,7 @@ this.ScenarioInitialize(scenarioInfo);
             argumentsOfScenario.Add("area", area);
             argumentsOfScenario.Add("perimeter", perimeter);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Copy paste rectangle annotation on different drawing", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 86
+#line 99
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -427,25 +475,25 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 87
+#line 100
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 88
+#line 101
   testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 89
+#line 102
   testRunner.And(string.Format("I upload a {0} and set {1}", drawing, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 90
+#line 103
   testRunner.When(string.Format("I draw an annotation with on {0} with {1}", layerName, styleName), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 91
+#line 104
   testRunner.And("I copy and paste the annotation on a different drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 92
+#line 105
   testRunner.And("I select the annotation", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 93
+#line 106
   testRunner.Then(string.Format("I validate {0}, {1}, {2}, {3}, {4}, and {5} from Annotation Properties Side Panel" +
                             "", layerName, styleName, annotation, userName, area, perimeter), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
