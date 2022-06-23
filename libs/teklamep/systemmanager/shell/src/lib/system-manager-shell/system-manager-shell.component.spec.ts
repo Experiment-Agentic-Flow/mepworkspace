@@ -25,7 +25,10 @@ import {
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { UserInfoState } from '@hcworkspace/teklamep/shared/state';
 import { Store } from '@ngrx/store';
-import { TeklamepSharedUserInfoModule } from '@hcworkspace/teklamep/shared/user-info';
+import { TeklamepSharedUserInfoModule, UserDetails } from '@hcworkspace/teklamep/shared/user-info';
+import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { of } from 'rxjs';
 
 describe('SystemManagerShellComponent', () => {
   const unselectIndex = -1;
@@ -65,6 +68,7 @@ describe('SystemManagerShellComponent', () => {
         TeklamepSharedLoadingScreenModule,
         TeklamepSharedUserInfoModule,
         TeklamepSharedGainsightModule,
+        TeklamepSharedDataSharingModule,
       ],
       declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent],
       providers: [
@@ -111,18 +115,52 @@ describe('SystemManagerShellComponent', () => {
       spyOn(JSON, 'parse');
       spyOn(component as any, 'populateLists');
       spyOn(component as any, 'getSelectedDiscipline');
-      spyOn(component as any, 'setupGainsight');
-      spyOn((component as any).userInfoStore, 'dispatch');
       spyOn((component as any).dataManager, 'getAccessToken').and.returnValue(accessToken);
 
       component.ngOnInit();
 
       expect((component as any).dataManager.getAccessToken).toHaveBeenCalledTimes(1);
-      expect((component as any).userInfoStore.dispatch).toHaveBeenCalledTimes(1);
-      expect((component as any).setupGainsight).toHaveBeenCalledTimes(1);
       expect((component as any).populateLists).toHaveBeenCalledTimes(1);
       expect((component as any).getSelectedDiscipline).toHaveBeenCalledTimes(getDisciplineListCalledTime);
     });
+
+  using
+    .cases(['true', false, 1], ['false', false, 0], ['', false, 0], ['', true, 1])
+    .it('setupDataSharing', (consentValue, modalValue, gainsightCalls) => {
+      spyOnProperty(UserConfig, 'Consent', 'get').and.returnValue(consentValue);
+
+      spyOn((component as any).dataSharingService, 'setUpDataSharingModal').and.returnValue(of(modalValue));
+
+      var spy = spyOn(component as any, 'setupGainsight');
+
+      (component as any).setupDataSharing();
+
+      expect(spy).toHaveBeenCalledTimes(gainsightCalls);
+    });
+
+  it('SetupGainsight', () => {
+    const testUserDetials: UserDetails = {
+      localization: 'en',
+      email: 'test@mock.com',
+      firstName: 'mockFirstName',
+      id: 'mockId',
+      lastName: 'mockLastName',
+    };
+    spyOn((component as any).identifyService, 'setupAptrinsic');
+
+    store.setState({
+      ...mockedState,
+      userInfo: { ...mockedState.userInfo, user: testUserDetials },
+    });
+    spyOn((component as any).userInfoStore, 'dispatch');
+    (component as any).setupGainsight();
+
+    expect((component as any).identifyService.setupAptrinsic).toHaveBeenCalledWith(
+      testUserDetials,
+      IdentifyService.defaultSMAccount
+    );
+    expect((component as any).userInfoStore.dispatch).toHaveBeenCalledTimes(1);
+  });
 
   using
     .cases([disciplineListMock, false], [[], true], [null, true])
@@ -671,6 +709,7 @@ describe('SystemManagerShellComponent - IT', () => {
         TeklamepSharedErrorModule,
         TranslocoTestingModule,
         TeklamepSharedLoadingScreenModule,
+        TeklamepSharedDataSharingModule,
       ],
       declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent],
       providers: [

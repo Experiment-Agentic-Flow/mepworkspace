@@ -1,10 +1,10 @@
 import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
-import { map, take, takeWhile, tap } from 'rxjs/operators';
+import { distinctUntilChanged, map, take, takeWhile, tap } from 'rxjs/operators';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing,  } from '@hcworkspace/shared/drawings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
@@ -50,6 +50,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
   isBusy$: Observable<boolean>;
   isDialogVisible = false;
   drawingExportDisabled$: Observable<boolean>;
+  currentOrDefaultSortOrder: { sortBy: string, sortOrder: 'asc' | 'desc' } = undefined;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -71,6 +72,37 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
       .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
 
     this.isBusy$ = this.drawingsFacade.busy$;
+    
+    this.drawingsFacade.activeSort$.pipe(takeWhile(() => this.alive), distinctUntilChanged()).subscribe(
+      (activeSort) => {
+        if (!activeSort || this.currentOrDefaultSortOrder === activeSort) {
+          return;
+        }
+        this.currentOrDefaultSortOrder = activeSort;
+
+        const { columns } = this.gridOptions;
+        columns.forEach(c => {
+          delete c.sortOrder;
+        });
+       const newCol = columns.find(c => c.dataField === activeSort.sortBy);
+        newCol.sortOrder = activeSort.sortOrder as any;
+        setTimeout(() => {
+          if (this.currentOrDefaultSortOrder.sortBy !== 'name') {
+            this.mepGrid.dxGrid?.instance?.columnOption(this.currentOrDefaultSortOrder.sortBy, 'sortIndex', 0);
+            this.mepGrid.dxGrid?.instance?.columnOption(this.currentOrDefaultSortOrder.sortBy, 'sortOrder', this.currentOrDefaultSortOrder.sortOrder);
+
+            this.mepGrid.dxGrid?.instance?.columnOption('name', 'sortIndex', 1);
+            this.mepGrid.dxGrid?.instance?.columnOption('name', 'sortOrder', this.currentOrDefaultSortOrder.sortOrder);
+          }
+       }, 0);
+       
+        this.gridOptions = {
+          ...this.gridOptions,
+          columns: [...columns, newCol]
+        };
+        this.configureGridOptions();
+      }
+    )
   }
 
   dialogFns: DialogFnsType = { alert, custom };
@@ -137,7 +169,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.gridOptions = this.newDrawingsListGridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.sorting.mode = 'single';
+    this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.keyExpr = 'id';
     this.gridOptions.selection.mode = 'multiple';
     this.gridOptions.selection.selectAll = this.selectAll;
@@ -200,6 +232,24 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.gridOptions.onRowUpdated = this.onRowUpdated;
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.onCellClick = (event) => this.onCellClick(event);
+
+    this.gridOptions.onContentReady = ({ component }) => this.setSortingOrderInState(component);
+  }
+  setSortingOrderInState(component) {
+    const state = component.state();
+    const col = state.columns.find(c => c.sortOrder);
+    const { sortBy, sortOrder } = this.currentOrDefaultSortOrder; 
+    if(sortBy !== col.name || sortOrder !== col.sortOrder){
+      this.currentOrDefaultSortOrder = {
+        sortBy: col.name,
+        sortOrder: col.sortOrder
+      };
+      if (col.sortIndex === 0) {
+        this.drawingsFacade.sortDrawings(col.name, col.sortOrder);
+      }
+      
+    }
+    
   }
 
   onToolbarPreparing(e) {
