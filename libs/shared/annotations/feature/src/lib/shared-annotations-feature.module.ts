@@ -3,7 +3,14 @@ import { SharedStylesFeatureModule } from '@hcworkspace/shared/styles/feature';
 import { SharedViewsFeatureModule } from '@hcworkspace/shared/views/feature';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { DxPopupModule, DxScrollViewModule, DxTooltipModule, DxNumberBoxModule, DxDataGridModule, DxSelectBoxModule  } from 'devextreme-angular';
+import {
+  DxPopupModule,
+  DxScrollViewModule,
+  DxTooltipModule,
+  DxNumberBoxModule,
+  DxDataGridModule,
+  DxSelectBoxModule,
+} from 'devextreme-angular';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { CommonModule } from '@angular/common';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -23,7 +30,7 @@ import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-i
 import { SharedLayersFeatureModule } from '@hcworkspace/shared/layers/feature';
 import { AnnotationFiltersPanelComponent } from './components/annotation-filters-panel/annotation-filters-panel.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
-import { SharedAutocountFeatureModule } from '@hcworkspace/shared/autocount/feature';
+import { SharedAutocountFeatureModule } from '@hcworkspace/shared/estimating/autocount/feature';
 import { AdderElevationPaneComponent } from './components/adder-elevation-pane/adder-elevation-pane.component';
 import { LinkTakeoffComponent } from './components/link-takeoff/link-takeoff.component';
 import { AnnotationDetailsComponent } from './components/annotation-details/annotation-details.component';
@@ -67,7 +74,7 @@ import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-view
     DxNumberBoxModule,
     DxDataGridModule,
     DxSelectBoxModule,
-    SharedUserInterfaceMepInfographicModule
+    SharedUserInterfaceMepInfographicModule,
   ],
   declarations: [
     DrawingsCanvasBaseComponent,
@@ -92,14 +99,14 @@ import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-view
     DebugToolsPanelComponent,
     LinkTakeoffToastComponent,
     ScaleChangeNotificationPopUpComponent,
-    DrawingViewerComponent
+    DrawingViewerComponent,
   ],
   exports: [
     DrawingsCanvasBaseComponent,
     CompareDrawingsBaseComponent,
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
-    DrawingViewerComponent
+    DrawingViewerComponent,
   ],
   providers: [
     {
