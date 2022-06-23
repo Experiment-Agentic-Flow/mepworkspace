@@ -24,8 +24,8 @@
       <th class="card-subtitle-2">Data Filters<hr></th>
     </tr>
     <tr>
-      <td>{{alert.notificationEndDate}}</td>
-      <td>{{alert.dataStartDate}} - {{alert.dataEndDate}}</td>
+      <td>{{formatDate(alert.notificationEndDate)}}</td>
+      <td>{{formatDate(alert.dataStartDate)}} - {{formatDate(alert.dataEndDate)}}</td>
       <td>{{dataFilter}}</td>
     </tr>
   </table>

@@ -1,8 +1,13 @@
 @import "../../../../modus-imports";
 
 .modus-content{
+  .h1{
+    overflow:hidden;
+    text-overflow: ellipsis;
+  }
   background: white;
-  min-height: calc(100vh - 193px);
+  min-height: calc(100vh - 192px);
+  max-width: calc(100vw - 460px);
   .material-icons{
     cursor: pointer;
     float: right;
