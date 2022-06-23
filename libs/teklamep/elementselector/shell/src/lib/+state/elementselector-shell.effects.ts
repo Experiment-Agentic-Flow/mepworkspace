@@ -99,8 +99,8 @@ export class ElementSelectorEffects {
 
             if (action.editComponent) {
               newFittingValue = action.editComponent.product.class.toLowerCase();
-            } else if (action.commonProperties && action.commonProperties.category) {
-              newFittingValue = action.commonProperties.category.toLowerCase();
+            } else if (action.commonProperties && action.commonProperties.productType) {
+              newFittingValue = action.commonProperties.productType.toLowerCase();
             }
             return actions.loadFittingsSuccess({
               fittingsMap: categoriesQueryResult.categoriesMap,
@@ -114,7 +114,7 @@ export class ElementSelectorEffects {
   );
 
   // /**
-  //  * Load fittings categories
+  //  * Load fittings categories when shape is changed
   //  */
   loadCategoriesBasedOnShape$ = createEffect(() =>
     this.actions$.pipe(
