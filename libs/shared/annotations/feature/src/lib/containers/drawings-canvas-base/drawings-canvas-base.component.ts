@@ -127,8 +127,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   readonly autoCountSearchResultPopupId = 'autoCountSearchResultPopup';
   readonly autoCountSearchPatternPopupId = 'autoCountSearchPatternPopup';
   readonly autoCountRepeatSearchPopupId = 'autoCountRepeatSearchPopup';
-  isMergeToastShown = false;
-  isSplitToastShown = false;
   isIsoQuantityHandled = true;
   isIsometric = false;
   quantityEventData;
@@ -432,8 +430,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.annotationGroups = this.selectedSubJob
           ? annotationGroups.filter((annotationGroup) => annotationGroup.subJobId === this.selectedSubJob.id)
           : annotationGroups;
-        this.isMergeToastShown = false;
-        this.isSplitToastShown = false;
+        this.snackbarService.toggleAnnotationMerge(false);
+        this.snackbarService.toggleAnnotationSplit(false);
 
         //remove annotation groups from a different drawing this is needed to handle linked views created across drawings
         this.annotationGroups = this.annotationGroups.filter((group) => group.drawingId === this.activeDrawing.id);
@@ -1437,7 +1435,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onMergeModeActivated(): void {
-    this.isMergeToastShown = true;
+    this.snackbarService.toggleAnnotationMerge(true);
   }
 
   onMergeModeCancelled(): void {
@@ -1445,12 +1443,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   cancelMerge() {
-    this.isMergeToastShown = false;
+    this.snackbarService.toggleAnnotationMerge(false);
     this.canvasManager.cancelMerge();
   }
 
   onSplitModeActivated(): void {
-    this.isSplitToastShown = true;
+    this.snackbarService.toggleAnnotationSplit(true);
   }
 
   onSplitModeCancelled(): void {
@@ -1458,7 +1456,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   cancelSplit() {
-    this.isSplitToastShown = false;
+    this.snackbarService.toggleAnnotationSplit(false);
     this.canvasManager.cancelSplit();
   }
 
