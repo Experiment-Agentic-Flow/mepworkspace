@@ -159,14 +159,15 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit {
     this.bsModalRef.content.alertName = this.alert.name;
 
     this.subscriptions.push(
-          this.bsModalRef.content.closeEvent.subscribe(() => {
+    this.bsModalRef.content.closeEvent.subscribe(() => {
       this.modalService.hide(this.bsModalRef);
     })
     );
     this.subscriptions.push(
     this.bsModalRef.content.confirmEvent.subscribe(() => {
       this.deleteEvent.emit();
-          //call endpoint and all in the delete component or in alerts component?
+      this.modalService.hide(this.bsModalRef);
+      this.reportService.resetHtmlElement(this.report.nativeElement);
     })
     );
   }
