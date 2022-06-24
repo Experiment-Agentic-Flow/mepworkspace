@@ -42,7 +42,8 @@ export class AlertSetupComponent implements OnInit {
       notificationEndDate: new FormControl(this.alert.notificationEndDate, [Validators.required, Validators.min(1)])
     });
     this.adList = [{adId: '123', adUrl:'',
-    description: 'item1'} ];
+    description: 'item1'}, {adId: '456', adUrl:'',
+    description: 'item2'} ];
     this.userEmail = this.stateService.currentUser.email;
     this.onChanges();
   }
@@ -52,6 +53,7 @@ export class AlertSetupComponent implements OnInit {
     this.alertForm.get('triggerSelection').valueChanges.subscribe(() => {
       if(this.alertForm.get('triggerSelection').value !== 'Count'){
         this.alertForm.controls['triggerCount'].disable();
+        this.alertForm.get('triggerCount').patchValue(null);
       }
       else{
         this.alertForm.controls['triggerCount'].enable();
