@@ -43,6 +43,7 @@ export class UserConfig {
   private static resultBoundObjectName: string;
   private static isDisciplineGiven: boolean = false;
   private static isEditMode: boolean = false;
+  private static consent = UserConfig.stringEmpty;
 
   public static showBendablePipes = 'ShowBendablePipes';
 
@@ -80,6 +81,14 @@ export class UserConfig {
 
   static get IsEditMode(): boolean {
     return UserConfig.isEditMode;
+  }
+
+  static get Consent(): string {
+    return UserConfig.consent;
+  }
+
+  static set Consent(consent: string) {
+    UserConfig.consent = consent;
   }
 
   static get AccessToken(): string {
@@ -173,6 +182,8 @@ export class UserConfig {
 
     this.isEditMode = false;
 
+    this.consent = 'false';
+
     if (params.searchParams.get(showbendablepipes)) {
       this.featureFlags[UserConfig.showBendablePipes] = params.searchParams.get(showbendablepipes) === 'true';
     }
@@ -191,6 +202,7 @@ export class UserConfig {
     const wpfIsEditMode = 'isEditMode';
     const preselectedProductType = 'preselectedProductType';
     const preselectedComponentGroup = 'preselectedComponentGroup';
+    const wpfDataCollectionConsent = 'consent';
 
     this.openMode =
       window[this.inputObjectName][wpfOpenModeUrlParam] && window[this.inputObjectName][wpfOpenModeUrlParam].toString()
@@ -228,14 +240,16 @@ export class UserConfig {
     this.featureFlags = window[this.inputObjectName][wpfFeatureFlags]
       ? JSON.parse(window[this.inputObjectName][wpfFeatureFlags])
       : {};
-      
+
     this.commonProperties = window[this.inputObjectName][wpfCommonProperties]
       ? JSON.parse(window[this.inputObjectName][wpfCommonProperties])
       : {};
 
-    this.isEditMode = window[this.inputObjectName][wpfIsEditMode]
-      ? window[this.inputObjectName][wpfIsEditMode]
-      : false;
+    this.isEditMode = window[this.inputObjectName][wpfIsEditMode] ? window[this.inputObjectName][wpfIsEditMode] : false;
+
+    this.consent = window[this.inputObjectName][wpfDataCollectionConsent]
+      ? window[this.inputObjectName][wpfDataCollectionConsent]
+      : this.stringEmpty;
   }
 
   /**

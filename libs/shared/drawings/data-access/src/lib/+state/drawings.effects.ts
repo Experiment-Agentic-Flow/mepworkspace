@@ -563,7 +563,8 @@ export class DrawingsEffects implements OnInitEffects {
         return this.exportService.exportDrawings(action.drawingIds, action.estimateName)
           .pipe(
             map(() => new DownloadDrawingsSuccess()),
-            catchError( (_) => {
+            catchError((err) => {
+              console.error(err);
               this.toastService.error(this.translocoService.translate('drawings.drawingExportError'));
               return of(new DownloadDrawingsError())
             })

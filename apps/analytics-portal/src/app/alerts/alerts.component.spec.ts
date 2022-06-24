@@ -1,0 +1,69 @@
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { AlertsService } from 'apps/analytics-portal/src/app/services/alerts.service';
+import { StateService } from 'apps/analytics-portal/src/app/services/state.service';
+import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
+import { MockAlertsService } from 'apps/analytics-portal/src/testing/mocks/mock-alerts.service';
+
+import { AlertsComponent } from './alerts.component';
+import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
+import { BehaviorSubject, of, Subscription } from 'rxjs';
+import { AlertWrapperModel } from 'apps/analytics-portal/src/app/models/alert-wrapper-model';
+
+describe('AlertsComponent', () => {
+  let component: AlertsComponent;
+  let fixture: ComponentFixture<AlertsComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [ AlertsComponent ],
+      providers: [
+        { provide: StateService, useClass: MockStateService },
+        { provide: AlertsService, useClass: MockAlertsService }
+      ]
+    })
+    .compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(AlertsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should call getAlerts and init alerts on init', fakeAsync(() => {
+    const response = new AlertWrapperModel();
+    response.data = [new AlertViewModel()];
+    const getAlertsSpy = spyOn(component.alertsService, 'getAlerts').and.returnValue(new BehaviorSubject(response));
+    const setAlertsSpy = spyOn(component.stateService, 'setAlerts');
+    component.ngOnInit();
+    tick(10);
+    expect(getAlertsSpy).toHaveBeenCalled();
+    expect(setAlertsSpy).toHaveBeenCalledWith(response.data);
+  }));
+
+  it('should unsubscribe from all subscriptions when calling ngOnDestroy', () => {
+    component.subscriptions.push(of('test').subscribe(() => {
+      component.ngOnDestroy();
+      component.subscriptions.forEach((s: Subscription) => {
+        expect(s.closed).toEqual(true);
+      });
+    }));
+  });
+
+  it('should set isCreating to true and start a new alert model when initiateCreationProcess is called', () => {
+    component.initiateCreationProcess();
+    expect(component.isCreating).toBe(true);
+    expect(component.selectedItem).toEqual(new AlertViewModel());
+  });
+
+  it('should set isCreating to false and start a new alert model when initiateCreationProcess is called with a non null value', () => {
+    const toastSpy = spyOn(component.toastService, 'success');
+    component.disableEditorComponent(new AlertViewModel());
+    expect(component.isCreating).toBe(false);
+    expect(toastSpy).toHaveBeenCalledWith('Alert successfully created!');
+  });
+});

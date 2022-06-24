@@ -8,7 +8,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AngularSplitModule } from 'angular-split';
-import { DxTreeListModule } from 'devextreme-angular';
+import { DxFormModule, DxPopupModule, DxTreeListModule } from 'devextreme-angular';
 import { AssembliesGridComponent } from './components/assemblies/assemblies-grid.component';
 import { FolderTreeComponent } from './components/folder-tree/folder-tree.component';
 import { AssembliesComponent } from './containers/assemblies/assemblies.component';
@@ -23,11 +23,19 @@ import { FlexLayoutModule } from '@angular/flex-layout';
 import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
 import { AssemblyPriceLaborComponent } from './components/assembly-price-labor/assembly-price-labor.component';
 import { AssemblyPriceLaborGridComponent } from './components/assembly-price-labor-grid/assembly-price-labor-grid.component';
+import { ManageFolderComponent } from './components/manage-folder/manage-folder.component';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+
 import { QuantityCellTemplateComponent } from './components/assembly-details-grid/configuration/grid-templates/quantity-cell-template.component';
 @NgModule({
   imports: [
     CommonModule,
     DxTreeListModule,
+    DxPopupModule,
+    FormsModule,
+    DxFormModule,
+    ReactiveFormsModule,
     AngularSplitModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
@@ -36,6 +44,7 @@ import { QuantityCellTemplateComponent } from './components/assembly-details-gri
     SharedLegacyUiModule,
     SharedAssembliesModelModule,
     SharedContentSearchFeatureModule,
+    SharedUserInterfaceMepToolbarModule,
     DxToolbarModule,
     AngularSvgIconModule,
     HcuiContentProvidersFeatureModule,
@@ -51,6 +60,7 @@ import { QuantityCellTemplateComponent } from './components/assembly-details-gri
     AssemblyDetailsGridComponent,
     AssemblyPriceLaborComponent,
     AssemblyPriceLaborGridComponent,
+    ManageFolderComponent,
     QuantityCellTemplateComponent
   ],
   providers: [

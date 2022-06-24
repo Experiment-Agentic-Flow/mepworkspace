@@ -1,7 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ProjectsConfig } from '@hcworkspace/shared/projects/data-access';
-import { CreateOrdersRequest } from '@hcworkspace/sxui/orders/model';
+import { CreateOrdersRequest, OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 import { OrderService } from './order.service';
 
@@ -28,7 +27,7 @@ describe('OrderService', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(OrderService);
 
-      const results: any[] = [];
+      const results = [];
       subject
         .createOrders(<CreateOrdersRequest>{
           bomId: 'bom-id-1',
@@ -53,6 +52,84 @@ describe('OrderService', () => {
         projectName: 'project-name-1',
         items: [{ bomLineId: '1' }],
       });
+    });
+  });
+
+  describe('getOrderById', () => {
+    it('should get order by id', () => {
+      const orderView: OrderViewModel = {
+        accountNo: 'account-no-1',
+        billingAddress: 'billing-address-1',
+        bomName: 'bom-name-1',
+        contactEmails: ['contact-email-1'],
+        id: 'id-1',
+        internalNotes: 'internal-notes-1',
+        isEmailToSupplier: false,
+        projectName: 'project-name-1',
+        purchaseOrderNo: 'purchase-order-no-1',
+        requiredByDate: new Date(),
+        shippingAddress: 'shipping-address-1',
+        status: OrderStatusEnum.Draft,
+        supplierName: 'supplier-name-1',
+        totalOrderCost: 1000,
+        totalOrderQuantity: 10,
+      };
+      const config = TestBed.inject(OrdersDataAccessConfig);
+      config.procurementOrderURI = 'http://procurementorderuri';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(OrderService);
+
+      const results = [];
+      subject
+        .getOrderById('1')
+        .subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne('http://procurementorderuri/order/1');
+      request.flush(orderView);
+
+      expect(results[0]).toEqual(orderView);
+      expect(request.request.method).toEqual('GET');
+      expect(request.request.url).toEqual('http://procurementorderuri/order/1');
+    });
+  });
+
+  describe('getOrderLinesByOrderId', () => {
+    it('should get order lines by order id', () => {
+      const orderLineViews: OrderLineViewModel[] = [
+        {
+          bomLineId: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          currency: 'USD',
+          description: 'description-1',
+          id: 'id-1',
+          manufacturer: 'manufacturer-1',
+          orderId: 'order-id-1',
+          quantity: 10,
+          size: 'size-1',
+          totalPrice: 100,
+          unitPrice: 10,
+          uom: 1,
+        },
+      ];
+      const config = TestBed.inject(OrdersDataAccessConfig);
+      config.procurementOrderURI = 'http://procurementorderuri';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(OrderService);
+
+      const results = [];
+      subject
+        .getOrderLinesByOrderId('1')
+        .subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne('http://procurementorderuri/orderline/getorderlinesbyheaderid/1');
+      request.flush(orderLineViews);
+
+      expect(results[0]).toEqual(orderLineViews);
+      expect(request.request.method).toEqual('GET');
+      expect(request.request.url).toEqual('http://procurementorderuri/orderline/getorderlinesbyheaderid/1');
     });
   });
 });
