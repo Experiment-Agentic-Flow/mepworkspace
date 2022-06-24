@@ -73,7 +73,7 @@ export class AlertSetupComponent implements OnInit {
 
   submit(flag: boolean){
     console.log(this.alertForm.value);
-    if(flag){
+    if(flag === true){
       this.returnEvent.emit(this.processNewAlert());
     }
     else{
