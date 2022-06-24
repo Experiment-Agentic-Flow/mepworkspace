@@ -23,7 +23,12 @@
       "assemblyQuantityMessage": "This value must be a number greater than 0"
     },
     "assembliesContentSearch": {
-      "library": "Library"
+      "library": "Library",
+      "addButtonText":"Add",
+      "addButtonTooltip": "Add Item to Assembly",
+      "addButtonDisabledTooltip": "Select item to add to assembly",
+      "successAddItem": "Successfully added item to the assembly",
+      "failureAddItem": "Failed to add item to the assembly"
     },
     "assemblyDetails": {
       "nameLabel": "Assembly Name",
