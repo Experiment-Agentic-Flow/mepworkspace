@@ -34,7 +34,7 @@ import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcwork
 import {
   SharedTermsOfServiceDataAccessModule,
   StateService as TermsStateServiceInterface,
-} from '@hcworkspace/shared/terms-of-service/data-access';
+} from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -83,8 +83,8 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {
-        strictStateImmutability: false,
-        strictActionImmutability: false,
+        strictStateImmutability: true,
+        strictActionImmutability: true,
         strictStateSerializability: false,
         strictActionSerializability: false,
       },

@@ -17,6 +17,7 @@
 */
 
 import { Injectable } from '@angular/core';
+import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
 import * as moment from 'moment';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { BehaviorSubject, Observable } from 'rxjs';
@@ -41,6 +42,7 @@ export class MockStateService {
   public readonly unreadConversationCount$: Observable<number>;
   public readonly unreadNotificationCount$: Observable<number>;
   public readonly tokenTimeout$: Observable<moment.Moment>;
+  public readonly alerts$: Observable<AlertViewModel[]>;
   public refreshTimer: any;
   public bsModalRef: BsModalRef = null;
   public refreshModalIsOpen = false;
@@ -60,6 +62,7 @@ export class MockStateService {
   private readonly subjectUnreadConversationCount = new BehaviorSubject<number>(0);
   private readonly subjectUnreadNotificationCount = new BehaviorSubject<number>(0);
   private readonly subjectTokenTimeout = new BehaviorSubject<moment.Moment>(moment().add(1, 'hours'));
+  private readonly subjectAlerts = new BehaviorSubject<AlertViewModel[]>([]);
 
   constructor() {
     this.accessToken$ = this.subjectAccessToken.asObservable();
@@ -74,6 +77,7 @@ export class MockStateService {
     this.unreadConversationCount$ = this.subjectUnreadConversationCount.asObservable();
     this.unreadNotificationCount$ = this.subjectUnreadNotificationCount.asObservable();
     this.tokenTimeout$ = this.subjectTokenTimeout.asObservable();
+    this.alerts$ = this.subjectAlerts.asObservable();
 
     this.subjectAccessToken.next('mockAccessToken');
     this.subjectCurrentUser.next(MockFactory.getMockUserManufacturer());
@@ -112,6 +116,10 @@ export class MockStateService {
 
   public get isAuthenticated(): boolean {
     return this.subjectIsAuthenticated.getValue();
+  }
+
+  public get alerts(): AlertViewModel[] {
+    return this.subjectAlerts.getValue();
   }
 
   public get notifications(): NotificationViewModel[] {
@@ -170,6 +178,10 @@ export class MockStateService {
 
   public setCurrentUser(user: UserViewModel) {
     this.subjectCurrentUser.next(user);
+  }
+
+  public setAlerts(alerts: AlertViewModel[]) {
+    this.subjectAlerts.next(alerts);
   }
 
   public setHasValidToken(hasValidToken: boolean) {

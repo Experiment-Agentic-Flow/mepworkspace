@@ -8,43 +8,43 @@ import { map } from 'rxjs/operators';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class DiscoveryService {
-
   constructor(
     private client: HttpClient,
     private handlerService: ErrorHandlerService,
-    @Inject('discoveryApiUrl') private discoveryApiUrl: string) 
-  {
+    @Inject('discoveryApiUrl') private discoveryApiUrl: string
+  ) {
     this.discoveryApiUrl = discoveryApiUrl;
   }
 
-  getComponents(ids: string[]) : Observable<Entity[]> {
-    if (ids.length < 1){
+  getComponents(ids: string[]): Observable<Entity[]> {
+    if (ids.length < 1) {
       return null;
     }
 
-    const entities:Entity[] = [];
+    const entities: Entity[] = [];
     const httpOptions = {
       headers: new HttpHeaders({
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${UserConfig.GetAccessToken}`
-      })
+      }),
     };
 
     const requests = [];
 
-    ids.forEach(id => {
+    ids.forEach((id) => {
       requests.push(this.client.get(`${this.discoveryApiUrl}/${id}`, httpOptions));
-    }); 
+    });
 
-    return forkJoin(requests).pipe(map(result => {
-      result.forEach(component => {
-        entities.push(this.mapEntity(component));
+    return forkJoin(requests).pipe(
+      map((result) => {
+        result.forEach((component) => {
+          entities.push(this.mapEntity(component));
+        });
+        return entities;
       })
-      return entities;
-    }));
+    );
   }
 
   mapEntity(topazEntitiy: any): Entity {
@@ -56,8 +56,8 @@ export class DiscoveryService {
 
     const entity = new Entity();
 
-    topazEntitiy.contributors.forEach(contributor => {
-      if(contributor.provider === "stabi"){
+    topazEntitiy.contributors.forEach((contributor) => {
+      if (contributor.provider === 'stabi') {
         entity.id = topazEntitiy.componentId;
         entity.catalogArticleProperties = contributor.data.templateAttributes;
       }
