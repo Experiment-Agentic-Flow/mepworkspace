@@ -16,10 +16,10 @@ export class OrderItemsGridColumnDefinitions {
     showInColumnChooser: false,
   });
 
-  itemDescription = createColumnOptions({
+  description = createColumnOptions({
     caption: this.translocoService.translate(`${this.translationBaseSelector}.itemDescription`),
-    dataField: 'itemDescription',
-    name: 'itemDescription',
+    dataField: 'description',
+    name: 'description',
   });
 
   size = createColumnOptions({
@@ -28,10 +28,10 @@ export class OrderItemsGridColumnDefinitions {
     name: 'size',
   });
 
-  price = createColumnOptions({
+  totalPrice = createColumnOptions({
     caption: this.translocoService.translate(`${this.translationBaseSelector}.price`),
-    dataField: 'price',
-    name: 'price',
+    dataField: 'totalPrice',
+    name: 'totalPrice',
   });
 
   quantity = createColumnOptions({

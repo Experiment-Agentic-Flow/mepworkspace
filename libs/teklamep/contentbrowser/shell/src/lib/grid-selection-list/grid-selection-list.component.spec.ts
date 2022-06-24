@@ -13,6 +13,7 @@ import { using } from 'jasmine-test-cases';
 import { ErrorState } from '@hcworkspace/teklamep/shared/state';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
+import { ImagesMapping } from './images-mapping';
 
 describe('GridSelectionListComponent', () => {
   let component: GridSelectionListComponent;
@@ -113,6 +114,12 @@ describe('GridSelectionListComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('initialize images', () => {
+    component.ngOnInit();
+
+    expect(component.categoryImages).toEqual(ImagesMapping.CategoryImagesPath);
   });
 
   it('initialize filters', () => {

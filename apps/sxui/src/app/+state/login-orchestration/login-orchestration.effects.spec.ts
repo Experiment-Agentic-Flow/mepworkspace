@@ -9,8 +9,8 @@ import { GetSession, MepAuthenticateFacade, SessionAcquired } from '@hcworkspace
 import { CustomerFacade, CustomerActions, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Customer, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 
-import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
+import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';

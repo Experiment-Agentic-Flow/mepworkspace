@@ -1,7 +1,14 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { Subject } from 'rxjs';
+import { finalize } from 'rxjs/operators';
+
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable, of } from 'rxjs';
+import { SharedMepEmailService } from '@hcworkspace/shared-platform-mep-email-data-access';
+import { MepEmailModel } from '@hcworkspace/shared-platform-mep-email-model';
+import { StateService } from '../../application-services/state.service';
 import { RequestDistributor } from '../../models/request-distributor';
 
 @Component({
@@ -9,9 +16,12 @@ import { RequestDistributor } from '../../models/request-distributor';
   templateUrl: './request-distributor.component.html',
   styleUrls: ['./request-distributor.component.scss'],
 })
-export class RequestDistributorComponent implements OnInit {
+export class RequestDistributorComponent implements OnInit, OnDestroy {
+  private unsubscribe$ = new Subject();
   requestDistributor: RequestDistributor = new RequestDistributor();
   formGroup: FormGroup;
+  companyName = '';
+  showBusy = false;
 
   // Company details
   get companyNameControl() {
@@ -79,11 +89,20 @@ export class RequestDistributorComponent implements OnInit {
   }
 
   selectedCountry(e) {
-    this.formGroup.patchValue({countrySelect: e})
+    this.formGroup.patchValue({ countrySelect: e });
   }
 
-  constructor(private formBuilder: FormBuilder, private translation: TranslocoService) {
+  constructor(
+    private formBuilder: FormBuilder,
+    private translocoService: TranslocoService,
+    private toastService: ToastService,
+    private router: Router,
+    private stateService: StateService,
+    private mepEmailService: SharedMepEmailService
+  ) {
     this.formGroup = this.formBuilder.group({});
+
+    stateService.companyName$.subscribe((companyName) => (this.companyName = companyName));
   }
 
   ngOnInit() {
@@ -113,5 +132,101 @@ export class RequestDistributorComponent implements OnInit {
 
     this.formGroup.addControl('suppAccNo', new FormControl());
     this.formGroup.addControl('supplierMsg', new FormControl());
+  }
+
+  onSubmitForm() {
+    this.showBusy = true;
+    this.LoadRequestDistributorFromControls();
+    this.mepEmailService
+      .sendEmail(this.buildEmailModel())
+      .pipe(finalize(() => (this.showBusy = false)))
+      .subscribe(
+        (_) => {
+          this.toastService.success(
+            this.translocoService.translateObject('distributorManagement.addDistributors.recommendEmailSuccess')
+          );
+          this.router.navigate(['/mydistributors/add']);
+        },
+        (_) => {
+          this.toastService.error(
+            this.translocoService.translateObject('distributorManagement.addDistributors.recommendEmailFailure')
+          );
+        }
+      );
+  }
+
+  private LoadRequestDistributorFromControls() {
+    this.requestDistributor = {
+      companyName: this.companyNameControl.value ?? '',
+      branch: this.branchControl.value ?? '',
+      address: this.addressControl.value ?? '',
+      city: this.cityControl.value ?? '',
+      state: this.stateControl.value ?? '',
+      postalCode: this.postalCodeControl.value ?? '',
+      countryCode: this.countryControl.value ?? '',
+
+      supplierContactFirstName: this.suppFirstNameControl.value ?? '',
+      supplierContactLastName: this.suppLastNameControl.value ?? '',
+      supplierContactPhone: this.suppPhoneControl.value ?? '',
+      supplierContactExt: this.suppPhoneExtControl.value ?? '',
+      supplierContactEmail: this.suppEmailControl.value ?? '',
+
+      myFirstName: this.myFirstNameControl.value ?? '',
+      myLastName: this.myLastNameControl.value ?? '',
+      myPhone: this.myPhoneControl.value ?? '',
+      myExt: this.myPhoneExtControl.value ?? '',
+      myEmail: this.myEmailControl.value ?? '',
+    };
+  }
+
+  private buildEmailModel(): MepEmailModel {
+    const myExt = this.requestDistributor.myExt ? ' ext ' + this.requestDistributor.myExt : '';
+    const suppExt = this.requestDistributor.supplierContactExt
+      ? ' ext ' + this.requestDistributor.supplierContactExt
+      : '';
+    const country = this.lookupCountryName(this.requestDistributor.countryCode);
+    const body =
+      '<b>Contractor Information:</b><br><br>' +
+      `${this.requestDistributor.myFirstName} ${this.requestDistributor.myLastName}<br><br>` +
+      `${this.companyName}<br><br>` +
+      `${this.requestDistributor.myEmail}<br><br>` +
+      `${this.requestDistributor.myPhone}${myExt}<br><br>` +
+      `Supplier Account Number: ${this.suppAccNoControl.value ?? ''}<br><br>` +
+      `Message to Supplier:<br>${this.supplierMsgControl.value ?? ''}<br><br><br>` +
+      '<b>Supplier Information:</b><br><br>' +
+      `${this.requestDistributor.companyName}<br><br>` +
+      `${this.requestDistributor.branch}<br><br>` +
+      `${this.requestDistributor.supplierContactFirstName} ${this.requestDistributor.supplierContactLastName}<br><br>` +
+      `${this.requestDistributor.supplierContactPhone}${suppExt}<br><br>` +
+      `${this.requestDistributor.supplierContactEmail}<br><br>` +
+      `${this.requestDistributor.address}<br><br>` +
+      `${this.requestDistributor.city}, ${this.requestDistributor.state} ${this.requestDistributor.postalCode}<br><br>` +
+      `${country}`;
+
+    return {
+      subject: 'Supplier Xchange - NEW Request for non-participating Supplier',
+      fromAddress: this.stateService.requestSupplierFromAddress,
+      fromName: this.stateService.requestSupplierFromName,
+
+      toAddress: this.stateService.requestSupplierToAddress,
+      toName: this.stateService.requestSupplierToName,
+      htmlBody: body,
+    };
+  }
+
+  lookupCountryName(countryCode: string) {
+    switch (countryCode) {
+      case 'CA':
+        return 'Canada';
+      case 'US':
+        return 'USA';
+      case 'GB':
+        return 'United Kingdom';
+    }
+    return '';
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }

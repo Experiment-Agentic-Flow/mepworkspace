@@ -294,32 +294,68 @@ export class AnnotationsEffects {
 
       return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
         map(_ => {
-          if (action.payload.length > 0) {
-            switch (action.payload[0].actionType) {
-              case ActionType.split: {
-                this.toastService.success(this.translocoService.translate('sharedAnnotationsDataAccess.split.success'));
-                break;
-              }
-              case ActionType.merge: {
-                this.toastService.success(this.translocoService.translate('sharedAnnotationsDataAccess.merge.success'));
-                break;
-              }
-            }
-          }
           return AnnotationActions.saveAnnotationGroupsSuccess(action.payload);
         }),
         catchError(_ => {
+          return of(AnnotationActions.saveAnnotationGroupsError());
+        })
+      )
+    })
+  ));
+
+  splitSaveAnnotationGroups$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.splitSaveAnnotationGroups),
+    withLatestFrom(this.stateService.userId$, this.stateService.userName$),
+    concatMap(([action, userId, userName]) => {
+      action.payload.forEach((saveObject) => {
+        if (!saveObject.annotationGroup.user) {
+          saveObject.annotationGroup.user = {
+            id: userId,
+            name: userName
+          }
+        }
+      });
+
+      return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
+        map(_ => {
           if (action.payload.length > 0) {
-            switch (action.payload[0].actionType) {
-              case ActionType.split: {
-                this.toastService.error(this.translocoService.translate('sharedAnnotationsDataAccess.split.failure'));
-                break;
-              }
-              case ActionType.merge: {
-                this.toastService.error(this.translocoService.translate('sharedAnnotationsDataAccess.merge.failure'));
-                break;
-              }
-            }
+            this.toastService.success(this.translocoService.translate('sharedAnnotationsDataAccess.split.success'));
+          }
+          return AnnotationActions.splitSaveAnnotationGroupsSuccess(action.payload);
+        }),
+        catchError(_ => {
+          if (action.payload.length > 0) {
+            this.toastService.error(this.translocoService.translate('sharedAnnotationsDataAccess.split.failure'));
+          }
+          return of(AnnotationActions.saveAnnotationGroupsError());
+        })
+      )
+    })
+  ));
+
+  mergeSaveAnnotationGroups$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.mergeSaveAnnotationGroups),
+    withLatestFrom(this.stateService.userId$, this.stateService.userName$),
+    concatMap(([action, userId, userName]) => {
+      action.payload.forEach((saveObject) => {
+        if (!saveObject.annotationGroup.user) {
+          saveObject.annotationGroup.user = {
+            id: userId,
+            name: userName
+          }
+        }
+      });
+
+      return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
+        map(_ => {
+          if (action.payload.length > 0) {
+            this.toastService.success(this.translocoService.translate('sharedAnnotationsDataAccess.merge.success'));
+          }
+          return AnnotationActions.mergeSaveAnnotationGroupsSuccess(action.payload);
+        }),
+        catchError(_ => {
+          if (action.payload.length > 0) {
+            this.toastService.error(this.translocoService.translate('sharedAnnotationsDataAccess.merge.failure'));
           }
           return of(AnnotationActions.saveAnnotationGroupsError());
         })
