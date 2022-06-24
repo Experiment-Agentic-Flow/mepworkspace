@@ -175,10 +175,9 @@ describe('LoginOrchestrationEffects', () => {
     });
 
     expect(subject.fetchFlagsByRegion$).toBeObservable(
-      hot('(abc)', {
+      hot('(ab)', {
         a: LicenseActionTypes.loadFeatureFlagsByGroup({ region: 'UK' }),
-        b: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-        c: AssembliesActions.createFolderStructure()
+        b: AssembliesActions.createFolderStructure()
       })
     );
   });
