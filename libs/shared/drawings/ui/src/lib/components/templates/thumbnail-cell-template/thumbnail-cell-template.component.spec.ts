@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DxTemplateTestDoubleDirective } from '@hcworkspace/devextreme-test-doubles';
+import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { ThumbnailCellTemplateComponent } from './thumbnail-cell-template.component';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { MockComponent } from 'ng-mocks';
