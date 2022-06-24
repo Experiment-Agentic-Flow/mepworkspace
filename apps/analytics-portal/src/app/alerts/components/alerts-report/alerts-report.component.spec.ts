@@ -80,33 +80,26 @@ describe('AlertsReportComponent', () => {
     expect(component.triggerType).toBeNull();
   });
 
-  it('should return 10 Impressions for an alert monitor of AdImpressions and trigger of count', () => {
+  it('should return 10 Impressions from trigger for an alert monitor of AdImpressions and trigger of count', () => {
     component.alert.trigger = AlertTrigger.Count;
     component.alert.monitor = AlertMonitor.AdImpressions;
     component.alert.count = 10;
     expect(component.trigger).toEqual('10 Impressions');
   });
 
-  it('should return Daily for a trigger of Daily', () => {
+  it('should return Daily from trigger for a trigger of Daily', () => {
     component.alert.trigger = AlertTrigger.Daily;
     expect(component.trigger).toEqual('Daily');
   });
 
-  it('should return Daily for a trigger of Weekly', () => {
+  it('should return Weekly from trigger for a trigger of Weekly', () => {
     component.alert.trigger = AlertTrigger.Weekly;
     expect(component.trigger).toEqual('Weekly');
   });
 
-  it('should return Daily for a trigger of Monthly', () => {
+  it('should return Monthly from trigger for a trigger of Monthly', () => {
     component.alert.trigger = AlertTrigger.Monthly;
     expect(component.trigger).toEqual('Monthly');
-  });
-
-  it('should return null for an alert monitor of ProductDownloads and trigger of count', () => {
-    component.alert.trigger = AlertTrigger.Count;
-    component.alert.monitor = AlertMonitor.ProductDownloads;
-    component.alert.count = 10;
-    expect(component.trigger).toBeNull();
   });
 
   it('should return null from trigger for an invalid AlertTrigger', () => {
