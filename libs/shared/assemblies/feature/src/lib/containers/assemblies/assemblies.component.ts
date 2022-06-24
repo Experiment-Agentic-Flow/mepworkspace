@@ -16,7 +16,7 @@ export class AssembliesComponent implements OnInit {
   ngOnInit() {
   }
 
-  selectedFolderChanged(item: any) {
+  selectedFolderChanged(item: AssemblyFolder) {
      this.selectedFolderItem = item;
   }
 
