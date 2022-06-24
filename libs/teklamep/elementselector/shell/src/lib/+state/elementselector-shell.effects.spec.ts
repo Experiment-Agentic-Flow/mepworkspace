@@ -519,7 +519,7 @@ describe('ElementSelectorEffects', () => {
     .cases(
       [null, null, 'Tee'],
       [{ product: { class: 'Elbow', type: '-' } }, null, 'elbow'],
-      [null, { category: 'SADDLEROUNDROUND' }, 'saddleroundround']
+      [null, { productType: 'SADDLEROUNDROUND' }, 'saddleroundround']
     )
     .it('loadFittings$', (editComponent, commonProperties, expectedNewFitting) => {
       actions$ = hot('-a', {
