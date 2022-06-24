@@ -723,7 +723,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.toggleAdderElevationPane).not.toHaveBeenCalled();
       });
 
-      it('should show the AutoCount draw toaster if the active tool is AutoCount for new search', () => {
+      it('should show the AutoCount draw snackbar if the active tool is AutoCount for new search', () => {
         spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(false);
 
         activeCanvasService.activeTool$.next(TOOLS.autoCount);
@@ -731,7 +731,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(drawingCanvasSnackbarService.toggleAutoCountDraw).toHaveBeenCalledWith(true);
       });
 
-      it('should show the AutoCount draw secondary toaster if the active tool is AutoCount for secondary search', () => {
+      it('should show the AutoCount draw secondary snackbar if the active tool is AutoCount for secondary search', () => {
         spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
 
         activeCanvasService.activeTool$.next(TOOLS.autoCount);
@@ -739,7 +739,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).toHaveBeenCalledWith(true);
       });
 
-      it('should hide the AutoCount toasters if the active tool is not AutoCount', () => {
+      it('should hide the AutoCount snackbars if the active tool is not AutoCount', () => {
         activeCanvasService.activeTool$.next('connectedLine');
 
         expect(drawingCanvasSnackbarService.toggleAutoCountDraw).toHaveBeenCalledWith(false);
@@ -3734,13 +3734,13 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
-    describe('onAutoCountToastCancelled', () => {
+    describe('onAutoCountSnackbarCancelled', () => {
       it('should call setActiveCommand with resetActiveTool', () => {
         const setActiveCommandSpy = spyOn(component, 'processCommand');
         const expectedValue = 'testObject';
         const toolSpy = spyOn(toolsService, 'buildSimpleCommand').and.returnValue(expectedValue as any);
 
-        component.onAutoCountToastCancelled();
+        component.onAutoCountSnackbarCancelled();
 
         expect(toolSpy).toHaveBeenCalledWith(COMMAND.resetActiveTool, null);
         expect(setActiveCommandSpy).toHaveBeenCalledWith(expectedValue);
@@ -3750,7 +3750,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.isAutoCountPanelOpen = false;
         spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
 
-        component.onAutoCountToastCancelled();
+        component.onAutoCountSnackbarCancelled();
 
         expect(component.isAutoCountPanelOpen).toEqual(true);
       });
@@ -3764,7 +3764,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.ngOnInit();
         fixture.detectChanges();
 
-        component.onAutoCountToastCancelled();
+        component.onAutoCountSnackbarCancelled();
 
         expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalledWith(searchId);
       });
@@ -3773,7 +3773,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.isAutoCountSearchResultVisibleSubject.next(false);
         spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
 
-        component.onAutoCountToastCancelled();
+        component.onAutoCountSnackbarCancelled();
 
         component.isAutoCountSearchResultVisible$.subscribe((value) => {
           expect(value).toEqual(true);
@@ -3785,7 +3785,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.isAutoCountSearchResultVisibleSubject.next(false);
         spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
 
-        component.onAutoCountToastCancelled();
+        component.onAutoCountSnackbarCancelled();
 
         component.isAutoCountSearchResultVisible$.subscribe((value) => {
           expect(value).toEqual(true);
@@ -4581,7 +4581,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('reviewOnDrawingInProgress$', () => {
-    it('should show Autocount review toaster when review on drawing is in progress', () => {
+    it('should show Autocount review snackbar when review on drawing is in progress', () => {
       component.activeTool = '_test_';
       activeCanvasService.reviewOnDrawingInProgress$ = of(true);
 
