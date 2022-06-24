@@ -1,0 +1,119 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Validators } from '@angular/forms';
+import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
+import { AlertMonitor } from '../../models/alert-monitor';
+import { AlertTrigger } from '../../models/alert-trigger';
+import { StateService } from '../../services/state.service';
+
+import { AlertSetupComponent } from './alert-setup.component';
+
+describe('AlertSetupComponent', () => {
+  let component: AlertSetupComponent;
+  let fixture: ComponentFixture<AlertSetupComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [ AlertSetupComponent ],
+      providers: [
+        { provide: StateService, useClass: MockStateService },
+      ]
+    })
+    .compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(AlertSetupComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should run onTriggerFreqChange() for daily', () => {
+    expect(component).toBeTruthy();
+
+    component.onTriggerFreqChange(AlertTrigger.Daily);
+    const endDateControl = component.alertForm.get('notificationEndDate');
+    const countControl = component.alertForm.get('triggerCount');
+
+    expect(endDateControl.hasValidator(Validators.required)).toBeTruthy();
+    expect(countControl.hasValidator(Validators.required)).toBeFalsy();
+  });
+
+  it('should run onTriggerFreqChange() for weekly', () => {
+    expect(component).toBeTruthy();
+
+    component.onTriggerFreqChange(AlertTrigger.Weekly);
+    const endDateControl = component.alertForm.get('notificationEndDate');
+    const countControl = component.alertForm.get('triggerCount');
+
+    expect(endDateControl.hasValidator(Validators.required)).toBeTruthy();
+    expect(countControl.hasValidator(Validators.required)).toBeFalsy();
+  });
+
+  it('should run onTriggerFreqChange() for default', () => {
+    expect(component).toBeTruthy();
+
+    component.onTriggerFreqChange(undefined);
+    const endDateControl = component.alertForm.get('notificationEndDate');
+    const countControl = component.alertForm.get('triggerCount');
+
+    expect(endDateControl.hasValidator(Validators.required)).toBeTruthy();
+    expect(countControl.hasValidator(Validators.required)).toBeFalsy();
+  });
+
+  it('should run onTriggerFreqChange() for monthly', () => {
+    expect(component).toBeTruthy();
+
+    component.onTriggerFreqChange(AlertTrigger.Monthly);
+    const endDateControl = component.alertForm.get('notificationEndDate');
+    const countControl = component.alertForm.get('triggerCount');
+
+    expect(endDateControl.hasValidator(Validators.required)).toBeTruthy();
+    expect(countControl.hasValidator(Validators.required)).toBeFalsy();
+  });
+
+  it('should disable the alert form and set step to the input if the nextstep is 4 when proceedToNextStep is called', () => {
+    const disableSpy = spyOn(component.alertForm, 'disable');
+    component.proceedToNextStep(4);
+    expect(disableSpy).toHaveBeenCalled();
+    expect(component.step).toBe(4);
+  });
+
+  it('should enable the alert form if the nextstep is not 4 when proceedToNextStep is called', () => {
+    const enableSpy = spyOn(component.alertForm, 'enable');
+    component.proceedToNextStep(1);
+    expect(enableSpy).toHaveBeenCalled();
+    expect(component.step).toBe(1);
+  });
+
+  it('should emit a null returnEvent when cancel is called', () => {
+    const returnSpy = spyOn(component.returnEvent, 'emit');
+    component.cancel();
+    expect(returnSpy).toHaveBeenCalled();
+  });
+
+
+  it('should run onTriggerFreqChange() for count', () => {
+    expect(component).toBeTruthy();
+
+    component.onTriggerFreqChange(AlertTrigger.Count);
+    const endDateControl = component.alertForm.get('notificationEndDate');
+    const countControl = component.alertForm.get('triggerCount');
+
+    expect(endDateControl.hasValidator(Validators.required)).toBeTruthy();
+    expect(countControl.hasValidator(Validators.required)).toBeTruthy();
+  });
+
+  it('should fill out the form on init', () => {
+    component.alert.monitor = AlertMonitor.AdClick;
+    component.alert.trigger = AlertTrigger.Weekly;
+
+    component.ngOnInit();
+
+    expect(component.alertForm.value.monitorSelection).not.toEqual('');
+    expect(component.alertForm.value.triggerSelection).not.toEqual('');
+  });
+});
