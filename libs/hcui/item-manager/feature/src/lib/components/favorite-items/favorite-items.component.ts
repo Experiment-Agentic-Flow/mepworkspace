@@ -45,7 +45,6 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
   activeArea: ActiveArea;
   improveFavoritesFeatureEnabled$: Observable<boolean>;
 
-
   constructor(
     private itemManagerFacade: ItemManagerFacade,
     private stateService: StateService,

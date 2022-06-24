@@ -1,6 +1,6 @@
 @import 'theme.scss';
 
-.takeoff-toolbar-container { 
+.favorite-items-toolbar-container { 
   height: 48px;
   background: $col_gray_half;
   border: 1px solid $col_gray_2;
@@ -11,8 +11,6 @@
       height: 46px;
     }
   }
-
- 
 
   .dx-toolbar-item-content {
     a {
@@ -36,25 +34,12 @@
     font-size: 14px;
   }
 
-  #favoritesTakeoff {
-    margin-left: 5px;
-    cursor: pointer;
-  }
-
-  #estimateTakeoffCustomItem {
-    cursor: pointer;
-  }
-
-  #librarySearch {
-    cursor: pointer;
-  }
-
   .trimble-icon-anchor {
     @include trimble-icon-wrapper;
     background: $col_gray_half;
   }
 
-  .takeoff-dx-toolbar{
+  .favorites-dx-toolbar{
     padding-left: 10px;
   }
 
@@ -104,59 +89,4 @@
       }
     }
   }
-
-  .disabled {
-    pointer-events: none;
-    border-color: #d3d3d3;
-    opacity: 0.5;
-
-    & > i:before {
-      color: $col_gray_8;
-      border-color: none;
-    }
-
-    .svg-icon-toolbar ::ng-deep svg {
-      path {
-        fill: $col_gray_8;
-      }
-    }
-  }
-}
-
-::ng-deep #takeoffBottom:not(.bottom-open) .toolbar-button, ::ng-deep #estimateTakeoff .toolbar-button {
-  padding: 8px 4px;
-  cursor: pointer;
-  height: 46px;
-  margin-bottom: 0px;
-  border-bottom: transparent 2px solid;
-  transition: color ease-in-out 0.3s, border-color ease-in-out 0.3s;
-
-  &.active {
-    background-color: unset;
-    color: $col_blue;
-    border-bottom-color: $col_blue;
-
-    ::ng-deep path {
-        fill: $col_blue !important;
-    }
-  }
-
-  &:not(.active):hover {
-    border-bottom-color: $col_gray_2;
-    color: $col_gray_10;
-
-    .toolbar-icon {
-      &::before {
-        color: inherit !important;
-      }
-      ::ng-deep path {
-        fill: $col_gray_10 !important;
-      }
-    }
-  }
-}
-
-#nextButton {
-  margin-right: 4px;
-  pointer-events: all;
 }

@@ -25,7 +25,7 @@ export class FavoriteItemsToolbarComponent implements OnInit {
   ngOnInit(): void {
   }
 
-  onTakeoffToolbarItemClick(toolbarItem: FavoriteToolbarOptions) {
+  onFavoritesoffToolbarItemClick(toolbarItem: FavoriteToolbarOptions) {
     this._activeToolbarItem = toolbarItem;
     this.activeToolbarItemChange.emit(toolbarItem);
 
