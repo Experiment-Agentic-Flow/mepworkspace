@@ -18,7 +18,7 @@ import { FavoriteItemsGridConfig } from './configuration/favorite-items-grid.con
 import { ActivatedRoute } from '@angular/router';
 import { FavoriteItemViewModel, FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-favorite-items',
@@ -43,6 +43,8 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
   menuItemDisabled$ = new BehaviorSubject(true);
   addItemsDisabled$ = new BehaviorSubject(true);
   activeArea: ActiveArea;
+  improveFavoritesFeatureEnabled$: Observable<boolean>;
+
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -84,6 +86,8 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
     this.stateService.favoriteItemsContentProviders$.pipe(take(1)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });
+
+    this.improveFavoritesFeatureEnabled$ = this.stateService.improveFavoritesFeatureEnabled$;
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
