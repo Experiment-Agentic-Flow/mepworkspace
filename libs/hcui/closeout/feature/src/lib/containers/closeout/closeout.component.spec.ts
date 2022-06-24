@@ -17,7 +17,7 @@ import {
   FinalPricingPayloadModel,
 } from '@hcworkspace/hcui/closeout/data-access';
 import { Router, ActivatedRoute } from '@angular/router';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { Directive, Input, Component } from '@angular/core';
 import { of, Observable } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
