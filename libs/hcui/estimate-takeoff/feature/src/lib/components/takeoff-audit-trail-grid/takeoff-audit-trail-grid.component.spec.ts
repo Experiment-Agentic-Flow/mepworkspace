@@ -371,7 +371,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.allowColumnReordering).toBeTruthy();
       expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
       expect(mepGrid.gridOptions.toolbarOptions.showColumnPicker).toEqual(true);
-      expect(mepGrid.gridOptions.stateStoring.type).toEqual('sessionStorage');
+      expect(mepGrid.gridOptions.stateStoring.type).toEqual('localStorage');
     });
   });
 

@@ -10,7 +10,14 @@ import * as EstimateActions from './estimates.actions';
 import { EstimatesFacade } from './estimates.facade';
 import { EstimatesState, EstimatePartialState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { DRAFT, Estimate, EstimateWithCustomerId, LaborUnits, SubJob } from '@hcworkspace/shared/estimates/model';
+import {
+  DRAFT,
+  Estimate,
+  EstimateWithCustomerId,
+  LaborUnits,
+  MeasurementSystem,
+  SubJob,
+} from '@hcworkspace/shared/estimates/model';
 
 describe('EstimatesFacade', () => {
   let facade: EstimatesFacade;
@@ -499,5 +506,22 @@ describe('EstimatesFacade', () => {
 
     const action = dispatchSpy.calls.first().args[0];
     expect(action).toEqual(EstimateActions.setNextEstimate({ estimate: <EstimateWithCustomerId>{ id: '1' } }));
+  });
+
+  describe('updateMeasurementAndIndustry$', () => {
+    it('should dispatch updateMeasurementAndIndustry action', () => {
+      const dispatchSpy = spyOn(store, 'dispatch');
+
+      facade.updateMeasurementAndIndustry('estimate-id', MeasurementSystem.MetricScale, DiscriminatorIndustry.Electrical);
+  
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(
+        EstimateActions.updateMeasurementAndIndustry({
+          estimateId: 'estimate-id',
+          systemOfMeasurement: MeasurementSystem.MetricScale,
+          industry: DiscriminatorIndustry.Electrical,
+        })
+      );  
+    });
   });
 });
