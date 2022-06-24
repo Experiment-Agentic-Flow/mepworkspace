@@ -6,6 +6,9 @@ export enum SnackbarNames {
   LinkedViewNextStep = 'linkedViewNextStep',
   AnnotationMerge = 'annotationMerge',
   AnnotationSplit = 'annotationSplit',
+  AutoCountDraw = 'autoCountDraw',
+  AutoCountDrawSecondary = 'autoCountDrawSecondary',
+  AutoCountReview = 'autoCountReview',
   LinkExistingTakeoff = 'linkExistingTakeoff',
   LinkToEstimating = 'linkToEstimating'
 }

@@ -1,6 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchButtonsComponent } from './search-buttons.component';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { ContentDataFacade } from '@hcworkspace/hcui/legacy/content-data';
 import { of } from 'rxjs';
 import { ContentDataService } from '../../services/content-data.service';
