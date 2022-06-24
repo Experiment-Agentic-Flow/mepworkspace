@@ -42,6 +42,9 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit {
     else if(this.alert.trigger === AlertTrigger.Count){
       return 'count';
     }
+    else{
+      return null;
+    }
   }
 
   public get trigger(): string {
@@ -52,6 +55,9 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit {
       else if(this.alert.monitor === AlertMonitor.AdImpressions) {
         return this.alert.count + ' Impressions';
       }
+      else{
+        return null;
+      }
     }
     else if(this.alert.trigger === AlertTrigger.Daily){
       return 'Daily';
@@ -61,6 +67,9 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit {
     }
     else if(this.alert.trigger === AlertTrigger.Monthly){
       return 'Monthly';
+    }
+    else{
+      return null;
     }
   }
 
@@ -76,6 +85,8 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit {
         return 'Model Downloads';
       case AlertMonitor.ProductDownloads:
         return 'Product Downloads';
+      default:
+        return null;
     }
   }
 
