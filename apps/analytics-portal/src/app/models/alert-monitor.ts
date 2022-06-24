@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 /*
 * Copyright © 2021, Trimble Inc.
 * All rights reserved.
@@ -17,9 +18,9 @@
 */
 
 export enum AlertMonitor {
-  adImpressions = 'AdImpressions',
-  adClick = 'AdClick',
-  itemSearches = 'ItemSearches',
-  productDownloads = 'ProductDownloads',
-  modelDownloads = 'ModelDownloads'
+  AdImpressions = 0,
+  AdClick = 1,
+  ItemSearches = 2,
+  ProductDownloads = 3,
+  ModelDownloads = 4
 }

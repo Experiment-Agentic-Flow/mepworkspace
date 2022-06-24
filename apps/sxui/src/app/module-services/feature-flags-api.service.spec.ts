@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { EMPTY, of } from 'rxjs';
