@@ -26,7 +26,12 @@
       </div>
     </div>
   </div>
-  <div role="content-container" >
+  <div role="content-container">
+    <div class="modus-content p-4" *ngIf="!isCreating && !selectedItem">
+      <h1>Alerts Setup</h1>
+      <p>Create and manage alerts to recieve an email notification for alerts-related activity.</p>
+      <hr>
+    </div>
     <app-alerts-report [alert]="selectedItem" *ngIf="!isCreating && selectedItem"
     (deleteEvent)="deleteAlert()"
     (editEvent)="editAlert()"></app-alerts-report>

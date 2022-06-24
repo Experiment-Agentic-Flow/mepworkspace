@@ -49,15 +49,9 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit {
 
   public get trigger(): string {
     if(this.alert.trigger === AlertTrigger.Count) {
-      if(this.alert.monitor === AlertMonitor.AdClick) {
-        return this.alert.count + ' Clicks';
-      }
-      else if(this.alert.monitor === AlertMonitor.AdImpressions) {
-        return this.alert.count + ' Impressions';
-      }
-      else{
-        return null;
-      }
+      let counter = this.monitor;
+      counter = counter.substring(counter.indexOf(' '));
+      return this.alert.count + counter;
     }
     else if(this.alert.trigger === AlertTrigger.Daily){
       return 'Daily';
