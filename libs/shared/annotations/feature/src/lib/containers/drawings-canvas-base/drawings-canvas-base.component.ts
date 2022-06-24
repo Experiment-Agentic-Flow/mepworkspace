@@ -488,7 +488,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       }
 
       const isAutoCountTool = activeTool === TOOLS.autoCount;
-      this.configAutoCountToaster(
+      this.configAutoCountSnackbar(
         isAutoCountTool,
         this.activeCanvasService.isReviewOnDrawingInProgress,
         this.activeCanvasService.isSecondarySearchAreaInProgress
@@ -505,7 +505,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           this.isAutoCountPanelOpen = false;
         }
         const isAutoCountTool = this.activeTool === TOOLS.autoCount;
-        this.configAutoCountToaster(
+        this.configAutoCountSnackbar(
           isAutoCountTool,
           isReviewOnDrawingInProgress,
           this.activeCanvasService.isSecondarySearchAreaInProgress
@@ -604,7 +604,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     return [...onlyInOld, ...onlyInNew];
   }
 
-  private configAutoCountToaster(
+  private configAutoCountSnackbar(
     isAutoCountTool: boolean,
     isReviewOnDrawingInProgress: boolean,
     isSecondarySearchAreaInProgress: boolean
@@ -1413,7 +1413,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.activeCanvasService.clearMultiPageRunInfo();
   }
 
-  onAutoCountToastCancelled(): void {
+  onAutoCountSnackbarCancelled(): void {
     if (this.activeCanvasService.isReviewOnDrawingInProgress) {
       this.isAutoCountSearchResultVisibleSubject.next(true);
       this.removeReviewAnnotations(this.selectedSearchId);

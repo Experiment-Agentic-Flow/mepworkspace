@@ -290,17 +290,17 @@
 </mep-autocount-side-panel>
 
 <mep-snackbar *ngIf="snackbarService.autoCountDrawConfig"
-  (snackbarCancel)="onAutoCountToastCancelled()"
+  (snackbarCancel)="onAutoCountSnackbarCancelled()"
   [config]="snackbarService.autoCountDrawConfig"
 ></mep-snackbar>
 
 <mep-snackbar *ngIf="snackbarService.autoCountDrawSecondaryConfig"
-  (snackbarCancel)="onAutoCountToastCancelled()"
+  (snackbarCancel)="onAutoCountSnackbarCancelled()"
   [config]="snackbarService.autoCountDrawSecondaryConfig"
 ></mep-snackbar>
 
 <mep-snackbar *ngIf="snackbarService.autoCountReviewConfig"
-  (snackbarCancel)="onAutoCountToastCancelled()"
+  (snackbarCancel)="onAutoCountSnackbarCancelled()"
   [config]="snackbarService.autoCountReviewConfig"
 ></mep-snackbar>
 
