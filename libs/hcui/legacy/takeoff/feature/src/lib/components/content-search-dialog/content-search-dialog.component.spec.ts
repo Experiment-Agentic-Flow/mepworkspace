@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { DevextremeTestDoublesModule, DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { ContentSearchDialogComponent } from './content-search-dialog.component';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoPipe } from '@ngneat/transloco';
 import {
