@@ -16,11 +16,8 @@ import {
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import * as LayersActions from '@hcworkspace/shared/layers/data-access';
 import {
+  LicenseActions,
   LicenseFacade,
-  loadFeatureFlagsByGroup,
-  loadFeatureFlagsByGroupSuccess,
-  loadInitialFeatureFlagsSuccess,
-  loadLicenseSuccess,
 } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { StylesActionTypes } from '@hcworkspace/shared/styles/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
@@ -42,14 +39,14 @@ export class OrchestrationEffects {
 
   loadSettings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(loadInitialFeatureFlagsSuccess),
+      ofType(LicenseActions.loadInitialFeatureFlagsSuccess),
       map(() => new LoadCompanySettings())
     )
   );
 
   clearCompanySettings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(loadLicenseSuccess),
+      ofType(LicenseActions.loadLicenseSuccess),
       map(() => new ClearCompanySettings())
     )
   );
@@ -167,7 +164,7 @@ export class OrchestrationEffects {
         AppSettingsActionTypes.CompanySettingsSaved
       ),
       mergeMap((action) => [
-        loadFeatureFlagsByGroup({ region: action.payload.region }),
+        LicenseActions.loadFeatureFlagsByGroup({ region: action.payload.region }),
         new UpdateCompanySettingsLoading(true),
       ])
     )
@@ -175,7 +172,7 @@ export class OrchestrationEffects {
 
   loadFeatureFlagsByGroupSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(loadFeatureFlagsByGroupSuccess),
+      ofType(LicenseActions.loadFeatureFlagsByGroupSuccess),
       map(() => {
         return OrchestrationActions.doWorkBehindFeatureFlag();
       })

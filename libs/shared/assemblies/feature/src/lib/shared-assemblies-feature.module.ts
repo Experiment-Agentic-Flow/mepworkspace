@@ -27,6 +27,7 @@ import { ManageFolderComponent } from './components/manage-folder/manage-folder.
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
+import { QuantityCellTemplateComponent } from './components/assembly-details-grid/configuration/grid-templates/quantity-cell-template.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -60,6 +61,7 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
     AssemblyPriceLaborComponent,
     AssemblyPriceLaborGridComponent,
     ManageFolderComponent,
+    QuantityCellTemplateComponent
   ],
   providers: [
     {
