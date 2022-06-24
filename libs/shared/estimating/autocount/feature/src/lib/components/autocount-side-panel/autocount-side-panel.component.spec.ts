@@ -4,7 +4,7 @@ import { Match, PatternSearchArea, SearchResult } from '@hcworkspace/shared/esti
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DxAccordionTestDoubleComponent, DxTemplateTestDoubleDirective } from '@hcworkspace/devextreme-test-doubles';
+import { DxAccordionTestDoubleComponent, DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, NEVER, of } from 'rxjs';
 import { CropImageService } from '../../application-services/crop-image.service';
