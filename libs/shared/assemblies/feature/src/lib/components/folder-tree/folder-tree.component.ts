@@ -32,7 +32,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
 
   isSpinnerVisible = false;
 
-  constructor(private service: AssembliesService, private translocoService: TranslocoService, private assembliesFacade: AssembliesFacade, private confirmationDialog: ConfirmationDialog, private toastService: ToastService) {
+  constructor(private translocoService: TranslocoService, private assembliesFacade: AssembliesFacade, private confirmationDialog: ConfirmationDialog) {
     this.setToolbarItems();
   }
 

@@ -129,4 +129,33 @@ describe('Assemblies Reducer', () => {
     const newState = reducer(initialState, unloadFoldersAction);
     expect(newState).toEqual({ ...initialState, folders: expectedFolders });
   });
+
+  it('deleteFolderSuccess - should unload deleted folder and all children from state', () => {
+    const initialFolders = [
+      { id: '123', path: 'ParentFolder1', parentId: '0' },
+      { id: '1234', path: 'ParentFolder2', parentId: '0' },
+      { id: '12345', path: 'ParentFolder3', parentId: '0' },
+      { id: '956', path: 'ChildFolder1', parentId: '123' },
+      { id: '9563', path: 'ChildFolder6', parentId: '123' },
+      { id: '9875', path: 'ChildFolder3', parentId: '123' },
+      { id: '456', path: 'ChildFolder1', parentId: '12345' },
+      { id: '2587', path: 'ChildFolder2', parentId: '123' },
+      { id: '75321', path: 'ChildFolder4', parentId: '2587' }
+    ] as AssemblyFolder[];
+    const expectedFolders = [
+      { id: '1234', path: 'ParentFolder2', parentId: '0' },
+      { id: '12345', path: 'ParentFolder3', parentId: '0' },
+      { id: '456', path: 'ChildFolder1', parentId: '12345' },
+    ] as AssemblyFolder[];
+    initialState.folders = initialFolders;
+
+    const deleteFolderAction = AssembliesActions.deleteFolderSuccess(
+      {
+        folderId: '123'
+      }
+    );
+
+    const newState = reducer(initialState, deleteFolderAction);
+    expect(newState).toEqual({ ...initialState, folders: expectedFolders });
+  });
 });
