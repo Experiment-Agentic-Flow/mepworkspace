@@ -3,7 +3,7 @@ import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 @Component({
   selector: 'app-confirm-delete',
   templateUrl: './confirm-delete.component.html',
-  styleUrls: ['./confirm-delete.component.scss']
+  styleUrls: ['../alerts-report.component.scss']
 })
 export class ConfirmDeleteComponent implements OnInit {
   @Output() closeEvent: EventEmitter<any> = new EventEmitter<any>();
