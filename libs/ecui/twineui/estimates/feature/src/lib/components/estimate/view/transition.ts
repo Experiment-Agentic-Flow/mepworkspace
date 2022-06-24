@@ -24,7 +24,7 @@ import { EstimateDataAccess } from "../../../services/EstimateDataAccess";
 import { EstimateItem, EstimateItemGroupRow } from "../../../data/EstimateItem";
 import { TypeId } from "../../../data/TypeId";
 import { CostItem } from "../../../data/CostItem";
-import { CostTypeDto } from "libs/ecui/shared/cost-types/data-access/src/lib/models/dto/costtype";
+import { CostTypeDto } from "@hcworkspace/ecui/shared/cost-types/data-access";
 import { EstimateFieldInfoTemplates } from "../../../data/EstimateFieldInfoTemplates";
 import { EstimateFieldsLoader } from "../../../data/EstimateFieldsLoader";
 import { DefaultTwineViews } from "../../../views/DefaultTwineViews";
