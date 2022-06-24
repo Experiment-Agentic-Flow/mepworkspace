@@ -95,7 +95,7 @@ import { WbsItem } from "../../data/WbsItem";
 import { WbsItemFlags } from "../../data/WbsItemFlags"
 import { EstimateItemHistoryServiceStub } from '../../../../../data-access/src/lib/services/estimate-item-history.service.spec';
 import { WbsServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbs.service.spec';
-import { TrackableChangeDto } from 'libs/ecui/twineui/estimates/data-access/src/lib/models/dto/trackable-change-dto';
+import { TrackableChangeDto } from '@hcworkspace/ecui/estimates/data-access';
 
 describe('EstimateComponent', () => {
   let component: EstimateComponent;

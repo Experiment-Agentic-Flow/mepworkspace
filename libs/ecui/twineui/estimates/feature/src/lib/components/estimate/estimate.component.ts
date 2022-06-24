@@ -155,7 +155,7 @@ import {
 import { EstimateChangeHelper } from './helpers/EstimateChangeHelper';
 import { ManageTotalsPageItemComponent } from './manage-totalspageitem/manage-totalspageitem.component';
 import { Pass, PassType, PassValue } from '../../data/pass';
-import { TrackableChangeDto } from 'libs/ecui/twineui/estimates/data-access/src/lib/models/dto/trackable-change-dto';
+import { TrackableChangeDto } from '@hcworkspace/ecui/estimates/data-access';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
 import { ItemExplorerComponent } from "../item-explorer/item-explorer.component";
 import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
