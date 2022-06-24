@@ -72,7 +72,7 @@ import { ProjectViewService, ProjectViewDto } from '@hcworkspace/ecui/projects/d
 import { EstimateItemHelper } from './helpers/EstimateItemHelper';
 import { FormulaEngineManager } from './view/formulaengine-manager';
 import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { AddEstimateItemComponent } from 'libs/ecui/shared/components/src/add-estimate-item/add-estimate-item.component';
+import { AddEstimateItemComponent } from '@hcworkspace/ecui/shared/components';
 import { SidePanelComponent } from 'libs/ecui/ui-common/src/lib/components/side-panel/side-panel.component';
 import {
   BsConfirmModalComponent,

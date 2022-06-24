@@ -14,7 +14,7 @@ import { InsertColumnComponent } from './insert-column/insert-column.component';
 //import { IsChoosable  } from '../../../../../twineui/estimates/feature/src/lib/components/estimate/choose-box/choose-box.component'
 import { FeatureFacade, Formula } from '@hcworkspace/ecui/twine-persist';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { UserAppDataViewModel } from 'libs/ecui/shared/components/src/models/user-app-data-model';
+import { UserAppDataViewModel } from '@hcworkspace/ecui/shared/components';
 import { ColumnInfo, DataEntryMode, FieldUtils, nameof, TranslationLanguageChanged, FocusHelper, FormatParse, DataType } from '@hcworkspace/ecui/utils-common';
 import { ViewState } from './view/view-state';
 import { SpreadsheetHelper, IPrintExportFunctors } from './spreadsheet-helper';
