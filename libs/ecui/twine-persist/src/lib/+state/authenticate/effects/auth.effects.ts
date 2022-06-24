@@ -14,7 +14,7 @@ import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { switchMap, mergeMap, filter, map, catchError, delay, retryWhen } from 'rxjs/operators';
 import { DataPersistence } from '@nrwl/angular';
-import { MepCredentialService } from 'libs/ecui/mepauthenticate/src/lib/services/credential.service';
+import { MepCredentialService } from '@hcworkspace/ecui/mepauthenticate';
 import { of, throwError } from 'rxjs';
 import { GainsightUser, GainsightAccount, AptrinsicService } from '@hcworkspace/ecui/gainsight';
 import {
