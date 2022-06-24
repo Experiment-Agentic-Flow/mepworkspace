@@ -14,7 +14,7 @@ import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access
 import { AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { Injectable } from '@angular/core';
 import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-access';
-import { FormulaTools } from 'libs/ecui/twine-persist/src/lib/costlibraries/models/dto/formula/formula-tools';
+import { FormulaTools } from '@hcworkspace/ecui/twine-persist';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { FormatParse } from '@hcworkspace/ecui/utils-common';
 
