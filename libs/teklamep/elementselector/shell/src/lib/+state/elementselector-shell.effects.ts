@@ -98,9 +98,11 @@ export class ElementSelectorEffects {
             let newFittingValue = categoriesQueryResult.defaultFitting;
 
             if (action.editComponent) {
-              newFittingValue = action.editComponent.product.class.toLowerCase();
+              newFittingValue = action.editComponent.product.type.toLocaleLowerCase().includes('saddle')
+                ? action.editComponent.product.type.toLocaleLowerCase()
+                : action.editComponent.product.class.toLocaleLowerCase();
             } else if (action.commonProperties && action.commonProperties.productType) {
-              newFittingValue = action.commonProperties.productType.toLowerCase();
+              newFittingValue = action.commonProperties.productType.toLocaleLowerCase();
             }
             return actions.loadFittingsSuccess({
               fittingsMap: categoriesQueryResult.categoriesMap,
