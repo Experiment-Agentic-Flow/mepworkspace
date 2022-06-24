@@ -88,6 +88,11 @@ describe('AuthGuard', () => {
       expect(await authenticationGuard.canActivate()).toBe(false);
     });
 
+    it('should call unsubscribeSubscriptiosn on ngOnDestroy', () => {
+      const unsubSpy = spyOn(authenticationGuard.lifeCycleService, 'unsubscribeSubscriptions');
+      authenticationGuard.ngOnDestroy();
+      expect(unsubSpy).toHaveBeenCalled();
+    });
     // TODO: Handle the Auth service login before returning false
     // it('should not be able to hit route when terms is false', async () => {
     //   const user = new UserViewModel();

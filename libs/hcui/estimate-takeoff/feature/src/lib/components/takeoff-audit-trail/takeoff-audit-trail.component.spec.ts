@@ -33,9 +33,6 @@ describe('TakeoffAuditTrailComponent', () => {
     get estimateWbsTrees$() {
       return of(<any>[]);
     },
-    get featureReplaceLineItem$() {
-      return of();
-    },
     get isLengthCountAssembliesEnabled$() {
       return of();
     },
@@ -393,8 +390,6 @@ describe('TakeoffAuditTrailComponent', () => {
 
     it('should open the replace item panel when there is a selection for replace', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(true));
       const auditTrailGrid = fixture.debugElement
         .query(By.directive(TakeoffAuditTrailGridComponent))
         .injector.get(TakeoffAuditTrailGridComponent);

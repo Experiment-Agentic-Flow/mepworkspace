@@ -159,7 +159,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     selectableProps[property.propertyName].addSelectableItem(
       this.utilService.populatePropertySet(
         property,
-        this.contentService.getComponentContributors(this.editElement, 'stabi').data.templateAttributes,
+        this.contentService.getComponentContributors(this.editElement, 'stabi')?.data.templateAttributes,
         this.commonProperties
       )
     );

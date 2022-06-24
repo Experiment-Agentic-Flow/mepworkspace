@@ -14,6 +14,7 @@ import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
 import { Router } from '@angular/router';
 import { AptrinsicService, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
+import { DataSharingService } from '@hcworkspace/teklamep/shared/data-sharing';
 
 @Component({
   selector: 'mep-content-browser-shell',
@@ -33,13 +34,14 @@ export class ContentBrowserShellComponent implements OnInit {
   parsedValue: string;
   trimbleIdForEdit: string;
   boundMethodNamePrimaryButton = 'getSelectionResult';
+  boundMethodDataSharingConsent = 'setDataSharingConsent';
   boundMethodNameSecondaryButton = 'closeWindow';
   isPrimaryButtonEnabled = false;
   navbarDisabled = false;
   selectedFilterIds: string[] = [];
   breadCrumbs: Breadcrumb[] = [{ name: 'test' }, { name: 'test' }];
   alreadyClosed = false;
-
+  consent = undefined;
   private selectedItem: any;
   private currentWarning: { name: string; type: string };
 
@@ -50,6 +52,7 @@ export class ContentBrowserShellComponent implements OnInit {
     private readonly handlerService: ErrorHandlerService,
     private readonly identifyService: IdentifyService,
     private readonly aptrinsicService: AptrinsicService,
+    private readonly dataSharingService: DataSharingService,
     private router: Router
   ) {
     combineLatest([
@@ -65,11 +68,10 @@ export class ContentBrowserShellComponent implements OnInit {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
 
-    this.setupGainsight();
+    //this.setupDataSharing();
     this.setError();
     this.setSelectedItem();
-    this.userInfoStore.dispatch(fromSharedState.getUserInfo());
-    if (UserConfig.PreselectedProductType) {
+    if (UserConfig.PreselectedProductType && !UserConfig.CommonProperties) {
       this.navbarDisabled = true;
     }
     if (UserConfig.IsEditMode) {
@@ -82,9 +84,26 @@ export class ContentBrowserShellComponent implements OnInit {
    * Sets the user details and
    */
   private setupGainsight() {
+    this.userInfoStore.dispatch(fromSharedState.getUserInfo());
     this.userInfoStore.pipe(select(fromSharedState.getUserDetails)).subscribe((user) => {
       this.identifyService.setupAptrinsic(user, IdentifyService.defaultCBAccount);
     });
+  }
+
+  /**
+   * Show the modal for collecting data and store the consent
+   */
+  private setupDataSharing() {
+    if (UserConfig.Consent === '') {
+      this.dataSharingService.setUpDataSharingModal().subscribe((userConsent) => {
+        this.consent = userConsent.toString();
+        if (userConsent) {
+          this.setupGainsight();
+        }
+      });
+    } else if (UserConfig.Consent === 'true') {
+      this.setupGainsight();
+    }
   }
 
   /**
@@ -164,11 +183,17 @@ export class ContentBrowserShellComponent implements OnInit {
   }
 
   closeWindow(): void {
+    if (this.consent && window[this.boundObjectName]) {
+      window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
+    }
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByCloseButton, {});
     this.alreadyClosed = true;
   }
 
   closeWindowByPlacing(): void {
+    if (this.consent && window[this.boundObjectName]) {
+      window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
+    }
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByPlaceButton, {});
     this.alreadyClosed = true;
   }
