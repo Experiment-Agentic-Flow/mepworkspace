@@ -5,7 +5,7 @@ import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
 import { of } from 'rxjs';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { LaborPayloadModel, LaborRateType, LaborCrewItemModel } from '@hcworkspace/hcui/closeout/data-access';
-import { DevextremeTestDoublesModule, DxiColumnTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxiColumnTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { By } from '@angular/platform-browser';

@@ -4,7 +4,7 @@ import { DxToolbarModule } from 'devextreme-angular';
 import { of } from 'rxjs';
 import { ToolbarTemplatesComponent } from './toolbar-templates.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 
 @Component({
   template: `<dx-toolbar [hoverStateEnabled]="true" [items]="toolbarItems" [ngStyle]="{ height: '55px' }">
