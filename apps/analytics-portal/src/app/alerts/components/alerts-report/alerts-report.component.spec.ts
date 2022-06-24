@@ -75,6 +75,70 @@ describe('AlertsReportComponent', () => {
     expect(component.triggerType).toEqual('frequency');
   });
 
+  it('should return null from triggerType when they trigger is invalid', () => {
+    component.alert.trigger = 20;
+    expect(component.triggerType).toBeNull();
+  });
+
+  it('should return 10 Impressions for an alert monitor of AdImpressions and trigger of count', () => {
+    component.alert.trigger = AlertTrigger.Count;
+    component.alert.monitor = AlertMonitor.AdImpressions;
+    component.alert.count = 10;
+    expect(component.trigger).toEqual('10 Impressions');
+  });
+
+  it('should return Daily for a trigger of Daily', () => {
+    component.alert.trigger = AlertTrigger.Daily;
+    expect(component.trigger).toEqual('Daily');
+  });
+
+  it('should return Daily for a trigger of Weekly', () => {
+    component.alert.trigger = AlertTrigger.Weekly;
+    expect(component.trigger).toEqual('Weekly');
+  });
+
+  it('should return Daily for a trigger of Monthly', () => {
+    component.alert.trigger = AlertTrigger.Monthly;
+    expect(component.trigger).toEqual('Monthly');
+  });
+
+  it('should return null for an alert monitor of ProductDownloads and trigger of count', () => {
+    component.alert.trigger = AlertTrigger.Count;
+    component.alert.monitor = AlertMonitor.ProductDownloads;
+    component.alert.count = 10;
+    expect(component.trigger).toBeNull();
+  });
+
+  it('should return null from trigger for an invalid AlertTrigger', () => {
+    component.alert.trigger = 20;
+    expect(component.trigger).toBeNull();
+  });
+
+  it('should return Ad Impressions for a monitor of AdImpressions', () => {
+    component.alert.monitor = AlertMonitor.AdImpressions;
+    expect(component.monitor).toEqual('Ad Impreesions');
+  });
+
+  it('should return Item Searches for a monitor of ItemSearches', () => {
+    component.alert.monitor = AlertMonitor.ItemSearches;
+    expect(component.monitor).toEqual('Item Searches');
+  });
+
+  it('should return Model Downloads for a monitor of ModelDownloads', () => {
+    component.alert.monitor = AlertMonitor.ModelDownloads;
+    expect(component.monitor).toEqual('Model Downloads');
+  });
+
+  it('should return Product Downloads for a monitor of ProductDownloads', () => {
+    component.alert.monitor = AlertMonitor.ProductDownloads;
+    expect(component.monitor).toEqual('Product Downloads');
+  });
+
+  it('should return null from monior for an invalid monitor', () => {
+    component.alert.monitor = 20;
+    expect(component.monitor).toBeNull();
+  });
+
   it('should return Multiple Ads Selected from dataFilter if ads array has multiple', () =>{
     component.alert.ads = ['ad1', 'ad2'];
     expect(component.dataFilter).toEqual('Multiple Ads Selected');
@@ -162,12 +226,6 @@ describe('AlertsReportComponent', () => {
     const spy = spyOn(component.deleteEvent, 'emit');
     component.deleteAlert();
     mockModalRef.content.confirm();
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should emit an editEvent when calling editAlert()', () => {
-    const spy = spyOn(component.editEvent, 'emit');
-    component.editAlert();
     expect(spy).toHaveBeenCalled();
   });
 });
