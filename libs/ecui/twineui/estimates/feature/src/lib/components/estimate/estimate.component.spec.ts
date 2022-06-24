@@ -75,7 +75,7 @@ import { FormulaService, FormulaRepository, AssemblyFormulaRepository } from '@h
 import { FormulaEngineService } from 'libs/ecui/twineui/formula-engine/data-access/src/lib/services/formula-engine.service';
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { ItemExplorerComponent } from 'libs/ecui/twineui/estimates/feature/src/lib/components/item-explorer/item-explorer.component';
+import { ItemExplorerComponent } from '@hcworkspace/ecui/estimates/feature';
 import { Estimate, EstimateItem, CostItem, EstimateItemParentHeader, EstimateItemParentFooter, EstimateItemGroupRow } from '../../..';
 import { TotalsPageItem, TotalsPageItemType, MarkupCalcType } from '../../data/totalspageitem';
 import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totalspagerowitem';

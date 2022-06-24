@@ -27,7 +27,7 @@ import { ChangeMethod } from '../../../../../utils-common/src/lib/components/cha
 import { CommandRouter, CommandState } from '../ui-commands/services/command-router';
 import { CommandInfo } from '../ui-commands/services/command-info';
 import { KeyboardEventKey } from '../common/keyboard';
-import { IsChoosable } from 'libs/ecui/twineui/estimates/feature/src/lib/components/estimate/choose-box/choose-box.component';
+import { IsChoosable } from '@hcworkspace/ecui/estimates/feature';
 import { SpreadsheetClipboard } from './spreadsheet-clipboard/spreadsheet-clipboard';
 import { ViewSelection } from './view/view-selection';
 import { ViewColumn } from './view/view-column';
@@ -37,7 +37,7 @@ import { SpreadsheetColumnCommandNames } from './spreadsheet-command/spreadsheet
 import { ColumnInfoOperations, ColumnOperationData, ColumnPopupComponent } from './column-popup.component';
 import { SpreadsheetRowCellCommandNames } from './spreadsheet-command/spreadsheetrowcell-commandnames';
 import { InputUtils } from '../common/input-utils';
-import { ToolbarHelper } from 'libs/ecui/twineui/estimates/feature/src/lib/components/estimate/helpers/ToolbarHelper';
+import { ToolbarHelper } from '@hcworkspace/ecui/estimates/feature';
 import { BannerService } from '../banner/banner-service';
 import { ApplicationSettingsFacade } from "@hcworkspace/ecui/application-settings";
 

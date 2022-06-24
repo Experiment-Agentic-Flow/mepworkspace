@@ -8,7 +8,7 @@ import { RecalcOnChanges } from 'libs/ecui/shared/components/src/item-form-cost-
 import { forkJoin, Observable, Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { RepriceDetails } from './RepriceEstimateItem';
-import { WbsItem } from 'libs/ecui/twineui/estimates/feature/src/lib/data/wbs-hierarchy-type-item';
+import { WbsItem } from '@hcworkspace/ecui/estimates/feature';
 
 export class RepriceCostLibraryItem {
   estimateItems: EstimateItem[] = [];

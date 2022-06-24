@@ -1,7 +1,7 @@
 import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from "../dto/estimate-item";
 import { Undefined } from "@hcworkspace/ecui/utils-common";
-import { EstimateItem } from "libs/ecui/twineui/estimates/feature/src/lib/data/EstimateItem";
-import { CostItem } from "libs/ecui/twineui/estimates/feature/src/lib/data/CostItem";
+import { EstimateItem } from "@hcworkspace/ecui/estimates/feature";
+import { CostItem } from "@hcworkspace/ecui/estimates/feature";
 
 // this is just a utility class with static methods.  Ideally this will move to to twine-persist
 export class TakeoffServiceEstimateItem {

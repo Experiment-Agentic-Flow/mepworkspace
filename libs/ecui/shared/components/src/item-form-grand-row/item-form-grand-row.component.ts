@@ -8,7 +8,7 @@ import { DataEntryMode, DataType, DataTypeUtils, TranslationLanguageChanged } fr
 
 import { TranslocoService } from '@ngneat/transloco';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { EstimateItem } from "libs/ecui/twineui/estimates/feature/src/lib/data/EstimateItem";
+import { EstimateItem } from "@hcworkspace/ecui/estimates/feature";
 //TODO: Import should start with @hcworkspace/ecui/
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { GrandCostItem, ItemRow, ItemUpdate } from "@hcworkspace/ecui/shared/cost-library/feature";
