@@ -2,8 +2,7 @@
 
 .modus-content{
   .h1{
-    overflow:hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: break-word;
   }
   background: white;
   min-height: calc(100vh - 192px);

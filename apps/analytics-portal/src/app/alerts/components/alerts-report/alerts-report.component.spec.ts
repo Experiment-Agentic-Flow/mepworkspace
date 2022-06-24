@@ -116,7 +116,7 @@ describe('AlertsReportComponent', () => {
 
   it('should return Ad Impressions for a monitor of AdImpressions', () => {
     component.alert.monitor = AlertMonitor.AdImpressions;
-    expect(component.monitor).toEqual('Ad Impreesions');
+    expect(component.monitor).toEqual('Ad Impressions');
   });
 
   it('should return Item Searches for a monitor of ItemSearches', () => {
