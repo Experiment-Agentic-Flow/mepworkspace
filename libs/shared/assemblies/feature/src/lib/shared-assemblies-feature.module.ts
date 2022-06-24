@@ -23,6 +23,7 @@ import { FlexLayoutModule } from '@angular/flex-layout';
 import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
 import { AssemblyPriceLaborComponent } from './components/assembly-price-labor/assembly-price-labor.component';
 import { AssemblyPriceLaborGridComponent } from './components/assembly-price-labor-grid/assembly-price-labor-grid.component';
+import { QuantityCellTemplateComponent } from './components/assembly-details-grid/configuration/grid-templates/quantity-cell-template.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -50,6 +51,7 @@ import { AssemblyPriceLaborGridComponent } from './components/assembly-price-lab
     AssemblyDetailsGridComponent,
     AssemblyPriceLaborComponent,
     AssemblyPriceLaborGridComponent,
+    QuantityCellTemplateComponent
   ],
   providers: [
     {
