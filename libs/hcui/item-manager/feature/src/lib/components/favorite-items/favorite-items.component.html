@@ -32,10 +32,17 @@
       <h2 class="title">{{ 'itemManager.favorites.addItemsToList' | transloco }}</h2>
     </ng-template>
     <ng-template #panelContent>
-      <div id="favorite-toolbar" *transloco="let t; read: 'takeoff.footer'">
+      <div id="contentSearchContainer" *ngIf="contentSearchOptions.providers.length > 0 && !(improveFavoritesFeatureEnabled$ | async)">
+        <mep-content-search
+          data-test="new-content-search"
+          [options]="contentSearchOptions"
+          (searchReady)="onContentSearchReady($event)"
+        ></mep-content-search>
+      </div>
+      <div id="favorite-toolbar"  *ngIf="improveFavoritesFeatureEnabled$ | async">
         <mep-favorite-items-toolbar></mep-favorite-items-toolbar>
       </div>
-      <div id="contentSearchContainer" *ngIf="contentSearchOptions.providers.length > 0"></div>
+      
     </ng-template>
   </mep-slider-panel>
 </div>
