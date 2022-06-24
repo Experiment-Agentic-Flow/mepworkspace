@@ -4,7 +4,7 @@ import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/cost-library/data-access';
 import { CostItem, EstimateItem } from '@hcworkspace/ecui/estimates/feature';
 import { FieldPath, nameof } from '@hcworkspace/ecui/utils-common';
-import { RecalcOnChanges } from 'libs/ecui/shared/components/src/item-form-cost-row/recalc-on-changes';
+import { RecalcOnChanges } from '@hcworkspace/ecui/shared/components';
 import { forkJoin, Observable, Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { RepriceDetails } from './RepriceEstimateItem';

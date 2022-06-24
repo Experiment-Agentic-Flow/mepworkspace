@@ -5,9 +5,9 @@ import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
-import { ItemFormCostRowComponent } from 'libs/ecui/shared/components/src/item-form-cost-row/item-form-cost-row.component';
-import { ItemFormGrandRowComponent } from 'libs/ecui/shared/components/src/item-form-grand-row/item-form-grand-row.component';
-import { ItemFormItemRowComponent } from 'libs/ecui/shared/components/src/item-form-item-row/item-form-item-row.component';
+import { ItemFormCostRowComponent } from '@hcworkspace/ecui/shared/components';
+import { ItemFormGrandRowComponent } from '@hcworkspace/ecui/shared/components';
+import { ItemFormItemRowComponent } from '@hcworkspace/ecui/shared/components';
 import { FormsModule } from '@angular/forms'; 
 
 import { AddEstimateItemComponent } from './add-estimate-item/add-estimate-item.component';
