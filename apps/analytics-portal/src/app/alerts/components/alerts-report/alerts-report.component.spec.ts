@@ -228,4 +228,10 @@ describe('AlertsReportComponent', () => {
     mockModalRef.content.confirm();
     expect(spy).toHaveBeenCalled();
   });
+
+  it('should emit an editEvent when calling editAlert()', () => {
+    const spy = spyOn(component.editEvent, 'emit');
+    component.editAlert();
+    expect(spy).toHaveBeenCalled();
+  });
 });
