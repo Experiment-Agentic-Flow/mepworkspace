@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { ContentSearchComponent } from './content-search.component';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { SearchPanelComponent } from '../../components/content-panels/search-panel/search-panel.component';

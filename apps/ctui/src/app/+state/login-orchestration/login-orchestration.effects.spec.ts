@@ -12,13 +12,13 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { Observable, of, ReplaySubject } from 'rxjs';
 
+import { LoginOrchestrationEffects } from './login-orchestration.effects';
+import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
+import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { AssembliesActions } from '@hcworkspace/shared/assemblies/data-access';
-import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
-import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
-import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;

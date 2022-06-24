@@ -38,18 +38,18 @@
   <li>
     <a
       class="nav-link"
-      routerLink="/notifications"
+      routerLink="/alerts"
       [routerLinkActiveOptions]="{ exact: true }"
       routerLinkActive="active"
       (click)="closeSidebar()"
     >
       <span class="left-nav-icon">
         <em class="modus-icon material-icons">notifications</em>
-        <span
+        <!-- <span
           class="badge badge-sm badge-pill badge-danger"
           *ngIf="(this.stateService.unreadNotificationCount$ | async) > 0"
           >{{ this.stateService.unreadNotificationCount$ | async }}</span
-        >
+        > -->
       </span>
       Notifications
     </a>

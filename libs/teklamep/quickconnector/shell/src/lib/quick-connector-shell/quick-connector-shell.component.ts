@@ -15,6 +15,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { AptrinsicService, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
+import { DataSharingService } from '@hcworkspace/teklamep/shared/data-sharing';
 
 @Component({
   selector: 'hcworkspace-quick-connector-shell',
@@ -42,6 +43,7 @@ export class QuickConnectorShellComponent implements OnInit {
   parsedValue: string;
   currentError: string;
   alreadyClosed = false;
+  consent = undefined;
 
   constructor(
     private readonly storeSolutions: Store<fromQCState.SolutionsState>,
@@ -49,7 +51,8 @@ export class QuickConnectorShellComponent implements OnInit {
     private readonly userInfoStore: Store<fromSharedState.UserInfoState>,
     private readonly handlerService: ErrorHandlerService,
     private readonly aptrinsicService: AptrinsicService,
-    private readonly identifyService: IdentifyService
+    private readonly identifyService: IdentifyService,
+    private readonly dataSharingService: DataSharingService
   ) {}
 
   ngOnInit() {
@@ -63,20 +66,35 @@ export class QuickConnectorShellComponent implements OnInit {
       this.enablePrimaryButton = !!this.selectedSolution;
     });
 
+    //this.setupDataSharing();
     // Check for errors
     this.setError();
-
-    this.setupGainsight();
-    this.userInfoStore.dispatch(fromSharedState.getUserInfo());
   }
 
   /**
    * Sets the user details and
    */
   private setupGainsight() {
+    this.userInfoStore.dispatch(fromSharedState.getUserInfo());
     this.userInfoStore.pipe(select(fromSharedState.getUserDetails)).subscribe((user) => {
       this.identifyService.setupAptrinsic(user, IdentifyService.defaultQCAccount);
     });
+  }
+
+  /**
+   * Show the modal for collecting data and store the consent
+   */
+  private setupDataSharing() {
+    if (UserConfig.Consent === '') {
+      this.dataSharingService.setUpDataSharingModal().subscribe((userConsent) => {
+        this.consent = userConsent.toString();
+        if (userConsent) {
+          this.setupGainsight();
+        }
+      });
+    } else if (UserConfig.Consent === 'true') {
+      this.setupGainsight();
+    }
   }
 
   /**
@@ -110,9 +128,8 @@ export class QuickConnectorShellComponent implements OnInit {
    * Function called when the cancel buton is pressed
    */
   closeWindow(): void {
-    let consent = sessionStorage.getItem("consent");
-    if (consent && window[this.boundObjectName]) {
-      window[this.boundObjectName][this.boundMethodDataSharingConsent](consent);
+    if (this.consent && window[this.boundObjectName]) {
+      window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
     }
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByCloseButton, {});
     this.alreadyClosed = true;
@@ -122,9 +139,8 @@ export class QuickConnectorShellComponent implements OnInit {
    * Function called when the connect button is pressed
    */
   pressConnect(): void {
-    let consent = sessionStorage.getItem("consent");
-    if (consent && window[this.boundObjectName]) {
-      window[this.boundObjectName][this.boundMethodDataSharingConsent](consent);
+    if (this.consent && window[this.boundObjectName]) {
+      window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
     }
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.pressedConnect, {});
     this.alreadyClosed = true;

@@ -4,12 +4,12 @@ import { Router } from '@angular/router';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import * as MepAuthenticateActions from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerActions, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
-import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
+import {
+  MepAuthenticateActionTypes, MepAuthenticateFacade, TokenParserService
+} from '@hcworkspace/shared/mep-authenticate/data-access';
+import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
-import {
-  MepAuthenticateFacade, TokenParserService
-} from '@hcworkspace/shared/mep-authenticate/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';

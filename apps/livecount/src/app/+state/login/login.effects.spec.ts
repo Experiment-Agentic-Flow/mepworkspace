@@ -16,8 +16,8 @@ import {
 } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
-import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
-import { acceptedTermsSuccess, userHasAcceptedTerms } from '@hcworkspace/shared/terms-of-service/data-access';
+import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { acceptedTermsSuccess, userHasAcceptedTerms } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
