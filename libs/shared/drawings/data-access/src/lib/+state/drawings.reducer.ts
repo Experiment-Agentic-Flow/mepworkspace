@@ -21,15 +21,17 @@ export interface DrawingsState {
   uomsLoaded: boolean;
   error?: any; // last none error (if any)
   busy?: boolean;
+
   // Conversion Serverless
   pendingConversions: UploadRequestResponse[];
   conversionResults: ConversionResult[];
+
   selectedDrawingIds: string[]; // list of drawings selected in the drawing-list
   drawingsWithAnnotations: string[];
   isDrawingSwapComplete: boolean;
   isDrawingSwapError: boolean;
   isLoadDrawingsWithAnnotationsSuccess: boolean;
-  activeSort: { sortBy: string, sortOrder: 'asc' | 'desc' };
+  activeSort: { sortBy: keyof Drawing, sortOrder: 'asc' | 'desc' };
 }
 
 export const initialState: DrawingsState = {
@@ -47,20 +49,21 @@ export const initialState: DrawingsState = {
   // Conversion Serverless
   pendingConversions: [],
   conversionResults: [],
+
   selectedDrawingIds: [],
   busy: false,
   drawingsWithAnnotations: [],
   isDrawingSwapComplete: false,
   isDrawingSwapError: false,
   isLoadDrawingsWithAnnotationsSuccess: false,
-  activeSort:  undefined,
+  activeSort: { sortBy: 'name', sortOrder: 'asc' },
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
   switch (action.type) {
     // Remove any converting items when ngrx bootstraps (stale data will be restored from local storage otherwise).
     case DrawingsActionTypes.EffectsInit: {
-      state = { ...state, convertingList: [] }
+      state = { ...state, busy: false, convertingList: [] }
       break;
     }
     case DrawingsActionTypes.SaveDocumentToConvert: {
@@ -161,12 +164,18 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
     case DrawingsActionTypes.DrawingsLoaded: {
       //filter the drawings that are already added from converting drawings
-      const convertedDrawings = action.payload.map((x) => x.imagePath);
+      const drawingPaths = action.payload.map((drawing) => drawing.imagePath || drawing.pngPath);
       const convertingList = state.convertingList.filter((c) =>
-        convertedDrawings.every((imgPath) => !imgPath.includes(c.id))
+        drawingPaths.every((imgPath) => !imgPath?.includes(c.id))
       );
+      const selectedIdExists = action.payload.find((d) => d.id === state.selectedId);
+      const noDrawingId = action.payload.find((drawing) => drawing.order === 1000000)?.id;
+       
       const drawingIds = action.payload.map((x) => x.id);
-      const selectedId = getDigitalDrawingIdOrDefault(action.payload);
+      const selectedId =
+        noDrawingId === state.selectedId || !selectedIdExists || !state.selectedId
+          ? getDigitalDrawingIdOrDefault(action.payload)
+          : state.selectedId;
       const { previousSelectedIds, nextSelectedIds } = getUpdatedSelectedIds(
         state.selectedId,
         selectedId,

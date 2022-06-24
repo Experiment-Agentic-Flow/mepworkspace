@@ -115,8 +115,8 @@ test.describe('Content Browser basic tests', () => {
 
   test('Test should check if the details list is populated', async () => {
     await pageObject.navigateByButtonsText(['Discipline', 'Piping', 'Accessories', 'Flow Meter']);
-  
-    await pageObject.clickEnityListEntry(1);
+
+    await pageObject.clickEntityListEntry(0);
     const detailsEntityList = await pageObject.getDetailsList();
 
     expect(await detailsEntityList.count()).toBeGreaterThan(0);
@@ -135,11 +135,12 @@ test.describe('Content Browser basic tests', () => {
     await page.goto(computedUrl);
 
     const errorMessage = await pageObject.getErrorMessage();
-    const errorBorder = await pageObject.getErrorBorder();
+
+    const error = await pageObject.getError();
+    const errorBorder = await pageObject.getCssProperty(error, 'border');
 
     expect(page.url()).toContain('details');
     expect(errorBorder).toEqual('1px solid rgb(213, 42, 51)');
     expect(await errorMessage.textContent()).toBe('An unknown error has occurred.');
-
   });
 });

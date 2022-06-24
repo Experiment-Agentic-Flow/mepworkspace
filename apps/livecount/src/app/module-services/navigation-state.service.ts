@@ -69,7 +69,7 @@ export class NavigationStateService implements StateService {
     return '../assets/images/LiveCountLogo.svg';
   }
 
-  stringTruncate(string) {
-    return string?.length > 60 ? string.substr(0, 60) + '...' : string;
+  stringTruncate(inputString: string) {
+    return inputString?.length > 60 ? inputString.substr(0, 60) + '...' : inputString;
   }
 }
