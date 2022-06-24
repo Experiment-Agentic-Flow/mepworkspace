@@ -72,7 +72,7 @@ import {
 } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { FormulaService, FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { FormulaEngineService } from 'libs/ecui/twineui/formula-engine/data-access/src/lib/services/formula-engine.service';
+import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-access';
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { ItemExplorerComponent } from '@hcworkspace/ecui/estimates/feature';
