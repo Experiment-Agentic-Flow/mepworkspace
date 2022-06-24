@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormArray, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { AdViewModel } from '../../models/ad-view-model';
 import { AlertMonitor } from '../../models/alert-monitor';
 import { AlertTrigger } from '../../models/alert-trigger';
@@ -39,7 +39,7 @@ export class AlertSetupComponent implements OnInit {
       sendEmail: new FormControl(this.alert.isNotifiedByEmail),
       selectedAds: new FormControl([], [Validators.required, Validators.minLength(1)]),
       alertName: new FormControl(this.alert.name, [Validators.required, Validators.max(100)]),
-      notificationEndDate: new FormControl(this.alert.notificationEndDate, [Validators.required, Validators.min(1)])
+      notificationEndDate: new FormControl(this.alert.notificationEndDate, [Validators.required, this.dateValidator(1)])
     });
     this.adList = [{adId: '123', adUrl:'',
     description: 'item1'}, {adId: '456', adUrl:'',
@@ -91,32 +91,48 @@ export class AlertSetupComponent implements OnInit {
         this.alertForm.get('triggerCount').setValidators(Validators.min(1));
         this.alertForm.get('triggerCount').updateValueAndValidity();
 
-        this.alertForm.get('notificationEndDate').setValidators([Validators.required, Validators.min(1)]);
+        this.alertForm.get('notificationEndDate').setValidators([Validators.required, this.dateValidator(1)]);
         this.alertForm.get('notificationEndDate').updateValueAndValidity();
         break;
       case AlertTrigger.Weekly:
         this.alertForm.get('triggerCount').setValidators(Validators.min(1));
         this.alertForm.get('triggerCount').updateValueAndValidity();
 
-        this.alertForm.get('notificationEndDate').setValidators([Validators.required, Validators.min(7)]);
+        this.alertForm.get('notificationEndDate').setValidators([Validators.required, this.dateValidator(7)]);
         this.alertForm.get('notificationEndDate').updateValueAndValidity();
         break;
       case AlertTrigger.Monthly:
         this.alertForm.get('triggerCount').setValidators(Validators.min(1));
         this.alertForm.get('triggerCount').updateValueAndValidity();
 
-        this.alertForm.get('notificationEndDate').setValidators([Validators.required, Validators.min(30)]);
+        this.alertForm.get('notificationEndDate').setValidators([Validators.required, this.dateValidator(30)]);
         this.alertForm.get('notificationEndDate').updateValueAndValidity();
         break;
       case AlertTrigger.Count:
         this.alertForm.get('triggerCount').setValidators([Validators.required, Validators.min(1)]);
         this.alertForm.get('triggerCount').updateValueAndValidity();
 
-        this.alertForm.get('notificationEndDate').setValidators([Validators.required, Validators.min(1)]);
+        this.alertForm.get('notificationEndDate').setValidators([Validators.required, this.dateValidator(1)]);
         this.alertForm.get('notificationEndDate').updateValueAndValidity();
         break;
       default:
         break;
+    }
+  }
+
+  dateValidator(daysInFuture: number): ValidatorFn {
+    return (control: AbstractControl): {[key: string]: any} | null => {
+      var oneDay = 24 * 60 * 60 * 1000;
+      var checkDate = new Date(new Date().getTime() + (oneDay * daysInFuture));
+
+      if(!(control && control.value)) {
+        return null;
+      }
+
+      var chosenDate = new Date(control.value);
+      return chosenDate.getTime() < checkDate.getTime()
+        ? {invalidDate: 'Date not allowed' }
+        : null;
     }
   }
 
