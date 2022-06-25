@@ -8,7 +8,7 @@
   <div class="modus-panel panel-lg shadow-1">
     <div class="panel-body">
       <div class="scroll-container p-2" *ngIf="hasItems">
-        <ul class="list-group">
+        <ul class="list-group" [ngClass]="{'no-selected' : !selectedItem}">
           <li
             class="list-group-item"
             *ngFor="let item of items | async | sortAlerts: items"
