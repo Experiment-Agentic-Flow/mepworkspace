@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { Match, MatchExtended, SelectedMatch } from '@hcworkspace/shared/autocount/model';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 
 @Component({
   selector: 'mep-autocount-result-matches',

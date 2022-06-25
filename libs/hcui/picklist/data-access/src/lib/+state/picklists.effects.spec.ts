@@ -7,7 +7,7 @@ import { NxModule } from '@nrwl/angular';
 import { DataPersistence } from '@nrwl/angular';
 import { PicklistsEffects } from './picklists.effects';
 import * as PicklistsActions from './picklists.actions';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { DiscriminatorIndustry, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { PicklistsFacade } from './picklists.facade';
@@ -29,7 +29,7 @@ describe('PicklistsEffects', () => {
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     const logsFacadeStub: LogsFacade = <any>{
-      saveLog(): any {}
+      saveLog(): any {},
     };
     const picklistServiceStub: PicklistService = <PicklistService>{
       getEstimateSystemSetupForEstimate(id: string, industry?: DiscriminatorIndustry) {},
@@ -40,15 +40,15 @@ describe('PicklistsEffects', () => {
       getPicklistParts(takeoffPicklistId: string) {},
       addBDItem(fittingEntryId: string, estimateId: string, picklistId: string) {},
       getFittingPricing(id: string, key: number, size: string, estimateId: string) {},
-      addCustomsize(size: CustomSizeData) {}
+      addCustomsize(size: CustomSizeData) {},
     };
     initialState = {
       estimates: {},
-      picklists: {}
+      picklists: {},
     };
 
     const pickListsFacade = <PicklistsFacade>{
-      setIsModifyingSystem(isModifyingSystem: boolean) {}
+      setIsModifyingSystem(isModifyingSystem: boolean) {},
     };
 
     TestBed.configureTestingModule({
@@ -60,8 +60,8 @@ describe('PicklistsEffects', () => {
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: PicklistsFacade, useFactory: () => pickListsFacade },
         provideMockStore({ initialState }),
-        provideMockActions(() => actions$)
-      ]
+        provideMockActions(() => actions$),
+      ],
     });
   });
 
@@ -77,18 +77,16 @@ describe('PicklistsEffects', () => {
         ...initialState,
         estimates: {
           estimateList: [],
-          selectedId: '1'
-        }
+          selectedId: '1',
+        },
       });
 
       const emits = [];
       const response = [<SystemSetupViewModel>{ id: '1' }];
       const picklistService = TestBed.inject(PicklistService);
-      spyOn(picklistService, 'getEstimateSystemSetupForEstimate')
-        .withArgs('1', null)
-        .and.returnValue(of(response));
+      spyOn(picklistService, 'getEstimateSystemSetupForEstimate').withArgs('1', null).and.returnValue(of(response));
 
-      subject.loadPicklists$.subscribe(result => emits.push(result));
+      subject.loadPicklists$.subscribe((result) => emits.push(result));
 
       actions$.next(new PicklistsActions.LoadPicklists());
       expect(emits[0]).toEqual(new PicklistsActions.PicklistsLoaded(response));
@@ -105,8 +103,8 @@ describe('PicklistsEffects', () => {
         ...initialState,
         estimates: {
           estimateList: [{ id: '1', industry: DiscriminatorIndustry.Electrical }],
-          selectedId: '1'
-        }
+          selectedId: '1',
+        },
       });
 
       const emits = [];
@@ -116,7 +114,7 @@ describe('PicklistsEffects', () => {
         .withArgs('1', DiscriminatorIndustry.Electrical)
         .and.returnValue(of(response));
 
-      subject.loadPicklists$.subscribe(result => emits.push(result));
+      subject.loadPicklists$.subscribe((result) => emits.push(result));
 
       actions$.next(new PicklistsActions.LoadPicklists());
       expect(emits[0]).toEqual(new PicklistsActions.PicklistsLoaded(response));
@@ -133,15 +131,15 @@ describe('PicklistsEffects', () => {
         ...initialState,
         estimates: {
           estimateList: [],
-          selectedId: '1'
-        }
+          selectedId: '1',
+        },
       });
 
       const emits = [];
       const picklistService = TestBed.inject(PicklistService);
       spyOn(picklistService, 'getEstimateSystemSetupForEstimate').and.throwError('something went wrong');
 
-      subject.loadPicklists$.subscribe(result => emits.push(result));
+      subject.loadPicklists$.subscribe((result) => emits.push(result));
 
       actions$.next(new PicklistsActions.LoadPicklists());
       expect(emits[0]).toEqual(new PicklistsActions.PicklistsLoadError(new Error('something went wrong')));
@@ -160,8 +158,8 @@ describe('PicklistsEffects', () => {
         ...initialState,
         estimates: {
           estimateList: [{ id: '1', industry: DiscriminatorIndustry.Electrical }],
-          selectedId: '1'
-        }
+          selectedId: '1',
+        },
       });
 
       const emits = [];
@@ -171,7 +169,7 @@ describe('PicklistsEffects', () => {
         .withArgs('1', DiscriminatorIndustry.Electrical)
         .and.returnValue(of(response));
 
-      subject.loadPicklistsForTenant$.subscribe(result => emits.push(result));
+      subject.loadPicklistsForTenant$.subscribe((result) => emits.push(result));
 
       actions$.next(new PicklistsActions.LoadPicklistsForTenant());
       expect(emits[0]).toEqual(new PicklistsActions.PicklistsLoadedForTenant(response));
@@ -188,15 +186,15 @@ describe('PicklistsEffects', () => {
         ...initialState,
         estimates: {
           estimateList: [{ id: '1', industry: DiscriminatorIndustry.Mechanical }],
-          selectedId: '1'
-        }
+          selectedId: '1',
+        },
       });
 
       const emits = [];
       const picklistService = TestBed.inject(PicklistService);
       spyOn(picklistService, 'getEstimateTenantSetup').and.throwError('something went wrong');
 
-      subject.loadPicklistsForTenant$.subscribe(result => emits.push(result));
+      subject.loadPicklistsForTenant$.subscribe((result) => emits.push(result));
 
       actions$.next(new PicklistsActions.LoadPicklistsForTenant());
       expect(emits[0]).toEqual(new PicklistsActions.PicklistsLoadErrorForTenant(new Error('something went wrong')));
@@ -218,8 +216,8 @@ describe('PicklistsEffects', () => {
       store.setState({
         ...initialState,
         estimates: {
-          selectedId: '1'
-        }
+          selectedId: '1',
+        },
       });
 
       picklistsFacade.setIsModifyingSystem = jasmine.createSpy('setIsModifyingSystem');
@@ -227,12 +225,12 @@ describe('PicklistsEffects', () => {
         .withArgs(<SystemSetupPayload>{
           estimateId: '1',
           context: ContextSetting.Estimate,
-          systems: systems
+          systems: systems,
         })
         .and.returnValue(of(systems));
 
       const emits = [];
-      subject.createConfigure$.subscribe(result => emits.push(result));
+      subject.createConfigure$.subscribe((result) => emits.push(result));
 
       actions$.next(new PicklistsActions.CreateSystem(systems));
 
@@ -249,15 +247,15 @@ describe('PicklistsEffects', () => {
       store.setState({
         ...initialState,
         estimates: {
-          selectedId: '1'
-        }
+          selectedId: '1',
+        },
       });
       const systems = [<SystemSetupViewModel>{ id: '1' }];
       const emits = [];
       const picklistService = TestBed.inject(PicklistService);
       spyOn(picklistService, 'saveEstimateSystemSetup').and.throwError('something went wrong');
 
-      subject.createConfigure$.subscribe(result => emits.push(result));
+      subject.createConfigure$.subscribe((result) => emits.push(result));
 
       actions$.next(new PicklistsActions.CreateSystem(systems));
       expect(emits[0]).toEqual(new PicklistsActions.CreateSystemCreateError(new Error('something went wrong')));
@@ -278,20 +276,20 @@ describe('PicklistsEffects', () => {
       store.setState({
         ...initialState,
         estimates: {
-          selectedId: '1'
-        }
+          selectedId: '1',
+        },
       });
 
       spyOn(picklistService, 'saveEstimateSystemSetup')
         .withArgs(<SystemSetupPayload>{
           estimateId: '1',
           context: ContextSetting.Estimate,
-          systems: systems
+          systems: systems,
         })
         .and.returnValue(of(systems));
 
       const emits = [];
-      subject.deleteSystem$.subscribe(result => emits.push(result));
+      subject.deleteSystem$.subscribe((result) => emits.push(result));
 
       actions$.next(new PicklistsActions.DeleteSystem(systems));
 
@@ -307,15 +305,15 @@ describe('PicklistsEffects', () => {
       store.setState({
         ...initialState,
         estimates: {
-          selectedId: '1'
-        }
+          selectedId: '1',
+        },
       });
       const systems = [<SystemSetupViewModel>{ id: '1' }];
       const emits = [];
       const picklistService = TestBed.inject(PicklistService);
       spyOn(picklistService, 'saveEstimateSystemSetup').and.throwError('something went wrong');
 
-      subject.deleteSystem$.subscribe(result => emits.push(result));
+      subject.deleteSystem$.subscribe((result) => emits.push(result));
 
       actions$.next(new PicklistsActions.DeleteSystem(systems));
       expect(emits[0]).toEqual(new PicklistsActions.DeleteSystemDeleteError(new Error('something went wrong')));
@@ -336,16 +334,14 @@ describe('PicklistsEffects', () => {
       store.setState({
         ...initialState,
         estimates: {
-          selectedId: '1'
-        }
+          selectedId: '1',
+        },
       });
 
-      spyOn(picklistService, 'getFlatSystems')
-        .withArgs('1')
-        .and.returnValue(of(systems));
+      spyOn(picklistService, 'getFlatSystems').withArgs('1').and.returnValue(of(systems));
 
       const emits = [];
-      subject.loadedFlatSystems$.subscribe(result => emits.push(result));
+      subject.loadedFlatSystems$.subscribe((result) => emits.push(result));
 
       actions$.next(new PicklistsActions.LoadFlatSystems());
 
@@ -361,14 +357,14 @@ describe('PicklistsEffects', () => {
       store.setState({
         ...initialState,
         estimates: {
-          selectedId: '1'
-        }
+          selectedId: '1',
+        },
       });
       const emits = [];
       const picklistService = TestBed.inject(PicklistService);
       spyOn(picklistService, 'getFlatSystems').and.throwError('something went wrong');
 
-      subject.loadedFlatSystems$.subscribe(result => emits.push(result));
+      subject.loadedFlatSystems$.subscribe((result) => emits.push(result));
 
       actions$.next(new PicklistsActions.LoadFlatSystems());
       expect(emits[0]).toEqual(new PicklistsActions.FlatSystemsLoadError(new Error('something went wrong')));
@@ -389,16 +385,14 @@ describe('PicklistsEffects', () => {
       store.setState({
         ...initialState,
         picklists: {
-          takeoffPicklistId: '1'
-        }
+          takeoffPicklistId: '1',
+        },
       });
 
-      spyOn(picklistService, 'getPicklistParts')
-        .withArgs('1')
-        .and.returnValue(of(parts));
+      spyOn(picklistService, 'getPicklistParts').withArgs('1').and.returnValue(of(parts));
 
       const emits = [];
-      subject.loadedParts$.subscribe(result => emits.push(result));
+      subject.loadedParts$.subscribe((result) => emits.push(result));
 
       actions$.next(new PicklistsActions.LoadPickListParts());
 
@@ -414,14 +408,14 @@ describe('PicklistsEffects', () => {
       store.setState({
         ...initialState,
         picklists: {
-          takeoffPicklistId: '1'
-        }
+          takeoffPicklistId: '1',
+        },
       });
       const emits = [];
       const picklistService = TestBed.inject(PicklistService);
       spyOn(picklistService, 'getPicklistParts').and.throwError('something went wrong');
 
-      subject.loadedParts$.subscribe(result => emits.push(result));
+      subject.loadedParts$.subscribe((result) => emits.push(result));
 
       actions$.next(new PicklistsActions.LoadPickListParts());
       expect(emits[0]).toEqual(new PicklistsActions.PartsLoadedError(new Error('something went wrong')));
@@ -448,32 +442,32 @@ describe('PicklistsEffects', () => {
         luckinsManufacturerName: 'luckinsManufacturerName',
         catalogueNumber: 'catalogueNumber',
         catalog: Catalog.Topaz,
-        product: "test",
-        pricePerUnit: "100.0000",
-        materialName: "Copper"
+        product: 'test',
+        pricePerUnit: '100.0000',
+        materialName: 'Copper',
       };
 
       store.setState({
         ...initialState,
         estimates: {
-          selectedId: '1'
+          selectedId: '1',
         },
         picklists: {
-          takeoffPicklistId: '2'
-        }
+          takeoffPicklistId: '2',
+        },
       });
 
       spyOn(picklistService, 'addCustomItem')
         .withArgs(<CreateJobItemModel>{
           estimateId: '1',
           picklistId: '2',
-          ...createJobItemModel
+          ...createJobItemModel,
         })
         .and.returnValue(of('3'));
       logsFacade.saveLog = jasmine.createSpy('saveLog');
 
       const emits = [];
-      subject.createNewJobItem$.subscribe(result => emits.push(result));
+      subject.createNewJobItem$.subscribe((result) => emits.push(result));
 
       actions$.next(new PicklistsActions.CreateNewJobItem(createJobItemModel));
 
@@ -502,31 +496,31 @@ describe('PicklistsEffects', () => {
         luckinsManufacturerName: 'luckinsManufacturerName',
         catalogueNumber: 'catalogueNumber',
         catalog: Catalog.Custom,
-        product: "test product",
-        pricePerUnit: "100.0000",
-        materialName: "Copper"
+        product: 'test product',
+        pricePerUnit: '100.0000',
+        materialName: 'Copper',
       };
 
       store.setState({
         ...initialState,
         estimates: {
-          selectedId: '1'
+          selectedId: '1',
         },
         picklists: {
-          takeoffPicklistId: '2'
-        }
+          takeoffPicklistId: '2',
+        },
       });
 
       spyOn(picklistService, 'addCustomItem')
         .withArgs(<CreateJobItemModel>{
           estimateId: '1',
           picklistId: '2',
-          ...createJobItemModel
+          ...createJobItemModel,
         })
         .and.throwError('something went wrong');
 
       const emits = [];
-      subject.createNewJobItem$.subscribe(result => emits.push(result));
+      subject.createNewJobItem$.subscribe((result) => emits.push(result));
 
       actions$.next(new PicklistsActions.CreateNewJobItem(createJobItemModel));
 
@@ -547,20 +541,18 @@ describe('PicklistsEffects', () => {
       store.setState({
         ...initialState,
         estimates: {
-          selectedId: '1'
+          selectedId: '1',
         },
         picklists: {
-          takeoffPicklistId: '2'
-        }
+          takeoffPicklistId: '2',
+        },
       });
 
-      spyOn(picklistService, 'addBDItem')
-        .withArgs('3', '1', '2')
-        .and.returnValue(of('4'));
+      spyOn(picklistService, 'addBDItem').withArgs('3', '1', '2').and.returnValue(of('4'));
       logsFacade.saveLog = jasmine.createSpy('saveLog');
 
       const emits = [];
-      subject.createNewBDItem$.subscribe(result => emits.push(result));
+      subject.createNewBDItem$.subscribe((result) => emits.push(result));
 
       actions$.next(new PicklistsActions.CreateNewBDItem('3'));
 
@@ -579,19 +571,17 @@ describe('PicklistsEffects', () => {
       store.setState({
         ...initialState,
         estimates: {
-          selectedId: '1'
+          selectedId: '1',
         },
         picklists: {
-          takeoffPicklistId: '2'
-        }
+          takeoffPicklistId: '2',
+        },
       });
 
-      spyOn(picklistService, 'addBDItem')
-        .withArgs('3', '1', '2')
-        .and.throwError('something went error');
+      spyOn(picklistService, 'addBDItem').withArgs('3', '1', '2').and.throwError('something went error');
 
       const emits = [];
-      subject.createNewBDItem$.subscribe(result => emits.push(result));
+      subject.createNewBDItem$.subscribe((result) => emits.push(result));
 
       actions$.next(new PicklistsActions.CreateNewBDItem('3'));
 
@@ -613,16 +603,14 @@ describe('PicklistsEffects', () => {
       store.setState({
         ...initialState,
         picklists: {
-          takeoffPicklistId: '1'
-        }
+          takeoffPicklistId: '1',
+        },
       });
 
-      spyOn(picklistService, 'getPicklistParts')
-        .withArgs('1')
-        .and.returnValue(of(parts));
+      spyOn(picklistService, 'getPicklistParts').withArgs('1').and.returnValue(of(parts));
 
       const emits = [];
-      subject.reloadParts$.subscribe(result => emits.push(result));
+      subject.reloadParts$.subscribe((result) => emits.push(result));
 
       actions$.next(new PicklistsActions.CustomItemAdded('1'));
 
@@ -638,14 +626,14 @@ describe('PicklistsEffects', () => {
       store.setState({
         ...initialState,
         picklists: {
-          takeoffPicklistId: '1'
-        }
+          takeoffPicklistId: '1',
+        },
       });
       const emits = [];
       const picklistService = TestBed.inject(PicklistService);
       spyOn(picklistService, 'getPicklistParts').and.throwError('something went wrong');
 
-      subject.reloadParts$.subscribe(result => emits.push(result));
+      subject.reloadParts$.subscribe((result) => emits.push(result));
 
       actions$.next(new PicklistsActions.CustomItemAdded('1'));
       expect(emits[0]).toEqual(new PicklistsActions.PartsLoadedError(new Error('something went wrong')));
@@ -664,23 +652,21 @@ describe('PicklistsEffects', () => {
       store.setState({
         ...initialState,
         estimates: {
-          selectedId: '1'
+          selectedId: '1',
         },
         picklists: {
-          selectedTakeoffItemId: '2'
-        }
+          selectedTakeoffItemId: '2',
+        },
       });
 
       const priceDetail = <PricingViewModel>{
-        fittingId: '123'
+        fittingId: '123',
       };
 
-      spyOn(picklistService, 'getFittingPricing')
-        .withArgs('2', 1, '1/4', '1')
-        .and.returnValue(of(priceDetail));
+      spyOn(picklistService, 'getFittingPricing').withArgs('2', 1, '1/4', '1').and.returnValue(of(priceDetail));
 
       const emits = [];
-      subject.loadCurrentItemPrice$.subscribe(result => emits.push(result));
+      subject.loadCurrentItemPrice$.subscribe((result) => emits.push(result));
 
       actions$.next(new PicklistsActions.ItemSizeSelected('1/4', 1));
 
@@ -698,19 +684,17 @@ describe('PicklistsEffects', () => {
       store.setState({
         ...initialState,
         estimates: {
-          selectedId: '1'
+          selectedId: '1',
         },
         picklists: {
-          selectedTakeoffItemId: '2'
-        }
+          selectedTakeoffItemId: '2',
+        },
       });
 
-      spyOn(picklistService, 'getFittingPricing')
-        .withArgs('2', 1, '1/4', '1')
-        .and.throwError('something went error');
+      spyOn(picklistService, 'getFittingPricing').withArgs('2', 1, '1/4', '1').and.throwError('something went error');
 
       const emits = [];
-      subject.loadCurrentItemPrice$.subscribe(result => emits.push(result));
+      subject.loadCurrentItemPrice$.subscribe((result) => emits.push(result));
 
       actions$.next(new PicklistsActions.ItemSizeSelected('1/4', 1));
 
@@ -730,25 +714,25 @@ describe('PicklistsEffects', () => {
       const customSizeData = <CustomSizeData>{
         size: '1',
         laborHours: 10,
-        unitPrice: 100
+        unitPrice: 100,
       };
 
       store.setState({
         ...initialState,
         picklists: {
-          selectedTakeoffItemId: '2'
-        }
+          selectedTakeoffItemId: '2',
+        },
       });
 
       spyOn(picklistService, 'addCustomsize')
         .withArgs(<CustomSizeData>{
           itemId: '2',
-          ...customSizeData
+          ...customSizeData,
         })
         .and.returnValue(of(['1/4']));
 
       const emits = [];
-      subject.customItemSize$.subscribe(result => emits.push(result));
+      subject.customItemSize$.subscribe((result) => emits.push(result));
 
       actions$.next(new PicklistsActions.ItemCustomSize(customSizeData));
 
@@ -766,25 +750,25 @@ describe('PicklistsEffects', () => {
       const customSizeData = <CustomSizeData>{
         size: '1/4',
         laborHours: 10,
-        unitPrice: 100
+        unitPrice: 100,
       };
 
       store.setState({
         ...initialState,
         picklists: {
-          selectedTakeoffItemId: '2'
-        }
+          selectedTakeoffItemId: '2',
+        },
       });
 
       spyOn(picklistService, 'addCustomsize')
         .withArgs(<CustomSizeData>{
           itemId: '2',
-          ...customSizeData
+          ...customSizeData,
         })
-        .and.throwError('something went wrong')
+        .and.throwError('something went wrong');
 
       const emits = [];
-      subject.customItemSize$.subscribe(result => emits.push(result));
+      subject.customItemSize$.subscribe((result) => emits.push(result));
 
       actions$.next(new PicklistsActions.ItemCustomSize(customSizeData));
 
