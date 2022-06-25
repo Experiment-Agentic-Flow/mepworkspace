@@ -84,9 +84,10 @@ import {
   HcuiWbsDataAccessModule,
   WbsStateService as WbsStateServiceInterface,
 } from '@hcworkspace/hcui/wbs/data-access';
-import { IpaddressModule } from '@hcworkspace/ipaddress';
-import { LoggerModule } from '@hcworkspace/logger';
+import { SharedLegacyIpaddressModule } from '@hcworkspace/shared/legacy/ipaddress';
+import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { LuckinsModule, StateService as LuckinsStateServiceInterface } from '@hcworkspace/hcui-legacy-luckinsmodule';
+import { StateService as SharedAnnotationsUtilStateServiceInterface} from '@hcworkspace/shared/annotations/util';
 import {
   SharedAnnotationsDataAccessModule,
   StateService as SharedAnnonationsDataAccessStateServiceInterface,
@@ -160,7 +161,7 @@ import {
   SharedTermsOfServiceDataAccessModule,
   StateService as TermsStateServiceInterface,
 } from '@hcworkspace/shared/terms-of-service/data-access';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import {
   SharedUserSettingsDataAccessModule,
   StateService as SharedUserSettingsDataAccessStateServiceInterface,
@@ -171,8 +172,11 @@ import {
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/views/data-access';
 import { TakeoffModule } from '@hcworkspace/hcui-legacy-takeoff-feature';
-import { UiCommonModule } from '@hcworkspace/ui-common';
-import { StateService as UtilsCommonStateServiceInterface, UtilsCommonModule } from '@hcworkspace/utils-common';
+import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
+import {
+  StateService as UtilsCommonStateServiceInterface,
+  SharedLegacyUtilsCommonModule,
+} from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
@@ -264,6 +268,7 @@ import { ProjectsDataAccessStateService } from './module-services/projects-data-
 import { ProjectsFeatureStateService } from './module-services/projects-state.service';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
+import { SharedAnnotationsUtilStateService } from './module-services/shared-annotations-util-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { SharedCanvasFrameworkUtilStateService } from './module-services/shared-canvas-framework-util-state.service';
@@ -315,6 +320,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     { provide: SharedDrawingsStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
+    { provide: SharedAnnotationsUtilStateServiceInterface, useExisting: SharedAnnotationsUtilStateService },
     { provide: PicklistStateServiceInterface, useExisting: PickListStateService },
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
     {
@@ -415,7 +421,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     MenuConfigFactory,
   ],
   imports: [
-    UtilsCommonModule,
+    SharedLegacyUtilsCommonModule,
     BrowserModule,
     HttpClientModule,
     DxPopoverModule,
@@ -442,10 +448,10 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     HcuiEstimatesDataAccessModule,
     HcuiPicklistFeatureModule,
     HcuiProjectsDataAccessModule,
-    UiCommonModule,
-    LoggerModule.forRoot(loggerConfig),
+    SharedLegacyUiCommonModule,
+    SharedLegacyLoggerModule.forRoot(loggerConfig),
     ContentDataModule.forRoot(contentDataConfig),
-    IpaddressModule.forRoot(ipAddressConfig),
+    SharedLegacyIpaddressModule.forRoot(ipAddressConfig),
     HcuiPicklistDataAccessModule.forRoot(picklistDataAccessConfig),
     StoreModule.forRoot(reducers, {
       metaReducers,
@@ -495,7 +501,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     HcuiAttachmentsFeatureModule.forRoot(attachmentsConfig),
     SharedContentDistributorManagementFeatureModule,
     SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
-    SharedUiModule,
+    SharedLegacyUiModule,
     SharedLoginOrchestrationDataAccessModule,
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedNavigationFeatureModule,

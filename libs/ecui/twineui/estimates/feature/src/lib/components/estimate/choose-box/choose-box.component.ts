@@ -5,7 +5,7 @@ import { BsComboBoxComponent } from 'libs/ecui/ui-common/src/lib/components/bs-c
 //callback interfaces
 export interface IsChoosable {
   // tslint:disable-next-line: callable-types
-  (item: object, fieldName: string): { hasWbsType: boolean; isDeleted: boolean };
+  (item: object, fieldName: string): { canOpenChooser: boolean; isReadOnly: boolean };
 }
 
 export class ChooseBoxData {
@@ -214,7 +214,7 @@ export class ChooseBoxComponent implements AfterViewInit {
       //restore the unfiltered list
       this.lists[list] = this.unfilteredlists[list].slice(0);
     }
-    combobox.expand();
+    if (combobox) combobox.expand();
   }
 
   collapseComboBoxes() {

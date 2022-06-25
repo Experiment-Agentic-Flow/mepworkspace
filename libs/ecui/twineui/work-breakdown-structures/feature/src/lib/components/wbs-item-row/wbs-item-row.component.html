@@ -1,11 +1,11 @@
 <div
   *transloco="let tl; read: 'wbs.itemRowHeader'"
   id="wbs-row"
-  [ngStyle]="{ backgroundColor: wbs?.isRowSelected ? 'white' : backgroundColor }"
+  [ngStyle]="{ backgroundColor: wbsRow?.isRowSelected ? 'white' : backgroundColor }"
   class="wbs-row row align-items-center pl-2 pr-2"
   [attr.tabindex]="!isDisabled ? -1 : null"
-  (focus)="wbsItemRowFocus($event, true)"
-  (focusout)="rowFocusOut($event)"
+  (focus)="wbsRowFocus($event, true)"
+  (focusout)="wbsRowFocusOut($event)"
   #wbsRowItem
 >
   <!--(mousedown)="onWbsRowMouseDown($event)"-->
@@ -16,23 +16,23 @@
         <div class="row align-items-center">
           <div
             class="col-auto"
-            [ngStyle]="{ 'padding-left': getPaddingBasedOnLevels(wbs?.levelNo) + 'px', 'padding-right': '6px' }"
+            [ngStyle]="{ 'padding-left': getPaddingBasedOnLevels(wbsRow?.levelNo) + 'px', 'padding-right': '6px' }"
           >
             <div class="row align-items-end">
               <div
-                *ngIf="wbs?.children?.length > 0; else noExpandIcon"
+                *ngIf="wbsRow?.children?.length > 0; else noExpandIcon"
                 class="col-auto text-center"
                 id="wbs-expand-collapse"
-                [ngClass]="{ 'div-circle': wbs?.children?.length > 0, 'div-circle-disable': isDisabled }"
+                [ngClass]="{ 'div-circle': wbsRow?.children?.length > 0, 'div-circle-disable': isDisabled }"
                 (click)="onExpandOrCollapseClick()"
                 (keyup)="onKeyupExpandOrCollapse($event)"
                 (keypress)="onKeyPressWbsRowControl($event)"
-                (focus)="wbsItemRowFocus($event)"
+                (focus)="wbsRowFocus($event)"
                 [tabindex]="!isDisabled ? 0 : -1"
               >
                 <i
                   id="wbs-expand-collapse-icon"
-                  [ngClass]="'ticons ticons-' + (wbs?.isExpanded ? 'chevron_down' : 'chevron_right')"
+                  [ngClass]="'ticons ticons-' + (wbsRow?.isExpanded ? 'chevron_down' : 'chevron_right')"
                 ></i>
               </div>
               <ng-template #noExpandIcon>
@@ -43,27 +43,27 @@
           <div
             id="wbs-name"
             class="col-auto wbs-text-medium text-truncate"
-            [title]="wbs?.wbs?.wbsType?.name"
-            [tabindex]="!wbs?.isRowSelected && !isDisabled ? 0 : -1"
+            [title]="wbsRow?.wbs?.wbsType?.name"
+            [tabindex]="!wbsRow?.isRowSelected && !isDisabled ? 0 : -1"
             (mousedown)="wbsHierarchyNameClick($event)"
             (focus)="wbsHierarchyNameFocus($event)"
-            [ngStyle]="{ width: 'calc(100% - ' + (getPaddingBasedOnLevels(wbs?.levelNo) + 38) + 'px', outline: 'none' }"
+            [ngStyle]="{ width: 'calc(100% - ' + (getPaddingBasedOnLevels(wbsRow?.levelNo) + 38) + 'px', outline: 'none' }"
           >
-            {{ wbs?.wbs?.wbsType?.name }}
+            {{ wbsRow?.wbs?.wbsType?.name }}
           </div>
         </div>
       </div>
       <div id="wbs-code" class="col-3 pl-2 text-left" style="cursor: text">
         <text-input
-          *ngIf="wbs.isRowSelected; else nonSelectedRowCode"
+          *ngIf="wbsRow?.isRowSelected; else nonSelectedRowCode"
           #textCode
-          [textInput]="wbs?.codeLogic"
-          [id]="'wbs-code-' + wbs?.wbs?.id"
+          [textInput]="wbsRow?.codeLogic"
+          [id]="'wbs-code-' + wbsRow?.wbs?.id"
           bind-placeHolder="tl('codePlaceholder')"
           [disabled]="isDisabled"
           [maxLength]="wbsCodeMaxLength + 1"
           [isCssMedium]="true"
-          [title]="wbs?.code"
+          [title]="wbsRow?.code"
           [escapeKeyReverts]="true"
           [restoreFocusOnError]="false"
           [inheritBackground]="true"
@@ -76,22 +76,22 @@
         <ng-template #nonSelectedRowCode>
           <div class="row">
             <div id="wbs-code-label" class="col text-truncate">
-              <span [id]="'wbs-code-' + wbs?.wbs?.id" class="wbs-row-label"> {{ wbs?.code }} </span>
+              <span [id]="'wbs-code-' + wbsRow?.wbs?.id" class="wbs-row-label"> {{ wbsRow?.code }} </span>
             </div>
           </div>
         </ng-template>
       </div>
       <div id="wbs-description" class="col-6 pl-2 text-left" style="cursor: text">
         <text-input
-          *ngIf="wbs.isRowSelected; else nonSelectedRowDescription"
+          *ngIf="wbsRow?.isRowSelected; else nonSelectedRowDescription"
           #textDescription
-          [textInput]="wbs?.nameLogic"
-          [id]="'wbs-desc-' + wbs?.wbs?.id"
+          [textInput]="wbsRow?.nameLogic"
+          [id]="'wbs-desc-' + wbsRow?.wbs?.id"
           bind-placeHolder="tl('descriptionPlaceholder')"
           [disabled]="isDisabled"
           [maxLength]="wbsDescriptionMaxLength + 1"
           [isCssMedium]="true"
-          [title]="wbs?.name"
+          [title]="wbsRow?.name"
           [escapeKeyReverts]="true"
           [restoreFocusOnError]="false"
           [inheritBackground]="true"
@@ -104,17 +104,17 @@
         <ng-template #nonSelectedRowDescription>
           <div class="row">
             <div id="wbs-description" class="col text-truncate">
-              <span [id]="'wbs-desc-' + wbs?.wbs?.id" class="wbs-row-label"> {{ wbs?.name }} </span>
+              <span [id]="'wbs-desc-' + wbsRow?.wbs?.id" class="wbs-row-label"> {{ wbsRow?.name }} </span>
             </div>
           </div>
         </ng-template>
       </div>
-      <!-- <div class="col-3 pl-2" [ngClass]="(wbs?.wbsHasError || isDisabled) ? 'disableClickEvent' : 'enableClickEvent'">
+      <!-- <div class="col-3 pl-2" [ngClass]="(wbsRow?.wbsHasError || isDisabled) ? 'disableClickEvent' : 'enableClickEvent'">
         <div class="wbs-row-input" style="height: 38px;">
-          <bs-combo-box #bsComboBoxCostType [id]="'wbs-unit'" [itemsSource]="units" (onItem)="onFocus()" [disabled]="(wbs?.wbsHasError || isDisabled)"
+          <bs-combo-box #bsComboBoxCostType [id]="'wbs-unit'" [itemsSource]="units" (onItem)="onFocus()" [disabled]="(wbsRow?.wbsHasError || isDisabled)"
             (OnFocusOutEvent)="onFocusOut()" height="38px" width="100%" menuWidth="100%" menuHeight="auto"
             bind-placeholder="'Select a cost type...'" fontIcon="true" [icon]="'arrow_drop_down'" iconColor="#767373"
-            iconSize="24px" [cssBorderBottom]="(wbs?.isNewParentWbs ? 'none' : null)" [inheritBackground]="true" (focus)="onFocus()">
+            iconSize="24px" [cssBorderBottom]="(wbsRow?.isNewParentWbs ? 'none' : null)" [inheritBackground]="true" (focus)="onFocus()">
           </bs-combo-box>
         </div>
       </div> -->
@@ -125,21 +125,21 @@
       id="add-level-button"
       class="row align-items-center"
       style="flex-wrap: nowrap"
-      [ngClass]="wbs?.isNewParentWbs || wbs?.wbsHasError || isDisabled ? 'disableAddLevel' : 'enableAddLevel'"
-      *ngIf="wbs?.levelNo < wbsTypes?.length"
+      [ngClass]="wbsRow?.isNewParentWbs || wbsRow?.wbsHasError || isDisabled ? 'disableAddLevel' : 'enableAddLevel'"
+      *ngIf="wbsRow?.levelNo < wbsTypes?.length"
       (keyup)="onTabAddChildLevel($event)"
-      [attr.disabled]="wbs?.isNewParentWbs || wbs?.wbsHasError || isDisabled"
+      [attr.disabled]="wbsRow?.isNewParentWbs || wbsRow?.wbsHasError || isDisabled"
       (keypress)="onKeyPressWbsRowControl($event)"
-      (focus)="wbsItemRowFocus($event)"
+      (focus)="wbsRowFocus($event)"
       (click)="addChildLevels()"
-      [tabindex]="wbs?.wbsHasError || isDisabled ? '-1' : '0'"
+      [tabindex]="wbsRow?.wbsHasError || isDisabled ? '-1' : '0'"
       id="wbs-child-level-add"
     >
       <div class="col-auto" style="padding-top: 6px">
         <i id="wbs-level-button-icon" class="ticons ticons-add_circle"></i>
       </div>
       <div id="wbs-level-button" class="col-auto pl-2">
-        <span style="color: #176aaf"> {{ tl('level') }} {{ wbs?.levelNo + 1 }}</span>
+        <span style="color: #176aaf"> {{ tl('level') }} {{ wbsRow?.levelNo + 1 }}</span>
       </div>
     </div>
   </div>
@@ -149,14 +149,14 @@
       [items]="moreMenuItems"
       (onItem)="moreClicked($event)"
       [disabled]="isDisabled"
-      (focus)="wbsItemRowFocus($event)"
+      (focus)="wbsRowFocus($event)"
     ></more-menu>
   </div>
 </div>
 
 <bs-confirm-modal
   #wbsItemsDeleteConfirmModal
-  [id]="'wbsItemsDeleteConfirmModal' + wbs?.wbs?.id"
+  [id]="'wbsItemsDeleteConfirmModal' + wbsRow?.wbs?.id"
   (okClicked)="wbsItemsDeleteConfirmOk()"
   (cancelClicked)="wbsItemsDeleteConfirmCancel()"
   [isBubbleErrorToolTip]="true"
@@ -164,12 +164,12 @@
 </bs-confirm-modal>
 <bs-simple-modal
   #wbsItemsCantDeleteModal
-  [id]="'wbsItemsCantDeleteModal' + wbs?.wbs?.id"
+  [id]="'wbsItemsCantDeleteModal' + wbsRow?.wbs?.id"
   (okClicked)="wbsCantDeleteConfirmOk()"
 ></bs-simple-modal>
 <bs-confirm-modal
   #confirmModal
-  [id]="'bs-confirm' + wbs?.wbs?.id"
+  [id]="'bs-confirm' + wbsRow?.wbs?.id"
   [showInput]="false"
   (okClicked)="confirmDeleteOk()"
   (cancelClicked)="confirmDeleteCancel()"
