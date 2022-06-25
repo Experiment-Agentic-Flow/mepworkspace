@@ -6,7 +6,6 @@ import {
   EstimateLineItemCreationConfig,
   Catalog,
   Origin,
-  ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
 import { FilterOptions } from '../models/filter-options';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
@@ -117,15 +116,15 @@ export class EstimateLineItemService {
     const assemblyLength = estimateLineItem.assemblyLength;
     const assemblyCount = estimateLineItem.assemblyCount;
     const request = <CalculateAssemblyPriceLaborRequest>{
+      assemblyCount: assemblyCount,
+      assemblyLength: assemblyLength,
       assemblyContents: estimateLineItem.children.map((child) => ({
         discountMultiplier: child.discountMultiplier,
         quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount, isDuplicate),
         unitPrice: child.unitPrice,
         priceLaborUnit: child.priceLaborUnit,
         labor: child.labor,
-        assemblyLength:
-          child.measureType.toLowerCase() === ItemMeasureType.Length && assemblyLength ? assemblyLength : 0,
-        assemblyCount: child.measureType.toLowerCase() === ItemMeasureType.Count && assemblyCount ? assemblyCount : 0,
+        measureType: child.measureType,
         priceQuantity: child.priceQuantity,
         laborQuantity: child.laborQuantity,
       })),
@@ -341,6 +340,22 @@ export class EstimateLineItemService {
         );
         return estimateLineItem;
       })
+    );
+  }
+
+  deleteEstimateLineItems(keys: string[], estimateId: string) {
+    const request = {
+      keys,
+      estimateId,
+    };
+
+    const httpOptions = {
+      body: request,
+    };
+
+    return this.httpClient.delete(
+      `${this.takeoffConfig.estimateLineItemURI}/v2/estimatelineitem/records`,
+      httpOptions
     );
   }
 

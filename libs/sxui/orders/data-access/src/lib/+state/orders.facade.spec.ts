@@ -1,0 +1,191 @@
+import { TestBed } from '@angular/core/testing';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { Store } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { EMPTY, of, ReplaySubject } from 'rxjs';
+
+import * as OrdersActions from './orders.actions';
+import * as OrdersSelectors from './orders.selectors';
+import { OrdersFacade } from './orders.facade';
+import { OrdersPartialState, initialState } from './orders.reducer';
+
+import { CreateOrdersRequest, OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+
+describe('OrdersFacade', () => {
+  let store: MockStore<OrdersPartialState>;
+  let actions$: ReplaySubject<any>;
+
+  beforeEach(() => {
+    actions$ = new ReplaySubject(1);
+    TestBed.configureTestingModule({
+      providers: [OrdersFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
+    });
+    store = TestBed.inject(Store) as MockStore<OrdersPartialState>;
+  });
+
+  describe('orderIds$', () => {
+    it('should return order header ids', () => {
+      const store = TestBed.inject(Store);
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === OrdersSelectors.getOrderIds) {
+          return of(['1', '2']);
+        }
+
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(OrdersFacade);
+      const emits = [];
+      subject.orderIds$.subscribe((orderIds) => emits.push(orderIds));
+
+      expect(emits[0]).toEqual(['1', '2']);
+    });
+  });
+
+  describe('isCreateOrdersSuccess$', () => {
+    it('should capture create orders success action', () => {
+      const subject = TestBed.inject(OrdersFacade);
+      const emits = [];
+      subject.isCreateOrdersSuccess$.subscribe((success) => emits.push(success));
+
+      actions$.next(OrdersActions.createOrdersSuccess({ orderIds: ['1', '2'] }));
+
+      expect(emits[0]).toEqual(OrdersActions.createOrdersSuccess({ orderIds: ['1', '2'] }));
+    });
+  });
+
+  describe('isCreateOrdersFailure$', () => {
+    it('should capture create orders failure action', () => {
+      const subject = TestBed.inject(OrdersFacade);
+      const emits = [];
+      subject.isCreateOrdersFailure$.subscribe((failure) => emits.push(failure));
+
+      actions$.next(OrdersActions.createOrdersFailure());
+
+      expect(emits[0]).toEqual(OrdersActions.createOrdersFailure());
+    });
+  });
+
+  describe('order$', () => {
+    it('should return order', () => {
+      const orderView: OrderViewModel = {
+        accountNo: 'account-no-1',
+        billingAddress: 'billing-address-1',
+        bomName: 'bom-name-1',
+        contactEmails: ['contact-email-1'],
+        id: 'id-1',
+        internalNotes: 'internal-notes-1',
+        isEmailToSupplier: false,
+        projectName: 'project-name-1',
+        purchaseOrderNo: 'purchase-order-no-1',
+        requiredByDate: new Date(),
+        shippingAddress: 'shipping-address-1',
+        status: OrderStatusEnum.Draft,
+        supplierName: 'supplier-name-1',
+        totalOrderCost: 1000,
+        totalOrderQuantity: 10,
+      };
+      const store = TestBed.inject(Store);
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === OrdersSelectors.getOrder) {
+          return of(orderView);
+        }
+
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(OrdersFacade);
+      const emits = [];
+      subject.order$.subscribe((orderIds) => emits.push(orderIds));
+
+      expect(emits[0]).toEqual(orderView);
+    });
+  });
+
+  describe('orderLines$', () => {
+    it('should return order lines', () => {
+      const orderLineViews: OrderLineViewModel[] = [
+        {
+          bomLineId: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          currency: 'USD',
+          description: 'description-1',
+          id: 'id-1',
+          manufacturer: 'manufacturer-1',
+          orderId: 'order-id-1',
+          quantity: 10,
+          size: 'size-1',
+          totalPrice: 100,
+          unitPrice: 10,
+          uom: 1,
+        },
+      ];
+      const store = TestBed.inject(Store);
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === OrdersSelectors.getOrderLines) {
+          return of(orderLineViews);
+        }
+
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(OrdersFacade);
+      const emits = [];
+      subject.orderLines$.subscribe((orderIds) => emits.push(orderIds));
+
+      expect(emits[0]).toEqual(orderLineViews);
+    });
+  });
+
+  describe('createOrders', () => {
+    it('should dispatch an action to create orders', () => {
+      const createOrdersRequest = <CreateOrdersRequest>{
+        bomId: 'bom-id-1',
+        bomName: 'bom-name-1',
+        projectId: 'project-id-1',
+        projectName: 'project-name-1',
+        items: [
+          {
+            bomLineId: 'bom-line-id-1',
+            catalogNumber: 'catlog-number-1',
+            componentId: 'component-id-1',
+            currency: 'USD',
+            description: 'description-1',
+            manufacturer: 'manufacturer-1',
+            quantity: 10,
+            size: 'size-1',
+            supplierId: 'supplier-id-1',
+            supplierName: 'supplier-name-1',
+            totalPrice: 100,
+            unitPrice: 10,
+            uom: 1,
+          },
+        ],
+      };
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.createOrders(createOrdersRequest);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        OrdersActions.createOrders({
+          createOrdersRequest,
+        })
+      );
+    });
+  });
+
+  describe('loadOrder', () => {
+    it('should dispatch an action to load order', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.loadOrder('1');
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.loadOrder({ id: '1' }));
+    });
+  });
+});

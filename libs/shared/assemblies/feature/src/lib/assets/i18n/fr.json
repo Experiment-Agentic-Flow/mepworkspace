@@ -19,7 +19,8 @@
       "itemDescription": "Description de l'élément",
       "size": "Taille",
       "base":"Base",
-      "qty": "Qté"
+      "qty": "Qté",
+      "assemblyQuantityMessage": "Cette valeur doit être un nombre supérieur à 0"
     },
     "assembliesContentSearch": {
       "library": "Bibliothèque"
@@ -30,5 +31,18 @@
       "priceLaborLabel": "Prix et main-d'œuvre",
       "assemblyUnitPrice": "Prix par unité d'assemblage ($)",
       "assemblyUnitLabor": "Travail par unité d'assemblage (heures)"
+    },
+    "assembliesFoldersTree": {
+      "addAssembliesFolder": "Ajouter un dossier"
+    },
+    "manageFolder": {
+      "createNewFolder": "Créer un nouveau dossier",
+      "folderNameLabel": "Nom du dossier",
+      "folderNameRequired": "Nom de dossier requis",
+      "create": "Créer",
+      "cancel": "Annuler",
+      "addTopLevelFolder":"Ajouter un dossier racine",
+      "folderNamePlaceholder": "Entrer un nom",
+      "createNewFolderSuccess": "Le nouveau dossier a été créé avec succès."
     }
 }

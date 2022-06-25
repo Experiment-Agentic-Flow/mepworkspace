@@ -74,7 +74,7 @@ export class TreeViewComponent implements OnInit {
     this.productsStore.pipe(select(fromESState.getTreeViewManufacturers)).subscribe((result) => {
       // after reading the result from state we must create a deep colone
       // to add the additional needed data
-      const data = cloneDeep(result);
+      let data = cloneDeep(result);
 
       if (data.manufacturers && data.manufacturers.length > 0) {
         this.sortProductLinesAndSetTags(data);
@@ -87,7 +87,7 @@ export class TreeViewComponent implements OnInit {
           this.selectedProductLine = this.emptyProductLine;
         }
       }
-      if (data.noContent && !this.isComponentLoading) {
+      if (data.noContent) {
         // show warning
         this.handlerService.toggleWarning(errorUtil.noDataWarning);
       } else {
@@ -148,8 +148,8 @@ export class TreeViewComponent implements OnInit {
       selectedManufacturer.productLineList &&
       selectedManufacturer.productLineList.length > 0
     ) {
-      const selectedProductLine = selectedManufacturer.productLineList.find(
-        (productline) => productline.id === productLine
+      const selectedProductLine = selectedManufacturer.productLineList.find((productline) =>
+        productline.id.includes(productLine)
       );
       if (selectedProductLine) {
         this.selectItem({ itemData: selectedProductLine });
@@ -169,7 +169,7 @@ export class TreeViewComponent implements OnInit {
       this.selectedProductLine = itemData.id === this.selectedProductLine.id ? this.emptyProductLine : itemData;
       this.filtersStore.dispatch(
         fromESShellAction.changeProductLine({
-          newSelectedProductLine: this.selectedProductLine.id,
+          newSelectedProductLine: this.selectedProductLine.name,
         })
       );
 

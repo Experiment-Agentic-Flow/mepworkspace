@@ -9,11 +9,11 @@ describe('OrderItemsGridConfig', () => {
       id: {
         dataField: 'id',
       },
-      itemDescription: {
-        dataField: 'itemDescription',
+      description: {
+        dataField: 'description',
       },
-      price: {
-        dataField: 'price',
+      totalPrice: {
+        dataField: 'totalPrice',
       },
       size: {
         dataField: 'size',
@@ -32,7 +32,7 @@ describe('OrderItemsGridConfig', () => {
   });
 
   it('should provide right columns to the bom grid', () => {
-    const dataFields = ['id', 'itemDescription', 'size', 'price', 'quantity'];
+    const dataFields = ['id', 'description', 'size', 'totalPrice', 'quantity'];
     const config = TestBed.inject(OrderItemsGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);

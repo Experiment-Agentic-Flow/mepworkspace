@@ -312,6 +312,22 @@ export class ToolsProvider {
     };
   }
 
+  get openLayerSelector(): CanvasCommand {
+    return {
+      id: 'setActiveLayer',
+      type: TOOL_TYPE.toggle,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.setActiveLayer'),
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      command: COMMAND.openLayerSelector,
+      hotkey: KEY_BINDING_ACTION.setActiveLayer,
+    };
+  }
+
   get polygonWorkspace() {
     return {
       id: 'canvasPolygonWorkspace',
@@ -715,6 +731,48 @@ export class ToolsProvider {
 
   private readonly selectPreviousDrawing = () => {
     this.stateService.selectPreviousDrawing();
+  };
+
+  get previouslySelectedDrawing(): CanvasCommand {
+    return {
+      id: 'previouslySelectedDrawing',
+      type: TOOL_TYPE.drawing,
+      category: TOOL_CATEGORY.modes,
+      command: COMMAND.previouslySelectedDrawing,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.previouslySelectedDrawing'),
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      hotkey: KEY_BINDING_ACTION.previouslySelectedDrawing,
+      callback: this.selectPreviouslySelectedDrawing ,
+    };
+  }
+
+  private readonly selectPreviouslySelectedDrawing  = () => {
+    this.stateService.selectPreviouslySelectedDrawing();
+  };
+
+  get nextSelectedDrawing(): CanvasCommand {
+    return {
+      id: 'nextSelectedDrawing',
+      type: TOOL_TYPE.drawing,
+      category: TOOL_CATEGORY.modes,
+      command: COMMAND.nextSelectedDrawing,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.nextSelectedDrawing'),
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      hotkey: KEY_BINDING_ACTION.nextSelectedDrawing,
+      callback: this.selectNextSelectedDrawing ,
+    }
+  }
+
+  private readonly selectNextSelectedDrawing  = () => {
+    this.stateService.selectNextSelectedDrawing();
   };
 
   private assetPath(fileName: string) {

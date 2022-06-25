@@ -153,6 +153,25 @@ export class EstimateTakeoffEffects {
     )
   );
 
+  deleteEstimateLineItems$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.deleteLineItems),
+      withLatestFrom(this.stateService.selectedEstimateId$),
+      concatMap(([action, estimateId]) =>
+        this.estimateItemService.deleteEstimateLineItems(action.itemIds, estimateId).pipe(
+          map(() => {
+            this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric'));
+            return EstimateTakeoffActions.deleteLineItemsSuccess({ fittingId: action.fittingId });
+          }),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'));
+            return of(EstimateTakeoffActions.estimateTakeoffError());
+          })
+        )
+      )
+    )
+  );
+
   calculateAssemblyPriceLabour$ = createEffect(() =>
     this.actions$.pipe(
       ofType(

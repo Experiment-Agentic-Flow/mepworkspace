@@ -15,7 +15,7 @@ import {
   AnnotationsConstants,
   ObjectUtils,
 } from '@hcworkspace/shared/annotations/util';
-import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import {
   CanvasCommand,
   CANVAS_CALLBACK_NAME,
@@ -23,7 +23,7 @@ import {
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
 } from '@hcworkspace/shared/canvas-framework/model';
-import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
+import { Drawing, TransformMatrix } from '@hcworkspace/shared/drawings/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -95,9 +95,6 @@ export class CanvasManager {
 
   private pasteInProgress = false;
   private copyInProgress = false;
-  private linkedPartnerIds = [];
-  private readonly LINKED_VIEW_SVG = 'play2.svg';
-  private readonly ASSET_PATH = '/assets/estimation/images';
 
   constructor(
     fabricExtensionsService: FabricExtensionsService,
@@ -247,13 +244,12 @@ export class CanvasManager {
       }
 
       if (object.type === 'circle' && object.multiDrawingLink && object.multiDrawingLink.linkRevisionId !== 'PENDING') {
-        var character = object.ordinal === 1 ? '3' : '4';
-        var position = object.ordinal === 1 ? 'left' : 'right';
-        var linkText = Decoration.drawLink(character, {
+        const position = object.ordinal === 1 ? 'left' : 'right';
+        const link = Decoration.drawLink( {
           position: position,
           multiDrawingLink: object.multiDrawingLink,
         });
-        _this.decoration.attach(object, linkText, true);
+        _this.decoration.attach(object, link, true);
         object.updateDecorations(false);
         object.showDecorations(true);
       }
@@ -361,7 +357,6 @@ export class CanvasManager {
     //tools
     PolygonTool.bindTool(this.dataSerializer, this.utilities, this.workspaceUtil);
     CalibrateScaleTool.bindToolCalibrateScale(this.connection);
-    RectangleTool.bindToolRectangle(this.utilities, this.workspaceUtil);
     CircleTool.bindToolCircle(this.utilities, this.workspaceUtil);
     StickyNoteTool.bindToolStickyNote();
     SearchResultsTool.bindToolSearchResult(this.dataSerializer, this.utilities);
@@ -387,6 +382,7 @@ export class CanvasManager {
       new HighlighterTool(this.dataSerializer),
       new PatternSearchTool(this.utilities, this.toastService, this.translocoService),
       new ArrowLineTool(this.connection, this.dataSerializer),
+      new RectangleTool(this.utilities, this.workspaceUtil),
     ]);
 
     Utilities.resetCursorForActiveMode();
@@ -596,21 +592,26 @@ export class CanvasManager {
     return zoom;
   }
 
-  loadDrawing(drawing: any) {
-    if (drawing && Object.keys(drawing).length > 0) {
-      if (!drawing.rotation) drawing.rotation = 0;
-      if (!drawing.imagePath && drawing.pngPath) {
-        this.setBackgroundImage(drawing.pngPath, drawing.rotation, drawing.transformMatrix);
-        this.setDrawingDPI(Config.RASTER_IMAGE_DPI);
-      } else {
-        this.setBackgroundImage(drawing.imagePath, drawing.rotation, drawing.transformMatrix);
-        this.setDrawingDPI(Config.SVG_IMAGE_DPI);
-      }
-
-      this.setActiveRevisionId(drawing.id);
-      this.setActiveRevisionName(drawing.name);
-      this.setDrawingScale(drawing.scale);
+  loadDrawing(drawing: Drawing) {
+    if (!drawing) {
+      return;
     }
+
+    drawing.rotation ||= 0;
+
+    let backgroundUrl: string;
+    if (drawing.imagePath) {
+      backgroundUrl = drawing.imagePath;
+      this.setDrawingDPI(Config.SVG_IMAGE_DPI);
+    } else {
+      backgroundUrl = drawing.pngPath;
+      this.setDrawingDPI(Config.PNG_IMAGE_DPI);
+    }
+    this.setBackgroundImage(backgroundUrl, drawing.rotation, drawing.transformMatrix);
+
+    this.setActiveRevisionId(drawing.id);
+    this.setActiveRevisionName(drawing.name);
+    this.setDrawingScale(drawing.scale);
   }
 
   activateManualAlignmentMode() {
@@ -932,8 +933,8 @@ export class CanvasManager {
       options,
       coords.y,
       coords.x,
-      width / (Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI),
-      height / (Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI)
+      width / (Config.PNG_IMAGE_DPI / Config.DRAWING_DPI),
+      height / (Config.PNG_IMAGE_DPI / Config.DRAWING_DPI)
     );
     rectangle.strokeWidth = 2;
     rectangle.width += rectangle.strokeWidth;
@@ -1902,7 +1903,7 @@ export class CanvasManager {
     return Selector.getAllCountedTakeoffByGroupTypes(type);
   }
 
-  setBackgroundImage(imageUrl: string, rotation: number = 0, transformMatrix: TransformMatrix = null) {
+  setBackgroundImage(imageUrl: string, rotation: number, transformMatrix: TransformMatrix) {
     const center = ActiveCanvas.backgroundCanvas.getCenter();
 
     const imageOptions = {

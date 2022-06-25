@@ -30,7 +30,7 @@ const routes: Routes = [
   {
     path: 'eula',
     loadChildren: () =>
-      import('@hcworkspace/shared/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
+      import('@hcworkspace/shared/platform/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,
@@ -75,7 +75,7 @@ const routes: Routes = [
         (m) => m.SharedContentDistributorPricingFeatureModule
       ),
     data: {
-      menuType:  menuType.home,
+      menuType: menuType.home,
       menuItemIds: ['menuProjects'],
     },
   },
@@ -93,6 +93,15 @@ const routes: Routes = [
     canActivate: [MepAuthenticateGuard],
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
   },
   {
     path: 'companysettings',
@@ -112,7 +121,7 @@ const routes: Routes = [
   {
     path: 'apiError',
     loadChildren: () =>
-    import('@hcworkspace/shared/application-error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
+      import('@hcworkspace/shared/application-error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,

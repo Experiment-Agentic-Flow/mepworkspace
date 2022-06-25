@@ -72,9 +72,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get isAutomaticFittingsEnabled$() {
         return of(false);
       },
-      get featureReplaceLineItem$() {
-        return of();
-      },
       get selectedEstimate$() {
         return of();
       },
@@ -374,7 +371,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.allowColumnReordering).toBeTruthy();
       expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
       expect(mepGrid.gridOptions.toolbarOptions.showColumnPicker).toEqual(true);
-      expect(mepGrid.gridOptions.stateStoring.type).toEqual('sessionStorage');
+      expect(mepGrid.gridOptions.stateStoring.type).toEqual('localStorage');
     });
   });
 
@@ -1334,8 +1331,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       { tooltip: 'estimateTakeoff.disabledReplaceButtonTooltip', state: 'disabled', selectedRowsData: [] },
     ].forEach((testcase) => {
       it(`should provide a translated tooltip of replace button if button is ${testcase.state} `, () => {
-        const stateService = TestBed.inject(StateService);
-        spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(true));
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         fixture.detectChanges();
         const translateService = TestBed.inject(TranslocoService);
@@ -1355,8 +1350,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should be disabled if row has NOT been selected', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(true));
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
 
@@ -1372,8 +1365,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should be enabled if row has been selected', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(true));
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
 
@@ -1389,8 +1380,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should not be enabled if selected row has been assembly', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(true));
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
 
@@ -1405,9 +1394,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(buttonIsDisabled).toEqual(true);
     });
 
-    it('should be visible if isLineItemReplaceEnabled is true', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(true));
+    it('should always be visible', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
 
@@ -1415,18 +1402,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
 
       expect(item.visible).toEqual(true);
-    });
-
-    it('should not be visible if isLineItemReplaceEnabled is false', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(false));
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
-
-      expect(item.visible).toEqual(false);
     });
 
     it('should emit the selected rows when replaceButton is clicked', () => {

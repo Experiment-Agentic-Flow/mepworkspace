@@ -10,7 +10,11 @@ import { AssembliesConfig } from '../config/assemblies.config';
 export class AssembliesService {
   constructor(@Inject(AssembliesConfig) private assembliesConfig: AssembliesConfig, private httpClient: HttpClient) { }
 
-  getAssembliesForFolderByParentId(parentId: string) {
+  createFolderStructure() {
+    return this.httpClient.post(`${this.assembliesConfig.assetURI}/folder/folders/create-structure`, {});
+  }
+
+  getFoldersByParentId(parentId: string) {
     return this.httpClient
       .get<AssemblyFolderResponse[]>(`${this.assembliesConfig.assetURI}/folder/folders/${parentId}`)
       .pipe(
@@ -21,15 +25,6 @@ export class AssembliesService {
           return newItems;
         })
       );
-  }
-
-  getAssembliesForFolderByParentPath() {
-    return this.httpClient.get<AssemblyFolderResponse[]>(`${this.assembliesConfig.assetURI}/folder/folders`).pipe(
-      map((items) => {
-        const newItems = items.map((assemblyFolder) => this.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolder));
-        return newItems;
-      })
-    );
   }
 
   mapAssemblyFolderResponseToAssemblyFolder(assemblyFolder: AssemblyFolderResponse, parentId?: string): AssemblyFolder {
@@ -60,6 +55,258 @@ export class AssembliesService {
       {
         itemDescription: 'Item description 2',
         size: '3/4',
+        base: 'Length',
+        quantity: 22,
+        price: 1500,
+        labor: 225,
+        priceLaborUnit: 100,
+      },
+      {
+        itemDescription: 'Item description 3',
+        size: '1/2',
+        base: 'Length',
+        quantity: 5,
+        price: 250,
+        labor: 12,
+        priceLaborUnit: 10,
+      },
+      {
+        itemDescription: 'Item description 4',
+        size: '3/4',
+        base: 'Length',
+        quantity: 22,
+        price: 1500,
+        labor: 225,
+        priceLaborUnit: 100,
+      },
+      {
+        itemDescription: 'Item description 5',
+        size: '1/2',
+        base: 'Cnt',
+        quantity: 5,
+        price: 250,
+        labor: 12,
+        priceLaborUnit: 10,
+      },
+      {
+        itemDescription: 'Item description 6',
+        size: '3/4',
+        base: 'Cnt',
+        quantity: 22,
+        price: 1500,
+        labor: 225,
+        priceLaborUnit: 100,
+      },
+      {
+        itemDescription: 'Item description 7',
+        size: '1/2',
+        base: 'Cnt',
+        quantity: 5,
+        price: 250,
+        labor: 12,
+        priceLaborUnit: 10,
+      },
+      {
+        itemDescription: 'Item description 8',
+        size: '3/4',
+        base: 'Cnt',
+        quantity: 22,
+        price: 1500,
+        labor: 225,
+        priceLaborUnit: 100,
+      },
+      {
+        itemDescription: 'Item description 9',
+        size: '1/2',
+        base: 'Cnt',
+        quantity: 5,
+        price: 250,
+        labor: 12,
+        priceLaborUnit: 10,
+      },
+      {
+        itemDescription: 'Item description 10',
+        size: '3/4',
+        base: 'Cnt',
+        quantity: 22,
+        price: 1500,
+        labor: 225,
+        priceLaborUnit: 100,
+      },
+      {
+        itemDescription: 'Item description 11',
+        size: '1/2',
+        base: 'Cnt',
+        quantity: 5,
+        price: 250,
+        labor: 12,
+        priceLaborUnit: 10,
+      },
+      {
+        itemDescription: 'Item description 12',
+        size: '3/4',
+        base: 'Cnt',
+        quantity: 22,
+        price: 1500,
+        labor: 225,
+        priceLaborUnit: 100,
+      },
+      {
+        itemDescription: 'Item description 13',
+        size: '3/4',
+        base: 'Cnt',
+        quantity: 22,
+        price: 1500,
+        labor: 225,
+        priceLaborUnit: 100,
+      },
+      {
+        itemDescription: 'Item description 14',
+        size: '1/2',
+        base: 'Cnt',
+        quantity: 5,
+        price: 250,
+        labor: 12,
+        priceLaborUnit: 10,
+      },
+      {
+        itemDescription: 'Item description 15',
+        size: '3/4',
+        base: 'Cnt',
+        quantity: 22,
+        price: 1500,
+        labor: 225,
+        priceLaborUnit: 100,
+      },
+      {
+        itemDescription: 'Item description 16',
+        size: '1/2',
+        base: 'Cnt',
+        quantity: 5,
+        price: 250,
+        labor: 12,
+        priceLaborUnit: 10,
+      },
+      {
+        itemDescription: 'Item description 17',
+        size: '3/4',
+        base: 'Cnt',
+        quantity: 22,
+        price: 1500,
+        labor: 225,
+        priceLaborUnit: 100,
+      },
+      {
+        itemDescription: 'Item description 18',
+        size: '1/2',
+        base: 'Cnt',
+        quantity: 5,
+        price: 250,
+        labor: 12,
+        priceLaborUnit: 10,
+      },
+      {
+        itemDescription: 'Item description 19',
+        size: '3/4',
+        base: 'Cnt',
+        quantity: 22,
+        price: 1500,
+        labor: 225,
+        priceLaborUnit: 100,
+      },
+      {
+        itemDescription: 'Item description 20',
+        size: '1/2',
+        base: 'Cnt',
+        quantity: 5,
+        price: 250,
+        labor: 12,
+        priceLaborUnit: 10,
+      },
+      {
+        itemDescription: 'Item description 21',
+        size: '3/4',
+        base: 'Cnt',
+        quantity: 22,
+        price: 1500,
+        labor: 225,
+        priceLaborUnit: 100,
+      },
+      {
+        itemDescription: 'Item description 22',
+        size: '1/2',
+        base: 'Cnt',
+        quantity: 5,
+        price: 250,
+        labor: 12,
+        priceLaborUnit: 10,
+      },
+      {
+        itemDescription: 'Item description 23',
+        size: '3/4',
+        base: 'Cnt',
+        quantity: 22,
+        price: 1500,
+        labor: 225,
+        priceLaborUnit: 100,
+      },
+      {
+        itemDescription: 'Item description 24',
+        size: '3/4',
+        base: 'Cnt',
+        quantity: 22,
+        price: 1500,
+        labor: 225,
+        priceLaborUnit: 100,
+      },
+      {
+        itemDescription: 'Item description 25',
+        size: '1/2',
+        base: 'Cnt',
+        quantity: 5,
+        price: 250,
+        labor: 12,
+        priceLaborUnit: 10,
+      },
+      {
+        itemDescription: 'Item description 26',
+        size: '3/4',
+        base: 'Cnt',
+        quantity: 22,
+        price: 1500,
+        labor: 225,
+        priceLaborUnit: 100,
+      },
+      {
+        itemDescription: 'Item description 27',
+        size: '1/2',
+        base: 'Cnt',
+        quantity: 5,
+        price: 250,
+        labor: 12,
+        priceLaborUnit: 10,
+      },
+      {
+        itemDescription: 'Item description 28',
+        size: '3/4',
+        base: 'Cnt',
+        quantity: 22,
+        price: 1500,
+        labor: 225,
+        priceLaborUnit: 100,
+      },
+      {
+        itemDescription: 'Item description 29',
+        size: '1/2',
+        base: 'Cnt',
+        quantity: 5,
+        price: 250,
+        labor: 12,
+        priceLaborUnit: 10,
+      },
+      {
+        itemDescription: 'Item description 30',
+        size: '3/4',
         base: 'Cnt',
         quantity: 22,
         price: 1500,
@@ -72,5 +319,14 @@ export class AssembliesService {
 
   deleteAssembly(fileId: string) {
     return this.httpClient.delete<any>(`${this.assembliesConfig.assetURI}/file/files/delete?fileId=${fileId}`);
+  }
+
+  addNewFolder(folderName: string, parentFolderId: string) {
+    return this.httpClient.post<AssemblyFolderResponse>(`${this.assembliesConfig.assetURI}/folder/folders/create`, { folderName: folderName, parentFolderId: parentFolderId }).pipe(
+      map((item) => {
+        const newItem = this.mapAssemblyFolderResponseToAssemblyFolder(item, parentFolderId);
+        return newItem;
+      })
+    );
   }
 }

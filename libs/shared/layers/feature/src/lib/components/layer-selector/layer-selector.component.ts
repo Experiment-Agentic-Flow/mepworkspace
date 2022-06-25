@@ -1,5 +1,6 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { NgSelectComponent } from '@ng-select/ng-select';
 import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
@@ -9,6 +10,7 @@ import { map } from 'rxjs/operators';
   styleUrls: ['./layer-selector.component.scss'],
 })
 export class LayerSelectorComponent implements OnInit {
+  @ViewChild('selectComponent') selectComponent: NgSelectComponent;
   _selectedLayerId: string;
   layers$: Observable<LayerNode[]>;
   selectedLayerId$ = new BehaviorSubject<string>('');
@@ -30,6 +32,14 @@ export class LayerSelectorComponent implements OnInit {
 
   public onLayerSelectionChanged(layer: LayerNode) {
     this.layerSelectionChanged.emit(layer);
+  }
+
+  public onLayerClosed() {
+    this.selectComponent.blur();
+  }
+
+  public openLayerSelector() {
+    this.selectComponent.open();
   }
 
   onManageLayerClicked() {

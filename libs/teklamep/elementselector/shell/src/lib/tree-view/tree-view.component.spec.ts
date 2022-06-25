@@ -6,7 +6,7 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { TreeViewComponent } from './tree-view.component';
-import { DevextremeTestDoublesModule, DxTreeViewTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxTreeViewTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { keyEvent, UtilsService, MeasureUnit, SelectableProperties } from '@hcworkspace/teklamep/elementselector/util';
@@ -222,7 +222,7 @@ describe('TreeViewComponent', () => {
     )
     .it('test select item event', (event, expectedResult) => {
       spyOn((component as any).filtersStore, 'dispatch');
-      spyOn(component, 'selectItem').and.callThrough();
+
       const manufacturerName = 'testManufacturer';
       component.manufacturers = [
         {
@@ -245,7 +245,7 @@ describe('TreeViewComponent', () => {
         expect((component as any).filtersStore.dispatch).toHaveBeenCalledWith(
           fromESActions.changeProductLine({
             newSelectedProductLine:
-              event.itemData.id === TreeViewComponentMocks.productLine.id ? '' : event.itemData.id,
+              event.itemData.id === TreeViewComponentMocks.productLine.id ? '' : event.itemData.name,
           })
         );
 
@@ -404,26 +404,6 @@ describe('TreeViewComponent', () => {
 
     expect(service.toggleWarning).toHaveBeenCalledTimes(1);
     expect(service.toggleWarning).toHaveBeenCalledWith(errorUtil.noDataWarning);
-  });
-
-  it('test on init close warning when component is loading', () => {
-    (component as any).handlerService = service;
-    spyOn(service, 'toggleWarning');
-    store.setState({
-      ...mockedState,
-      editComponent: {
-        ...mockedState.editComponent,
-        isComponentLoading: true,
-      },
-      treeView: {
-        ...mockedState.treeView,
-        manufacturers: [],
-        noContent: true,
-      },
-    });
-
-    expect(service.toggleWarning).toHaveBeenCalledTimes(1);
-    expect(service.toggleWarning).toHaveBeenCalledWith(errorUtil.noDataWarning, true);
   });
 
   using

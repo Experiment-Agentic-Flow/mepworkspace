@@ -19,7 +19,8 @@
       "itemDescription": "Item Description",
       "size": "Size",
       "base":"Base",
-      "qty": "Qty"
+      "qty": "Qty",
+      "assemblyQuantityMessage": "This value must be a number greater than 0"
     },
     "assembliesContentSearch": {
       "library": "Library"
@@ -30,5 +31,18 @@
       "priceLaborLabel": "Pricing and Labour",
       "assemblyUnitPrice": "Price per Assembly Unit ($)",
       "assemblyUnitLabor": "Labour per Assembly Unit (Hrs)"
+    },
+    "assembliesFoldersTree": {
+      "addAssembliesFolder": "Add a folder"
+    },
+    "manageFolder": {
+      "createNewFolder": "Create New Folder",
+      "folderNameLabel": "Folder Name",
+      "folderNameRequired": "Folder name is required",
+      "create": "Create",
+      "cancel": "Cancel",
+      "addTopLevelFolder":"Add top level folder",
+      "folderNamePlaceholder": "Enter name",
+      "createNewFolderSuccess": "New folder was successfully created"
     }
 }

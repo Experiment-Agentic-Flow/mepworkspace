@@ -1,0 +1,82 @@
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { Match, MatchExtended, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+
+@Component({
+  selector: 'mep-autocount-result-matches',
+  templateUrl: './autocount-result-matches.component.html',
+  styleUrls: ['./autocount-result-matches.component.scss'],
+})
+export class AutocountResultMatchesComponent {
+  @Input() searchId: string;
+  @Input() subSearchId?: string;
+  @Input() matches: MatchExtended[];
+  @Output() defineSecondarySearchArea: EventEmitter<Match> = new EventEmitter<Match>();
+  @Output() updateMatchesList: EventEmitter<number> = new EventEmitter<number>();
+
+  lastState: boolean = false;
+  lastClicked: number = 0;
+
+  constructor(private autocountFacade: AutocountFacade, private confirmationDialog: ConfirmationDialog) {}
+
+  toggleSelected($event, index) {
+    $event.preventDefault();
+
+    this.lastState = this.matches[index].selected;
+
+    const selectedMatches: SelectedMatch[] = [];
+    if ($event.shiftKey) {
+      //if shift is held iterate up or down the matches array and set them to the next state
+      const upIndex = index > this.lastClicked ? index : this.lastClicked;
+      const lowIndex = index <= this.lastClicked ? index : this.lastClicked;
+      for (let i = lowIndex; i <= upIndex; i++) {
+        selectedMatches.push({
+          searchId: this.subSearchId || this.searchId,
+          className: this.matches[i].className,
+          selected: !this.lastState,
+        });
+      }
+      this.autocountFacade.updateSelectedMatches(selectedMatches);
+    } else {
+      //just toggle the one match
+      selectedMatches.push({
+        searchId: this.subSearchId || this.searchId,
+        className: this.matches[index].className,
+        selected: !this.matches[index].selected,
+      });
+      this.autocountFacade.updateSelectedMatches(selectedMatches);
+    }
+
+    this.lastClicked = index;
+  }
+
+  onDefineSecondarySearchArea(match: Match) {
+    this.defineSecondarySearchArea.emit(match);
+  }
+
+  onDeleteMatch(match: Match) {
+    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+    deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
+      if (deleteConfirmed) {
+        const matchesToDelete = [match.className];
+
+        this.autocountFacade.deletePatternSearchMatches(
+          this.subSearchId ? this.subSearchId : this.searchId,
+          matchesToDelete
+        );
+
+        this.removeMatches(matchesToDelete);
+
+        this.updateMatchesList.emit(this.matches.length);
+      }
+    });
+  }
+
+  private removeMatches(classNamesToDelete: string[]) {
+    classNamesToDelete.forEach((className) => {
+      const indexToDelete = this.matches.findIndex((match) => match.className === className);
+      this.matches.splice(indexToDelete, 1);
+    });
+  }
+}
