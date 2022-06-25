@@ -66,6 +66,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
 
   disableEditorComponent(alert: AlertViewModel){
     this.isCreating = false;
+    this.selectedItem = alert;
     if (alert !== null){
       console.log('alert is not null');
       console.log(alert);

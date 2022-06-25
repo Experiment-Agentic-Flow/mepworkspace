@@ -30,7 +30,7 @@
   <div role="content-container" id="content-container" [class.invisible]="!showSelectedItem">
     <div class="modus-content p-4" *ngIf="!isCreating && !selectedItem">
       <h1>Alerts Setup</h1>
-      <p>Create and manage alerts to recieve an email notification for alerts-related activity.</p>
+      <p>Create and manage alerts to receive an email notification for alerts-related activity.</p>
       <hr>
     </div>
     <app-alerts-report [alert]="selectedItem" *ngIf="!isCreating && selectedItem"
