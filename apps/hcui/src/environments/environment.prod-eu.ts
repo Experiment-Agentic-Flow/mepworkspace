@@ -59,7 +59,7 @@ export const environment: IEnvironment = {
     selectionOutline: false,
     pinnedViews: false,
     linkedViews: false,
-    craftTableAssemblyTakeoff: false
+    craftTableAssemblyTakeoff: false,
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -82,10 +82,10 @@ export const environment: IEnvironment = {
   distributorManagementURI: 'https://cloud.api.trimble.com/topaz/distributor-relationship',
   distributorPricingURI: 'https://euservices.trimbleplatform.com/contentpricingmanager/distributorpricing',
   drawingCompareSettings: {
-    drawingCompareAutoURI: '',
-    drawingCompareManualURI: '',
+    drawingCompareAutoURI: 'https://cloud.api.trimble.com/manta/drawing-compare-auto/v1.0',
+    drawingCompareManualURI: 'https://cloud.api.trimble.com/manta/drawing-compare-manual/v1.0',
     drawingCompareFeatureCount: 5000,
-    drawingCompareFeaturePercent: 40
+    drawingCompareFeaturePercent: 40,
   },
   drawingConvertServerlessURI: '', // no prod-eu url yet
   drawingConvertURI: 'https://euservices.trimbleplatform.com/conversions',
@@ -111,6 +111,7 @@ export const environment: IEnvironment = {
   luckinsURI: 'https://euservices.trimbleplatform.com/luckinsservice',
   luckinsURIv2: 'https://euservices.trimbleplatform.com/luckinsservice/v2',
   mcaaWebLemURI: 'https://euservices.trimbleplatform.com/mcaaweblems',
+  nodesolverURI: 'https://nodesolver.trimbleplatform.com',
   organizerURI: 'https://org-api.eu-west-1.connect.trimble.com/v1/',
   picklistURI: 'https://euservices.trimbleplatform.com/estimates/picklist',
   pricingUpdateURI: 'https://euservices.trimbleplatform.com/priceupdates',
@@ -130,5 +131,12 @@ export const environment: IEnvironment = {
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRIMMET-BR-12M&returnUrl=https%3A%2F%2Fmetrics.trimble.com',
   viewsURI: 'https://euservices.trimbleplatform.com/drawings/view',
   wbsReferenceDataURI: 'https://euservices.trimbleplatform.com/wbsreferencedata',
-  contentProcurementManagerURI: 'https://euservices.trimbleplatform.com/contentprocurementmanager/bom',
+  contentProcurementManagerURI: 'https://euservices.trimbleplatform.com/contentprocurementmanager',
+
+  mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',
+
+  requestSupplierFromAddress: 'noreply@trimble.com',
+  requestSupplierFromName: 'Trade Service',
+  requestSupplierToAddress: 'tod_moore@trimble.com',
+  requestSupplierToName: 'Tod Moore',
 };

@@ -1,0 +1,23 @@
+import { CreateOrdersRequest, OrderLineViewModel, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { createAction, props } from '@ngrx/store';
+
+export const createOrders = createAction(
+  '[Orders] Create Orders',
+  props<{ createOrdersRequest: CreateOrdersRequest }>()
+);
+
+export const createOrdersSuccess = createAction(
+  '[Orders] Create Orders Success',
+  props<{ orderIds: string[] }>()
+);
+
+export const createOrdersFailure = createAction('[Orders] Create Orders Failure');
+
+export const loadOrder = createAction('[Orders] Load Order', props<{ id: string }>());
+
+export const loadOrderSuccess = createAction(
+  '[Orders] Load Order Success',
+  props<{ orderView: OrderViewModel; orderLineViews: OrderLineViewModel[] }>()
+);
+
+export const loadOrderFailure = createAction('[Orders] Load Order Failure');

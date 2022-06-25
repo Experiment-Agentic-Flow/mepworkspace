@@ -684,6 +684,9 @@ export class ToolsService implements OnDestroy {
     }
     tools.push(this.toolsProvider.nextDrawing);
     tools.push(this.toolsProvider.previousDrawing);
+    tools.push(this.toolsProvider.previouslySelectedDrawing);
+    tools.push(this.toolsProvider.nextSelectedDrawing);
+    tools.push(this.toolsProvider.openLayerSelector);
     return tools;
   }
 

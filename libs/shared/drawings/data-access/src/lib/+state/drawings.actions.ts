@@ -2,7 +2,6 @@ import { Scale, UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
 import { Drawing, Legend, Page, TransformMatrix, UploadRequest, UploadRequestResponse } from '@hcworkspace/shared/drawings/model';
 import { Action } from '@ngrx/store';
 
-
 export enum DrawingsActionTypes {
   // This action is dispatched by ngrx on boostrap
   EffectsInit = '@ngrx/effects/init',
@@ -32,8 +31,11 @@ export enum DrawingsActionTypes {
   DeleteDrawingsSuccess = '[Drawings] Delete Drawings Success',
 
   NextDrawing = '[Drawings] Display Next Drawing',
-
+  NextDrawingSuccess = '[Drawings] Display Next Drawing Success',
   PreviousDrawing = '[Drawings] Display Previous Drawing',
+  PreviousDrawingSuccess = '[Drawings] Display Previous Drawing Success',
+  SelectPreviouslySelectedDrawing = '[Drawings] Select Previously Selected Drawing',
+  SelectNextSelectedDrawing = '[Drawings] Select Next Selected Drawing',
 
   UpdateCustomerForDrawingsOfEstimate = '[Drawings] Update Customer for Drawings of Estimate',
   UpdateCustomerForDrawingsOfEstimateSuccess = '[Drawings] Update Customer for Drawings of Estimate Success',
@@ -108,7 +110,8 @@ export enum DrawingsActionTypes {
 
   DownloadDrawings = '[Drawings] Download Drawings',
   DownloadDrawingsSuccess = '[Drawings] Download Drawings Success',
-  DownloadDrawingsError = '[Drawings] Download Drawings Error'
+  DownloadDrawingsError = '[Drawings] Download Drawings Error',
+  SortDrawings = '[Drawings] Sort Drawings'
 }
 
 // This action is dispatched by ngrx on boostrap
@@ -233,9 +236,27 @@ export class NextDrawing implements Action {
   constructor() { }
 }
 
+export class NextDrawingSuccess implements Action {
+  readonly type = DrawingsActionTypes.NextDrawingSuccess;
+  constructor(public drawingId: string) { }
+}
+
 export class PreviousDrawing implements Action {
   readonly type = DrawingsActionTypes.PreviousDrawing;
+}
+export class SelectPreviouslySelectedDrawing implements Action {
+  readonly type = DrawingsActionTypes.SelectPreviouslySelectedDrawing;
   constructor() { }
+}
+
+export class SelectNextSelectedDrawing implements Action {
+  readonly type = DrawingsActionTypes.SelectNextSelectedDrawing ;
+  constructor() { }
+}
+
+export class PreviousDrawingSuccess implements Action {
+  readonly type = DrawingsActionTypes.PreviousDrawingSuccess;
+  constructor(public drawingId: string) { }
 }
 
 export class UpdateCustomerForDrawingsOfEstimate implements Action {
@@ -515,6 +536,11 @@ export class DownloadDrawingsError implements Action {
   readonly type = DrawingsActionTypes.DownloadDrawingsError
 }
 
+export class SortDrawings implements Action {
+  readonly type = DrawingsActionTypes.SortDrawings;
+  constructor(public sortName: keyof Drawing, public sortOrder: 'asc' | 'desc') {}
+}
+
 export type DrawingsAction =
   EffectsInit | LoadDrawings | DrawingsLoaded | DrawingsLoadError
   | BeginConversion | BeginConversionError | SaveDocumentToConvert | SaveDocumentToConvertError
@@ -522,8 +548,10 @@ export type DrawingsAction =
   | SelectDrawing | ClearSelectedDrawing | ClearDrawings
   | DeleteDrawing | DeleteDrawingSuccess
   | DeleteDrawings | DeleteDrawingsSuccess | DeleteDrawingsError
-  | NextDrawing
-  | PreviousDrawing
+  | NextDrawing | NextDrawingSuccess
+  | PreviousDrawing | PreviousDrawingSuccess
+  | SelectPreviouslySelectedDrawing
+  | SelectNextSelectedDrawing
   | SwapDrawings | SwapDrawingsSuccess | SwapDrawingsError
   | EditDrawingName | EditDrawingNameSuccess | EditDrawingNameError
   | EditDrawingStatus | EditDrawingStatusSuccess | EditDrawingStatusError
@@ -540,6 +568,7 @@ export type DrawingsAction =
   | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError | SelectDrawingIds | ClearSelectedDrawingIds
   | SaveLegend | SaveLegendSuccess | SaveLegendError
   | RefreshDrawings | LowPriorityRefreshDrawings | RefreshDrawingsSuccess
+  | DownloadDrawings | DownloadDrawingsSuccess | DownloadDrawingsError | SortDrawings
   | RestoreDrawing | RestoreDrawingSuccess | RestoreDrawingError
   | DownloadDrawings | DownloadDrawingsSuccess | DownloadDrawingsError;
 
@@ -562,8 +591,11 @@ export const fromDrawingsActions = {
   DeleteDrawingSuccess,
 
   NextDrawing,
-  
+  NextDrawingSuccess,
   PreviousDrawing,
+  PreviousDrawingSuccess,
+  SelectPreviouslySelectedDrawing,
+  SelectNextSelectedDrawing,
 
   EditDrawingName,
   EditDrawingNameSuccess,
@@ -618,5 +650,6 @@ export const fromDrawingsActions = {
   RefreshDrawingsSuccess,
   DownloadDrawings,
   DownloadDrawingsSuccess,
-  DownloadDrawingsError
+  DownloadDrawingsError,
+  SortDrawings
 };

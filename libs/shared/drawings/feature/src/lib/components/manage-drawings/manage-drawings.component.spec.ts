@@ -1,7 +1,7 @@
 import { Directive, Input } from "@angular/core";
 import { ManageDrawingsComponent } from "./manage-drawings.component";
 import { TestBed, waitForAsync, fakeAsync, flush } from "@angular/core/testing";
-import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
+import { DevextremeTestDoublesModule } from "@hcworkspace/shared/testing/devextreme/test-double/util";
 import { StateService } from "../../application-services/state.service";
 import { of, ReplaySubject } from "rxjs";
 import { By } from "@angular/platform-browser";

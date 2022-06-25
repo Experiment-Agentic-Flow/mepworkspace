@@ -1,13 +1,13 @@
 import { TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { JobItemComponent } from './job-item.component';
-import { DevextremeTestDoublesModule, DxiItemTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxiItemTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { of } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { StateService, CreateJobItemMultiSizeViewModel } from '@hcworkspace/hcui-legacy-takeoff-data-access';
-import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
+import { StateService, CreateJobItemMultiSizeViewModel } from '@hcworkspace/hcui/legacy/takeoff/data-access';
+import { PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { By } from '@angular/platform-browser';
 
 describe('JobItemComponent', () => {

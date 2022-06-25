@@ -23,23 +23,20 @@ describe('Quick connector App - errors tests', async () => {
 
   describe('Quick connector App - unknown errors', async () => {
     beforeEach(async () => {
-      await page.navigateTo(accessToken, undefined);
+      await page.navigateTo(accessToken, undefined!);
     });
 
     it('Test 01 - should display unknown error message', async () => {
-      await browserWaitHelper.waitForTextToBePresentInElement(await page.getErrorMessage(), unknownErrorMessage);
+      await browserWaitHelper.waitForTextToBePresentInElement(page.getErrorMessage(), unknownErrorMessage);
     });
 
     it('Test 02 - should display "No data to display" in available connections grid.', async () => {
-      await browserWaitHelper.waitForTextToBePresentInElement(
-        await page.getNoDataToDisplayLabel(),
-        noDataToDisplayMessage
-      );
+      await browserWaitHelper.waitForTextToBePresentInElement(page.getNoDataToDisplayLabel(), noDataToDisplayMessage);
     });
 
     it('Test 03 - should display "Available connections (0)"', async () => {
       await browserWaitHelper.waitForTextToBePresentInElement(
-        await page.getAvailableConnectionsLabel(),
+        page.getAvailableConnectionsLabel(),
         availableConnections
       );
     });
@@ -51,19 +48,16 @@ describe('Quick connector App - errors tests', async () => {
     });
 
     it('Test 01 - should display "No solutions found" error message', async () => {
-      await browserWaitHelper.waitForTextToBePresentInElement(await page.getErrorMessage(), noSolutionsErrorMessage);
+      await browserWaitHelper.waitForTextToBePresentInElement(page.getErrorMessage(), noSolutionsErrorMessage);
     });
 
     it('Test 02 - should display "No data to display" in available connections grid.', async () => {
-      await browserWaitHelper.waitForTextToBePresentInElement(
-        await page.getNoDataToDisplayLabel(),
-        noDataToDisplayMessage
-      );
+      await browserWaitHelper.waitForTextToBePresentInElement(page.getNoDataToDisplayLabel(), noDataToDisplayMessage);
     });
 
     it('Test 03 - should display "Available connections (0)"', async () => {
       await browserWaitHelper.waitForTextToBePresentInElement(
-        await page.getAvailableConnectionsLabel(),
+        page.getAvailableConnectionsLabel(),
         availableConnections
       );
     });

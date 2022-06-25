@@ -34,7 +34,7 @@ import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcwork
 import {
   SharedTermsOfServiceDataAccessModule,
   StateService as TermsStateServiceInterface,
-} from '@hcworkspace/shared/terms-of-service/data-access';
+} from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -69,6 +69,8 @@ import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/hcui/content-providers/feature';
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
+import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
+import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 
 @NgModule({
   declarations: [AppComponent],
@@ -81,8 +83,8 @@ import { ContentProvidersStateService } from './module-services/content-provider
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {
-        strictStateImmutability: false,
-        strictActionImmutability: false,
+        strictStateImmutability: true,
+        strictActionImmutability: true,
         strictStateSerializability: false,
         strictActionSerializability: false,
       },
@@ -138,6 +140,8 @@ import { ContentProvidersStateService } from './module-services/content-provider
     },
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
     { provide: ContentProvidersStateServiceInterface, useExisting: ContentProvidersStateService },
+    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
+
   ],
   bootstrap: [AppComponent],
 })

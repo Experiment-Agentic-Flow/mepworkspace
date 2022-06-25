@@ -9,10 +9,10 @@ import {
   ContentDataFacade,
   SearchItemComponent,
   DataFilter,
-} from '@hcworkspace/hcui-legacy-content-data';
+} from '@hcworkspace/hcui/legacy/content-data';
 import { of, EMPTY, BehaviorSubject, Subject } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-import { DevextremeTestDoublesModule, DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { HotkeysService } from 'angular2-hotkeys';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { hot } from 'jasmine-marbles';
@@ -35,7 +35,7 @@ import {
   TakeoffService,
   TakeoffFacade,
   StateService,
-} from '@hcworkspace/hcui-legacy-takeoff-data-access';
+} from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { ContentSearchDialogComponent } from '../content-search-dialog/content-search-dialog.component';
 import { JobItemComponent } from '../job-item/job-item.component';
 import { NewSizeComponent } from '../new-size/new-size.component';
@@ -47,7 +47,7 @@ import {
   FlatSystemsView,
   TakeoffPartView,
   CustomSizeData,
-} from '@hcworkspace/hcui/picklist/data-access';
+} from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { DrawingScaleComponent, DrawingSelectComponent } from '@hcworkspace/shared/drawings/feature';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 

@@ -37,6 +37,7 @@ describe('UserConfig', () => {
           isEditMode: true,
           featureFlags: '{"test":true}',
           commonProperties: '{"productLine":"SANHA Therm"}',
+          consent: 'true',
         },
         'testToken',
         'testBoundObject',
@@ -50,6 +51,7 @@ describe('UserConfig', () => {
         'inputObject',
         true,
         true,
+        'true',
       ],
       [
         null,
@@ -65,6 +67,7 @@ describe('UserConfig', () => {
         'inputObject',
         false,
         false,
+        'false',
       ],
       [
         {},
@@ -80,6 +83,7 @@ describe('UserConfig', () => {
         'inputObject',
         false,
         false,
+        '',
       ],
       [
         {},
@@ -95,6 +99,7 @@ describe('UserConfig', () => {
         'wrongInputObjectName',
         false,
         false,
+        '',
       ]
     )
     .it(
@@ -112,7 +117,8 @@ describe('UserConfig', () => {
         commonProperties,
         inputObjectName,
         isDisciplineGiven,
-        isEditMode
+        isEditMode,
+        consent
       ) => {
         const params = new URL('http://test.com/');
         window[inputObjectName] = inputObject;
@@ -136,6 +142,7 @@ describe('UserConfig', () => {
         expect(resultObjectName).toBe(resultObject);
         expect(UserConfig.StringEmpty).toEqual('');
         expect(UserConfig.IsEditMode).toEqual(isEditMode);
+        expect(UserConfig.Consent).toEqual(consent);
       }
     );
 
@@ -241,5 +248,11 @@ describe('UserConfig', () => {
     const token = 'token';
     (UserConfig as any).AccessToken = token;
     expect(UserConfig.AccessToken).toEqual(token);
+  });
+
+  it('set the consent', () => {
+    const consent = 'false';
+    (UserConfig as any).Consent = consent;
+    expect(UserConfig.Consent).toEqual(consent);
   });
 });

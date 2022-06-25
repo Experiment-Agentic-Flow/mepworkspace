@@ -2,7 +2,7 @@
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectLoader } from '@hcworkspace/shared/annotations/util';
 import { CanvasManager, Connection } from '@hcworkspace/shared/canvas-framework/util';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing, TransformMatrix } from '@hcworkspace/shared/drawings/model';
 import { ImageUtil } from '@hcworkspace/shared/legacy/util';
 import { fabric } from 'fabric';
 import { Guid } from 'guid-typescript';
@@ -26,35 +26,80 @@ export class ExportProcessor {
     private annotationObjectLoader: AnnotationObjectLoader,
     private canvasManager: CanvasManager,
     private connection: Connection,
-    private imageUtil: ImageUtil,
     private legendProcessor: LegendProcessor
   ) {}
 
   async createCanvasForExport(drawing: Drawing, annotationGroups: AnnotationGroup[]) {
-    const imagePath = drawing.imagePath;
-    const canvasId = `canvas-${Guid.create()}`;
+    const canvas = await this.createCanvasFromDrawing(drawing);
 
-    const img = await this.imageUtil.loadImage(imagePath + '?_');
+    await this.addAnnotationsToCanvas(canvas, drawing, annotationGroups);
+    canvas.requestRenderAll();
 
-    this.canvasManager.loadDrawing(drawing);
+    return canvas;
+  }
 
-    const canvas = new fabric.Canvas(canvasId, {
+  private async createCanvasFromDrawing(drawing: Drawing) {
+    const canvas = new fabric.Canvas(null, {
       renderOnAddRemove: false,
       enableRetinaScaling: false,
     });
 
-    canvas.setWidth(img.width);
-    canvas.setHeight(img.height);
+    const imagePath = drawing.imagePath || drawing.pngPath;
+    const img = await this.setBackgroundImage(canvas, imagePath, drawing.rotation, drawing.transformMatrix);
 
-    const f_img = new fabric.Image(img);
+    const coords = img.calcCoords();
+    const { minX, maxX, minY, maxY } = this.getMinMaxFromCoords(coords);
 
-    const objects = await this.annotationObjectLoader.load(annotationGroups, { canvas });
+    const width = Math.ceil(maxX - minX);
+    canvas.setWidth(width);
+    const height = Math.ceil(maxY - minY);
+    canvas.setHeight(height);
 
+    img.top -= minY;
+    img.left -= minX;
+
+    return canvas;
+  }
+
+  private setBackgroundImage(
+    canvas: fabric.Canvas,
+    imageUrl: string,
+    rotation: number,
+    transformMatrix: TransformMatrix
+  ) {
+    const imageOptions = {
+      originX: 'left',
+      originY: 'top',
+      angle: rotation,
+    };
+
+    return new Promise<fabric.Image>((resolve) => {
+      canvas.setBackgroundImage(
+        imageUrl,
+        () => {
+          const image = canvas.backgroundImage as fabric.Image;
+          if (transformMatrix) {
+            const { a, b, c, d, tx, ty } = transformMatrix;
+            (fabric.util as any).applyTransformToObject(image, [a, b, c, d, tx, ty]);
+            delete imageOptions.angle;
+          }
+          image.setOptions(imageOptions);
+          resolve(image);
+        },
+        { crossOrigin: 'anonymous' }
+      );
+    });
+  }
+
+  private async addAnnotationsToCanvas(canvas: fabric.Canvas, drawing: Drawing, annotationGroups: AnnotationGroup[]) {
+    const objects = await this.annotationObjectLoader.load(annotationGroups, { canvas, clearCanvas: false });
+
+    this.canvasManager.setDrawingScale(drawing.scale);
     this.connection.bindConnectedObjects(objects);
     this.canvasManager.bindObjectDecorations(objects);
 
-    const heightOffset = img.height / 2;
-    const widthOffset = img.width / 2;
+    const offsetX = -this.OFFSET_LEFT + canvas.width / 2;
+    const offsetY = -this.OFFSET_TOP + canvas.height / 2;
 
     const legendObject = await this.legendProcessor.generateActiveLegendOnCanvas(drawing, objects, canvas);
     if (legendObject) {
@@ -62,23 +107,18 @@ export class ExportProcessor {
     }
 
     objects.forEach((obj) => {
-      obj.top = obj.top - this.OFFSET_TOP + heightOffset;
-      obj.left = obj.left - this.OFFSET_LEFT + widthOffset;
+      obj.left += offsetX;
+      obj.top += offsetY;
       canvas.add(obj);
 
       if (Array.isArray(obj.decorations)) {
         obj.decorations.forEach((decoration) => {
-          decoration.top = decoration.top - this.OFFSET_TOP + heightOffset;
-          decoration.left = decoration.left - this.OFFSET_LEFT + widthOffset;
+          decoration.left += offsetX;
+          decoration.top += offsetY;
           canvas.add(decoration);
         });
       }
     });
-
-    canvas.setBackgroundImage(f_img, null, { originX: 'left', originY: 'top' });
-    canvas.requestRenderAll();
-
-    return canvas;
   }
 
   public async exportCanvasToSvgPdf(canvas: fabric.Canvas) {
@@ -121,5 +161,25 @@ export class ExportProcessor {
       width: canvas.getWidth(),
       height: canvas.getHeight(),
     });
+  }
+
+  private getMinMaxFromCoords(coordsObj: {
+    bl: { x: number; y: number };
+    br: { x: number; y: number };
+    tl: { x: number; y: number };
+    tr: { x: number; y: number };
+  }) {
+    const { bl, br, tl, tr } = coordsObj;
+    const coords = [bl, br, tl, tr];
+
+    const xCoords = coords.map((c) => c.x);
+    const minX = Math.min(...xCoords);
+    const maxX = Math.max(...xCoords);
+
+    const yCoords = coords.map((c) => c.y);
+    const minY = Math.min(...yCoords);
+    const maxY = Math.max(...yCoords);
+
+    return { minX, maxX, minY, maxY };
   }
 }

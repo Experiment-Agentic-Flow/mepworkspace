@@ -54,6 +54,19 @@
         "priceUpdateSuccessMessage": "Prices have been updated",
         "priceUpdateFailedMessage": "Failed to apply pricing updates, please try again",
         "userDefinedPriceTooltip": "Supplier Price set by user"
+      },
+      "createOrdersFailure": "An error occurred creating the order(s), please try again",
+      "orderDialog": {
+        "continue": "Continue",
+        "cancel": "Cancel",
+        "title": {
+          "noSupplierSet": "No Suppliers Set",
+          "someSupplierNotSet": "Item Without Supplier"
+        },
+        "message": {
+          "noSupplierSet": "All selected items have no supplier. An order can not be created.",
+          "someSupplierNotSet": "You've selected items that have no supplier. They will not be part of an order."
+        }
       }
     },
     "orders": {
@@ -90,8 +103,8 @@
         "totalQuantity": "Total Quantity of Order",
         "quantityTooltip": "Quantity needs to be greater than 0 or the item removed",
         "deleteIconTooltip": {
-          "enabled": "Remove item from order.",
-          "disabled": "Select an item to remove it from the order."
+          "enabled": "Remove item from order",
+          "disabled": "Select an item to remove it from the order"
         }
       }
     }

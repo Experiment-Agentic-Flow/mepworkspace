@@ -3,7 +3,14 @@ import { SharedStylesFeatureModule } from '@hcworkspace/shared/styles/feature';
 import { SharedViewsFeatureModule } from '@hcworkspace/shared/views/feature';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { DxPopupModule, DxScrollViewModule, DxTooltipModule, DxNumberBoxModule, DxDataGridModule  } from 'devextreme-angular';
+import {
+  DxPopupModule,
+  DxScrollViewModule,
+  DxTooltipModule,
+  DxNumberBoxModule,
+  DxDataGridModule,
+  DxSelectBoxModule,
+} from 'devextreme-angular';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { CommonModule } from '@angular/common';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -19,16 +26,16 @@ import { DrawingViewToolbarComponent } from './components/drawing-view-toolbar/d
 import { AnnotationPropertiesComponent } from './components/annotation-properties/annotation-properties.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedUserInterfaceMepToastModule } from '@hcworkspace/shared/user-interface/mep-toast';
+import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SharedLayersFeatureModule } from '@hcworkspace/shared/layers/feature';
 import { AnnotationFiltersPanelComponent } from './components/annotation-filters-panel/annotation-filters-panel.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
-import { SharedAutocountFeatureModule } from '@hcworkspace/shared/autocount/feature';
+import { SharedAutocountFeatureModule } from '@hcworkspace/shared/estimating/autocount/feature';
 import { AdderElevationPaneComponent } from './components/adder-elevation-pane/adder-elevation-pane.component';
 import { LinkTakeoffComponent } from './components/link-takeoff/link-takeoff.component';
 import { AnnotationDetailsComponent } from './components/annotation-details/annotation-details.component';
 import { AnnotationStyleComponent } from './components/annotation-style/annotation-style.component';
 import { AnnotationPointTextComponent } from './components/annotation-point-text/annotation-point-text.component';
-import { AnnotationMergeToastComponent } from './components/annotation-merge-toast/annotation-merge-toast.component';
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AnnotationAdderElevationComponent } from './components/annotation-adder-elevation/annotation-adder-elevation.component';
@@ -37,14 +44,10 @@ import { CompareDrawingsBaseComponent } from './containers/compare-drawings-base
 import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
 import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-tools-panel.component';
-import { ManualAlignToastComponent } from './components/manual-align-toast/manual-align-toast.component';
-import { AnnotationSplitToastComponent } from './components/annotation-split-toast/annotation-split-toast.component';
-import { AlignmentSuccessToastComponent } from './components/alignment-success-toast/alignment-success-toast.component';
 import { LinkTakeoffToastComponent } from './components/link-takeoff-toast/link-takeoff-toast.component';
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-viewer.component';
-import { LinkedViewToastComponent } from './components/linked-view-toast/linked-view-toast.component';
 
 @NgModule({
   imports: [
@@ -61,6 +64,7 @@ import { LinkedViewToastComponent } from './components/linked-view-toast/linked-
     NgbTooltipModule,
     SharedUserInterfaceMepSliderPanelModule,
     SharedUserInterfaceMepToastModule,
+    SharedUserInterfaceMepSnackbarModule,
     SharedUserInterfaceMepGridModule,
     SharedViewsFeatureModule,
     SharedLayersFeatureModule,
@@ -69,7 +73,8 @@ import { LinkedViewToastComponent } from './components/linked-view-toast/linked-
     DxTooltipModule,
     DxNumberBoxModule,
     DxDataGridModule,
-    SharedUserInterfaceMepInfographicModule
+    DxSelectBoxModule,
+    SharedUserInterfaceMepInfographicModule,
   ],
   declarations: [
     DrawingsCanvasBaseComponent,
@@ -85,28 +90,23 @@ import { LinkedViewToastComponent } from './components/linked-view-toast/linked-
     LinkTakeoffComponent,
     AnnotationDetailsComponent,
     AnnotationPointTextComponent,
-    AnnotationMergeToastComponent,
     CompareDrawingsListComponent,
     QuantityPopupComponent,
     CompareDrawingsToolbarComponent,
     AnnotationAdderElevationComponent,
-    AlignmentSuccessToastComponent,
     CompareDrawingsBaseComponent,
     MultiPageRunToastComponent,
     DebugToolsPanelComponent,
-    ManualAlignToastComponent,
-    AnnotationSplitToastComponent,
     LinkTakeoffToastComponent,
     ScaleChangeNotificationPopUpComponent,
-    LinkedViewToastComponent,
-    DrawingViewerComponent
+    DrawingViewerComponent,
   ],
   exports: [
     DrawingsCanvasBaseComponent,
     CompareDrawingsBaseComponent,
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
-    DrawingViewerComponent
+    DrawingViewerComponent,
   ],
   providers: [
     {

@@ -142,7 +142,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
 
     const translocoService = TestBed.inject(TranslocoService);
-    translocoService.events$ = of({ type: 'translationLoadSuccess' } as any);
+    translocoService.events$ = of({ type: 'translationLoadSuccess', payload: { scope: null } } as any);
 
     const navigationFacade = TestBed.inject(NavigationFacade);
     const navigationFacadeSpy = spyOn(navigationFacade, 'setUserSettings');
