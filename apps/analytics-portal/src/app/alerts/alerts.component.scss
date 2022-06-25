@@ -101,6 +101,7 @@
     }
 
     @include media-breakpoint-down(xs) {
+      display:block;
       position: absolute;
       left: 0;
       z-index: 1000;
@@ -127,3 +128,17 @@
     max-width: 384px;
   }
 }
+
+@media only screen and (max-width: 575px){
+  #content-container {
+    position: absolute;
+    z-index: 1000;
+    width: 100%;
+  }
+}
+
+.selected {
+  background: #DCEDF9;
+}
+
+

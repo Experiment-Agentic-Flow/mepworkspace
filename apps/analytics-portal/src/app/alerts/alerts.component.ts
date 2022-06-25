@@ -27,6 +27,10 @@ export class AlertsComponent implements OnInit, OnDestroy {
   constructor(public stateService: StateService, public alertsService: AlertsService, public lifeCycleService: LifeCycleService,
      public toastService: ToastService) { }
 
+  public get showSelectedItem(): boolean {
+    return this.selectedItem !== null;
+  }
+
   ngOnInit(): void {
     this.subscriptions.push(this.alertsService.getAlerts().subscribe((response: AlertWrapperModel) => {
       const alerts = response.data;
