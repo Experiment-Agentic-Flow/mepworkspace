@@ -59,6 +59,10 @@
     }
   }
 
+  .no-selected {
+    width: 100%;
+  }
+
   .list-group-item {
     cursor: pointer;
     font-size: 0.875rem;
@@ -122,14 +126,14 @@
   }
 }
 
-@media only screen and (min-width: 890px) {
+@media only screen and (min-width: 576px) {
   .list-group {
     width: calc(50% - 8px);
     max-width: 384px;
   }
 }
 
-@media only screen and (max-width: 889px){
+@media only screen and (max-width: 890px){
   #content-container {
     position: absolute;
     z-index: 1000;
