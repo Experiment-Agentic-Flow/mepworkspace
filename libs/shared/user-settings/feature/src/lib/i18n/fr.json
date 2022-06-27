@@ -81,6 +81,7 @@
     "nextDrawing": "Dessin suivant",
     "previouslySelectedDrawing": "Dessin précédemment visualisé",
     "nextSelectedDrawing": "Dessin subséquemment visualisé",
+    "setActiveStyle": "Définir le style actif",
     "setActiveLayer": "Définir le calque actif",
     "previous": "Précédent",
     "save": "Enregistrer",

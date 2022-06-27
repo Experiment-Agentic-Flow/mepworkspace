@@ -73,7 +73,6 @@ export class LoginOrchestrationEffects {
         ),
         mergeMap((action) => [
           LicenseActions.loadFeatureFlagsByGroup({ region: action.applicationSettings.region }),
-          ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
           AssembliesActions.createFolderStructure()
         ])
       )
