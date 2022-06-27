@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 import { LengthCountAssemblyComponent } from './length-count-assembly.component';

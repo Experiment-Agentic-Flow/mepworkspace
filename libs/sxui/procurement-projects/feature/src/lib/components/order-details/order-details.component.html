@@ -12,8 +12,9 @@
         class="order-status-select"
         [items]="orderStatuses"
         bindLabel="translation"
-        name="orderStatus"
-        formControlName="orderStatus"
+        name="status"
+        formControlName="status"
+        [ngModel]="order.status"
         [ngModelOptions]="{ standalone: true }"
         [multiple]="false"
         [clearable]="false"
@@ -26,37 +27,37 @@
       <div fxLayout="row" fxLayoutAlign="space-between center">
         <div fxFlex="33">
           <label class="theme-input-label">{{ t('projectName') }}</label>
-          <div class="order-field-value">{{ orderDetailsModel.projectName }}</div>
+          <div class="order-field-value">{{ order.projectName }}</div>
         </div>
 
         <div fxFlex="67">
           <label class="theme-input-label">{{ t('bomName') }}</label>
-          <div class="order-field-value">{{ orderDetailsModel.bomName }}</div>
+          <div class="order-field-value">{{ order.bomName }}</div>
         </div>
       </div>
 
       <div fxLayout="row" fxLayoutAlign="space-between center">
         <div fxFlex="33">
           <label class="theme-input-label">{{ t('purchaseOrder') }}</label>
-          <div class="order-field-value">{{ orderDetailsModel.purchaseOrder }}</div>
+          <div class="order-field-value">{{ order.purchaseOrderNo }}</div>
         </div>
 
         <div fxFlex="33">
           <label class="theme-input-label">{{ t('supplier') }}</label>
-          <div class="order-field-value">{{ orderDetailsModel.supplier }}</div>
+          <div class="order-field-value">{{ order.supplierName }}</div>
         </div>
 
         <div fxFlex="34">
           <label class="theme-input-label">{{ t('account') }}</label>
-          <div class="order-field-value">{{ orderDetailsModel.account }}</div>
+          <div class="order-field-value">{{ order.accountNo }}&nbsp;</div>
         </div>
       </div>
 
       <div fxLayout="row" fxLayoutGap="10px">
         <dx-check-box
           id="email-order-to-supplier-checkbox"
-          name="emailOrderToSupplier"
-          formControlName="emailOrderToSupplier"
+          name="isEmailToSupplier"
+          formControlName="isEmailToSupplier"
           [elementAttr]="{ class: 'dx-datagrid-checkbox-size' }"
         ></dx-check-box>
         <div id="email-order-to-supplier-text">{{ t('emailOrderToSupplier') }}</div>
@@ -65,7 +66,7 @@
       <div class="contacts-selector">
         <label
           [ngClass]="
-            emailOrderToSupplierControl?.value ? 'theme-input-label theme-input-required-asterisk' : 'theme-input-label'
+            isEmailToSupplierControl?.value ? 'theme-input-label theme-input-required-asterisk' : 'theme-input-label'
           "
           >{{ t('contactEmail') }}</label
         >
@@ -87,8 +88,8 @@
       <dx-date-box
         id="requiredDate"
         type="date"
-        name="requiredDate"
-        formControlName="requiredDate"
+        name="requiredByDate"
+        formControlName="requiredByDate"
         placeholder="{{ t('datePlaceholder') }}"
         [useMaskBehavior]="true"
         displayFormat="{{ t('dateDisplayFormat') }}"
@@ -107,14 +108,14 @@
 
     <div>
       <label class="theme-input-label">{{ t('billingAddress') }}</label>
-      <div class="order-field-value">{{ orderDetailsModel.billingAddress }}</div>
+      <div class="order-field-value">{{ order.billingAddress }}</div>
     </div>
 
     <div>
       <div fxLayoutAlign="space-between center">
         <label class="theme-input-label">{{ t('internalNotes') }}</label>
         <label class="theme-input-label">
-          {{ internalNotesControl?.value?.length }} / {{ INTERNAL_NOTES_MAX_LENGTH }}</label
+          {{ internalNotesControl?.value?.length || 0 }} / {{ INTERNAL_NOTES_MAX_LENGTH }}</label
         >
       </div>
 

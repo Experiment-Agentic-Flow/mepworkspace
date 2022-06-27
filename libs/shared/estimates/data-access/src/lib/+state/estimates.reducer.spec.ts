@@ -478,6 +478,73 @@ describe('Estimates Reducer', () => {
       expect(result.loaded).toBe(true);
       expect(result.selectedEstimateLoaded).toBe(true);
     });
+
+    it('should apply pending update to next estimate and rename an existing subJob', () => {
+      const anotherEstimate = { id: 'not-next-id', name: 'Another Name' } as Estimate;
+      const nextEstimate = {
+        id: 'next-id',
+        name: 'Next Name',
+        subJobs: [{ id: 'existing-subJob-id', name: 'Updated SubJob Name' }],
+      } as Estimate;
+      const state = {
+        nextEstimate,
+        estimateList: [{ ...anotherEstimate }, { id: 'next-id', name: 'Existing Next Name' }],
+        loaded: false,
+        selectedEstimateLoaded: false,
+        selectedId: null,
+        pendingUpdate: {
+          estimateId: 'next-id',
+          subJobs: [
+            { id: 'subJob-id', name: 'SubJob Name' },
+            { id: 'existing-subJob-id', name: 'Renamed SubJob' },
+          ],
+          systemOfMeasurement: MeasurementSystem.MetricScale,
+          industry: null,
+        },
+      } as EstimatesState;
+
+      const expectedNextEstimate = {
+        id: 'next-id',
+        name: 'Next Name',
+        measurementSystem: MeasurementSystem.MetricScale,
+        industry: null,
+        subJobs: [
+          { id: 'existing-subJob-id', name: 'Renamed SubJob' },
+          { id: 'subJob-id', name: 'SubJob Name' },
+        ],
+      } as Estimate;
+      const result = reducer(state, EstimateActions.selectNextEstimate());
+
+      expect(result.estimateList).toEqual([anotherEstimate, expectedNextEstimate]);
+    });
+
+    it('should apply pending update to next estimate and insert subJob', () => {
+      const anotherEstimate = { id: 'not-next-id', name: 'Another Name' } as Estimate;
+      const nextEstimate = {
+        id: 'next-id',
+        name: 'Next Name',
+      } as Estimate;
+      const state = {
+        nextEstimate,
+        estimateList: [{ ...anotherEstimate }, { id: 'next-id', name: 'Existing Next Name' }],
+        loaded: false,
+        selectedEstimateLoaded: false,
+        selectedId: null,
+        pendingUpdate: {
+          estimateId: 'next-id',
+          subJobs: [{ id: 'subJob-id', name: 'SubJob Name' }],
+        },
+      } as EstimatesState;
+
+      const expectedNextEstimate = {
+        id: 'next-id',
+        name: 'Next Name',
+        subJobs: [{ id: 'subJob-id', name: 'SubJob Name' }],
+      } as Estimate;
+      const result = reducer(state, EstimateActions.selectNextEstimate());
+
+      expect(result.estimateList).toEqual([anotherEstimate, expectedNextEstimate]);
+    });
   });
 
   it('should set estimateLaborChangeSaving to false on loadEstimates', () => {
@@ -669,21 +736,103 @@ describe('Estimates Reducer', () => {
     expect(result.selectedSubJob).toBeNull();
   });
 
-  it('should set next selected estimate on setNextEstimate', () => {
-    const state = {
-      nextSelectedEstimate: {
-        id: 'id1',
-        customerId: 'customerId1',
-      } as EstimateWithCustomerId,
-    };
+  describe('setNextEstimate', () => {
+    it('should set next estimate', () => {
+      const state = {
+        nextSelectedEstimate: {
+          id: 'id1',
+          customerId: 'customerId1',
+        } as EstimateWithCustomerId,
+      };
 
-    const expectedNextSelectedEstimate = {
-      id: 'id2',
-      customerId: 'customerId',
-    } as EstimateWithCustomerId;
+      const expectedNextSelectedEstimate = {
+        id: 'id2',
+        customerId: 'customerId',
+      } as EstimateWithCustomerId;
 
-    const result = reducer(<any>state, EstimateActions.setNextEstimate({ estimate: expectedNextSelectedEstimate }));
+      const result = reducer(<any>state, EstimateActions.setNextEstimate({ estimate: expectedNextSelectedEstimate }));
 
-    expect(result.nextEstimate).toEqual(expectedNextSelectedEstimate);
+      expect(result.nextEstimate).toEqual(expectedNextSelectedEstimate);
+    });
+  });
+
+  describe('updateMeasurementAndIndustry', () => {
+    it('should update pending with systemOfMeasurement and industry and keep existing subJobs if update is for same estimate', () => {
+      const state = {
+        pendingUpdate: {
+          estimateId: 'id1',
+          subJobs: [{ id: 'subJob-id', name: 'SubJob Name' }],
+        } as EstimatesState['pendingUpdate'],
+      };
+
+      const expectedPendingUpdate = {
+        estimateId: 'id1',
+        subJobs: [{ id: 'subJob-id', name: 'SubJob Name' }],
+        systemOfMeasurement: MeasurementSystem.UsScale,
+        industry: DiscriminatorIndustry.Electrical,
+      } as EstimatesState['pendingUpdate'];
+
+      const result = reducer(
+        <any>state,
+        EstimateActions.updateMeasurementAndIndustry({
+          estimateId: 'id1',
+          systemOfMeasurement: MeasurementSystem.UsScale,
+          industry: DiscriminatorIndustry.Electrical,
+        })
+      );
+
+      expect(result.pendingUpdate).toEqual(expectedPendingUpdate);
+    });
+
+    it('should update pending with systemOfMeasurement and industry and discard existing subJobs if update is for an other estimate', () => {
+      const state = {
+        pendingUpdate: {
+          estimateId: 'id1',
+          subJobs: [{ id: 'subJob-id', name: 'SubJob Name' }],
+          systemOfMeasurement: MeasurementSystem.MetricScale,
+          industry: DiscriminatorIndustry.Mechanical,
+        } as EstimatesState['pendingUpdate'],
+      };
+
+      const expectedPendingUpdate = {
+        estimateId: 'other_id1',
+        systemOfMeasurement: MeasurementSystem.UsScale,
+        industry: DiscriminatorIndustry.Electrical,
+      } as EstimatesState['pendingUpdate'];
+
+      const result = reducer(
+        <any>state,
+        EstimateActions.updateMeasurementAndIndustry({
+          estimateId: 'other_id1',
+          systemOfMeasurement: MeasurementSystem.UsScale,
+          industry: DiscriminatorIndustry.Electrical,
+        })
+      );
+
+      expect(result.pendingUpdate).toEqual(expectedPendingUpdate);
+    });
+
+    it('should create pending with systemOfMeasurement and industry', () => {
+      const state = {
+        pendingUpdate: null,
+      };
+
+      const expectedPendingUpdate = {
+        estimateId: 'id1',
+        systemOfMeasurement: MeasurementSystem.UsScale,
+        industry: DiscriminatorIndustry.Electrical,
+      } as EstimatesState['pendingUpdate'];
+
+      const result = reducer(
+        <any>state,
+        EstimateActions.updateMeasurementAndIndustry({
+          estimateId: 'id1',
+          systemOfMeasurement: MeasurementSystem.UsScale,
+          industry: DiscriminatorIndustry.Electrical,
+        })
+      );
+
+      expect(result.pendingUpdate).toEqual(expectedPendingUpdate);
+    });
   });
 });

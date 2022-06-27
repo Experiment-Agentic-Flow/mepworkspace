@@ -122,7 +122,7 @@ this.ScenarioInitialize(scenarioInfo);
 #line 8
  testRunner.And("the estimator has selected to continue without drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table23 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table19 = new TechTalk.SpecFlow.Table(new string[] {
                             "itemDescription",
                             "catalogueNumber",
                             "itemIs",
@@ -136,7 +136,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "price",
                             "priceLaborUnit",
                             "labor"});
-                table23.AddRow(new string[] {
+                table19.AddRow(new string[] {
                             "CustomItem1",
                             "Cat123",
                             "LengthBased",
@@ -150,7 +150,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "9.99",
                             "10",
                             "2.250"});
-                table23.AddRow(new string[] {
+                table19.AddRow(new string[] {
                             "CustomItem2",
                             "Cat456",
                             "CountBased",
@@ -165,7 +165,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "20",
                             "9.999"});
 #line 9
-  testRunner.When("the estimator creates and commits a custom item with WBS", ((string)(null)), table23, "When ");
+  testRunner.When("the estimator creates and commits a custom item with WBS", ((string)(null)), table19, "When ");
 #line hidden
 #line 13
   testRunner.Then("Line item is created with WBS values associated to it", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
@@ -216,7 +216,7 @@ this.ScenarioInitialize(scenarioInfo);
 #line 30
  testRunner.And("the estimator has selected to continue without drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table24 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table20 = new TechTalk.SpecFlow.Table(new string[] {
                             "itemDescription",
                             "catalogueNumber",
                             "itemIs",
@@ -230,7 +230,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "price",
                             "priceLaborUnit",
                             "labor"});
-                table24.AddRow(new string[] {
+                table20.AddRow(new string[] {
                             "CustomItem1",
                             "Cat123",
                             "LengthBased",
@@ -244,7 +244,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "9.99",
                             "10",
                             "2.250"});
-                table24.AddRow(new string[] {
+                table20.AddRow(new string[] {
                             "CustomItem2",
                             "Cat456",
                             "CountBased",
@@ -259,7 +259,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "20",
                             "9.999"});
 #line 31
-  testRunner.When("the estimator creates and commits a custom item with WBS", ((string)(null)), table24, "When ");
+  testRunner.When("the estimator creates and commits a custom item with WBS", ((string)(null)), table20, "When ");
 #line hidden
 #line 35
   testRunner.Then("WBS values are retained in the sliders across different takeoff", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
@@ -310,7 +310,7 @@ this.ScenarioInitialize(scenarioInfo);
 #line 51
  testRunner.And("the estimator has selected to continue without drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table25 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table21 = new TechTalk.SpecFlow.Table(new string[] {
                             "itemDescription",
                             "catalogueNumber",
                             "itemIs",
@@ -324,7 +324,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "price",
                             "priceLaborUnit",
                             "labor"});
-                table25.AddRow(new string[] {
+                table21.AddRow(new string[] {
                             "CustomItem1",
                             "Cat123",
                             "LengthBased",
@@ -338,7 +338,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "9.99",
                             "10",
                             "2.250"});
-                table25.AddRow(new string[] {
+                table21.AddRow(new string[] {
                             "CustomItem2",
                             "Cat456",
                             "CountBased",
@@ -353,7 +353,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "20",
                             "9.999"});
 #line 52
-  testRunner.When("the estimator creates and commits a custom item with WBS", ((string)(null)), table25, "When ");
+  testRunner.When("the estimator creates and commits a custom item with WBS", ((string)(null)), table21, "When ");
 #line hidden
 #line 56
   testRunner.And("the user clicks on estimates link and open the estimate again", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");

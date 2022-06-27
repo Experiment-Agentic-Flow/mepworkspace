@@ -1,0 +1,32 @@
+@import "../../../../modus-imports";
+
+.modus-content{
+  .h1{
+    overflow-wrap: break-word;
+  }
+  background: white;
+  min-height: calc(100vh - 192px);
+  max-width: calc(100vw - 460px);
+  .material-icons{
+    cursor: pointer;
+    float: right;
+    color: #6a6e79;
+  }
+  table{
+    border: 1px solid #cbcdd6;
+    min-width: 100%;
+    line-height: 5px;
+    // top right/left bottom
+    th {
+      padding: 20px 30px 2px;
+    }
+    td {
+      padding: 2px 30px 30px;
+    }
+  }
+
+  .report {
+    border: 1px solid #cbcdd6;
+    height: 30vh;
+  }
+}

@@ -64,7 +64,7 @@ describe('ProjectsResolverService', () => {
     expect(loadCustomerSpy).toHaveBeenCalled();
   });
 
-  it('null license', () => {
+  it('should not call setCustomersConnectLicenseId and loadCustomerProjects when license is null', () => {
     const projectsFacade = TestBed.inject(ProjectsFacade);
     const stateServiceStub = TestBed.inject(StateService);
     stateServiceStub.license$ = of(null);
@@ -76,8 +76,8 @@ describe('ProjectsResolverService', () => {
     const service = TestBed.inject(ProjectsResolverService);
     service.resolve().subscribe((projects) => emits.push(projects));
 
-    expect(setCustomersSpy).toHaveBeenCalled();
-    expect(loadCustomerSpy).toHaveBeenCalled();
+    expect(setCustomersSpy).not.toHaveBeenCalled();
+    expect(loadCustomerSpy).not.toHaveBeenCalled();
   });
 
   it('should provide true on action loadUserProjectsSuccess', () => {

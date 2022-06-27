@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
-import { Legend, StatusType, UploadRequest } from '@hcworkspace/shared/drawings/model';
+import { Drawing, Legend, StatusType, UploadRequest } from '@hcworkspace/shared/drawings/model';
 import { Store } from '@ngrx/store';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
@@ -237,7 +237,7 @@ export class DrawingsFacade {
     this.store.dispatch(new RestoreDrawing(drawingId));
   }
 
-  sortDrawings(sortBy: string, sortOrder: 'asc' | 'desc') {
+  sortDrawings(sortBy: keyof Drawing, sortOrder: 'asc' | 'desc') {
     this.store.dispatch(new SortDrawings(sortBy, sortOrder));
   }
 }

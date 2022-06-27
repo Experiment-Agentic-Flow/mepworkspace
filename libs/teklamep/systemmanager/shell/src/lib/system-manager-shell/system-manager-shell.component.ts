@@ -12,6 +12,7 @@ import { AptrinsicService, IdentifyService } from '@hcworkspace/teklamep/shared/
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { select, Store } from '@ngrx/store';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { DataSharingService } from '@hcworkspace/teklamep/shared/data-sharing';
 
 @Component({
   selector: 'hcworkspace-system-manager-shell',
@@ -55,6 +56,7 @@ export class SystemManagerShellComponent implements OnInit {
   sortListsProperty = 'name';
   sortListsCriteria = SortingCriteria.Ascending;
   isWindowClosed = false;
+  consent = undefined;
 
   constructor(
     private readonly dataManager: DataManagerService,
@@ -62,15 +64,14 @@ export class SystemManagerShellComponent implements OnInit {
     private readonly cdr: ChangeDetectorRef,
     private readonly aptrinsicService: AptrinsicService,
     private readonly userInfoStore: Store<fromSharedState.UserInfoState>,
-    private readonly identifyService: IdentifyService
+    private readonly identifyService: IdentifyService,
+    private readonly dataSharingService: DataSharingService
   ) {}
 
   ngOnInit() {
     this.populateLists();
     UserConfig.AccessToken = this.dataManager.getAccessToken();
-    this.setupGainsight();
-    this.userInfoStore.dispatch(fromSharedState.getUserInfo());
-
+    UserConfig.Consent = this.dataManager.getConsent();
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.openSystemManager, {});
     if (this.disciplineList) {
       this.preselectedDiscipline = this.getSelectedDiscipline();
@@ -79,13 +80,31 @@ export class SystemManagerShellComponent implements OnInit {
       }
     }
 
+    //this.setupDataSharing();
     this.cdr.detectChanges();
+  }
+
+  /**
+   * Show the modal for collecting data and store the consent
+   */
+  private setupDataSharing() {
+    if (UserConfig.Consent === '') {
+      this.dataSharingService.setUpDataSharingModal().subscribe((userConsent) => {
+        this.consent = userConsent.toString();
+        if (userConsent) {
+          this.setupGainsight();
+        }
+      });
+    } else if (UserConfig.Consent === 'true') {
+      this.setupGainsight();
+    }
   }
 
   /**
    * Sets the user details
    */
   private setupGainsight() {
+    this.userInfoStore.dispatch(fromSharedState.getUserInfo());
     this.userInfoStore.pipe(select(fromSharedState.getUserDetails)).subscribe((user) => {
       this.identifyService.setupAptrinsic(user, IdentifyService.defaultSMAccount);
     });
