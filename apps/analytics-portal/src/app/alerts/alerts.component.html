@@ -1,0 +1,42 @@
+<div class="alerts-header">
+  <h4>Alerts</h4>
+</div>
+<div class="add-button-header">
+  <button id="addNewAlert" class="btn btn-primary" (click)="initiateCreationProcess()">Add New</button>
+</div>
+<div class="modus-content-columns">
+  <div class="modus-panel panel-lg shadow-1">
+    <div class="panel-body">
+      <div class="scroll-container p-2" *ngIf="hasItems">
+        <ul class="list-group">
+          <li
+            class="list-group-item"
+            *ngFor="let item of items | async | sortAlerts: items"
+            (click)="openNotification(item)"
+          >
+          <em class="modus-icon material-icons">notifications</em>
+          <div class="body-text-wrapper">
+            <div class="body-text">{{ item.name }} - {{ 'test' }}</div>
+          </div>
+          </li>
+        </ul>
+      </div>
+      <div class="empty-container" *ngIf="!hasItems">
+        You are all caught up!
+      </div>
+    </div>
+  </div>
+  <div role="content-container">
+    <div class="modus-content p-4" *ngIf="!isCreating && !selectedItem">
+      <h1>Alerts Setup</h1>
+      <p>Create and manage alerts to recieve an email notification for alerts-related activity.</p>
+      <hr>
+    </div>
+    <app-alerts-report [alert]="selectedItem" *ngIf="!isCreating && selectedItem"
+    (deleteEvent)="deleteAlert()"
+    (editEvent)="editAlert()"></app-alerts-report>
+    <div *ngIf="isCreating" class="alert-setup-container">
+      <app-alert-setup [alert]="selectedItem" (returnEvent)="disableEditorComponent($event)"></app-alert-setup>
+    </div>
+  </div>
+</div>

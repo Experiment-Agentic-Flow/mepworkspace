@@ -2,7 +2,7 @@
 Feature: EditItemNetPrice
 	Edit item net price tests
 
-Scenario: Edit net price - boundary values
+Scenario: Edit net price - boundary values - below minimum value
 	Given the user for <regionIndustry> has logged in
 	And the user has created an estimate in a project
 	And the estimator has selected to continue without drawing
@@ -29,7 +29,7 @@ Scenario: Edit net price - boundary values
 		| USElec         |
 		| USMech         |
 
-Scenario: Edit net price - boundary values upper
+Scenario: Edit net price - boundary values - above maximum value
 	Given the user for <regionIndustry> has logged in
 	And the user has created an estimate in a project
 	And the estimator has selected to continue without drawing
