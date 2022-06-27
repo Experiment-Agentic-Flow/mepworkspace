@@ -50,16 +50,21 @@ describe('FavoriteItemsToolbarComponent', () => {
   });
 
   describe('SetActiveToolbarItem', () => {
-    it('should set audit trail as active toolbar item', async () => {
-      const fixture = TestBed.createComponent(FavoriteItemsToolbarComponent);
-      fixture.componentInstance.activeToolbarItem = FavoriteToolbarOptions.Library;
-      fixture.detectChanges();
-      await fixture.whenStable();
+    [
+      { toolbarOption: FavoriteToolbarOptions.Library, expectedResult: "librarySearch" },     
+    ].forEach((testCase) => {
+      it(`should set the active tool bar item to ${testCase.toolbarOption} if FavoriteToolbarOption is ${testCase.toolbarOption}`, async () => {
+        const fixture = TestBed.createComponent(FavoriteItemsToolbarComponent);
+        fixture.componentInstance.showAssemblies = true;
+        fixture.componentInstance.activeToolbarItem = testCase.toolbarOption;
+        fixture.detectChanges();
+        await fixture.whenStable();
 
-      const activeToolbarItems = fixture.debugElement.queryAll(By.css('.active'));
+        const activeToolbarItems = fixture.debugElement.queryAll(By.css('.active'));
 
-      expect(activeToolbarItems.length).toEqual(1);
-      expect((activeToolbarItems[0].nativeElement as HTMLElement).id).toEqual('librarySearch');
+        expect(activeToolbarItems.length).toEqual(1);
+        expect((activeToolbarItems[0].nativeElement as HTMLElement).id).toEqual(testCase.expectedResult);
+      });
     });
   });
 
