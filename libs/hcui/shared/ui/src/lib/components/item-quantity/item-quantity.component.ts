@@ -39,11 +39,9 @@ export class ItemQuantityComponent implements OnInit {
   @Input() measureTypeTitle: string;
   @Input() parentId: TakeoffIdentifier;
   @Input() forceReadonly = false;
-  @Input() measureTypeDisabled = false;
   @Input() alwaysShowClearButton = false;
   @Input() measureType = null;
   @Input() takeoffMode: TakeoffMode;
-  @Input() allowZeroQuantity = true;
 
   @Output() quantityEdited = new EventEmitter();
   @Output() quantityCleared = new EventEmitter();
@@ -59,7 +57,7 @@ export class ItemQuantityComponent implements OnInit {
     this.quantityForm = this.formBuilder.group({
       quantity: [
         this.quantityNumericRepresentation,
-        [Validators.min(-9999999999.999), Validators.max(9999999999.999), this.notEqualsZeroValidation.bind(this)],
+        [Validators.min(-9999999999.999), Validators.max(9999999999.999)],
       ],
     });
   }
@@ -111,7 +109,4 @@ export class ItemQuantityComponent implements OnInit {
     this.quantityNumericRepresentation = undefined;
   }
 
-  notEqualsZeroValidation(control: AbstractControl) {
-    return control.value === 0 && !this.allowZeroQuantity ? { equalsZero: true } : null;
-  }
 }
