@@ -5,7 +5,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxDataGridModule, DxNumberBoxComponent } from 'devextreme-angular';
 import { CountLengthEditCellTemplateComponent } from './count-length-edit-cell-template.component';
 import { MockComponent } from 'ng-mocks';
-import { DxTemplateTestDoubleDirective } from '@hcworkspace/devextreme-test-doubles';
+import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">

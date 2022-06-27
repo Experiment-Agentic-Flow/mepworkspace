@@ -11,6 +11,26 @@
     color: #fff;
   }
 }
+
+.modus-content-columns{
+  height: fit-content;
+}
+
+.add-button-header {
+  height: 64px;
+  background-color: white;
+  display: flex;
+  align-items: center;
+  padding-left: 20px;
+  
+}
+
+.alert-setup-container{
+  padding: 20px 20px 20px 20px;
+  height: 100%;
+  overflow-y: scroll;
+}
+
 .scroll-container{
   width: calc(100vw - 60px);
 }
