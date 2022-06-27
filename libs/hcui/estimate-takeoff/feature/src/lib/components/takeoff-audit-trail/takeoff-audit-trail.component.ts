@@ -27,7 +27,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   alive = true;
   currencySymbol$: Observable<string>;
   isAttachmentsSliderOpened$: Observable<boolean>;
-  isLengthCountAssembliesEnabled: boolean;
   auditTrail: DataSource;
   filter: FilterOptions;
   isDuplicateTakeoffPanelOpen = false;
@@ -49,12 +48,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     this.currencySymbol$ = this.stateService.currencySymbol$;
 
     this.isAttachmentsSliderOpened$ = this.stateService.isAttachmentsSliderOpened$;
-
-    this.stateService.isLengthCountAssembliesEnabled$
-      .pipe(take(1))
-      .subscribe((isLengthCountAssembliesEnabled) => {
-        this.isLengthCountAssembliesEnabled = isLengthCountAssembliesEnabled;
-    });
 
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(
@@ -122,7 +115,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   }
 
   showDuplicateItemPanel(): boolean {
-    if((!this.isLengthCountAssembliesEnabled || (this.isLengthCountAssembliesEnabled && !(this.duplicateItem?.isAssembly)))) {
+    if(!(this.duplicateItem?.isAssembly)) {
       return true;
     }
     return false;

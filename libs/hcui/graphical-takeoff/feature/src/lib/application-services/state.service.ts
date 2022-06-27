@@ -9,7 +9,6 @@ export abstract class StateService {
   abstract currentAnnotationQuantities$;
   abstract selectedDrawing$: any;
   abstract selectedEstimateId$: Observable<string>;
-  abstract featureLengthCountAssemblies$: Observable<boolean>;
   abstract featureDevAutomaticFittings$: Observable<boolean>;
   abstract featureAutomaticFittings$: Observable<boolean>;
   abstract isAssembliesTakeoffEnabled$: Observable<boolean>;

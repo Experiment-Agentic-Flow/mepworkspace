@@ -104,10 +104,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(takeWhile(() => this.alive))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
 
-    this.stateService.featureLengthCountAssemblies$
-      .pipe(take(1))
-      .subscribe((featureLengthCountAssemblies) => (this.featureLengthCountAssemblies = featureLengthCountAssemblies));
-
     this.showAssembliesTakeoff$ = this.stateService.isAssembliesTakeoffEnabled$;
 
     this.stateService.featureDevAutomaticFittings$.pipe(take(1)).subscribe((featureDevAutomaticFittings) => {

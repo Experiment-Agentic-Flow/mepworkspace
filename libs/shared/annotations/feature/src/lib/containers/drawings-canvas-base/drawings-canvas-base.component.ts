@@ -285,10 +285,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.isFeatureQuantityColumn = featureQuantityColumn;
     });
 
-    this.stateService.featureLengthCountAssemblies$.pipe(take(1)).subscribe((featureLengthCountAssemblies) => {
-      this.isLengthCountAssemblies = featureLengthCountAssemblies;
-    });
-
     this.snackbarService.hideAllSnackbars();
   }
 
@@ -1092,7 +1088,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     annotationsList = this.annotationGroups?.find((annotationGroup) => {
       return annotationGroup.id === args.groupId;
     })?.annotations;
-    
+
     //get all the takeoff ids from an annotation, including fittings and line item ids
     let takeoffIds = [...new Set(annotationsList?.map((annotation) => annotation.takeoffId))] as string[];
 

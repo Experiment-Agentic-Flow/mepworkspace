@@ -14,12 +14,11 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 @Injectable({ providedIn: SharedContentProviderTopazAssembliesDataAccessModule })
 export class AssemblySearchAdapter implements ContentSearchAdapter {
-  isLengthCountAssembliesEnabled: boolean;
   cachedSearchResults: AssemblyDetail[] = [];
   cachedLengthCountSearchResults: LengthCountAssemblyDetail[] = [];
 
   constructor(private assemblySearchService: AssemblySearchService, private toastService: ToastService, private licenseFacade: LicenseFacade) {
-    this.licenseFacade.featureLengthCountAssemblies$.subscribe(isLengthCountAssembliesEnabled => this.isLengthCountAssembliesEnabled = isLengthCountAssembliesEnabled);
+
   }
 
   paginationMode: 'client' | 'server' = 'server';
@@ -27,7 +26,6 @@ export class AssemblySearchAdapter implements ContentSearchAdapter {
   keywordSearchSupported = true;
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
-    if(this.isLengthCountAssembliesEnabled) {
       const result = this.assemblySearchService
       .searchLengthCountAssemblies(pagedSearchParams.pageNumber, pagedSearchParams.pageSize, pagedSearchParams.searchTerm)
       .pipe(
@@ -50,29 +48,5 @@ export class AssemblySearchAdapter implements ContentSearchAdapter {
       );
 
       return result;
-    }
-
-    const result = this.assemblySearchService
-      .searchAssemblies(pagedSearchParams.pageNumber, pagedSearchParams.pageSize, pagedSearchParams.searchTerm)
-      .pipe(
-        tap((response) => (this.cachedSearchResults = [...response.items])),
-        map((response) => {
-          const assemblySearchResults: PagedSearchResults = {
-            totalCount: response.totalItems,
-            data: response.items.map((assembly) => ({ ...assembly, id: assembly.assemblyId })),
-          };
-
-          return assemblySearchResults;
-        }),
-        catchError((error) => {
-          if (error.status === 400) {
-            this.toastService.error(error.error.errors[''][0]);
-          }
-
-          return throwError(error);
-        })
-      );
-
-    return result;
   }
 }
