@@ -2,13 +2,13 @@
   <h4>Alerts</h4>
 </div>
 <div class="modus-content-columns">
-  <div class="modus-panel panel-lg shadow-1">
+  <div class="modus-panel panel-lg shadow-lg">
     <div class="add-button-header">
       <button id="addNewAlert" class="btn btn-primary" (click)="initiateCreationProcess()">Add New</button>
     </div>
-    <div class="panel-body"> 
+    <div class="panel-body">
       <div class="scroll-container p-2" *ngIf="hasItems">
-        <ul class="list-group" [ngClass]="{'no-selected' : !selectedItem}">
+        <ul id="list-group" class="list-group" [ngClass]="{'no-selected' : !selectedItem}">
           <li
             class="list-group-item"
             *ngFor="let item of items | async | sortAlerts: items"
@@ -27,15 +27,16 @@
       </div>
     </div>
   </div>
-  <div role="content-container" id="content-container" [class.invisible]="!showSelectedItem">
-    <div class="modus-content p-4" *ngIf="!isCreating && !selectedItem">
+  <div role="content-container" id="content-container">
+    <div class="modus-content p-4" id="default-content" *ngIf="!isCreating && !selectedItem">
       <h1>Alerts Setup</h1>
       <p>Create and manage alerts to receive an email notification for alerts-related activity.</p>
       <hr>
     </div>
-    <app-alerts-report [alert]="selectedItem" *ngIf="!isCreating && selectedItem"
+    <app-alerts-report [alert]="selectedItem" *ngIf="!isCreating && selectedItem" [class.invisible]="!showSelectedItem"
     (deleteEvent)="deleteAlert()"
-    (editEvent)="editAlert()"></app-alerts-report>
+    (editEvent)="editAlert()"
+    (closeEvent)="closeAlert()"></app-alerts-report>
     <div *ngIf="isCreating" class="alert-setup-container">
       <app-alert-setup [alert]="selectedItem" (returnEvent)="disableEditorComponent($event)"></app-alert-setup>
     </div>

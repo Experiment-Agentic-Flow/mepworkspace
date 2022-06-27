@@ -5,7 +5,7 @@
     <p class="info-text">Details <span class="step-text"><em>Step 1 of 4</em></span></p>
     <div class="form-container">
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(2)">
-            <div class="form-border">
+            <div class="form-border shadow-sm">
 
 
                 <div class="form-group">
@@ -83,10 +83,10 @@
                     </div>
                 </div>
             </div>
-            <button class="btn btn-primary next-button" [disabled]="this.alertForm.value.monitorSelection === '' || 
+            <button class="btn btn-primary next-button" [disabled]="this.alertForm.value.monitorSelection === '' ||
               this.alertForm.value.triggerSelection === '' ||
               this.alertForm.value.start === null " type="submit">Next</button>
-            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button> 
+            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button>
         </form>
     </div>
 </div>
@@ -94,9 +94,9 @@
     <p class="info-text">Notification Filters <span class="step-text"><em>Step 2 of 4</em></span></p>
     <p class="info-text">Which advertisement(s) do you want to include in each notification report?</p>
     <div class="form-container">
-        
+
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(3)">
-            <div class="form-border">
+            <div class="form-border shadow-sm">
 
 
                 <div *ngFor="let ad of adList">
@@ -107,11 +107,11 @@
                         </div>
                         <img src={{ad.adUrl}} alt="Ad-Image">
                     </div>
-                </div> 
+                </div>
             </div>
             <button class="btn btn-primary next-button" [disabled]="this.alertForm.value.selectedAds.length < 1" type="submit">Next</button>
-            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(1)" type="submit">Back</button> 
-            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button>   
+            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(1)" type="submit">Back</button>
+            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button>
         </form>
     </div>
 </div>
@@ -119,7 +119,7 @@
     <p class="info-text">Details <span class="step-text"><em>Step 3 of 4</em></span></p>
     <div class="form-container">
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(4)">
-            <div class="form-border">
+            <div class="form-border shadow-sm">
                 <div class="form-group">
                     <label for="trigger-name">What is the name of this alert?</label>
                     <div><input class="form-control" id="trigger-name" placeholder="Name" name="alertName"
@@ -137,8 +137,8 @@
             <button class="btn btn-primary next-button" type="submit"
             [disabled]="this.alertForm.value.alertName === null || this.alertForm.value.alertName === '' ||
             this.alertForm.value.notificationEndDate === null">Next</button>
-            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(2)" type="submit">Back</button> 
-            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button> 
+            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(2)" type="submit">Back</button>
+            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button>
         </form>
     </div>
 </div>
@@ -146,7 +146,7 @@
     <p class="info-text">Summary <span class="step-text"><em>Step 4 of 4</em></span></p>
     <div class="form-container">
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="submit(true)">
-            <div class="form-border">
+            <div class="form-border shadow-sm">
                 <div class="form-group">
                     <label for="monitorSelection">What do you want to monitor?</label>
                     <div>
@@ -199,7 +199,7 @@
                 <div class="form-group">
                     <label for="start-date">What date range should be included in the notification?</label>
                     <input type="text"
-                        placeholder="Daterangepicker"
+                        placeholder="Daterange picker"
                         class="form-control"
                         id="start-date"
                         name="start"
@@ -240,8 +240,8 @@
                 </div>
             </div>
             <button class="btn btn-primary next-button" type="submit">Submit</button>
-            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(3)" type="submit">Back</button> 
-            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button> 
+            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(3)" type="submit">Back</button>
+            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button>
         </form>
     </div>
 </div>

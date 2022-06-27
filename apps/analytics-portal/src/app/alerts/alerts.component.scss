@@ -43,12 +43,13 @@
   width: calc(100% - 12px);
 }
 .modus-panel.panel-lg {
+  
   min-width: 260px;
   max-width: 400px;
   transition: min-width 0.2s;
   transition-timing-function: ease-out;
 
-  @include media-breakpoint-down(xs) {
+  @include media-breakpoint-down(sm) {
     min-width: 100%;
     max-width: 100%;
   }
@@ -91,8 +92,8 @@
 [role="content-container"] {
   width: 100%;
   background-color: white;
-
   .modus-content {
+    background-color: white;
     .content-header {
       padding: 8px 4px 0 8px;
     }
@@ -108,7 +109,7 @@
       position: absolute;
     }
 
-    @include media-breakpoint-down(s) {
+    @include media-breakpoint-down(sm) {
       display:block;
       position: absolute;
       left: 0;
@@ -130,18 +131,27 @@
   }
 }
 
-@media only screen and (min-width: 576px) {
-  .list-group {
+@media only screen and (min-width: 768px) {
+  #list-group{
     width: calc(50% - 8px);
     max-width: 384px;
   }
 }
 
-@media only screen and (max-width: 890px){
+@media only screen and (max-width: 767px){
   #content-container {
     position: absolute;
     z-index: 1000;
     width: 100%;
+  }
+  #default-content {
+    display: none;
+  }
+}
+
+@media only screen and (min-width: 768px){
+  #content-container {
+    position: relative;
   }
 }
 
