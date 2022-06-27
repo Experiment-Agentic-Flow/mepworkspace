@@ -68,6 +68,10 @@ export class AlertSetupComponent implements OnInit {
     else{
       this.alertForm.enable();
     }
+    if(nextstep === 1 && this.alertForm.get('triggerSelection').value !== 'Count'){
+      this.alertForm.controls['triggerCount'].disable();
+      this.alertForm.get('triggerCount').patchValue(null);
+    }
     this.step = nextstep;
   }
 
@@ -154,17 +158,15 @@ export class AlertSetupComponent implements OnInit {
   }
 
   onCheckChange(event) {
-    const formArray = this.alertForm.value.selectedAds;
 
     /* Selected */
     if(event.target.checked){
       // Add a new control in the arrayForm
-      formArray.push(event.target.value);
+      this.alertForm.value.selectedAds.push(event.target.value);
     }
     /* unselected */
     else{
-
-      this.alertForm.value.selectedAds = this.alertForm.value.selectedAds.filter(x => x !== event.target.value);
+      this.alertForm.value.selectedAds.splice(this.alertForm.value.selectedAds.indexOf(event.target.value), 1);
     }
   }
 }

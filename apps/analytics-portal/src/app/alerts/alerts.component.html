@@ -1,12 +1,12 @@
 <div class="alerts-header">
   <h4>Alerts</h4>
 </div>
-<div class="add-button-header">
-  <button id="addNewAlert" class="btn btn-primary" (click)="initiateCreationProcess()">Add New</button>
-</div>
 <div class="modus-content-columns">
   <div class="modus-panel panel-lg shadow-1">
-    <div class="panel-body">
+    <div class="add-button-header">
+      <button id="addNewAlert" class="btn btn-primary" (click)="initiateCreationProcess()">Add New</button>
+    </div>
+    <div class="panel-body"> 
       <div class="scroll-container p-2" *ngIf="hasItems">
         <ul class="list-group">
           <li

@@ -25,7 +25,7 @@ input[type='checkbox']{
 }
 
 input{
-    max-width: 150px;
+    max-width: 200px;
 }
 
 .setup-form{
@@ -51,4 +51,8 @@ input{
 
 .description-text{
     margin-left: 10px;
+}
+
+.radio-label{
+    margin-left: 5px;
 }
