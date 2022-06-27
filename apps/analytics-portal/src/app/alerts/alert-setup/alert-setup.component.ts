@@ -1,5 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { AbstractControl, FormArray, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
+import { date } from 'faker';
+import moment from 'moment';
 import { AdViewModel } from '../../models/ad-view-model';
 import { AlertMonitor } from '../../models/alert-monitor';
 import { AlertTrigger } from '../../models/alert-trigger';
@@ -20,6 +22,8 @@ export class AlertSetupComponent implements OnInit {
   public alertForm: FormGroup;
   public textBoxDisabled = true;
   public adList: AdViewModel[];
+  public defaultDate;
+  public minDate;
   bsInlineValue = new Date();
   bsInlineRangeValue: Date[];
   maxDate = new Date();
@@ -34,7 +38,8 @@ export class AlertSetupComponent implements OnInit {
       monitorSelection: new FormControl(this.alert.monitor !== undefined ? this.alert.monitor : '', [Validators.required]),
       triggerSelection: new FormControl(this.alert.trigger !== undefined ? this.alert.trigger : '', [Validators.required]),
       triggerCount: new FormControl(this.alert.count, [Validators.min(1)]),
-      start: new FormControl(this.alert.dataStartDate),
+      start: new FormControl(this.alert.dataStartDate === null ? [new Date(this.alert.dataStartDate),new Date(this.alert.dataEndDate)] :
+        [new Date(moment().format('YYYY-MM-DD')),new Date(moment().add(1, 'years').format('YYYY-MM-DD'))]),
       end: new FormControl(this.alert.dataEndDate),
       sendEmail: new FormControl(this.alert.isNotifiedByEmail),
       selectedAds: new FormControl([], [Validators.required, Validators.minLength(1)]),
@@ -45,6 +50,7 @@ export class AlertSetupComponent implements OnInit {
     description: 'item1'}, {adId: '456', adUrl:'',
     description: 'item2'} ];
     this.userEmail = this.stateService.currentUser.email;
+    this.minDate = new Date(moment().add(1, 'days').format('YYYY-MM-DD'));
     this.onChanges();
   }
 
@@ -126,18 +132,18 @@ export class AlertSetupComponent implements OnInit {
 
   dateValidator(daysInFuture: number): ValidatorFn {
     return (control: AbstractControl): {[key: string]: any} | null => {
-      var oneDay = 24 * 60 * 60 * 1000;
-      var checkDate = new Date(new Date().getTime() + (oneDay * daysInFuture));
+      const oneDay = 24 * 60 * 60 * 1000;
+      const checkDate = new Date(new Date().getTime() + (oneDay * daysInFuture));
 
       if(!(control && control.value)) {
         return null;
       }
 
-      var chosenDate = new Date(control.value);
+      const chosenDate = new Date(control.value);
       return chosenDate.getTime() < checkDate.getTime()
         ? {invalidDate: 'Date not allowed' }
         : null;
-    }
+    };
   }
 
   processNewAlert(): AlertViewModel{
