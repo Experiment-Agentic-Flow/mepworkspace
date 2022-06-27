@@ -26,6 +26,7 @@ import { AssembliesComponent } from './containers/assemblies/assemblies.componen
 import { AssemblyBuilderComponent } from './containers/assembly-builder/assembly-builder.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
+import { QuantityCellTemplateComponent } from './components/assembly-details-grid/configuration/grid-templates/quantity-cell-template.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -59,6 +60,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     AssemblyPriceLaborComponent,
     AssemblyPriceLaborGridComponent,
     ManageFolderComponent,
+    QuantityCellTemplateComponent
   ],
   providers: [
     {

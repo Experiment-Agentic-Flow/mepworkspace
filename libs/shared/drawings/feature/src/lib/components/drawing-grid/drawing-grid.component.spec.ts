@@ -3,7 +3,7 @@ import {
   DxContextMenuDoubleComponent,
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
-} from '@hcworkspace/devextreme-test-doubles';
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { FileUploadComponent } from '@hcworkspace/shared/drawings/feature';
 import { DrawingGridComponent } from './drawing-grid.component';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';

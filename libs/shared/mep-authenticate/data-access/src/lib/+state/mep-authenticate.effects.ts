@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { of, throwError } from 'rxjs';
@@ -11,11 +10,11 @@ import {
   AuthenticatedLogin,
   Authorize,
   ClearToken,
+  DeleteLicense,
   GetSession,
   GetSessionError,
   Login,
   LoginIsValid,
-  Logout,
   LogoutProcessing,
   LogoutSuccess,
   MepAuthenticateActionTypes,
@@ -42,15 +41,6 @@ export class MepAuthenticateEffects {
     private mepAuthenticateFacade: MepAuthenticateFacade
   ) { }
 
-  logoutWhenLicenseRenewFailed$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(
-        LicenseActionTypes.renewLicenseFailureCausedByInactivity,
-        LicenseActionTypes.renewLicenseFailure
-      ),
-      switchMap(() => of(new Logout())))
-  );
-
   navigateToLogout$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.Logout),
@@ -67,7 +57,7 @@ export class MepAuthenticateEffects {
     switchMap((action: LogoutProcessing) => this.mepCredentialService.logout(action.payload)),
     filter((success) => success === true),
     withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
-    mergeMap(([_, sessionToken]) => [new ClearToken(), new LogoutSuccess(sessionToken)])
+    mergeMap(([_, sessionToken]) => [new DeleteLicense(), new ClearToken(), new LogoutSuccess(sessionToken)])
   ));
 
   loggedOut$ = createEffect(

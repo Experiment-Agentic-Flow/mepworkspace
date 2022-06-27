@@ -121,7 +121,7 @@ export class ContentService implements IContentService {
           );
         }
         if (fitting.toLocaleUpperCase() === 'TEE') {
-          return data.filter((item) => !item.product.type.includes('Saddle'));
+          return data.filter((item) => !item.product.type.toLocaleLowerCase().includes('saddle'));
         }
         return data;
       })
