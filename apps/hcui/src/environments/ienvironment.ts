@@ -79,7 +79,6 @@ export interface IEnvironment {
   readonly termsCommonTag: string;
   readonly termsURI: string;
   readonly toolsURI: string;
-  readonly topazAssemblyURI: string;
   readonly topazAssembliesURI: string;
   readonly topazDiscoveryURI: string;
   readonly topazURI: string;
@@ -199,7 +198,6 @@ export class IEnvironmentTest implements IEnvironment {
   termsCommonTag = null;
   termsURI = null;
   toolsURI = null;
-  topazAssemblyURI = null;
   topazAssembliesURI = null;
   topazDiscoveryURI = null;
   topazURI = null;
