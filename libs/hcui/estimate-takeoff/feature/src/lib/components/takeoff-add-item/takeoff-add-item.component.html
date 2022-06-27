@@ -15,36 +15,14 @@
     (close)="onPanelClosed()"
   >
     <ng-template #headerTitleTemplate>
-      <h2 class="title" id="headerTitle">{{ t(estimateLineItem?.isAssembly ? 'takeoffAssembly' : 'takeoffItem') }}</h2>
+      <h2 class="title" id="headerTitle">{{ t('takeoffItem') }}</h2>
     </ng-template>
 
     <ng-template #panelContent>
       <form autocomplete="off" (ngSubmit)="onFormSubmit()" [formGroup]="addTakeoffForm">
         <div class="takeoff-item-detail" id="itemDescription">
           <div class="takeoff-item-detail-title">
-            {{ t(estimateLineItem?.isAssembly ? 'assemblyDescription' : 'itemDescription') }}
-            <span *ngIf="estimateLineItem?.isAssembly" class="dx-field-item-required-mark">&nbsp;*</span>
-          </div>
-          <div *ngIf="estimateLineItem?.isAssembly; else notAssembly" class="takeoff-item-detail-edit">
-            <textarea
-              id="assemblyDescription"
-              class="theme-input input-with-clear"
-              name="assemblyDescription"
-              formControlName="assemblyDescriptionFormControl"
-              [placeholder]="t('assemblyDescription')"
-              title="{{ assemblyDescriptionControl.value }}"
-              [class.invalid]="assemblyDescriptionControl.errors"
-              maxlength="100"
-              mepClearButton
-              (focusout)="onAssemblyDescriptionEndEdit()"
-            >
-            </textarea>
-            <div class="theme-input-error-message" *ngIf="assemblyDescriptionControl?.errors?.required">
-              {{ t('descriptionRequired') }}
-            </div>
-            <div class="theme-input-error-message" *ngIf="assemblyDescriptionControl?.errors?.duplicatedDescription">
-              {{ t('assemblyDescriptionNotUnique') }}
-            </div>
+            {{ t('itemDescription') }}
           </div>
           <ng-template #notAssembly>
             <div class="takeoff-item-detail-content">{{ estimateLineItem?.itemDescription }}</div>
@@ -99,10 +77,8 @@
             [forceReadonly]="isQuantityReadOnly"
             [value]="estimateLineItem?.quantity"
             [measureType]="estimateLineItem?.measureType"
-            [measureTypeTitle]="t(estimateLineItem?.isAssembly ? 'assemblyIs' : 'itemIs')"
-            [measureTypeDisabled]="estimateLineItem?.isAssembly"
+            [measureTypeTitle]="t('itemIs')"
             [alwaysShowClearButton]="alwaysShowClearButtonOnQuantity"
-            [allowZeroQuantity]="!estimateLineItem?.isAssembly"
             (quantityEdited)="onQuantityEdited($event)"
             (quantityCleared)="onQuantityCleared()"
             (measureTypeChanged)="onMeasureTypeChanged($event)"
@@ -130,9 +106,9 @@
         <div *ngIf="isServerSideCalculationsEnabled">
           <mep-price-and-labor
             [(priceLaborQuantity)]="priceLaborQuantity"
-            [isPriceLaborUnitColumnVisible]="!estimateLineItem?.isAssembly"
+            [isPriceLaborUnitColumnVisible]="true"
             [currencySymbol]="currencySymbol"
-            [isTotalsCalculationsEnabled]="!estimateLineItem?.isAssembly"
+            [isTotalsCalculationsEnabled]="true"
             [isEditable]="false"
           ></mep-price-and-labor>
         </div>
@@ -141,8 +117,8 @@
             #pricingLabor
             [(priceLaborQuantity)]="priceLaborQuantity"
             [currencySymbol]="currencySymbol"
-            [showPriceLaborUnitColumn]="!estimateLineItem?.isAssembly"
-            [isTotalsCalculationsEnabled]="!estimateLineItem?.isAssembly"
+            [showPriceLaborUnitColumn]="true"
+            [isTotalsCalculationsEnabled]="true"
             [isSplitPriceAndLaborUnitEnabled]="isSplitPriceAndLaborUnitEnabled$ | async"
             [editable]="false"
           ></mep-pricing-labor>
@@ -173,8 +149,4 @@
     </ng-template>
   </mep-slider-panel>
 
-  <mep-takeoff-assembly-item-search
-    *ngIf="isAssemblyItemSearchVisible"
-    (closeAssemblyItemSearch)="onAssemblyItemSearchClosed()"
-  ></mep-takeoff-assembly-item-search>
 </ng-container>
