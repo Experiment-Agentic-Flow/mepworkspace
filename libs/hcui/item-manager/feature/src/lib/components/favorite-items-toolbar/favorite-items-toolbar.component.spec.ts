@@ -50,16 +50,46 @@ describe('FavoriteItemsToolbarComponent', () => {
   });
 
   describe('SetActiveToolbarItem', () => {
-    it('should set audit trail as active toolbar item', async () => {
+    [
+      { toolbarOption: FavoriteToolbarOptions.Library, expectedResult: "librarySearch" },
+      { toolbarOption: FavoriteToolbarOptions.Assemblies, expectedResult: "assembliesSearch" }
+    ].forEach((testCase) => {
+      it(`should set the active tool bar item to ${testCase.toolbarOption} if FavoriteToolbarOption is ${testCase.toolbarOption}`, async () => {
+        const fixture = TestBed.createComponent(FavoriteItemsToolbarComponent);
+        fixture.componentInstance.showAssemblies = true;
+        fixture.componentInstance.activeToolbarItem = testCase.toolbarOption;
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        const activeToolbarItems = fixture.debugElement.queryAll(By.css('.active'));
+
+        expect(activeToolbarItems.length).toEqual(1);
+        expect((activeToolbarItems[0].nativeElement as HTMLElement).id).toEqual(testCase.expectedResult);
+      });
+    });
+  });
+
+  describe('ShowAssemblies', () => {
+    it(`should show the assemblies tab if showAsemblies is true`, async () => {
       const fixture = TestBed.createComponent(FavoriteItemsToolbarComponent);
-      fixture.componentInstance.activeToolbarItem = FavoriteToolbarOptions.Library;
+      fixture.componentInstance.showAssemblies = true;
       fixture.detectChanges();
       await fixture.whenStable();
+     
+      const assembliesTab = fixture.debugElement.query(By.css('#assembliesSearch'));
 
-      const activeToolbarItems = fixture.debugElement.queryAll(By.css('.active'));
+      expect(assembliesTab).toBeTruthy();
+    });
 
-      expect(activeToolbarItems.length).toEqual(1);
-      expect((activeToolbarItems[0].nativeElement as HTMLElement).id).toEqual('librarySearch');
+    it(`should not show the assemblies tab if showAsemblies is false`, async () => {
+      const fixture = TestBed.createComponent(FavoriteItemsToolbarComponent);
+      fixture.componentInstance.showAssemblies = false;
+      fixture.detectChanges();
+      await fixture.whenStable();
+     
+      const assembliesTab = fixture.debugElement.query(By.css('#assembliesSearch'));
+
+      expect(assembliesTab).toBeFalsy();
     });
   });
 
