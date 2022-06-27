@@ -80,10 +80,10 @@
                     </div>
                 </div>
             </div>
-            <button class="btn btn-primary next-button" [disabled]="this.alertForm.value.monitorSelection === '' || 
+            <button class="btn btn-primary next-button" [disabled]="this.alertForm.value.monitorSelection === '' ||
               this.alertForm.value.triggerSelection === '' ||
               this.alertForm.value.start === null " type="submit">Next</button>
-            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button> 
+            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button>
         </form>
     </div>
 </div>
@@ -91,7 +91,7 @@
     <p class="info-text">Notification Filters <span class="step-text"><em>Step 2 of 4</em></span></p>
     <p class="info-text">Which advertisement(s) do you want to include in each notification report?</p>
     <div class="form-container">
-        
+
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(3)">
             <div class="form-border shadow-sm">
 
@@ -104,11 +104,11 @@
                         </div>
                         <img src={{ad.adUrl}} alt="Ad-Image">
                     </div>
-                </div> 
+                </div>
             </div>
             <button class="btn btn-primary next-button" [disabled]="this.alertForm.value.selectedAds.length < 1" type="submit">Next</button>
-            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(1)" type="submit">Back</button> 
-            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button>   
+            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(1)" type="submit">Back</button>
+            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button>
         </form>
     </div>
 </div>
@@ -132,10 +132,10 @@
                 </div>
             </div>
             <button class="btn btn-primary next-button" type="submit"
-            [disabled]="this.alertForm.value.alertName === null || 
+            [disabled]="this.alertForm.value.alertName === null ||
             this.alertForm.value.notificationEndDate === null">Next</button>
-            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(2)" type="submit">Back</button> 
-            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button> 
+            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(2)" type="submit">Back</button>
+            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button>
         </form>
     </div>
 </div>
@@ -237,8 +237,8 @@
                 </div>
             </div>
             <button class="btn btn-primary next-button" type="submit">Submit</button>
-            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(3)" type="submit">Back</button> 
-            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button> 
+            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(3)" type="submit">Back</button>
+            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button>
         </form>
     </div>
 </div>
