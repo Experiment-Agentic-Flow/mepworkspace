@@ -113,7 +113,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   showFilters = false;
   isAutoCountPanelOpen = false;
   isDebugToolsPanelOpen = false;
-  isAutoCountToasterShown = false;
   annotationFilterState: AnnotationFilterState;
   isInAdderMode = false;
   isAddersAndElevationsEnabled = false;
@@ -148,8 +147,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isMultiPageRunInProgress$ = this.activeCanvasService.multiPageRunInprogress$;
   isMultiPageRunDrawingChanged = false;
 
-  autoCountToastContent: string;
-  autoCountToastCancelButton: string;
   private selectedSearchId: string;
   private activeDrawingSearches: SearchResult[];
   private selectedSubJob: SubJob;
@@ -491,7 +488,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       }
 
       const isAutoCountTool = activeTool === TOOLS.autoCount;
-      this.configAutoCountToaster(
+      this.configAutoCountSnackbar(
         isAutoCountTool,
         this.activeCanvasService.isReviewOnDrawingInProgress,
         this.activeCanvasService.isSecondarySearchAreaInProgress
@@ -508,7 +505,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           this.isAutoCountPanelOpen = false;
         }
         const isAutoCountTool = this.activeTool === TOOLS.autoCount;
-        this.configAutoCountToaster(
+        this.configAutoCountSnackbar(
           isAutoCountTool,
           isReviewOnDrawingInProgress,
           this.activeCanvasService.isSecondarySearchAreaInProgress
@@ -607,26 +604,25 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     return [...onlyInOld, ...onlyInNew];
   }
 
-  private configAutoCountToaster(
+  private configAutoCountSnackbar(
     isAutoCountTool: boolean,
     isReviewOnDrawingInProgress: boolean,
     isSecondarySearchAreaInProgress: boolean
   ) {
-    this.isAutoCountToasterShown = isAutoCountTool || isReviewOnDrawingInProgress;
 
     if (isReviewOnDrawingInProgress) {
-      this.autoCountToastContent = this.translocoService.translate('autoCount.toast.contentReviewOnDrawing');
-      this.autoCountToastCancelButton = this.translocoService.translate('autoCount.toast.cancelButtonReviewOnDrawing');
+      this.snackbarService.toggleAutoCountReview(true);
     } else if (isAutoCountTool) {
-      this.autoCountToastContent = this.translocoService.translate('autoCount.toast.toastContent');
 
       if (isSecondarySearchAreaInProgress) {
-        this.autoCountToastContent = this.translocoService.translate(
-          'autoCount.toast.toastContentDefineSecondarySearchArea'
-        );
+        this.snackbarService.toggleAutoCountDrawSecondary(true);
+      } else {
+        this.snackbarService.toggleAutoCountDraw(true);
       }
-
-      this.autoCountToastCancelButton = this.translocoService.translate('autoCount.toast.cancelButton');
+    } else {
+      this.snackbarService.toggleAutoCountDraw(false);
+      this.snackbarService.toggleAutoCountDrawSecondary(false);
+      this.snackbarService.toggleAutoCountReview(false);
     }
   }
 
@@ -733,6 +729,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (command.command === COMMAND.openStyleSelector) {
+      this.openStyleSelector();
+    }
+    
     if (command.command === COMMAND.openLayerSelector) {
       this.openLayerSelector();
       return;
@@ -1417,7 +1417,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.activeCanvasService.clearMultiPageRunInfo();
   }
 
-  onAutoCountToastCancelled(): void {
+  onAutoCountSnackbarCancelled(): void {
     if (this.activeCanvasService.isReviewOnDrawingInProgress) {
       this.isAutoCountSearchResultVisibleSubject.next(true);
       this.removeReviewAnnotations(this.selectedSearchId);
@@ -1460,6 +1460,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.canvasManager.cancelSplit();
   }
 
+  private openStyleSelector() {
+    this.canvasToolbar.openStyleSelector();
+  }
+  
   private openLayerSelector() {
     this.canvasToolbar.openLayerSelector();
   }
