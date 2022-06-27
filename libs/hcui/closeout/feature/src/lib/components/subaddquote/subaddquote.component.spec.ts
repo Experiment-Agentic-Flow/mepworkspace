@@ -1,5 +1,5 @@
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { SubContractorGroup, SubContractor, NewContractPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { SubaddquoteComponent } from './subaddquote.component';
