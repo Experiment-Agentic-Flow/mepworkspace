@@ -1151,6 +1151,18 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.processCommand).not.toHaveBeenCalled();
       });
 
+      it(`should call openStyleSelector when the command is openStyleSelector`, () => {
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.openStyleSelector
+        };
+        spyOn(component.canvasToolbar, 'openStyleSelector');
+
+        component.onToolSelected(dummyCanvasCommand);
+
+        expect(component.canvasToolbar.openStyleSelector).toHaveBeenCalledTimes(1);
+      });
+      
       it(`should call openLayerSelector when the command is openLayerSelector`, () => {
         const dummyCanvasCommand = <CanvasCommand>{
           id: 'command-id',
