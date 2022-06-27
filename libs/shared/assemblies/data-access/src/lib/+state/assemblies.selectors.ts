@@ -6,6 +6,9 @@ const getAssembliesState = createFeatureSelector<AssembliesState>(ASSEMBLIES_FEA
 
 const getAssetManagerLoaded = createSelector(getAssembliesState, (state: AssembliesState) => state.isAssetManagerLoaded);
 
+const getAllFolders = createSelector(getAssembliesState, (state) => state.folders);
+
 export const assembliesQuery = {
-    getAssetManagerLoaded,
+  getAssetManagerLoaded,
+  getAllFolders
 };
