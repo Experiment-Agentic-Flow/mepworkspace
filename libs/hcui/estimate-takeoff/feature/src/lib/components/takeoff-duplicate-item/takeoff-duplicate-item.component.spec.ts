@@ -184,275 +184,6 @@ describe('TakeoffDuplicateItemComponent', () => {
     });
   });
 
-  describe('Assembly contents', () => {
-    it('should be fetched using estimateId and lineItemId if the duplicating item is an assembly ', () => {
-      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      component = fixture.componentInstance;
-      component.duplicateItem = <any>{
-        itemDescription: 'description',
-        catalogNumber: 'catalog-number',
-        sizeString: 'size',
-        isAssembly: true,
-        estimateId: 'estimateId',
-        id: 'id',
-      };
-      component.isOpen = true;
-      const spygetAssemblyContents = spyOn(estimateLineItemService, 'getAssemblyContents').and.returnValue(of([]));
-      fixture.componentInstance.ngOnChanges({
-        duplicateItem: { currentValue: fixture.componentInstance.duplicateItem },
-      });
-      fixture.detectChanges();
-
-      expect(spygetAssemblyContents).toHaveBeenCalledWith('estimateId', 'id');
-    });
-
-    it('Should update duplicating line item children with assembly contents if line item is an assembly', () => {
-      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      component = fixture.componentInstance;
-      component.duplicateItem = <any>{
-        itemDescription: 'description',
-        catalogNumber: 'catalog-number',
-        sizeString: 'size',
-        isAssembly: true,
-        estimateId: 'estimateId',
-        id: 'id',
-      };
-      component.isOpen = true;
-      const assemblyContents = [
-        {
-          itemDescription: 'description',
-          catalogNumber: 'catalog-number',
-          sizeString: 'size',
-          isAssembly: true,
-          estimateId: 'estimateId',
-          id: 'id1',
-        },
-        {
-          itemDescription: 'description',
-          catalogNumber: 'catalog-number',
-          sizeString: 'size',
-          isAssembly: true,
-          estimateId: 'estimateId',
-          id: 'id1',
-        },
-      ] as any;
-      const spygetAssemblyContents = spyOn(estimateLineItemService, 'getAssemblyContents').and.returnValue(
-        of(assemblyContents)
-      );
-      fixture.componentInstance.ngOnChanges({
-        duplicateItem: { currentValue: fixture.componentInstance.duplicateItem },
-      });
-      fixture.detectChanges();
-
-      expect(component.duplicateItem.children).toEqual(assemblyContents);
-    });
-
-    it('should display a localized error message when failed to fetch details', () => {
-      component.duplicateItem = <EstimateLineItem>{
-        priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1',
-        priceTotal: 4,
-        unitPrice: 4,
-        labor: 2,
-        laborTotal: 2,
-        quantity: 5,
-        isAssembly: true,
-      };
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const errorMessage = { message: 'Server error' };
-      estimateItemService.getAssemblyContents = jasmine
-        .createSpy('getAssemblyContents')
-        .and.returnValue(throwError(errorMessage));
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('estimateTakeoff.duplicateItem.assemblyDetailsRetrievalError')
-        .and.returnValue('Assembly details retrieval failed');
-      const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'error');
-
-      component.itemChange$.next(component.duplicateItem);
-      fixture.detectChanges();
-
-      expect(toastService.error).toHaveBeenCalledWith('Assembly details retrieval failed');
-    });
-
-    it('should disable duplicate button when failed to fetch details', () => {
-      component.duplicateItem = <EstimateLineItem>{
-        priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1',
-        priceTotal: 4,
-        unitPrice: 4,
-        labor: 2,
-        laborTotal: 2,
-        quantity: 5,
-        isAssembly: true,
-      };
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const errorMessage = { message: 'Server error' };
-      estimateItemService.getAssemblyContents = jasmine
-        .createSpy('getAssemblyContents')
-        .and.returnValue(throwError(errorMessage));
-
-      component.itemChange$.next(component.duplicateItem);
-      fixture.detectChanges();
-
-      expect(component.duplicateDisabled).toEqual(true);
-    });
-
-    it('should disable form when failed to fetch details', () => {
-      component.duplicateItem = <EstimateLineItem>{
-        priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1',
-        priceTotal: 4,
-        unitPrice: 4,
-        labor: 2,
-        laborTotal: 2,
-        quantity: 5,
-        isAssembly: true,
-      };
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const errorMessage = { message: 'Server error' };
-      estimateItemService.getAssemblyContents = jasmine
-        .createSpy('getAssemblyContents')
-        .and.returnValue(throwError(errorMessage));
-      const duplicateAuditTrailForm = fixture.debugElement.query(By.css('#duplicateAuditTrailForm'))
-        .nativeElement as HTMLFormElement;
-
-      component.itemChange$.next(component.duplicateItem);
-      fixture.detectChanges();
-
-      expect(duplicateAuditTrailForm.classList.contains('form-disabled')).toBeTruthy();
-    });
-
-    it('should hide the loader when failed to fetch details', () => {
-      component.duplicateItem = <EstimateLineItem>{
-        priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1',
-        priceTotal: 4,
-        unitPrice: 4,
-        labor: 2,
-        laborTotal: 2,
-        quantity: 5,
-        isAssembly: true,
-      };
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const errorMessage = { message: 'Server error' };
-      estimateItemService.getAssemblyContents = jasmine
-        .createSpy('getAssemblyContents')
-        .and.returnValue(throwError(errorMessage));
-
-      component.itemChange$.next(component.duplicateItem);
-      fixture.detectChanges();
-
-      expect(component.showBusy).toBeFalsy();
-    });
-  });
-
-  describe('Assembly price labor calulation', () => {
-    it('should be called on quantity change when an assembly is being duplicated', () => {
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      component.duplicateItem = <EstimateLineItem>{
-        priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1',
-        priceTotal: 4,
-        unitPrice: 4,
-        labor: 2,
-        laborTotal: 2,
-        quantity: 5,
-        isAssembly: true,
-        children: [{}, {}],
-      };
-      fixture.detectChanges();
-
-      estimateItemService.calculateAssemblyPriceLabor = jasmine
-        .createSpy('calculateAssemblyPriceLabor')
-        .and.returnValue(of({ unitPrice: 1, totalPrice: 1, unitLabor: 1, totalLabor: 1 }));
-      const quantity = fixture.debugElement
-        .query(By.directive(DxNumberBoxComponent))
-        .injector.get(DxNumberBoxComponent);
-      quantity.onValueChanged.emit({ value: 1 });
-      fixture.detectChanges();
-
-      expect(estimateItemService.calculateAssemblyPriceLabor).toHaveBeenCalledWith(
-        1,
-        jasmine.objectContaining({
-          priceLaborUnit: 1,
-          priceLaborUnitDisplayValue: '1',
-          priceTotal: 1,
-          unitPrice: 1,
-          labor: 1,
-          laborTotal: 1,
-          quantity: 1,
-          isAssembly: true,
-          children: [{}, {}],
-        }),
-        false
-      );
-    });
-
-    it('should NOT be called if duplicating assembly details fetching failed', () => {
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      component.duplicateItem = <EstimateLineItem>{
-        priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1',
-        priceTotal: 4,
-        unitPrice: 4,
-        labor: 2,
-        laborTotal: 2,
-        quantity: 5,
-        isAssembly: true,
-      };
-      fixture.detectChanges();
-
-      const errorMessage = { message: 'Server error' };
-      estimateItemService.getAssemblyContents = jasmine
-        .createSpy('getAssemblyContents')
-        .and.returnValue(throwError(errorMessage));
-      estimateItemService.calculateAssemblyPriceLabor = jasmine
-        .createSpy('calculateAssemblyPriceLabor')
-        .and.returnValue(of({}));
-      const quantity = fixture.debugElement
-        .query(By.directive(DxNumberBoxComponent))
-        .injector.get(DxNumberBoxComponent);
-      quantity.onValueChanged.emit({ value: 1 });
-      fixture.detectChanges();
-
-      expect(estimateItemService.calculateAssemblyPriceLabor).not.toHaveBeenCalled();
-    });
-
-    it('should display a localized error message when calculation failed', () => {
-      component.duplicateItem = <EstimateLineItem>{
-        priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1',
-        priceTotal: 4,
-        unitPrice: 4,
-        labor: 2,
-        laborTotal: 2,
-        quantity: 5,
-        isAssembly: true,
-        children: [{}, {}],
-      };
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const errorMessage = { message: 'Server error' };
-      estimateItemService.calculateAssemblyPriceLabor = jasmine
-        .createSpy('calculateAssemblyPriceLabor')
-        .and.returnValue(throwError(errorMessage));
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('estimateTakeoff.duplicateItem.assemblyPriceLaborCalculationError')
-        .and.returnValue('Assembly Price Labor Calculation Error');
-
-      const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'error');
-      component.itemChange$.next(component.duplicateItem);
-      fixture.detectChanges();
-
-      expect(toastService.error).toHaveBeenCalledWith('Assembly Price Labor Calculation Error');
-    });
-  });
-
   describe('Price / labor details', () => {
     it('should display the price labor details of the item being duplicated', () => {
       fixture.componentInstance.isOpen = true;
@@ -506,44 +237,7 @@ describe('TakeoffDuplicateItemComponent', () => {
 
       expect(priceLaborComponent.isTotalsCalculationsEnabled).toEqual(true);
     });
-  });
 
-  describe('zeroQuantityValidator', () => {
-    it('should display zero quantity error on control having a zero value for an assembly item', () => {
-      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
-      const component = fixture.componentInstance;
-      component.duplicateItem = <any>{ isAssembly: true };
-      const control = new FormControl(null);
-      control.setValue(0);
-
-      const result = component.zeroQuantityValidator(control);
-
-      expect(result).toEqual({ equalsZero: true });
-    });
-
-    it('should not display zero quantity error on control having a zero value for an non-assembly item', () => {
-      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
-      const component = fixture.componentInstance;
-      component.duplicateItem = <any>{ isAssembly: false };
-      const control = new FormControl(null);
-      control.setValue(0);
-
-      const result = component.zeroQuantityValidator(control);
-
-      expect(result).toEqual(null);
-    });
-
-    it('should not display zero quantity error on control having a non-zero value for an assembly item', () => {
-      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
-      const component = fixture.componentInstance;
-      component.duplicateItem = <any>{ isAssembly: true };
-      const control = new FormControl(null);
-      control.setValue(1);
-
-      const result = component.zeroQuantityValidator(control);
-
-      expect(result).toEqual(null);
-    });
   });
 
   describe('Duplicate button', () => {
@@ -884,25 +578,6 @@ describe('TakeoffDuplicateItemComponent', () => {
         },
       ];
 
-      const assemblyContents = [
-        {
-          itemDescription: 'description',
-          catalogNumber: 'catalog-number',
-          sizeString: 'size',
-          isAssembly: true,
-          estimateId: 'estimateId',
-          id: 'id1',
-        },
-        {
-          itemDescription: 'description',
-          catalogNumber: 'catalog-number',
-          sizeString: 'size',
-          isAssembly: true,
-          estimateId: 'estimateId',
-          id: 'id1',
-        },
-      ] as any;
-
       const stateService = TestBed.inject(StateService);
       stateService.customerWbsNodes$ = of(wbsMockData);
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
@@ -912,11 +587,10 @@ describe('TakeoffDuplicateItemComponent', () => {
         itemDescription: 'description',
         catalogNumber: 'catalog-number',
         sizeString: 'size',
-        isAssembly: true,
+        isAssembly: false,
         estimateId: 'estimateId',
         id: 'id',
         origin: Origin.Model3D,
-        children: assemblyContents,
         workBreakdown2: workBreakdown2.nodeName,
         workBreakdown3: workBreakdown3.nodeName,
         wbsMetadata: {
@@ -940,49 +614,21 @@ describe('TakeoffDuplicateItemComponent', () => {
       component.onDuplicateButtonClicked();
       fixture.detectChanges();
 
-      expect(component.duplicateItem.children).toEqual(assemblyContents);
 
       expect(estimateLineItemService.duplicateEstimateLineItem).toHaveBeenCalledWith(
-        jasmine.objectContaining({
-          annotationGroupId: null,
-          id: 'new id',
-          origin: Origin.Manual,
-          children: [
-            {
-              itemDescription: 'description',
-              catalogNumber: 'catalog-number',
-              sizeString: 'size',
-              isAssembly: true,
-              estimateId: 'estimateId',
-              id: 'new id',
-              annotationGroupId: null,
-              wbsMetadata: {},
-              workBreakdown4: null,
-              workBreakdown3: null,
-              workBreakdown2: null,
-              workBreakdown1: null,
-            },
-            {
-              itemDescription: 'description',
-              catalogNumber: 'catalog-number',
-              sizeString: 'size',
-              isAssembly: true,
-              estimateId: 'estimateId',
-              id: 'new id',
-              annotationGroupId: null,
-              wbsMetadata: {},
-              workBreakdown4: null,
-              workBreakdown3: null,
-              workBreakdown2: null,
-              workBreakdown1: null,
-            },
-          ],
-          workBreakdown2: null,
-          workBreakdown3: null,
-          wbsMetadata: {},
-          workBreakdown4: null,
-          workBreakdown1: null,
-        })
+        jasmine.objectContaining({ itemDescription: 'description',
+        catalogNumber: 'catalog-number',
+        sizeString: 'size',
+        isAssembly: false,
+        estimateId: 'estimateId',
+        id: 'new id',
+        origin: 'Manual',
+        workBreakdown2: null,
+        workBreakdown3: null,
+        wbsMetadata: Object({  }),
+        annotationGroupId: null,
+        workBreakdown4: null,
+        workBreakdown1: null })
       );
     });
   });
@@ -1172,28 +818,6 @@ describe('TakeoffDuplicateItemComponent', () => {
     });
   });
 
-  describe('Price/labor per unit column', () => {
-    it('should show price/labor per unit column if duplicate item is not assembly', () => {
-      component.duplicateItem.isAssembly = false;
-      fixture.detectChanges();
-
-      const priceLabor = fixture.debugElement
-        .query(By.directive(PricingLaborComponent))
-        .injector.get(PricingLaborComponent);
-      expect(priceLabor.showPriceLaborUnitColumn).toBeTruthy();
-    });
-
-    it('should not show price/labor per unit column if duplicate item is assembly', () => {
-      component.duplicateItem.isAssembly = true;
-      fixture.detectChanges();
-
-      const priceLabor = fixture.debugElement
-        .query(By.directive(PricingLaborComponent))
-        .injector.get(PricingLaborComponent);
-      expect(priceLabor.showPriceLaborUnitColumn).toBeFalsy();
-    });
-  });
-
   describe('Drawing', () => {
     it('should have a translated label', () => {
       const translocoService = TestBed.inject(TranslocoService);
@@ -1283,75 +907,6 @@ describe('TakeoffDuplicateItemComponent', () => {
   });
 
   describe('itemChange$', () => {
-    it('should fetch assembly contents if it is not already fetched while duplicating an assembly', () => {
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      component = fixture.componentInstance;
-      component.duplicateItem = {
-        estimateId: 'estimateId',
-        id: 'id',
-        quantity: 1,
-        drawingId: '1243',
-        isAssembly: true,
-      } as any;
-      const spygetAssemblyContents = spyOn(estimateLineItemService, 'getAssemblyContents').and.returnValue(of([]));
-
-      component.itemChange$.next(component.duplicateItem);
-      fixture.detectChanges();
-
-      expect(spygetAssemblyContents).toHaveBeenCalledWith('estimateId', 'id');
-    });
-
-    it('should NOT fetch assembly contents if it is already fetched', () => {
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      component = fixture.componentInstance;
-      component.duplicateItem = {
-        estimateId: 'estimateId',
-        id: 'id',
-        quantity: 1,
-        drawingId: '1243',
-        isAssembly: true,
-        children: [{}],
-      } as any;
-      const spygetAssemblyContents = spyOn(estimateLineItemService, 'getAssemblyContents').and.returnValue(of([]));
-
-      component.itemChange$.next(component.duplicateItem);
-      fixture.detectChanges();
-
-      expect(spygetAssemblyContents).not.toHaveBeenCalled();
-    });
-
-    it('should calculate price and labour while duplicating an assembly', () => {
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      component = fixture.componentInstance;
-      component.duplicateItem = {
-        estimateId: 'estimateId',
-        id: 'id',
-        quantity: 1,
-        drawingId: '1243',
-        isAssembly: true,
-        children: [{}],
-      } as any;
-      estimateLineItemService.calculateAssemblyPriceLabor = jasmine
-        .createSpy('calculateAssemblyPriceLabor')
-        .and.returnValue(of({}));
-      splitPriceAndLaborUnitEnabledSubject.next(true);
-      component.itemChange$.next(component.duplicateItem);
-      fixture.detectChanges();
-
-      expect(estimateLineItemService.calculateAssemblyPriceLabor).toHaveBeenCalledWith(
-        1,
-        jasmine.objectContaining({
-          estimateId: 'estimateId',
-          id: 'id',
-          quantity: 1,
-          drawingId: '1243',
-          isAssembly: true,
-          children: [{}],
-        }),
-        true
-      );
-    });
-
     it('should NOT fetch content or cacalculate price and labour while duplicating a non assembly', () => {
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       component = fixture.componentInstance;
@@ -1440,7 +995,7 @@ describe('TakeoffDuplicateItemComponent', () => {
         itemDescription: 'description',
         catalogNumber: 'catalog-number',
         sizeString: 'size',
-        isAssembly: true,
+        isAssembly: false,
         estimateId: 'estimateId',
         id: 'id',
         workBreakdown2: workBreakdown2.nodeName,
