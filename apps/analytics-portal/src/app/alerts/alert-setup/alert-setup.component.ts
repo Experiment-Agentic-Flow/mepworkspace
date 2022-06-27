@@ -9,7 +9,7 @@ import { StateService } from '../../services/state.service';
 @Component({
   selector: 'app-alert-setup',
   templateUrl: './alert-setup.component.html',
-  styleUrls: ['./alert-setup.component.css']
+  styleUrls: ['./alert-setup.component.scss']
 })
 export class AlertSetupComponent implements OnInit {
   @Input() alert = new AlertViewModel();
