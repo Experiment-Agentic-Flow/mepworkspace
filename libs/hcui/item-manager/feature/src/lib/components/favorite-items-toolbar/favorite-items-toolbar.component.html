@@ -3,10 +3,10 @@
     <dxi-item [template]="'libraryTemplate'" location="before"></dxi-item>
     <div *dxTemplate="let data of 'libraryTemplate'">
       <a
-        id="favouritesSearch"
+        id="librarySearch"
         class="btn btn-light trimble-icon-anchor toolbar-button"     
         [class.active]="activeToolbarItem == toolbarOptions.Library"
-        (click)="onFavoritesoffToolbarItemClick(toolbarOptions.Library)"
+        (click)="onFavoritesToolbarItemClick(toolbarOptions.Library)"
       >
         <svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/icon-library.svg"></svg-icon>
         <span class="custom-item-icon-text toolbar-tab-text"> {{ t('library') }}</span>
