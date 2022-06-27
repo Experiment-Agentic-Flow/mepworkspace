@@ -284,7 +284,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     spyOn(linkedViewService, 'getTemporaryLinksForDrawing').and.returnValue([]);
     linkedViewService.linkingInProgress$ = of(false);
 
-  
+
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
     canvasManager.loadedDrawingUrl$ = of();
@@ -1144,7 +1144,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         spyOn(dummyCanvasCommand, 'callback');
 
         component.onToolSelected(dummyCanvasCommand);
-        
+
         expect(dummyCanvasCommand.callback).toHaveBeenCalledTimes(1);
         expect(component.processCommand).not.toHaveBeenCalled();
       });
@@ -1836,7 +1836,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         spyOn(stateService, 'canDeleteLinkedAnnotations').and.returnValue(true as any);
         component.annotationGroups = groups;
         fixture.detectChanges();
-        
+
         component.takeoffIdToDelete = null;
         component.takeoffIdsToDelete = [];
         component.isDeleteTakeoffDialogVisible = false;
@@ -1920,9 +1920,9 @@ describe('DrawingsCanvasBaseComponent', () => {
               targetObject: { groupId: groupType+'Id', groupType: AnnotationsConstants.GROUP_TYPE[groupType] },
             },
           };
-  
+
           component.onNotifyUser(event);
-  
+
           component.isAnnotationPropertiesOpen$.subscribe((value) => {
             expect(value).toEqual(false);
           });
@@ -3359,7 +3359,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       component.deleteTakeoff();
       fixture.detectChanges();
-      
+
       expect(component.canvasAnnotationsDeleted.emit).toHaveBeenCalledWith({
         itemId: '123',
         itemDescription: null
@@ -5339,22 +5339,12 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     it('should set isFeatureQuantityColumn with the value from StateService.featureQuantityColumn$', () => {
       stateService.featureQuantityColumn$ = of(true);
-  
+
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-  
+
       expect(component.isFeatureQuantityColumn).toEqual(true);
-    });
-  
-    it('should set isLengthCountAssemblies with the value from StateService.featureLengthCountAssemblies$', () => {
-      stateService.featureLengthCountAssemblies$ = of(true);
-  
-      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-  
-      expect(component.isLengthCountAssemblies).toEqual(true);
     });
   });
 });
