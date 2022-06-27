@@ -30,9 +30,10 @@ export class AlertSetupComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    console.log(this.alert);
     this.alertForm = new FormGroup({
-      monitorSelection: new FormControl(this.alert.monitor !== undefined ? this.alert.monitor : '', [Validators.required]),
-      triggerSelection: new FormControl(this.alert.trigger !== undefined ? this.alert.trigger : '', [Validators.required]),
+      monitorSelection: new FormControl(this.alert.monitor !== undefined ? AlertMonitor[this.alert.monitor] : '', [Validators.required]),
+      triggerSelection: new FormControl(this.alert.trigger !== undefined ? AlertTrigger[this.alert.trigger] : '', [Validators.required]),
       triggerCount: new FormControl(this.alert.count, [Validators.min(1)]),
       start: new FormControl(this.alert.dataStartDate),
       end: new FormControl(this.alert.dataEndDate),
@@ -86,7 +87,7 @@ export class AlertSetupComponent implements OnInit {
   }
 
   onTriggerFreqChange(trigFreq) {
-    switch(trigFreq) {
+    switch(+AlertTrigger[trigFreq]) {
       case AlertTrigger.Daily:
         this.alertForm.get('triggerCount').setValidators(Validators.min(1));
         this.alertForm.get('triggerCount').updateValueAndValidity();
