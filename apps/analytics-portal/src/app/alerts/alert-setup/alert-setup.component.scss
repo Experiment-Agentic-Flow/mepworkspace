@@ -11,6 +11,10 @@
     text-align: center;
 }
 
+#start-date{
+  max-width: 165px;
+}
+
 .form-frame{
     margin: 50px 50px 50px 50px;
 }
@@ -35,9 +39,6 @@ input{
 }
 
 .form-border{
-    border-style: solid;
-    border-color: black;
-    border-width: 1px;
     text-align: left;
     padding: 20px 20px 20px 20px;
     overflow: auto;
