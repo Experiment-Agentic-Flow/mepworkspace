@@ -264,6 +264,12 @@ export class StateService {
     this.subjectAlerts.next(alerts);
   }
 
+  public deleteAlert(alert: AlertViewModel){
+    let alertList = this.alerts;
+    alertList = alertList.filter((x) =>  x.name !== alert.name);
+    this.setAlerts(alertList);
+  }
+
   public setDataSharingAccepted(dataSharingAccepted: boolean) {
     this.subjectDataSharingAccepted.next(dataSharingAccepted);
   }

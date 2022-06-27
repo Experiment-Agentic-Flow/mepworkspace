@@ -40,6 +40,21 @@ export class AlertsComponent implements OnInit, OnDestroy {
     this.lifeCycleService.unsubscribeSubscriptions(this.subscriptions);
   }
 
+  public openNotification(item: AlertViewModel){
+    this.selectedItem = item;
+    this.isCreating = false;
+  }
+
+  public deleteAlert() {
+    this.stateService.deleteAlert(this.selectedItem);
+    this.selectedItem = null;
+    this.toastService.success('Alert deleted.');
+  }
+
+  public editAlert() {
+    this.isCreating = true;
+  }
+
   initiateCreationProcess(){
     this.isCreating = true;
     this.selectedItem = new AlertViewModel();
