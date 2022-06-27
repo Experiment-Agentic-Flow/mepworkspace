@@ -22,7 +22,7 @@ const routes: Routes = [
   {
     path: ROUTE_PATHS.EULA,
     loadChildren: () =>
-      import('@hcworkspace/shared/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
+      import('@hcworkspace/shared/platform/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
     data: {
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
