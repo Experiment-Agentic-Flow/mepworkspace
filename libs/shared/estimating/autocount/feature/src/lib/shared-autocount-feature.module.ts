@@ -18,7 +18,6 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { AutoCountSearchPopupComponent } from './components/autocount-search-popup/autocount-search-popup.component';
 import { AutoCountSearchResultComponent } from './components/autocount-search-result/autocount-search-result.component';
-import { AutoCountToastComponent } from './components/autocount-toast/autocount-toast.component';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { AutocountResultMatchesComponent } from './components/autocount-result-matches/autocount-result-matches.component';
 import { AutocountRepeatSearchComponent } from './components/autocount-repeat-search/autocount-repeat-search.component';
@@ -45,7 +44,6 @@ import { AutocountRepeatSearchComponent } from './components/autocount-repeat-se
     AutoCountSidePanelComponent,
     AutoCountSearchPopupComponent,
     AutoCountSearchResultComponent,
-    AutoCountToastComponent,
     AutocountResultMatchesComponent,
     AutocountRepeatSearchComponent,
   ],
@@ -53,7 +51,6 @@ import { AutocountRepeatSearchComponent } from './components/autocount-repeat-se
     AutoCountSidePanelComponent,
     AutoCountSearchPopupComponent,
     AutoCountSearchResultComponent,
-    AutoCountToastComponent,
     AutocountRepeatSearchComponent,
   ],
   providers: [
