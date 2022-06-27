@@ -120,7 +120,7 @@ this.ScenarioInitialize(scenarioInfo);
   testRunner.And("I select the annotation", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 10
-  testRunner.Then("I validate the Annotation Properties Side Panel for <unitofMeasure>", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+  testRunner.Then(string.Format("I validate the Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();

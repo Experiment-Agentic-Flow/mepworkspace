@@ -1,5 +1,6 @@
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData;
+using MEP.automation.core.Helper;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
@@ -30,6 +31,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private WaitHelper _waitHelper;
 
     public RectangleAnnotationFeatureSteps
       (
@@ -38,7 +40,8 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       CanvasAnnotationHelper canvasAnnotationHelper,
-      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
+      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+      WaitHelper waitHelper
       )
     {
       _drawingsHelper = drawingsHelper;
@@ -47,6 +50,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _waitHelper = waitHelper;
     }
 
     [Given(@"I upload the drawing and set (.*) scale")]
@@ -80,7 +84,8 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
         xy200CanvasCoordinates.yCoord
       };
       _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _canvasLeftHandNavigationToolbarPage.ClickLeftSidePanelToolbarButton("ActualSize");
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Rectangle", "ClickAndDrag", xyCoords);
     }
 
@@ -115,6 +120,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
           _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity().ShouldBe(annotationPropertiesMetric.perimeter);
           break;
         default:
+          "invalidUoM".ShouldBe("Imperial or Metric UnitOfMeasure");
           break;
       }
     }

@@ -13,33 +13,12 @@ namespace MEP.automation.graphicalTakeoff.Pages
       _webDriverManager = WebDriverManager;
     }
 
-    // By Elements
-    private By _actualSizeButton = By.Id("canvasToolZoomActualSize");
-    private By _fitToWindowButton = By.Id("canvasToolFitToWindow");
-
     // IWebElement elements
-    private IWebElement actualSizeButton => WebDriver.FindElement(_actualSizeButton);
-    private IWebElement fitToWindowButton => WebDriver.FindElement(_fitToWindowButton);
+    private IWebElement actualSizeButton => WebDriver.FindElement(By.Id("canvasToolZoomActualSize"));
+    private IWebElement fitToWindowButton => WebDriver.FindElement(By.Id("canvasToolFitToWindow"));
 
     // Methods
-    public void ClickLeftSidePanelToolbarButton(string viewButton)
-    {
-    switch (viewButton)
-    {
-      case "ActualSize":
-          ActionsHelper.IsElementVisible(_actualSizeButton);
-          ActionsHelper.Click(actualSizeButton);
-      break;
-
-      case "FitToWindow":
-          ActionsHelper.IsElementVisible(_fitToWindowButton);
-          ActionsHelper.Click(fitToWindowButton);
-      break;
-
-      default:
-       Console.WriteLine("View Button is invalid !!!" + viewButton);
-      break;
-      }
-    }
+    public void ClickActualSizeButton() => ActionsHelper.Click(actualSizeButton);
+    public void ClickFitToWindowButton() => ActionsHelper.Click(fitToWindowButton);
   }
 }

@@ -7,7 +7,7 @@ Scenario: Draw rectangle annotation using default layer and style
   And I upload the drawing and set <unitOfMeasure> scale
   When I draw a rectangle annotation on default layer with default style
   And I select the annotation
-  Then I validate the Annotation Properties Side Panel for <unitofMeasure>
+  Then I validate the Annotation Properties Side Panel for <unitOfMeasure>
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
