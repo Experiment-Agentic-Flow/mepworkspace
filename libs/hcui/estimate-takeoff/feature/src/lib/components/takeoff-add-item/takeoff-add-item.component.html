@@ -126,17 +126,6 @@
           [form]="addTakeoffForm"
         >
         </mep-wbs-extended-selection>
-        <div class="assembly-details" *ngIf="estimateLineItem?.isAssembly">
-          <mep-assembly-details
-            [assemblyItems]="estimateLineItem?.children"
-            [assemblyQuantity]="priceLaborQuantity?.quantity"
-            [userId]="userId"
-            [deselectRow]="shouldDeselectRow"
-            (assemblyItemChanged)="onAssemblyItemChanged($event)"
-            (addAssemblyItemClicked)="onAddAssemblyItemClicked()"
-            (deleteAssemblyItemClicked)="onDeleteAssemblyItemClicked($event)"
-          ></mep-assembly-details>
-        </div>
 
         <div *ngIf="isServerSideCalculationsEnabled">
           <mep-price-and-labor
