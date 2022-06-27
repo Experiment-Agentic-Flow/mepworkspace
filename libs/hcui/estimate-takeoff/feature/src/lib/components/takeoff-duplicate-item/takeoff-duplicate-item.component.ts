@@ -68,9 +68,7 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
   ngOnInit(): void {
     this.itemChange$
       .pipe(
-        tap((item) => (this.showBusy = item.isAssembly && !item.children)),
-        switchMap((item) => (item.isAssembly && !item.children ? this.loadAssemblyContents(item) : of(item))),
-        switchMap((item: EstimateLineItem) => (item.isAssembly ? this.calculateAssemblyTotals(item) : of(item))),
+        switchMap((item: EstimateLineItem) => (of(item))),
         map((item) => this.mapItemPriceLabor(item)),
         tap(() => (this.showBusy = false)),
         takeUntil(this.unsubscribe$)
@@ -96,7 +94,6 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
     this.duplicateAuditTrailForm.addControl(
       'quantity',
       new FormControl(this.duplicateItem.quantity, [
-        this.zeroQuantityValidator.bind(this),
         Validators.min(-9999999999.999),
         Validators.max(9999999999.999),
       ])
@@ -123,49 +120,6 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
       .subscribe((enabled) => (this.isSplitPriceAndLaborUnitEnabled = enabled));
   }
 
-  loadAssemblyContents(assembly: EstimateLineItem) {
-    return this.estimateLineItemService.getAssemblyContents(assembly.estimateId, assembly.id).pipe(
-      map((components) => {
-        assembly.children = components;
-        return assembly;
-      }),
-      catchError((error) => {
-        this.toastService.error(
-          this.translocoService.translate('estimateTakeoff.duplicateItem.assemblyDetailsRetrievalError')
-        );
-        return throwError(error);
-      })
-    );
-  }
-
-  calculateAssemblyTotals(assembly: EstimateLineItem) {
-    const assemblyPriceLabor$ = this.estimateLineItemService
-      .calculateAssemblyPriceLabor(assembly.quantity || 0, assembly, this.isSplitPriceAndLaborUnitEnabled)
-      .pipe(
-        map((totals) => {
-          assembly.labor = totals.unitLabor;
-          assembly.laborTotal = totals.totalLabor;
-          assembly.priceTotal = totals.totalPrice;
-          assembly.unitPrice = totals.unitLabor;
-          return assembly;
-        }),
-        catchError(() => {
-          this.toastService.error(
-            this.translocoService.translate('estimateTakeoff.duplicateItem.assemblyPriceLaborCalculationError')
-          );
-          return of(assembly);
-        })
-      );
-
-    return assemblyPriceLabor$;
-  }
-
-  zeroQuantityValidator(control: AbstractControl) {
-    if (this.duplicateItem.isAssembly && control.value === 0) {
-      return { equalsZero: true };
-    }
-    return null;
-  }
 
   onCancelButtonClicked() {
     this.closePanel();
@@ -259,13 +213,6 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
     let wbsNodes: WbsNodeExtended[] = [];
     if (this.duplicateAuditTrailForm.value.workBreakdowns != null) {
       wbsNodes = Object.values(this.duplicateAuditTrailForm.value.workBreakdowns);
-    }
-    if (estimateLineItem.isAssembly) {
-      estimateLineItem.children?.forEach((item) => {
-        item.id = Guid.create().toString();
-        item.annotationGroupId = null;
-        this.initializeWbsFields(item);
-      });
     }
     //set any wbs tags on estimate line item
     this.takeoffWbsService.setWbsPropertiesForLineItem(estimateLineItem, wbsNodes);
