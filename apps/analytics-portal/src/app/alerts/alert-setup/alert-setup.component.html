@@ -67,7 +67,9 @@
                         name="start"
                         formControlName="start"
                         bsDaterangepicker
-                        [bsConfig]="{ adaptivePosition: true }" >
+                        [bsConfig]="{ adaptivePosition: true }"
+                        [bsValue]="this.defaultDate"
+                        [minDate]="this.minDate" >
                 </div>
 
                 <div class="form-group">
@@ -128,12 +130,12 @@
                 <div class="form-group">
                     <label for="notification-end-date">When did you want to stop receiving notifications?</label>
                     <input class="form-control" id="notification-end-date" type="date"
-                        placeholder="Notification End Date" name="notificationEndDate"
+                        placeholder="Notification End Date" name="notificationEndDate" min="this.minDate.toISOString()"
                         formControlName="notificationEndDate">
                 </div>
             </div>
             <button class="btn btn-primary next-button" type="submit"
-            [disabled]="this.alertForm.value.alertName === null || 
+            [disabled]="this.alertForm.value.alertName === null || this.alertForm.value.alertName === '' ||
             this.alertForm.value.notificationEndDate === null">Next</button>
             <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(2)" type="submit">Back</button> 
             <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button> 
