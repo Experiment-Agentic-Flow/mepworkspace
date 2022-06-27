@@ -117,6 +117,7 @@
       "nextDrawing": "Next Drawing",
       "previouslySelectedDrawing": "Previously Viewed Drawing",
       "nextSelectedDrawing": "Subsequently Viewed Drawing",
+      "setActiveStyle": "Set Active Style",
       "setActiveLayer": "Set Active Layer"
     },
     "drawingScale": {
