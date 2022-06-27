@@ -38,7 +38,6 @@ export abstract class StateService {
     abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
     abstract isDrawingsLoaded$: Observable<boolean>;
     abstract featureQuantityColumn$: Observable<boolean>;
-    abstract featureLengthCountAssemblies$: Observable<boolean>;
     abstract selectedSubJob$: Observable<SubJob>;
     abstract enableDetachedWindows$ : Observable<boolean>;
 

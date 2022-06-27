@@ -182,14 +182,13 @@ export class EstimateTakeoffEffects {
       ),
       withLatestFrom(
         this.estimateTakeoffFacade.selectedLineItem$,
-        this.stateService.isLengthCountAssembliesEnabled$,
         this.stateService.isPriceLaborSplitEnabled$
       ),
       filter(
-        ([_, selectedEstimateLineItem, isLengthCountAssembliesEnabled]) =>
-          selectedEstimateLineItem.isAssembly && !isLengthCountAssembliesEnabled
+        ([_, selectedEstimateLineItem]) =>
+          selectedEstimateLineItem.isAssembly
       ),
-      switchMap(([_, selectedEstimateLineItem, __, isPriceLaborSplitEnabled]) => {
+      switchMap(([_, selectedEstimateLineItem, isPriceLaborSplitEnabled]) => {
         return this.estimateItemService
           .calculateAssemblyPriceLabor(
             selectedEstimateLineItem.quantity,
@@ -221,14 +220,13 @@ export class EstimateTakeoffEffects {
       ),
       withLatestFrom(
         this.estimateTakeoffFacade.selectedLineItem$,
-        this.stateService.isLengthCountAssembliesEnabled$,
         this.stateService.isPriceLaborSplitEnabled$
       ),
       filter(
-        ([_, selectedEstimateLineItem, isLengthCountAssembliesEnabled]) =>
-          selectedEstimateLineItem.isAssembly && isLengthCountAssembliesEnabled
+        ([_, selectedEstimateLineItem]) =>
+          selectedEstimateLineItem.isAssembly
       ),
-      switchMap(([_, selectedEstimateLineItem, __, isPriceLaborSplitEnabled]) => {
+      switchMap(([_, selectedEstimateLineItem, isPriceLaborSplitEnabled]) => {
         return this.estimateItemService
           .calculateLengthCountAssemblyPriceLabor(selectedEstimateLineItem, false, isPriceLaborSplitEnabled)
           .pipe(
