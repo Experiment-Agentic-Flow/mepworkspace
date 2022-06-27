@@ -29,7 +29,6 @@ describe('AssembliesTakeoffComponent', () => {
   const stateServiceStub = MockService(StateService, {
     selectedEstimateId$: EMPTY,
     selectedDrawing$: EMPTY,
-    isLengthCountAssembliesEnabled$: of(false),
     assembliesContentProviders$: EMPTY
   });
 
@@ -56,8 +55,6 @@ describe('AssembliesTakeoffComponent', () => {
   );
 
   beforeEach(() => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.isLengthCountAssembliesEnabled$ = of(false);
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     estimateTakeoffFacade.selectedLineItem$ = of(<any>{});
   });
@@ -92,7 +89,6 @@ describe('AssembliesTakeoffComponent', () => {
 
       expect(contentSearchComponent.options.providers).toEqual(<any>[
         { providerKey: 'assemblies' },
-        
       ]);
     });
 
@@ -118,8 +114,6 @@ describe('AssembliesTakeoffComponent', () => {
       const fixture = TestBed.createComponent(AssembliesTakeoffComponent);
       const component = fixture.componentInstance;
       const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
       component.showAddTakeoffPanel$.next(true);
@@ -139,8 +133,6 @@ describe('AssembliesTakeoffComponent', () => {
 
     it('should set the top position of add takeoff assembly slider panel to adjust for the application top menu', () => {
       const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
 
@@ -157,8 +149,6 @@ describe('AssembliesTakeoffComponent', () => {
 
     it('should open the panel when an assembly search result is selected', () => {
       const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
 
@@ -189,8 +179,6 @@ describe('AssembliesTakeoffComponent', () => {
       const fixture = TestBed.createComponent(AssembliesTakeoffComponent);
       const component = fixture.componentInstance;
       const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
       component.showAddTakeoffPanel$.next(true);
@@ -207,8 +195,6 @@ describe('AssembliesTakeoffComponent', () => {
 
     it('should update the panel open status when the panel closes', () => {
       const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
 
@@ -231,8 +217,6 @@ describe('AssembliesTakeoffComponent', () => {
 
     it('should clear the selected search result after the assembly has been taken off', () => {
       const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
 
@@ -256,8 +240,6 @@ describe('AssembliesTakeoffComponent', () => {
 
     it('should emit an event when the takeoff add assembly component open change', () => {
       const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
 
@@ -277,8 +259,6 @@ describe('AssembliesTakeoffComponent', () => {
 
     it('should emit an event when the takeoff add assembly component is ready', () => {
       const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
 
@@ -306,8 +286,6 @@ describe('AssembliesTakeoffComponent', () => {
 
     it('should emit an event when the takeoff add assembly is cancelled', () => {
       const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
 
@@ -327,8 +305,6 @@ describe('AssembliesTakeoffComponent', () => {
 
     it('should emit an event when the takeoff measureType changes', () => {
       const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
 
