@@ -8,7 +8,7 @@ import {
   MEP_AUTHENTICATE_FEATURE_KEY,
 
 } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/terms-of-service/data-access';
+import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/application-settings/data-access';
 import { PROJECTS_FEATURE_KEY } from '@hcworkspace/sxui/procurement-projects/data-access';
