@@ -227,7 +227,6 @@ describe('ItemQuantityComponent', () => {
       .withArgs('itemQuantity.quantityValidationRangeMessage', undefined, 'en')
       .and.returnValue('translated-quantityValidationRangeMessage');
     component.quantityForm.get('quantity').markAsTouched();
-    component.allowZeroQuantity = false;
     component.quantity.setValue(-99999999999999999999999);
     fixture.detectChanges();
 
@@ -320,69 +319,6 @@ describe('ItemQuantityComponent', () => {
         expect(component.quantityNumericRepresentation).toEqual(Infinity);
         expect(setSpy).not.toHaveBeenCalled();
       });
-    });
-  });
-
-  describe('notEqualsZeroValidation', () => {
-    it('should show a translated validation message when the quantity entered is zero and configured not to allow zero', () => {
-      const translocoService = TestBed.inject(TranslocoService);
-      translocoService.translate = jasmine
-        .createSpy('translate')
-        .and.returnValue('')
-        .withArgs('itemQuantity.quantityZeroValidationMessage', undefined, 'en')
-        .and.returnValue('translated-quantityZeroValidationMessage');
-      component.quantityForm.get('quantity').markAsTouched();
-      component.allowZeroQuantity = false;
-      component.quantity.setValue(0);
-      fixture.detectChanges();
-
-      const quantityErrorDiv = fixture.debugElement.query(By.css('#quantityValidationError'))
-        .nativeElement as HTMLElement;
-
-      expect(quantityErrorDiv.innerText).toContain('translated-quantityZeroValidationMessage');
-    });
-
-    it('should add invalid class to quantity control when zero validation error occurs', () => {
-      component.quantityForm.get('quantity').markAsTouched();
-      component.allowZeroQuantity = false;
-      component.parentId = TakeoffIdentifier.AddItem;
-      component.quantity.setValue(0);
-      fixture.detectChanges();
-
-      const quantityErrorDiv = fixture.debugElement.query(By.css('#quantityInput-takeoff-add-item'))
-        .nativeElement as HTMLElement;
-
-      expect(quantityErrorDiv.classList).toContain('invalid');
-    });
-
-    it('should return equalsZero error when control value is zero and configured not to allow zero', () => {
-      component.allowZeroQuantity = false;
-      const control = new FormControl(0);
-      const result = component.notEqualsZeroValidation(control);
-
-      expect(result).toEqual({ equalsZero: true });
-    });
-
-    it('should NOT show validation message when quantity is not zero and configured not to allow zero', () => {
-      component.quantityForm.get('quantity').markAsTouched();
-      component.allowZeroQuantity = false;
-      component.quantity.setValue(12345);
-      fixture.detectChanges();
-
-      const quantityErrorDiv = fixture.debugElement.query(By.css('#quantityValidationError'));
-
-      expect(quantityErrorDiv).toBeNull();
-    });
-
-    it('should NOT show validation message for zero quantity when zero is allowed', () => {
-      component.quantityForm.get('quantity').markAsTouched();
-      component.allowZeroQuantity = true;
-      component.quantity.setValue(0);
-      fixture.detectChanges();
-
-      const quantityErrorDiv = fixture.debugElement.query(By.css('#quantityValidationError'));
-
-      expect(quantityErrorDiv).toBeNull();
     });
   });
 });

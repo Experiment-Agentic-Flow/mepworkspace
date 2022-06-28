@@ -38,7 +38,6 @@ describe('GraphicalTakeoffComponent', () => {
         currentLineItemQuantity$: EMPTY,
         selectedDrawing$: EMPTY,
         selectedEstimateId$: EMPTY,
-        featureLengthCountAssemblies$: EMPTY,
         isAssembliesTakeoffEnabled$: EMPTY,
         currentAnnotationQuantities$: EMPTY,
         cancelCurrentTakeoff: () => {},
@@ -1194,17 +1193,6 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(component.setQuantityFieldAsReadOnly).toHaveBeenCalledWith(false);
     });
-  });
-
-  it('should set featureLengthCountAssemblies from StateService', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureLengthCountAssemblies$ = of(false);
-
-    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.featureLengthCountAssemblies).toEqual(false);
   });
 
   it("should set isAutomaticFittings from StateService", () => {
