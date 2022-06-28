@@ -58,6 +58,7 @@ describe('TopNavigationComponent', () => {
                 menuTop: [],
                 menuBottom: [],
               }),
+              headerText$: of('test')
             }),
         },
         {
@@ -183,5 +184,23 @@ describe('TopNavigationComponent', () => {
       isGainsightHidden: true,
       isUserSettingsHidden: true,
     });
+  });
+
+  it('should show headerText for livecount application', () => {
+    const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
+    stateService.getHeaderIcon = jasmine.createSpy('getHeaderIcon', () => 'test');
+    stateService.headerText$ = of('Header-Text');
+
+    const fixture = TestBed.createComponent(TopNavigationComponent);
+    const subject = fixture.componentInstance;
+    fixture.detectChanges();
+    subject.ngOnInit();
+
+    const emits = [];
+    subject.headerText$.subscribe((headerText) => {
+      emits.push(headerText);
+    });
+
+    expect(emits[0]).toEqual('Header-Text');
   });
 });

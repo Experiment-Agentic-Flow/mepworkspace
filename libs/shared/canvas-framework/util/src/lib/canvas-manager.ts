@@ -2138,7 +2138,7 @@ export class CanvasManager {
     CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.toggleDebugToolsCallback);
   }
 
-  public copy() {
+  copy() {
     if (this.copyInProgress) {
       return;
     }
@@ -2156,7 +2156,7 @@ export class CanvasManager {
     }, 500);
   }
 
-  public paste() {
+  paste() {
     if (this.pasteInProgress) {
       return;
     }
@@ -2174,7 +2174,7 @@ export class CanvasManager {
     }, 500);
   }
 
-  public undo() {
+  undo() {
     this.undoInRun();
   }
 
@@ -2200,5 +2200,17 @@ export class CanvasManager {
       type: 'notify',
       data: { filterTakeoffIds },
     });
+  }
+
+  getBackgroundCanvasTopLeft(): { left: number; top: number } {
+    const result = { left: 0, top: 0 };
+    const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+
+    if (image) {
+      result.left = image.width / 2 - image.left;
+      result.top = image.height / 2 - image.top;
+    }
+
+    return result;
   }
 }
