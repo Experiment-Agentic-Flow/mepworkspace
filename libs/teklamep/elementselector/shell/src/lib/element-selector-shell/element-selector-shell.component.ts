@@ -10,11 +10,11 @@ import * as fromESState from '../+state/elementselector-shell.reducer';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
-import { IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
+import { AptrinsicService, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { UNAUTHORIZED, FORBIDDEN } from 'http-status-codes';
 import { SelectedItem } from '@hcworkspace/teklamep/elementselector/util';
-import { AptrinsicService } from '@hcworkspace/teklamep/elementselector/gainsight';
 import { DataSharingService } from '@hcworkspace/teklamep/shared/data-sharing';
+import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 
 @Component({
   selector: 'hcworkspace-element-selector-shell',
@@ -178,7 +178,7 @@ export class ElementSelectorShellComponent implements OnInit {
       // We should trigger error even if the error status is unauthorized or forbidden
       const errorStatus: string = error.status.toString();
       const type: string =
-        errorStatus === AptrinsicService.tagError404 ? AptrinsicService.tagWarning : AptrinsicService.tagError;
+        errorStatus === AptrinsicConstants.tagError404 ? AptrinsicConstants.tagWarning : AptrinsicConstants.tagError;
       this.sendErrorHandlingInfo(errorStatus, type);
 
       if (error.status !== UNAUTHORIZED && error.status !== FORBIDDEN) {
@@ -196,7 +196,7 @@ export class ElementSelectorShellComponent implements OnInit {
       // if a warning occurs, the selector will emit the warning, which will be handled by error handling service
       if (!!warning) {
         this.handlerService.toggleWarning(warning);
-        this.sendErrorHandlingInfo(warning.name, AptrinsicService.tagWarning);
+        this.sendErrorHandlingInfo(warning.name, AptrinsicConstants.tagWarning);
       }
     });
   }
@@ -235,7 +235,7 @@ export class ElementSelectorShellComponent implements OnInit {
       window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
     }
     this.aptrinsicService.aptrinsicTrack(
-      this.primaryButtonTextName === 'place' ? AptrinsicService.placeButton : AptrinsicService.editButton,
+      this.primaryButtonTextName === 'place' ? AptrinsicConstants.placeButton : AptrinsicConstants.editButton,
       {}
     );
     this.sendSelectedItemDataToGainsight();
@@ -248,7 +248,7 @@ export class ElementSelectorShellComponent implements OnInit {
     if (this.consent && window[this.boundObjectName]) {
       window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
     }
-    this.aptrinsicService.aptrinsicTrack(AptrinsicService.cancelButton, {});
+    this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.cancelButton, {});
     if (this.enablePrimaryButton) {
       this.sendSelectedItemDataToGainsight();
     }
@@ -260,11 +260,11 @@ export class ElementSelectorShellComponent implements OnInit {
   private sendSelectedItemDataToGainsight() {
     let gainsightParameters;
     gainsightParameters = {
-      [AptrinsicService.selectedManufacturer]: this.selectedManufacturerName,
+      [AptrinsicConstants.selectedManufacturer]: this.selectedManufacturerName,
     };
     gainsightParameters = {
       ...gainsightParameters,
-      [AptrinsicService.selectedProductLine]: this.selectedProductLineName,
+      [AptrinsicConstants.selectedProductLine]: this.selectedProductLineName,
     };
     this.selectedProperties.forEach((prop) => {
       let propertyName = prop.property;
@@ -274,7 +274,7 @@ export class ElementSelectorShellComponent implements OnInit {
         [propertyName]: prop.selectedValue.displayValue,
       };
     });
-    this.aptrinsicService.aptrinsicTrack(AptrinsicService.selectedElement, gainsightParameters);
+    this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.selectedElement, gainsightParameters);
   }
 
   /**
@@ -284,9 +284,9 @@ export class ElementSelectorShellComponent implements OnInit {
    * @param type - error or warning
    */
   private sendErrorHandlingInfo(info: string, type: string) {
-    this.aptrinsicService.aptrinsicTrack(AptrinsicService.tagErrorEvent, {
-      [AptrinsicService.tagType]: type,
-      [AptrinsicService.tagInfo]: info,
+    this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.tagErrorEvent, {
+      [AptrinsicConstants.tagType]: type,
+      [AptrinsicConstants.tagInfo]: info,
     });
   }
 }
