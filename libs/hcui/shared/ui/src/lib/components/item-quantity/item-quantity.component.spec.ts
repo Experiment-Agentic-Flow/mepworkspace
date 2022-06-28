@@ -9,6 +9,7 @@ import { TakeoffMode } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffIdentifier } from '../../models/takeoff-identifier';
 import { Directive, Input } from '@angular/core';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DxNumberBoxComponent } from 'devextreme-angular';
 
 @Directive({ selector: '[readOnly]' })
 class ReadOlnyStubDirective {
@@ -124,6 +125,21 @@ describe('ItemQuantityComponent', () => {
 
     expect(quantityEditedSpy).toHaveBeenCalledWith(0);
   });
+
+  describe('quantityNumericRepresentation', () => {
+    it('should be null if value is 0', () => {
+      component.value = 0;
+      
+      expect(component.quantityNumericRepresentation).toBeNull();
+    });
+
+    it('should be real value if value is not 0', () => {
+      component.value = 11.21;
+
+      expect(component.quantityNumericRepresentation).toBe(11.21);
+    });
+  });
+  
 
   describe('setFocus()', () => {
     it('should call focus on the quantity input component to reset takeoff and remove annotations', () => {
