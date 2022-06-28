@@ -34,6 +34,7 @@ describe('OrdersComponent', () => {
       const ordersFacadeStub = MockService(OrdersFacade, {
         order$: EMPTY,
         isLoadOrder$: EMPTY,
+        orderIds$: EMPTY,
       });
 
       TestBed.configureTestingModule({
@@ -172,7 +173,11 @@ describe('OrdersComponent', () => {
 
   describe('Toolbar', () => {
     let ordersToolbarItems: MEPToolbarItem[];
+    let orderIdsSubject: Subject<string[]>;
     beforeEach(() => {
+      orderIdsSubject = new Subject();
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.orderIds$ = orderIdsSubject.asObservable();
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translateObject').and.callFake((key) => {
         if (key === 'procurementProjects.returnToBOM') {
@@ -239,6 +244,15 @@ describe('OrdersComponent', () => {
 
       it('should assign order selection component as html template ref', () => {
         expect(orderSelectionToolbarItem.htmlTemplateRef).toEqual(fixture.componentInstance.orderSelectionComponent);
+      });
+
+      it('should hide order selection toolbar item there is less than equal one order', () => {
+        let emit: boolean;
+        orderSelectionToolbarItem.hideItem$.subscribe((result) => (emit = result));
+
+        orderIdsSubject.next(['1']);
+
+        expect(emit).toBeTruthy();
       });
     });
   });
