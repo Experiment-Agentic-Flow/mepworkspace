@@ -1,0 +1,19 @@
+[
+  {
+    // xy85CanvasCoordinates
+    "xCoord": 85,
+    "yCoord": 85
+  },
+  {
+    // xy100CanvasCoordinates
+    "xCoord": 100,
+    "yCoord": 100
+  },
+  {
+    // xy200CanvasCoordinates
+    "xCoord": 200,
+    "yCoord": 200
+  }
+]
+
+
