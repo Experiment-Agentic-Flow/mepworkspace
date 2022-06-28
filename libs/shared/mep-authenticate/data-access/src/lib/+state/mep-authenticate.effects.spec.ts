@@ -1,7 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -53,10 +52,6 @@ describe('MepAuthenticateEffects', () => {
     },
   };
 
-  const aptrinsicStub = {
-    aptrinsicIdentify: () => { },
-  } as any;
-
   const mepCredentialService = {
     get logoutUrl() {
       return '';
@@ -99,30 +94,6 @@ describe('MepAuthenticateEffects', () => {
     });
   });
 
-  describe('logoutWhenLicenseRenewFailed$', () => {
-    it('should logout the user when maximun number of allowed renewal of pooled license occurs', () => {
-      const authenticateFacade: MepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      authenticateFacade.sessionToken$ = of({ uuid: 'uuid' } as any);
-
-      const subject: MepAuthenticateEffects = TestBed.inject(MepAuthenticateEffects);
-
-      actions$ = hot('a', { a: LicenseActionTypes.renewLicenseFailureCausedByInactivity() });
-
-      expect(subject.logoutWhenLicenseRenewFailed$).toBeObservable(hot('a', { a: new MepAuthenticateActionTypes.Logout() }));
-    });
-
-    it('should logout the user when the renewal of pooled license failed', () => {
-      const authenticateFacade: MepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      authenticateFacade.sessionToken$ = of({ uuid: 'uuid' } as any);
-      const error = 'failure';
-      const subject: MepAuthenticateEffects = TestBed.inject(MepAuthenticateEffects);
-
-      actions$ = hot('a', { a: LicenseActionTypes.renewLicenseFailure({ error }) });
-
-      expect(subject.logoutWhenLicenseRenewFailed$).toBeObservable(hot('a', { a: new MepAuthenticateActionTypes.Logout() }));
-    });
-  });
-
   describe('navigateToLogout$', () => {
     it(`should navigate to 'logout' page`, () => {
       actions$ = of(new MepAuthenticateActionTypes.Logout());
@@ -156,7 +127,10 @@ describe('MepAuthenticateEffects', () => {
         emissions.push(x);
       });
 
-      expect(emissions[0]).toEqual(new MepAuthenticateActionTypes.ClearToken());
+      expect(emissions.length).toEqual(3);
+      expect(emissions[0]).toEqual(new MepAuthenticateActionTypes.DeleteLicense());
+      expect(emissions[1]).toEqual(new MepAuthenticateActionTypes.ClearToken());
+      expect(emissions[2]).toEqual(new MepAuthenticateActionTypes.LogoutSuccess({} as SessionToken));
       expect(logoutSpy).toHaveBeenCalled();
     });
   });

@@ -87,6 +87,10 @@ export class UserConfig {
     return UserConfig.consent;
   }
 
+  static set Consent(consent: string) {
+    UserConfig.consent = consent;
+  }
+
   static get AccessToken(): string {
     return UserConfig.accessToken;
   }
@@ -176,7 +180,9 @@ export class UserConfig {
 
     this.featureFlags = {};
 
-    this.isEditMode = false;
+    this.isEditMode = params.searchParams.get(e2eTrimbleId) ? true : false;
+
+    this.consent = 'false';
 
     if (params.searchParams.get(showbendablepipes)) {
       this.featureFlags[UserConfig.showBendablePipes] = params.searchParams.get(showbendablepipes) === 'true';
@@ -234,18 +240,16 @@ export class UserConfig {
     this.featureFlags = window[this.inputObjectName][wpfFeatureFlags]
       ? JSON.parse(window[this.inputObjectName][wpfFeatureFlags])
       : {};
-      
+
     this.commonProperties = window[this.inputObjectName][wpfCommonProperties]
       ? JSON.parse(window[this.inputObjectName][wpfCommonProperties])
       : {};
 
-    this.isEditMode = window[this.inputObjectName][wpfIsEditMode]
-      ? window[this.inputObjectName][wpfIsEditMode]
-      : false;
+    this.isEditMode = window[this.inputObjectName][wpfIsEditMode] ? window[this.inputObjectName][wpfIsEditMode] : false;
 
     this.consent = window[this.inputObjectName][wpfDataCollectionConsent]
-    ? window[this.inputObjectName][wpfDataCollectionConsent]
-    : this.stringEmpty;
+      ? window[this.inputObjectName][wpfDataCollectionConsent]
+      : this.stringEmpty;
   }
 
   /**
