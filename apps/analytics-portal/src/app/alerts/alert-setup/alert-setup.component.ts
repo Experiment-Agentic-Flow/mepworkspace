@@ -34,8 +34,6 @@ export class AlertSetupComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    console.log(this.alert.dataStartDate);
-    console.log(this.alert.dataEndDate);
     this.alertForm = new FormGroup({
       monitorSelection: new FormControl(this.alert.monitor !== undefined ? AlertMonitor[this.alert.monitor] : '', [Validators.required]),
       triggerSelection: new FormControl(this.alert.trigger !== undefined ? AlertTrigger[this.alert.trigger] : '', [Validators.required]),
@@ -53,7 +51,6 @@ export class AlertSetupComponent implements OnInit {
     this.adList = [{adId: '123', adUrl:'',
     description: 'item1'}, {adId: '456', adUrl:'',
     description: 'item2'} ];
-    console.log(this.alertForm.value.start);
     this.userEmail = this.stateService.currentUser.email;
     if (this.alert.trigger !== AlertTrigger.Count){
       this.alertForm.controls['triggerCount'].disable();
