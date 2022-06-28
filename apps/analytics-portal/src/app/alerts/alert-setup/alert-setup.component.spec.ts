@@ -100,7 +100,7 @@ describe('AlertSetupComponent', () => {
   it('should run onTriggerFreqChange() for count', () => {
     expect(component).toBeTruthy();
 
-    component.onTriggerFreqChange(AlertTrigger.Count);
+    component.onTriggerFreqChange('Count');
     const endDateControl = component.alertForm.get('notificationEndDate');
     const countControl = component.alertForm.get('triggerCount');
 
