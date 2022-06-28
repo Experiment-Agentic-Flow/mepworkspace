@@ -150,6 +150,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
   }
 
   deleteSelectedFolderAction(assemblyFolderToDetele: AssemblyFolder) {
+    this.treeList.instance.deselectAll();
     this.selectedFolder.next(null);
     this.selectedFolderChanged.emit(null);
     this.assembliesFacade.deleteFolder(assemblyFolderToDetele.id);

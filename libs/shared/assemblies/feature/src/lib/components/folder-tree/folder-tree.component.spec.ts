@@ -687,6 +687,13 @@ describe('FolderTreeComponent', () => {
     const deleteSpy = spyOn(assembliesFacade, 'deleteFolder');
     const fixture = TestBed.createComponent(FolderTreeComponent);
     component = fixture.componentInstance;
+    component.treeList = <any>{
+      instance: <any>{
+        deselectAll() {
+          return true;
+        }
+      },
+    };
 
     component.deleteSelectedFolderAction(mockFolder);
 
