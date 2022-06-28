@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
+import { from } from 'rxjs';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
@@ -72,6 +73,13 @@ import { ContentProvidersStateService } from './module-services/content-provider
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 
+export function getAssetManagerFactory() {
+  from(AssetManager.build()).subscribe((assetManager) => {
+    console.log(assetManager);
+    return assetManager;
+  });
+}
+
 @NgModule({
   declarations: [AppComponent],
   imports: [
@@ -136,7 +144,7 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
     },
     {
       provide: AssetManagerConfig,
-      useValue: AssetManager.getInstance(),
+      useFactory: () => getAssetManagerFactory(),
     },
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
     { provide: ContentProvidersStateServiceInterface, useExisting: ContentProvidersStateService },
