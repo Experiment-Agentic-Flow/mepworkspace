@@ -1,0 +1,14 @@
+
+<div id="invalidl-Lcense-conatainer">
+    <mep-infographic id="invalidLicense" [title]="'inalidLicense.title' | transloco"
+        [message]="'inalidLicense.message' | transloco" imageSrc="assets/estimation/images/sad-faces.svg"
+        [imageHeight]="120" imageStroke="#197CB6" imageFill="#197CB6" imageStrokeWidth="0" [showLogOutBtn]="true">
+   <ng-template #buttonTemplate>
+    <div class="logout-btn">
+        <button id="logout" class="theme-button-ghost" (click)="logout()">
+         {{'inalidLicense.logOut' | transloco }}
+        </button>
+      </div>
+   </ng-template>
+    </mep-infographic>
+</div>

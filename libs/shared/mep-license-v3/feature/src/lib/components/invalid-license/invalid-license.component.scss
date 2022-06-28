@@ -1,0 +1,22 @@
+@import 'trimbleThemes/hcui/theme.scss';
+// :host ::ng-deep #invalidLicense {
+//   position: relative;
+//   top: 23%;
+// }
+
+body{
+  background-color: white ;
+}
+
+#invalidl-Lcense-conatainer {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.logout-btn{
+  padding: 10px 0;
+}
+#logout{
+  border-color:  $col_blue;
+}
