@@ -36,6 +36,11 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       this.isSpinnerVisible = true;
       this.setupDataSource(this.selectedFolderValue.id);
     }
+    else {
+      this.selectedFolderValue = null;
+      this.isSpinnerVisible = true;
+      this.clearDataSource();
+    }
   }
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -87,6 +92,14 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         this.hasAssemblies = data?.length > 0;
         this.gridOptions.dataSource = data;
       });
+  }
+
+  clearDataSource() {
+    this.isSpinnerVisible = false;
+    this.hasAssemblies = false;
+    if (this.gridOptions) {
+      this.gridOptions.dataSource = null;
+    }
   }
 
   setupGridOptions(): void {

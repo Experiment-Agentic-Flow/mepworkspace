@@ -39,7 +39,6 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.assembliesFacade.loadFolders('');
     this.assembliesFacade.folders$.pipe(
-      filter((folders) => folders.length !== 0),
       takeUntil(this.unsubscribe$))
       .subscribe((folders) => {
         this.assembliesFoldersDataSource = new DataSource({
@@ -151,6 +150,8 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
   }
 
   deleteSelectedFolderAction(assemblyFolderToDetele: AssemblyFolder) {
+    this.selectedFolder.next(null);
+    this.selectedFolderChanged.emit(null);
     this.assembliesFacade.deleteFolder(assemblyFolderToDetele.id);
   }
 
