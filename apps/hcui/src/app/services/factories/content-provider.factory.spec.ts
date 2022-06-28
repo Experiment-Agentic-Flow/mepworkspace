@@ -110,7 +110,7 @@ describe('ContentProviderFactory ', () => {
       const subject = TestBed.inject(ContentProviderFactory);
 
       let favoritesProviders;
-      subject.assemblyFavoritesContentProviders$.subscribe((providers) => (favoritesProviders = providers));
+      subject.takeoffAssemblyFavoritesContentProviders$.subscribe((providers) => (favoritesProviders = providers));
 
       expect(favoritesProviders).toEqual([assemblyFavoritesContentProvider]);
     });

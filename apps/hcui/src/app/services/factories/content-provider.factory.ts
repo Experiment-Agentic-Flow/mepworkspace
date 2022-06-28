@@ -2,7 +2,7 @@ import { map, filter, takeUntil } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { Observable, combineLatest, of, Subject } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { ContentProvider, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { ContentProvider, Discriminator, DiscriminatorIndustry, FavoriteViewModel, Region } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import {
   BuildingDataContentProvider,
@@ -26,9 +26,10 @@ import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 export class ContentProviderFactory {
   contentProviders$: Observable<ContentProvider[]>;
   favoritesContentProviders$: Observable<ContentProvider[]>;
-  assemblyFavoritesContentProviders$: Observable<ContentProvider[]>;
+  takeoffAssemblyFavoritesContentProviders$: Observable<ContentProvider[]>;
   favoriteItemsContentProviders$: Observable<ContentProvider[]>;
   assembliesContentProviders$: Observable<ContentProvider[]>;
+  favoritesAssembliesContentProviders$: Observable<ContentProvider[]>;
   private unsubscribe$ = new Subject();
 
   constructor(
@@ -56,8 +57,14 @@ export class ContentProviderFactory {
       })
     );
     
+    this.favoritesAssembliesContentProviders$ = this.licenseFacade.featureCraftTableAssembly$.pipe(
+      takeUntil(this.unsubscribe$),
+      map((isCraftTableAssembliesEnabled) => {
+        return isCraftTableAssembliesEnabled ? [this.assembliesProvider,this.assemblyLibraryProvider] : [this.assembliesProvider];
+      })
+    );
    
-    this.assemblyFavoritesContentProviders$ = of([this.assemblyFavoritesContentProvider]);
+    this.takeoffAssemblyFavoritesContentProviders$ = of([this.assemblyFavoritesContentProvider]);
 
     this.favoriteItemsContentProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
@@ -65,10 +72,13 @@ export class ContentProviderFactory {
       this.itemManagerFacade.selectedFavorite$.pipe(filter((selectedFavourite) => !!selectedFavourite)),
       this.appSettingsFacade.companySettings$.pipe(map((x) => x.region)),
       this.licenseFacade.featureTopazDiscovery$,
-      this.licenseFacade.featureCraftTableAssembly$
+      this.licenseFacade.featureCraftTableAssembly$,
+      this.licenseFacade.featureImproveFavorites$
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([isUKLicense, isCHLicense, selectedFavorite, region, isTopazDiscoveryEnabled, isCraftTableAssembliesEnabled]) => {
+      //anything over 6 observables in a combine latest needs to be typed
+      map(([isUKLicense, isCHLicense, selectedFavorite, region, isTopazDiscoveryEnabled, isCraftTableAssembliesEnabled, isImproveFavoritesEnabled]:
+        [boolean,boolean,FavoriteViewModel,Region,boolean,boolean,boolean]) => {
         return this.getContentProviders(
           isUKLicense,
           isCHLicense,
@@ -76,7 +86,8 @@ export class ContentProviderFactory {
           -1,
           region,
           isTopazDiscoveryEnabled,
-          isCraftTableAssembliesEnabled
+          isCraftTableAssembliesEnabled,
+          !isImproveFavoritesEnabled
         );
       })
     );
@@ -111,7 +122,8 @@ export class ContentProviderFactory {
     estimateVersion,
     region,
     isTopazDiscoveryEnabled, 
-    isCraftTableAssembliesEnabled
+    isCraftTableAssembliesEnabled,
+    includeAssemblies = true
   ) {
     const contentProviders: ContentProvider[] = [];
     if (isUKLicense) {
@@ -127,10 +139,12 @@ export class ContentProviderFactory {
         contentProviders.push(this.topazUsElectricalProvider);
       }
 
-      if ((estimateVersion === 2 || estimateVersion === -1)) {
-        contentProviders.push(this.assembliesProvider);
-        if (isCraftTableAssembliesEnabled){
-          contentProviders.push(this.assemblyLibraryProvider);
+      if (includeAssemblies){
+        if ((estimateVersion === 2 || estimateVersion === -1)) {
+          contentProviders.push(this.assembliesProvider);
+          if (isCraftTableAssembliesEnabled){
+            contentProviders.push(this.assemblyLibraryProvider);
+          }
         }
       }
     } else {
