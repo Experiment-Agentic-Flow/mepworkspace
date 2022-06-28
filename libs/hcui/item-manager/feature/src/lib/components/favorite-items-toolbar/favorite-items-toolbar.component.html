@@ -1,4 +1,4 @@
-<div class="favorite-items-toolbar-container" *transloco="let t; read: 'itemManager.favorites'">
+<div id="favoriteItemsToolbarContainer" *transloco="let t; read: 'itemManager.favorites'">
   <dx-toolbar class="favorites-dx-toolbar">
     <dxi-item [template]="'assembliesTemplate'" location="before" *ngIf="showAssemblies"></dxi-item>
     <dxi-item [template]="'libraryTemplate'" location="before"></dxi-item>
@@ -10,7 +10,7 @@
         (click)="onFavoritesToolbarItemClick(toolbarOptions.Library)"
       >
         <svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/icon-library.svg"></svg-icon>
-        <span class="custom-item-icon-text toolbar-tab-text"> {{ t('library') }}</span>
+        <span class="toolbar-tab-text"> {{ t('library') }}</span>
       </a>
     </div>
     <div *dxTemplate="let data of 'assembliesTemplate'">
