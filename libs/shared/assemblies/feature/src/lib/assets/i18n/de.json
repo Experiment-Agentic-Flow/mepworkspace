@@ -49,6 +49,7 @@
       "cancel": "Abbrechen",
       "addTopLevelFolder":"Ordner der obersten Ebene hinzufügen",
       "folderNamePlaceholder": "Name eingeben",
-      "createNewFolderSuccess": "Neuer Ordner wurde erfolgreich erstellt"
+      "createNewFolderSuccess": "Neuer Ordner wurde erfolgreich erstellt",
+      "createNewFolderFailure": "Neuer Ordner wurde nicht hinzugefügt"
     }
 }

@@ -6,7 +6,6 @@ import * as AssembliesActions from './assemblies.actions';
 export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
 
 export interface AssembliesState {
-  isAssetManagerLoaded: boolean;
   folders: AssemblyFolder[]
 }
 
@@ -15,14 +14,11 @@ export interface AssembliesPartialState {
 }
 
 export const initialState: AssembliesState = {
-  isAssetManagerLoaded: false,
   folders: []
 };
 
 const assembliesReducer = createReducer(
   initialState,
-  on(AssembliesActions.setAssetManager, (state) => ({ ...state, isAssetManagerLoaded: false })),
-  on(AssembliesActions.setAssetManagerSuccess, (state, { isConfigured }) => ({ ...state, isAssetManagerLoaded: isConfigured })),
   on(AssembliesActions.loadFoldersSuccess, (state, action) => {
     //Take latest folders information from the service
     //Concat new data to existing state data

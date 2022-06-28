@@ -9,7 +9,6 @@ import { assembliesQuery } from './assemblies.selectors';
 
 describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {
-    isAssetManagerLoaded: false,
     folders: []
   };
 
