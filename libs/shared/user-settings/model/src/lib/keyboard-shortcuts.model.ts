@@ -18,6 +18,7 @@ export enum KEY_BINDING_ACTION {
   previousDrawing = 'previousDrawing',
   previouslySelectedDrawing = 'previouslySelectedDrawing',
   nextSelectedDrawing = 'nextSelectedDrawing',
+  setActiveStyle = 'setActiveStyle',
   setActiveLayer = 'setActiveLayer',
 }
 

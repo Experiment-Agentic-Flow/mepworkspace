@@ -11,20 +11,6 @@ import * as AssembliesActions from './assemblies.actions';
 
 @Injectable()
 export class AssembliesEffects {
-  init$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(AssembliesActions.setAssetManager),
-        switchMap((action) => {
-          return this.assetManagerService.configAuth(action.accessToken, action.idToken)
-            .pipe(
-              map(isConfigured => {
-                return AssembliesActions.setAssetManagerSuccess({ isConfigured });
-              })
-            );
-        })
-      )
-  );
 
   loadFolders$ = createEffect(() =>
     this.actions$.pipe(
