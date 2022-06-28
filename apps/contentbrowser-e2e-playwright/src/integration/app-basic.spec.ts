@@ -49,8 +49,8 @@ test.describe('Content Browser basic tests', () => {
     const secondSelectionButton = selectionButtonElements.nth(1);
 
     expect(await selectionButtonElements.count()).toBe(2);
-    expect(await firstSelectionButton.textContent()).toBe(' Discipline ');
-    expect(await secondSelectionButton.textContent()).toBe(' Manufacturer ');
+    expect(await firstSelectionButton.textContent()).toBe('Discipline');
+    expect(await secondSelectionButton.textContent()).toBe('Manufacturer');
   });
 
   test('Test should check if all the buttons are visible on the page', async () => {

@@ -180,7 +180,7 @@ export class UserConfig {
 
     this.featureFlags = {};
 
-    this.isEditMode = false;
+    this.isEditMode = params.searchParams.get(e2eTrimbleId) ? true : false;
 
     this.consent = 'false';
 
@@ -259,5 +259,6 @@ export class UserConfig {
     this.resultBoundObjectName = undefined;
     this.accessToken = this.protractorAccessToken ? this.protractorAccessToken : undefined;
     this.editTrimbleId = this.protractorTrimbleId ? this.protractorTrimbleId : undefined;
+    if (this.editTrimbleId) this.isEditMode = true;
   }
 }
