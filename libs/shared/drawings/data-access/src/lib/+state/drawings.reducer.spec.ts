@@ -79,6 +79,12 @@ describe('Drawings Reducer', () => {
     } as Drawing;
   }
 
+  describe('initialState', () => {
+    it('activeSort should be defined', () => {
+      expect(initialState.activeSort).toBeDefined();
+    });
+  });
+
   describe('valid Drawings actions ', () => {
     it('EffectsInit - should remove the drawing conversion list', () => {
       const state = { convertingList: [{}] };

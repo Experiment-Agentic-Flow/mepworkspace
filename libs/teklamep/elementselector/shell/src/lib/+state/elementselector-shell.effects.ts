@@ -98,9 +98,11 @@ export class ElementSelectorEffects {
             let newFittingValue = categoriesQueryResult.defaultFitting;
 
             if (action.editComponent) {
-              newFittingValue = action.editComponent.product.class.toLowerCase();
-            } else if (action.commonProperties && action.commonProperties.category) {
-              newFittingValue = action.commonProperties.category.toLowerCase();
+              newFittingValue = action.editComponent.product.type.toLocaleLowerCase().includes('saddle')
+                ? action.editComponent.product.type.toLocaleLowerCase()
+                : action.editComponent.product.class.toLocaleLowerCase();
+            } else if (action.commonProperties && action.commonProperties.productType) {
+              newFittingValue = action.commonProperties.productType.toLocaleLowerCase();
             }
             return actions.loadFittingsSuccess({
               fittingsMap: categoriesQueryResult.categoriesMap,
@@ -114,7 +116,7 @@ export class ElementSelectorEffects {
   );
 
   // /**
-  //  * Load fittings categories
+  //  * Load fittings categories when shape is changed
   //  */
   loadCategoriesBasedOnShape$ = createEffect(() =>
     this.actions$.pipe(

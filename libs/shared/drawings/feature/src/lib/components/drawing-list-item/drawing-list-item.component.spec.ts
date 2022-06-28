@@ -3,7 +3,7 @@ import { DrawingListItemComponent} from './drawing-list-item.component';
 import { Input, Directive, forwardRef } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
