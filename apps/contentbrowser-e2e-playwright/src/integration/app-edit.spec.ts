@@ -46,10 +46,6 @@ test.describe('Content Browser basic tests', () => {
     const placeButton = await pageObject.getPlaceButton();
 
     await expect(placeButton).toHaveClass(ClassNames.disabledClass);
-  });
-
-  test('Test that Edit button should be enabled after selection has changed', async () => {
-    const placeButton = await pageObject.getPlaceButton();
 
     await pageObject.clickEntityListEntry(1);
 

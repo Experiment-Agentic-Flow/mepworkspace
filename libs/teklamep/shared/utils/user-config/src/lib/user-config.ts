@@ -259,6 +259,5 @@ export class UserConfig {
     this.resultBoundObjectName = undefined;
     this.accessToken = this.protractorAccessToken ? this.protractorAccessToken : undefined;
     this.editTrimbleId = this.protractorTrimbleId ? this.protractorTrimbleId : undefined;
-    if (this.editTrimbleId) this.isEditMode = true;
   }
 }
