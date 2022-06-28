@@ -304,13 +304,13 @@
   [config]="snackbarService.autoCountReviewConfig"
 ></mep-snackbar>
 
-<mep-multi-page-run-toast
+<!-- <mep-multi-page-run-toast
   [isShown]="isMultiPageRunInProgress$ | async"
   [selectedScale]="selectedScale$ | async"
   [isDrawingSelected]="isMultiPageRunDrawingChanged"
   (multiPageRunCancelled)="onMultiPageRunCancelled()"
 >
-</mep-multi-page-run-toast>
+</mep-multi-page-run-toast> -->
 
 <mep-snackbar *ngIf="snackbarService.multiPageRunSelectConfig"
   (snackbarCancel)="onMultiPageRunCancelled()"
@@ -327,10 +327,10 @@
   [config]="snackbarService.multiPageRunNoScaleConfig"
 ></mep-snackbar>
 
-<mep-snackbar *ngIf="snackbarService.multiPageRunDeleteWarningConfig"
+<!-- <mep-snackbar *ngIf="snackbarService.multiPageRunDeleteWarningConfig"
   (snackbarCancel)="onMultiPageRunCancelled()"
   [config]="snackbarService.multiPageRunDeleteWarningConfig"
-></mep-snackbar>
+></mep-snackbar> -->
 
 <mep-snackbar *ngIf="snackbarService.annotationMergeConfig"
   (snackbarCancel)="onMergeModeCancelled()"
