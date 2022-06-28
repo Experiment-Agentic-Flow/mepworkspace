@@ -14,7 +14,7 @@ import { InsertColumnComponent } from './insert-column/insert-column.component';
 //import { IsChoosable  } from '../../../../../twineui/estimates/feature/src/lib/components/estimate/choose-box/choose-box.component'
 import { FeatureFacade, Formula } from '@hcworkspace/ecui/twine-persist';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { UserAppDataViewModel } from '@hcworkspace/ecui/shared/components';
+import { UserAppDataViewModel } from 'libs/ecui/shared/components/src/models/user-app-data-model';
 import { ColumnInfo, DataEntryMode, FieldUtils, nameof, TranslationLanguageChanged, FocusHelper, FormatParse, DataType } from '@hcworkspace/ecui/utils-common';
 import { ViewState } from './view/view-state';
 import { SpreadsheetHelper, IPrintExportFunctors } from './spreadsheet-helper';
@@ -37,7 +37,7 @@ import { SpreadsheetColumnCommandNames } from './spreadsheet-command/spreadsheet
 import { ColumnInfoOperations, ColumnOperationData, ColumnPopupComponent } from './column-popup.component';
 import { SpreadsheetRowCellCommandNames } from './spreadsheet-command/spreadsheetrowcell-commandnames';
 import { InputUtils } from '../common/input-utils';
-import { ToolbarHelper } from '@hcworkspace/ecui/estimates/feature';
+import { ToolbarHelper } from 'libs/ecui/twineui/estimates/feature/src/lib/components/estimate/helpers/ToolbarHelper';
 import { BannerService } from '../banner/banner-service';
 import { ApplicationSettingsFacade } from "@hcworkspace/ecui/application-settings";
 
