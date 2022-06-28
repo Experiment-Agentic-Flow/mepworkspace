@@ -34,29 +34,35 @@ export class AlertSetupComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    console.log(this.alert);
+    console.log(this.alert.dataStartDate);
+    console.log(this.alert.dataEndDate);
     this.alertForm = new FormGroup({
       monitorSelection: new FormControl(this.alert.monitor !== undefined ? AlertMonitor[this.alert.monitor] : '', [Validators.required]),
       triggerSelection: new FormControl(this.alert.trigger !== undefined ? AlertTrigger[this.alert.trigger] : '', [Validators.required]),
       triggerCount: new FormControl(this.alert.count, [Validators.min(1)]),
-      start: new FormControl(this.alert.dataStartDate === null ? [new Date(this.alert.dataStartDate),new Date(this.alert.dataEndDate)] :
+      start: new FormControl(this.alert.dataStartDate !== undefined ?
+        [new Date(this.alert.dataStartDate),new Date(this.alert.dataEndDate)] :
         [new Date(moment().format('YYYY-MM-DD')),new Date(moment().add(1, 'years').format('YYYY-MM-DD'))]),
       end: new FormControl(this.alert.dataEndDate),
       sendEmail: new FormControl(this.alert.isNotifiedByEmail),
       selectedAds: new FormControl([], [Validators.required, Validators.minLength(1)]),
       alertName: new FormControl(this.alert.name, [Validators.required, Validators.max(100)]),
-      notificationEndDate: new FormControl(this.alert.notificationEndDate, [Validators.required, this.dateValidator(1)])
+      notificationEndDate: new FormControl(this.alert.notificationEndDate !== undefined ?
+        new Date(this.alert.notificationEndDate) : new Date(moment().format('YYYY-MM-DD')), [Validators.required, this.dateValidator(1)])
     });
     this.adList = [{adId: '123', adUrl:'',
     description: 'item1'}, {adId: '456', adUrl:'',
     description: 'item2'} ];
+    console.log(this.alertForm.value.start);
     this.userEmail = this.stateService.currentUser.email;
+    if (this.alert.trigger !== AlertTrigger.Count){
+      this.alertForm.controls['triggerCount'].disable();
+    }
     this.minDate = new Date(moment().add(1, 'days').format('YYYY-MM-DD'));
     this.onChanges();
   }
 
   onChanges(){
-    this.alertForm.controls['triggerCount'].disable();
     this.alertForm.get('triggerSelection').valueChanges.subscribe(() => {
       if(this.alertForm.get('triggerSelection').value !== 'Count'){
         this.alertForm.controls['triggerCount'].disable();
