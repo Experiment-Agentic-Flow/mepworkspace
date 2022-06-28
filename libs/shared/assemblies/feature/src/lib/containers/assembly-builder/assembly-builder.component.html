@@ -4,6 +4,14 @@
   </div>
   <div fxFlex>
     <as-split direction="horizontal">
+      <as-split-area [size]="25" minSize="25">
+        <as-split direction="vertical">
+          <as-split-area>
+            <mep-assembly-details (validateAssembly)="onValidateAssembly($event)"></mep-assembly-details>
+          </as-split-area>
+        </as-split>
+      </as-split-area>
+
       <as-split-area [size]="75" minSize="25">
         <mep-assembly-content-search></mep-assembly-content-search>
       </as-split-area>
