@@ -1,4 +1,3 @@
-import { AssemblyDetailsGridComponent } from './components/assembly-details-grid/assembly-details-grid.component';
 import { AssemblyContentSearchComponent } from './components/assembly-content-search/assembly-content-search.component';
 import { AssemblyBuilderComponent } from './containers/assembly-builder/assembly-builder.component';
 import { CommonModule } from '@angular/common';
@@ -13,7 +12,6 @@ import { AssembliesGridComponent } from './components/assemblies/assemblies-grid
 import { FolderTreeComponent } from './components/folder-tree/folder-tree.component';
 import { AssembliesComponent } from './containers/assemblies/assemblies.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { AssemblyDetailsComponent } from './components/assembly-details/assembly-details.component';
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 import { DxToolbarModule } from 'devextreme-angular';
@@ -45,9 +43,7 @@ import { AssemblyPriceLaborGridComponent } from './components/assembly-price-lab
     AssembliesComponent,
     AssembliesGridComponent,
     AssemblyBuilderComponent,
-    AssemblyDetailsComponent,
     AssemblyContentSearchComponent,
-    AssemblyDetailsGridComponent,
     AssemblyPriceLaborComponent,
     AssemblyPriceLaborGridComponent,
   ],

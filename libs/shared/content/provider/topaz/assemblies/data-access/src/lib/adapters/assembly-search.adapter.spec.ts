@@ -54,8 +54,8 @@ describe('AssemblySearchAdapter', () => {
       const pageNumber = 1;
       const pageSize = 50;
 
-      assemblySearchService.searchAssemblies = jasmine
-        .createSpy('searchAssemblies')
+      assemblySearchService.searchLengthCountAssemblies = jasmine
+        .createSpy('searchLengthCountAssemblies')
         .and.returnValue(of({ items: [] } as any));
 
       const emits = [];
@@ -63,7 +63,7 @@ describe('AssemblySearchAdapter', () => {
         .runPagedSearchQuery({ pageNumber, pageSize, searchTerm })
         .subscribe((searchResults) => emits.push(searchResults));
 
-      expect(assemblySearchService.searchAssemblies).toHaveBeenCalledWith(pageNumber, pageSize, searchTerm);
+      expect(assemblySearchService.searchLengthCountAssemblies).toHaveBeenCalledWith(pageNumber, pageSize, searchTerm);
     });
 
     it('should map the search results to include an id and the total count of items that were matched', () => {
@@ -77,7 +77,7 @@ describe('AssemblySearchAdapter', () => {
           { assemblyId: '2', assemblyName: 'assemblyName 2' },
         ],
       } as any);
-      spyOn(assemblySearchService, 'searchAssemblies').and.returnValue(pagedSearchResponse);
+      spyOn(assemblySearchService, 'searchLengthCountAssemblies').and.returnValue(pagedSearchResponse);
 
       const emits = [];
       subject
@@ -104,7 +104,7 @@ describe('AssemblySearchAdapter', () => {
         },
       };
 
-      spyOn(assemblySearchService, 'searchAssemblies').and.returnValues(throwError(error));
+      spyOn(assemblySearchService, 'searchLengthCountAssemblies').and.returnValues(throwError(error));
       spyOn(toastService, 'error');
 
       const emits = [];
@@ -128,7 +128,7 @@ describe('AssemblySearchAdapter', () => {
         message: 'There is a network issue',
       };
 
-      spyOn(assemblySearchService, 'searchAssemblies').and.returnValues(throwError(error));
+      spyOn(assemblySearchService, 'searchLengthCountAssemblies').and.returnValues(throwError(error));
       spyOn(toastService, 'error');
 
       const emits = [];
@@ -145,8 +145,6 @@ describe('AssemblySearchAdapter', () => {
 
     describe('featureLengthCountAssemblies flag true', () => {
       it('should execute a paged search using the specified search paramaters', () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureLengthCountAssemblies$ = of(true);
         const subject = TestBed.inject(AssemblySearchAdapter);
         const assemblySearchService = TestBed.inject(AssemblySearchService);
         const searchTerm = 'kit';
@@ -170,8 +168,6 @@ describe('AssemblySearchAdapter', () => {
       });
 
       it('should map the search results to include an id and the total count of items that were matched', () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureLengthCountAssemblies$ = of(true);
         const subject = TestBed.inject(AssemblySearchAdapter);
         const assemblySearchService = TestBed.inject(AssemblySearchService);
 
@@ -199,8 +195,6 @@ describe('AssemblySearchAdapter', () => {
       });
 
       it('should throw error when search text is an empty', () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureLengthCountAssemblies$ = of(true);
         const subject = TestBed.inject(AssemblySearchAdapter);
         const assemblySearchService = TestBed.inject(AssemblySearchService);
         const toastService = TestBed.inject(ToastService);
@@ -227,8 +221,6 @@ describe('AssemblySearchAdapter', () => {
       });
 
       it('should not show the toast error message other than bad request', () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureLengthCountAssemblies$ = of(true);
         const subject = TestBed.inject(AssemblySearchAdapter);
         const assemblySearchService = TestBed.inject(AssemblySearchService);
         const toastService = TestBed.inject(ToastService);
