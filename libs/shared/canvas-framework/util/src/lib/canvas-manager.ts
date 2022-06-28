@@ -1852,19 +1852,14 @@ export class CanvasManager {
     ActiveCanvas.groupMode = groupMode;
   }
 
-  selectAllObjectsByGroupId(groupId: string, isExternal: boolean, isCountItem: boolean) {
+  selectObjectsByGroupId(groupId: string, isExternal: boolean, isCountItem: boolean = false) {
     if(!groupId) {
       this.utilities.clearSelection();
     } else {
       const group = this.utilities.selectObjectsByGroup(groupId);
-      this.selectAllObjects(group, isExternal, isCountItem);
+
+      this.selectObjects(group, isExternal, isCountItem);
     }
-  }
-
-  selectObjectsByGroupId(groupId: string, isExternal: boolean) {
-    const group = this.utilities.selectObjectsByGroup(groupId);
-
-    this.selectObjects(group, isExternal);
   }
 
   selectObjectsByTakeoffId(takeoffId: string, isExternal: boolean) {
@@ -1885,7 +1880,7 @@ export class CanvasManager {
     this.selectObjects(allTakeoffs, isExternal);
   }
 
-  private selectAllObjects(getObjectsToSelect: any[], isExternal: boolean, isCountItem: boolean) {
+  private selectObjects(getObjectsToSelect: any[], isExternal: boolean, isCountItem: boolean = false) {
     const objects = getObjectsToSelect || [];
 
     const objectsToSelect = objects.filter((obj) => obj.selectable);
@@ -1904,25 +1899,6 @@ export class CanvasManager {
       } else {
         ActiveCanvas.canvas.setActiveObject(objectsToSelect[objectsToSelect.length - 1], { isExternal } as any);
       }
-    }
-
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-
-  private selectObjects(getObjectsToSelect: any[], isExternal: boolean) {
-    const objects = getObjectsToSelect || [];
-
-    const objectsToSelect = objects.filter((obj) => obj.selectable);
-    if (objectsToSelect.length < 1) {
-      ActiveCanvas.canvas.discardActiveObject();
-      return;
-    }
-
-    const activeObjects = ActiveCanvas.canvas.getActiveObjects();
-    const objectsAlreadySelected = activeObjects.length > 0 && activeObjects.every((x) => objectsToSelect.includes(x));
-    if (!objectsAlreadySelected) {
-      ActiveCanvas.canvas.discardActiveObject();
-      ActiveCanvas.canvas.setActiveObject(objectsToSelect[objectsToSelect.length - 1], { isExternal } as any);
     }
 
     ActiveCanvas.canvas.requestRenderAll();
