@@ -780,13 +780,14 @@
   },
   "source": {
     "ItemLibrary": "Item Library",
-    "Assemblies": "Assemblies",
+    "Assemblies": "Trimble Assemblies",
     "BuildingData": "Trade Service",
     "Custom": "Custom",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
     "TopazNaElectrical": "Trade Service",
-    "CustomAssembly": "Custom Assembly"
+    "CustomAssembly": "Custom Assembly",
+    "AssemblyLibrary": "Assembly Library"
   },
   "takeoff": {
     "countBased": "Count Based",
@@ -858,6 +859,7 @@
       "nextDrawing": "Next Drawing",
       "previouslySelectedDrawing": "Previously Viewed Drawing",
       "nextSelectedDrawing": "Subsequently Viewed Drawing",
+      "setActiveStyle": "Set Active Style",
       "setActiveLayer": "Set Active Layer"
     },
     "drawingPopup": {
