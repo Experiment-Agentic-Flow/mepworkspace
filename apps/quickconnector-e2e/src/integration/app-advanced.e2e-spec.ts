@@ -15,18 +15,20 @@ describe('Quick connector App - advanced tests', async () => {
   const clickColor = 'rgba(0, 95, 158, 1)'; // dark blue
   const hoverColor = 'rgba(0, 154, 217, 1)'; // light blue
   const availableConnections = 'Available connections';
-  const EC = protractor.ExpectedConditions;
+  const EC = browser.ExpectedConditions;
 
   beforeAll(async () => {
     page = new AppPage();
     const requestResponse = await page.getAccessToken();
     accessToken = requestResponse.accessToken;
+    await browser.waitForAngularEnabled(false);
   });
 
   beforeEach(async () => {
+    await browser.restart();
     await page.navigateTo(accessToken, 'e2e-testing');
     await browser.waitForAngular();
-    await browser.driver.sleep(sleepTime);
+    await browser.sleep(sleepTime);
   });
 
   it('Test 01 - should be light blue when mouse is over', async () => {
@@ -44,7 +46,7 @@ describe('Quick connector App - advanced tests', async () => {
     await browserWaitHelper.waitForElementToBeClickable(secondElement, 'Second element from grid is not clickable');
 
     await secondElement.click();
-    await browser.driver.sleep(sleepTime);
+    await browser.sleep(sleepTime);
 
     expect(await secondElement.getCssValue(backgroundColor)).toBe(clickColor);
   });
@@ -54,7 +56,7 @@ describe('Quick connector App - advanced tests', async () => {
     await browserWaitHelper.waitForElementToBeClickable(secondElement, 'Second element from grid is not clickable');
 
     await secondElement.click();
-    await browser.driver.sleep(sleepTime);
+    await browser.sleep(sleepTime);
 
     const cancelButtonClasses = await page.getConnectButton().getAttribute('class');
 
@@ -67,7 +69,7 @@ describe('Quick connector App - advanced tests', async () => {
     await browserWaitHelper.waitForElementToBeClickable(firstElement, 'First element from grid is not clickable');
 
     await firstElement.click();
-    await browser.driver.sleep(sleepTime);
+    await browser.sleep(sleepTime);
 
     const elementsFromDetailArea = await page.getPropertyValuesFromDetailArea(0);
 
@@ -96,7 +98,7 @@ describe('Quick connector App - advanced tests', async () => {
     await browserWaitHelper.waitForElementToBeClickable(thirdElement, 'Third element from grid is not clickable');
 
     await thirdElement.click();
-    await browser.driver.sleep(sleepTime);
+    await browser.sleep(sleepTime);
 
     for (let i = 0; i < 15; i++) {
       await browser.actions().sendKeys(protractor.Key.PAGE_DOWN).perform();
@@ -115,6 +117,8 @@ describe('Quick connector App - advanced tests', async () => {
     await browserWaitHelper.waitForElementToBeClickable(firstElement, 'First element from grid is not clickable');
 
     await firstElement.click();
+    await browser.sleep(sleepTime);
+
     await browserWaitHelper.waitForElementToBePresent(
       page.getImageFromDetailArea(),
       'Image from detail area is not present'
