@@ -46,24 +46,6 @@ describe('AssembliesEffects', () => {
     effects = TestBed.inject(AssembliesEffects);
   });
 
-  it('should dispatch an action to setAccessManagerSuccess when an setAccessManager action is triggered', () => {
-    const serviceStub = TestBed.inject(AssetManagerService);
-    const subject = TestBed.inject(AssembliesEffects);
-
-    const configureAuthResponse = cold('a', { a: true });
-    spyOn(serviceStub, 'configAuth').and.returnValue(configureAuthResponse);
-    actions$ = hot('-a', {
-      a: AssembliesActions.setAssetManager({
-        accessToken: '',
-        idToken: ''
-      }),
-    });
-
-    expect(subject.init$).toBeObservable(
-      hot('-a', { a: AssembliesActions.setAssetManagerSuccess({ isConfigured: true }) })
-    );
-  });
-
   it('should dispatch an action to createFolderStructureSuccess when an createFolderStructure action is triggered', () => {
     const serviceStub = TestBed.inject(AssembliesService);
     const subject = TestBed.inject(AssembliesEffects);

@@ -49,6 +49,7 @@
       "cancel": "Cancel",
       "addTopLevelFolder":"Add top level folder",
       "folderNamePlaceholder": "Enter name",
-      "createNewFolderSuccess": "New folder was successfully created"
+      "createNewFolderSuccess": "New folder was successfully created",
+      "createNewFolderFailure": "New folder was not added"
     }
 }
