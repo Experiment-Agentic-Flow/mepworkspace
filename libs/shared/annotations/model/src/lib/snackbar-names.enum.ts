@@ -8,5 +8,9 @@ export enum SnackbarNames {
   AnnotationSplit = 'annotationSplit',
   AutoCountDraw = 'autoCountDraw',
   AutoCountDrawSecondary = 'autoCountDrawSecondary',
-  AutoCountReview = 'autoCountReview'
+  AutoCountReview = 'autoCountReview',
+  MultiPageRunSelect = 'multiPageRunSelect',
+  MultiPageRunInProgress = 'multiPageRunInProgress',
+  MultiPageRunNoScale = 'multiPageRunNoScale',
+  MultiPageRunDeleteWarning = 'multiPageRunDeleteWarning'
 }

@@ -15,6 +15,10 @@ export class DrawingCanvasSnackbarService {
   autoCountDrawConfig: SnackbarConfig = null;
   autoCountDrawSecondaryConfig: SnackbarConfig = null;
   autoCountReviewConfig: SnackbarConfig = null;
+  multiPageRunSelectConfig: SnackbarConfig = null;
+  multiPageRunInProgressConfig: SnackbarConfig = null;
+  multiPageRunNoScaleConfig: SnackbarConfig = null;
+  multiPageRunDeleteWarningConfig: SnackbarConfig = null;
 
   toggleLinkedViewNext(isShown) {
     if (isShown) {
@@ -101,6 +105,62 @@ export class DrawingCanvasSnackbarService {
     }
   }
 
+  toggleMultiPageRunSelect(isShown) {
+    if (isShown) {
+      this.multiPageRunSelectConfig = {
+        id: SnackbarNames.MultiPageRunSelect,
+        content: this.translocoService.translate('sharedAnnotations.multiPageRun.toast.toastContent'),
+        type: 'snack-info',
+        cancelBtnText: this.translocoService.translate('sharedAnnotations.multiPageRun.toast.cancelButton')
+      };
+    }
+    else {
+      this.multiPageRunSelectConfig = null;
+    }
+  }
+
+  toggleMultiPageRunInProgress(isShown) {
+    if (isShown) {
+      this.multiPageRunInProgressConfig = {
+        id: SnackbarNames.MultiPageRunInProgress,
+        content: this.translocoService.translate('sharedAnnotations.multiPageRun.toast.multiPageRunInprogress'),
+        type: 'snack-info',
+        cancelBtnText: this.translocoService.translate('sharedAnnotations.multiPageRun.toast.cancelButton')
+      };
+    }
+    else {
+      this.multiPageRunInProgressConfig = null;
+    }
+  }
+
+  toggleMultiPageRunNoScale(isShown) {
+    if (isShown) {
+      this.multiPageRunNoScaleConfig = {
+        id: SnackbarNames.MultiPageRunNoScale,
+        content: this.translocoService.translate('sharedAnnotations.multiPageRun.toast.noScale'),
+        type: 'snack-info',
+        cancelBtnText: this.translocoService.translate('sharedAnnotations.multiPageRun.toast.cancelButton')
+      };
+    }
+    else {
+      this.multiPageRunNoScaleConfig = null;
+    }
+  }
+
+  toggleMultiPageRunDeleteWarning(isShown) {
+    if (isShown) {
+      this.multiPageRunDeleteWarningConfig = {
+        id: SnackbarNames.MultiPageRunDeleteWarning,
+        content: this.translocoService.translate('sharedAnnotations.multiPageRun.toast.deleteWarning'),
+        type: 'snack-info',
+        cancelBtnText: this.translocoService.translate('sharedAnnotations.multiPageRun.toast.cancelButton')
+      };
+    }
+    else {
+      this.multiPageRunDeleteWarningConfig = null;
+    }
+  }
+
   hideAllSnackbars() {
     this.toggleLinkedViewNext(false);
     this.toggleAnnotationMerge(false);
@@ -108,5 +168,9 @@ export class DrawingCanvasSnackbarService {
     this.toggleAutoCountDraw(false);
     this.toggleAutoCountDrawSecondary(false);
     this.toggleAutoCountReview(false);
+    this.toggleMultiPageRunSelect(false);
+    this.toggleMultiPageRunInProgress(false);
+    this.toggleMultiPageRunNoScale(false);
+    this.toggleMultiPageRunDeleteWarning(false);
   }
 }
