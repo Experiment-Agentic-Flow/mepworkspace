@@ -38,7 +38,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     }
     else {
       this.selectedFolderValue = null;
-      this.isSpinnerVisible = true;
       this.clearDataSource();
     }
   }
