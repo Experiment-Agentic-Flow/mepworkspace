@@ -9,7 +9,6 @@ import { TakeoffMode } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffIdentifier } from '../../models/takeoff-identifier';
 import { Directive, Input } from '@angular/core';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { DxNumberBoxComponent } from 'devextreme-angular';
 
 @Directive({ selector: '[readOnly]' })
 class ReadOlnyStubDirective {
