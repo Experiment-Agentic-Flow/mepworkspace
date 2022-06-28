@@ -245,7 +245,7 @@ export class CanvasManager {
 
       if (object.type === 'circle' && object.multiDrawingLink && object.multiDrawingLink.linkRevisionId !== 'PENDING') {
         const position = object.ordinal === 1 ? 'left' : 'right';
-        const link = Decoration.drawLink( {
+        const link = Decoration.drawLink({
           position: position,
           multiDrawingLink: object.multiDrawingLink,
         });
@@ -380,7 +380,7 @@ export class CanvasManager {
       ),
       new PolygonWorkspaceTool(this.utilities, this.workspaceUtil),
       new HighlighterTool(this.dataSerializer),
-      new PatternSearchTool(this.utilities, this.toastService, this.translocoService),
+      new PatternSearchTool(this.toastService, this.translocoService, this.utilities, this.workspaceUtil),
       new ArrowLineTool(this.connection, this.dataSerializer),
       new RectangleTool(this.utilities, this.workspaceUtil),
     ]);
