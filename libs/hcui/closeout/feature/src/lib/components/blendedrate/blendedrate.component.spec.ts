@@ -1,6 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { BlendedrateComponent } from './blendedrate.component';
-import { DevextremeTestDoublesModule, DxiColumnTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxiColumnTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { MockComponent } from 'ng-mocks';
 import { SwitchRateComponent } from '../switch-rate/switch-rate.component';

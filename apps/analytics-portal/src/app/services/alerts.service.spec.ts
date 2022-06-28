@@ -7,45 +7,46 @@ import { MockAlertsService } from 'apps/analytics-portal/src/testing/mocks/mock-
 import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
 import { BehaviorSubject, of, Subscription } from 'rxjs';
 import { AlertsComponent } from 'apps/analytics-portal/src/app/alerts/alerts.component';
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { AlertWrapperModel } from 'apps/analytics-portal/src/app/models/alert-wrapper-model';
 
-describe('AlertsComponent', () => {
-  let component: AlertsComponent;
-  let fixture: ComponentFixture<AlertsComponent>;
+describe('AlertsService', () => {
+  @Injectable()
+  class MockHttpClient {
+    get() { }
+    put() { }
+    post() { }
+  }
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [ AlertsComponent ],
-      providers: [
-        { provide: StateService, useClass: MockStateService },
-        { provide: AlertsService, useClass: MockAlertsService }
-      ]
-    })
-    .compileComponents();
-  });
+  let service: AlertsService;
+  let http: HttpClient;
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(AlertsComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: HttpClient, useClass: MockHttpClient },
+        { provide: StateService, useClass: MockStateService}
+      ]
+    });
+    service = TestBed.inject(AlertsService);
+    http = TestBed.inject(HttpClient);
+
+    service = TestBed.inject(AlertsService);
+    http = TestBed.inject(HttpClient);
   });
+
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(service).toBeTruthy();
   });
 
-  it('should call getAlerts and init alerts on init', fakeAsync(() => {
-    const alerts = [new AlertViewModel()];
-    const getAlertsSpy = spyOn(component.alertsService, 'getAlerts').and.returnValue(new BehaviorSubject({data: alerts}));
-    const setAlertsSpy = spyOn(component.stateService, 'setAlerts');
-    component.ngOnInit();
-    tick();
-    expect(getAlertsSpy).toHaveBeenCalled();
-    expect(setAlertsSpy).toHaveBeenCalledWith(alerts);
+  it('should make the correct get call when get alerts is called', fakeAsync(() => {
+    const response = new AlertWrapperModel();
+    response.data = [new AlertViewModel()];
+    const getSpy = spyOn(http, 'get').and.returnValue(of(response));
+    service.getAlerts();
+
+    expect(getSpy).toHaveBeenCalled();
   }));
-
-  it('should call unsubscribeSubscriptiosn on ngOnDestroy', () => {
-    const unsubSpy = spyOn(component.lifeCycleService, 'unsubscribeSubscriptions');
-    component.ngOnDestroy();
-    expect(unsubSpy).toHaveBeenCalled();
-  });
 });
