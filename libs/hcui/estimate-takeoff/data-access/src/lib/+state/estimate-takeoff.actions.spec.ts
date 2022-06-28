@@ -124,19 +124,19 @@ describe('EstimateTakeoff Actions', () => {
 
   it('should return deleteLineItems action', () => {
     expect(
-      EstimateTakeoffActions.deleteLineItems({
+      EstimateTakeoffActions.deleteLineItemsByAnnotationGroup({
         itemIds: ['id1', 'id2'],
         fittingId: "id"
       }).type
-    ).toBe('[EstimateTakeoff] Delete Line Items');
+    ).toBe('[EstimateTakeoff] Delete Line Items By Annotation Group');
   });
 
   it('should return deleteLineItemsSuccess action', () => {
     expect(
-      EstimateTakeoffActions.deleteLineItemsSuccess({
+      EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess({
         fittingId: "id"
       }).type
-    ).toBe('[EstimateTakeoff] Delete Line Items Success');
+    ).toBe('[EstimateTakeoff] Delete Line Items By Annotation Group Success');
   });
 
   it('should return updateLineItemQuantities action', () => {

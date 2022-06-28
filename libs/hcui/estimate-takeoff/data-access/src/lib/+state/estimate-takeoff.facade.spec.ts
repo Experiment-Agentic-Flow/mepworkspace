@@ -127,9 +127,9 @@ describe('EstimateTakeoffFacade', () => {
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
-    subject.deleteLineItems(['id1', 'id2'], 'id');
+    subject.deleteLineItemsByAnnotationGroup(['id1', 'id2'], 'id');
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.deleteLineItems({ itemIds: ['id1', 'id2'], fittingId: 'id' }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.deleteLineItemsByAnnotationGroup({ itemIds: ['id1', 'id2'], fittingId: 'id' }));
   });
 
   it('isLineItemCreated$ should return true if estimateLineItem has been created', () => {
