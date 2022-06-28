@@ -28,7 +28,6 @@ export class AlertsComponent implements OnInit, OnDestroy {
      public toastService: ToastService) { }
 
   public get showSelectedItem(): boolean {
-    console.log(this.selectedItem)
     return this.selectedItem !== null;
   }
 

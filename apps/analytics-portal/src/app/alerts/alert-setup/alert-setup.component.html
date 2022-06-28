@@ -129,10 +129,17 @@
 
                 <div class="form-group">
                     <label for="notification-end-date">When did you want to stop receiving notifications?</label>
-                    <input class="form-control" id="notification-end-date" type="date"
-                        placeholder="Notification End Date" name="notificationEndDate" min="this.minDate.toISOString()"
-                        formControlName="notificationEndDate">
-                </div>
+                    <input type="text"
+                        id="notification-end-date"
+                        placeholder="Datepicker"
+                        class="form-control"
+                        name="notificationEndDate"
+                        formControlName="notificationEndDate"
+                        bsDatepicker
+                        [bsConfig]="{ isAnimated: true, adaptivePosition: true }"
+                        [bsValue]="this.minDate"
+                        [minDate]="this.minDate">
+               </div>
             </div>
             <button class="btn btn-primary next-button" type="submit"
             [disabled]="this.alertForm.value.alertName === null || this.alertForm.value.alertName === '' ||
