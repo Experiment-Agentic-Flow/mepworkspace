@@ -137,10 +137,6 @@ export default class PatternSearchTool extends AnnotationTool {
       if (workspace) {
         points = this.utilities.buildSubRegionPoints(workspace);
         points = points.map((point) => Calculate.getPatternCoordsFromCanvasCoords(point.x, point.y));
-
-        // for (let i = 0; i < points.length; i++) {
-        //   points[i] = Calculate.getPatternCoordsFromCanvasCoords(points[i].x, points[i].y);
-        // }
       }
 
       CallbackHandler.invokePatternSearchArea({
