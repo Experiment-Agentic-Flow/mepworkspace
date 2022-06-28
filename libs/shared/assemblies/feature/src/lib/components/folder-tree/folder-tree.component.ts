@@ -1,7 +1,11 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
-import { createToolbarItem, defaultAddToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import {
+  createToolbarItem,
+  defaultAddToolbarItem,
+  MEPToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
 import ArrayStore from 'devextreme/data/array_store';
@@ -16,7 +20,6 @@ export const ROOT_FOLDER = 'root';
   styleUrls: ['./folder-tree.component.scss'],
 })
 export class FolderTreeComponent implements OnInit, OnDestroy {
-
   @ViewChild(DxTreeListComponent) treeList: DxTreeListComponent;
   @ViewChild(DxPopupComponent, { static: true }) manageFolderPopUp: DxPopupComponent;
 
@@ -27,24 +30,29 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
   toolbarItems = [];
   isCreateFolderPopUpVisible: boolean;
   selectedFolderData: AssemblyFolder = null;
+  isSpinnerActive = false;
 
   constructor(private translocoService: TranslocoService, private assembliesFacade: AssembliesFacade) {
     this.setToolbarItems();
   }
 
   ngOnInit() {
+    this.isSpinnerActive = true;
     this.assembliesFacade.loadFolders('');
-    this.assembliesFacade.folders$.pipe(
-      filter((folders) => folders.length !== 0),
-      takeUntil(this.unsubscribe$))
+    this.assembliesFacade.folders$
+      .pipe(
+        filter((folders) => folders.length !== 0),
+        takeUntil(this.unsubscribe$)
+      )
       .subscribe((folders) => {
         this.assembliesFoldersDataSource = new DataSource({
           store: new ArrayStore({
             key: 'id',
             data: folders,
-          })
-        })
-      })
+          }),
+        });
+        this.isSpinnerActive = false;
+      });
   }
 
   isRowSelected(currentRowKey: string, tree: any) {
@@ -113,9 +121,9 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
     if (this.selectedFolderData) {
       addToState = this.treeList.instance.isRowExpanded(this.selectedFolderData.id);
     }
-    newFolderData.topLevelFolder ?
-      this.assembliesFacade.createFolder(newFolderData.folderName, '') :
-      this.assembliesFacade.createFolder(newFolderData.folderName, this.selectedFolderData.id, addToState);
+    newFolderData.topLevelFolder
+      ? this.assembliesFacade.createFolder(newFolderData.folderName, '')
+      : this.assembliesFacade.createFolder(newFolderData.folderName, this.selectedFolderData.id, addToState);
   }
 
   onClosePopup() {

@@ -14,7 +14,6 @@ import { of } from 'rxjs';
 import { ManageFolderComponent } from '../manage-folder/manage-folder.component';
 import { FolderTreeComponent } from './folder-tree.component';
 
-
 describe('FolderTreeComponent', () => {
   let component: FolderTreeComponent;
   let fixture: ComponentFixture<FolderTreeComponent>;
@@ -26,29 +25,21 @@ describe('FolderTreeComponent', () => {
       get folders$() {
         return of();
       },
-      loadFolders() { },
-      createFolder() { },
-      unloadFolders() { },
-    }
+      loadFolders() {},
+      createFolder() {},
+      unloadFolders() {},
+    };
 
     TestBed.configureTestingModule({
-      declarations: [
-        FolderTreeComponent,
-        MockComponent(MepToolbarComponent),
-        MockComponent(ManageFolderComponent)
-      ],
-      imports: [
-        HttpClientTestingModule,
-        TranslocoTestingModule,
-        DevextremeTestDoublesModule
-      ],
+      declarations: [FolderTreeComponent, MockComponent(MepToolbarComponent), MockComponent(ManageFolderComponent)],
+      imports: [HttpClientTestingModule, TranslocoTestingModule, DevextremeTestDoublesModule],
       providers: [
         { provide: AssembliesConfig, useFactory: () => config },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
         {
           provide: TRANSLOCO_CONFIG,
           useValue: { missingHandler: { logMissingKey: false } },
-        }
+        },
       ],
     }).compileComponents();
   });
@@ -376,7 +367,6 @@ describe('FolderTreeComponent', () => {
       flush();
       expect(spyUnloadFolders).toHaveBeenCalled();
       expect(spyUnloadFolders).toHaveBeenCalledWith('id123');
-
     }));
   });
 
@@ -401,7 +391,7 @@ describe('FolderTreeComponent', () => {
 
     expect(spyLoadFolders).toHaveBeenCalled();
     expect(spyLoadFolders).toHaveBeenCalledWith('123');
-  })
+  });
 
   describe('onFolderAdded', () => {
     it('should set addToState to true if a folder is selected and open', () => {
@@ -410,22 +400,22 @@ describe('FolderTreeComponent', () => {
       component = fixture.componentInstance;
       const newFolderDataMock = {
         topLevelFolder: false,
-        folderName: 'New'
-      }
+        folderName: 'New',
+      };
       const selectedFolderDataMock = {
         id: '123',
         path: 'path',
         parentId: '789',
         folderName: 'Folder',
-        hasItems: true
-      }
+        hasItems: true,
+      };
       const spyCreateFolder = spyOn(assembliesFacade, 'createFolder');
       component.selectedFolderData = selectedFolderDataMock;
       component.treeList = <any>{
         instance: <any>{
           isRowExpanded() {
             return true;
-          }
+          },
         },
       };
 
@@ -441,22 +431,22 @@ describe('FolderTreeComponent', () => {
       component = fixture.componentInstance;
       const newFolderDataMock = {
         topLevelFolder: false,
-        folderName: 'New'
-      }
+        folderName: 'New',
+      };
       const selectedFolderDataMock = {
         id: '123',
         path: 'path',
         parentId: '789',
         folderName: 'Folder',
-        hasItems: true
-      }
+        hasItems: true,
+      };
       const spyCreateFolder = spyOn(assembliesFacade, 'createFolder');
       component.selectedFolderData = selectedFolderDataMock;
       component.treeList = <any>{
         instance: <any>{
           isRowExpanded() {
             return false;
-          }
+          },
         },
       };
 
@@ -472,8 +462,8 @@ describe('FolderTreeComponent', () => {
       component = fixture.componentInstance;
       const newFolderDataMock = {
         topLevelFolder: true,
-        folderName: 'New'
-      }
+        folderName: 'New',
+      };
       const spyCreateFolder = spyOn(assembliesFacade, 'createFolder');
       component.selectedFolderData = undefined;
 
@@ -489,8 +479,8 @@ describe('FolderTreeComponent', () => {
       component = fixture.componentInstance;
       const newFolderDataMock = {
         topLevelFolder: true,
-        folderName: 'New'
-      }
+        folderName: 'New',
+      };
       const spyCreateFolder = spyOn(assembliesFacade, 'createFolder');
       component.selectedFolderData = null;
 
@@ -506,22 +496,22 @@ describe('FolderTreeComponent', () => {
       component = fixture.componentInstance;
       const newFolderDataMock = {
         topLevelFolder: false,
-        folderName: 'New'
-      }
+        folderName: 'New',
+      };
       const selectedFolderDataMock = {
         id: '123',
         path: 'path',
         parentId: '789',
         folderName: 'Folder',
-        hasItems: true
-      }
+        hasItems: true,
+      };
       const spyCreateFolder = spyOn(assembliesFacade, 'createFolder');
       component.selectedFolderData = selectedFolderDataMock;
       component.treeList = <any>{
         instance: <any>{
           isRowExpanded() {
             return true;
-          }
+          },
         },
       };
 
@@ -559,7 +549,7 @@ describe('FolderTreeComponent', () => {
       component.setToolbarItems();
       component.toolbarItems[0].itemClicked();
 
-      expect(component.isCreateFolderPopUpVisible).toBeTruthy()
+      expect(component.isCreateFolderPopUpVisible).toBeTruthy();
     });
   });
 
@@ -590,6 +580,23 @@ describe('FolderTreeComponent', () => {
       fixture.detectChanges();
 
       expect(component.assembliesFoldersDataSource).not.toBeNull();
+    });
+
+    it('should remove spinner when folders are loaded', () => {
+      const fixture = TestBed.createComponent(FolderTreeComponent);
+      component = fixture.componentInstance;
+      component.isSpinnerActive = true;
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const mockFolders = [
+        { id: '123', name: 'Folder1', path: '/folder' },
+        { id: '1234', name: 'Folder2', path: '/folder/drag' },
+        { id: '12', name: 'Folder13', path: 'root/folder' },
+      ];
+      spyOnProperty(assembliesFacade, 'folders$').and.returnValue(of(mockFolders));
+
+      fixture.detectChanges();
+
+      expect(component.isSpinnerActive).toEqual(false);
     });
   });
 });
