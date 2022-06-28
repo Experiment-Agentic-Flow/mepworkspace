@@ -1,5 +1,5 @@
 import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, ItemMeasureType, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import {
   ActionType,
@@ -164,6 +164,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
   @Input() hasBottomPanel: boolean;
+  @Input() lineItemToHighlight: BehaviorSubject<EstimateLineItem>;
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete: string = null;
@@ -285,6 +286,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     });
 
     this.snackbarService.hideAllSnackbars();
+
+    this.lineItemToHighlight
+      ?.pipe(
+        takeWhile(() => this.alive),
+        withLatestFrom(this.annotationsFacade.annotationGroups$)
+      )
+      .subscribe(([lineItem, annotationGroups]) => {
+        if(lineItem != null) {
+          const annotationGroup = annotationGroups?.find((group) => group.id === lineItem.annotationGroupId);
+          this.highlightSelectedItem(lineItem, annotationGroup);
+        }
+      });    
   }
 
   getScalesData() {
@@ -585,6 +598,17 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe)).subscribe(showSnackbar => {
       this.snackbarService.toggleLinkedViewNext(showSnackbar);
     });
+  }
+
+  private highlightSelectedItem(lineItemToHighlight: EstimateLineItem, annotationGroup: AnnotationGroup) {
+    const isCountItem = lineItemToHighlight.measureType === ItemMeasureType.Count ? true : false;
+
+    if(lineItemToHighlight.annotationGroupId != null && lineItemToHighlight.isAutomaticFitting) {
+      this.canvasManager.selectObjectsByGroupId(annotationGroup?.id, false);
+      this.canvasManager.selectObjectsByTakeoffId(lineItemToHighlight.id, false);
+    } else {
+      this.canvasManager.selectAllObjectsByGroupId(annotationGroup?.id, false, isCountItem);
+    }
   }
 
   private getDifferenceBetweenOldAndNewAnnotationsByPosition(

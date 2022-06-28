@@ -40,6 +40,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   @Input() duplicatePanelTopPosition: string = '39px'; // Position below application menu bar.
 
   @Output() removeRow = new EventEmitter<any>();
+  @Output() selectRow = new EventEmitter<any>();
   @ViewChild(TakeoffAuditTrailGridComponent) auditTrailGrid: TakeoffAuditTrailGridComponent;
 
   constructor(private stateService: StateService,
@@ -75,6 +76,10 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   onRemoveRow(estimateLineItem) {
     this.removeRow.emit(estimateLineItem);
+  }
+
+  onSelectRow(estimateLineItem: EstimateLineItem) {
+    this.selectRow.emit(estimateLineItem);
   }
 
   onAuditTrailGridReplaceRowClicked(item: EstimateLineItem) {

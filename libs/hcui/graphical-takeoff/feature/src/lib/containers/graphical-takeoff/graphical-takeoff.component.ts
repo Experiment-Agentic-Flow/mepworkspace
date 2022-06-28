@@ -53,6 +53,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   showAssembliesTakeoff$: Observable<boolean>;
   isDevAutomaticFittings: boolean;
   isAutomaticFittings: boolean;
+  selectedAuditTrailItem$: BehaviorSubject<EstimateLineItem> = new BehaviorSubject(undefined);
 
   constructor(
     private stateService: StateService,
@@ -137,6 +138,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onRemoveRowFromAuditTrail(estimateLineItem) {
     this.deleteTakeoff(estimateLineItem.id, estimateLineItem.itemDescription);
+  }
+
+  onSelectRowFromAuditTrail(estimateLineItem: EstimateLineItem) {
+    this.selectedAuditTrailItem$.next(estimateLineItem);
   }
 
   //Takeoff toolbar related

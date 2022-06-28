@@ -7,6 +7,7 @@
     <mep-drawings-canvas-base
       [selectedItemId]="estimateLineItemId"
       [hasBottomPanel]="true"
+      [lineItemToHighlight]="selectedAuditTrailItem$"
       (scaleChanged)="onScaleChanged($event)"
       (canvasDrawingChanged)="onHandleOnCanvasDrawingChanged($event)"
       (canvasCallback)="onCanvasCallback($event)"
@@ -42,6 +43,7 @@
         [isQuantityReadOnly]="isQuantityReadOnly"
         (close)="closeBottomPanel()"
         (removeRowFromAuditTrail)="onRemoveRowFromAuditTrail($event)"
+        (selectRowFromAuditTrail)="onSelectRowFromAuditTrail($event)"
         (takeoffPanelComponentReady)="onTakeoffPanelComponentReady($event)"
         (takeoffPanelOpenChange)="onTakeoffPanelOpenChange($event)"
         (takeoffMeasureTypeChanged)="onTakeoffMeasureTypeChanged($event)"
