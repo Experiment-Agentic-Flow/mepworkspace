@@ -1,13 +1,13 @@
 @import 'theme.scss';
 
-.favorite-items-toolbar-container { 
+#favoriteItemsToolbarContainer { 
   height: 48px;
   background: $col_gray_half;
   border: 1px solid $col_gray_2;
 
   .dx-toolbar {
     background: $col_gray_half;
-    ::ng-deep.dx-toolbar-items-container {
+    :host ::ng-deep .dx-toolbar-items-container {
       height: 46px;
     }
   }
@@ -59,7 +59,7 @@
     border-radius: 0;
     transition: color ease-in-out 0.3s, border-color ease-in-out 0.3s;
 
-    ::ng-deep path {
+    :host ::ng-deep path {
       fill: $col_gray_8 !important;
       transition: ease-in-out 0.3s;
     }
@@ -69,7 +69,7 @@
       color: $col_blue;
       border-bottom-color: $col_blue;
 
-      ::ng-deep path {
+      :host ::ng-deep path {
           fill: $col_blue !important;
       }
     }
@@ -83,7 +83,7 @@
         &::before {
           color: inherit !important;
         }
-        ::ng-deep path {
+        :host ::ng-deep path {
           fill: $col_gray_10 !important;
         }
       }

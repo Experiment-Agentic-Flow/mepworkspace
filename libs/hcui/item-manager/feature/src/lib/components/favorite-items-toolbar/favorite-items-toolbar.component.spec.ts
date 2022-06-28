@@ -55,7 +55,6 @@ describe('FavoriteItemsToolbarComponent', () => {
     ].forEach((testCase) => {
       it(`should set the active tool bar item to ${testCase.toolbarOption} if FavoriteToolbarOption is ${testCase.toolbarOption}`, async () => {
         const fixture = TestBed.createComponent(FavoriteItemsToolbarComponent);
-        fixture.componentInstance.showAssemblies = true;
         fixture.componentInstance.activeToolbarItem = testCase.toolbarOption;
         fixture.detectChanges();
         await fixture.whenStable();
