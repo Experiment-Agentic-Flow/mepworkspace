@@ -7,8 +7,8 @@ import { CostLibraryItemService, ItemDto, Item as CLItem, Cost as CLCostItem, Co
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { RecalcOnChanges } from "./recalc-on-changes";
 import { TranslocoService } from '@ngneat/transloco';
-import { ConversionUnitKey, CostItem as EstimateCostItem, CostItemFlags } from "@hcworkspace/ecui/estimates/feature";
-import { EstimateItem } from "@hcworkspace/ecui/estimates/feature";
+import { ConversionUnitKey, CostItem as EstimateCostItem, CostItemFlags } from "libs/ecui/twineui/estimates/feature/src/lib/data/CostItem";
+import { EstimateItem } from "libs/ecui/twineui/estimates/feature/src/lib/data/EstimateItem";
 import { Item, ItemRow, ItemUpdate, RecalcedChanges } from "@hcworkspace/ecui/shared/cost-library/feature";
 import { DataEntryLogic, DataEntryInfo } from "libs/ecui/ui-common/src/lib/components/data-entry/data-entry-logic";
 import { TextInputLogicMode } from "libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic";
