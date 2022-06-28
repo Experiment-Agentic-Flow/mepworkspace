@@ -942,16 +942,16 @@ describe('EstimateTakeoffEffects', () => {
       const serviceSpy = spyOn(estimateItemService, 'deleteEstimateLineItems').and.returnValue(of(true));
       const createToastSpy = spyOn(toastServiceStub, 'success');
 
-      actions$.next(EstimateTakeoffActions.deleteLineItems({ itemIds: ["id1", "id2"], fittingId: "id"}));
+      actions$.next(EstimateTakeoffActions.deleteLineItemsByAnnotationGroup({ itemIds: ["id1", "id2"], fittingId: "id"}));
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
       const emits = [];
-      effect.deleteEstimateLineItems$.subscribe(
+      effect.deleteLineItemsByAnnotationGroup$.subscribe(
         (action) => emits.push(action),
         () => {}
       );
 
-      expect(emits[0]).toEqual(EstimateTakeoffActions.deleteLineItemsSuccess({ fittingId: 'id' }));
+      expect(emits[0]).toEqual(EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess({ fittingId: 'id' }));
       expect(createToastSpy).toHaveBeenCalledTimes(1);
       expect(serviceSpy).toHaveBeenCalledWith(["id1", "id2"], 'id3');
     });
@@ -967,10 +967,10 @@ describe('EstimateTakeoffEffects', () => {
       const errorMessage = { message: 'Server error' };
       spyOn(estimateItemService, 'deleteEstimateLineItems').and.returnValue(throwError(errorMessage));
       const effect = TestBed.inject(EstimateTakeoffEffects);
-      actions$.next(EstimateTakeoffActions.deleteLineItems({ itemIds: ['id1', 'id2'], fittingId: 'id' }));
+      actions$.next(EstimateTakeoffActions.deleteLineItemsByAnnotationGroup({ itemIds: ['id1', 'id2'], fittingId: 'id' }));
 
       const emits = [];
-      effect.deleteEstimateLineItems$.subscribe(
+      effect.deleteLineItemsByAnnotationGroup$.subscribe(
         (action) => emits.push(action),
         () => { }
       );
