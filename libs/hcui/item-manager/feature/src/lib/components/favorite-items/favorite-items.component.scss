@@ -11,6 +11,10 @@ $addItemsPanelHeight: 80vh;
   max-width: fit-content !important;
 }
 
+#favorite-toolbar { 
+  position: relative;
+}
+
 :host ::ng-deep #favoriteItemsSearch {
   position: fixed;
   left: 0; // allows slider to fill screen horizontally

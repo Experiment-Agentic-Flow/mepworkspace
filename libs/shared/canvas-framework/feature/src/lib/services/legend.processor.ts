@@ -10,7 +10,6 @@ import isArray from 'lodash/isArray';
 import orderBy from 'lodash/orderBy';
 import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
-import { featureScopeName } from '../transloco.scope';
 import { LegendAnnotationProcessor } from './legend.annotation.processor';
 import { LegendItem, LegendItemProcessor } from './legend.item.processor';
 const { GROUP_TYPE } = AnnotationsConstants;
@@ -40,7 +39,7 @@ export class LegendProcessor {
   private options = {
     defaultColumnWidth: 125,
     legendActive: false,
-    defaultLegendPosition: { top: 370, left: 800, angle: 0, scaleX: 1, scaleY: 1 } as LegendPosition,
+    defaultLegendPosition: { top: 50, left: 50, angle: 0, scaleX: 1, scaleY: 1 } as LegendPosition,
     legendPosition: undefined as LegendPosition,
     legendItems: [],
     sortItem: undefined as SortItem,
@@ -90,6 +89,7 @@ export class LegendProcessor {
 
     this.updateDrawingLegendOptions(
       {
+        active: true,
         position: this.options.legendPosition,
         sortItem: this.options.sortItem,
       },
@@ -421,13 +421,12 @@ export class LegendProcessor {
 
     const canvas = this.canvasManager.getActiveCanvas();
     if (active) {
-      this.readLegendOptions(drawing);
+      this.readLegendOptions(drawing, () => this.getDefaultLegendPosition());
       await this.generateLegend(drawing, annotations, canvas);
     } else {
       this.removeCanvasLegend(canvas);
+      this.updateDrawingLegendOptions({ active }, drawing);
     }
-
-    this.updateDrawingLegendOptions({ active }, drawing);
   }
 
   /**
@@ -485,6 +484,8 @@ export class LegendProcessor {
         angle: this.options.legendPosition.angle,
         scaleX: this.options.legendPosition.scaleX,
         scaleY: this.options.legendPosition.scaleY,
+        originX: 'left',
+        originY: 'top',
         lockUniScaling: true,
         lockScalingFlip: true,
       })
@@ -637,8 +638,8 @@ export class LegendProcessor {
   /**
    * Updates the options variable with annotationManager or annotationManager properties.
    */
-  private readLegendOptions(drawing: Drawing) {
-    this.options.legendPosition = drawing.legend?.position || this.options.defaultLegendPosition;
+  private readLegendOptions(drawing: Drawing, getDefaultLegendPositionCallback?: () => LegendPosition) {
+    this.options.legendPosition = drawing.legend?.position || getDefaultLegendPositionCallback?.();
     this.options.sortItem = drawing.legend?.sortItem || this.getDefaultSortingItem();
 
     if (drawing.scale && drawing.scale.drawingUoM) {
@@ -648,6 +649,16 @@ export class LegendProcessor {
         this.options.quantityAbbreviation = 'm';
       }
     }
+  }
+
+  private getDefaultLegendPosition(): LegendPosition {
+    const defaultLegendPositionCopy = { ...this.options.defaultLegendPosition };
+
+    const backgroundCanvasTopAndLeft = this.canvasManager.getBackgroundCanvasTopLeft();
+    defaultLegendPositionCopy.left -= backgroundCanvasTopAndLeft.left;
+    defaultLegendPositionCopy.top -= backgroundCanvasTopAndLeft.top;
+
+    return defaultLegendPositionCopy;
   }
 
   private isLegendFeatureEnabled() {

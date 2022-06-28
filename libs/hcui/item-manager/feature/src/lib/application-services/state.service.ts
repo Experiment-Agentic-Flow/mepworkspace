@@ -8,4 +8,5 @@ export abstract class StateService {
   abstract importFavourites$: Observable<boolean>;
   abstract priceAndLaborUnitFeatureEnabled$: Observable<boolean>;
   abstract clearSelectedEstimate();
+  abstract improveFavoritesFeatureEnabled$: Observable<boolean>;
 }

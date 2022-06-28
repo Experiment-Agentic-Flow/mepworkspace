@@ -43,7 +43,6 @@ import { CompareDrawingsBaseComponent } from './containers/compare-drawings-base
 import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
 import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-tools-panel.component';
-import { LinkTakeoffToastComponent } from './components/link-takeoff-toast/link-takeoff-toast.component';
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-viewer.component';
@@ -95,7 +94,6 @@ import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-view
     AnnotationAdderElevationComponent,
     CompareDrawingsBaseComponent,
     DebugToolsPanelComponent,
-    LinkTakeoffToastComponent,
     ScaleChangeNotificationPopUpComponent,
     DrawingViewerComponent,
   ],
