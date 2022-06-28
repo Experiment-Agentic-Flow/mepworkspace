@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DxPopupTestDoubleComponent, DxTemplateTestDoubleDirective } from '@hcworkspace/devextreme-test-doubles';
+import { DxPopupTestDoubleComponent, DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ScaleChangeNotificationPopUpComponent } from './scale-change-notification-pop-up.component';
 

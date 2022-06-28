@@ -151,4 +151,11 @@ export const environment: IEnvironment = {
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
   wbsReferenceDataURI: 'https://dev-services.trimbleplatform.ninja/wbsreferencedata',
   contentProcurementManagerURI: 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager',
+
+  mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
+
+  requestSupplierFromAddress: 'noreply@trimble.com',
+  requestSupplierFromName: 'Trade Service',
+  requestSupplierToAddress: 'mike_warden@trimble.com',
+  requestSupplierToName: 'Mike Warden',
 };

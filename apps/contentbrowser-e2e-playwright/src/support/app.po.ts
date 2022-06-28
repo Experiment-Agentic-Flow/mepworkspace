@@ -124,6 +124,10 @@ export class AppPage {
     return await this.waitForLocator('.error');
   }
 
+  async getDetailListProperties() {
+    return await this.waitForLocator('.grouped-properties .property-row-container');
+  }
+
   async getEntityListPropertyByName(entityListEntry: Locator, name: string) {
     return entityListEntry
       .locator('.dx-row .productListDetail', {

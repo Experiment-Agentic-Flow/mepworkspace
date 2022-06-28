@@ -1,0 +1,148 @@
+@import "../../modus-imports";
+
+.alerts-header {
+  height: 64px;
+  background-color: $col_trimble_blue;
+  display: flex;
+  align-items: center;
+  padding-left: 20px;
+  h4 {
+    margin: 0;
+    color: #fff;
+  }
+}
+
+.modus-content-columns{
+  height: fit-content;
+}
+
+.add-button-header {
+  height: 64px;
+  background-color: white;
+  display: flex;
+  align-items: center;
+  padding-left: 20px;
+  
+}
+
+.alert-setup-container{
+  padding: 20px 20px 20px 20px;
+  height: 100%;
+  overflow-y: scroll;
+}
+
+.scroll-container{
+  width: calc(100vw - 60px);
+}
+.body-text-wrapper{
+  width: calc(100% - 12px);
+}
+.modus-panel.panel-lg {
+  min-width: 260px;
+  max-width: 400px;
+  transition: min-width 0.2s;
+  transition-timing-function: ease-out;
+
+  @include media-breakpoint-down(xs) {
+    min-width: 100%;
+    max-width: 100%;
+  }
+
+
+  .panel-body {
+    height: 100%;
+    justify-content: center;
+
+    .empty-container {
+      text-align: center;
+      color: $col_gray_5;
+    }
+  }
+
+  .no-selected {
+    width: 100%;
+  }
+
+  .list-group-item {
+    cursor: pointer;
+    font-size: 0.875rem;
+    text-overflow: ellipsis;
+
+    .modus-icon {
+      margin-right: 8px;
+    }
+
+    .body-text {
+      font-weight: bold;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      width: 99%;
+      display: block;
+      overflow: hidden;
+    }
+  }
+}
+
+
+
+[role="content-container"] {
+  width: 100%;
+
+  .modus-content {
+    .content-header {
+      padding: 8px 4px 0 8px;
+    }
+
+    iframe {
+      border: none;
+      width: 100%;
+      min-height: calc(100vh - 152px);
+    }
+
+    #hideSelected {
+      visibility: hidden;
+      position: absolute;
+    }
+
+    @include media-breakpoint-down(s) {
+      display:block;
+      position: absolute;
+      left: 0;
+      z-index: 1000;
+      width: 100%;
+      height: 100%;
+
+      .content-header {
+        padding: 0px 40px 0 8px;
+      }
+
+      #hideSelected {
+        visibility: visible;
+        top: 16px;
+        right: 16px;
+        color: #000;
+      }
+    }
+  }
+}
+
+@media only screen and (min-width: 576px) {
+  .list-group {
+    width: calc(50% - 8px);
+    max-width: 384px;
+  }
+}
+
+@media only screen and (max-width: 890px){
+  #content-container {
+    position: absolute;
+    z-index: 1000;
+    width: 100%;
+  }
+}
+
+.selected {
+  background-color: #DCEDF9;
+}
+
+

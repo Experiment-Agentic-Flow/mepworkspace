@@ -2,7 +2,7 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemUpdateComponent } from './system-update.component';
 import { DomSanitizer, By } from '@angular/platform-browser';
 import { Component, Input } from '@angular/core';
-import { DevextremeTestDoublesModule, DxTextBoxTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxTextBoxTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { Discriminator } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';

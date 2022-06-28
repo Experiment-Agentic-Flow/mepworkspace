@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { linePatternMap, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
-import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/autocount/model';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';

@@ -7,7 +7,7 @@ import { EntityDetailsComponent } from './entity-details.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { provideMockStore } from '@ngrx/store/testing';
 import { using } from 'jasmine-test-cases';
 import { ElementRef } from '@angular/core';

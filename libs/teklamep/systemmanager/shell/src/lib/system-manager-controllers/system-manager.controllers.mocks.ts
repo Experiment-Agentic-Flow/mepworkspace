@@ -19,5 +19,7 @@ export class SystemManagerRequestControllerMock {
 
   public getAccessToken() {}
 
+  public getConsent() {}
+
   public closeWindow(output: string) {}
 }

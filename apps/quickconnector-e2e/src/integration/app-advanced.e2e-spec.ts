@@ -15,64 +15,48 @@ describe('Quick connector App - advanced tests', async () => {
   const clickColor = 'rgba(0, 95, 158, 1)'; // dark blue
   const hoverColor = 'rgba(0, 154, 217, 1)'; // light blue
   const availableConnections = 'Available connections';
-  const EC = protractor.ExpectedConditions;
+  const EC = browser.ExpectedConditions;
 
   beforeAll(async () => {
     page = new AppPage();
     const requestResponse = await page.getAccessToken();
     accessToken = requestResponse.accessToken;
+    await browser.waitForAngularEnabled(false);
   });
 
   beforeEach(async () => {
+    await browser.restart();
     await page.navigateTo(accessToken, 'e2e-testing');
     await browser.waitForAngular();
-    await browser.driver.sleep(sleepTime);
+    await browser.sleep(sleepTime);
   });
 
   it('Test 01 - should be light blue when mouse is over', async () => {
     const firstElement = page.getElementFromGridContainer().get(0);
-    await browserWaitHelper.waitForElementToBeVisible(
-      firstElement,
-      'First element from grid is not visible'
-    );
-    await browserWaitHelper.waitForElementToBeClickable(
-      firstElement,
-      'First element from grid is not clickable'
-    );
+    await browserWaitHelper.waitForElementToBeVisible(firstElement, 'First element from grid is not visible');
+    await browserWaitHelper.waitForElementToBeClickable(firstElement, 'First element from grid is not clickable');
 
-    await browser
-      .actions()
-      .mouseMove(firstElement)
-      .perform();
+    await browser.actions().mouseMove(firstElement).perform();
     expect(await firstElement.getCssValue(backgroundColor)).toBe(hoverColor);
   });
 
   it('Test 02 - should be dark blue when click on the second element ', async () => {
     const secondElement = page.getElementFromGridContainer().get(1);
-    await browserWaitHelper.waitForElementToBeVisible(
-      secondElement,
-      'Second element from grid is not visible'
-    );
-    await browserWaitHelper.waitForElementToBeClickable(
-      secondElement,
-      'Second element from grid is not clickable'
-    );
+    await browserWaitHelper.waitForElementToBeVisible(secondElement, 'Second element from grid is not visible');
+    await browserWaitHelper.waitForElementToBeClickable(secondElement, 'Second element from grid is not clickable');
 
     await secondElement.click();
-    await browser.driver.sleep(sleepTime);
+    await browser.sleep(sleepTime);
 
     expect(await secondElement.getCssValue(backgroundColor)).toBe(clickColor);
   });
 
   it('Test 03 - should the Connect button be enabled after click on an element', async () => {
     const secondElement = page.getElementFromGridContainer().get(1);
-    await browserWaitHelper.waitForElementToBeClickable(
-      secondElement,
-      'Second element from grid is not clickable'
-    );
+    await browserWaitHelper.waitForElementToBeClickable(secondElement, 'Second element from grid is not clickable');
 
     await secondElement.click();
-    await browser.driver.sleep(sleepTime);
+    await browser.sleep(sleepTime);
 
     const cancelButtonClasses = await page.getConnectButton().getAttribute('class');
 
@@ -81,24 +65,15 @@ describe('Quick connector App - advanced tests', async () => {
 
   it('Test 04 - should display details of selected connection after click on the element', async () => {
     const firstElementIndex = 0;
-    const firstElement = page
-      .getElementFromGridContainer()
-      .get(firstElementIndex);
-    await browserWaitHelper.waitForElementToBeClickable(
-      firstElement,
-      'First element from grid is not clickable'
-    );
+    const firstElement = page.getElementFromGridContainer().get(firstElementIndex);
+    await browserWaitHelper.waitForElementToBeClickable(firstElement, 'First element from grid is not clickable');
 
     await firstElement.click();
-    await browser.driver.sleep(sleepTime);
+    await browser.sleep(sleepTime);
 
-    const elementsFromDetailArea = await page.getPropertyValuesFromDetailArea(
-      0
-    );
+    const elementsFromDetailArea = await page.getPropertyValuesFromDetailArea(0);
 
-    const elementsFromGridContainer = await page.getPropertiesFromGridContainer(
-      firstElementIndex
-    );
+    const elementsFromGridContainer = page.getPropertiesFromGridContainer(firstElementIndex);
     await browserWaitHelper.waitForElementToBeVisible(
       elementsFromGridContainer,
       'Details from third element from grid are not visible'
@@ -107,47 +82,29 @@ describe('Quick connector App - advanced tests', async () => {
     const elementsFromDetailAreaCount = elementsFromDetailArea.length;
 
     for (let i = 0; i < elementsFromDetailAreaCount; i++) {
-      await browser.wait(
-        EC.presenceOf(elementsFromDetailArea[i]),
-        sleepTime,
-        'Detail Area Element is not present'
-      );
+      await browser.wait(EC.presenceOf(elementsFromDetailArea[i]), sleepTime, 'Detail Area Element is not present');
 
       await browser.wait(
-        EC.textToBePresentInElement(
-          elementsFromGridContainer,
-          await elementsFromDetailArea[i].getText()
-        ),
+        EC.textToBePresentInElement(elementsFromGridContainer, await elementsFromDetailArea[i].getText()),
         sleepTime,
-        `${await elementsFromDetailArea[
-          i
-        ].getText()} is not present in ${await elementsFromGridContainer.getText()}`
+        `${await elementsFromDetailArea[i].getText()} is not present in ${await elementsFromGridContainer.getText()}`
       );
     }
   });
 
   it('Test 05 - should check if Available connections count is equal to actual connections count.', async () => {
     const thirdElementIndex = 2;
-    const thirdElement = page
-      .getElementFromGridContainer()
-      .get(thirdElementIndex);
-    await browserWaitHelper.waitForElementToBeClickable(
-      thirdElement,
-      'Third element from grid is not clickable'
-    );
+    const thirdElement = page.getElementFromGridContainer().get(thirdElementIndex);
+    await browserWaitHelper.waitForElementToBeClickable(thirdElement, 'Third element from grid is not clickable');
 
     await thirdElement.click();
-    await browser.driver.sleep(sleepTime);
+    await browser.sleep(sleepTime);
 
     for (let i = 0; i < 15; i++) {
-      await browser
-        .actions()
-        .sendKeys(protractor.Key.PAGE_DOWN)
-        .perform();
+      await browser.actions().sendKeys(protractor.Key.PAGE_DOWN).perform();
     }
 
-    const availableSolutionsCount =
-      (await page.getElementFromGridContainer().count()) - 1;
+    const availableSolutionsCount = (await page.getElementFromGridContainer().count()) - 1;
     await browserWaitHelper.waitForTextToBePresentInElement(
       page.getAvailableConnectionsLabel(),
       `${availableConnections} (${availableSolutionsCount})`
@@ -156,15 +113,12 @@ describe('Quick connector App - advanced tests', async () => {
 
   it('Test 06 - should display image in detail area', async () => {
     const firstElementIndex = 0;
-    const firstElement = page
-      .getElementFromGridContainer()
-      .get(firstElementIndex);
-    await browserWaitHelper.waitForElementToBeClickable(
-      firstElement,
-      'First element from grid is not clickable'
-    );
+    const firstElement = page.getElementFromGridContainer().get(firstElementIndex);
+    await browserWaitHelper.waitForElementToBeClickable(firstElement, 'First element from grid is not clickable');
 
     await firstElement.click();
+    await browser.sleep(sleepTime);
+
     await browserWaitHelper.waitForElementToBePresent(
       page.getImageFromDetailArea(),
       'Image from detail area is not present'
@@ -173,13 +127,10 @@ describe('Quick connector App - advanced tests', async () => {
 
   afterEach(async () => {
     // Assert that there are no errors emitted from the browser
-    const logs = await browser
-      .manage()
-      .logs()
-      .get(logging.Type.BROWSER);
+    const logs = await browser.manage().logs().get(logging.Type.BROWSER);
     expect(logs).not.toContain(
       jasmine.objectContaining({
-        level: logging.Level.SEVERE
+        level: logging.Level.SEVERE,
       } as logging.Entry)
     );
   });

@@ -289,13 +289,20 @@
 >
 </mep-autocount-side-panel>
 
-<mep-autocount-toast-component
-  [isShown]="isAutoCountToasterShown"
-  (autoCountToastCancelled)="onAutoCountToastCancelled()"
-  [content]="autoCountToastContent"
-  [cancelButton] = "autoCountToastCancelButton"
->
-</mep-autocount-toast-component>
+<mep-snackbar *ngIf="snackbarService.autoCountDrawConfig"
+  (snackbarCancel)="onAutoCountSnackbarCancelled()"
+  [config]="snackbarService.autoCountDrawConfig"
+></mep-snackbar>
+
+<mep-snackbar *ngIf="snackbarService.autoCountDrawSecondaryConfig"
+  (snackbarCancel)="onAutoCountSnackbarCancelled()"
+  [config]="snackbarService.autoCountDrawSecondaryConfig"
+></mep-snackbar>
+
+<mep-snackbar *ngIf="snackbarService.autoCountReviewConfig"
+  (snackbarCancel)="onAutoCountSnackbarCancelled()"
+  [config]="snackbarService.autoCountReviewConfig"
+></mep-snackbar>
 
 <mep-multi-page-run-toast
   [isShown]="isMultiPageRunInProgress$ | async"
@@ -305,16 +312,15 @@
 >
 </mep-multi-page-run-toast>
 
-<mep-annotation-merge-toast-component
-  [isShown]="isMergeToastShown"
-  (mergeToastCancelled)="onMergeModeCancelled()"
->
-</mep-annotation-merge-toast-component>
+<mep-snackbar *ngIf="snackbarService.annotationMergeConfig"
+  (snackbarCancel)="onMergeModeCancelled()"
+  [config]="snackbarService.annotationMergeConfig"
+></mep-snackbar>
 
-<mep-annotation-split-toast
-  [isShown]="isSplitToastShown"
-  (splitToastCancelled)="onSplitModeCancelled()"
-></mep-annotation-split-toast>
+<mep-snackbar *ngIf="snackbarService.annotationSplitConfig"
+  (snackbarCancel)="onSplitModeCancelled()"
+  [config]="snackbarService.annotationSplitConfig"
+></mep-snackbar>
 
 <mep-quantity-popup
   [showQuantityPopup]="!isIsoQuantityHandled"
