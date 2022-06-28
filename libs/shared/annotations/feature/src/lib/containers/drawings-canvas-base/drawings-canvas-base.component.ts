@@ -607,7 +607,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.canvasManager.selectObjectsByGroupId(annotationGroup?.id, false);
       this.canvasManager.selectObjectsByTakeoffId(lineItemToHighlight.id, false);
     } else {
-      this.canvasManager.selectAllObjectsByGroupId(annotationGroup?.id, false, isCountItem);
+      this.canvasManager.selectObjectsByGroupId(annotationGroup?.id, false, isCountItem);
     }
   }
 
