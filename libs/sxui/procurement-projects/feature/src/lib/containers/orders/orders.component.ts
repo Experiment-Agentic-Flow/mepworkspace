@@ -93,6 +93,7 @@ export class OrdersComponent implements OnInit {
         htmlTemplateRef: this.orderSelectionComponent,
         id: 'order-selection',
         location: 'center',
+        hideItem$: this.ordersFacade.orderIds$.pipe(map((orderIds) => orderIds.length <= 1)),
       },
     ] as MEPToolbarItem[];
   }
