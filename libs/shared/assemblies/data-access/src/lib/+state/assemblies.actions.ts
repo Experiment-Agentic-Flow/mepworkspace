@@ -19,3 +19,9 @@ export const createFolderFailure = createAction('[Assemblies] Create Folder Fail
 export const createFolderStructure = createAction('[Assemblies] CreateFolderStructure');
 
 export const createFolderStructureSuccess = createAction('[Assemblies] CreateFolderStructureSuccess');
+
+export const deleteFolder = createAction('[Assemblies] Delete Folder', props<{ folderId: string }>());
+
+export const deleteFolderSuccess = createAction('[Assemblies] Delete Folder Success', props<{ folderId: string }>());
+
+export const deleteFolderFailure = createAction('[Assemblies] Delete Folder Failure', props<{ error: any }>());
