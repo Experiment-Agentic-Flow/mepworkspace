@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Validators } from '@angular/forms';
 import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
+import moment from 'moment';
 import { AlertMonitor } from '../../models/alert-monitor';
 import { AlertTrigger } from '../../models/alert-trigger';
 import { StateService } from '../../services/state.service';
@@ -110,6 +111,9 @@ describe('AlertSetupComponent', () => {
   it('should fill out the form on init', () => {
     component.alert.monitor = AlertMonitor.AdClick;
     component.alert.trigger = AlertTrigger.Weekly;
+    component.alert.dataStartDate = new Date(moment().format('YYYY-MM-DD')).toISOString();
+    component.alert.dataEndDate = new Date(moment().add(1, 'year').format('YYYY-MM-DD')).toISOString();
+    component.alert.notificationEndDate = new Date(moment().format('YYYY-MM-DD')).toISOString();
 
     component.ngOnInit();
 
