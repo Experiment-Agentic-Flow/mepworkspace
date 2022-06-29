@@ -1478,7 +1478,7 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('clearAnnoations', () => {
+  describe('clearAnnotations', () => {
     it('it should clear annotations for each canvas', () => {
       spyOn(canvasManager, 'resetZoom');
 
@@ -3658,6 +3658,27 @@ describe('CanvasManager', () => {
         type: 'notify',
         data: { filterTakeoffIds },
       });
+    });
+  });
+
+  describe('getBackgroundCanvasTopLeft()', () => {
+    it('should return (0, 0) left and top if background canvas has not background image', () => {
+      const leftTop = canvasManager.getBackgroundCanvasTopLeft();
+      expect(leftTop).toEqual({ left: 0, top: 0 });
+    });
+
+    it('should return calculated left and top of background image', () => {
+      const fabricImage: fabric.Image = {
+        left: 10,
+        top: 5,
+        height: 50,
+        width: 30,
+      } as fabric.Image;
+
+      ActiveCanvas.backgroundCanvas.backgroundImage = fabricImage;
+
+      const leftTop = canvasManager.getBackgroundCanvasTopLeft();
+      expect(leftTop).toEqual({ left: 5, top: 20 });
     });
   });
 

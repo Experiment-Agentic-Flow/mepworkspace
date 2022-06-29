@@ -1,4 +1,4 @@
-<div [mepSpinner]="isSpinnerActive" mepSpinnerSize="medium" id="folder-tree-container">
+<div [mepSpinner]="isSpinnerVisible" mepSpinnerSize="medium" mepSpinnerPosition="centre" id="folder-tree-container">
   <mep-toolbar id="assembliesFoldersActionToolBar" [toolbarItems]="toolbarItems" [toolbarHeight]="50"></mep-toolbar>
   <div class="separator"></div>
   <div id="createFolderControl">
@@ -6,7 +6,7 @@
       (closeManageFolderPopUp)="onClosePopup()"
       (folderAdded)="onFolderAdded($event)"
       [isPopUpVisible]="isCreateFolderPopUpVisible"
-      [parentFolder]="selectedFolderData"
+      [parentFolder]="selectedFolder | async"
     >
     </mep-manage-folder>
   </div>
@@ -20,6 +20,7 @@
     (onSelectionChanged)="onSelectionChanged($event)"
     (onRowCollapsed)="onRowCollapsed($event)"
     (onRowExpanding)="onRowExpanding($event)"
+    (onCellPrepared)="onCellsPrepared()"
   >
     <dxo-selection mode="single"></dxo-selection>
     <dxi-column dataField="id" [visible]="false"></dxi-column>

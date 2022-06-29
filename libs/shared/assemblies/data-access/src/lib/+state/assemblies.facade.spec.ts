@@ -92,4 +92,14 @@ describe('AssembliesFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.unloadFolders({ parentFolderId: '123456' }));
   });
 
+  it('deleteFolder should dispatch deleteFolder action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(AssembliesFacade);
+    const expectedfolderId = '123456';
+
+    subject.deleteFolder(expectedfolderId);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteFolder({ folderId: '123456' }));
+  });
 })
