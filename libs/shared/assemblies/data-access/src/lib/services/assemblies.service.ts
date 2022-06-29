@@ -321,6 +321,10 @@ export class AssembliesService {
     return this.httpClient.delete<any>(`${this.assembliesConfig.assetURI}/file/files/delete?fileId=${fileId}`);
   }
 
+  deleteAssembliesFolder(folderId: string) {
+    return this.httpClient.delete<any>(`${this.assembliesConfig.assetURI}/folder/folders/delete?folderId=${folderId}`);
+  }
+
   addNewFolder(folderName: string, parentFolderId: string) {
     return this.httpClient.post<AssemblyFolderResponse>(`${this.assembliesConfig.assetURI}/folder/folders/create`, { folderName: folderName, parentFolderId: parentFolderId }).pipe(
       map((item) => {

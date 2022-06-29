@@ -8,11 +8,12 @@
   <div class="modus-panel panel-lg shadow-1">
     <div class="panel-body">
       <div class="scroll-container p-2" *ngIf="hasItems">
-        <ul class="list-group">
+        <ul class="list-group" [ngClass]="{'no-selected' : !selectedItem}">
           <li
             class="list-group-item"
             *ngFor="let item of items | async | sortAlerts: items"
             (click)="openNotification(item)"
+            [ngClass]="{'selected' : item === selectedItem}"
           >
           <em class="modus-icon material-icons">notifications</em>
           <div class="body-text-wrapper">
@@ -26,10 +27,10 @@
       </div>
     </div>
   </div>
-  <div role="content-container">
+  <div role="content-container" id="content-container" [class.invisible]="!showSelectedItem">
     <div class="modus-content p-4" *ngIf="!isCreating && !selectedItem">
       <h1>Alerts Setup</h1>
-      <p>Create and manage alerts to recieve an email notification for alerts-related activity.</p>
+      <p>Create and manage alerts to receive an email notification for alerts-related activity.</p>
       <hr>
     </div>
     <app-alerts-report [alert]="selectedItem" *ngIf="!isCreating && selectedItem"

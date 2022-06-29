@@ -3,7 +3,7 @@
  */
 
 import { AppPage } from '../support/app.po';
-import { browser, element, logging, protractor } from 'protractor';
+import { browser, logging } from 'protractor';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.utils';
 
 describe('Quick connector App - basic tests', async () => {
@@ -19,25 +19,26 @@ describe('Quick connector App - basic tests', async () => {
   const selectConnectionToPreview = 'Select a connection to preview';
   const cancelButtonText = 'Cancel';
   const connectButtonText = 'Connect';
-  const EC = protractor.ExpectedConditions;
 
   beforeAll(async () => {
+    await browser.restart();
     page = new AppPage();
     const requestResponse = await page.getAccessToken();
     accessToken = requestResponse.accessToken;
   });
 
   beforeEach(async () => {
+    await browser.restart();
     await page.navigateTo(accessToken, 'e2e-testing');
     await browser.waitForAngular();
-    await browser.driver.sleep(sleepTime);
+    await browser.sleep(sleepTime);
   });
 
   it('Test 01 - should display Quick connector title', async () => {
     await browser.wait(
-      EC.titleIs(quickConnectorTitle),
+      browser.ExpectedConditions.titleIs(quickConnectorTitle),
       sleepTime,
-      `${quickConnectorTitle} is not equal with ${await browser.driver.getTitle()}`
+      `${quickConnectorTitle} is not equal with ${await browser.getTitle()}`
     );
   });
 

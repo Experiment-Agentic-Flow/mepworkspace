@@ -1,9 +1,5 @@
 @import 'trimbleThemes/hcui/core/colors.scss';
 
-.details-container {
-  margin-left: 16px;
-}
-
 .orders-navigation-breadcrumbs {
   padding: 16px 16px 0 16px;
   background-color: $col_white;
@@ -15,16 +11,20 @@
   background-color: $col_white;
 }
 
+.main-body {
+  display: flex;
+
+  .details-container {
+    margin-left: 16px;
+  }
+
+  .order-items-container {
+    flex-grow: 1;
+    margin: 0 16px;
+    min-width: 0;
+  }
+}
+
 :host ::ng-deep .breadcrumb-inactive {
   color: $col_blue;
-}
-
-.flex-container {
-  display: flex;
-}
-
-.order-items-container {
-  margin: 0 16px;
-  flex: 1;
-  min-width: 0;
 }

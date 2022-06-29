@@ -106,6 +106,9 @@
           "enabled": "Remove item from order",
           "disabled": "Select an item to remove it from the order"
         }
+      },
+      "orderSelection": {
+        "orderNavigationLabel": "{{selectedOrderIndex}} of {{ordersCount}} orders"
       }
     }
   },
