@@ -1311,10 +1311,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     const countedCount = groupCount.countedCount;
     const countedLength = groupCount.countedLength;
     if (this.isFeatureQuantityColumn && this.isLengthCountAssemblies) {
-      const idsToDelete = takeoffIdsToDelete.filter(takeoffId =>
-        takeoffId !== annotationGroup.estimateLineItemId
-      );
-      this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength, idsToDelete });
+      if (takeoffIdsToDelete && takeoffIdsToDelete.length > 0) {
+        const idsToDelete = takeoffIdsToDelete?.filter(takeoffId =>
+          takeoffId !== annotationGroup.estimateLineItemId
+        );
+        this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength, idsToDelete });
+      }
+      else {
+        this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength });
+      }
+
     } else {
       const quantity = countedLength === 0 ? countedCount : countedLength;
 
