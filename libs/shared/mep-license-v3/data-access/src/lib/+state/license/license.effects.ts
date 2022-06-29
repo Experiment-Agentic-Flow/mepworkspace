@@ -19,21 +19,17 @@ export class LicenseEffects {
     this.actions$.pipe(
       ofType(LicenseActions.loadLicense),
       concatMap((action) => {
-        const licenseType = LicenseType[action.licenseType as unknown as keyof LicenseType]
-        const featureData = this.config.features.find(x => x.licenseType == licenseType);
+        const type = LicenseType[action.licenseType as unknown as keyof LicenseType]
+        const featureData = this.config.features.find(x => x.licenseType === type);
         const license: License = {
-          licenseType: licenseType,
+          licenseType: type,
           deviceId: '0',
           accountId: action.customerId,
           coreFeature: featureData.coreFeature
         };
         return this.licenseService.checkoutLicense(license).pipe(
-          map((license) => {
-            return LicenseActions.loadLicenseSuccess({ license });
-          }),
-          catchError((error) => {
-            return of(LicenseActions.loadLicenseFailure(error));
-          })
+          map((license) => LicenseActions.loadLicenseSuccess({ license })),
+          catchError((error) => of(LicenseActions.loadLicenseFailure(error)))
         );
       })
     )
@@ -46,14 +42,12 @@ export class LicenseEffects {
         this.featureFlagsService.requestFeatureFlags().pipe(
           map((data) => {
             const featureFlagsData: FeatureFlagsData.FeatureToggleData = FeatureFlagsData.initialFeatureData;
-            data.forEach(function (item) {
+            data.forEach((item) => {
               featureFlagsData[item] = true;
             });
             return LicenseActions.loadInitialFeatureFlagsSuccess({ flags: featureFlagsData });
           }),
-          catchError((error) => {
-            return of(LicenseActions.loadFeatureFlagsFailure(error));
-          })
+          catchError((error) => of(LicenseActions.loadFeatureFlagsFailure(error)))
         )
       )
     )
@@ -66,14 +60,12 @@ export class LicenseEffects {
         this.featureFlagsService.getFeatureFlagsByGroup(action.region).pipe(
           map((data) => {
             const featureFlagsData: FeatureFlagsData.FeatureToggleData = FeatureFlagsData.initialFeatureData;
-            data.forEach(function (item) {
+            data.forEach((item) => {
               featureFlagsData[item] = true;
             });
             return LicenseActions.loadFeatureFlagsByGroupSuccess({ flags: featureFlagsData });
           }),
-          catchError((error) => {
-            return of(LicenseActions.loadFeatureFlagsFailure(error));
-          })
+          catchError((error) => of(LicenseActions.loadFeatureFlagsFailure(error)))
         )
       )
     )
@@ -108,16 +100,14 @@ export class LicenseEffects {
           this.maxPooledLicenseRenewalLimit++;
           return LicenseActions.renewLicenseSuccess({ license });
         }),
-        retryWhen((errors) => {
+        retryWhen((errors) =>
           // Retry for a maximum of 5 times with a minute delay between each attempt.
-          return errors.pipe(
+          errors.pipe(
             mergeMap((error, index) => (index < 4 ? of(error) : throwError(error))),
             delay(60 * 1000)
-          );
-        }),
-        catchError((error) => {
-          return of(LicenseActions.renewLicenseFailure(error));
-        })
+          )
+        ),
+        catchError((error) => of(LicenseActions.renewLicenseFailure(error)))
       );
     })
   ));
@@ -125,16 +115,12 @@ export class LicenseEffects {
   deleteLicense$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LicenseActions.deleteLicense),
-      concatMap((action) => {
-        return this.licenseService.deleteLicense(action.licenseId).pipe(
-          map(() => {
-            return LicenseActions.deleteLicenseSuccess();
-          }),
-          catchError((error) => {
-            return of(LicenseActions.deleteLicenseFailure(error));
-          })
-        );
-      })
+      concatMap((action) =>
+        this.licenseService.deleteLicense(action.licenseId).pipe(
+          map(() => LicenseActions.deleteLicenseSuccess()),
+          catchError((error) => of(LicenseActions.deleteLicenseFailure(error)))
+        )
+      )
     )
   );
 

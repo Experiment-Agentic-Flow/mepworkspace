@@ -12,6 +12,11 @@ export class DrawingCanvasSnackbarService {
   linkedViewNextConfig: SnackbarConfig = null;
   annotationMergeConfig: SnackbarConfig = null;
   annotationSplitConfig: SnackbarConfig = null;
+  autoCountDrawConfig: SnackbarConfig = null;
+  autoCountDrawSecondaryConfig: SnackbarConfig = null;
+  autoCountReviewConfig: SnackbarConfig = null;
+  linkExistingTakeoffConfig: SnackbarConfig = null;
+  linkToEstimatingConfig: SnackbarConfig = null;
 
   toggleLinkedViewNext(isShown) {
     if (isShown) {
@@ -56,9 +61,82 @@ export class DrawingCanvasSnackbarService {
     }
   };
 
+  toggleAutoCountDraw(isShown) {
+    if (isShown) {
+      this.autoCountDrawConfig = {
+        id: SnackbarNames.AutoCountDraw,
+        content: this.translocoService.translate('autoCount.toast.toastContent'),
+        type: 'snack-info',
+        cancelBtnText: this.translocoService.translate('autoCount.toast.cancelButton')
+      };
+    }
+    else {
+      this.autoCountDrawConfig = null;
+    }
+  }
+
+  toggleAutoCountDrawSecondary(isShown) {
+    if (isShown) {
+      this.autoCountDrawSecondaryConfig = {
+        id: SnackbarNames.AutoCountDrawSecondary,
+        content: this.translocoService.translate('autoCount.toast.toastContentDefineSecondarySearchArea'),
+        type: 'snack-info',
+        cancelBtnText: this.translocoService.translate('autoCount.toast.cancelButton')
+      };
+    }
+    else {
+      this.autoCountDrawSecondaryConfig = null;
+    }
+  }
+
+  toggleAutoCountReview(isShown) {
+    if (isShown) {
+      this.autoCountReviewConfig = {
+        id: SnackbarNames.AutoCountReview,
+        content: this.translocoService.translate('autoCount.toast.contentReviewOnDrawing'),
+        type: 'snack-info',
+        cancelBtnText: this.translocoService.translate('autoCount.toast.cancelButtonReviewOnDrawing')
+      };
+    }
+    else {
+      this.autoCountReviewConfig = null;
+    }
+  }
+
+  toggleLinkExistingTakeoff(isShown) {
+    if (isShown) {
+      this.linkExistingTakeoffConfig = {
+        id: SnackbarNames.LinkExistingTakeoff,
+        content: this.translocoService.translate('sharedAnnotations.linkTakeoff.linkExistingTakeoffAnnotationToast'),
+        type: 'snack-info',
+      };
+    }
+    else {
+      this.linkExistingTakeoffConfig = null;
+    }
+  };
+
+  toggleLinkToEstimating(isShown) {
+    if (isShown) {
+      this.linkToEstimatingConfig = {
+        id: SnackbarNames.LinkToEstimating,
+        content: this.translocoService.translate('sharedAnnotations.linkTakeoff.linkToEstimatingToast'),
+        type: 'snack-info',
+      };
+    }
+    else {
+      this.linkToEstimatingConfig = null;
+    }
+  };
+
   hideAllSnackbars() {
     this.toggleLinkedViewNext(false);
     this.toggleAnnotationMerge(false);
     this.toggleAnnotationSplit(false);
+    this.toggleAutoCountDraw(false);
+    this.toggleAutoCountDrawSecondary(false);
+    this.toggleAutoCountReview(false);
+    this.toggleLinkExistingTakeoff(false);
+    this.toggleLinkToEstimating(false);
   }
 }

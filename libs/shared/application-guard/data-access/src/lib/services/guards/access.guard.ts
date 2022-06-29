@@ -3,7 +3,7 @@ import { CanActivate, Router, UrlTree } from '@angular/router';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { TermsOfServiceFacade } from '@hcworkspace/shared/terms-of-service/data-access';
+import { TermsOfServiceFacade } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { combineLatest, Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 

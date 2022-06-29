@@ -89,6 +89,9 @@ describe('FavoriteItemsComponent', () => {
       get favoriteItemsContentProviders$() {
         return of();
       },
+      get improveFavoritesFeatureEnabled$() {
+        return of();
+      },
     };
 
     const favoriteItemsGridConfigMock = {
@@ -574,5 +577,19 @@ describe('FavoriteItemsComponent', () => {
       fixture.detectChanges();
       expect(component.importFiles).toThrowError("Method not implemented.")
     });
+  });
+
+  it('should setimproveFavoritesFeatureEnabled$ with improveFavoritesFeatureEnabled$ from the State service', () => {
+    const stateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'improveFavoritesFeatureEnabled$').and.returnValue(of(true));
+
+    const fixture = TestBed.createComponent(FavoriteItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const emits = [];
+    component.improveFavoritesFeatureEnabled$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(true);
   });
 });

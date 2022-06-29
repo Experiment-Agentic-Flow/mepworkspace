@@ -10,7 +10,7 @@ import {
   DxoPagerTestDoubleComponent,
   DxoSortingTestDoubleComponent,
   DxoHeaderFilterTestDoubleComponent,
-} from '@hcworkspace/devextreme-test-doubles';
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { ResultsGridComponent } from './results-grid.component';
 import { BeginYourSearchComponent } from '../begin-your-search/begin-your-search.component';
 
