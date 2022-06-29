@@ -1566,7 +1566,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         dataField: 'count',
         name: 'count',
       },
-      data: { assemblyType: AssemblyType.Count, assemblyLength: 3, assemblyCount: 2, annotationGroupId: 2 },
+      data: { assemblyType: AssemblyType.Count, assemblyCount: 2, annotationGroupId: 2 },
     };
 
     const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
@@ -1588,7 +1588,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         dataField: 'length',
         name: 'length',
       },
-      data: { assemblyType: AssemblyType.Count, assemblyLength: 3, assemblyCount: 2, annotationGroupId: 2 },
+      data: { assemblyType: AssemblyType.Length, assemblyLength: 3, annotationGroupId: 2 },
     };
 
     const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);

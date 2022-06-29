@@ -1,0 +1,43 @@
+[
+  {
+    // Feature: Rectangle Annotation Create and Modify - Imperial
+    "adders": "",
+    "annotationType": "Rectangle",
+    "area": "91.84 ft",
+    "elevation": "",
+    "layer": "Default",
+    "linkedState": "",
+    "noteText": "",
+    "perimeter": "38.33 ft",
+    "pointText": "",
+    "style": "Default",
+    "totalCount": "",
+    "totalLength": "",
+    "totalSegments": "",
+    "userName": "lcselenium@trimbleautomation.com trimbleautomation.com",
+    "workspaceName": "",
+    "workspaceScale": ""
+  },
+  {
+    // Rectangle Annotation Create and Modify feature - Metric
+    "adders": "",
+    "annotationType": "Rectangle",
+    "area": "231.45 m",
+    "elevation": "",
+    "layer": "Default",
+    "linkedState": "",
+    "noteText": "",
+    "perimeter": "60.85 m",
+    "pointText": "",
+    "style": "Default",
+    "totalCount": "",
+    "totalLength": "",
+    "totalSegments": "",
+    "userName": "lcselenium@trimbleautomation.com trimbleautomation.com",
+    "workspaceName": "",
+    "workspaceScale": ""
+  }
+]
+
+
+

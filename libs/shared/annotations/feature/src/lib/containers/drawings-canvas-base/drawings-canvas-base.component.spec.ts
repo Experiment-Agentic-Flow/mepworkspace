@@ -73,7 +73,6 @@ import { CompareDrawingsListComponent } from '../../components/compare-drawings-
 import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
-import { LinkTakeoffToastComponent } from '../../components/link-takeoff-toast/link-takeoff-toast.component';
 import { LinkTakeoffComponent } from '../../components/link-takeoff/link-takeoff.component';
 import { MultiPageRunToastComponent } from '../../components/multi-page-run-toast/multi-page-run-toast.component';
 import { ScaleChangeNotificationPopUpComponent } from '../../components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
@@ -355,7 +354,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(MultiPageRunToastComponent),
         MockComponent(CompareDrawingsToolbarComponent),
         MockComponent(HoverPanelComponent),
-        MockComponent(LinkTakeoffToastComponent),
         MockComponent(ScaleChangeNotificationPopUpComponent),
         MockComponent(MepInfographicComponent),
       ],
@@ -1151,6 +1149,18 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.processCommand).not.toHaveBeenCalled();
       });
 
+      it(`should call openStyleSelector when the command is openStyleSelector`, () => {
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.openStyleSelector
+        };
+        spyOn(component.canvasToolbar, 'openStyleSelector');
+
+        component.onToolSelected(dummyCanvasCommand);
+
+        expect(component.canvasToolbar.openStyleSelector).toHaveBeenCalledTimes(1);
+      });
+      
       it(`should call openLayerSelector when the command is openLayerSelector`, () => {
         const dummyCanvasCommand = <CanvasCommand>{
           id: 'command-id',
@@ -5290,9 +5300,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('next Takeoff', () => {
-    it('should display linkExistingTakeoff toaster', () => {
-      expect(component.isLinkTakeoffToastShown).toEqual(false);
-
+    it('should display linkExistingTakeoff snackbar', () => {
       activeCanvasService.nextTakeoff$ = of({
         takeoffId: 'takeoffId',
         isLinkToEstimatingStep: false,
@@ -5301,15 +5309,10 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       component.startSubscriptions();
 
-      expect(component.isLinkTakeoffToastShown).toBeTruthy();
-      expect(component.linkTakeoffToastContent).toEqual(
-        'en.sharedAnnotations.linkTakeoff.linkExistingTakeoffAnnotationToast'
-      );
+      expect(drawingCanvasSnackbarService.toggleLinkExistingTakeoff).toHaveBeenCalledWith(true);
     });
 
-    it('should display linkToEstimating toaster', () => {
-      expect(component.isLinkTakeoffToastShown).toEqual(false);
-
+    it('should display linkToEstimating snackbar', () => {
       activeCanvasService.nextTakeoff$ = of({
         takeoffId: 'takeoffId',
         isLinkToEstimatingStep: true,
@@ -5318,19 +5321,16 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       component.startSubscriptions();
 
-      expect(component.isLinkTakeoffToastShown).toBeTruthy();
-      expect(component.linkTakeoffToastContent).toEqual('en.sharedAnnotations.linkTakeoff.linkToEstimatingToast');
+      expect(drawingCanvasSnackbarService.toggleLinkToEstimating).toHaveBeenCalledWith(true);
     });
 
-    it('should hide linkTakeoff toaster when next takeoff model is undefined', () => {
-      component.isLinkTakeoffToastShown = true;
-
+    it('should hide linkTakeoff snackbars when next takeoff model is undefined', () => {
       activeCanvasService.nextTakeoff$ = of(null);
 
       component.startSubscriptions();
 
-      expect(component.isLinkTakeoffToastShown).toBeFalsy();
-      expect(component.linkTakeoffToastContent).toEqual(undefined);
+      expect(drawingCanvasSnackbarService.toggleLinkExistingTakeoff).toHaveBeenCalledWith(false);
+      expect(drawingCanvasSnackbarService.toggleLinkToEstimating).toHaveBeenCalledWith(false);
     });
   });
 

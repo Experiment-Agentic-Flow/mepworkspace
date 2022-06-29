@@ -6,7 +6,7 @@ import { EstimateItemService } from './estimate-items.service';
 import { MEPAuditViewEstimateItemDto } from '../models/dto/estimate-item';
 import { EstimateItemDeleteRequest, EstimateItemBatchDeleteRequest } from '../+state/estimate-items/estimate-items.actions';
 import { EstimatesConfig } from '../config/estimate.config';
-import { JsonPatch } from "libs/ecui/twine-persist/src/lib/CrudService"
+import { JsonPatch } from "@hcworkspace/ecui/twine-persist"
 import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
 
 const config: EstimatesConfig = <any>{ 

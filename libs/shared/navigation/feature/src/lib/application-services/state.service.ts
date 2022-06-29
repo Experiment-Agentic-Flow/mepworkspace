@@ -10,6 +10,7 @@ export interface StateService {
   showMyTrimbleAccountMenuLink$: Observable<boolean>;
   myTrimbleAccountURI$?: Observable<string>;
   menuOptions$: Observable<MenuOptions>;
+  headerText$: Observable<string>;
 
   logout(): void;
   getHeaderIcon(): string;
