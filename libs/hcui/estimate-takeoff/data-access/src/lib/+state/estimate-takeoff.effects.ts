@@ -171,45 +171,7 @@ export class EstimateTakeoffEffects {
       )
     )
   );
-
-  calculateAssemblyPriceLabour$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(
-        EstimateTakeoffActions.updateSelectedLineItemQuantity,
-        EstimateTakeoffActions.updateAssemblyItem,
-        EstimateTakeoffActions.deleteAssemblyItem,
-        EstimateTakeoffActions.addAssemblyItem
-      ),
-      withLatestFrom(
-        this.estimateTakeoffFacade.selectedLineItem$,
-        this.stateService.isPriceLaborSplitEnabled$
-      ),
-      filter(
-        ([_, selectedEstimateLineItem]) =>
-          selectedEstimateLineItem.isAssembly
-      ),
-      switchMap(([_, selectedEstimateLineItem, isPriceLaborSplitEnabled]) => {
-        return this.estimateItemService
-          .calculateAssemblyPriceLabor(
-            selectedEstimateLineItem.quantity,
-            selectedEstimateLineItem,
-            isPriceLaborSplitEnabled
-          )
-          .pipe(
-            map((response) => {
-              return EstimateTakeoffActions.calculateAssemblyPriceLaborSuccess({ calculated: response });
-            }),
-            catchError(() => {
-              this.toastService.error(
-                this.translocoService.translate('estimateTakeoff.addItem.assemblyPriceLaborCalculationError')
-              );
-              return of(EstimateTakeoffActions.calculateAssemblyPriceLaborFailed());
-            })
-          );
-      })
-    )
-  );
-
+  
   calculateLengthCountAssemblyPriceLabor$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
