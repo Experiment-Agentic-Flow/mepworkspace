@@ -5403,10 +5403,10 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.isLengthCountAssemblies).toEqual(true);
     });
 
-    it('should call selectObjectsByTakeoffId from canvas manager on init when itemIdToHighlight has value', () => {
+    it('should call selectObjectsByTakeoffId from canvas manager on init when takeoffIdToSelect has value', () => {
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
-      component.itemIdToHighlight = new BehaviorSubject('3');
+      component.takeoffIdToSelect = new BehaviorSubject('3');
       fixture.detectChanges();
 
       expect(canvasManager.selectObjectsByTakeoffId).toHaveBeenCalledWith('3', false);
@@ -5415,11 +5415,11 @@ describe('DrawingsCanvasBaseComponent', () => {
     [
       undefined,
       null,
-    ].forEach((id) => {
-      it('should not call selectObjectsByTakeoffId from canvas manager on init when itemIdToHighlight has no value', () => {
+    ].forEach((takeoffId) => {
+      it('should not call selectObjectsByTakeoffId from canvas manager on init when takeoffIdToSelect has no value', () => {
         fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
         component = fixture.componentInstance;
-        component.itemIdToHighlight = new BehaviorSubject(id);
+        component.takeoffIdToSelect = new BehaviorSubject(takeoffId);
         fixture.detectChanges();
   
         expect(canvasManager.selectObjectsByTakeoffId).not.toHaveBeenCalled();
