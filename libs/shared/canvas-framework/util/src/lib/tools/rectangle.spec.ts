@@ -25,10 +25,14 @@ describe('RectangleTool', () => {
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
+    spyOn(Utilities, 'displayAreaAndPerimeter');
+    spyOn(Utilities, 'resetActiveTool');
 
     workspaceUtil = MockService(WorkspaceUtil);
+    spyOn(workspaceUtil, 'getDetailScale').and.returnValue({} as any);
 
     spyOn(Calculate, 'setRectangleDimensions');
+
     spyOn(ObjectUtils, 'generateGuid');
 
     spyOn(ObjectFactory, 'buildRectangle').and.callFake(
@@ -41,10 +45,6 @@ describe('RectangleTool', () => {
         return spyResult.ObjectFactory.buildRectangle;
       }
     );
-
-    spyOn(workspaceUtil, 'getDetailScale').and.returnValue({} as any);
-
-    spyOn(Utilities, 'resetActiveTool');
 
     spyResult = {
       ObjectFactory: {

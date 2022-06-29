@@ -181,4 +181,26 @@ describe('AssembliesService', () => {
       expect(result[0].path).toEqual(resultFolder.path);
     });
   });
+
+  describe('deleteAssembliesFolder', () => {
+    it('should call delete', () => {
+      const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
+      config.assetURI = 'http://customassemblies.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
+
+      const result = [];
+      assembliesService.deleteAssembliesFolder('123-tt894-sjjf-3756').subscribe((res) => result.push(res));
+
+      const request = httpTestingController.expectOne(
+        'http://customassemblies.service/folder/folders/delete?folderId=123-tt894-sjjf-3756'
+      );
+      request.flush('');
+
+      expect(request.request.method).toEqual('DELETE');
+      expect(result.length).toEqual(1);
+      expect(result[0]).toEqual('');
+    });
+  });
 });

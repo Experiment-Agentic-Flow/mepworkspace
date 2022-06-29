@@ -3,7 +3,6 @@
  */
 
 import { AppPage } from '../support/app.po';
-import { browser, logging, protractor } from 'protractor';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.utils';
 
 describe('Quick connector App - errors tests', async () => {

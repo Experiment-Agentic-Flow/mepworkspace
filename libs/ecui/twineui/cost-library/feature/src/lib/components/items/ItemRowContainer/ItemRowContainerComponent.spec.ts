@@ -50,7 +50,7 @@ import { WbsRowComponent } from 'libs/ecui/ui-common/src/lib/components/wbs-row/
 import { MockComponent } from 'ng-mocks';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService, TRANSLOCO_TRANSPILER } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TypeId } from 'libs/ecui/twineui/estimates/feature/src/lib/data/TypeId';
+import { TypeId } from '@hcworkspace/ecui/estimates/feature';
 
 describe(ItemRowContainerComponent.name, () => {
   let comp: ItemRowContainerComponent;
