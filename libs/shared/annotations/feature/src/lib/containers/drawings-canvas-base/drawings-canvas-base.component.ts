@@ -385,10 +385,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         if (this.drawingChanged || scaleChanged) {
           if (!this.activeCanvasService.isMultiPageRunInprogress) {
             this.cancelRun();
-            console.log('cancels all toasts');
-            this.snackbarService.toggleMultiPageRunSelect(false);
-            this.snackbarService.toggleMultiPageRunInProgress(false);
-            this.snackbarService.toggleMultiPageRunNoScale(false);
           }
           this.resetAnnotations(drawing.id, this.drawingChanged);
         }
@@ -561,11 +557,51 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         }
       });
 
-    combineLatest([this.stateService.selectedDrawing$, this.activeCanvasService.currentMultiPageRunInfo$])
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([selectedDrawing, previousRunInfo]) => {
-        this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId;
-      });
+    // combineLatest([this.stateService.selectedDrawing$, this.activeCanvasService.currentMultiPageRunInfo$])
+    //   .pipe(takeUntil(this.unsubscribe))
+    //   .subscribe(([selectedDrawing, previousRunInfo]) => {
+    //     this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId;
+    //   });
+
+    combineLatest([
+      this.stateService.selectedDrawing$, 
+      this.activeCanvasService.currentMultiPageRunInfo$, 
+      this.activeCanvasService.multiPageRunInprogress$])
+    .pipe(takeUntil(this.unsubscribe))
+    .subscribe(([selectedDrawing, previousRunInfo, multiPageRunProgress]) => {
+      this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId;
+      if (
+        multiPageRunProgress &&
+        selectedDrawing?.id == this.activeCanvasService.currentMultiPageRunInfo?.revisionId &&
+        !!selectedDrawing.scale
+        )
+          {
+            this.snackbarService.toggleMultiPageRunInProgress(false);
+            this.snackbarService.toggleMultiPageRunNoScale(false);
+            this.snackbarService.toggleMultiPageRunSelect(true);
+        } else if (
+          multiPageRunProgress &&
+          selectedDrawing?.id !== this.activeCanvasService.currentMultiPageRunInfo?.revisionId &&
+          !!selectedDrawing.scale
+        ) {
+          this.snackbarService.toggleMultiPageRunSelect(false);
+          this.snackbarService.toggleMultiPageRunNoScale(false);
+          this.snackbarService.toggleMultiPageRunInProgress(true);
+        } else if (
+          multiPageRunProgress && 
+          // this.isMultiPageRunDrawingChanged && 
+          selectedDrawing?.id !== this.activeCanvasService.currentMultiPageRunInfo?.revisionId && 
+          !!!selectedDrawing.scale) 
+          {
+            this.snackbarService.toggleMultiPageRunInProgress(false);
+            this.snackbarService.toggleMultiPageRunSelect(false);
+            this.snackbarService.toggleMultiPageRunNoScale(true);
+        } else {
+          this.snackbarService.toggleMultiPageRunInProgress(false);
+          this.snackbarService.toggleMultiPageRunSelect(false);
+          this.snackbarService.toggleMultiPageRunNoScale(false);
+        }
+    });
 
     this.activeCanvasService.nextTakeoff$.pipe(takeUntil(this.unsubscribe)).subscribe((nextTakeoff) => {
       if (nextTakeoff) {
@@ -579,35 +615,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.snackbarService.toggleLinkToEstimating(false);
       }
     });
-
-    // this.activeCanvasService.multiPageRunInprogress$?.pipe(takeUntil(this.unsubscribe)).subscribe((showMuliPageRunSnackbar) => {
-    // // this.isMultiPageRunInProgress$.pipe(takeUntil(this.unsubscribe)).subscribe(showMuliPageRunSnackbar => {
-    //   console.log('show multipage snackbar status');
-    //   console.log(showMuliPageRunSnackbar);
-    //   if (showMuliPageRunSnackbar) {
-    //   // if (this.isMultiPageRunInProgress$) {
-    //     console.log('isMultiPageRun is true');
-    //     if (!this.isMultiPageRunDrawingChanged && !!!this.selectedScale$) {
-    //       console.log('multi page run in progress');
-    //       console.log(this.isMultiPageRunDrawingChanged);
-    //       console.log(!!!this.selectedScale$);
-    //       this.snackbarService.toggleMultiPageRunInProgress(true);
-    //     } else {
-    //       if (!this.isMultiPageRunDrawingChanged && !!this.selectedScale$) {
-    //         console.log('no scale');
-    //         this.snackbarService.toggleMultiPageRunNoScale(true);
-    //       } else {
-    //         console.log('multi page select');
-    //         this.snackbarService.toggleMultiPageRunSelect(true);
-    //       }
-    //     }
-    //   } else {
-    //     console.log('all multi page run snackbars are false');
-    //     this.snackbarService.toggleMultiPageRunSelect(false);
-    //     this.snackbarService.toggleMultiPageRunInProgress(false);
-    //     this.snackbarService.toggleMultiPageRunNoScale(false);
-    //   }
-    // });
 
     this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe)).subscribe(showSnackbar => {
       this.snackbarService.toggleLinkedViewNext(showSnackbar);
@@ -1091,41 +1098,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   private continueMultiPageRun(selectedDrawing: Drawing) {
-    if (this.activeCanvasService.isMultiPageRunInprogress &&
-      selectedDrawing?.id == this.activeCanvasService.currentMultiPageRunInfo?.revisionId &&
-      !!selectedDrawing.scale) 
-      {
-        this.snackbarService.toggleMultiPageRunInProgress(false);
-        this.snackbarService.toggleMultiPageRunNoScale(false);
-        this.snackbarService.toggleMultiPageRunSelect(true);
-      }
-    else if (
+    if (
       this.activeCanvasService.isMultiPageRunInprogress &&
       selectedDrawing?.id !== this.activeCanvasService.currentMultiPageRunInfo?.revisionId &&
       !!selectedDrawing.scale
     ) {
       this.processCommand(this.toolsProvider.connectedLine);
-      console.log('multipage run');
-      // console.log(this.isMultiPageRunDrawingChanged);
-      // console.log(!!this.selectedScale$);
-      this.snackbarService.toggleMultiPageRunSelect(false);
-      this.snackbarService.toggleMultiPageRunNoScale(false);
-      this.snackbarService.toggleMultiPageRunInProgress(true);
-    } else if (
-      this.activeCanvasService.isMultiPageRunInprogress && 
-      this.isMultiPageRunDrawingChanged && 
-      selectedDrawing?.id !== this.activeCanvasService.currentMultiPageRunInfo?.revisionId && 
-      !!!selectedDrawing.scale) 
-      {
-        console.log('no scale');
-        this.snackbarService.toggleMultiPageRunInProgress(false);
-        this.snackbarService.toggleMultiPageRunSelect(false);
-        this.snackbarService.toggleMultiPageRunNoScale(true);
-    } else {
-      console.log('multi continue else condition');
-      this.snackbarService.toggleMultiPageRunInProgress(false);
-      this.snackbarService.toggleMultiPageRunSelect(false);
-      this.snackbarService.toggleMultiPageRunNoScale(false);
     }
   }
 
@@ -1468,17 +1446,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onMultiPageRunCancelled(): void {
     this.canvasManager.cancelRun(false);
-    console.log('cancels all with cancel button')
-    this.snackbarService.toggleMultiPageRunSelect(false);
-    this.snackbarService.toggleMultiPageRunInProgress(false);
-    this.snackbarService.toggleMultiPageRunNoScale(false);
   }
 
   private onMultiPageRunEnded(): void {
     this.activeCanvasService.clearMultiPageRunInfo();
-    this.snackbarService.toggleMultiPageRunSelect(false);
-    this.snackbarService.toggleMultiPageRunInProgress(false);
-    this.snackbarService.toggleMultiPageRunNoScale(false);
   }
 
   onAutoCountSnackbarCancelled(): void {
