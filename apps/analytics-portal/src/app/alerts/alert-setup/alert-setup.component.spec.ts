@@ -111,7 +111,6 @@ describe('AlertSetupComponent', () => {
   it('should fill out the form on init', () => {
     component.alert.monitor = AlertMonitor.AdClick;
     component.alert.trigger = AlertTrigger.Weekly;
-
     component.alert.dataStartDate = new Date(moment().format('YYYY-MM-DD')).toISOString();
     component.alert.dataEndDate = new Date(moment().add(1, 'year').format('YYYY-MM-DD')).toISOString();
     component.alert.notificationEndDate = new Date(moment().format('YYYY-MM-DD')).toISOString();
