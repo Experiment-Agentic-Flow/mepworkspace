@@ -6,7 +6,7 @@ import { ViewInfoLoader } from './view-info-loader';
 import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 import { ProjectViewService, ProjectViewDto } from "@hcworkspace/ecui/projects/data-access";
 import { ViewInfoKeys, ViewInfo, ViewInfoType } from '@hcworkspace/ecui/ui-common';
-import { DefaultTwineViews } from "libs/ecui/twineui/estimates/feature/src/lib/views/DefaultTwineViews";
+import { DefaultTwineViews } from "@hcworkspace/ecui/estimates/feature";
 import { UserAppDataViewModel } from '@hcworkspace/ecui/shared/components';
 
 describe('ViewInfoLoader', () => {

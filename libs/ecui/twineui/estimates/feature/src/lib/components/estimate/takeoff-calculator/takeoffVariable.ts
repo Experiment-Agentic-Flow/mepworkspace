@@ -1,4 +1,4 @@
-import { Variable } from 'libs/ecui/twine-persist/src/lib/costlibraries/models/dto/formula/variable';
+import { Variable } from '@hcworkspace/ecui/twine-persist';
 import { TextInputLogic, TextInputLogicMode } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
 import { EstimateValidator } from '../../create/create-estimate.component';
 
