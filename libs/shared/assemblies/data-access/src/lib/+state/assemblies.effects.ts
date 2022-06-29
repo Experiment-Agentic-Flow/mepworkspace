@@ -71,6 +71,22 @@ export class AssembliesEffects {
       )
   );
 
+
+  loadAssemblyItems$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.loadAssemblyItems),
+      switchMap((action) => this.assembliesService.getAssemblyItems().pipe(
+        map((assemblyItems) => {
+          return AssembliesActions.loadAssemblyItemsSuccess({ items: assemblyItems });
+        }),
+        catchError((error) => {
+          this.toastService.error(error.message);
+          return of(AssembliesActions.loadAssemblyItemsFailure({ error }));
+        })
+      ))
+    )
+  );
+
   constructor(
     private readonly actions$: Actions,
     private assetManagerService: AssetManagerService,

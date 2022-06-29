@@ -6,4 +6,5 @@ export interface AssemblyItem {
   price: number;
   labor: number;
   priceLaborUnit: number;
+  id?:string;
 }

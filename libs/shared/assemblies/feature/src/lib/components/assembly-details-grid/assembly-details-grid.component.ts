@@ -1,9 +1,12 @@
-import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
+import { takeUntil } from 'rxjs/operators';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { ActivatedRoute, ParamMap } from '@angular/router';
-import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
+import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import * as $ from 'jquery';
+import { Subject } from 'rxjs';
+import { filter } from 'rxjs/operators';
 
 import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
@@ -14,18 +17,22 @@ import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid
   styleUrls: ['./assembly-details-grid.component.scss'],
   providers: [AssemblyDetailsGridConfig, AssemblyDetailsGridColumnDefinition],
 })
-export class AssemblyDetailsGridComponent implements OnInit {
+export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   @Output() validateAssembly = new EventEmitter<boolean>();
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
+  unsubscribe$ = new Subject();
 
   constructor(
     private gridConfig: AssemblyDetailsGridConfig,
     private service: AssembliesService,
     private route: ActivatedRoute,
-    private translocoService: TranslocoService
-  ) {}
+    private translocoService: TranslocoService,
+    private assembliesFacade :AssembliesFacade
+  ) {
+    this.assembliesFacade.loadAssemblyItems();
+  }
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params: ParamMap) => {
@@ -59,7 +66,14 @@ export class AssemblyDetailsGridComponent implements OnInit {
       this.addNoDataText(event);
     };
 
-    this.gridOptions.dataSource = this.selectedAssemblyId ? this.service.getAssemblyItems() : [];
+    this.assembliesFacade.assemblyItems$.pipe(
+      filter((assemblyItems) => assemblyItems.length !== 0),
+      takeUntil(this.unsubscribe$))
+      .subscribe((assemblyItems) => {
+        this.gridOptions.dataSource = assemblyItems;
+      })
+
+    //this.gridOptions.dataSource = this.selectedAssemblyId ? this.service.getAssemblyItems() : [];
   }
 
   private addNoDataText(event: any) {
@@ -79,4 +93,8 @@ export class AssemblyDetailsGridComponent implements OnInit {
   onRowValidating = (e) => {
     this.validateAssembly.emit(e.isValid);
   };
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
+  }
 }

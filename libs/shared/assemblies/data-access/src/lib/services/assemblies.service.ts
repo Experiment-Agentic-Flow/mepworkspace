@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { Assembly, AssemblyItem, AssemblyFolder, AssemblyFolderResponse } from '@hcworkspace/shared/assemblies/model';
+import { of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { AssembliesConfig } from '../config/assemblies.config';
 
@@ -314,7 +315,7 @@ export class AssembliesService {
         priceLaborUnit: 100,
       },
     ];
-    return resut;
+    return of(resut);
   }
 
   deleteAssembly(fileId: string) {
