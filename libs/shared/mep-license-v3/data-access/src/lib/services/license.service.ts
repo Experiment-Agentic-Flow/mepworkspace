@@ -43,10 +43,10 @@ export class LicenseService {
       this.env.licenseURI + `/account?feature=${feature.coreFeature}&licenseType=${feature.licenseType}`
       )
       .pipe(
-        map((features) => {
-          if (features) {
-            features[0].feature = feature.coreFeature;
-            return features;
+        map((customers) => {
+          if (customers) {
+            customers.map((customer) => (customer.feature = feature.coreFeature));
+            return customers;
           }
         })
       );
