@@ -116,6 +116,7 @@
       "priceQuantity": "Price Unit",
       "laborQuantity": "Labor Unit",
       "priceUpdateSuccessMessage": "Prices have been updated",
+      "priceUpdateFailedMessage": "Failed to apply pricing updates, please try again",
       "discountMultiplier": "Discount Multiplier",
       "netPrice": "Net Price",
       "totalPrice": "Total Price",
@@ -780,13 +781,14 @@
   },
   "source": {
     "ItemLibrary": "Item Library",
-    "Assemblies": "Assemblies",
+    "Assemblies": "Trimble Assemblies",
     "BuildingData": "Trade Service",
     "Custom": "Custom",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
     "TopazNaElectrical": "Trade Service",
-    "CustomAssembly": "Custom Assembly"
+    "CustomAssembly": "Custom Assembly",
+    "AssemblyLibrary": "Assembly Library"
   },
   "takeoff": {
     "countBased": "Count Based",
@@ -856,7 +858,9 @@
       "previousDrawing": "Previous Drawing",
       "nextDrawing": "Next Drawing",
       "previouslySelectedDrawing": "Previously Viewed Drawing",
-      "nextSelectedDrawing": "Subsequently Viewed Drawing"
+      "nextSelectedDrawing": "Subsequently Viewed Drawing",
+      "setActiveStyle": "Set Active Style",
+      "setActiveLayer": "Set Active Layer"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
@@ -998,6 +1002,7 @@
     "createFolder": "Create Folder",
     "createItemList": "Create Item List",
     "favorites": {
+      "library": "Library",
       "addItemsToList": "Add Items To List",
       "addItemsButton": "Add Items",
       "addToListButton": "Add To List",
@@ -1097,7 +1102,7 @@
     },
     "legend": {
       "show": "Activate Drawing Legend",
-      "hide": "Deactivate Drawing Legend",  
+      "hide": "Deactivate Drawing Legend",
       "header": {
         "style": "Style",
         "quantity":"Quantity",
@@ -1105,8 +1110,8 @@
         "type":"Type",
         "estimator":"Estimator"
       },
-      "itemCount" :"Count",  
-      "itemLength":"Length" 
+      "itemCount" :"Count",
+      "itemLength":"Length"
     }
   },
   "contacts": {

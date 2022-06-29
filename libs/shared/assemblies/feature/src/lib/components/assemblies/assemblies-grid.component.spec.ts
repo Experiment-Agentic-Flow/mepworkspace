@@ -4,8 +4,8 @@ import { Router } from '@angular/router';
 import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
 import { Assembly } from '@hcworkspace/shared/assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of, throwError } from 'rxjs';
@@ -270,12 +270,27 @@ describe('AssembliesGridComponent', () => {
     expect(component.selectedFolderValue).toEqual(item);
   });
 
-  it('should not set selectedFolderValue when selectedFolder is undefined ', () => {
+  it('should set selectedFolderValue to null when selectedFolder is undefined ', () => {
     const fixture = TestBed.createComponent(AssembliesGridComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
     component.selectedFolder = undefined;
-    expect(component.selectedFolderValue).toEqual(undefined);
+    expect(component.selectedFolderValue).toEqual(null);
+  });
+
+  it('should set hasAssemblies to false when selectedFolderValue is null', () => {
+    const fixture = TestBed.createComponent(AssembliesGridComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.selectedFolder = undefined;
+    expect(component.hasAssemblies).toBeFalsy();
+  });
+
+  it('should not set dataSource when gridOptions is not initialized', () => {
+    const fixture = TestBed.createComponent(AssembliesGridComponent);
+    const component = fixture.componentInstance;
+    component.selectedFolder = undefined;
+    expect(component.hasAssemblies).toBeFalsy();
   });
 
   describe('onRowDblClick', () => {

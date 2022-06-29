@@ -1,7 +1,15 @@
-import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
-import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
-import { DxTreeListComponent } from 'devextreme-angular';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { createToolbarItem, defaultAddToolbarItem, defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TranslocoService } from '@ngneat/transloco';
+import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
+import ArrayStore from 'devextreme/data/array_store';
+import DataSource from 'devextreme/data/data_source';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { filter, map, takeUntil } from 'rxjs/operators';
 
 export const ROOT_FOLDER = 'root';
 @Component({
@@ -9,29 +17,38 @@ export const ROOT_FOLDER = 'root';
   templateUrl: './folder-tree.component.html',
   styleUrls: ['./folder-tree.component.scss'],
 })
-export class FolderTreeComponent implements OnInit {
-  rootFolderPath = ROOT_FOLDER;
-  @Output() selectedFolder = new EventEmitter<AssemblyFolder>();
-  assembliesFoldersDataSource: any = {};
+export class FolderTreeComponent implements OnInit, OnDestroy {
+
   @ViewChild(DxTreeListComponent) treeList: DxTreeListComponent;
+  @ViewChild(DxPopupComponent, { static: true }) manageFolderPopUp: DxPopupComponent;
 
-  constructor(private service: AssembliesService) {
-    this.assembliesFoldersDataSource = {
-      key: 'id',
-      load(loadOptions) {
-        if (loadOptions?.parentIds) {
-          let parentKey = loadOptions.parentIds[loadOptions.parentIds.length - 1];
+  @Output() selectedFolderChanged = new EventEmitter<AssemblyFolder>();
 
-          if (parentKey == ROOT_FOLDER) {
-            return service.getAssembliesForFolderByParentPath().toPromise();
-          }
-          return service.getAssembliesForFolderByParentId(parentKey).toPromise();
-        }
-      },
-    };
+  unsubscribe$ = new Subject();
+  assembliesFoldersDataSource: DataSource;
+  toolbarItems = [];
+  isCreateFolderPopUpVisible: boolean;
+  selectedFolder = new BehaviorSubject<AssemblyFolder>(undefined);
+
+  isSpinnerVisible = false;
+
+  constructor(private translocoService: TranslocoService, private assembliesFacade: AssembliesFacade, private confirmationDialog: ConfirmationDialog) {
+    this.setToolbarItems();
   }
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.assembliesFacade.loadFolders('');
+    this.assembliesFacade.folders$.pipe(
+      takeUntil(this.unsubscribe$))
+      .subscribe((folders) => {
+        this.assembliesFoldersDataSource = new DataSource({
+          store: new ArrayStore({
+            key: 'id',
+            data: folders,
+          })
+        })
+      })
+  }
 
   isRowSelected(currentRowKey: string, tree: any) {
     return tree?.isRowSelected(currentRowKey);
@@ -39,10 +56,12 @@ export class FolderTreeComponent implements OnInit {
 
   onSelectionChanged(e) {
     const item = e.selectedRowsData || [];
-    this.selectedFolder.emit(item[0]);
+    this.selectedFolder.next(item[0]);
+    this.selectedFolderChanged.emit(this.selectedFolder.value);
   }
 
   onRowCollapsed(e) {
+    this.assembliesFacade.unloadFolders(e.key);
     const selectedRowData = this.treeList.instance.getSelectedRowsData();
     if (selectedRowData[0]) {
       if (selectedRowData[0].id === e.key) {
@@ -75,4 +94,74 @@ export class FolderTreeComponent implements OnInit {
     }
     return found;
   }
+
+  setToolbarItems() {
+    this.toolbarItems = [
+      createToolbarItem({
+        ...defaultDeleteToolbarItem,
+        disableItem$: this.selectedFolder.asObservable().pipe(
+          map((val) => !val)
+        ),
+        tooltipText$: this.selectedFolder
+          .asObservable()
+          .pipe(
+            map((folder) =>
+              folder
+                ? this.translocoService.translate('assemblies.assembliesFoldersTree.deleteButtonTooltip')
+                : this.translocoService.translate('assemblies.assembliesFoldersTree.deleteButtonDisabledTooltip')
+            )
+          ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.deleteSelectedFolder(this.selectedFolder.value);
+        },
+      }),
+      createToolbarItem({
+        ...defaultAddToolbarItem,
+        tooltipText: this.translocoService.translate('assemblies.assembliesFoldersTree.addAssembliesFolder'),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.isCreateFolderPopUpVisible = true;
+        },
+      }),
+    ] as MEPToolbarItem[];
+  }
+
+  onRowExpanding(treeFolder) {
+    this.assembliesFacade.loadFolders(treeFolder.key);
+  }
+
+  onFolderAdded(newFolderData) {
+    let addToState;
+    if (this.selectedFolder.value) {
+      addToState = this.treeList.instance.isRowExpanded(this.selectedFolder.value.id);
+    }
+    newFolderData.topLevelFolder ?
+      this.assembliesFacade.createFolder(newFolderData.folderName, '') :
+      this.assembliesFacade.createFolder(newFolderData.folderName, this.selectedFolder.value.id, addToState);
+  }
+
+  deleteSelectedFolder(assemblyFolderToDetele: AssemblyFolder) {
+    const deleteDialog = this.confirmationDialog.deleteConfirmation(this.translocoService.translate('assemblies.assembliesFoldersTree.permanentlyDeleteFolder'));
+
+    deleteDialog.afterClosed$.subscribe((dialogResult) => {
+      if (dialogResult) {
+        this.deleteSelectedFolderAction(assemblyFolderToDetele);
+      }
+    });
+  }
+
+  deleteSelectedFolderAction(assemblyFolderToDetele: AssemblyFolder) {
+    this.treeList.instance.deselectAll();
+    this.selectedFolder.next(null);
+    this.selectedFolderChanged.emit(null);
+    this.assembliesFacade.deleteFolder(assemblyFolderToDetele.id);
+  }
+
+  onClosePopup() {
+    this.isCreateFolderPopUpVisible = false;
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
+  }
+
 }

@@ -4,8 +4,8 @@ import { Actions, ofType } from '@ngrx/effects';
 import { switchMapTo, filter, switchMap, take } from 'rxjs/operators';
 import { throwError, merge } from 'rxjs';
 //TODO: Import should start with @twineworkspace/
-import { SystemwbsesFacade } from 'libs/ecui/twineui/cost-library/data-access/src/lib/+state/systemwbses/systemwbses.facade';
-import { SystemwbsesActionTypes } from 'libs/ecui/twineui/cost-library/data-access/src/lib/+state/systemwbses/systemwbses.actions';
+import { SystemwbsesFacade } from '@hcworkspace/ecui/cost-library/data-access';
+import { SystemwbsesActionTypes } from '@hcworkspace/ecui/cost-library/data-access';
 
 @Injectable({
   providedIn: 'root'

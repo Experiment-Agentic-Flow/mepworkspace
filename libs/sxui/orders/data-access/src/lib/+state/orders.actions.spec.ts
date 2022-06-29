@@ -12,4 +12,20 @@ describe('Orders Actions', () => {
   it('should return create orders failure action', () => {
     expect(OrdersActions.createOrdersFailure.type).toEqual('[Orders] Create Orders Failure');
   });
+
+  it('should return load order action', () => {
+    expect(OrdersActions.loadOrder.type).toEqual('[Orders] Load Order');
+  });
+
+  it('should return load order success action', () => {
+    expect(OrdersActions.loadOrderSuccess.type).toEqual('[Orders] Load Order Success');
+  });
+
+  it('should return load orders failure action', () => {
+    expect(OrdersActions.loadOrderFailure.type).toEqual('[Orders] Load Order Failure');
+  });
+
+  it('should return order selected action', () => {
+    expect(OrdersActions.orderSelected.type).toEqual('[Orders] Order Selected');
+  });
 });

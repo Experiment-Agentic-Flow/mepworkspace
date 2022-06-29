@@ -3,7 +3,7 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { PicklistComponent } from './picklist.component';
 import { Input, Component, Directive, HostListener } from '@angular/core';
 import { of, BehaviorSubject } from 'rxjs';
-import { DevextremeTestDoublesModule, DxButtonTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxButtonTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { By } from '@angular/platform-browser';
 import { ComponentFixture } from '@angular/core/testing';
 

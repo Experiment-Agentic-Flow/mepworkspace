@@ -198,6 +198,32 @@ describe('AnnotationsFacade', () => {
     });
   });
 
+  describe('splitSaveAnnotationGroups', () => {
+    it('should dispatch an action to save a split annotation group', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      const expected = <any>{ id: 'test' };
+
+      subject.splitSaveAnnotationGroups(expected);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.splitSaveAnnotationGroups(expected));
+    });
+  });
+
+  describe('mergeSaveAnnotationGroups', () => {
+    it('should dispatch an action to save a split annotation group', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      const expected = <any>{ id: 'test' };
+
+      subject.mergeSaveAnnotationGroups(expected);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.mergeSaveAnnotationGroups(expected));
+    });
+  });
+
   describe('toggleCanvasRefresh', () => {
     it('should dispatch an action to change the canvas refresh behavior', () => {
       const storeStub = TestBed.inject(Store);

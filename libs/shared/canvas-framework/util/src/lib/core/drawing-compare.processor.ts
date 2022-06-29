@@ -11,11 +11,28 @@ import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
 export class DrawingCompareProcessor {
   constructor() {}
 
-  configureImages(drawings: DrawingCompareConfig, transformMatrix: TransformMatrix): ImageConfig[] {
+  configureImages(
+    drawings: DrawingCompareConfig,
+    transformMatrix: TransformMatrix
+  ): [OriginalImageConfig, RevisedImageConfig] {
     const center = this.getCanvasCenter();
+
+    const { originalDrawing, revisedDrawing } = drawings;
+
     const originalImageConfig = new OriginalImageConfig(
-      center.top, center.left, drawings.originalDrawing.imagePath, drawings.originalDrawing.transformMatrix,drawings.originalDrawing.rotation || 0);
-    const revisedImageConfig = new RevisedImageConfig(center.top, center.left, drawings.revisedDrawing.imagePath, transformMatrix);
+      center.top,
+      center.left,
+      originalDrawing.imagePath || originalDrawing.pngPath,
+      originalDrawing.transformMatrix,
+      originalDrawing.rotation || 0
+    );
+    const revisedImageConfig = new RevisedImageConfig(
+      center.top,
+      center.left,
+      revisedDrawing.imagePath || revisedDrawing.pngPath,
+      transformMatrix
+    );
+
     return [originalImageConfig, revisedImageConfig];
   }
 
@@ -32,12 +49,16 @@ export class DrawingCompareProcessor {
     image.setOptions(imageConfig.options);
 
     const result = new Promise<fabric.Image>((resolve, reject) => {
-      image.setSrc(imageConfig.url, (callback, isError) => {
-        if(isError) {
-          reject(image);
-        }
-        resolve(image)
-      }, { crossOrigin: 'anonymous' });
+      image.setSrc(
+        imageConfig.url,
+        (callback, isError) => {
+          if (isError) {
+            reject(image);
+          }
+          resolve(image);
+        },
+        { crossOrigin: 'anonymous' }
+      );
     });
 
     // Lock image in place
@@ -63,7 +84,7 @@ export class DrawingCompareProcessor {
 
   hideImage(imageName: ImageName) {
     const objects = ActiveCanvas.backgroundCanvas.getObjects();
-    const imageObject = objects.find(obj => obj?.name === imageName);
+    const imageObject = objects.find((obj) => obj?.name === imageName);
     if (!imageObject) {
       return;
     }
@@ -72,7 +93,7 @@ export class DrawingCompareProcessor {
 
   hideAnnotations(step: ManualAlignStep) {
     const objects = ActiveCanvas.canvas.getObjects();
-    objects.forEach(obj => {
+    objects.forEach((obj) => {
       if (obj?.name === step) {
         obj.opacity = 0;
       }
@@ -112,7 +133,7 @@ export class DrawingCompareProcessor {
       c: 0,
       d: 1,
       tx: 0,
-      ty: 0
+      ty: 0,
     };
     const { a, b, c, d, tx, ty } = identityMatrix;
     (fabric.util as any).applyTransformToObject(imageObject, [a, b, c, d, tx, ty]);
@@ -126,7 +147,7 @@ export class DrawingCompareProcessor {
 
   getImageObject(imageName: ImageName): fabric.Image {
     const objects = ActiveCanvas.backgroundCanvas.getObjects();
-    const imageObject = objects.find(obj => obj?.name === imageName);
+    const imageObject = objects.find((obj) => obj?.name === imageName);
     return imageObject as fabric.Image;
   }
 

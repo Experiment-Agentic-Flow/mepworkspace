@@ -538,9 +538,9 @@ export class DownloadDrawingsError implements Action {
 
 export class SortDrawings implements Action {
   readonly type = DrawingsActionTypes.SortDrawings;
-  constructor(public sortName: string, public sortOrder: 'asc' | 'desc'){
-  }
+  constructor(public sortName: keyof Drawing, public sortOrder: 'asc' | 'desc') {}
 }
+
 export type DrawingsAction =
   EffectsInit | LoadDrawings | DrawingsLoaded | DrawingsLoadError
   | BeginConversion | BeginConversionError | SaveDocumentToConvert | SaveDocumentToConvertError

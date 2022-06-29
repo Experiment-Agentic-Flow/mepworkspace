@@ -116,6 +116,7 @@
       "priceQuantity": "Unité de prix",
       "laborQuantity": "Unité de travail",
       "priceUpdateSuccessMessage": "Les prix ont été mis à jour",
+      "priceUpdateFailedMessage": "Erreur lors de l'application des mises à jour de prix. Veuillez réessayer",
       "discountMultiplier": "Facteur de réduction",
       "netPrice": "Prix net",
       "totalPrice": "Prix total",
@@ -780,13 +781,14 @@
   },
   "source": {
     "ItemLibrary": "Bibliothèque d'articles",
-    "Assemblies": "Assemblages",
+    "Assemblies": "Assemblages Trimble",
     "BuildingData": "Trade Service",
     "Custom": "Personnaliser",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
     "TopazNaElectrical": "Trade Service",
-    "CustomAssembly": "Assemblage personnalisé"
+    "CustomAssembly": "Assemblage personnalisé",
+    "AssemblyLibrary": "Bibliothèque des assemblages"
   },
   "takeoff": {
     "countBased": "Coût",
@@ -856,7 +858,9 @@
       "previousDrawing": "Dessin précédent",
       "nextDrawing": "Dessin suivant",
       "previouslySelectedDrawing": "Dessin précédemment visualisé",
-      "nextSelectedDrawing": "Dessin subséquemment visualisé"
+      "nextSelectedDrawing": "Dessin subséquemment visualisé",
+      "setActiveStyle": "Définir le style actif",
+      "setActiveLayer": "Définir le calque actif"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
@@ -998,6 +1002,7 @@
     "createFolder": "Créer un dossier",
     "createItemList": "Créer une liste d'articles",
     "favorites": {
+      "library": "Bibliothèque",
       "addItemsToList": "Ajouter des articles à la liste",
       "addItemsButton": "Ajouter des articles",
       "addToListButton": "Ajouter dans la liste",
@@ -1097,7 +1102,7 @@
     },
     "legend": {
       "show": "Activer la légende du dessin",
-      "hide": "Désactiver la légende du dessin",  
+      "hide": "Désactiver la légende du dessin",
       "header": {
         "style": "Style",
         "quantity":"Quantité",
@@ -1105,8 +1110,8 @@
         "type":"Type",
         "estimator":"Calculateur"
       },
-      "itemCount" :"Nombre",  
-      "itemLength":"Longueur" 
+      "itemCount" :"Nombre",
+      "itemLength":"Longueur"
     }
   },
   "contacts": {

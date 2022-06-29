@@ -1,4 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
+import { Column } from 'devextreme/ui/data_grid';
+import { TranslocoService } from '@ngneat/transloco';
+import cloneDeep from 'lodash/cloneDeep';
 import {
   createExtensionMethods,
   createScrollOptions,
@@ -7,12 +12,8 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
 import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definitions';
-import { OrderItemModel } from '@hcworkspace/sxui/procurement-projects/model';
-import { Column } from 'devextreme/ui/data_grid';
-import { TranslocoService } from '@ngneat/transloco';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { BehaviorSubject } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 @Component({
   selector: 'mep-sxui-order-items',
@@ -20,51 +21,27 @@ import { map } from 'rxjs/operators';
   styleUrls: ['./order-items.component.scss'],
   providers: [OrderItemsGridConfig, OrderItemsGridColumnDefinitions],
 })
-export class OrderItemsComponent implements OnInit {
+export class OrderItemsComponent implements OnInit, OnDestroy {
   readonly translationBaseSelector = 'procurementProjects.projectDetails.orders.orderItems';
   gridOptions: MEPGridOptions;
   selectedRow$: BehaviorSubject<any> = new BehaviorSubject(null);
-  private mockDataSource: OrderItemModel[] = [
-    {
-      id: '1',
-      itemDescription: 'Copper Cable KNX Switches',
-      size: 'M',
-      price: 12000,
-      quantity: 100,
-    },
-    {
-      id: '2',
-      itemDescription: 'Sanitary pipe installer hub',
-      size: 'XL',
-      price: 18000,
-      quantity: 10,
-    },
-    {
-      id: '3',
-      itemDescription: 'Heating pump for home built-in floor',
-      size: 'S',
-      price: 2400,
-      quantity: 1,
-    },
-    {
-      id: '4',
-      itemDescription: 'Smart ventilation system hub connectors',
-      size: 'L',
-      price: 9500,
-      quantity: 0,
-    },
-  ];
+
+  private unsubscribe$ = new Subject();
 
   constructor(
     private gridConfig: OrderItemsGridConfig,
     private ordersColumnsDefinitions: OrderItemsGridColumnDefinitions,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private ordersFacade: OrdersFacade
   ) {}
 
   ngOnInit(): void {
     this.setupGridOptions();
     this.setupToolbar();
-    this.gridOptions.dataSource = this.mockDataSource;
+
+    this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedOrderLines) => {
+      this.gridOptions.dataSource = cloneDeep(selectedOrderLines);
+    });
   }
 
   setupGridOptions(): void {
@@ -83,6 +60,10 @@ export class OrderItemsComponent implements OnInit {
       showCellNotification: this.showCellNotification,
     });
   }
+
+  onSelectionChanged = (event) => {
+    this.selectedRow$.next(event.selectedRowsData[0]);
+  };
 
   private showCellNotification = (cell: { data?: any; column?: Column }) => {
     switch (cell.column.dataField) {
@@ -116,7 +97,7 @@ export class OrderItemsComponent implements OnInit {
     ];
   }
 
-  onSelectionChanged = (event) => {
-    this.selectedRow$.next(event.selectedRowsData[0]);
-  };
+  ngOnDestroy() {
+    this.unsubscribe$.next();
+  }
 }
