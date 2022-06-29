@@ -1,188 +1,329 @@
 @LengthAnnotation
 Feature: Length Annotation Create and Modify
 
-@ignore @basicLengthDraw
-Scenario: Draw length annotation using layer and style
-  Given I upload a <drawing> with <pages> and set <scale>
-  When I draw an <annotation> with <segments> on <layerName> with <styleName> 
+@basicUnlinkedLengthDraw
+Scenario: Draw a 1 segment unlinked length annotation using default layer and style
+  Given the user for <regionIndustry> has logged in
+  And the user creates a new <unitOfMeasure> job
+  And I upload the drawing and set <unitOfMeasure> scale
+  When I draw one segment unlinked length annotation on default layer with default style 
   And I select the annotation
-  Then I validate the Annotation Properties Side Panel
+  Then I validate the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
 
       Examples: 
-    | regionIndustry | unitOfMeasure                | drawing    | pages | scale      | annotation      | segments | layerName   | styleName   |
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/4" = 1'  | UnlinkedLength  | 1        | Default     | Default     |
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/8" = 1'  | UnlinkedLength  | 3        | Default     | Default     |
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/16" = 1' | LinkedLength    | 5        | CustomLayer | CustomStyle |
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/32" = 1' | LinkedLength    | 7        | CustomLayer | CustomStyle |
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 100    | UnlinkedLength  | 2        | Default     | Default     |
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 250    | UnlinkedLength  | 4        | Default     | Default     |
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500    | LinkedLength    | 6        | CustomLayer | CustomStyle |
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 1000   | LinkedLength    | 8        | CustomLayer | CustomStyle |
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @basicLengthDraw
-Scenario: Draw length annotation using polar mode
-  Given I upload a <drawing> with <pages> and set <scale>
-  And I set <polarAngle> and activate it on canvas
-  When I draw an <annotation> with <segments> on default layer with default style 
+@basicUnlinkedLengthDraw
+Scenario: Draw a 3 segment unlinked length annotation using default layer and style
+  Given the user for <regionIndustry> has logged in
+  And the user creates a new <unitOfMeasure> job
+  And I upload the drawing and set <unitOfMeasure> scale
+  When I draw three segment unlinked length annotation on default layer with default style 
   And I select the annotation
-  Then I validate the Annotation Properties Side Panel
+  Then I validate the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
 
-      Examples:
-    | regionIndustry | unitOfMeasure                | drawing    | pages | scale      | annotation     | segments | polarAngle |
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/4" = 1'  | UnlinkedLength | 1        | 7.5        |
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/8" = 1'  | UnlinkedLength | 3        | 15         |
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/16" = 1' | LinkedLength   | 5        | 22.5       |
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 100    | UnlinkedLength | 2        | 30         |
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 250    | UnlinkedLength | 4        | 45         |
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500    | LinkedLength   | 6        | 90         |  
+      Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) |
 
- @ignore @basicLengthDraw
-Scenario: Undo active length draw operations
-  Given I upload a <drawing> with <pages> and set <scale>
-  When I draw an <annotation> with <segments> on default layer with default style and remain in active draw
-  And I perform <countOfUndo> by <undoMethod>
-  Then I validate the Annotation Properties Side Panel
+@basicUnlinkedLengthDraw
+Scenario: Draw a 5 segment unlinked length annotation using default layer and style
+  Given the user for <regionIndustry> has logged in
+  And the user creates a new <unitOfMeasure> job
+  And I upload the drawing and set <unitOfMeasure> scale
+  When I draw a 5 segment unlinked length annotation on default layer with default style 
+  And I select the annotation
+  Then I validate the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
+
+      Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) |
+
+@ignore @basicUnlinkedLengthDraw
+Scenario: Draw a 1 segment unlinked length annotation using custom layer and style
+  Given the user for <regionIndustry> has logged in
+  And the user creates a new <unitOfMeasure> job
+  And I upload the drawing and set <unitOfMeasure> scale
+  When I draw a 1 segment unlinked length annotation on custom layer with custom style 
+  And I select the annotation
+  Then I validate the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
+
+      Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) |
+
+@ignore @basicUnlinkedLengthDraw
+Scenario: Draw a 3 segment unlinked length annotation using custom layer and style
+  Given the user for <regionIndustry> has logged in
+  And the user creates a new <unitOfMeasure> job
+  And I upload the drawing and set <unitOfMeasure> scale
+  When I draw a 3 segment unlinked length annotation on custom layer with custom style 
+  And I select the annotation
+  Then I validate the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
+
+      Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) |
+
+@ignore @basicUnlinkedLengthDraw
+Scenario: Draw a 5 segment unlinked length annotation using custom layer and custom
+  Given the user for <regionIndustry> has logged in
+  And the user creates a new <unitOfMeasure> job
+  And I upload the drawing and set <unitOfMeasure> scale
+  When I draw a 5 segment unlinked length annotation on custom layer with custom style 
+  And I select the annotation
+  Then I validate the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
+
+      Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) |
+
+@ignore @lengthAnnotationDrawPolarMode
+Scenario: Draw length annotation with active polar mode using default layer and style
+  Given the user for <regionIndustry> has logged in
+  And the user creates a new <unitOfMeasure> job
+  And I upload the drawing and set <unitOfMeasure> scale
+  And I set polarAngle and activate it on canvas
+  When I draw a 3 segment unlinked length annotation on custom layer with custom style
+  And I select the annotation
+  Then I validate the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
+
+      Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) |  
+
+ @ignore @unlinkedLengthUndoContextMenu
+Scenario: Undo active unlinked length draw operation by context menu
+  Given the user for <regionIndustry> has logged in
+  And the user creates a new <unitOfMeasure> job
+  And I upload the drawing and set <unitOfMeasure> scale
+  When I draw a 5 segment unlinked length annotation on default layer with default style and remain in active draw
+  And I perform <countOfUndo> by context menu
+  Then I validate the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
   
       Examples:
-    | regionIndustry | unitOfMeasure                | drawing    | pages | scale     | annotation     | segments | countOfUndo | undoMethod  |
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/8" = 1' | UnlinkedLength | 5        | 1           | contextMenu |
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/8" = 1' | LinkedLength   | 5        | 2           | shortcutKey |
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500   | UnlinkedLength | 5        | 3           | contextMenu |
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500   | LinkedLength   | 5        | 4           | shortcutKey |
+    | regionIndustry | unitOfMeasure                | countOfUndo | 
+    | LcSelenium     | Imperial (feet, inches)      | 2           | 
+    | LcSelenium     | Metric (centimeters, meters) | 4           |  
+
+@ignore @unlinkedLengthUndoShortCutKey
+Scenario: Undo active unlinked length draw operation by shortcut key
+  Given the user for <regionIndustry> has logged in
+  And the user creates a new <unitOfMeasure> job
+  And I upload the drawing and set <unitOfMeasure> scale
+  When I draw a 5 segment unlinked length annotation on custom layer with custom style and remain in active draw
+  And I perform <countOfUndo> by shortcut key
+  Then I validate the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
+  
+      Examples:
+    | regionIndustry | unitOfMeasure                | countOfUndo | 
+    | LcSelenium     | Imperial (feet, inches)      | 1           | 
+    | LcSelenium     | Metric (centimeters, meters) | 3           |
 
 @ignore @UpdateLayerStyle
 Scenario: Update Layer and Style for placed length annotation
-  Given I upload a <drawing> with <pages> and set <scale>
-  When I draw an <annotation> with <segments> on default layer with default style 
-  And I update its <layerName> and <styleName>
-  Then I validate the Annotation Properties Side Panel
+  Given the user for <regionIndustry> has logged in
+  And the user creates a new <unitOfMeasure> job
+  And I upload the drawing and set <unitOfMeasure> scale
+  When I draw a 1 segment unlinked length annotation on default layer with default style
+  And I update layerName and styleName
+  Then I validate the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
 
-      Examples:
-    | regionIndustry | unitOfMeasure                | drawing    | pages | scale      | annotation      | segments | layerName   | styleName   |
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/8" = 1'  | UnlinkedLength  | 3        | CustomLayer | CustomLayer |
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/8" = 1'  | LinkedLength    | 5        | CustomLayer | CustomStyle |
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500    | UnlinkedLength  | 4        | CustomLayer | CustomLayer |
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500    | LinkedLength    | 6        | CustomLayer | CustomStyle |
+      Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) |  
 
 
 @ignore @movePoint
-Scenario: Move placed length annotation by point
-  Given I upload a <drawing> with <pages> and set <scale>
-  When I draw an <annotation> with <segments> on <layerName> with <styleName>  
+Scenario: Move placed unlinked length annotation with default style and layer by point
+  Given the user for <regionIndustry> has logged in
+  And the user creates a new <unitOfMeasure> job
+  And I upload the drawing and set <unitOfMeasure> scale
+  When I draw a 3 segment unlinked length annotation on default layer with default style  
   And I move the annotation to a new location by its <point>
   And I leave and return to the canvas
-  Then I validate the Annotation Properties Side Panel
+  Then I validate the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
 
       Examples: 
-    | regionIndustry | unitOfMeasure                | drawing    | pages | scale     | annotation     | segments | layerName   | styleName   | point    |
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/8" = 1' | UnlinkedLength | 1        | Default     | Default     | start    |
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/8" = 1' | UnlinkedLength | 2        | Default     | Default     | interior |
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/8" = 1' | LinkedLength   | 3        | CustomLayer | CustomStyle | end      |
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500   | UnlinkedLength | 1        | Default     | Default     | start    |
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500   | UnlinkedLength | 2        | Default     | Default     | interior |
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500   | LinkedLength   | 3        | CustomLayer | CustomStyle | end      |
+    | regionIndustry | unitOfMeasure                | point    |
+    | LcSelenium     | Imperial (feet, inches)      | start    |
+    | LcSelenium     | Imperial (feet, inches)      | interior |
+    | LcSelenium     | Imperial (feet, inches)      | end      |
+    | LcSelenium     | Metric (centimeters, meters) | start    |
+    | LcSelenium     | Metric (centimeters, meters) | interior |
+    | LcSelenium     | Metric (centimeters, meters) | end      |
 
-@ignore @verticalLength
-Scenario: Draw length annotation with vertical length
-  Given I upload a <drawing> with <pages> and set <scale>
-  When I draw an <annotation> with <segments> on default layer with default style
-  And I activate <verticalLengthMode> by <activationMethod> >when in run 
-  And I apply <verticalValue>
-  Then I validate the Annotation Properties Side Panel
+@ignore @movePoint
+Scenario: Move placed unlinked length annotation with custom style and custom layer by point
+  Given the user for <regionIndustry> has logged in
+  And the user creates a new <unitOfMeasure> job
+  And I upload the drawing and set <unitOfMeasure> scale
+  When I draw a 3 segment unlinked length annotation on custom layer with custom style  
+  And I move the annotation to a new location by its <point>
+  And I leave and return to the canvas
+  Then I validate the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
+
+      Examples: 
+    | regionIndustry | unitOfMeasure                | point    |
+    | LcSelenium     | Imperial (feet, inches)      | start    |
+    | LcSelenium     | Imperial (feet, inches)      | interior |
+    | LcSelenium     | Imperial (feet, inches)      | end      |
+    | LcSelenium     | Metric (centimeters, meters) | start    |
+    | LcSelenium     | Metric (centimeters, meters) | interior |
+    | LcSelenium     | Metric (centimeters, meters) | end      |
+
+@ignore @unlinkedLengthAddersModeContextMenu
+Scenario: Draw length annotation with adder vertical length
+  Given the user for <regionIndustry> has logged in
+  And the user creates a new <unitOfMeasure> job
+  And I upload the drawing and set <unitOfMeasure> scale
+  When I draw a 3 segment unlinked length annotation on default layer with default style
+  And I activate adders mode by context menu when in run 
+  And I apply <adderValue>
+  Then I validate the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
 
         Examples: 
-    | regionIndustry | unitOfMeasure                | drawing    | pages | scale     | annotation     | segments | verticalLengthMode | verticalValue | activationMethod |
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/8" = 1' | UnlinkedLength | 3        | Adders             | 10            | contextMenu      |
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/8" = 1' | LinkedLength   | 5        | Adders             | 100.50        | shortcutKey      |
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/8" = 1' | UnlinkedLength | 3        | Elevation          | 25            | shortcutKey      |
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/8" = 1' | LinkedLength   | 3        | Elevation          | -50           | contextMenu      |
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500   | UnlinkedLength | 2        | Adders             | 5             | shortcutKey      |
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500   | LinkedLength   | 3        | Adders             | 50.55         | contextMenu      |
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500   | UnlinkedLength | 4        | Elevation          | 33.33         | shortcutKey      |
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500   | LinkedLength   | 5        | Elevation          | -75.75        | contextMenu      |
+    | regionIndustry | unitOfMeasure                | adderValue |
+    | LcSelenium     | Imperial (feet, inches)      | 0.5        |
+    | LcSelenium     | Imperial (feet, inches)      | 10.5       |
+    | LcSelenium     | Imperial (feet, inches)      | 50.55      |
+    | LcSelenium     | Metric (centimeters, meters) | 5          |
+    | LcSelenium     | Metric (centimeters, meters) | 50.55      |
+    | LcSelenium     | Metric (centimeters, meters) | 33.33      |
 
-@ignore @verticalLength
-Scenario: Update vertical length value for placed length annotation
-  Given I upload a <drawing> with <pages> and set <scale>
-  When I draw an <annotation> with <segments> on default layer with default style
-  And I activate <verticalLengthMode> by <activationMethod> >when in run 
-  And I apply <verticalValue>
-  Then I apply a <newVerticalValue> in the Annotation Properties Side Panel 
-  And I validate the Annotation Properties Side Panel
+@ignore @unlinkedLengthAddersModeShortcutKey
+Scenario: Draw unlinked length annotation with adder vertical length
+  Given the user for <regionIndustry> has logged in
+  And the user creates a new <unitOfMeasure> job
+  And I upload the drawing and set <unitOfMeasure> scale
+  When I draw a 3 segment unlinked length annotation on default layer with default style
+  And I activate adders mode by shortcut key when in run 
+  And I apply <adderValue>
+  Then I validate the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
 
         Examples: 
-    | regionIndustry | unitOfMeasure                | drawing    | pages | scale     | annotation     | segments | verticalLengthMode | verticalValue | newVerticalValue | activationMethod |
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/8" = 1' | UnlinkedLength | 3        | Adders             | 10            | 5.25             | contextMenu      |
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/8" = 1' | LinkedLength   | 5        | Adders             | 100.50        | 0                | shortcutKey      |
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/8" = 1' | UnlinkedLength | 3        | Elevation          | 25            | -10              | contextMenu      |
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/8" = 1' | LinkedLength   | 3        | Elevation          | -50           | 100              | shortcutKey      |
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500   | UnlinkedLength | 2        | Adders             | 5             | 20               | contextMenu      |
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500   | LinkedLength   | 3        | Adders             | 50.55         | 3.33             | shortcutKey      |
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500   | UnlinkedLength | 4        | Elevation          | 33.33         | .5               | contextMenu      |
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500   | LinkedLength   | 5        | Elevation          | -75.75        | 0                | shortcutKey      |
+    | regionIndustry | unitOfMeasure                | adderValue |
+    | LcSelenium     | Imperial (feet, inches)      | 0.5        |
+    | LcSelenium     | Imperial (feet, inches)      | 10.5       |
+    | LcSelenium     | Imperial (feet, inches)      | 50.55      |
+    | LcSelenium     | Metric (centimeters, meters) | 5          |
+    | LcSelenium     | Metric (centimeters, meters) | 50.55      |
+    | LcSelenium     | Metric (centimeters, meters) | 33.33      |
 
- @ignore @disconnected
+@ignore @updateVerticalAdderUnlinkedLength
+Scenario: Update vertical adder length value for placed unlinked length annotation
+  Given the user for <regionIndustry> has logged in
+  And the user creates a new <unitOfMeasure> job
+  And I upload the drawing and set <unitOfMeasure> scale
+  When I draw a 3 segment unlinked length annotation on default layer with default style
+  And I activate adders mode by shortcut key when in run 
+  And I apply <adderValue>
+  Then I apply a new vertical adder value in the Annotation Properties Side Panel 
+  Then I validate the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
+
+        Examples: 
+    | regionIndustry | unitOfMeasure                | adderValue |
+    | LcSelenium     | Imperial (feet, inches)      | 10.5       |
+    | LcSelenium     | Metric (centimeters, meters) | 50.55      |
+
+ @ignore @unlinkedLengthDisconnected
 Scenario: Draw disconnected length annotation 
-  Given I upload a <drawing> with <pages> and set <scale>
-  When I draw an <annotation> with <segments> on default layer with default style
+  Given the user for <regionIndustry> has logged in
+  And the user creates a new <unitOfMeasure> job
+  And I upload the drawing and set <unitOfMeasure> scale
+  When I draw a 3 segment unlinked length annotation on default layer with default style
   And I activate disconnected takeoff when in run
-  And I draw run with <numerOfDisconnects>
-  Then I validate the Annotation Properties Side Panel
+  And I continue the run with two disconnected segments
+  Then I validate the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
 
-      Examples:
-    | regionIndustry | unitOfMeasure                | drawing    | pages | scale     | annotation     | segments | numerOfDisconnects | 
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/8" = 1' | UnlinkedLength | 5        | 1                  | 
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/8" = 1' | LinkedLength   | 5        | 2                  | 
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/8" = 1' | UnlinkedLength | 5        | 3                  |  
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/8" = 1' | LinkedLength   | 5        | 4                  | 
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500   | UnlinkedLength | 5        | 1                  | 
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500   | LinkedLength   | 5        | 2                  | 
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500   | UnlinkedLength | 5        | 3                  | 
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500   | LinkedLength   | 5        | 4                  |
+      Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) |  
 
 @ignore @uncountPoints
 Scenario: Draw length annotation with uncounted points
-  Given I upload a <drawing> with <pages> and set <scale>
-  When I draw an <annotation> with <segments> on default layer with default style
+  Given the user for <regionIndustry> has logged in
+  And the user creates a new <unitOfMeasure> job
+  And I upload the drawing and set <unitOfMeasure> scale
+  When I draw a 5 segment unlinked length annotation on default layer with default style
   And I activate uncounted mode when in run
-  And I draw run with <numerOfUncountedPoints>
-  Then I validate the Annotation Properties Side Panel
+  And I contine the run with two uncounted points
+  Then I validate the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
 
-      Examples:
-    | regionIndustry | unitOfMeasure                | drawing    | pages | scale     | annotation     | segments | numberOfUncountedPoints | 
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/8" = 1' | UnlinkedLength | 5        | 3                       | 
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/8" = 1' | LinkedLength   | 5        | 5                       | 
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500   | UnlinkedLength | 5        | 1                       | 
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500   | LinkedLength   | 5        | 2                       |
+      Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) |
 
 @ignore @uncountPoints
-Scenario: Uncount points in placed length run
-  Given I upload a <drawing> with <pages> and set <scale>
-  When I draw an <annotation> with <segments> on default layer with default style
-  Then I uncount <numberOfUncountedPoints> by <uncountMethod>
-  And I validate the Annotation Properties Side Panel
+Scenario: Uncount points in placed length run by annotation properties
+  Given the user for <regionIndustry> has logged in
+  And the user creates a new <unitOfMeasure> job
+  And I upload the drawing and set <unitOfMeasure> scale
+  When I draw a 5 segment unlinked length annotation on default layer with default style
+  Then I uncount 2 points by annotation properties
+  Then I validate the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
 
-      Examples:
-    | regionIndustry | unitOfMeasure                | drawing    | pages | scale     | annotation     | segments | numberOfUncountedPoints | uncountMethod        |
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/8" = 1' | UnlinkedLength | 5        | 3                       | annotationProperties |
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/8" = 1' | LinkedLength   | 5        | 5                       | shortcutKey          |
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500   | UnlinkedLength | 5        | 1                       | annotationProperties |
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500   | LinkedLength   | 5        | 2                       | shortcutKey          |
+      Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) |
 
 @ignore @uncountPoints
-Scenario: Re-count uncounted points in placed length run
-  Given I upload a <drawing> with <pages> and set <scale>
-  When I draw an <annotation> with <segments> on default layer with default style
-  Then I uncount <numberOfUncountedPoints> by <uncountMethod>
-  And I recount <numberOfUncountedPoints> by <uncountMethod>
-  And I validate the Annotation Properties Side Panel
+Scenario: Uncount points in placed length run by shortcut key
+  Given the user for <regionIndustry> has logged in
+  And the user creates a new <unitOfMeasure> job
+  And I upload the drawing and set <unitOfMeasure> scale
+  When I draw a 5 segment unlinked length annotation on default layer with default style
+  Then I uncount 2 points by shortcut key
+  Then I validate the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
 
-      Examples:
-    | regionIndustry | unitOfMeasure                | drawing    | pages | scale     | annotation     | segments | numberOfUncountedPoints | uncountMethod        |
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/8" = 1' | UnlinkedLength | 5        | 3                       | annotationProperties |
-    | LcSelenium     | Imperial (feet, inches)      | SinglePage | 1     | 1/8" = 1' | LinkedLength   | 5        | 5                       | shortcutKey          |
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500   | UnlinkedLength | 5        | 1                       | annotationProperties |
-    | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500   | LinkedLength   | 5        | 2                       | shortcutKey          |
+      Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) |
+
+
+@ignore @recountPoints
+Scenario: Re-count uncounted points in placed length run by annotation properties
+  Given the user for <regionIndustry> has logged in
+  And the user creates a new <unitOfMeasure> job
+  And I upload the drawing and set <unitOfMeasure> scale
+  When I draw a 5 segment unlinked length annotation on default layer with default style
+  Then I uncount 2 points by shortcut key
+  And I recount 2 points via annotation properties
+  Then I validate the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
+
+      Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) |
+
+@ignore @recountPoints
+Scenario: Re-count uncounted points in placed length run by shortcut key
+  Given the user for <regionIndustry> has logged in
+  And the user creates a new <unitOfMeasure> job
+  And I upload the drawing and set <unitOfMeasure> scale
+  When I draw a 5 segment unlinked length annotation on default layer with default style
+  Then I uncount 2 points by annotation properties 
+  And I recount 2 points via shortcut key
+   Then I validate the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
+
+      Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) |
+
 
 @ignore @uncountSegments
 Scenario: Uncount segments in placed length run

@@ -1,6 +1,6 @@
 [
   {
-    // Feature: Rectangle Annotation Create and Modify - Imperial
+    // Scenario : Draw rectangle annotation using default layer and style - Imperial
     "adders": "",
     "annotationType": "Rectangle",
     "area": "91.84 ft",
@@ -19,7 +19,7 @@
     "workspaceScale": ""
   },
   {
-    // Rectangle Annotation Create and Modify feature - Metric
+    // Scenario : Draw rectangle annotation using default layer and style - Metric
     "adders": "",
     "annotationType": "Rectangle",
     "area": "231.45 m",
@@ -33,6 +33,45 @@
     "totalCount": "",
     "totalLength": "",
     "totalSegments": "",
+    "userName": "lcselenium@trimbleautomation.com trimbleautomation.com",
+    "workspaceName": "",
+    "workspaceScale": ""
+  },
+
+  {
+    // Scenario : Draw a 1 segment unlinked length annotation using default layer and style - Imperial
+    "adders": "",
+    "annotationType": "LengthUnlinked",
+    "area": "",
+    "elevation": "",
+    "layer": "Default",
+    "linkedState": "unlinkedz",
+    "noteText": "",
+    "perimeter": "",
+    "pointText": "",
+    "style": "Default",
+    "totalCount": "2 of 2",
+    "totalLength": "9.58 ft",
+    "totalSegments": "2",
+    "userName": "lcselenium@trimbleautomation.com trimbleautomation.com",
+    "workspaceName": "",
+    "workspaceScale": ""
+  },
+  {
+    // Scenario : Draw a 1 segment unlinked length annotation using default layer and style - Metric
+    "adders": "",
+    "annotationType": "Length",
+    "area": "",
+    "elevation": "",
+    "layer": "Default",
+    "linkedState": "unlinkedz",
+    "noteText": "",
+    "perimeter": "",
+    "pointText": "",
+    "style": "Default",
+    "totalCount": "2 of 2",
+    "totalLength": "11 m",
+    "totalSegments": "3",
     "userName": "lcselenium@trimbleautomation.com trimbleautomation.com",
     "workspaceName": "",
     "workspaceScale": ""

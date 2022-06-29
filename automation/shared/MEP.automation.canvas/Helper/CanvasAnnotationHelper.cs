@@ -18,10 +18,9 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void MoveMouseToXYCoordsLeftClick(int[] xyCoords)
     {
       Actions actions = new Actions(_webDriverManager.WebDriver);
-
-      for (int i = 0; i < xyCoords.Length; i+=2)
+      for (int i = 0; i < xyCoords.Length; i += 2)
       {
-        actions.MoveToElement(_graphicalTakeoffAnnotationPage.annotationCanvas, xyCoords[i], xyCoords[i+1]).Click().Perform();
+        actions.MoveToElement(_graphicalTakeoffAnnotationPage.annotationCanvas, xyCoords[i], xyCoords[i + 1]).Click().Perform();
       }
     }
 

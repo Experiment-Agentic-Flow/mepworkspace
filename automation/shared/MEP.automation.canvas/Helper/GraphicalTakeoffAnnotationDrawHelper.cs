@@ -1,5 +1,7 @@
 using MEP.automation.core;
 using MEP.automation.graphicalTakeoff.Pages;
+using OpenQA.Selenium;
+using OpenQA.Selenium.Interactions;
 using System;
 
 namespace MEP.automation.graphicalTakeoff.Helper
@@ -35,6 +37,13 @@ namespace MEP.automation.graphicalTakeoff.Helper
           Console.WriteLine("Draw Type is invalid !!!" + drawType);
         break;
       }
+    }
+    public void EndRunViaEnterKey()
+    {
+      Actions actions = new Actions(_webDriverManager.WebDriver);
+      actions
+        .KeyDown(Keys.Enter)
+        .Perform();
     }
   }
 }
