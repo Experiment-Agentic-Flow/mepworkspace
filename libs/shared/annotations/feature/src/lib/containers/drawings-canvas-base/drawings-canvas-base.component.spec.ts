@@ -2644,6 +2644,50 @@ describe('DrawingsCanvasBaseComponent', () => {
           });
         });
 
+        it('should emit canvasLineItemAnnotationsUpdated with idsToDelete if the takeoff id corresponds to an ELI id in annotationGroups and isFeatureQuantityColumn and isLengthCountAssemblies are true and there are takeoffIdsToDelete', () => {
+          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+            annotations: <any>[
+              { id: '1', takeoffId },
+              { id: '2', takeoffId },
+              { id: '3', takeoffId },
+            ],
+          });
+
+          component.annotationGroups = <any>[{ estimateLineItemId: takeoffId }];
+
+          const fakeEvent = {
+            action: 'save',
+            data: {
+              objects: [
+                { id: '1', takeoffId },
+                { id: '2', takeoffId },
+                { id: '3', takeoffId },
+              ],
+              groupCount: { countedCount: 123.45, countedLength: 456.25 },
+              options: { runEnded: true, isNew: false },
+              takeoffIdsToDelete: ['id1', 'id2', 'test-takeoff-id'],
+            },
+          };
+
+          component.isFeatureQuantityColumn = true;
+          component.isLengthCountAssemblies = true;
+          component.onDataChanged(fakeEvent);
+
+          expect(component.canvasLineItemAnnotationsUpdated.emit).toHaveBeenCalledWith({
+            annotationGroup: {
+              estimateLineItemId: takeoffId,
+              annotations: [
+                { id: '1', takeoffId },
+                { id: '2', takeoffId },
+                { id: '3', takeoffId },
+              ],
+            },
+            countedCount: 123.45,
+            countedLength: 456.25,
+            idsToDelete: ['id1','id2']
+          });
+        });
+
         it('should emit endRun (instead of canvasLineItemAnnotationsUpdated) if run ended, is new and isFeatureQuantityColumn and isLengthCountAssemblies are true', () => {
           (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
             annotations: <any>[
