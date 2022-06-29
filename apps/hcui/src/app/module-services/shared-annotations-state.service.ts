@@ -161,7 +161,6 @@ export class SharedAnnotationStateService extends StateService {
     this.isDrawingsLoaded$ = this.drawingsFacade.loaded$;
     this.selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
 
-    this.featureQuantityColumn$ = this.licenseFacade.featureQuantityColumn$;
     this.featureLengthCountAssemblies$ = this.licenseFacade.featureLengthCountAssemblies$;
     this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows));
     //end of constructor
