@@ -40,7 +40,9 @@
         ></mep-content-search>
       </div>
       <div id="favorite-toolbar"  *ngIf="improveFavoritesFeatureEnabled$ | async">
-        <mep-favorite-items-toolbar></mep-favorite-items-toolbar>
+        <mep-favorite-items-toolbar
+          [showAssemblies]="showAssemblies$ | async"
+        ></mep-favorite-items-toolbar>
       </div>
       
     </ng-template>

@@ -19,6 +19,7 @@ export class FavoriteItemsToolbarComponent implements OnInit {
     this._activeToolbarItem = value;
   }
 
+  @Input() showAssemblies = false;
 
   constructor() { }
 
