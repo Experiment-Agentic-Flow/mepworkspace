@@ -13,7 +13,6 @@ export class AssemblyDetailsGridColumnDefinition {
     allowSorting: false,
     allowFiltering: false,
     minWidth: 150,
-    width: '40%',
   });
 
   size = createColumnOptions({

@@ -1,4 +1,4 @@
-import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
+import { AssemblyFolder, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
@@ -7,7 +7,8 @@ export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
 
 export interface AssembliesState {
   isAssetManagerLoaded: boolean;
-  folders: AssemblyFolder[]
+  folders: AssemblyFolder[],
+  assemblyItems: AssemblyItem[],
 }
 
 export interface AssembliesPartialState {
@@ -16,7 +17,8 @@ export interface AssembliesPartialState {
 
 export const initialState: AssembliesState = {
   isAssetManagerLoaded: false,
-  folders: []
+  folders: [],
+  assemblyItems: []
 };
 
 const assembliesReducer = createReducer(
@@ -44,6 +46,15 @@ const assembliesReducer = createReducer(
     folders: (state.folders.filter((obj) => {
       return obj.parentId !== action.parentFolderId
     }))
+  })),
+
+  on(AssembliesActions.addAssemblyItem, (state, action) => ({
+    ...state,
+    assemblyItems: [action.item, ...state.assemblyItems],
+  })),
+  on(AssembliesActions.loadAssemblyItemsSuccess, (state, action) => ({
+    ...state,
+    assemblyItems: [...action.items],
   })),
 );
 
