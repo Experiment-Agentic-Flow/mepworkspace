@@ -58,6 +58,16 @@ describe('ItemManagerStateService', () => {
     );
   });
 
+  describe('improveFavoritesFeatureEnabled$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_ImproveFavorites: value } });
+        const subject = TestBed.inject(ItemManagerStateService);
+        expect(subject.improveFavoritesFeatureEnabled$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
   describe('clearSelectedEstimate', () => {
       it(`should call clearSelectedEstimate on the estimate facade`, () => {
         const subject = TestBed.inject(ItemManagerStateService);

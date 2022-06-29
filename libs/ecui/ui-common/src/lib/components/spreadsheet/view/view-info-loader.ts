@@ -5,7 +5,7 @@ import { ApplicationSettingsFacade } from "@hcworkspace/ecui/application-setting
 import { ProjectViewService, ProjectViewDto } from "@hcworkspace/ecui/projects/data-access";
 import { JsonPatch } from "@hcworkspace/ecui/twine-persist";
 //import { ConditionCriteria, FormatParse } from "@hcworkspace/ecui/utils-common";
-import { DefaultTwineViews } from "libs/ecui/twineui/estimates/feature/src/lib/views/DefaultTwineViews";
+import { DefaultTwineViews } from "@hcworkspace/ecui/estimates/feature";
 import { UserAppDataViewModel } from "@hcworkspace/ecui/shared/components";
 
 // a fair bit of this might change as we figure out how viewInfos will be managed, but this
