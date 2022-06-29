@@ -34,4 +34,7 @@ export class AssembliesFacade {
   }
 
 
+  deleteFolder(folderId) {
+    this.store.dispatch(AssembliesActions.deleteFolder({ folderId }));
+  }
 }

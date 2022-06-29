@@ -22,7 +22,7 @@ describe('AssemblyDetailsGridComponent', () => {
     getGridOptions: () => mockGridOptions,
   });
   const assembliesServiceStub = MockService(AssembliesService, {
-    getAssemblyItems: () => [],
+    getAssemblyItems: () => of[],
   });
   const activatedRouteMock = {
     paramMap: of({

@@ -11,7 +11,7 @@ import { WbsItem } from '../../../data/WbsItem';
 import { Pass, PassValue } from '../../../data/pass';
 import { ConversionUnitKey, CostItem } from '../../../data/CostItem';
 import { ChangeHistoryRow, ChangeHistoryRowEntry, ChangeHistoryRowSection } from 'libs/ecui/ui-common/src/lib/components/change-history/change-history-row/change-history-row';
-import { TrackableChangeDto } from 'libs/ecui/twineui/estimates/data-access/src/lib/models/dto/trackable-change-dto';
+import { TrackableChangeDto } from '@hcworkspace/ecui/estimates/data-access';
 import { ViewConditionInfo } from "@hcworkspace/ecui/ui-common";
 import { TwineRec } from "../../../data/TwineRec";
 import { TotalsPageRowItem } from "../../../data/totalspagerowitem";

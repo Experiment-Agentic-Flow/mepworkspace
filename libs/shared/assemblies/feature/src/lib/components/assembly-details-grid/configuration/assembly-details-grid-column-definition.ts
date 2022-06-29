@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, createCustomRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import { QuantityCellTemplateComponent } from './grid-templates/quantity-cell-template.component';
 
 @Injectable()
 export class AssemblyDetailsGridColumnDefinition {
@@ -29,12 +30,13 @@ export class AssemblyDetailsGridColumnDefinition {
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.base'),
     cssClass: 'read-only-cell',
     allowSorting: false,
+    allowResizing: false,
     allowSearch: false,
     allowFiltering: false,
+    width: 100,
   });
 
   quantity = createColumnOptions({
-    alignment: 'right',
     dataField: 'quantity',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.qty'),
     allowResizing: false,
@@ -42,7 +44,11 @@ export class AssemblyDetailsGridColumnDefinition {
     allowFiltering: false,
     allowEditing: true,
     editorOptions: { format: '#0.00', step: 0, showClearButton: true },
-    cellTemplate: 'precisionTwoCell',
+    width: 90,
+    customCellTemplate: {
+      templateName: 'quantityCellTemplate',
+      component: QuantityCellTemplateComponent,
+    },
     validationRules: [
       createCustomRule({
         reevaluate: false,

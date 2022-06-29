@@ -289,13 +289,20 @@
 >
 </mep-autocount-side-panel>
 
-<mep-autocount-toast-component
-  [isShown]="isAutoCountToasterShown"
-  (autoCountToastCancelled)="onAutoCountToastCancelled()"
-  [content]="autoCountToastContent"
-  [cancelButton] = "autoCountToastCancelButton"
->
-</mep-autocount-toast-component>
+<mep-snackbar *ngIf="snackbarService.autoCountDrawConfig"
+  (snackbarCancel)="onAutoCountSnackbarCancelled()"
+  [config]="snackbarService.autoCountDrawConfig"
+></mep-snackbar>
+
+<mep-snackbar *ngIf="snackbarService.autoCountDrawSecondaryConfig"
+  (snackbarCancel)="onAutoCountSnackbarCancelled()"
+  [config]="snackbarService.autoCountDrawSecondaryConfig"
+></mep-snackbar>
+
+<mep-snackbar *ngIf="snackbarService.autoCountReviewConfig"
+  (snackbarCancel)="onAutoCountSnackbarCancelled()"
+  [config]="snackbarService.autoCountReviewConfig"
+></mep-snackbar>
 
 <mep-multi-page-run-toast
   [isShown]="isMultiPageRunInProgress$ | async"
@@ -321,10 +328,13 @@
   (quantityCanceled)="onQuantityCanceled()">
 </mep-quantity-popup>
 
-<mep-link-takeoff-toast
-  [isShown]="isLinkTakeoffToastShown"
-  [content]="linkTakeoffToastContent">
-</mep-link-takeoff-toast>
+<mep-snackbar *ngIf="snackbarService.linkExistingTakeoffConfig"
+  [config]="snackbarService.linkExistingTakeoffConfig"
+></mep-snackbar>
+
+<mep-snackbar *ngIf="snackbarService.linkToEstimatingConfig"
+  [config]="snackbarService.linkToEstimatingConfig"
+></mep-snackbar>
 
 <mep-scale-change-notification-pop-up
   [visible]="showScaleChangeNotificationPopUp"
