@@ -7,7 +7,7 @@
     <mep-drawings-canvas-base
       [selectedItemId]="estimateLineItemId"
       [hasBottomPanel]="true"
-      [itemIdToHighlight]="selectedItemIdFromAuditTrail$"
+      [takeoffIdToSelect]="selectedItemIdFromAuditTrail$"
       (scaleChanged)="onScaleChanged($event)"
       (canvasDrawingChanged)="onHandleOnCanvasDrawingChanged($event)"
       (canvasCallback)="onCanvasCallback($event)"

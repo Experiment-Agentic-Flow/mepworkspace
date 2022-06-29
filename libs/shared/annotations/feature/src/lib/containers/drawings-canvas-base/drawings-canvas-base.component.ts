@@ -164,7 +164,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
   @Input() hasBottomPanel: boolean;
-  @Input() itemIdToHighlight: BehaviorSubject<string>;
+  @Input() takeoffIdToSelect: BehaviorSubject<string>;
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete: string = null;
@@ -287,13 +287,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.snackbarService.hideAllSnackbars();
 
-    this.itemIdToHighlight
+    this.takeoffIdToSelect
       ?.pipe(
         takeWhile(() => this.alive)
       )
-      .subscribe((id) => {
-        if(id != null) {
-          this.highlightAnnotationById(id);
+      .subscribe((takeoffId) => {
+        if(takeoffId != null) {
+          this.selectAnnotationsByTakeoffId(takeoffId);
         }
       });    
   }
@@ -598,8 +598,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     });
   }
 
-  private highlightAnnotationById(id: string) {
-    this.canvasManager.selectObjectsByTakeoffId(id, false);
+  private selectAnnotationsByTakeoffId(takeoffId: string) {
+    this.canvasManager.selectObjectsByTakeoffId(takeoffId, false);
   }
 
   private getDifferenceBetweenOldAndNewAnnotationsByPosition(
