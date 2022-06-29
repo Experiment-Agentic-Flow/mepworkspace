@@ -8,7 +8,7 @@ import { MepCustomerComponent } from './components/mep-customer/mep-customer.com
 import { TranslocoModule } from '@ngneat/transloco';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { InvalidLicenseComponent } from './components/invalid-license/invalid-license.component';
-import { SharedUserInterfaceMepInfographicModule } from 'libs/shared/user-interface/mep-infographic/src/lib/shared-user-interface-mep-infographic.module';
+import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 
 @NgModule({
   declarations: [MepCustomerComponent, InvalidLicenseComponent],
