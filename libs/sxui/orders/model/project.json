@@ -2,7 +2,7 @@
   "projectType": "library",
   "root": "libs/sxui/orders/model",
   "sourceRoot": "libs/sxui/orders/model/src",
-  "prefix": "hcworkspace",
+  "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
