@@ -39,7 +39,7 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
     this.setupGridOptions();
     this.setupToolbar();
 
-    this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe(selectedOrderLines => {
+    this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedOrderLines) => {
       this.gridOptions.dataSource = cloneDeep(selectedOrderLines);
     });
   }
