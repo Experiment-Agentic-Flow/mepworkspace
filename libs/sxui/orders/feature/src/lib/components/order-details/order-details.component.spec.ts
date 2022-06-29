@@ -11,6 +11,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { DxCheckBoxModule, DxDateBoxModule } from 'devextreme-angular';
 import { SharedContactsUiModule } from '@hcworkspace/shared/contacts/ui';
 import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 
 describe('OrderDetailsComponent', () => {
   let component: OrderDetailsComponent;
@@ -32,6 +33,10 @@ describe('OrderDetailsComponent', () => {
         langChanges$: of(),
       };
 
+      const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
+        isTranslationLoaded$: of(true),
+      });
+
       const ordersFacadeStub = MockService(OrdersFacade, {
         order$: EMPTY,
       });
@@ -50,6 +55,7 @@ describe('OrderDetailsComponent', () => {
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: TranslocoService, useFactory: () => translocoServiceStub },
+          { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
           { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
         ],
       }).compileComponents();
