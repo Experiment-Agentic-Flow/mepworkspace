@@ -211,6 +211,7 @@
     "sxui": "apps/sxui",
     "sxui-e2e": "apps/sxui-e2e",
     "sxui-orders-data-access": "libs/sxui/orders/data-access",
+    "sxui-orders-feature": "libs/sxui/orders/feature",
     "sxui-orders-model": "libs/sxui/orders/model",
     "sxui-procurement-projects-data-access": "libs/sxui/procurement-projects/data-access",
     "sxui-procurement-projects-feature": "libs/sxui/procurement-projects/feature",
