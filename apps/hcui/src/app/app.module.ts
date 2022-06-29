@@ -86,15 +86,18 @@ import {
 } from '@hcworkspace/hcui/wbs/data-access';
 import { SharedLegacyIpaddressModule } from '@hcworkspace/shared/legacy/ipaddress';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
-import { HcuiLegacyLuckinsModule, StateService as LuckinsStateServiceInterface } from '@hcworkspace/hcui/legacy/luckinsmodule';
+import {
+  HcuiLegacyLuckinsModule,
+  StateService as LuckinsStateServiceInterface,
+} from '@hcworkspace/hcui/legacy/luckinsmodule';
 import { StateService as SharedAnnotationsUtilStateServiceInterface } from '@hcworkspace/shared/annotations/util';
 import {
   SharedAnnotationsDataAccessModule,
   StateService as SharedAnnonationsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/annotations/data-access';
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
-import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/autocount/data-access';
-import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/autocount/feature';
+import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
 import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService as SharedCanvasFrameworkUtilStateServiceInterface } from '@hcworkspace/shared/canvas-framework/util';
 import { SharedContactsDataAccessModule } from '@hcworkspace/shared/contacts/data-access';
@@ -162,7 +165,7 @@ import { HcuiAutomaticFittingsDataAccessModule } from '@hcworkspace/hcui/automat
 import {
   SharedTermsOfServiceDataAccessModule,
   StateService as TermsStateServiceInterface,
-} from '@hcworkspace/shared/terms-of-service/data-access';
+} from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import {
   SharedUserSettingsDataAccessModule,
@@ -179,6 +182,8 @@ import {
   StateService as UtilsCommonStateServiceInterface,
   SharedLegacyUtilsCommonModule,
 } from '@hcworkspace/shared/legacy/utils-common';
+import { mepEmailConfig } from './module-configs/mep-email.config';
+import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
@@ -420,6 +425,10 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
       useValue: projectsConfig,
     },
     {
+      provide: MepEmailConfig,
+      useValue: mepEmailConfig,
+    },
+    {
       provide: GainsightConfigService,
       useValue: gainsightConfig,
     },
@@ -516,7 +525,7 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
     SharedContentProviderTopazAssembliesDataAccessModule.forRoot(assembliesDataAccessConfig),
     SharedContentProviderAssemblyLibraryAssembliesDataAccessModule.forRoot(assemblyLibraryDataAccessConfig),
     SharedContentDistributorPricingFeatureModule,
-    HcuiProjectsFeatureModule,   
+    HcuiProjectsFeatureModule,
     HcuiAutomaticFittingsDataAccessModule.forRoot(autoFittingsConfig),
     MultiWindowModule.forRoot({
       keyPrefix: 'ngxmw_',

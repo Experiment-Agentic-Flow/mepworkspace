@@ -8,18 +8,12 @@ import {
   MepAuthenticateActionTypes
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 import {
-  CustomerFacade,
-  CustomerSelected,
-  loadFeatureFlagsFailure,
-  loadInitialFeatureFlags,
-  loadLicense,
-  loadLicenseSuccess,
-  newCustomerSelection,
-  NoCustomerAvailable,
-  sameCustomerSelection
+  CustomerActions,
+  CustomerFacade, 
+  LicenseActions
 } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
-import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
+import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { RouterNavigationAction, ROUTER_NAVIGATED } from '@ngrx/router-store';
@@ -41,31 +35,31 @@ export class LoginEffects {
   ) { }
 
   customerSelection$ = createEffect(() => this.actions$.pipe(
-    ofType(newCustomerSelection),
-    map((action) => CustomerSelected({ customer: action.customer }))
+    ofType(LicenseActions.newCustomerSelection),
+    map((action) => CustomerActions.CustomerSelected({ customer: action.customer }))
   ));
 
   applicationSettingsError$ = createEffect(() => this.actions$.pipe(
-    ofType(loadFeatureFlagsFailure, AppSettingsActionTypes.ApplicationSettingsError),
+    ofType(LicenseActions.loadFeatureFlagsFailure, AppSettingsActionTypes.ApplicationSettingsError),
     switchMap(() => [new UpdateCompanySettingsLoading(false)]),
     tap(() => this.router.navigate(['apiError']))
   ));
 
   sameCustomerSelection$ = createEffect(() => this.actions$.pipe(
-    ofType(sameCustomerSelection),
+    ofType(LicenseActions.sameCustomerSelection),
     tap(() => this.navigateToJobs())
   ), { dispatch: false });
 
   //Note: this actually needed to be navigated to create trial page
   //this should be taken care while we implementing LC SKU
   noCustomers$ = createEffect(() => this.actions$.pipe(
-    ofType(NoCustomerAvailable),
+    ofType(CustomerActions.NoCustomerAvailable),
     tap(() => this.navigateToApiError())
   ), { dispatch: false });
 
   customerSelected$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CustomerSelected),
+      ofType(CustomerActions.CustomerSelected),
       withLatestFrom(this.customerFacade.customer$),
       map(([_, customer]) => {
         return TermsActions.getAcceptanceTermsStatus(customer.sku, true);
@@ -78,20 +72,20 @@ export class LoginEffects {
       ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
       withLatestFrom(this.customerFacade.customer$),
       map(([_, customer]) => {
-        return loadLicense({ customerId: customer.id, licenseType: customer.licenseType });
+        return LicenseActions.loadLicense({ customerId: customer.id, licenseType: customer.licenseType });
       })
     )
   );
 
   loadLicenseSuccess$ = createEffect(() => this.actions$.pipe(
-    ofType(loadLicenseSuccess),
+    ofType(LicenseActions.loadLicenseSuccess),
     map(() => new GetSession())
   ));
 
   sessionAcquired$ = createEffect(() => this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.SessionAcquired),
     mergeMap(() => [
-      loadInitialFeatureFlags(),
+      LicenseActions.loadInitialFeatureFlags(),
       new RequestLoadUserSettings(),
       loadScales()]
     )

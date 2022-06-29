@@ -781,13 +781,14 @@
   },
   "source": {
     "ItemLibrary": "Bibliothèque d'articles",
-    "Assemblies": "Assemblages",
+    "Assemblies": "Assemblages Trimble",
     "BuildingData": "Trade Service",
     "Custom": "Personnaliser",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
     "TopazNaElectrical": "Trade Service",
-    "CustomAssembly": "Assemblage personnalisé"
+    "CustomAssembly": "Assemblage personnalisé",
+    "AssemblyLibrary": "Bibliothèque des assemblages"
   },
   "takeoff": {
     "countBased": "Coût",
@@ -857,7 +858,9 @@
       "previousDrawing": "Dessin précédent",
       "nextDrawing": "Dessin suivant",
       "previouslySelectedDrawing": "Dessin précédemment visualisé",
-      "nextSelectedDrawing": "Dessin subséquemment visualisé"
+      "nextSelectedDrawing": "Dessin subséquemment visualisé",
+      "setActiveStyle": "Définir le style actif",
+      "setActiveLayer": "Définir le calque actif"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",

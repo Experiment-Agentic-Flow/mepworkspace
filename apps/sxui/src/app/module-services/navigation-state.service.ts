@@ -17,6 +17,7 @@ export class NavigationStateService implements StateService {
   showMyTrimbleAccountMenuLink$: Observable<boolean>;
   myTrimbleAccountURI$: Observable<string>;
   menuOptions$: Observable<MenuOptions>;
+  headerText$: Observable<string>;
 
   constructor(
     private mepAuthenticationFacade: MepAuthenticateFacade,
@@ -33,6 +34,7 @@ export class NavigationStateService implements StateService {
       filter(([menuType, isLoaded]) => menuType && isLoaded),
       switchMap(([menuType, isLoaded]) => this.menuConfigFactory.getMenuOptions(menuType))
     );
+    this.headerText$ = of();
   }
 
   logout() {
