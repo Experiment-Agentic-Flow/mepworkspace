@@ -1,7 +1,7 @@
 import { Action } from '@ngrx/store';
 import { MEPAuditViewEstimateItemDto } from '../../models/dto/estimate-item';
 //TODO: Import should start with @hcworkspace/ecui/
-import { JsonPatch } from 'libs/ecui/twine-persist/src/lib/CrudService';
+import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 
 export enum EstimateItemsActionTypes {
   SelectEstimateItems = '[EstimateItems] Select Estimate Items',

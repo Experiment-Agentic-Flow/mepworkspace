@@ -4,11 +4,11 @@ import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/cost-library/data-access';
 import { CostItem, EstimateItem } from '@hcworkspace/ecui/estimates/feature';
 import { FieldPath, nameof } from '@hcworkspace/ecui/utils-common';
-import { RecalcOnChanges } from 'libs/ecui/shared/components/src/item-form-cost-row/recalc-on-changes';
+import { RecalcOnChanges } from '@hcworkspace/ecui/shared/components';
 import { forkJoin, Observable, Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { RepriceDetails } from './RepriceEstimateItem';
-import { WbsItem } from 'libs/ecui/twineui/estimates/feature/src/lib/data/wbs-hierarchy-type-item';
+import { WbsItem } from '@hcworkspace/ecui/estimates/feature';
 
 export class RepriceCostLibraryItem {
   estimateItems: EstimateItem[] = [];
