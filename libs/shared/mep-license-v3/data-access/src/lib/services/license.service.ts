@@ -41,6 +41,14 @@ export class LicenseService {
   getCustomerData(feature): Observable<Customer[]> {
     return this.httpClient.get<Customer[]>(
       this.env.licenseURI + `/account?feature=${feature.coreFeature}&licenseType=${feature.licenseType}`
-    );
+      )
+      .pipe(
+        map((features) => {
+          if (features) {
+            features[0].feature = feature.coreFeature;
+            return features;
+          }
+        })
+      );
   }
 }
