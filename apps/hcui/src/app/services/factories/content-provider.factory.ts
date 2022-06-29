@@ -30,7 +30,7 @@ export class ContentProviderFactory {
   favoriteItemsContentProviders$: Observable<ContentProvider[]>;
   assembliesContentProviders$: Observable<ContentProvider[]>;
   favoritesAssembliesContentProviders$: Observable<ContentProvider[]>;
-  private unsubscribe$ = new Subject();
+  readonly unsubscribe$ = new Subject();
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -51,13 +51,6 @@ export class ContentProviderFactory {
   ) {
     this.favoritesContentProviders$ = of([this.favoritesContentProvider]);
     this.assembliesContentProviders$ = this.licenseFacade.featureCraftTableAssembly$.pipe(
-      takeUntil(this.unsubscribe$),
-      map((isCraftTableAssembliesEnabled) => {
-        return isCraftTableAssembliesEnabled ? [this.assembliesProvider,this.assemblyLibraryProvider] : [this.assembliesProvider];
-      })
-    );
-    
-    this.favoritesAssembliesContentProviders$ = this.licenseFacade.featureCraftTableAssembly$.pipe(
       takeUntil(this.unsubscribe$),
       map((isCraftTableAssembliesEnabled) => {
         return isCraftTableAssembliesEnabled ? [this.assembliesProvider,this.assemblyLibraryProvider] : [this.assembliesProvider];
