@@ -15,6 +15,8 @@ export class DrawingCanvasSnackbarService {
   autoCountDrawConfig: SnackbarConfig = null;
   autoCountDrawSecondaryConfig: SnackbarConfig = null;
   autoCountReviewConfig: SnackbarConfig = null;
+  linkExistingTakeoffConfig: SnackbarConfig = null;
+  linkToEstimatingConfig: SnackbarConfig = null;
 
   toggleLinkedViewNext(isShown) {
     if (isShown) {
@@ -101,6 +103,32 @@ export class DrawingCanvasSnackbarService {
     }
   }
 
+  toggleLinkExistingTakeoff(isShown) {
+    if (isShown) {
+      this.linkExistingTakeoffConfig = {
+        id: SnackbarNames.LinkExistingTakeoff,
+        content: this.translocoService.translate('sharedAnnotations.linkTakeoff.linkExistingTakeoffAnnotationToast'),
+        type: 'snack-info',
+      };
+    }
+    else {
+      this.linkExistingTakeoffConfig = null;
+    }
+  };
+
+  toggleLinkToEstimating(isShown) {
+    if (isShown) {
+      this.linkToEstimatingConfig = {
+        id: SnackbarNames.LinkToEstimating,
+        content: this.translocoService.translate('sharedAnnotations.linkTakeoff.linkToEstimatingToast'),
+        type: 'snack-info',
+      };
+    }
+    else {
+      this.linkToEstimatingConfig = null;
+    }
+  };
+
   hideAllSnackbars() {
     this.toggleLinkedViewNext(false);
     this.toggleAnnotationMerge(false);
@@ -108,5 +136,7 @@ export class DrawingCanvasSnackbarService {
     this.toggleAutoCountDraw(false);
     this.toggleAutoCountDrawSecondary(false);
     this.toggleAutoCountReview(false);
+    this.toggleLinkExistingTakeoff(false);
+    this.toggleLinkToEstimating(false);
   }
 }

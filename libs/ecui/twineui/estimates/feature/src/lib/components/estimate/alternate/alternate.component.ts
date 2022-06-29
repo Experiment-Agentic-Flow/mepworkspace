@@ -3,7 +3,7 @@ import { BsComponentModalComponent, DropdownItem } from '@hcworkspace/ecui/ui-co
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { WbsTypeClients } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
-import { ContentTreeItem } from "libs/ecui/shared/components/src/content-tree/content-tree-item";
+import { ContentTreeItem } from "@hcworkspace/ecui/shared/components";
 import { WbsHierarchy } from "../../../data/WbsHierarchy";
 import { WbsType } from "../../../data/WbsType";
 import { WbsItem } from "../../../data/WbsItem";

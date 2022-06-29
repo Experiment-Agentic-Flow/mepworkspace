@@ -67,8 +67,8 @@ describe('LicenseService', () => {
     it('should return list of customers', () => {
       const service: LicenseService = TestBed.inject(LicenseService);
       const customers = [
-        { id: 123, name: 'test', accountId: 'test' },
-        { id: 124, name: 'test-1', accountId: 'test-1' },
+        { id: 123, name: 'test', accountId: 'test', feature: 'FEA-MEP-CORE' },
+        { id: 124, name: 'test-1', accountId: 'test-1', feature: 'FEA-MEP-POOL' },
       ];
 
       const spy = spyOn(service as any, 'getCustomerData').and.returnValue(of(customers));
