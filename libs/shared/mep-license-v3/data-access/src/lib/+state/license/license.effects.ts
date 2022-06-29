@@ -21,13 +21,13 @@ export class LicenseEffects {
       ofType(LicenseActions.loadLicense),
       withLatestFrom(this.customerFacade.allCustomer$),
       concatMap(([action, customers]) => {
-        const  featureData= customers.find(s => s.id === action.customerId)?.feature;
+        const  selectedCustomerCoreFeature = customers.find(s => s.id === action.customerId)?.feature;
         const type = LicenseType[action.licenseType as unknown as keyof LicenseType]
         const license: License = {
           licenseType: type,
           deviceId: '0',
           accountId: action.customerId,
-          coreFeature: featureData
+          coreFeature: selectedCustomerCoreFeature
         };
         return this.licenseService.checkoutLicense(license).pipe(
           map((license) => LicenseActions.loadLicenseSuccess({ license })),
