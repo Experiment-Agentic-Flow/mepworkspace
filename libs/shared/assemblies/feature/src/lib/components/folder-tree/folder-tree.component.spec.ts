@@ -537,6 +537,8 @@ describe('FolderTreeComponent', () => {
     it('should call translate for add tooltip text', () => {
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
+      const fixture = TestBed.createComponent(FolderTreeComponent);
+      component = fixture.componentInstance;
 
       component.setToolbarItems();
 
@@ -654,18 +656,6 @@ describe('FolderTreeComponent', () => {
 
       expect(component.assembliesFoldersDataSource).not.toBeNull();
     });
-
-    /*it('should remove spinner when folders are loaded', () => {
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
-      component.isSpinnerVisible = true;
-
-      const onCellsPreparedSpy = spyOn(component, 'onCellsPrepared');
-      fixture.detectChanges();
-
-      expect(onCellsPreparedSpy).toHaveBeenCalled();
-      expect(component.isSpinnerVisible).toEqual(false);
-    });*/
   });
 
   it('deleteSelectedFolderAction should call deleteFolder from assemblies facade', () => {
@@ -699,7 +689,8 @@ describe('FolderTreeComponent', () => {
       const deleteSpy = spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({
         afterClosed$: of(false),
       });
-
+      const fixture = TestBed.createComponent(FolderTreeComponent);
+      component = fixture.componentInstance;
       component.deleteSelectedFolder(<any>'123456');
 
       await fixture.whenStable();
@@ -745,6 +736,63 @@ describe('FolderTreeComponent', () => {
       await fixture.whenStable();
 
       expect(deleteSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  it('deleteSelectedFolderAction should call deleteFolder from assemblies facade', () => {
+    const mockFolder = {
+      id: '123',
+      path: 'path',
+      parentId: '789',
+      folderName: 'Folder',
+      hasItems: true,
+    };
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
+    const deleteSpy = spyOn(assembliesFacade, 'deleteFolder');
+    const fixture = TestBed.createComponent(FolderTreeComponent);
+    component = fixture.componentInstance;
+    component.treeList = <any>{
+      instance: <any>{
+        deselectAll() {
+          return true;
+        },
+      },
+    };
+
+    component.deleteSelectedFolderAction(mockFolder);
+
+    expect(deleteSpy).toHaveBeenCalledWith('123');
+  });
+
+  describe('onCellsPrepared', () => {
+    it('should remove loading spinner when cells are prepared', () => {
+      const fixture = TestBed.createComponent(FolderTreeComponent);
+      const component = fixture.componentInstance;
+      component.isSpinnerVisible = true;
+
+      component.treeList = <any>{
+        instance: <any>{
+          selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
+          deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
+          getSelectedRowsData() {
+            return [{ id: '11' }];
+          },
+          getDataSource: () =>
+            <any>{
+              store: () =>
+                <any>{
+                  load: () =>
+                    new Promise<any[]>((resolve, reject) => {
+                      resolve(<any>[{ id: '1', hasAnnotation: true }]);
+                    }),
+                },
+            },
+        },
+      };
+
+      component.onCellsPrepared();
+
+      expect(component.isSpinnerVisible).toBeFalsy();
     });
   });
 });
