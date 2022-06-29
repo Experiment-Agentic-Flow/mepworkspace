@@ -13,6 +13,5 @@ export enum SnackbarNames {
   LinkToEstimating = 'linkToEstimating',
   MultiPageRunSelect = 'multiPageRunSelect',
   MultiPageRunInProgress = 'multiPageRunInProgress',
-  MultiPageRunNoScale = 'multiPageRunNoScale',
-  MultiPageRunDeleteWarning = 'multiPageRunDeleteWarning'
+  MultiPageRunNoScale = 'multiPageRunNoScale'
 }
