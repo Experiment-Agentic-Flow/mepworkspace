@@ -1,8 +1,6 @@
 import { AssemblyFolder, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { createAction, props } from '@ngrx/store';
 
-export const setAssetManager = createAction('[Assemblies] SetAssetManager', props<{ accessToken: string, idToken: string }>());
-export const setAssetManagerSuccess = createAction('[Assemblies] SetAssetManagerSuccess', props<{ isConfigured: boolean }>());
 
 export const loadFolders = createAction('[Assemblies] Load Folders', props<{ parentFolderId: string }>());
 
@@ -29,3 +27,9 @@ export const loadAssemblyItems = createAction('[Assemblies] LoadAssemblyItems');
 export const loadAssemblyItemsSuccess = createAction('[Assemblies] LoadAssemblyItemsSuccess', props<{ items : AssemblyItem[] }>());
 
 export const loadAssemblyItemsFailure = createAction('[Assemblies] Create Folder Failure', props<{ error: any }>());
+
+export const deleteFolder = createAction('[Assemblies] Delete Folder', props<{ folderId: string }>());
+
+export const deleteFolderSuccess = createAction('[Assemblies] Delete Folder Success', props<{ folderId: string }>());
+
+export const deleteFolderFailure = createAction('[Assemblies] Delete Folder Failure', props<{ error: any }>());

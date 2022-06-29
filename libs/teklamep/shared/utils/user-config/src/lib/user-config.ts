@@ -180,7 +180,7 @@ export class UserConfig {
 
     this.featureFlags = {};
 
-    this.isEditMode = false;
+    this.isEditMode = params.searchParams.get(e2eTrimbleId) ? true : false;
 
     this.consent = 'false';
 

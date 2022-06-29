@@ -56,7 +56,7 @@ export class AssembliesService {
       {
         itemDescription: 'Item description 2',
         size: '3/4',
-        base: 'Cnt',
+        base: 'Length',
         quantity: 22,
         price: 1500,
         labor: 225,
@@ -65,7 +65,7 @@ export class AssembliesService {
       {
         itemDescription: 'Item description 3',
         size: '1/2',
-        base: 'Cnt',
+        base: 'Length',
         quantity: 5,
         price: 250,
         labor: 12,
@@ -74,7 +74,7 @@ export class AssembliesService {
       {
         itemDescription: 'Item description 4',
         size: '3/4',
-        base: 'Cnt',
+        base: 'Length',
         quantity: 22,
         price: 1500,
         labor: 225,
@@ -320,6 +320,10 @@ export class AssembliesService {
 
   deleteAssembly(fileId: string) {
     return this.httpClient.delete<any>(`${this.assembliesConfig.assetURI}/file/files/delete?fileId=${fileId}`);
+  }
+
+  deleteAssembliesFolder(folderId: string) {
+    return this.httpClient.delete<any>(`${this.assembliesConfig.assetURI}/folder/folders/delete?folderId=${folderId}`);
   }
 
   addNewFolder(folderName: string, parentFolderId: string) {

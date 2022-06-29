@@ -23,8 +23,6 @@ export const initialState: AssembliesState = {
 
 const assembliesReducer = createReducer(
   initialState,
-  on(AssembliesActions.setAssetManager, (state) => ({ ...state, isAssetManagerLoaded: false })),
-  on(AssembliesActions.setAssetManagerSuccess, (state, { isConfigured }) => ({ ...state, isAssetManagerLoaded: isConfigured })),
   on(AssembliesActions.loadFoldersSuccess, (state, action) => {
     //Take latest folders information from the service
     //Concat new data to existing state data
@@ -56,6 +54,36 @@ const assembliesReducer = createReducer(
     ...state,
     assemblyItems: [...action.items],
   })),
+  on(AssembliesActions.deleteFolderSuccess, (state, action) => {
+    let deletedFolders = new Array<string>();
+    //stores delete folder from UI. in this list will also add all its children(they must be deleted too)
+    deletedFolders.push(action.folderId);
+
+    const stateFolders = [...state.folders];
+
+    while (deletedFolders.length > 0) {
+      //temp list of folder that are children of any folder that must be deleted
+      const toBeDeleted = new Array<string>();
+      for (let i = 0; i < stateFolders.length; i++) {
+        const item = stateFolders[i];
+
+        if (deletedFolders.find(folderId => folderId === item.id)) {
+          stateFolders.splice(i, 1);
+          i--;
+        }
+        else if (deletedFolders.find(folderId => folderId === item.parentId)) {
+          toBeDeleted.push(item.id);
+          stateFolders.splice(i, 1);
+          i--;
+        }
+      }
+      deletedFolders = toBeDeleted;
+    }
+    return {
+      ...state,
+      folders: [...stateFolders]
+    }
+  }),
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {

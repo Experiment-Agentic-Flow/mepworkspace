@@ -21,7 +21,7 @@
     },
     "companySettings": "Unternehmenseinstellungen"
   },
-  "permanentlyDeleteItem": "Bestätigen Sie, dass Sie diese Baugruppe löschen möchten",
+  "permanentlyDeleteItem": " ",
   "yesDelete": "Löschen",
   "cancelButton": "Abbrechen",
   "noDataText": "Keine Artikel zum Anzeigen vorhanden."
