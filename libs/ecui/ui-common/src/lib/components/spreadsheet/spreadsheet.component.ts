@@ -27,7 +27,7 @@ import { ChangeMethod } from '../../../../../utils-common/src/lib/components/cha
 import { CommandRouter, CommandState } from '../ui-commands/services/command-router';
 import { CommandInfo } from '../ui-commands/services/command-info';
 import { KeyboardEventKey } from '../common/keyboard';
-import { IsChoosable } from 'libs/ecui/twineui/estimates/feature/src/lib/components/estimate/choose-box/choose-box.component';
+import { IsChoosable } from '@hcworkspace/ecui/estimates/feature';
 import { SpreadsheetClipboard } from './spreadsheet-clipboard/spreadsheet-clipboard';
 import { ViewSelection } from './view/view-selection';
 import { ViewColumn } from './view/view-column';

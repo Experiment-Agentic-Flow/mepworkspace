@@ -35,8 +35,8 @@ import {
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Observable, of } from 'rxjs';
-import { WbsType as WbsTypeEst } from 'libs/ecui/twineui/estimates/feature/src/lib/data/WbsType';
-import { WbsItem } from 'libs/ecui/twineui/estimates/feature/src/lib/data/WbsItem';
+import { WbsType as WbsTypeEst } from '@hcworkspace/ecui/estimates/feature';
+import { WbsItem } from '@hcworkspace/ecui/estimates/feature';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { DataEntryMode, DataType, FieldPath, TextInputRules } from '@hcworkspace/ecui/utils-common';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
