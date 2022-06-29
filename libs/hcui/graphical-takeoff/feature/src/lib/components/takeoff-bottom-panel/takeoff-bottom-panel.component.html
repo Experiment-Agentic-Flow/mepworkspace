@@ -72,7 +72,7 @@
     <div id="auditTrailContainer" *ngIf="activePanel === takeoffBottomPanelType.AuditTrail">
       <mep-takeoff-audit-trail
         (removeRow)="onRemoveRow($event)"
-        (selectRow)="onSelectRow($event)"
+        (selectedItemId)="onSelectItemId($event)"
         [gridStoreKey]="auditTrailGridStoreKey"
         [hasGraphicalTakeoff]="true"
         [duplicatePanelTopPosition]="'40px'"
