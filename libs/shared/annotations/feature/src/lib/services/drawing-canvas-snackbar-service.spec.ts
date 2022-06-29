@@ -128,18 +128,197 @@ describe('DrawingCanvasSnackbarService', () => {
     }); 
   });
 
+  describe('toggleAutoCountDraw', () => {
+    it(`should set the autocount draw config if argument is true`, () => {
+      const expected: SnackbarConfig = {
+        id: SnackbarNames.AutoCountDraw,
+        content: 'translatedContent',
+        type: 'snack-info',
+        cancelBtnText: 'translatedCancel'
+      };
+
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
+        'translatedContent',
+        'translatedCancel'
+      );
+
+      service.toggleAutoCountDraw(true);
+
+      expect(service.autoCountDrawConfig).toEqual(expected);
+      expect(translateSpy.calls.all()[0].args[0]).toEqual('autoCount.toast.toastContent');
+      expect(translateSpy.calls.all()[1].args[0]).toEqual('autoCount.toast.cancelButton');
+    });
+
+    it(`should set the autocount draw config to null if argument is false`, () => {
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+  
+      service.toggleAutoCountDraw(false);
+  
+      expect(service.autoCountDrawConfig).toBeNull();
+      expect(translateSpy).not.toHaveBeenCalled();
+    }); 
+  });
+
+  describe('toggleAutoCountDrawSecondary', () => {
+    it(`should set the autocount draw secondary config if argument is true`, () => {
+      const expected: SnackbarConfig = {
+        id: SnackbarNames.AutoCountDrawSecondary,
+        content: 'translatedContent',
+        type: 'snack-info',
+        cancelBtnText: 'translatedCancel'
+      };
+
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
+        'translatedContent',
+        'translatedCancel'
+      );
+
+      service.toggleAutoCountDrawSecondary(true);
+
+      expect(service.autoCountDrawSecondaryConfig).toEqual(expected);
+      expect(translateSpy.calls.all()[0].args[0]).toEqual('autoCount.toast.toastContentDefineSecondarySearchArea');
+      expect(translateSpy.calls.all()[1].args[0]).toEqual('autoCount.toast.cancelButton');
+    });
+
+    it(`should set the autocount draw secondary config to null if argument is false`, () => {
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+  
+      service.toggleAutoCountDrawSecondary(false);
+  
+      expect(service.autoCountDrawSecondaryConfig).toBeNull();
+      expect(translateSpy).not.toHaveBeenCalled();
+    }); 
+  });
+
+  describe('toggleAutoCountReview', () => {
+    it(`should set the autocount review config if argument is true`, () => {
+      const expected: SnackbarConfig = {
+        id: SnackbarNames.AutoCountReview,
+        content: 'translatedContent',
+        type: 'snack-info',
+        cancelBtnText: 'translatedCancel'
+      };
+
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
+        'translatedContent',
+        'translatedCancel'
+      );
+
+      service.toggleAutoCountReview(true);
+
+      expect(service.autoCountReviewConfig).toEqual(expected);
+      expect(translateSpy.calls.all()[0].args[0]).toEqual('autoCount.toast.contentReviewOnDrawing');
+      expect(translateSpy.calls.all()[1].args[0]).toEqual('autoCount.toast.cancelButtonReviewOnDrawing');
+    });
+
+    it(`should set the autocount review config to null if argument is false`, () => {
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+  
+      service.toggleAutoCountReview(false);
+  
+      expect(service.autoCountReviewConfig).toBeNull();
+      expect(translateSpy).not.toHaveBeenCalled();
+    }); 
+  });
+
+  describe('toggleLinkExistingTakeoff', () => {
+    it(`should set the link existing takeoff config if argument is true`, () => {
+      const expected: SnackbarConfig = {
+        id: SnackbarNames.LinkExistingTakeoff,
+        content: 'translatedContent',
+        type: 'snack-info',
+      };
+
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
+        'translatedContent',
+      );
+
+      service.toggleLinkExistingTakeoff(true);
+
+      expect(service.linkExistingTakeoffConfig).toEqual(expected);
+      expect(translateSpy.calls.all()[0].args[0]).toEqual('sharedAnnotations.linkTakeoff.linkExistingTakeoffAnnotationToast');
+    });
+
+    it(`should set the link existing takeoff config to null if argument is false`, () => {
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+  
+      service.toggleLinkExistingTakeoff(false);
+  
+      expect(service.linkExistingTakeoffConfig).toBeNull();
+      expect(translateSpy).not.toHaveBeenCalled();
+    }); 
+  });
+
+  describe('toggleLinkToEstimating', () => {
+    it(`should set the link takeoff to estimating config if argument is true`, () => {
+      const expected: SnackbarConfig = {
+        id: SnackbarNames.LinkToEstimating,
+        content: 'translatedContent',
+        type: 'snack-info',
+      };
+
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
+        'translatedContent',
+      );
+
+      service.toggleLinkToEstimating(true);
+
+      expect(service.linkToEstimatingConfig).toEqual(expected);
+      expect(translateSpy.calls.all()[0].args[0]).toEqual('sharedAnnotations.linkTakeoff.linkToEstimatingToast');
+    });
+
+    it(`should set the link takeoff to estimating config to null if argument is false`, () => {
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+  
+      service.toggleLinkToEstimating(false);
+  
+      expect(service.linkToEstimatingConfig).toBeNull();
+      expect(translateSpy).not.toHaveBeenCalled();
+    }); 
+  });
+
   describe('hideAllSnackbars', () => {
     it(`should hide all the snackbars`, () => {
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
       const linkedViewNextSpy = spyOn(service, 'toggleLinkedViewNext');
       const annotationMergeSpy = spyOn(service, 'toggleAnnotationMerge');
       const annotationSplitSpy = spyOn(service, 'toggleAnnotationSplit');
+      const autoCountDrawSpy = spyOn(service, 'toggleAutoCountDraw');
+      const autoCountDrawSecondarySpy = spyOn(service, 'toggleAutoCountDrawSecondary');
+      const autoCountReviewSpy = spyOn(service, 'toggleAutoCountReview');
+      const linkExistingTakeoffSpy = spyOn(service, 'toggleLinkExistingTakeoff');
+      const linkToEstimatingSpy = spyOn(service, 'toggleLinkToEstimating');
 
       service.hideAllSnackbars();
 
       expect(linkedViewNextSpy).toHaveBeenCalledWith(false);
       expect(annotationMergeSpy).toHaveBeenCalledWith(false);
       expect(annotationSplitSpy).toHaveBeenCalledWith(false);
+      expect(autoCountDrawSpy).toHaveBeenCalledWith(false);
+      expect(autoCountDrawSecondarySpy).toHaveBeenCalledWith(false);
+      expect(autoCountReviewSpy).toHaveBeenCalledWith(false);
+      expect(linkExistingTakeoffSpy).toHaveBeenCalledWith(false);
+      expect(linkToEstimatingSpy).toHaveBeenCalledWith(false);
     });
   });
 });

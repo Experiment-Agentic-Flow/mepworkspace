@@ -21,15 +21,17 @@ export interface DrawingsState {
   uomsLoaded: boolean;
   error?: any; // last none error (if any)
   busy?: boolean;
+
   // Conversion Serverless
   pendingConversions: UploadRequestResponse[];
   conversionResults: ConversionResult[];
+
   selectedDrawingIds: string[]; // list of drawings selected in the drawing-list
   drawingsWithAnnotations: string[];
   isDrawingSwapComplete: boolean;
   isDrawingSwapError: boolean;
   isLoadDrawingsWithAnnotationsSuccess: boolean;
-  activeSort: { sortBy: string, sortOrder: 'asc' | 'desc' };
+  activeSort: { sortBy: keyof Drawing, sortOrder: 'asc' | 'desc' };
 }
 
 export const initialState: DrawingsState = {
@@ -47,13 +49,14 @@ export const initialState: DrawingsState = {
   // Conversion Serverless
   pendingConversions: [],
   conversionResults: [],
+
   selectedDrawingIds: [],
   busy: false,
   drawingsWithAnnotations: [],
   isDrawingSwapComplete: false,
   isDrawingSwapError: false,
   isLoadDrawingsWithAnnotationsSuccess: false,
-  activeSort:  undefined,
+  activeSort: { sortBy: 'name', sortOrder: 'asc' },
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {

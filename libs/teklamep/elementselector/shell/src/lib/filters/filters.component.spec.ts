@@ -13,7 +13,7 @@ import * as util from '@hcworkspace/teklamep/elementselector/util';
 import { FiltersComponent } from './filters.component';
 import { FilterItem, Property } from '@hcworkspace/teklamep/shared/content-service';
 import { keyCodes, UtilsService, SelectableProperties, MeasureUnit } from '@hcworkspace/teklamep/elementselector/util';
-import { DevextremeTestDoublesModule, DxSelectBoxTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxSelectBoxTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import {
   TreeViewState,
