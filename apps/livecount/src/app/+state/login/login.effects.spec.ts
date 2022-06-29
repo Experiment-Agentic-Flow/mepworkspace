@@ -93,12 +93,12 @@ describe('LoginEffects', () => {
     });
   });
 
-  it(`should navigateto "${ROUTE_PATHS.API_ERROR}" route on [Customer] No Customer Available`, (done) => {
+  it(`should navigateto "${ROUTE_PATHS.INVALID_LICENSE}" route on [Customer] No Customer Available`, (done) => {
     actions$ = of({ type: '[Customer] No Customer Available' });
 
     const effects = TestBed.inject(LoginEffects);
     effects.noCustomers$.subscribe(() => {
-      expectNavigatedTo(ROUTE_PATHS.API_ERROR);
+      expectNavigatedTo(ROUTE_PATHS.INVALID_LICENSE);
       done();
     });
   });

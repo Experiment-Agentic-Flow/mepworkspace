@@ -26,6 +26,6 @@ import { SharedUserInterfaceMepInfographicModule } from 'libs/shared/user-interf
     SharedLegacyUiModule,
     SharedUserInterfaceMepInfographicModule
   ],
-  exports: [MepCustomerComponent, InvalidLicenseComponent],
+  exports: [MepCustomerComponent],
 })
 export class SharedMepLicenseV3FeatureModule {}
