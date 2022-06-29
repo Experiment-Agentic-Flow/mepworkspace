@@ -1852,14 +1852,10 @@ export class CanvasManager {
     ActiveCanvas.groupMode = groupMode;
   }
 
-  selectObjectsByGroupId(groupId: string, isExternal: boolean, isCountItem: boolean = false) {
-    if(!groupId) {
-      this.utilities.clearSelection();
-    } else {
-      const group = this.utilities.selectObjectsByGroup(groupId);
+  selectObjectsByGroupId(groupId: string, isExternal: boolean) {
+    const group = this.utilities.selectObjectsByGroup(groupId);
 
-      this.selectObjects(group, isExternal, isCountItem);
-    }
+    this.selectObjects(group, isExternal);
   }
 
   selectObjectsByTakeoffId(takeoffId: string, isExternal: boolean) {
@@ -1880,7 +1876,7 @@ export class CanvasManager {
     this.selectObjects(allTakeoffs, isExternal);
   }
 
-  private selectObjects(getObjectsToSelect: any[], isExternal: boolean, isCountItem: boolean = false) {
+  private selectObjects(getObjectsToSelect: any[], isExternal: boolean) {
     const objects = getObjectsToSelect || [];
 
     const objectsToSelect = objects.filter((obj) => obj.selectable);
@@ -1893,12 +1889,7 @@ export class CanvasManager {
     const objectsAlreadySelected = activeObjects.length > 0 && activeObjects.every((x) => objectsToSelect.includes(x));
     if (!objectsAlreadySelected) {
       ActiveCanvas.canvas.discardActiveObject();
-      if(isCountItem) {
-        const activeSelection = new fabric.ActiveSelection(objectsToSelect, { canvas: ActiveCanvas.canvas });
-        ActiveCanvas.canvas.setActiveObject(activeSelection, isExternal as any);
-      } else {
-        ActiveCanvas.canvas.setActiveObject(objectsToSelect[objectsToSelect.length - 1], { isExternal } as any);
-      }
+      ActiveCanvas.canvas.setActiveObject(objectsToSelect[objectsToSelect.length - 1], { isExternal } as any);
     }
 
     ActiveCanvas.canvas.requestRenderAll();

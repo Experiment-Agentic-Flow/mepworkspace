@@ -5402,5 +5402,28 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(component.isLengthCountAssemblies).toEqual(true);
     });
+
+    it('should call selectObjectsByTakeoffId from canvas manager on init when itemIdToHighlight has value', () => {
+      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      component = fixture.componentInstance;
+      component.itemIdToHighlight = new BehaviorSubject('3');
+      fixture.detectChanges();
+
+      expect(canvasManager.selectObjectsByTakeoffId).toHaveBeenCalledWith('3', false);
+    });
+
+    [
+      undefined,
+      null,
+    ].forEach((id) => {
+      it('should not call selectObjectsByTakeoffId from canvas manager on init when itemIdToHighlight has no value', () => {
+        fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+        component = fixture.componentInstance;
+        component.itemIdToHighlight = new BehaviorSubject(id);
+        fixture.detectChanges();
+  
+        expect(canvasManager.selectObjectsByTakeoffId).not.toHaveBeenCalled();
+      });
+    });
   });
 });

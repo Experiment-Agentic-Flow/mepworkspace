@@ -1,5 +1,4 @@
 import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
@@ -24,7 +23,7 @@ export class TakeoffBottomPanelComponent {
 
   @Output() close = new EventEmitter<boolean>();
   @Output() removeRowFromAuditTrail = new EventEmitter<any>();
-  @Output() selectRowFromAuditTrail = new EventEmitter<EstimateLineItem>();
+  @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
 
   //Align add takeoff item
   @Input() annotationGroupId: string;
@@ -48,8 +47,8 @@ export class TakeoffBottomPanelComponent {
     this.removeRowFromAuditTrail.emit(estimateLineItem);
   }
 
-  onSelectRow(estimateLineItem: EstimateLineItem) {
-    this.selectRowFromAuditTrail.emit(estimateLineItem);
+  onSelectItemId(id: string) {
+    this.selectItemIdFromAuditTrail.emit(id);
   }
 
   //Align takeoff item
