@@ -1,6 +1,6 @@
 import { Component, OnInit, Output, EventEmitter, Input, ViewChild, OnDestroy, AfterViewChecked } from '@angular/core';
-import { EstimateItem } from 'libs/ecui/twineui/estimates/feature/src/lib/data/EstimateItem';
-import { CostItem } from 'libs/ecui/twineui/estimates/feature/src/lib/data/CostItem';
+import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
+import { CostItem } from '@hcworkspace/ecui/estimates/feature';
 import { SystemwbsesFacade } from '@hcworkspace/ecui/cost-library/data-access';
 import { ItemFieldNames, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/units/data-access';
