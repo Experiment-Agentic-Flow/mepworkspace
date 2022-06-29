@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 import { SettingsManagementComponent } from './settings-management.component';

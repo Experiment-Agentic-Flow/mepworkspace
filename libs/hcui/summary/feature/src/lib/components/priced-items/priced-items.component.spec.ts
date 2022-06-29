@@ -1,7 +1,7 @@
 import { of, BehaviorSubject } from 'rxjs';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { PricedItemsComponent } from './priced-items.component';
-import { DevextremeTestDoublesModule, DxoExportTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxoExportTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { ApplyDiscountComponent } from '../apply-discount/apply-discount.component';
 import { Directive, Input, Pipe, PipeTransform, Component, forwardRef } from '@angular/core';
 import { By } from '@angular/platform-browser';

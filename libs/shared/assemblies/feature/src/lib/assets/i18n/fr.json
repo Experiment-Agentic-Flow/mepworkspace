@@ -13,7 +13,8 @@
       "deleteButtonDisabledTooltip": "Sélectionner un assemblage à supprimer",
       "successDelete": "L'assemblage a été supprimé",
       "failureDelete": "L'assemblage n'a pas été supprimé",
-      "createAssemblyButton": "Créer un assemblage"
+      "createAssemblyButton": "Créer un assemblage",
+      "permanentlyDeleteAssembly": "Confirmer que vous voulez supprimer cette assemblage"
     },
     "assemblyDetailsGrid": {
       "itemDescription": "Description de l'élément",
@@ -31,5 +32,24 @@
       "priceLaborLabel": "Prix et main-d'œuvre",
       "assemblyUnitPrice": "Prix par unité d'assemblage ($)",
       "assemblyUnitLabor": "Travail par unité d'assemblage (heures)"
+    },
+    "assembliesFoldersTree": {
+      "deleteButtonTooltip": "Supprimer un dossier",
+      "deleteButtonDisabledTooltip": "Sélectionner un dossier à supprimer",
+      "successDelete": "Le dossier a été supprimé",
+      "failureDelete": "Le dossier n'a pas été supprimé",
+      "permanentlyDeleteFolder": "Confirmez que vous voulez supprimer le dossier et l'intégralité de son contenu",
+      "addAssembliesFolder": "Ajouter un dossier"
+    },
+    "manageFolder": {
+      "createNewFolder": "Créer un nouveau dossier",
+      "folderNameLabel": "Nom du dossier",
+      "folderNameRequired": "Nom de dossier requis",
+      "create": "Créer",
+      "cancel": "Annuler",
+      "addTopLevelFolder":"Ajouter un dossier racine",
+      "folderNamePlaceholder": "Entrer un nom",
+      "createNewFolderSuccess": "Le nouveau dossier a été créé avec succès.",
+      "createNewFolderFailure": "Aucun nouveau dossier n'a été ajout"
     }
 }

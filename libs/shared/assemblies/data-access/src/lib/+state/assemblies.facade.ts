@@ -1,7 +1,30 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
+import * as AssembliesActions from './assemblies.actions';
+import { AssembliesPartialState } from './assemblies.reducer';
+import { assembliesQuery } from './assemblies.selectors';
 
-@Injectable()
+@Injectable({
+  providedIn: 'root',
+})
 export class AssembliesFacade {
-  constructor(private readonly store: Store) {}
+  constructor(protected store: Store<AssembliesPartialState>) { }
+
+  folders$ = this.store.select(assembliesQuery.getAllFolders)
+
+  loadFolders(parentFolderId: string) {
+    this.store.dispatch(AssembliesActions.loadFolders({ parentFolderId }));
+  }
+
+  createFolder(newFolderName, parentFolderId, addToState = true) {
+    this.store.dispatch(AssembliesActions.createFolder({ newFolderName, parentFolderId, addToState }));
+  }
+
+  unloadFolders(parentFolderId) {
+    this.store.dispatch(AssembliesActions.unloadFolders({ parentFolderId }));
+  }
+
+  deleteFolder(folderId) {
+    this.store.dispatch(AssembliesActions.deleteFolder({ folderId }));
+  }
 }

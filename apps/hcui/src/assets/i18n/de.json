@@ -116,6 +116,7 @@
       "priceQuantity": "Preis Einheit",
       "laborQuantity": "Arbeit Einheit",
       "priceUpdateSuccessMessage": "Die Preise wurden aktualisiert",
+      "priceUpdateFailedMessage": "Preisaktualisierungen konnten nicht angewendet, bitte versuchen Sie es erneut",
       "discountMultiplier": "Rabattfaktor",
       "netPrice": "Nettopreis",
       "totalPrice": "Gesamtpreis",
@@ -780,13 +781,14 @@
   },
   "source": {
     "ItemLibrary": "Elementebibliothek",
-    "Assemblies": "Baugruppe",
+    "Assemblies": "Trimble Baugruppen",
     "BuildingData": "Trade Service",
     "Custom": "Benutzerdefiniert",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
     "TopazNaElectrical": "Trade Service",
-    "CustomAssembly": "Benutzerdefinierte Baugruppe"
+    "CustomAssembly": "Benutzerdefinierte Baugruppe",
+    "AssemblyLibrary": "Baugruppenbibliothek"
   },
   "takeoff": {
     "countBased": "Anzahl",
@@ -998,6 +1000,7 @@
     "createFolder": "Ordner erstellen",
     "createItemList": "Artikelliste erstellen",
     "favorites": {
+      "library": "Bibliothek",
       "addItemsToList": "Artikel zur Liste hinzufügen",
       "addItemsButton": "Artikel hinzufügen",
       "addToListButton": "Zur Liste hinzufügen",
@@ -1097,7 +1100,7 @@
     },
     "legend": {
       "show": "Zeichnungslegende aktivieren",
-      "hide": "Zeichnungslegende deaktivieren",  
+      "hide": "Zeichnungslegende deaktivieren",
       "header": {
         "style": "Stil",
         "quantity":"Menge",
@@ -1105,8 +1108,8 @@
         "type":"Typ",
         "estimator":"Kalkulator"
       },
-      "itemCount" :"Anzahl",  
-      "itemLength":"Länge"  
+      "itemCount" :"Anzahl",
+      "itemLength":"Länge"
     }
   },
   "contacts": {

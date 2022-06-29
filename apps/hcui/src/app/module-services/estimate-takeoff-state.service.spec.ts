@@ -32,9 +32,6 @@ describe('EstimateTakeoffStateService', () => {
     get featureProFixedWBS$() {
       return of(false);
     },
-    get featureReplaceLineItem$() {
-      return of(false);
-    },
     get featureLengthCountAssemblies$() {
       return EMPTY;
     },
@@ -379,17 +376,6 @@ describe('EstimateTakeoffStateService', () => {
     expect(treesResult).toBeDefined();
     expect(treesResult.length).toEqual(wbsTreeList.length);
     expect(treesResult).toEqual(wbsTreeList);
-  });
-
-  it('should set featureReplaceLineItem$ with the featureReplaceLineItem$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureReplaceLineItem$').and.returnValue(of(true));
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    let result = false;
-    service.featureReplaceLineItem$.subscribe((res) => (result = res));
-
-    expect(result).toEqual(true);
   });
 
   it('should return selectedEstimate$ from HcuiEstimatesFacade', () => {

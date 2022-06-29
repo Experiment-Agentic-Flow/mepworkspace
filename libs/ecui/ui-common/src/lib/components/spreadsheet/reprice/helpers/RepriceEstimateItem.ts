@@ -1,6 +1,6 @@
 import { ConversionUnitKey, CostItemFlags,CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
-import { EstimateItem } from 'libs/ecui/twineui/estimates/feature/src/lib/data/EstimateItem';
+import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
 import { Observable, of, Subject } from 'rxjs';
 
 export class RepriceEstimateItem {

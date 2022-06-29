@@ -67,8 +67,9 @@ export class ApplicationSettingsEffects {
       switchMap(([action, regionSettings]) => {
         return this.regionalSettingsService.buildSettings(action.applicationSettings.region, regionSettings).pipe(
           map((settings) => {
-            action.applicationSettings.regionSettings = settings;
-            return ApplicationActions.saveApplicationSettings({ applicationSettings: action.applicationSettings });
+            const applicationSettings = {...action.applicationSettings};
+            applicationSettings.regionSettings = settings;
+            return ApplicationActions.saveApplicationSettings({ applicationSettings: applicationSettings });
           }),
           catchError((error) => {
             this.handleError('Building the Application settings', error);

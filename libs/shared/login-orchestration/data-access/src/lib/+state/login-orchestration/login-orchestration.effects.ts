@@ -1,19 +1,21 @@
 
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import * as MepAuthenticateActions from '@hcworkspace/shared/mep-authenticate/data-access';
+import { CustomerActions, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
 import {
   MepAuthenticateActionTypes, MepAuthenticateFacade, TokenParserService
 } from '@hcworkspace/shared/mep-authenticate/data-access';
-import * as CustomerActions from '@hcworkspace/shared/mep-license-v3/data-access';
-import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
+import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
-import * as LoginOrchestrationActions from './login-orchestration.actions';
-import { StateService } from '../../application-services/state.service';
-import { getBrowserCultureLang } from '@ngneat/transloco';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
+import { getBrowserCultureLang } from '@ngneat/transloco';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { of } from 'rxjs';
+import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import * as LoginOrchestrationActions from './login-orchestration.actions';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -24,12 +26,12 @@ export class LoginOrchestrationEffects {
     private aptrinsicService: AptrinsicService,
     private authenticateFacade: MepAuthenticateFacade,
     private stateService: StateService
-  ) {}
+  ) { }
 
   setToken$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(MepAuthenticateActionTypes.SetToken),
-      mergeMap(() => [CustomerActions.ClearCustomerState(), CustomerActions.clearLicenseState()])
+      ofType(MepAuthenticateActions.MepAuthenticateActionTypes.SetToken),
+      mergeMap(() => [CustomerActions.ClearCustomerState(), LicenseActions.clearLicenseState()])
     )
   );
 
@@ -58,6 +60,23 @@ export class LoginOrchestrationEffects {
     { dispatch: false }
   );
 
+  logoutWhenLicenseRenewFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        LicenseActions.renewLicenseFailureCausedByInactivity,
+        LicenseActions.renewLicenseFailure
+      ),
+      switchMap(() => of(new MepAuthenticateActions.Logout())))
+  );
+
+  deleteLicense$ = createEffect(
+    () => this.actions$.pipe(
+      ofType(MepAuthenticateActions.MepAuthenticateActionTypes.DeleteLicense),
+      withLatestFrom(this.stateService.license$),
+      map(([_, license]) => LicenseActions.deleteLicense({ licenseId: license.id }))
+    )
+  );
+
   sendGainSightInfo$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -75,7 +94,9 @@ export class LoginOrchestrationEffects {
             userDetails = this.tokenParserService.decodeJwtClaims(sessionToken.jwt);
           } catch {
             userDetails = {
+              // eslint-disable-next-line @typescript-eslint/naming-convention
               given_name: 'unknown',
+              // eslint-disable-next-line @typescript-eslint/naming-convention
               family_name: 'unknown',
             };
           }
@@ -100,6 +121,4 @@ export class LoginOrchestrationEffects {
       ),
     { dispatch: false }
   );
-
-
 }

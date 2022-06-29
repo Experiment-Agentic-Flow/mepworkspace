@@ -1,0 +1,35 @@
+using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.core;
+using OpenQA.Selenium.Interactions;
+
+namespace MEP.automation.graphicalTakeoff.Helper
+{
+  public class CanvasAnnotationHelper
+  {
+    private WebDriverManager _webDriverManager;
+    private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
+
+    public CanvasAnnotationHelper(WebDriverManager WebDriverManager) 
+    {
+      _webDriverManager = WebDriverManager;
+      _graphicalTakeoffAnnotationPage = new GraphicalTakeoffAnnotationPage(_webDriverManager);
+    }
+
+    public void MoveMouseToXYCoordsLeftClick(int[] xyCoords)
+    {
+      Actions actions = new Actions(_webDriverManager.WebDriver);
+
+      for (int i = 0; i < xyCoords.Length; i+=2)
+      {
+        actions.MoveToElement(_graphicalTakeoffAnnotationPage.annotationCanvas, xyCoords[i], xyCoords[i+1]).Click().Perform();
+      }
+    }
+
+    public void ClickAndDragMouseFromOneLocationToAnother(int[] xyCoords)
+    {
+      Actions actions = new Actions(_webDriverManager.WebDriver);
+       actions.MoveToElement(_graphicalTakeoffAnnotationPage.annotationCanvas, xyCoords[0], xyCoords[1]).ClickAndHold()
+         .MoveToElement(_graphicalTakeoffAnnotationPage.annotationCanvas, xyCoords[2], xyCoords[3]).Release().Perform();
+    }
+  }
+}

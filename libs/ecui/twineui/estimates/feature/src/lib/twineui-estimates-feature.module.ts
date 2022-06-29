@@ -27,7 +27,7 @@ import { ImportEstimateComponent } from './components/import-estimate/import-est
 import { TakeoffCalculatorComponent } from './components/estimate/takeoff-calculator/takeoff-calculator.component';
 import { UtilsCommonModule, UserAppDataResolverService, ModalUrlService } from '@hcworkspace/ecui/utils-common';
 import { UiCommonModule } from 'libs/ecui/ui-common/src/lib/ui-common.module';
-import { CostLibraryWithCostCenterResolverService } from 'libs/ecui/twineui/cost-library/data-access/src/lib/services/costlibrarywithcostcenter-resolve.service';
+import { CostLibraryWithCostCenterResolverService } from '@hcworkspace/ecui/cost-library/data-access';
 import { ManageTotalsPageItemComponent } from './components/estimate/manage-totalspageitem/manage-totalspageitem.component';
 import { EditSubtotalComponent } from './components/estimate/manage-totalspageitem/edit-subtotal/edit-subtotal.component';
 import { EditMarkupComponent } from './components/estimate/manage-totalspageitem/edit-markup/edit-markup.component';
