@@ -209,6 +209,19 @@ describe('ItemQuantityComponent', () => {
       component.onValueChanged(valueChangedArgs);
       expect(emitValueSpy).not.toHaveBeenCalled();
     });
+    
+    it('should set quantity as undefined if value is 0 and there is no previousValue and no event', () => {
+      const valueChangedArgs = {
+        value: 0,
+        previousValue: null,
+        event: null,
+      };
+
+      component.quantity.setValue(123);
+      component.onValueChanged(valueChangedArgs);
+
+      expect(component.quantity.value).toBe(undefined);
+    });
   });
 
   it('should return undefined if the form does not have a quantity key', () => {
