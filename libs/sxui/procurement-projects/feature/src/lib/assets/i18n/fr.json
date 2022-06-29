@@ -106,6 +106,9 @@
           "enabled": "Supprimer l'article de la commande",
           "disabled": "Sélectionnez un article pour le supprimer de la commande"
         }
+      },
+      "orderSelection": {
+        "orderNavigationLabel": "{{selectedOrderIndex}} de {{ordersCount}} commandes"
       }
     }
   },
