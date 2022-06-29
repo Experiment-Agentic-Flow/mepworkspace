@@ -31,5 +31,18 @@
       "priceLaborLabel": "Pricing and Labor",
       "assemblyUnitPrice": "Price per Assembly Unit ($)",
       "assemblyUnitLabor": "Labor per Assembly Unit (Hrs)"
+    },
+    "assembliesFoldersTree": {
+      "addAssembliesFolder": "Add a folder"
+    },
+    "manageFolder": {
+      "createNewFolder": "Create New Folder",
+      "folderNameLabel": "Folder Name",
+      "folderNameRequired": "Folder name is required",
+      "create": "Create",
+      "cancel": "Cancel",
+      "addTopLevelFolder":"Add top level folder",
+      "folderNamePlaceholder": "Enter name",
+      "createNewFolderSuccess": "New folder was successfully created"
     }
 }

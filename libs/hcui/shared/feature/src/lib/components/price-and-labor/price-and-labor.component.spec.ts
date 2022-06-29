@@ -1,7 +1,7 @@
 import { PriceLaborPayload } from './../../models/price-labor-payload';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { PriceAndLaborComponent } from './price-and-labor.component';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';

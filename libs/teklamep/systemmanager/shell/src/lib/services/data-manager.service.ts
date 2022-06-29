@@ -63,6 +63,18 @@ export class DataManagerService {
   }
 
   /**
+   * Retrives the consent
+   * @returns consent
+   */
+  public getConsent(): string {
+    try {
+      return this.controller.getConsent();
+    } catch (ex) {
+      return undefined;
+    }
+  }
+
+  /**
    * Retrives selected discipline from WPF bridge
    * @returns List of disciplines
    */

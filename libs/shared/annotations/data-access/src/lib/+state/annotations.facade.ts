@@ -175,6 +175,14 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.saveAnnotationGroups(annotationGroups));
   }
 
+  splitSaveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {
+    this.store.dispatch(AnnotationActions.splitSaveAnnotationGroups(annotationGroups));
+  }
+
+  mergeSaveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {
+    this.store.dispatch(AnnotationActions.mergeSaveAnnotationGroups(annotationGroups));
+  }
+
   toggleCanvasRefresh(isCanvasRefreshEnabled: boolean) {
     this.store.dispatch(AnnotationActions.toggleCanvasRefresh(isCanvasRefreshEnabled));
   }

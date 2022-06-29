@@ -47,7 +47,7 @@ export class NavigationSvgIconCollection {
             "reporting",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./nav-reporting.svg")));*/
             
-       /* registry.addSvgIconLiteralInNamespace(NavigationSvgIconCollection.namespace,
+        registry.addSvgIconLiteralInNamespace(NavigationSvgIconCollection.namespace,
             "settings",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./nav-settings.svg")));
 
