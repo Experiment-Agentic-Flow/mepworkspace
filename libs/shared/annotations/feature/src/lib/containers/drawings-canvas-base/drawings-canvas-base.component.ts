@@ -557,25 +557,19 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         }
       });
 
-    // combineLatest([this.stateService.selectedDrawing$, this.activeCanvasService.currentMultiPageRunInfo$])
-    //   .pipe(takeUntil(this.unsubscribe))
-    //   .subscribe(([selectedDrawing, previousRunInfo]) => {
-    //     this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId;
-    //   });
-
     combineLatest([
       this.stateService.selectedDrawing$, 
       this.activeCanvasService.currentMultiPageRunInfo$, 
-      this.activeCanvasService.multiPageRunInprogress$])
-    .pipe(takeUntil(this.unsubscribe))
-    .subscribe(([selectedDrawing, previousRunInfo, multiPageRunProgress]) => {
-      this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId;
-      if (
-        multiPageRunProgress &&
-        selectedDrawing?.id == this.activeCanvasService.currentMultiPageRunInfo?.revisionId &&
-        !!selectedDrawing.scale
-        )
-          {
+      this.activeCanvasService.multiPageRunInprogress$
+    ])
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(([selectedDrawing, previousRunInfo, multiPageRunProgress]) => {
+        this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId;
+        if (
+          multiPageRunProgress &&
+          selectedDrawing?.id == this.activeCanvasService.currentMultiPageRunInfo?.revisionId &&
+          !!selectedDrawing.scale
+        ) {
             this.snackbarService.toggleMultiPageRunInProgress(false);
             this.snackbarService.toggleMultiPageRunNoScale(false);
             this.snackbarService.toggleMultiPageRunSelect(true);
@@ -589,10 +583,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           this.snackbarService.toggleMultiPageRunInProgress(true);
         } else if (
           multiPageRunProgress && 
-          // this.isMultiPageRunDrawingChanged && 
           selectedDrawing?.id !== this.activeCanvasService.currentMultiPageRunInfo?.revisionId && 
-          !!!selectedDrawing.scale) 
-          {
+          !!!selectedDrawing.scale
+        ) {
             this.snackbarService.toggleMultiPageRunInProgress(false);
             this.snackbarService.toggleMultiPageRunSelect(false);
             this.snackbarService.toggleMultiPageRunNoScale(true);
@@ -601,7 +594,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           this.snackbarService.toggleMultiPageRunSelect(false);
           this.snackbarService.toggleMultiPageRunNoScale(false);
         }
-    });
+      });
 
     this.activeCanvasService.nextTakeoff$.pipe(takeUntil(this.unsubscribe)).subscribe((nextTakeoff) => {
       if (nextTakeoff) {
@@ -1441,7 +1434,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   activateMultiPageRun(runInfo: MultiPageRunInfo): void {
     this.activeCanvasService.setMultiPageRunInfo(runInfo);
     this.drawingTab.openDrawingSelector();
-    this.snackbarService.toggleMultiPageRunSelect(true);
   }
 
   onMultiPageRunCancelled(): void {
