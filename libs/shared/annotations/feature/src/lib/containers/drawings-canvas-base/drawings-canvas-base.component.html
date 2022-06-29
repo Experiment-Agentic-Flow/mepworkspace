@@ -304,14 +304,6 @@
   [config]="snackbarService.autoCountReviewConfig"
 ></mep-snackbar>
 
-<!-- <mep-multi-page-run-toast
-  [isShown]="isMultiPageRunInProgress$ | async"
-  [selectedScale]="selectedScale$ | async"
-  [isDrawingSelected]="isMultiPageRunDrawingChanged"
-  (multiPageRunCancelled)="onMultiPageRunCancelled()"
->
-</mep-multi-page-run-toast> -->
-
 <mep-snackbar *ngIf="snackbarService.multiPageRunSelectConfig"
   (snackbarCancel)="onMultiPageRunCancelled()"
   [config]="snackbarService.multiPageRunSelectConfig"
