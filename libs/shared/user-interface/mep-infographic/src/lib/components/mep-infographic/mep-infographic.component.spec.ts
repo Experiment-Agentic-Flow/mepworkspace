@@ -5,7 +5,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 import { MepInfographicComponent } from './mep-infographic.component';
 
-fdescribe('MepInfographicComponent', () => {
+describe('MepInfographicComponent', () => {
   let component: MepInfographicComponent;
   let fixture: ComponentFixture<MepInfographicComponent>;
 
