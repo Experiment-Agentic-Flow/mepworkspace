@@ -46,8 +46,8 @@ import {
   WbsTypeService,
   WbsService
 } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
-import { AddEstimateTakeoffItem, AddEstimateWbsItem } from 'libs/ecui/twineui/estimates/data-access/src/lib/models/estimate-model';
-import { EstimateService } from 'libs/ecui/twineui/estimates/data-access/src/lib/services/estimate.service';
+import { AddEstimateTakeoffItem, AddEstimateWbsItem } from '@hcworkspace/ecui/estimates/data-access';
+import { EstimateService } from '@hcworkspace/ecui/estimates/data-access';
 import { UiCommonModule } from '../../../../ui-common/src/lib/ui-common.module';
 import { TextInputLogic } from '../../../../ui-common/src/lib/components/textinput/logic/text-input-logic';
 import { HierarchicalItem } from '../../../../ui-common/src/lib/components/bs-dropdown/base-dropdown/base-dropdown';

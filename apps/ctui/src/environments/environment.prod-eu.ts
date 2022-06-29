@@ -7,7 +7,6 @@ export const environment: IEnvironment = {
   applicationId: 'craft-table',
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
   aptrinsicKey: '',
-  assetManagerEnvironment: 'prod',
   assetURI: 'https://euservices.trimbleplatform.com/asset',
   authenticationURI: '',
   authorizationURI: '',

@@ -59,6 +59,10 @@
     }
   }
 
+  .no-selected {
+    width: 100%;
+  }
+
   .list-group-item {
     cursor: pointer;
     font-size: 0.875rem;
@@ -100,7 +104,8 @@
       position: absolute;
     }
 
-    @include media-breakpoint-down(xs) {
+    @include media-breakpoint-down(s) {
+      display:block;
       position: absolute;
       left: 0;
       z-index: 1000;
@@ -127,3 +132,17 @@
     max-width: 384px;
   }
 }
+
+@media only screen and (max-width: 890px){
+  #content-container {
+    position: absolute;
+    z-index: 1000;
+    width: 100%;
+  }
+}
+
+.selected {
+  background-color: #DCEDF9;
+}
+
+
