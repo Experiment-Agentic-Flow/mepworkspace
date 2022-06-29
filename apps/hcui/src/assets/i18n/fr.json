@@ -859,6 +859,7 @@
       "nextDrawing": "Dessin suivant",
       "previouslySelectedDrawing": "Dessin précédemment visualisé",
       "nextSelectedDrawing": "Dessin subséquemment visualisé",
+      "setActiveStyle": "Définir le style actif",
       "setActiveLayer": "Définir le calque actif"
     },
     "drawingPopup": {
@@ -1001,6 +1002,7 @@
     "createFolder": "Créer un dossier",
     "createItemList": "Créer une liste d'articles",
     "favorites": {
+      "library": "Bibliothèque",
       "addItemsToList": "Ajouter des articles à la liste",
       "addItemsButton": "Ajouter des articles",
       "addToListButton": "Ajouter dans la liste",

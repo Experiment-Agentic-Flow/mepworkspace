@@ -130,8 +130,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isIsometric = false;
   quantityEventData;
 
-  isLinkTakeoffToastShown = false;
-  linkTakeoffToastContent: string;
   filterAndViewsPanelTitleText: string;
 
   isCanvasDisabled$ = this.activeCanvasService.isCanvasDisabled$;
@@ -567,18 +565,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.activeCanvasService.nextTakeoff$.pipe(takeUntil(this.unsubscribe)).subscribe((nextTakeoff) => {
       if (nextTakeoff) {
-        this.isLinkTakeoffToastShown = true;
-        this.linkTakeoffToastContent = this.translocoService.translate(
-          'sharedAnnotations.linkTakeoff.linkExistingTakeoffAnnotationToast'
-        );
-
         if (nextTakeoff.isLinkToEstimatingStep) {
-          this.linkTakeoffToastContent = this.translocoService.translate(
-            'sharedAnnotations.linkTakeoff.linkToEstimatingToast'
-          );
+          this.snackbarService.toggleLinkToEstimating(true);
+        } else {
+          this.snackbarService.toggleLinkExistingTakeoff(true);
         }
       } else {
-        this.isLinkTakeoffToastShown = false;
+        this.snackbarService.toggleLinkExistingTakeoff(false);
+        this.snackbarService.toggleLinkToEstimating(false);
       }
     });
 
@@ -729,6 +723,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (command.command === COMMAND.openStyleSelector) {
+      this.openStyleSelector();
+    }
+    
     if (command.command === COMMAND.openLayerSelector) {
       this.openLayerSelector();
       return;
@@ -1456,6 +1454,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.canvasManager.cancelSplit();
   }
 
+  private openStyleSelector() {
+    this.canvasToolbar.openStyleSelector();
+  }
+  
   private openLayerSelector() {
     this.canvasToolbar.openLayerSelector();
   }
