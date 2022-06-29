@@ -382,37 +382,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
         this.activeDrawing = drawing;
 
-        // if (this.activeCanvasService.isMultiPageRunInprogress) {
-        //   if (this.isMultiPageRunDrawingChanged && this.selectedScale$) {
-        //     this.snackbarService.toggleMultiPageRunInProgress(true);
-        //   } else if (this.isMultiPageRunDrawingChanged && !this.selectedScale$) {
-        //     this.snackbarService.toggleMultiPageRunNoScale(true);
-        //   } else {
-        //     this.snackbarService.toggleMultiPageRunSelect(true);
-        //   }
-        // }
-
-        // if (this.isMultiPageRunDrawingChanged && this.selectedScale$) {
-        //     this.snackbarService.toggleMultiPageRunInProgress(true);
-        //   } else {
-        //     if (this.isMultiPageRunDrawingChanged && !this.selectedScale$) {
-        //       this.snackbarService.toggleMultiPageRunNoScale(true);
-        //     } else {
-        //       this.snackbarService.toggleMultiPageRunSelect(true);
-        //     }
-        //   }
-        // if (!this.isMultiPageRunDrawingChanged && !this.selectedScale$) {
-        //   this.snackbarService.toggleMultiPageRunSelect(false);
-        //   this.snackbarService.toggleMultiPageRunInProgress(false);
-        //   this.snackbarService.toggleMultiPageRunNoScale(false);
-        // }
-
         if (this.drawingChanged || scaleChanged) {
           if (!this.activeCanvasService.isMultiPageRunInprogress) {
             this.cancelRun();
-            // this.snackbarService.toggleMultiPageRunSelect(false);
-            // this.snackbarService.toggleMultiPageRunInProgress(false);
-            // this.snackbarService.toggleMultiPageRunNoScale(false);
+            console.log('cancels all toasts');
+            this.snackbarService.toggleMultiPageRunSelect(false);
+            this.snackbarService.toggleMultiPageRunInProgress(false);
+            this.snackbarService.toggleMultiPageRunNoScale(false);
           }
           this.resetAnnotations(drawing.id, this.drawingChanged);
         }
@@ -604,18 +580,29 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       }
     });
 
-    // this.activeCanvasService.multiPageRunInprogress$?.pipe(takeUntil(this.unsubscribe)).subscribe(showMuliPageRunSnackbar => {
+    // this.activeCanvasService.multiPageRunInprogress$?.pipe(takeUntil(this.unsubscribe)).subscribe((showMuliPageRunSnackbar) => {
+    // // this.isMultiPageRunInProgress$.pipe(takeUntil(this.unsubscribe)).subscribe(showMuliPageRunSnackbar => {
+    //   console.log('show multipage snackbar status');
+    //   console.log(showMuliPageRunSnackbar);
     //   if (showMuliPageRunSnackbar) {
-    //     if (this.isMultiPageRunDrawingChanged && this.selectedScale$) {
+    //   // if (this.isMultiPageRunInProgress$) {
+    //     console.log('isMultiPageRun is true');
+    //     if (!this.isMultiPageRunDrawingChanged && !!!this.selectedScale$) {
+    //       console.log('multi page run in progress');
+    //       console.log(this.isMultiPageRunDrawingChanged);
+    //       console.log(!!!this.selectedScale$);
     //       this.snackbarService.toggleMultiPageRunInProgress(true);
     //     } else {
-    //       if (this.isMultiPageRunDrawingChanged && !this.selectedScale$) {
+    //       if (!this.isMultiPageRunDrawingChanged && !!this.selectedScale$) {
+    //         console.log('no scale');
     //         this.snackbarService.toggleMultiPageRunNoScale(true);
     //       } else {
+    //         console.log('multi page select');
     //         this.snackbarService.toggleMultiPageRunSelect(true);
     //       }
     //     }
     //   } else {
+    //     console.log('all multi page run snackbars are false');
     //     this.snackbarService.toggleMultiPageRunSelect(false);
     //     this.snackbarService.toggleMultiPageRunInProgress(false);
     //     this.snackbarService.toggleMultiPageRunNoScale(false);
@@ -1104,15 +1091,41 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   private continueMultiPageRun(selectedDrawing: Drawing) {
-    if (
+    if (this.activeCanvasService.isMultiPageRunInprogress &&
+      selectedDrawing?.id == this.activeCanvasService.currentMultiPageRunInfo?.revisionId &&
+      !!selectedDrawing.scale) 
+      {
+        this.snackbarService.toggleMultiPageRunInProgress(false);
+        this.snackbarService.toggleMultiPageRunNoScale(false);
+        this.snackbarService.toggleMultiPageRunSelect(true);
+      }
+    else if (
       this.activeCanvasService.isMultiPageRunInprogress &&
       selectedDrawing?.id !== this.activeCanvasService.currentMultiPageRunInfo?.revisionId &&
       !!selectedDrawing.scale
     ) {
       this.processCommand(this.toolsProvider.connectedLine);
-      // if (this.isMultiPageRunDrawingChanged && this.selectedScale$) {
-      //   this.snackbarService.toggleMultiPageRunInProgress(true);
-      // }
+      console.log('multipage run');
+      // console.log(this.isMultiPageRunDrawingChanged);
+      // console.log(!!this.selectedScale$);
+      this.snackbarService.toggleMultiPageRunSelect(false);
+      this.snackbarService.toggleMultiPageRunNoScale(false);
+      this.snackbarService.toggleMultiPageRunInProgress(true);
+    } else if (
+      this.activeCanvasService.isMultiPageRunInprogress && 
+      this.isMultiPageRunDrawingChanged && 
+      selectedDrawing?.id !== this.activeCanvasService.currentMultiPageRunInfo?.revisionId && 
+      !!!selectedDrawing.scale) 
+      {
+        console.log('no scale');
+        this.snackbarService.toggleMultiPageRunInProgress(false);
+        this.snackbarService.toggleMultiPageRunSelect(false);
+        this.snackbarService.toggleMultiPageRunNoScale(true);
+    } else {
+      console.log('multi continue else condition');
+      this.snackbarService.toggleMultiPageRunInProgress(false);
+      this.snackbarService.toggleMultiPageRunSelect(false);
+      this.snackbarService.toggleMultiPageRunNoScale(false);
     }
   }
 
@@ -1450,22 +1463,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   activateMultiPageRun(runInfo: MultiPageRunInfo): void {
     this.activeCanvasService.setMultiPageRunInfo(runInfo);
     this.drawingTab.openDrawingSelector();
-
-    if (this.activeCanvasService.isMultiPageRunInprogress) {
-      if (this.isMultiPageRunDrawingChanged && this.selectedScale$) {
-        this.snackbarService.toggleMultiPageRunInProgress(true);
-      } else if (this.isMultiPageRunDrawingChanged && !this.selectedScale$) {
-        this.snackbarService.toggleMultiPageRunNoScale(true);
-      } else {
-        this.snackbarService.toggleMultiPageRunSelect(true);
-      }
-    }
-
-    // this.snackbarService.toggleMultiPageRunSelect(true);
+    this.snackbarService.toggleMultiPageRunSelect(true);
   }
 
   onMultiPageRunCancelled(): void {
     this.canvasManager.cancelRun(false);
+    console.log('cancels all with cancel button')
     this.snackbarService.toggleMultiPageRunSelect(false);
     this.snackbarService.toggleMultiPageRunInProgress(false);
     this.snackbarService.toggleMultiPageRunNoScale(false);
@@ -1473,6 +1476,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private onMultiPageRunEnded(): void {
     this.activeCanvasService.clearMultiPageRunInfo();
+    this.snackbarService.toggleMultiPageRunSelect(false);
+    this.snackbarService.toggleMultiPageRunInProgress(false);
+    this.snackbarService.toggleMultiPageRunNoScale(false);
   }
 
   onAutoCountSnackbarCancelled(): void {
