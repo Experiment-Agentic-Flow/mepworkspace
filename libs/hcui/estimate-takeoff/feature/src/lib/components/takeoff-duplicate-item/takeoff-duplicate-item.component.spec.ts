@@ -36,9 +36,6 @@ describe('TakeoffDuplicateItemComponent', () => {
         splitPriceAndLaborUnitEnabled$: splitPriceAndLaborUnitEnabledSubject.asObservable(),
       });
       const estimateItemServiceStub = MockService(EstimateLineItemService, {
-        calculateAssemblyPriceLabor() {
-          return EMPTY;
-        },
         getAssemblyContents() {
           return of([]);
         },
@@ -917,14 +914,10 @@ describe('TakeoffDuplicateItemComponent', () => {
         drawingId: '1243',
       } as any;
       estimateLineItemService.getAssemblyContents = jasmine.createSpy('getAssemblyContents').and.returnValue(of([]));
-      estimateLineItemService.calculateAssemblyPriceLabor = jasmine
-        .createSpy('calculateAssemblyPriceLabor')
-        .and.returnValue(of({}));
       component.itemChange$.next(component.duplicateItem);
       fixture.detectChanges();
 
       expect(estimateLineItemService.getAssemblyContents).not.toHaveBeenCalled();
-      expect(estimateLineItemService.calculateAssemblyPriceLabor).not.toHaveBeenCalled();
     });
   });
 
