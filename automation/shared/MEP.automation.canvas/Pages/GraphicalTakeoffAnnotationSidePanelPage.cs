@@ -22,7 +22,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _totalLength = By.CssSelector("#annotation-content > div:nth-of-type(3) > .annotation-detail-value");
     private By _totalCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
     private By _totalSegments = By.CssSelector("#annotation-content > div:nth-of-type(5) > .annotation-detail-value");
-    private By _unlinkedState = By.ClassName("annotation-badge_unlinked-item");
+    private By _unlinkedState = By.CssSelector(".annotation-badge");
 
     // IWebElement elements
     private IWebElement styleDropdown => WebDriver.FindElement(_styleDropdown);
