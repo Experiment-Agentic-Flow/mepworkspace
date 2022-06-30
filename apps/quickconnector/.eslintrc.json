@@ -22,7 +22,7 @@
           "error",
           {
             "type": "element",
-            "prefix": "app",
+            "prefix": "hcworkspace",
             "style": "kebab-case"
           }
         ],
@@ -30,7 +30,7 @@
           "error",
           {
             "type": "attribute",
-            "prefix": "app",
+            "prefix": "hcworkspace",
             "style": "camelCase"
           }
         ],
