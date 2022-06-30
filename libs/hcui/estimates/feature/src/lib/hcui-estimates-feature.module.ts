@@ -62,6 +62,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     HcuiSharedLegacyUiModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
+    SharedUserInterfaceMepDialogUtilModule,
     FlexLayoutModule
   ],
   declarations: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent],

@@ -4,7 +4,6 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { ApplicationType, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
@@ -15,6 +14,7 @@ import { StateService } from '../../application-services/state.service';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { EstimateGridComponent } from './estimate-grid.component';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/util';
 
 describe('EstimateGridComponent', () => {
   const estimates = [
@@ -126,7 +126,7 @@ describe('EstimateGridComponent', () => {
         { provide: EstimateGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() {} }) },
+        { provide: MepDialogService, useFactory: () => MockService(MepDialogService, { deleteConfirmation() {} }) },
       ],
     }).compileComponents();
   });
@@ -194,7 +194,7 @@ describe('EstimateGridComponent', () => {
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
       const deleteEstimateSpy = spyOn(estimatesFacade, 'deleteEstimate').and.callFake(() => {});
 
-      const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
+      const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
       spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
 
       const fixture = TestBed.createComponent(EstimateGridComponent);
@@ -214,7 +214,7 @@ describe('EstimateGridComponent', () => {
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
       const deleteEstimateSpy = spyOn(estimatesFacade, 'deleteEstimate').and.callFake(() => {});
 
-      const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
+      const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
       spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
 
       const fixture = TestBed.createComponent(EstimateGridComponent);
@@ -241,7 +241,7 @@ describe('EstimateGridComponent', () => {
         spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates));
         spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
 
-        const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
+        const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
         const deleteSpy = spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
 
         const fixture = TestBed.createComponent(EstimateGridComponent);

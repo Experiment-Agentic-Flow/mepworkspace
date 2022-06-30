@@ -1,5 +1,6 @@
 import { Component, OnDestroy } from '@angular/core';
-import { CanComponentDeactivate, ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { CanComponentDeactivate } from '@hcworkspace/shared/legacy/ui';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/util';
 import { Observable, Subject } from 'rxjs';
 import { filter, map, takeWhile } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
@@ -16,7 +17,7 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
 
   constructor(
     private stateService: StateService,
-    private confirmationDialog: ConfirmationDialog) {
+    private confirmationDialog: MepDialogService) {
     //Checking new summary feature flag removed. Estimate version only need
     //Summary is aggregation of takeoff items. Estimate version 2 represents new takeoff and new estimate line item api
     //Summary is populated from new estimate line item api.
