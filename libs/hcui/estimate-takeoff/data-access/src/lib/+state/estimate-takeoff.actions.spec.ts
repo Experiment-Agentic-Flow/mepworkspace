@@ -122,7 +122,7 @@ describe('EstimateTakeoff Actions', () => {
     ).toBe('[EstimateTakeoff] Update Line Item Quantities');
   });
 
-  it('should return deleteLineItems action', () => {
+  it('should return deleteLineItemsByAnnotationGroup action', () => {
     expect(
       EstimateTakeoffActions.deleteLineItemsByAnnotationGroup({
         itemIds: ['id1', 'id2'],
@@ -131,7 +131,7 @@ describe('EstimateTakeoff Actions', () => {
     ).toBe('[EstimateTakeoff] Delete Line Items By Annotation Group');
   });
 
-  it('should return deleteLineItemsSuccess action', () => {
+  it('should return deleteLineItemsByAnnotationGroupSuccess action', () => {
     expect(
       EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess({
         fittingId: "id"
@@ -143,5 +143,19 @@ describe('EstimateTakeoff Actions', () => {
     expect(
       EstimateTakeoffActions.updateLineItemQuantitiesSuccess().type
     ).toBe('[EstimateTakeoff] Update Line Item Quantities Success');
+  });
+
+  it('should return deleteLineItems action', () => {
+    expect(
+      EstimateTakeoffActions.deleteLineItems({
+        itemIds: ['id1', 'id2']
+      }).type
+    ).toBe('[EstimateTakeoff] Delete Line Items');
+  });
+
+  it('should return deleteLineItemsSuccess action', () => {
+    expect(
+      EstimateTakeoffActions.deleteLineItemsSuccess().type
+    ).toBe('[EstimateTakeoff] Delete Line Items Success');
   });
 });
