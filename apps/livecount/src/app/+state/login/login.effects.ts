@@ -54,7 +54,7 @@ export class LoginEffects {
   //this should be taken care while we implementing LC SKU
   noCustomers$ = createEffect(() => this.actions$.pipe(
     ofType(CustomerActions.NoCustomerAvailable),
-    tap(() => this.router.navigate(['invalidLicense']))
+    tap(() => this.router.navigate([ROUTE_PATHS.INVALID_LICENSE]))
   ), { dispatch: false });
 
   customerSelected$ = createEffect(() =>
