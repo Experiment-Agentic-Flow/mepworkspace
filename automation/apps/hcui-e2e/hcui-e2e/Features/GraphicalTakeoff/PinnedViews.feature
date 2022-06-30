@@ -52,7 +52,7 @@ Scenario: new view added when view list panel full
   When the user adds a new view name
   And the view list panel is full
   Then the name is added to the bottom of the list
-   And the list is automatically scrolled to the bottom so the new name is visible 
+  And the list is automatically scrolled to the bottom so the new name is visible 
 
 	Examples:
 		| regionIndustry |
@@ -84,27 +84,10 @@ Scenario: long view name added
 		| USMech         |
 
 @ignore
-Scenario: long view name added
+Scenario: user hovers over long view name added
 	Given the user for <regionIndustry> has logged in
   When the user hovers over a long view name in the view list
   Then the long view name can be seen fully
-
-	Examples:
-		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
-		| USElec         |
-		| USMech         |
-
-@ignore
-Scenario: Empty field name shows placeholder text
-	Given the user for <regionIndustry> has logged in
-  When the Save Current Views field is empty
-  Then placeholder text is displayed that reads "Enter name"
 
 	Examples:
 		| regionIndustry |
