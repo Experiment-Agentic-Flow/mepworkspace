@@ -186,26 +186,18 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(component.isLineItemAttachmentsEnabled).toBeFalsy();
   });
 
-  it('should set isDevAutomaticFittings to true when DevAutomaticFittings feature enabled', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
-    const stateService = TestBed.inject(StateService);
-    stateService.isDevAutomaticFittings$ = of(true);
-
-    component.ngOnInit();
-
-    expect(component.isDevAutomaticFittings).toBeTruthy();
-  });
-
-  it('should set isDevAutomaticFittings to false when DevAutomaticFittings feature enabled', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
-    const stateService = TestBed.inject(StateService);
-    stateService.isDevAutomaticFittings$ = of(false);
-
-    component.ngOnInit();
-
-    expect(component.isDevAutomaticFittings).toBeFalsy();
+  [ true, false ]
+  .forEach((devAutomaticFittings) => {
+    it('should set isDevAutomaticFittings with isDevAutomaticFittings$ value from state service', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const stateService = TestBed.inject(StateService);
+      stateService.isDevAutomaticFittings$ = of(devAutomaticFittings);
+  
+      fixture.detectChanges();
+  
+      expect(component.isDevAutomaticFittings).toBe(devAutomaticFittings);
+    });
   });
 
   [
