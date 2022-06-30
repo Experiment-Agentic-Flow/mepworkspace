@@ -19,6 +19,7 @@ import { ActivatedRoute } from '@angular/router';
 import { DiscriminatorIndustry, FavoriteItemViewModel, FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { BehaviorSubject, Observable } from 'rxjs';
+import { FavoriteToolbarOptions } from '../../models/FavoriteToolbarOptions';
 
 @Component({
   selector: 'mep-favorite-items',
@@ -45,6 +46,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
   activeArea: ActiveArea;
   improveFavoritesFeatureEnabled$: Observable<boolean>;
   showAssemblies$ = new BehaviorSubject(false);
+  activeToolbarOption: FavoriteToolbarOptions = null;
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -204,5 +206,9 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
 
   importFiles(){
     throw new Error('Method not implemented.');
+  }
+
+  onActiveToolbarItemChange(e){
+    this.activeToolbarOption = e;
   }
 }
