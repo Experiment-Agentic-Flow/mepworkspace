@@ -9,6 +9,7 @@ import { DxToolbarModule } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { AssemblyDetailsGridComponent } from '../assembly-details-grid/assembly-details-grid.component';
 import { AssemblyContentSearchComponent } from './assembly-content-search.component';
 
 
@@ -24,6 +25,7 @@ describe('AssemblyContentSearchComponent', () => {
     TestBed.configureTestingModule({
       declarations: [AssemblyContentSearchComponent,
         MockComponent(ContentSearchComponent),
+        MockComponent(AssemblyDetailsGridComponent),
       ],
       imports: [
         DxToolbarModule,
