@@ -25,11 +25,11 @@ import {
   defaultDeleteToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { AssemblyCalculationService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import cloneDeep from 'lodash/cloneDeep';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/util';
 
 @Component({
   selector: 'mep-assembly-length-count-details',
@@ -72,7 +72,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
   constructor(
     private columnDefinitions: AssemblyLengthCountItemsGridDefinition,
     private translocoService: TranslocoService,
-    private confirmationDialog: ConfirmationDialog,
+    private confirmationDialog: MepDialogService,
     private assemblyCalculationService: AssemblyCalculationService
   ) {
     this.gridOptions = createGridOptions({

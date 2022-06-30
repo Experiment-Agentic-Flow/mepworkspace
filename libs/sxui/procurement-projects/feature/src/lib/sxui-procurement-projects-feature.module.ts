@@ -37,6 +37,7 @@ import { SupplierPriceCellTemplateComponent } from './components/bom-item-grid/t
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrderItemsComponent } from './components/order-items/order-items.component';
 import { OrderItemsCellTemplateComponent } from './components/order-items/templates/order-items-cell-template.component';
+import { SharedUserInterfaceMepDialogUtilModule } from '@hcworkspace/shared/user-interface/mep-dialog/util';
 
 export const projectRoutes: Route[] = [
   {
@@ -100,6 +101,7 @@ export const projectRoutes: Route[] = [
     SharedContactsUiModule,
     SharedContentDistributorPricingStatusModule,
     SharedUserInterfaceMepToolbarModule,
+    SharedUserInterfaceMepDialogUtilModule
   ],
   declarations: [
     ProjectsComponent,
