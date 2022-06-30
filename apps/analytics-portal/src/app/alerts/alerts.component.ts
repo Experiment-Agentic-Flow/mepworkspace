@@ -27,6 +27,10 @@ export class AlertsComponent implements OnInit, OnDestroy {
   constructor(public stateService: StateService, public alertsService: AlertsService, public lifeCycleService: LifeCycleService,
      public toastService: ToastService) { }
 
+  public get showSelectedItem(): boolean {
+    return this.selectedItem !== null;
+  }
+
   ngOnInit(): void {
     this.subscriptions.push(this.alertsService.getAlerts().subscribe((response: AlertWrapperModel) => {
       const alerts = response.data;
@@ -40,6 +44,21 @@ export class AlertsComponent implements OnInit, OnDestroy {
     this.lifeCycleService.unsubscribeSubscriptions(this.subscriptions);
   }
 
+  public openNotification(item: AlertViewModel){
+    this.selectedItem = item;
+    this.isCreating = false;
+  }
+
+  public deleteAlert() {
+    this.stateService.deleteAlert(this.selectedItem);
+    this.selectedItem = null;
+    this.toastService.success('Alert deleted.');
+  }
+
+  public editAlert() {
+    this.isCreating = true;
+  }
+
   initiateCreationProcess(){
     this.isCreating = true;
     this.selectedItem = new AlertViewModel();
@@ -47,6 +66,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
 
   disableEditorComponent(alert: AlertViewModel){
     this.isCreating = false;
+    this.selectedItem = alert;
     if (alert !== null){
       console.log('alert is not null');
       console.log(alert);

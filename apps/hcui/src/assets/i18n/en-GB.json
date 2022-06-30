@@ -859,6 +859,7 @@
       "nextDrawing": "Next Drawing",
       "previouslySelectedDrawing": "Previously Viewed Drawing",
       "nextSelectedDrawing": "Subsequently Viewed Drawing",
+      "setActiveStyle": "Set Active Style",
       "setActiveLayer": "Set Active Layer"
     },
     "drawingPopup": {
@@ -1001,6 +1002,8 @@
     "createFolder": "Create Folder",
     "createItemList": "Create Item List",
     "favorites": {
+      "library": "Library",
+      "assemblies": "Assemblies",
       "addItemsToList": "Add Items To List",
       "addItemsButton": "Add Items",
       "addToListButton": "Add To List",
