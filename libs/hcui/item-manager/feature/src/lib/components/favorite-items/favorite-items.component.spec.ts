@@ -10,6 +10,7 @@ import { FavoriteItemsComponent } from './favorite-items.component';
 import { ActivatedRoute } from '@angular/router';
 import { FavoriteItemsGridConfig } from './configuration/favorite-items-grid.config';
 import { Component, Directive, Input } from '@angular/core';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Component({ selector: 'mep-slider-panel', template: '' })
 class SliderPanelStub {
@@ -231,6 +232,33 @@ describe('FavoriteItemsComponent', () => {
       fixture.detectChanges();
       expect(fixture.componentInstance.addItemsDisabled$.value).toEqual(false);
     });
+    describe('showAssemblies$',() => {
+      [
+        { industry: DiscriminatorIndustry.Electrical, region: "US", expectedResult: true },
+        { industry: DiscriminatorIndustry.Electrical, region: "CA", expectedResult: true },
+        { industry: DiscriminatorIndustry.Electrical, region: "UK", expectedResult: false },
+        { industry: DiscriminatorIndustry.Electrical, region: "CH", expectedResult: false },
+        { industry: DiscriminatorIndustry.Mechanical, region: "US", expectedResult: false },
+        { industry: DiscriminatorIndustry.Mechanical, region: "CA", expectedResult: false },
+        { industry: DiscriminatorIndustry.Mechanical, region: "UK", expectedResult: false },
+        { industry: DiscriminatorIndustry.Mechanical, region: "CH", expectedResult: false }
+      ].forEach((testCase) => {
+        it(`should set to ${testCase.expectedResult} if the industry is ${testCase.industry} and the region is ${testCase.region}`, () => {
+          const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
+          itemManagerFacade.selectedFavorite$ = of(<any>{
+            id: "123454",
+            industry: testCase.industry,
+            region: testCase.region
+          })
+    
+          const fixture = TestBed.createComponent(FavoriteItemsComponent);
+          fixture.detectChanges();
+
+          expect(fixture.componentInstance.showAssemblies$.value).toEqual(testCase.expectedResult);
+        });
+      });
+    })
+  
 
     it('should set hasFavoritesItems to false if the selectedFavorite has noitems', () => {
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
