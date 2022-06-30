@@ -54,7 +54,7 @@ test.describe('System Manager advanced tests', () => {
     await expect(cancelButton).toHaveAttribute(disabledButtonClass, 'false');
   });
 
-  test('Test should check if after the changing of the system name the  `Delete` button is disabled ', async () => {
+  test('Test should check while changing the system name the  `Delete` button is disabled ', async () => {
     const selectedNameInput = await pageObject.getSystemNameInput();
     await selectedNameInput.click();
 
@@ -86,8 +86,7 @@ test.describe('System Manager advanced tests', () => {
     expect(isAlphabeticalOrder).toBe(true);
   });
 
-
-  test('Test should check if the delete box is displayed and it is working', async () => {
+  test('Test should check if the delete message box is displayed and it is working', async () => {
     const numberOfChildrenBeforeDeleting = await pageObject.getNumberOfElementsSystemNameCodeList();
     const firstSystemNameInnerText = await pageObject.getInnerText(0);
     const deleteButton = await pageObject.getDeleteButton();

@@ -11,9 +11,8 @@ test.describe('System Manager basic tests', () => {
   let accessToken: string;
 
   const localhost = 'http://localhost:4200/';
-  const hoverColor = 'rgb(0, 154, 217)';
   const selectColor = 'rgb(0, 95, 158)';
-  const unselectColor = 'rgba(0, 0, 0, 0)';
+  const initialColor = 'rgba(0, 0, 0, 0)';
   const disabledButtonClass = 'ng-reflect-is-disabled';
 
   test.beforeAll(async ({ url, username, password }) => {
@@ -71,7 +70,7 @@ test.describe('System Manager basic tests', () => {
     expect(await deleteButton.innerText()).toBe('Delete');
   });
 
-  test('Test should check if the discipline are visible on the page', async () => {
+  test('Test should check if the disciplines are visible on the page', async () => {
     const disciplineList = await pageObject.getDisciplineList();
 
     expect(await pageObject.getNumberOfElements(disciplineList)).toBeGreaterThan(0);
@@ -104,7 +103,7 @@ test.describe('System Manager basic tests', () => {
     const firstDisciplineBackgroundUnselect = await pageObject.getBackground(firstDiscipline);
 
     expect(firstDisciplineBackground).toBe(selectColor);
-    expect(firstDisciplineBackgroundUnselect).toBe(unselectColor);
+    expect(firstDisciplineBackgroundUnselect).toBe(initialColor);
   });
 
   test('Test should check if hovering over an entity makes the background blue ', async () => {
@@ -113,7 +112,7 @@ test.describe('System Manager basic tests', () => {
 
     const firstDisciplinehoverColor = await pageObject.getBackground(firstDiscipline);
 
-    expect(firstDisciplinehoverColor).toBe(hoverColor);
+    expect(firstDisciplinehoverColor).not.toBe(initialColor);
   });
 
   test('Test should check if after the selection of a system type the `New` button  is active', async () => {
