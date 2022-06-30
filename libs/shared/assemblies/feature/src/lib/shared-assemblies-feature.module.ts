@@ -23,8 +23,10 @@ import { DxFormModule, DxPopupModule, DxToolbarModule, DxTreeListModule } from '
 import { AssemblyPriceLaborGridComponent } from './components/assembly-price-labor-grid/assembly-price-labor-grid.component';
 import { AssemblyPriceLaborComponent } from './components/assembly-price-labor/assembly-price-labor.component';
 import { ManageFolderComponent } from './components/manage-folder/manage-folder.component';
-
 import { QuantityCellTemplateComponent } from './components/assembly-details-grid/configuration/grid-templates/quantity-cell-template.component';
+import { AssemblyDetailsGridComponent } from './components/assembly-details-grid/assembly-details-grid.component';
+import { AssemblyDetailsComponent } from './components/assembly-details/assembly-details.component';
+
 @NgModule({
   imports: [
     CommonModule,
@@ -52,6 +54,8 @@ import { QuantityCellTemplateComponent } from './components/assembly-details-gri
     AssembliesComponent,
     AssembliesGridComponent,
     AssemblyBuilderComponent,
+    AssemblyDetailsComponent,
+    AssemblyDetailsGridComponent,
     AssemblyContentSearchComponent,
     AssemblyPriceLaborComponent,
     AssemblyPriceLaborGridComponent,
