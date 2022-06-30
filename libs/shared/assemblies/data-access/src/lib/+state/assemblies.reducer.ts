@@ -46,7 +46,7 @@ const assembliesReducer = createReducer(
     }))
   })),
 
-  on(AssembliesActions.addAssemblyItem, (state, action) => ({
+  on(AssembliesActions.addAssemblyItemSuccess, (state, action) => ({
     ...state,
     assemblyItems: [action.item, ...state.assemblyItems],
   })),

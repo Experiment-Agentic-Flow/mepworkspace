@@ -48,7 +48,16 @@ export class AssemblyContentSearchComponent implements OnInit {
         labor: item.data.trimbleLabor ?? 0,
         priceLaborUnit: item.data.pricePerUnit || 1,
       };
-      this.assembliesFacade.addAssemblyItem(assemblyItem);
+      const metadata: Map<string, any> = new Map();
+      metadata.set('itemDescription', assemblyItem.itemDescription);
+      metadata.set('size', assemblyItem.size);
+      metadata.set('base', assemblyItem.base);
+      metadata.set('quantity', assemblyItem.quantity);
+      metadata.set('price', assemblyItem.price);
+      metadata.set('labor', assemblyItem.labor);
+      metadata.set('priceLaborUnit', assemblyItem.priceLaborUnit);
+
+      this.assembliesFacade.addAssemblyItem(assemblyItem, metadata);
     });
   }
 }
