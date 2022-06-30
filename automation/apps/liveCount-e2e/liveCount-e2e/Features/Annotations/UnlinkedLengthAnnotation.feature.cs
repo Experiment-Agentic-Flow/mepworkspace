@@ -180,59 +180,8 @@ this.ScenarioInitialize(scenarioInfo);
   testRunner.And("I select the annotation", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 25
-  testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
-#line hidden
-            }
-            this.ScenarioCleanup();
-        }
-        
-        [Xunit.SkippableTheoryAttribute(DisplayName="Draw a 5 segment unlinked length annotation using default layer and style")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
-        [Xunit.TraitAttribute("Description", "Draw a 5 segment unlinked length annotation using default layer and style")]
-        [Xunit.TraitAttribute("Category", "basicUnlinkedLengthDraw")]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
-        public void DrawA5SegmentUnlinkedLengthAnnotationUsingDefaultLayerAndStyle(string regionIndustry, string unitOfMeasure, string[] exampleTags)
-        {
-            string[] @__tags = new string[] {
-                    "basicUnlinkedLengthDraw"};
-            if ((exampleTags != null))
-            {
-                @__tags = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(@__tags, exampleTags));
-            }
-            string[] tagsOfScenario = @__tags;
-            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            argumentsOfScenario.Add("regionIndustry", regionIndustry);
-            argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Draw a 5 segment unlinked length annotation using default layer and style", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 33
-this.ScenarioInitialize(scenarioInfo);
-#line hidden
-            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
-            {
-                testRunner.SkipScenario();
-            }
-            else
-            {
-                this.ScenarioStart();
-#line 34
-  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
-#line hidden
-#line 35
-  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
-#line hidden
-#line 36
-  testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
-#line hidden
-#line 37
-  testRunner.When("I draw a 5 segment unlinked length annotation on default layer with default style" +
-                        "", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
-#line hidden
-#line 38
-  testRunner.And("I select the annotation", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
-#line hidden
-#line 39
-  testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+  testRunner.Then(string.Format("I validate the unlinked three segment length Annotation Properties Side Panel for" +
+                            " {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
@@ -258,7 +207,7 @@ this.ScenarioInitialize(scenarioInfo);
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Draw a 1 segment unlinked length annotation using custom layer and style", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 47
+#line 33
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -268,22 +217,23 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 48
+#line 34
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 49
+#line 35
   testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 50
+#line 36
   testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 51
-  testRunner.When("I draw a 1 segment unlinked length annotation on custom layer with custom style", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 37
+  testRunner.When("I draw a one segment unlinked length annotation on custom layer with custom style" +
+                        "", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 52
+#line 38
   testRunner.And("I select the annotation", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 53
+#line 39
   testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
@@ -310,7 +260,7 @@ this.ScenarioInitialize(scenarioInfo);
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Draw a 3 segment unlinked length annotation using custom layer and style", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 61
+#line 47
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -320,74 +270,23 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 62
+#line 48
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 63
+#line 49
   testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 64
+#line 50
   testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 65
-  testRunner.When("I draw a 3 segment unlinked length annotation on custom layer with custom style", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 51
+  testRunner.When("I draw a three segment unlinked length annotation on custom layer with custom sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 66
+#line 52
   testRunner.And("I select the annotation", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 67
-  testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
-#line hidden
-            }
-            this.ScenarioCleanup();
-        }
-        
-        [Xunit.SkippableTheoryAttribute(DisplayName="Draw a 5 segment unlinked length annotation using custom layer and custom", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
-        [Xunit.TraitAttribute("Description", "Draw a 5 segment unlinked length annotation using custom layer and custom")]
-        [Xunit.TraitAttribute("Category", "basicUnlinkedLengthDraw")]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
-        public void DrawA5SegmentUnlinkedLengthAnnotationUsingCustomLayerAndCustom(string regionIndustry, string unitOfMeasure, string[] exampleTags)
-        {
-            string[] @__tags = new string[] {
-                    "ignore",
-                    "basicUnlinkedLengthDraw"};
-            if ((exampleTags != null))
-            {
-                @__tags = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(@__tags, exampleTags));
-            }
-            string[] tagsOfScenario = @__tags;
-            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            argumentsOfScenario.Add("regionIndustry", regionIndustry);
-            argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Draw a 5 segment unlinked length annotation using custom layer and custom", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 75
-this.ScenarioInitialize(scenarioInfo);
-#line hidden
-            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
-            {
-                testRunner.SkipScenario();
-            }
-            else
-            {
-                this.ScenarioStart();
-#line 76
-  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
-#line hidden
-#line 77
-  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
-#line hidden
-#line 78
-  testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
-#line hidden
-#line 79
-  testRunner.When("I draw a 5 segment unlinked length annotation on custom layer with custom style", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
-#line hidden
-#line 80
-  testRunner.And("I select the annotation", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
-#line hidden
-#line 81
+#line 53
   testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
@@ -414,7 +313,7 @@ this.ScenarioInitialize(scenarioInfo);
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Draw length annotation with active polar mode using default layer and style", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 89
+#line 61
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -424,25 +323,26 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 90
+#line 62
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 91
+#line 63
   testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 92
+#line 64
   testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 93
+#line 65
   testRunner.And("I set polarAngle and activate it on canvas", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 94
-  testRunner.When("I draw a 3 segment unlinked length annotation on custom layer with custom style", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 66
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 95
+#line 67
   testRunner.And("I select the annotation", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 96
+#line 68
   testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
@@ -470,7 +370,7 @@ this.ScenarioInitialize(scenarioInfo);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
             argumentsOfScenario.Add("countOfUndo", countOfUndo);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Undo active unlinked length draw operation by context menu", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 104
+#line 76
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -480,23 +380,23 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 105
+#line 77
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 106
+#line 78
   testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 107
+#line 79
   testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 108
-  testRunner.When("I draw a 5 segment unlinked length annotation on default layer with default style" +
-                        " and remain in active draw", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 80
+  testRunner.When("I draw a three segment unlinked length annotation on default layer with default s" +
+                        "tyle and remain in active draw", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 109
+#line 81
   testRunner.And(string.Format("I perform {0} by context menu", countOfUndo), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 110
+#line 82
   testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
@@ -524,7 +424,7 @@ this.ScenarioInitialize(scenarioInfo);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
             argumentsOfScenario.Add("countOfUndo", countOfUndo);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Undo active unlinked length draw operation by shortcut key", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 118
+#line 90
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -534,23 +434,23 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 119
+#line 91
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 120
+#line 92
   testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 121
+#line 93
   testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 122
-  testRunner.When("I draw a 5 segment unlinked length annotation on custom layer with custom style a" +
-                        "nd remain in active draw", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 94
+  testRunner.When("I draw a three segment unlinked length annotation on custom layer with custom sty" +
+                        "le and remain in active draw", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 123
-  testRunner.And(string.Format("I perform {0} by shortcut key", countOfUndo), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line 95
+  testRunner.And("I perform undo by shortcut key", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 124
+#line 96
   testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
@@ -577,7 +477,7 @@ this.ScenarioInitialize(scenarioInfo);
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Update Layer and Style for placed length annotation", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 132
+#line 104
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -587,23 +487,23 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 133
+#line 105
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 134
+#line 106
   testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 135
+#line 107
   testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 136
-  testRunner.When("I draw a 1 segment unlinked length annotation on default layer with default style" +
+#line 108
+  testRunner.When("I draw one segment unlinked length annotation on default layer with default style" +
                         "", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 137
+#line 109
   testRunner.And("I update layerName and styleName", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 138
+#line 110
   testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
@@ -635,7 +535,7 @@ this.ScenarioInitialize(scenarioInfo);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
             argumentsOfScenario.Add("point", point);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Move placed unlinked length annotation with default style and layer by point", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 147
+#line 119
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -645,26 +545,26 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 148
+#line 120
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 149
+#line 121
   testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 150
+#line 122
   testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 151
-  testRunner.When("I draw a 3 segment unlinked length annotation on default layer with default style" +
-                        "", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 123
+ testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 152
+#line 124
   testRunner.And(string.Format("I move the annotation to a new location by its {0}", point), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 153
+#line 125
   testRunner.And("I leave and return to the canvas", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 154
+#line 126
   testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
@@ -699,7 +599,7 @@ this.ScenarioInitialize(scenarioInfo);
             argumentsOfScenario.Add("point", point);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Move placed unlinked length annotation with custom style and custom layer by poin" +
                     "t", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 166
+#line 138
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -709,25 +609,26 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 167
+#line 139
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 168
+#line 140
   testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 169
+#line 141
   testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 170
-  testRunner.When("I draw a 3 segment unlinked length annotation on custom layer with custom style", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 142
+  testRunner.When("I draw three segment unlinked length annotation on custom layer with custom style" +
+                        "", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 171
+#line 143
   testRunner.And(string.Format("I move the annotation to a new location by its {0}", point), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 172
+#line 144
   testRunner.And("I leave and return to the canvas", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 173
+#line 145
   testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
@@ -759,7 +660,7 @@ this.ScenarioInitialize(scenarioInfo);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
             argumentsOfScenario.Add("adderValue", adderValue);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Draw length annotation with adder vertical length", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 185
+#line 157
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -769,26 +670,26 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 186
+#line 158
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 187
+#line 159
   testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 188
+#line 160
   testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 189
-  testRunner.When("I draw a 3 segment unlinked length annotation on default layer with default style" +
-                        "", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 161
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 190
+#line 162
   testRunner.And("I activate adders mode by context menu when in run", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 191
+#line 163
   testRunner.And(string.Format("I apply {0}", adderValue), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 192
+#line 164
   testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
@@ -820,7 +721,7 @@ this.ScenarioInitialize(scenarioInfo);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
             argumentsOfScenario.Add("adderValue", adderValue);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Draw unlinked length annotation with adder vertical length", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 204
+#line 176
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -830,26 +731,26 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 205
+#line 177
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 206
+#line 178
   testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 207
+#line 179
   testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 208
-  testRunner.When("I draw a 3 segment unlinked length annotation on default layer with default style" +
-                        "", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 180
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 209
+#line 181
   testRunner.And("I activate adders mode by shortcut key when in run", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 210
+#line 182
   testRunner.And(string.Format("I apply {0}", adderValue), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 211
+#line 183
   testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
@@ -877,7 +778,7 @@ this.ScenarioInitialize(scenarioInfo);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
             argumentsOfScenario.Add("adderValue", adderValue);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Update vertical adder length value for placed unlinked length annotation", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 223
+#line 195
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -887,29 +788,29 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 224
+#line 196
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 225
+#line 197
   testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 226
+#line 198
   testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 227
-  testRunner.When("I draw a 3 segment unlinked length annotation on default layer with default style" +
-                        "", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 199
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 228
+#line 200
   testRunner.And("I activate adders mode by shortcut key when in run", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 229
+#line 201
   testRunner.And(string.Format("I apply {0}", adderValue), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 230
+#line 202
   testRunner.Then("I apply a new vertical adder value in the Annotation Properties Side Panel", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
-#line 231
+#line 203
   testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
@@ -936,7 +837,7 @@ this.ScenarioInitialize(scenarioInfo);
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Draw disconnected length annotation", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 239
+#line 211
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -946,26 +847,26 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 240
+#line 212
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 241
+#line 213
   testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 242
+#line 214
   testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 243
-  testRunner.When("I draw a 3 segment unlinked length annotation on default layer with default style" +
-                        "", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 215
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 244
+#line 216
   testRunner.And("I activate disconnected takeoff when in run", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 245
+#line 217
   testRunner.And("I continue the run with two disconnected segments", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 246
+#line 218
   testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
@@ -992,7 +893,7 @@ this.ScenarioInitialize(scenarioInfo);
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Draw length annotation with uncounted points", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 254
+#line 226
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -1002,26 +903,26 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 255
+#line 227
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 256
+#line 228
   testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 257
+#line 229
   testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 258
-  testRunner.When("I draw a 5 segment unlinked length annotation on default layer with default style" +
-                        "", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 230
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 259
+#line 231
   testRunner.And("I activate uncounted mode when in run", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 260
+#line 232
   testRunner.And("I contine the run with two uncounted points", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 261
+#line 233
   testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
@@ -1048,7 +949,7 @@ this.ScenarioInitialize(scenarioInfo);
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Uncount points in placed length run by annotation properties", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 269
+#line 241
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -1058,23 +959,23 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 270
+#line 242
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 271
+#line 243
   testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 272
+#line 244
   testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 273
-  testRunner.When("I draw a 5 segment unlinked length annotation on default layer with default style" +
-                        "", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 245
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 274
+#line 246
   testRunner.Then("I uncount 2 points by annotation properties", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
-#line 275
+#line 247
   testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
@@ -1101,7 +1002,7 @@ this.ScenarioInitialize(scenarioInfo);
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Uncount points in placed length run by shortcut key", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 283
+#line 255
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -1111,23 +1012,23 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 284
+#line 256
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 285
+#line 257
   testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 286
+#line 258
   testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 287
-  testRunner.When("I draw a 5 segment unlinked length annotation on default layer with default style" +
-                        "", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 259
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 288
+#line 260
   testRunner.Then("I uncount 2 points by shortcut key", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
-#line 289
+#line 261
   testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
@@ -1154,7 +1055,7 @@ this.ScenarioInitialize(scenarioInfo);
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Re-count uncounted points in placed length run by annotation properties", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 298
+#line 270
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -1164,26 +1065,26 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 299
+#line 271
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 300
+#line 272
   testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 301
+#line 273
   testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 302
-  testRunner.When("I draw a 5 segment unlinked length annotation on default layer with default style" +
-                        "", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 274
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 303
+#line 275
   testRunner.Then("I uncount 2 points by shortcut key", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
-#line 304
+#line 276
   testRunner.And("I recount 2 points via annotation properties", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 305
+#line 277
   testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
@@ -1210,7 +1111,7 @@ this.ScenarioInitialize(scenarioInfo);
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Re-count uncounted points in placed length run by shortcut key", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 313
+#line 285
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -1220,41 +1121,39 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 314
+#line 286
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 315
+#line 287
   testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 316
+#line 288
   testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 317
-  testRunner.When("I draw a 5 segment unlinked length annotation on default layer with default style" +
-                        "", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 289
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 318
+#line 290
   testRunner.Then("I uncount 2 points by annotation properties", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
-#line 319
+#line 291
   testRunner.And("I recount 2 points via shortcut key", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 320
+#line 292
    testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableTheoryAttribute(DisplayName="Uncount segments in placed length run", Skip="Ignored")]
+        [Xunit.SkippableTheoryAttribute(DisplayName="Uncount segments in placed length run by annotation properties", Skip="Ignored")]
         [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
-        [Xunit.TraitAttribute("Description", "Uncount segments in placed length run")]
+        [Xunit.TraitAttribute("Description", "Uncount segments in placed length run by annotation properties")]
         [Xunit.TraitAttribute("Category", "uncountSegments")]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "UnlinkedLength", "5", "3", "annotationProperties", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "LinkedLength", "5", "5", "shortcutKey", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "UnlinkedLength", "5", "1", "annotationProperties", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "LinkedLength", "5", "2", "shortcutKey", new string[0])]
-        public void UncountSegmentsInPlacedLengthRun(string regionIndustry, string unitOfMeasure, string drawing, string pages, string scale, string annotation, string segments, string numberOfUncountedSegments, string uncountMethod, string[] exampleTags)
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
+        public void UncountSegmentsInPlacedLengthRunByAnnotationProperties(string regionIndustry, string unitOfMeasure, string[] exampleTags)
         {
             string[] @__tags = new string[] {
                     "ignore",
@@ -1267,15 +1166,8 @@ this.ScenarioInitialize(scenarioInfo);
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
-            argumentsOfScenario.Add("drawing", drawing);
-            argumentsOfScenario.Add("pages", pages);
-            argumentsOfScenario.Add("scale", scale);
-            argumentsOfScenario.Add("annotation", annotation);
-            argumentsOfScenario.Add("segments", segments);
-            argumentsOfScenario.Add("numberOfUncountedSegments", numberOfUncountedSegments);
-            argumentsOfScenario.Add("uncountMethod", uncountMethod);
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Uncount segments in placed length run", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 329
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Uncount segments in placed length run by annotation properties", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 301
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -1285,35 +1177,149 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 330
-  testRunner.Given(string.Format("I upload a {0} with {1} and set {2}", drawing, pages, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line 302
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
+#line 303
+  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 304
+  testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 305
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 306
+  testRunner.Then("I uncount 1 segment by annotation properties", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 307
+  testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+            }
+            this.ScenarioCleanup();
+        }
+        
+        [Xunit.SkippableTheoryAttribute(DisplayName="Uncount segments in placed length run by shortcut key", Skip="Ignored")]
+        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("Description", "Uncount segments in placed length run by shortcut key")]
+        [Xunit.TraitAttribute("Category", "uncountSegments")]
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
+        public void UncountSegmentsInPlacedLengthRunByShortcutKey(string regionIndustry, string unitOfMeasure, string[] exampleTags)
+        {
+            string[] @__tags = new string[] {
+                    "ignore",
+                    "uncountSegments"};
+            if ((exampleTags != null))
+            {
+                @__tags = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(@__tags, exampleTags));
+            }
+            string[] tagsOfScenario = @__tags;
+            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("regionIndustry", regionIndustry);
+            argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Uncount segments in placed length run by shortcut key", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 316
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
+#line 317
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line hidden
+#line 318
+  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 319
+  testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 320
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 321
+  testRunner.Then("I uncount 1 segment by shortcut key", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 322
+  testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+            }
+            this.ScenarioCleanup();
+        }
+        
+        [Xunit.SkippableTheoryAttribute(DisplayName="Re-count uncounted segments in placed length run by shortcut key", Skip="Ignored")]
+        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("Description", "Re-count uncounted segments in placed length run by shortcut key")]
+        [Xunit.TraitAttribute("Category", "RecountSegments")]
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
+        public void Re_CountUncountedSegmentsInPlacedLengthRunByShortcutKey(string regionIndustry, string unitOfMeasure, string[] exampleTags)
+        {
+            string[] @__tags = new string[] {
+                    "ignore",
+                    "RecountSegments"};
+            if ((exampleTags != null))
+            {
+                @__tags = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(@__tags, exampleTags));
+            }
+            string[] tagsOfScenario = @__tags;
+            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("regionIndustry", regionIndustry);
+            argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Re-count uncounted segments in placed length run by shortcut key", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 330
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
 #line 331
-  testRunner.When(string.Format("I draw an {0} with {1} on default layer with default style", annotation, segments), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
 #line 332
-  testRunner.Then(string.Format("I uncount {0} by {1}", numberOfUncountedSegments, uncountMethod), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 333
-  testRunner.And("I validate the Annotation Properties Side Panel", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+  testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 334
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 335
+  testRunner.Then("I uncount 1 segment  by annotation properties", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 336
+  testRunner.And("I recount 1 segment by shortcut key", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 337
+  testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableTheoryAttribute(DisplayName="Re-count uncounted segments in placed length run", Skip="Ignored")]
+        [Xunit.SkippableTheoryAttribute(DisplayName="Re-count uncounted segments in placed length run by annotation properties", Skip="Ignored")]
         [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
-        [Xunit.TraitAttribute("Description", "Re-count uncounted segments in placed length run")]
-        [Xunit.TraitAttribute("Category", "uncountSegments")]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "UnlinkedLength", "5", "3", "annotationProperties", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "LinkedLength", "5", "5", "shortcutKey", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "UnlinkedLength", "5", "1", "annotationProperties", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "LinkedLength", "5", "2", "shortcutKey", new string[0])]
-        public void Re_CountUncountedSegmentsInPlacedLengthRun(string regionIndustry, string unitOfMeasure, string drawing, string pages, string scale, string annotation, string segments, string numberOfUncountedSegments, string uncountMethod, string[] exampleTags)
+        [Xunit.TraitAttribute("Description", "Re-count uncounted segments in placed length run by annotation properties")]
+        [Xunit.TraitAttribute("Category", "RecountSegments")]
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
+        public void Re_CountUncountedSegmentsInPlacedLengthRunByAnnotationProperties(string regionIndustry, string unitOfMeasure, string[] exampleTags)
         {
             string[] @__tags = new string[] {
                     "ignore",
-                    "uncountSegments"};
+                    "RecountSegments"};
             if ((exampleTags != null))
             {
                 @__tags = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(@__tags, exampleTags));
@@ -1322,15 +1328,8 @@ this.ScenarioInitialize(scenarioInfo);
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
-            argumentsOfScenario.Add("drawing", drawing);
-            argumentsOfScenario.Add("pages", pages);
-            argumentsOfScenario.Add("scale", scale);
-            argumentsOfScenario.Add("annotation", annotation);
-            argumentsOfScenario.Add("segments", segments);
-            argumentsOfScenario.Add("numberOfUncountedSegments", numberOfUncountedSegments);
-            argumentsOfScenario.Add("uncountMethod", uncountMethod);
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Re-count uncounted segments in placed length run", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 343
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Re-count uncounted segments in placed length run by annotation properties", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 345
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -1340,34 +1339,39 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 344
-  testRunner.Given(string.Format("I upload a {0} with {1} and set {2}", drawing, pages, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
-#line hidden
-#line 345
-  testRunner.When(string.Format("I draw an {0} with {1} on default layer with default style", annotation, segments), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
-#line hidden
 #line 346
-  testRunner.Then(string.Format("I uncount {0} by {1}", numberOfUncountedSegments, uncountMethod), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
 #line 347
-  testRunner.And(string.Format("I recount {0} by {1}", numberOfUncountedSegments, uncountMethod), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 348
-  testRunner.And("I validate the Annotation Properties Side Panel", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+  testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 349
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 350
+  testRunner.Then("I uncount 1 segment  by shortcut key", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 351
+  testRunner.And("I recount 1 segment by annotation properties", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 352
+  testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableTheoryAttribute(DisplayName="Draw length annotation by Add to Run", Skip="Ignored")]
+        [Xunit.SkippableTheoryAttribute(DisplayName="Draw length annotation by Add to Run using context menu", Skip="Ignored")]
         [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
-        [Xunit.TraitAttribute("Description", "Draw length annotation by Add to Run")]
+        [Xunit.TraitAttribute("Description", "Draw length annotation by Add to Run using context menu")]
         [Xunit.TraitAttribute("Category", "addToRun")]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "UnlinkedLength", "2", "contextMenu", "3", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "LinkedLength", "4", "shortcutKey", "2", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "UnlinkedLength", "3", "contextMenu", "4", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "LinkedLength", "5", "shortcutKey", "1", new string[0])]
-        public void DrawLengthAnnotationByAddToRun(string regionIndustry, string unitOfMeasure, string drawing, string pages, string scale, string annotation, string segments, string addToRunMode, string addToRunSegments, string[] exampleTags)
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
+        public void DrawLengthAnnotationByAddToRunUsingContextMenu(string regionIndustry, string unitOfMeasure, string[] exampleTags)
         {
             string[] @__tags = new string[] {
                     "ignore",
@@ -1380,15 +1384,8 @@ this.ScenarioInitialize(scenarioInfo);
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
-            argumentsOfScenario.Add("drawing", drawing);
-            argumentsOfScenario.Add("pages", pages);
-            argumentsOfScenario.Add("scale", scale);
-            argumentsOfScenario.Add("annotation", annotation);
-            argumentsOfScenario.Add("segments", segments);
-            argumentsOfScenario.Add("addToRunMode", addToRunMode);
-            argumentsOfScenario.Add("addToRunSegments", addToRunSegments);
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Draw length annotation by Add to Run", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 358
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Draw length annotation by Add to Run using context menu", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 360
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -1398,34 +1395,39 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 359
-  testRunner.Given(string.Format("I upload a {0} with {1} and set {2}", drawing, pages, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
-#line hidden
-#line 360
-  testRunner.When(string.Format("I draw an {0} with {1} on default layer with default style", annotation, segments), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
-#line hidden
 #line 361
-  testRunner.And(string.Format("I activate {0}", addToRunMode), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
 #line 362
-  testRunner.And(string.Format("I draw additional {0}", addToRunSegments), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 363
-  testRunner.Then("I validate the Annotation Properties Side Panel", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+  testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 364
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 365
+  testRunner.And("I activate add to run by context menu", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 366
+  testRunner.And("I draw additional 2 segments", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 367
+  testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableTheoryAttribute(DisplayName="Cancel Add to Run length draw", Skip="Ignored")]
+        [Xunit.SkippableTheoryAttribute(DisplayName="Draw length annotation by Add to Run using shortcut key", Skip="Ignored")]
         [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
-        [Xunit.TraitAttribute("Description", "Cancel Add to Run length draw")]
+        [Xunit.TraitAttribute("Description", "Draw length annotation by Add to Run using shortcut key")]
         [Xunit.TraitAttribute("Category", "addToRun")]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "UnlinkedLength", "2", "contextMenu", "3", "contextMenu", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "LinkedLength", "4", "shortcutKey", "2", "undo", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "UnlinkedLength", "3", "contextMenu", "4", "annotationToolbar", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "LinkedLength", "5", "shortcutKey", "1", "drawingChange", new string[0])]
-        public void CancelAddToRunLengthDraw(string regionIndustry, string unitOfMeasure, string drawing, string pages, string scale, string annotation, string segments, string addToRunMode, string addToRunSegments, string cancelMethod, string[] exampleTags)
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
+        public void DrawLengthAnnotationByAddToRunUsingShortcutKey(string regionIndustry, string unitOfMeasure, string[] exampleTags)
         {
             string[] @__tags = new string[] {
                     "ignore",
@@ -1438,16 +1440,8 @@ this.ScenarioInitialize(scenarioInfo);
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
-            argumentsOfScenario.Add("drawing", drawing);
-            argumentsOfScenario.Add("pages", pages);
-            argumentsOfScenario.Add("scale", scale);
-            argumentsOfScenario.Add("annotation", annotation);
-            argumentsOfScenario.Add("segments", segments);
-            argumentsOfScenario.Add("addToRunMode", addToRunMode);
-            argumentsOfScenario.Add("addToRunSegments", addToRunSegments);
-            argumentsOfScenario.Add("cancelMethod", cancelMethod);
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Cancel Add to Run length draw", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 373
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Draw length annotation by Add to Run using shortcut key", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 375
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -1457,23 +1451,204 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 374
-  testRunner.Given(string.Format("I upload a {0} with {1} and set {2}", drawing, pages, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
-#line hidden
-#line 375
-  testRunner.When(string.Format("I draw an {0} with {1} on default layer with default style", annotation, segments), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
-#line hidden
 #line 376
-  testRunner.And(string.Format("I activate {0}", addToRunMode), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
 #line 377
-  testRunner.And(string.Format("I draw additional {0}", addToRunSegments), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 378
-  testRunner.Then(string.Format("I cancel the add to rub by {0}", cancelMethod), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+  testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 379
-  testRunner.And("I validate the Annotation Properties Side Panel", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 380
+  testRunner.And("I activate add to run by shortcut key", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 381
+  testRunner.And("I draw additional 2 segments", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 382
+  testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+            }
+            this.ScenarioCleanup();
+        }
+        
+        [Xunit.SkippableTheoryAttribute(DisplayName="Cancel Add to Run length draw by undo", Skip="Ignored")]
+        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("Description", "Cancel Add to Run length draw by undo")]
+        [Xunit.TraitAttribute("Category", "addToRun")]
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
+        public void CancelAddToRunLengthDrawByUndo(string regionIndustry, string unitOfMeasure, string[] exampleTags)
+        {
+            string[] @__tags = new string[] {
+                    "ignore",
+                    "addToRun"};
+            if ((exampleTags != null))
+            {
+                @__tags = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(@__tags, exampleTags));
+            }
+            string[] tagsOfScenario = @__tags;
+            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("regionIndustry", regionIndustry);
+            argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Cancel Add to Run length draw by undo", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 390
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
+#line 391
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line hidden
+#line 392
+  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 393
+  testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 394
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 395
+  testRunner.And("I activate add to run by context menu", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 396
+  testRunner.And("I draw additional 2 segments", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 397
+  testRunner.Then("I cancel the add to run by undo", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 398
+  testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+            }
+            this.ScenarioCleanup();
+        }
+        
+        [Xunit.SkippableTheoryAttribute(DisplayName="Cancel Add to Run length draw by annotation toolbar", Skip="Ignored")]
+        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("Description", "Cancel Add to Run length draw by annotation toolbar")]
+        [Xunit.TraitAttribute("Category", "addToRun")]
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
+        public void CancelAddToRunLengthDrawByAnnotationToolbar(string regionIndustry, string unitOfMeasure, string[] exampleTags)
+        {
+            string[] @__tags = new string[] {
+                    "ignore",
+                    "addToRun"};
+            if ((exampleTags != null))
+            {
+                @__tags = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(@__tags, exampleTags));
+            }
+            string[] tagsOfScenario = @__tags;
+            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("regionIndustry", regionIndustry);
+            argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Cancel Add to Run length draw by annotation toolbar", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 406
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
+#line 407
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line hidden
+#line 408
+  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 409
+  testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 410
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 411
+  testRunner.And("I activate add to run by context menu", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 412
+  testRunner.And("I draw additional 2 segments", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 413
+  testRunner.Then("I cancel the add to run by annotation toolbar", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 414
+  testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+            }
+            this.ScenarioCleanup();
+        }
+        
+        [Xunit.SkippableTheoryAttribute(DisplayName="Cancel Add to Run length draw by drawing change", Skip="Ignored")]
+        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("Description", "Cancel Add to Run length draw by drawing change")]
+        [Xunit.TraitAttribute("Category", "addToRun")]
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
+        public void CancelAddToRunLengthDrawByDrawingChange(string regionIndustry, string unitOfMeasure, string[] exampleTags)
+        {
+            string[] @__tags = new string[] {
+                    "ignore",
+                    "addToRun"};
+            if ((exampleTags != null))
+            {
+                @__tags = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(@__tags, exampleTags));
+            }
+            string[] tagsOfScenario = @__tags;
+            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("regionIndustry", regionIndustry);
+            argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Cancel Add to Run length draw by drawing change", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 422
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
+#line 423
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line hidden
+#line 424
+  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 425
+  testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 426
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 427
+  testRunner.And("I activate add to run by context menu", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 428
+  testRunner.And("I draw additional 2 segments", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 429
+  testRunner.Then("I cancel the add to run by drawing change", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 430
+  testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
@@ -1483,11 +1658,9 @@ this.ScenarioInitialize(scenarioInfo);
         [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Insert points to an existing length run")]
         [Xunit.TraitAttribute("Category", "insertPoint")]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "UnlinkedLength", "2", "1", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "LinkedLength", "4", "2", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "UnlinkedLength", "3", "3", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "LinkedLength", "5", "4", new string[0])]
-        public void InsertPointsToAnExistingLengthRun(string regionIndustry, string unitOfMeasure, string drawing, string pages, string scale, string annotation, string segments, string countOfPoints, string[] exampleTags)
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
+        public void InsertPointsToAnExistingLengthRun(string regionIndustry, string unitOfMeasure, string[] exampleTags)
         {
             string[] @__tags = new string[] {
                     "ignore",
@@ -1500,14 +1673,8 @@ this.ScenarioInitialize(scenarioInfo);
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
-            argumentsOfScenario.Add("drawing", drawing);
-            argumentsOfScenario.Add("pages", pages);
-            argumentsOfScenario.Add("scale", scale);
-            argumentsOfScenario.Add("annotation", annotation);
-            argumentsOfScenario.Add("segments", segments);
-            argumentsOfScenario.Add("countOfPoints", countOfPoints);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Insert points to an existing length run", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 389
+#line 438
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -1517,31 +1684,36 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 390
-  testRunner.Given(string.Format("I upload a {0} with {1} and set {2}", drawing, pages, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line 439
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 391
-  testRunner.When(string.Format("I draw an {0} with {1} on default layer with default style", annotation, segments), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 440
+  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 392
-  testRunner.Then(string.Format("I insert {0} to placed length run", countOfPoints), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 441
+  testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 393
-  testRunner.And("I validate the Annotation Properties Side Panel", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line 442
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 443
+  testRunner.Then("I insert 1 point to placed length run", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 444
+  testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableTheoryAttribute(DisplayName="Split an existing unlinked length run", Skip="Ignored")]
+        [Xunit.SkippableTheoryAttribute(DisplayName="Split an existing unlinked length run on point", Skip="Ignored")]
         [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
-        [Xunit.TraitAttribute("Description", "Split an existing unlinked length run")]
+        [Xunit.TraitAttribute("Description", "Split an existing unlinked length run on point")]
         [Xunit.TraitAttribute("Category", "splitLength")]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "UnlinkedLength", "2", "point", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "UnlinkedLength", "4", "segment", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "UnlinkedLength", "3", "point", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "UnlinkedLength", "5", "point", new string[0])]
-        public void SplitAnExistingUnlinkedLengthRun(string regionIndustry, string unitOfMeasure, string drawing, string pages, string scale, string annotation, string segments, string splitLocation, string[] exampleTags)
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
+        public void SplitAnExistingUnlinkedLengthRunOnPoint(string regionIndustry, string unitOfMeasure, string[] exampleTags)
         {
             string[] @__tags = new string[] {
                     "ignore",
@@ -1554,14 +1726,8 @@ this.ScenarioInitialize(scenarioInfo);
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
-            argumentsOfScenario.Add("drawing", drawing);
-            argumentsOfScenario.Add("pages", pages);
-            argumentsOfScenario.Add("scale", scale);
-            argumentsOfScenario.Add("annotation", annotation);
-            argumentsOfScenario.Add("segments", segments);
-            argumentsOfScenario.Add("splitLocation", splitLocation);
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Split an existing unlinked length run", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 404
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Split an existing unlinked length run on point", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 453
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -1571,31 +1737,36 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 405
-  testRunner.Given(string.Format("I upload a {0} with {1} and set {2}", drawing, pages, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line 454
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 406
-  testRunner.When(string.Format("I draw an {0} with {1} on default layer with default style", annotation, segments), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 455
+  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 407
-  testRunner.Then(string.Format("I split the run on {0}", splitLocation), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 456
+  testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 408
-  testRunner.And("I validate the Annotation Properties Side Panel", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line 457
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 458
+  testRunner.Then("I split the run on interior point", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 459
+  testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableTheoryAttribute(DisplayName="Split an existing linked length run", Skip="Ignored")]
+        [Xunit.SkippableTheoryAttribute(DisplayName="Split an existing unlinked length run on segment", Skip="Ignored")]
         [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
-        [Xunit.TraitAttribute("Description", "Split an existing linked length run")]
+        [Xunit.TraitAttribute("Description", "Split an existing unlinked length run on segment")]
         [Xunit.TraitAttribute("Category", "splitLength")]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "UnlinkedLength", "2", "point", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "UnlinkedLength", "4", "segment", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "UnlinkedLength", "3", "point", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "UnlinkedLength", "5", "point", new string[0])]
-        public void SplitAnExistingLinkedLengthRun(string regionIndustry, string unitOfMeasure, string drawing, string pages, string scale, string annotation, string segments, string splitLocation, string[] exampleTags)
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
+        public void SplitAnExistingUnlinkedLengthRunOnSegment(string regionIndustry, string unitOfMeasure, string[] exampleTags)
         {
             string[] @__tags = new string[] {
                     "ignore",
@@ -1608,14 +1779,8 @@ this.ScenarioInitialize(scenarioInfo);
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
-            argumentsOfScenario.Add("drawing", drawing);
-            argumentsOfScenario.Add("pages", pages);
-            argumentsOfScenario.Add("scale", scale);
-            argumentsOfScenario.Add("annotation", annotation);
-            argumentsOfScenario.Add("segments", segments);
-            argumentsOfScenario.Add("splitLocation", splitLocation);
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Split an existing linked length run", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 418
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Split an existing unlinked length run on segment", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 467
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -1625,20 +1790,24 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 419
-  testRunner.Given(string.Format("I upload a {0} with {1} and set {2}", drawing, pages, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line 468
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 420
-  testRunner.When(string.Format("I draw an {0} with {1} on default layer with default style", annotation, segments), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 469
+  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 421
-  testRunner.Then(string.Format("I split the run on {0}", splitLocation), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 470
+  testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 422
-  testRunner.And("I select the side to keep linked to estimating", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line 471
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 423
-  testRunner.And("I validate the Annotation Properties Side Panel", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line 472
+  testRunner.Then("I split the run on segment", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 473
+  testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
@@ -1648,11 +1817,9 @@ this.ScenarioInitialize(scenarioInfo);
         [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Cancel the split an existing linked length run")]
         [Xunit.TraitAttribute("Category", "splitLength")]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "LinkedLength", "2", "point", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "LinkedLength", "4", "segment", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "LinkedLength", "3", "point", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "LinkedLength", "5", "point", new string[0])]
-        public void CancelTheSplitAnExistingLinkedLengthRun(string regionIndustry, string unitOfMeasure, string drawing, string pages, string scale, string annotation, string segments, string splitLocation, string[] exampleTags)
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
+        public void CancelTheSplitAnExistingLinkedLengthRun(string regionIndustry, string unitOfMeasure, string[] exampleTags)
         {
             string[] @__tags = new string[] {
                     "ignore",
@@ -1665,14 +1832,8 @@ this.ScenarioInitialize(scenarioInfo);
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
-            argumentsOfScenario.Add("drawing", drawing);
-            argumentsOfScenario.Add("pages", pages);
-            argumentsOfScenario.Add("scale", scale);
-            argumentsOfScenario.Add("annotation", annotation);
-            argumentsOfScenario.Add("segments", segments);
-            argumentsOfScenario.Add("splitLocation", splitLocation);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Cancel the split an existing linked length run", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 433
+#line 481
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -1682,85 +1843,27 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 434
-  testRunner.Given(string.Format("I upload a {0} with {1} and set {2}", drawing, pages, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line 482
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 435
-  testRunner.When(string.Format("I draw an {0} with {1} on default layer with default style", annotation, segments), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 483
+  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 436
-  testRunner.Then(string.Format("I split the run on {0}", splitLocation), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 484
+  testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 437
+#line 485
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 486
+  testRunner.Then("I launch split mode", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 487
   testRunner.And("I cancel the split operation", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 438
-  testRunner.And("I validate the Annotation Properties Side Panel", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
-#line hidden
-            }
-            this.ScenarioCleanup();
-        }
-        
-        [Xunit.SkippableTheoryAttribute(DisplayName="Split an existing length run on vertical point", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
-        [Xunit.TraitAttribute("Description", "Split an existing length run on vertical point")]
-        [Xunit.TraitAttribute("Category", "splitLength")]
-        [Xunit.TraitAttribute("Category", "verticalLength")]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "UnlinkedLength", "3", "Adders", "10", "contextMenu", "point", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "LinkedLength", "5", "Elevation", "100.50", "shortcutKey", "point", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "UnlinkedLength", "2", "Adders", "5", "shortcutKey", "point", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "LinkedLength", "3", "Elevation", "50.55", "contextMenu", "point", new string[0])]
-        public void SplitAnExistingLengthRunOnVerticalPoint(string regionIndustry, string unitOfMeasure, string drawing, string pages, string scale, string annotation, string segments, string verticalLengthMode, string verticalValue, string activationMethod, string splitLocation, string[] exampleTags)
-        {
-            string[] @__tags = new string[] {
-                    "ignore",
-                    "splitLength",
-                    "verticalLength"};
-            if ((exampleTags != null))
-            {
-                @__tags = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(@__tags, exampleTags));
-            }
-            string[] tagsOfScenario = @__tags;
-            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            argumentsOfScenario.Add("regionIndustry", regionIndustry);
-            argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
-            argumentsOfScenario.Add("drawing", drawing);
-            argumentsOfScenario.Add("pages", pages);
-            argumentsOfScenario.Add("scale", scale);
-            argumentsOfScenario.Add("annotation", annotation);
-            argumentsOfScenario.Add("segments", segments);
-            argumentsOfScenario.Add("verticalLengthMode", verticalLengthMode);
-            argumentsOfScenario.Add("verticalValue", verticalValue);
-            argumentsOfScenario.Add("activationMethod", activationMethod);
-            argumentsOfScenario.Add("splitLocation", splitLocation);
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Split an existing length run on vertical point", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 448
-this.ScenarioInitialize(scenarioInfo);
-#line hidden
-            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
-            {
-                testRunner.SkipScenario();
-            }
-            else
-            {
-                this.ScenarioStart();
-#line 449
-  testRunner.Given(string.Format("I upload a {0} with {1} and set {2}", drawing, pages, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
-#line hidden
-#line 450
-  testRunner.When(string.Format("I draw an {0} with {1} on default layer with default style", annotation, segments), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
-#line hidden
-#line 451
-  testRunner.And(string.Format("I activate {0} by {1} when in run", verticalLengthMode, activationMethod), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
-#line hidden
-#line 452
-  testRunner.And(string.Format("I apply {0}", verticalValue), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
-#line hidden
-#line 453
-  testRunner.Then(string.Format("I split the run on {0}", splitLocation), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
-#line hidden
-#line 454
-  testRunner.And("I validate the Annotation Properties Side Panel", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line 488
+  testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
@@ -1770,13 +1873,9 @@ this.ScenarioInitialize(scenarioInfo);
         [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Merge placed length annotations")]
         [Xunit.TraitAttribute("Category", "mergeLength")]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "UnlinkedLength", "1", "UnlinkedLength", "3", "CustomLayer", "CustomStyle", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "UnlinkedLength", "2", "LinkedLength", "2", "CustomLayer", "CustomStyle", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "LinkedLength", "3", "UnlinkedLength", "1", "CustomLayer", "CustomStyle", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "UnlinkedLength", "1", "UnlinkedLength", "3", "CustomLayer", "CustomStyle", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "UnlinkedLength", "2", "LinkedLength", "2", "CustomLayer", "CustomStyle", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "LinkedLength", "3", "UnlinkedLength", "1", "CustomLayer", "CustomStyle", new string[0])]
-        public void MergePlacedLengthAnnotations(string regionIndustry, string unitOfMeasure, string drawing, string pages, string scale, string length1, string segments1, string length2, string segments2, string layerName, string styleName, string[] exampleTags)
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
+        public void MergePlacedLengthAnnotations(string regionIndustry, string unitOfMeasure, string[] exampleTags)
         {
             string[] @__tags = new string[] {
                     "ignore",
@@ -1789,17 +1888,8 @@ this.ScenarioInitialize(scenarioInfo);
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
-            argumentsOfScenario.Add("drawing", drawing);
-            argumentsOfScenario.Add("pages", pages);
-            argumentsOfScenario.Add("scale", scale);
-            argumentsOfScenario.Add("length1", length1);
-            argumentsOfScenario.Add("segments1", segments1);
-            argumentsOfScenario.Add("length2", length2);
-            argumentsOfScenario.Add("segments2", segments2);
-            argumentsOfScenario.Add("layerName", layerName);
-            argumentsOfScenario.Add("styleName", styleName);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Merge placed length annotations", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 464
+#line 496
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -1809,35 +1899,41 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 465
-  testRunner.Given(string.Format("I upload a {0} with {1} and set {2}", drawing, pages, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line 497
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 466
-  testRunner.When(string.Format("I draw {0} with {1} on default layer with default style", length1, segments1), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 498
+  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 467
-  testRunner.And(string.Format("I draw an {0} with {1} on {2} with {3}", length2, segments2, layerName, styleName), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line 499
+  testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 468
-  testRunner.Then("I merge the two separate runs", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 500
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 469
-  testRunner.And("I validate the Annotation Properties Side Panel", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line 501
+  testRunner.When("I draw one segment unlinked length annotation on default layer with default style" +
+                        "", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 502
+  testRunner.Then("I merge the two separate annotation groups", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 503
+  testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableTheoryAttribute(DisplayName="Merge placed length annotation to manual counted point", Skip="Ignored")]
+        [Xunit.SkippableTheoryAttribute(DisplayName="Merge placed length annotation to unlinked manual counted point", Skip="Ignored")]
         [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
-        [Xunit.TraitAttribute("Description", "Merge placed length annotation to manual counted point")]
+        [Xunit.TraitAttribute("Description", "Merge placed length annotation to unlinked manual counted point")]
         [Xunit.TraitAttribute("Category", "mergeLength")]
         [Xunit.TraitAttribute("Category", "invalidMerge")]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "UnlinkedLength", "1", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "LinkedLength", "1", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "UnlinkedLength", "1", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "LinkedLength", "1", new string[0])]
-        public void MergePlacedLengthAnnotationToManualCountedPoint(string regionIndustry, string unitOfMeasure, string drawing, string pages, string scale, string length1, string segments1, string[] exampleTags)
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
+        public void MergePlacedLengthAnnotationToUnlinkedManualCountedPoint(string regionIndustry, string unitOfMeasure, string[] exampleTags)
         {
             string[] @__tags = new string[] {
                     "ignore",
@@ -1851,13 +1947,8 @@ this.ScenarioInitialize(scenarioInfo);
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
-            argumentsOfScenario.Add("drawing", drawing);
-            argumentsOfScenario.Add("pages", pages);
-            argumentsOfScenario.Add("scale", scale);
-            argumentsOfScenario.Add("length1", length1);
-            argumentsOfScenario.Add("segments1", segments1);
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Merge placed length annotation to manual counted point", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 481
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Merge placed length annotation to unlinked manual counted point", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 511
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -1867,23 +1958,27 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 482
-  testRunner.Given(string.Format("I upload a {0} with {1} and set {2}", drawing, pages, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line 512
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 483
-  testRunner.When(string.Format("I draw {0} with {1} on default layer with default style", length1, segments1), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 513
+  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 484
+#line 514
+  testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 515
+  testRunner.When("I draw one segment unlinked length annotation on default layer with default style" +
+                        "", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 516
   testRunner.And("I draw a manual counted point", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 485
+#line 517
   testRunner.Then("I merge the two separate annotation groups", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
-#line 486
+#line 518
   testRunner.And("I validate the toaster message", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
-#line hidden
-#line 487
-  testRunner.And("I validate the Annotation Properties Side Panel", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
             }
             this.ScenarioCleanup();
@@ -1894,11 +1989,9 @@ this.ScenarioInitialize(scenarioInfo);
         [Xunit.TraitAttribute("Description", "Merge placed length annotation into itself")]
         [Xunit.TraitAttribute("Category", "mergeLength")]
         [Xunit.TraitAttribute("Category", "invalidMerge")]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "UnlinkedLength", "1", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "LinkedLength", "1", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "UnlinkedLength", "1", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "LinkedLength", "1", new string[0])]
-        public void MergePlacedLengthAnnotationIntoItself(string regionIndustry, string unitOfMeasure, string drawing, string pages, string scale, string length1, string segments1, string[] exampleTags)
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
+        public void MergePlacedLengthAnnotationIntoItself(string regionIndustry, string unitOfMeasure, string[] exampleTags)
         {
             string[] @__tags = new string[] {
                     "ignore",
@@ -1912,13 +2005,8 @@ this.ScenarioInitialize(scenarioInfo);
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
-            argumentsOfScenario.Add("drawing", drawing);
-            argumentsOfScenario.Add("pages", pages);
-            argumentsOfScenario.Add("scale", scale);
-            argumentsOfScenario.Add("length1", length1);
-            argumentsOfScenario.Add("segments1", segments1);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Merge placed length annotation into itself", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 497
+#line 526
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -1928,81 +2016,23 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 498
-  testRunner.Given(string.Format("I upload a {0} with {1} and set {2}", drawing, pages, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line 527
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 499
-  testRunner.When(string.Format("I draw {0} with {1} on default layer with default style", length1, segments1), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 528
+  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 500
+#line 529
+  testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 530
+  testRunner.When("I draw one segment unlinked length annotation on default layer with default style" +
+                        "", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 531
   testRunner.Then("I merge the length annotation into itself", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
-#line 501
-  testRunner.And("I validate the toaster message", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
-#line hidden
-#line 502
-  testRunner.And("I validate the Annotation Properties Side Panel", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
-#line hidden
-            }
-            this.ScenarioCleanup();
-        }
-        
-        [Xunit.SkippableTheoryAttribute(DisplayName="Merge placed linked length annotations", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
-        [Xunit.TraitAttribute("Description", "Merge placed linked length annotations")]
-        [Xunit.TraitAttribute("Category", "mergeLength")]
-        [Xunit.TraitAttribute("Category", "invalidMerge")]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "UnlinkedLength", "1", "UnlinkedLength", "3", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "UnlinkedLength", "2", "LinkedLength", "2", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "LinkedLength", "3", "UnlinkedLength", "1", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "UnlinkedLength", "1", "UnlinkedLength", "3", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "UnlinkedLength", "2", "LinkedLength", "2", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "LinkedLength", "3", "UnlinkedLength", "1", new string[0])]
-        public void MergePlacedLinkedLengthAnnotations(string regionIndustry, string unitOfMeasure, string drawing, string pages, string scale, string length1, string segments1, string length2, string segments2, string[] exampleTags)
-        {
-            string[] @__tags = new string[] {
-                    "ignore",
-                    "mergeLength",
-                    "invalidMerge"};
-            if ((exampleTags != null))
-            {
-                @__tags = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(@__tags, exampleTags));
-            }
-            string[] tagsOfScenario = @__tags;
-            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            argumentsOfScenario.Add("regionIndustry", regionIndustry);
-            argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
-            argumentsOfScenario.Add("drawing", drawing);
-            argumentsOfScenario.Add("pages", pages);
-            argumentsOfScenario.Add("scale", scale);
-            argumentsOfScenario.Add("length1", length1);
-            argumentsOfScenario.Add("segments1", segments1);
-            argumentsOfScenario.Add("length2", length2);
-            argumentsOfScenario.Add("segments2", segments2);
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Merge placed linked length annotations", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 512
-this.ScenarioInitialize(scenarioInfo);
-#line hidden
-            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
-            {
-                testRunner.SkipScenario();
-            }
-            else
-            {
-                this.ScenarioStart();
-#line 513
-  testRunner.Given(string.Format("I upload a {0} with {1} and set {2}", drawing, pages, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
-#line hidden
-#line 514
-  testRunner.When(string.Format("I draw {0} with {1} on default layer with default style", length1, segments1), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
-#line hidden
-#line 515
-  testRunner.And(string.Format("I draw an {0} with {1} on default layer with default style", length2, segments2), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
-#line hidden
-#line 516
-  testRunner.Then("I merge the two separate annotation groups", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
-#line hidden
-#line 517
+#line 532
   testRunner.And("I validate the toaster message", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
             }
@@ -2013,11 +2043,9 @@ this.ScenarioInitialize(scenarioInfo);
         [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Copy paste unlinked length annotation on same drawing")]
         [Xunit.TraitAttribute("Category", "copyPaste")]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "UnlinkedLength", "Default", "Default", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "LinkedLength", "CustomLayer", "CustomStyle", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "UnlinkedLength", "Default", "Default", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "LinkedLength", "CustomLayer", "CustomStyle", new string[0])]
-        public void CopyPasteUnlinkedLengthAnnotationOnSameDrawing(string regionIndustry, string unitOfMeasure, string drawing, string pages, string scale, string annotation, string layerName, string styleName, string[] exampleTags)
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
+        public void CopyPasteUnlinkedLengthAnnotationOnSameDrawing(string regionIndustry, string unitOfMeasure, string[] exampleTags)
         {
             string[] @__tags = new string[] {
                     "ignore",
@@ -2030,14 +2058,8 @@ this.ScenarioInitialize(scenarioInfo);
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
-            argumentsOfScenario.Add("drawing", drawing);
-            argumentsOfScenario.Add("pages", pages);
-            argumentsOfScenario.Add("scale", scale);
-            argumentsOfScenario.Add("annotation", annotation);
-            argumentsOfScenario.Add("layerName", layerName);
-            argumentsOfScenario.Add("styleName", styleName);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Copy paste unlinked length annotation on same drawing", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 529
+#line 540
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -2047,17 +2069,24 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 530
-  testRunner.Given(string.Format("I upload a {0} with {1} and set {2}", drawing, pages, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line 541
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 531
-  testRunner.When(string.Format("I draw an {0} on {1} with {2}", annotation, layerName, styleName), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 542
+  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 532
+#line 543
+  testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 544
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 545
   testRunner.And("I copy and paste the annotation on the same drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 533
-  testRunner.Then("I validate the Annotation Properties Side Panel", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 546
+  testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
@@ -2067,11 +2096,9 @@ this.ScenarioInitialize(scenarioInfo);
         [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Copy paste unlinked length annotation on different drawing with scale")]
         [Xunit.TraitAttribute("Category", "copyPaste")]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "UnlinkedLength", "Default", "Default", "1/8\" = 1\'", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "LinkedLength", "CustomLayer", "CustomStyle", "1/16\" = 1\'", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "UnlinkedLength", "Default", "Default", "1 : 500", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "LinkedLength", "CustomLayer", "CustomStyle", "1 : 1000", new string[0])]
-        public void CopyPasteUnlinkedLengthAnnotationOnDifferentDrawingWithScale(string regionIndustry, string unitOfMeasure, string drawing, string pages, string scale, string annotation, string layerName, string styleName, string scale2, string[] exampleTags)
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
+        public void CopyPasteUnlinkedLengthAnnotationOnDifferentDrawingWithScale(string regionIndustry, string unitOfMeasure, string[] exampleTags)
         {
             string[] @__tags = new string[] {
                     "ignore",
@@ -2084,15 +2111,8 @@ this.ScenarioInitialize(scenarioInfo);
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
-            argumentsOfScenario.Add("drawing", drawing);
-            argumentsOfScenario.Add("pages", pages);
-            argumentsOfScenario.Add("scale", scale);
-            argumentsOfScenario.Add("annotation", annotation);
-            argumentsOfScenario.Add("layerName", layerName);
-            argumentsOfScenario.Add("styleName", styleName);
-            argumentsOfScenario.Add("scale2", scale2);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Copy paste unlinked length annotation on different drawing with scale", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 543
+#line 554
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -2102,31 +2122,36 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 544
-  testRunner.Given(string.Format("I upload a {0} with {1} and set {2}", drawing, pages, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line 555
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 545
-  testRunner.When(string.Format("I draw an {0} on {1} with {2}", annotation, layerName, styleName), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 556
+  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 546
-  testRunner.And(string.Format("I copy and paste the annotation on a different drawing with {0}", scale2), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line 557
+  testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 547
-  testRunner.Then("I validate the Annotation Properties Side Panel", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 558
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 559
+  testRunner.And("I copy and paste the annotation on a different drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 560
+  testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableTheoryAttribute(DisplayName="Delete points in length run", Skip="Ignored")]
+        [Xunit.SkippableTheoryAttribute(DisplayName="Delete points in length run by context menu", Skip="Ignored")]
         [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
-        [Xunit.TraitAttribute("Description", "Delete points in length run")]
+        [Xunit.TraitAttribute("Description", "Delete points in length run by context menu")]
         [Xunit.TraitAttribute("Category", "deletePoint")]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "UnlinkedLength", "3", "Default", "Default", "2", "shortcutKey", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "LinkedLength", "4", "CustomLayer", "CustomStyle", "3", "contextMenu", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "UnlinkedLength", "5", "Default", "Default", "3", "shortcutKey", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "LinkedLength", "6", "CustomLayer", "CustomStyle", "4", "contextMenu", new string[0])]
-        public void DeletePointsInLengthRun(string regionIndustry, string unitOfMeasure, string drawing, string pages, string scale, string annotation, string segments, string layerName, string styleName, string countOfPoints, string deleteMethod, string[] exampleTags)
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
+        public void DeletePointsInLengthRunByContextMenu(string regionIndustry, string unitOfMeasure, string[] exampleTags)
         {
             string[] @__tags = new string[] {
                     "ignore",
@@ -2139,17 +2164,8 @@ this.ScenarioInitialize(scenarioInfo);
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
-            argumentsOfScenario.Add("drawing", drawing);
-            argumentsOfScenario.Add("pages", pages);
-            argumentsOfScenario.Add("scale", scale);
-            argumentsOfScenario.Add("annotation", annotation);
-            argumentsOfScenario.Add("segments", segments);
-            argumentsOfScenario.Add("layerName", layerName);
-            argumentsOfScenario.Add("styleName", styleName);
-            argumentsOfScenario.Add("countOfPoints", countOfPoints);
-            argumentsOfScenario.Add("deleteMethod", deleteMethod);
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Delete points in length run", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 557
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Delete points in length run by context menu", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 568
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -2159,17 +2175,77 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 558
-  testRunner.Given(string.Format("I upload a {0} with {1} and set {2}", drawing, pages, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line 569
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 559
-  testRunner.When(string.Format("I draw an {0} with {1} on {2} with {3}", annotation, segments, layerName, styleName), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 570
+  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 560
-  testRunner.And(string.Format("I delete {0} by {1}", countOfPoints, deleteMethod), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line 571
+  testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 561
-  testRunner.Then("I validate the Annotation Properties Side Panel", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 572
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 573
+  testRunner.And("I delete 1 point by context menu", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 574
+  testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+            }
+            this.ScenarioCleanup();
+        }
+        
+        [Xunit.SkippableTheoryAttribute(DisplayName="Delete points in length run by shortcut key", Skip="Ignored")]
+        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("Description", "Delete points in length run by shortcut key")]
+        [Xunit.TraitAttribute("Category", "deletePoint")]
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
+        public void DeletePointsInLengthRunByShortcutKey(string regionIndustry, string unitOfMeasure, string[] exampleTags)
+        {
+            string[] @__tags = new string[] {
+                    "ignore",
+                    "deletePoint"};
+            if ((exampleTags != null))
+            {
+                @__tags = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(@__tags, exampleTags));
+            }
+            string[] tagsOfScenario = @__tags;
+            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("regionIndustry", regionIndustry);
+            argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Delete points in length run by shortcut key", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 582
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
+#line 583
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line hidden
+#line 584
+  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 585
+  testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 586
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 587
+  testRunner.And("I delete 1 point by shortcut key", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 588
+  testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
@@ -2179,11 +2255,9 @@ this.ScenarioInitialize(scenarioInfo);
         [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Delete length annotation group")]
         [Xunit.TraitAttribute("Category", "deleteAnnotationGroup")]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "UnlinkedLength", "3", "Default", "Default", "shortcutKey", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "LinkedLength", "4", "CustomLayer", "CustomStyle", "contextMenu", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "UnlinkedLength", "5", "Default", "Default", "shortcutKey", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "LinkedLength", "6", "CustomLayer", "CustomStyle", "contextMenu", new string[0])]
-        public void DeleteLengthAnnotationGroup(string regionIndustry, string unitOfMeasure, string drawing, string pages, string scale, string annotation, string segments, string layerName, string styleName, string deleteMethod, string[] exampleTags)
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
+        public void DeleteLengthAnnotationGroup(string regionIndustry, string unitOfMeasure, string[] exampleTags)
         {
             string[] @__tags = new string[] {
                     "ignore",
@@ -2196,16 +2270,8 @@ this.ScenarioInitialize(scenarioInfo);
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
-            argumentsOfScenario.Add("drawing", drawing);
-            argumentsOfScenario.Add("pages", pages);
-            argumentsOfScenario.Add("scale", scale);
-            argumentsOfScenario.Add("annotation", annotation);
-            argumentsOfScenario.Add("segments", segments);
-            argumentsOfScenario.Add("layerName", layerName);
-            argumentsOfScenario.Add("styleName", styleName);
-            argumentsOfScenario.Add("deleteMethod", deleteMethod);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Delete length annotation group", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 572
+#line 597
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -2215,17 +2281,24 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 573
-  testRunner.Given(string.Format("I upload a {0} with {1} and set {2}", drawing, pages, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line 598
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 574
-  testRunner.When(string.Format("I draw an {0} with {1} on {2} with {3}", annotation, segments, layerName, styleName), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 599
+  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 575
-  testRunner.And(string.Format("I delete the annotation group by {0}", deleteMethod), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line 600
+  testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 576
-  testRunner.Then("I validate the toaster message", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 601
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 602
+  testRunner.And("I delete the annotation group", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 603
+  testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
@@ -2235,9 +2308,9 @@ this.ScenarioInitialize(scenarioInfo);
         [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Link an unlinked length annotation")]
         [Xunit.TraitAttribute("Category", "deleteAnnotationGroup")]
-        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "SinglePage", "1", "1/8\" = 1\'", "LinkedLength", "3", "Default", "Default", new string[0])]
-        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", "SinglePage", "1", "1 : 500", "LinkedLength", "3", "CustomLayer", "CustomStyle", new string[0])]
-        public void LinkAnUnlinkedLengthAnnotation(string regionIndustry, string unitOfMeasure, string drawing, string pages, string scale, string annotation, string segments, string layerName, string styleName, string[] exampleTags)
+        [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
+        [Xunit.InlineDataAttribute("LcSelenium", "Metric (centimeters, meters)", new string[0])]
+        public void LinkAnUnlinkedLengthAnnotation(string regionIndustry, string unitOfMeasure, string[] exampleTags)
         {
             string[] @__tags = new string[] {
                     "ignore",
@@ -2250,15 +2323,8 @@ this.ScenarioInitialize(scenarioInfo);
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             argumentsOfScenario.Add("unitOfMeasure", unitOfMeasure);
-            argumentsOfScenario.Add("drawing", drawing);
-            argumentsOfScenario.Add("pages", pages);
-            argumentsOfScenario.Add("scale", scale);
-            argumentsOfScenario.Add("annotation", annotation);
-            argumentsOfScenario.Add("segments", segments);
-            argumentsOfScenario.Add("layerName", layerName);
-            argumentsOfScenario.Add("styleName", styleName);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Link an unlinked length annotation", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 586
+#line 611
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -2268,17 +2334,24 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 587
-  testRunner.Given(string.Format("I upload a {0} with {1} and set {2}", drawing, pages, scale), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line 612
+  testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 588
-  testRunner.When(string.Format("I draw an {0} with {1} on {2} with {3}", annotation, segments, layerName, styleName), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 613
+  testRunner.And(string.Format("the user creates a new {0} job", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 589
+#line 614
+  testRunner.And(string.Format("I upload the drawing and set {0} scale", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 615
+  testRunner.When("I draw three segment unlinked length annotation on default layer with default sty" +
+                        "le", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+#line 616
   testRunner.And("I link the unlinked annotation to estimating", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 590
-  testRunner.Then("I validate the Annotation Properties Side Panel", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 617
+  testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
