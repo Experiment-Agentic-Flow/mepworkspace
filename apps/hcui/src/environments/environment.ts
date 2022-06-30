@@ -309,7 +309,7 @@ export const environment: IEnvironment = {
   },
   get contentProcurementManagerURI() {
     return 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager';
-    //return 'http://localhost:39417/contentprocurementmanager';
+    // return 'http://localhost:39417/contentprocurementmanager';
   },
 
   get mantaEmailServiceURI() {

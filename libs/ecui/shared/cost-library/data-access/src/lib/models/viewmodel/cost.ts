@@ -2,8 +2,8 @@ import { CostType as CostTypeVM } from '../../../../../../cost-types/data-access
 import {  WbsType as WbsTypeVM } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/models/viewmodel/wbstype';
 import { Wbs as WbsVM } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/models/viewmodel/wbs';
 //TODO: Import should start with @hcworkspace/ecui/
-import { CostCenter as CostCenterVM } from 'libs/ecui/shared/cost-library/data-access/src/lib/models/viewmodel/costcenter';
-import { CostDto } from 'libs/ecui/shared/cost-library/data-access/src/lib/models/dto/costlibraries/cost';
+import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { FlagField } from '@hcworkspace/ecui/utils-common';
 //import { ConversionUnitKey } from '@hcworkspace/ecui/twineui/estimates/feature';
 

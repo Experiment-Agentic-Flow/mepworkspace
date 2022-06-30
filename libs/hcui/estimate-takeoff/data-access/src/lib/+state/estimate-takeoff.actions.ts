@@ -3,18 +3,13 @@ import { AssemblyType, ContentItemSize, EstimateLineItem } from '@hcworkspace/da
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
 
-export const addAssemblyItem = createAction(
-  '[EstimateTakeoff]  Add an Assembly Item',
-  props<{ assemblyItem: EstimateLineItem }>()
-);
-
 export const calculateAssemblyPriceLaborSuccess = createAction(
-  '[EstimateTakeoff] Assembly Quantity Changed Calculation Success',
+  '[EstimateTakeoff] Assembly Price Labor Calculation Success',
   props<{ calculated: AssemblyPriceLabor }>()
 );
 
 export const calculateAssemblyPriceLaborFailed = createAction(
-  '[EstimateTakeoff] Assembly Quantity Changed Calculation Failed'
+  '[EstimateTakeoff] Assembly Price Labor Calculation Failed'
 );
 
 export const clearSelectedLineItem = createAction('[EstimateTakeoff] Clear Selected Line Item');
@@ -30,11 +25,6 @@ export const createAssembly = createAction('[EstimateTakeoff] Create Assembly', 
 export const createAssemblySuccess = createAction(
   '[EstimateTakeoff] Create Assembly Success',
   props<{ assembly: EstimateLineItem }>()
-);
-
-export const deleteAssemblyItem = createAction(
-  '[EstimateTakeoff] Deleting an Assembly Item',
-  props<{ assemblyItem: EstimateLineItem }>()
 );
 
 export const deleteLineItem = createAction('[EstimateTakeoff] Delete Line Item', props<{ itemId: string }>());
@@ -112,11 +102,6 @@ export const setIsLineItemDescriptionUniqueError = createAction(
   props<{ isError: boolean }>()
 );
 
-export const updateAssemblyItem = createAction(
-  '[EstimateTakeoff]  Updating an Assembly Item',
-  props<{ assemblyItem: EstimateLineItem }>()
-);
-
 export const resetIsAuditTrailLoaded = createAction('[EstimateTakeoff] Reset Is Audit Trail Loaded');
 
 export const auditTrailLoadedSuccess = createAction('[EstimateTakeoff] Audit Trail Loaded Success');
@@ -157,7 +142,6 @@ export const updateAssemblyComponentItem = createAction(
 );
 
 const estimateTakeoffActions = union({
-  addAssemblyItem,
   calculateAssemblyPriceLaborSuccess,
   calculateAssemblyPriceLaborFailed,
   clearSelectedLineItem,
@@ -165,7 +149,6 @@ const estimateTakeoffActions = union({
   createLineItemSuccess,
   createAssembly,
   createAssemblySuccess,
-  deleteAssemblyItem,
   deleteLineItem,
   deleteLineItemSuccess,
   deleteLineItems,
@@ -186,7 +169,6 @@ const estimateTakeoffActions = union({
   setAvailableLineItemSizes,
   setSelectedLineItemSize,
   setIsLineItemDescriptionUniqueError,
-  updateAssemblyItem,
   resetIsAuditTrailLoaded,
   auditTrailLoadedSuccess,
   setIsAutoFittingsToggled,
