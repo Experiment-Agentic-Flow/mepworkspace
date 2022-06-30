@@ -24,10 +24,6 @@ export class EstimateTakeoffFacade {
 
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) {}
 
-  addAssemblyItem(assemblyItem: EstimateLineItem) {
-    this.store.dispatch(EstimateTakeoffActions.addAssemblyItem({ assemblyItem }));
-  }
-
   createAssembly(assembly: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.createAssembly({ assembly }));
   }
@@ -94,14 +90,6 @@ export class EstimateTakeoffFacade {
 
   setIsLineItemDescriptionUniqueError(isError: boolean) {
     this.store.dispatch(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError }));
-  }
-
-  updateAssemblyItem(assemblyItem: EstimateLineItem) {
-    this.store.dispatch(EstimateTakeoffActions.updateAssemblyItem({ assemblyItem }));
-  }
-
-  deleteAssemblyItem(assemblyItem: EstimateLineItem) {
-    this.store.dispatch(EstimateTakeoffActions.deleteAssemblyItem({ assemblyItem }));
   }
 
   generateAutoFittingsWithLineItems(estimateLineItem: EstimateLineItem) {

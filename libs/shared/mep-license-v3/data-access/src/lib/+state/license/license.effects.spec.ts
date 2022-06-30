@@ -17,6 +17,7 @@ import { MepLicenseConfig } from '../../config/mep-license.config';
 import { LicenseService } from '../../services/license.service';
 import * as LicenseActions from './license.actions';
 import { LicenseEffects } from './license.effects';
+import { CustomerFacade } from '../customer/customer.facade';
 
 describe('LicenseEffects', () => {
   let actions$: Observable<any>;
@@ -52,6 +53,10 @@ describe('LicenseEffects', () => {
       features: [{coreFeature:"FEA-MEP-CORE",licenseType: LicenseType.EmsNamed}]
     };
 
+    const customerFacadeStub: CustomerFacade = <any>{
+      allCustomer$: of(<any>[{}]),
+    };
+
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
       providers: [
@@ -64,6 +69,7 @@ describe('LicenseEffects', () => {
           useFactory: () => configStub,
         },
         { provide: MepFeatureService, useFactory: () => mepFeatureServiceStub },
+        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
       ],
     });
 
@@ -72,6 +78,17 @@ describe('LicenseEffects', () => {
 
   describe('loadLicense$', () => {
     it('should return loadLicense when the service returns results', () => {
+      const customerFacade = TestBed.inject(CustomerFacade);
+      customerFacade.allCustomer$ = of(<any>[
+        {
+          id: 'test',
+          name: 'customer1',
+          ebsAccountNumber: '',
+          licenseType: LicenseType.EmsNamed,
+          sku: 'sku-product-1',
+          feature: 'FEA-MEP-CORE',
+        },
+      ]);
       const testLicense: TrimbleLicense = {
         id: 'test',
         acountName: 'test',

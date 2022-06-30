@@ -72,7 +72,7 @@ import { ProjectViewService, ProjectViewDto } from '@hcworkspace/ecui/projects/d
 import { EstimateItemHelper } from './helpers/EstimateItemHelper';
 import { FormulaEngineManager } from './view/formulaengine-manager';
 import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { AddEstimateItemComponent } from 'libs/ecui/shared/components/src/add-estimate-item/add-estimate-item.component';
+import { AddEstimateItemComponent } from '@hcworkspace/ecui/shared/components';
 import { SidePanelComponent } from 'libs/ecui/ui-common/src/lib/components/side-panel/side-panel.component';
 import {
   BsConfirmModalComponent,
@@ -85,7 +85,7 @@ import {
 } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar-entry';
 import { BsComponentModalComponent } from 'libs/ecui/ui-common/src/lib/components/modals/bs-component-modal.component/bs-component-modal.component';
 import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-menu.component';
-import { FormulaEngineService } from 'libs/ecui/twineui/formula-engine/data-access/src/lib/services/formula-engine.service';
+import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-access';
 import {
   AutoCompleteComponent,
   ChangeMethod,
@@ -114,7 +114,7 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import { TwineException } from '@hcworkspace/ecui/utils-common';
 import { TakeoffCalculatorStatus } from './takeoff-calculator/takeoff-calculator.component';
-import { FormulaTools } from 'libs/ecui/twine-persist/src/lib/costlibraries/models/dto/formula/formula-tools';
+import { FormulaTools } from '@hcworkspace/ecui/twine-persist';
 import { TakeoffCalculatorState } from './takeoff-calculator/takeoff-calculator-state';
 import { SpreadsheetClipboard } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
@@ -155,7 +155,7 @@ import {
 import { EstimateChangeHelper } from './helpers/EstimateChangeHelper';
 import { ManageTotalsPageItemComponent } from './manage-totalspageitem/manage-totalspageitem.component';
 import { Pass, PassType, PassValue } from '../../data/pass';
-import { TrackableChangeDto } from 'libs/ecui/twineui/estimates/data-access/src/lib/models/dto/trackable-change-dto';
+import { TrackableChangeDto } from '@hcworkspace/ecui/estimates/data-access';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
 import { ItemExplorerComponent } from "../item-explorer/item-explorer.component";
 import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';

@@ -31,10 +31,10 @@ import {
   TextInputComponent,
 } from '@hcworkspace/ecui/ui-common';
 import { ChangeType, FieldPath, FocusHelper, TrackableChange, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
-import { EstimateDataAccess } from 'libs/ecui/twineui/estimates/feature/src/lib/services/EstimateDataAccess';
-import { Estimate } from 'libs/ecui/twineui/estimates/feature/src/lib/data/Estimate';
-import { WbsItem } from 'libs/ecui/twineui/estimates/feature/src/lib/data/WbsItem';
-import { EstimateChangeHelper } from 'libs/ecui/twineui/estimates/feature/src/lib/components/estimate/helpers/EstimateChangeHelper';
+import { EstimateDataAccess } from '@hcworkspace/ecui/estimates/feature';
+import { Estimate } from '@hcworkspace/ecui/estimates/feature';
+import { WbsItem } from '@hcworkspace/ecui/estimates/feature';
+import { EstimateChangeHelper } from '@hcworkspace/ecui/estimates/feature';
 
 @Component({
   // tslint:disable-next-line: component-selector
