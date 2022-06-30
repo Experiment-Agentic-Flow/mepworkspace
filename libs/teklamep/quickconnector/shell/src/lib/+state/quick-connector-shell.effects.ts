@@ -6,9 +6,7 @@ import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { map, switchMap, catchError, withLatestFrom } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
-import cloneDeep from 'lodash/cloneDeep';
 import { of } from 'rxjs';
-import { UserConfig } from '../user-config/user-config';
 import * as actions from '../+state/quick-connector-shell.actions';
 import { SolutionService } from '../solution-service/solution-service.service';
 import { Entity } from '../util/element-model';
@@ -66,7 +64,7 @@ export class QCEffects {
       ofType(actions.loadDescriptions),
       withLatestFrom(this.store$.select((store) => store)),
       map(([action, solutions]) => {
-        const mappedSolutions = cloneDeep(solutions.Solutions.solutions);
+        const mappedSolutions = [...solutions.Solutions.solutions];
         action.entities.forEach((ent) => {
           mappedSolutions.map((sol) => {
             sol.uniqueArticleData.map((data) => {
@@ -85,30 +83,29 @@ export class QCEffects {
    * Retrieving solutions show loading screen effect
    */
   retrievingSolutionsShowLoading$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(actions.loadSolutions),
-    map(() => {
-      return actions.retrievingSolutionsShowLoadingScreen({
-        showRetrievingSolutionsLoading: true,
-      });
-    })
-  )
-);
+    this.actions$.pipe(
+      ofType(actions.loadSolutions),
+      map(() => {
+        return actions.retrievingSolutionsShowLoadingScreen({
+          showRetrievingSolutionsLoading: true,
+        });
+      })
+    )
+  );
 
-/**
- * Retrieving solutions hide loading screen effect
- */
-retrievingSolutionsHideLoading$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(actions.loadDescriptionsSuccess),
-    map(() => {
-      return actions.retrievingSolutionsShowLoadingScreen({
-        showRetrievingSolutionsLoading: false,
-      });
-    })
-  )
-);
-
+  /**
+   * Retrieving solutions hide loading screen effect
+   */
+  retrievingSolutionsHideLoading$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.loadDescriptionsSuccess),
+      map(() => {
+        return actions.retrievingSolutionsShowLoadingScreen({
+          showRetrievingSolutionsLoading: false,
+        });
+      })
+    )
+  );
 
   private getDescription(ent: Entity): string {
     return (
