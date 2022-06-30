@@ -46,24 +46,6 @@ describe('AssembliesEffects', () => {
     effects = TestBed.inject(AssembliesEffects);
   });
 
-  it('should dispatch an action to setAccessManagerSuccess when an setAccessManager action is triggered', () => {
-    const serviceStub = TestBed.inject(AssetManagerService);
-    const subject = TestBed.inject(AssembliesEffects);
-
-    const configureAuthResponse = cold('a', { a: true });
-    spyOn(serviceStub, 'configAuth').and.returnValue(configureAuthResponse);
-    actions$ = hot('-a', {
-      a: AssembliesActions.setAssetManager({
-        accessToken: '',
-        idToken: ''
-      }),
-    });
-
-    expect(subject.init$).toBeObservable(
-      hot('-a', { a: AssembliesActions.setAssetManagerSuccess({ isConfigured: true }) })
-    );
-  });
-
   it('should dispatch an action to createFolderStructureSuccess when an createFolderStructure action is triggered', () => {
     const serviceStub = TestBed.inject(AssembliesService);
     const subject = TestBed.inject(AssembliesEffects);
@@ -223,6 +205,59 @@ describe('AssembliesEffects', () => {
       expect(subject.createFolder$).toBeObservable(
         hot('-a', { a: AssembliesActions.createFolderFailure({ error: errorResponse }) })
       );
+    });
+  });
+  it('should dispatch an action to createFolderStructureSuccess when an createFolderStructure action is triggered', () => {
+    const serviceStub = TestBed.inject(AssembliesService);
+    const subject = TestBed.inject(AssembliesEffects);
+
+    spyOn(serviceStub, 'createFolderStructure').and.returnValue(of({}));
+    actions$ = hot('-a', {
+      a: AssembliesActions.createFolderStructure()
+    });
+
+    expect(subject.createFolderStructure$).toBeObservable(
+      hot('-a', { a: AssembliesActions.createFolderStructureSuccess() })
+    );
+  });
+
+  describe('deleteFolder$', () => {
+    it('should dispatch an action to deleteFolderSuccess after folder was deleted', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const deleteResponse = of(true)
+
+      const folderServiceResponse = cold('a', { a: deleteResponse });
+      const serviceSpy = spyOn(serviceStub, 'deleteAssembliesFolder').and.returnValue(folderServiceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.deleteFolder({ folderId: '456' }),
+      });
+
+      expect(subject.deleteFolder$).toBeObservable(
+        hot('-a', { a: AssembliesActions.deleteFolderSuccess({ folderId: '456' }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to deleteFolderFailure on error from server', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const folderServiceResponse = cold('#', null, errorResponse);
+      const serviceSpy = spyOn(serviceStub, 'deleteAssembliesFolder').and.returnValue(folderServiceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.deleteFolder({ folderId: '456' }),
+      });
+
+      expect(subject.deleteFolder$).toBeObservable(
+        hot('-a', { a: AssembliesActions.deleteFolderFailure({ error: errorResponse }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
     });
   });
 });
