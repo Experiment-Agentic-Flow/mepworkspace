@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { EstimateDataService, EstimatesEffects } from '@hcworkspace/shared/estimates/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
@@ -32,8 +33,9 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     protected estimatesFacade: HcuiEstimatesFacade,
     protected toastService: ToastService,
     protected translocoService: TranslocoService,
-    protected actions$: Actions
+    protected actions$: Actions,
+    protected licenseFacade: LicenseFacade
   ) {
-    super(estimateDataService, estimatesFacade, toastService, translocoService, actions$);
+    super(estimateDataService, estimatesFacade, toastService, translocoService, actions$, licenseFacade);
   }
 }
