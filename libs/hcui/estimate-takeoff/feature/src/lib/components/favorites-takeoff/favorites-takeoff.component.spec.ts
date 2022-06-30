@@ -540,36 +540,25 @@ describe('FavoritesTakeoffComponent', () => {
   });
 
   describe('Add takeoff assembly', () => {
-    [
-      {
-        selectedLineItem: <any>{ isAssembly: false },
-      },
-      {
-        selectedLineItem: <any>{ isAssembly: false },
-      },
-      {
-        selectedLineItem: <any>{ isAssembly: false },
-      },
-    ].forEach((testcase) => {
-      it('should display takeoff add item component based on line item', () => {
-        const selectedLineItem: EstimateLineItem = testcase.selectedLineItem;
+    it('should display takeoff add item component based on line item', () => {
+      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: false };
 
-        const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
 
-        const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
-        fixture.componentInstance.showAddTakeoffPanel$.next(true);
-        fixture.detectChanges();
+      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+      fixture.componentInstance.showAddTakeoffPanel$.next(true);
+      fixture.detectChanges();
 
-        const takeoffAddItemComponent = fixture.debugElement
-          .query(By.directive(TakeoffAddItemComponent))
-          .injector.get(TakeoffAddItemComponent);
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
 
-        expect(takeoffAddItemComponent).toBeDefined();
-      });
+      expect(takeoffAddItemComponent).toBeDefined();
     });
 
-    it('should display takeoff add assembly component when LengthCountAssembliesEnabled is true and selected line item is assembly', () => {
+
+    it('should display takeoff add assembly component when selected line item is assembly', () => {
       const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
 
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
