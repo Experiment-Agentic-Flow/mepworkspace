@@ -42,8 +42,9 @@ export class OrderSelectionComponent implements OnInit, OnDestroy {
   onOrderSelected(index: number) {
     const canDeactivateGuard = new OrdersCanDeactivateGuard(this.confirmationDialog, this.translocoService);
     const allowNav$ = canDeactivateGuard.canDeactivate(this.ordersComponent, null, null) as Observable<boolean>;
-    allowNav$.pipe(take(1)).subscribe((allowNevigation) => {
-      if (allowNevigation) {
+    allowNav$.pipe(take(1)).subscribe((allowNav) => {
+      if (allowNav) {
+        this.ordersComponent.hasUnsavedChanges = false;
         this.ordersFacade.orderSelected(this.orderIds[index]);
       }
     });

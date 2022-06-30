@@ -19,6 +19,7 @@ import { OrderItemsComponent } from '../../components/order-items/order-items.co
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
 import { OrderSelectionComponent } from '../../components/order-selection/order-selection.component';
+import { Router } from '@angular/router';
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
@@ -37,6 +38,8 @@ describe('OrdersComponent', () => {
         orderIds$: EMPTY,
       });
 
+      const routerStub = MockService(Router);
+
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule],
         declarations: [
@@ -49,8 +52,9 @@ describe('OrdersComponent', () => {
           MockComponent(OrderSelectionComponent),
         ],
         providers: [
-          { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: Router, useFactory: () => routerStub },
+          { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
           { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
         ],
       }).compileComponents();
@@ -65,6 +69,12 @@ describe('OrdersComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should set the "has unsaved changes" flag when the order details are changed', () => {
+    component.onOrderChanged();
+
+    expect(component.hasUnsavedChanges).toBeTruthy();
   });
 
   describe('Breadcrumbs', () => {
@@ -204,12 +214,13 @@ describe('OrdersComponent', () => {
         expect(returnToBOM.location).toEqual('before');
       });
 
-      it('should be anchor button and have a translated text', () => {
-        const returnToBOM = ordersToolbarItems[0];
+      it('should navigate to BOM when clicked', () => {
+        const router = TestBed.inject(Router);
+        spyOn(router, 'navigate');
 
-        expect(returnToBOM.html).toEqual(
-          `<a id="returnToBOM" href="/bom" style="color: #1B1A26; font-weight: 400; font-size: 14px;">&lt;&nbsp;returnToBOM</a>`
-        );
+        component.performReturnToBom();
+
+        expect(router.navigate).toHaveBeenCalledWith(['/bom']);
       });
     });
 
