@@ -5,6 +5,7 @@ import Selector from './selector';
 import ActiveCanvas from '../+state/active-canvas';
 import Calculate from './calculate';
 import { Injectable } from '@angular/core';
+import { fabric } from 'fabric';
 
 @Injectable({
   providedIn: 'root',
@@ -12,9 +13,7 @@ import { Injectable } from '@angular/core';
 export default class WorkspaceUtil {
   constructor(private annotationObjectInfo: AnnotationObjectInfo) {}
 
-  getDetailScale(
-    object: any
-  ): {
+  getDetailScale(object: any): {
     detailScaleMultiplier?: number;
     workspaceId: string;
   } {
@@ -22,8 +21,7 @@ export default class WorkspaceUtil {
       detailScaleMultiplier: null,
       workspaceId: '',
     };
-    let workspaces = ActiveCanvas.canvas.getObjects(AnnotationsConstants.GROUP_TYPE.rectangleWorkspace) as any[];
-    workspaces = workspaces.concat(ActiveCanvas.canvas.getObjects(AnnotationsConstants.GROUP_TYPE.polygonWorkspace));
+    const workspaces = this.getWorkspaces();
 
     workspaces.forEach((workspace) => {
       if (this.areAnnotationsInWorkspace([object], workspace)) {
@@ -35,6 +33,12 @@ export default class WorkspaceUtil {
     });
 
     return detailScale;
+  }
+
+  getWorkspaceForAnnotation(annotation: fabric.Object) {
+    const workspaces = this.getWorkspaces();
+
+    return workspaces.find((workspace) => this.areAnnotationsInWorkspace([annotation], workspace));
   }
 
   updateWorkspaceOnObjects(annotations: any[]) {
@@ -94,9 +98,7 @@ export default class WorkspaceUtil {
   }
 
   setObjectsWorkspace(objects: any[]) {
-    // for workspacess the groupType is the same with type
-    let workspaces = ActiveCanvas.canvas.getObjects(AnnotationsConstants.GROUP_TYPE.rectangleWorkspace) as any;
-    workspaces = workspaces.concat(ActiveCanvas.canvas.getObjects(AnnotationsConstants.GROUP_TYPE.polygonWorkspace));
+    const workspaces = this.getWorkspaces();
 
     const workspace = workspaces.find((w: any) => this.areAnnotationsInWorkspace(objects, w));
 
@@ -191,6 +193,14 @@ export default class WorkspaceUtil {
     return annotations;
   }
 
+  private getWorkspaces(): any[] {
+    // for workspaces the groupType is the same with type
+    let workspaces = ActiveCanvas.canvas.getObjects(AnnotationsConstants.GROUP_TYPE.rectangleWorkspace) as any;
+    workspaces = workspaces.concat(ActiveCanvas.canvas.getObjects(AnnotationsConstants.GROUP_TYPE.polygonWorkspace));
+
+    return workspaces;
+  }
+  
   private getWorkspacePoints(workspace: any) {
     let workspacePoints = [],
       isRectangleWorkspace = workspace.groupType === AnnotationsConstants.GROUP_TYPE.rectangleWorkspace;
