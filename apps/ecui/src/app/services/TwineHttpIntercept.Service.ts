@@ -14,7 +14,7 @@ import { BehaviorSubject, Observable, throwError } from 'rxjs';
 import { AuthState, CredentialService, SessionToken, SetToken } from '@hcworkspace/ecui/twine-persist';
 import { Store } from '@ngrx/store';
 import { CustomerLoaded } from '@hcworkspace/ecui/twine-persist';
-import { LicenseService } from 'libs/ecui/meplicense/src/lib/services/license.service';
+import { LicenseService } from '@hcworkspace/ecui/meplicense';
 
 @Injectable({
   providedIn: 'root',

@@ -9,7 +9,12 @@ import * as OrdersSelectors from './orders.selectors';
 import { OrdersFacade } from './orders.facade';
 import { OrdersPartialState, initialState } from './orders.reducer';
 
-import { CreateOrdersRequest, OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import {
+  CreateOrdersRequest,
+  OrderLineViewModel,
+  OrderStatusEnum,
+  OrderViewModel,
+} from '@hcworkspace/sxui/orders/model';
 
 describe('OrdersFacade', () => {
   let store: MockStore<OrdersPartialState>;
@@ -177,15 +182,15 @@ describe('OrdersFacade', () => {
     });
   });
 
-  describe('loadOrder', () => {
-    it('should dispatch an action to load order', () => {
+  describe('orderSelected', () => {
+    it('should dispatch an action to selected order', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
 
       const subject = TestBed.inject(OrdersFacade);
-      subject.loadOrder('1');
+      subject.orderSelected('1');
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.loadOrder({ id: '1' }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.orderSelected({ id: '1' }));
     });
   });
 });
