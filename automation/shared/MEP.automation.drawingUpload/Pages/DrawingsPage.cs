@@ -5,6 +5,9 @@ using OpenQA.Selenium;
 using System.Collections.Generic;
 using System.Linq;
 using MEP.automation.core.Values;
+using System.IO;
+using System.Reflection;
+using System.Text.RegularExpressions;
 
 namespace MEP.automation.drawingUpload.Pages
 {
@@ -51,7 +54,10 @@ namespace MEP.automation.drawingUpload.Pages
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
       waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      UploadDrawingInputField.SendKeys($"C:\\Projects\\Honeycomb\\mepworkspace\\automation\\shared\\MEP.automation.drawingUpload\\DrawingFiles\\{drawing}" + ".pdf");
+      var path = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+      var extractPath = Regex.Split(path, "app");
+      var mainPath = extractPath[0].TrimEnd('\\');
+      UploadDrawingInputField.SendKeys($"{mainPath}\\shared\\MEP.automation.drawingUpload\\DrawingFiles\\{drawing}" + ".pdf");
     }
     public void ClickSpecificScaleInDropdown(string drawingScale) => ActionsHelper.ClickSpecificRecord(ScalesCombobox, drawingScale);
     public void WaitForAllDrawingToBeVisible(int index) => ActionsHelper.IsElementVisible(By.CssSelector("[data-test-row=\"" + index + "\"]"));

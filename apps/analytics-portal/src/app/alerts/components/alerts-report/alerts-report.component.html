@@ -1,0 +1,35 @@
+<div class="modus-content p-4">
+  <h1>{{alert.name}}</h1>
+  <p>Create and manage alerts to receive an email notification for product-related activity.
+    <em class="modus-icon material-icons" (click)="deleteAlert()">delete</em>
+    <em class="modus-icon material-icons" (click)="editAlert()">edit</em>
+  </p>
+  <hr>
+  <strong>Alert Details</strong>
+  <p>You have received a notification because this alert's <strong>{{triggerType}}</strong> was reached.</p>
+  <table>
+    <tr>
+      <th class="card-subtitle-2">Monitoring<hr></th>
+      <th class="card-subtitle-2">Trigger<hr></th>
+      <th class="card-subtitle-2">Notifications<hr></th>
+    </tr>
+    <tr>
+      <td>{{monitor}}</td>
+      <td>{{trigger}}</td>
+      <td>{{alert.isNotifiedByEmail ? 'Email' : 'Portal'}}</td>
+    </tr>
+    <tr>
+      <th class="card-subtitle-2">End Notifications<hr></th>
+      <th class="card-subtitle-2">Content Date Range<hr></th>
+      <th class="card-subtitle-2">Data Filters<hr></th>
+    </tr>
+    <tr>
+      <td>{{formatDate(alert.notificationEndDate)}}</td>
+      <td>{{formatDate(alert.dataStartDate)}} - {{formatDate(alert.dataEndDate)}}</td>
+      <td>{{dataFilter}}</td>
+    </tr>
+  </table>
+  <p></p>
+  <p><strong>Report Details</strong><a routerLink="{{reportLink}}" style="float:right">More Details</a></p>
+  <div class="report" #report></div>
+</div>

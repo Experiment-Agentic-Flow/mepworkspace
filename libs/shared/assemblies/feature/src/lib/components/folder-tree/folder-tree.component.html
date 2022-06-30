@@ -1,7 +1,7 @@
 <mep-toolbar id="assembliesFoldersActionToolBar" [toolbarItems]="toolbarItems" [toolbarHeight]="50"></mep-toolbar>
 <div class="separator"></div>
 <div id="createFolderControl">
-  <mep-manage-folder (closeManageFolderPopUp)="onClosePopup()" (folderAdded)="onFolderAdded($event)" [isPopUpVisible]="isCreateFolderPopUpVisible" [parentFolder]="selectedFolderData">
+  <mep-manage-folder (closeManageFolderPopUp)="onClosePopup()" (folderAdded)="onFolderAdded($event)" [isPopUpVisible]="isCreateFolderPopUpVisible" [parentFolder]="selectedFolder | async">
   </mep-manage-folder>
 </div>
 <dx-tree-list
