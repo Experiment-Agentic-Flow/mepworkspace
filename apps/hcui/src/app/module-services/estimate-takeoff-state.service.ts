@@ -54,7 +54,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   isLengthCountAssembliesEnabled$: Observable<boolean>;
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
-  isQuantityColumnEnabled$: Observable<boolean>;
   splitPriceAndLaborUnitEnabled$: Observable<boolean>;
   isAssembliesTakeoffEnabled$: Observable<boolean>;
 

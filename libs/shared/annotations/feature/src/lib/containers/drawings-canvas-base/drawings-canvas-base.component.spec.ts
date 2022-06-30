@@ -246,7 +246,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       isCountedUpdated$: of(),
       activeDrawingSearches$: of([]),
       keyboardShortcuts$: of(),
-      featureQuantityColumn$: of(),
       featureLengthCountAssemblies$: of(),
     };
 
@@ -2600,7 +2599,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();
         });
 
-        it('should emit canvasLineItemAnnotationsUpdated if the takeoff id corresponds to an ELI id in annotationGroups and isFeatureQuantityColumn and isLengthCountAssemblies are true', () => {
+        it('should emit canvasLineItemAnnotationsUpdated if the takeoff id corresponds to an ELI id in annotationGroups and isLengthCountAssemblies are true', () => {
           (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
             annotations: <any>[
               { id: '1', takeoffId },
@@ -2624,7 +2623,6 @@ describe('DrawingsCanvasBaseComponent', () => {
             },
           };
 
-          component.isFeatureQuantityColumn = true;
           component.isLengthCountAssemblies = true;
           component.onDataChanged(fakeEvent);
 
@@ -2642,7 +2640,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           });
         });
 
-        it('should emit endRun (instead of canvasLineItemAnnotationsUpdated) if run ended, is new and isFeatureQuantityColumn and isLengthCountAssemblies are true', () => {
+        it('should emit endRun (instead of canvasLineItemAnnotationsUpdated) if run ended, is new and isLengthCountAssemblies are true', () => {
           (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
             annotations: <any>[
               { id: '1', takeoffId },
@@ -2664,7 +2662,6 @@ describe('DrawingsCanvasBaseComponent', () => {
             },
           };
 
-          component.isFeatureQuantityColumn = true;
           component.isLengthCountAssemblies = true;
           component.onDataChanged(fakeEvent);
 
@@ -5369,16 +5366,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.ngOnInit();
 
       expect(drawingCanvasSnackbarService.hideAllSnackbars).toHaveBeenCalled();
-    });
-
-    it('should set isFeatureQuantityColumn with the value from StateService.featureQuantityColumn$', () => {
-      stateService.featureQuantityColumn$ = of(true);
-
-      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.isFeatureQuantityColumn).toEqual(true);
     });
 
     it('should set isLengthCountAssemblies with the value from StateService.featureLengthCountAssemblies$', () => {
