@@ -380,7 +380,7 @@ export class CanvasManager {
       ),
       new PolygonWorkspaceTool(this.utilities, this.workspaceUtil),
       new HighlighterTool(this.dataSerializer),
-      new PatternSearchTool(this.utilities, this.toastService, this.translocoService),
+      new PatternSearchTool(this.toastService, this.translocoService, this.utilities, this.workspaceUtil),
       new ArrowLineTool(this.connection, this.dataSerializer),
       new RectangleTool(this.utilities, this.workspaceUtil),
     ]);
