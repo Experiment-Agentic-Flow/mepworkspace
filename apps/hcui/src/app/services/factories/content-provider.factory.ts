@@ -29,7 +29,6 @@ export class ContentProviderFactory {
   takeoffAssemblyFavoritesContentProviders$: Observable<ContentProvider[]>;
   favoriteItemsContentProviders$: Observable<ContentProvider[]>;
   assembliesContentProviders$: Observable<ContentProvider[]>;
-  favoritesAssembliesContentProviders$: Observable<ContentProvider[]>;
   readonly unsubscribe$ = new Subject();
 
   constructor(
