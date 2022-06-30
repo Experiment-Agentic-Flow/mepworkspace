@@ -218,6 +218,7 @@
     "sxui-procurement-projects-model": "libs/sxui/procurement-projects/model",
     "systemmanager": "apps/systemmanager",
     "systemmanager-e2e": "apps/systemmanager-e2e",
+    "systemmanager-e2e-playwright": "apps/systemmanager-e2e-playwright",
     "teklamep-contentbrowser-shell": "libs/teklamep/contentbrowser/shell",
     "teklamep-contentbrowser-util": "libs/teklamep/contentbrowser/util",
     "teklamep-elementselector-gainsight": "libs/teklamep/elementselector/gainsight",
