@@ -9,7 +9,7 @@ import { of } from 'rxjs';
 import { AppconfigFacade } from '@hcworkspace/ecui/twine-persist';
 import { HttpClientModule } from '@angular/common/http';
 import { EstimatesConfig } from '@hcworkspace/ecui/estimates/data-access';
-import { ProjectConfig } from 'libs/ecui/twineui/projects/data-access/src/lib/config/project.config';
+import { ProjectConfig } from '@hcworkspace/ecui/projects/data-access';
 import { ProjectDetails, ProjectService } from '@hcworkspace/ecui/projects/data-access';
 import { UnitService } from '@hcworkspace/ecui/units/data-access';
 import { BsConfirmModalComponent, MoreKeys, SnackbarEntryMessageType, SnackbarEntryActionType, UiCommonModule, CommandRouter } from '@hcworkspace/ecui/ui-common';
