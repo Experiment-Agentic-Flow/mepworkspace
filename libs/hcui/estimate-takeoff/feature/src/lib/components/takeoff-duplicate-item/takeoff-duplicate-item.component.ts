@@ -68,7 +68,6 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
   ngOnInit(): void {
     this.itemChange$
       .pipe(
-        switchMap((item: EstimateLineItem) => (of(item))),
         map((item) => this.mapItemPriceLabor(item)),
         tap(() => (this.showBusy = false)),
         takeUntil(this.unsubscribe$)
