@@ -584,8 +584,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
             }
           }
         } else {
-          this.snackbarService.toggleMultiPageRunInProgress(false);
           this.snackbarService.toggleMultiPageRunSelect(false);
+          this.snackbarService.toggleMultiPageRunInProgress(false);
           this.snackbarService.toggleMultiPageRunNoScale(false);
         }
       });
