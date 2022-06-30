@@ -3,7 +3,7 @@ import { Observable } from "rxjs"
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { Formula } from "libs/ecui/twine-persist/src/lib/costlibraries/models/dto/formula/formula";
+import { Formula } from "@hcworkspace/ecui/twine-persist";
 //import { TaxableOptions } from "@hcworkspace/ecui/ui-common";
 
 export interface PlacesServiceClient {

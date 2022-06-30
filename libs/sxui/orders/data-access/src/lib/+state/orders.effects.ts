@@ -52,5 +52,12 @@ export class OrdersEffects {
     )
   );
 
+  orderSelected$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.orderSelected),
+      map((action) => OrdersActions.loadOrder({ id: action.id }))
+    )
+  );
+
   constructor(private actions$: Actions, private orderService: OrderService) {}
 }
