@@ -109,6 +109,12 @@
       },
       "orderSelection": {
         "orderNavigationLabel": "{{selectedOrderIndex}} of {{ordersCount}} orders"
+      },
+      "unsavedChangesWarningDialog": {
+        "title": "Unsaved Changes",
+        "message": "There are unsaved changes to the purchase order. Proceeding will discard these changes.",
+        "cancel": "Cancel",
+        "continue": "Proceed"
       }
     }
   },

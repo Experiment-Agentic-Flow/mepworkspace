@@ -109,6 +109,12 @@
       },
       "orderSelection": {
         "orderNavigationLabel": "{{selectedOrderIndex}} von {{ordersCount}} Bestellungen"
+      },
+      "unsavedChangesWarningDialog": {
+        "title": "Nicht gespeicherte Änderungen",
+        "message": "Es gibt ungespeicherte Änderungen an der Bestellung. Beim Fortfahren werden diese Änderungen verworfen.",
+        "cancel": "Abbrechen",
+        "continue": "Fortfahren"
       }
     }
   },

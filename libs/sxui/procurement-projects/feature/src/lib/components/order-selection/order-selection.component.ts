@@ -1,7 +1,12 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Observable, Subject } from 'rxjs';
+import { filter, take, takeUntil } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
+
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { Subject } from 'rxjs';
-import { filter, takeUntil } from 'rxjs/operators';
+import { OrdersComponent } from '../../containers/orders/orders.component';
+import { OrdersCanDeactivateGuard } from '../../services/orders-can-deactivate.guard';
 
 @Component({
   selector: 'mep-sxui-order-selection',
@@ -13,7 +18,12 @@ export class OrderSelectionComponent implements OnInit, OnDestroy {
   selectedOrderIndex: number;
   private unsubscribe$ = new Subject();
 
-  constructor(private ordersFacade: OrdersFacade) {}
+  constructor(
+    private ordersComponent: OrdersComponent,
+    private ordersFacade: OrdersFacade,
+    private confirmationDialog: ConfirmationDialog,
+    private translocoService: TranslocoService
+  ) {}
 
   ngOnInit(): void {
     this.ordersFacade.orderIds$.pipe(takeUntil(this.unsubscribe$)).subscribe((orderIds) => {
@@ -30,7 +40,13 @@ export class OrderSelectionComponent implements OnInit, OnDestroy {
   }
 
   onOrderSelected(index: number) {
-    this.ordersFacade.orderSelected(this.orderIds[index]);
+    const canDeactivateGuard = new OrdersCanDeactivateGuard(this.confirmationDialog, this.translocoService);
+    const allowNav$ = canDeactivateGuard.canDeactivate(this.ordersComponent, null, null) as Observable<boolean>;
+    allowNav$.pipe(take(1)).subscribe((allowNevigation) => {
+      if (allowNevigation) {
+        this.ordersFacade.orderSelected(this.orderIds[index]);
+      }
+    });
   }
 
   ngOnDestroy(): void {
