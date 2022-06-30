@@ -1,3 +1,4 @@
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -6,25 +7,33 @@ import { AnnotationCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
+import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
+import { FABRIC_MOUSE_EVENT_BUTTONS } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
+import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
+import WorkspaceUtil from '../core/utilities.workspace';
 import PatternSearchTool from './pattern-search';
 
 describe('PatternSearchTool', () => {
   let patternSearchTool: PatternSearchTool;
-  let utilities: Utilities;
+
   let toastService: ToastService;
   let translocoService: TranslocoService;
+  let utilities: Utilities;
+  let workspaceUtil: WorkspaceUtil;
 
   let canvas: AnnotationCanvas;
+  let rectangle: fabric.Rect;
 
   beforeEach(() => {
     ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
     canvas = FabricCanvasMock.getCanvas();
+    (canvas.getPointer as jasmine.Spy).and.returnValue({ x: 10, y: 20 });
 
     spyOn(CallbackHandler, 'invokePatternSearchArea');
 
@@ -35,18 +44,29 @@ describe('PatternSearchTool', () => {
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
+    workspaceUtil = MockService(WorkspaceUtil);
+    spyOnAllFunctions(workspaceUtil);
+
     toastService = MockService(ToastService);
     spyOnAllFunctions(toastService);
 
     translocoService = MockService(TranslocoService);
     spyOn(translocoService, 'translate').and.callFake((key) => `en.${key}` as any);
 
-    patternSearchTool = new PatternSearchTool(utilities, toastService, translocoService);
+    rectangle = AnnotationsHelper.generateAnnotationObject({
+      type: 'rect',
+      groupType: AnnotationsConstants.GROUP_TYPE.rectangle,
+      width: 28.249553259265213,
+      height: 52.58332685882988,
+    }) as any;
+
+    spyOn(ObjectFactory, 'buildRectangle').and.returnValue(rectangle);
+
+    patternSearchTool = new PatternSearchTool(toastService, translocoService, utilities, workspaceUtil);
     patternSearchTool.initialize(canvas);
   });
 
   describe('onMouseUp', () => {
-    let object;
     beforeEach(() => {
       ActiveTool.tool.secondarySearchArea = undefined;
 
@@ -59,31 +79,16 @@ describe('PatternSearchTool', () => {
         originY: 'center',
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-      //create containsPoint with real values to ensure that it works even
-      //with those high precisions
-      object = {
-        containsPoint: () => true,
-        width: 28.249553259265213,
-        height: 52.58332685882988,
-        left: -1285.5882953355988,
-        top: -1044.2815499742492,
-      };
-      spyOn(canvas, 'forEachObject').and.callFake((callback) => {
-        callback(object, 0, []);
-        return canvas;
+
+      patternSearchTool.onMouseDown({
+        button: FABRIC_MOUSE_EVENT_BUTTONS.left,
       });
     });
 
     it('should calculate pattern area', () => {
       const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
       (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
-      patternSearchTool.onMouseUp({
-        button: 1,
-        e: {
-          offsetX: 0,
-          offsetY: 0,
-        },
-      });
+      patternSearchTool.onMouseUp({ button: 1 });
 
       //use real values to ensure that it works even with those high precisions
       const expectedArea: PatternSearchArea = {
@@ -105,13 +110,7 @@ describe('PatternSearchTool', () => {
       const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
       (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
       (Calculate.is90DegreesRotation as jasmine.Spy).and.returnValue(true);
-      patternSearchTool.onMouseUp({
-        button: 1,
-        e: {
-          offsetX: 0,
-          offsetY: 0,
-        },
-      });
+      patternSearchTool.onMouseUp({ button: 1 });
 
       //use real values to ensure that it works even with those high precisions
       const expectedArea: PatternSearchArea = {
@@ -142,13 +141,7 @@ describe('PatternSearchTool', () => {
       };
       ActiveTool.tool.secondarySearchArea = secondarySearchArea;
 
-      patternSearchTool.onMouseUp({
-        button: 1,
-        e: {
-          offsetX: 0,
-          offsetY: 0,
-        },
-      });
+      patternSearchTool.onMouseUp({ button: 1 });
 
       expect(CallbackHandler.invokePatternSearchArea).toHaveBeenCalled();
       const actualArea: PatternSearchArea = (CallbackHandler.invokePatternSearchArea as jasmine.Spy).calls.mostRecent()
@@ -169,38 +162,47 @@ describe('PatternSearchTool', () => {
       };
       ActiveTool.tool.secondarySearchArea = secondarySearchArea;
 
-      patternSearchTool.onMouseUp({
-        button: 1,
-        e: {
-          offsetX: 0,
-          offsetY: 0,
-        },
-      });
+      patternSearchTool.onMouseUp({ button: 1 });
 
       expect(CallbackHandler.invokePatternSearchArea).not.toHaveBeenCalled();
       expect(toastService.warning).toHaveBeenCalledWith('en.autoCount.toast.secondarySearchAreaOutside');
       expect(canvas.clear).toHaveBeenCalled();
     });
 
+    it('should set points in callback pattern area when pattern search area is over workspace', () => {
+      const workspace = AnnotationsHelper.generateRectangleWorkspace();
+      (workspaceUtil.getWorkspaceForAnnotation as jasmine.Spy).and.returnValue(workspace);
+
+      const workspacePoints = [
+        { x: 1, y: 2 },
+        { x: 3, y: 4 },
+        { x: 5, y: 6 },
+        { x: 7, y: 8 },
+      ];
+      (utilities.buildSubRegionPoints as jasmine.Spy).and.returnValue(workspacePoints);
+
+      (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.callFake((x: number, y: number) => {
+        return { x, y };
+      });
+
+      patternSearchTool.onMouseUp({ button: 1 });
+
+      expect(CallbackHandler.invokePatternSearchArea).toHaveBeenCalled();
+      const actualArea: PatternSearchArea = (CallbackHandler.invokePatternSearchArea as jasmine.Spy).calls.mostRecent()
+        .args[0];
+      expect(actualArea.points).toEqual(workspacePoints);
+
+      expect(workspaceUtil.getWorkspaceForAnnotation).toHaveBeenCalledWith(rectangle);
+      expect(utilities.buildSubRegionPoints).toHaveBeenCalledWith(workspace);
+      expect(Calculate.getPatternCoordsFromCanvasCoords).toHaveBeenCalledTimes(workspacePoints.length + 1);
+    });
+
     [NaN, 0].forEach((value) =>
       it('should not invokePatternSearchArea for invalid coordinates', () => {
         const coord = { x: value, y: value };
         (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
-        object = {
-          containsPoint: () => true,
-          width: value,
-          height: value,
-          left: value,
-          top: value,
-        };
 
-        patternSearchTool.onMouseUp({
-          button: 1,
-          e: {
-            offsetX: 0,
-            offsetY: 0,
-          },
-        });
+        patternSearchTool.onMouseUp({ button: 1 });
 
         expect(CallbackHandler.invokePatternSearchArea).not.toHaveBeenCalled();
       })
@@ -210,21 +212,8 @@ describe('PatternSearchTool', () => {
       it('should clear canvas for invalid coordinates', () => {
         const coord = { x: value, y: value };
         (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
-        object = {
-          containsPoint: () => true,
-          width: value,
-          height: value,
-          left: value,
-          top: value,
-        };
 
-        patternSearchTool.onMouseUp({
-          button: 1,
-          e: {
-            offsetX: 0,
-            offsetY: 0,
-          },
-        });
+        patternSearchTool.onMouseUp({ button: 1 });
 
         expect(canvas.clear).toHaveBeenCalled();
       })
@@ -234,22 +223,9 @@ describe('PatternSearchTool', () => {
       it('should not reset tool canvas for invalid coordinates', () => {
         const coord = { x: value, y: value };
         (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
-        object = {
-          containsPoint: () => true,
-          width: value,
-          height: value,
-          left: value,
-          top: value,
-        };
         const spyResetToolState = spyOn<any>(patternSearchTool, 'resetToolState');
 
-        patternSearchTool.onMouseUp({
-          button: 1,
-          e: {
-            offsetX: 0,
-            offsetY: 0,
-          },
-        });
+        patternSearchTool.onMouseUp({ button: 1 });
 
         expect(spyResetToolState).not.toHaveBeenCalled();
       })
