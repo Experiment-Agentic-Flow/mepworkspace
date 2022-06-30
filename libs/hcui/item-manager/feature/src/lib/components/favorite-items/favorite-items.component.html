@@ -39,7 +39,7 @@
           (searchReady)="onContentSearchReady($event)"
         ></mep-content-search>
       </div>
-      <div id="favorite-toolbar"  *ngIf="improveFavoritesFeatureEnabled$ | async">
+      <div id="favoriteToolbar"  *ngIf="improveFavoritesFeatureEnabled$ | async">
         <mep-favorite-items-toolbar
           [showAssemblies]="showAssemblies$ | async"
           (activeToolbarItemChange)="onActiveToolbarItemChange($event)"

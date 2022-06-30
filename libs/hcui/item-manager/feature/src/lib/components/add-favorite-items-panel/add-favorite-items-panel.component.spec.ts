@@ -107,7 +107,9 @@ describe('AddFavoriteItemsPanelComponent', () => {
     it('should add the content search configuration for each content provider', () => {
       expect(fixture.componentInstance.contentSearchOptions.providers).toEqual(<any>[{ providerKey: 'first' }, { providerKey: 'second' }]);
     });
+  });
 
+  describe('onContentSearchReady', () => {
     it('should call addFavoriteListItemFromContentSearch when a search item is added', () => {
       const favoritesService: FavoritesService = TestBed.inject(FavoritesService);
       const addfavoriteItemSpy = spyOn(favoritesService, 'addFavoriteListItemFromContentSearch').and.callFake(() => {});
