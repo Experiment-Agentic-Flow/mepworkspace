@@ -1,13 +1,14 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { MepAuthenticateActionTypes, GetSession, SetToken, TokenRefreshSuccess } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+
+import { MepAuthenticateActionTypes, GetSession } from '@hcworkspace/shared/mep-authenticate/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { AssembliesActions } from '@hcworkspace/shared/assemblies/data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -120,18 +121,6 @@ export class LoginOrchestrationEffects {
       ofType(CustomerActions.CustomerSelected),
       withLatestFrom(this.customerFacade.customer$),
       map(([_, customer]) => TermsActions.getAcceptanceTermsStatus(customer.sku, true))
-    )
-  );
-
-  configureAssetManager$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(
-        MepAuthenticateActionTypes.SetToken,
-        MepAuthenticateActionTypes.TokenRefreshSuccess
-      ),
-      map((action: SetToken | TokenRefreshSuccess) => action instanceof TokenRefreshSuccess ? action.payload.refreshedToken : action.payload),
-      filter((sessionToken) => sessionToken && !!sessionToken.idToken),
-      map(sessionToken => AssembliesActions.setAssetManager({ accessToken: sessionToken.accessToken, idToken: sessionToken.idToken }))
     )
   );
 }

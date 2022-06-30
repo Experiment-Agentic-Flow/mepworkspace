@@ -1,4 +1,4 @@
-<div class="orders-container" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
+<div class="orders-container">
   <div class="orders-navigation-breadcrumbs">
     <mep-navigation-breadcrumbs [breadcrumbList]="breadCrumbs$ | async" maxItemsShown="5"></mep-navigation-breadcrumbs>
   </div>
@@ -8,7 +8,7 @@
     </mep-toolbar>
   </div>
 
-  <div fxLayout="row">
+  <div class="main-body" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
     <div class="details-container">
       <mep-sxui-order-details></mep-sxui-order-details>
     </div>
@@ -18,3 +18,7 @@
     </div>
   </div>
 </div>
+
+<ng-template #orderSelection>
+  <mep-sxui-order-selection #orderSelection></mep-sxui-order-selection>
+</ng-template>

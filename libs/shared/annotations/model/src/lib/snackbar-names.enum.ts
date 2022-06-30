@@ -8,5 +8,7 @@ export enum SnackbarNames {
   AnnotationSplit = 'annotationSplit',
   AutoCountDraw = 'autoCountDraw',
   AutoCountDrawSecondary = 'autoCountDrawSecondary',
-  AutoCountReview = 'autoCountReview'
+  AutoCountReview = 'autoCountReview',
+  LinkExistingTakeoff = 'linkExistingTakeoff',
+  LinkToEstimating = 'linkToEstimating'
 }
