@@ -1,0 +1,29 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/user-interface/mep-dialog/util",
+  "sourceRoot": "libs/shared/user-interface/mep-dialog/util/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/shared/user-interface/mep-dialog/util/**/*.ts", "libs/shared/user-interface/mep-dialog/util/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/user-interface/mep-dialog/util/src/test.ts",
+        "tsConfig": "libs/shared/user-interface/mep-dialog/util/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/user-interface/mep-dialog/util/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-user-interface-mep-dialog-util"]
+    },
+    "generators": {
+      "@schematics/angular:component": {
+        "style": "scss"
+      }
+    }
+  },
+  "tags": ["scope:shared", "type:util"]
+}
