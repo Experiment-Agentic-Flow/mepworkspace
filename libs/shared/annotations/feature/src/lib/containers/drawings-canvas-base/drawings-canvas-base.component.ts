@@ -565,30 +565,24 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([selectedDrawing, previousRunInfo, multiPageRunProgress]) => {
         this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId;
-        if (
-          multiPageRunProgress &&
-          selectedDrawing?.id == this.activeCanvasService.currentMultiPageRunInfo?.revisionId &&
-          !!selectedDrawing.scale
-        ) {
-            this.snackbarService.toggleMultiPageRunInProgress(false);
-            this.snackbarService.toggleMultiPageRunNoScale(false);
-            this.snackbarService.toggleMultiPageRunSelect(true);
-        } else if (
-          multiPageRunProgress &&
-          selectedDrawing?.id !== this.activeCanvasService.currentMultiPageRunInfo?.revisionId &&
-          !!selectedDrawing.scale
-        ) {
-          this.snackbarService.toggleMultiPageRunSelect(false);
-          this.snackbarService.toggleMultiPageRunNoScale(false);
-          this.snackbarService.toggleMultiPageRunInProgress(true);
-        } else if (
-          multiPageRunProgress && 
-          selectedDrawing?.id !== this.activeCanvasService.currentMultiPageRunInfo?.revisionId && 
-          !!!selectedDrawing.scale
-        ) {
-            this.snackbarService.toggleMultiPageRunInProgress(false);
-            this.snackbarService.toggleMultiPageRunSelect(false);
-            this.snackbarService.toggleMultiPageRunNoScale(true);
+        if (multiPageRunProgress) {
+          if (this.isMultiPageRunDrawingChanged) {
+            if (!!selectedDrawing.scale) {
+              this.snackbarService.toggleMultiPageRunInProgress(true);
+              this.snackbarService.toggleMultiPageRunSelect(false);
+              this.snackbarService.toggleMultiPageRunNoScale(false);
+            } else {
+              this.snackbarService.toggleMultiPageRunNoScale(true);
+              this.snackbarService.toggleMultiPageRunSelect(false);
+              this.snackbarService.toggleMultiPageRunInProgress(false);
+            }
+          } else {
+            if (!!selectedDrawing.scale) {
+              this.snackbarService.toggleMultiPageRunSelect(true);
+              this.snackbarService.toggleMultiPageRunInProgress(false);
+              this.snackbarService.toggleMultiPageRunNoScale(false);
+            }
+          }
         } else {
           this.snackbarService.toggleMultiPageRunInProgress(false);
           this.snackbarService.toggleMultiPageRunSelect(false);
