@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
 import {
   defaultCustomHtmlToolbarItem,
@@ -21,6 +21,7 @@ export class OrdersComponent implements OnInit {
   breadCrumbs$: Observable<Breadcrumb[]>;
   ordersToolbarItems: MEPToolbarItem[];
   isBusy = true;
+  hasUnsavedChanges = true;
 
   @ViewChild('orderSelection', { static: true }) orderSelectionComponent: any;
 
