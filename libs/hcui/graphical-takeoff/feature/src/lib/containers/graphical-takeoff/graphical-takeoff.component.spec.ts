@@ -1284,7 +1284,6 @@ describe('GraphicalTakeoffComponent', () => {
       results.push(result);
     });
 
-
     expect(results[0]).toBe(eventMock);
   });
 });

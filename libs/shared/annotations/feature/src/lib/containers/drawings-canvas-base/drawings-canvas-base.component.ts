@@ -289,12 +289,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.takeoffIdToSelect
       ?.pipe(
-        takeWhile(() => this.alive)
+        takeWhile(() => this.alive),
+        filter((takeoffId) => takeoffId != null)  
       )
       .subscribe((takeoffId) => {
-        if(takeoffId != null) {
-          this.selectAnnotationsByTakeoffId(takeoffId);
-        }
+        this.selectAnnotationsByTakeoffId(takeoffId);
       });    
   }
 
