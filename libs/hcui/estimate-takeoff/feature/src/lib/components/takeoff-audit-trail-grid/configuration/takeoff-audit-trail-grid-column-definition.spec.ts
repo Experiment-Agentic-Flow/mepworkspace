@@ -32,7 +32,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       allDrawings$: of(),
       selectedEstimatePhysicalDrawings$: of(),
       splitPriceAndLaborUnitEnabled$: of(),
-      isQuantityColumnEnabled$: of(),
     });
 
     TestBed.configureTestingModule({
@@ -425,20 +424,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
   });
 
   describe('quantity', () => {
-    it('should hide the quantityCountLength columns and show quantity column when quantityCountLength are not enabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isQuantityColumnEnabled$ = of(false);
-
-      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-
-      expect(definitions.quantityCountLength.visible).toBeFalsy();
-      expect(definitions.quantity.visible).toBeTruthy();
-    });
-
     it('should show the quantityCountLength columns and hide quantity column when quantityCountLength are enabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isQuantityColumnEnabled$ = of(true);
-
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
 
       expect(definitions.quantityCountLength.visible).toBeTruthy();
