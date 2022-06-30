@@ -22,12 +22,12 @@ import { WbsAttribute } from './attributes/models/wbs-attribute';
 //TODO: import should be start with '@hcworkspace/ecui/'
 import { WbsTypeService } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbstype.service';
 import { WbsService } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbs.service';
-import { EstimateService } from 'libs/ecui/twineui/estimates/data-access/src/lib/services/estimate.service';
+import { EstimateService } from '@hcworkspace/ecui/estimates/data-access';
 import {
   AddEstimateItemUserAppData,
   AddEstimateTakeoffItem,
   AddEstimateWbsItem,
-} from 'libs/ecui/twineui/estimates/data-access/src/lib/models/estimate-model';
+} from '@hcworkspace/ecui/estimates/data-access';
 import { FeatureFacade } from '@hcworkspace/ecui/twine-persist';
 import { FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import {

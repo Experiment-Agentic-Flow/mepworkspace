@@ -1,6 +1,6 @@
 export interface PublishItemsForContentProcurement {
   projectId: string;
-  estimateId: string;
+  parentId: string;
   name: string;
-  sourceType: string;
+  applicationName: string;
 }
