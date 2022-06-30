@@ -2,7 +2,7 @@
   "projectType": "library",
   "root": "libs/sxui/orders/data-access",
   "sourceRoot": "libs/sxui/orders/data-access/src",
-  "prefix": "hcworkspace",
+  "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",

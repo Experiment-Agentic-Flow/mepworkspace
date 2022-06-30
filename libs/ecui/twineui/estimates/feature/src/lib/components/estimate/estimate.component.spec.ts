@@ -72,10 +72,10 @@ import {
 } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { FormulaService, FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { FormulaEngineService } from 'libs/ecui/twineui/formula-engine/data-access/src/lib/services/formula-engine.service';
+import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-access';
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { ItemExplorerComponent } from 'libs/ecui/twineui/estimates/feature/src/lib/components/item-explorer/item-explorer.component';
+import { ItemExplorerComponent } from '@hcworkspace/ecui/estimates/feature';
 import { Estimate, EstimateItem, CostItem, EstimateItemParentHeader, EstimateItemParentFooter, EstimateItemGroupRow } from '../../..';
 import { TotalsPageItem, TotalsPageItemType, MarkupCalcType } from '../../data/totalspageitem';
 import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totalspagerowitem';
@@ -95,7 +95,7 @@ import { WbsItem } from "../../data/WbsItem";
 import { WbsItemFlags } from "../../data/WbsItemFlags"
 import { EstimateItemHistoryServiceStub } from '../../../../../data-access/src/lib/services/estimate-item-history.service.spec';
 import { WbsServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbs.service.spec';
-import { TrackableChangeDto } from 'libs/ecui/twineui/estimates/data-access/src/lib/models/dto/trackable-change-dto';
+import { TrackableChangeDto } from '@hcworkspace/ecui/estimates/data-access';
 
 describe('EstimateComponent', () => {
   let component: EstimateComponent;
