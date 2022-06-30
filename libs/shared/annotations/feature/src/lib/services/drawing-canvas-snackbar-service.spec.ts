@@ -233,6 +233,70 @@ describe('DrawingCanvasSnackbarService', () => {
     }); 
   });
 
+  describe('toggleLinkExistingTakeoff', () => {
+    it(`should set the link existing takeoff config if argument is true`, () => {
+      const expected: SnackbarConfig = {
+        id: SnackbarNames.LinkExistingTakeoff,
+        content: 'translatedContent',
+        type: 'snack-info',
+      };
+
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
+        'translatedContent',
+      );
+
+      service.toggleLinkExistingTakeoff(true);
+
+      expect(service.linkExistingTakeoffConfig).toEqual(expected);
+      expect(translateSpy.calls.all()[0].args[0]).toEqual('sharedAnnotations.linkTakeoff.linkExistingTakeoffAnnotationToast');
+    });
+
+    it(`should set the link existing takeoff config to null if argument is false`, () => {
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+  
+      service.toggleLinkExistingTakeoff(false);
+  
+      expect(service.linkExistingTakeoffConfig).toBeNull();
+      expect(translateSpy).not.toHaveBeenCalled();
+    }); 
+  });
+
+  describe('toggleLinkToEstimating', () => {
+    it(`should set the link takeoff to estimating config if argument is true`, () => {
+      const expected: SnackbarConfig = {
+        id: SnackbarNames.LinkToEstimating,
+        content: 'translatedContent',
+        type: 'snack-info',
+      };
+
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
+        'translatedContent',
+      );
+
+      service.toggleLinkToEstimating(true);
+
+      expect(service.linkToEstimatingConfig).toEqual(expected);
+      expect(translateSpy.calls.all()[0].args[0]).toEqual('sharedAnnotations.linkTakeoff.linkToEstimatingToast');
+    });
+
+    it(`should set the link takeoff to estimating config to null if argument is false`, () => {
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+  
+      service.toggleLinkToEstimating(false);
+  
+      expect(service.linkToEstimatingConfig).toBeNull();
+      expect(translateSpy).not.toHaveBeenCalled();
+    }); 
+  });
+
   describe('hideAllSnackbars', () => {
     it(`should hide all the snackbars`, () => {
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
@@ -242,6 +306,8 @@ describe('DrawingCanvasSnackbarService', () => {
       const autoCountDrawSpy = spyOn(service, 'toggleAutoCountDraw');
       const autoCountDrawSecondarySpy = spyOn(service, 'toggleAutoCountDrawSecondary');
       const autoCountReviewSpy = spyOn(service, 'toggleAutoCountReview');
+      const linkExistingTakeoffSpy = spyOn(service, 'toggleLinkExistingTakeoff');
+      const linkToEstimatingSpy = spyOn(service, 'toggleLinkToEstimating');
 
       service.hideAllSnackbars();
 
@@ -251,6 +317,8 @@ describe('DrawingCanvasSnackbarService', () => {
       expect(autoCountDrawSpy).toHaveBeenCalledWith(false);
       expect(autoCountDrawSecondarySpy).toHaveBeenCalledWith(false);
       expect(autoCountReviewSpy).toHaveBeenCalledWith(false);
+      expect(linkExistingTakeoffSpy).toHaveBeenCalledWith(false);
+      expect(linkToEstimatingSpy).toHaveBeenCalledWith(false);
     });
   });
 });

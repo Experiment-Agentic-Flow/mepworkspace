@@ -1000,6 +1000,8 @@
     "createFolder": "Ordner erstellen",
     "createItemList": "Artikelliste erstellen",
     "favorites": {
+      "library": "Bibliothek",
+      "assemblies": "Baugruppe",
       "addItemsToList": "Artikel zur Liste hinzufügen",
       "addItemsButton": "Artikel hinzufügen",
       "addToListButton": "Zur Liste hinzufügen",

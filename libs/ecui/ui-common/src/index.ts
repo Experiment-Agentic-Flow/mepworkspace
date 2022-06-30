@@ -114,6 +114,8 @@ export * from './lib/components/spreadsheet/spreadsheet-command/spreadsheetcolum
 
 export * from './lib/components/spreadsheet/pipes/format-grid-value-pipe';
 export * from './lib/components/spreadsheet/common/window-provider';
+export * from './lib/components/spreadsheet/reprice/reprice.component';
+export * from './lib/components/spreadsheet/spreadsheet.component';
 
 export * from '../../utils-common/src/lib/components/change/change-method';
 export * from '../../utils-common/src/lib/components/change/undo-redo';
