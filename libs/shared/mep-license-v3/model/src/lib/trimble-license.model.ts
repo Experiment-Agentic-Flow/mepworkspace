@@ -1,8 +1,5 @@
-export interface TrimbleLicense {
-  id: string;
+import { TrimbleLicense as TrimbleLicenseBase } from "@hcworkspace/shared/mep-license/model";
+
+export interface TrimbleLicense extends TrimbleLicenseBase {
   acountName: string;
-  features: string[];
-  accountId: string;
-  Uuid: string;
-  mepLicenseExpiry: Date;
 }

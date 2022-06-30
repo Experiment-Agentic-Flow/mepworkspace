@@ -21,13 +21,14 @@ export class LicenseEffects {
       ofType(LicenseActions.loadLicense),
       withLatestFrom(this.customerFacade.allCustomer$),
       concatMap(([action, customers]) => {
-        const  selectedCustomerCoreFeature = customers.find(s => s.id === action.customerId)?.feature;
+        const  selectedCustomerCoreFeature = customers.find(s => s.accountId === action.customerId)?.feature;
         const type = LicenseType[action.licenseType as unknown as keyof LicenseType]
         const license: License = {
           licenseType: type,
-          deviceId: '0',
-          accountId: action.customerId,
-          coreFeature: selectedCustomerCoreFeature
+          customerId: action.customerId,
+          email: '0',
+          userId: '0',
+          feature: selectedCustomerCoreFeature
         };
         return this.licenseService.checkoutLicense(license).pipe(
           map((license) => LicenseActions.loadLicenseSuccess({ license })),
@@ -81,14 +82,14 @@ export class LicenseEffects {
     map(action => action.license),
     filter(license => {
       const now = new Date();
-      return license.mepLicenseExpiry && license.mepLicenseExpiry > now;
+      return license.expires && license.expires > now;
     }),
     switchMap((license) => {
       // Schedule a token refresh to occur 5 minutes before the token would expire
       // or immediately if there are fewer than 5 minutes remaining at this point
       const expiryThresholdMins = 5;
       const expiryThresholdMs = expiryThresholdMins * 60 * 1000;
-      const tokenExpiryTimeMs = new Date(license.mepLicenseExpiry).getTime() - new Date().getTime();
+      const tokenExpiryTimeMs = new Date(license.expires).getTime() - new Date().getTime();
       const refreshLicenseDelayMs = Math.max(0, tokenExpiryTimeMs - expiryThresholdMs);
       return of(license.id).pipe(delay(refreshLicenseDelayMs));
     }),
