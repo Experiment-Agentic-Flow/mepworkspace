@@ -3,7 +3,6 @@ import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@ang
 import { By } from '@angular/platform-browser';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ContentViewType, ItemQuantityComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
-import { AssemblyDetailsComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { SpinnerDirective, ToggleButtonComponent } from '@hcworkspace/shared/legacy/ui';
 import { BusyDirective } from '@hcworkspace/shared/legacy/utils-common';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
@@ -12,9 +11,9 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockModule, MockPipe, MockService } from 'ng-mocks';
 import { TakeoffAddItemComponent } from './takeoff-add-item.component';
 import { StateService } from '../../application-services/state.service';
-import { EMPTY, of, ReplaySubject, Subject, throwError } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
-import { Catalog, EstimateLineItem, ItemMeasureType, Origin } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, ItemMeasureType, Origin } from '@hcworkspace/data-models/estimate-models';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { Component, forwardRef } from '@angular/core';
@@ -85,7 +84,6 @@ describe('TakeoffAddItemComponent', () => {
           MockDirective(BusyDirective),
           MockDirective(SpinnerDirective),
           MockItemQuantityComponent,
-          MockComponent(AssemblyDetailsComponent),
           MockComponent(TakeoffAssemblyItemSearchComponent),
           MockComponent(PricingLaborComponent),
           MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
