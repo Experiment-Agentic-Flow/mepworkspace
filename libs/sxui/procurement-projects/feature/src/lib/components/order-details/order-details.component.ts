@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
@@ -14,6 +14,8 @@ import { filter, takeUntil } from 'rxjs/operators';
   styleUrls: ['./order-details.component.scss'],
 })
 export class OrderDetailsComponent implements OnInit {
+  @Output() onOrderChange = new EventEmitter();
+
   contacts$: Observable<Contact[]> = of([<any>{ firstName: 'John', lastName: 'Doe', email: 'johndoe@yahooo.com' }]);
   orderStatuses: { key: OrderStatusEnum; translation: any }[];
   orderForm: FormGroup;
@@ -93,6 +95,12 @@ export class OrderDetailsComponent implements OnInit {
       requiredByDate: [null, Validators.required],
       shippingAddress: [null, Validators.required],
       internalNotes: null,
+    });
+
+    this.orderForm.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+      if (!this.orderForm.pristine) {
+        this.onOrderChange.emit();
+      }
     });
   }
 

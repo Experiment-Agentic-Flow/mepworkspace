@@ -1,15 +1,16 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
+import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Router } from '@angular/router';
+import { combineLatest, Observable, Subject } from 'rxjs';
+import { filter, map, takeUntil } from 'rxjs/operators';
 import {
   defaultCustomHtmlToolbarItem,
   defaultSecondaryButtonToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest, Observable, Subject } from 'rxjs';
-import { filter, map, takeUntil } from 'rxjs/operators';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 @Component({
   selector: 'mep-orders',
@@ -21,14 +22,16 @@ export class OrdersComponent implements OnInit {
   breadCrumbs$: Observable<Breadcrumb[]>;
   ordersToolbarItems: MEPToolbarItem[];
   isBusy = true;
-  hasUnsavedChanges = true;
+  hasUnsavedChanges = false;
 
   @ViewChild('orderSelection', { static: true }) orderSelectionComponent: any;
+  @ViewChild('returnToBom', { static: true }) returnToBom: TemplateRef<any>;
 
   constructor(
     private translocoService: TranslocoService,
     private projectsFacade: SxuiProjectsFacade,
-    private ordersFacade: OrdersFacade
+    private ordersFacade: OrdersFacade,
+    private router: Router
   ) {}
 
   ngOnInit() {
@@ -80,10 +83,10 @@ export class OrdersComponent implements OnInit {
   private setupToolbar() {
     this.ordersToolbarItems = [
       {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'return-to-bom',
         location: 'before',
-        html: `<a id="returnToBOM" href="/bom" style="color: #1B1A26; font-weight: 400; font-size: 14px;">&lt;&nbsp;${this.translocoService.translateObject(
-          'procurementProjects.returnToBOM'
-        )}</a>`,
+        htmlTemplateRef: this.returnToBom,
       },
       {
         ...defaultSecondaryButtonToolbarItem,
@@ -97,6 +100,14 @@ export class OrdersComponent implements OnInit {
         hideItem$: this.ordersFacade.orderIds$.pipe(map((orderIds) => orderIds.length <= 1)),
       },
     ] as MEPToolbarItem[];
+  }
+
+  performReturnToBom() {
+    this.router.navigate(['/bom']);
+  }
+
+  onOrderChanged() {
+    this.hasUnsavedChanges = true;
   }
 
   ngOnDestroy(): void {

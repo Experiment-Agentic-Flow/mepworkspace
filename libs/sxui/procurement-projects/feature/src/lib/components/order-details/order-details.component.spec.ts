@@ -117,4 +117,21 @@ describe('OrderDetailsComponent', () => {
       internalNotes: 'internal-notes-1',
     });
   });
+
+  it('should call onOrderChange event when the form is changed and is not pristine', () => {
+    const statusChangeSpy = spyOn(component.onOrderChange, 'emit');
+
+    component.orderForm.markAsDirty();
+    component.internalNotesControl.setValue('x');
+
+    expect(statusChangeSpy).toHaveBeenCalled();
+  });
+
+  it('should NOT call onOrderChange event when the form is changed but is pristine', () => {
+    const statusChangeSpy = spyOn(component.onOrderChange, 'emit');
+
+    component.internalNotesControl.setValue('x');
+
+    expect(statusChangeSpy).not.toHaveBeenCalled();
+  });
 });

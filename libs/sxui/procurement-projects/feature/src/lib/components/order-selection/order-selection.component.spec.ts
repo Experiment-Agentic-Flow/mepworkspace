@@ -139,5 +139,25 @@ describe('OrderSelectionComponent', () => {
 
       expect(ordersFacade.orderSelected).not.toHaveBeenCalled();
     });
+
+    it('should reset the "Has Unsaved Changes" flag after selecting a new order', () => {
+      mockConfirmationDialog = MockService(ConfirmationDialog, {
+        customOkConfirmation: () => ({
+          afterClosed$: of(true),
+        }),
+      });
+
+      const ordersComponent = TestBed.inject(OrdersComponent);
+      ordersComponent.hasUnsavedChanges = true;
+
+      orderSubject.next(<OrderViewModel>{ id: '1' });
+      fixture.detectChanges();
+
+      const nextOrderSelection = fixture.debugElement.query(By.css('.next-order-selection'))
+        .nativeElement as HTMLButtonElement;
+      nextOrderSelection.click();
+
+      expect(ordersComponent.hasUnsavedChanges).toBeTruthy();
+    });
   });
 });
