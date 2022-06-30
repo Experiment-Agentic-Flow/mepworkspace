@@ -815,6 +815,18 @@ describe('TakeoffDuplicateItemComponent', () => {
     });
   });
 
+  describe('Price/labor per unit column', () => {
+    it('should show price/labor per unit column if duplicate item is not assembly', () => {
+      component.duplicateItem.isAssembly = false;
+      fixture.detectChanges();
+
+      const priceLabor = fixture.debugElement
+        .query(By.directive(PricingLaborComponent))
+        .injector.get(PricingLaborComponent);
+      expect(priceLabor.showPriceLaborUnitColumn).toBeTruthy();
+    });
+  });
+
   describe('Drawing', () => {
     it('should have a translated label', () => {
       const translocoService = TestBed.inject(TranslocoService);
