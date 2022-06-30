@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { EstimateDataService, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Subject } from 'rxjs';
-import { filter, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../app.constants';
 
 @Component({
@@ -36,12 +36,28 @@ export class SetJobComponent implements OnInit, OnDestroy {
         if (!estimate) {
           return;
         }
-        this.estimatesFacade.setNextEstimate(estimate);
-        if (estimate.customerId) {
-          this.selectCustomer(estimate.customerId);
-        } else {
-          this.router.navigate([`/${ROUTE_PATHS.CUSTOMERS}`], { replaceUrl: true });
-        }
+
+        this.licenseFacade.featureFlagData$
+          .pipe(
+            takeUntil(this.unsubscribe),
+            map((data) => {
+              return data.LC_BetaTesting;
+            })
+          )
+          .subscribe((betaTestingFF) => {
+            if (betaTestingFF && !estimate.name.toLowerCase().startsWith('LiveCount Beta'.toLowerCase())) {
+              alert(
+                'During the beta testing for the new LiveCount, only jobs whose name starts with "LiveCount Beta" can be opened. Please copy or rename the job if you want to open this job with the new LiveCount.'
+              );
+            } else {
+              this.estimatesFacade.setNextEstimate(estimate);
+              if (estimate.customerId) {
+                this.selectCustomer(estimate.customerId);
+              } else {
+                this.router.navigate([`/${ROUTE_PATHS.CUSTOMERS}`], { replaceUrl: true });
+              }
+            }
+          });
       });
     });
   }
