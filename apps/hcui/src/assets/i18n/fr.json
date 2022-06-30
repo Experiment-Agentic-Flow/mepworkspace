@@ -1003,6 +1003,7 @@
     "createItemList": "Créer une liste d'articles",
     "favorites": {
       "library": "Bibliothèque",
+      "assemblies": "Assemblages",
       "addItemsToList": "Ajouter des articles à la liste",
       "addItemsButton": "Ajouter des articles",
       "addToListButton": "Ajouter dans la liste",
