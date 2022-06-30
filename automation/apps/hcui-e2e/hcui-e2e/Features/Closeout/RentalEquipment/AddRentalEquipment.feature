@@ -1,5 +1,5 @@
 Feature: AddRentalEquipment
-    Add rental equipments tests
+    Add rental equipment tests
 
 Scenario: Add values for existing rental equipment
   Given the user for <regionIndustry> has logged in

@@ -1,5 +1,5 @@
 Feature: DeleteRentalEquipment
-    Delete rental equipent tests
+    Delete rental equipment tests
 
 Scenario: Delete existing rental equipment
   Given the user for <regionIndustry> has logged in
