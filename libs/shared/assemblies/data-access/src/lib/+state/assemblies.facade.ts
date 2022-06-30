@@ -8,9 +8,9 @@ import { assembliesQuery } from './assemblies.selectors';
   providedIn: 'root',
 })
 export class AssembliesFacade {
-  constructor(protected store: Store<AssembliesPartialState>) { }
+  constructor(protected store: Store<AssembliesPartialState>) {}
 
-  folders$ = this.store.select(assembliesQuery.getAllFolders)
+  folders$ = this.store.select(assembliesQuery.getAllFolders);
   assemblyItems$ = this.store.select(assembliesQuery.getAssemblyItems);
 
   loadFolders(parentFolderId: string) {
@@ -25,14 +25,17 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.unloadFolders({ parentFolderId }));
   }
 
-  addAssemblyItem(assemblyItem) {
-    this.store.dispatch(AssembliesActions.addAssemblyItem({item:assemblyItem}));
+  addAssemblyItem(assemblyItem, metadata) {
+    this.store.dispatch(AssembliesActions.addAssemblyItem({ item: assemblyItem, metadata }));
   }
 
   loadAssemblyItems() {
     this.store.dispatch(AssembliesActions.loadAssemblyItems());
   }
 
+  getAssembly(name) {
+    this.store.dispatch(AssembliesActions.getAssembly({name}));
+  }
 
   deleteFolder(folderId) {
     this.store.dispatch(AssembliesActions.deleteFolder({ folderId }));
