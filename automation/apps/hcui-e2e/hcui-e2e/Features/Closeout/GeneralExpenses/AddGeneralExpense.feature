@@ -1,5 +1,5 @@
 Feature: AddGeneralExpense
-    Add general expenses tests
+    Add general expense tests
 
 Scenario: Add values for existing general expense
 	Given the user for <regionIndustry> has logged in 

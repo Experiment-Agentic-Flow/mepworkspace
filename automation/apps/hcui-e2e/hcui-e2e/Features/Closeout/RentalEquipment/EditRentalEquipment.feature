@@ -1,5 +1,5 @@
 Feature: EditRentalEquipment
-    Edit rental equipments tests
+    Edit rental equipment tests
 
 Scenario: Edit existing rental equipment
   Given the user for <regionIndustry> has logged in

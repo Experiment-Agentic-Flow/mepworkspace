@@ -1,5 +1,5 @@
 Feature: DeleteGeneralExpense
-    Delete general expenses tests
+    Delete general expense tests
 
 Scenario: Delete existing general expense
   Given the user for <regionIndustry> has logged in
