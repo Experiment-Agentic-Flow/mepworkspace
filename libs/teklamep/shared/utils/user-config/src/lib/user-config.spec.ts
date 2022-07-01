@@ -224,14 +224,6 @@ describe('UserConfig', () => {
       expect(UserConfig.CommonProperties).toEqual(expectedCommonProperties);
     });
 
-  it('initialize common properties', () => {
-    (UserConfig as any).possibleCommonProperties = [];
-
-    UserConfig.initializePossibleCommonProperties();
-
-    expect((UserConfig as any).possibleCommonProperties.length).toBeGreaterThan(0);
-  });
-
   it('resetEditTrimbleId', () => {
     const tirmbleId = 'someTrimbleId';
     (UserConfig as any).editTrimbleId = tirmbleId;
