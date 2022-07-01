@@ -23,7 +23,7 @@ export class AlertSetupComponent implements OnInit {
   public textBoxDisabled = true;
   public adList: AdViewModel[];
   public defaultDate;
-  public minDate;
+  public minDate: Date;
   bsInlineValue = new Date();
   bsInlineRangeValue: Date[];
   maxDate = new Date();
@@ -40,22 +40,27 @@ export class AlertSetupComponent implements OnInit {
       triggerCount: new FormControl(this.alert.count, [Validators.min(1)]),
       start: new FormControl(this.alert.dataStartDate !== undefined ?
         [new Date(this.alert.dataStartDate),new Date(this.alert.dataEndDate)] :
-        [new Date(moment().format('YYYY-MM-DD')),new Date(moment().add(1, 'years').format('YYYY-MM-DD'))]),
+        [new Date(moment().add(1, 'days').format('YYYY-MM-DD')),new Date(moment().add(1, 'years').add(1, 'days').format('YYYY-MM-DD'))]),
       end: new FormControl(this.alert.dataEndDate),
       sendEmail: new FormControl(this.alert.isNotifiedByEmail),
       selectedAds: new FormControl([], [Validators.required, Validators.minLength(1)]),
       alertName: new FormControl(this.alert.name, [Validators.required, Validators.max(100)]),
       notificationEndDate: new FormControl(this.alert.notificationEndDate !== undefined ?
-        new Date(this.alert.notificationEndDate) : new Date(moment().format('YYYY-MM-DD')), [Validators.required, this.dateValidator(1)])
+        new Date(this.alert.notificationEndDate) : new Date(moment().add(2, 'days').format('YYYY-MM-DD')),
+         [Validators.required, this.dateValidator(1)])
     });
     this.adList = [{adId: '123', adUrl:'',
     description: 'item1'}, {adId: '456', adUrl:'',
     description: 'item2'} ];
     this.userEmail = this.stateService.currentUser.email;
+
     if (this.alert.trigger !== AlertTrigger.Count){
       this.alertForm.controls['triggerCount'].disable();
     }
-    this.minDate = new Date(moment().add(1, 'days').format('YYYY-MM-DD'));
+    if(this.alert.trigger !== undefined){
+      this.onTriggerFreqChange(AlertTrigger[this.alert.trigger]);
+    }
+
     this.onChanges();
   }
 
@@ -86,7 +91,6 @@ export class AlertSetupComponent implements OnInit {
   }
 
   submit(flag: boolean){
-    console.log(this.alertForm.value);
     if(flag){
       this.returnEvent.emit(this.processNewAlert());
     }
@@ -100,6 +104,7 @@ export class AlertSetupComponent implements OnInit {
   }
 
   onTriggerFreqChange(trigFreq) {
+    console.log(trigFreq);
     switch(+AlertTrigger[trigFreq]) {
       case AlertTrigger.Daily:
         this.alertForm.get('triggerCount').setValidators(Validators.min(1));
@@ -107,6 +112,8 @@ export class AlertSetupComponent implements OnInit {
 
         this.alertForm.get('notificationEndDate').setValidators([Validators.required, this.dateValidator(1)]);
         this.alertForm.get('notificationEndDate').updateValueAndValidity();
+        this.minDate = new Date(moment().add(1, 'days').format('YYYY-MM-DD'));
+        this.alertForm.get('notificationEndDate').patchValue(new Date(moment().add(1, 'days').format('YYYY-MM-DD')));
         break;
       case AlertTrigger.Weekly:
         this.alertForm.get('triggerCount').setValidators(Validators.min(1));
@@ -114,6 +121,8 @@ export class AlertSetupComponent implements OnInit {
 
         this.alertForm.get('notificationEndDate').setValidators([Validators.required, this.dateValidator(7)]);
         this.alertForm.get('notificationEndDate').updateValueAndValidity();
+        this.minDate = new Date(moment().add(8, 'days').format('YYYY-MM-DD'));
+        this.alertForm.get('notificationEndDate').patchValue(new Date(moment().add(8, 'days').format('YYYY-MM-DD')));
         break;
       case AlertTrigger.Monthly:
         this.alertForm.get('triggerCount').setValidators(Validators.min(1));
@@ -121,6 +130,8 @@ export class AlertSetupComponent implements OnInit {
 
         this.alertForm.get('notificationEndDate').setValidators([Validators.required, this.dateValidator(30)]);
         this.alertForm.get('notificationEndDate').updateValueAndValidity();
+        this.minDate = new Date(moment().add(30, 'days').format('YYYY-MM-DD'));
+        this.alertForm.get('notificationEndDate').patchValue(new Date(moment().add(30, 'days').format('YYYY-MM-DD')));
         break;
       case AlertTrigger.Count:
         this.alertForm.get('triggerCount').setValidators([Validators.required, Validators.min(1)]);
@@ -128,6 +139,8 @@ export class AlertSetupComponent implements OnInit {
 
         this.alertForm.get('notificationEndDate').setValidators([Validators.required, this.dateValidator(1)]);
         this.alertForm.get('notificationEndDate').updateValueAndValidity();
+        this.minDate = new Date(moment().add(1, 'days').format('YYYY-MM-DD'));
+        this.alertForm.get('notificationEndDate').patchValue(new Date(moment().add(1, 'days').format('YYYY-MM-DD')));
         break;
       default:
         break;
