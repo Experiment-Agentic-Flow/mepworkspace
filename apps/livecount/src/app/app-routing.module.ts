@@ -15,6 +15,7 @@ import { AccessGuard } from './services/guards/access.guard';
 import { RedirectGuard } from '@hcworkspace/shared/application-guard/data-access';
 import { JobsGuard } from './services/guards/jobs.guard';
 import { SetJobComponent } from './set-job/set-job.component';
+import { NothingComponent } from './nothing/nothing.component';
 
 const routes: Routes = [
   { path: '', redirectTo: ROUTE_PATHS.DRAWINGS, pathMatch: 'full' },
@@ -155,8 +156,7 @@ const routes: Routes = [
   },
   {
     path: ROUTE_PATHS.DRAWING_VIEWER,
-    loadChildren: () =>
-      import('@hcworkspace/shared/annotations/feature').then((m) => m.DrawingViewerModule),
+    loadChildren: () => import('@hcworkspace/shared/annotations/feature').then((m) => m.DrawingViewerModule),
     data: {
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
@@ -165,7 +165,7 @@ const routes: Routes = [
         isUserSettingsHidden: true,
       },
       isSidebarShown: false,
-    }
+    },
   },
   {
     path: ROUTE_PATHS.LOGOUT,
@@ -180,6 +180,21 @@ const routes: Routes = [
       isSidebarShown: false,
     },
   },
+  // this route MUST be deleted after LiveCount Beta testing
+  {
+    path: 'nothing',
+    component: NothingComponent,
+    data: {
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
+  // this route MUST be always the last one
   { path: '**', redirectTo: '' },
 ];
 
@@ -192,4 +207,4 @@ const routes: Routes = [
   ],
   exports: [RouterModule],
 })
-export class AppRoutingModule { }
+export class AppRoutingModule {}
