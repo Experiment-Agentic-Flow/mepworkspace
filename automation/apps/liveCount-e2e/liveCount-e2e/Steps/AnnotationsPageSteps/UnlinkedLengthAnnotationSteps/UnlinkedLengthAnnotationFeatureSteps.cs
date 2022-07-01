@@ -93,6 +93,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
           _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount().ShouldBe(annotationPropertiesMetric.totalCount);
           _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments().ShouldBe(annotationPropertiesMetric.totalSegments);
           break;
+
         default:
           "invalidUoM".ShouldBe("Imperial or Metric UnitOfMeasure");
           break;
