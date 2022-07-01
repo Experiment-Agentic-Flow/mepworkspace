@@ -63,7 +63,7 @@ export class UnitComponent implements OnInit, OnDestroy {
         });
 
         const removedCustomType = results.unitType.filter(
-          ut => FieldUtils.toLocaleLowerCase(ut.typeName) !== FieldUtils.toLocaleLowerCase(this.customTypeString)
+          ut => ! FieldUtils.sameLocaleLowerCase(ut.typeName, this.customTypeString)
         );
         this.unitTypes = removedCustomType.map(dto => {
           const unitType = new UnitTypeVM();
@@ -279,7 +279,7 @@ export class UnitComponent implements OnInit, OnDestroy {
     const cloneUnits: UnitDto[] = [...units];
 
     if (units && units.length > 0) {
-      if (this.allUnits != null && this.allUnits.length > 0) {
+      if (this.allUnits != undefined && this.allUnits.length > 0) {
         const deletedUnits: EditingUnitRow[] = [];
         this.allUnits
           .filter(eu => !eu.isNewUnit)

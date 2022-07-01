@@ -17,10 +17,6 @@ export class WbsEstimateIntersectDto {
   isAlternateChildrenExclusive: boolean = false; // radio button children
 
   // this just an idea - it might be nice for the user if the alternate tree remembers its expand/collapse state
-  isAlternateExpanded: boolean = false; 
-
-  // For RAD w/o backend only
-  // TODO: Delete it when backend is ready
-  isDeleted: boolean = false;
+  isAlternateExpanded: boolean = false;
 }
 

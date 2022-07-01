@@ -41,7 +41,7 @@ import {
 import { CosttypeService, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 import { EstimateInfoComponent } from './estimate-info/estimate-info.component';
-import { WbsCreateComponent } from '@hcworkspace/ecui/work-breakdown-structures/feature';
+import { WbsCreateComponent } from 'libs/ecui/twineui/work-breakdown-structures/feature/src/lib/containers/wbs/wbs.component';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
 import { ChooseBoxComponent, ChoiceSelected } from '../estimate/choose-box/choose-box.component';
 import { ChangeMethod, DataType, ChangeType, RepositoryById } from '@hcworkspace/ecui/utils-common';
