@@ -103,7 +103,7 @@ export default class DataSerializer {
    * @param objectToSave the object to serialize.
    * returns new object with rawShape in json format
    */
-  saveObjects(objectsToSave: any[], options: SaveOptions) {
+  saveObjects(objectsToSave: any[], options: SaveOptions, takeoffIdsToDelete?: any[]) {
 
     if (objectsToSave.length === 1 && objectsToSave[0].groupType === AnnotationsConstants.GROUP_TYPE.legend) {
       
@@ -140,7 +140,7 @@ export default class DataSerializer {
       if (groupedObjects.hasOwnProperty(key)) {
         const groupedAnnotations = groupedObjects[key];
 
-       const commandData = this.getSaveAnnotationsCommandData(groupedAnnotations,objectsToSave,options);
+       const commandData = this.getSaveAnnotationsCommandData(groupedAnnotations,objectsToSave,options,takeoffIdsToDelete);
 
         // prevent null saves
         if (commandData?.objects.length > 0) {
@@ -155,7 +155,7 @@ export default class DataSerializer {
     }
   }
 
-  getSaveAnnotationsCommandData(groupedAnnotations, objectsToSave, options){
+  getSaveAnnotationsCommandData(groupedAnnotations, objectsToSave, options, takeoffIdsToDelete?){
     let objects = [];
     const groupCount = this.annotationQuantityProcessor.getQuantities(groupedAnnotations);
 
@@ -209,7 +209,7 @@ export default class DataSerializer {
       }
     }
 
-    return { objects: objects, options: options, groupCount: groupCount }
+    return { objects: objects, takeoffIdsToDelete: takeoffIdsToDelete, options: options, groupCount: groupCount }
   }
 
   /**
