@@ -117,7 +117,7 @@ this.ScenarioInitialize(scenarioInfo);
 #line 8
  testRunner.And("the estimator has selected to continue without drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table1 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table5 = new TechTalk.SpecFlow.Table(new string[] {
                             "itemDescription",
                             "catalogueNumber",
                             "itemIs",
@@ -130,7 +130,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "price",
                             "priceLaborUnit",
                             "labor"});
-                table1.AddRow(new string[] {
+                table5.AddRow(new string[] {
                             "CustomItem1",
                             "Cat123",
                             "LengthBased",
@@ -143,7 +143,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "9.99",
                             "10",
                             "2.250"});
-                table1.AddRow(new string[] {
+                table5.AddRow(new string[] {
                             "CustomItem2",
                             "Cat456",
                             "CountBased",
@@ -157,24 +157,24 @@ this.ScenarioInitialize(scenarioInfo);
                             "20",
                             "9.999"});
 #line 9
- testRunner.And("the estimator creates and commits a custom item with following data:", ((string)(null)), table1, "And ");
+ testRunner.And("the estimator creates and commits a custom item with following data:", ((string)(null)), table5, "And ");
 #line hidden
 #line 13
  testRunner.And("the user navigates to Summary", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table2 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table6 = new TechTalk.SpecFlow.Table(new string[] {
                             "DiscountMultiplier"});
-                table2.AddRow(new string[] {
+                table6.AddRow(new string[] {
                             "-1"});
 #line 14
- testRunner.When("the user enters following value in the discount multiplier column", ((string)(null)), table2, "When ");
+ testRunner.When("the user enters following value in the discount multiplier column", ((string)(null)), table6, "When ");
 #line hidden
-                TechTalk.SpecFlow.Table table3 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table7 = new TechTalk.SpecFlow.Table(new string[] {
                             "ErrorMessage"});
-                table3.AddRow(new string[] {
+                table7.AddRow(new string[] {
                             "Discount multiplier must be a number greater than or equal to 0"});
 #line 17
- testRunner.Then("An error message is displayed", ((string)(null)), table3, "Then ");
+ testRunner.Then("An error message is displayed", ((string)(null)), table7, "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
@@ -216,7 +216,7 @@ this.ScenarioInitialize(scenarioInfo);
 #line 35
  testRunner.And("the estimator has selected to continue without drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table4 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table8 = new TechTalk.SpecFlow.Table(new string[] {
                             "itemDescription",
                             "catalogueNumber",
                             "itemIs",
@@ -229,7 +229,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "price",
                             "priceLaborUnit",
                             "labor"});
-                table4.AddRow(new string[] {
+                table8.AddRow(new string[] {
                             "CustomItem1",
                             "Cat123",
                             "LengthBased",
@@ -242,7 +242,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "9.99",
                             "10",
                             "2.250"});
-                table4.AddRow(new string[] {
+                table8.AddRow(new string[] {
                             "CustomItem2",
                             "Cat456",
                             "CountBased",
@@ -256,7 +256,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "20",
                             "9.999"});
 #line 36
- testRunner.And("the estimator creates and commits a custom item with following data:", ((string)(null)), table4, "And ");
+ testRunner.And("the estimator creates and commits a custom item with following data:", ((string)(null)), table8, "And ");
 #line hidden
 #line 40
  testRunner.And("the user navigates to Summary", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
