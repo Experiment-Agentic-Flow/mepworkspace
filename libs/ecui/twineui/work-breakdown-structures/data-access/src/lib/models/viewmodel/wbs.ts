@@ -22,15 +22,6 @@ export class Wbs {
   get parentWbsItem(): Wbs { return this.parent }
   get parentWbsItemId(): string {return this.parentWorkBreakDownId }
 
-  static compareWbsItems(a: {code: string; name: string; }, b: {code: string; name: string; }) {
-    let cmp = FieldUtils.compareStrings(a.code, b.code);
-    if (cmp === 0) 
-      cmp = FieldUtils.compareStrings(a.name, b.name);
-
-    return cmp;
-  }
-
-
   static fromDto(dto: WbsDto, systemWbsTypes: WbsTypeVM[]) {
     const vm = new Wbs();
 
@@ -92,8 +83,8 @@ export class Wbs {
     const dto = new WbsDto();
     dto.id = this.id;
     dto.libraryId = this.libraryId;
-    dto.code = this.code != null ? this.code.trim() : undefined;
-    dto.name = this.name != null ? this.name.trim() : undefined;
+    dto.code = this.code != undefined ? this.code.trim() : undefined;
+    dto.name = this.name != undefined ? this.name.trim() : undefined;
     //dto.quantity = this.quantity;
     //dto.unit = this.unit;
     dto.parentWorkBreakDownId = this.parentWorkBreakDownId;
