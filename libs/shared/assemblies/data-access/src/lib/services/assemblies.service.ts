@@ -32,7 +32,7 @@ export class AssembliesService {
       id: assemblyFolder.id,
       parentId: parentId ? parentId : null,
       path: assemblyFolder.path,
-      folderName: assemblyFolder.path.split('/').pop(),
+      folderName: assemblyFolder.name,
       hasItems: true,
     } as AssemblyFolder;
   }
@@ -319,6 +319,10 @@ export class AssembliesService {
 
   deleteAssembly(fileId: string) {
     return this.httpClient.delete<any>(`${this.assembliesConfig.assetURI}/file/files/delete?fileId=${fileId}`);
+  }
+
+  deleteAssembliesFolder(folderId: string) {
+    return this.httpClient.delete<any>(`${this.assembliesConfig.assetURI}/folder/folders/delete?folderId=${folderId}`);
   }
 
   addNewFolder(folderName: string, parentFolderId: string) {

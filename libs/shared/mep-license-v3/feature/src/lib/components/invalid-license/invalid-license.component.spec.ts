@@ -1,0 +1,44 @@
+import { waitForAsync, TestBed, ComponentFixture } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { InvalidLicenseComponent } from './invalid-license.component';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
+import { MockComponent } from 'ng-mocks';
+
+describe('InvalidLicenseComponent', () => {
+  let component: InvalidLicenseComponent;
+  let fixture: ComponentFixture<InvalidLicenseComponent>;
+
+  const mepAuthenticateFacadeStub = {
+    logout: () => true,
+  };
+
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        imports: [TranslocoTestingModule],
+        declarations: [InvalidLicenseComponent, MockComponent(MepInfographicComponent)],
+        providers: [{ provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub }],
+      }).compileComponents();
+    })
+  );
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(InvalidLicenseComponent);
+    component = fixture.componentInstance;
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should call logout', () => {
+    const fixture = TestBed.createComponent(InvalidLicenseComponent);
+    const component = fixture.componentInstance;
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout').and.callFake(() => {});
+
+    component.logout();
+    expect(logoutSpy).toHaveBeenCalled();
+  });
+});

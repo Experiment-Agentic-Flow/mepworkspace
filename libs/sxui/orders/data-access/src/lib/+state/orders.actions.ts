@@ -21,3 +21,5 @@ export const loadOrderSuccess = createAction(
 );
 
 export const loadOrderFailure = createAction('[Orders] Load Order Failure');
+
+export const orderSelected = createAction('[Orders] Order Selected', props<{ id: string }>());

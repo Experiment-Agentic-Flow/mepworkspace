@@ -1,0 +1,10 @@
+{
+    "extends": "../../tsconfig.base.json",
+    "files": [],
+    "include": ["**\\*.ts"],
+    "compilerOptions": {
+      "outDir": "../../dist/out-tsc/apps/systemmanager-playwright-e2e",
+      "module": "commonjs",
+      "target": "es5",
+    },
+  }

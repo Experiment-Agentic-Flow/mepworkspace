@@ -7,7 +7,6 @@ export const environment: IEnvironment = {
   applicationId: 'craft-table',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
   aptrinsicKey: '',
-  assetManagerEnvironment: 'stg',
   assetURI: 'https://stg-services.trimbleplatform.ninja/asset',
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
