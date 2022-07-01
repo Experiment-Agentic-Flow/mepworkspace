@@ -163,6 +163,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.numberConfig.incrementalMaxValue = this.numberConfig.maximumValue + 1;
     this.numberConfig.logic = new TextInputLogic(TextInputLogicMode.Integer);
     this.numberConfig.logic.setInitialValue(this.numberConfig.minimumValue);
+    this.numberConfig.logic.numberMinimumValue = this.numberConfig.minimumValue;
+    this.numberConfig.logic.numberMaximumValue = this.numberConfig.maximumValue;
+
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
   }
 
@@ -430,7 +433,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   organizeByWbsSetSelectedWbsTypes (selectedWbsTypes: WbsTypeDto[]) {
     this.subjectCount.next(--this.count);
     if (selectedWbsTypes && selectedWbsTypes.length > 0) {
-      this.wbsTypeLevels = selectedWbsTypes.filter((f) => f.parentWorkBreakDownTypeId != null);
+      this.wbsTypeLevels = selectedWbsTypes.filter((f) => f.parentWorkBreakDownTypeId != undefined);
 
       if (this.wbsTypeLevels && this.wbsTypeLevels.length > 0) {
         this.leafWbsHierarchyId = this.wbsTypeLevels.last().id;
@@ -439,7 +442,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.flatWbses = [];
       let parentWbsIds: string[] = [];
       const wbsTypeLevelsWithWbsItems = this.wbsTypeLevels
-        .filter((t) => t.wbses != null && t.wbses.length > 0)
+        .filter((t) => t.wbses != undefined && t.wbses.length > 0)
         .sort((a, b) => b.order - a.order);
 
       if (
