@@ -25,6 +25,7 @@ import * as $ from 'jquery';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { BehaviorSubject, combineLatest } from 'rxjs';
 import {
+  AssemblyType,
   CatalogTranslated,
   EstimateLineItem,
   ItemMeasureType,
@@ -196,7 +197,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           this.replaceSelectedRow();
         },
         visible: true,
-        imageSrc: 'assets/estimation/images/icon-replace.svg'
+        imageSrc: 'assets/estimation/images/icon-replace.svg',
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -452,32 +453,42 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   getCountLengthInfo(cellData) {
     let quantityToDisplay = null;
-    let isReadOnlyCell = true;
-    let shouldDisplayAnnotationIcon = false;
+    let isReadOnlyCell = false;
+    let shouldDisplayAnnotationIcon = true;
 
     const currentLineItem: EstimateLineItem = cellData.data;
     const columnName = cellData.column.name;
     const isWithAnnotation = !!currentLineItem.annotationGroupId;
-    const countColumn = 'count';
-    const lengthColumn = 'length';
 
-    if (currentLineItem.assemblyType) {
-      if (columnName === countColumn && currentLineItem.assemblyCount !== 0) {
-        quantityToDisplay = currentLineItem.assemblyCount;
-        isReadOnlyCell = false;
-        shouldDisplayAnnotationIcon = true;
-      } else if (columnName === lengthColumn && currentLineItem.assemblyLength !== 0) {
-        quantityToDisplay = currentLineItem.assemblyLength;
-        isReadOnlyCell = false;
-        shouldDisplayAnnotationIcon = true;
+    switch (columnName) {
+      case 'count': {
+        if (
+          AssemblyType.Count === currentLineItem.assemblyType ||
+          AssemblyType.LengthAndCount === currentLineItem.assemblyType
+        ) {
+          quantityToDisplay = currentLineItem.assemblyCount;
+        } else if (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Count) {
+          quantityToDisplay = currentLineItem.quantity;
+        } else {
+          isReadOnlyCell = true;
+          shouldDisplayAnnotationIcon = false;
+        }
+        break;
       }
-    } else if (
-      (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Count && columnName === countColumn) ||
-      (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Length && columnName === lengthColumn)
-    ) {
-      quantityToDisplay = currentLineItem.quantity;
-      isReadOnlyCell = false;
-      shouldDisplayAnnotationIcon = true;
+      case 'length': {
+        if (
+          AssemblyType.Length === currentLineItem.assemblyType ||
+          AssemblyType.LengthAndCount === currentLineItem.assemblyType
+        ) {
+          quantityToDisplay = currentLineItem.assemblyLength;
+        } else if (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
+          quantityToDisplay = currentLineItem.quantity;
+        } else {
+          isReadOnlyCell = true;
+          shouldDisplayAnnotationIcon = false;
+        }
+        break;
+      }
     }
 
     isReadOnlyCell = isReadOnlyCell || isWithAnnotation;

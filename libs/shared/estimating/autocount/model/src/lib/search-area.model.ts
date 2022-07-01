@@ -5,5 +5,6 @@ export interface PatternSearchArea {
   patternHeight: number;
   patternX: number;
   patternY: number;
+  points?: { x: number; y: number }[];
   secondarySearchArea?: SecondarySearchArea;
 }

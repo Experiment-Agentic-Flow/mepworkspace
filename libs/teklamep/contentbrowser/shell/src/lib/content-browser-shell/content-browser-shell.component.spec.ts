@@ -195,6 +195,7 @@ describe('ContentBrowserShellComponent', () => {
     //spyOn(component as any, 'setupDataSharing');
     spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue(trimbleIdMock);
     spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue(true);
+    spyOnProperty(UserConfig, 'CommonProperties', 'get').and.returnValue(false);
     spyOnProperty(UserConfig, 'IsEditMode', 'get').and.returnValue(true);
     component.boundObjectName = 'bndObjName';
     window[component.boundObjectName] = {
@@ -211,6 +212,34 @@ describe('ContentBrowserShellComponent', () => {
     expect(component.primaryButtonTextName).toEqual('edit');
     expect(component.trimbleIdForEdit).toEqual(trimbleIdMock);
     expect(component.navbarDisabled).toEqual(true);
+  });
+
+  it('ngOnInit - disabled navbar on given productType', () => {
+    component.navbarDisabled = false;
+    const trimbleIdMock = 'testId';
+    expect(component.primaryButtonTextName).toEqual('place');
+    spyOn(component as any, 'setError');
+    spyOn(component as any, 'setSelectedItem');
+    //spyOn(component as any, 'setupDataSharing');
+    spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue(trimbleIdMock);
+    spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue(true);
+    spyOnProperty(UserConfig, 'CommonProperties', 'get').and.returnValue(true);
+    spyOnProperty(UserConfig, 'IsEditMode', 'get').and.returnValue(true);
+    component.boundObjectName = 'bndObjName';
+    window[component.boundObjectName] = {
+      setErrorCode(param: string) {
+        return param;
+      },
+    };
+
+    component.ngOnInit();
+
+    expect((component as any).setError).toHaveBeenCalledTimes(1);
+    expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
+    //expect((component as any).setupDataSharing).toHaveBeenCalledTimes(1);
+    expect(component.primaryButtonTextName).toEqual('edit');
+    expect(component.trimbleIdForEdit).toEqual(trimbleIdMock);
+    expect(component.navbarDisabled).toEqual(false);
   });
 
   it('SetupGainsight', () => {

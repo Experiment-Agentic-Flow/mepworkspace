@@ -1,7 +1,7 @@
 import { waitForAsync, TestBed, ComponentFixture } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
 
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { Input, Directive } from '@angular/core';
 
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';

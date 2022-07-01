@@ -10,7 +10,7 @@ import {
 import { 
     ProjectService, ProjectDto, ProjectArchitectService, ProjectClientService, ProjectArchitectDto, ProjectClientDto
 } from '@hcworkspace/ecui/projects/data-access';
-import { ProjectEstimateService } from 'libs/ecui/twineui/estimates/data-access/src/lib/services/project-estimate.service';
+import { ProjectEstimateService } from '@hcworkspace/ecui/estimates/data-access';
 
 @Component({
     selector: 'projects-admin',

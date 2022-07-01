@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
+import { from } from 'rxjs';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
@@ -34,7 +35,7 @@ import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcwork
 import {
   SharedTermsOfServiceDataAccessModule,
   StateService as TermsStateServiceInterface,
-} from '@hcworkspace/shared/terms-of-service/data-access';
+} from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -71,6 +72,13 @@ import { StateService as ContentProvidersStateServiceInterface } from '@hcworksp
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
+
+export function getAssetManagerFactory() {
+  from(AssetManager.build()).subscribe((assetManager) => {
+    console.log(assetManager);
+    return assetManager;
+  });
+}
 
 @NgModule({
   declarations: [AppComponent],
@@ -136,7 +144,7 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
     },
     {
       provide: AssetManagerConfig,
-      useValue: AssetManager.getInstance(),
+      useFactory: () => getAssetManagerFactory(),
     },
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
     { provide: ContentProvidersStateServiceInterface, useExisting: ContentProvidersStateService },

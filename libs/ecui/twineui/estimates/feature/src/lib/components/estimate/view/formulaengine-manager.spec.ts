@@ -4,7 +4,7 @@ import { UnitRepository } from '@hcworkspace/ecui/units/data-access';
 import { UnitBase, UnitDto, UnitTypeDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Estimate, EstimateItem } from '@hcworkspace/ecui/estimates/feature';
 import { of } from 'rxjs';
-import { FormulaTools } from 'libs/ecui/twine-persist/src/lib/costlibraries/models/dto/formula/formula-tools';
+import { FormulaTools } from '@hcworkspace/ecui/twine-persist';
 
 describe('formulaEngineManager', () => {
     let estimate: Estimate;
