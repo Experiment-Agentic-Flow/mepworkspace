@@ -16,7 +16,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{
-    get assemblyFavoritesContentProviders$() {
+    get takeoffAssemblyFavoritesContentProviders$() {
       return EMPTY;
     },
     get assembliesContentProviders$() {
@@ -165,7 +165,7 @@ describe('EstimateTakeoffStateService', () => {
         contentSearchConfig: <any>{ providerName: 'favorites' },
       },
     ];
-    spyOnProperty(contentProviderFactory, 'assemblyFavoritesContentProviders$').and.returnValue(
+    spyOnProperty(contentProviderFactory, 'takeoffAssemblyFavoritesContentProviders$').and.returnValue(
       of(expectedFavoritesContentProvider)
     );
 
