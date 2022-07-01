@@ -16,8 +16,8 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{
-    get assemblyFavoritesContentProviders$() {
-      return EMPTY ;
+    get takeoffAssemblyFavoritesContentProviders$() {
+      return EMPTY;
     },
     get assembliesContentProviders$() {
       return EMPTY;
@@ -162,7 +162,7 @@ describe('EstimateTakeoffStateService', () => {
         contentSearchConfig: <any>{ providerName: 'favorites' },
       },
     ];
-    spyOnProperty(contentProviderFactory, 'assemblyFavoritesContentProviders$').and.returnValue(
+    spyOnProperty(contentProviderFactory, 'takeoffAssemblyFavoritesContentProviders$').and.returnValue(
       of(expectedFavoritesContentProvider)
     );
 
@@ -311,6 +311,18 @@ describe('EstimateTakeoffStateService', () => {
 
     const emit = [];
     subject.isDuplicateRowAuditTrailEnabled$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
+  });
+
+  it('should return isDevAutomaticFittings$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureDevAutomaticFittings$ = of(true);
+
+    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+    const emit = [];
+    subject.isDevAutomaticFittings$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(true);
   });
