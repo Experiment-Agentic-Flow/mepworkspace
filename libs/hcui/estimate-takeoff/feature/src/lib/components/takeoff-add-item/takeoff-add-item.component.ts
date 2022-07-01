@@ -233,6 +233,8 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       .subscribe(([isAutoFittingsToggleVisible, isAutoFittingsToggled]) => {
         this.generateAutomaticFittings = isAutoFittingsToggleVisible === true && isAutoFittingsToggled === true;
       });
+
+      this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
   }
 
   uniqueAssemblyDescriptionValidatorFn(control: AbstractControl) {
@@ -368,6 +370,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   }
 
   private updateLaborAndPriceModel() {
+
     this.priceLaborQuantity = {
       price: {
         price: this.estimateLineItem.unitPrice,
