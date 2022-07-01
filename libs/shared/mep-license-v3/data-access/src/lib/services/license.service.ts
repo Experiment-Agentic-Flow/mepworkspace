@@ -1,9 +1,9 @@
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { forkJoin, Observable, of } from 'rxjs';
-import { MepLicenseConfig } from '../config/mep-license.config';
 import { Customer, License, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
+import { forkJoin, Observable, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
+import { MepLicenseConfig } from '../config/mep-license.config';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 
 @Injectable({
@@ -22,9 +22,7 @@ export class LicenseService {
       })))
     });
     return forkJoin(customers$).pipe(
-      map((customers) => {
-        return customers.reduce((a, b) => a.concat(b), []);
-      }),
+      map((customers) => customers.reduce((a, b) => a.concat(b), [])),
     );
   }
 
@@ -43,6 +41,14 @@ export class LicenseService {
   getCustomerData(feature): Observable<Customer[]> {
     return this.httpClient.get<Customer[]>(
       this.env.licenseURI + `/account?feature=${feature.coreFeature}&licenseType=${feature.licenseType}`
-    );
+      )
+      .pipe(
+        map((customers) => {
+          if (customers) {
+            customers.map((customer) => (customer.feature = feature.coreFeature));
+            return customers;
+          }
+        })
+      );
   }
 }

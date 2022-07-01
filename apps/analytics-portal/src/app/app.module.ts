@@ -28,7 +28,7 @@ import { BsModalService, ModalModule } from 'ngx-bootstrap/modal';
 import { ButtonsModule } from 'ngx-bootstrap/buttons';
 import { CarouselModule } from 'ngx-bootstrap/carousel';
 import { CollapseModule } from 'ngx-bootstrap/collapse';
-import { DatepickerModule } from 'ngx-bootstrap/datepicker';
+import { BsDatepickerModule, DatepickerModule } from 'ngx-bootstrap/datepicker';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HelpComponent } from './help/help.component';
 import { HomeComponent } from './home/home.component';
@@ -88,6 +88,8 @@ import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/
 import { DataSharingWrapperComponent } from './data-sharing-wrapper/data-sharing-wrapper.component';
 import { AlertsComponent } from './alerts/alerts.component';
 import { SortAlerts } from 'apps/analytics-portal/src/app/pipes/sort-alerts.pipe';
+import { AlertSetupComponent } from './alerts/alert-setup/alert-setup.component';
+import { AlertsReportComponent } from './alerts/components/alerts-report/alerts-report.component';
 
 @NgModule({
   declarations: [
@@ -130,7 +132,9 @@ import { SortAlerts } from 'apps/analytics-portal/src/app/pipes/sort-alerts.pipe
     ReportsDefaultComponent,
     ReportsTabbedComponent,
     DataSharingWrapperComponent,
-    AlertsComponent
+    AlertsComponent,
+    AlertSetupComponent,
+    AlertsReportComponent
   ],
   imports: [
     AccordionModule.forRoot(),
@@ -165,7 +169,8 @@ import { SortAlerts } from 'apps/analytics-portal/src/app/pipes/sort-alerts.pipe
       style: {
         bottom: '0'
       }
-    })
+    }),
+    BsDatepickerModule.forRoot()
   ],
   providers: [
     BsModalService,

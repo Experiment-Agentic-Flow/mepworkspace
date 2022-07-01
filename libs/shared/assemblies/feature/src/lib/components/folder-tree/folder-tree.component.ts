@@ -1,13 +1,19 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
-import { createToolbarItem, defaultAddToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import {
+  createToolbarItem,
+  defaultAddToolbarItem,
+  defaultDeleteToolbarItem,
+  MEPToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { Subject } from 'rxjs';
-import { filter, takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
 
 export const ROOT_FOLDER = 'root';
 @Component({
@@ -16,35 +22,41 @@ export const ROOT_FOLDER = 'root';
   styleUrls: ['./folder-tree.component.scss'],
 })
 export class FolderTreeComponent implements OnInit, OnDestroy {
-
   @ViewChild(DxTreeListComponent) treeList: DxTreeListComponent;
   @ViewChild(DxPopupComponent, { static: true }) manageFolderPopUp: DxPopupComponent;
 
-  @Output() selectedFolder = new EventEmitter<AssemblyFolder>();
+  @Output() selectedFolderChanged = new EventEmitter<AssemblyFolder>();
 
   unsubscribe$ = new Subject();
   assembliesFoldersDataSource: DataSource;
   toolbarItems = [];
   isCreateFolderPopUpVisible: boolean;
-  selectedFolderData: AssemblyFolder = null;
+  selectedFolder = new BehaviorSubject<AssemblyFolder>(undefined);
+  isSpinnerVisible = false;
 
-  constructor(private translocoService: TranslocoService, private assembliesFacade: AssembliesFacade) {
+  constructor(
+    private translocoService: TranslocoService,
+    private assembliesFacade: AssembliesFacade,
+    private confirmationDialog: ConfirmationDialog
+  ) {
     this.setToolbarItems();
   }
 
   ngOnInit() {
+    this.isSpinnerVisible = true;
     this.assembliesFacade.loadFolders('');
-    this.assembliesFacade.folders$.pipe(
-      filter((folders) => folders.length !== 0),
-      takeUntil(this.unsubscribe$))
-      .subscribe((folders) => {
-        this.assembliesFoldersDataSource = new DataSource({
-          store: new ArrayStore({
-            key: 'id',
-            data: folders,
-          })
-        })
-      })
+    this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
+      this.assembliesFoldersDataSource = new DataSource({
+        store: new ArrayStore({
+          key: 'id',
+          data: folders,
+        }),
+      });
+    });
+  }
+
+  onCellsPrepared() {
+    this.isSpinnerVisible = false;
   }
 
   isRowSelected(currentRowKey: string, tree: any) {
@@ -53,8 +65,8 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
 
   onSelectionChanged(e) {
     const item = e.selectedRowsData || [];
-    this.selectedFolderData = item[0];
-    this.selectedFolder.emit(item[0]);
+    this.selectedFolder.next(item[0]);
+    this.selectedFolderChanged.emit(this.selectedFolder.value);
   }
 
   onRowCollapsed(e) {
@@ -95,6 +107,22 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
   setToolbarItems() {
     this.toolbarItems = [
       createToolbarItem({
+        ...defaultDeleteToolbarItem,
+        disableItem$: this.selectedFolder.asObservable().pipe(map((val) => !val)),
+        tooltipText$: this.selectedFolder
+          .asObservable()
+          .pipe(
+            map((folder) =>
+              folder
+                ? this.translocoService.translate('assemblies.assembliesFoldersTree.deleteButtonTooltip')
+                : this.translocoService.translate('assemblies.assembliesFoldersTree.deleteButtonDisabledTooltip')
+            )
+          ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.deleteSelectedFolder(this.selectedFolder.value);
+        },
+      }),
+      createToolbarItem({
         ...defaultAddToolbarItem,
         tooltipText: this.translocoService.translate('assemblies.assembliesFoldersTree.addAssembliesFolder'),
         itemClicked: (action: MEPToolbarItem) => {
@@ -110,12 +138,31 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
 
   onFolderAdded(newFolderData) {
     let addToState;
-    if (this.selectedFolderData) {
-      addToState = this.treeList.instance.isRowExpanded(this.selectedFolderData.id);
+    if (this.selectedFolder.value) {
+      addToState = this.treeList.instance.isRowExpanded(this.selectedFolder.value.id);
     }
-    newFolderData.topLevelFolder ?
-      this.assembliesFacade.createFolder(newFolderData.folderName, '') :
-      this.assembliesFacade.createFolder(newFolderData.folderName, this.selectedFolderData.id, addToState);
+    newFolderData.topLevelFolder
+      ? this.assembliesFacade.createFolder(newFolderData.folderName, '')
+      : this.assembliesFacade.createFolder(newFolderData.folderName, this.selectedFolder.value.id, addToState);
+  }
+
+  deleteSelectedFolder(assemblyFolderToDetele: AssemblyFolder) {
+    const deleteDialog = this.confirmationDialog.deleteConfirmation(
+      this.translocoService.translate('assemblies.assembliesFoldersTree.permanentlyDeleteFolder')
+    );
+
+    deleteDialog.afterClosed$.subscribe((dialogResult) => {
+      if (dialogResult) {
+        this.deleteSelectedFolderAction(assemblyFolderToDetele);
+      }
+    });
+  }
+
+  deleteSelectedFolderAction(assemblyFolderToDetele: AssemblyFolder) {
+    this.treeList.instance.deselectAll();
+    this.selectedFolder.next(null);
+    this.selectedFolderChanged.emit(null);
+    this.assembliesFacade.deleteFolder(assemblyFolderToDetele.id);
   }
 
   onClosePopup() {

@@ -4,7 +4,7 @@ import {
   DxoTooltipTestDoubleComponent,
   DxPopupTestDoubleComponent,
   DxSliderTestDoubleComponent,
-} from '@hcworkspace/devextreme-test-doubles';
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -126,6 +126,35 @@ describe('AutocountSearchPopupComponent', () => {
 
       expect(component.imgDataURL).toEqual(dataUrls[0]);
     });
+
+    it('should set searchInWorkspace = "true" if the search area has the points of workspace', () => {
+      component.init('', { points: [{ x: 1, y: 2 }] } as PatternSearchArea, 0);
+      expect(component.searchInWorkspace).toBeTruthy();
+    });
+
+    it('should set searchInWorkspace = "false" if the search area has not the points of workspace', () => {
+      component.init('', {} as PatternSearchArea, 0);
+      expect(component.searchInWorkspace).toBeFalsy();
+    });
+
+    describe('is not secondary search', () => {
+      it('should set showSearchInWorkspace = "true" if the search area has the points of workspace', () => {
+        component.init('', { points: [{ x: 1, y: 2 }] } as PatternSearchArea, 0);
+        expect(component.showSearchInWorkspace).toBeTruthy();
+      });
+
+      it('should set showSearchInWorkspace = "false" if the search area has not the points of workspace', () => {
+        component.init('', {} as PatternSearchArea, 0);
+        expect(component.showSearchInWorkspace).toBeFalsy();
+      });
+    });
+
+    describe('is secondary search', () => {
+      it('should set showSearchInWorkspace = "false"', () => {
+        component.init('', { secondarySearchArea: {} } as PatternSearchArea, 0);
+        expect(component.showSearchInWorkspace).toBeFalsy();
+      });
+    });
   });
 
   describe('isSecondary()', () => {
@@ -198,6 +227,43 @@ describe('AutocountSearchPopupComponent', () => {
         rotations: [0],
         url: 'test-url',
         name: 'My Fixture',
+        points: undefined,
+      });
+    });
+
+    it('should create primary pattern search including the points of workspace', () => {
+      component.searchName = 'My Fixture';
+      component.selectedConfidence = 65;
+
+      const workspacePoint = [
+        { x: 1, y: 2 },
+        { x: 3, y: 4 },
+        { x: 5, y: 6 },
+      ];
+      component.init(
+        'test-url',
+        {
+          patternHeight: 4,
+          patternWidth: 5,
+          patternX: 6,
+          patternY: 7,
+          points: workspacePoint,
+        },
+        0
+      );
+      component.search();
+
+      expect(autocountFacade.createPatternSearch).toHaveBeenCalledWith({
+        searchId: undefined,
+        x: 6,
+        y: 7,
+        width: 5,
+        height: 4,
+        confidence: 0.65,
+        rotations: [0],
+        url: 'test-url',
+        name: 'My Fixture',
+        points: workspacePoint,
       });
     });
 
@@ -234,6 +300,7 @@ describe('AutocountSearchPopupComponent', () => {
         rotations: [0],
         url: 'test-url',
         name: 'My Fixture',
+        points: undefined,
       });
     });
 

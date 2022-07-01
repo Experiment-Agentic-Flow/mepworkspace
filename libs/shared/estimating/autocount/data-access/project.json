@@ -20,7 +20,7 @@
         "tsConfig": "libs/shared/estimating/autocount/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/shared/estimating/autocount/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/shared-autocount-data-access"]
+      "outputs": ["testreports/shared-estimating-autocount-data-access"]
     }
   },
   "generators": {

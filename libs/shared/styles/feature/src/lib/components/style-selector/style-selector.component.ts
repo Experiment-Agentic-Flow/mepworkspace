@@ -1,7 +1,8 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Style } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade} from '@hcworkspace/shared/styles/data-access';
+import { NgSelectComponent } from '@ng-select/ng-select';
 
 @Component({
   selector: 'mep-style-selector',
@@ -9,6 +10,7 @@ import { StylesFacade} from '@hcworkspace/shared/styles/data-access';
   styleUrls: ['./style-selector.component.scss'],
 })
 export class StyleSelectorComponent {
+  @ViewChild('styleComponent') styleComponent: NgSelectComponent;
   isAlive = true;
   _selectedStyleId: string;
 
@@ -26,5 +28,13 @@ export class StyleSelectorComponent {
 
   onManageStyleClicked() {
     this.router.navigate(['/settings'], { state: { tabName: 'stylesList' } });
+  }
+
+  onStyleClosed() {
+    this.styleComponent.blur();
+  }
+
+  public openStyleSelector() {
+    this.styleComponent.open();
   }
 }

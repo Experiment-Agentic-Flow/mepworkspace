@@ -19,7 +19,7 @@ import {
   DxContextMenuDoubleComponent,
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
-} from '@hcworkspace/devextreme-test-doubles';
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 describe('ContextMenuComponent', () => {
