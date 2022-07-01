@@ -1,5 +1,5 @@
 @ignore
-Feature: GraphicalTakeoff
+Feature: PinnedViews
 	Pinned Views tests
 
 @ignore
