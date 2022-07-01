@@ -220,7 +220,6 @@
     "systemmanager-e2e-playwright": "apps/systemmanager-e2e-playwright",
     "teklamep-contentbrowser-shell": "libs/teklamep/contentbrowser/shell",
     "teklamep-contentbrowser-util": "libs/teklamep/contentbrowser/util",
-    "teklamep-elementselector-gainsight": "libs/teklamep/elementselector/gainsight",
     "teklamep-elementselector-shell": "libs/teklamep/elementselector/shell",
     "teklamep-elementselector-util": "libs/teklamep/elementselector/util",
     "teklamep-quickconnector-shell": "libs/teklamep/quickconnector/shell",
