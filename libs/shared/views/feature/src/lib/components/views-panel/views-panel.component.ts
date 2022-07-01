@@ -2,9 +2,10 @@ import { AfterViewChecked, Component, EventEmitter, Input, OnInit, OnDestroy, Ou
 import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
 import { View } from '@hcworkspace/shared/views/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+// import { DrawingsService } from '@hcworkspace/shared/drawings/data-access';
+import { AbstractControl, AsyncValidatorFn, FormBuilder, FormControl, FormGroup, ValidationErrors } from '@angular/forms';
+import { Observable, of, Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-views-panel',
@@ -30,6 +31,7 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
     private viewsFacade: ViewsFacade,
     private canvasManager: CanvasManager,
     private formBuilder: FormBuilder
+    // private drawingsService: DrawingsService
   ) {}
 
   ngOnInit(): void {
@@ -60,6 +62,10 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   initForm() {
+    // this.saveViewForm = new FormGroup({
+    //   name: string[] = []
+    //   // uniqueName: new FormControl(),
+    // });
     this.saveViewForm = this.formBuilder.group({
       name: []
     });
@@ -109,17 +115,38 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
     }
   }
 
+  // isViewNameUnique(): AsyncValidatorFn {
   isViewNameUnique() {
     const control = this.saveViewForm.controls['name'];
-
-    if (!control.value
+        if (!control.value
         || (this.allViews?.length && this.allViews.some(viewName => viewName.name === control.value))) {
       control.setErrors({duplicate: true});
       return false;
     }
-
     control.setErrors(null);
     return true;
+
+    // return (control: AbstractControl): Observable<ValidationErrors | null> => {
+      // return this.drawingsService.drawingNameExists(this.estimateJobId, controlName.value)
+      // .pipe(
+      //   map (result => {
+      //     if (!controlName || result) { 
+      //       controlName.setErrors({duplicate: true});
+      //     } else {
+      //       controlName.setErrors(null);
+      //     }
+      //     !result;
+      // })
+      // );
+    // }
+
+    // if (!control.value
+    //     || (this.allViews?.length && this.allViews.some(viewName => viewName.name === control.value))) {
+    //   control.setErrors({duplicate: true});
+    //   return false;
+    // }
+    // control.setErrors(null);
+    // return true;
   }
 
   deletePinnedView(view: View) {
