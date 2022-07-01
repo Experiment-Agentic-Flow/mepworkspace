@@ -122,7 +122,7 @@ this.ScenarioInitialize(scenarioInfo);
 #line 8
  testRunner.And("the estimator has selected to continue without drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table22 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table16 = new TechTalk.SpecFlow.Table(new string[] {
                             "itemDescription",
                             "catalogueNumber",
                             "itemIs",
@@ -135,7 +135,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "price",
                             "priceLaborUnit",
                             "labor"});
-                table22.AddRow(new string[] {
+                table16.AddRow(new string[] {
                             "EditCustomItem1",
                             "EditCat123",
                             "LengthBased",
@@ -149,9 +149,9 @@ this.ScenarioInitialize(scenarioInfo);
                             "10",
                             "2.250"});
 #line 9
-  testRunner.And("the estimator creates and commits a custom item with following data:", ((string)(null)), table22, "And ");
+  testRunner.And("the estimator creates and commits a custom item with following data:", ((string)(null)), table16, "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table23 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table17 = new TechTalk.SpecFlow.Table(new string[] {
                             "itemDescription",
                             "catalogueNumber",
                             "sizeOne",
@@ -162,7 +162,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "price",
                             "priceLaborUnit",
                             "labor"});
-                table23.AddRow(new string[] {
+                table17.AddRow(new string[] {
                             "EditCustomItem2",
                             "EditCat456",
                             "3.5",
@@ -174,7 +174,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "1",
                             "5.625"});
 #line 12
- testRunner.When("the estimator edits custom item values with following data:", ((string)(null)), table23, "When ");
+ testRunner.When("the estimator edits custom item values with following data:", ((string)(null)), table17, "When ");
 #line hidden
 #line 15
  testRunner.Then("the custom item values are updated in custom items page", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
@@ -228,7 +228,7 @@ this.ScenarioInitialize(scenarioInfo);
 #line 32
  testRunner.And("the estimator has selected to continue without drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table24 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table18 = new TechTalk.SpecFlow.Table(new string[] {
                             "itemDescription",
                             "catalogueNumber",
                             "itemIs",
@@ -241,7 +241,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "price",
                             "priceLaborUnit",
                             "labor"});
-                table24.AddRow(new string[] {
+                table18.AddRow(new string[] {
                             "DeleteCustomItem1",
                             "DelCat123",
                             "LengthBased",
@@ -255,17 +255,17 @@ this.ScenarioInitialize(scenarioInfo);
                             "10",
                             "2.250"});
 #line 33
-  testRunner.And("the estimator creates and commits a custom item with following data:", ((string)(null)), table24, "And ");
+  testRunner.And("the estimator creates and commits a custom item with following data:", ((string)(null)), table18, "And ");
 #line hidden
 #line 36
  testRunner.When("the estimator navigates to audit trail", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-                TechTalk.SpecFlow.Table table25 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table19 = new TechTalk.SpecFlow.Table(new string[] {
                             "itemDescription"});
-                table25.AddRow(new string[] {
+                table19.AddRow(new string[] {
                             "DeleteCustomItem1"});
 #line 37
-  testRunner.And("the estimator selects the custom item and click on delete icon", ((string)(null)), table25, "And ");
+  testRunner.And("the estimator selects the custom item and click on delete icon", ((string)(null)), table19, "And ");
 #line hidden
 #line 40
  testRunner.Then("the custom item is deleted from audit trail", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
@@ -319,7 +319,7 @@ this.ScenarioInitialize(scenarioInfo);
 #line 57
  testRunner.And("the estimator has selected to continue without drawing", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table26 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table20 = new TechTalk.SpecFlow.Table(new string[] {
                             "itemDescription",
                             "catalogueNumber",
                             "itemIs",
@@ -332,7 +332,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "price",
                             "priceLaborUnit",
                             "labor"});
-                table26.AddRow(new string[] {
+                table20.AddRow(new string[] {
                             "TakeoffCustomItem1",
                             "TakeoffCat123",
                             "CountBased",
@@ -346,19 +346,19 @@ this.ScenarioInitialize(scenarioInfo);
                             "10",
                             "2.250"});
 #line 58
-  testRunner.And("the estimator creates and commits a custom item with following data:", ((string)(null)), table26, "And ");
+  testRunner.And("the estimator creates and commits a custom item with following data:", ((string)(null)), table20, "And ");
 #line hidden
 #line 61
  testRunner.When("the estimator selects a custom item and click on takeoff button", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-                TechTalk.SpecFlow.Table table27 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table21 = new TechTalk.SpecFlow.Table(new string[] {
                             "itemDesacription",
                             "quantity"});
-                table27.AddRow(new string[] {
+                table21.AddRow(new string[] {
                             "TakeoffCustomItem1",
                             "7"});
 #line 62
-  testRunner.And("the estimator enters quantity and click on commit button", ((string)(null)), table27, "And ");
+  testRunner.And("the estimator enters quantity and click on commit button", ((string)(null)), table21, "And ");
 #line hidden
 #line 65
  testRunner.Then("the custom item is committed again in audit trail", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
