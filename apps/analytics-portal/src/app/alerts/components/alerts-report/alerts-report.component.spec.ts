@@ -227,4 +227,10 @@ describe('AlertsReportComponent', () => {
     component.editAlert();
     expect(spy).toHaveBeenCalled();
   });
+
+  it('should emit a closeEvent when calling closeAlert()', () => {
+    const spy = spyOn(component.closeEvent, 'emit');
+    component.closeAlert();
+    expect(spy).toHaveBeenCalled();
+  });
 });

@@ -277,6 +277,8 @@ export class ObjectEventsProcessor {
   }
 
   onSelectionCleared() {
+    ActiveCanvas.canvas.requestRenderAll();
+    
     if (!ActiveCanvas.processEvent.select) {
       return;
     }
