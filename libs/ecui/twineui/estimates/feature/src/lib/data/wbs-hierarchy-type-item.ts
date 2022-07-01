@@ -162,10 +162,11 @@ export class WbsHierarchy extends WbsHierarchyBase implements FieldValueRec, Vie
           
       return trackableChangeUpdate;
     }
+
+    isMyIdOrTypeId(id: string): boolean {
+        return this.id == id || this.wbsTypes.firstOrDefault(wt => wt.id == id) != undefined;
+    }
 }
-
-
-
 
 export class WbsTypeBase extends EstimatingEntity {
   // id is now is part of base class EstimatingEntity
@@ -585,7 +586,7 @@ export class WbsItem extends WbsItemBase {
     const childWbsType = this.wbsType.wbsHierarchy.wbsTypes[childLevel];
     const children = childWbsType.wbsItems.filter(wbsItem => wbsItem.parentWbsItemId === this.id);     
     return children;
-}
+    }
 
   // this is one of the fields that are still name-misalligned with the server
   get wbsItemFlags(): number {
@@ -919,12 +920,12 @@ export class WbsItem extends WbsItemBase {
       const defaultWbsItemKeys = this.defaultObjectKeys();
 
       defaultWbsItemKeys.forEach(key => {
-          if (key !== WbsItem.nameof("id")) {
+        //  if (key !== WbsItem.nameof("id")) {
               if (this[key] !== undefined)
                   dto[key] = this[key];
               else if (!sparse)
                   dto[key] = defaultWbsItem[key];
-          }
+         // }
       });
 
       return dto;
@@ -1028,8 +1029,7 @@ export class WbsItem extends WbsItemBase {
     });
 
     return displayCategories;
-}
-
+  }
 }
 
 export class WbsItemCostTypeTotal {

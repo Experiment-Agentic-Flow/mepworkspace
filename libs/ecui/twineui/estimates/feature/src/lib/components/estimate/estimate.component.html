@@ -276,16 +276,16 @@
             ></panel-toolbar>
             </div>
         </div>
-        <div *ngIf="estimateWbsTypeId" class="col h-100 wbs-popup">
+        <!-- <div *ngIf="estimateWbsTypeId" class="col h-100 wbs-popup">
           <twineworkspace-wbs
-            [wbsId]="estimateWbsTypeId"
+            [wbsTypeId]="estimateWbsTypeId"
             [wbsCreateCaller]="wbsCreateCaller"
             [estimateDataAccess]="estimateDataAccess"
             (close)="onCloseWbsItemsTable($event)"
             >
             Loading WBS...
           </twineworkspace-wbs>
-        </div>
+        </div> -->
         </div>
         <statusbar [columnInfos]="statusbarEntries" [entryTextGetter]="statusbarEntryTextGetter"></statusbar>
         
@@ -314,7 +314,7 @@
               [id]="'choose-box'"
               [chooseBoxSelection] = "wbsChooser.chooseBoxSelection"
               [chooseBoxAccept] = "wbsChooser.chooseBoxAccept"
-              (close)="chooserClose()">
+              (close)="chooserClose($event)">
           </twineworkspace-choose-box>
         </twineworkspace-bs-component-modal>
 
@@ -324,6 +324,17 @@
           ></twineworkspace-item-explorer>
           <!-- [estimateItem]="estimateItemForItemExplorer"></twineworkspace-item-explorer> -->
       </twineworkspace-bs-component-modal>
+  </div>
+
+   <div *ngIf="displayingEditWbsPanel" class="col h-100 wbs-popup">
+    <twineworkspace-wbs
+      [wbsTypeId]="editingWbsInEstimateWbsTypeId"
+      [wbsCreateCaller]="wbsCreateCaller"
+      [estimateDataAccess]="estimateDataAccess"
+      (close)="onCloseWbsItemsTable($event)"
+      >
+      Loading WBS...
+    </twineworkspace-wbs>
   </div>
 
   <div *ngIf="displayingDeletedEstimatePanel" class="col row-header h-100">
@@ -391,3 +402,10 @@
   </twineworkspace-reprice>
 </twineworkspace-bs-component-modal>
 <!-- (repricedItemDetails)="repricedItemDetails($event)"  -->
+
+<twineworkspace-bs-component-modal [id]="'cost-center-modal'" [backgroundColor]="'#FFFFFF'"
+  [style]="costcenterModalStyle" [class]="['p-4']" #costCenterModal>
+  <twineworkspace-cost-center-dialogue-box #costCenterDialog [id]="'cost-center-dialog'"
+    [costCenterModalInfo]="costCenterModalInfo" (close)="hideCostCenterDialog()" (applyClicked)="costCenterPopupApplyClicked($event)">
+  </twineworkspace-cost-center-dialogue-box>
+</twineworkspace-bs-component-modal>
