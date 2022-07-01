@@ -18,11 +18,13 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { OrdersCanDeactivateGuard } from './services/orders-can-deactivate.guard';
 
 export const ordersFeatureRoutes: Route[] = [
   {
     path: '',
-    component: OrdersComponent
+    component: OrdersComponent,
+    canDeactivate: [OrdersCanDeactivateGuard]
   },
 ];
 

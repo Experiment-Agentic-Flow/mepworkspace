@@ -40,5 +40,11 @@
   },
   "orderSelection": {
     "orderNavigationLabel": "{{selectedOrderIndex}} de {{ordersCount}} commandes"
+  },
+  "unsavedChangesWarningDialog": {
+    "title": "Modifications non sauvegardées",
+    "message": "Des modifications non sauvegardées ont été apportées à la commande. Si vous continuez, ces modifications seront annulées.",
+    "cancel": "Annuler",
+    "continue": "Poursuivre"
   }
 }
