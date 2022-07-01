@@ -1,9 +1,8 @@
-import { combineLatest } from 'rxjs';
-import { AfterViewInit, Component, HostListener, Input, OnDestroy, OnInit } from '@angular/core';
+import { AfterContentChecked, Component, HostListener, Input, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { MenuOptions } from '@hcworkspace/shared/navigation/model';
-import { Subject } from 'rxjs';
+import { combineLatest, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 
 @Component({
@@ -11,7 +10,7 @@ import { filter, takeUntil } from 'rxjs/operators';
   templateUrl: './app-menu.component.html',
   styleUrls: ['./app-menu.component.scss'],
 })
-export class AppMenuComponent implements OnInit, AfterViewInit, OnDestroy {
+export class AppMenuComponent implements OnInit, AfterContentChecked, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
 
   @Input() menuOptions: MenuOptions;
@@ -20,6 +19,7 @@ export class AppMenuComponent implements OnInit, AfterViewInit, OnDestroy {
   activeMenu: string[];
   isSubMenuExpanded = false;
   shouldChangeExpanded: boolean;
+  element: Element;
 
   clickedInside = false;
 
@@ -68,7 +68,7 @@ export class AppMenuComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  ngAfterViewInit() {
+  ngAfterContentChecked() {
     this.setDefaultActiveElement();
   }
 
@@ -95,30 +95,15 @@ export class AppMenuComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.activeMenu && this.activeMenu.length > 0) {
       if (this.activeMenu.length > 1) {
         this.isSubMenuExpanded
-          ? this.setActiveElement(document.getElementById(this.activeMenu[0]))
-          : this.setActiveElement(document.getElementById(this.activeMenu[1]));
+          ? (this.element = document.getElementById(this.activeMenu[0]))
+          : (this.element = document.getElementById(this.activeMenu[1]));
       } else {
-        this.setActiveElement(document.getElementById(this.activeMenu[0]));
+        this.element = document.getElementById(this.activeMenu[0]);
       }
 
       if (this.shouldChangeExpanded) {
         this.isSubMenuExpanded = !this.shouldChangeExpanded;
       }
-    }
-  }
-
-  setActiveElement(element: Element) {
-    const active = document.getElementsByClassName('menu-active')[0];
-    if (active) {
-      if (element && active.classList === element.classList) {
-        return;
-      }
-      if (element) {
-        active.classList.remove('menu-active');
-      }
-    }
-    if (element) {
-      element.classList.add('menu-active');
     }
   }
 

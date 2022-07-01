@@ -33,7 +33,7 @@
             </a>
           </li>
         </ul>
-        <a *ngIf="menuTop.items.length == 0" id="{{ menuTop.id }}" (click)="navigateTo(menuTop.link)">
+        <a *ngIf="menuTop.items.length == 0" id="{{ menuTop.id }}" (click)="navigateTo(menuTop.link)" [ngClass]="{'menu-active': element?.id===menuTop.id}">
           <div class="menu-item-content center">
             <span class="menu-icon"
               ><svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/menu/{{ menuTop.icon }}"></svg-icon
@@ -106,7 +106,7 @@
         </li>
       </ul>
 
-      <a *ngIf="menuBottom.items.length == 0" id="{{ menuBottom.id }}" (click)="navigateTo(menuBottom.link)">
+      <a *ngIf="menuBottom.items.length == 0" id="{{ menuBottom.id }}" (click)="navigateTo(menuBottom.link)" [ngClass]="{'menu-active': element?.id===menuBottom.id}">
         <div class="menu-item-content center">
           <span class="menu-icon"
             ><svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/menu/{{ menuBottom.icon }}"></svg-icon
