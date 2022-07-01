@@ -9,7 +9,7 @@ describe('SxuiProjects Selectors', () => {
       projects: {
         myDistributors: [],
         bomList: [],
-        selectedBom: undefined
+        selectedBom: undefined,
       },
     };
   });
@@ -45,12 +45,12 @@ describe('SxuiProjects Selectors', () => {
     });
   });
 
-  it('getBoms() should return the boms', () => {
+  it('getBoms() should return the BOMs', () => {
     const dummyBoms = [
       {
         name: 'test BOM',
         description: 'Description of the test BOM',
-        sourceType: 'Estimation MEP',
+        applicationName: 'MEP',
         createDate: new Date(),
         createdBy: 'John',
         lastUpdatedDate: new Date(),
@@ -64,8 +64,8 @@ describe('SxuiProjects Selectors', () => {
     expect(result).toEqual(dummyBoms);
   });
 
-  it('getSelectedBom() should return the selected bom', () => {
-    storeState.projects.selectedBom = { name: 'selected-bom' }
+  it('getSelectedBom() should return the selected BOM', () => {
+    storeState.projects.selectedBom = { name: 'selected-bom' };
     const result = projectsQuery.getSelectedBom(storeState);
 
     expect(result).toEqual(storeState.projects.selectedBom);

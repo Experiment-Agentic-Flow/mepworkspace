@@ -62,6 +62,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       deletedWbsNodes$: of(),
       isDuplicateRowAuditTrailEnabled$: of(),
       featureLineItemAttachments$: of(),
+      isDevAutomaticFittings$: of(),
       get currencySymbol$() {
         return of('US');
       },
@@ -182,6 +183,20 @@ describe('TakeoffAuditTrailGridComponent', () => {
     component.ngOnInit();
 
     expect(component.isLineItemAttachmentsEnabled).toBeFalsy();
+  });
+
+  [ true, false ]
+  .forEach((devAutomaticFittings) => {
+    it('should set isDevAutomaticFittings with isDevAutomaticFittings$ value from state service', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const stateService = TestBed.inject(StateService);
+      stateService.isDevAutomaticFittings$ = of(devAutomaticFittings);
+  
+      fixture.detectChanges();
+  
+      expect(component.isDevAutomaticFittings).toBe(devAutomaticFittings);
+    });
   });
 
   [
@@ -1606,6 +1621,52 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const result = component.loadCellLookupData(testcase);
 
       expect(result).toEqual({ cellText: null, isReadOnly: true, showAnnotationIcon: false });
+    });
+  });
+
+  describe('onSelectionChanged', () => {
+    it('should emit selected line item id when isDevAutomaticFittings enabled', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const mockData = [{ annotationGroupId: '1234', id: '1', quantity: 10 }, <any>{ annotationGroupId: '1234', id: '2', quantity: 10 }];
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: mockData,
+        },
+      });
+      const stateService = TestBed.inject(StateService);
+      stateService.isDevAutomaticFittings$ = of(true);
+      fixture.detectChanges();
+
+      const selectedItemIdSpy = spyOn(component.selectedItemId, 'emit');
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ annotationGroupId: '1235', id: '3', quantity: 10 }] });
+      fixture.detectChanges();
+
+      expect(selectedItemIdSpy).toHaveBeenCalledWith('3');
+    });
+
+    it('should not emit selected line item id when isDevAutomaticFittings is not enabled', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const mockData = [{ annotationGroupId: '1234', id: '1', quantity: 10 }, <any>{ annotationGroupId: '1234', id: '2', quantity: 10 }];
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: mockData,
+        },
+      });
+      const stateService = TestBed.inject(StateService);
+      stateService.isDevAutomaticFittings$ = of(false);
+      fixture.detectChanges();
+
+      const selectedItemIdSpy = spyOn(component.selectedItemId, 'emit');
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ annotationGroupId: '1235', id: '3', quantity: 10 }] });
+      fixture.detectChanges();
+
+      expect(selectedItemIdSpy).not.toHaveBeenCalled();
     });
   });
 });
