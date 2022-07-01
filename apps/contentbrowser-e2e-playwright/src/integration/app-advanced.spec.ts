@@ -11,7 +11,7 @@ test.describe('Content Browser advanced tests', () => {
   let pageObject: AppPage;
   let accessToken: string;
 
-  const hoverColor = 'rgb(0, 154, 217)';
+  const initialColor = 'rgba(0, 0, 0, 0)';
   const selectColor = 'rgb(0, 95, 158)';
 
   test.beforeAll(async ({ url, username, password }) => {
@@ -114,7 +114,7 @@ test.describe('Content Browser advanced tests', () => {
 
     const backgroundColor = await pageObject.getCssProperty(firstEntityListEntry, 'background-color');
 
-    expect(backgroundColor).toBe(hoverColor);
+    expect(backgroundColor).not.toBe(initialColor);
   });
 
   test('Test if searching for a filter is working', async () => {

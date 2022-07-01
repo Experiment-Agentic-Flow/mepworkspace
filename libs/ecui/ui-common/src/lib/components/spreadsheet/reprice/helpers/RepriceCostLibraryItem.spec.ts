@@ -11,7 +11,7 @@ import {
 import { CostType as CostTypeVM, CostTypeDto, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/cost-library/data-access';
 import { CostItem, Estimate, EstimateItem, WbsHierarchy, WbsType } from '@hcworkspace/ecui/estimates/feature';
-import { WbsItem } from 'libs/ecui/twineui/estimates/feature/src/lib/data/WbsItem';
+import { WbsItem } from '@hcworkspace/ecui/estimates/feature';
 import { of } from 'rxjs';
 import { RepriceCostLibraryItem } from './RepriceCostLibraryItem';
 import { RepriceDetails } from './RepriceEstimateItem';

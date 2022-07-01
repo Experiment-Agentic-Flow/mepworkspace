@@ -12,6 +12,7 @@ export class OrdersFacade {
   orderIds$ = this.store.select(OrdersSelectors.getOrderIds);
   isCreateOrdersSuccess$ = this.actions$.pipe(ofType(OrdersActions.createOrdersSuccess));
   isCreateOrdersFailure$ = this.actions$.pipe(ofType(OrdersActions.createOrdersFailure));
+  isLoadOrder$ = this.actions$.pipe(ofType(OrdersActions.loadOrder));
   order$ = this.store.select(OrdersSelectors.getOrder);
   orderLines$ = this.store.select(OrdersSelectors.getOrderLines);
 
@@ -21,7 +22,7 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.createOrders({ createOrdersRequest }));
   }
 
-  loadOrder(id: string) {
-    this.store.dispatch(OrdersActions.loadOrder({ id }));
+  orderSelected(id: string) {
+    this.store.dispatch(OrdersActions.orderSelected({ id }));
   }
 }
