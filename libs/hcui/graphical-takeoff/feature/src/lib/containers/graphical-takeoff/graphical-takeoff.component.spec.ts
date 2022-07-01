@@ -57,6 +57,7 @@ describe('GraphicalTakeoffComponent', () => {
         updateAnnotationGroup: () => {},
         updateScale: () => {},
         updateLineItemAnnotationGroup: () => {},
+        deleteLineItems: () => {}
       });
 
       TestBed.configureTestingModule({
@@ -402,13 +403,13 @@ describe('GraphicalTakeoffComponent', () => {
       expect(graphicalTakeoffFacade.deleteTakeoff).not.toHaveBeenCalled();
     });
 
-    it('sholuld delete line items when related canvas deleted and automatic fittings', () => {
+    it('sholuld delete line items by annotation group when related canvas deleted and automatic fittings', () => {
       const stateService = TestBed.inject(StateService);
       stateService.featureAutomaticFittings$ = of(true);
       stateService.featureDevAutomaticFittings$ = of(true);
 
       graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-      spyOn(graphicalTakeoffFacade, 'deleteLineItemsAndAnnotations');
+      spyOn(graphicalTakeoffFacade, 'deleteLineItemsByAnnotationGroup');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -418,7 +419,7 @@ describe('GraphicalTakeoffComponent', () => {
         .injector.get(DrawingsCanvasBaseComponent);
       drawingsCanvasBaseComponent.canvasAnnotationsDeleted.emit({ itemId: '1', itemDescription: 'Item Description', takeoffIdsToDelete: ["1", "2"] });
 
-      expect(graphicalTakeoffFacade.deleteLineItemsAndAnnotations).toHaveBeenCalledWith(["1", "2"], '1');
+      expect(graphicalTakeoffFacade.deleteLineItemsByAnnotationGroup).toHaveBeenCalledWith(["1", "2"], '1');
     });
   });
 
@@ -1265,5 +1266,47 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.onTakeoffCancelled).toHaveBeenCalled();
       expect(stateService.clearSelectedLineItem).toHaveBeenCalled();
     });
+  });
+
+  it('should set new value for selectedItemIdFromAuditTrail when onSelectItemIdFromAuditTrail is called', () => {
+    const eventMock = <any>{
+      id: '123456',
+    };
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onSelectItemIdFromAuditTrail(eventMock);
+
+    fixture.detectChanges();
+
+    const results = [];
+    component.selectedItemIdFromAuditTrail$.subscribe((result) => {
+      results.push(result);
+    });
+
+    expect(results[0]).toBe(eventMock);
+  });
+
+  it('updateLineItemAnnotationGroup should call deleteLineItems on the graphicalTakeoffFacade when isDevAutomaticFittings and there are objects to delete', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureAutomaticFittings$ = of(true);
+    stateService.featureDevAutomaticFittings$ = of(true);
+    const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+    const deleteLineItemsSpy = spyOn(graphicalTakeoffFacade, 'deleteLineItems');
+
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const mockEventData = { annotationGroup: {}, countedCount: 3, countedLength: 5, idsToDelete: ['123', '789'] };
+    const mepDrawingsCanvasBase = fixture.debugElement
+      .query(By.directive(DrawingsCanvasBaseComponent))
+      .injector.get(DrawingsCanvasBaseComponent);
+    mepDrawingsCanvasBase.canvasLineItemAnnotationsUpdated.emit(mockEventData);
+
+    expect(deleteLineItemsSpy).toHaveBeenCalledWith(
+      mockEventData.idsToDelete
+    );
   });
 });
