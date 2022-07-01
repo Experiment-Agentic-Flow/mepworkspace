@@ -104,7 +104,7 @@
                             <input class="form-control" type="checkbox" [value]="ad.adId" [checked]="this.alertForm.value.selectedAds.indexOf(ad.adId) > -1" (change)="onCheckChange($event)">
                             <p class="description-text">{{ad.description}}</p>
                         </div>
-                        <img src={{ad.adUrl}} alt="Ad-Image">
+                        <img src="{{ad.adImageUri}}" (error)="ad.adImageUri = '../../../assets/images/Blocker-Image.png'" class="ad-image" alt="Ad-Image">
                     </div>
                 </div>
             </div>
