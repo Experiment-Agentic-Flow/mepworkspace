@@ -17,7 +17,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{
     get assemblyFavoritesContentProviders$() {
-      return EMPTY;
+      return EMPTY ;
     },
     get assembliesContentProviders$() {
       return EMPTY;
