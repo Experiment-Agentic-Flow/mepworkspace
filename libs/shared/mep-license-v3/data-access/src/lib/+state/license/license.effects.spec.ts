@@ -54,7 +54,7 @@ describe('LicenseEffects', () => {
     };
 
     const customerFacadeStub: CustomerFacade = <any>{
-      allCustomer$: of(<any>[{}]),
+      customer$: of(<any>[{}]),
     };
 
     TestBed.configureTestingModule({
@@ -79,7 +79,7 @@ describe('LicenseEffects', () => {
   describe('loadLicense$', () => {
     it('should return loadLicense when the service returns results', () => {
       const customerFacade = TestBed.inject(CustomerFacade);
-      customerFacade.allCustomer$ = of(<any>[
+      customerFacade.customer$ = of(<any>
         {
           id: 'test',
           name: 'customer1',
@@ -87,8 +87,7 @@ describe('LicenseEffects', () => {
           licenseType: LicenseType.EmsNamed,
           sku: 'sku-product-1',
           feature: 'FEA-MEP-CORE',
-        },
-      ]);
+        });
       const testLicense: TrimbleLicense = {
         id: 'test',
         acountName: 'test',
@@ -108,6 +107,16 @@ describe('LicenseEffects', () => {
     });
 
     it('should emit a LicenseLoadError when an error occurs', () => {
+      // const customerFacade = TestBed.inject(CustomerFacade);
+      // customerFacade.customer$ = of(<any>
+      //   [{
+      //     id: 'test',
+      //     name: 'customer1',
+      //     ebsAccountNumber: '',
+      //     licenseType: LicenseType.EmsNamed,
+      //     sku: 'sku-product-1',
+      //     feature: 'FEA-MEP-CORE',
+      //   }]);
       actions$ = hot('a', { a: LicenseActions.loadLicense(<any>{ customerId: 'test', licenseType:"EmsNamed" }) });
 
       const restLicenseService = TestBed.inject(LicenseService);
