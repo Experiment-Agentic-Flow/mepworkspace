@@ -916,7 +916,7 @@ describe('TakeoffDuplicateItemComponent', () => {
   });
 
   describe('itemChange$', () => {
-    it('should NOT fetch content or cacalculate price and labour while duplicating a non assembly', () => {
+    it('should NOT fetch content or calculate price and labour while duplicating an item', () => {
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       component = fixture.componentInstance;
       component.duplicateItem = {
