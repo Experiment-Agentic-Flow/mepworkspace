@@ -49,6 +49,16 @@ export class FieldUtils {
         return stringValue;
     }
 
+    static sameLocaleLowerCase(text1: string, text2: string) {
+        if (text1 == undefined)
+            text1 = "";
+
+        if (text2 == undefined)
+            text2 = "";
+
+        return text1.toLocaleLowerCase(FieldUtils._comparisonLocale) === text2.toLocaleLowerCase(FieldUtils._comparisonLocale);
+    }
+
     static toLocaleLowerCase(text: string) {
         return text.toLocaleLowerCase(FieldUtils._comparisonLocale);
     }
@@ -397,6 +407,15 @@ export class FieldUtils {
             else
                 return FieldUtils._comparisonCollator.compare(string1, string2);
          }
+    }
+
+    static compareCodeAndName(a: {code: string, name: string}, b: {code: string, name: string}): number {
+        let cmp = FieldUtils.compareStrings(a.code, b.code);
+    
+        if (cmp === 0) 
+          cmp = FieldUtils.compareStrings(a.name, b.name);
+    
+        return cmp;
     }
 
     static slashPathToDottedPath(path: string): string {

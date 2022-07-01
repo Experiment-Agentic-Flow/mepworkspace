@@ -54,6 +54,9 @@ export class TextInputLogic extends BaseInputLogic {
   private _numberValue: number;
   private _floatingPointFormat: string;
 
+  public numberMinimumValue: number;
+  public numberMaximumValue: number;
+
   // if this is non zero, we will "complete" the edit for the user afte this delay in milliseconds.  If the user makes more
   // changes befor the millisecond deley, we resit the timer.  This allows the user to type out a multi character number and
   // have the system detect when they are done, without requiring th euser to hit the Tab or Enter keys.  Typical value is 750.
