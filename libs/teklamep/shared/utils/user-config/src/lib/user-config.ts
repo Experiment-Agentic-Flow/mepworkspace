@@ -39,12 +39,23 @@ export class UserConfig {
   private static accessToken = UserConfig.stringEmpty;
   private static featureFlags: Record<string, boolean> = {};
   private static commonProperties: Record<string, string> = {};
-  private static possibleCommonProperties: string[] = [];
   private static inputObjectName = UserConfig.stringEmpty;
   private static resultBoundObjectName: string;
   private static isDisciplineGiven: boolean = false;
   private static isEditMode: boolean = false;
   private static consent = UserConfig.stringEmpty;
+  private static possibleCommonProperties = [
+    'productType',
+    'type',
+    'productLine',
+    'manufacturerName',
+    'diameter1Description',
+    'diameter1',
+    'diameter2Description',
+    'diameter2',
+    'diameter3Description',
+    'diameter3',
+  ];
 
   public static showBendablePipes = 'ShowBendablePipes';
 
@@ -124,16 +135,7 @@ export class UserConfig {
     this.preselectedProductType = UserConfig.stringEmpty;
   }
 
-  static initializePossibleCommonProperties() {
-    this.possibleCommonProperties = ['productType', 'type', 'productLine', 'manufacturerName'];
-    for (let i = 1; i <= 3; i++) {
-      this.possibleCommonProperties.push('diameter' + i);
-      this.possibleCommonProperties.push('diameter' + i + 'Description');
-    }
-  }
-
   static setBoundObject(params: URL): string {
-    this.initializePossibleCommonProperties();
     this.getParametersFromURL(params);
     if (window[this.inputObjectName]) {
       this.getParametersFromBoundObject();
