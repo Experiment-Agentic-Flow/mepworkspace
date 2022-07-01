@@ -183,7 +183,6 @@ export class AlertSetupComponent implements OnInit {
   }
 
   onCheckChange(event) {
-    console.log(typeof(this.alertForm.value.selectedAds[0]));
     /* Selected */
     if(event.target.checked){
       // Add a new control in the arrayForm
