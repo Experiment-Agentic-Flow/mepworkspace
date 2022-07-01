@@ -15,7 +15,12 @@ import { FavoriteToolbarOptions } from '../../models/FavoriteToolbarOptions';
 export class AddFavoriteItemsPanelComponent implements OnInit {
 
   @Input() selectedFavorite: FavoriteViewModel;
-  @Input() activeFavoriteToolbarOption: FavoriteToolbarOptions;
+
+  _activeFavoriteToolbarOption: FavoriteToolbarOptions;
+  @Input() set activeFavoriteToolbarOption(value: FavoriteToolbarOptions){
+    this._activeFavoriteToolbarOption = value;
+    this.onActiveToolbarOptionChanged(value);
+  }
 
   contentSearchOptions = new ContentSearchOptions();
 
@@ -30,10 +35,21 @@ export class AddFavoriteItemsPanelComponent implements OnInit {
     this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
       'itemManager.favorites.addToListButton'
     );
+  }
 
-    this.stateService.favoriteItemsContentProviders$.pipe(take(1)).subscribe((providers) => {
-      this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
-    });
+  onActiveToolbarOptionChanged(toolbarOption: FavoriteToolbarOptions){
+    switch (toolbarOption) {
+      case FavoriteToolbarOptions.Library:
+        this.stateService.favoriteItemsContentProviders$.pipe(take(1)).subscribe((providers) => {
+          this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
+        });
+        break;
+      case FavoriteToolbarOptions.Assemblies:
+        this.stateService.assembliesContentProviders$.pipe(take(1)).subscribe((providers) => {
+          this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
+        });
+        break;
+    }
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
