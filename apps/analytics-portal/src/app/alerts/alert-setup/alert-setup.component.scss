@@ -28,9 +28,8 @@ input[type='checkbox']{
     max-height: 20px;
 }
 
-.ad-image:before {
-  content: ' ';
-  background-image: url(../../../assets/images/analytics-cover.jpg);
+.ad-image {
+  max-width: 100%;
 }
 
 input{
