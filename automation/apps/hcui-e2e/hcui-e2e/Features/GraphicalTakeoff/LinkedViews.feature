@@ -1,5 +1,5 @@
 @ignore
-Feature: GraphicalTakeoff
+Feature: LinkedViews
 	Linked Views tests
 
 @ignore
