@@ -16,11 +16,9 @@
 * Trimble Inc.
 */
 
-import { AlertMonitor } from 'apps/analytics-portal/src/app/models/alert-monitor';
-import { AlertTrigger } from 'apps/analytics-portal/src/app/models/alert-trigger';
 
 export class AdViewModel {
-  public id: string;
+  public id: number;
   public adImageUri: string;
   public description: string;
 }
