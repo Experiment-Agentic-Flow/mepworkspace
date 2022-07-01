@@ -7,6 +7,7 @@ import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-s
 import { ResponseModel } from 'apps/analytics-portal/src/app/models/response-model';
 import { AdViewModel } from 'apps/analytics-portal/src/app/models/ad-view-model';
 import { of } from 'rxjs';
+import { Injectable } from '@angular/core';
 
 
 describe('AlertsService', () => {

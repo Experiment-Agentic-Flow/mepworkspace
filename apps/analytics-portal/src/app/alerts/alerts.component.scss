@@ -44,7 +44,7 @@
 }
 .modus-panel.panel-lg {
   
-  min-width: 260px;
+  min-width: 400px;
   max-width: 400px;
   transition: min-width 0.2s;
   transition-timing-function: ease-out;
@@ -133,7 +133,6 @@
 
 @media only screen and (min-width: 768px) {
   #list-group{
-    width: calc(50% - 8px);
     max-width: 384px;
   }
 }
