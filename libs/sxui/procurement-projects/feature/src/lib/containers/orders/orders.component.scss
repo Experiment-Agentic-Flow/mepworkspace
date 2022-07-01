@@ -13,8 +13,10 @@
 
 .main-body {
   display: flex;
+  height: 100%;
 
   .details-container {
+    min-width: 40%;
     margin-left: 16px;
   }
 
