@@ -260,16 +260,16 @@ describe('Orchestration effects', () => {
     });
   });
 
-  describe("deleteEstimateLineItemsSuccess$", () => {
-    it("should call annotationsFacade.deleteAnnotationGroupByEstimateLineItemId with the fittingId from the deleteLineItemsSuccess action", () => {
+  describe("deleteLineItemsByAnnotationGroupSuccess$", () => {
+    it("should call annotationsFacade.deleteAnnotationGroupByEstimateLineItemId with the fittingId from the deleteLineItemsByAnnotationGroupSuccess action", () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
       const licenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureDevAutomaticFittings$').and.returnValue(of(true));
 
-      actions$ = hot('a', { a: EstimateTakeoffActions.deleteLineItemsSuccess({ fittingId: "id" }) });
+      actions$ = hot('a', { a: EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess({ fittingId: "id" }) });
       const subject = TestBed.inject(OrchestrationEffects);
-      subject.deleteEstimateLineItemsSuccess$.subscribe();
+      subject.deleteLineItemsByAnnotationGroupSuccess$.subscribe();
       getTestScheduler().flush();
 
       expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalledWith("id");
