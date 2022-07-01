@@ -1266,4 +1266,24 @@ describe('GraphicalTakeoffComponent', () => {
       expect(stateService.clearSelectedLineItem).toHaveBeenCalled();
     });
   });
+
+  it('should set new value for selectedItemIdFromAuditTrail when onSelectItemIdFromAuditTrail is called', () => {
+    const eventMock = <any>{
+      id: '123456',
+    };
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onSelectItemIdFromAuditTrail(eventMock);
+
+    fixture.detectChanges();
+
+    const results = [];
+    component.selectedItemIdFromAuditTrail$.subscribe((result) => {
+      results.push(result);
+    });
+
+    expect(results[0]).toBe(eventMock);
+  });
 });

@@ -11,6 +11,7 @@ import { ActivatedRoute } from '@angular/router';
 import { FavoriteItemsGridConfig } from './configuration/favorite-items-grid.config';
 import { Component, Directive, Input } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteToolbarOptions } from '../../models/FavoriteToolbarOptions';
 
 @Component({ selector: 'mep-slider-panel', template: '' })
 class SliderPanelStub {
@@ -620,4 +621,15 @@ describe('FavoriteItemsComponent', () => {
 
     expect(emits[0]).toEqual(true);
   });
+
+  describe('onActiveToolbarItemChange', () => {
+    it('should set the activeToolbarOption', () => {
+      component.activeToolbarOption = FavoriteToolbarOptions.Assemblies;
+
+      component.onActiveToolbarItemChange(FavoriteToolbarOptions.Library);
+
+      expect(component.activeToolbarOption).toBe(FavoriteToolbarOptions.Library);
+    });
+  });
+
 });
