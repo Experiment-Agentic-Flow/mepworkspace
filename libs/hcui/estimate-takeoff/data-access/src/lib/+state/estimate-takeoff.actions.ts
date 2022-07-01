@@ -29,9 +29,13 @@ export const createAssemblySuccess = createAction(
 
 export const deleteLineItem = createAction('[EstimateTakeoff] Delete Line Item', props<{ itemId: string }>());
 
-export const deleteLineItems = createAction('[EstimateTakeoff] Delete Line Items', props<{ itemIds: string[], fittingId: string }>());
+export const deleteLineItems = createAction('[EstimateTakeoff] Delete Line Items', props<{ itemIds: string[] }>());
 
-export const deleteLineItemsSuccess = createAction('[EstimateTakeoff] Delete Line Items Success', props<{ fittingId: string }>());
+export const deleteLineItemsSuccess = createAction('[EstimateTakeoff] Delete Line Items Success');
+
+export const deleteLineItemsByAnnotationGroup = createAction('[EstimateTakeoff] Delete Line Items By Annotation Group', props<{ itemIds: string[], fittingId: string }>());
+
+export const deleteLineItemsByAnnotationGroupSuccess = createAction('[EstimateTakeoff] Delete Line Items By Annotation Group Success', props<{ fittingId: string }>());
 
 export const deleteLineItemSuccess = createAction('[EstimateTakeoff] Delete Line Item Success');
 
@@ -153,6 +157,8 @@ const estimateTakeoffActions = union({
   deleteLineItemSuccess,
   deleteLineItems,
   deleteLineItemsSuccess,
+  deleteLineItemsByAnnotationGroup,
+  deleteLineItemsByAnnotationGroupSuccess,
   duplicateAssembly,
   duplicateAssemblySuccess,
   estimateTakeoffError,

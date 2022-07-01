@@ -59,6 +59,10 @@ export class AlertsComponent implements OnInit, OnDestroy {
     this.isCreating = true;
   }
 
+  public closeAlert() {
+    this.selectedItem = null;
+  }
+
   initiateCreationProcess(){
     this.isCreating = true;
     this.selectedItem = new AlertViewModel();

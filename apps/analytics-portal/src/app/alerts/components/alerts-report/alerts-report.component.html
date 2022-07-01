@@ -1,5 +1,6 @@
 <div class="modus-content p-4">
-  <h1>{{alert.name}}</h1>
+  <em (click)="closeAlert()" class="modus-icon material-icons">close</em>
+  <h1 class="alert-name">{{alert.name}}</h1>
   <p>Create and manage alerts to receive an email notification for product-related activity.
     <em class="modus-icon material-icons" (click)="deleteAlert()">delete</em>
     <em class="modus-icon material-icons" (click)="editAlert()">edit</em>

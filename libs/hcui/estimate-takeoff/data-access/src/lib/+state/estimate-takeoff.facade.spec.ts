@@ -122,14 +122,24 @@ describe('EstimateTakeoffFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.deleteLineItem({ itemId: '123456' }));
   });
 
+  it('deleteLineItemsByAnnotationGroup() should dispatch a deleteLineItemsByAnnotationGroup() action to update the EstimateLineItems and annotations', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    subject.deleteLineItemsByAnnotationGroup(['id1', 'id2'], 'id');
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.deleteLineItemsByAnnotationGroup({ itemIds: ['id1', 'id2'], fittingId: 'id' }));
+  });
+
   it('deleteLineItems() should dispatch a deleteLineItems() action to update the EstimateLineItems', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
-    subject.deleteLineItems(['id1', 'id2'], 'id');
+    subject.deleteLineItems(['id1', 'id2']);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.deleteLineItems({ itemIds: ['id1', 'id2'], fittingId: 'id' }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.deleteLineItems({ itemIds: ['id1', 'id2']}));
   });
 
   it('isLineItemCreated$ should return true if estimateLineItem has been created', () => {

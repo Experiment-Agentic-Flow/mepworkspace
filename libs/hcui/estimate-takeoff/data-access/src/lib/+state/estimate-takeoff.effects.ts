@@ -154,14 +154,32 @@ export class EstimateTakeoffEffects {
   );
 
   deleteEstimateLineItems$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(EstimateTakeoffActions.deleteLineItems),
+    withLatestFrom(this.stateService.selectedEstimateId$),
+    concatMap(([action, estimateId]) =>
+      this.estimateItemService.deleteEstimateLineItems(action.itemIds, estimateId).pipe(
+        map(() => {
+          return EstimateTakeoffActions.deleteLineItemsSuccess();
+        }),
+        catchError(() => {
+          this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'));
+          return of(EstimateTakeoffActions.estimateTakeoffError());
+        })
+      )
+    )
+  )
+);
+
+  deleteLineItemsByAnnotationGroup$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateTakeoffActions.deleteLineItems),
+      ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationGroup),
       withLatestFrom(this.stateService.selectedEstimateId$),
       concatMap(([action, estimateId]) =>
         this.estimateItemService.deleteEstimateLineItems(action.itemIds, estimateId).pipe(
           map(() => {
             this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric'));
-            return EstimateTakeoffActions.deleteLineItemsSuccess({ fittingId: action.fittingId });
+            return EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess({ fittingId: action.fittingId });
           }),
           catchError(() => {
             this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'));
