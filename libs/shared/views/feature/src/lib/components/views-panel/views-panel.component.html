@@ -21,6 +21,7 @@
           [class.invalid]="saveViewForm?.controls['name']?.errors"
           name="name"
           formControlName="name"
+          [formControl]="uniqueName"
           [placeholder]="t('newViewPlaceholder')"
           maxlength="100"
           mepClearButton
