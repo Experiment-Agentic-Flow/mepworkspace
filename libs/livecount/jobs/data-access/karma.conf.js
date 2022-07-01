@@ -15,7 +15,7 @@ module.exports = function (config) {
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../testreports/livecount-jobs-data-access'),
+      dir: join(__dirname, '../../../../testreports/livecount-jobs-data-access/coverage'),
       thresholds: {
         global: {
           statements: 90,

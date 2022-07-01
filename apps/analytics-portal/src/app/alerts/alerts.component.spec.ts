@@ -66,4 +66,10 @@ describe('AlertsComponent', () => {
     expect(component.isCreating).toBe(false);
     expect(toastSpy).toHaveBeenCalledWith('Alert successfully created!');
   });
+
+  it('should set the selected item to null when closeAlert is called', () => {
+    component.selectedItem = new AlertViewModel();
+    component.closeAlert();
+    expect(component.selectedItem).toBe(null);
+  });
 });
