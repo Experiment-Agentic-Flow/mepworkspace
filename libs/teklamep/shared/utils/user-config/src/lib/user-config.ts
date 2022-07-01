@@ -39,6 +39,7 @@ export class UserConfig {
   private static accessToken = UserConfig.stringEmpty;
   private static featureFlags: Record<string, boolean> = {};
   private static commonProperties: Record<string, string> = {};
+  private static possibleCommonProperties: string[] = [];
   private static inputObjectName = UserConfig.stringEmpty;
   private static resultBoundObjectName: string;
   private static isDisciplineGiven: boolean = false;
@@ -123,7 +124,16 @@ export class UserConfig {
     this.preselectedProductType = UserConfig.stringEmpty;
   }
 
+  static initializePossibleCommonProperties() {
+    this.possibleCommonProperties = ['productType', 'type', 'productLine', 'manufacturerName'];
+    for (let i = 1; i <= 3; i++) {
+      this.possibleCommonProperties.push('diameter' + i);
+      this.possibleCommonProperties.push('diameter' + i + 'Description');
+    }
+  }
+
   static setBoundObject(params: URL): string {
+    this.initializePossibleCommonProperties();
     this.getParametersFromURL(params);
     if (window[this.inputObjectName]) {
       this.getParametersFromBoundObject();
@@ -177,6 +187,12 @@ export class UserConfig {
       : undefined;
 
     this.commonProperties = {};
+
+    for (const property of this.possibleCommonProperties) {
+      if (params.searchParams.get(property)) {
+        this.commonProperties[property] = params.searchParams.get(property);
+      }
+    }
 
     this.featureFlags = {};
 
