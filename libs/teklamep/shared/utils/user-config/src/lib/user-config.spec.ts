@@ -214,6 +214,24 @@ describe('UserConfig', () => {
       expect(UserConfig.FeatureFlags[UserConfig.showBendablePipes]).toEqual(expectedShowBendablePipes);
     });
 
+  using
+    .cases(['productType', { productType: 'test' }], ['', {}])
+    .it('Set common properties from URL', (property, expectedCommonProperties) => {
+      const params = new URL(`http://test.com/?${property}=test`);
+
+      UserConfig.setBoundObject(params);
+
+      expect(UserConfig.CommonProperties).toEqual(expectedCommonProperties);
+    });
+
+  it('initialize common properties', () => {
+    (UserConfig as any).possibleCommonProperties = [];
+
+    UserConfig.initializePossibleCommonProperties();
+
+    expect((UserConfig as any).possibleCommonProperties.length).toBeGreaterThan(0);
+  });
+
   it('resetEditTrimbleId', () => {
     const tirmbleId = 'someTrimbleId';
     (UserConfig as any).editTrimbleId = tirmbleId;
