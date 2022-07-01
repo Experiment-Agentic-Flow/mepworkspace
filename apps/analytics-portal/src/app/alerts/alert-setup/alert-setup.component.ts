@@ -51,7 +51,6 @@ export class AlertSetupComponent implements OnInit {
         new Date(this.alert.notificationEndDate) : new Date(moment().format('YYYY-MM-DD')), [Validators.required, this.dateValidator(1)])
     });
     this.adsService.getAds().subscribe((response: ResponseModel<AdViewModel[]>) => {
-      debugger
       this.adList = response.data;
     });
     this.userEmail = this.stateService.currentUser.email;
