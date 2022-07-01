@@ -1,0 +1,26 @@
+<div
+  class="row align-items-center"
+  *transloco="let t; read: 'procurementProjects.projectDetails.orders.orderSelection'"
+>
+  <button
+    id="previousOrderSelection"
+    type="button"
+    class="btn btn-link previous-order-selection"
+    [disabled]="!(selectedOrderIndex > 0)"
+    (click)="onOrderSelected(selectedOrderIndex - 1)"
+  >
+    &lt;
+  </button>
+  <span id="orderNavigationLabel" class="order-navigation-label">
+    {{ t('orderNavigationLabel', { selectedOrderIndex: selectedOrderIndex + 1, ordersCount: orderIds.length }) }}
+  </span>
+  <button
+    id="nextOrderSelection"
+    type="button"
+    class="btn btn-link next-order-selection"
+    [disabled]="selectedOrderIndex + 1 >= orderIds.length"
+    (click)="onOrderSelected(selectedOrderIndex + 1)"
+  >
+    &gt;
+  </button>
+</div>

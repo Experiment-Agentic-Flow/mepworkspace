@@ -1,7 +1,7 @@
 import { 
   NameSearchProvider, NameSearchType, UnitSearchProvider, UnitSearchType, SuggestionSelection, FormulaSearchProvider, FormulaSearchType, PlaceSearchType, SearchProvider} from "./search-providers"
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { Formula } from "libs/ecui/twine-persist/src/lib/costlibraries/models/dto/formula/formula";
+import { Formula } from "@hcworkspace/ecui/twine-persist";
 import { UnitDto } from "@hcworkspace/ecui/shared/units/data-access";
 // tslint:disable-next-line: nx-enforce-module-boundaries
 

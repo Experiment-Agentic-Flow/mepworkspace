@@ -12,5 +12,6 @@ export const ROUTE_PATHS = {
   EULA: 'eula',
   DRAWING_VIEWER: 'drawing-viewer',
   LOGOUT: 'logout',
-  EXTERNAL_REDIRECT: 'externalRedirect'
+  EXTERNAL_REDIRECT: 'externalRedirect',
+  INVALID_LICENSE: 'invalidLicense'
 };

@@ -38,7 +38,9 @@
     "customRotationIntervalLabel": "Interval",
     "customRotationWarning": "Warning: Searches with more than one rotation could take a few minutes to execute.",
     "editSelection": "Edit Selection",
-    "graphicalElement": "Graphical element used for this Auto Count:"
+    "graphicalElement": "Graphical element used for this Auto Count:",
+    "searchInWorkspaceLabel": "Search in Workspace",
+    "searchEntireDrawingLabel": "Search Entire Drawing"
   },
   "searchResult": {
     "autoCountLabel": "Auto Count",
