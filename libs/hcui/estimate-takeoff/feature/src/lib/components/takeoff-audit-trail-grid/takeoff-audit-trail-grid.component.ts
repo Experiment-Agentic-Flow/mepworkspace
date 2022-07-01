@@ -38,6 +38,7 @@ import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-tra
 import { TakeoffAuditTrailGridSwissConfig } from './configuration/takeoff-audit-trail-grid-swiss.config';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
+import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-audit-trail-grid-extension-methods';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -124,6 +125,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.filterRow.visible = true;
     this.gridOptions.extensionMethods = createExtensionMethods({
       loadCellLookupData: this.loadCellLookupData,
+    });
+    this.gridOptions.extensionMethods = createExtensionMethods(<TakeoffAuditTrailGridExtensionMethods>{
+      lengthAndCountCellLookupData: this.lengthAndCountCellLookupData,
     });
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
@@ -410,23 +414,45 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const wbsColumn = this.auditTrailGridColumnDefinition.workBreakdownExtendedColumns.find(
       (col) => col.dataField === cell.column.dataField
     );
+    let isReadOnlyCell = false;
+    let showAnnotation = false;
+
+    switch (cell.column.name) {
+      case wbsColumn?.dataField:
+        return {
+          wbsNodes: activeCategoryNodes,
+          color: categoryColor,
+        };
+      default: {
+        return {
+          cellText: '',
+          isReadOnly: isReadOnlyCell,
+          showAnnotationIcon: showAnnotation,
+        };
+      }
+    }
+  };
+
+  lengthAndCountCellLookupData = (cell) => {
     const lengthColumn = this.auditTrailGridColumnDefinition.length.dataField;
     const countColumn = this.auditTrailGridColumnDefinition.count.dataField;
     let quantityToDisplay = null;
     let isReadOnlyCell = false;
     let showAnnotation = false;
 
-    switch (cell.column.dataField) {
-      case wbsColumn?.dataField:
-        return {
-          wbsNodes: activeCategoryNodes,
-          color: categoryColor,
-        };
+    switch (cell.column.name) {
       case lengthColumn:
       case countColumn: {
         [quantityToDisplay, isReadOnlyCell, showAnnotation] = this.getCountLengthInfo(cell);
         return {
           cellText: quantityToDisplay,
+          isReadOnly: isReadOnlyCell,
+          showAnnotationIcon: showAnnotation,
+        };
+      }
+      default: {
+        return {
+          cellText: '',
           isReadOnly: isReadOnlyCell,
           showAnnotationIcon: showAnnotation,
         };
