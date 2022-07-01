@@ -10,14 +10,13 @@ import { AssemblyDetail, LengthCountAssemblyDetail } from '@hcworkspace/shared/c
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AssemblySearchService } from '../services/assembly-search.service';
 import { SharedContentProviderTopazAssembliesDataAccessModule } from '../shared-content-provider-topaz-assemblies-data-access.module';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 @Injectable({ providedIn: SharedContentProviderTopazAssembliesDataAccessModule })
 export class AssemblySearchAdapter implements ContentSearchAdapter {
   cachedSearchResults: AssemblyDetail[] = [];
   cachedLengthCountSearchResults: LengthCountAssemblyDetail[] = [];
 
-  constructor(private assemblySearchService: AssemblySearchService, private toastService: ToastService, private licenseFacade: LicenseFacade) {
+  constructor(private assemblySearchService: AssemblySearchService, private toastService: ToastService) {
 
   }
 
