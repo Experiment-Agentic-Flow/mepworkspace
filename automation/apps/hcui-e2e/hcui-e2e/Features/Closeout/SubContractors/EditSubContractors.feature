@@ -1,14 +1,15 @@
 Feature: EditSubContractors
     Edit sub-contractor tests
 
+@Ignore
 Scenario: Edit values for existing quote
   Given the user for <regionIndustry> has logged in 
 	And the user has created an estimate in a project
   And the estimator has selected to continue without drawing
-  And the user adds a new sub-contractor group
-  And the user adds values for a new quote
-  And the user use that quote
-  When the user edits values for an existing quote
+  And the estimator adds a new sub-contractor group
+  And the estimator adds values for a new quote
+  And the estimator use quote
+  When the estimator edits values for an existing quote
   Then the subtotal and total should be calculated correctly
   And the project total should be calculated correctly
 
@@ -23,14 +24,15 @@ Scenario: Edit values for existing quote
 		| USElec         |
 		#| USMech         |
 
-Scenario: Edit by adding a new quote
+@Ignore
+Scenario: Edit by adding a new quote without using it
   Given the user for <regionIndustry> has logged in 
 	And the user has created an estimate in a project
   And the estimator has selected to continue without drawing
-  And the user adds a new sub-contractor group
-  And the user adds values for a new quote
-  And the user use that quote
-  When the user edits values for a new quote
+  And the estimator adds a new sub-contractor group
+  And the estimator adds values for a new quote
+  And the estimator use quote
+  When the estimator adds values for a new quote without using it
   Then the subtotal and total should be calculated correctly
   And the project total should be calculated correctly
 
@@ -45,15 +47,16 @@ Scenario: Edit by adding a new quote
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Edit by switching between two quotes
   Given the user for <regionIndustry> has logged in 
 	And the user has created an estimate in a project
   And the estimator has selected to continue without drawing
-  And the user adds a new sub-contractor group
-  And the user adds values for a new quote
-  And the user use that quote
-  When the user adds values for a new quote
-  And the user use that quote
+  And the estimator adds a new sub-contractor group
+  And the estimator adds values for a new quote
+  And the estimator use quote
+  When the estimator adds values for a new quote
+  And the estimator use quote
   Then the subtotal and total should be calculated correctly
   And the project total should be calculated correctly
 
