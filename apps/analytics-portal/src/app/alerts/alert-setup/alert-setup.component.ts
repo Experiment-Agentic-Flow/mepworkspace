@@ -7,6 +7,8 @@ import { AlertMonitor } from '../../models/alert-monitor';
 import { AlertTrigger } from '../../models/alert-trigger';
 import { AlertViewModel } from '../../models/alert-view-model';
 import { StateService } from '../../services/state.service';
+import { AdsService } from 'apps/analytics-portal/src/app/services/ads.service';
+import { ResponseModel } from 'apps/analytics-portal/src/app/models/response-model';
 
 @Component({
   selector: 'app-alert-setup',
@@ -28,7 +30,7 @@ export class AlertSetupComponent implements OnInit {
   bsInlineRangeValue: Date[];
   maxDate = new Date();
 
-  constructor(public stateService: StateService) {
+  constructor(public stateService: StateService, public adsService: AdsService) {
     this.maxDate.setDate(this.maxDate.getDate() + 7);
     this.bsInlineRangeValue = [this.bsInlineValue, this.maxDate];
   }
@@ -48,9 +50,9 @@ export class AlertSetupComponent implements OnInit {
       notificationEndDate: new FormControl(this.alert.notificationEndDate !== undefined ?
         new Date(this.alert.notificationEndDate) : new Date(moment().format('YYYY-MM-DD')), [Validators.required, this.dateValidator(1)])
     });
-    this.adList = [{adId: '123', adUrl:'',
-    description: 'item1'}, {adId: '456', adUrl:'',
-    description: 'item2'} ];
+    this.adsService.getAds().subscribe((response: ResponseModel<AdViewModel[]>) => {
+      this.adList = response.data;
+    });
     this.userEmail = this.stateService.currentUser.email;
     if (this.alert.trigger !== AlertTrigger.Count){
       this.alertForm.controls['triggerCount'].disable();

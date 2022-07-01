@@ -7,7 +7,7 @@ import { MockAlertsService } from 'apps/analytics-portal/src/testing/mocks/mock-
 import { AlertsComponent } from './alerts.component';
 import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
 import { BehaviorSubject, of, Subscription } from 'rxjs';
-import { AlertWrapperModel } from 'apps/analytics-portal/src/app/models/alert-wrapper-model';
+import { ResponseModel } from 'apps/analytics-portal/src/app/models/response-model';
 
 describe('AlertsComponent', () => {
   let component: AlertsComponent;
@@ -35,7 +35,7 @@ describe('AlertsComponent', () => {
   });
 
   it('should call getAlerts and init alerts on init', fakeAsync(() => {
-    const response = new AlertWrapperModel();
+    const response = new ResponseModel<AlertViewModel[]>();
     response.data = [new AlertViewModel()];
     const getAlertsSpy = spyOn(component.alertsService, 'getAlerts').and.returnValue(new BehaviorSubject(response));
     const setAlertsSpy = spyOn(component.stateService, 'setAlerts');

@@ -20,7 +20,7 @@ import { AlertMonitor } from 'apps/analytics-portal/src/app/models/alert-monitor
 import { AlertTrigger } from 'apps/analytics-portal/src/app/models/alert-trigger';
 
 export class AdViewModel {
-  public adId: string;
-  public adUrl: string;
+  public id: string;
+  public adImageUri: string;
   public description: string;
 }
