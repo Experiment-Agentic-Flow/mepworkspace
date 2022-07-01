@@ -150,3 +150,10 @@
   left:0px;
   background-color:white;
 }
+
+.cost-center-modal{
+  width: 600px; 
+  height: 500px !important;
+  top: calc(50% - 245px);
+  left: calc(50% - 305px);
+}

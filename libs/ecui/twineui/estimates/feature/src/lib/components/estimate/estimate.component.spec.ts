@@ -1,3 +1,4 @@
+// This file was TOO long!!!
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -7,11 +8,8 @@ import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
-import { CellRange, CellType } from '@grapecity/wijmo.grid';
-import { Menu } from '@grapecity/wijmo.input';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { of, throwError } from 'rxjs';
-import * as $ from 'jquery';
 import { MockComponent } from 'ng-mocks';
 
 import { EstimateComponent } from './estimate.component';
@@ -28,471 +26,239 @@ import {
 import {
   SystemwbsesFacade,
   CostLibrariesFacade,
-  CostLibraryConfig,
-  AssembliesFacade,
-  DuplicateImage,
+  CostLibraryConfig
 } from '@hcworkspace/ecui/cost-library/data-access';
-import { CostLibraryService, ItemDto, CostLibraryAssemblyService, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import {
-  UnitService,
-  UnitsFacade,
-  UnitOfMeasureAndMetadata,
-  UnitRepository
-} from '@hcworkspace/ecui/units/data-access';
+import { ItemDto, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { UnitRepository } from '@hcworkspace/ecui/units/data-access';
 import {
   AddEstimateTakeoffItem,
   EstimateService,
   EstimatesFacade,
   MEPEstimateDto,
-  EstimateItemsFacade,
-  EstimateTotalsService
-} from '@hcworkspace/ecui/estimates/data-access';
-import { CosttypesFacade } from '@hcworkspace/ecui/cost-types/data-access';
-import { CosttypeService, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import {
   EstimateItemService,
-  MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto,
-  EstimateItemHistoryService
+  SharedEstimateService
 } from '@hcworkspace/ecui/estimates/data-access';
+import { CosttypeService, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 import { EstimateInfoComponent } from './estimate-info/estimate-info.component';
 import { WbsCreateComponent } from '@hcworkspace/ecui/work-breakdown-structures/feature';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
-import { SharedEstimateService } from '@hcworkspace/ecui/estimates/data-access';
 import { ChooseBoxComponent, ChoiceSelected } from '../estimate/choose-box/choose-box.component';
 import { ChangeMethod, DataType, ChangeType, RepositoryById } from '@hcworkspace/ecui/utils-common';
 import { ProjectViewService } from '@hcworkspace/ecui/projects/data-access';
 import {
   WbsService,
   WbsTypeService,
-  WbsItemsFacade,
   WbsTypeDto,
   WbsTypeClients,
   WbsDto,
 } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-import { FormulaService, FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-access';
+import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { ItemExplorerComponent } from '@hcworkspace/ecui/estimates/feature';
 import { Estimate, EstimateItem, CostItem, EstimateItemParentHeader, EstimateItemParentFooter, EstimateItemGroupRow } from '../../..';
 import { TotalsPageItem, TotalsPageItemType, MarkupCalcType } from '../../data/totalspageitem';
 import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totalspagerowitem';
-import { TranslocoHelper } from '../../data/WbsItem.spec';
+import { EstimateFieldsLoader } from '../../data/EstimateFieldsLoader';
 import { 
-  MoreKeys, SidePanelComponent, UiCommonModule, ViewConditionInfo, ViewInfo, ViewInfoKeys, ViewInfoOperations, ViewInfoType, ViewOperationData, ViewRow, 
-  ViewSettingsDto, ViewSortInfo, ViewState, GroupMode, GroupOverrideDescripOrName, ColumnOperationData, ColumnInfoOperations, 
-  TwineSpreadsheetModule, PtbItemNames, EditingViewSortInfo, KeyboardEventKey, ContextMenuCommand, CommandRouter
+  UiCommonModule, ViewInfoKeys, ViewInfoType, ViewRow, ViewSettingsDto, ViewSortInfo, ViewState, 
+  TwineSpreadsheetModule, EditingViewSortInfo, WbsItemNotifier, WbsHierarchyNotifier
 } from '@hcworkspace/ecui/ui-common';
-import { ItemFormItemRowComponent, ItemFormCostRowComponent, ItemFormGrandRowComponent, AddEstimateItemComponent, UserAppDataViewModel } from '@hcworkspace/ecui/shared/components';
+import { ItemFormItemRowComponent, ItemFormCostRowComponent, ItemFormGrandRowComponent, AddEstimateItemComponent } from '@hcworkspace/ecui/shared/components';
 import { By } from '@angular/platform-browser';
-import { TypeId } from '../../data/TypeId';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 import { WbsHierarchy } from '../../data/WbsHierarchy';
 import { WbsType } from '../../data/WbsType';
 import { WbsItem } from "../../data/WbsItem";
-import { WbsItemFlags } from "../../data/WbsItemFlags"
-import { EstimateItemHistoryServiceStub } from '../../../../../data-access/src/lib/services/estimate-item-history.service.spec';
+
+import { estWbsAlterTests } from './est-wbs-alt.spec';
+import { AssemblyFormulaRepositoryStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/assemblyformula-repository.spec';
+import { CostLibraryAssemblyServiceStub } from 'libs/ecui/shared/cost-library/data-access/src/lib/services/costlibraryassembly.service.spec';
+import { CostLibraryItemServiceStub } from 'libs/ecui/shared/cost-library/data-access/src/lib/services/costlibraryitem.service.spec';
+import { CostLibrariesFacadeStub } from 'libs/ecui/twineui/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.facade.spec';
+import { CostTypeServiceStub } from 'libs/ecui/shared/cost-types/data-access/src/lib/services/costtypes.service.spec';
+import { EstimatesFacadeStub } from 'libs/ecui/twineui/estimates/data-access/src/lib/+state/estimates.facade.spec';
+import { EstimateItemServiceStub } from 'libs/ecui/twineui/estimates/data-access/src/lib/services/estimate-items.service.spec';
+import { EstimateItemHistoryServiceStub } from 'libs/ecui/twineui/estimates/data-access/src/lib/services/estimate-item-history.service.spec';
+import { EstimateTotalsServiceStub } from 'libs/ecui/twineui/estimates/data-access/src/lib/services/estimatetotals.service.spec';
+import { FormulaEngineServiceStub } from 'libs/ecui/twineui/formula-engine/data-access/src/lib/services/formula-engine.service.spec';
+import { FormulaServiceStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/formula.service.spec';
+import { FormulaRepositoryStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/formula-repository.spec'
+import { SystemWbsesFacadeStub } from 'libs/ecui/twineui/cost-library/data-access/src/lib/+state/systemwbses/systemwbses.facade.spec';
+import { UnitServiceStub } from 'libs/ecui/twineui/units/data-access/src/lib/services/units.service.spec';
 import { WbsServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbs.service.spec';
-import { TrackableChangeDto } from '@hcworkspace/ecui/estimates/data-access';
+import { WbsTypeServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec';
+
+const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
+
+function createUnitDto(code: string, name: string, unitTypeId?: string) {
+  const dto = new UnitDto();
+  dto.code = code;
+  dto.name = name;
+  dto.unitTypeId = unitTypeId;
+  return dto;
+}
+
+const repositoryByKeyForUnits = UnitRepository.loadFromUnitsAndTypes(
+  [createUnitDto('unitCode', 'unitName', unitTypeDto.id), createUnitDto('m', 'Meter'), createUnitDto('ft', 'Feet')], [unitTypeDto], 'Number'
+);
+
+export function estCompBeforeEachAsync() {
+  const featureFacadeStub = {
+    get featureFlagData$() { return of({ Twine_Estimate: true, Twine_CostLib: true, Twine_WIP: true }) },
+    get featureFlagsAcquired$() { return of(true) }
+  };
+  const estimateServiceStub = <any>{
+    getById(id: string) { return of({ id: id }) },
+    update(dto: any) { return of(dto) }
+  };
+  const projectViewServiceStub = <any>{
+    getForProject(id: string) { return of([]) }
+  };
+  const unitRepositoryStub = <any>{
+    // loadFromUnitsAndTypes: () => {
+    //   return new RepositoryByKey<UnitWithCode>("code");
+    // },
+    getRepositoryByKey: () => { return repositoryByKeyForUnits },
+    getUnits: () => { return of([]) }
+  };
+  const appConfigFacadeStub = {
+    setNavMenuExpand() {}
+  };
+  const appSettingsFacadeStub = <any>{
+    get userAppData$() { return of({ value: { settings: { Views: new ViewSettingsDto() } } }) },
+    saveUserAppSettings: () => {}
+  };
+  
+  TestBed.configureTestingModule({
+    imports: [
+      RouterTestingModule,
+      MatIconModule,
+      FormsModule,
+      HttpClientModule,
+      UiCommonModule,
+      TwineSpreadsheetModule,
+      StoreModule.forRoot({}),
+      TranslocoTestingModule,
+      FormulasModule
+    ],
+    declarations: [
+      FormatDatePipe,
+      EstimateComponent,
+      WjMenu,
+      WjContextMenu,
+      WjFlexGrid,
+      WjFlexGridColumn,
+      WjFlexGridCellTemplate,
+      EstimateInfoComponent,
+      WbsCreateComponent,
+      EstimateWbsComponent,
+      ChooseBoxComponent,
+      ItemExplorerComponent,
+      ItemFormItemRowComponent,
+      ItemFormCostRowComponent,
+      ItemFormGrandRowComponent,
+      MockComponent(AddEstimateItemComponent),
+    ],
+    providers: [
+      { provide: Store },
+      { provide: CostLibraryConfig, useValue: {} },
+      { provide: TwinePersistConfigService, useValue: {} },
+      { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      { provide: ActivatedRoute, useValue: { params: of({ projectId: '1' }) } },
+      { provide: AppconfigFacade, useFactory: () => appConfigFacadeStub },
+      // TODO: Use ApplicationSettingsFacadeStub when complete
+      { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+      { provide: EstimateService, useFactory: () => estimateServiceStub },
+      { provide: FeatureFacade, useFactory: () => featureFacadeStub },
+      { provide: ProjectViewService, useFactory: () => projectViewServiceStub },
+      { provide: UnitRepository, useFactory: () => unitRepositoryStub },
+      AssemblyFormulaRepositoryStub.provide(),
+      CostLibrariesFacadeStub.provide(),
+      CostLibraryAssemblyServiceStub.provide(),
+      CostLibraryItemServiceStub.provide(),
+      CostTypeServiceStub.provide(),
+      EstimatesFacadeStub.provide(),
+      EstimateItemHistoryServiceStub.provide(),
+      EstimateItemServiceStub.provide(),
+      EstimateTotalsServiceStub.provide(),
+      FormulaServiceStub.provide(),
+      FormulaEngineServiceStub.provide(),
+      FormulaRepositoryStub.provide(),
+      SystemWbsesFacadeStub.provide(),
+      UnitServiceStub.provide(),
+      WbsTypeServiceStub.provide(),
+      WbsServiceStub.provide()
+    ]
+  }).compileComponents();
+}
+
+export function setupGrid(component: EstimateComponent) {
+  const estimate = new MEPEstimateDto();
+  estimate.id = '1';
+  estimate.name = 'test';
+
+  const esSvc = TestBed.inject(EstimateService);
+  spyOn(esSvc, 'getById').and.returnValue(of(estimate));
+  let result: EstimateItem[] = [];
+  result = new Array<EstimateItem>();
+  const eiSvc = TestBed.inject(EstimateItemService);
+  spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result));
+
+  // Haven't figured out the right way. Now deleting an EI will give you strange "addNewItem Result"!
+  const adds = [];
+  const temp1 = [{} as any];
+  eiSvc.add(temp1[0]).subscribe(result => {
+    adds.push(result);
+  });
+
+  const deletes = [];
+  const temp2 = [{} as any];
+  eiSvc.delete(temp2[0]).subscribe(result => {
+    deletes.push(result);
+  });
+
+  // REQUIRED or VS will have null grid wrapper
+  component.spreadsheet.initializeGrid();
+  component.gotEstimate(estimate.id);
+}
+
+export function setupRows(numRows: number, component: EstimateComponent) {
+  const estimateItems: EstimateItem[] = [];
+
+  for (let i = 1; i <= numRows; i++) {
+    const ei = new EstimateItem(component.estimate, 'ei' + i);
+    estimateItems.push(ei);
+  }
+
+  // Add rows
+  component.transition.addEstimateItems(component.estimate, estimateItems);
+  component.transition.refreshGridAfterAddingItems(estimateItems[0].id);
+}
 
 describe('EstimateComponent', () => {
   let component: EstimateComponent;
   let fixture: ComponentFixture<EstimateComponent>;
-  
-  const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
-  const unitDto = new UnitDto();
-  unitDto.code = 'unitCode';
-  unitDto.name = 'unitName';
-  unitDto.unitTypeId = '1';
-
-  const meter = new UnitDto();
-  meter.code = 'm';
-  meter.name = 'Meter';
-  const feet = new UnitDto();
-  feet.code = 'ft';
-  feet.name = 'Feet';
-
-  const repositoryByKeyForUnits = UnitRepository.loadFromUnitsAndTypes([unitDto, meter, feet], [unitTypeDto], 'Number');
-
-  const assemblyServiceStub = <any>{
-    getAssemblies: () => of([])
-  };
-
-  const assemblyRepositoryStub = <any>{
-    getFormulas: () => of([]),
-    getAssemblyFormulaById: () => of(),
-    getAssemblyMemberFormulaById: (hdrId: string, mbrId: string) => of(),
-    reset() {}
-  };
-
-  const formulaServiceStub = <any>{
-    getFormulas() {
-      return of([]);
-    },
-
-    //add(item: any) { return of(item); },
-    //delete(id: string) { return of(true); }
-  };
-
-  const formulaRepositoryStub = <any>{
-    getFormulas() {
-      return of([]);
-    },
-    getById() {
-      return of();
-    }
-  };
-
-  const formulaEngineServiceStub = <any>{
-    evaluateFormula() {
-      return of([]);
-    },
-    evaluateFormulas() {
-      return of([]);
-    },
-    validateFormula() {
-      return of([]);
-    },
-    validateFormulas() {
-      return of([]);
-    },
-    getHealth() {
-      const health = {version: "0.0"};      
-      return of(health);
-    },
-    getUnitOfMeasures: () => of([])
-  };
-
-  const estimateFacadeStub = {
-    get allEstimates$() {
-      return of(null);
-    },
-    get seletedEstimate$() {
-      return of(undefined);
-    },
-    get error$() {
-      return of(undefined);
-    },
-    loadAll() {},
-    selectEstimate: () => {},
-    clearEstimatesState: () => {}
-  };
-
-  const sharedEstimateServiceStub = <any>{
-    setEstimate(estimate) {},
-    setMepEstimate(mepEstimate) {},
-    setMepEstimates(dtos){},
-    selectEstimate(id) {},
-    updateEstimateName(id, name){},
-    get sharedEstimate$() {
-      return of([]);
-    },
-    get mepEstimate$() {
-      return of([]);
-    },
-    get selectedEstimateId$() {
-      return of();
-    }
-  };  
 
   beforeEach(waitForAsync(() => {
-    const featureToggleData: any = {
-      Twine_Estimate: true,
-      Twine_CostLib: true,
-      Twine_WIP: true
-    };
-    const featureFacadeStub = {
-      get featureFlagData$() {
-        return of(featureToggleData);
-      },
-      get featureFlagsAcquired$() {
-        return of(true);
-      }
-    };
-    
-    const unitServiceStub = <any>{
-      getUnits() {
-        return of([]);
-      },
-      resetKafkaListeners() {
-          return of(true);
-      },
-      getHealth() {
-          const health = {version: "0.0"};
-          return of(health);
-      },
-
-      getUnitsMetaData() {
-        const data = new UnitOfMeasureAndMetadata();
-        data.uom = [];
-        data.unitType = [];
-        data.unitSystem = [];
-        return of(data);
-      }
-    };
-
-    const wbsTypeServiceStub = <any>{
-      get() {
-        return of([]);
-      },
-      getWbsTypes() {
-        return of([]);
-      },
-      getWbsTypesByRootWorkBreakDownTypeId(id: string) {
-        return of([]);
-      }
-    };
-    const costtypeServiceStub = <any>{
-      getAllCostTypes() {
-        return of([]);
-      }
-    };
-    const estimateServiceStub = <any>{
-      getById(id: string) {
-        return of({ id: id });
-      },
-      update(dto: any) {
-        return of(dto);
-      }
-    };
-    const estimateItemServiceStub = <any>{
-      // IF return undefined, UI MUST handle it properly
-      getById(id: string) {
-        return of({ auditList: [] });
-      },
-      delete(request: any) {
-        return of();
-      },
-      add(item: any) {
-        return of(item);
-      },
-      batchadd(item: any) {
-        return of(item);
-      },
-      batchdelete(request: any) {
-        return of(true);
-      },
-      addEstimateItem(value: string[]) { return of([]) },
-      getByEstimateId(id: string) {
-        return of({ estimateItem: [] });
-      },
-    };
-    const projectViewServiceStub = <any>{
-      getForProject(id: string) {
-        return of([]);
-      }
-    };
-    const unitsFacadeStub = <any>{
-      get allUnitOfMeasureAndMetadata$() {
-        return of(null);
-      },
-      loadAllUnitOfMeasureAndMetadata() {},
-      clearUnits() {}
-    };
-    const unitRepositoryStub = <any>{
-      // loadFromUnitsAndTypes: () => {
-      //   return new RepositoryByKey<UnitWithCode>("code");
-      // },
-
-      getRepositoryByKey: () => {
-        return repositoryByKeyForUnits;
-      },
-
-      getUnits: () => {
-        return of([]);
-      }
-    };
-    const appConfigFacadeStub = {
-      setNavMenuExpand() {}
-    };
-    const authFacadeStub = {
-      get sessionToken$() { return of({uuid: '1', userName: 'Jane Doe'}); }
-    };
-
-    const estimateItemsFacadeStub = {
-      get selectedEstimateItems$() {
-        return of([]);
-      },
-      get error$() {
-        return of(undefined);
-      },
-      selectEstimateItems: () => {},
-      clearEstimateItemsState: () => {},
-      addEstimateItem: () => {}
-    };
-
-    const costtypeFacadeStub = <any>{
-      get allCosttypes$() {
-        return of([]);
-      },
-      loadAllCostTypes() {},
-      clearCostType() {}
-    };
-
-    const systemWbsesFacadeStub = <any>{
-      get allSystemWbses$() {
-        return of([]);
-      },
-      get deletedWbsType$() {
-        return of('1');
-      },
-      get getUpdated$() {
-        return of(undefined);
-      },
-      get getSelectedWbsTypes$() {
-        return of(undefined);
-      },
-      clearSelectedWbsTypes() {},
-      clearSystemwbsesState() {},
-      loadAllSystemWbses() {},
-      selectWbsTypes() {},
-      deleteWbsType() {},
-      updateWbsType() {},
-      clearDeletedWbsType() {}
-    };
-
-    const costLibraryServiceStub = <any>{
-      getLibraryForSpreadsheet(id: string) {
-        return of({ items: undefined });
-      }
-    };
-
-    const costLibraryItemServiceStub = <any> {
-      duplicateImage(items: DuplicateImage) {
-        return of({ items: undefined });
-      }
-    }
-
-    const costLibrariesFacadeStub = <any>{
-      get allCostlibraries$() {
-        return of([]);
-      },
-      get costlibrariesWithCostCenters$() {
-        return of([]);
-      },
-      updateCostLibrary: () => {},
-      deleteCostLibrary: () => {},
-      loadAll() {},
-      costLibrariesWithCostCenters: () => {}
-    };
-
-    const wbsItemsFacadeStub = <any>{
-      get allWbsItems$() {
-        return of([]);
-      },
-      loadAll: () => {},
-      clearWbsItemsState: () => {}
-    };
-
-    const appSettingsFacadeStub = <any>{
-      get userAppData$() {
-        return of({ value: { settings: { Views: new ViewSettingsDto() } } });
-      },
-      saveUserAppSettings: () => {}
-    };
-    const estimateTotalsServiceStub = <any>{
-      getEstimateTotalsByEstimateId(estimateId: string) {
-        return of([]);
-      },
-      createEstimateTotals() {
-        return of([]);
-      },
-      deleteEstimateTotalsById(id: string) { return of(); },
-      updateEstimateTotalsById(item: any) { return of(true); }
-    };
-    const assembliesFacadeStub = <any>{
-      get allAssemblies$() {
-        return of([]);
-      },
-      loadAllAssemblies: (value: any) => {}
-    };
-    TestBed.configureTestingModule({
-      imports: [
-        RouterTestingModule,
-        MatIconModule,
-        FormsModule,
-        HttpClientModule,
-        UiCommonModule,
-        TwineSpreadsheetModule,
-        StoreModule.forRoot({}),
-        TranslocoTestingModule,
-        FormulasModule
-      ],
-      declarations: [
-        FormatDatePipe,
-        EstimateComponent,
-        WjMenu,
-        WjContextMenu,
-        WjFlexGrid,
-        WjFlexGridColumn,
-        WjFlexGridCellTemplate,
-        EstimateInfoComponent,
-        WbsCreateComponent,
-        EstimateWbsComponent,
-        ChooseBoxComponent,
-        ItemExplorerComponent,
-        ItemFormItemRowComponent,
-        ItemFormCostRowComponent,
-        ItemFormGrandRowComponent,
-        MockComponent(AddEstimateItemComponent),
-      ],
-      providers: [
-        { provide: Store },
-        {
-          provide: SystemwbsesFacade,
-          useFactory: () => systemWbsesFacadeStub
-        },
-        { provide: CostLibrariesFacade, useFactory: {} },
-        { provide: TwinePersistConfigService, useValue: {} },
-        { provide: CostLibraryConfig, useValue: {} },
-        { provide: AppconfigFacade, useFactory: () => appConfigFacadeStub },
-        { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub },
-        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
-        { provide: EstimateItemsFacade, useFactory: () => estimateItemsFacadeStub },
-        { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
-        { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
-        { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: UnitService, useFactory: () => unitServiceStub },
-        { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
-        WbsServiceStub.provide(),
-        { provide: CosttypeService, useFactory: () => costtypeServiceStub },
-        { provide: EstimateService, useFactory: () => estimateServiceStub },
-        { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
-        { provide: ProjectViewService, useFactory: () => projectViewServiceStub },
-        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
-        { provide: FeatureFacade, useFactory: () => featureFacadeStub },
-        { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
-        { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        { provide: SharedEstimateService, useFactory: () => sharedEstimateServiceStub },
-        { provide: FormulaService, useFactory: () => formulaServiceStub },
-        { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
-        { provide: CostLibraryAssemblyService, useFactory: () => assemblyServiceStub },
-        { provide: AssemblyFormulaRepository, useFactory: () => assemblyRepositoryStub },
-        { provide: FormulaEngineService, useFactory: () => formulaEngineServiceStub },
-        { provide: EstimateTotalsService, useFactory: () => estimateTotalsServiceStub },
-        { provide: ActivatedRoute, useValue: { params: of({ projectId: '1' }) } },
-        { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
-        { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
-        { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
-        EstimateItemHistoryServiceStub.provide()
-      ]
-    }).compileComponents();
+    estCompBeforeEachAsync();
   }));
 
   beforeEach(() => {
-    TranslocoHelper.translationEstimateFieldsLoader();
+    EstimateFieldsLoader.translation = TestBed.inject(TranslocoService);
     fixture = TestBed.createComponent(EstimateComponent);
     component = fixture.componentInstance;
-    const estimate = new Estimate('', '');
 
+    // TODO: Refactor these
+    const estimate = new Estimate('', '');
     const estimateItem = new EstimateItem(estimate, '1');
     estimateItem.estimate.units = repositoryByKeyForUnits;
     const viewState = TestBed.inject(ViewState);
     spyOn(viewState, 'getActiveViewRec').and.returnValue(estimateItem);
 
+    // But not this, which is required
     fixture.detectChanges();
   });
 
@@ -552,18 +318,17 @@ describe('EstimateComponent', () => {
     const ci1 = new CostItem(estimate.id, '1');
 
     const item = new EstimateItem(estimate.id,'1');
-    item.costs= {};
-   item.costs[ctMat.code] = ci1;
-   // For bad item
-   //JSON.stringify('itemDescription');
+     item.costs= {};
+    item.costs[ctMat.code] = ci1;
+    // For bad item
+    //JSON.stringify('itemDescription');
 
-   let result: EstimateItem[] = [];
-   result = new Array<EstimateItem>();
-   result.push(item);
+    let result: EstimateItem[] = [];
+    result = new Array<EstimateItem>();
+    result.push(item);
 
-   const eiSvc = TestBed.inject(EstimateItemService);
-   const spy5 = spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result));
-
+    const eiSvc = TestBed.inject(EstimateItemService);
+    const spy5 = spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result));
 
     component.gotEstimate(estimate.id);
 
@@ -585,11 +350,12 @@ describe('EstimateComponent', () => {
   it('doProcessAddedEstimateItems', () => {
     component.doProcessAddedEstimateItems([]);
 
-    const mepEstimateDto = new MEPEstimateDto();
-    mepEstimateDto.id = '1';
-    mepEstimateDto.name = 'test';
+    const meDto = new MEPEstimateDto();
+    meDto.id = '1';
+    meDto.name = 'test';
+    meDto.projectId = '1';
     const esSvc = TestBed.inject(EstimateService);
-    spyOn(esSvc, 'getById').and.returnValue(of(mepEstimateDto));
+    spyOn(esSvc, 'getById').and.returnValue(of(meDto));
 
     const result: any = {};
     const eiSvc = TestBed.inject(EstimateItemService);
@@ -630,360 +396,6 @@ describe('EstimateComponent', () => {
     component.onToolbarButton('redo');
   });
 
-  // Grid has some columns and component has some views
-  // View UTs
-  describe('Views', () => {
-    it('edit column header and format', () => {
-      const vi = component.viewState.getViewInfo();
-      expect(vi).toBeDefined();
-      expect(component.viewTypeIsEstimateItem).toBeTruthy();
-
-      if (!vi.conditions.length) {
-        vi.conditions = [new ViewConditionInfo(TypeId.EstimateItem, 'code', 'Code', DataType.String)];
-      }
-      component.chipHelper.resetConditions();
-
-      component.viewState.showColumnLabelModal(0);
-      expect(component.spreadsheet.columnModalStyle).toBeDefined();
-
-      const view = ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff);
-      let data = new ColumnOperationData(ColumnInfoOperations.EditColumnLabel, view.columns[0], 0);
-      component.spreadsheet.closeColumnModal(data);
-
-      component.viewState.showColumnFormatModal(1);
-
-      data = new ColumnOperationData(ColumnInfoOperations.EditColumnFormat, view.columns[0], 0);
-      component.spreadsheet.closeColumnModal(data);
-
-      component.viewState.setViewInfo(component.views.find(v => v.id === ViewInfoKeys.TotalsPage));
-      expect(component.viewTypeIsTotalsPageItem).toBeTruthy();
-    });
-
-    it('hide column and edit view', () => {
-      expect(component.viewState.getViewInfo()).toBeDefined();
-
-      expect(component.spreadsheet.columnCommandExecuter.queryHideColumn(undefined)).toBeTruthy();
-      component.spreadsheet.columnCommandExecuter.executeHideColumn(2);
-      expect(component.viewHasBeenEdited).toBeTruthy();
-    });
-
-    it('changeView - chips', () => {
-      const vi = ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff);
-      vi.sorts = [
-        new ViewSortInfo(EstimateItem.typeId, 'code', 'Code', DataType.String),
-        new ViewSortInfo(EstimateItem.typeId, 'description', 'Description', DataType.String)
-      ];
-      vi.conditions = [
-        new ViewConditionInfo(EstimateItem.typeId, 'code', 'Code', DataType.String),
-        new ViewConditionInfo(EstimateItem.typeId, 'description', 'Description', DataType.String)
-      ];
-      component.viewState.setViewInfo(vi);
-      component.views = [vi];
-
-      component.changeView(ViewInfoKeys.Takeoff);
-      fixture.detectChanges();
-
-      expect(component.viewState.getViewInfo().id).toBe(component.views[0].id);
-      expect(component.selectedEstimateView).toBe(component.views[0].id);
-
-      expect(component.chipHelper.chipItems.length).toBe(2);
-      expect(component.chipHelper.chipItemsFilter.length).toBe(2);
-
-      component.chipHelper.onRemoveChip(component.chipHelper.chipItems[0]);
-      component.chipHelper.onRemoveChipFilter(component.chipHelper.chipItemsFilter[0]);
-
-      expect(component.chipHelper.chipItems.length).toBe(1);
-      expect(component.chipHelper.chipItemsFilter.length).toBe(1);
-    });
-
-    it('changeView - no change', () => {
-      // Setup
-      const vi = ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff);
-      vi.key = vi.id;
-      component.viewState.setViewInfo(vi);
-      component.views = [vi, ViewInfo.create(ViewInfoType.TrimbleSupplied, 'Labor', '2')];
-
-      component.changeView('2');
-      fixture.detectChanges();
-
-      expect(component.viewState.getViewInfo().id).toBe(component.views[1].id);
-      expect(component.selectedEstimateView).toBe(component.views[1].id);
-      expect(component.chipHelper.chipItems.length).toBe(0);
-
-      component.panelToolbarHelper.panelToolbarItemTakeoffCalc.selected = true;
-      component.changeView(ViewInfoKeys.Takeoff);
-    });
-
-    it('changeView - onPromptSave', () => {
-      const helper = new TestHelper(fixture.debugElement);
-      expect(component.confirmModal).toBeDefined();
-      expect($('#bs-confirm').hasClass('show')).toBeFalsy();
-
-      // Just check if modal can show and hide
-      component.onPromptSave('Labor');
-      fixture.detectChanges();
-
-      expect($('#bs-confirm').hasClass('show')).toBeTruthy();
-      helper.cantHaveIds(['logic-bs-confirm']);
-    });
-
-    it('changeView - confirmOk', () => {
-      // Setup
-      const vi = ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff);
-      component.viewState.setViewInfo(vi);
-
-      component.confirmSaveOk();
-      fixture.detectChanges();
-
-      expect($('#view-modal').hasClass('show')).toBeTruthy();
-      expect(component.viewPopup.operation).toBe(ViewInfoOperations.SaveAs);
-    });
-
-    it('changeView - confirmCancel', () => {
-      // Add 1 UV
-      component.viewInfoLoader.addViewInfo(ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2'));
-      const uv = ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2');
-      component.views = [uv];
-      component.viewState.setViewInfo(uv);
-      uv.changedByUser = true;
-
-      component.confirmSaveCancel();
-      expect(component.views[0].changedByUser).toBeFalsy();
-    });
-
-    it('changeView - group/sort', () => {
-      const fieldName = 'wbsItemsByCode.UniFormat_3#UniFormat';
-      const vsi = new ViewSortInfo(EstimateItem.typeId, fieldName + '.code', 'UniFormat: UniFormat 3 Code', DataType.String, GroupMode.HeadTotals);
-      vsi.groupHeadDescripOrName = new GroupOverrideDescripOrName('description', DataType.String, "{{" + fieldName + ".code}} - {{" + fieldName + ".name}}", '(Unassigned)', fieldName);
-      const vi = ViewInfo.create(ViewInfoType.TrimbleSupplied, 'Labor', '2');
-      vi.sorts = [ vsi ];
-
-      component.viewState.setViewInfo(vi);
-      component.views = [vi];
-
-      component.changeView('2');
-      expect(vi).toBeDefined();
-    });
-  });
-
-  describe('onViewMenu', () => {
-    it('common', () => {
-      expect(component.viewMenuResult).toBeUndefined();
-      expect(component.viewModalStyle).toBeDefined();
-      expect(component.viewModal).toBeDefined();
-      expect(component.viewPopup).toBeDefined();
-    });
-
-    it(ViewInfoOperations.SaveAs, () => {
-      expect($('#view-modal').hasClass('show')).toBeFalsy();
-
-      // Just check if modal can show and hide; w/o proper setup, view state has view named empty
-      component.onViewMenu(ViewInfoOperations.SaveAs);
-      expect($('#view-modal').hasClass('show')).toBeTruthy();
-
-      component.viewState.getViewInfo().changedByUser = true;
-      component.closeViewModal(undefined);
-      expect($('#view-modal').hasClass('show')).toBeFalsy();
-    });
-    it(ViewInfoOperations.Rename, () => {
-      component.onViewMenu(ViewInfoOperations.Rename);
-      expect($('#view-modal').hasClass('show')).toBeTruthy();
-    });
-    it(ViewInfoOperations.Default, () => {
-      expect(component.viewInfoLoader.getDefaultViewId()).toBe(ViewInfoKeys.Takeoff);
-      component.viewState.setViewInfo(ViewInfo.create(ViewInfoType.TrimbleSupplied, 'Labor', '2'));
-      component.onViewMenu(ViewInfoOperations.Default);
-      expect(component.viewInfoLoader.getDefaultViewId()).toBe('2');
-    });
-    it(ViewInfoOperations.Save, () => {
-      // Add 1 UV
-      component.viewInfoLoader.addViewInfo(ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2'));
-      const uv = ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2');
-      component.views = [uv];
-      component.viewState.setViewInfo(uv);
-      uv.changedByUser = true;
-
-      component.onViewMenu(ViewInfoOperations.Save);
-      expect(component.views[0].changedByUser).toBeFalsy();
-    });
-
-    it(MoreKeys.Delete, () => {
-      component.onViewMenu(MoreKeys.Delete);
-      expect($('#view-modal').hasClass('show')).toBeTruthy();
-    });
-    it(MoreKeys.Duplicate, () => {
-      component.onViewMenu(MoreKeys.Duplicate);
-      expect($('#view-modal').hasClass('show')).toBeTruthy();
-    });
-  });
-
-  describe('closeViewModal', () => {
-    it(MoreKeys.Duplicate, () => {
-      const data = new ViewOperationData(MoreKeys.Duplicate);
-      data.view = ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff);
-      data.clone = ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2');
-      spyOn(component.snackbarService.onShow, 'emit');
-
-      component.closeViewModal(data);
-      expect(component.viewMenuResult).toBeDefined();
-      expect(component.snackbarService.onShow.emit).toHaveBeenCalled();
-    });
-
-    it(ViewInfoOperations.Rename, () => {
-      // Add 1 UV
-      component.viewInfoLoader.addViewInfo(ViewInfo.create(ViewInfoType.User, 'User1', '1'));
-
-      const data = new ViewOperationData(ViewInfoOperations.Rename);
-      data.view = ViewInfo.create(ViewInfoType.User, 'User1', '1');
-      component.viewState.setViewInfo(data.view);
-      spyOn(component.snackbarService.onShow, 'emit');
-      component.onPromptSave('Labor');
-
-      component.closeViewModal(data);
-      expect(component.viewMenuResult).toBeDefined();
-      expect(component.snackbarService.onShow.emit).toHaveBeenCalled();
-    });
-
-    it(MoreKeys.Delete, () => {
-      const data = new ViewOperationData(MoreKeys.Delete);
-      data.view = ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2');
-      data.clone = ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2');
-      component.views = [ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff)];
-      spyOn(component.snackbarService.onShow, 'emit');
-      component.changeView(ViewInfoKeys.Takeoff);
-      component.confirmSaveCancel();
-
-      component.views = [ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff)];
-      component.closeViewModal(data);
-      expect(component.viewMenuResult).toBeDefined();
-      expect(component.snackbarService.onShow.emit).toHaveBeenCalled();
-      expect(component.selectedEstimateView).toBe(ViewInfoKeys.Takeoff);
-      expect(component.viewState.getViewInfo().id).toBe(ViewInfoKeys.Takeoff);
-    });
-
-    it(ViewInfoOperations.SaveAs, () => {
-      // Add 1 UV
-      component.viewInfoLoader.addViewInfo(ViewInfo.create(ViewInfoType.User, 'User1', '1'));
-      component.views = [ViewInfo.create(ViewInfoType.User, 'User1', '1')];
-      component.viewState.setViewInfo(component.views[0]);
-
-      let data = new ViewOperationData(ViewInfoOperations.SaveAs);
-      data.view = component.views[0];
-      data.view.changedByUser = true;
-      data.clone = ViewInfo.create(ViewInfoType.User, 'User2', '2');
-
-      component.closeViewModal(data);
-      // TODO: Fix it
-      //expect(component.selectedEstimateView).toBe('2');
-      expect(component.views[0].changedByUser).toBeFalsy();
-
-      // Save it again
-      data = new ViewOperationData(ViewInfoOperations.SaveAs);
-      data.view = component.views[0];
-      data.view.changedByUser = true;
-      data.clone = component.views[0];
-      component.closeViewModal(data);
-      expect(component.views[0].changedByUser).toBeFalsy();
-    });
-  });
-
-  describe('Deactivate', () => {
-    beforeEach(() => {
-      // Add 1 UV
-      component.viewInfoLoader.addViewInfo(ViewInfo.create(ViewInfoType.User, 'User1', '1'));
-
-      component.views = [ViewInfo.create(ViewInfoType.User, 'User1', '1')];
-      component.viewState.setViewInfo(component.views[0]);
-    });
-
-    it('canDeactivate', () => {
-      expect(component.canDeactivate()).toBeTruthy();
-
-      component.views[0].changedByUser = true;
-      fixture.detectChanges();
-
-      expect(component.canDeactivate()).toBeDefined();
-      expect($('#bs-confirm').hasClass('show')).toBeTruthy();
-    });
-
-    it('confirmSaveOk', () => {
-      component.views[0].changedByUser = true;
-      spyOn(component.promptSaveSubject, 'emit');
-
-      component.canDeactivate();
-      component.confirmSaveOk();
-      fixture.detectChanges();
-
-      expect(component.promptSaveSubject.emit).toHaveBeenCalled();
-    });
-
-    it('closeViewModal', () => {
-      component.onPromptSave('save');
-      component.closeViewModal(undefined);
-
-      component.views[0].changedByUser = true;
-      component.canDeactivate();
-      component.closeViewModal(undefined);
-
-      fixture.detectChanges();
-      expect(component.views[0].changedByUser).toBeFalsy();
-    });
-  });
-
-  function setupGrid() {
-    const estimate = new MEPEstimateDto();
-    estimate.id = '1';
-    estimate.name = 'test';
-
-    const esSvc = TestBed.inject(EstimateService);
-    spyOn(esSvc, 'getById').and.returnValue(of(estimate));
-    let result: EstimateItem[] = [];
-    //result.auditList = new Array<TakeoffServiceEstimateItemDto>();
-    result = new Array<EstimateItem>();
-    const eiSvc = TestBed.inject(EstimateItemService);
-    spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result));
-
-    // Haven't figured out the right way. Now deleting an EI will give you strange "addNewItem Result"!
-    const adds = [];
-    const temp1 = [{} as any];
-    eiSvc.add(temp1[0]).subscribe(result => {
-      adds.push(result);
-    });
-
-    const deletes = [];
-    const temp2 = [{} as any];
-    eiSvc.delete(temp2[0]).subscribe(result => {
-      deletes.push(result);
-    });
-
-    // REQUIRED or VS will have null grid wrapper
-    component.spreadsheet.initializeGrid();
-    component.gotEstimate('1');
-  }
-
-  function setupRows(numRows: number) {
-    const estimateItems: EstimateItem[] = [];
-
-    for (let i = 1; i <= numRows; i++) {
-      const ei = new EstimateItem(component.estimate, 'ei' + i);
-      estimateItems.push(ei);
-    }
-
-    // Add rows
-    component.transition.addEstimateItems(component.estimate, estimateItems);
-    component.transition.refreshGridAfterAddingItems(estimateItems[0].id);
-  }
-  
-  it('Can set WBS panel toolbar item', () => {
-    const router = TestBed.inject(Router);
-    spyOnProperty(router, 'url').and.returnValue('/estimates/1/wbs');
-    
-    setupGrid();
-    const item = component.panelToolbarHelper.items.firstOrDefault(it => it.selected);
-    expect(item).toBeDefined();
-    expect(item.name).toBe(PtbItemNames.estimateWbs);
-  });
-
   it('Can parse estimate ID from project router', () => {
     const router = TestBed.inject(Router);
     spyOnProperty(router, 'url').and.returnValue('/projects/1/estimates/2/wbs');
@@ -993,421 +405,8 @@ describe('EstimateComponent', () => {
     expect(component.estimatesUrl).toBe('/projects/1/estimates');
   });
 
-  // Test coverage for now; testing row CRUD is more like integration test, w/ various underlying parts, all leading to the GRID!
-  describe('Row management', () => {
-    // TODO: Move to SP when row setup is ready
-    it('Delete, copy and paste w/ real rows', () => {
-      component.viewState.doSyncViewChange = true;
-      setupGrid();
-      // Can't paste yet
-      expect(component.queryClipboardPaste()).toBeFalsy();
-
-      const numRows = 3;
-      setupRows(numRows);
-
-      expect(component.viewState.viewStateRows.rowCount).toBe(numRows);
-      expect(ViewRow.isDummyRow(component.spreadsheet.flexGrid.rows[0])).toBeFalsy();
-      expect(ViewRow.isEmptyBottomRow(component.spreadsheet.flexGrid.rows[numRows])).toBeTruthy();
-
-      // Select 1st row
-      component.viewState.setSelectionToRow(0);
-      expect(component.viewState.grid.getSelectedRows().length).toBe(1);
-      expect(component.spreadsheet.rowHeaderBackgroundColor(0)).toBe('#DDDDDD');
-      expect(component.spreadsheet.rowHeaderBackgroundColor(1)).toBe('#EEEEEE');
-
-      // Delete 1st row
-      expect(component.queryDelete()).toBeTruthy();
-      expect(component.executeDelete()).toBeTruthy();
-      expect(ViewRow.isDummyRow(component.spreadsheet.flexGrid.rows[0])).toBeFalsy();
-      expect(ViewRow.isEmptyBottomRow(component.spreadsheet.flexGrid.rows[numRows - 1])).toBeTruthy();
-      expect(component.viewState.viewStateRows.rowCount).toBe(numRows - 1);
-
-      // Select 2 rows
-      component.viewState.setSelectionToRows(0, 1);
-      expect(component.queryClipboardCopy()).toBeTruthy();
-      expect(component.executeClipboardCopy()).toBeTruthy();
-
-      // Then paste them
-      expect(component.queryClipboardPaste()).toBeTruthy();
-      expect(component.executeClipboardPaste()).toBeTruthy();
-      expect(component.viewState.viewStateRows.rowCount).toBe(numRows + 1);
-
-      // Select 2 rows
-      component.viewState.setSelectionToRows(0, 1);
-      
-      //expect(component.queryClipboardCut()).toBeTruthy();
-      expect(component.executeClipboardCut()).toBeTruthy();
-      expect(component.clipboard.containsRowData).toBeTruthy();
-      expect(component.clipboard.rowEntries.length).toBe(2);
-      expect(component.viewState.viewStateRows.rowCount).toBe(numRows - 1);
-
-      // Then paste them
-      expect(component.queryClipboardPaste()).toBeTruthy();
-      expect(component.executeClipboardPaste()).toBeTruthy();
-
-      expect(component.viewState.viewStateRows.rowCount).toBe(numRows + 1);
-
-      // Cover for else path of queryXXX w/ selected column
-      component.viewState.grid.setSelectionToColumn(0);
-      component.queryClipboardCut();
-      const kbo = {key: 'X', preventDefault: () => {}};
-      component.gridCommandKeyPressed(kbo as KeyboardEvent);
-
-      component.queryClipboardCopy();
-      kbo.key = 'C';
-      component.gridCommandKeyPressed(kbo as KeyboardEvent);
-
-      kbo.key = 'V';
-      component.gridCommandKeyPressed(kbo as KeyboardEvent);
-
-      component.queryDelete();
-      kbo.key = KeyboardEventKey.Delete;
-      component.gridCommandKeyPressed(kbo as KeyboardEvent);
-
-      kbo.key = 'D';
-      component.gridCommandKeyPressed(kbo as KeyboardEvent);
-      kbo.key = 'Z';
-      component.gridCommandKeyPressed(kbo as KeyboardEvent);
-      kbo.key = 'Y';
-      component.gridCommandKeyPressed(kbo as KeyboardEvent);
-      kbo.key = KeyboardEventKey.F2;
-      component.gridCommandKeyPressed(kbo as KeyboardEvent);
-
-      component.gridClipboardChanged();
-    });
-
-    // TODO: Move to SP?
-    it('Delete cells', () => {
-      setupGrid();
-
-      const ei = new EstimateItem(component.estimate, 'ei1');
-      ei.code = '10';
-      ei.description = 'U210';
-      component.transition.addEstimateItems(component.estimate, [ei]);
-      component.transition.refreshGridAfterAddingItems(ei.id);
-
-      const table = component.viewState.getViewTable();
-      const row = table.getRowByIndex(0);
-      expect(row.dataItem.description).toBe('U210');
-      //select second column (description)
-      component.viewState.setSelectionToCell(0, 1); //.flexGrid.select(new CellRange(0, 1, 0, 1));
-      const selection = component.viewState.getSelection();
-      expect(selection.isSingleCell && selection.ranges[0].row1 === 0).toBeTruthy();
-      expect(selection.isSingleCell && selection.ranges[0].column1 === 1).toBeTruthy();
-
-      // Delete description
-      expect(component.executeDelete()).toBeTruthy();
-
-      // TODO Fix
-      //expect(ei.description).toBe('');
-    });
-
-    it('Copy and paste cell', () => {
-      setupGrid();
-
-      const ei = new EstimateItem(component.estimate, 'ei1');
-      ei.code = '10';
-      ei.description = 'U210';
-      component.transition.addEstimateItems(component.estimate, [ei]);
-      component.transition.refreshGridAfterAddingItems(ei.id);
-
-      // Select and copy 1 cell (description)
-      component.viewState.setSelectionToCell(0, 1);
-      expect(component.queryClipboardCopy()).toBeTruthy();
-      expect(component.executeClipboardCopy()).toBeTruthy();
-
-      // And paste itself
-      expect(component.queryClipboardPaste()).toBeTruthy();
-      expect(component.executeClipboardPaste()).toBeTruthy();
-
-      // Select and cut 1 cell (description)
-      component.viewState.setSelectionToCell(0, 1);
-      expect(component.queryClipboardCut()).toBeTruthy();
-      expect(component.executeClipboardCut()).toBeTruthy();
-
-      // And paste itself
-      expect(component.queryClipboardPaste()).toBeTruthy();
-      expect(component.executeClipboardPaste()).toBeTruthy();
-    });
-
-    function addAssembly(): number {
-      const estimateItems: EstimateItem[] = [];
-
-      // Add 1 assembly w/ 2 members
-      const header = new EstimateItemParentHeader(component.estimate, '1');
-      header.assemblyHeaderId = header.id;
-      header.description = 'Assembly';
-      estimateItems.push(header);
-
-      let member = new EstimateItem(component.estimate, '2');
-      member.assemblyMemberId = member.id;
-      member.assemblyHeaderId = header.assemblyHeaderId;
-      member.parentItemId = header.id;
-      member.description = 'Member 1';
-      estimateItems.push(member);
-
-      member = new EstimateItem(component.estimate, '3');
-      member.assemblyMemberId = member.id;
-      member.assemblyHeaderId = header.assemblyHeaderId;
-      member.parentItemId = header.id;
-      member.description = 'Member 2';
-      estimateItems.push(member);
-
-      member = new EstimateItem(component.estimate, '4');
-      member.assemblyMemberId = member.id;
-      member.assemblyHeaderId = header.assemblyHeaderId;
-      member.parentItemId = header.id;
-      member.description = 'Member 3';
-      estimateItems.push(member);
-
-      const footer = new EstimateItemParentFooter(component.estimate, '5');
-      header.estimateItemParentFooter = footer;
-      footer.assemblyHeaderId = header.assemblyHeaderId;
-      estimateItems.push(footer);
-
-      component.transition.addEstimateItems(component.estimate, estimateItems);
-      component.transition.refreshGridAfterAddingItems(estimateItems[0].id);
-      expect(component.viewState.viewStateRows.rowCount).toBe(5);
-
-      return estimateItems.length;
-    }
-
-    it('Copy and paste 1 assembly member row', () => {
-      setupGrid();
-      const numRows = addAssembly();
-      console.log("conditions:" + JSON.stringify(component.viewState.conditions));
-      // Select and copy 1st member row
-      component.viewState.setSelectionToRow(1);
-      expect(component.queryClipboardCopy()).toBeTruthy();
-      expect(component.executeClipboardCopy()).toBeTruthy();
-
-      // And paste it
-      expect(component.executeClipboardPaste()).toBeTruthy();
-      expect(component.viewState.viewStateRows.rowCount).toBe(numRows + 1);
-    });
-
-    it('Copy and paste assembly header row', () => {
-      setupGrid();
-      const numRows = addAssembly();
-
-      // Select and copy 1 member row
-      component.viewState.setSelectionToRow(0);
-      expect(component.queryClipboardCopy()).toBeTruthy();
-      expect(component.executeClipboardCopy()).toBeTruthy();
-
-      // And paste it
-      expect(component.executeClipboardPaste()).toBeTruthy();
-      expect(component.viewState.viewStateRows.rowCount).toBe(numRows*2);
-    });
-
-    it('Copy and paste assembly header and 1st member rows', () => {
-      setupGrid();
-      const numRows = addAssembly();
-
-      // Select rows
-      component.viewState.setSelectionToRows(0, 1);
-      expect(component.queryClipboardCopy()).toBeTruthy();
-      expect(component.executeClipboardCopy()).toBeTruthy();
-
-      // And paste them
-      expect(component.executeClipboardPaste()).toBeTruthy();
-      expect(component.viewState.viewStateRows.rowCount).toBe(numRows + 3);
-    });
-
-    it('Can refresh page', () => {
-      setupGrid();
-      const eiExe = component.eiCmdExecuter;
-      expect(eiExe.queryRefresh(undefined)).toBeTruthy();
-      expect(eiExe.executeRefresh()).toBeTruthy();
-    });
-
-    it('Can filldown', () => {
-      setupGrid();
-      const eice = component.eiCmdExecuter;
-      expect(eice.executeFilldown(undefined)).toBeFalsy();
-
-      const ei1 = new EstimateItem(component.estimate, 'ei1');
-      ei1.code = '10';
-      ei1.description = 'U210';
-
-      const ei2 = new EstimateItem(component.estimate, 'ei2');
-      ei1.code = '20';
-      ei1.description = 'U235';
-
-      component.transition.addEstimateItems(component.estimate, [ei1, ei2]);
-      component.transition.refreshGridAfterAddingItems(ei1.id);
-
-      // Select and copy 1 cell
-      const flexGrid = component.spreadsheet.flexGrid;
-      flexGrid.select(new CellRange(0, 1, 1, 1));
-      expect(eice.executeFilldown(undefined)).toBeTruthy();
-
-      // Wrong selection
-      flexGrid.select(0, 0);
-      expect(eice.executeFilldown(undefined)).toBeFalsy();
-
-      // Hm, this has row2/col2 = -1
-      //flexGrid.select(new CellRange(0, 0, 1, component.viewState.columns.length - 1));
-      //expect(eice.executeFilldown(undefined)).toBeFalsy();
-    });
-
-    it('Copy and paste as insert', () => {
-      setupGrid();
-      const numRows = addAssembly();
-      const eice = component.eiCmdExecuter;
-
-      // Wrong view
-      expect(eice.queryClipboardPasteInsert(undefined, undefined)).toBeFalsy();
-
-      spyOn(component.viewState, 'getViewInfo').and.returnValue(<any>{key: 'Takeoff'});
-      // No selection
-      expect(eice.queryClipboardPasteInsert(undefined, undefined)).toBeFalsy();
-
-      // Select and copy 1st/2nd member row
-      component.viewState.setSelectionToRows(1, 2);
-      expect(eice.queryClipboardCopy(undefined)).toBeTruthy();
-      expect(eice.executeClipboardCopy()).toBeTruthy();
-
-      // And paste it to 2nd
-      component.viewState.setSelectionToRow(3);
-      expect(eice.queryClipboardPasteInsert(undefined, undefined)).toBeTruthy();
-      
-      expect(eice.executeClipboardPasteInsert(undefined)).toBeTruthy();
-      expect(component.viewState.viewStateRows.rowCount).toBe(numRows + 2);
-
-      // Corner cases
-      // 1. Assembly header
-      component.viewState.setSelectionToRow(0);
-      expect(eice.queryClipboardPasteInsert(undefined, undefined)).toBeTruthy();
-
-      // 2. Multiple rows
-      component.viewState.setSelectionToRows(1, 2);
-      expect(eice.queryClipboardPasteInsert(undefined, undefined)).toBeFalsy();
-
-      // 3. Header and 1st member
-      component.viewState.setSelectionToRows(0, 7);
-      expect(eice.queryClipboardPasteInsert(undefined, undefined)).toBeFalsy();
-
-      const estimateItems: EstimateItem[] = [];
-      const header = new EstimateItemParentHeader(component.estimate, '2');
-      header.assemblyHeaderId = header.id;
-      header.description = 'Assembly';
-      estimateItems.push(header);
-
-      let member = new EstimateItem(component.estimate, '22');
-      member.assemblyMemberId = member.id;
-      member.assemblyHeaderId = header.assemblyHeaderId;
-      member.parentItemId = header.id;
-      member.description = 'Member 1';
-      estimateItems.push(member);
-
-      member = new EstimateItem(component.estimate, '23');
-      member.assemblyMemberId = member.id;
-      member.assemblyHeaderId = header.assemblyHeaderId;
-      member.parentItemId = header.id;
-      member.description = 'Member 2';
-      estimateItems.push(member);
-
-      member = new EstimateItem(component.estimate, '24');
-      member.assemblyMemberId = member.id;
-      member.assemblyHeaderId = header.assemblyHeaderId;
-      member.parentItemId = header.id;
-      member.description = 'Member 3';
-      estimateItems.push(member);
-
-      const footer = new EstimateItemParentFooter(component.estimate, '25');
-      header.estimateItemParentFooter = footer;
-      footer.assemblyHeaderId = header.assemblyHeaderId;
-      estimateItems.push(footer);
-
-      component.transition.addEstimateItems(component.estimate, estimateItems);
-      component.transition.refreshGridAfterAddingItems(estimateItems[0].id);
-
-      expect(eice.executeClipboardCopy()).toBeTruthy();
-      component.viewState.setSelectionToRow(5);
-      expect(eice.queryClipboardPasteInsert(undefined, undefined)).toBeFalsy();
-
-      component.viewState.setSelectionToRows(2, 7);
-      expect(eice.queryClipboardPasteInsert(undefined, undefined)).toBeFalsy();
-
-      expect(eice.executeClipboardCopy()).toBeTruthy();
-      component.viewState.setSelectionToRow(5);
-      expect(eice.queryClipboardPasteInsert(undefined, undefined)).toBeFalsy();
-
-      component.viewState.setSelectionToRow(7);
-      expect(eice.queryClipboardPasteInsert(undefined, undefined)).toBeFalsy();
-
-      // Select and copy 1st member row
-      component.viewState.setSelectionToRow(1);
-      expect(eice.queryClipboardCopy(undefined)).toBeTruthy();
-      expect(eice.executeClipboardCopy()).toBeTruthy();
-
-      // And paste it to 0th
-      component.viewState.setSelectionToRow(1);
-      expect(eice.queryClipboardPasteInsert(undefined, undefined)).toBeTruthy();
-      expect(eice.executeClipboardPasteInsert(undefined)).toBeTruthy();
-
-      const estimateItem = new EstimateItem(component.estimate,'03');
-      estimateItem.description = "item";
-
-      component.transition.addEstimateItems(component.estimate, [estimateItem]);
-      component.transition.refreshGridAfterAddingItems(estimateItem.id);
-
-      component.viewState.setSelectionToRow(10);
-      expect(eice.queryClipboardCopy(undefined)).toBeTruthy();
-      expect(eice.executeClipboardCopy()).toBeTruthy();
-
-      // And paste it to 0th
-      component.viewState.setSelectionToRow(5);
-      expect(eice.queryClipboardPasteInsert(undefined, undefined)).toBeFalsy();
-    });
-
-    it('Copy rows from one estimate and paste it in another', () => {
-      let estimate = new MEPEstimateDto();
-      estimate.id = '1';
-      estimate.name = 'test';
-
-      component.spreadsheet.initializeGrid();
-      component.gotEstimate('1');
-      expect(component.queryClipboardPaste()).toBeFalsy();
-
-      const estimateItems: EstimateItem[] = [];
-
-      const numRows = 3;
-      for (let i = 1; i <= numRows; i++) {
-        const ei = new EstimateItem(component.estimate, 'ei' + i);
-        estimateItems.push(ei);
-      }
-
-      // Add 3 rows
-      component.transition.addEstimateItems(component.estimate, estimateItems);
-      component.transition.refreshGridAfterAddingItems(estimateItems[0].id);
-      expect(component.viewState.viewStateRows.rowCount).toBe(3);
-      expect(ViewRow.isDummyRow(component.spreadsheet.flexGrid.rows[0])).toBeFalsy();
-      expect(ViewRow.isEmptyBottomRow(component.spreadsheet.flexGrid.rows[numRows])).toBeTruthy();
-
-      //copy 2 rows
-      component.viewState.setSelectionToRows(0, 1);
-      expect(component.queryClipboardCopy()).toBeTruthy();
-      expect(component.executeClipboardCopy()).toBeTruthy();
-
-      //chnage the estimate
-      estimate = new MEPEstimateDto();
-      estimate.id = '2';
-      estimate.name = 'new test';
-
-      component.spreadsheet.initializeGrid();
-      component.gotEstimate('2');
-
-      // Then paste them
-      expect(component.queryClipboardPaste()).toBeTruthy();
-      expect(component.executeClipboardPaste()).toBeTruthy();
-      expect(component.viewState.viewStateRows.rowCount).toBe(2);
-    });
-  });
-
   it('should show delete option when user click on a single cell', () => {
-    setupGrid();
+    setupGrid(component);
 
     const ei = new EstimateItem(component.estimate, 'ei1');
     ei.code = '10';
@@ -1419,23 +418,6 @@ describe('EstimateComponent', () => {
     component.viewState.setSelectionToCell(0, 1);
     expect(component.queryDelete()).toBeTruthy();
     expect(component.executeDelete()).toBeTruthy();
-  });
-
-  it('should get the list of toolbar icons in the grid', () => {
-    const toolbarItems = fixture.debugElement.queryAll(By.css('#toolbar-icons'));
-    fixture.detectChanges();
-    expect(toolbarItems.length).toEqual(6); // 7 if TWINE_Alternates
-
-    toolbarItems[0].nativeElement.click();
-    fixture.detectChanges();
-
-    expect(toolbarItems[0].nativeElement.classList.contains('selected')).toBeTruthy();
-    expect(toolbarItems[1].nativeElement.classList.contains('selected')).toBeFalsy();
-
-    toolbarItems[1].nativeElement.click();
-    fixture.detectChanges();
-    expect(toolbarItems[0].nativeElement.classList.contains('selected')).toBeFalsy();
-    expect(toolbarItems[1].nativeElement.classList.contains('selected')).toBeTruthy();
   });
 
   it('should display add item modal popup', () => {
@@ -1545,20 +527,16 @@ describe('EstimateComponent', () => {
 
   it('clear deleted WbsType', () => {
     let estimate = new Estimate('21', 'test 1');
-    estimate.name = "test";
-    const wbsType = new WbsType('1', '1', 'test', 'code');   
+    const wbsType = new WbsType('1', '1', 'test', 'code');
+    const wbsHierarchy = new WbsHierarchy('1', '1', 'test', 'code');
 
-    const wbsHierarchy = new WbsHierarchy('1', '1', 'test', 'code');   
-    wbsHierarchy.id = '1';
-
-    wbsType.wbsHierarchy = wbsHierarchy;    
+    wbsType.wbsHierarchyId = wbsHierarchy.id;
     wbsHierarchy.wbsTypes = [wbsType];
-    
     estimate.wbsTypes.add(wbsType);
         
-    const systemWbsesFacade = TestBed.inject(SystemwbsesFacade); 
+    const stub = TestBed.inject(SystemwbsesFacade); 
     component.estimate = estimate;    
-    const spy = spyOnProperty(systemWbsesFacade, 'deletedWbsType$', 'get').and.returnValue(of('1'));
+    const spy = spyOnProperty(stub, 'deletedWbsType$', 'get').and.returnValue(of('1'));
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
     fixture.detectChanges();
@@ -1645,130 +623,6 @@ describe('EstimateComponent', () => {
   //   component.ngOnInit();
   //   expect(costTypesSpy).toHaveBeenCalled();
   // })
-
-  // Side panel
-  it('onOpenSidePanel', () => {
-    const spy = spyOn(component.sidePanel, 'show');
-    component.onOpenSidePanel();
-    expect(spy).toHaveBeenCalled();
-
-    component.sidePanel = new SidePanelComponent();
-    component.selectedPanelToolbarName = PtbItemNames.groupSort;
-    component.onOpenSidePanel();
-    expect(spy).toHaveBeenCalled();
-
-    component.sidePanel = undefined;
-    component.onOpenSidePanel();
-
-    component.sidePanel = new SidePanelComponent();
-    component.selectedPanelToolbarName = PtbItemNames.estimateInfo;
-    component.onOpenSidePanel();
-    expect(spy).toHaveBeenCalled();
-
-    component.onCloseSidePanel();
-    expect(component.sidePanel.isVisible).toBeFalsy();
-
-    const dto = new TrackableChangeDto();
-    dto.id = '1';
-    dto.idOfRecord = '1';
-    dto.typeIdOfRecord = TypeId.EstimateItem;
-    dto.changeType = ChangeType.Update;
-    dto.changeMethod = ChangeMethod.CellEdit;
-    dto.baseChangeFieldName = 'code';
-    dto.timeStamp = new Date();
-    dto.userId = 'uid';
-    dto.userName = 'userName';
-    dto.fromValues = {
-        code: undefined, costItemsByCode: "{}", wbsItemsByCode: JSON.stringify(undefined),
-        imageName: undefined, memo: undefined, note: undefined, isTaxable: undefined
-    };
-    dto.toValues = {
-        code: 'Code', costItemsByCode: "{}", wbsItemsByCode: JSON.stringify({'UniFormat_1#UniFormat': {code: 'A', name: 'Name'}}),
-        imageName: 'image.jpg', memo: 'Memo', note: 'Note', isTaxable: true,
-        wbsChangeCodeName: 'wbsItemsByCode'
-    };
-    dto.addedRecord = null;
-    dto.deletedRecord = null;
-
-    const eihSvc = TestBed.inject(EstimateItemHistoryService);
-    const spy5 = spyOn(eihSvc, 'getForEstimate').and.returnValue(of([dto]));
-
-    component.selectedPanelToolbarName = PtbItemNames.changeHistory;
-    component.onOpenSidePanel();
-    component.doLoadHistoryFromService(component.estimate);
-    expect(spy5).toHaveBeenCalled();
-  });
-
-  it('handle panel toolbar', () => {
-    expect(component.panelToolbarHelper.items.length).toBe(Object.keys(PtbItemNames).length);
-
-    component.estimate = new Estimate('1', 'test');
-    component.estimate.info.projectSize = 1000;
-    component.estimate.info.projectUnit = 'm2';
-
-    const spy = spyOn(component.sidePanel, 'show');
-    component.selectPanelTooblarItem(PtbItemNames.estimateInfo);
-    fixture.detectChanges();
-
-    expect(spy).toHaveBeenCalled();
-    expect(component.selectedPanelToolbarName).toBe(PtbItemNames.estimateInfo);
-
-    component.updateEstimate({fieldName: 'name', oldValue: 'test'});
-    document.getElementById('units-comboInput').remove();
-    component.updateEstimate({fieldName: 'info.projectSize', oldValue: 1000});
-    component.onCloseSidePanel();
-
-    component.selectPanelTooblarItem(PtbItemNames.groupSort);
-    fixture.detectChanges();
-
-    expect(component.selectedPanelToolbarName).toBe(PtbItemNames.groupSort);
-    component.onCloseSidePanel();
-
-    component.selectPanelTooblarItem(PtbItemNames.estimateWbs);
-    fixture.detectChanges();
-
-    expect(component.selectedPanelToolbarName).toBe(PtbItemNames.estimateWbs);
-    component.onCloseSidePanel();
-    expect(component.sidePanel.isVisible).toBeFalsy();
-    expect(component.isCreateWbsSidePanelViewMode).toBeFalsy();
-
-    component.selectPanelTooblarItem(PtbItemNames.filter);
-    fixture.detectChanges();
-    component.onCloseSidePanel();
-
-    component.selectPanelTooblarItem(PtbItemNames.takeoffCalculator);
-
-    expect(component.selectedPanelToolbarName).toBe(PtbItemNames.takeoffCalculator);
-    expect(component.activeSidePanelIsTakeoffCalc).toBeFalsy();
-
-    component.onCloseSidePanel();
-    expect(component.sidePanel.isVisible).toBeFalsy();
-    expect(component.isCreateWbsSidePanelViewMode).toBeFalsy();
-
-    component.isCreateWbsSidePanelViewMode = true;
-    component.sidePanel = undefined;
-    component.onCloseSidePanel();
-    expect(component.isCreateWbsSidePanelViewMode).toBeTruthy();
-  });
-
-  it('should display create panel view mode', () => {
-    component.isCreateWbsSidePanelViewMode = false;
-    component.displayCreateWbsPanelView({caller: 'estimate-wbs', wbsType: WbsTypeClients.estimate});
-    expect(component.isCreateWbsSidePanelViewMode).toBe(true);
-  });
-
-  it('should close side panel', () => {
-    component.isCreateWbsSidePanelViewMode = true;
-    component.onCloseSidePanel();
-    expect(component.isCreateWbsSidePanelViewMode).toBe(false);
-  });
-
-  it('on WBS Create Cancel', () => {
-    component.isCreateWbsSidePanelViewMode = true;
-
-    component.onWBSCancel();
-    expect(component.isCreateWbsSidePanelViewMode).toBeFalsy();
-  });
 
   it('calculate Height', () => {
     const sorts = [
@@ -1888,20 +742,7 @@ describe('EstimateComponent', () => {
 
     const wbsSvc = TestBed.inject(WbsService);
     spyOn(wbsSvc, 'get').and.returnValue(of([wbs1, wbs2, wbs3a, wbs3b]));
-// const item = new TakeoffServiceEstimateItemDto();
-    // item.auditType = '';
-    // item.groupId = eid;
-    // item.itemId = '1';
 
-    // const workBreakDownIds: { [wbsTypeCode: string]: string } = {};
-    // workBreakDownIds[lvl2.code] = wbs3a.id;
-
-    // item.secondaryPayload = JSON.stringify({
-    //   id: item.itemId,
-    //   groupId: item.groupId, // REQUIRED or item won't be added to estimate!
-    //   costs: {},
-    //   workBreakDownIds: workBreakDownIds
-    // });
     const item = new EstimateItem( eid,'1');
     const workBreakDownIds: { [wbsTypeCode: string]: string } = {};
     workBreakDownIds[lvl2.code] = wbs3a.id;
@@ -1912,7 +753,7 @@ describe('EstimateComponent', () => {
     result.push(item);
     const eiSvc = TestBed.inject(EstimateItemService);
     spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result));
- }
+  }
 
   it('can chooseBox', () => {
     const eid = '1';
@@ -1932,12 +773,12 @@ describe('EstimateComponent', () => {
 
     // value is 301; see above
     const fieldName = 'wbsItemsByCode.' + wbsKeys[2] + '.code';
-    expect(component.isChoosable(estimateItems[0], fieldName).canOpenChooser).toBeTruthy();
+    expect(component.isChoosable(estimateItems[0], fieldName).isChoosableColumn).toBeTruthy();
     const chooseBoxData = component.wbsChooser.getChooseBoxData(estimateItems[0], fieldName, component.estimate.wbsItems.getAll()[2].code);
     expect(chooseBoxData).toBeDefined();
 
     const fieldName1 = 'wbsItemsByCode.' + wbsKeys[2] + '.code';
-    expect(component.isChoosable(estimateItems[0] as unknown as EstimateItemGroupRow, fieldName1).canOpenChooser).toBeTruthy();
+    expect(component.isChoosable(estimateItems[0] as unknown as EstimateItemGroupRow, fieldName1).isChoosableColumn).toBeTruthy();
 
     // Select 302
     const selected = new ChoiceSelected();
@@ -1992,27 +833,6 @@ describe('EstimateComponent', () => {
     component.chooserClose();
   });
 
-  it('validateSidePanelData', () => {
-    component.estimate = new Estimate('1', 'test');
-    component.estimate.info.projectSize = 1000;
-    component.estimate.info.projectUnit = 'm2';
-
-    expect(component.panelToolbarHelper.items.length).toBe(Object.keys(PtbItemNames).length);
-
-    component.panelToolbarHelper.items[1].selected = true;
-    component.panelToolbarHelper.items[1].disabled = true;
-
-    component.validateSidePanelData();
-    expect(component.panelToolbarHelper.items[0].selected).toBeTruthy();
-
-    const router = TestBed.inject(Router);
-    spyOnProperty(router, 'url').and.returnValue('/estimates/1/wbs');
-    component.panelToolbarHelper.items[1].selected = true;
-    component.panelToolbarHelper.items[1].disabled = true;
-
-    component.validateSidePanelData();
-  });
-
   describe('TotalsPage', () => {
     it('manageTotalsPage', () => {
       component.setManageTotalsPagePanelVisibilty(true);
@@ -2052,22 +872,9 @@ describe('EstimateComponent', () => {
     });
   });
 
-  it('printExportFunctors', () => {
-    expect(component.printExportFunctors).toBeUndefined();
-
-    component.selectedEstimateView = ViewInfoKeys.TotalsPage;
-    expect(component.printExportFunctors).toBeDefined();
-
-    const dataItem = new TotalsPageRowItem('1', '2', '');
-    dataItem.type = TotalsPageRowItemType.Spacer;
-    component.printExportFunctors.itemExcludedFunc(dataItem);
-    component.printExportFunctors.beforePrintFunc(dataItem);
-    component.printExportFunctors.afterPrintFunc(dataItem);
-  });
-
   it('should double click row header/cell and F2', () => {
-    setupGrid();
-    setupRows(1);
+    setupGrid(component);
+    setupRows(1, component);
 
     const spy1 = spyOn(component.itemExplorerDialog, 'show');
     component.gridRowHeaderDblClicked({event: undefined, rowIndex: 0});
@@ -2108,20 +915,13 @@ describe('EstimateComponent', () => {
   })
 
   it('get project estimates', () => {
-    let estimate = new MEPEstimateDto();
-    estimate.id = '2';
-    estimate.name = 'project';
-    estimate.createdDate = new Date();
-    const estimateList = [];
-    estimateList.push(estimate);
-    estimate = new MEPEstimateDto();
-    estimate.id = '1';
-    estimate.name = 'new project';
-    estimate.createdDate = new Date();
-    estimate.projectId = '1';
-    estimateList.push(estimate);
+    const estimate = new MEPEstimateDto();
+    estimate.projectId = '2';
 
-    const allEstimates = spyOnProperty(estimateFacadeStub, 'allEstimates$', 'get').and.returnValue(of(estimateList));
+    component.estimate = new Estimate('1', 'Test');
+    component.estimate.projectId = estimate.projectId;
+
+    const allEstimates = spyOnProperty(TestBed.inject(EstimatesFacade), 'allEstimates$', 'get').and.returnValue(of([estimate]));
     component.ngOnInit();
     expect(allEstimates).toHaveBeenCalled();
 
@@ -2130,9 +930,16 @@ describe('EstimateComponent', () => {
     component.ngOnInit();
     expect(allEstimates).toHaveBeenCalled();
 
-    const sharedEstSpy = spyOnProperty(TestBed.inject(SharedEstimateService), 'selectedEstimateId$').and.returnValue(of('1'));
+    component.onOpenSidePanel();
+    const sharedEstSpy = spyOnProperty(TestBed.inject(SharedEstimateService), 'selectedEstimateId$', 'get').and.returnValue(of('1'));
     component.ngOnInit();
     expect(sharedEstSpy).toHaveBeenCalled();
+    
+    const clSpy = spyOnProperty(TestBed.inject(CostLibrariesFacade), 'allCostlibraries$', 'get').and.returnValue(of([
+      {name: 'CL1', isOnline: true}, {name: 'CL2', isOnline: true}
+    ]));
+    component.ngOnInit();
+    expect(clSpy).toHaveBeenCalled();
   });
 
   it('takeoff calculator state values should be empty if the selected item is an empty bottom row', () => {
@@ -2303,49 +1110,51 @@ describe('EstimateComponent', () => {
     spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(throwError('error'));
     component.calculateQuantityResult([]);
   });
-  
-  it('onToolbarButton',()=>{
-    const focusSpy = spyOn(component.spreadsheet.flexGrid, 'focus');
-    component.onToolbarButton('refresh');
-
-    component.onToolbarButton('delete');
-
-    component.onToolbarButton('cut');
-
-    component.onToolbarButton('paste');
-
-    component.estimate = new Estimate('test', 'test');
-    const printSpy = spyOn(component.spreadsheet, 'print');
-    component.onToolbarButton('print');
-    expect(printSpy).toHaveBeenCalled();
-    
-    const exportSpy = spyOn(component.spreadsheet.helper, 'export');
-    component.onToolbarButton('export');
-    expect(exportSpy).toHaveBeenCalled();
-
-    component.onToolbarButton('copy');
-    expect(focusSpy).toHaveBeenCalled();
-
-    component.onToolbarButton('reprice');
-  });
 
   it("On adding new wbs, It should update the list of field Infos",()=>{
     const eid = '1';
     setupServices(eid);
 
-    component.onWBSCreate({wbsTypeId: '1', caller: ''});
+    const wt1 = new WbsTypeDto();
+    wt1.rootWorkBreakDownTypeId = '1';
+    wt1.id = '10';
+    wt1.name = "Alternate [1]";
+    wt1.code = "Alternate_1_";
+
+    const wt2 = new WbsTypeDto();
+    wt2.rootWorkBreakDownTypeId = wt1.rootWorkBreakDownTypeId;
+    wt2.id = '11';
+    wt2.name = "Level 1";
+    wt2.code = "Level_1_1";
+    wt2.parentWorkBreakDownTypeId = wt1.id;
+
+    spyOn(TestBed.inject(WbsTypeService), 'getWbsTypesByRootWorkBreakDownTypeId').and.returnValue(of([wt1, wt2]));
+
+    const data = {wbsTypeId: wt1.rootWorkBreakDownTypeId, caller: 'alternate'};
+    component.onWBSCreate(data);
     expect(component.estimateItemFieldInfoDisplayCategories.length).toBeGreaterThan(0);
+    expect(component.wbsCreateCaller).toBe(data.caller);
+
+    // Coverage
+    component.onEditWbsItems(data);
+    const stub1 = TestBed.inject(WbsItemNotifier);
+    stub1.itemsUpdated.emit({wbsTypeId: wt1.id, changeType: ChangeType.Update});
+    const stub2 = TestBed.inject(WbsHierarchyNotifier);
+    stub2.itemsUpdated.emit({wbsHierarchyId: wt1.id, changeType: ChangeType.Update});
+    stub2.itemsUpdated.emit({wbsHierarchyId: wt1.id, changeType: ChangeType.Delete});
+
     let wbsType = {code:'1', id: '1',isOnline: false, name: 'wbs'} as WbsType;
     wbsType.wbsItems = new RepositoryById<WbsItem>();
     wbsType.wbsItems.add(new WbsItem('id','id','11','item 1'));
-    component.estimate =  new Estimate('test', 'test');
+    component.estimate = new Estimate('test', 'test');
     component.estimate.wbsHierarchies.add(new WbsHierarchy(component.estimate.id, 'id', 'name', '111', [wbsType]));
     component.estimate.wbsTypes.add(wbsType);
     component.estimate.info.alternateWbsTypeIds = ['wt1'];
-    component.estimateWbsTypeId = "id";
+    component.editingWbsInEstimateWbsTypeId = "id";
 
     component.onCloseWbsItemsTable([{code:'1', id: '1',isOnline: true, name: 'wbs edited'}]);
     expect(component.estimate.wbsHierarchies.getAll()[0].name).toEqual("wbs edited");
+    expect(component.alternateWbsTypeIds).toBeDefined();
   })
   //TODO:
   // it('Ctrl-cvxd', () => {
@@ -2377,34 +1186,12 @@ describe('EstimateComponent', () => {
   //   component.filldown();    
   // });
 
-  it('onAlternateItemChecked', () => {
-    const estimate = component.estimate;
-    let wbsHierarchy = new WbsHierarchy(estimate, "hierId1", "EstWbsHier");
-    let wbsType = new WbsType(estimate, "wbsTypeId1", "EstWbs", "EstWbs");
-    let wbsItem = new WbsItem(estimate, "wbsItemId1", "3000", "Concrete", wbsType);
-    wbsHierarchy.wbsTypeClient = wbsType.wbsTypeClient = WbsTypeClients.estimate;
-    wbsType.clientId = estimate.id;
-    wbsType.wbsItems.add(wbsItem);
-    wbsType.wbsHierarchy = wbsHierarchy;
-    wbsHierarchy.wbsTypes.push(wbsType);
-    estimate.wbsHierarchies.add(wbsHierarchy);
-    estimate.wbsTypes.add(wbsType);
-    estimate.wbsItems.add(wbsItem);
-    wbsItem.wbsItemFlags = WbsItemFlags.IsUnassignedWbs;
-
-    component.onAlternateItemChecked([{id: 'wbsItemId1', checked: false}]);
-
-    estimate.info.alternateWbsTypeIds = [wbsHierarchy.id];
-    component.updateEstimate({fieldName: 'info.alternateWbsTypeIds', oldValue: []});
-    expect(estimate.alternateWbsTypeCodes.length).toBeGreaterThan(0);
-
-    // Coverage
-    const menu = {selectedItem: new ContextMenuCommand('spreadsheetRowCell.ClipboardCopy', 'Copy', new CommandRouter(), CellType.ColumnHeader)} as Menu;
-    component.menuItemClicked(menu);
-    menu.selectedItem.name = 'spreadsheetRowCell.ClipboardCut';
-    menu.selectedItem.caption = 'Cut';
-    component.menuItemClicked(menu);
+  // This file was TOO long (2400+ lines), and below is just one way to break it apart
+  it('estWbsAlterTests', () => {
+    estWbsAlterTests(component);
   });
+  // DEV: If you need to add more tests, see if you can follow the above way
+  // I managed to bring Branches to > 80% on 6/16/2022!
 
   afterEach(() => {
     TestBed.resetTestingModule();
