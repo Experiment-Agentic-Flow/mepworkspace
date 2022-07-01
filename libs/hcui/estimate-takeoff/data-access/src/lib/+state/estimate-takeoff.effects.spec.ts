@@ -703,7 +703,6 @@ describe('EstimateTakeoffEffects', () => {
   describe("deleteEstimateLineItems$", () => {
     it('should call deleteEstimateLineItems() method and dispatch deleteLineItemsSuccess when the service result is valid', () => {
       const stateService: StateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
       stateService.selectedEstimateId$ = of("id3");
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);
@@ -724,7 +723,6 @@ describe('EstimateTakeoffEffects', () => {
 
     it('should dispatch estimateTakeoffError when there is an error thrown by estimateItemService.deleteEstimateLineItems()', () => {
       const stateService: StateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'error');
