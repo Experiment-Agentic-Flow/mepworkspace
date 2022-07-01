@@ -152,8 +152,9 @@ import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
 import { SetJobComponent } from './set-job/set-job.component';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
+import { NothingComponent } from './nothing/nothing.component';
 @NgModule({
-  declarations: [AppComponent, SetJobComponent, ApierrorComponent],
+  declarations: [AppComponent, SetJobComponent, ApierrorComponent, NothingComponent],
   imports: [
     CommonModule,
     NgSelectModule,
