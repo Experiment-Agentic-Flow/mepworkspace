@@ -22,7 +22,7 @@ export class AssemblyPriceLaborGridComponent implements OnInit, OnDestroy {
   selectedAssemblyId: string;
   unsubscribe$ = new Subject();
 
-  constructor(private gridConfig: AssemblyPriceLaborGridConfig, private service: AssembliesService, private route: ActivatedRoute,private assembliesFacade :AssembliesFacade) {
+  constructor(private gridConfig: AssemblyPriceLaborGridConfig, private route: ActivatedRoute,private assembliesFacade :AssembliesFacade) {
   }
 
   ngOnInit(): void {
@@ -52,8 +52,6 @@ export class AssemblyPriceLaborGridComponent implements OnInit, OnDestroy {
       .subscribe((assemblyItems) => {
         this.gridOptions.dataSource = this.calculatePriceAndLabor(assemblyItems);;
       })
-
-    //this.gridOptions.dataSource = this.selectedAssemblyId ? this.calculatePriceAndLabor(this.service.getAssemblyItems()) : [];
   }
 
   // there does not appear to be a reason to save the total price/labor for each item at this point

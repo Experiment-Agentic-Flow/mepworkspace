@@ -72,13 +72,13 @@ export class AssembliesEffects {
             for (let i = 0; i < items.length; i++) {
               const assemblyItem: AssemblyItem = {
                 id: items[i].id,
-                itemDescription: items[i].metadata['itemDescription'],
-                size: items[i].metadata['size'].toString(),
-                base: items[i].metadata['base'],
-                quantity: Number(items[i].metadata['quantity']),
-                price: Number(items[i].metadata['price']),
-                labor: Number(items[i].metadata['labor']),
-                priceLaborUnit: Number(items[i].metadata['priceLaborUnit']),
+                itemDescription: items[i].metadata.get('itemDescription'),
+                size: items[i].metadata.get('size').toString(),
+                base: items[i].metadata.get('base'),
+                quantity: Number(items[i].metadata.get('quantity')),
+                price: Number(items[i].metadata.get('price')),
+                labor: Number(items[i].metadata.get('labor')),
+                priceLaborUnit: Number(items[i].metadata.get('priceLaborUnit')),
               };
               assemblyItems.push(assemblyItem);
             }

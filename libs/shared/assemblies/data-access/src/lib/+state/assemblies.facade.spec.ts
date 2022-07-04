@@ -6,10 +6,12 @@ import { of } from 'rxjs';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesPartialState, AssembliesState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
+import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 
 describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {
-    folders: []
+    folders: [],
+    assemblyItems: []
   };
 
   let store: MockStore<AssembliesPartialState>;
@@ -101,5 +103,45 @@ describe('AssembliesFacade', () => {
     subject.deleteFolder(expectedfolderId);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteFolder({ folderId: '123456' }));
+  });
+
+  it('addAssemblyItem should dispatch addAssemblyItem action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(AssembliesFacade);
+    const assemblyItem: AssemblyItem =
+      {
+        itemDescription: 'Item description 1',
+        size: '1/2',
+        base: 'Cnt',
+        quantity: 5,
+        price: 250,
+        labor: 12,
+        priceLaborUnit: 10,
+      };
+
+    subject.addAssemblyItem(assemblyItem,{});
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.addAssemblyItem({ item : assemblyItem, metadata:{} }));
+  });
+
+  it('loadAssemblyItems should dispatch loadAssemblyItems action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(AssembliesFacade);
+
+    subject.loadAssemblyItems();
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblyItems());
+  });
+
+  it('getAssembly should dispatch getAssembly action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(AssembliesFacade);
+
+    subject.getAssembly('name');
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.getAssembly({name:'name'}));
   });
 })

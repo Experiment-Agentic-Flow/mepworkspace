@@ -1,7 +1,7 @@
 import { takeUntil } from 'rxjs/operators';
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { ActivatedRoute, ParamMap } from '@angular/router';
-import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import * as $ from 'jquery';
@@ -26,7 +26,6 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
 
   constructor(
     private gridConfig: AssemblyDetailsGridConfig,
-    private service: AssembliesService,
     private route: ActivatedRoute,
     private translocoService: TranslocoService,
     private assembliesFacade :AssembliesFacade
@@ -39,7 +38,6 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     this.route.paramMap.subscribe((params: ParamMap) => {
       this.selectedAssemblyId = params.get('assemblyId');
       if(this.selectedAssemblyId){
-        this.assembliesFacade.getAssembly('demo');
         this.assembliesFacade.loadAssemblyItems();
       }
     });
@@ -77,8 +75,6 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
       .subscribe((assemblyItems) => {
         this.gridOptions.dataSource = assemblyItems;
       })
-
-    //this.gridOptions.dataSource = this.selectedAssemblyId ? this.service.getAssemblyItems() : [];
   }
 
   private addNoDataText(event: any) {

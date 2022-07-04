@@ -6,7 +6,6 @@ import * as AssembliesActions from './assemblies.actions';
 export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
 
 export interface AssembliesState {
-  isAssetManagerLoaded: boolean;
   folders: AssemblyFolder[],
   assemblyItems: AssemblyItem[],
 }
@@ -16,7 +15,6 @@ export interface AssembliesPartialState {
 }
 
 export const initialState: AssembliesState = {
-  isAssetManagerLoaded: false,
   folders: [],
   assemblyItems: []
 };
@@ -50,6 +48,11 @@ const assembliesReducer = createReducer(
     ...state,
     assemblyItems: [action.item, ...state.assemblyItems],
   })),
+  on(AssembliesActions.loadAssemblyItems, (state) => ({
+    ...state,
+    assemblyItems: [],
+  })),
+
   on(AssembliesActions.loadAssemblyItemsSuccess, (state, action) => ({
     ...state,
     assemblyItems: [...action.items],
