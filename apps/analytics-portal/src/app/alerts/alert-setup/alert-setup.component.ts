@@ -1,10 +1,14 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormArray, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
+import { date } from 'faker';
+import moment from 'moment';
 import { AdViewModel } from '../../models/ad-view-model';
 import { AlertMonitor } from '../../models/alert-monitor';
 import { AlertTrigger } from '../../models/alert-trigger';
 import { AlertViewModel } from '../../models/alert-view-model';
 import { StateService } from '../../services/state.service';
+import { AdsService } from 'apps/analytics-portal/src/app/services/ads.service';
+import { ResponseModel } from 'apps/analytics-portal/src/app/models/response-model';
 
 @Component({
   selector: 'app-alert-setup',
@@ -20,36 +24,50 @@ export class AlertSetupComponent implements OnInit {
   public alertForm: FormGroup;
   public textBoxDisabled = true;
   public adList: AdViewModel[];
+  public defaultDate;
+  public minDate: Date;
   bsInlineValue = new Date();
   bsInlineRangeValue: Date[];
   maxDate = new Date();
 
-  constructor(public stateService: StateService) {
+  constructor(public stateService: StateService, public adsService: AdsService) {
     this.maxDate.setDate(this.maxDate.getDate() + 7);
     this.bsInlineRangeValue = [this.bsInlineValue, this.maxDate];
   }
 
   ngOnInit(): void {
     this.alertForm = new FormGroup({
-      monitorSelection: new FormControl(this.alert.monitor !== undefined ? this.alert.monitor : '', [Validators.required]),
-      triggerSelection: new FormControl(this.alert.trigger !== undefined ? this.alert.trigger : '', [Validators.required]),
+      monitorSelection: new FormControl(this.alert.monitor !== undefined ? AlertMonitor[this.alert.monitor] : '', [Validators.required]),
+      triggerSelection: new FormControl(this.alert.trigger !== undefined ? AlertTrigger[this.alert.trigger] : '', [Validators.required]),
       triggerCount: new FormControl(this.alert.count, [Validators.min(1)]),
-      start: new FormControl(this.alert.dataStartDate),
+      start: new FormControl(this.alert.dataStartDate !== undefined ?
+        [new Date(this.alert.dataStartDate),new Date(this.alert.dataEndDate)] :
+        [new Date(moment().add(1, 'days').format('YYYY-MM-DD')),new Date(moment().add(1, 'years').add(1, 'days').format('YYYY-MM-DD'))]),
       end: new FormControl(this.alert.dataEndDate),
       sendEmail: new FormControl(this.alert.isNotifiedByEmail),
-      selectedAds: new FormControl([], [Validators.required, Validators.minLength(1)]),
+      selectedAds: new FormControl(this.alert.ads !== undefined ? this.alert.ads : [], [Validators.required, Validators.minLength(1)]),
       alertName: new FormControl(this.alert.name, [Validators.required, Validators.max(100)]),
-      notificationEndDate: new FormControl(this.alert.notificationEndDate, [Validators.required, Validators.min(1)])
+      notificationEndDate: new FormControl(this.alert.notificationEndDate !== undefined ?
+        new Date(this.alert.notificationEndDate) : new Date(moment().add(2, 'days').format('YYYY-MM-DD')),
+         [Validators.required, this.dateValidator(1)])
     });
-    this.adList = [{adId: '123', adUrl:'',
-    description: 'item1'}, {adId: '456', adUrl:'',
-    description: 'item2'} ];
+    this.adsService.getAds().subscribe((response: ResponseModel<AdViewModel[]>) => {
+      this.adList = response.data;
+    });
+
     this.userEmail = this.stateService.currentUser.email;
+
+    if (this.alert.trigger !== AlertTrigger.Count){
+      this.alertForm.controls['triggerCount'].disable();
+    }
+    if(this.alert.trigger !== undefined){
+      this.onTriggerFreqChange(AlertTrigger[this.alert.trigger]);
+    }
+
     this.onChanges();
   }
 
   onChanges(){
-    this.alertForm.controls['triggerCount'].disable();
     this.alertForm.get('triggerSelection').valueChanges.subscribe(() => {
       if(this.alertForm.get('triggerSelection').value !== 'Count'){
         this.alertForm.controls['triggerCount'].disable();
@@ -68,11 +86,14 @@ export class AlertSetupComponent implements OnInit {
     else{
       this.alertForm.enable();
     }
+    if(nextstep === 1 && this.alertForm.get('triggerSelection').value !== 'Count'){
+      this.alertForm.controls['triggerCount'].disable();
+      this.alertForm.get('triggerCount').patchValue(null);
+    }
     this.step = nextstep;
   }
 
   submit(flag: boolean){
-    console.log(this.alertForm.value);
     if(flag){
       this.returnEvent.emit(this.processNewAlert());
     }
@@ -86,38 +107,62 @@ export class AlertSetupComponent implements OnInit {
   }
 
   onTriggerFreqChange(trigFreq) {
-    switch(trigFreq) {
+    switch(+AlertTrigger[trigFreq]) {
       case AlertTrigger.Daily:
         this.alertForm.get('triggerCount').setValidators(Validators.min(1));
         this.alertForm.get('triggerCount').updateValueAndValidity();
 
-        this.alertForm.get('notificationEndDate').setValidators([Validators.required, Validators.min(1)]);
+        this.alertForm.get('notificationEndDate').setValidators([Validators.required, this.dateValidator(1)]);
         this.alertForm.get('notificationEndDate').updateValueAndValidity();
+        this.minDate = new Date(moment().add(2, 'days').format('YYYY-MM-DD'));
+        this.alertForm.get('notificationEndDate').patchValue(new Date(moment().add(1, 'days').format('YYYY-MM-DD')));
         break;
       case AlertTrigger.Weekly:
         this.alertForm.get('triggerCount').setValidators(Validators.min(1));
         this.alertForm.get('triggerCount').updateValueAndValidity();
 
-        this.alertForm.get('notificationEndDate').setValidators([Validators.required, Validators.min(7)]);
+        this.alertForm.get('notificationEndDate').setValidators([Validators.required, this.dateValidator(7)]);
         this.alertForm.get('notificationEndDate').updateValueAndValidity();
+        this.minDate = new Date(moment().add(8, 'days').format('YYYY-MM-DD'));
+        this.alertForm.get('notificationEndDate').patchValue(new Date(moment().add(8, 'days').format('YYYY-MM-DD')));
         break;
       case AlertTrigger.Monthly:
         this.alertForm.get('triggerCount').setValidators(Validators.min(1));
         this.alertForm.get('triggerCount').updateValueAndValidity();
 
-        this.alertForm.get('notificationEndDate').setValidators([Validators.required, Validators.min(30)]);
+        this.alertForm.get('notificationEndDate').setValidators([Validators.required, this.dateValidator(30)]);
         this.alertForm.get('notificationEndDate').updateValueAndValidity();
+        this.minDate = new Date(moment().add(30, 'days').format('YYYY-MM-DD'));
+        this.alertForm.get('notificationEndDate').patchValue(new Date(moment().add(30, 'days').format('YYYY-MM-DD')));
         break;
       case AlertTrigger.Count:
         this.alertForm.get('triggerCount').setValidators([Validators.required, Validators.min(1)]);
         this.alertForm.get('triggerCount').updateValueAndValidity();
 
-        this.alertForm.get('notificationEndDate').setValidators([Validators.required, Validators.min(1)]);
+        this.alertForm.get('notificationEndDate').setValidators([Validators.required, this.dateValidator(1)]);
         this.alertForm.get('notificationEndDate').updateValueAndValidity();
+        this.minDate = new Date(moment().add(2, 'days').format('YYYY-MM-DD'));
+        this.alertForm.get('notificationEndDate').patchValue(new Date(moment().add(1, 'days').format('YYYY-MM-DD')));
         break;
       default:
         break;
     }
+  }
+
+  dateValidator(daysInFuture: number): ValidatorFn {
+    return (control: AbstractControl): {[key: string]: any} | null => {
+      const oneDay = 24 * 60 * 60 * 1000;
+      const checkDate = new Date(new Date().getTime() + (oneDay * daysInFuture));
+
+      if(!(control && control.value)) {
+        return null;
+      }
+
+      const chosenDate = new Date(control.value);
+      return chosenDate.getTime() < checkDate.getTime()
+        ? {invalidDate: 'Date not allowed' }
+        : null;
+    };
   }
 
   processNewAlert(): AlertViewModel{
@@ -138,17 +183,14 @@ export class AlertSetupComponent implements OnInit {
   }
 
   onCheckChange(event) {
-    const formArray = this.alertForm.value.selectedAds;
-
     /* Selected */
     if(event.target.checked){
       // Add a new control in the arrayForm
-      formArray.push(event.target.value);
+      this.alertForm.value.selectedAds.push(+event.target.value);
     }
     /* unselected */
     else{
-
-      this.alertForm.value.selectedAds = this.alertForm.value.selectedAds.filter(x => x !== event.target.value);
+      this.alertForm.value.selectedAds.splice(this.alertForm.value.selectedAds.indexOf(+event.target.value), 1);
     }
   }
 }

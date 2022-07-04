@@ -250,4 +250,16 @@ describe('OrdersEffects', () => {
       expect(emits[0]).toEqual(OrdersActions.loadOrderFailure());
     });
   });
+
+  describe('orderSelected$', () => {
+    it('should load order when order has been selected', () => {
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.orderSelected$.subscribe((result) => emits.push(result));
+
+      actions$.next(OrdersActions.orderSelected({ id: '1' }));
+
+      expect(emits[0]).toEqual(OrdersActions.loadOrder({ id: '1' }));
+    });
+  });
 });
