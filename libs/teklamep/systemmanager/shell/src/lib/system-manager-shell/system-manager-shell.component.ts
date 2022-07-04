@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, Inject, OnInit } from '@angular/core';
 import { DataManagerService } from '../services/data-manager.service';
 import { SystemManagerItem } from '@hcworkspace/teklamep/systemmanager/util';
 import { SortingCriteria } from '@hcworkspace/teklamep/shared/single-option-list';
@@ -57,6 +57,7 @@ export class SystemManagerShellComponent implements OnInit {
   sortListsCriteria = SortingCriteria.Ascending;
   isWindowClosed = false;
   consent = undefined;
+  private gainisghtKey: string;
 
   constructor(
     private readonly dataManager: DataManagerService,
@@ -65,8 +66,11 @@ export class SystemManagerShellComponent implements OnInit {
     private readonly aptrinsicService: AptrinsicService,
     private readonly userInfoStore: Store<fromSharedState.UserInfoState>,
     private readonly identifyService: IdentifyService,
-    private readonly dataSharingService: DataSharingService
-  ) {}
+    private readonly dataSharingService: DataSharingService,
+    @Inject('gainsightKey') gainsightKey: string
+  ) {
+    this.gainisghtKey = gainsightKey;
+  }
 
   ngOnInit() {
     this.populateLists();
@@ -88,25 +92,28 @@ export class SystemManagerShellComponent implements OnInit {
    * Show the modal for collecting data and store the consent
    */
   private setupDataSharing() {
+    this.dataSharingService.consent.subscribe((userConsent) => {
+      this.consent = userConsent.toString();
+      if (userConsent) {
+        this.setupGainsight();
+        this.aptrinsicService.shouldTrackData(true);
+      } else {
+        this.aptrinsicService.shouldTrackData(false);
+      }
+    });
     if (UserConfig.Consent === '') {
-      this.dataSharingService.setUpDataSharingModal().subscribe((userConsent) => {
-        this.consent = userConsent.toString();
-        if (userConsent) {
-          this.setupGainsight();
-        }
-      });
-    } else if (UserConfig.Consent === 'true') {
+      this.dataSharingService.showModal();
+    } else if (UserConfig.Consent.toLocaleLowerCase() === 'true') {
       this.setupGainsight();
     }
   }
-
   /**
    * Sets the user details
    */
   private setupGainsight() {
     this.userInfoStore.dispatch(fromSharedState.getUserInfo());
     this.userInfoStore.pipe(select(fromSharedState.getUserDetails)).subscribe((user) => {
-      this.identifyService.setupAptrinsic(user, IdentifyService.defaultSMAccount);
+      this.identifyService.setupAptrinsic(user, IdentifyService.defaultSMAccount, this.gainisghtKey);
     });
   }
 

@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, Inject, OnInit } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
 import * as fromESShellAction from './../+state/elementselector-shell.actions';
@@ -37,6 +37,7 @@ export class ElementSelectorShellComponent implements OnInit {
   selectedManufacturerName: string;
   selectedProductLineName: string;
   selectedProperties: SelectedItem[];
+  private gainsightKey: string;
 
   readonly totalColumnsNumberRef = 4;
   readonly boundMethodNamePrimaryButton = 'getSelectionResult';
@@ -55,8 +56,11 @@ export class ElementSelectorShellComponent implements OnInit {
     private readonly storeEditComponent: Store<fromESState.EditComponentState>,
     private readonly aptrinsicService: AptrinsicService,
     private readonly dataSharingService: DataSharingService,
-    private readonly identifyService: IdentifyService
-  ) {}
+    private readonly identifyService: IdentifyService,
+    @Inject('gainsightKey') gainsightKey: string
+  ) {
+    this.gainsightKey = gainsightKey;
+  }
 
   /**
    * on init
@@ -100,22 +104,26 @@ export class ElementSelectorShellComponent implements OnInit {
   private setupGainsight() {
     this.userInfoStore.dispatch(fromSharedState.getUserInfo());
     this.userInfoStore.pipe(select(fromSharedState.getUserDetails)).subscribe((user) => {
-      this.identifyService.setupAptrinsic(user, IdentifyService.defaultESAccount);
+      this.identifyService.setupAptrinsic(user, IdentifyService.defaultESAccount, this.gainsightKey);
     });
   }
 
   /**
-   * Show the modal for collecting data and store the consent in sessionStorage
+   * Show the modal for collecting data and store the consent
    */
   private setupDataSharing() {
+    this.dataSharingService.consent.subscribe((userConsent) => {
+      this.consent = userConsent.toString();
+      if (userConsent) {
+        this.setupGainsight();
+        this.aptrinsicService.shouldTrackData(true);
+      } else {
+        this.aptrinsicService.shouldTrackData(false);
+      }
+    });
     if (UserConfig.Consent === '') {
-      this.dataSharingService.setUpDataSharingModal().subscribe((userConsent) => {
-        this.consent = userConsent.toString();
-        if (userConsent) {
-          this.setupGainsight();
-        }
-      });
-    } else if (UserConfig.Consent === 'true') {
+      this.dataSharingService.showModal();
+    } else if (UserConfig.Consent.toLocaleLowerCase() === 'true') {
       this.setupGainsight();
     }
   }
