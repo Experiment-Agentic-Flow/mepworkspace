@@ -316,7 +316,7 @@ describe('OrdersComponent', () => {
       const orderDetailsComponent = fixture.debugElement
         .query(By.directive(OrderDetailsComponent))
         .injector.get(OrderDetailsComponent);
-      orderDetailsComponent.onOrderChange.emit();
+      orderDetailsComponent.orderDetailsChanged.emit();
 
       component.onOrderSelected('1');
 
@@ -335,7 +335,7 @@ describe('OrdersComponent', () => {
       const orderDetailsComponent = fixture.debugElement
         .query(By.directive(OrderItemsComponent))
         .injector.get(OrderItemsComponent);
-      orderDetailsComponent.deleteOrderLine.emit();
+      orderDetailsComponent.orderLineDeleted.emit();
 
       component.onOrderSelected('1');
 
@@ -356,7 +356,7 @@ describe('OrdersComponent', () => {
       const orderDetailsComponent = fixture.debugElement
         .query(By.directive(OrderDetailsComponent))
         .injector.get(OrderDetailsComponent);
-      orderDetailsComponent.onOrderChange.emit();
+      orderDetailsComponent.orderDetailsChanged.emit();
 
       component.onOrderSelected('1');
 

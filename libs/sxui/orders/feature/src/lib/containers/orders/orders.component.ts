@@ -67,12 +67,12 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.router.navigate(['/bom']);
   }
 
-  onOrderChanged() {
+  onOrderDetailsChanged() {
     this.hasUnsavedChanges = true;
   }
 
-  onDeleteOrderLine() {
-    this.onOrderChanged();
+  onOrderLineDeleted() {
+    this.onOrderDetailsChanged();
   }
 
   onOrderSelected(orderId: string) {

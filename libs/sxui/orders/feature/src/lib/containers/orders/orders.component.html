@@ -10,11 +10,11 @@
 
   <div class="main-body" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
     <div class="details-container">
-      <mep-sxui-order-details (onOrderChange)="onOrderChanged()"></mep-sxui-order-details>
+      <mep-sxui-order-details (orderDetailsChanged)="onOrderDetailsChanged()"></mep-sxui-order-details>
     </div>
 
     <div class="order-items-container">
-      <mep-sxui-order-items (deleteOrderLine)="onDeleteOrderLine()"></mep-sxui-order-items>
+      <mep-sxui-order-items (orderLineDeleted)="onOrderLineDeleted()"></mep-sxui-order-items>
     </div>
   </div>
 </div>

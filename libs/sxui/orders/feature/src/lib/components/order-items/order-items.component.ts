@@ -1,6 +1,6 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { Column } from 'devextreme/ui/data_grid';
 import { TranslocoService } from '@ngneat/transloco';
 import cloneDeep from 'lodash/cloneDeep';
@@ -26,7 +26,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
   providers: [OrderItemsGridConfig, OrderItemsGridColumnDefinitions],
 })
 export class OrderItemsComponent implements OnInit, OnDestroy {
-  @Output() deleteOrderLine = new EventEmitter<string>();
+  @Output() orderLineDeleted = new EventEmitter<string>();
 
   readonly translationBaseSelector = 'orders.orderItems';
   gridOptions: MEPGridOptions;
@@ -107,13 +107,13 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
             )
           ),
         itemClicked: () => {
-          this.onDeleteOrderLine(this.selectedRows$.value[0].id);
+          this.deleteOrderLine(this.selectedRows$.value[0].id);
         },
       },
     ];
   }
 
-  private onDeleteOrderLine(orderLineId: string) {
+  private deleteOrderLine(orderLineId: string) {
     const confirmationDialogTitle = `${this.translationBaseSelector}.deleteConfirmation.title`;
     const confirmationDialogMessage = `${this.translationBaseSelector}.deleteConfirmation.message`;
     const confirmationDialogContinue = `${this.translationBaseSelector}.deleteConfirmation.continue`;
@@ -126,15 +126,18 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
       confirmationDialogCancel
     );
 
-    result.afterClosed$.subscribe((result: boolean) => {
-      if (result) {
+    result.afterClosed$
+      .pipe(
+        filter((isSuccess) => !!isSuccess),
+        take(1)
+      )
+      .subscribe(() => {
         this.ordersFacade.deleteOrderLine(orderLineId);
-        this.deleteOrderLine.emit(orderLineId);
+        this.orderLineDeleted.emit(orderLineId);
         this.toastService.success(
           this.translocoService.translateObject(`${this.translationBaseSelector}.deleteSuccess`)
         );
-      }
-    });
+      });
   }
 
   ngOnDestroy() {
