@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
-import { linePatternMap, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
+import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimates/model';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -89,7 +90,8 @@ export class SharedAnnotationStateService extends StateService {
     private layersFacade: LayersFacade,
     private autocountFacade: AutocountFacade,
     private viewsFacade: ViewsFacade,
-    private drawingService: DrawingsService
+    private drawingService: DrawingsService,
+    private canvasStyleMapper: CanvasStyleMapper
   ) {
     super();
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
@@ -152,22 +154,10 @@ export class SharedAnnotationStateService extends StateService {
       this.layersFacade.activeLayerId$,
     ]).pipe(
       map(([layersEnabled, style, layerId]) => {
+        const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);
         return {
-          fill: style.fillColor,
-          stroke: style.lineColor,
-          strokeWidth: style.strokeWidth,
-          vertexStroke: style.pointColor,
-          highlighterColor: style.highlighterColor,
-          highlighterWidth: style.highlighterWidth,
-          linePattern: linePatternMap[style.linePattern],
-          styleId: style.id,
-          circleStyle: style.pointStyle,
-          radius: style.pointSize,
+          ...canvasStyle,
           layerId: layersEnabled ? layerId : 'default',
-          transparency: style.transparency,
-          pointText: style.pointText,
-          opacity: style.opacity,
-          symbolPointId: style.symbolPointId,
         };
       })
     );

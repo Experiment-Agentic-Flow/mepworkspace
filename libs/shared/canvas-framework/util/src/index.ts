@@ -16,3 +16,4 @@ export * from './lib/core/annotation-split.processor';
 export * from './lib/core/annotation-add-point.processor';
 export * from './lib/core/data-serializer';
 export * from './lib/renderers/symbol-point.renderer';
+export * from './lib/utils/canvas-style-mapper';
