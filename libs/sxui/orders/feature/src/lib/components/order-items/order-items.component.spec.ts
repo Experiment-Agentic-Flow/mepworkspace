@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -234,47 +234,75 @@ describe('OrderItemsComponent', () => {
       expect(transloco.translate).toHaveBeenCalledWith('orders.orderItems.deleteIconTooltip.enabled');
     });
 
-    it('should delete order line by selected order line id when delete icon is clicked', fakeAsync(() => {
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translateObject')
-        .withArgs('orders.orderItems.deleteSuccess')
-        .and.returnValue(<any>'deleteSuccess');
-      const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'success');
-      const ordersFacade = TestBed.inject(OrdersFacade);
-      spyOn(ordersFacade, 'deleteOrderLine');
-      const confirmationDialog = TestBed.inject(ConfirmationDialog);
-      spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({
-        afterClosed$: of(true),
-      });
-      spyOn(component.deleteOrderLine, 'emit');
+    describe('delete order line', () => {
+      let ordersFacade: OrdersFacade;
+      let toastService: ToastService;
+      let dialogConfirmation: Subject<boolean>;
+      let confirmationDialog: ConfirmationDialog;
+      beforeEach(() => {
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translateObject')
+          .withArgs('orders.orderItems.deleteSuccess')
+          .and.returnValue(<any>'deleteSuccess');
+        toastService = TestBed.inject(ToastService);
+        spyOn(toastService, 'success');
+        ordersFacade = TestBed.inject(OrdersFacade);
+        spyOn(ordersFacade, 'deleteOrderLine');
+        dialogConfirmation = new Subject<boolean>();
+        confirmationDialog = TestBed.inject(ConfirmationDialog);
+        spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({
+          afterClosed$: dialogConfirmation.asObservable(),
+        });
+        spyOn(component.orderLineDeleted, 'emit');
 
-      component.selectedRows$.next([<OrderLineViewModel>{ id: '1' }]);
-      deleteButton.itemClicked({});
-
-      expect(ordersFacade.deleteOrderLine).toHaveBeenCalledWith('1');
-      expect(toastService.success).toHaveBeenCalledWith('deleteSuccess');
-      expect(component.deleteOrderLine.emit).toHaveBeenCalledWith('1');
-    }));
-
-    it('should not delete order line by selected order line id when delete confirmation cancelled', fakeAsync(() => {
-      const ordersFacade = TestBed.inject(OrdersFacade);
-      spyOn(ordersFacade, 'deleteOrderLine');
-      const confirmationDialog = TestBed.inject(ConfirmationDialog);
-      spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({
-        afterClosed$: of(false),
+        component.selectedRows$.next([<OrderLineViewModel>{ id: '1' }]);
+        deleteButton.itemClicked({});
       });
 
-      component.selectedRows$.next([<OrderLineViewModel>{ id: '1' }]);
-      deleteButton.itemClicked({});
+      it('should display a delete confirmation dialog', () => {
+        expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
+          `${component.translationBaseSelector}.deleteConfirmation.title`,
+          `${component.translationBaseSelector}.deleteConfirmation.message`,
+          `${component.translationBaseSelector}.deleteConfirmation.continue`,
+          `${component.translationBaseSelector}.deleteConfirmation.cancel`
+        );
+      });
 
-      expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
-        `${component.translationBaseSelector}.deleteConfirmation.title`,
-        `${component.translationBaseSelector}.deleteConfirmation.message`,
-        `${component.translationBaseSelector}.deleteConfirmation.continue`,
-        `${component.translationBaseSelector}.deleteConfirmation.cancel`
-      );
-      expect(ordersFacade.deleteOrderLine).not.toHaveBeenCalled();
-    }));
+      describe('delete confirmed', () => {
+        beforeEach(() => {
+          dialogConfirmation.next(true);
+        });
+
+        it('should delete the line', () => {
+          expect(ordersFacade.deleteOrderLine).toHaveBeenCalledWith('1');
+        });
+
+        it('should display a success toast message', () => {
+          expect(toastService.success).toHaveBeenCalledWith('deleteSuccess');
+        });
+
+        it('should notify a line has been deleted', () => {
+          expect(component.orderLineDeleted.emit).toHaveBeenCalledWith('1');
+        });
+      });
+
+      describe('delete cancelled', () => {
+        beforeEach(() => {
+          dialogConfirmation.next(false);
+        });
+
+        it('should not delete the line', () => {
+          expect(ordersFacade.deleteOrderLine).not.toHaveBeenCalled();
+        });
+
+        it('should not display toast message', () => {
+          expect(toastService.success).not.toHaveBeenCalled();
+        });
+
+        it('should not notify a line has been deleted', () => {
+          expect(component.orderLineDeleted.emit).not.toHaveBeenCalled();
+        });
+      });
+    });
   });
 });
