@@ -47,7 +47,7 @@ describe('EstimatesEffects', () => {
       langChanges$: of(),
     };
 
-    const stateServiceStub: LicenseFacade = <any> {
+    const stateServiceStub: StateService = <any> {
       featureBetaTesting$: of(false)
     }
 
