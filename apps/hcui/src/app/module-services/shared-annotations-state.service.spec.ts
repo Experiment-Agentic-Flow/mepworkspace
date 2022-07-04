@@ -24,9 +24,6 @@ describe('SharedAnnotationStateService', () => {
   let viewsFacade: ViewsFacade;
   const licenseFacadeStub = <any>{
     featureFlagData$: of(),
-    get featureLengthCountAssemblies$() {
-      return EMPTY;
-    },
     get featureQuantityColumn$() {
       return EMPTY;
     },

@@ -247,7 +247,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       activeDrawingSearches$: of([]),
       keyboardShortcuts$: of(),
       featureQuantityColumn$: of(),
-      featureLengthCountAssemblies$: of(),
     };
 
     canvasStateService = <any>{
@@ -2625,7 +2624,6 @@ describe('DrawingsCanvasBaseComponent', () => {
           };
 
           component.isFeatureQuantityColumn = true;
-          component.isLengthCountAssemblies = true;
           component.onDataChanged(fakeEvent);
 
           expect(component.canvasLineItemAnnotationsUpdated.emit).toHaveBeenCalledWith({
@@ -2709,7 +2707,6 @@ describe('DrawingsCanvasBaseComponent', () => {
           };
 
           component.isFeatureQuantityColumn = true;
-          component.isLengthCountAssemblies = true;
           component.onDataChanged(fakeEvent);
 
           const expectedGroup = {

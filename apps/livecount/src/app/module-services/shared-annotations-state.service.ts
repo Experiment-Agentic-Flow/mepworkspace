@@ -53,7 +53,6 @@ export class SharedAnnotationStateService extends StateService {
   keyboardShortcuts$: Observable<KeyboardShortcuts>;
   isDrawingsLoaded$: Observable<boolean>;
   featureQuantityColumn$: Observable<boolean>;
-  featureLengthCountAssemblies$: Observable<boolean>;
   selectedSubJob$: Observable<SubJob>;
   enableDetachedWindows$: Observable<boolean>;
 
