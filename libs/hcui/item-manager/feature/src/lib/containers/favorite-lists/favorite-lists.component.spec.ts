@@ -17,7 +17,7 @@ import { Router } from '@angular/router';
 import { using } from 'jasmine-test-cases';
 import { Component, Input, Directive } from '@angular/core';
 import { skip, take } from 'rxjs/operators';
-import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/util';
+import { MepToastService } from '@hcworkspace/shared-user-interface-mep-toast-util';
 
 @Component({ selector: 'mep-no-items', template: '' })
 class NoItemsStub {
@@ -106,7 +106,7 @@ describe('FavoriteListsComponent', () => {
       }),
     };
 
-    const confirmationDialogStub: MepDialogService = <any>{
+    const confirmationDialogStub: MepToastService = <any>{
       deleteConfirmation() {},
     };
 
@@ -128,7 +128,7 @@ describe('FavoriteListsComponent', () => {
         { provide: Router, useFactory: () => router },
         { provide: FavouritesGridConfig, useFactory: () => favouritesGridConfigStub },
         { provide: AppSettingsStateService, useFactory: () => appSettingsStateServiceStub },
-        { provide: MepDialogService, useValue: confirmationDialogStub },
+        { provide: MepToastService, useValue: confirmationDialogStub },
         {
           provide: TRANSLOCO_LOADER,
           useFactory: () => {
@@ -586,7 +586,7 @@ describe('FavoriteListsComponent', () => {
     let itemManagerFacadeStub;
 
     beforeEach(() => {
-      confirmationDialogStub = TestBed.inject(MepDialogService);
+      confirmationDialogStub = TestBed.inject(MepToastService);
       itemManagerFacadeStub = TestBed.inject(ItemManagerFacade);
       fixture = TestBed.createComponent(FavoriteListsComponent);
       component = fixture.componentInstance;

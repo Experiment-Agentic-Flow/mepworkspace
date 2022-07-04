@@ -18,7 +18,7 @@ import {
   DxSelectBoxModule,
   DxValidationGroupModule,
   DxValidatorModule,
-  DxToolbarModule
+  DxToolbarModule,
 } from 'devextreme-angular';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ItemManagerModalComponent } from './components/item-manager-modal/item-manager-modal.component';
@@ -46,7 +46,7 @@ import { ItemListQuantityIsCellTemplateComponent } from './components/item-list-
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { FavoriteItemsToolbarComponent } from './components/favorite-items-toolbar/favorite-items-toolbar.component';
 import { AngularSvgIconModule } from 'angular-svg-icon';
-import { SharedUserInterfaceMepDialogUtilModule } from '@hcworkspace/shared/user-interface/mep-dialog/util'
+import { SharedUserInterfaceMepToastUtilModule } from '@hcworkspace/shared-user-interface-mep-toast-util';
 import { AddFavoriteItemsPanelComponent } from './components/add-favorite-items-panel/add-favorite-items-panel.component';
 
 export const itemManagerRoutes = (menuType) => [
@@ -136,7 +136,7 @@ export const itemManagerRoutes = (menuType) => [
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepSliderPanelModule,
     AngularSvgIconModule,
-    SharedUserInterfaceMepDialogUtilModule
+    SharedUserInterfaceMepToastUtilModule,
   ],
   providers: [DecimalPipe, FavouritesGridConfig],
   declarations: [
