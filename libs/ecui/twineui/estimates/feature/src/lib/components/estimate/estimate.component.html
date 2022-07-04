@@ -157,7 +157,7 @@
                   [title]="sidePanelTitle"
                   style="top: 0px; right: 0;"
                   backgroundColor="#FFFFFF"
-                  [isFocusedClosedButton]="selectedPanelToolbarName === 'estimateInfo' || selectedPanelToolbarName === 'estimateWbs' ? true : false"
+                  [isFocusedClosedButton]="selectedPanelToolbarName === 'estimateInfo' || selectedPanelToolbarName === 'changeHistory'|| selectedPanelToolbarName === 'alternate' || selectedPanelToolbarName === 'estimateWbs' ? true : false"
                   [isOverflow]="selectedPanelToolbarName === 'takeoffCalculator' ? true : false"
                   (close)="onCloseSidePanel()"
               >
