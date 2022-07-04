@@ -44,12 +44,12 @@
 }
 .modus-panel.panel-lg {
   
-  min-width: 260px;
+  min-width: 400px;
   max-width: 400px;
   transition: min-width 0.2s;
   transition-timing-function: ease-out;
 
-  @include media-breakpoint-down(sm) {
+  @media only screen and (max-width: 890px){
     min-width: 100%;
     max-width: 100%;
   }
@@ -109,7 +109,7 @@
       position: absolute;
     }
 
-    @include media-breakpoint-down(sm) {
+    @media only screen and (min-width: 890px){
       display:block;
       position: absolute;
       left: 0;
@@ -131,14 +131,13 @@
   }
 }
 
-@media only screen and (min-width: 768px) {
+@media only screen and (min-width: 891px) {
   #list-group{
-    width: calc(50% - 8px);
     max-width: 384px;
   }
 }
 
-@media only screen and (max-width: 767px){
+@media only screen and (max-width: 890px){
   #content-container {
     position: absolute;
     z-index: 1000;
@@ -149,7 +148,7 @@
   }
 }
 
-@media only screen and (min-width: 768px){
+@media only screen and (min-width: 890px){
   #content-container {
     position: relative;
   }

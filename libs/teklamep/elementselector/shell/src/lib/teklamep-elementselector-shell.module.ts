@@ -27,7 +27,6 @@ import { UtilsService, TeklamepElementselectorUtilModule } from '@hcworkspace/te
 import { TeklamepSharedStateModule } from '@hcworkspace/teklamep/shared/state';
 import { TeklamepSharedUserInfoModule } from '@hcworkspace/teklamep/shared/user-info';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
-import { TeklamepElementselectorGainsightModule } from '@hcworkspace/teklamep/elementselector/gainsight';
 import { TeklamepSharedContentServiceModule } from '@hcworkspace/teklamep/shared/content-service';
 import { TeklamepSharedGainsightModule } from '@hcworkspace/teklamep/shared/gainsight';
 import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
@@ -47,14 +46,13 @@ import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/da
     StoreModule.forFeature('editComponent', reducerEditComponent),
     StoreModule.forFeature('selectedItem', reducerSelectedItem),
     EffectsModule.forRoot([ElementSelectorEffects]),
-    TeklamepElementselectorGainsightModule,
     TeklamepSharedGainsightModule,
     TeklamepSharedContentServiceModule,
     HttpClientModule,
     TranslocoModule,
     TeklamepSharedStateModule,
     TeklamepSharedUserInfoModule,
-    TeklamepSharedDataSharingModule
+    TeklamepSharedDataSharingModule,
   ],
   declarations: [ElementSelectorShellComponent, FiltersComponent, PropertiesTableComponent, TreeViewComponent],
   providers: [ErrorHandlerService, UtilsService, { provide: ErrorHandler, useClass: ErrorHandlerService }],
