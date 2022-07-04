@@ -1,9 +1,9 @@
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable, Subject } from 'rxjs';
-import { filter, takeUntil, map } from 'rxjs/operators';
+import { Observable, of, Subject } from 'rxjs';
+import { filter, takeUntil, map, take } from 'rxjs/operators';
 
-import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
+import { Breadcrumb, CanComponentDeactivate, ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import {
   defaultCustomHtmlToolbarItem,
   defaultSecondaryButtonToolbarItem,
@@ -12,13 +12,14 @@ import {
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { Router } from '@angular/router';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
+import { featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-orders',
   templateUrl: './orders.component.html',
   styleUrls: ['./orders.component.scss'],
 })
-export class OrdersComponent implements OnInit {
+export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private readonly unsubscribe$ = new Subject<void>();
   breadCrumbs$: Observable<Breadcrumb[]>;
   ordersToolbarItems: MEPToolbarItem[];
@@ -32,7 +33,8 @@ export class OrdersComponent implements OnInit {
     private translocoService: TranslocoService,
     private ordersFacade: OrdersFacade,
     private router: Router,
-    private ordersTranslocoLoadService: OrdersTranslocoLoadService
+    private ordersTranslocoLoadService: OrdersTranslocoLoadService,
+    private confirmationDialog: ConfirmationDialog
   ) {
     const breadCrumbs = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
 
@@ -59,6 +61,40 @@ export class OrdersComponent implements OnInit {
       this.setupBreadCrumbs();
       this.setupToolbar();
     });
+  }
+
+  performReturnToBom() {
+    this.router.navigate(['/bom']);
+  }
+
+  onOrderChanged() {
+    this.hasUnsavedChanges = true;
+  }
+
+  onOrderSelected(orderId: string) {
+    this.canDeactivate()
+      .pipe(take(1))
+      .subscribe((canDeactivate) => {
+        if (canDeactivate) {
+          this.hasUnsavedChanges = false;
+          this.ordersFacade.orderSelected(orderId);
+        }
+      });
+  }
+
+  canDeactivate() {
+    if (this.hasUnsavedChanges) {
+      const translationKey = `${featureScopeName}.unsavedChangesWarningDialog.`;
+      const dialogRef = this.confirmationDialog.customOkConfirmation(
+        translationKey + 'title',
+        translationKey + 'message',
+        translationKey + 'continue',
+        translationKey + 'cancel'
+      );
+      return dialogRef.afterClosed$;
+    }
+
+    return of(true);
   }
 
   private setupBreadCrumbs() {
@@ -90,14 +126,6 @@ export class OrdersComponent implements OnInit {
         hideItem$: this.ordersFacade.orderIds$.pipe(map((orderIds) => orderIds.length <= 1)),
       },
     ] as MEPToolbarItem[];
-  }
-
-  performReturnToBom() {
-    this.router.navigate(['/bom']);
-  }
-
-  onOrderChanged() {
-    this.hasUnsavedChanges = true;
   }
 
   ngOnDestroy(): void {
