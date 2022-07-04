@@ -4,15 +4,12 @@ import { OrderItemsGridColumnDefinitions } from './order-items-grid-column-defin
 
 @Injectable()
 export class OrderItemsGridConfig {
-  options: MEPGridOptions;
+  constructor(private columnDefinitions: OrderItemsGridColumnDefinitions) {}
 
-  constructor(private columnDefinitions: OrderItemsGridColumnDefinitions) {
-    this.options = createGridOptions({
+  getGridOptions = (): MEPGridOptions =>
+    createGridOptions({
       columns: this.getGridColumns(),
     });
-  }
-
-  getGridOptions = (): MEPGridOptions => this.options;
 
   private getGridColumns() {
     return [

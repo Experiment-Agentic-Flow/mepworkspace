@@ -12,6 +12,7 @@ import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
 import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definitions';
 import { OrderItemsComponent } from './order-items.component';
 import { OrderLineViewModel } from '@hcworkspace/sxui/orders/model';
+import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 
 describe('OrderItemsComponent', () => {
   let component: OrderItemsComponent;
@@ -23,7 +24,7 @@ describe('OrderItemsComponent', () => {
         height: '500px',
         editing: {},
         columns: [{}] as any,
-        dataSource: []
+        dataSource: [],
       });
 
       const gridConfigFactoryStub = MockService(OrderItemsGridConfig, {
@@ -52,6 +53,10 @@ describe('OrderItemsComponent', () => {
         orderLines$: EMPTY,
       });
 
+      const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
+        isTranslationLoaded$: of(true),
+      });
+
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
         declarations: [OrderItemsComponent, MockComponent(MEPGridComponent)],
@@ -60,6 +65,7 @@ describe('OrderItemsComponent', () => {
           { provide: OrderItemsGridColumnDefinitions, useFactory: () => gridColumndefinitionsStub },
           { provide: OrderItemsGridConfig, useFactory: () => gridConfigFactoryStub },
           { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+          { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
         ],
       }).compileComponents();
 
@@ -173,8 +179,8 @@ describe('OrderItemsComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.dataSource).toEqual(orderLineViews);
-    })
-  })
+    });
+  });
 
   describe('Delete button', () => {
     let deleteButton: MEPToolbarItem;
@@ -207,9 +213,7 @@ describe('OrderItemsComponent', () => {
       deleteButton.tooltipText$.subscribe();
       component.selectedRow$.next(null);
 
-      expect(transloco.translate).toHaveBeenCalledWith(
-        'procurementProjects.projectDetails.orders.orderItems.deleteIconTooltip.disabled'
-      );
+      expect(transloco.translate).toHaveBeenCalledWith('orders.orderItems.deleteIconTooltip.disabled');
     });
 
     it('it should display enabled tooltip when button is enabled', () => {
@@ -220,7 +224,7 @@ describe('OrderItemsComponent', () => {
       component.selectedRow$.next({});
 
       expect(transloco.translate).toHaveBeenCalledWith(
-        'procurementProjects.projectDetails.orders.orderItems.deleteIconTooltip.enabled'
+        'orders.orderItems.deleteIconTooltip.enabled'
       );
     });
   });

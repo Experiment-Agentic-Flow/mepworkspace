@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 import { NavigationBreadcrumbsComponent, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -15,10 +14,12 @@ import {
   MepToolbarComponent,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { OrderItemsComponent } from '../../components/order-items/order-items.component';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
 import { OrderSelectionComponent } from '../../components/order-selection/order-selection.component';
+import { OrderItemsComponent } from '../../components/order-items/order-items.component';
+import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
+import { Navigation, NavigationExtras, Router } from '@angular/router';
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
@@ -35,6 +36,11 @@ describe('OrdersComponent', () => {
         order$: EMPTY,
         isLoadOrder$: EMPTY,
         orderIds$: EMPTY,
+        ordersBreadcrumbs$: EMPTY,
+      });
+
+      const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
+        isTranslationLoaded$: of(true),
       });
 
       TestBed.configureTestingModule({
@@ -52,123 +58,18 @@ describe('OrdersComponent', () => {
           { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+          { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
         ],
       }).compileComponents();
+
+      fixture = TestBed.createComponent(OrdersComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
     })
   );
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(OrdersComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  describe('Breadcrumbs', () => {
-    const mockTranslate = (key, value) => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translateObject = jasmine
-        .createSpy('translateObject')
-        .withArgs(jasmine.any(String))
-        .and.returnValue('')
-        .withArgs(key)
-        .and.returnValue(value);
-    };
-
-    it('should contain a link for root projects that displays a translated name and the route', () => {
-      mockTranslate('procurementProjects.projects', 'translated-projects');
-
-      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
-      projectsFacade.selectedProject$ = of({ id: '001', name: 'selected-project' } as ProjectResponse);
-
-      fixture = TestBed.createComponent(OrdersComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const breadcrumb = fixture.debugElement
-        .query(By.directive(NavigationBreadcrumbsComponent))
-        .injector.get(NavigationBreadcrumbsComponent);
-
-      expect(breadcrumb.breadcrumbList).toEqual(
-        jasmine.arrayContaining([
-          {
-            name: 'translated-projects',
-            path: '/projects',
-          },
-        ])
-      );
-    });
-
-    it('should contain a link for the selected project that displays the project name and the route', () => {
-      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
-      projectsFacade.selectedProject$ = of({ id: '001', name: 'selected-project' } as ProjectResponse);
-
-      fixture = TestBed.createComponent(OrdersComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const breadcrumb = fixture.debugElement
-        .query(By.directive(NavigationBreadcrumbsComponent))
-        .injector.get(NavigationBreadcrumbsComponent);
-
-      expect(breadcrumb.breadcrumbList).toEqual(
-        jasmine.arrayContaining([
-          {
-            name: 'selected-project',
-            path: '/projects/001',
-          },
-        ])
-      );
-    });
-
-    it('should contain a link for bom list that displays a translated name and the route', () => {
-      mockTranslate('procurementProjects.bomList', 'translated-bom-list');
-
-      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
-      projectsFacade.selectedProject$ = of({} as ProjectResponse);
-
-      fixture = TestBed.createComponent(OrdersComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const breadcrumb = fixture.debugElement
-        .query(By.directive(NavigationBreadcrumbsComponent))
-        .injector.get(NavigationBreadcrumbsComponent);
-
-      expect(breadcrumb.breadcrumbList).toEqual(
-        jasmine.arrayContaining([
-          {
-            name: 'translated-bom-list',
-            path: '/bomlist',
-          },
-        ])
-      );
-    });
-
-    it('should contain a link to the project', () => {
-      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
-      projectsFacade.selectedProject$ = of({ name: 'test-project' } as ProjectResponse);
-
-      fixture = TestBed.createComponent(OrdersComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const breadcrumb = fixture.debugElement
-        .query(By.directive(NavigationBreadcrumbsComponent))
-        .injector.get(NavigationBreadcrumbsComponent);
-
-      expect(breadcrumb.breadcrumbList).toEqual(
-        jasmine.arrayContaining([
-          {
-            name: 'test-project',
-            path: '/projects/undefined',
-          },
-        ])
-      );
-    });
   });
 
   describe('Toolbar', () => {
@@ -180,10 +81,10 @@ describe('OrdersComponent', () => {
       ordersFacade.orderIds$ = orderIdsSubject.asObservable();
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translateObject').and.callFake((key) => {
-        if (key === 'procurementProjects.returnToBOM') {
+        if (key === 'orders.returnToBOM') {
           return <any>'returnToBOM';
         }
-        if (key === 'procurementProjects.projectDetails.orders.save') {
+        if (key === 'orders.save') {
           return <any>'save';
         }
 
@@ -322,37 +223,67 @@ describe('OrdersComponent', () => {
     });
   });
 
-  describe('Busy Spinner', () => {
-    it('should show busy spinner while loading order', () => {
-      const busySpinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-      expect(busySpinner.mepSpinner).toBeTruthy();
+  describe('Breadcrumbs', () => {
+    it('should save breadcrumbs which is from current navigation extras', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
+        extras: <NavigationExtras>{
+          state: {
+            breadCrumbs: [
+              {
+                name: 'orders',
+                path: '/orders',
+              },
+            ],
+          },
+        },
+      });
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      spyOn(ordersFacade, 'setOrdersBreadcrumbs');
+
+      fixture = TestBed.createComponent(OrdersComponent);
+
+      expect(ordersFacade.setOrdersBreadcrumbs).toHaveBeenCalledWith([
+        {
+          name: 'orders',
+          path: '/orders',
+        },
+      ]);
     });
 
-    it('should stop busy spinner while order details have been received', () => {
+    it('should setup breadcrumbs with current page name', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.order$ = of({
-        accountNo: 'account-no-1',
-        billingAddress: 'billing-address-1',
-        bomName: 'bom-name-1',
-        contactEmails: ['contact-email-1'],
-        id: 'id-1',
-        internalNotes: 'internal-notes-1',
-        isEmailToSupplier: false,
-        projectName: 'project-name-1',
-        purchaseOrderNo: 'purchase-order-no-1',
-        requiredByDate: new Date(),
-        shippingAddress: 'shipping-address-1',
-        status: OrderStatusEnum.Draft,
-        supplierName: 'supplier-name-1',
-        totalOrderCost: 1000,
-        totalOrderQuantity: 10,
+      ordersFacade.ordersBreadcrumbs$ = of([
+        {
+          path: '/orders',
+          name: 'orders',
+        },
+      ]);
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translateObject').and.callFake((key) => {
+        if (key === 'orders.ordering') {
+          return 'ordering';
+        }
+
+        return <any>'';
       });
 
       fixture = TestBed.createComponent(OrdersComponent);
       fixture.detectChanges();
 
-      const busySpinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-      expect(busySpinner.mepSpinner).toBeFalsy();
+      const breadCrumbComponent = fixture.debugElement
+        .query(By.directive(NavigationBreadcrumbsComponent))
+        .injector.get(NavigationBreadcrumbsComponent);
+      expect(breadCrumbComponent.breadcrumbList).toEqual([
+        {
+          path: '/orders',
+          name: 'orders',
+        },
+        {
+          path: null,
+          name: 'ordering',
+        },
+      ]);
     });
   });
 });
