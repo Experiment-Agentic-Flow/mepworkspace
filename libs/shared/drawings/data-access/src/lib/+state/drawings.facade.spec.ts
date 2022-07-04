@@ -52,7 +52,6 @@ describe('DrawingsFacade', () => {
     stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id-1');
     stateService.isometricScale$ = of(false);
-    stateService.useTrimbleConversionService$ = of(false);
 
     trimbleConversionService = MockService(TrimbleConversionService);
 
