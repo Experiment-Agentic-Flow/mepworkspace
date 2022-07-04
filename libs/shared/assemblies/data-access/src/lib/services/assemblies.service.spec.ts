@@ -104,15 +104,6 @@ describe('AssembliesService', () => {
     });
   });
 
-  describe('getAssemblyItems', () => {
-    it('should get assembly details', () => {
-      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
-
-      const result: AssemblyItem[] = assembliesService.getAssemblyItems();
-      expect(result.length).toEqual(30);
-    });
-  });
-
   describe('create folder structure', () => {
     it('should create the foler structure', () => {
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);

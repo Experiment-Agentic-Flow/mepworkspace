@@ -13,7 +13,7 @@
       {{ options?.addSearchItem.text || t('addSearchItem') }}
     </button>
 
-     <dx-tooltip
+     <dx-tooltip *ngIf="options?.addSearchItem.isTooltipVisible"
           target="#add-search-item-container"
           position="bottom"
           showEvent="dxhoverstart"
