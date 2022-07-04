@@ -2045,7 +2045,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       if (wbsHierarchy) {
         needy = this.gridNeedsRefreshForWbsChange(wbsHierarchy.wbsTypes, changeType);
       }
-
+      else if(changeType === ChangeType.Delete){
+        this.transition.refreshFieldInfoOnWbsDelete();
+      }
       if (needy.needsRefresh) {
           this.updatesRequired.refreshGrid = true;
           if (needy.reason === ViewTableRowsChangedReason.conditions)

@@ -27,7 +27,7 @@
             [placeholder]="'Select Cost Center'" [disabled]="false" [isCssNoBorder]="false" fontIcon="true"
             [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="500px" menuWidth="100%" menuHeight="auto"
             [itemsSource]="costCenterModalInfo?.costLibrary?.costCenters"
-            [selectedValue]="costCenterSelectionInfo.selectedCostCenterId">
+            [selectedValue]="costCenterSelectionInfo.selectedCostCenterId" (onItem)="costCenterSelectionChanged($event)">
           </bs-combo-box>
         </div>
         <div class="col-auto mr-2" style="margin-top: 10px;">

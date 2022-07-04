@@ -55,6 +55,11 @@ export class RepriceCostLibraryItem {
         ? this.estimateItems.filter((x) => x.costLibraryId === this.libraryId)
         : this.estimateItems;
 
+    if (this.costCenterId) {
+      this.estimateItems = this.estimateItems.filter(item =>
+        Object.values(item.costItemsByCode).firstOrDefault(costDetails => costDetails.costCenterId === this.costCenterId)
+      );
+    }
     const itemIds: string[] = this.estimateItems.map((x) => {
       return x.costLibraryItemId;
     });
@@ -334,9 +339,6 @@ export class RepriceCostLibraryItem {
     estimateItem: EstimateItem
   ): { costTypeCode: string; costItem: CostDto } {
     
-    if(this.costCenterId){
-      estimateItem = this.updateEstimateItemCostCenter(estimateItem, estimateItemCostTypeCode, this.costCenterId)
-    }
     const estimateItemCostCenterId: string = this.getEstimateItemCostCenter(estimateItem, estimateItemCostTypeCode);
     const costLibrary = this.costLibraries.find(cl => cl.id === item.libraryId);
     /// TO check if cost type exists in item.
