@@ -2,10 +2,10 @@
  * Copyright (c) Trimble Inc. All rights reserved.
  */
 
-import { Injectable, OnDestroy } from '@angular/core';
-import { ModalService, ModalSize } from 'apps/analytics-portal/src/app/services/modal.service';
+import { Injectable } from '@angular/core';
+import { ModalService, ModalSize } from './modal.service';
 import { BsModalRef } from 'ngx-bootstrap/modal';
-import { Observable, Subscription } from 'rxjs';
+import { Observable } from 'rxjs';
 import { DataSharingComponent } from '../components/data-sharing/data-sharing.component';
 import { map } from 'rxjs/operators';
 
