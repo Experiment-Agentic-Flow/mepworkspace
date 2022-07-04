@@ -9,7 +9,7 @@ describe('AssetManagerService', () => {
   beforeEach(() => {
     const config: AssembliesConfig = {} as any;
     const assetManager: IAssetManager = {
-      configureAuth: (_identityEnv: 'stg' | 'prod', _accessToken: string, _idToken: string, _refreshToken?: string) => new Promise(() => true)
+     
     } as IAssetManager;
 
     TestBed.configureTestingModule({
@@ -25,18 +25,5 @@ describe('AssetManagerService', () => {
   it('should be created', () => {
     const assetManagerService: AssetManagerService = TestBed.inject(AssetManagerService);
     expect(assetManagerService).toBeTruthy();
-  });
-
-  describe('wrapper methods from AssetManager npm', () => {
-    it('should configure the current AssetManager with the auth tokens ', () => {
-      const assetManagerService: AssetManagerService = TestBed.inject(AssetManagerService);
-      const assetManager: IAssetManager = TestBed.inject(AssetManagerConfig);
-      const spy = spyOn(assetManager, 'configureAuth').and.returnValue(new Promise(() => true));
-      const actual = assetManagerService.configAuth('accessToken', 'idToken');
-
-      expect(spy).toHaveBeenCalled();
-      expect(actual).toBeTruthy();
-    });
-
   });
 });

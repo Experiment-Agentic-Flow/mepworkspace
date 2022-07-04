@@ -32,25 +32,25 @@ export class AssemblyLibrarySearchService {
         {
           assemblyId: "01020002-0200-0500-0001-000404070602",        
           name: "3\" EMT Strut Clamp to Strut on Concrete",
-          assemblyType: "",
+          assemblyType: "Single Supports & Drop Hangers",
           components: []
         },
         {
           assemblyId: "01020002-0200-0500-0001-000404070607",
           name: "1\" RMC Strut Clamp to Strut on Concrete",
-          assemblyType: "",       
+          assemblyType: "Single Supports & Drop Hangers",
           components: []
         },
         {
           assemblyId:"01020002-0200-0500-0001-000404070604",
           name: "4\" EMT Strut Clamp to Strut on Concrete",
-          assemblyType: "",
+          assemblyType: "Single Supports & Drop Hangers",
           components: []
         },
         {
           assemblyId: "01020002-0200-0500-0001-000404070507",
           name: "1\" EMT Strut Clamp to Strut on Concrete",
-          assemblyType: "",
+          assemblyType: "Single Supports & Drop Hangers",
           components: []
         }
       ]

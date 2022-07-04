@@ -18,7 +18,7 @@ module.exports = function (config) {
       dir: join(__dirname, '../../../../testreports/shared-assemblies-data-access/coverage'),
       thresholds: {
         global: {
-          statements: 99,
+          statements: 98,
           branches: 100,
           functions: 97,
           lines: 98

@@ -4,7 +4,7 @@
   padding: 16px;
   box-sizing: border-box;
   background-color: white;
-  height: 634px;
+  height: 633px;
 }
 
 :host ::ng-deep .dx-toolbar {
@@ -12,6 +12,9 @@
     height: 32px !important;
   }
 }
+
 :host ::ng-deep #order-items-grid dx-data-grid {
   min-width: 100%;
+  min-height: 556px;
+  max-height: 556px;
 }
