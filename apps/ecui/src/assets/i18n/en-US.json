@@ -67,11 +67,13 @@
     "breadcrumbTitle": "WORK BREAKDOWN STRUCTURES",
     "breadcrumbEstWbs": "WBS",
     "modalPopup": {
-      "deleteConfirmationTitle": "Confirm Delete WBS Hierarchy",
-      "deleteConfirmationDescription": "Deleting the selected WBS hierarchy will also result in the deletion of any child hierarchy levels.This operation cannot be undone.",
-      "cantDeleteTitle": "WBS Hierarchy Cannot be Deleted",
-      "cantDeleteDescription": "The selected WBS Hierarchy (and/or it's child hierarchy levels) are currently being referenced by a Cost Library and cannot be deleted.",
-      "deleteError": "Error occured while deleting wbs item.",
+      "deleteConfirmationTitle": "Confirm delete of WBS Item",
+      "deleteConfirmationDescription": "This operation cannot be undone.",
+      "deleteAndChildrenConfirmationTitle": "Confirm delete of WBS Item and its children",
+      "deleteAndChildrenConfirmationDescription": "Deleting the selected WBS Item will also result in the deletion of all its children (and their children and so on).  This operation cannot be undone.",
+      "cantDeleteTitle": "WBS Item cannot be Deleted",
+      "cantDeleteDescription": "The selected WBS Item (and/or it's children) are currently being referenced by a Cost Library and cannot be deleted.",
+      "deleteError": "Error occured while deleting WBS item.",
       "cantTakeOfflineTitle": "Cannot deactivate WBS System-Level Table",
       "cantTakeOfflineDescription": "The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be deactivated."
     },
@@ -925,6 +927,15 @@
         "changeWbs": "Choose a new WBS table you would like to use for alternates.",
         "change": "Change",
         "editTable": "Edit Table"
+      },
+      "chooseCostCenterPopup":{
+        "chooseCostCenterTitle": "Update Estimate Item Fields",
+        "chooseCostCenterDescription": "This item’s cost center was not found in {{costLibrary}}. Please choose a cost center to be used for the update.",
+        "rememberCheckBoxDescription": "Remember this choice for all items in this update",
+        "costCenter": "Cost Center",
+        "apply":"Apply",
+        "cancel":"Cancel",
+        "close":"Close"
       }
     },
     "title": "Estimates",
@@ -1077,7 +1088,7 @@
       "order": "Takeoff Order",
       "createdOn": "Created",
       "createdBy": "Created By",
-      "lastModifiedOn": "Last Modified On",
+      "lastModifiedOn": "Last Modified",
       "lastModifiedBy": "Last Modified By",
       "takeoffQuantity": "Takeoff Quantity",
       "takeoffQuantityAdjusted": "Takeoff Quantity - Adjusted",
