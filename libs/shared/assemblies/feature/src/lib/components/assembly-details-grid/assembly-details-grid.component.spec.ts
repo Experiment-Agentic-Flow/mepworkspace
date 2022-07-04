@@ -1,4 +1,4 @@
-import { AssembliesFacade } from './../../../../../data-access/src/lib/+state/assemblies.facade';
+
 import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
@@ -10,6 +10,7 @@ import { of } from 'rxjs';
 
 import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
+import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 
 describe('AssemblyDetailsGridComponent', () => {
   let component: AssemblyDetailsGridComponent;
