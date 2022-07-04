@@ -2,7 +2,6 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Action } from '@ngrx/store';
@@ -11,20 +10,20 @@ import { catchError, map, mapTo, mergeMap, switchMap, withLatestFrom } from 'rxj
 import { EstimateDataService } from './../services/estimate-data.service';
 import * as EstimateActions from './estimates.actions';
 import { EstimatesFacade } from './estimates.facade';
+import { StateService } from '../application-services/state.service';
 
 @Injectable()
 export class EstimatesEffects {
   loadEstimates$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.loadEstimates),
-      withLatestFrom(this.licenseFacade.featureFlagData$),
-      switchMap(([_, featureFlags]) => {
+      withLatestFrom(this.stateService.featureBetaTesting$),
+      switchMap(([_, featureBetaTesting]) => {
         return this.estimateDataService.getEstimates().pipe(
           map((estimatesList) => {
-            const { LC_BetaTesting } = featureFlags;
-            if (LC_BetaTesting) {
+            if (featureBetaTesting) {
               return EstimateActions.loadEstimatesSuccess({
-                estimates: estimatesList.filter((e) => e.name.startsWith('LiveCount Beta')),
+                estimates: estimatesList.filter((e) => e.name.toUpperCase().startsWith('LIVECOUNT BETA')),
               });
             }
             return EstimateActions.loadEstimatesSuccess({ estimates: estimatesList });
@@ -171,7 +170,7 @@ export class EstimatesEffects {
     protected toastService: ToastService,
     protected translocoService: TranslocoService,
     protected actions$: Actions,
-    protected licenseFacade: LicenseFacade
+    protected stateService: StateService
   ) {}
 
   errorMessage = { customText: '', error: '' };
