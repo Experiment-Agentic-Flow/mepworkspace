@@ -53,7 +53,7 @@
     </div>
 
     <div id="autoCountStyle" class="col-3">
-      <label id="confidenceLabel" class="theme-input-label"> Style </label>
+      <label id="confidenceLabel" class="theme-input-label">{{ t('styleLabel') }}</label>
       <mep-style-selector
         [selectedStyle]="selectedAutoCountStyleId"
         (styleSelectionChanged)="onSelectedAutoCountStyleChanged($event)"
