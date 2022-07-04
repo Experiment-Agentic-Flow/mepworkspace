@@ -482,4 +482,17 @@ describe('TakeoffAuditTrailComponent', () => {
     expect(refreshAuditTrailSpy).toHaveBeenCalled();
     expect(clearRowSelectionSpy).toHaveBeenCalled();
   });
+
+  it('should emit selectedItemId event with the selected line item id on onSelectItemId', () => {
+    const eventMock = <any>{
+      id: '123456',
+    };
+
+    const selectedItemId = spyOn(component.selectedItemId, 'emit');
+    component.onSelectItemId(eventMock);
+
+    fixture.detectChanges();
+
+    expect(selectedItemId).toHaveBeenCalledWith(eventMock);
+  });
 });
