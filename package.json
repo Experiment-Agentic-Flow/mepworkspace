@@ -230,5 +230,10 @@
     "tsickle": "0.39.1",
     "typescript": "4.3.5",
     "webdriver-manager": "12.1.7"
+  },
+  "overrides": {
+    "@microsoft/signalr": {
+      "eventsource": "2.0.2"
+    }
   }
 }
