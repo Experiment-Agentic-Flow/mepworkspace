@@ -70,7 +70,7 @@ export class QuickConnectorShellComponent implements OnInit {
       this.enablePrimaryButton = !!this.selectedSolution;
     });
 
-    //this.setupDataSharing();
+    this.setupDataSharing();
     // Check for errors
     this.setError();
   }
@@ -100,7 +100,7 @@ export class QuickConnectorShellComponent implements OnInit {
     });
     if (UserConfig.Consent === '') {
       this.dataSharingService.showModal();
-    } else if (UserConfig.Consent.toLocaleLowerCase() === 'true') {
+    } else if (UserConfig.Consent?.toLocaleLowerCase() === 'true') {
       this.setupGainsight();
     }
   }
