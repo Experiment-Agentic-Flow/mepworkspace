@@ -178,7 +178,7 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
     SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
     SxuiProcurementProjectsFeatureModule,
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
-    SxuiOrdersDataAccessModule.forRoot(ordersDataAccessConfig),
+    SxuiOrdersDataAccessModule.forRoot(ordersDataAccessConfig)
   ],
 
   bootstrap: [AppComponent],
