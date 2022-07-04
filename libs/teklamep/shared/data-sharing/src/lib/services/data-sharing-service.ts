@@ -24,9 +24,9 @@ export class DataSharingService {
       logoPath: '../../../../assets/images/LOGO.png',
       title: 'Help us improve!',
       // eslint-disable-next-line max-len
-      text: "We are always looking to improve Tekla MEP's functionality and optimize your experience. By accepting to the sharing program, together we can make a MEP solution that meets your needs! In order to achieve this we will track how you interact with the software.\n\n This data will only be used for development and strategy purposes.",
+      text: "Data sharing preferences \n\nWe are always looking to improve Tekla MEP's functionality and optimize your experience. By accepting the data sharing program, together we can make a MEP solution that meets your needs! In order to achieve this we will track how you interact with the software and you may be sharing your name, email, country and company name. \n\nThis data will be used only for development and strategy purposes. You can always opt out at any moment by clicking the button at the bottom right of any of the MEP special dialogs.",
       buttonText: 'Get started',
-      accepted: true,
+      accepted: false,
       userUuid: '',
     });
     this.modalRef.content.consent.subscribe((userConsent: any) => {
