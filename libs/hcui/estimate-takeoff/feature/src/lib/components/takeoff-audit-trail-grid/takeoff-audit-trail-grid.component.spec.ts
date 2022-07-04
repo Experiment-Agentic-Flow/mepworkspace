@@ -1438,38 +1438,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(component.replaceSelectedRowClicked.emit).toHaveBeenCalledWith({ id: '1', quantity: 10 });
     });
   });
-
-  it('should always display the `count` and `length` and hide `quantity` column', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
-
-    const dataGridStub = { dxGrid: { instance: { columnOption: jasmine.createSpy('columnOption') } } };
-    Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => {} });
-
-    fixture.detectChanges();
-
-    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
-      'quantity',
-      'showInColumnChooser',
-      false
-    );
-  });
-
-  it('should always hide `quantity` field in column chooser', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
-
-    const dataGridStub = { dxGrid: { instance: { columnOption: jasmine.createSpy('columnOption') } } };
-    Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => {} });
-
-    fixture.detectChanges();
-
-    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
-      'quantity',
-      'showInColumnChooser',
-      false
-    );
-  });
   
   it('should set estimateWbsTrees when ngOnInit is called', () => {
     const estimateReferenceTrees: WorkBreakdownTree[] = <any>[

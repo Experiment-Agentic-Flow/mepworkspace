@@ -129,22 +129,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'quantity',
-        expected: {
-          dataField: 'quantity',
-          alignment: 'right',
-          customCellTemplate: {
-            templateName: 'quantityTemplate',
-            component: QuantityCellTemplateComponent,
-          },
-          headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false,
-          allowFiltering: true,
-          allowEditing: true,
-          editorOptions: { format: '#0.00', step: 0, showClearButton: true },
-        },
-      },
-      {
         propertyName: 'price',
         expected: {
           dataField: 'unitPrice',
@@ -424,11 +408,10 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
   });
 
   describe('quantity', () => {
-    it('should show the quantityCountLength columns and hide quantity column when quantityCountLength are enabled', () => {
+    it('should show the quantityCountLength columns ', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
 
       expect(definitions.quantityCountLength.visible).toBeTruthy();
-      expect(definitions.quantity.visible).toBeFalsy();
     });
   });
 
