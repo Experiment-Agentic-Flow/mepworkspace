@@ -126,8 +126,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.graphicalTakeoffFacade.updateAnnotationGroup(annotationGroup, quantity);
   }
 
-  updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength }) {
+  updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete }) {
     this.graphicalTakeoffFacade.updateLineItemAnnotationGroup(annotationGroup, countedCount, countedLength);
+    if(this.isDevAutomaticFittings && this.isAutomaticFittings && idsToDelete && idsToDelete.length > 0) {
+      this.graphicalTakeoffFacade.deleteLineItems(idsToDelete);
+    }
   }
 
   deleteTakeoff(estimateLineItemId, estimateLineItemDescription) {
@@ -255,7 +258,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onCanvasAnnotationsDeleted({ itemId, itemDescription, takeoffIdsToDelete: takeoffIdsToDelete }) {
     if(this.isDevAutomaticFittings && this.isAutomaticFittings) {
-      this.graphicalTakeoffFacade.deleteLineItemsAndAnnotations(takeoffIdsToDelete, itemId);
+      this.graphicalTakeoffFacade.deleteLineItemsByAnnotationGroup(takeoffIdsToDelete, itemId);
     } else {
       this.deleteTakeoff(itemId, itemDescription || null);
     }
