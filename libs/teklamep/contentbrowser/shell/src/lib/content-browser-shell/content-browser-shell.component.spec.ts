@@ -197,7 +197,7 @@ describe('ContentBrowserShellComponent', () => {
     expect(component.primaryButtonTextName).toEqual('place');
     spyOn(component as any, 'setError');
     spyOn(component as any, 'setSelectedItem');
-    //spyOn(component as any, 'setupDataSharing');
+    spyOn(component as any, 'setupDataSharing');
     spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue(trimbleIdMock);
     spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue(true);
     spyOnProperty(UserConfig, 'CommonProperties', 'get').and.returnValue(false);
@@ -213,7 +213,7 @@ describe('ContentBrowserShellComponent', () => {
 
     expect((component as any).setError).toHaveBeenCalledTimes(1);
     expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
-    //expect((component as any).setupDataSharing).toHaveBeenCalledTimes(1);
+    expect((component as any).setupDataSharing).toHaveBeenCalledTimes(1);
     expect(component.primaryButtonTextName).toEqual('edit');
     expect(component.trimbleIdForEdit).toEqual(trimbleIdMock);
     expect(component.navbarDisabled).toEqual(true);

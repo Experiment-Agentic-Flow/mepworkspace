@@ -70,7 +70,7 @@ export class ElementSelectorShellComponent implements OnInit {
     this.boundObjectName = UserConfig.setBoundObject(url);
     this.isFlowpathSelector = OpenMode.ForFlowpaths === UserConfig.OpenMode;
 
-    //this.setupDataSharing();
+    this.setupDataSharing();
     this.setPrimaryButtonText();
     this.setTrimbleId();
     this.setNumberOfPropertyColumns();
@@ -123,7 +123,7 @@ export class ElementSelectorShellComponent implements OnInit {
     });
     if (UserConfig.Consent === '') {
       this.dataSharingService.showModal();
-    } else if (UserConfig.Consent.toLocaleLowerCase() === 'true') {
+    } else if (UserConfig.Consent?.toLocaleLowerCase() === 'true') {
       this.setupGainsight();
     }
   }

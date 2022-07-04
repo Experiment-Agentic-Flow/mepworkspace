@@ -84,7 +84,7 @@ export class SystemManagerShellComponent implements OnInit {
       }
     }
 
-    //this.setupDataSharing();
+    this.setupDataSharing();
     this.cdr.detectChanges();
   }
 
@@ -103,7 +103,7 @@ export class SystemManagerShellComponent implements OnInit {
     });
     if (UserConfig.Consent === '') {
       this.dataSharingService.showModal();
-    } else if (UserConfig.Consent.toLocaleLowerCase() === 'true') {
+    } else if (UserConfig.Consent?.toLocaleLowerCase() === 'true') {
       this.setupGainsight();
     }
   }

@@ -26,6 +26,11 @@ export class AptrinsicService {
     }
   }
 
+  /**
+   * Activates and deactivates tracking
+   * @param trackStatus
+   * @returns
+   */
   shouldTrackData(trackStatus: boolean) {
     if (trackStatus && this.trackFunction) {
       window[this.aptrinsic] = this.trackFunction;
