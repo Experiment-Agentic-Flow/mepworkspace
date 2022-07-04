@@ -46,5 +46,9 @@ export class CostCenterDialogueBoxComponent implements OnInit {
     this.costCenterSelectionInfo.costLibraryId = this.costCenterModalInfo.costLibrary.id;
     this.applyClicked.emit(this.costCenterSelectionInfo);
   }
+  
+  costCenterSelectionChanged(id: string){
+    this.costCenterSelectionInfo.selectedCostCenterId = id;
+  }
 }
 
