@@ -1,3 +1,4 @@
+import { name } from './../../../../../../../teklamep/shared/content-service/src/lib/services/content-service-attributes';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -412,13 +413,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const activeCategoryNodes: WbsNode[] = this.wbsTreeActiveNodesDictionary[treeName] ?? [];
     const categoryColor = this.estimateWbsTrees.find((tree) => tree.name === treeName)?.color;
     const wbsColumn = this.auditTrailGridColumnDefinition.workBreakdownExtendedColumns.find(
-      (col) => col.dataField === cell.column.dataField
+      (col) => col.name === cell.column.name
     );
     let isReadOnlyCell = false;
     let showAnnotation = false;
 
-    switch (cell.column.dataField) {
-      case wbsColumn?.dataField:
+    switch (cell.column.name) {
+      case wbsColumn?.name:
         return {
           wbsNodes: activeCategoryNodes,
           color: categoryColor,

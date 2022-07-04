@@ -4,6 +4,7 @@ import { DxTemplateDirective } from 'devextreme-angular';
 import { MockDirective } from 'ng-mocks';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { WbsAuditTrailExtendedCellTemplateComponent } from './wbs-audit-trail-extended-cell-template.component';
+import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-methods';
 
 describe('WbsAuditTrailExtendedCellTemplateComponent', () => {
   let component: WbsAuditTrailExtendedCellTemplateComponent;
@@ -46,6 +47,7 @@ describe('WbsAuditTrailExtendedCellTemplateComponent', () => {
   });
 
   it('getColor should return the tree color from loadCellLookupData', () => {
+    const customerForestId = 'customer_ForestId';
     const wbsColor = '#FFBE00';
     const cellData = {
       column: {
@@ -58,12 +60,13 @@ describe('WbsAuditTrailExtendedCellTemplateComponent', () => {
       },
     };
     const cellLookupData = { color: wbsColor };
-
-    spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue(cellLookupData);
+     fixture.componentInstance.extensionMethods = <WBSGridExtensionMethods>{
+       loadWbsLookUpData: () => cellLookupData,
+       customerForestId: customerForestId,
+     };
 
     const result = component.getColor(cellData);
 
     expect(result).toEqual(wbsColor);
-    expect(BaseCellTemplateComponent.prototype.loadCellLookupData).toHaveBeenCalledWith(cellData);
   });
 });
