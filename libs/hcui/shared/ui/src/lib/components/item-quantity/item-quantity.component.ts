@@ -32,7 +32,7 @@ export class ItemQuantityComponent implements OnInit {
     if (isIncorrectTakeoffForm) {
       return;
     }
-    this.quantityNumericRepresentation = value;
+    this.quantityNumericRepresentation = value !== 0 ? value : null;
     this.quantity?.setValue(value);
   }
 

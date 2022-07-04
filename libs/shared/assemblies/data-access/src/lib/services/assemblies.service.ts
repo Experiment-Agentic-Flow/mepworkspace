@@ -33,7 +33,7 @@ export class AssembliesService {
       id: assemblyFolder.id,
       parentId: parentId ? parentId : null,
       path: assemblyFolder.path,
-      folderName: assemblyFolder.path.split('/').pop(),
+      folderName: assemblyFolder.name,
       hasItems: true,
     } as AssemblyFolder;
   }

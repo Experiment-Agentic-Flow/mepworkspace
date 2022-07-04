@@ -11,6 +11,10 @@
     text-align: center;
 }
 
+#start-date{
+  max-width: 165px;
+}
+
 .form-frame{
     margin: 50px 50px 50px 50px;
 }
@@ -24,8 +28,12 @@ input[type='checkbox']{
     max-height: 20px;
 }
 
+.ad-image {
+  max-width: 100%;
+}
+
 input{
-    max-width: 150px;
+    max-width: 200px;
 }
 
 .setup-form{
@@ -35,9 +43,6 @@ input{
 }
 
 .form-border{
-    border-style: solid;
-    border-color: black;
-    border-width: 1px;
     text-align: left;
     padding: 20px 20px 20px 20px;
     overflow: auto;
@@ -51,4 +56,8 @@ input{
 
 .description-text{
     margin-left: 10px;
+}
+
+.radio-label{
+    margin-left: 5px;
 }
