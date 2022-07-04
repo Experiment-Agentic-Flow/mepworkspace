@@ -389,7 +389,7 @@ describe('AssembliesEffects', () => {
         };
 
       actions$ = hot('-a', {
-        a: AssembliesActions.addAssemblyItem({item, metadata:{}}),
+        a: AssembliesActions.addAssemblyItem({item}),
       });
 
       expect(subject.addAssemblyItem$).toBeObservable(
@@ -421,7 +421,7 @@ describe('AssembliesEffects', () => {
         priceLaborUnit: 10,
       };
     actions$ = hot('-a', {
-      a: AssembliesActions.addAssemblyItem({item, metadata:{}}),
+      a: AssembliesActions.addAssemblyItem({item}),
     });
 
       expect(subject.addAssemblyItem$).toBeObservable(
