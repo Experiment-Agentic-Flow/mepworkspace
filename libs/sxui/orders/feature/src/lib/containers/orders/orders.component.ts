@@ -1,4 +1,8 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { TranslocoService } from '@ngneat/transloco';
+import { Observable, Subject } from 'rxjs';
+import { filter, takeUntil, map } from 'rxjs/operators';
+
 import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
 import {
   defaultCustomHtmlToolbarItem,
@@ -6,10 +10,8 @@ import {
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest, Observable, Subject } from 'rxjs';
-import { filter, map, takeUntil } from 'rxjs/operators';
+import { Router } from '@angular/router';
+import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 
 @Component({
   selector: 'mep-orders',
@@ -26,16 +28,18 @@ export class OrdersComponent implements OnInit {
 
   constructor(
     private translocoService: TranslocoService,
-    private projectsFacade: SxuiProjectsFacade,
-    private ordersFacade: OrdersFacade
-  ) {}
+    private ordersFacade: OrdersFacade,
+    private router: Router,
+    private ordersTranslocoLoadService: OrdersTranslocoLoadService
+  ) {
+    const breadCrumbs = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
+
+    if (breadCrumbs?.length > 0) {
+      this.ordersFacade.setOrdersBreadcrumbs(breadCrumbs);
+    }
+  }
 
   ngOnInit() {
-    this.breadCrumbs$ = combineLatest([this.projectsFacade.selectedProject$, this.projectsFacade.selectedBom$]).pipe(
-      map(([project, bom]) => this.setupBreadcrumb(project, bom)),
-      takeUntil(this.unsubscribe$)
-    );
-
     this.ordersFacade.isLoadOrder$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = true;
     });
@@ -49,31 +53,19 @@ export class OrdersComponent implements OnInit {
         this.isBusy = false;
       });
 
-    this.setupToolbar();
+    this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
+      this.setupBreadCrumbs();
+      this.setupToolbar();
+    });
   }
 
-  private setupBreadcrumb(project, bom) {
-    return [
-      {
-        name: this.translocoService.translateObject('procurementProjects.projects'),
-        path: '/projects',
-      },
-      {
-        name: project?.name,
-        path: '/projects/' + project?.id,
-      },
-      {
-        name: this.translocoService.translateObject('procurementProjects.bomList'),
-        path: '/bomlist',
-      },
-      {
-        name: bom?.name,
-        path: '/bom',
-      },
-      {
-        name: this.translocoService.translateObject('procurementProjects.ordering'),
-      },
-    ];
+  private setupBreadCrumbs() {
+    this.breadCrumbs$ = this.ordersFacade.ordersBreadcrumbs$.pipe(
+      map((breadCrumbs) => [
+        ...breadCrumbs,
+        { name: this.translocoService.translateObject('orders.ordering'), path: null },
+      ])
+    );
   }
 
   private setupToolbar() {
@@ -81,12 +73,12 @@ export class OrdersComponent implements OnInit {
       {
         location: 'before',
         html: `<a id="returnToBOM" href="/bom" style="color: #1B1A26; font-weight: 400; font-size: 14px;">&lt;&nbsp;${this.translocoService.translateObject(
-          'procurementProjects.returnToBOM'
+          'orders.returnToBOM'
         )}</a>`,
       },
       {
         ...defaultSecondaryButtonToolbarItem,
-        text: this.translocoService.translateObject('procurementProjects.projectDetails.orders.save'),
+        text: this.translocoService.translateObject('orders.save'),
       },
       {
         ...defaultCustomHtmlToolbarItem,
