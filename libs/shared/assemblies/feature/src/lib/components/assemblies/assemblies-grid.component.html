@@ -22,6 +22,7 @@
   </ng-template>
 
   <ng-template #noAssemblies>
+    <mep-toolbar [toolbarItems]="toolbarItems" [toolbarHeight]="50"></mep-toolbar>
     <div id="noAssembliesContainer">
       <div id="noAssembliesCard" *transloco="let t; read: 'assemblies.assembliesGrid'">
         <div class="no-assemblies-content">
