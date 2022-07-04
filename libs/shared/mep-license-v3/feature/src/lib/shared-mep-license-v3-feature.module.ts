@@ -7,9 +7,11 @@ import { CommonModule } from '@angular/common';
 import { MepCustomerComponent } from './components/mep-customer/mep-customer.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { InvalidLicenseComponent } from './components/invalid-license/invalid-license.component';
+import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 
 @NgModule({
-  declarations: [MepCustomerComponent],
+  declarations: [MepCustomerComponent, InvalidLicenseComponent],
   imports: [
     CommonModule,
     FormsModule,
@@ -22,6 +24,7 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
     DxButtonModule,
     TranslocoModule,
     SharedLegacyUiModule,
+    SharedUserInterfaceMepInfographicModule
   ],
   exports: [MepCustomerComponent],
 })
