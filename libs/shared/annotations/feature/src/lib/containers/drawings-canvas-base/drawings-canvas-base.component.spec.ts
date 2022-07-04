@@ -2599,7 +2599,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();
         });
 
-        it('should emit canvasLineItemAnnotationsUpdated if the takeoff id corresponds to an ELI id in annotationGroups and isFeatureQuantityColumn and isLengthCountAssemblies are true', () => {
+        it('should emit canvasLineItemAnnotationsUpdated if the takeoff id corresponds to an ELI id in annotationGroups and isFeatureQuantityColumn is true', () => {
           (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
             annotations: <any>[
               { id: '1', takeoffId },
@@ -2640,7 +2640,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           });
         });
 
-        it('should emit canvasLineItemAnnotationsUpdated with idsToDelete if the takeoff id corresponds to an ELI id in annotationGroups and isFeatureQuantityColumn and isLengthCountAssemblies are true and there are takeoffIdsToDelete', () => {
+        it('should emit canvasLineItemAnnotationsUpdated with idsToDelete if the takeoff id corresponds to an ELI id in annotationGroups and isFeatureQuantityColumn is true and there are takeoffIdsToDelete', () => {
           (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
             annotations: <any>[
               { id: '1', takeoffId },
@@ -2666,7 +2666,6 @@ describe('DrawingsCanvasBaseComponent', () => {
           };
 
           component.isFeatureQuantityColumn = true;
-          component.isLengthCountAssemblies = true;
           component.onDataChanged(fakeEvent);
 
           expect(component.canvasLineItemAnnotationsUpdated.emit).toHaveBeenCalledWith({
@@ -2684,7 +2683,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           });
         });
 
-        it('should emit endRun (instead of canvasLineItemAnnotationsUpdated) if run ended, is new and isFeatureQuantityColumn and isLengthCountAssemblies are true', () => {
+        it('should emit endRun (instead of canvasLineItemAnnotationsUpdated) if run ended, is new and isFeatureQuantityColumn is true', () => {
           (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
             annotations: <any>[
               { id: '1', takeoffId },
@@ -5440,7 +5439,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component = fixture.componentInstance;
         component.takeoffIdToSelect = new BehaviorSubject(takeoffId);
         fixture.detectChanges();
-  
+
         expect(canvasManager.selectObjectsByTakeoffId).not.toHaveBeenCalled();
       });
     });

@@ -436,7 +436,7 @@ describe('AssembliesContentProvider', () => {
           assemblyType: AssemblyType.LengthAndCount,
         },
       ].forEach((testCase: any) => {
-        it(`should maintain a single priceLaborUnit value of the selected assembly child component when the price & labor uom values differ and LengthCountAssembliesEnabled is true`, () => {
+        it(`should maintain a single priceLaborUnit value of the selected assembly child component when the price & labor uom values differ`, () => {
           const searchAdapter = TestBed.inject(AssemblySearchAdapter);
           searchAdapter.cachedSearchResults = [];
           searchAdapter.cachedLengthCountSearchResults = [];

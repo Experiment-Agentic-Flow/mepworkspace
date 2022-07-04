@@ -193,9 +193,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const component = fixture.componentInstance;
       const stateService = TestBed.inject(StateService);
       stateService.isDevAutomaticFittings$ = of(devAutomaticFittings);
-  
+
       fixture.detectChanges();
-  
+
       expect(component.isDevAutomaticFittings).toBe(devAutomaticFittings);
     });
   });
@@ -672,7 +672,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         measureType: ItemMeasureType.Count,
       },
     ].forEach((testcase) => {
-      it('should not allow quantity to be edited when isLengthCountAssemblies feature is enabled and there are no values', () => {
+      it('should not allow quantity to be edited when there are no values', () => {
         const stateService = TestBed.inject(StateService);
         stateService.isQuantityColumnEnabled$ = of(true);
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -1443,7 +1443,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('isQuantityColumnEnabled$', () => {
-    it('should set isQuantityColumnEnabled to true when isLengthCountAssemblies feature enabled', () => {
+    it('should set isQuantityColumnEnabled to true', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const stateService = TestBed.inject(StateService);
@@ -1452,17 +1452,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.isQuantityColumnEnabled).toBeTruthy();
-    });
-
-    it('should set isQuantityColumnEnabled to false when isLengthCountAssemblies feature is not enabled', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      const stateService = TestBed.inject(StateService);
-      stateService.isQuantityColumnEnabled$ = of(false);
-
-      fixture.detectChanges();
-
-      expect(component.isQuantityColumnEnabled).toBeFalsy();
     });
 
     it('should hide `countlength` and display `quantity` column when isQuantityColumnEnabled$ is false', () => {
