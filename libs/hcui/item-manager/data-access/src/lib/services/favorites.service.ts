@@ -39,6 +39,9 @@ export class FavoritesService {
       case 'discovery-na-electrical':
         this.createDiscoveryNAElectricalFavoriteItem(favoriteId, searchItem.data, sortOrder);
         break;
+      case 'assembly-library':
+        this.createAssemblyLibraryFavoriteItem(favoriteId, searchItem.data, sortOrder);
+        break;
     }
   }
 
@@ -142,6 +145,21 @@ export class FavoritesService {
       manufacturer: '',
       catalogNumber: '',
       itemType: searchItemData.group,
+      size: '',
+    };
+
+    this.itemManagerFacade.addFavoriteListItem(favoriteId, favoriteListItem);
+  }
+
+  private createAssemblyLibraryFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number) {
+    const favoriteListItem: FavoriteItemViewModel = <any>{
+      sourceId: searchItemData.assemblyId,
+      source: Catalog.AssemblyLibrary,
+      sortOrder: sortOrder,
+      description: searchItemData.name,
+      manufacturer: '',
+      catalogNumber: '',
+      itemType: searchItemData.assemblyType,
       size: '',
     };
 
