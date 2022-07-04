@@ -24,9 +24,7 @@
           <div class="takeoff-item-detail-title">
             {{ t('itemDescription') }}
           </div>
-          <ng-template #notAssembly>
             <div class="takeoff-item-detail-content">{{ estimateLineItem?.itemDescription }}</div>
-          </ng-template>
         </div>
 
         <div class="takeoff-item-detail" id="catalogNumber">
@@ -78,7 +76,9 @@
             [value]="estimateLineItem?.quantity"
             [measureType]="estimateLineItem?.measureType"
             [measureTypeTitle]="t('itemIs')"
+            [measureTypeDisabled]="false"
             [alwaysShowClearButton]="alwaysShowClearButtonOnQuantity"
+            [allowZeroQuantity]="true"
             (quantityEdited)="onQuantityEdited($event)"
             (quantityCleared)="onQuantityCleared()"
             (measureTypeChanged)="onMeasureTypeChanged($event)"

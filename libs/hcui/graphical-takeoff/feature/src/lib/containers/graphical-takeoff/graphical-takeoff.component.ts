@@ -46,7 +46,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isTakeoffPanelOpen$ = new BehaviorSubject(false);
   isQuantityReadOnly = false;
   selectedEstimateLineItem: EstimateLineItem;
-  featureLengthCountAssemblies: boolean;
   private takeoffAddItemPanelApi;
   drawingCompareConfig: DrawingCompareConfig;
   isSpinnerVisible: boolean;
@@ -307,7 +306,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.createAnnotationGroup(e.estimateLineItem.id, e.estimateLineItem.measureType);
 
-    if (e.estimateLineItem.isAssembly && this.featureLengthCountAssemblies) {
+    if (e.estimateLineItem.isAssembly) {
       this.stateService.currentAnnotationQuantities$
         .pipe(
           takeUntil(this.isTakeoffPanelOpen$.pipe(filter((isOpen) => !isOpen))),

@@ -205,10 +205,6 @@ describe('TakeoffAuditTrailComponent', () => {
       expect(duplicateAssemblyPanel.isOpen).toBeTruthy();
     });
 
-    [
-      { isAssembly: false },
-      { isAssembly: false },
-    ].forEach((testCase) => {
       it('should open the duplicate takeoff item panel if it is not an assembly', () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
         const auditTrailGrid = fixture.debugElement
@@ -216,7 +212,7 @@ describe('TakeoffAuditTrailComponent', () => {
           .injector.get(TakeoffAuditTrailGridComponent);
 
         // Act
-        auditTrailGrid.duplicateSelectedRowClicked.emit(<any>{ id: 'item-id', isAssembly: testCase.isAssembly });
+        auditTrailGrid.duplicateSelectedRowClicked.emit(<any>{ id: 'item-id', isAssembly: false });
         fixture.detectChanges();
 
         const duplicatePanel = fixture.debugElement
@@ -225,7 +221,6 @@ describe('TakeoffAuditTrailComponent', () => {
 
         expect(duplicatePanel.isOpen).toBeTruthy();
       });
-    });
 
     it('should set the item for duplication on the duplicate takeoff item panel', () => {
       const auditTrailGrid = fixture.debugElement

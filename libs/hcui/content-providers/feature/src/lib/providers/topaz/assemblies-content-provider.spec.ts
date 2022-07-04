@@ -84,32 +84,7 @@ describe('AssembliesContentProvider', () => {
   });
 
   describe('getContentDetails', () => {
-    it('should call searchAssembly when LengthCountAssembliesEnabled is false', () => {
-      const searchAdapter = TestBed.inject(AssemblySearchAdapter);
-      const searchService = TestBed.inject(AssemblySearchService);
-
-      searchAdapter.cachedSearchResults = [];
-      searchAdapter.cachedLengthCountSearchResults = [];
-      const assemblyDetails: LengthCountAssemblyDetail = <any> {
-        assemblyId: '42336',
-        name: '100A 480V SERVICE',
-        components: [
-          <any>{
-            itemDescription: 'Test1',
-            itemId: '99',
-          },
-        ],
-      };
-      searchService.searchLengthCountAssembly = jasmine.createSpy('searchAssembly').and.returnValue(of(assemblyDetails));
-      const subject = TestBed.inject(AssembliesContentProvider);
-
-      const emits = [];
-      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
-
-      expect(searchService.searchLengthCountAssembly).toHaveBeenCalled();
-    });
-
-    it('should call searchLengthCountAssembly when LengthCountAssembliesEnabled is true', () => {
+    it('should call searchLengthCountAssembly', () => {
       const searchAdapter = TestBed.inject(AssemblySearchAdapter);
       const searchService = TestBed.inject(AssemblySearchService);
 
@@ -349,61 +324,6 @@ describe('AssembliesContentProvider', () => {
       );
     });
 
-    it('should map the details of the selected assembly components', () => {
-      const searchAdapter = TestBed.inject(AssemblySearchAdapter);
-      searchAdapter.cachedSearchResults = [];
-      searchAdapter.cachedLengthCountSearchResults = [];
-
-      const subject = TestBed.inject(AssembliesContentProvider);
-      const assemblySearchService = TestBed.inject(AssemblySearchService);
-
-      const assemblyDetails: LengthCountAssemblyDetail = <any> {
-        assemblyId: '42336',
-        name: '100A 480V SERVICE',
-        components: [
-          {
-            componentId: 'component-id',
-            componentGroup: undefined,
-            productClass: 'component-type',
-            productName: 'component-name',
-            productLine: undefined,
-            productType: 'undefined',
-            manufacturerName: 'component-manufacturer',
-            componentName: 'component-size',
-            catalogNumber: 'component-catalog-number',
-            quantity: 12,
-            material: 'component-material',
-            measureType: 'count',
-            traser: undefined,
-            accubid: undefined,
-          },
-        ],
-      };
-
-      spyOn(assemblySearchService, 'searchLengthCountAssembly').withArgs('42336').and.returnValue(of(assemblyDetails));
-
-      const emits: ContentItem[] = [];
-      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
-
-      expect(emits[0].children).toEqual(
-        jasmine.arrayContaining([
-          jasmine.objectContaining({
-            catalog: Catalog.Assemblies,
-            catalogNumber: 'component-catalog-number',
-            itemId: 'component-id',
-            itemType: 'component-type',
-            manufacturerName: 'component-manufacturer',
-            size: 'component-size',
-            itemDescription: 'component-name',
-            measureType: ItemMeasureType.Count,
-            materialName: 'component-material',
-            priceLaborUnitMeasure: '',
-            quantity: 12,
-          }),
-        ])
-      );
-    });
-
     it('should map the details of the selected length and count assembly components', () => {
       const searchAdapter = TestBed.inject(AssemblySearchAdapter);
       searchAdapter.cachedSearchResults = [];
@@ -464,7 +384,8 @@ describe('AssembliesContentProvider', () => {
     });
 
     describe('Assembly components size mapping', () => {
-      it('should have no size for an assembly component if component name is undefined', () => {
+      [undefined, 'NULL'].forEach((componentName) => {
+      it('should have no size for an assembly component if component name is ' + componentName, () => {
         const searchAdapter = TestBed.inject(AssemblySearchAdapter);
         searchAdapter.cachedSearchResults = [];
         searchAdapter.cachedLengthCountSearchResults = [];
@@ -476,38 +397,7 @@ describe('AssembliesContentProvider', () => {
           name: '100A 480V SERVICE',
           components: <any>[
             {
-              componentName: undefined,
-            },
-          ],
-        };
-
-        spyOn(assemblySearchService, 'searchLengthCountAssembly').withArgs('42336').and.returnValue(of(assemblyDetails));
-
-        const emits: ContentItem[] = [];
-        subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
-
-        expect(emits[0].children).toEqual(
-          jasmine.arrayContaining([
-            jasmine.objectContaining({
-              size: 'No Size',
-            }),
-          ])
-        );
-      });
-
-      it('should have no size for an assembly component if component name is "NULL"', () => {
-        const searchAdapter = TestBed.inject(AssemblySearchAdapter);
-        searchAdapter.cachedSearchResults = [];
-        searchAdapter.cachedLengthCountSearchResults = [];
-
-        const subject = TestBed.inject(AssembliesContentProvider);
-        const assemblySearchService = TestBed.inject(AssemblySearchService);
-        const assemblyDetails: LengthCountAssemblyDetail = <any> {
-          assemblyId: '42336',
-          name: '100A 480V SERVICE',
-          components: <any>[
-            {
-              componentName: 'NULL',
+              componentName: componentName,
             },
           ],
         };
@@ -526,6 +416,7 @@ describe('AssembliesContentProvider', () => {
         );
       });
     });
+  });
 
     describe('Assembly components price and labor information mapping', () => {
       [

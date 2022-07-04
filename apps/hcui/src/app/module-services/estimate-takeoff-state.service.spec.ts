@@ -32,9 +32,6 @@ describe('EstimateTakeoffStateService', () => {
     get featureProFixedWBS$() {
       return of(false);
     },
-    get featureLengthCountAssemblies$() {
-      return EMPTY;
-    },
     get featureQuantityColumn$() {
       return EMPTY;
     },

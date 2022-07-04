@@ -880,7 +880,7 @@ describe('GraphicalTakeoffComponent', () => {
           },
         },
       ].forEach((testcase) => {
-        it('should update assembly canvas quantity on selected line item when the item isAssembly and the featureLengthCountAssemblies is enabled', fakeAsync(() => {
+        it('should update assembly canvas quantity on selected line item when the item isAssembly', fakeAsync(() => {
           const stateService = TestBed.inject(StateService);
           spyOn(stateService, 'updateSelectedAssemblyQuantities');
           takeoffAddItemComponentReadyEventArgs = {
@@ -891,7 +891,6 @@ describe('GraphicalTakeoffComponent', () => {
               clearItemQuantity: () => {},
             },
           };
-          component.featureLengthCountAssemblies = true;
           const takeoffBottomPanelComponent = fixture.debugElement
             .query(By.directive(TakeoffBottomPanelComponent))
             .injector.get(TakeoffBottomPanelComponent);
@@ -941,7 +940,6 @@ describe('GraphicalTakeoffComponent', () => {
             clearItemQuantity: () => {},
           },
         };
-        component.featureLengthCountAssemblies = true;
         const takeoffBottomPanelComponent = fixture.debugElement
           .query(By.directive(TakeoffBottomPanelComponent))
           .injector.get(TakeoffBottomPanelComponent);

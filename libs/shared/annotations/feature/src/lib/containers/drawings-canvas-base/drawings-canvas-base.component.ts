@@ -210,7 +210,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
 
   isFeatureQuantityColumn: boolean;
-  isLengthCountAssemblies: boolean;
 
   constructor(
     private annotationSerializer: AnnotationSerializer,
@@ -284,11 +283,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.takeoffIdToSelect
       ?.pipe(
         takeWhile(() => this.alive),
-        filter((takeoffId) => takeoffId != null)  
+        filter((takeoffId) => takeoffId != null)
       )
       .subscribe((takeoffId) => {
         this.selectAnnotationsByTakeoffId(takeoffId);
-      });    
+      });
   }
 
   getScalesData() {
@@ -736,7 +735,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (command.command === COMMAND.openStyleSelector) {
       this.openStyleSelector();
     }
-    
+
     if (command.command === COMMAND.openLayerSelector) {
       this.openLayerSelector();
       return;
@@ -1314,17 +1313,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     const countedCount = groupCount.countedCount;
     const countedLength = groupCount.countedLength;
-    if (this.isFeatureQuantityColumn && this.isLengthCountAssemblies) {
-      if (takeoffIdsToDelete && takeoffIdsToDelete.length > 0) {
-        const idsToDelete = takeoffIdsToDelete?.filter(takeoffId =>
-          takeoffId !== annotationGroup.estimateLineItemId
-        );
-        this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength, idsToDelete });
-      }
-      else {
-        this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength });
-      }
-
+    if (this.isFeatureQuantityColumn) {
+      this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength });
     } else {
       const quantity = countedLength === 0 ? countedCount : countedLength;
 
@@ -1478,7 +1468,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private openStyleSelector() {
     this.canvasToolbar.openStyleSelector();
   }
-  
+
   private openLayerSelector() {
     this.canvasToolbar.openLayerSelector();
   }
