@@ -109,6 +109,9 @@ export class AnnotationDeleteProcessor {
     }
 
     const updatedGroup = Selector.getObjectGroup(objects[0].groupId);
+    let takeoffIdsToDelete = [];
+    objects.forEach(object => takeoffIdsToDelete.push(object.takeoffId));
+
     if (updatedGroup.length > 0) {
       this.dataSerializer.saveObjects(updatedGroup, {
         isNew: false,
@@ -116,7 +119,7 @@ export class AnnotationDeleteProcessor {
         notify: true,
         context: null,
         recalcOrdinal: true,
-      });
+      }, takeoffIdsToDelete);
     } else {
       if (objects[0]?.takeoffId) {
         this.annotationReverter.revert();
