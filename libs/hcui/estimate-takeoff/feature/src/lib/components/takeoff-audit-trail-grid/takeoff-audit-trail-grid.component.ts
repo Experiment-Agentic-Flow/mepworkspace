@@ -123,12 +123,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     };
 
     this.gridOptions.filterRow.visible = true;
-    this.gridOptions.extensionMethods = createExtensionMethods({
-      loadCellLookupData: this.loadCellLookupData,
-    });
+
     this.gridOptions.extensionMethods = createExtensionMethods(<TakeoffAuditTrailGridExtensionMethods>{
       lengthAndCountCellLookupData: this.lengthAndCountCellLookupData,
+      loadWbsLookUpData: this.loadWbsLookUpData,
     });
+
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
@@ -407,7 +407,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.isAlive = false;
   }
 
-  loadCellLookupData = (cell) => {
+  loadWbsLookUpData = (cell) => {
     const treeName = this.getWbsTreeNameFromDatafield(cell.column.dataField);
     const activeCategoryNodes: WbsNode[] = this.wbsTreeActiveNodesDictionary[treeName] ?? [];
     const categoryColor = this.estimateWbsTrees.find((tree) => tree.name === treeName)?.color;
@@ -417,7 +417,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     let isReadOnlyCell = false;
     let showAnnotation = false;
 
-    switch (cell.column.name) {
+    switch (cell.column.dataField) {
       case wbsColumn?.dataField:
         return {
           wbsNodes: activeCategoryNodes,
