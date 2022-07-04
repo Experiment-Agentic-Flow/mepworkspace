@@ -511,6 +511,7 @@ describe('ToolsService', () => {
         toolsProvider.previouslySelectedDrawing,
         toolsProvider.nextSelectedDrawing,
         toolsProvider.openLayerSelector,
+        toolsProvider.openStyleSelector,
       ]);
     });
 

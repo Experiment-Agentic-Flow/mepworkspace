@@ -12,7 +12,7 @@ import { TotalsPageRowItem } from "../../../data/totalspagerowitem";
 import { EstimateFieldsLoader } from "../../../data/EstimateFieldsLoader";
 import { EstimateFieldInfoTemplates } from "../../../data/EstimateFieldInfoTemplates";
 import { EstimateChangeHelper } from './EstimateChangeHelper';
-import { TrackableChangeDto } from 'libs/ecui/twineui/estimates/data-access/src/lib/models/dto/trackable-change-dto';
+import { TrackableChangeDto } from '@hcworkspace/ecui/estimates/data-access';
 import { ChangeHistoryRow } from 'libs/ecui/ui-common/src/lib/components/change-history/change-history-row/change-history-row';
 import { ViewConditionInfo } from '@hcworkspace/ecui/ui-common'
 import { TypeId } from '../../../data/TypeId';
