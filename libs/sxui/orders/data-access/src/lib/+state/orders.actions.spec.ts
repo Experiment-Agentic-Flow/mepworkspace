@@ -28,4 +28,8 @@ describe('Orders Actions', () => {
   it('should return order selected action', () => {
     expect(OrdersActions.orderSelected.type).toEqual('[Orders] Order Selected');
   });
+
+  it('should return set orders breadcrumbs action', () => {
+    expect(OrdersActions.setOrdersBreadcrumbs.type).toEqual('[Orders] Set Orders BreadCrumbs');
+  });
 });
