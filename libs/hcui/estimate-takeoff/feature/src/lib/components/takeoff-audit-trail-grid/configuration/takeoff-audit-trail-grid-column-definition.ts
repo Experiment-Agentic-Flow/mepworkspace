@@ -79,8 +79,6 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
       this.priceUnit.visible = enabled;
       this.laborUnit.visible = enabled;
     });
-
-    this.quantity.visible = false;
   }
 
   source = createColumnOptions({
@@ -198,33 +196,6 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     columns: [this.length, this.count],
     allowEditing: true,
     allowFiltering: true,
-    allowSorting: false,
-  });
-
-  quantity = createColumnOptions({
-    alignment: 'right',
-    dataField: 'quantity',
-    caption: this.translocoService.translate('estimateTakeoff.grid.quantity'),
-    customCellTemplate: {
-      templateName: 'quantityTemplate',
-      component: QuantityCellTemplateComponent,
-    },
-    allowEditing: true,
-    allowFiltering: true,
-    editorOptions: { format: '#0.00', step: 0, showClearButton: true },
-    validationRules: [
-      createCustomRule({
-        message: this.translocoService.translate('estimateTakeoff.assemblyQuantityMessage'),
-        ignoreEmptyValue: false,
-        reevaluate: true,
-        validationCallback: this.validateAssemblyQuantity,
-      }),
-      createRangeRule({
-        max: 9999999999.999,
-        min: -9999999999.999,
-        message: this.translocoService.translate('estimateTakeoff.quantityMessage'),
-      }),
-    ],
     allowSorting: false,
   });
 
