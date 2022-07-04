@@ -116,6 +116,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 250,
           labor: 12,
           priceLaborUnit: 10,
+          id:'11'
         },
         {
           itemDescription: 'Item description 2',
@@ -125,6 +126,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 1500,
           labor: 225,
           priceLaborUnit: 100,
+          id:'21'
         },
       ];
 

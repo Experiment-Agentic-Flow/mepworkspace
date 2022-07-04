@@ -148,6 +148,7 @@ describe('Assemblies Reducer', () => {
         price: 250,
         labor: 12,
         priceLaborUnit: 10,
+        id:'11'
       };
 
     const addAssemblyItemAction = AssembliesActions.addAssemblyItemSuccess(
@@ -170,6 +171,7 @@ describe('Assemblies Reducer', () => {
         price: 250,
         labor: 12,
         priceLaborUnit: 10,
+        id:'11'
       }];
 
     const loadAssemblyItemsAction = AssembliesActions.loadAssemblyItemsSuccess(

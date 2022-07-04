@@ -71,7 +71,7 @@ export class AssembliesEffects {
             // eslint-disable-next-line @typescript-eslint/prefer-for-of
             for (let i = 0; i < items.length; i++) {
               const assemblyItem: AssemblyItem = {
-                id: items[i].id,
+                id : items[i].id,
                 itemDescription: items[i].metadata.get('itemDescription'),
                 size: items[i].metadata.get('size').toString(),
                 base: items[i].metadata.get('base'),
@@ -113,8 +113,9 @@ export class AssembliesEffects {
   addAssemblyItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.addAssemblyItem),
-      switchMap((action) =>
-        this.assetManagerService
+      switchMap((action) =>{
+        const metadata = new Map(Object.keys(action.item).map(k => [k, action.item[k].toString()]));
+         return this.assetManagerService
           .addItem(
             {
               binaryUrl: '',
@@ -124,7 +125,7 @@ export class AssembliesEffects {
               creationDate: new Date(),
             },
             action.item,
-            action.metadata
+            metadata as Map<string, string>,
           )
           .pipe(
             map((item) => {
@@ -138,7 +139,7 @@ export class AssembliesEffects {
               return of(AssembliesActions.addAssemblyItemFailure({ error }));
             })
           )
-      )
+          })
     )
   );
 

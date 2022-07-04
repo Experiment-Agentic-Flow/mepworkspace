@@ -118,11 +118,12 @@ describe('AssembliesFacade', () => {
         price: 250,
         labor: 12,
         priceLaborUnit: 10,
+        id:'11'
       };
 
-    subject.addAssemblyItem(assemblyItem,{});
+    subject.addAssemblyItem(assemblyItem);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.addAssemblyItem({ item : assemblyItem, metadata:{} }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.addAssemblyItem({ item : assemblyItem}));
   });
 
   it('loadAssemblyItems should dispatch loadAssemblyItems action', () => {

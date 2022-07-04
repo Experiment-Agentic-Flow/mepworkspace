@@ -25,8 +25,8 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.unloadFolders({ parentFolderId }));
   }
 
-  addAssemblyItem(assemblyItem, metadata) {
-    this.store.dispatch(AssembliesActions.addAssemblyItem({ item: assemblyItem, metadata }));
+  addAssemblyItem(assemblyItem) {
+    this.store.dispatch(AssembliesActions.addAssemblyItem({ item: assemblyItem }));
   }
 
   loadAssemblyItems() {

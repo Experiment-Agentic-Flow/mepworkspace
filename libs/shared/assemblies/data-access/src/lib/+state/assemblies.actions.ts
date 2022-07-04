@@ -30,7 +30,7 @@ export const createFolderStructureSuccess = createAction('[Assemblies] CreateFol
 
 export const addAssemblyItem = createAction(
   '[Assemblies] AddAssemblyItem',
-  props<{ item: AssemblyItem; metadata?: any }>()
+  props<{ item: AssemblyItem}>()
 );
 export const addAssemblyItemSuccess = createAction(
   '[Assemblies] AddAssemblyItemSuccess',
