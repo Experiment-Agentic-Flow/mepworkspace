@@ -1,14 +1,15 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { of, Subject } from 'rxjs';
 import { Observable } from 'rxjs/internal/Observable';
+import cloneDeep from 'lodash/cloneDeep';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
-import { filter, takeUntil, take } from 'rxjs/operators';
-import { featureScopeName } from '../../transloco.scope';
+import { filter, takeUntil } from 'rxjs/operators';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
+import { ContactSelectComponent } from '@hcworkspace/shared/contacts/ui';
 
 @Component({
   selector: 'mep-sxui-order-details',
@@ -16,6 +17,8 @@ import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service'
   styleUrls: ['./order-details.component.scss'],
 })
 export class OrderDetailsComponent implements OnInit {
+  @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
+
   @Output() onOrderChange = new EventEmitter();
 
   contacts$: Observable<Contact[]> = of([<any>{ firstName: 'John', lastName: 'Doe', email: 'johndoe@yahooo.com' }]);
@@ -42,11 +45,11 @@ export class OrderDetailsComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.setupOrderForm();
-
     this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
       this.setupOrderStatuses();
     });
+
+    this.setupOrderForm();
 
     this.ordersFacade.order$
       .pipe(
@@ -54,7 +57,7 @@ export class OrderDetailsComponent implements OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((order) => {
-        this.order = { ...order };
+        this.order = cloneDeep(order);
         this.resetForm();
       });
   }
@@ -62,7 +65,9 @@ export class OrderDetailsComponent implements OnInit {
   onSelectedContactsChange(event) {
     const contactEmails = event.map((contact) => contact.email);
     this.order.contactEmails = contactEmails;
-    this.orderForm.get('contactEmails').setValue(contactEmails);
+    const contactEmailsControl = this.orderForm.get('contactEmails');
+    contactEmailsControl.markAsDirty();
+    contactEmailsControl.setValue(contactEmails);
   }
 
   private setupOrderStatuses() {
@@ -104,6 +109,7 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   private resetForm() {
+    this.contactSelectComponent?.clearSelectedContacts();
     this.orderForm.reset({
       status: this.order.status,
       isEmailToSupplier: this.order.isEmailToSupplier,

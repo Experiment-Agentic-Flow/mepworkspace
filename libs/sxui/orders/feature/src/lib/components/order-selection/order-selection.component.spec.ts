@@ -8,7 +8,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { OrderSelectionComponent } from './order-selection.component';
-import { OrdersComponent } from '../../containers/orders/orders.component';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 
 describe('OrderSelectionComponent', () => {
@@ -27,7 +26,6 @@ describe('OrderSelectionComponent', () => {
       const ordersFacadeStub = MockService(OrdersFacade, {
         orderIds$: of(['1', '2', '3']),
         order$: EMPTY,
-        orderSelected: () => {},
       });
 
       TestBed.configureTestingModule({
@@ -37,7 +35,6 @@ describe('OrderSelectionComponent', () => {
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: ConfirmationDialog, useFactory: () => mockConfirmationDialog },
           { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
-          { provide: OrdersComponent, useFactory: () => MockComponent(OrdersComponent) },
         ],
       }).compileComponents();
 
@@ -58,10 +55,12 @@ describe('OrderSelectionComponent', () => {
     beforeEach(() => {
       ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = orderSubject.asObservable();
-      spyOn(ordersFacade, 'orderSelected');
 
       fixture = TestBed.createComponent(OrderSelectionComponent);
+      component = fixture.componentInstance;
       fixture.detectChanges();
+
+      spyOn(component.orderSelected, 'emit');
     });
 
     it('should disable previous order button selection if selected first order', () => {
@@ -84,10 +83,7 @@ describe('OrderSelectionComponent', () => {
       expect(nextOrderSelection.disabled).toBeTruthy();
     });
 
-    it('should show previous order if previous order selection button is clicked, when there are no unsaved changes', () => {
-      const ordersComponent = TestBed.inject(OrdersComponent);
-      ordersComponent.hasUnsavedChanges = false;
-
+    it('should emit order selected event when previous order selection button is clicked', () => {
       orderSubject.next(<OrderViewModel>{ id: '2' });
       fixture.detectChanges();
 
@@ -95,13 +91,10 @@ describe('OrderSelectionComponent', () => {
         .nativeElement as HTMLButtonElement;
       previousOrderSelection.click();
 
-      expect(ordersFacade.orderSelected).toHaveBeenCalledWith('1');
+      expect(component.orderSelected.emit).toHaveBeenCalledWith('1');
     });
 
-    it('should show next order if next order selection button is clicked, when there are no unsaved changes', () => {
-      const ordersComponent = TestBed.inject(OrdersComponent);
-      ordersComponent.hasUnsavedChanges = false;
-
+    it('should emit order selected event when next order selection button is clicked', () => {
       orderSubject.next(<OrderViewModel>{ id: '1' });
       fixture.detectChanges();
 
@@ -109,55 +102,7 @@ describe('OrderSelectionComponent', () => {
         .nativeElement as HTMLButtonElement;
       nextOrderSelection.click();
 
-      expect(ordersFacade.orderSelected).toHaveBeenCalledWith('2');
-    });
-
-    it('should NOT show previous order if previous order selection button is clicked, when there are unsaved changes', () => {
-      const ordersComponent = TestBed.inject(OrdersComponent);
-      ordersComponent.hasUnsavedChanges = true;
-
-      orderSubject.next(<OrderViewModel>{ id: '2' });
-      fixture.detectChanges();
-
-      const previousOrderSelection = fixture.debugElement.query(By.css('.previous-order-selection'))
-        .nativeElement as HTMLButtonElement;
-      previousOrderSelection.click();
-
-      expect(ordersFacade.orderSelected).not.toHaveBeenCalled();
-    });
-
-    it('should NOT show next order if next order selection button is clicked, when there are unsaved changes', () => {
-      const ordersComponent = TestBed.inject(OrdersComponent);
-      ordersComponent.hasUnsavedChanges = true;
-
-      orderSubject.next(<OrderViewModel>{ id: '1' });
-      fixture.detectChanges();
-
-      const nextOrderSelection = fixture.debugElement.query(By.css('.next-order-selection'))
-        .nativeElement as HTMLButtonElement;
-      nextOrderSelection.click();
-
-      expect(ordersFacade.orderSelected).not.toHaveBeenCalled();
-    });
-
-    it('should reset the "Has Unsaved Changes" flag after selecting a new order', () => {
-      mockConfirmationDialog = MockService(ConfirmationDialog, {
-        customOkConfirmation: () => ({
-          afterClosed$: of(true),
-        }),
-      });
-
-      const ordersComponent = TestBed.inject(OrdersComponent);
-      ordersComponent.hasUnsavedChanges = true;
-
-      orderSubject.next(<OrderViewModel>{ id: '1' });
-      fixture.detectChanges();
-
-      const nextOrderSelection = fixture.debugElement.query(By.css('.next-order-selection'))
-        .nativeElement as HTMLButtonElement;
-      nextOrderSelection.click();
-
-      expect(ordersComponent.hasUnsavedChanges).toBeTruthy();
+      expect(component.orderSelected.emit).toHaveBeenCalledWith('2');
     });
   });
 });

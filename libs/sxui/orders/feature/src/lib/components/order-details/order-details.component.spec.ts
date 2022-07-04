@@ -9,7 +9,7 @@ import { OrderDetailsComponent } from './order-details.component';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { DxCheckBoxModule, DxDateBoxModule } from 'devextreme-angular';
-import { SharedContactsUiModule } from '@hcworkspace/shared/contacts/ui';
+import { ContactSelectComponent, SharedContactsUiModule } from '@hcworkspace/shared/contacts/ui';
 import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 
@@ -87,6 +87,15 @@ describe('OrderDetailsComponent', () => {
     expect(component.orderForm.get('contactEmails').value).toEqual(contacts.map((c) => c.email));
   });
 
+  it('should mark as dirty when contacts selection changed', () => {
+    spyOn(component.orderForm.get('contactEmails'), 'markAsDirty');
+    const contacts = <any>[{ email: 'abc@yahoo.com' }, { email: 'def@yahoo.com' }];
+
+    component.onSelectedContactsChange(contacts);
+
+    expect(component.orderForm.get('contactEmails').markAsDirty).toHaveBeenCalled();
+  });
+
   it('should reset form after order details have been received', () => {
     const orderSubject = new Subject<OrderViewModel>();
     const ordersFacade = TestBed.inject(OrdersFacade);
@@ -122,6 +131,38 @@ describe('OrderDetailsComponent', () => {
       shippingAddress: 'shipping-address-1',
       internalNotes: 'internal-notes-1',
     });
+  });
+
+  it('should clear selected contacts after order details have been received', () => {
+    const orderSubject = new Subject<OrderViewModel>();
+    const ordersFacade = TestBed.inject(OrdersFacade);
+    ordersFacade.order$ = orderSubject.asObservable();
+    fixture = TestBed.createComponent(OrderDetailsComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.contactSelectComponent = <any>{
+      clearSelectedContacts: jasmine.createSpy('clearSelectedContacts'),
+    };
+
+    const requiredByDate = new Date();
+    orderSubject.next({
+      accountNo: 'account-no-1',
+      billingAddress: 'billing-address-1',
+      bomName: 'bom-name-1',
+      contactEmails: ['contact-email-1'],
+      id: 'id-1',
+      internalNotes: 'internal-notes-1',
+      isEmailToSupplier: false,
+      projectName: 'project-name-1',
+      purchaseOrderNo: 'purchase-order-no-1',
+      requiredByDate,
+      shippingAddress: 'shipping-address-1',
+      status: OrderStatusEnum.Draft,
+      supplierName: 'supplier-name-1',
+      totalOrderCost: 1000,
+      totalOrderQuantity: 10,
+    });
+
+    expect(fixture.componentInstance.contactSelectComponent.clearSelectedContacts).toHaveBeenCalled();
   });
 
   it('should call onOrderChange event when the form is changed and is not pristine', () => {

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
-import { NavigationBreadcrumbsComponent, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { ConfirmationDialog, NavigationBreadcrumbsComponent, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -20,6 +20,7 @@ import { OrderSelectionComponent } from '../../components/order-selection/order-
 import { OrderItemsComponent } from '../../components/order-items/order-items.component';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { Navigation, NavigationExtras, Router } from '@angular/router';
+import { featureScopeName } from '../../transloco.scope';
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
@@ -37,10 +38,17 @@ describe('OrdersComponent', () => {
         isLoadOrder$: EMPTY,
         orderIds$: EMPTY,
         ordersBreadcrumbs$: EMPTY,
+        orderSelected: () => {},
       });
 
       const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
         isTranslationLoaded$: of(true),
+      });
+
+      const confirmationDialogStub = MockService(ConfirmationDialog, {
+        customOkConfirmation: () => ({
+          afterClosed$: EMPTY,
+        }),
       });
 
       const routerStub = MockService(Router);
@@ -62,6 +70,7 @@ describe('OrdersComponent', () => {
           { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
           { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
           { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
+          { provide: ConfirmationDialog, useFactory: () => confirmationDialogStub },
         ],
       }).compileComponents();
 
@@ -73,12 +82,6 @@ describe('OrdersComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should set the "has unsaved changes" flag when the order details are changed', () => {
-    component.onOrderChanged();
-
-    expect(component.hasUnsavedChanges).toBeTruthy();
   });
 
   describe('Toolbar', () => {
@@ -294,6 +297,51 @@ describe('OrdersComponent', () => {
           name: 'ordering',
         },
       ]);
+    });
+  });
+
+  describe('Candeactivate', () => {
+    it('should select another order if no save changes happened on the current order', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      spyOn(ordersFacade, 'orderSelected');
+
+      component.onOrderSelected('1');
+
+      expect(ordersFacade.orderSelected).toHaveBeenCalledWith('1');
+    });
+
+    it('should show unsaved changes dialog on another order selection while current order has changes', () => {
+      const confirmationDialog = TestBed.inject(ConfirmationDialog);
+      spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
+      const orderDetailsComponent = fixture.debugElement
+        .query(By.directive(OrderDetailsComponent))
+        .injector.get(OrderDetailsComponent);
+      orderDetailsComponent.onOrderChange.emit();
+
+      component.onOrderSelected('1');
+
+      const translationKey = `${featureScopeName}.unsavedChangesWarningDialog.`;
+      expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
+        translationKey + 'title',
+        translationKey + 'message',
+        translationKey + 'continue',
+        translationKey + 'cancel'
+      );
+    });
+
+    it('should select another order if you click continue to discard changes happened on the current order', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      spyOn(ordersFacade, 'orderSelected');
+      const confirmationDialog = TestBed.inject(ConfirmationDialog);
+      spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(true) });
+      const orderDetailsComponent = fixture.debugElement
+        .query(By.directive(OrderDetailsComponent))
+        .injector.get(OrderDetailsComponent);
+      orderDetailsComponent.onOrderChange.emit();
+
+      component.onOrderSelected('1');
+
+      expect(ordersFacade.orderSelected).toHaveBeenCalledWith('1');
     });
   });
 });
