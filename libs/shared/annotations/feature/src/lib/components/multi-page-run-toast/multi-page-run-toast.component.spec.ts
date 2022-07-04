@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ToastNotificationComponent } from '@hcworkspace/shared/user-interface/mep-toast';
+import { ToastNotificationComponent } from '@hcworkspace/shared-user-interface-mep-toast-ui';
 import { MockComponent } from 'ng-mocks';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MultiPageRunToastComponent } from './multi-page-run-toast.component';
@@ -12,11 +12,8 @@ describe('MultiPageRunToastComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
-      declarations: [
-        MultiPageRunToastComponent,
-        MockComponent(ToastNotificationComponent)]
-    })
-      .compileComponents();
+      declarations: [MultiPageRunToastComponent, MockComponent(ToastNotificationComponent)],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -49,7 +46,7 @@ describe('MultiPageRunToastComponent', () => {
 
     it('should set selectedScaleId for the input selectedScale is undefined', () => {
       component.selectedScaleId = null;
-      component.selectedScale = undefined
+      component.selectedScale = undefined;
 
       fixture.detectChanges();
 
@@ -63,6 +60,6 @@ describe('MultiPageRunToastComponent', () => {
       fixture.detectChanges();
 
       expect(component.selectedScaleId).toEqual('test-scale-2');
-    })
+    });
   });
 });

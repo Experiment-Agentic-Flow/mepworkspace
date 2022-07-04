@@ -11,7 +11,13 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxCheckBoxModule, DxDateBoxModule, DxTemplateModule, DxToolbarModule, DxTooltipModule } from 'devextreme-angular';
+import {
+  DxCheckBoxModule,
+  DxDateBoxModule,
+  DxTemplateModule,
+  DxToolbarModule,
+  DxTooltipModule,
+} from 'devextreme-angular';
 
 import { BomItemGridComponent } from './components/bom-item-grid/bom-item-grid.component';
 import { BomComponentIdGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-componentid-grouping-template.component';
@@ -37,7 +43,7 @@ import { SupplierPriceCellTemplateComponent } from './components/bom-item-grid/t
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrderItemsComponent } from './components/order-items/order-items.component';
 import { OrderItemsCellTemplateComponent } from './components/order-items/templates/order-items-cell-template.component';
-import { SharedUserInterfaceMepDialogUtilModule } from '@hcworkspace/shared/user-interface/mep-dialog/util';
+import { SharedUserInterfaceMepToastUtilModule } from '@hcworkspace/shared-user-interface-mep-toast-util';
 import { OrderSelectionComponent } from './components/order-selection/order-selection.component';
 
 export const projectRoutes: Route[] = [
@@ -102,8 +108,8 @@ export const projectRoutes: Route[] = [
     SharedContactsUiModule,
     SharedContentDistributorPricingStatusModule,
     SharedUserInterfaceMepToolbarModule,
-    SharedUserInterfaceMepDialogUtilModule,
-    SharedUserInterfaceMepToolbarModule
+    SharedUserInterfaceMepToastUtilModule,
+    SharedUserInterfaceMepToolbarModule,
   ],
   declarations: [
     ProjectsComponent,
