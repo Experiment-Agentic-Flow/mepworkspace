@@ -6,7 +6,7 @@ import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
-import ActiveTool, { CanvasTool } from '../+state/active-tool';
+import ActiveTool from '../+state/active-tool';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';

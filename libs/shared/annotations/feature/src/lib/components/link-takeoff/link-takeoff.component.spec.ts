@@ -1,26 +1,27 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
-import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
 import { ActiveCanvasService, CanvasManager, NextTakeoff } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { LinkTakeoffComponent } from './link-takeoff.component';
-const GROUP_TYPE = AnnotationsConstants.GROUP_TYPE;
 
 describe('LinkTakeoffComponent', () => {
   let component: LinkTakeoffComponent;
   let fixture: ComponentFixture<LinkTakeoffComponent>;
 
+  let annotationObjectInfo: AnnotationObjectInfo;
   let activeCanvasService: ActiveCanvasService;
   let annotationsFacade: AnnotationsFacade;
   let canvasManager: CanvasManager;
-  let toolsProvider: ToolsProvider;
 
   beforeEach(async () => {
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    spyOnAllFunctions(annotationObjectInfo);
+
     activeCanvasService = MockService(ActiveCanvasService);
     activeCanvasService.nextTakeoff$ = new BehaviorSubject<NextTakeoff>(null);
     spyOnAllFunctions(activeCanvasService);
@@ -32,18 +33,15 @@ describe('LinkTakeoffComponent', () => {
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
-    toolsProvider = MockService(ToolsProvider);
-    spyOnAllFunctions(toolsProvider);
-
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: CanvasManager, useValue: canvasManager },
-        { provide: ToolsProvider, useValue: toolsProvider },
       ],
     }).compileComponents();
   });
@@ -59,148 +57,111 @@ describe('LinkTakeoffComponent', () => {
     expect(component.nextTakeoff$).toBe(activeCanvasService.nextTakeoff$);
   });
 
-  describe('isUnlinkedTakeoffSelected$', () => {
+  describe('canLinkSelectedAnnotationGroup$', () => {
     let nextTakeoff: NextTakeoff;
     beforeEach(() => {
       nextTakeoff = {
         takeoffId: 'test-takeoffId',
-        toolName: GROUP_TYPE.connectedLine,
         isLinkToEstimatingStep: true,
-      };
-      spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue(nextTakeoff);
-    });
+        command: { tool: { name: 'valid-tool' } },
+      } as NextTakeoff;
+      spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.callFake(() => nextTakeoff);
 
-    it('should emit false if no group is selected', (done) => {
-      (annotationsFacade.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(null);
-      component.isUnlinkedTakeoffSelected$.pipe(take(1)).subscribe((isUnlinkedTakeoffSelected) => {
-        expect(isUnlinkedTakeoffSelected).toBe(false);
-        done();
+      (annotationObjectInfo.canBeLinkedWithEstimating as jasmine.Spy).and.callFake((obj, toolName) => {
+        return obj?.id === 'valid-annotation-id' && toolName === 'valid-tool';
       });
     });
 
-    it('should emit false if selected group is already linked', (done) => {
+    it('should emit true if selected annotation can be linked with estimating', (done) => {
+      const annotation = { id: 'valid-annotation-id' } as Annotation;
       (annotationsFacade.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next({
-        estimateLineItemId: 'test-takeoff-id',
-        annotations: [
-          {
-            groupType: GROUP_TYPE.connectedLine,
-          },
-        ],
+        annotations: [annotation],
       } as AnnotationGroup);
-      component.isUnlinkedTakeoffSelected$.pipe(take(1)).subscribe((isUnlinkedTakeoffSelected) => {
-        expect(isUnlinkedTakeoffSelected).toBe(false);
+
+      component.canLinkSelectedAnnotationGroup$.pipe(take(1)).subscribe((canLink) => {
+        expect(canLink).toBe(true);
         done();
       });
     });
 
-    describe('if selected group is unlinked', () => {
-      it('should emit false if selected group is different type than next takeoff', (done) => {
-        nextTakeoff.toolName = GROUP_TYPE.pointGroup;
-        (annotationsFacade.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next({
-          estimateLineItemId: null,
-          annotations: [
-            {
-              groupType: GROUP_TYPE.connectedLine,
-            },
-          ],
-        } as AnnotationGroup);
-        component.isUnlinkedTakeoffSelected$.pipe(take(1)).subscribe((isUnlinkedTakeoffSelected) => {
-          expect(isUnlinkedTakeoffSelected).toBe(false);
-          done();
-        });
+    it('should emit false if selected annotation CANNOT be linked with estimating', (done) => {
+      const annotation = { id: 'not-valid-annotation-id' } as Annotation;
+      (annotationsFacade.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next({
+        annotations: [annotation],
+      } as AnnotationGroup);
+
+      component.canLinkSelectedAnnotationGroup$.pipe(take(1)).subscribe((canLink) => {
+        expect(canLink).toBe(false);
+        done();
+      });
+    });
+
+    it('could emit false if no annotation is selected', (done) => {
+      (annotationsFacade.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(null);
+
+      component.canLinkSelectedAnnotationGroup$.pipe(take(1)).subscribe((canLink) => {
+        expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledWith(undefined, 'valid-tool');
+        expect(canLink).toBe(false);
+        done();
+      });
+    });
+
+    it('could emit false if next takeoff is not in progress', (done) => {
+      nextTakeoff = null;
+      const annotation = { id: 'not-valid-annotation-id' } as Annotation;
+      (annotationsFacade.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next({
+        annotations: [annotation],
+      } as AnnotationGroup);
+
+      component.canLinkSelectedAnnotationGroup$.pipe(take(1)).subscribe((canLink) => {
+        expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledWith(annotation, undefined);
+        expect(canLink).toBe(false);
+        done();
+      });
+    });
+
+    it('should emit false if there is an error', (done) => {
+      const annotation = { id: 'valid-annotation-id' } as Annotation;
+      (annotationsFacade.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next({
+        annotations: [annotation],
+      } as AnnotationGroup);
+      (annotationObjectInfo.canBeLinkedWithEstimating as jasmine.Spy).and.callFake(() => {
+        throw Error('💣');
       });
 
-      it('should emit true if selected group is "connectedLine" and next takeoff is "Length"', (done) => {
-        nextTakeoff.toolName = GROUP_TYPE.connectedLine;
-        (annotationsFacade.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next({
-          estimateLineItemId: null,
-          annotations: [
-            {
-              groupType: GROUP_TYPE.connectedLine,
-            },
-          ],
-        } as AnnotationGroup);
-        component.isUnlinkedTakeoffSelected$.pipe(take(1)).subscribe((isUnlinkedTakeoffSelected) => {
-          expect(isUnlinkedTakeoffSelected).toBe(true);
-          done();
-        });
-      });
-
-      it('should emit true if selected group is "pointGroup" and next takeoff is "Count"', (done) => {
-        nextTakeoff.toolName = GROUP_TYPE.pointGroup;
-        (annotationsFacade.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next({
-          estimateLineItemId: null,
-          annotations: [
-            {
-              groupType: GROUP_TYPE.pointGroup,
-            },
-          ],
-        } as AnnotationGroup);
-        component.isUnlinkedTakeoffSelected$.pipe(take(1)).subscribe((isUnlinkedTakeoffSelected) => {
-          expect(isUnlinkedTakeoffSelected).toBe(true);
-          done();
-        });
-      });
-
-      it('should emit true if selected group is "searchResults" and next takeoff is "Count"', (done) => {
-        nextTakeoff.toolName = GROUP_TYPE.pointGroup;
-        (annotationsFacade.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next({
-          estimateLineItemId: null,
-          annotations: [
-            {
-              groupType: GROUP_TYPE.searchResults,
-            },
-          ],
-        } as AnnotationGroup);
-        component.isUnlinkedTakeoffSelected$.pipe(take(1)).subscribe((isUnlinkedTakeoffSelected) => {
-          expect(isUnlinkedTakeoffSelected).toBe(true);
-          done();
-        });
+      component.canLinkSelectedAnnotationGroup$.pipe(take(1)).subscribe((canLink) => {
+        expect(canLink).toBe(false);
+        done();
       });
     });
   });
 
   describe('cancel()', () => {
-    it('should cancel canvas run if is not isLinkToEstimatingStep', () => {
-      activeCanvasService.nextTakeoff$ = of({
+    it('should cancel canvas run if is not in linking step', () => {
+      const nextTakeoff = {
         isLinkToEstimatingStep: false,
         takeoffId: 'test-takeoffId',
-        toolName: AnnotationsConstants.GROUP_TYPE.connectedLine,
-      });
+      } as NextTakeoff;
+      spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue(nextTakeoff);
+
       component.cancel();
+
       expect(canvasManager.cancelRun).toHaveBeenCalledWith(false);
+      expect(canvasManager.cancelLinkToEstimatingStep).not.toHaveBeenCalled();
     });
 
-    [GROUP_TYPE.connectedLine, GROUP_TYPE.pointGroup].forEach((groupType) => {
-      it(`should go to LinkExistingTakeoffAnnotation step for GROUP_TYPE= "${groupType}"`, () => {
-        const nextTakeoff = {
-          isLinkToEstimatingStep: true,
-          takeoffId: 'test-takeoffId',
-          toolName: groupType,
-        };
-
-        spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue(nextTakeoff);
-        activeCanvasService.nextTakeoff$ = of(nextTakeoff);
-
-        component.cancel();
-
-        expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledWith({ ...nextTakeoff });
-        expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(toolsProvider.connectedLine, nextTakeoff.takeoffId);
-        expect(canvasManager.cancelRun).not.toHaveBeenCalled();
-      });
-    });
-
-    it(`should throw exception if the tool is not ${GROUP_TYPE.connectedLine} or ${GROUP_TYPE.pointGroup}`, () => {
+    it('should cancel a linking to estimating step without cancelling the run', () => {
       const nextTakeoff = {
         isLinkToEstimatingStep: true,
         takeoffId: 'test-takeoffId',
-        toolName: AnnotationsConstants.GROUP_TYPE.arrow,
-      };
-
+      } as NextTakeoff;
       spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue(nextTakeoff);
       activeCanvasService.nextTakeoff$ = of(nextTakeoff);
 
-      expect(() => component.cancel()).toThrow();
+      component.cancel();
+
+      expect(canvasManager.cancelLinkToEstimatingStep).toHaveBeenCalled();
+      expect(canvasManager.cancelRun).not.toHaveBeenCalled();
     });
   });
 
@@ -209,8 +170,7 @@ describe('LinkTakeoffComponent', () => {
       const nextTakeoff = {
         isLinkToEstimatingStep: false,
         takeoffId: 'test-takeoffId',
-        toolName: AnnotationsConstants.GROUP_TYPE.connectedLine,
-      };
+      } as NextTakeoff;
 
       spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue(nextTakeoff);
       activeCanvasService.nextTakeoff$ = of(nextTakeoff);
@@ -243,37 +203,16 @@ describe('LinkTakeoffComponent', () => {
       spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({ takeoffId: 'next-takeoffId' });
     });
 
-    it('should update takeoffId on group and its annotations', () => {
+    it('should link selected annotation group with next takeoff by id', () => {
       component.linkSelectedAnnotationGroup();
 
-      expect(annotationsFacade.updateAnnotationGroup).toHaveBeenCalled();
-      const group = (annotationsFacade.updateAnnotationGroup as jasmine.Spy).calls.mostRecent()
-        .args[0] as AnnotationGroup;
-      expect(group).toEqual({
-        id: 'group-id',
-        estimateLineItemId: 'next-takeoffId',
-        annotations: [
-          {
-            id: 'id0',
-            takeoffId: 'next-takeoffId',
-          },
-          {
-            id: 'id1',
-            takeoffId: 'next-takeoffId',
-          },
-        ],
-      } as AnnotationGroup);
-
-      // it should not modify selected group because that would be mutating state
-      expect(group).not.toEqual(selectedAnnotationGroup);
+      expect(annotationsFacade.linkAnnotationGroup).toHaveBeenCalledWith('group-id', 'next-takeoffId');
     });
 
     it('should clear selection before updating the group', () => {
       component.linkSelectedAnnotationGroup();
 
-      expect(canvasManager.clearSelection).toHaveBeenCalledBefore(
-        annotationsFacade.updateAnnotationGroup as jasmine.Spy
-      );
+      expect(canvasManager.clearSelection).toHaveBeenCalledBefore(annotationsFacade.linkAnnotationGroup as jasmine.Spy);
     });
   });
 });
