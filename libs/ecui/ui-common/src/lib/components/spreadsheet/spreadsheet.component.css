@@ -225,6 +225,7 @@
 
 .text-display {
     padding-top: 3px;
+    padding-right: 1px;
     white-space: nowrap !important;
 }
 
