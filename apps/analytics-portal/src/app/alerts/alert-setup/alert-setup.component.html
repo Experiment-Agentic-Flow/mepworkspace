@@ -4,7 +4,7 @@
 <div id="step-1" *ngIf="step===1">
     <p class="info-text">Details <span class="step-text"><em>Step 1 of 4</em></span></p>
     <div class="form-container">
-        <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(2)">
+        <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(2)" ngNativeValidate>
             <div class="form-border shadow-sm">
 
 
@@ -67,9 +67,7 @@
                         name="start"
                         formControlName="start"
                         bsDaterangepicker
-                        [bsConfig]="{ adaptivePosition: true }"
-                        [bsValue]="this.defaultDate"
-                        [minDate]="this.minDate" >
+                        [bsConfig]="{ adaptivePosition: true }" >
                 </div>
 
                 <div class="form-group">
@@ -85,7 +83,8 @@
             </div>
             <button class="btn btn-primary next-button" [disabled]="this.alertForm.value.monitorSelection === '' ||
               this.alertForm.value.triggerSelection === '' ||
-              this.alertForm.value.start === null " type="submit">Next</button>
+              this.alertForm.value.start === null || 
+              (this.alertForm.value.triggerSelection === 'Count' && this.alertForm.value.triggerCount === null)" type="submit">Next</button>
             <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button>
         </form>
     </div>
@@ -102,10 +101,10 @@
                 <div *ngFor="let ad of adList">
                     <div class="form-group">
                         <div style="display: flex;">
-                            <input class="form-control" type="checkbox" [value]="ad.adId" [checked]="this.alertForm.value.selectedAds.indexOf(ad.adId) > -1" (change)="onCheckChange($event)">
+                            <input class="form-control" type="checkbox" [value]="ad.id" [checked]="this.alertForm.value.selectedAds.indexOf(ad.id) > -1" (change)="onCheckChange($event)">
                             <p class="description-text">{{ad.description}}</p>
                         </div>
-                        <img src={{ad.adUrl}} alt="Ad-Image">
+                        <img src="{{ad.adImageUri}}" (error)="ad.adImageUri = '../../../assets/images/Blocker-Image.png'" class="ad-image" alt="Ad-Image">
                     </div>
                 </div>
             </div>
@@ -123,7 +122,7 @@
                 <div class="form-group">
                     <label for="trigger-name">What is the name of this alert?</label>
                     <div><input class="form-control" id="trigger-name" placeholder="Name" name="alertName"
-                            formControlName="alertName">
+                            formControlName="alertName" maxlength="100">
                     </div>
                 </div>
 
@@ -238,13 +237,20 @@
                             formControlName="alertName">
                     </div>
                 </div>
-
                 <div class="form-group">
                     <label for="notification-end-date">When did you want to stop receiving notifications?</label>
-                    <input class="form-control" id="notification-end-date" type="date"
-                        placeholder="Notification End Date" name="notificationEndDate"
-                        formControlName="notificationEndDate" min="new Date().toISOString().split('T')[0]">
-                </div>
+                    <input type="text"
+                        id="notification-end-date"
+                        placeholder="Datepicker"
+                        class="form-control"
+                        name="notificationEndDate"
+                        formControlName="notificationEndDate"
+                        bsDatepicker
+                        [disabled] = "true"
+                        [bsConfig]="{ isAnimated: true, adaptivePosition: true }"
+                        [bsValue]="this.minDate"
+                        [minDate]="this.minDate">
+               </div>
             </div>
             <button class="btn btn-primary next-button" type="submit">Submit</button>
             <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(3)" type="submit">Back</button>
