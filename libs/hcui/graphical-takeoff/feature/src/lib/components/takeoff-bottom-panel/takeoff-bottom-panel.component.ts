@@ -23,6 +23,7 @@ export class TakeoffBottomPanelComponent {
 
   @Output() close = new EventEmitter<boolean>();
   @Output() removeRowFromAuditTrail = new EventEmitter<any>();
+  @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
 
   //Align add takeoff item
   @Input() annotationGroupId: string;
@@ -44,6 +45,10 @@ export class TakeoffBottomPanelComponent {
 
   onRemoveRow(estimateLineItem) {
     this.removeRowFromAuditTrail.emit(estimateLineItem);
+  }
+
+  onSelectItemId(id: string) {
+    this.selectItemIdFromAuditTrail.emit(id);
   }
 
   //Align takeoff item

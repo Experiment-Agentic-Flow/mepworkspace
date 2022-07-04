@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, ContentChild, Input, OnInit, TemplateRef } from '@angular/core';
 
 @Component({
   selector: 'mep-infographic',
@@ -6,6 +6,7 @@ import { Component, Input, OnInit } from '@angular/core';
   styleUrls: ['./mep-infographic.component.scss'],
 })
 export class MepInfographicComponent implements OnInit {
+  @ContentChild('buttonTemplate') public buttonTemplate: TemplateRef<any>;
   @Input() title: string;
   @Input() message: string;
   @Input() imageSrc: string;
