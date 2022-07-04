@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Action } from '@ngrx/store';
@@ -16,9 +17,16 @@ export class EstimatesEffects {
   loadEstimates$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.loadEstimates),
-      switchMap(() => {
+      withLatestFrom(this.licenseFacade.featureFlagData$),
+      switchMap(([_, featureFlags]) => {
         return this.estimateDataService.getEstimates().pipe(
           map((estimatesList) => {
+            const { LC_BetaTesting } = featureFlags;
+            if (LC_BetaTesting) {
+              return EstimateActions.loadEstimatesSuccess({
+                estimates: estimatesList.filter((e) => e.name.startsWith('LiveCount Beta')),
+              });
+            }
             return EstimateActions.loadEstimatesSuccess({ estimates: estimatesList });
           }),
           catchError((error) => {
@@ -162,7 +170,8 @@ export class EstimatesEffects {
     protected estimatesFacade: EstimatesFacade,
     protected toastService: ToastService,
     protected translocoService: TranslocoService,
-    protected actions$: Actions
+    protected actions$: Actions,
+    protected licenseFacade: LicenseFacade
   ) {}
 
   errorMessage = { customText: '', error: '' };
