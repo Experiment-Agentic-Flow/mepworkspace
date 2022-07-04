@@ -45,6 +45,7 @@ import {
   ActiveCanvasService,
   CanvasManager,
   DeletePreventedCallbackData,
+  NextTakeoff,
   SaveWorkspaceCallbackData,
   TOOLS,
 } from '@hcworkspace/shared/canvas-framework/util';
@@ -5304,8 +5305,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       activeCanvasService.nextTakeoff$ = of({
         takeoffId: 'takeoffId',
         isLinkToEstimatingStep: false,
-        toolName: 'toolName',
-      });
+      } as NextTakeoff);
 
       component.startSubscriptions();
 
@@ -5316,8 +5316,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       activeCanvasService.nextTakeoff$ = of({
         takeoffId: 'takeoffId',
         isLinkToEstimatingStep: true,
-        toolName: 'toolName',
-      });
+      } as NextTakeoff);
 
       component.startSubscriptions();
 
