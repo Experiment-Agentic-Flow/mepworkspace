@@ -71,6 +71,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.hasUnsavedChanges = true;
   }
 
+  onDeleteOrderLine() {
+    this.onOrderChanged();
+  }
+
   onOrderSelected(orderId: string) {
     this.canDeactivate()
       .pipe(take(1))
