@@ -34,10 +34,11 @@ describe('OrderItemsGridConfig', () => {
   it('should provide right columns to the bom grid', () => {
     const dataFields = ['id', 'description', 'size', 'totalPrice', 'quantity'];
     const config = TestBed.inject(OrderItemsGridConfig);
+    const options = config.getGridOptions();
 
-    expect(config.options.columns.length).toEqual(dataFields.length);
+    expect(options.columns.length).toEqual(dataFields.length);
     dataFields.forEach((dataField, index) => {
-      expect(config.options.columns[index].dataField).toEqual(dataField);
+      expect(options.columns[index].dataField).toEqual(dataField);
     });
   });
 });

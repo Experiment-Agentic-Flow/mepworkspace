@@ -14,6 +14,7 @@ import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
 import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definitions';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 
 @Component({
   selector: 'mep-sxui-order-items',
@@ -22,7 +23,7 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
   providers: [OrderItemsGridConfig, OrderItemsGridColumnDefinitions],
 })
 export class OrderItemsComponent implements OnInit, OnDestroy {
-  readonly translationBaseSelector = 'procurementProjects.projectDetails.orders.orderItems';
+  readonly translationBaseSelector = 'orders.orderItems';
   gridOptions: MEPGridOptions;
   selectedRow$: BehaviorSubject<any> = new BehaviorSubject(null);
 
@@ -32,15 +33,18 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
     private gridConfig: OrderItemsGridConfig,
     private ordersColumnsDefinitions: OrderItemsGridColumnDefinitions,
     private translocoService: TranslocoService,
-    private ordersFacade: OrdersFacade
+    private ordersFacade: OrdersFacade,
+    private ordersTranslocoLoadService: OrdersTranslocoLoadService
   ) {}
 
   ngOnInit(): void {
-    this.setupGridOptions();
-    this.setupToolbar();
+    this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
+      this.setupGridOptions();
+      this.setupToolbar();
 
-    this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedOrderLines) => {
-      this.gridOptions.dataSource = cloneDeep(selectedOrderLines);
+      this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedOrderLines) => {
+        this.gridOptions.dataSource = cloneDeep(selectedOrderLines);
+      });
     });
   }
 

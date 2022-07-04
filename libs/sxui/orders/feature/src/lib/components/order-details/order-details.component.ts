@@ -6,7 +6,9 @@ import { of, Subject } from 'rxjs';
 import { Observable } from 'rxjs/internal/Observable';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
-import { filter, takeUntil } from 'rxjs/operators';
+import { filter, takeUntil, take } from 'rxjs/operators';
+import { featureScopeName } from '../../transloco.scope';
+import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 
 @Component({
   selector: 'mep-sxui-order-details',
@@ -33,12 +35,17 @@ export class OrderDetailsComponent implements OnInit {
   constructor(
     private translocoService: TranslocoService,
     private formBuilder: FormBuilder,
-    private ordersFacade: OrdersFacade
+    private ordersFacade: OrdersFacade,
+    private ordersTranslocoLoadService: OrdersTranslocoLoadService
   ) {}
 
   ngOnInit(): void {
     this.setupOrderForm();
-    this.setupOrderStatuses();
+
+    this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
+      this.setupOrderStatuses();
+    });
+
     this.ordersFacade.order$
       .pipe(
         filter((order) => !!order),
@@ -60,27 +67,19 @@ export class OrderDetailsComponent implements OnInit {
     this.orderStatuses = [
       {
         key: OrderStatusEnum.Draft,
-        translation: this.translocoService.translateObject(
-          'procurementProjects.projectDetails.orders.orderStatuses.draft'
-        ),
+        translation: this.translocoService.translateObject('orders.orderStatuses.draft'),
       },
       {
         key: OrderStatusEnum.Submitted,
-        translation: this.translocoService.translateObject(
-          'procurementProjects.projectDetails.orders.orderStatuses.submitted'
-        ),
+        translation: this.translocoService.translateObject('orders.orderStatuses.submitted'),
       },
       {
         key: OrderStatusEnum.Ordered,
-        translation: this.translocoService.translateObject(
-          'procurementProjects.projectDetails.orders.orderStatuses.ordered'
-        ),
+        translation: this.translocoService.translateObject('orders.orderStatuses.ordered'),
       },
       {
         key: OrderStatusEnum.Declined,
-        translation: this.translocoService.translateObject(
-          'procurementProjects.projectDetails.orders.orderStatuses.declined'
-        ),
+        translation: this.translocoService.translateObject('orders.orderStatuses.declined'),
       },
     ];
   }
