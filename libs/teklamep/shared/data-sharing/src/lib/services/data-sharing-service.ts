@@ -5,23 +5,19 @@
 import { Injectable } from '@angular/core';
 import { ModalService, ModalSize } from './modal.service';
 import { BsModalRef } from 'ngx-bootstrap/modal';
-import { Observable } from 'rxjs';
+import { Subject } from 'rxjs';
 import { DataSharingComponent } from '../components/data-sharing/data-sharing.component';
-import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DataSharingService {
   public modalRef: BsModalRef = new BsModalRef();
+  public consent: Subject<boolean> = new Subject<boolean>();
 
   constructor(public modalService: ModalService) {}
 
-  public getConsent() {
-    return this.modalRef.content.consent;
-  }
-
-  public setUpDataSharingModal(): Observable<boolean> {
+  public showModal() {
     this.modalService.hideAll();
     this.modalRef = this.modalService.show(DataSharingComponent, ModalSize.medium, true, {
       imagePath: './assets/Trimble_Globe_Earth.png',
@@ -33,11 +29,9 @@ export class DataSharingService {
       accepted: true,
       userUuid: '',
     });
-    return this.getConsent().pipe(
-      map((userConsent) => {
-        this.modalService.hide(this.modalRef);
-        return userConsent;
-      })
-    );
+    this.modalRef.content.consent.subscribe((userConsent: any) => {
+      this.modalService.hide(this.modalRef);
+      this.consent.next(userConsent);
+    });
   }
 }

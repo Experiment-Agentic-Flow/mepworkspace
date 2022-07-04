@@ -8,6 +8,8 @@ import { Injectable } from '@angular/core';
   providedIn: 'root',
 })
 export class AptrinsicService {
+  trackFunction = undefined;
+  private readonly aptrinsic = 'aptrinsic';
   /**
    * Creates an instance of aptrinsic service.
    */
@@ -19,9 +21,17 @@ export class AptrinsicService {
    * @param parameters value to record
    */
   aptrinsicTrack(event, parameters) {
-    const aptrinsic = 'aptrinsic';
-    if (window[aptrinsic]) {
-      window[aptrinsic]('track', event, parameters);
+    if (window[this.aptrinsic]) {
+      window[this.aptrinsic]('track', event, parameters);
     }
+  }
+
+  shouldTrackData(trackStatus: boolean) {
+    if (trackStatus && this.trackFunction) {
+      window[this.aptrinsic] = this.trackFunction;
+      return;
+    }
+    this.trackFunction = window[this.aptrinsic];
+    window[this.aptrinsic] = () => {};
   }
 }
