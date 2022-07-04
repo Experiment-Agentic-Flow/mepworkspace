@@ -953,7 +953,7 @@ describe('AutoCountSearchResultComponent', () => {
       ];
     });
 
-    it('should emit onDrawSearchResults', () => {
+    it('onDrawSearchResults: should emit drawAutoCountResults with the selected matches and style', () => {
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
       autocountFacade.selectedMatches$ = of(selectedMatches);
       fixture = TestBed.createComponent(AutoCountSearchResultComponent);
