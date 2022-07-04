@@ -14,11 +14,16 @@
 
 .modus-content-columns{
   height: fit-content;
+  background-color: white;
+}
+
+.modus-content{
+  background-color: white;
 }
 
 .add-button-header {
   height: 64px;
-  background-color: white;
+  background-color: #f3f3f7;
   display: flex;
   align-items: center;
   padding-left: 20px;
@@ -38,12 +43,13 @@
   width: calc(100% - 12px);
 }
 .modus-panel.panel-lg {
-  min-width: 260px;
+  
+  min-width: 400px;
   max-width: 400px;
   transition: min-width 0.2s;
   transition-timing-function: ease-out;
 
-  @include media-breakpoint-down(xs) {
+  @media only screen and (max-width: 890px){
     min-width: 100%;
     max-width: 100%;
   }
@@ -52,10 +58,8 @@
   .panel-body {
     height: 100%;
     justify-content: center;
-
     .empty-container {
       text-align: center;
-      color: $col_gray_5;
     }
   }
 
@@ -87,8 +91,9 @@
 
 [role="content-container"] {
   width: 100%;
-
+  background-color: white;
   .modus-content {
+    background-color: white;
     .content-header {
       padding: 8px 4px 0 8px;
     }
@@ -104,7 +109,7 @@
       position: absolute;
     }
 
-    @include media-breakpoint-down(s) {
+    @media only screen and (min-width: 890px){
       display:block;
       position: absolute;
       left: 0;
@@ -126,9 +131,8 @@
   }
 }
 
-@media only screen and (min-width: 576px) {
-  .list-group {
-    width: calc(50% - 8px);
+@media only screen and (min-width: 891px) {
+  #list-group{
     max-width: 384px;
   }
 }
@@ -138,6 +142,15 @@
     position: absolute;
     z-index: 1000;
     width: 100%;
+  }
+  #default-content {
+    display: none;
+  }
+}
+
+@media only screen and (min-width: 890px){
+  #content-container {
+    position: relative;
   }
 }
 

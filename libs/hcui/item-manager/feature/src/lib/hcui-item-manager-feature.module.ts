@@ -47,6 +47,7 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
 import { FavoriteItemsToolbarComponent } from './components/favorite-items-toolbar/favorite-items-toolbar.component';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { SharedUserInterfaceMepDialogUtilModule } from '@hcworkspace/shared/user-interface/mep-dialog/util'
+import { AddFavoriteItemsPanelComponent } from './components/add-favorite-items-panel/add-favorite-items-panel.component';
 
 export const itemManagerRoutes = (menuType) => [
   {
@@ -153,6 +154,7 @@ export const itemManagerRoutes = (menuType) => [
     FavoriteListModalComponent,
     FavoriteItemsComponent,
     FavoriteItemsToolbarComponent,
+    AddFavoriteItemsPanelComponent,
   ],
   exports: [ItemListQuantityIsCellTemplateComponent],
 })

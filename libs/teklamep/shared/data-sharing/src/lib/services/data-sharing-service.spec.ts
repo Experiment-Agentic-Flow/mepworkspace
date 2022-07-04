@@ -4,8 +4,8 @@
 
 import { TestBed } from '@angular/core/testing';
 import { DataSharingService } from './data-sharing-service';
-import { MockModalService } from 'apps/analytics-portal/src/testing/mocks/mock-modal.service';
-import { ModalService } from 'apps/analytics-portal/src/app/services/modal.service';
+import { ModalService } from './modal.service';
+import { MockModalService } from './modal.service.mock';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { EventEmitter } from '@angular/core';
 import { hot } from 'jasmine-marbles';
@@ -15,7 +15,13 @@ describe('DataSharingService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [{ provide: ModalService, useClass: MockModalService }, BsModalService],
+      providers: [
+        {
+          provide: ModalService,
+          useClass: MockModalService,
+        },
+        BsModalService,
+      ],
     });
     service = TestBed.inject(DataSharingService);
 
@@ -39,6 +45,7 @@ describe('DataSharingService', () => {
 
   it('hide modal and return consent', () => {
     spyOn(service.modalService, 'hide');
+    spyOn(service.modalService, 'hideAll');
     spyOn(service, 'getConsent').and.returnValue(hot('a', { a: true }));
 
     const result = (service as any).setUpDataSharingModal();
