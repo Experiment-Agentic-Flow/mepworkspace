@@ -603,5 +603,4 @@ describe('SharedAnnotationStateService', () => {
       expect(result).toEqual(value);
     })
   );
-
 });
