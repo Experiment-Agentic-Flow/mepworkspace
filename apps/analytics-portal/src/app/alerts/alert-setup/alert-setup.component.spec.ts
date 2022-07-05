@@ -9,6 +9,10 @@ import { AlertTrigger } from '../../models/alert-trigger';
 import { StateService } from '../../services/state.service';
 
 import { AlertSetupComponent } from './alert-setup.component';
+import { ErrorService } from 'apps/analytics-portal/src/app/services/error.service';
+import { MockErrorService } from 'apps/analytics-portal/src/testing/mocks/mock-error.service';
+import { AlertsService } from 'apps/analytics-portal/src/app/services/alerts.service';
+import { MockAlertsService } from 'apps/analytics-portal/src/testing/mocks/mock-alerts.service';
 
 describe('AlertSetupComponent', () => {
   let component: AlertSetupComponent;
@@ -19,7 +23,9 @@ describe('AlertSetupComponent', () => {
       declarations: [ AlertSetupComponent ],
       providers: [
         { provide: StateService, useClass: MockStateService },
-        { provide: AdsService, useClass: MockAdsService}
+        { provide: AdsService, useClass: MockAdsService},
+        { provide: ErrorService, useClass: MockErrorService},
+        { provide: AlertsService, useClass: MockAlertsService}
       ]
     })
     .compileComponents();
