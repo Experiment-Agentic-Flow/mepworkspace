@@ -1,3 +1,4 @@
+import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
 import { OrderLineViewModel, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { createReducer, on, Action } from '@ngrx/store';
 
@@ -9,6 +10,7 @@ export interface OrdersState {
   orderIds: string[];
   order: OrderViewModel;
   orderLines: OrderLineViewModel[];
+  ordersBreadcrumbs: Breadcrumb[];
 }
 
 export interface OrdersPartialState {
@@ -19,6 +21,7 @@ export const initialState: OrdersState = {
   orderIds: [],
   order: undefined,
   orderLines: [],
+  ordersBreadcrumbs: [],
 };
 
 const ordersReducer = createReducer(
@@ -30,6 +33,10 @@ const ordersReducer = createReducer(
     ...state,
     order: orderView,
     orderLines: orderLineViews,
+  })),
+  on(OrdersActions.setOrdersBreadcrumbs, (state, { ordersBreadcrumbs }) => ({
+    ...state,
+    ordersBreadcrumbs,
   }))
 );
 

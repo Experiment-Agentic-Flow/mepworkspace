@@ -25,6 +25,7 @@ import * as $ from 'jquery';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { BehaviorSubject, combineLatest } from 'rxjs';
 import {
+  AssemblyType,
   CatalogTranslated,
   EstimateLineItem,
   ItemMeasureType,
@@ -68,6 +69,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   estimateWbsTrees: WorkBreakdownTree[] = [];
 
   isDuplicateRowAuditTrail: boolean;
+  isDevAutomaticFittings: boolean;
   isLineItemAttachmentsEnabled: boolean;
   isQuantityColumnEnabled: boolean;
 
@@ -76,6 +78,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Input() gridStoreKey = 'audit-trail-grid';
 
   @Output() removeRow = new EventEmitter<any>();
+  @Output() selectedItemId = new EventEmitter<string>();
   @Output() duplicateSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() showAttachments = new EventEmitter<any>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
@@ -196,7 +199,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           this.replaceSelectedRow();
         },
         visible: true,
-        imageSrc: 'assets/estimation/images/icon-replace.svg'
+        imageSrc: 'assets/estimation/images/icon-replace.svg',
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -284,6 +287,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.stateService.isQuantityColumnEnabled$.pipe(take(1)).subscribe((isQuantityColumnEnabled) => {
       this.isQuantityColumnEnabled = isQuantityColumnEnabled;
     });
+
+    this.stateService.isDevAutomaticFittings$.pipe(take(1)).subscribe((isDevAutomaticFittings) => {
+      this.isDevAutomaticFittings = isDevAutomaticFittings;
+    });
   }
 
   private addNoDataText(event: any) {
@@ -338,6 +345,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   onSelectionChanged(e) {
     this.selectedRows.next(e.selectedRowsData || []);
+    
+    if(this.isDevAutomaticFittings) {
+      const selectedLineItem: EstimateLineItem = this.selectedRows.value[0];
+      this.selectedItemId.emit(selectedLineItem.id);
+    }
   }
 
   deleteSelectedRow() {
@@ -452,32 +464,42 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   getCountLengthInfo(cellData) {
     let quantityToDisplay = null;
-    let isReadOnlyCell = true;
-    let shouldDisplayAnnotationIcon = false;
+    let isReadOnlyCell = false;
+    let shouldDisplayAnnotationIcon = true;
 
     const currentLineItem: EstimateLineItem = cellData.data;
     const columnName = cellData.column.name;
     const isWithAnnotation = !!currentLineItem.annotationGroupId;
-    const countColumn = 'count';
-    const lengthColumn = 'length';
 
-    if (currentLineItem.assemblyType) {
-      if (columnName === countColumn && currentLineItem.assemblyCount !== 0) {
-        quantityToDisplay = currentLineItem.assemblyCount;
-        isReadOnlyCell = false;
-        shouldDisplayAnnotationIcon = true;
-      } else if (columnName === lengthColumn && currentLineItem.assemblyLength !== 0) {
-        quantityToDisplay = currentLineItem.assemblyLength;
-        isReadOnlyCell = false;
-        shouldDisplayAnnotationIcon = true;
+    switch (columnName) {
+      case 'count': {
+        if (
+          AssemblyType.Count === currentLineItem.assemblyType ||
+          AssemblyType.LengthAndCount === currentLineItem.assemblyType
+        ) {
+          quantityToDisplay = currentLineItem.assemblyCount;
+        } else if (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Count) {
+          quantityToDisplay = currentLineItem.quantity;
+        } else {
+          isReadOnlyCell = true;
+          shouldDisplayAnnotationIcon = false;
+        }
+        break;
       }
-    } else if (
-      (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Count && columnName === countColumn) ||
-      (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Length && columnName === lengthColumn)
-    ) {
-      quantityToDisplay = currentLineItem.quantity;
-      isReadOnlyCell = false;
-      shouldDisplayAnnotationIcon = true;
+      case 'length': {
+        if (
+          AssemblyType.Length === currentLineItem.assemblyType ||
+          AssemblyType.LengthAndCount === currentLineItem.assemblyType
+        ) {
+          quantityToDisplay = currentLineItem.assemblyLength;
+        } else if (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
+          quantityToDisplay = currentLineItem.quantity;
+        } else {
+          isReadOnlyCell = true;
+          shouldDisplayAnnotationIcon = false;
+        }
+        break;
+      }
     }
 
     isReadOnlyCell = isReadOnlyCell || isWithAnnotation;

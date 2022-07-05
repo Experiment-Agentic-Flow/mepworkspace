@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of, throwError } from 'rxjs';
-import { catchError, concatMap, delay, filter, map, mergeMap, retryWhen, switchMap } from 'rxjs/operators';
+import { catchError, concatMap, delay, filter, map, mergeMap, retryWhen, switchMap, withLatestFrom } from 'rxjs/operators';
 
 import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
@@ -10,6 +10,7 @@ import { License, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 import { MepLicenseConfig } from '../../config/mep-license.config';
 import { LicenseService } from './../../services/license.service';
 import * as LicenseActions from './license.actions';
+import { CustomerFacade } from '../customer/customer.facade';
 
 @Injectable()
 export class LicenseEffects {
@@ -18,14 +19,15 @@ export class LicenseEffects {
   loadLicense$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LicenseActions.loadLicense),
-      concatMap((action) => {
+      withLatestFrom(this.customerFacade.customer$),
+      concatMap(([action, customer]) => {
+        const selectedCustomerCoreFeature = customer.feature;
         const type = LicenseType[action.licenseType as unknown as keyof LicenseType]
-        const featureData = this.config.features.find(x => x.licenseType === type);
         const license: License = {
           licenseType: type,
           deviceId: '0',
           accountId: action.customerId,
-          coreFeature: featureData.coreFeature
+          coreFeature: selectedCustomerCoreFeature
         };
         return this.licenseService.checkoutLicense(license).pipe(
           map((license) => LicenseActions.loadLicenseSuccess({ license })),
@@ -128,6 +130,7 @@ export class LicenseEffects {
     @Inject(MepLicenseConfig) private config: MepLicenseConfig,
     private actions$: Actions,
     private licenseService: LicenseService,
-    private featureFlagsService: MepFeatureService
+    private featureFlagsService: MepFeatureService,
+    private customerFacade: CustomerFacade
   ) { }
 }

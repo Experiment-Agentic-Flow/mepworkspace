@@ -1002,6 +1002,8 @@
     "createFolder": "Create Folder",
     "createItemList": "Create Item List",
     "favorites": {
+      "library": "Library",
+      "assemblies": "Assemblies",
       "addItemsToList": "Add Items To List",
       "addItemsButton": "Add Items",
       "addToListButton": "Add To List",

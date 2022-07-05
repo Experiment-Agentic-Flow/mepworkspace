@@ -1,0 +1,50 @@
+﻿{
+  "orderDetails": "Détails de la commande",
+  "projectName": "Nom du projet",
+  "bomName": "Nom de la liste BOM",
+  "purchaseOrder": "N° de bon de commande",
+  "supplier": "Fournisseur",
+  "account": "N° de compte",
+  "emailOrderToSupplier": "Commande par e-mail au fournisseur",
+  "contactEmail": "E-mail du contact",
+  "deliveryDetails": "Détails de livraison",
+  "requiredDate": "Requis(e) d'ici",
+  "datePlaceholder": "jj/mm/aaaa",
+  "dateDisplayFormat": "dd/MM/yyyy",
+  "cancel": "Annuler",
+  "shippingAddress": "Adresse de livraison",
+  "billingAddress": "Adresse de facturation",
+  "internalNotes": "Notes internes",
+  "save": "Enregistrer",
+  "returnToBOM": "Retour à Nomenclature",
+  "ordering": "Ordering",
+  "orderStatuses": {
+    "draft": "En traitement",
+    "submitted": "Soumis(e)",
+    "ordered": "Commandé(e)",
+    "declined": "Refusé(e)"
+  },
+  "orderItems": {
+    "title": "Articles de la commande",
+    "itemDescription": "Description de l'article",
+    "size": "Dimensions",
+    "price": "Prix",
+    "quantity": "Qté",
+    "totalCost": "Coût total de la commande",
+    "totalQuantity": "Quantité totale de la commande",
+    "quantityTooltip": "La quantité doit être supérieure à 0 ou l'article doit être supprimé",
+    "deleteIconTooltip": {
+      "enabled": "Supprimer l'article de la commande",
+      "disabled": "Sélectionnez un article pour le supprimer de la commande"
+    }
+  },
+  "orderSelection": {
+    "orderNavigationLabel": "{{selectedOrderIndex}} de {{ordersCount}} commandes"
+  },
+  "unsavedChangesWarningDialog": {
+    "title": "Modifications non sauvegardées",
+    "message": "Des modifications non sauvegardées ont été apportées à la commande. Si vous continuez, ces modifications seront annulées.",
+    "cancel": "Annuler",
+    "continue": "Poursuivre"
+  }
+}

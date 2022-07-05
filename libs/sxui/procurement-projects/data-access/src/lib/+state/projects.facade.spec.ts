@@ -64,8 +64,8 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('boms', () => {
-    it('should dispatch an action to load boms', () => {
+  describe('BOMs', () => {
+    it('should dispatch an action to load BOMs', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(SxuiProjectsFacade);
@@ -75,12 +75,12 @@ describe('ProjectsFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.loadBoms('id'));
     });
 
-    it('should return list of boms', () => {
+    it('should return list of BOMs', () => {
       const bomList: BomModel[] = [
         {
           name: 'test BOM',
           description: 'Description of the test BOM',
-          sourceType: 'Estimation MEP',
+          applicationName: 'MEP',
           createDate: new Date(),
           createdBy: 'John',
           lastUpdatedDate: new Date(),
@@ -89,7 +89,7 @@ describe('ProjectsFacade', () => {
         {
           name: 'BOM 1234',
           description: 'wonderful serenity',
-          sourceType: 'Estimation MEP',
+          applicationName: 'MEP',
           createDate: new Date(),
           createdBy: 'Caroline',
           lastUpdatedDate: new Date(),
@@ -133,8 +133,8 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('Selected Bom', () => {
-    it('should dispatch an action that bom was selected', () => {
+  describe('Selected BOM', () => {
+    it('should dispatch an action that BOM was selected', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(SxuiProjectsFacade);
@@ -144,7 +144,7 @@ describe('ProjectsFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.bomSelected(selectedBom));
     });
 
-    it('should expose the currently selected bom state', () => {
+    it('should expose the currently selected BOM state', () => {
       const selectedBom = { name: 'selectedBom' } as any;
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(projectsQuery.getSelectedBom, selectedBom);
@@ -158,8 +158,8 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('Bom unloaded', () => {
-    it('should dispatch an action that bom was unloaded', () => {
+  describe('BOM unloaded', () => {
+    it('should dispatch an action that BOM was unloaded', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
 
