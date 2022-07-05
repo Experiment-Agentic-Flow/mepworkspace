@@ -5,7 +5,7 @@ import { catchError, concatMap, delay, filter, map, mergeMap, retryWhen, switchM
 
 import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
-import { License, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { License, LicenseType, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 
 import { MepLicenseConfig } from '../../config/mep-license.config';
 import { LicenseService } from './../../services/license.service';
@@ -23,15 +23,17 @@ export class LicenseEffects {
       concatMap(([action, customers]) => {
         const  selectedCustomerCoreFeature = customers.find(s => s.accountId === action.customerId)?.feature;
         const type = LicenseType[action.licenseType as unknown as keyof LicenseType]
-        const license: License = {
+        const license: any = {
           licenseType: type,
-          customerId: action.customerId,
-          email: '0',
-          userId: '0',
-          feature: selectedCustomerCoreFeature
+          deviceId: '0',
+          accountId: action.customerId,
+          coreFeature: selectedCustomerCoreFeature
         };
         return this.licenseService.checkoutLicense(license).pipe(
-          map((license) => LicenseActions.loadLicenseSuccess({ license })),
+          map((license) => {
+            const newLicense = this.mapLicenseToTrimbleLicenseV3(license);
+            return LicenseActions.loadLicenseSuccess({ license: newLicense });
+          }),
           catchError((error) => of(LicenseActions.loadLicenseFailure(error)))
         );
       })
@@ -126,6 +128,18 @@ export class LicenseEffects {
       )
     )
   );
+
+  mapLicenseToTrimbleLicenseV3(license):TrimbleLicense {
+    return {
+      id: license.id,
+      productSku: '',
+      features: license.features,
+      accountId: license.accountId,
+      uuid: license.Uuid,
+      expires: license.mepLicenseExpiry,
+      accountName: license.accountName
+    }
+  }
 
   constructor(
     @Inject(MepLicenseConfig) private config: MepLicenseConfig,

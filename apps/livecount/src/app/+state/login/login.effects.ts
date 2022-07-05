@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 import {
   CustomerActions,
-  CustomerFacade, 
+  CustomerFacade,
   LicenseActions
 } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
@@ -72,7 +72,7 @@ export class LoginEffects {
       ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
       withLatestFrom(this.customerFacade.customer$),
       map(([_, customer]) => {
-        return LicenseActions.loadLicense({ customerId: customer.id, licenseType: customer.licenseType });
+        return LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType });
       })
     )
   );

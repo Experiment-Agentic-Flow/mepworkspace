@@ -58,12 +58,12 @@ export class SetJobComponent implements OnInit, OnDestroy {
         take(1)
       )
       .subscribe(([customers, alreadySelectedCustomer]) => {
-        const customerToSelect = customers.find((customer) => customer.id === customerToSelectId);
+        const customerToSelect = customers.find((customer) => customer.accountId === customerToSelectId);
         if (!customerToSelect) {
           return;
         }
 
-        if (alreadySelectedCustomer && alreadySelectedCustomer.id === customerToSelect.id) {
+        if (alreadySelectedCustomer && alreadySelectedCustomer.accountId === customerToSelect.accountId) {
           this.licenseFacade.license$.pipe(take(1)).subscribe((license) => {
             if (!license) {
               this.licenseFacade.newCustomerSelection(customerToSelect);

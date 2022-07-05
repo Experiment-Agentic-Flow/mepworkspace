@@ -45,10 +45,23 @@ export class LicenseService {
       .pipe(
         map((customers) => {
           if (customers) {
-            customers.map((customer) => (customer.feature = feature.coreFeature));
-            return customers;
+            const newCustomers = customers.map((customer) => this.mapCustomerResponseToCustomerModel(customer, feature));
+            return newCustomers;
           }
         })
       );
+  }
+
+  mapCustomerResponseToCustomerModel(customer, feature): Customer {
+    return {
+      accountId: customer.id,
+      accountName: customer.name,
+      ebsAccountNumber: customer.ebsAccountNumber,
+      licenseType: customer.licenseType,
+      sku: customer.sku,
+      feature: feature.coreFeature,
+      expiration: null,
+      uuid: null
+    }
   }
 }
