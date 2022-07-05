@@ -6,6 +6,7 @@ import { combineLatest, Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 
 @Component({
   templateUrl: './bom.component.html',
@@ -13,6 +14,9 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 })
 export class BomComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
+  private selectedProject: ProjectResponse;
+  private selectedBomName: string;
+
   breadCrumbs$: Observable<Breadcrumb[]>;
 
   constructor(
@@ -27,34 +31,47 @@ export class BomComponent implements OnInit, OnDestroy {
       this.projectsFacade.selectedProject$,
       this.projectsFacade.selectedBom$.pipe(map((bom) => bom.name)),
     ]).pipe(
-      map(([project, bomName]) => this.setupBreadCrumb(project, bomName)),
+      map(([project, bomName]) => {
+        this.selectedBomName = bomName;
+        this.selectedProject = project;
+        return this.setupBreadCrumb();
+      }),
       takeUntil(this.unsubscribe$)
     );
   }
 
   onCreateOrdersSuccess() {
-    this.router.navigate(['/orders']);
+    const breadCrumbs = this.setupBreadCrumb();
+    breadCrumbs.splice(breadCrumbs.length - 1, 1, { name: this.selectedBomName, path: '/bom' });
+
+    this.router.navigate(['/orders'], {
+      state: {
+        breadCrumbs: [...breadCrumbs],
+      },
+    });
   }
 
   onCreateOrdersFailure() {
-    this.toastService.error(this.translocoService.translateObject('procurementProjects.projectDetails.bomGrid.createOrdersFailure'));
+    this.toastService.error(
+      this.translocoService.translateObject('procurementProjects.projectDetails.bomGrid.createOrdersFailure')
+    );
   }
 
-  private setupBreadCrumb(project, bomName) {
+  private setupBreadCrumb() {
     return [
       {
         name: this.translocoService.translateObject('procurementProjects.projects'),
         path: '/projects',
       },
       {
-        name: project.name,
-        path: '/projects/' + project.id,
+        name: this.selectedProject.name,
+        path: '/projects/' + this.selectedProject.id,
       },
       {
         name: this.translocoService.translateObject('procurementProjects.bomList'),
         path: '/bomlist',
       },
-      { name: bomName, path: null },
+      { name: this.selectedBomName, path: null },
     ];
   }
 

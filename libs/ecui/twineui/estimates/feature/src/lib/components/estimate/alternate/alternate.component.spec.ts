@@ -1,9 +1,11 @@
+// This is the primary spec file for alternate.component. to demonstrate breaking apart long spec files (like estimate.component's).
+// It doesn't mean this component is long.
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { UiCommonModule, WbsItemNotifier  } from '@hcworkspace/ecui/ui-common';
 import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
 
 import { AlternateComponent } from './alternate.component';
@@ -14,29 +16,36 @@ import { WbsType } from "../../../data/WbsType";
 import { WbsHierarchy } from "../../../data/WbsHierarchy";
 import { WbsItem } from "../../../data/WbsItem";
 import { WbsItemFlags } from "../../../data/WbsItemFlags"
+import { ChangeType } from '@hcworkspace/ecui/utils-common';
 
-describe(AlternateComponent.name, () => {
-    let component: AlternateComponent;
-    let fixture: ComponentFixture<AlternateComponent>;
-    let estimate: Estimate;
+// Export the setup of async beforeEach for secondary spec files to use
+export function alterCompBeforeEachAsync() {
+  TestBed.configureTestingModule({
+    imports: [
+      FormsModule,
+      MatIconModule,
+      RouterTestingModule,
+      TranslocoTestingModule,
+      UiCommonModule,
+      TwineSharedComponentsModule
+    ],
+    declarations: [AlternateComponent, ChangeTableComponent],
+    providers: [
+      { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+    ]
+  }).compileComponents();
+}
 
-    beforeEach(waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [
-          FormsModule,
-          MatIconModule,
-          RouterTestingModule,
-          TranslocoTestingModule,
-          UiCommonModule,
-          TwineSharedComponentsModule
-        ],
-        declarations: [AlternateComponent, ChangeTableComponent],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-        ]
-      }).compileComponents();
+describe(AlternateComponent.name + ' part 1', () => {
+  let component: AlternateComponent;
+  let fixture: ComponentFixture<AlternateComponent>;
+  let estimate: Estimate;
+
+  beforeEach(waitForAsync(() => {
+    alterCompBeforeEachAsync();
   }));
 
+  // May export this if secondaries need its logic
   beforeEach(() => {
     fixture = TestBed.createComponent(AlternateComponent);
     component = fixture.componentInstance;
@@ -80,16 +89,12 @@ describe(AlternateComponent.name, () => {
     expect(component.selectedWbsHierarchyId).toBe("hierId2");
     component.selectedWbsHierarchyIdChanged("hierId2");  // Coverage
 
+    const stub = TestBed.inject(WbsItemNotifier);
+    stub.itemsUpdated.emit({wbsTypeId: 'hierId2', changeType: ChangeType.Update});
+
     component.selectedWbsHierarchyIdChanged("");
     expect(component.selectedWbsHierarchyId).toBe("");
   });
-
-  it("should create new", () => {
-    component.addMenuItems[0].action();
-    const spy = spyOn(component.createPanelView, "emit");
-    component.addMenuItems[1].action();
-    expect(spy).toHaveBeenCalled();
-  })
 });
 
 export function setupEstimate(): Estimate {
@@ -125,6 +130,18 @@ export function setupEstimate(): Estimate {
   wbsItem = new WbsItem(estimate, "wbsItemId3", "1000", "Administration", wbsType, "wbsItemId2");
   wbsType.parentWbsType = estimate.wbsTypes.getById("wbsTypeId2");
   wbsItem.parentWbsItem = estimate.wbsItems.getById("wbsItemId2");
+  wbsType.wbsTypeClient = WbsTypeClients.system;
+  wbsType.isOnline = true;
+  wbsType.clientId = "";
+  wbsType.wbsItems.add(wbsItem);
+  wbsType.wbsHierarchy = wbsHierarchy;
+  wbsHierarchy.wbsTypes.push(wbsType);
+  estimate.wbsTypes.add(wbsType);
+  estimate.wbsItems.add(wbsItem);
+
+  // Incomplete one
+  wbsType = new WbsType(estimate, "wbsTypeId4", "SystemUniFormat3", "SystemUniFormat3");
+  wbsItem = new WbsItem(estimate, "wbsItemId4", "2000", "General Requirements", wbsType);
   wbsType.wbsTypeClient = WbsTypeClients.system;
   wbsType.isOnline = true;
   wbsType.clientId = "";

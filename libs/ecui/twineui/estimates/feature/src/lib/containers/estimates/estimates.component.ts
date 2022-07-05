@@ -87,15 +87,8 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   columnHeadersLogic: SortingColumnHeadersLogic<MEPEstimateDto>;
 
   confirmWhat: string;
-  idRemoving: string;
 
   // Estimate duplication
-  consts = {
-    name: {
-      maxLength: MEPEstimateDto.constraints.name.maxLength
-    }
-  };
-
   private userName: string;
   // TODO: Retry
   duplicatingEstimate: DuplicatingEstimate;
@@ -141,7 +134,9 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     //   data => this.init(data),
     //   error => console.log("Error getting estimates", error)
     // );
-    if (this.route) this.isNotFound = this.route.snapshot.queryParamMap.get('isNotFound') === 'true' ? true : false;
+    if (this.route) {
+      this.isNotFound = this.route.snapshot.queryParamMap.get('isNotFound') === 'true' ? true : false;
+    }
 
     this.route.params.pipe(takeUntil(this.ngUnSubscribe)).subscribe(params => {
       this.projectId = params['projectId'];
@@ -158,14 +153,13 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     });
 
     this.estimatesFacade.deletedEstimate$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(id => {
-      if (id && id === this.idRemoving) {
+      if (id) {
         const estimate = this.estimates.mustFind(est => est.id === id);
         this.showSnackbar(
           this.translation.translate('estimates.deleteEstimate.success'),
           SnackbarEntryActionType.Undo,  SnackbarEntryMessageType.Success,
           { action: MoreKeys.Delete, item: estimate }
         );
-        this.idRemoving = undefined;
       }
 
       this.estimatesFacade.clearDeletedEstimate();
@@ -173,7 +167,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
     this.estimatesFacade.createdEstimate$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(estimateId => {
       if (estimateId) {
-        // allEstimates$ has the duplicate
+        // estimates has the duplicate
         this.duplicateEstimateData(estimateId);
       }
     });
@@ -222,9 +216,6 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
     //To clear the delete estimate wbstype snackbar
     this.systemWbsesFacade.deletedWbsType$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((id: string) => {
-      if (id) {
-        console.log('Estimate wbs sucessfully deleted', id);
-      }
       this.systemWbsesFacade.clearDeletedWbsType();
     });
 
@@ -322,7 +313,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   init(estimates: MEPEstimateDto[]) {
     this.estimates = estimates;
     this.estimates.forEach(es => {
-      if (es.modifiedDate === null) {
+      if (es.modifiedDate == undefined) {
         // New ones have no modifiedDate, so copy createdDate
         es.modifiedDate = es.createdDate;
       }
@@ -470,11 +461,10 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   moreClicked(id: string, key: string) {
     switch (key) {
       case MoreKeys.Delete:
-        this.idRemoving = id;
         this.allEstimateWbsTypes = this.allRootWbsTypes.filter(
           wt => wt.wbsTypeClient === WbsTypeClients.estimate && wt.clientId === id
         );
-        this.showRemovePopup();
+        this.showRemovePopup(id);
         break;
       case MoreKeys.Duplicate:
         const est = this.estimates.mustFind(es => es.id === id);
@@ -490,10 +480,10 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     }
   }
 
-  confirmOk() {
+  confirmOk(event: any) {
     switch (this.confirmWhat) {
       case MoreKeys.Delete:
-        this.removeEstimate();
+        this.removeEstimate(event.id);
         break;
       case MoreKeys.Duplicate:
         this.duplicatingEstimate.name = this.confirmModal.value;
@@ -503,9 +493,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   }
 
   confirmCancel() {
-    if (this.confirmWhat === MoreKeys.Delete) {
-      this.idRemoving = undefined;
-    } else {
+    if (this.confirmWhat === MoreKeys.Duplicate) {
       this.duplicatingEstimate = undefined;
     }
     this.confirmWhat = undefined;
@@ -523,7 +511,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     );
   }
 
-  private showRemovePopup() {
+  private showRemovePopup(id: string) {
     this.confirmWhat = MoreKeys.Delete;
 
     const data = new ConfirmModalData();
@@ -533,7 +521,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     data.title = this.translation.translate('estimates.deleteEstimate.title');
     data.paragraphs = [
       this.translation.translate('estimates.deleteEstimate.para1', {
-        estimateName: this.estimates.mustFind(es => es.id === this.idRemoving).name
+        estimateName: this.estimates.mustFind(es => es.id === id).name
       })
     ];
 
@@ -548,15 +536,17 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       return true;
     };
 
+    data.eventArgs = { id };
+
     this.confirmModal.init(data);
     this.confirmModal.show();
   }
 
-  removeEstimate() {
-    const estimate = this.estimates.mustFind(est => est.id === this.idRemoving);
+  removeEstimate(id: string) {
+    const estimate = this.estimates.mustFind(est => est.id === id);
     this.estimatesFacade.deleteEstimate(estimate.id);
     // Do this first
-    this.wbsService.deleteIntersectsByEstimate(this.idRemoving).subscribe(
+    this.wbsService.deleteIntersectsByEstimate(id).subscribe(
       () => {},
       error => console.log("Error deleting intersects for estimate", error)
     );
@@ -609,7 +599,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
     const modalData = new ConfirmModalData();
     modalData.width = '360px';
-    modalData.inputLength = this.consts.name.maxLength + 1;
+    modalData.inputLength = MEPEstimateDto.constraints.name.maxLength + 1;
 
     modalData.title = this.translation.translate('estimates.duplicateEstimate.title');
     modalData.paragraphs = [this.translation.translate('estimates.duplicateEstimate.para1')];
@@ -652,33 +642,38 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   }
 
   private duplicateEstimate(projectId: string) {
-    let unit = 'sqft';
-    let size: number;
+    let payload: MEPEstimateCustomPayload;
+
     if (this.duplicatingEstimate.sourceEstimate.customPayload) {
-      const payload = MEPEstimateCustomPayload.fromString(this.duplicatingEstimate.sourceEstimate.customPayload);
-      size = payload.projectSize;
-      unit = payload.projectUnit;
-      // TODO: Duplicate attributeWbsTypeIds and alternateWbsTypeIds
-      // For attribute, if it's from system WBS, then just duplicate id; otherwise, use id of duplicated est WBS
-      // For alternate, same (sys or est) + duplicating intersects
+      // Call it just to fix wrong data
+      // TODO: Delete when all has right data
+      payload = MEPEstimateCustomPayload.fromString(this.duplicatingEstimate.sourceEstimate.customPayload);
     }
 
-    const createDto = new CreateMEPEstimateDto(this.userName, this.duplicatingEstimate.name, size, unit, projectId);
+    const createDto = new CreateMEPEstimateDto(this.userName, this.duplicatingEstimate.name, projectId);
+    if (payload) {
+      createDto.customPayload = payload.toString();
+    }
     // If really needed, use duplicate API
     this.estimatesFacade.createEstimate(createDto);
   }
 
   duplicateEstimateData(newId: string) {
     EstimateItemHelper.endAssembly = this.translation.translate('estimates.estimate.endAssembly');
+    const newEst = this.estimates.mustFind(me => me.id === newId);
+
     const cloner = new EstDataCloner(
-      this.duplicatingEstimate.sourceEstimate.id,
-      newId,
+      this.duplicatingEstimate.sourceEstimate,
+      newEst,
       this.allRootWbsTypes,
       this.allWbses,
       this.wbsTypeService,
       this.wbsService,
       this.estimateItemService,
-      () => {
+      dirty => {
+        if (dirty) {
+          this.estimatesFacade.updateEstimate(newEst);
+        }
         // Reset to stop spinner
         this.duplicatingEstimate = undefined;
         // Sort rows to show new one

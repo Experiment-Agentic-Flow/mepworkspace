@@ -1,4 +1,5 @@
-import { Wbs, WbsDto, WbsTypeDto } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
+import { WbsDto, WbsTypeDto } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
+import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 
 // Renamed to WbsAttribute avoiding confusion w/ Attribute directive
 export class WbsAttribute {
@@ -17,7 +18,7 @@ export class WbsAttribute {
       if (this.wbsTypeHierarchy.length >= 1 && allWbsDtos) {
         const topLevelWbsTypeId = this.wbsTypeHierarchy[0].id;
         this.wbsItemsList = allWbsDtos.filter( w => w.workBreakDownTypeId === topLevelWbsTypeId)
-          .sort(Wbs.compareWbsItems);
+          .sort(FieldUtils.compareCodeAndName);
       }
     }
   }

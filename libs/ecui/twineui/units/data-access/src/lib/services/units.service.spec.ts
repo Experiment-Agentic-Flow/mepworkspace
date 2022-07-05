@@ -5,6 +5,7 @@ import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { of } from 'rxjs';
 import { UnitOfMeasureAndMetadata } from '../models/dto/unitOfMeasureAndMetadata';
 import { UnitConfig } from '../config/unit.config';
+import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService.spec';
 
 describe(UnitService.name, () => {
   beforeEach(() =>
@@ -39,3 +40,20 @@ describe(UnitService.name, () => {
     });
   });
 });
+
+// Or put it in module.spec.ts like we did for twineui-projects'
+export class UnitServiceStub extends CrudServiceStub {
+  static provide() { return { provide: UnitService, useFactory: () => new UnitServiceStub() } }
+
+  getUnits() { return of([]) }
+  resetKafkaListeners() { return of(true) }
+  getHealth() { return of({version: "0.0"}) }
+  getUnitsMetaData() {
+    // TODO: Return default of undefined
+    const data = new UnitOfMeasureAndMetadata();
+    data.uom = [];
+    data.unitType = [];
+    data.unitSystem = [];
+    return of(data);
+  }
+}

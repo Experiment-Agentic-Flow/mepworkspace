@@ -82,9 +82,9 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
 
     this.costTypesFacade.updateError$.subscribe(error => {
       if (
-        error != null &&
-        this.costType != null &&
-        error.costType != null &&
+        error != undefined &&
+        this.costType != undefined &&
+        error.costType != undefined &&
         error.costType.id === this.costType.costType.id
       ) {
         let statusCode: string;
@@ -251,7 +251,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
 
   get moreMenuItemsToDisplay(): DropdownItem[] {
     const available: DropdownItem[] = [];
-    if (this.moreMenuItems != null && this.moreMenuItems.length > 0) {
+    if (this.moreMenuItems != undefined && this.moreMenuItems.length > 0) {
       const canDuplicate = !(
         this.costType.pendingDelete ||
         this.costType.isNewCostType ||

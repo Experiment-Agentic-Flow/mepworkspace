@@ -506,4 +506,20 @@ describe('GraphicalPanelBottomComponent', () => {
       expect(takeoffAuditTrailComponent.hasGraphicalTakeoff).toBeTruthy();
     });
   });
+
+  it('should emit selectItemIdFromAuditTrail event with the selected line item id on onSelectItemId', () => {
+    const eventMock = <any>{
+      id: '123456',
+    };
+    fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const selectedItemIdSpy = spyOn(component.selectItemIdFromAuditTrail, 'emit');
+    component.onSelectItemId(eventMock);
+
+    fixture.detectChanges();
+
+    expect(selectedItemIdSpy).toHaveBeenCalledWith(eventMock);
+  });
 });
