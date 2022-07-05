@@ -131,7 +131,7 @@ export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked 
     ];
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
-    this.valueLogic.validatorKey = () => EstimateValidator.validateProjectSizeKey(this.valueLogic, this.tagMaxLength);
+    //this.valueLogic.validatorKey = () => EstimateValidator.validateProjectSizeKey(this.valueLogic, this.tagMaxLength);
     
     this.tpiUndoHelper = new TpiUndoHelper((fieldName: string) => {
       switch (fieldName) {
@@ -397,7 +397,7 @@ export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked 
   //   return this.valueLogic.hasValue ? this.valueLogic.value : '';
   // }
 
-    validateNameKey() {
+  validateNameKey() {
     return EstimateValidator.validateNameKey(this.nameLogic, this.nameMaxLength);
   }
 

@@ -11,6 +11,7 @@ export const environment = {
   apiUrl: 'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/',
   trimbleIdentityUrl: 'https://stage.id.trimblecloud.com/oauth/userinfo',
   topazV3ApiUrl: 'https://stg-topaz.mepdevelopment.net/',
+  gainsightKey: '',
 };
 
 /*

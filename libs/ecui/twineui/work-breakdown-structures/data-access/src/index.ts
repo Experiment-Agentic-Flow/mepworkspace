@@ -15,3 +15,4 @@ export * from './lib/+state/wbs-items.selectors';
 export * from './lib/models/dto/wbs';
 export * from './lib/models/dto/wbshierarchy';
 export * from './lib/models/dto/wbstype';
+export * from './lib/models/dto/wbs-estimate-intersect';

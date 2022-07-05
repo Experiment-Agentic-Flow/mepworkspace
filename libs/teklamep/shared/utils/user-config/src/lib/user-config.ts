@@ -44,6 +44,18 @@ export class UserConfig {
   private static isDisciplineGiven: boolean = false;
   private static isEditMode: boolean = false;
   private static consent = UserConfig.stringEmpty;
+  private static possibleCommonProperties = [
+    'productType',
+    'type',
+    'productLine',
+    'manufacturerName',
+    'diameter1Description',
+    'diameter1',
+    'diameter2Description',
+    'diameter2',
+    'diameter3Description',
+    'diameter3',
+  ];
 
   public static showBendablePipes = 'ShowBendablePipes';
 
@@ -177,6 +189,12 @@ export class UserConfig {
       : undefined;
 
     this.commonProperties = {};
+
+    for (const property of this.possibleCommonProperties) {
+      if (params.searchParams.get(property)) {
+        this.commonProperties[property] = params.searchParams.get(property);
+      }
+    }
 
     this.featureFlags = {};
 

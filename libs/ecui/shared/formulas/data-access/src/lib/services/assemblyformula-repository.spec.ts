@@ -15,7 +15,6 @@ import { AssemblyMember, AssemblyDto } from '@hcworkspace/ecui/shared/cost-libra
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar-entry';
 import { SnackbarService } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar.service';
 import { of, throwError } from 'rxjs';
-import { TranslocoService } from '@ngneat/transloco';
 
 const config: CostLibraryConfig = <any>{ formulaURI: 'https://dev-formulaTest' };
 
@@ -191,3 +190,13 @@ describe('AssemblyFormulaRepository', () => {
     });
     */
 });
+
+export class AssemblyFormulaRepositoryStub {
+  static provide() { return { provide: AssemblyFormulaRepository, useFactory: () => new AssemblyFormulaRepositoryStub() } }
+
+  getFormulas() { return of([]) }
+  getAssemblyFormulaById() { return of(undefined) }
+  getAssemblyMemberFormulaById() { return of(undefined) }
+  reset() {}
+  // TODO: Add missing ones if any
+}
