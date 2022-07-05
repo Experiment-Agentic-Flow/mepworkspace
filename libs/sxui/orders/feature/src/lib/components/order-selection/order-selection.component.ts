@@ -1,7 +1,8 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
+
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 @Component({
   selector: 'mep-sxui-order-selection',
@@ -9,6 +10,8 @@ import { filter, takeUntil } from 'rxjs/operators';
   styleUrls: ['./order-selection.component.scss'],
 })
 export class OrderSelectionComponent implements OnInit, OnDestroy {
+  @Output() orderSelected = new EventEmitter<string>();
+
   orderIds: string[];
   selectedOrderIndex: number;
   private unsubscribe$ = new Subject();
@@ -30,7 +33,7 @@ export class OrderSelectionComponent implements OnInit, OnDestroy {
   }
 
   onOrderSelected(index: number) {
-    this.ordersFacade.orderSelected(this.orderIds[index]);
+    this.orderSelected.emit(this.orderIds[index]);
   }
 
   ngOnDestroy(): void {

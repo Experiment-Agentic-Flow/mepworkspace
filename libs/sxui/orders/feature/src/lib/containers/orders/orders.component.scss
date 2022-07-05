@@ -27,6 +27,16 @@
   }
 }
 
+.return-to-bom {
+  color: #1b1a26;
+  font-weight: 400;
+  font-size: 14px;
+  cursor: pointer;
+  .underline-text:hover {
+    text-decoration: underline;
+  }
+}
+
 :host ::ng-deep .breadcrumb-inactive {
   color: $col_blue;
 }

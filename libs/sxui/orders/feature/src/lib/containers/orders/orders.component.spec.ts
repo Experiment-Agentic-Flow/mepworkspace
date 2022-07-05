@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
-import { NavigationBreadcrumbsComponent, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { ConfirmationDialog, NavigationBreadcrumbsComponent, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -20,6 +20,7 @@ import { OrderSelectionComponent } from '../../components/order-selection/order-
 import { OrderItemsComponent } from '../../components/order-items/order-items.component';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { Navigation, NavigationExtras, Router } from '@angular/router';
+import { featureScopeName } from '../../transloco.scope';
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
@@ -37,11 +38,20 @@ describe('OrdersComponent', () => {
         isLoadOrder$: EMPTY,
         orderIds$: EMPTY,
         ordersBreadcrumbs$: EMPTY,
+        orderSelected: () => {},
       });
 
       const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
         isTranslationLoaded$: of(true),
       });
+
+      const confirmationDialogStub = MockService(ConfirmationDialog, {
+        customOkConfirmation: () => ({
+          afterClosed$: EMPTY,
+        }),
+      });
+
+      const routerStub = MockService(Router);
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule],
@@ -55,10 +65,12 @@ describe('OrdersComponent', () => {
           MockComponent(OrderSelectionComponent),
         ],
         providers: [
-          { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: Router, useFactory: () => routerStub },
+          { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
           { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
           { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
+          { provide: ConfirmationDialog, useFactory: () => confirmationDialogStub },
         ],
       }).compileComponents();
 
@@ -105,12 +117,13 @@ describe('OrdersComponent', () => {
         expect(returnToBOM.location).toEqual('before');
       });
 
-      it('should be anchor button and have a translated text', () => {
-        const returnToBOM = ordersToolbarItems[0];
+      it('should navigate to BOM when clicked', () => {
+        const router = TestBed.inject(Router);
+        spyOn(router, 'navigate');
 
-        expect(returnToBOM.html).toEqual(
-          `<a id="returnToBOM" href="/bom" style="color: #1B1A26; font-weight: 400; font-size: 14px;">&lt;&nbsp;returnToBOM</a>`
-        );
+        component.performReturnToBom();
+
+        expect(router.navigate).toHaveBeenCalledWith(['/bom']);
       });
     });
 
@@ -284,6 +297,51 @@ describe('OrdersComponent', () => {
           name: 'ordering',
         },
       ]);
+    });
+  });
+
+  describe('Candeactivate', () => {
+    it('should select another order if no save changes happened on the current order', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      spyOn(ordersFacade, 'orderSelected');
+
+      component.onOrderSelected('1');
+
+      expect(ordersFacade.orderSelected).toHaveBeenCalledWith('1');
+    });
+
+    it('should show unsaved changes dialog on another order selection while current order has changes', () => {
+      const confirmationDialog = TestBed.inject(ConfirmationDialog);
+      spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
+      const orderDetailsComponent = fixture.debugElement
+        .query(By.directive(OrderDetailsComponent))
+        .injector.get(OrderDetailsComponent);
+      orderDetailsComponent.onOrderChange.emit();
+
+      component.onOrderSelected('1');
+
+      const translationKey = `${featureScopeName}.unsavedChangesWarningDialog.`;
+      expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
+        translationKey + 'title',
+        translationKey + 'message',
+        translationKey + 'continue',
+        translationKey + 'cancel'
+      );
+    });
+
+    it('should select another order if you click continue to discard changes happened on the current order', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      spyOn(ordersFacade, 'orderSelected');
+      const confirmationDialog = TestBed.inject(ConfirmationDialog);
+      spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(true) });
+      const orderDetailsComponent = fixture.debugElement
+        .query(By.directive(OrderDetailsComponent))
+        .injector.get(OrderDetailsComponent);
+      orderDetailsComponent.onOrderChange.emit();
+
+      component.onOrderSelected('1');
+
+      expect(ordersFacade.orderSelected).toHaveBeenCalledWith('1');
     });
   });
 });
