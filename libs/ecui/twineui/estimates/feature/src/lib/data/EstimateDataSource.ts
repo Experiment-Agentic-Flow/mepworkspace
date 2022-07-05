@@ -599,6 +599,7 @@ export class EstimateDataSource {
         });
     }
 
+    // TODO: When can we get rid of mock estimate?
     static buildMockEstimate(estimate: Estimate, maxItems?: number) {
         const parts = new EstimateDataSourceParts();
 

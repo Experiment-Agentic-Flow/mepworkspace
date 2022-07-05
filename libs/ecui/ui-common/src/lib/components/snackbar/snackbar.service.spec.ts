@@ -16,7 +16,7 @@ describe(SnackbarService.name, () => {
   it('should be empty for new one', () => {
     const subject = new SnackbarService();
     expect(subject.entry).toBeUndefined();
-    expect(subject.backGroundColor).toBe(SnackbarColors.default);
+    expect(subject.backGroundColor).toBe(SnackbarColors.primary);
   });
 
   it('should work properly for reversible entry', () => {

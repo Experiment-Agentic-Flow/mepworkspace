@@ -73,7 +73,7 @@ import { TwineuiProjectsDataAccessModule } from '@hcworkspace/ecui/projects/data
 import { projectConfig } from './module-configs/project.config';
 import { TwineuiProjectsFeatureModule } from '@hcworkspace/ecui/projects/feature';
 import { TwineuiWorkBreakdownStructuresDataAccessModule} from '@hcworkspace/ecui/work-breakdown-structures/data-access';
-import { TwineuiWorkBreakdownStructuresFeatureModule } from '@hcworkspace/ecui/work-breakdown-structures/feature';
+import { TwineuiWorkBreakdownStructuresFeatureModule } from 'libs/ecui/twineui/work-breakdown-structures/feature/src/lib/twineui-work-breakdown-structures-feature.module';
 import { workBreakdownStructuresConfig } from './module-configs/workBreakdownStructuresConfig';
 import { costLibraryConfig } from './module-configs/cost-library.config';
 import { formulaEngineConfig } from './module-configs/formula-engine.config';

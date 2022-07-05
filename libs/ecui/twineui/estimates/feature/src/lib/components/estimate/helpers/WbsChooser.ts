@@ -64,8 +64,8 @@ export class WbsChooser {
               if (hierindex > 0 && wbsItem.id && !wbsItem.isUnassignedWbsItem) {
                 //filter list to siblings of the assigned wbs
                 siblings = wbses
-                  .filter((w) => w.parentWbsItemId === wbsItem.parentWbsItemId && this.wbsHasCompletePath(w, hier))
-                  .sort(this.compareWbs);
+                  .filter((w) => w.parentWbsItemId === wbsItem.parentWbsItemId && WbsChooser.wbsHasCompletePath(w, hier))
+                  .sort(FieldUtils.compareCodeAndName);
     
                 //prepend the fake, unassigned wbs item
                 const unassignedWbsItem = hier[hierindex].unassignedWbsItem;
@@ -77,9 +77,9 @@ export class WbsChooser {
                 //this already includes the fake, unassigned wbs item
                 siblings = wbses
                   .filter(
-                    (w) => w.wbsTypeId === hier[hierindex].id && (!w.id || w.isUnassignedWbsItem || this.wbsHasCompletePath(w, hier))
+                    (w) => w.wbsTypeId === hier[hierindex].id && (!w.id || w.isUnassignedWbsItem || WbsChooser.wbsHasCompletePath(w, hier))
                   )
-                  .sort(this.compareWbs);
+                  .sort(FieldUtils.compareCodeAndName);
               }
     
               //index of the selected item in the unfiltered list
@@ -180,12 +180,12 @@ export class WbsChooser {
     
             if (wbs.isUnassignedWbsItem || hierindex === 0) {
               siblings = wbses
-                .filter((w) => w.wbsTypeId === wbs.wbsTypeId && this.wbsHasCompletePath(w, hier))
-                .sort(this.compareWbs);
+                .filter((w) => w.wbsTypeId === wbs.wbsTypeId && WbsChooser.wbsHasCompletePath(w, hier))
+                .sort(FieldUtils.compareCodeAndName);
             } else {
               siblings = wbses
-                .filter((w) => w.parentWbsItemId === wbs.parentWbsItemId && this.wbsHasCompletePath(w, hier))
-                .sort(this.compareWbs);
+                .filter((w) => w.parentWbsItemId === wbs.parentWbsItemId && WbsChooser.wbsHasCompletePath(w, hier))
+                .sort(FieldUtils.compareCodeAndName);
     
               //prepend the fake, unassigned wbs item
               const unassignedWbsItem = hier[hierindex].unassignedWbsItem;
@@ -228,12 +228,12 @@ export class WbsChooser {
     
               if (wbs.isUnassignedWbsItem) {
                 children = wbses
-                  .filter((w) => w.wbsTypeId === hier[hierindex].id && this.wbsHasCompletePath(w, hier))
-                  .sort(this.compareWbs);
+                  .filter((w) => w.wbsTypeId === hier[hierindex].id && WbsChooser.wbsHasCompletePath(w, hier))
+                  .sort(FieldUtils.compareCodeAndName);
               } else {
                 children = wbses
-                  .filter((w) => w.parentWbsItemId === wbs.id && this.wbsHasCompletePath(w, hier))
-                  .sort(this.compareWbs);
+                  .filter((w) => w.parentWbsItemId === wbs.id && WbsChooser.wbsHasCompletePath(w, hier))
+                  .sort(FieldUtils.compareCodeAndName);
     
                 //prepend the fake, unassigned wbs item
                 const unassignedWbsItem = hier[hierindex].unassignedWbsItem;
@@ -331,14 +331,16 @@ export class WbsChooser {
         // }
     };
 
-    wbsHasCompletePath(wbs: WbsItem, types: WbsType[]): boolean {
-        return this.findFirstCompletePath(wbs, types) !== undefined;
+    // There're 2 more versions of this in attribute.component.ts and wbs-row.ts, which operate on similar but different data types.
+    // TODO: Unify them!
+    static wbsHasCompletePath(wbs: WbsItem, types: WbsType[]): boolean {
+        return WbsChooser.findFirstCompletePath(wbs, types) !== undefined;
     }
     
-    findFirstCompletePath(wbsStart: WbsItem, types: WbsType[]): WbsItem[] {
+    private static findFirstCompletePath(wbsStart: WbsItem, types: WbsType[]): WbsItem[] {
         const results: WbsItem[] = [];
     
-        if (this.findFirstLower(wbsStart, types, results)) {
+        if (WbsChooser.findFirstLower(wbsStart, types, results)) {
           results.reverse();
           return results;
         }
@@ -346,7 +348,7 @@ export class WbsChooser {
         return undefined;
     }
 
-    private findFirstLower(wbs: WbsItem, types: WbsType[], results: WbsItem[]): boolean {
+    private static findFirstLower(wbs: WbsItem, types: WbsType[], results: WbsItem[]): boolean {
         const index = types.indexOf(wbs.wbsType);
         // is this the bottom?
         if (index + 1 === types.length) {
@@ -357,30 +359,19 @@ export class WbsChooser {
         const wbses = types[index + 1].wbsItems
           .getAll()
           .filter((w) => w.parentWbsItemId === wbs.id)
-          .sort(this.compareWbs);
+          .sort(FieldUtils.compareCodeAndName);
         if (wbses.length === 0) {
           return false;
         }
     
-        let value = false;
         for (let ix = 0; ix < wbses.length; ++ix) {
           const found = this.findFirstLower(wbses[ix], types, results);
           if (found) {
             results.push(wbs);
-            value = true;
-            break;
+            return true;
           }
         }
-        return value;
-    }
-
-    compareWbs(a: WbsItem, b: WbsItem): number {
-        let cmp = FieldUtils.compareStrings(a.code, b.code);
-    
-        if (cmp === 0) 
-          cmp = FieldUtils.compareStrings(a.name, b.name);
-    
-        return cmp;
+        return false;
     }
     
     private get unassignedText(): string {

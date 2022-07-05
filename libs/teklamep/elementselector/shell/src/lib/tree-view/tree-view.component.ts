@@ -25,7 +25,8 @@ import {
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
 import { sortObjectsArrayByProperties } from '@hcworkspace/teklamep/shared/utils/helpers';
-import { AptrinsicService } from '@hcworkspace/teklamep/elementselector/gainsight';
+import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
+import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 
 @Component({
   selector: 'hcworkspace-tree-view',
@@ -326,11 +327,11 @@ export class TreeViewComponent implements OnInit {
    * @param event any
    */
   onItemExpanded(event: any) {
-    if (event.itemData.name === AptrinsicService.genericManufacturer) {
-      this.aptrinsicService.aptrinsicTrack(AptrinsicService.selectGenericManufacturer, {});
+    if (event.itemData.name === AptrinsicConstants.genericManufacturer) {
+      this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.selectGenericManufacturer, {});
     } else {
-      this.aptrinsicService.aptrinsicTrack(AptrinsicService.selectManufacturer, {
-        [AptrinsicService.newManufacturer]: event.itemData.name,
+      this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.selectManufacturer, {
+        [AptrinsicConstants.newManufacturer]: event.itemData.name,
       });
     }
   }
