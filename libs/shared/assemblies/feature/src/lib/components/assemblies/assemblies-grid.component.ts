@@ -8,6 +8,7 @@ import {
   defaultCreateToolbarItem,
   defaultDeleteToolbarItem,
   MEPToolbarItem,
+  createToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -29,14 +30,14 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   gridOptions: MEPGridOptions;
   selectedFolderValue: AssemblyFolder;
   selectedRow = new BehaviorSubject<Assembly>(undefined);
+  toolbarItems = [];
 
   @Input() set selectedFolder(value: AssemblyFolder) {
     if (value) {
       this.selectedFolderValue = value;
       this.isSpinnerVisible = true;
       this.setupDataSource(this.selectedFolderValue.id);
-    }
-    else {
+    } else {
       this.selectedFolderValue = null;
       this.clearDataSource();
     }
@@ -50,14 +51,18 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     private translocoService: TranslocoService,
     private confirmationDialog: ConfirmationDialog,
     private toastService: ToastService
-  ) {}
+  ) {
+    this.setToolbarItems();
+  }
 
   ngOnInit(): void {
     this.setupGridOptions();
   }
 
   deleteSelectedAssembly(assemblyToDetele: Assembly) {
-    const deleteDialog = this.confirmationDialog.deleteConfirmation(this.translocoService.translate('assemblies.assembliesGrid.permanentlyDeleteAssembly'));
+    const deleteDialog = this.confirmationDialog.deleteConfirmation(
+      this.translocoService.translate('assemblies.assembliesGrid.permanentlyDeleteAssembly')
+    );
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
@@ -129,17 +134,13 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
           this.deleteSelectedAssembly(this.selectedRow.value);
         },
       },
-      {
-        ...defaultCreateToolbarItem,
-        disableItem$: of(false),
-        id: 'createAssembly',
-        text: this.translocoService.translate('assemblies.assembliesGrid.createAssemblyButton'),
-        itemClicked: (action: MEPToolbarItem) => {
-          this.createAssembly();
-        },
-      },
+      this.createAssemblyButton(),
     ];
     this.gridOptions.onRowDblClick = this.onRowDblClick;
+  }
+
+  setToolbarItems() {
+    this.toolbarItems = [this.createAssemblyButton()] as MEPToolbarItem[];
   }
 
   onRowDblClick = (e) => {
@@ -163,5 +164,17 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   createAssembly() {
     this.router.navigate(['/assembly-builder']);
+  }
+
+  createAssemblyButton() {
+    return createToolbarItem({
+      ...defaultCreateToolbarItem,
+      disableItem$: of(false),
+      id: 'createAssembly',
+      text: this.translocoService.translate('assemblies.assembliesGrid.createAssemblyButton'),
+      itemClicked: (action: MEPToolbarItem) => {
+        this.createAssembly();
+      },
+    });
   }
 }
