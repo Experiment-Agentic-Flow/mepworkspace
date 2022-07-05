@@ -69,16 +69,14 @@ describe(PlusMinusTextInputComponent.name, () => {
     component.incrementalMaxValue = 10;
     component.textInput.value = "9";
     component.increment = 8;
-    component.hasMaximum = true;
-    component.maximumValue = 9;
+    component.textInput.numberMaximumValue = 9;
     // tslint:disable-next-line: deprecation
     component.onClickPlus(event);
     expect(component.textInput.hasValue).toBeTruthy();
 
     component.textInput.value = "1";
     component.increment = 2;
-    component.hasMinimum = true;
-    component.minimumValue = 2;
+    component.textInput.numberMinimumValue = 2;
     // tslint:disable-next-line: deprecation
     component.onClickMinus(event);
     expect(component.textInput.hasValue).toBeTruthy();
@@ -111,44 +109,4 @@ describe(PlusMinusTextInputComponent.name, () => {
     expect(component.textInput.hasValue).toBeFalsy();
     expect(spy2).toHaveBeenCalled();
   });
-
-  it('ngAfterViewInit', () => {
-    component.textInput.validatorKey = () => true;
-    fixture.detectChanges();
-    component.ngAfterViewInit();
-    expect(component.textInput.errorCode).toBeFalsy();
-
-    component.minimumValue = 2;
-    component.maximumValue = 9;
-    component.textInput.validatorKey = undefined;
-    component.textInput.value = "test";
-    fixture.detectChanges();
-    component.ngAfterViewInit();
-    component.textInput.validateKey();
-    expect(component.textInput.errorCode).toBe('fieldMustBeNumeric');
-
-    component.textInput.value = "1";
-    component.textInput.setValueDirect(1);
-    component.hasMinimum =true;
-    component.hasMaximum = false;
-    fixture.detectChanges();
-    component.textInput.validateBlur();
-    expect(component.textInput.errorCode).toBe('fieldMustBeNumericGreaterThan');
-
-    component.textInput.value = "1";
-    component.textInput.setValueDirect(1);
-    component.hasMinimum =true;
-    component.hasMaximum = true;
-    fixture.detectChanges();
-    component.textInput.validateBlur();
-    expect(component.textInput.errorCode).toBe('fieldMustBeNumericInRange');
-
-    component.textInput.value = "1";
-    component.textInput.setValueDirect(1);
-    component.hasMinimum = false;
-    component.hasMaximum = true;
-    fixture.detectChanges();
-    component.textInput.validateBlur();
-    expect(component.textInput.hasError).toBeFalsy();
-  })
 });

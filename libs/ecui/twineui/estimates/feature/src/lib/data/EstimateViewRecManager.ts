@@ -929,7 +929,7 @@ export class EstimateViewRecManager implements ViewRecManager {
       //repository.removeById(uc.deletedRecord.id);
       vrm.estimateDataAccess.deleteItem(entity.typeId, entity, method);
 
-      const trackableChangeDelete = new TrackableChangeAddRecord(entity, ChangeMethod.Redo);
+      const trackableChangeDelete = new TrackableChangeDeleteRecord(entity, ChangeMethod.Redo);
       this.trackableChangeHappened(trackableChangeDelete);
 
       if (this.viewState.viewRecTypeId === viewRecTypeId) 

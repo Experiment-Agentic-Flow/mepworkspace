@@ -227,8 +227,11 @@ describe(AutoCompleteComponent.name, () => {
     expect(component.textInput.errorCode).toBe("");
 
     component.usedByFlexGrid= false;
+    component.turnOffError = true;
+    
     component.onFocusOut();
     expect(component.textInput.focused).toBeFalsy();
+    expect(component.textInput.errorCode).toBe("");
 
     component.textInput.focused = false;
     component.dropdownFocused = false;
