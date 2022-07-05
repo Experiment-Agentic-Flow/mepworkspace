@@ -25,6 +25,7 @@ import {
   EditComponentState,
   SelectedItemState,
 } from '../+state/elementselector-shell.reducer';
+import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
 
 describe('FiltersComponent', () => {
   let store: MockStore<{
@@ -154,6 +155,12 @@ describe('FiltersComponent', () => {
       declarations: [FiltersComponent],
       providers: [
         provideMockStore({ initialState: mockedState }),
+        {
+          provide: AptrinsicService,
+          useValue: {
+            aptrinsicTrack: (param1, param2) => {},
+          },
+        },
         UtilsService,
         {
           provide: TRANSLOCO_CONFIG,
