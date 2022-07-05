@@ -104,6 +104,8 @@ export class AppMenuComponent implements OnInit, AfterContentChecked, OnDestroy 
       if (this.shouldChangeExpanded) {
         this.isSubMenuExpanded = !this.shouldChangeExpanded;
       }
+    } else {
+      this.element = null;
     }
   }
 

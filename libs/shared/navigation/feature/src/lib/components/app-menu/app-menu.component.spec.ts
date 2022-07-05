@@ -144,7 +144,7 @@ describe('AppMenuComponent', () => {
 
       component.setDefaultActiveElement();
 
-      expect(component.element).toBeUndefined();
+      expect(component.element).toBeNull();
     });
   });
 
