@@ -322,7 +322,7 @@
   </ng-template>
 
   <!-- Grid row headers -->
-  <ng-template wjFlexGridCellTemplate [cellType]="'RowHeader'" let-cell="cell" let-isGroupRow="cell.row.level != null">
+  <ng-template wjFlexGridCellTemplate [cellType]="'RowHeader'" let-cell="cell" let-isGroupRow="cell.row.level != undefined">
     <div
       (click)="rowHeaderWasClicked($event, cell.row)"
       (dblclick)="rowHeaderWasDblClicked($event, cell.row)"

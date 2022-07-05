@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { TotalsPageItemDto } from '@hcworkspace/ecui/estimates/feature';
 
+// DEV: If you change any signature of the CRUD methods, please sync it up with EstimateTotalsServiceStub (in spec)
 @Injectable({
   providedIn: 'root'
 })

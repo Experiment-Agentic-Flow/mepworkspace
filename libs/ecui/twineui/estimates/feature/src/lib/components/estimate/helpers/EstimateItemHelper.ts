@@ -1,5 +1,4 @@
 import {
-    MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto,
     TakeoffServiceEstimateItem
 } from '@hcworkspace/ecui/estimates/data-access';
 //import { environment } from 'apps/ecui/src/environments/environment';
@@ -11,9 +10,8 @@ export class EstimateItemHelper {
     static readonly endAssemblyConst = "End Assembly";
     static endAssembly: string = EstimateItemHelper.endAssemblyConst;
 
-    // static parseEstimateItems(estimateOrId: Estimate | string, dtos: TakeoffServiceEstimateItemDto[], estimateItems: EstimateItem[]): number { /*** Construct Estimate Item Service***/
-    static parseEstimateItems(estimateOrId: Estimate | string, dtos: EstimateItem[], estimateItems: EstimateItem[]): number { /*** Construct Estimate Item Service***/
-    let numInvalidItems = 0;
+   // static parseEstimateItems(estimateOrId: Estimate | string, dtos: TakeoffServiceEstimateItemDto[], estimateItems: EstimateItem[]): number { /*** Construct Estimate Item Service***/
+      static parseEstimateItems(estimateOrId: Estimate | string, dtos: EstimateItem[], estimateItems: EstimateItem[]) { /*** Construct Estimate Item Service***/
         let estimateHeaderItemFixedId = "";
         let estimateAssemblyHeaderItem: EstimateItemParentHeader;
         let lastAssemblyMember: EstimateItem;
@@ -22,11 +20,6 @@ export class EstimateItemHelper {
         for (let index = 0; index < dtos.length; ++index) {
             const dto = dtos[index];
             const estimateItem = TakeoffServiceEstimateItem.getEstimateItem(dto);
-
-            if (estimateItem.invalidItem) {
-                ++numInvalidItems;
-                continue;
-            }
             sortedEstimateItems.push(estimateItem);
         }
 
@@ -45,8 +38,10 @@ export class EstimateItemHelper {
             const isAssemblyMember = estimateItem.isAssemblyMember;
             const isNormalItem = ! (isAssemblyHeader || isAssemblyMember);
 
-            // if (isAssemblyMember && ! estimateAssemblyHeaderItem && ! environment.production)
-            //     alert("Assembly member with no assembly header at row " + (index + 1));
+            // Commented out for coverage
+            // DEV: Uncomment when you need it but don't check it in
+            //if (isAssemblyMember && ! estimateAssemblyHeaderItem && ! environment.production)
+            //    console.log("Assembly member with no assembly header at row " + (index + 1));
 
             if (index > 0 && (isNormalItem || isAssemblyHeader)) {
                 if (estimateAssemblyHeaderItem) {
@@ -86,8 +81,6 @@ export class EstimateItemHelper {
             estimateFooterItem.order = lastAssemblyMember ? lastAssemblyMember.order + 0.5 : estimateAssemblyHeaderItem.order + 0.5;
             estimateItems.push(estimateFooterItem);
         }
-
-        return numInvalidItems;
     }
 
     private static footerFromAssemblyHeader(header: EstimateItemParentHeader): EstimateItemParentFooter {

@@ -106,7 +106,7 @@ export class HierarchicalItem extends BsBaseItem {
               hierarchyTextPath,
               hierarchyKeyPath,
               item.iconName,
-              item.disabled != null ? item.disabled : false
+              item.disabled ?? false
             )
           )
         );
