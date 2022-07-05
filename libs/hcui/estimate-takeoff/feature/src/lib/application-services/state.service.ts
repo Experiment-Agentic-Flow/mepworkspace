@@ -37,10 +37,10 @@ export abstract class StateService {
   abstract isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
   abstract estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
   abstract isAutomaticFittingsEnabled$: Observable<boolean>;
+  abstract isDevAutomaticFittings$: Observable<boolean>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   abstract isLengthCountAssembliesEnabled$: Observable<boolean>;
-  abstract isQuantityColumnEnabled$: Observable<boolean>;
   abstract selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   abstract splitPriceAndLaborUnitEnabled$: Observable<boolean>;
   abstract isAssembliesTakeoffEnabled$: Observable<boolean>;

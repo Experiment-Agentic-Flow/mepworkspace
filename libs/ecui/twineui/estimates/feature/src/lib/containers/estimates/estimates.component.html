@@ -138,7 +138,7 @@
   </div>
 </div>
 
-<bs-confirm-modal #confirmModal [id]="'bs-confirm'" (okClicked)="confirmOk()" (cancelClicked)="confirmCancel()"
+<bs-confirm-modal #confirmModal [id]="'bs-confirm'" (okClicked)="confirmOk($event)" (cancelClicked)="confirmCancel()"
   [isBubbleErrorToolTip]="true" [isInputLabel]="confirmWhat === 'duplicate'">
 </bs-confirm-modal>
 <twineworkspace-spinner [loading]="!estimatesLoaded || loadingProjects || duplicatingEstimate"></twineworkspace-spinner>

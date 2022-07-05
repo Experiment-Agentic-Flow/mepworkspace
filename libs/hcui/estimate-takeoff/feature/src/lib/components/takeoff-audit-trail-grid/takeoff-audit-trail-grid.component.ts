@@ -69,14 +69,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   estimateWbsTrees: WorkBreakdownTree[] = [];
 
   isDuplicateRowAuditTrail: boolean;
+  isDevAutomaticFittings: boolean;
   isLineItemAttachmentsEnabled: boolean;
-  isQuantityColumnEnabled: boolean;
 
   @Input() dataSource: DataSource;
   @Input() hasGraphicalTakeoff: boolean;
   @Input() gridStoreKey = 'audit-trail-grid';
 
   @Output() removeRow = new EventEmitter<any>();
+  @Output() selectedItemId = new EventEmitter<string>();
   @Output() duplicateSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() showAttachments = new EventEmitter<any>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
@@ -282,8 +283,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
     this.prepareGridToolBar();
 
-    this.stateService.isQuantityColumnEnabled$.pipe(take(1)).subscribe((isQuantityColumnEnabled) => {
-      this.isQuantityColumnEnabled = isQuantityColumnEnabled;
+    this.stateService.isDevAutomaticFittings$.pipe(take(1)).subscribe((isDevAutomaticFittings) => {
+      this.isDevAutomaticFittings = isDevAutomaticFittings;
     });
   }
 
@@ -318,15 +319,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           this.mepGrid?.dxGrid?.instance.columnOption('attachments', 'visible', false);
         }
       });
-
-    this.stateService.isQuantityColumnEnabled$
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe((isQuantityColumnEnabled) => {
-        this.mepGrid?.dxGrid?.instance.columnOption('quantity', 'showInColumnChooser', !isQuantityColumnEnabled);
-        if (!isQuantityColumnEnabled) {
-          this.mepGrid?.dxGrid?.instance.columnOption('countlength', 'showInColumnChooser', false);
-        }
-      });
   }
 
   onOptionChanged(e) {
@@ -339,6 +331,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   onSelectionChanged(e) {
     this.selectedRows.next(e.selectedRowsData || []);
+    
+    if(this.isDevAutomaticFittings) {
+      const selectedLineItem: EstimateLineItem = this.selectedRows.value[0];
+      this.selectedItemId.emit(selectedLineItem.id);
+    }
   }
 
   deleteSelectedRow() {
@@ -383,7 +380,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const isCountColumn = e.name === 'count' && e.row?.data.measureType === ItemMeasureType.Length;
     const isLengthColumn = e.name === 'length' && e.row?.data.measureType === ItemMeasureType.Count;
 
-    if (e.dataField === 'quantity' && this.isQuantityColumnEnabled && (isLengthColumn || isCountColumn)) {
+    if (e.dataField === 'quantity' && (isLengthColumn || isCountColumn)) {
       e.component.cancelEditData();
     }
   }

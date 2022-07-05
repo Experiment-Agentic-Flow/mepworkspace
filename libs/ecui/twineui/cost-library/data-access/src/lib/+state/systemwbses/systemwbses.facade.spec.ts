@@ -8,6 +8,7 @@ import { NxModule } from '@nrwl/angular';
 
 import { SystemwbsesEffects } from './systemwbses.effects';
 import { SystemwbsesFacade } from './systemwbses.facade';
+import { of } from 'rxjs';
 
 import { SystemwbsesState, initialSystemWbsesState, systemwbsesReducer } from './systemwbses.reducer';
 import {
@@ -282,3 +283,30 @@ describe('WbsItemsFacade', () => {
     });
   });
 });
+
+export class SystemWbsesFacadeStub {
+  static provide() { return { provide: SystemwbsesFacade, useFactory: () => new SystemWbsesFacadeStub() }}
+
+  get isSystemWbsesLoaded$() { return of(true) }
+  get allSystemWbses$() { return of([]) }
+  get error$() { return of(undefined) }
+  get getSelectedWbsTypes$() { return of(undefined) }
+  get getUpdated$() { return of(undefined) }
+  get deletedWbsType$() { return of(undefined) }
+  get updateError$() { return of(undefined) }
+  get itemsImported$() { return of(true) }
+
+  loadAllSystemWbses() {}
+  createWbs() {}
+  selectWbsTypes() {}
+  updateWbsType() {}
+  clearSelectedWbsTypes() {}
+  clearSystemwbsesState() {}
+  clearWbsTypeError() {}
+  clearDeletedWbsType() {}
+  clearUpdatedWbsType() {}
+  clearWbsTypeUpdateError() {}
+  clearImportedItems() {}
+  deleteWbsType() {}
+  importItems() {}
+}

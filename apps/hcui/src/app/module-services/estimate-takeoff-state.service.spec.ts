@@ -16,7 +16,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{
-    get assemblyFavoritesContentProviders$() {
+    get takeoffAssemblyFavoritesContentProviders$() {
       return EMPTY;
     },
     get assembliesContentProviders$() {
@@ -33,9 +33,6 @@ describe('EstimateTakeoffStateService', () => {
       return of(false);
     },
     get featureLengthCountAssemblies$() {
-      return EMPTY;
-    },
-    get featureQuantityColumn$() {
       return EMPTY;
     },
     get featureDevPriceLabourUnit$() {
@@ -165,7 +162,7 @@ describe('EstimateTakeoffStateService', () => {
         contentSearchConfig: <any>{ providerName: 'favorites' },
       },
     ];
-    spyOnProperty(contentProviderFactory, 'assemblyFavoritesContentProviders$').and.returnValue(
+    spyOnProperty(contentProviderFactory, 'takeoffAssemblyFavoritesContentProviders$').and.returnValue(
       of(expectedFavoritesContentProvider)
     );
 
@@ -318,6 +315,18 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(true);
   });
 
+  it('should return isDevAutomaticFittings$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureDevAutomaticFittings$ = of(true);
+
+    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+    const emit = [];
+    subject.isDevAutomaticFittings$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
+  });
+
   it('should set selectedDrawing$ with the selectedDrawing$ from DrawingsFacade', () => {
     const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
     const expected: Drawing = <any>{
@@ -414,17 +423,6 @@ describe('EstimateTakeoffStateService', () => {
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     let result = false;
     service.isLengthCountAssembliesEnabled$.subscribe((res) => (result = res));
-
-    expect(result).toEqual(true);
-  });
-
-  it('should set isQuantityColumnEnabled$ with the featureQuantityColumn$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureQuantityColumn$').and.returnValue(of(true));
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    let result = false;
-    service.isQuantityColumnEnabled$.subscribe((res) => (result = res));
 
     expect(result).toEqual(true);
   });
