@@ -24,9 +24,6 @@ describe('SharedAnnotationStateService', () => {
   let viewsFacade: ViewsFacade;
   const licenseFacadeStub = <any>{
     featureFlagData$: of(),
-    get featureQuantityColumn$() {
-      return EMPTY;
-    },
   };
 
   const estimatesFacadeStub = {
@@ -577,30 +574,4 @@ describe('SharedAnnotationStateService', () => {
 
     expect(drawingsServiceSpy).toHaveBeenCalled();
   });
-
-  [true, false].forEach((value) =>
-    it('should set isQuantityColumnEnabled$ with the featureQuantityColumn$ from LicenseFacade', () => {
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureQuantityColumn$').and.returnValue(of(value));
-
-      const service: SharedAnnotationStateService = TestBed.inject(SharedAnnotationStateService);
-      let result = false;
-      service.featureQuantityColumn$.subscribe((res) => (result = res));
-
-      expect(result).toEqual(value);
-    })
-  );
-
-  [true, false].forEach((value) =>
-    it('should set featureQuantityColumn$ with the featureQuantityColumn$ from LicenseFacade', () => {
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureQuantityColumn$').and.returnValue(of(value));
-
-      let result;
-      const subject = TestBed.inject(SharedAnnotationStateService);
-      subject.featureQuantityColumn$.subscribe((res) => (result = res));
-
-      expect(result).toEqual(value);
-    })
-  );
 });

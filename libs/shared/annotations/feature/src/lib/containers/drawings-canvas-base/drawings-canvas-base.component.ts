@@ -209,8 +209,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
 
-  isFeatureQuantityColumn: boolean;
-
   constructor(
     private annotationSerializer: AnnotationSerializer,
     private drawingFiltersService: DrawingFiltersService,
@@ -273,10 +271,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           this.notifyDetachedWindowService.notifyDetachedWindows();
         }
       });
-
-    this.stateService.featureQuantityColumn$.pipe(take(1)).subscribe((featureQuantityColumn) => {
-      this.isFeatureQuantityColumn = featureQuantityColumn;
-    });
 
     this.snackbarService.hideAllSnackbars();
 
@@ -1313,21 +1307,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     const countedCount = groupCount.countedCount;
     const countedLength = groupCount.countedLength;
-    if (this.isFeatureQuantityColumn) {
-      if (takeoffIdsToDelete && takeoffIdsToDelete.length > 0) {
-        const idsToDelete = takeoffIdsToDelete?.filter(takeoffId =>
-          takeoffId !== annotationGroup.estimateLineItemId
-        );
-        this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength, idsToDelete });
-      }
-      else {
-        this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength });
-      }
-
-    } else {
-      const quantity = countedLength === 0 ? countedCount : countedLength;
-
-      this.canvasAnnotationsUpdated.emit({ annotationGroup, quantity });
+    if (takeoffIdsToDelete && takeoffIdsToDelete.length > 0) {
+      const idsToDelete = takeoffIdsToDelete?.filter(takeoffId =>
+        takeoffId !== annotationGroup.estimateLineItemId
+      );
+      this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength, idsToDelete });
+    }
+    else {
+      this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength });
     }
   }
 
