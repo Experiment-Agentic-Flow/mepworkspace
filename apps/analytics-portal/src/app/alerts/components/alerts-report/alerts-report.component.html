@@ -1,10 +1,14 @@
 <div class="modus-content p-4">
   <em (click)="closeAlert()" class="modus-icon material-icons">close</em>
   <h1 class="alert-name">{{alert.name}}</h1>
-  <p>Create and manage alerts to receive an email notification for product-related activity.
-    <em class="modus-icon material-icons" (click)="deleteAlert()">delete</em>
-    <em class="modus-icon material-icons" (click)="editAlert()">edit</em>
-  </p>
+  <div>
+    <p>Create and manage alerts to receive an email notification for product-related activity.
+    </p>
+    <div>
+      <!-- <em class="modus-icon material-icons" (click)="editAlert()">edit</em> -->
+      <em class="modus-icon material-icons" (click)="deleteAlert()">delete</em>
+    </div>
+  </div>
   <hr>
   <strong>Alert Details</strong>
   <p>You have received a notification because this alert's <strong>{{triggerType}}</strong> was reached.</p>
