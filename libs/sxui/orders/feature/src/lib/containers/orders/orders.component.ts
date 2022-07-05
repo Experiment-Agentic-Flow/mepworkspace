@@ -1,9 +1,9 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable, Subject } from 'rxjs';
-import { filter, takeUntil, map } from 'rxjs/operators';
+import { Observable, of, Subject } from 'rxjs';
+import { filter, takeUntil, map, take } from 'rxjs/operators';
 
-import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
+import { Breadcrumb, CanComponentDeactivate, ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import {
   defaultCustomHtmlToolbarItem,
   defaultSecondaryButtonToolbarItem,
@@ -12,25 +12,29 @@ import {
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { Router } from '@angular/router';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
+import { featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-orders',
   templateUrl: './orders.component.html',
   styleUrls: ['./orders.component.scss'],
 })
-export class OrdersComponent implements OnInit {
+export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private readonly unsubscribe$ = new Subject<void>();
   breadCrumbs$: Observable<Breadcrumb[]>;
   ordersToolbarItems: MEPToolbarItem[];
   isBusy = true;
+  hasUnsavedChanges = false;
 
   @ViewChild('orderSelection', { static: true }) orderSelectionComponent: any;
+  @ViewChild('returnToBom', { static: true }) returnToBom: TemplateRef<any>;
 
   constructor(
     private translocoService: TranslocoService,
     private ordersFacade: OrdersFacade,
     private router: Router,
-    private ordersTranslocoLoadService: OrdersTranslocoLoadService
+    private ordersTranslocoLoadService: OrdersTranslocoLoadService,
+    private confirmationDialog: ConfirmationDialog
   ) {
     const breadCrumbs = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
 
@@ -59,6 +63,40 @@ export class OrdersComponent implements OnInit {
     });
   }
 
+  performReturnToBom() {
+    this.router.navigate(['/bom']);
+  }
+
+  onOrderChanged() {
+    this.hasUnsavedChanges = true;
+  }
+
+  onOrderSelected(orderId: string) {
+    this.canDeactivate()
+      .pipe(take(1))
+      .subscribe((canDeactivate) => {
+        if (canDeactivate) {
+          this.hasUnsavedChanges = false;
+          this.ordersFacade.orderSelected(orderId);
+        }
+      });
+  }
+
+  canDeactivate() {
+    if (this.hasUnsavedChanges) {
+      const translationKey = `${featureScopeName}.unsavedChangesWarningDialog.`;
+      const dialogRef = this.confirmationDialog.customOkConfirmation(
+        translationKey + 'title',
+        translationKey + 'message',
+        translationKey + 'continue',
+        translationKey + 'cancel'
+      );
+      return dialogRef.afterClosed$;
+    }
+
+    return of(true);
+  }
+
   private setupBreadCrumbs() {
     this.breadCrumbs$ = this.ordersFacade.ordersBreadcrumbs$.pipe(
       map((breadCrumbs) => [
@@ -71,10 +109,10 @@ export class OrdersComponent implements OnInit {
   private setupToolbar() {
     this.ordersToolbarItems = [
       {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'return-to-bom',
         location: 'before',
-        html: `<a id="returnToBOM" href="/bom" style="color: #1B1A26; font-weight: 400; font-size: 14px;">&lt;&nbsp;${this.translocoService.translateObject(
-          'orders.returnToBOM'
-        )}</a>`,
+        htmlTemplateRef: this.returnToBom,
       },
       {
         ...defaultSecondaryButtonToolbarItem,

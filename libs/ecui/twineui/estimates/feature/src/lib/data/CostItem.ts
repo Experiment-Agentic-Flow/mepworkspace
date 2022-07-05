@@ -1544,7 +1544,7 @@ export class CostItem extends CostItemBase {
 
     // this attempts to put a cost item in a consistent state
     repairInconsistentCalculations(isGroupRow: boolean, takeoffQuantityAdjusted?: number): void {
-        const breakOnRepairs = true;
+        const breakOnRepairs = false;
         const costItem = this;//.cloneForCalculation();
         const beforeRepairs = this.cloneForCalculation();
 
