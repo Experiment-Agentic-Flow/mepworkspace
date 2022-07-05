@@ -836,8 +836,7 @@ describe('AutoCountSearchResultComponent', () => {
 
       const reviewResult: ResultsToDraw = {
         searchId: searchResult.searchId,
-        matches: matches,
-        style: null,
+        matches: matches
       };
 
       const reviewOnDrawingSpy = spyOn(component.reviewOnDrawing, 'emit');
