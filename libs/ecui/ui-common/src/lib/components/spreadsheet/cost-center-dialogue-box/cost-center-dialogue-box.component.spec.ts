@@ -70,12 +70,4 @@ describe('CostcenterDialogueBoxComponent', () => {
     component.onApply();
     expect(spy).toHaveBeenCalled();
   });
-
-  it("should update cost center Id on select",()=>{
-    component.costCenterSelectionInfo = new CostCenterSelectionInfo();
-    expect(component.costCenterSelectionInfo.selectedCostCenterId).toBeUndefined();
-
-    component.estimateCostCenterChanged('1');
-    expect(component.costCenterSelectionInfo.selectedCostCenterId).toEqual('1');
-  })
 });
