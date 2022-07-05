@@ -559,34 +559,26 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     combineLatest([
       this.stateService.selectedDrawing$, 
-      this.activeCanvasService.currentMultiPageRunInfo$, 
-      this.activeCanvasService.multiPageRunInprogress$
+      this.activeCanvasService.currentMultiPageRunInfo$
     ])
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([selectedDrawing, previousRunInfo, multiPageRunProgress]) => {
+      .subscribe(([selectedDrawing, previousRunInfo]) => {
         this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId;
-        if (multiPageRunProgress) {
+
+        this.snackbarService.toggleMultiPageRunSelect(false);
+        this.snackbarService.toggleMultiPageRunInProgress(false);
+        this.snackbarService.toggleMultiPageRunNoScale(false);
+
+        if (!!previousRunInfo) {
           if (this.isMultiPageRunDrawingChanged) {
             if (!!selectedDrawing.scale) {
               this.snackbarService.toggleMultiPageRunInProgress(true);
-              this.snackbarService.toggleMultiPageRunSelect(false);
-              this.snackbarService.toggleMultiPageRunNoScale(false);
             } else {
               this.snackbarService.toggleMultiPageRunNoScale(true);
-              this.snackbarService.toggleMultiPageRunSelect(false);
-              this.snackbarService.toggleMultiPageRunInProgress(false);
             }
           } else {
-            if (!!selectedDrawing.scale) {
-              this.snackbarService.toggleMultiPageRunSelect(true);
-              this.snackbarService.toggleMultiPageRunInProgress(false);
-              this.snackbarService.toggleMultiPageRunNoScale(false);
-            }
+            this.snackbarService.toggleMultiPageRunSelect(true);
           }
-        } else {
-          this.snackbarService.toggleMultiPageRunSelect(false);
-          this.snackbarService.toggleMultiPageRunInProgress(false);
-          this.snackbarService.toggleMultiPageRunNoScale(false);
         }
       });
 
