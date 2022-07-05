@@ -47,7 +47,7 @@ import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/da
 import { of } from 'rxjs';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 
-xdescribe('ElementSelectorShellComponent', () => {
+describe('ElementSelectorShellComponent', () => {
   let store: MockStore<{
     Error: ErrorState;
     treeView: TreeViewState;
