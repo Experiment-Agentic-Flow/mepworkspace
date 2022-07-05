@@ -38,7 +38,9 @@
     "customRotationIntervalLabel": "Intervall",
     "customRotationWarning": "Warnung: Die Ausführung von Suchen mit mehr als einer Rotation kann einige Minuten dauern.",
     "editSelection": "Auswahl bearbeiten",
-    "graphicalElement": "Grafisches Element, das für diese automatische Zählung verwendet wird:"
+    "graphicalElement": "Grafisches Element, das für diese automatische Zählung verwendet wird:",
+    "searchInWorkspaceLabel": "Suche im Arbeitsbereich",
+    "searchEntireDrawingLabel": "Gesamte Zeichnung durchsuchen"
   },
   "searchResult": {
     "autoCountLabel": "Automatische Zählung",

@@ -15,6 +15,7 @@ import { AccessGuard } from './services/guards/access.guard';
 import { RedirectGuard } from '@hcworkspace/shared/application-guard/data-access';
 import { JobsGuard } from './services/guards/jobs.guard';
 import { SetJobComponent } from './set-job/set-job.component';
+import { InvalidLicenseComponent } from '@hcworkspace/shared/mep-license-v3/feature';
 
 const routes: Routes = [
   { path: '', redirectTo: ROUTE_PATHS.DRAWINGS, pathMatch: 'full' },
@@ -165,7 +166,20 @@ const routes: Routes = [
         isUserSettingsHidden: true,
       },
       isSidebarShown: false,
-    }
+    },
+  },
+  {
+    path: ROUTE_PATHS.INVALID_LICENSE,
+    component: InvalidLicenseComponent,
+    data: {
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
   },
   {
     path: ROUTE_PATHS.LOGOUT,

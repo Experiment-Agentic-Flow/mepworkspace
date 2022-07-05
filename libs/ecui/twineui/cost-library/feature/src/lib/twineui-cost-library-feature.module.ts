@@ -24,7 +24,7 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { CostLibraryComponent } from './containers/cost-library/cost-library.component';
 import { ModalUrlService, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
-import { TwineuiWorkBreakdownStructuresFeatureModule } from '@hcworkspace/ecui/work-breakdown-structures/feature';
+import { TwineuiWorkBreakdownStructuresFeatureModule } from 'libs/ecui/twineui/work-breakdown-structures/feature/src/lib/twineui-work-breakdown-structures-feature.module';
 import { AssembliesContainerComponent } from './containers/assemblies-container/assemblies-container.component';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { HttpClientModule } from '@angular/common/http';

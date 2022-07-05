@@ -208,7 +208,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
                 this.textInput.errorCode = '';
                 if (this.textInput.hasValue) {
                   const value = this.searchProvider.getEnteredValue(this.textInput.value);
-                  if (!value) {
+                  if (!value && !this.turnOffError) {
                     this.textInput.errorCode = 'noMatchesFound';
                   }
                 }
