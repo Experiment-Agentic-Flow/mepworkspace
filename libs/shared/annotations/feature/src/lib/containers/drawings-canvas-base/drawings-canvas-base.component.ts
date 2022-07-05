@@ -557,10 +557,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         }
       });
 
-    combineLatest([
-      this.stateService.selectedDrawing$, 
-      this.activeCanvasService.currentMultiPageRunInfo$
-    ])
+    combineLatest([this.stateService.selectedDrawing$, this.activeCanvasService.currentMultiPageRunInfo$])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([selectedDrawing, previousRunInfo]) => {
         this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId;
@@ -571,7 +568,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
         if (!!previousRunInfo) {
           if (this.isMultiPageRunDrawingChanged) {
-            if (!!selectedDrawing.scale) {
+            if (this.isScaleSet) {
               this.snackbarService.toggleMultiPageRunInProgress(true);
             } else {
               this.snackbarService.toggleMultiPageRunNoScale(true);
