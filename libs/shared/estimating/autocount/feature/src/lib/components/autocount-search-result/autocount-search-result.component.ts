@@ -141,7 +141,6 @@ export class AutoCountSearchResultComponent implements OnDestroy {
     const reviewResults: ResultsToDraw = {
       searchId: this.searchResult.searchId,
       matches: this.matches,
-      style: null,
     };
     this.reviewOnDrawing.emit(reviewResults);
   }

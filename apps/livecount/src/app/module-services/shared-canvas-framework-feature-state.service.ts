@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
-import { LinePatternType, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { linePatternMap, LinePatternType, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing, Legend } from '@hcworkspace/shared/drawings/model';
@@ -41,7 +42,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   polarSettings$: Observable<PolarSettings>;
   enableLegend$: Observable<boolean>;
   enablePolarModeTool$: Observable<boolean>;
-  selectedOrDefaultStyle$: Observable<any>;
+  selectedOrDefaultStyle$: Observable<CanvasStyle>;
   enableAddersElevation$: Observable<boolean>;
   enableInsertPoint$: Observable<boolean>;
   enableDrawingCompare$: Observable<boolean>;
@@ -167,8 +168,8 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
           strokeWidth: 3,
           vertexStroke: '#084a91',
           fill: '#084a91',
-          linePattern: LinePatternType.Solid,
-          styleId: 'default',
+          linePattern: linePatternMap[LinePatternType.Solid],
+          styleId: 'default'
         };
       })
     );
