@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-methods';
 
 @Component({

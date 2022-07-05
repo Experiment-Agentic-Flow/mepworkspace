@@ -1,4 +1,3 @@
-import { name } from './../../../../../../../teklamep/shared/content-service/src/lib/services/content-service-attributes';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -350,7 +349,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   onSelectionChanged(e) {
     this.selectedRows.next(e.selectedRowsData || []);
-    
+
     if(this.isDevAutomaticFittings) {
       const selectedLineItem: EstimateLineItem = this.selectedRows.value[0];
       this.selectedItemId.emit(selectedLineItem.id);
@@ -426,8 +425,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const wbsColumn = this.auditTrailGridColumnDefinition.workBreakdownExtendedColumns.find(
       (col) => col.name === cell.column.name
     );
-    let isReadOnlyCell = false;
-    let showAnnotation = false;
 
     switch (cell.column.name) {
       case wbsColumn?.name:

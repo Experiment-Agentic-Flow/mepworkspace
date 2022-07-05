@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DxTemplateDirective } from 'devextreme-angular';
 import { MockDirective } from 'ng-mocks';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
@@ -46,7 +45,7 @@ describe('WbsAuditTrailExtendedCellTemplateComponent', () => {
     expect(result).toEqual(expectedResult);
   });
 
-  it('getColor should return the tree color from loadCellLookupData', () => {
+  it('getColor should return the tree color from loadWbsLookUpData', () => {
     const customerForestId = 'customer_ForestId';
     const wbsColor = '#FFBE00';
     const cellData = {
@@ -60,10 +59,10 @@ describe('WbsAuditTrailExtendedCellTemplateComponent', () => {
       },
     };
     const cellLookupData = { color: wbsColor };
-     fixture.componentInstance.extensionMethods = <WBSGridExtensionMethods>{
-       loadWbsLookUpData: () => cellLookupData,
-       customerForestId: customerForestId,
-     };
+    fixture.componentInstance.extensionMethods = <WBSGridExtensionMethods>{
+      loadWbsLookUpData: () => cellLookupData,
+      customerForestId: customerForestId,
+    };
 
     const result = component.getColor(cellData);
 
