@@ -127,4 +127,24 @@ describe('Orders Reducer', () => {
       expect(result.ordersBreadcrumbs).toEqual([{ name: 'orders', path: '/orders' }]);
     });
   });
+
+  describe('Delete order line', () => {
+    it('should delect order line by order line id', () => {
+      const action = OrdersActions.deleteOrderLine({ orderLineId: '1' });
+
+      const result = reducer(
+        <OrdersState>{
+          orderLines: [
+            <OrderLineViewModel>{
+              id: '1',
+            },
+            <OrderLineViewModel>{ id: '2' },
+          ],
+        },
+        action
+      );
+
+      expect(result.orderLines).toEqual([<OrderLineViewModel>{ id: '2' }]);
+    });
+  });
 });

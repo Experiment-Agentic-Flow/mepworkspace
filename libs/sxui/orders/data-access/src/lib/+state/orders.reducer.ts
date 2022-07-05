@@ -1,6 +1,7 @@
 import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
 import { OrderLineViewModel, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { createReducer, on, Action } from '@ngrx/store';
+import cloneDeep from 'lodash/cloneDeep';
 
 import * as OrdersActions from './orders.actions';
 
@@ -28,6 +29,10 @@ const ordersReducer = createReducer(
   initialState,
   on(OrdersActions.createOrders, (state) => ({ ...state, orderIds: [] })),
   on(OrdersActions.createOrdersSuccess, (state, { orderIds: orderIds }) => ({ ...state, orderIds: orderIds })),
+  on(OrdersActions.deleteOrderLine, (state, { orderLineId }) => ({
+    ...state,
+    orderLines: [...state.orderLines.filter((orderLine) => orderLine.id !== orderLineId)],
+  })),
   on(OrdersActions.loadOrder, (state) => ({ ...state, order: undefined, orderLines: [] })),
   on(OrdersActions.loadOrderSuccess, (state, { orderView, orderLineViews }) => ({
     ...state,
