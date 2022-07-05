@@ -22,7 +22,7 @@ import { WjInputModule } from '@grapecity/wijmo.angular2.input';
 //import { EstimateCanDeactivateGuard } from './components/estimate/services/estimate-can-deactivate-guard';
 import { EstimateInfoComponent } from './components/estimate/estimate-info/estimate-info.component';
 import { EstimateWbsComponent } from './components/estimate/estimate-wbs/estimate-wbs/estimate-wbs.component';
-import { TwineuiWorkBreakdownStructuresFeatureModule } from '@hcworkspace/ecui/work-breakdown-structures/feature';
+import { TwineuiWorkBreakdownStructuresFeatureModule } from 'libs/ecui/twineui/work-breakdown-structures/feature/src/lib/twineui-work-breakdown-structures-feature.module';
 import { ImportEstimateComponent } from './components/import-estimate/import-estimate.component';
 import { TakeoffCalculatorComponent } from './components/estimate/takeoff-calculator/takeoff-calculator.component';
 import { UtilsCommonModule, UserAppDataResolverService, ModalUrlService } from '@hcworkspace/ecui/utils-common';

@@ -1,7 +1,7 @@
 import { Component, ElementRef, HostBinding, OnDestroy, OnInit, Pipe, PipeTransform, ViewChild } from '@angular/core';
 import { AlertTrigger } from 'apps/analytics-portal/src/app/models/alert-trigger';
 import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
-import { AlertWrapperModel } from 'apps/analytics-portal/src/app/models/alert-wrapper-model';
+import { ResponseModel } from 'apps/analytics-portal/src/app/models/response-model';
 import { AlertsService } from 'apps/analytics-portal/src/app/services/alerts.service';
 import { LifeCycleService } from 'apps/analytics-portal/src/app/services/life-cycle.service';
 import { StateService } from 'apps/analytics-portal/src/app/services/state.service';
@@ -32,7 +32,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.subscriptions.push(this.alertsService.getAlerts().subscribe((response: AlertWrapperModel) => {
+    this.subscriptions.push(this.alertsService.getAlerts().subscribe((response: ResponseModel<AlertViewModel[]>) => {
       const alerts = response.data;
       this.stateService.setAlerts(alerts? alerts: []);
     }));
@@ -57,6 +57,10 @@ export class AlertsComponent implements OnInit, OnDestroy {
 
   public editAlert() {
     this.isCreating = true;
+  }
+
+  public closeAlert() {
+    this.selectedItem = null;
   }
 
   initiateCreationProcess(){

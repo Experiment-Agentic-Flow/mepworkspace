@@ -71,6 +71,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   estimateWbsTrees: WorkBreakdownTree[] = [];
 
   isDuplicateRowAuditTrail: boolean;
+  isDevAutomaticFittings: boolean;
   isLineItemAttachmentsEnabled: boolean;
   isQuantityColumnEnabled: boolean;
 
@@ -79,6 +80,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Input() gridStoreKey = 'audit-trail-grid';
 
   @Output() removeRow = new EventEmitter<any>();
+  @Output() selectedItemId = new EventEmitter<string>();
   @Output() duplicateSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() showAttachments = new EventEmitter<any>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
@@ -290,6 +292,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.stateService.isQuantityColumnEnabled$.pipe(take(1)).subscribe((isQuantityColumnEnabled) => {
       this.isQuantityColumnEnabled = isQuantityColumnEnabled;
     });
+
+    this.stateService.isDevAutomaticFittings$.pipe(take(1)).subscribe((isDevAutomaticFittings) => {
+      this.isDevAutomaticFittings = isDevAutomaticFittings;
+    });
   }
 
   private addNoDataText(event: any) {
@@ -344,6 +350,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   onSelectionChanged(e) {
     this.selectedRows.next(e.selectedRowsData || []);
+    
+    if(this.isDevAutomaticFittings) {
+      const selectedLineItem: EstimateLineItem = this.selectedRows.value[0];
+      this.selectedItemId.emit(selectedLineItem.id);
+    }
   }
 
   deleteSelectedRow() {

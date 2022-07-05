@@ -363,8 +363,14 @@ describe(MockCrudService.name, () => {
   ));
 });
 
+// Helper class to provide base stub for its children
 export class CrudServiceStub {
   get() { return of([]) }
+  getDeleted() { return of([])}
+  getById(id: string) { return of(undefined) }
   add(item: any) { return of(item) }
+  update(id: string, patch: JsonPatch) { return of(undefined) }
+  patch(id: string, ids: string[]) { return of(undefined) }
   delete(id: string) { return true }
+  restore(id: string) { return of(undefined) }
 }
