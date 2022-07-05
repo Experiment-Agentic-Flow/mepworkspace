@@ -35,9 +35,6 @@ describe('EstimateTakeoffStateService', () => {
     get featureLengthCountAssemblies$() {
       return EMPTY;
     },
-    get featureQuantityColumn$() {
-      return EMPTY;
-    },
     get featureDevPriceLabourUnit$() {
       return EMPTY;
     },
@@ -426,17 +423,6 @@ describe('EstimateTakeoffStateService', () => {
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     let result = false;
     service.isLengthCountAssembliesEnabled$.subscribe((res) => (result = res));
-
-    expect(result).toEqual(true);
-  });
-
-  it('should set isQuantityColumnEnabled$ with the featureQuantityColumn$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureQuantityColumn$').and.returnValue(of(true));
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    let result = false;
-    service.isQuantityColumnEnabled$.subscribe((res) => (result = res));
 
     expect(result).toEqual(true);
   });
