@@ -7,8 +7,8 @@ describe('PanelToolbarHelper', () => {
         expect(subject).toBeDefined();
 
         subject.updateItemTexts('prefix.', <any>{translate: (key: string) => key});
-        subject.changeView(ViewInfoKeys.TotalsPage);
-        subject.changeView(ViewInfoKeys.Takeoff);
+        subject.changeView(false, false);
+        subject.changeView(true, true);
         
         subject.selectItem(PtbItemNames.estimateWbs);
         subject.selectItem(PtbItemNames.takeoffCalculator);

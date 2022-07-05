@@ -616,6 +616,8 @@ export class ViewInfo {
     // But User views will use Guid as id though.
     id: string;
 
+    version: string;
+
     name: string;
     key: string; // way to identify certain kinds of views that we want to be able to find independent of the name
     type: ViewInfoType;

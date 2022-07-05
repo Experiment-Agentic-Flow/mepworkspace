@@ -362,7 +362,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
             logic.textInputRestoreFocusOnError = false;
           } else if (entry.fieldName === nameof<Item>('formulaId')) {
             logic.setUpFormulas(this.itemRow.collections.formulas);
-          } else if (FieldUtils.toLocaleLowerCase(entry.fieldName) === FieldUtils.toLocaleLowerCase(nameof<Item>('takeoffUnit'))) {
+          } else if (entry.fieldName === nameof<Item>('takeoffUnit')) {
             logic.setUpUnits(this.itemRow.collections.units);
           } else if (this.isEstimateItem && entry.dataType == DataType.Boolean) {
             logic.setUpBooleanFieldComboBox(this.booleanComboBoxEntries);
@@ -545,7 +545,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     values[nameof<ItemDto>('costs')] = costs;
 
     // gather up any assigned wbs ids
-    if (this.itemRow.item['wbses'] && this.itemRow.item['wbses'] != null) {
+    if (this.itemRow.item['wbses'] && this.itemRow.item['wbses'] != undefined) {
       let wbsItemIds: { [wbsTypeCode: string]: string } = {};
       Object.keys(this.itemRow.item['wbses']).forEach(wbsTypeCode => {
         const wbsItem = this.itemRow.item['wbses'][wbsTypeCode];

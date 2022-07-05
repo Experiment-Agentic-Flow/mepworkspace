@@ -4,5 +4,6 @@
 
 export const environment = {
   production: true,
-  trimbleIdentityUrl: 'https://id.trimble.com/oauth/userinfo'
+  trimbleIdentityUrl: 'https://id.trimble.com/oauth/userinfo',
+  gainsightKey: '',
 };

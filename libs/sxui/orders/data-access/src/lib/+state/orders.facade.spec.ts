@@ -193,4 +193,18 @@ describe('OrdersFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.orderSelected({ id: '1' }));
     });
   });
+
+  describe('setOrdersBreadcrumbs', () => {
+    it('should dispatch an action to set orders breadcrumbs', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.setOrdersBreadcrumbs([{ name: 'orders', path: '/orders' }]);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        OrdersActions.setOrdersBreadcrumbs({ ordersBreadcrumbs: [{ name: 'orders', path: '/orders' }] })
+      );
+    });
+  });
 });
