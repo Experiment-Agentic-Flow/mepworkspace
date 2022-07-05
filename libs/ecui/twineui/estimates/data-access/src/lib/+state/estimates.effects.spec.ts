@@ -79,7 +79,8 @@ describe('EstimatesEffects', () => {
   describe('createEstimate$', () => {
     it('should work', () => {
       const serviceStub = TestBed.inject(EstimateService);
-      const input = new CreateMEPEstimateDto('estimatorName', 'name', 1000, 'unitId');
+      const input = new CreateMEPEstimateDto('estimatorName', 'name');
+      input.initPayload(1000, 'unitId');
       const data = new MEPEstimateDto();
       spyOn(serviceStub, 'add').and.callFake(createMEPEstimateDto =>{
         if(createMEPEstimateDto === input){
@@ -95,7 +96,9 @@ describe('EstimatesEffects', () => {
       const response = cold("#", null, { error: 'Error' })
       spyOn(serviceStub, 'add').and.returnValue(response);
 
-      actions = hot('-a-|', { a: new CreateEstimate(new CreateMEPEstimateDto('', '', 0, '')) });
+      const dto = new CreateMEPEstimateDto('', '');
+      dto.initPayload(0, '');
+      actions = hot('-a-|', { a: new CreateEstimate(dto) });
       expect(effects.createEstimate$).toBeObservable(hot('-a-|', { a: new CreateEstimateError({ error: 'Error' }) }));
     });
   });

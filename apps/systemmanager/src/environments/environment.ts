@@ -9,6 +9,7 @@
 export const environment = {
   production: false,
   trimbleIdentityUrl: 'https://stage.id.trimblecloud.com/oauth/userinfo',
+  gainsightKey: '',
 };
 
 /*

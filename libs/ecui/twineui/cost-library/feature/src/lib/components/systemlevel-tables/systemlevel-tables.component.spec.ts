@@ -19,7 +19,7 @@ import { UiCommonModule, BsConfirmModalComponent, ConfirmModalData, BaseModalDat
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
-import { WbsComponent } from '@hcworkspace/ecui/work-breakdown-structures/feature';
+import { WbsComponent } from 'libs/ecui/twineui/work-breakdown-structures/feature/src/lib/containers/wbs/wbs.component';
 
 export const systemWbsesFacadeStub = <any>{
   get allSystemWbses$() {

@@ -20,7 +20,8 @@ export class EditingWbsRow {
   isRowSelected: boolean;
   dirty = false;
   children: EditingWbsRow[] = [];
-  isCreateSave: boolean;
+  isCreateSave: boolean = false;
+  isUpdateSave: boolean = false;
   lastFocusElement: HTMLElement;
 
   get code(): string {
@@ -40,7 +41,7 @@ export class EditingWbsRow {
   }
 
   get isNewParentWbs(): boolean {
-    return this.wbs == null || this.wbs.id == null;
+    return this.wbs == undefined || this.wbs.id == undefined;
   }
 
   get wbsHasError(): boolean {

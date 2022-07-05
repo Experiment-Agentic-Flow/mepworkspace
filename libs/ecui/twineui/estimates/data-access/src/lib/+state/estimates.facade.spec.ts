@@ -13,7 +13,8 @@ import { LoadEstimates, EstimatesLoaded, CreateEstimate, UpdateEstimate, DeleteE
 import { EstimatesState, estimatesReducer, initialEstimatesState } from './estimates.reducer';
 import { EstimatesConfig } from '../config/estimate.config';
 import { HttpClientModule } from '@angular/common/http';
-import { MEPEstimateDto } from '../models/dto/estimate';
+import { MEPEstimateDto, CreateMEPEstimateDto } from '../models/dto/estimate';
+import { of } from 'rxjs';
 
 interface TestSchema {
   estimates: EstimatesState;
@@ -83,7 +84,7 @@ describe('EstimatesFacade', () => {
 
   it('createEstimate should dispatch appropriate action', async done => {
     try {
-      const estimate = createEstimate('3', 'test', 'ABC', new Date(), new Date(), 'something', false, '1');
+      const estimate = new CreateMEPEstimateDto('user', 'test');
       facade.createEstimate(estimate);
       expect(dispatchSpy).toHaveBeenCalledWith(new CreateEstimate(estimate));
       done();
@@ -145,3 +146,23 @@ describe('EstimatesFacade', () => {
     }
   });
 });
+
+// TODO: Finish
+export class EstimatesFacadeStub {
+  static provide() { return { provide: EstimatesFacade, useFactory: () => new EstimatesFacadeStub() } }
+  
+  get allEstimates$() { return of([]); }
+  get seletedEstimate$() { return of(undefined); }
+  get deletedEstimate$() { return of(undefined); }
+  get error$() { return of(null); } // Use undefined?
+  get createdEstimate$() { return of(undefined); }
+  get getUpdated$() { return of(undefined); }
+
+  loadAll() {}
+  deleteEstimate() {}
+  updateEstimate() {}
+  clearEstimatesState() {}
+  clearDeletedEstimate() {}
+  createEstimate() {}
+  selectEstimate: () => {}
+}

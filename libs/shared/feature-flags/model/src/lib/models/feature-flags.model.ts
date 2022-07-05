@@ -56,6 +56,7 @@ export interface IFeatureToggle {
   TruEst_DEV_AutomaticFittings: boolean;
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
+  LC_BetaTesting: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {

@@ -78,22 +78,23 @@ describe('CreateEstimateComponent', () => {
     expect(component.unitLogic.value).toBe('sqft');
   });
 
-  it('should parse project size properly', () => {
-    ['1000', '1,234.56', ''].forEach(val => {
-      component.sizeLogic.setValueDirect(val);
-      component.validateProjectSizeKey();
-      expect(component.sizeLogic.errorCode).toBeFalsy();
-    });
+  // numeric validation is built into TextInput
+  // it('should parse project size properly', () => {
+  //   ['1000', '1,234.56', ''].forEach(val => {
+  //     component.sizeLogic.setValueDirect(val);
+  //     component.validateProjectSizeKey();
+  //     expect(component.sizeLogic.errorCode).toBeFalsy();
+  //   });
 
-    component.sizeLogic.setValueDirect('1a');
-    component.validateProjectSizeKey();
-    expect(component.sizeLogic.errorCode).toBeTruthy();
+  //   component.sizeLogic.setValueDirect('1a');
+  //   component.validateProjectSizeKey();
+  //   expect(component.sizeLogic.errorCode).toBeTruthy();
 
-    component.consts.projectSize.maxLength = 18;
-    component.sizeLogic.setValueDirect('565646465465467546457476');
-    component.validateProjectSizeKey();
-    expect(component.sizeLogic.errorCode).toBe('fieldMustBeFewerChars');
-  });
+  //   component.consts.projectSize.maxLength = 18;
+  //   component.sizeLogic.setValueDirect('565646465465467546457476');
+  //   component.validateProjectSizeKey();
+  //   expect(component.sizeLogic.errorCode).toBe('fieldMustBeFewerChars');
+  // });
 
   it('should validate name field with validateNameBlur()', () => {
     component.estimates = [];
@@ -241,7 +242,8 @@ describe('CreateEstimateComponent', () => {
   it('should create estimate with onOk()', () => {
     // tslint:disable-next-line: deprecation
     const estimateFacade = TestBed.get(EstimatesFacade);
-    const createDto = new CreateMEPEstimateDto('userName', 'name', 1000, 'sqft');
+    const createDto = new CreateMEPEstimateDto('userName', 'name');
+    createDto.initPayload(1000, 'sqft');
     const spy = spyOn(estimateFacade, 'createEstimate').and.returnValue(createDto);
     component.onOk();
     expect(spy).toHaveBeenCalled();
