@@ -17,7 +17,6 @@ import {
 } from '@hcworkspace/ecui/projects/data-access';
 import { InvitePersonsLogic } from './InvitePersonsLogic';
 import { SearchPersonLogic } from './SearchPersonLogic';
-import { EstimateValidator } from '@hcworkspace/ecui/estimates/feature';
 import { TextInputLogic, UnitSearchProvider, TextInputLogicMode, NameSearchProvider, SuggestionSelection, NameSearchType, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService } from '@hcworkspace/ecui/ui-common';
 import { DateTimeFormats, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { WizardHelper } from './WizardHelper';
@@ -76,7 +75,7 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
 
   // Image file for project thumbnail/image
   file: any;
-  maxLength: number = ProjectDto.constraints.size.maxLength;
+  //maxLength: number = ProjectDto.constraints.size.maxLength;
   nameMaxLength: number = ProjectDto.constraints.name.maxLength;
   codeMaxLength: number = ProjectDto.constraints.code.maxLength;
 
@@ -122,7 +121,7 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
     this.name.validatorBlur = () => WizardHelper.validateProjectNameBlur(this.name, this.projects.map(p => p.name));
     this.locationLogic.validatorKey = () => WizardHelper.validateLocationKey(this.locationLogic);
     this.code.validateKey = () => WizardHelper.validateProjectCodeKey(this.code);
-    this.sizeLogic.validatorKey = () => this.validateProjectSizeKey();
+    //this.sizeLogic.validatorKey = () => this.validateProjectSizeKey();
 
     this.architectLogic.validatorKey = () => this.validateArchitectKey();
     this.architectLogic.validatorBlur = () => this.validateArchitectBlur();
@@ -133,6 +132,8 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
 
     this.unitLogic.showError = false;
     this.durationLogic.value = '12';
+    this.durationLogic.numberMinimumValue = 1;
+    this.durationLogic.numberMaximumValue = this.durationMaxValue;
 
     // When the image is loaded we will set it as source of our img tag
     this._reader.onloadend = () => (this.imgSrc = this.getSourceFromReader());
@@ -659,9 +660,9 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
     return true;
   }*/
 
-  validateProjectSizeKey(): boolean {
-    return EstimateValidator.validateProjectSizeKey(this.sizeLogic, ProjectDto.constraints.size.maxLength);
-  }
+  //validateProjectSizeKey(): boolean {
+  //  return EstimateValidator.validateProjectSizeKey(this.sizeLogic, ProjectDto.constraints.size.maxLength);
+  //}
 
   /*validateLocationKey(): boolean {
     if (this.locationLogic.value?.length > ProjectDto.constraints.location.maxLength) {

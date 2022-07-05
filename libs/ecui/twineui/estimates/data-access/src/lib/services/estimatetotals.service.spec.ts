@@ -4,7 +4,8 @@ import { TestBed } from '@angular/core/testing';
 import { EstimatesConfig } from '../config/estimate.config';
 import { EstimateTotalsService } from './estimatetotals.service';
 import { TotalsPageItemDto } from '@hcworkspace/ecui/estimates/feature';
-//import { TotalsPageItemDto } from 'libs/twineui/estimates/feature/src/lib/components/estimate/spreadsheet/data/totalspageitemdto';
+import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService.spec';
+import { of } from 'rxjs';
 
 const config: EstimatesConfig = <any>{ estimateTotalsURI: 'https://dev-estimatetotalsTest' };
 describe(EstimateTotalsService.name, () => {
@@ -120,3 +121,12 @@ describe(EstimateTotalsService.name, () => {
     expect(results).toBeDefined();
    });
 });
+
+export class EstimateTotalsServiceStub extends CrudServiceStub {
+  static provide() { return { provide: EstimateTotalsService, useFactory: () => new EstimateTotalsServiceStub() } }
+
+  getEstimateTotalsByEstimateId(estimateId: string) { return of([]) }
+  createEstimateTotals() { return of(undefined) }
+  deleteEstimateTotalsById(id: string) { return of(true) }
+  updateEstimateTotalsById(item: any) { return of(true) }
+}

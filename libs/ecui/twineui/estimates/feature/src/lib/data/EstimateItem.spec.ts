@@ -8,7 +8,7 @@ import { WbsLink } from './WbsLink';
 import { ChangeMethod, DataType, FieldPath, RepositoryById } from '@hcworkspace/ecui/utils-common';
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import { waitForAsync, TestBed } from "@angular/core/testing";
-import { TranslocoHelper } from './WbsItem.spec';
+import { TranslocoHelper } from 'libs/ecui/utils-common/src/lib/test/transloco-helper';
 import { of } from 'rxjs';
 import { Formula, FormulaDto } from '@hcworkspace/ecui/twine-persist';
 import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
@@ -55,7 +55,7 @@ describe('EstimateItem', () => {
                 FormulasModule
             ],
             providers: [
-                TranslocoHelper.getServiceStub(),
+                TranslocoHelper.provide(),
                 { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
                 { provide: FormulaService, useFactory: () => formulaServiceStub },
             ]
