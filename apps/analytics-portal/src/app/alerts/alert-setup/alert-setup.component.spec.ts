@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Validators } from '@angular/forms';
+import { AdsService } from 'apps/analytics-portal/src/app/services/ads.service';
 import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
+import { MockAdsService } from 'apps/analytics-portal/src/testing/mocks/mock-ads.service';
 import moment from 'moment';
 import { AlertMonitor } from '../../models/alert-monitor';
 import { AlertTrigger } from '../../models/alert-trigger';
@@ -17,6 +19,7 @@ describe('AlertSetupComponent', () => {
       declarations: [ AlertSetupComponent ],
       providers: [
         { provide: StateService, useClass: MockStateService },
+        { provide: AdsService, useClass: MockAdsService}
       ]
     })
     .compileComponents();

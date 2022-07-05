@@ -11,6 +11,4 @@ export class UtilityService {
   setSignOut(isSignOut: boolean) {
     this.signout.next(isSignOut);
   }
-  constructor() { }
-
 }

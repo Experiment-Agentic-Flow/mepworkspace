@@ -3,11 +3,9 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Variable } from '@hcworkspace/ecui/twine-persist';
 import { UnitRepository } from '@hcworkspace/ecui/units/data-access';
 import { VariableUtilities } from '../../variables/variable-utilities';
-import { AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { FieldPath, FocusHelper } from '@hcworkspace/ecui/utils-common'
 import { TextInputLogic, TextInputLogicMode, UnitSearchProvider, SuggestionSelection, TextInputValidator, TextInputErrorCodes } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
-import { EstimateValidator } from '@hcworkspace/ecui/estimates/feature';
 
 @Component({
     // tslint:disable-next-line: component-selector
@@ -135,10 +133,10 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
   ngOnInit() {
     this.variableNameLogic.validatorBlur = () => this.validateVariableNameBlur();
     this.variableNameLogic.validatorKey = () => this.validateVariableNameKey();
-    this.minimumLogic.validatorKey = () => this.validateNumberOnKey(this.minimumLogic);
-    this.maximumLogic.validatorKey = () => this.validateNumberOnKey(this.maximumLogic);
-    this.initialValueLogic.validatorKey = () => this.validateNumberOnKey(this.initialValueLogic);
-      this.unitRepository.getUnits().subscribe(units => this.unitSearchProvider.setItems(units) );
+    //this.minimumLogic.validatorKey = () => this.validateNumberOnKey(this.minimumLogic);
+    //this.maximumLogic.validatorKey = () => this.validateNumberOnKey(this.maximumLogic);
+    //this.initialValueLogic.validatorKey = () => this.validateNumberOnKey(this.initialValueLogic);
+    this.unitRepository.getUnits().subscribe(units => this.unitSearchProvider.setItems(units) );
   }
 
   onChange(fieldName: string, newValue: string | number) {
@@ -305,9 +303,9 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
     return true;
   }
 
-  validateNumberOnKey(textInput: TextInputLogic): boolean {
-    return EstimateValidator.validateProjectSizeKey(textInput, Variable.constraints.value.maxLength);
-  }
+  //validateNumberOnKey(textInput: TextInputLogic): boolean {
+  //  return EstimateValidator.validateProjectSizeKey(textInput, Variable.constraints.value.maxLength);
+  //}
 
   onFocus() {
     this.unitSearchProvider.reloadSuggestions();

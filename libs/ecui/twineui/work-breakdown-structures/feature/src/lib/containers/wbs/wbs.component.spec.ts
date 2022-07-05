@@ -343,11 +343,11 @@ describe('WbsComponent', () => {
     component = fixture.componentInstance;
     allWbses = allWbsTypeDtos.map(wbsTypeDto => WbsTypeVM.fromDto(wbsTypeDto));
     component.wbsTypes = allWbsTypeDtos
-      .filter(f => f.parentWorkBreakDownTypeId != null)
+      .filter(f => f.parentWorkBreakDownTypeId != undefined)
       .map(dto => WbsType.fromDto(dto));
-    component.wbsHierarchy = WbsType.fromDto(allWbsTypeDtos.find(f => f.parentWorkBreakDownTypeId == null));
+    component.wbsHierarchy = WbsType.fromDto(allWbsTypeDtos.find(f => f.parentWorkBreakDownTypeId == undefined));
     allWbseVM = newWbs.map(wbsvm => EditingWbsRow.fromWbsVM(wbsvm));
-    component.allWbses = [...allWbseVM];
+    component.allWbsRows = [...allWbseVM];
     fixture.detectChanges();
   });
 
@@ -392,16 +392,16 @@ describe('WbsComponent', () => {
     spyOnProperty(TestBed.inject(ActivatedRoute), 'params').and.returnValue(of({wbsId: '1'}));
     component.ngOnInit();
     expect(component.wbsTypes.length).toBe(1);
-    expect(component.wbses.length).toBe(1);
+    expect(component.wbsRows.length).toBe(1);
 
-    component.wbsId = '1';
+    component.wbsTypeId = '1';
     component.ngOnInit();
 
     component.wbsHierarchy = undefined;
     selectedWbsTypes.and.returnValue(of([]));
     component.ngOnInit();
     expect(component.wbsTypes.length).toBe(1);
-    expect(component.wbses.length).toBe(1);
+    expect(component.wbsRows.length).toBe(1);
     expect(component.wbsHierarchy).toBeUndefined();
   });
 
@@ -439,7 +439,7 @@ describe('WbsComponent', () => {
 
     component.ngOnInit();
     expect(component.wbsTypes.length).toBe(1);
-    expect(component.wbses.length).toBe(1);
+    expect(component.wbsRows.length).toBe(1);
   });
 
   it('should selectWbsTypes', () => {
@@ -472,7 +472,7 @@ describe('WbsComponent', () => {
       ]);
 
     expect(component.wbsTypes.length).toBe(1);
-    expect(component.wbses.length).toBe(1);
+    expect(component.wbsRows.length).toBe(1);
   });
 
   
@@ -497,15 +497,15 @@ describe('WbsComponent', () => {
   });
 
   it('should be able to Add level', () => {
-    component.wbses = new Array<EditingWbsRow>();
+    component.wbsRows = new Array<EditingWbsRow>();
     const wbs = new EditingWbsRow();
     wbs.wbs = new WbsVM();
     wbs.editingWbsRowParent = new EditingWbsRow();
     wbs.isExpanded = true;
-    component.wbses.push(wbs);
+    component.wbsRows.push(wbs);
 
     component.addLevel();
-    expect(component.wbses.length).toBe(2);
+    expect(component.wbsRows.length).toBe(2);
   });
 
   it('should not add level if wbs has error', () => {
@@ -539,7 +539,7 @@ describe('WbsComponent', () => {
     // allWbseVM[0].codeLogic.hasError;
     // allWbseVM[0].wbsHasError;
 
-    component.allWbses[0] = allWbseVM[0];
+    component.allWbsRows[0] = allWbseVM[0];
     component.onCloseSettings();
     expect(component.settingsPanel.isVisible).toBeFalsy();
   });
@@ -670,7 +670,7 @@ describe('WbsComponent', () => {
 
     //We are testing if this function sorts correctly.
     //This function is called from ngOnInit.
-    component.wbses = component.formWbses(all.map(dto => Wbs.fromDto(dto, component.wbsTypes)));
+    component.wbsRows = component.formWbses(all.map(dto => Wbs.fromDto(dto, component.wbsTypes)));
     //added below lines for code coverage
     const wbst = new WbsTypeDto();
     wbs.id = undefined;
@@ -691,12 +691,12 @@ describe('WbsComponent', () => {
 
     //sorting by code then name, this is the order we should get:
     //component.wbses.forEach(w => console.log(w.code + " " + w.name));
-    expect(component.wbses[0].wbs.id).toBe('6');
-    expect(component.wbses[1].wbs.id).toBe('5');
-    expect(component.wbses[2].wbs.id).toBe('3');
-    expect(component.wbses[3].wbs.id).toBe('2');
-    expect(component.wbses[4].wbs.id).toBe('1');
-    expect(component.wbses[5].wbs.id).toBe('4');
+    expect(component.wbsRows[0].wbs.id).toBe('6');
+    expect(component.wbsRows[1].wbs.id).toBe('5');
+    expect(component.wbsRows[2].wbs.id).toBe('3');
+    expect(component.wbsRows[3].wbs.id).toBe('2');
+    expect(component.wbsRows[4].wbs.id).toBe('1');
+    expect(component.wbsRows[5].wbs.id).toBe('4');
   });
 
   it('Should call Deleted WBS Item on ngOnInit- deletedWbsItem', () => {

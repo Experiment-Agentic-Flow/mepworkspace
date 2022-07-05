@@ -264,6 +264,16 @@ describe('FieldUtils', () => {
     expect(result).toBe(-1);
   });
 
+  it('compare wbs', () => {
+    const a = {code:'', name:''};
+    const b = {code:'', name:''};
+    expect(FieldUtils.compareCodeAndName(a, b)).toBe(0);
+    a.code = 'a';
+    expect(FieldUtils.compareCodeAndName(a, b)).toBe(1);
+    b.code = 'b';
+    expect(FieldUtils.compareCodeAndName(a, b)).toBe(-1);
+  });
+
   it('should apply Json Patch', () => {
     const data = { id: '1', name: 'hello' };
     FieldUtils.applyJsonPatch(data, { path: 'name', op: 'add', value: 'goodbye' });

@@ -7,8 +7,8 @@ export class ProjectDto extends ProjectBaseDto {
         name: {maxLength: 150, minLength: 3},
         code: {maxLength: 65},
         location: {maxLength: 256},
-        size: {maxLength: 15},
-        duration: {maxLength: 120},
+        //size: {maxLength: 15}, size is a number, we don't need an explicit value here.  The TextInput does all number validation for you.
+        //duration: {maxLength: 120}, duration is a number, we don't need an explicit value here.  The TextInput does all number validation for you.  Not sure what this 120 was about!
         clientName: {maxLength: 256},
         clientLocation: {maxLength: 256},
         architectName: {maxLength: 256},         

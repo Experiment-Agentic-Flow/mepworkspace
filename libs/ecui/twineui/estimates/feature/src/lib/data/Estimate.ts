@@ -100,7 +100,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
     public showTotalsPageDashesWhileRecalculating = true;
     public showGrossColumnDashesWhileRecalculating = true;
-
+    // May not needed since MEPEstimateDto has it
     projectId: string;
 
     // this controls this feature

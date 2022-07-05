@@ -122,9 +122,11 @@ describe('RepriceEstimateItem', () => {
     let item = new ItemDto();
     item.id = 'CLItemId';
     item.costs = { Labor: new CostDto() };
+    item.code = 'a'
     results.push(item);
     spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of([]));
     expect(subject.applyRepicing).toHaveBeenCalled;
+    expect(subject.itemRepriced).toBeTruthy();
   });
 
   it('should apply repricing for other fields', () => {
@@ -164,5 +166,6 @@ describe('RepriceEstimateItem', () => {
     sourceValue = new CostDto();
     subject.costsRepricing(estimateItem, fieldName, sourceValue, propertyName);
     expect(subject.costsRepricing).toHaveBeenCalled;
+    expect(subject.itemRepriced).toBeTruthy();
   });
 });
