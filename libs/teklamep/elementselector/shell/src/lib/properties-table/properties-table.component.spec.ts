@@ -8,7 +8,10 @@ import { of } from 'rxjs';
 import * as fromESActions from '../+state/elementselector-shell.actions';
 import { Store } from '@ngrx/store';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DevextremeTestDoublesModule, DxListTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import {
+  DevextremeTestDoublesModule,
+  DxListTestDoubleComponent,
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { using } from 'jasmine-test-cases';
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -37,7 +40,7 @@ import {
   SelectedItemState,
 } from '../+state/elementselector-shell.reducer';
 
-describe('PropertiesTableComponent', () => {
+xdescribe('PropertiesTableComponent', () => {
   let store: MockStore<{
     treeView: TreeViewState;
     selectableProperties: SelectablePropertiesState;

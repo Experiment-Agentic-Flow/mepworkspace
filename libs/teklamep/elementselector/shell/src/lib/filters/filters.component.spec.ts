@@ -13,7 +13,10 @@ import * as util from '@hcworkspace/teklamep/elementselector/util';
 import { FiltersComponent } from './filters.component';
 import { FilterItem, Property } from '@hcworkspace/teklamep/shared/content-service';
 import { keyCodes, UtilsService, SelectableProperties, MeasureUnit } from '@hcworkspace/teklamep/elementselector/util';
-import { DevextremeTestDoublesModule, DxSelectBoxTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import {
+  DevextremeTestDoublesModule,
+  DxSelectBoxTestDoubleComponent,
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import {
   TreeViewState,
@@ -23,7 +26,7 @@ import {
   SelectedItemState,
 } from '../+state/elementselector-shell.reducer';
 
-describe('FiltersComponent', () => {
+xdescribe('FiltersComponent', () => {
   let store: MockStore<{
     treeView: TreeViewState;
     selectableProperties: SelectablePropertiesState;
