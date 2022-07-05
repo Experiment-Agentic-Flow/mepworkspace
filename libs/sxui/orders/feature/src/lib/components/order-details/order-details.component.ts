@@ -19,7 +19,7 @@ import { ContactSelectComponent } from '@hcworkspace/shared/contacts/ui';
 export class OrderDetailsComponent implements OnInit {
   @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
 
-  @Output() onOrderChange = new EventEmitter();
+  @Output() orderDetailsChanged = new EventEmitter();
 
   contacts$: Observable<Contact[]> = of([<any>{ firstName: 'John', lastName: 'Doe', email: 'johndoe@yahooo.com' }]);
   orderStatuses: { key: OrderStatusEnum; translation: any }[];
@@ -101,11 +101,14 @@ export class OrderDetailsComponent implements OnInit {
       internalNotes: null,
     });
 
-    this.orderForm.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
-      if (!this.orderForm.pristine) {
-        this.onOrderChange.emit();
-      }
-    });
+    this.orderForm.valueChanges
+      .pipe(
+        filter(() => !this.orderForm.pristine),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        this.orderDetailsChanged.emit();
+      });
   }
 
   private resetForm() {

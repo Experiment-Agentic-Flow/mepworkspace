@@ -50,7 +50,6 @@ export class LicenseFacade {
   featureProcurement$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CX_Procurement));
   featureDevPriceLabourUnit$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_PriceLabourUnit));
   featureLengthCountAssemblies$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LengthCountAssemblies));
-  featureQuantityColumn$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Dev_QuantityColumn));
   featureCraftTableAssembly$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CraftTableAssemblyTakeoff));
   featureDevAutomaticFittings$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_AutomaticFittings));
   featureDevAddTakeoffSaga$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Dev_AddTakeoff_Saga));

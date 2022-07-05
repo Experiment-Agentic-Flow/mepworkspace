@@ -10,15 +10,22 @@ import { catchError, map, mapTo, mergeMap, switchMap, withLatestFrom } from 'rxj
 import { EstimateDataService } from './../services/estimate-data.service';
 import * as EstimateActions from './estimates.actions';
 import { EstimatesFacade } from './estimates.facade';
+import { StateService } from '../application-services/state.service';
 
 @Injectable()
 export class EstimatesEffects {
   loadEstimates$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.loadEstimates),
-      switchMap(() => {
+      withLatestFrom(this.stateService.featureBetaTesting$),
+      switchMap(([_, featureBetaTesting]) => {
         return this.estimateDataService.getEstimates().pipe(
           map((estimatesList) => {
+            if (featureBetaTesting) {
+              return EstimateActions.loadEstimatesSuccess({
+                estimates: estimatesList.filter((e) => e.name.toUpperCase().startsWith('LIVECOUNT BETA')),
+              });
+            }
             return EstimateActions.loadEstimatesSuccess({ estimates: estimatesList });
           }),
           catchError((error) => {
@@ -162,7 +169,8 @@ export class EstimatesEffects {
     protected estimatesFacade: EstimatesFacade,
     protected toastService: ToastService,
     protected translocoService: TranslocoService,
-    protected actions$: Actions
+    protected actions$: Actions,
+    protected stateService: StateService
   ) {}
 
   errorMessage = { customText: '', error: '' };

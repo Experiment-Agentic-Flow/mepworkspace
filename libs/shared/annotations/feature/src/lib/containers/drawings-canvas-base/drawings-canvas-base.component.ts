@@ -209,7 +209,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
 
-  isFeatureQuantityColumn: boolean;
   isLengthCountAssemblies: boolean;
 
   constructor(
@@ -274,10 +273,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           this.notifyDetachedWindowService.notifyDetachedWindows();
         }
       });
-
-    this.stateService.featureQuantityColumn$.pipe(take(1)).subscribe((featureQuantityColumn) => {
-      this.isFeatureQuantityColumn = featureQuantityColumn;
-    });
 
     this.stateService.featureLengthCountAssemblies$.pipe(take(1)).subscribe((featureLengthCountAssemblies) => {
       this.isLengthCountAssemblies = featureLengthCountAssemblies;
@@ -1318,7 +1313,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     const countedCount = groupCount.countedCount;
     const countedLength = groupCount.countedLength;
-    if (this.isFeatureQuantityColumn && this.isLengthCountAssemblies) {
+    if (this.isLengthCountAssemblies) {
       if (takeoffIdsToDelete && takeoffIdsToDelete.length > 0) {
         const idsToDelete = takeoffIdsToDelete?.filter(takeoffId =>
           takeoffId !== annotationGroup.estimateLineItemId
