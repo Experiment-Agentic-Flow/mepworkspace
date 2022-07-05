@@ -45,7 +45,7 @@ export class EstimatesResolverService implements Resolve<boolean> {
                 );
                 
                 // this is necessary to rename an open job from Desktop application.
-                this.estimatesFacade.loadEstimateSuccess(nextEstimate);
+                this.estimatesFacade.loadEstimatesSuccess([nextEstimate]);
                 this.estimatesFacade.setNextEstimate(null);
                 this.estimatesFacade.selectEstimate(null);
                 this.router.navigate(['nothing'], { replaceUrl: true });

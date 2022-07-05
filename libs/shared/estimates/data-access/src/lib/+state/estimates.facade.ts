@@ -123,7 +123,7 @@ export class EstimatesFacade {
   }
 
   // This method is temporary, necessary ONLY for LiveCount Beta testing
-  loadEstimateSuccess(estimate: Estimate) {
-    this.store.dispatch(EstimateActions.loadEstimateSuccess({ estimate }));
+  loadEstimatesSuccess(estimates: Estimate[]) {
+    this.store.dispatch(EstimateActions.loadEstimatesSuccess({ estimates }));
   }
 }
