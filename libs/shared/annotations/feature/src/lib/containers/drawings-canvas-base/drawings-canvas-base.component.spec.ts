@@ -5213,6 +5213,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       activeCanvasService.multiPageRunInprogress$ = of(true);
       component.isMultiPageRunInProgress$ = of(true);
       activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'drawing-id-test', scale: { id: 'test' }, scaleId: 'test' });
+      stateService.selectedDrawing$ = of(<any>{ scaleId: 'test' });
 
       component.startSubscriptions();
 
