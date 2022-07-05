@@ -35,7 +35,6 @@ export class AssembliesTakeoffComponent {
   estimateLineItem: EstimateLineItem;
   contentSearchOptions = new ContentSearchOptions();
   showAddTakeoffPanel$ = new BehaviorSubject(false);
-  isLengthCountAssembliesEnabled$: Observable<boolean>;
   selectedLineItem$ : Observable<EstimateLineItem>;
   constructor(
     private stateService: StateService,
@@ -59,7 +58,6 @@ export class AssembliesTakeoffComponent {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });
 
-    this.isLengthCountAssembliesEnabled$ = this.stateService.isLengthCountAssembliesEnabled$;
     this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
   }
 
