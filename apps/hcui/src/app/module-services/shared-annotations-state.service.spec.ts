@@ -26,9 +26,6 @@ describe('SharedAnnotationStateService', () => {
   let viewsFacade: ViewsFacade;
   const licenseFacadeStub = <any>{
     featureFlagData$: of(),
-    get featureLengthCountAssemblies$() {
-      return EMPTY;
-    },
   };
 
   const estimatesFacadeStub = {
@@ -725,17 +722,4 @@ describe('SharedAnnotationStateService', () => {
 
     expect(drawingsServiceSpy).toHaveBeenCalled();
   });
-
-  [true, false].forEach((value) =>
-    it('should set featureLengthCountAssemblies$ with the featureLengthCountAssemblies$ from LicenseFacade', () => {
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureLengthCountAssemblies$').and.returnValue(of(value));
-
-      let result;
-      const subject = TestBed.inject(SharedAnnotationStateService);
-      subject.featureLengthCountAssemblies$.subscribe((res) => (result = res));
-
-      expect(result).toEqual(value);
-    })
-  );
 });

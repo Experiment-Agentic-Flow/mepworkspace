@@ -54,7 +54,6 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       const stateServiceStub = MockService(StateService, {
         currencySymbol$: of(undefined),
         customerWbsNodes$: of([]),
-        isLengthCountAssembliesEnabled$: of(false),
         splitPriceAndLaborUnitEnabled$: splitPriceAndLaborUnitEnabledSubject.asObservable(),
       });
       const estimateItemServiceStub = MockService(EstimateLineItemService, {
