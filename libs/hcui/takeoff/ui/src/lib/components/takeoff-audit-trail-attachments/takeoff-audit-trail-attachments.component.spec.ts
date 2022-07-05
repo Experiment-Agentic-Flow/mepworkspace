@@ -8,7 +8,6 @@ import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockPipe } from 'ng-mocks';
-import { AssemblyDetailsComponent } from '../assembly-details/assembly-details.component';
 import { TakeoffAuditTrailAttachmentsComponent } from './takeoff-audit-trail-attachments.component';
 
 describe('TakeoffAuditTrailAttachmentsComponent', () => {

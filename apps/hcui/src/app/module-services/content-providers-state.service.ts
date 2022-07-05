@@ -16,7 +16,6 @@ export class ContentProvidersStateService extends StateService {
   isLicenseLoaded$: Observable<boolean>;
   featureFlagData$: Observable<FeatureToggleData>
   isFlagsLoaded$: Observable<boolean>;
-  isLengthCountAssembliesEnabled$: Observable<boolean>;
   isSplitPriceLaborEnabled$: Observable<boolean>;
 
   constructor(licenseFacade: LicenseFacade, estimateFacade: EstimatesFacade) {
@@ -28,7 +27,6 @@ export class ContentProvidersStateService extends StateService {
     this.isLicenseLoaded$ = licenseFacade.loaded$;
     this.featureFlagData$ = licenseFacade.featureFlagData$;
     this.isFlagsLoaded$ = licenseFacade.flagsLoaded$;
-    this.isLengthCountAssembliesEnabled$ = licenseFacade.featureLengthCountAssemblies$;
     this.isSplitPriceLaborEnabled$ = licenseFacade.featureDevPriceLabourUnit$
   }
 }
