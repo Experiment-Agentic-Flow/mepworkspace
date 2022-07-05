@@ -62,7 +62,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       deletedWbsNodes$: of(),
       isDuplicateRowAuditTrailEnabled$: of(),
       featureLineItemAttachments$: of(),
-      isQuantityColumnEnabled$: of(),
       isDevAutomaticFittings$: of(),
       get currencySymbol$() {
         return of('US');
@@ -672,9 +671,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         measureType: ItemMeasureType.Count,
       },
     ].forEach((testcase) => {
-      it('should not allow quantity to be edited when isLengthCountAssemblies feature is enabled and there are no values', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.isQuantityColumnEnabled$ = of(true);
+      it('should not allow quantity to be edited when there are no values', () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         fixture.detectChanges();
 
@@ -1441,93 +1438,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(component.replaceSelectedRowClicked.emit).toHaveBeenCalledWith({ id: '1', quantity: 10 });
     });
   });
-
-  describe('isQuantityColumnEnabled$', () => {
-    it('should set isQuantityColumnEnabled to true when isLengthCountAssemblies feature enabled', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      const stateService = TestBed.inject(StateService);
-      stateService.isQuantityColumnEnabled$ = of(true);
-
-      fixture.detectChanges();
-
-      expect(component.isQuantityColumnEnabled).toBeTruthy();
-    });
-
-    it('should set isQuantityColumnEnabled to false when isLengthCountAssemblies feature is not enabled', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      const stateService = TestBed.inject(StateService);
-      stateService.isQuantityColumnEnabled$ = of(false);
-
-      fixture.detectChanges();
-
-      expect(component.isQuantityColumnEnabled).toBeFalsy();
-    });
-
-    it('should hide `countlength` and display `quantity` column when isQuantityColumnEnabled$ is false', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isQuantityColumnEnabled$ = of(false);
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-
-      const dataGridStub = { dxGrid: { instance: { columnOption: jasmine.createSpy('columnOption') } } };
-      Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => {} });
-
-      fixture.detectChanges();
-
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
-        'countlength',
-        'showInColumnChooser',
-        false
-      );
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
-        'quantity',
-        'showInColumnChooser',
-        true
-      );
-    });
-
-    it('should display the `count` and `length` and hide `quantity` column when isQuantityColumnEnabled$ is true', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isQuantityColumnEnabled$ = of(true);
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-
-      const dataGridStub = { dxGrid: { instance: { columnOption: jasmine.createSpy('columnOption') } } };
-      Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => {} });
-
-      fixture.detectChanges();
-
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
-        'quantity',
-        'showInColumnChooser',
-        false
-      );
-    });
-
-    it('should hide `quantity` field in column chooser when isQuantityColumnEnabled$ is true', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isQuantityColumnEnabled$ = of(true);
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-
-      const dataGridStub = { dxGrid: { instance: { columnOption: jasmine.createSpy('columnOption') } } };
-      Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => {} });
-
-      fixture.detectChanges();
-
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
-        'quantity',
-        'showInColumnChooser',
-        false
-      );
-    });
-  });
-
+  
   it('should set estimateWbsTrees when ngOnInit is called', () => {
     const estimateReferenceTrees: WorkBreakdownTree[] = <any>[
       {
