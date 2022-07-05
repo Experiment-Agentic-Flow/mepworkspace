@@ -51,7 +51,8 @@
     "drawResultsButton": "Ergebnisse zeichnen",
     "uncountedResults": "ungezählte Suchergebnisse",
     "reviewOnDrawingButton": "Überprüfung auf Zeichnung",
-    "selectAllResults": "Alle Ergebnisse auswählen"
+    "selectAllResults": "Alle Ergebnisse auswählen",
+    "editSearchButton": "Suche bearbeiten"
   },
   "repeatSearch": {
     "cancelButton": "Abbrechen",
