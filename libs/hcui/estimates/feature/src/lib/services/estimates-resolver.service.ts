@@ -44,7 +44,10 @@ export class EstimatesResolverService implements Resolve<boolean> {
                   'During the beta testing for the new LiveCount, only jobs whose name starts with "LiveCount Beta" can be opened. Please copy or rename the job if you want to open this job with the new LiveCount.'
                 );
                 
-                this.estimatesFacade.clearSelectedEstimate();
+                // this is necessary to rename an open job from Desktop application.
+                this.estimatesFacade.loadEstimateSuccess(nextEstimate);
+                this.estimatesFacade.setNextEstimate(null);
+                this.estimatesFacade.selectEstimate(null);
                 this.router.navigate(['nothing'], { replaceUrl: true });
 
                 return of(true);
