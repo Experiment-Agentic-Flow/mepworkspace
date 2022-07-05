@@ -1,3 +1,4 @@
+import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
 import { CreateOrdersRequest, OrderLineViewModel, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -6,10 +7,7 @@ export const createOrders = createAction(
   props<{ createOrdersRequest: CreateOrdersRequest }>()
 );
 
-export const createOrdersSuccess = createAction(
-  '[Orders] Create Orders Success',
-  props<{ orderIds: string[] }>()
-);
+export const createOrdersSuccess = createAction('[Orders] Create Orders Success', props<{ orderIds: string[] }>());
 
 export const createOrdersFailure = createAction('[Orders] Create Orders Failure');
 
@@ -21,3 +19,10 @@ export const loadOrderSuccess = createAction(
 );
 
 export const loadOrderFailure = createAction('[Orders] Load Order Failure');
+
+export const orderSelected = createAction('[Orders] Order Selected', props<{ id: string }>());
+
+export const setOrdersBreadcrumbs = createAction(
+  '[Orders] Set Orders BreadCrumbs',
+  props<{ ordersBreadcrumbs: Breadcrumb[] }>()
+);

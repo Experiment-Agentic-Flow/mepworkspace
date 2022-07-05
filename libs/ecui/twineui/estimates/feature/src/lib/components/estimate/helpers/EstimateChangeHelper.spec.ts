@@ -4,7 +4,7 @@ import {
     FieldPath, TrackableChangeUpdate, TrackableChangeAddRecord, TrackableChangeDeleteRecord, ChangeType, ChangeMethod, HistoryFieldChange, DataType,FieldInfo, 
     ChangeModel, ConditionCriteria, RepositoryById
 } from '@hcworkspace/ecui/utils-common';
-import { TranslocoHelper } from "../../../data/WbsItem.spec";
+import { TranslocoHelper } from "libs/ecui/utils-common/src/lib/test/transloco-helper";
 import { Estimate } from '../../../data/Estimate';
 import { EstimateItem } from '../../../data/EstimateItem';
 import { TotalsPageItem, TotalsPageItemType } from '../../../data/totalspageitem';
@@ -12,7 +12,7 @@ import { TotalsPageRowItem } from "../../../data/totalspagerowitem";
 import { EstimateFieldsLoader } from "../../../data/EstimateFieldsLoader";
 import { EstimateFieldInfoTemplates } from "../../../data/EstimateFieldInfoTemplates";
 import { EstimateChangeHelper } from './EstimateChangeHelper';
-import { TrackableChangeDto } from 'libs/ecui/twineui/estimates/data-access/src/lib/models/dto/trackable-change-dto';
+import { TrackableChangeDto } from '@hcworkspace/ecui/estimates/data-access';
 import { ChangeHistoryRow } from 'libs/ecui/ui-common/src/lib/components/change-history/change-history-row/change-history-row';
 import { ViewConditionInfo } from '@hcworkspace/ecui/ui-common'
 import { TypeId } from '../../../data/TypeId';
@@ -30,7 +30,7 @@ describe(EstimateChangeHelper.name, () => {
             imports: [TranslocoTestingModule],
             providers: [
                 { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-                TranslocoHelper.getServiceStub()
+                TranslocoHelper.provide()
             ]
         }).compileComponents();
     }));

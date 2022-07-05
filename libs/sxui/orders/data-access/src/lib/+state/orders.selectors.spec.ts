@@ -11,7 +11,8 @@ describe('Orders Selectors', () => {
       orders: {
         orderIds: [],
         order: undefined,
-        orderLines: []
+        orderLines: [],
+        ordersBreadcrumbs: []
       },
     };
   });
@@ -91,6 +92,20 @@ describe('Orders Selectors', () => {
       const result = OrdersSelectors.getOrderLines(storeState);
 
       expect(result).toEqual(orderLineViews);
+    });
+  });
+
+  describe('getOrdersBreadcrumbs', () => {
+    it('should return orders breadcrumbs', () => {
+      storeState = {
+        orders: {
+          ...storeState.orders,
+          ordersBreadcrumbs: [{ name: 'orders', path: '/orders' }]
+        }
+      }
+      const result = OrdersSelectors.getOrdersBreadcrumbs(storeState);
+
+      expect(result).toEqual([{ name: 'orders', path: '/orders' }]);
     });
   });
 });

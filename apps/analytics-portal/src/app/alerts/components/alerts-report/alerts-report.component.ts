@@ -22,6 +22,7 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit {
   @Input() alert: AlertViewModel = null;
   @Output() deleteEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() editEvent: EventEmitter<any> = new EventEmitter<any>();
+  @Output() closeEvent: EventEmitter<any> = new EventEmitter<any>();
   @ViewChild('report', { read: ElementRef }) report: ElementRef;
 
   public bsModalRef: BsModalRef;
@@ -185,6 +186,10 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit {
 
   public editAlert(){
     this.editEvent.emit();
+  }
+
+  public closeAlert() {
+    this.closeEvent.emit();
   }
 
 }

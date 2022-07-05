@@ -4,8 +4,8 @@
 <div id="step-1" *ngIf="step===1">
     <p class="info-text">Details <span class="step-text"><em>Step 1 of 4</em></span></p>
     <div class="form-container">
-        <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(2)">
-            <div class="form-border">
+        <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(2)" ngNativeValidate>
+            <div class="form-border shadow-sm">
 
 
                 <div class="form-group">
@@ -13,13 +13,13 @@
                     <div>
                         <input id="ad-impressions-count" type="radio" value="AdImpressions" name="monitorSelection"
                             formControlName="monitorSelection">
-                        <label for="ad-impressions-count">Ad Impressions Count</label>
+                        <label for="ad-impressions-count" class="radio-label">Ad Impressions Count</label>
                     </div>
 
                     <div>
                         <input id="ad-click-count" type="radio" value="AdClick" name="monitorSelection"
                             formControlName="monitorSelection">
-                        <label for="ad-click-count">Ad Click Count</label>
+                        <label for="ad-click-count" class="radio-label">Ad Click Count</label>
                     </div>
                 </div>
 
@@ -28,30 +28,31 @@
                     <div>
                         <input id="daily" type="radio" value="Daily" name="triggerSelection"
                             formControlName="triggerSelection" (click)="onTriggerFreqChange('Daily')">
-                        <label for="daily">Daily</label>
+                        <label for="daily" class="radio-label">Daily</label>
                     </div>
 
                     <div>
                         <input id="weekly" type="radio" value="Weekly" name="triggerSelection"
                             formControlName="triggerSelection" (click)="onTriggerFreqChange('Weekly')">
-                        <label for="weekly">Weekly</label>
+                        <label for="weekly" class="radio-label">Weekly</label>
                     </div>
 
                     <div>
                         <input id="monthly" type="radio" value="Monthly" name="triggerSelection"
                             formControlName="triggerSelection" (click)="onTriggerFreqChange('Monthly')">
-                        <label for="monthly">Monthly</label>
+                        <label for="monthly" class="radio-label">Monthly</label>
                     </div>
 
                     <div>
                         <input id="specific-count" type="radio" value="Count" name="triggerSelection"
                             formControlName="triggerSelection" (click)="onTriggerFreqChange('Count')">
-                        <label for="specific-count">Only when a specific count is reached</label>
+                        <label for="specific-count" class="radio-label">Only when a specific count is reached</label>
                     </div>
                     <div class="form-group">
                         <label for="trigger-count">What count should trigger a notification?</label>
                         <div><input class="form-control" id="trigger-count" type="number" placeholder="e.g. 20"
-                                name="triggerCount" formControlName="triggerCount">
+                                name="triggerCount" formControlName="triggerCount" min="1" oninput="this.value = 
+                                !!this.value && Math.abs(this.value) >= 1 ? Math.abs(this.value) : null">
                         </div>
                     </div>
                 </div>
@@ -80,10 +81,11 @@
                     </div>
                 </div>
             </div>
-            <button class="btn btn-primary next-button" [disabled]="this.alertForm.value.monitorSelection === '' || 
+            <button class="btn btn-primary next-button" [disabled]="this.alertForm.value.monitorSelection === '' ||
               this.alertForm.value.triggerSelection === '' ||
-              this.alertForm.value.start === null " type="submit">Next</button>
-            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button> 
+              this.alertForm.value.start === null || 
+              (this.alertForm.value.triggerSelection === 'Count' && this.alertForm.value.triggerCount === null)" type="submit">Next</button>
+            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button>
         </form>
     </div>
 </div>
@@ -91,24 +93,24 @@
     <p class="info-text">Notification Filters <span class="step-text"><em>Step 2 of 4</em></span></p>
     <p class="info-text">Which advertisement(s) do you want to include in each notification report?</p>
     <div class="form-container">
-        
+
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(3)">
-            <div class="form-border">
+            <div class="form-border shadow-sm">
 
 
                 <div *ngFor="let ad of adList">
                     <div class="form-group">
                         <div style="display: flex;">
-                            <input class="form-control" type="checkbox" [value]="ad.adId" (change)="onCheckChange($event)">
+                            <input class="form-control" type="checkbox" [value]="ad.id" [checked]="this.alertForm.value.selectedAds.indexOf(ad.id) > -1" (change)="onCheckChange($event)">
                             <p class="description-text">{{ad.description}}</p>
                         </div>
-                        <img src={{ad.adUrl}} alt="Ad-Image">
+                        <img src="{{ad.adImageUri}}" (error)="ad.adImageUri = '../../../assets/images/Blocker-Image.png'" class="ad-image" alt="Ad-Image">
                     </div>
-                </div> 
+                </div>
             </div>
             <button class="btn btn-primary next-button" [disabled]="this.alertForm.value.selectedAds.length < 1" type="submit">Next</button>
-            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(1)" type="submit">Back</button> 
-            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button>   
+            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(1)" type="submit">Back</button>
+            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button>
         </form>
     </div>
 </div>
@@ -116,26 +118,33 @@
     <p class="info-text">Details <span class="step-text"><em>Step 3 of 4</em></span></p>
     <div class="form-container">
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(4)">
-            <div class="form-border">
+            <div class="form-border shadow-sm">
                 <div class="form-group">
                     <label for="trigger-name">What is the name of this alert?</label>
                     <div><input class="form-control" id="trigger-name" placeholder="Name" name="alertName"
-                            formControlName="alertName">
+                            formControlName="alertName" maxlength="100">
                     </div>
                 </div>
 
                 <div class="form-group">
                     <label for="notification-end-date">When did you want to stop receiving notifications?</label>
-                    <input class="form-control" id="notification-end-date" type="date"
-                        placeholder="Notification End Date" name="notificationEndDate"
-                        formControlName="notificationEndDate">
-                </div>
+                    <input type="text"
+                        id="notification-end-date"
+                        placeholder="Datepicker"
+                        class="form-control"
+                        name="notificationEndDate"
+                        formControlName="notificationEndDate"
+                        bsDatepicker
+                        [bsConfig]="{ isAnimated: true, adaptivePosition: true }"
+                        [bsValue]="this.minDate"
+                        [minDate]="this.minDate">
+               </div>
             </div>
             <button class="btn btn-primary next-button" type="submit"
-            [disabled]="this.alertForm.value.alertName === null || 
+            [disabled]="this.alertForm.value.alertName === null || this.alertForm.value.alertName === '' ||
             this.alertForm.value.notificationEndDate === null">Next</button>
-            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(2)" type="submit">Back</button> 
-            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button> 
+            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(2)" type="submit">Back</button>
+            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button>
         </form>
     </div>
 </div>
@@ -143,19 +152,19 @@
     <p class="info-text">Summary <span class="step-text"><em>Step 4 of 4</em></span></p>
     <div class="form-container">
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="submit(true)">
-            <div class="form-border">
+            <div class="form-border shadow-sm">
                 <div class="form-group">
                     <label for="monitorSelection">What do you want to monitor?</label>
                     <div>
                         <input id="ad-impressions-count" type="radio" value="AdImpressions" name="monitorSelection"
                             formControlName="monitorSelection">
-                        <label for="ad-impressions-count">Ad Impressions Count</label>
+                        <label for="ad-impressions-count" class="radio-label">Ad Impressions Count</label>
                     </div>
 
                     <div>
                         <input id="ad-click-count" type="radio" value="AdClick" name="monitorSelection"
                             formControlName="monitorSelection">
-                        <label for="ad-click-count">Ad Click Count</label>
+                        <label for="ad-click-count" class="radio-label">Ad Click Count</label>
                     </div>
                 </div>
 
@@ -164,25 +173,25 @@
                     <div>
                         <input id="daily" type="radio" value="Daily" name="triggerSelection"
                             formControlName="triggerSelection">
-                        <label for="daily">Daily</label>
+                        <label for="daily" class="radio-label">Daily</label>
                     </div>
 
                     <div>
                         <input id="weekly" type="radio" value="Weekly" name="triggerSelection"
                             formControlName="triggerSelection">
-                        <label for="weekly">Weekly</label>
+                        <label for="weekly" class="radio-label">Weekly</label>
                     </div>
 
                     <div>
                         <input id="monthly" type="radio" value="Monthly" name="triggerSelection"
                             formControlName="triggerSelection">
-                        <label for="monthly">Monthly</label>
+                        <label for="monthly" class="radio-label">Monthly</label>
                     </div>
 
                     <div>
                         <input id="specific-count" type="radio" value="Count" name="triggerSelection"
                             formControlName="triggerSelection">
-                        <label for="specific-count">Only when a specific count is reached</label>
+                        <label for="specific-count" class="radio-label">Only when a specific count is reached</label>
                     </div>
                     <div class="form-group">
                         <label for="trigger-count">What count should trigger a notification?</label>
@@ -196,7 +205,7 @@
                 <div class="form-group">
                     <label for="start-date">What date range should be included in the notification?</label>
                     <input type="text"
-                        placeholder="Daterangepicker"
+                        placeholder="Daterange picker"
                         class="form-control"
                         id="start-date"
                         name="start"
@@ -216,10 +225,10 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label for="ads-selection">Ads Selection</label>
+                    <label for="ads-selection">Number of Ads Selected</label>
                     <div style="display: flex;">
-                        <input class="form-control" id="ads-selection" type="checkbox" [disabled]="true" [checked]="this.alertForm.value.selectedAds.length > 1" >
-                        <label for="send-email" style="margin-left: 10px;">Multiple Ads Selected</label>
+                        <div><input class="form-control" id="ads-selection" value="{{this.alertForm.value.selectedAds.length}}" [disabled]="true">
+                    </div>
                     </div>
                 </div>
                 <div class="form-group">
@@ -228,17 +237,24 @@
                             formControlName="alertName">
                     </div>
                 </div>
-
                 <div class="form-group">
                     <label for="notification-end-date">When did you want to stop receiving notifications?</label>
-                    <input class="form-control" id="notification-end-date" type="date"
-                        placeholder="Notification End Date" name="notificationEndDate"
-                        formControlName="notificationEndDate">
-                </div>
+                    <input type="text"
+                        id="notification-end-date"
+                        placeholder="Datepicker"
+                        class="form-control"
+                        name="notificationEndDate"
+                        formControlName="notificationEndDate"
+                        bsDatepicker
+                        [disabled] = "true"
+                        [bsConfig]="{ isAnimated: true, adaptivePosition: true }"
+                        [bsValue]="this.minDate"
+                        [minDate]="this.minDate">
+               </div>
             </div>
             <button class="btn btn-primary next-button" type="submit">Submit</button>
-            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(3)" type="submit">Back</button> 
-            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button> 
+            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(3)" type="submit">Back</button>
+            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button>
         </form>
     </div>
 </div>

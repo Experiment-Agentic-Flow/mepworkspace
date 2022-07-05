@@ -27,7 +27,7 @@ import { ChangeMethod } from '../../../../../utils-common/src/lib/components/cha
 import { CommandRouter, CommandState } from '../ui-commands/services/command-router';
 import { CommandInfo } from '../ui-commands/services/command-info';
 import { KeyboardEventKey } from '../common/keyboard';
-import { IsChoosable } from 'libs/ecui/twineui/estimates/feature/src/lib/components/estimate/choose-box/choose-box.component';
+import { IsChoosable } from '@hcworkspace/ecui/estimates/feature';
 import { SpreadsheetClipboard } from './spreadsheet-clipboard/spreadsheet-clipboard';
 import { ViewSelection } from './view/view-selection';
 import { ViewColumn } from './view/view-column';
@@ -40,6 +40,7 @@ import { InputUtils } from '../common/input-utils';
 import { ToolbarHelper } from 'libs/ecui/twineui/estimates/feature/src/lib/components/estimate/helpers/ToolbarHelper';
 import { BannerService } from '../banner/banner-service';
 import { ApplicationSettingsFacade } from "@hcworkspace/ecui/application-settings";
+import { CostCenterDto, CostLibraryDto, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 // = Old TWINE's SpreadsheetComponent
 @Component({
@@ -1136,9 +1137,9 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
             event.preventDefault();
           }
 
-          if (twCol && this.isChoosable && (this.isChoosable(dc.dataItem, twCol.fieldName).canOpenChooser)) {
+          if (twCol && this.isChoosable && this.isChoosable(dc.dataItem, twCol.fieldName).isChoosableColumn) {
             if (isF2) {
-              this.cellDblClicked.emit({event: undefined, rowIndex: rowIndex, columnIndex: columnIndex})
+              this.cellDblClicked.emit({event: undefined, rowIndex: rowIndex, columnIndex: columnIndex});
             }
             break;
           }
@@ -1350,7 +1351,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     /*if  (! twCol)
       return;*/
 
-    if (twCol && this.isChoosable && (this.isChoosable(dc.dataItem, twCol.fieldName).canOpenChooser)) {
+    if (twCol && this.isChoosable && (this.isChoosable(dc.dataItem, twCol.fieldName).isChoosableColumn)) {
       this.cellDblClicked.emit({ event: event, rowIndex: rowIndex, columnIndex: colIndex});//this.openChooseBox(event, 'm');
     } else if (twCol && this.isAutoCompleteEditor(twCol)) {
       // this is handled by this.viewState.fieldChangeAllowed()

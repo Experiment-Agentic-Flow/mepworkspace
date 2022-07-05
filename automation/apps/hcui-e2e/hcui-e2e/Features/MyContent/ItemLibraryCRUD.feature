@@ -1,4 +1,4 @@
-Feature: MyContent
+Feature: ItemLibrary 
 	Basic CRUD operations on ItemLibrary
 
 Scenario: user creates New Folder

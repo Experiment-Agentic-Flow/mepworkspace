@@ -68,51 +68,10 @@
           "someSupplierNotSet": "Sie haben Artikel ausgewählt, die keinen Lieferanten haben. Diese werden nicht in die Bestellung aufgenommen."
         }
       }
-    },
-    "orders": {
-      "orderDetails": "Details zur Bestellung",
-      "projectName": "Name des Projekts",
-      "bomName": "Stücklistenname",
-      "purchaseOrder": "Bestellnummer",
-      "supplier": "Lieferant",
-      "account": "Konto-Nr.",
-      "emailOrderToSupplier": "Bestellung per E-Mail an den Lieferanten",
-      "contactEmail": "Kontakt E-Mail",
-      "deliveryDetails": "Lieferdetails",
-      "requiredDate": "Erforderlich-bis-Datum",
-      "datePlaceholder": "TT.MM.JJJJ",
-      "dateDisplayFormat": "dd.MM.yyyy",
-      "cancel": "Abbrechen",
-      "shippingAddress": "Lieferadresse",
-      "billingAddress": "Rechnungsadresse",
-      "internalNotes": "Interne Notizen",
-      "save": "Speichern",
-      "orderStatuses": {
-        "draft": "In Bearbeitung",
-        "submitted": "Abschicken",
-        "ordered": "Bestellt",
-        "declined": "Abgelehnt"
-      },
-      "orderItems": {
-        "title": "Artikel in Bestellung",
-        "itemDescription": "Artikel Bezeichnung",
-        "size": "Abmessung",
-        "price": "Preis",
-        "quantity": "Menge",
-        "totalCost": "Gesamtkosten der Bestellung",
-        "totalQuantity": "Gesamtmenge der Bestellung",
-        "quantityTooltip": "Die Menge muss grösser als 0 sein oder der Artikel muss entfernt werden",
-        "deleteIconTooltip": {
-          "enabled": "Artikel aus der Bestellung entfernen",
-          "disabled": "Wählen Sie einen Artikel aus, um ihn aus der Bestellung zu entfernen"
-        }
-      }
     }
   },
   "projects": "Projekte",
   "bomList": "Stückliste",
-  "ordering": "Bestellung",
-  "returnToBOM": "Zurück zur Stückliste",
   "estimator": "Kalkulator",
   "projectManager": "Projektleiter",
   "internalProjectId": "Interne Projekt-ID",
