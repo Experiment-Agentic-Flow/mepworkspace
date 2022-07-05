@@ -3,7 +3,7 @@ import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
 import { View } from '@hcworkspace/shared/views/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 // import { DrawingsService } from '@hcworkspace/shared/drawings/data-access';
-import { AbstractControl, AsyncValidatorFn, FormBuilder, FormControl, FormGroup, ValidationErrors } from '@angular/forms';
+import { AbstractControl, AsyncValidatorFn, FormBuilder, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { Observable, of, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 
@@ -62,13 +62,12 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   initForm() {
-    // this.saveViewForm = new FormGroup({
-    //   name: string[] = []
-    //   // uniqueName: new FormControl(),
-    // });
-    this.saveViewForm = this.formBuilder.group({
-      name: []
+    this.saveViewForm = new FormGroup({
+      'name': new FormControl(null, Validators.required, this.isViewNameUnique2)
     });
+    // this.saveViewForm = this.formBuilder.group({
+    //   name: []
+    // });
   }
 
   resetForm() {
@@ -116,15 +115,18 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   // isViewNameUnique(): AsyncValidatorFn {
-  isViewNameUnique() {
-    const control = this.saveViewForm.controls['name'];
-        if (!control.value
-        || (this.allViews?.length && this.allViews.some(viewName => viewName.name === control.value))) {
-      control.setErrors({duplicate: true});
-      return false;
+  // isViewNameUnique() {
+  isViewNameUnique(control: FormControl): {[uniqueName: string]: boolean} {
+    // const control = this.saveViewForm.controls['name'];
+    const controlName = this.saveViewForm.get('name');
+    if (!controlName.value
+    || (this.allViews?.length && this.allViews.some(viewName => viewName.name === controlName.value))) 
+    {
+      controlName.setErrors(null);
+      return {'duplicate': true};
     }
-    control.setErrors(null);
-    return true;
+    controlName.setErrors(null);
+    return null;
 
     // return (control: AbstractControl): Observable<ValidationErrors | null> => {
       // return this.drawingsService.drawingNameExists(this.estimateJobId, controlName.value)
@@ -147,6 +149,20 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
     // }
     // control.setErrors(null);
     // return true;
+  }
+  isViewNameUnique2(control2: FormControl): Promise<any> | Observable <any> {
+    const promise = new Promise<any>((resolve, reject) => {
+    const controlName = this.saveViewForm.get('name');
+    if (!controlName.value
+    || (this.allViews?.length && this.allViews.some(viewName => viewName.name === controlName.value))) 
+    {
+      controlName.setErrors(null);
+      resolve({'duplicate': true});
+    }
+    controlName.setErrors(null);
+    resolve(null);
+  })
+    return promise;
   }
 
   deletePinnedView(view: View) {
