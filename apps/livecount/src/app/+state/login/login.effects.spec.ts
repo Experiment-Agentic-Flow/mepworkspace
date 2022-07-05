@@ -116,7 +116,7 @@ describe('LoginEffects', () => {
   });
 
   it('should call userHasAcceptedTerms$ when customer$ having values', () => {
-    customerFacade.customer$ = of({ id: 'test', licenseType: 1 } as Customer);
+    customerFacade.customer$ = of({ accountId: 'test', licenseType: 1 } as Customer);
 
     actions$ = hot('(ab)', { a: userHasAcceptedTerms, b: acceptedTermsSuccess });
     const subject = TestBed.inject(LoginEffects);
@@ -242,7 +242,7 @@ describe('LoginEffects', () => {
   });
 
   it('should dispatch TermsActions.getAcceptanceTermsStatus on CustomerSelected action with getByTag payload set to true', () => {
-    customerFacade.customer$ = of({ id: 'test', licenseType: 1, sku: 'sku22' } as Customer);
+    customerFacade.customer$ = of({ accountId: 'test', licenseType: 1, sku: 'sku22' } as Customer);
     actions$ = hot('a', { a: CustomerActions.CustomerSelected(<any>{}) });
 
     const effects = TestBed.inject(LoginEffects);

@@ -63,7 +63,7 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   it('should dispatch CheckoutLicense on TermsActions.userHasAcceptedTerms action', () => {
-    const customer = { id: '1234' } as any;
+    const customer = { accountId: '1234' } as any;
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
     spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
 
@@ -72,7 +72,7 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
 
     expect(subject.loadLicense$).toBeObservable(
-      hot('a', { a: LicenseActions.loadLicense({ customerId: customer.id, licenseType: customer.licenseType }) })
+      hot('a', { a: LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType }) })
     );
   });
 

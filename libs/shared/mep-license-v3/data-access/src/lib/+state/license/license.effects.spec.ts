@@ -87,18 +87,29 @@ describe('LicenseEffects', () => {
           licenseType: LicenseType.EmsNamed,
           sku: 'sku-product-1',
           feature: 'FEA-MEP-CORE',
+          uuid: 'test'
         },
       ]);
-      const testLicense: TrimbleLicense = {
+      const responseLicense: any = {
         id: 'test',
-        acountName: 'test',
+        accountName: 'test',
         features: [],
         accountId: 'test',
         Uuid: 'test',
         mepLicenseExpiry: new Date(),
+        productSku: ''
+      };
+      const testLicense: TrimbleLicense = {
+        id: 'test',
+        accountName: 'test',
+        features: [],
+        accountId: 'test',
+        uuid: 'test',
+        expires: new Date(),
+        productSku: ''
       };
       const licenseService = TestBed.inject(LicenseService);
-      spyOn(licenseService, 'checkoutLicense').and.returnValue(of(testLicense));
+      spyOn(licenseService, 'checkoutLicense').and.returnValue(of(responseLicense));
 
       actions$ = hot('a', { a: LicenseActions.loadLicense(<any>{ customerId: 'test',licenseType:"EmsNamed" }) });
 
@@ -123,11 +134,12 @@ describe('LicenseEffects', () => {
       const licenseService = TestBed.inject(LicenseService);
       const trimbleLicense: TrimbleLicense = {
         id: 'id-license',
-        acountName: 'account-name',
+        accountName: 'account-name',
         features: [],
         accountId: 'account-id',
-        Uuid: 'uuid',
-        mepLicenseExpiry: new Date()
+        uuid: 'uuid',
+        expires: new Date(),
+        productSku: ''
       }
 
       licenseService.renewLicense = jasmine
@@ -137,7 +149,7 @@ describe('LicenseEffects', () => {
       const expiryAboveThreshold = new Date();
       expiryAboveThreshold.setMinutes(expiryAboveThreshold.getMinutes() + 15);
 
-      trimbleLicense.mepLicenseExpiry = expiryAboveThreshold;
+      trimbleLicense.expires = expiryAboveThreshold;
 
       actions$ = of(LicenseActions.loadLicenseSuccess({ license: trimbleLicense }));
 
@@ -164,11 +176,12 @@ describe('LicenseEffects', () => {
 
       const trimbleLicense: TrimbleLicense = {
         id: 'id-license',
-        acountName: 'account-name',
+        accountName: 'account-name',
         features: [],
         accountId: 'account-id',
-        Uuid: 'uuid',
-        mepLicenseExpiry: new Date()
+        uuid: 'uuid',
+        expires: new Date(),
+        productSku: ''
       }
 
       licenseService.renewLicense = jasmine
@@ -180,7 +193,7 @@ describe('LicenseEffects', () => {
 
       const expiryBelowThreshold = new Date();
       expiryBelowThreshold.setMinutes(expiryBelowThreshold.getMinutes() + 4); // 4 minutes from current time will fall below the 5 minute threshold
-      trimbleLicense.mepLicenseExpiry = expiryBelowThreshold;
+      trimbleLicense.expires = expiryBelowThreshold;
 
       actionsSubject.next(LicenseActions.loadLicenseSuccess({ license: trimbleLicense })); // inital license at bootstrap
       tick(1);
@@ -199,11 +212,12 @@ describe('LicenseEffects', () => {
 
       const trimbleLicense: TrimbleLicense = {
         id: 'id-license',
-        acountName: 'account-name',
+        accountName: 'account-name',
         features: [],
         accountId: 'account-id',
-        Uuid: 'uuid',
-        mepLicenseExpiry: new Date()
+        uuid: 'uuid',
+        expires: new Date(),
+        productSku: ''
       }
 
       licenseService.renewLicense = jasmine
@@ -213,7 +227,7 @@ describe('LicenseEffects', () => {
       const expiryAboveThreshold = new Date();
       expiryAboveThreshold.setMinutes(expiryAboveThreshold.getMinutes() + 15);
 
-      trimbleLicense.mepLicenseExpiry = expiryAboveThreshold;
+      trimbleLicense.expires = expiryAboveThreshold;
 
       actions$ = of(LicenseActions.loadLicenseSuccess({ license: trimbleLicense }));
 
@@ -238,11 +252,12 @@ describe('LicenseEffects', () => {
 
       const trimbleLicense: TrimbleLicense = {
         id: 'id-license',
-        acountName: 'account-name',
+        accountName: 'account-name',
         features: [],
         accountId: 'account-id',
-        Uuid: 'uuid',
-        mepLicenseExpiry: new Date()
+        uuid: 'uuid',
+        expires: new Date(),
+        productSku: ''
       }
 
       let refreshAttempts = 0;
@@ -261,7 +276,7 @@ describe('LicenseEffects', () => {
 
       const expiryBelowThreshold = new Date();
       expiryBelowThreshold.setMinutes(expiryBelowThreshold.getMinutes() + 4);
-      trimbleLicense.mepLicenseExpiry = expiryBelowThreshold;
+      trimbleLicense.expires = expiryBelowThreshold;
       actionsSubject.next(LicenseActions.loadLicenseSuccess({ license: trimbleLicense }));
       const oneMin = 1 * 60 * 1000;
       tick(oneMin);
@@ -282,11 +297,12 @@ describe('LicenseEffects', () => {
 
       const trimbleLicense: TrimbleLicense = {
         id: 'id-license',
-        acountName: 'account-name',
+        accountName: 'account-name',
         features: [],
         accountId: 'account-id',
-        Uuid: 'uuid',
-        mepLicenseExpiry: new Date()
+        uuid: 'uuid',
+        expires: new Date(),
+        productSku: ''
       }
       const licenseService = TestBed.inject(LicenseService);
       licenseService.renewLicense = jasmine.createSpy('renewLicense').and.callFake(() => {
@@ -299,7 +315,7 @@ describe('LicenseEffects', () => {
 
       const expiryBelowThreshold = new Date();
       expiryBelowThreshold.setMinutes(expiryBelowThreshold.getMinutes() + 4);
-      trimbleLicense.mepLicenseExpiry = expiryBelowThreshold;
+      trimbleLicense.expires = expiryBelowThreshold;
       actionsSubject.next(LicenseActions.renewLicenseSuccess({ license: trimbleLicense }));
       tick(6 * 60 * 1000);
 
@@ -314,11 +330,12 @@ describe('LicenseEffects', () => {
 
       const trimbleLicense: TrimbleLicense = {
         id: 'id-license',
-        acountName: 'account-name',
+        accountName: 'account-name',
         features: [],
         accountId: 'account-id',
-        Uuid: 'uuid',
-        mepLicenseExpiry: null
+        uuid: 'uuid',
+        expires: null,
+        productSku: ''
       }
 
       const licenseService = TestBed.inject(LicenseService);
@@ -344,11 +361,12 @@ describe('LicenseEffects', () => {
 
       const trimbleLicense: TrimbleLicense = {
         id: 'id-license',
-        acountName: 'account-name',
+        accountName: 'account-name',
         features: [],
         accountId: 'account-id',
-        Uuid: 'uuid',
-        mepLicenseExpiry: new Date(2020, 1, 1) // in past
+        uuid: 'uuid',
+        expires: new Date(2020, 1, 1), // in past
+        productSku: ''
       }
 
       const licenseService = TestBed.inject(LicenseService);
