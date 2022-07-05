@@ -159,11 +159,7 @@ export class EstimateItem extends EstimateItemBase {
     static typeDisplayName = "Estimate Item"; // nomenclature
     //static serverRoute = "estimating/estimateitems";
     //private _keyWbsItem: WbsItem | undefined;
-
-    // TODO: this is TEMP for processing bad data from the EstTakeofService.  Bad data might just be malformed items
-    // because we have change the definition som much we have to trash what is out there (DURING DEVELOPMENT!)
-    invalidItem = false;
-
+    
     initializingWbsItems = false;
 
     wbsItemsByCode: { [wbsTypeCode: string]: WbsItem };
@@ -201,7 +197,9 @@ export class EstimateItem extends EstimateItemBase {
         const numberOfAlternates = this.estimate.alternateWbsTypeCodes ? this.estimate.alternateWbsTypeCodes.length : 0;
 
         let isActive = this.isActive;
-        if (numberOfAlternates > 0 && ! this.initializingWbsItems) {
+        if (numberOfAlternates === 0)
+            isActive = true;
+        else if ( ! this.initializingWbsItems) {
             if (wbsItemOpt && numberOfAlternates === 1 && wbsItemOpt.wbsType.code === this.estimate.alternateWbsTypeCodes[0]) {
                 if (this.wbsItemsByCode[wbsItemOpt.wbsType.code] === wbsItemOpt)
                     isActive = wbsItemOpt.isAlternateActive;
@@ -233,7 +231,7 @@ export class EstimateItem extends EstimateItemBase {
                 this.grossUnitCost += costItem.grossUnitCost;
                 this.grossTotal += costItem.grossTotal;
             });
-          }
+        }
 
         return wasChanged;
     }
@@ -2459,7 +2457,7 @@ export class EstimateItem extends EstimateItemBase {
             Object.assign(wbsItemCodes, this.wbsItemsByCode ?? {});
             Object.assign(wbsItemCodes, newItem.wbsItemsByCode ?? {});
             
-            Object.keys(wbsItemCodes).forEach(wbsTypeCode => {
+            Object.keys(wbsItemCodes).reverse().forEach(wbsTypeCode => {
                 const oldWbsItem = this.wbsItemsByCode[wbsTypeCode];
                 const newWbsItem = newItem.wbsItemsByCode[wbsTypeCode];
                 const fieldNameWbsItem = FieldPath.makeObjectPath(EstimateItem.nameof("wbsItemsByCode"), wbsTypeCode);

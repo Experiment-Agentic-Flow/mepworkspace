@@ -4,7 +4,8 @@ import { HttpClientModule } from "@angular/common/http"
 import { EstimatesConfig } from '../config/estimate.config';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { EstimateService } from './estimate.service';
-import { MEPEstimateDto } from '../models/dto/estimate';
+import { CreateMEPEstimateDto, MEPEstimateDto } from '../models/dto/estimate';
+import { of } from 'rxjs';
 
 const config: EstimatesConfig = <any>{ estimateURI: 'https://dev-estimateTest' };
 
@@ -97,7 +98,7 @@ describe(EstimateService.name, () => {
     spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl-SX')
 
     const results = [];
-    const est = estimate('1', 'code', 'ABC', undefined, undefined, 'customPayload', false, '1');
+    const est = new CreateMEPEstimateDto('user', 'test');
     service.add(est).subscribe(result => {
       results.push(result);
     })
@@ -107,10 +108,8 @@ describe(EstimateService.name, () => {
 
     expect(results).toBeDefined();
     expect(results.length).toBe(1);
-    expect(results[0].id).toBe('1');
-    expect(results[0].name).toBe('code');
-    expect(results[0].estimatorName).toBe('ABC');
-    expect(results[0].customPayload).toBe('customPayload');
+    expect(results[0].name).toBe('test');
+    expect(results[0].estimatorName).toBe('user');
     expect(testRequest.request.method).toEqual('POST');
     expect(testRequest.request.url).toEqual(`${config.estimateURI}`);
     expect(testRequest.request.headers.get('Accept-Language')).toEqual('nl-SX');
@@ -162,3 +161,13 @@ describe(EstimateService.name, () => {
     expect(testRequest.request.headers.get('Accept-Language')).toEqual('nl-SX');
   });
 });
+
+export class EstimateServiceStub {
+  static provide() { return { provide: EstimateService, useFactory: () => new EstimateServiceStub() } }
+
+  get() { return of([]) }
+  getById() { return of(undefined) }
+  add() { return of(undefined) }
+  delete() { return of(true) }
+  update() { return of(true) }
+}
