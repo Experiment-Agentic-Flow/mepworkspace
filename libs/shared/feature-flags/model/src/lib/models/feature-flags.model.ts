@@ -56,6 +56,7 @@ export interface IFeatureToggle {
   TruEst_DEV_AutomaticFittings: boolean;
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
+  LC_BetaTesting: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -125,6 +126,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_AutomaticFittings: boolean;
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
+  LC_BetaTesting: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -193,5 +195,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_CraftTableAssemblyTakeoff: false,
   TruEst_DEV_AutomaticFittings: false,
   TruEst_Dev_AddTakeoff_Saga: false,
-  TruEst_ImproveFavorites: false
+  TruEst_ImproveFavorites: false,
+  LC_BetaTesting: false
 };
