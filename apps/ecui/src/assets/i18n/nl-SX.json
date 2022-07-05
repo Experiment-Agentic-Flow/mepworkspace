@@ -925,6 +925,15 @@
         "changeWbs": "nl - Choose a new WBS table you would like to use for alternates.",
         "change": "nl - Change",
         "editTable": "nl - Edit Table"
+      },
+      "chooseCostCenterPopup":{
+        "chooseCostCenterTitle": "nl - Update Estimate Item Fields",
+        "chooseCostCenterDescription": "nl - This item’s cost center was not found in {{costLibrary}}. Please choose a cost center to be used for the update.",
+        "rememberCheckBoxDescription": "nl - Remember this choice for all items in this update",
+        "costcenter": "nl - Cost Center",
+        "apply":"nl - Apply",
+        "cancel":"nl - Cancel",
+        "close":"nl - Close"
       }
     },
     "title": "nl - Estimates",
@@ -1061,7 +1070,7 @@
       "order": "nl - Takeoff Order",
       "createdOn": "Aanmaakdatum",
       "createdBy": "nl - Created By",
-      "lastModifiedOn": "nl - Last Modified On",
+      "lastModifiedOn": "nl - Last Modified",
       "lastModifiedBy": "nl - Last Modified By",
       "takeoffQuantity": "nl - Takeoff Quantity",
       "takeoffQuantityAdjusted": "nl - Takeoff Quantity - Adjusted",

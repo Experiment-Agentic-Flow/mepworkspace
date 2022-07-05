@@ -41,6 +41,7 @@ describe('AppComponent', () => {
         { provide: 'discoveryApiUrl', useValue: environment.discoveryApiUrl },
         { provide: 'nsApiUrl', useValue: environment.nsApiUrl },
         { provide: 'trimbleIdentityUrl', useValue: environment.trimbleIdentityUrl },
+        { provide: 'gainsightKey', useValue: environment.gainsightKey },
       ],
     }).compileComponents();
   });

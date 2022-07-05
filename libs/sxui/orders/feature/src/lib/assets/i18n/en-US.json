@@ -1,0 +1,50 @@
+﻿{
+  "orderDetails": "Order Details",
+  "projectName": "Project Name",
+  "bomName": "BOM Name",
+  "purchaseOrder": "Purchase Order #",
+  "supplier": "Supplier",
+  "account": "Account #",
+  "emailOrderToSupplier": "Email order to supplier",
+  "contactEmail": "Contact Email",
+  "deliveryDetails": "Delivery Details",
+  "requiredDate": "Required By Date",
+  "datePlaceholder": "mm/dd/yyyy",
+  "dateDisplayFormat": "MM/dd/yyyy",
+  "cancel": "Cancel",
+  "shippingAddress": "Shipping Address",
+  "billingAddress": "Billing Address",
+  "internalNotes": "Internal Notes",
+  "save": "Save",
+  "returnToBOM": "Return to BOM",
+  "ordering": "Ordering",
+  "orderStatuses": {
+    "draft": "Draft",
+    "submitted": "Submitted",
+    "ordered": "Ordered",
+    "declined": "Declined"
+  },
+  "orderItems": {
+    "title": "Items in Order",
+    "itemDescription": "Item Description",
+    "size": "Size",
+    "price": "Price",
+    "quantity": "Qty",
+    "totalCost": "Total Cost of Order",
+    "totalQuantity": "Total Quantity of Order",
+    "quantityTooltip": "Quantity needs to be greater than 0 or the item removed",
+    "deleteIconTooltip": {
+      "enabled": "Remove item from order",
+      "disabled": "Select an item to remove it from the order"
+    }
+  },
+  "orderSelection": {
+    "orderNavigationLabel": "{{selectedOrderIndex}} of {{ordersCount}} orders"
+  },
+  "unsavedChangesWarningDialog": {
+    "title": "Unsaved Changes",
+    "message": "There are unsaved changes to the purchase order. Proceeding will discard these changes.",
+    "cancel": "Cancel",
+    "continue": "Proceed"
+  }
+}

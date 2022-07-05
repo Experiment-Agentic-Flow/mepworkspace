@@ -338,18 +338,10 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const orderDialogTitle = this.translocoService.translate(
-      `${this.bomGridTranslationKey}.orderDialog.title.${this.orderDialogContent}`
-    );
-    const orderDialogMessage = this.translocoService.translate(
-      `${this.bomGridTranslationKey}.orderDialog.message.${this.orderDialogContent}`
-    );
-    const orderDialogContinueButtonText = this.translocoService.translate(
-      `${this.bomGridTranslationKey}.orderDialog.continue`
-    );
-    const orderDialogCancelButtonText = this.translocoService.translate(
-      `${this.bomGridTranslationKey}.orderDialog.cancel`
-    );
+    const orderDialogTitle = `${this.bomGridTranslationKey}.orderDialog.title.${this.orderDialogContent}`;
+    const orderDialogMessage =`${this.bomGridTranslationKey}.orderDialog.message.${this.orderDialogContent}`;
+    const orderDialogContinueButtonText = `${this.bomGridTranslationKey}.orderDialog.continue`;
+    const orderDialogCancelButtonText = `${this.bomGridTranslationKey}.orderDialog.cancel`;
 
     const result = this.confrimationDialog.customOkConfirmation(
       orderDialogTitle,

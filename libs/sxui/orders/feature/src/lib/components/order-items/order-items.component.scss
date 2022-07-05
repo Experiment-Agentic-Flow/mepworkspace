@@ -1,0 +1,22 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+#order-items-container {
+  padding: 16px;
+  box-sizing: border-box;
+  background-color: white;
+  height: 100%;
+  #order-items-grid-container {
+    height: 100%;
+  }
+}
+
+:host ::ng-deep .dx-toolbar {
+  .dx-toolbar-items-container {
+    height: 32px !important;
+  }
+}
+
+:host ::ng-deep #order-items-grid dx-data-grid {
+  min-width: 100%;
+  min-height: calc(100% - 45px);
+}

@@ -24,9 +24,9 @@ export class SnackbarEntry {
 }
 
 export enum SnackbarEntryMessageType {
+    Primary,
     Success, 
-    //Information,
-    //Warning,
+    Warning,
     Error
 }
 

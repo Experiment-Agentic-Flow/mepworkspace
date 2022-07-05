@@ -6,6 +6,7 @@ import { UnitOfMeasureAndMetadata } from '../models/dto/unitOfMeasureAndMetadata
 import { UnitConfig } from '../config/unit.config';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
 
+// DEV: If you change any signature of the CRUD methods, please sync it up with UnitServiceStub (in spec)
 @Injectable({
   providedIn: 'root'
 })
