@@ -201,52 +201,6 @@ describe('FiltersComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('ngOnInit - categories - no data', () => {
-    (component as any).categories = undefined;
-    (component as any).currentFitting = undefined;
-    const state = {
-      fittingsMap: [],
-      discipline: 'Piping',
-      fitting: null,
-    };
-
-    spyOn((component as any).filtersStore, 'pipe').and.returnValue(of(state));
-    component.ngOnInit();
-
-    expect(component.categories).toEqual(undefined);
-    expect(component.currentFitting).toEqual(undefined);
-  });
-
-  it('ngOnInit - categories', () => {
-    (component as any).categories = undefined;
-    (component as any).currentFitting = undefined;
-
-    const expectedCategories = [
-      { id: 'bend', name: 'en.bend' },
-      { id: 'endpiece', name: 'en.endpiece' },
-    ];
-    const translatedCategories = ['en.bend', 'en.endpiece'];
-    const expectedCurrentFitting = { id: 'bend', name: 'en.bend' };
-    const expectedDisabledFilters = true;
-    const state = {
-      fittingsMap: new Map<string, Property[]>([
-        ['bend', []],
-        ['endpiece', []],
-      ]),
-      discipline: 'Piping',
-      fitting: 'bend',
-      areFiltersDisabled: true,
-    };
-
-    spyOn((component as any).filtersStore, 'pipe').and.returnValue(of(state));
-    spyOn((component as any).translocoService, 'selectTranslate').and.returnValue(of(translatedCategories));
-    component.ngOnInit();
-
-    expect(component.categories).toEqual(expectedCategories);
-    expect(component.currentFitting).toEqual(expectedCurrentFitting);
-    expect(component.disabledFilters).toEqual(expectedDisabledFilters);
-  });
-
   using
     .cases(
       // undefined disciplines
