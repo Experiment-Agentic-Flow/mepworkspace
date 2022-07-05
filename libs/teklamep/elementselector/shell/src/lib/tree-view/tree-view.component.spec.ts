@@ -361,28 +361,28 @@ describe('TreeViewComponent', () => {
       expect(component.passFocus).toHaveBeenCalledTimes(expectedResult.passFocusCall);
     });
 
-  // it('test if focus is passed', fakeAsync(() => {
-  //   spyOn(window, 'setTimeout').and.callThrough();
-  //   const dummyElement = document.createElement('input');
-  //   const dummyHTMLCollection: HTMLCollectionOf<Element> = {
-  //     item: (index: number) => dummyElement,
-  //     namedItem: (name: string) => dummyElement,
-  //     length: 1,
-  //   };
+  it('test if focus is passed', fakeAsync(() => {
+    spyOn(window, 'setTimeout').and.callThrough();
+    const dummyElement = document.createElement('input');
+    const dummyHTMLCollection: HTMLCollectionOf<Element> = {
+      item: (index: number) => dummyElement,
+      namedItem: (name: string) => dummyElement,
+      length: 1,
+    };
 
-  //   spyOn(document, 'getElementById').and.returnValue(dummyElement);
-  //   spyOn(dummyElement, 'getElementsByClassName').and.returnValue(dummyHTMLCollection);
-  //   spyOn(dummyElement, 'focus').and.callFake(() => {});
+    spyOn(document, 'getElementById').and.returnValue(dummyElement);
+    spyOn(dummyElement, 'getElementsByClassName').and.returnValue(dummyHTMLCollection);
+    spyOn(dummyElement, 'focus').and.callFake(() => {});
 
-  //   component.passFocus();
-  //   tick(11);
-  //   fixture.detectChanges();
+    component.passFocus();
+    tick(11);
+    fixture.detectChanges();
 
-  //   expect(window.setTimeout).toHaveBeenCalledTimes(1);
-  //   expect(document.getElementById).toHaveBeenCalledTimes(1);
-  //   expect(dummyElement.getElementsByClassName).toHaveBeenCalledTimes(1);
-  //   expect(dummyElement.focus).toHaveBeenCalledTimes(1);
-  // }));
+    expect(window.setTimeout).toHaveBeenCalledTimes(1);
+    expect(document.getElementById).toHaveBeenCalledTimes(1);
+    expect(dummyElement.getElementsByClassName).toHaveBeenCalledTimes(1);
+    expect(dummyElement.focus).toHaveBeenCalledTimes(1);
+  }));
 
   it('test on init', () => {
     (component as any).handlerService = service;
