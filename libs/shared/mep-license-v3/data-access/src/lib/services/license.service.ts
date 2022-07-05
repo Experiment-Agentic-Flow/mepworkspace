@@ -2,7 +2,7 @@ import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { Customer, License, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 import { forkJoin, Observable, of } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { catchError, map, retry } from 'rxjs/operators';
 import { MepLicenseConfig } from '../config/mep-license.config';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 
@@ -48,7 +48,8 @@ export class LicenseService {
             const newCustomers = customers.map((customer) => this.mapCustomerResponseToCustomerModel(customer, feature));
             return newCustomers;
           }
-        })
+        }),
+        retry(3)
       );
   }
 

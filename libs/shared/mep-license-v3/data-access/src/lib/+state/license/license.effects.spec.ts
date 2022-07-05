@@ -54,7 +54,7 @@ describe('LicenseEffects', () => {
     };
 
     const customerFacadeStub: CustomerFacade = <any>{
-      allCustomer$: of(<any>[{}]),
+      customer$: of(<any>[{}]),
     };
 
     TestBed.configureTestingModule({
@@ -79,7 +79,7 @@ describe('LicenseEffects', () => {
   describe('loadLicense$', () => {
     it('should return loadLicense when the service returns results', () => {
       const customerFacade = TestBed.inject(CustomerFacade);
-      customerFacade.allCustomer$ = of(<any>[
+      customerFacade.customer$ = of(<any>
         {
           id: 'test',
           name: 'customer1',

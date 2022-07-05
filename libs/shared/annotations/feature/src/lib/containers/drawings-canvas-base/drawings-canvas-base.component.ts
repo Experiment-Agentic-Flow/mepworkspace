@@ -162,6 +162,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
   @Input() hasBottomPanel: boolean;
+  @Input() takeoffIdToSelect: BehaviorSubject<string>;
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete: string = null;
@@ -208,7 +209,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
 
-  isFeatureQuantityColumn: boolean;
   isLengthCountAssemblies: boolean;
 
   constructor(
@@ -274,15 +274,20 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.stateService.featureQuantityColumn$.pipe(take(1)).subscribe((featureQuantityColumn) => {
-      this.isFeatureQuantityColumn = featureQuantityColumn;
-    });
-
     this.stateService.featureLengthCountAssemblies$.pipe(take(1)).subscribe((featureLengthCountAssemblies) => {
       this.isLengthCountAssemblies = featureLengthCountAssemblies;
     });
 
     this.snackbarService.hideAllSnackbars();
+
+    this.takeoffIdToSelect
+      ?.pipe(
+        takeWhile(() => this.alive),
+        filter((takeoffId) => takeoffId != null)  
+      )
+      .subscribe((takeoffId) => {
+        this.selectAnnotationsByTakeoffId(takeoffId);
+      });    
   }
 
   getScalesData() {
@@ -579,6 +584,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe)).subscribe(showSnackbar => {
       this.snackbarService.toggleLinkedViewNext(showSnackbar);
     });
+  }
+
+  private selectAnnotationsByTakeoffId(takeoffId: string) {
+    this.canvasManager.selectObjectsByTakeoffId(takeoffId, false);
   }
 
   private getDifferenceBetweenOldAndNewAnnotationsByPosition(
@@ -1085,7 +1094,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     annotationsList = this.annotationGroups?.find((annotationGroup) => {
       return annotationGroup.id === args.groupId;
     })?.annotations;
-    
+
     //get all the takeoff ids from an annotation, including fittings and line item ids
     let takeoffIds = [...new Set(annotationsList?.map((annotation) => annotation.takeoffId))] as string[];
 
@@ -1137,8 +1146,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           this.quantityEventData = event.data;
           this.toggleQuantityPopup(true);
         } else {
-          const { objects, groupCount, options } = event.data;
-          this.saveAnnotationObjects(objects, groupCount, options);
+          const { objects, groupCount, options, takeoffIdsToDelete } = event.data;
+          this.saveAnnotationObjects(objects, groupCount, options, takeoffIdsToDelete);
         }
         break;
       }
@@ -1165,10 +1174,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
           this.drawingFiltersService.appendTakeoffIdsToFilter(takeoffIds);
         } else if (annotationGroupSaveObjects.length > 0) {
-          if(event?.data?.options?.actionType === ActionType.split) {
+          if (event?.data?.options?.actionType === ActionType.split) {
             this.annotationsFacade.splitSaveAnnotationGroups(annotationGroupSaveObjects);
           }
-          else if(event?.data?.options?.actionType === ActionType.merge) {
+          else if (event?.data?.options?.actionType === ActionType.merge) {
             this.annotationsFacade.mergeSaveAnnotationGroups(annotationGroupSaveObjects);
           }
           else {
@@ -1213,7 +1222,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private saveAnnotationObjects(
     objects: (Annotation & { rawShape: string })[],
     groupCount: { countedLength: number; countedCount: number },
-    options
+    options,
+    takeoffIdsToDelete?: []
   ) {
     if (objects?.length < 1) {
       return;
@@ -1232,7 +1242,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.drawingFiltersService.appendTakeoffIdsToFilter([annotationGroup.estimateLineItemId]);
         return;
       }
-      this.updateLinkedAnnotationObjects(objects, groupCount);
+      this.updateLinkedAnnotationObjects(objects, groupCount, takeoffIdsToDelete);
     } else {
       this.saveUnlinkedAnnotationObjects(objects);
     }
@@ -1293,7 +1303,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private updateLinkedAnnotationObjects(
     objects: (Annotation & { rawShape: string })[],
-    groupCount: { countedLength: number; countedCount: number }
+    groupCount: { countedLength: number; countedCount: number },
+    takeoffIdsToDelete?: []
   ) {
     const annotationGroup = this.getAnnotationObjectsAsAnnotationGroup(objects);
     if (!annotationGroup) {
@@ -1302,8 +1313,17 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     const countedCount = groupCount.countedCount;
     const countedLength = groupCount.countedLength;
-    if (this.isFeatureQuantityColumn && this.isLengthCountAssemblies) {
-      this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength });
+    if (this.isLengthCountAssemblies) {
+      if (takeoffIdsToDelete && takeoffIdsToDelete.length > 0) {
+        const idsToDelete = takeoffIdsToDelete?.filter(takeoffId =>
+          takeoffId !== annotationGroup.estimateLineItemId
+        );
+        this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength, idsToDelete });
+      }
+      else {
+        this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength });
+      }
+
     } else {
       const quantity = countedLength === 0 ? countedCount : countedLength;
 
@@ -1351,7 +1371,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       itemDescription: null
     };
 
-    if(this.takeoffIdsToDelete != null && this.takeoffIdsToDelete.length > 0) {
+    if (this.takeoffIdsToDelete != null && this.takeoffIdsToDelete.length > 0) {
       deleteTakeoff.takeoffIdsToDelete = this.takeoffIdsToDelete;
     }
 

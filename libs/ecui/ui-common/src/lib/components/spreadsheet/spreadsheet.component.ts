@@ -40,6 +40,7 @@ import { InputUtils } from '../common/input-utils';
 import { ToolbarHelper } from 'libs/ecui/twineui/estimates/feature/src/lib/components/estimate/helpers/ToolbarHelper';
 import { BannerService } from '../banner/banner-service';
 import { ApplicationSettingsFacade } from "@hcworkspace/ecui/application-settings";
+import { CostCenterDto, CostLibraryDto, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 // = Old TWINE's SpreadsheetComponent
 @Component({
@@ -1136,9 +1137,9 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
             event.preventDefault();
           }
 
-          if (twCol && this.isChoosable && (this.isChoosable(dc.dataItem, twCol.fieldName).canOpenChooser)) {
+          if (twCol && this.isChoosable && this.isChoosable(dc.dataItem, twCol.fieldName).isChoosableColumn) {
             if (isF2) {
-              this.cellDblClicked.emit({event: undefined, rowIndex: rowIndex, columnIndex: columnIndex})
+              this.cellDblClicked.emit({event: undefined, rowIndex: rowIndex, columnIndex: columnIndex});
             }
             break;
           }
@@ -1350,7 +1351,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     /*if  (! twCol)
       return;*/
 
-    if (twCol && this.isChoosable && (this.isChoosable(dc.dataItem, twCol.fieldName).canOpenChooser)) {
+    if (twCol && this.isChoosable && (this.isChoosable(dc.dataItem, twCol.fieldName).isChoosableColumn)) {
       this.cellDblClicked.emit({ event: event, rowIndex: rowIndex, columnIndex: colIndex});//this.openChooseBox(event, 'm');
     } else if (twCol && this.isAutoCompleteEditor(twCol)) {
       // this is handled by this.viewState.fieldChangeAllowed()

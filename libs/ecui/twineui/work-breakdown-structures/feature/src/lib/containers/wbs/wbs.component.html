@@ -110,13 +110,13 @@
         <!-- height: calc(100vh - 290px);-->
           <wbs-items-container
             #wbsItemContainer
-            *ngFor="let wbs of wbses"
+            *ngFor="let wbsRow of wbsRows"
             [wbsTypes]="wbsTypes"
-            [wbs]="wbs"
-            [parentWbses]="wbses"
+            [wbs]="wbsRow"
+            [parentWbses]="wbsRows"
             [wbsTypeClient]="wbsHierarchy.wbsTypeClient"
             [estimateDataAccess]="estimateDataAccess"
-            [allWbses]="allWbses"
+            [allWbses]="allWbsRows"
             [showSettingsPanel]="showSettings"
             (wbsDelete)="busy = $event.showLoader"
           ></wbs-items-container>

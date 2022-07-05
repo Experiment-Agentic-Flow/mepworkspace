@@ -6,6 +6,7 @@ import * as OrdersActions from './orders.actions';
 import * as OrdersSelectors from './orders.selectors';
 
 import { CreateOrdersRequest } from '@hcworkspace/sxui/orders/model';
+import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
 
 @Injectable()
 export class OrdersFacade {
@@ -15,6 +16,7 @@ export class OrdersFacade {
   isLoadOrder$ = this.actions$.pipe(ofType(OrdersActions.loadOrder));
   order$ = this.store.select(OrdersSelectors.getOrder);
   orderLines$ = this.store.select(OrdersSelectors.getOrderLines);
+  ordersBreadcrumbs$ = this.store.select(OrdersSelectors.getOrdersBreadcrumbs);
 
   constructor(private store: Store, private actions$: Actions) {}
 
@@ -22,7 +24,15 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.createOrders({ createOrdersRequest }));
   }
 
+  deleteOrderLine(orderLineId: string) {
+    this.store.dispatch(OrdersActions.deleteOrderLine({ orderLineId }));
+  }
+
   orderSelected(id: string) {
     this.store.dispatch(OrdersActions.orderSelected({ id }));
+  }
+
+  setOrdersBreadcrumbs(ordersBreadcrumbs: Breadcrumb[]) {
+    this.store.dispatch(OrdersActions.setOrdersBreadcrumbs({ ordersBreadcrumbs }));
   }
 }
