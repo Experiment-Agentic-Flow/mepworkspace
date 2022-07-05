@@ -36,6 +36,12 @@ test.describe('Content Browser basic tests', () => {
     expect(await breadcrumbLastItemSelected.textContent()).toBe(category);
   });
 
+  test('Test should check if it is added to the breadcrumb is active', async () => {
+    const breadcrumbsNavbar = await pageObject.getNavbar();
+
+    await expect(breadcrumbsNavbar).not.toHaveClass(ClassNames.disabledNavbarClass);
+  });
+
   test('Test that Edit button has the correct display', async () => {
     const placeButton = await pageObject.getPlaceButton();
 
