@@ -424,13 +424,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           wbsNodes: activeCategoryNodes,
           color: categoryColor,
         };
-      default: {
-        return {
-          cellText: '',
-          isReadOnly: isReadOnlyCell,
-          showAnnotationIcon: showAnnotation,
-        };
-      }
     }
   };
 
@@ -447,13 +440,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         [quantityToDisplay, isReadOnlyCell, showAnnotation] = this.getCountLengthInfo(cell);
         return {
           cellText: quantityToDisplay,
-          isReadOnly: isReadOnlyCell,
-          showAnnotationIcon: showAnnotation,
-        };
-      }
-      default: {
-        return {
-          cellText: '',
           isReadOnly: isReadOnlyCell,
           showAnnotationIcon: showAnnotation,
         };
