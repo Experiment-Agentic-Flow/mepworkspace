@@ -74,7 +74,6 @@ import { CompareDrawingsToolbarComponent } from '../../components/compare-drawin
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { LinkTakeoffComponent } from '../../components/link-takeoff/link-takeoff.component';
-import { MultiPageRunToastComponent } from '../../components/multi-page-run-toast/multi-page-run-toast.component';
 import { ScaleChangeNotificationPopUpComponent } from '../../components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { DrawingFiltersService } from '../../services/drawing-filters.service';
 import { LinkedViewService } from '../../services/linked-view.service';
@@ -349,7 +348,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(AutoCountSearchResultComponent),
         MockComponent(AutocountRepeatSearchComponent),
         MockComponent(CompareDrawingsListComponent),
-        MockComponent(MultiPageRunToastComponent),
         MockComponent(CompareDrawingsToolbarComponent),
         MockComponent(HoverPanelComponent),
         MockComponent(ScaleChangeNotificationPopUpComponent),
@@ -5151,6 +5149,48 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
       expect(activeCanvasService.setMultiPageRunInfo).toHaveBeenCalledWith({ revisionId: 'drawing-id-1' });
       expect(operationSpy).toHaveBeenCalled();
+    });
+
+    it(`should display multiPageRun select snackbar when drawing has not changed`, () => {
+      activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'mockDrawingId1', scale: { id: 'test' }, scaleId: 'test' });
+
+      component.startSubscriptions();
+
+      expect(drawingCanvasSnackbarService.toggleMultiPageRunSelect).toHaveBeenCalledWith(true);
+      expect(drawingCanvasSnackbarService.toggleMultiPageRunInProgress).toHaveBeenCalledWith(false);
+      expect(drawingCanvasSnackbarService.toggleMultiPageRunNoScale).toHaveBeenCalledWith(false);
+    });
+
+    it(`should display multiPageRun in progress snackbar when drawing has changed to one with a set scale`, () => {
+      activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'drawing-id-test', scale: { id: 'test' }, scaleId: 'test' });
+      stateService.selectedDrawing$ = of(<any>{ scaleId: 'test' });
+
+      component.startSubscriptions();
+
+      expect(drawingCanvasSnackbarService.toggleMultiPageRunInProgress).toHaveBeenCalledWith(true);
+      expect(drawingCanvasSnackbarService.toggleMultiPageRunSelect).toHaveBeenCalledWith(false);
+      expect(drawingCanvasSnackbarService.toggleMultiPageRunNoScale).toHaveBeenCalledWith(false);
+    });
+
+    it(`should display multiPageRun no scale snackbar when drawing has changed to one without a set scale`, () => {
+      activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'drawing-id-test' });
+      stateService.selectedDrawing$ = of(<any>{ scaleId: 'Not Set' });
+
+      component.startSubscriptions();
+
+      expect(drawingCanvasSnackbarService.toggleMultiPageRunNoScale).toHaveBeenCalledWith(true);
+      expect(drawingCanvasSnackbarService.toggleMultiPageRunSelect).toHaveBeenCalledWith(false);
+      expect(drawingCanvasSnackbarService.toggleMultiPageRunInProgress).toHaveBeenCalledWith(false);
+    });
+
+    it(`should hide all multiPageRun snackbars when multi page run is not in progress`, () => {
+      activeCanvasService.currentMultiPageRunInfo$ = of(null);
+
+      component.startSubscriptions();
+
+      expect(drawingCanvasSnackbarService.toggleMultiPageRunSelect).toHaveBeenCalledWith(false);
+      expect(drawingCanvasSnackbarService.toggleMultiPageRunInProgress).toHaveBeenCalledWith(false);
+      expect(drawingCanvasSnackbarService.toggleMultiPageRunNoScale).toHaveBeenCalledWith(false);
     });
 
     it(`onMultiPageRunCancelled should cancel run`, () => {

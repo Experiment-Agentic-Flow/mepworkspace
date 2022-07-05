@@ -560,6 +560,22 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([selectedDrawing, previousRunInfo]) => {
         this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId;
+
+        this.snackbarService.toggleMultiPageRunSelect(false);
+        this.snackbarService.toggleMultiPageRunInProgress(false);
+        this.snackbarService.toggleMultiPageRunNoScale(false);
+
+        if (!!previousRunInfo) {
+          if (this.isMultiPageRunDrawingChanged) {
+            if (this.isScaleSet) {
+              this.snackbarService.toggleMultiPageRunInProgress(true);
+            } else {
+              this.snackbarService.toggleMultiPageRunNoScale(true);
+            }
+          } else {
+            this.snackbarService.toggleMultiPageRunSelect(true);
+          }
+        }
       });
 
     this.activeCanvasService.nextTakeoff$.pipe(takeUntil(this.unsubscribe)).subscribe((nextTakeoff) => {
