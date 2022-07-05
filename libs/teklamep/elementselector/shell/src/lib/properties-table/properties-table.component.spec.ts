@@ -40,7 +40,7 @@ import {
   SelectedItemState,
 } from '../+state/elementselector-shell.reducer';
 
-xdescribe('PropertiesTableComponent', () => {
+describe('PropertiesTableComponent', () => {
   let store: MockStore<{
     treeView: TreeViewState;
     selectableProperties: SelectablePropertiesState;

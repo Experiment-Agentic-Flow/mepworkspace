@@ -26,7 +26,7 @@ import {
   SelectedItemState,
 } from '../+state/elementselector-shell.reducer';
 
-xdescribe('FiltersComponent', () => {
+describe('FiltersComponent', () => {
   let store: MockStore<{
     treeView: TreeViewState;
     selectableProperties: SelectablePropertiesState;
