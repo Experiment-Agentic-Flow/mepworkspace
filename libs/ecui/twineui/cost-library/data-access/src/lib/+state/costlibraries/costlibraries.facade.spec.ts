@@ -6,6 +6,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
 import { readFirst } from '@nrwl/angular/testing';
 import { NxModule } from '@nrwl/angular';
+import { of } from 'rxjs';
 
 import { CostLibrariesEffects } from './costlibraries.effects';
 import { CostLibrariesFacade } from './costlibraries.facade';
@@ -263,7 +264,17 @@ describe(CostLibrariesFacade.name, () => {
         done.fail(err);
       }
     });
-
   });
-
 });
+
+export class CostLibrariesFacadeStub {
+  static provide() { return { provide: CostLibrariesFacade, useFactory: () => new CostLibrariesFacadeStub() } }
+
+  // TODO: Finish
+  get allCostlibraries$() { return of([]) }
+  get costlibrariesWithCostCenters$() { return of([]) }
+  updateCostLibrary() {}
+  deleteCostLibrary() {}
+  loadAll() {}
+  costLibrariesWithCostCenters() {}
+}

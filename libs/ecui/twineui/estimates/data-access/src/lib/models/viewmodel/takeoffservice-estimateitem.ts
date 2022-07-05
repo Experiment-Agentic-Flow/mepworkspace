@@ -23,6 +23,7 @@ export class TakeoffServiceEstimateItem {
     //     return estimateItem;
     // }
 
+    /*** Construct Estimate Item Service***/
     public static getEstimateItem(dto: EstimateItem): EstimateItem {
         const estimateId = dto.estimateId;
         const estimateItemId = dto.id;
@@ -37,7 +38,7 @@ export class TakeoffServiceEstimateItem {
         return JSON.stringify(payload);
     }
     public static parsePayload(estimateItem: EstimateItem, payload: any) {
-        const badfieldname = '"itemDescription"';
+        //const badfieldname = '"itemDescription"';
         /*** Construct Estimate Item Service***/
         // if (payload.indexOf(badfieldname) >= 0) {
         //     estimateItem.description = "This item is invalid, probably because we have changed the definition of an item during develoment";
@@ -54,6 +55,7 @@ export class TakeoffServiceEstimateItem {
             EstimateItem.initializeCalculationValues(estimateItem);
             estimateItem.totalUnitCost = 0;
             estimateItem.total = 0;
+            // TODO: Improve UT coverage here and other places
             if (estimateItem.costs) {
                 const isGroupRow = estimateItem.isAssemblyHeader; 
                 Object.keys(estimateItem.costs).forEach(costTypeCode => {
@@ -64,7 +66,9 @@ export class TakeoffServiceEstimateItem {
                             const costTypeFlags = CostItem.defaultCostCategoryFlags(cost.costCategory);                    
                             const inconsistentField = CostItem.calculationIsInconsistentOn(cost, costTypeFlags, estimateItem.takeoffQuantityAdjusted, isGroupRow);
                             if  (inconsistentField) {
-                                console.log("TakeoffServiceEstimateItem.parsePayload inconsistent cost item " + costTypeCode + " " + inconsistentField);
+                                // Commented out to reduce console logs
+                                // DEV: Uncomment when you need it but don't check it in
+                                //console.log("TakeoffServiceEstimateItem.parsePayload inconsistent cost item " + costTypeCode + " " + inconsistentField);
                                 CostItem.initializeCalculationValues(cost, costTypeFlags, estimateItem.takeoffQuantityAdjusted);
                             }
                         }
@@ -73,6 +77,6 @@ export class TakeoffServiceEstimateItem {
                     }
                 });
             }
-       // }
+       //}
     }
 }
