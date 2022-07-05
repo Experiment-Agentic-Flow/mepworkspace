@@ -8,6 +8,7 @@
           [ngClass]="menuTop.items.length > 0 && !isSubMenuExpanded ? 'menu-children-container' : ''"
           *ngIf="menuTop.items.length > 0"
           (click)="toggleSubMenu()"
+          [ngClass]="{'menu-active': element?.id===menuTop.id}"
         >
           <span class="menu-icon menu-icon-children"
             ><svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/menu/{{ menuTop.icon }}"></svg-icon>
@@ -26,7 +27,7 @@
           [ngClass]="{ 'menu-children-expanded': isSubMenuExpanded }"
         >
           <li class="sub-menu" *ngFor="let children of menuTop.items">
-            <a *ngIf="isSubMenuExpanded"  (click)="subMenuNavigateTo(children.link)" id="{{ children.id }}">
+            <a *ngIf="isSubMenuExpanded"  (click)="subMenuNavigateTo(children.link)" id="{{ children.id }}" [ngClass]="{'menu-active': element?.id===children.id}">
               <div class="menu-item-content">
                 <span class="menu-text sub-menu-text menu-text-children text-truncate">{{ children.text }}</span>
               </div>
@@ -80,6 +81,7 @@
         [ngClass]="menuBottom.items.length > 0 && !isSubMenuExpanded ? 'menu-children-container' : ''"
         *ngIf="menuBottom.items.length > 0"
         (click)="toggleExpanded()"
+        [ngClass]="{'menu-active': element?.id===menuBottom.id}"
       >
         <span class="menu-icon menu-icon-children"
           ><svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/menu/{{ menuBottom.icon }}"></svg-icon>
@@ -98,7 +100,7 @@
         [ngClass]="{ 'menu-children-expanded': isSubMenuExpanded }"
       >
         <li class="sub-menu" *ngFor="let children of menuBottom.items">
-          <a *ngIf="isSubMenuExpanded" (click)="subMenuNavigateTo(children.link)" id="{{ children.id }}">
+          <a *ngIf="isSubMenuExpanded" (click)="subMenuNavigateTo(children.link)" id="{{ children.id }}"  [ngClass]="{'menu-active': element?.id===children.id}">
             <div class="menu-item-content">
               <span class="menu-text sub-menu-text menu-text-children text-truncate">{{ children.text }}</span>
             </div>
