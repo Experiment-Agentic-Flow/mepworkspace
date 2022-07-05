@@ -30,6 +30,7 @@ import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
   declarations: [
     WbsComponent,
     WbsItemsContainerComponent,
+    WbsItemRowComponent,
     WbsSettingsComponent,
     WbsSettingsLevelComponent,
     WbsCreateComponent

@@ -54,7 +54,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedEstimate$: Observable<Estimate>;
   selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
-  isQuantityColumnEnabled$: Observable<boolean>;
   splitPriceAndLaborUnitEnabled$: Observable<boolean>;
   isAssembliesTakeoffEnabled$: Observable<boolean>;
 
@@ -121,7 +120,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isDevAutomaticFittings$ = this.licenseFacade.featureDevAutomaticFittings$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.selectedEstimatePhysicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
-    this.isQuantityColumnEnabled$ = this.licenseFacade.featureQuantityColumn$;
     this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
 
     this.isAssembliesTakeoffEnabled$ =

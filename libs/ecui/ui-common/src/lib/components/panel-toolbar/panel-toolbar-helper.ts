@@ -1,5 +1,4 @@
 import { TranslocoService } from '@ngneat/transloco';
-import { ViewInfoKeys } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
 import { PanelToolbarItem } from './panel-toolbar.component';
 
 export enum PtbItemNames {
@@ -22,14 +21,14 @@ export class PanelToolbarHelper {
         item.icon = 'info';
         this.items.push(item);
 
-        // Hide it later 
+        // Hide it later
         item = new PanelToolbarItem();
         item.name = PtbItemNames.estimateWbs;
         item.caption = 'Estimate WBS';
         item.icon = 'wbs_type';
-        // item.disabled = this.selectedEstimateView == ViewInfoKeys.Takeoff; 
+        // item.disabled = this.selectedEstimateView == ViewInfoKeys.Takeoff;
         this.items.push(item);
-        //item.visible = this.attributeFeatureEnabled; 
+        //item.visible = this.attributeFeatureEnabled;
 
         item = new PanelToolbarItem();
         item.name = PtbItemNames.groupSort;
@@ -46,7 +45,7 @@ export class PanelToolbarHelper {
         item = new PanelToolbarItem();
         item.name = PtbItemNames.takeoffCalculator;
         item.caption = 'Takeoff Calculator';
-        // TODO: The template is a bit clunky to display .svg icons, so fix it 
+        // TODO: The template is a bit clunky to display .svg icons, so fix it
         item.icon = 'calculate';
         this.items.push(item);
 
@@ -59,14 +58,14 @@ export class PanelToolbarHelper {
         item = new PanelToolbarItem();
         item.name = PtbItemNames.alternate;
         item.caption = 'Alternate';
-        item.icon = 'alternate'; 
+        item.icon = 'alternate';
         this.items.push(item);
     }
 
-    changeView(viewKey: string) {
-        this.panelToolbarItemFilter.disabled = this.panelToolbarItemGroupSort.disabled =
-            viewKey == ViewInfoKeys.Takeoff || viewKey === ViewInfoKeys.TotalsPage;
-        this.panelToolbarItemTakeoffCalc.disabled = viewKey !== ViewInfoKeys.Takeoff;
+    changeView(isEstimateItemView: boolean, isTakeoffView: boolean) {
+        this.panelToolbarItemFilter.disabled = ! (isEstimateItemView && ! isTakeoffView);
+        this.panelToolbarItemGroupSort.disabled = ! (isEstimateItemView && ! isTakeoffView);
+        this.panelToolbarItemTakeoffCalc.disabled = ! (isEstimateItemView && isTakeoffView);
     }
 
     updateItemTexts(prefix: string, translation: TranslocoService) {
@@ -82,12 +81,12 @@ export class PanelToolbarHelper {
     selectItem(name: string) {
         const old = this.items.firstOrDefault((x) => x.selected);
         if (old && old.name !== name) {
-            old.selected = false;
+          old.selected = false;
         }
         const item = this.items.firstOrDefault((x) => x.name === name);
         if (item) {
-            item.selected = true;
-            return true;
+          item.selected = true;
+          return true;
         }
         return false;
     }
@@ -95,14 +94,14 @@ export class PanelToolbarHelper {
     findAndEnableItem(): string {
         for (let i = 0; i < this.items.length; i++) {
             if (this.items[i] && !this.items[i].disabled) {
-                this.items[i].selected = true;
-                return this.items[i].name;
+              this.items[i].selected = true;
+              return this.items[i].name;
             }
         }
         return undefined;
     }
 
-    //To deselect the selected toolbar item 
+    //To deselect the selected toolbar item
     deselectSelected() {
         const item = this.items.firstOrDefault(it => it.selected);
         if (item) item.selected = false;
@@ -132,9 +131,9 @@ export class PanelToolbarHelper {
 
     get activeTakeoffPanel(): boolean {
         return (
-            this.panelToolbarItemTakeoffCalc.visible &&
-            this.panelToolbarItemTakeoffCalc.selected &&
-            !this.panelToolbarItemTakeoffCalc.disabled
+          this.panelToolbarItemTakeoffCalc.visible &&
+          this.panelToolbarItemTakeoffCalc.selected &&
+          !this.panelToolbarItemTakeoffCalc.disabled
         );
     }
 }
