@@ -32,9 +32,6 @@ describe('EstimateTakeoffStateService', () => {
     get featureProFixedWBS$() {
       return of(false);
     },
-    get featureQuantityColumn$() {
-      return EMPTY;
-    },
     get featureDevPriceLabourUnit$() {
       return EMPTY;
     },
@@ -414,17 +411,6 @@ describe('EstimateTakeoffStateService', () => {
     service.getWorkBreakdownTreeIdColors(treeIds);
 
     expect(getTreeIdColorsSpy).toHaveBeenCalledWith(treeIds);
-  });
-
-  it('should set isQuantityColumnEnabled$ with the featureQuantityColumn$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureQuantityColumn$').and.returnValue(of(true));
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    let result = false;
-    service.isQuantityColumnEnabled$.subscribe((res) => (result = res));
-
-    expect(result).toEqual(true);
   });
 
   it('should set splitPriceAndLaborUnitEnabled$ with the featureDevPriceLabourUnit$ from LicenseFacade', () => {
