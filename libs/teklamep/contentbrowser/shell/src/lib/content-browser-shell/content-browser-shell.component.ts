@@ -75,7 +75,7 @@ export class ContentBrowserShellComponent implements OnInit {
     this.setupDataSharing();
     this.setError();
     this.setSelectedItem();
-    if (UserConfig.PreselectedProductType && !UserConfig.CommonProperties) {
+    if (UserConfig.PreselectedProductType && !UserConfig.IsEditMode) {
       this.navbarDisabled = true;
     }
     if (UserConfig.IsEditMode) {
