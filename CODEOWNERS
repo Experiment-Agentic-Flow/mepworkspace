@@ -26,6 +26,7 @@ apps/contentbrowser-e2e/	   @@DaVinci
 apps/contentbrowser-e2e-playwright/	   @@DaVinci
 apps/elementselector/		   @@DaVinci
 apps/elementselector-e2e/	   @@DaVinci
+apps/elementselector-e2e-playwright/	   @@DaVinci
 apps/systemmanager/			   @@DaVinci
 apps/systemmanager-e2e/		   @@DaVinci
 apps/systemmanager-e2e-playwright/	   @@DaVinci
