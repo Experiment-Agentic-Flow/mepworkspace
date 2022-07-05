@@ -20,7 +20,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ContentService, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
 import { of } from 'rxjs/internal/observable/of';
 
-xdescribe('FiltersService', () => {
+describe('FiltersService', () => {
   let service: FiltersService;
 
   beforeEach(() => {
