@@ -192,9 +192,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const component = fixture.componentInstance;
       const stateService = TestBed.inject(StateService);
       stateService.isDevAutomaticFittings$ = of(devAutomaticFittings);
-  
+
       fixture.detectChanges();
-  
+
       expect(component.isDevAutomaticFittings).toBe(devAutomaticFittings);
     });
   });
@@ -672,6 +672,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     ].forEach((testcase) => {
       it('should not allow quantity to be edited when there are no values', () => {
+        const stateService = TestBed.inject(StateService);
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         fixture.detectChanges();
 
@@ -1438,7 +1439,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(component.replaceSelectedRowClicked.emit).toHaveBeenCalledWith({ id: '1', quantity: 10 });
     });
   });
-  
+
   it('should set estimateWbsTrees when ngOnInit is called', () => {
     const estimateReferenceTrees: WorkBreakdownTree[] = <any>[
       {
