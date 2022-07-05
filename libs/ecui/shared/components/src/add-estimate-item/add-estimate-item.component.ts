@@ -122,6 +122,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   draggedData: AddEstimateTakeoffItem;
 
   //-----------for Multiselect-----------
+  isSearchFieldOnFocus: boolean = false;
   selectedIndexes: AddEstimateTakeoffItem[] = [];
   selectedTakeoffItems: AddEstimateTakeoffItem[] = [];
   previouslySelected: AddEstimateTakeoffItem;
@@ -1661,6 +1662,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   deselectSelectedItem() {
+    this.isSearchFieldOnFocus = true;
     this.selectedIndexes = [];
     this.selectedTakeoffItems = [];
 
@@ -1688,6 +1690,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       const dropDown = document.getElementById('searchList');
       if (dropDown.classList.contains('show')) dropDown.classList.remove('show');
     }
+    this.isSearchFieldOnFocus = false;
   }
 
   onSearchedTextChanged() {
