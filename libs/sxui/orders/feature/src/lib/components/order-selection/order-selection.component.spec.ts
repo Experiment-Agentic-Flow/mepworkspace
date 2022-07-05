@@ -8,16 +8,16 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { OrderSelectionComponent } from './order-selection.component';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { MepToastService } from '@hcworkspace/shared-user-interface-mep-toast-util';
 
 describe('OrderSelectionComponent', () => {
-  let mockConfirmationDialog: ConfirmationDialog;
+  let mockConfirmationDialog: MepToastService;
   let component: OrderSelectionComponent;
   let fixture: ComponentFixture<OrderSelectionComponent>;
 
   beforeEach(
     waitForAsync(() => {
-      mockConfirmationDialog = MockService(ConfirmationDialog, {
+      mockConfirmationDialog = MockService(MepToastService, {
         customOkConfirmation: () => ({
           afterClosed$: EMPTY,
         }),
@@ -33,7 +33,7 @@ describe('OrderSelectionComponent', () => {
         declarations: [OrderSelectionComponent],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: ConfirmationDialog, useFactory: () => mockConfirmationDialog },
+          { provide: MepToastService, useFactory: () => mockConfirmationDialog },
           { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
         ],
       }).compileComponents();
