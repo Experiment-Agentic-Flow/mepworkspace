@@ -383,7 +383,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
         strokeWidth: 3,
         vertexStroke: '#084a91',
         fill: '#084a91',
-        linePattern: LinePatternType.Solid,
+        linePattern: { name: 'Solid', strokeDashArray: null },
         styleId: 'default',
       });
     });

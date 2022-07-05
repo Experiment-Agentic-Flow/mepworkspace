@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
+import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
@@ -44,7 +45,7 @@ export class SharedAnnotationStateService extends StateService {
   activeStyleId$: Observable<string>;
   canvasSettings$: Observable<CanvasSettings>;
   activeLayerId$: Observable<string>;
-  selectedOrDefaultStyle$: Observable<any>;
+  selectedOrDefaultStyle$: Observable<CanvasStyle>;
   enableLayers$: Observable<boolean>;
   isometricScale$: Observable<boolean>;
   isMetric$: Observable<boolean>;

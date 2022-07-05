@@ -1,12 +1,10 @@
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { fabric } from 'fabric';
 import { Object as FabricObject } from 'fabric/fabric-impl';
-import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import * as $ from 'jquery';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import ActiveUser from '../+state/active-user';
-import Config from '../config/config';
-import Constants from '../config/constants';
 import Utilities from './utilities';
 
 /**
@@ -49,8 +47,8 @@ export class ObjectFactory {
       totalIsoLength: 0,
       detailScale: ActiveTool.properties.detailScale,
       linePattern: ActiveTool.properties.linePattern,
-      strokeDashArray: ActiveTool.properties.linePattern?.strokeDashArray,
-      baseStrokeDashArray: ActiveTool.properties.linePattern?.strokeDashArray,
+      strokeDashArray: ActiveTool.properties.linePattern.strokeDashArray,
+      baseStrokeDashArray: ActiveTool.properties.linePattern.strokeDashArray,
       hidden: false,
       industry: ActiveCanvas.industry,
       layer: ActiveCanvas.layer,

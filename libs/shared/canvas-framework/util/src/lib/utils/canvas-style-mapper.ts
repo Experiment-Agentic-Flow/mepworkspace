@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
 import { linePatternMap, Style } from '@hcworkspace/data-models/estimate-models';
+import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CanvasStyleMapper {
-  public mapToCanvasProperties(style: Style) {
+  public mapToCanvasProperties(style: Style): CanvasStyle {
     const canvasProperties = {
       fill: style.fillColor,
       stroke: style.lineColor,
