@@ -275,6 +275,7 @@ export class AppComponent implements OnInit {
       //  this.estimateName = this.translation.translate('estimates.estimate.manageTotalsPage.estimateHeaderTitle');
     } else {
       this.estimateDtos = undefined;
+      this.estimate = undefined;
     }
   }
 
