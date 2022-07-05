@@ -348,6 +348,13 @@ export class Transition {
       //alert("oops: estimatePartAdded: " + JSON.stringify(error));
       }
     }
+    
+    public refreshFieldInfoOnWbsDelete() {
+        const estimate = this.estimate;
+        this.setupFieldInfos(estimate);
+        this.getFieldDisplayCategories(TypeId.EstimateItem);
+        this.viewState.viewRecFieldInfos = this.allEstimateItemFields;
+    }
 
     public setUpViewManagerForEstimate(estimate: Estimate, typeId: TypeId) {
         if (typeId === TypeId.EstimateItem) {

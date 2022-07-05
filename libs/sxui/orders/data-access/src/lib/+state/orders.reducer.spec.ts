@@ -117,4 +117,14 @@ describe('Orders Reducer', () => {
       expect(result.orderLines).toEqual(orderLineViews);
     });
   });
+
+  describe('Set Orders Breadcrumbs', () => {
+    it('should set orders breadcrumbs', () => {
+      const action = OrdersActions.setOrdersBreadcrumbs({ ordersBreadcrumbs: [{ name: 'orders', path: '/orders' }] });
+
+      const result = reducer(initialState, action);
+
+      expect(result.ordersBreadcrumbs).toEqual([{ name: 'orders', path: '/orders' }]);
+    });
+  });
 });

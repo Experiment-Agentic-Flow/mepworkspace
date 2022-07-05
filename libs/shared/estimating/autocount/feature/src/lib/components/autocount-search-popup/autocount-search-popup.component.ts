@@ -31,6 +31,8 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
   imgDataURL: string;
   private unsubscribe$ = new Subject();
   drawingRotation = 0;
+  searchInWorkspace = false;
+  showSearchInWorkspace = false;
 
   @Output() editSearchArea = new EventEmitter<SecondarySearchArea>();
   /** May emit parent search id of cancelled secondary search. */
@@ -87,6 +89,8 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
   init(url: string, area: PatternSearchArea, rotation: number) {
     this.url = url;
     this.area = area;
+    this.searchInWorkspace = this.area.points && this.area.points.length > 0;
+    this.showSearchInWorkspace = !this.isSecondary() && this.searchInWorkspace;
     this.drawingRotation = rotation;
     return this.cropImageService.getDataUrls([area], url, 0, rotation).then((item) => {
       this.imgDataURL = item[0];
@@ -110,6 +114,7 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
       rotations: this.rotations,
       url: this.url,
       name: this.searchName,
+      points: this.searchInWorkspace && this.showSearchInWorkspace ? this.area.points : undefined,
     });
   }
 

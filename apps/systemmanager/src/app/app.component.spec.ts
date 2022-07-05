@@ -23,6 +23,7 @@ describe('AppComponent', () => {
             provide: 'trimbleIdentityUrl',
             useValue: environment.trimbleIdentityUrl,
           },
+          { provide: 'gainsightKey', useValue: environment.gainsightKey },
         ],
       }).compileComponents();
     })

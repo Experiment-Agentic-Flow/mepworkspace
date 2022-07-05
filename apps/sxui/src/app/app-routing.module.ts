@@ -69,6 +69,15 @@ const routes: Routes = [
     },
   },
   {
+    path: 'orders',
+    pathMatch: 'full',
+    loadChildren: () => import('@hcworkspace/sxui/orders/feature').then((m) => m.SxuiOrdersFeatureModule),
+    data: {
+      menuType: 'Home',
+      menuItemIds: ['menuProjects'],
+    },
+  },
+  {
     path: 'pricing',
     loadChildren: () =>
       import('@hcworkspace/shared/content/distributor/pricing/feature').then(
