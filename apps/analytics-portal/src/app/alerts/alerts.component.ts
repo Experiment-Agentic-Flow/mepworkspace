@@ -51,8 +51,10 @@ export class AlertsComponent implements OnInit, OnDestroy {
 
   public deleteAlert() {
     this.stateService.deleteAlert(this.selectedItem);
+    this.subscriptions.push(this.alertsService.deleteAlert(this.selectedItem.alertDefinitionId).subscribe(() => {
+      this.toastService.success('Alert deleted.');
+    }));
     this.selectedItem = null;
-    this.toastService.success('Alert deleted.');
   }
 
   public editAlert() {
