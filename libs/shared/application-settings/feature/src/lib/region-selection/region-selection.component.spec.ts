@@ -57,7 +57,7 @@ describe('RegionSelectionComponent', () => {
           provide: StateService,
           useFactory: () =>
             MockService(StateService, {
-              selectedCustomer$: of(<any>{ id: 'testId123' }),
+              selectedCustomer$: of(<any>{ accountId: 'testId123' }),
               featureFlagsLoaded$: of(false),
               license$: EMPTY,
             }),

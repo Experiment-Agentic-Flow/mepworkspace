@@ -3,9 +3,6 @@ export * from './lib/shared-mep-license-data-access.module';
 export * from './lib/config/mep-license.config';
 export * from './lib/config/mep-license-config-service'
 
-export * from './lib/models/license.model';
-export * from './lib/models/trimble-license.model';
-export * from './lib/models/customer.model';
 export * from './lib/services/rest-license.service';
 
 
