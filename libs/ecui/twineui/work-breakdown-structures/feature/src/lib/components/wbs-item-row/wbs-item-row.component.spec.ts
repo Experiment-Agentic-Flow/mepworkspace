@@ -65,15 +65,6 @@ describe('WbsItemsRowComponent', () => {
       checkWbsIsInUse() {}
     };
 
-    const sharedEstimateServiceStub = <any>{
-      get sharedEstimate$() {
-        return of(undefined);
-      },
-      get mepEstimate$() {
-        return of(undefined);
-      }
-    };
-
     const estimateServiceStub = <any>{
       get() { return of([]); }
     }
@@ -108,7 +99,6 @@ describe('WbsItemsRowComponent', () => {
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: EstimatesConfig, useValue: {} },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:60888/wbs' } },
-        { provide: SharedEstimateService, useFactory: () => sharedEstimateServiceStub },
         { provide: EstimateService, useFactory: () => estimateServiceStub },
         { provide: EstimateTotalsService, useFactory: () => estimateTotalsServiceStub}
       ]
@@ -252,6 +242,8 @@ describe('WbsItemsRowComponent', () => {
   it('it should validate code and description empty', () => {
     component.wbsRow.codeLogic.value = '';
     component.wbsRow.nameLogic.value = '';
+    component.wbsRow.wbs = new WbsVM();
+    component.wbsRow.wbs.id = "notblank"
     component.checkCodeAndDescriptionEmpty();
     expect(component.wbsRow.nameLogic.errorCode).toBeTruthy();
     component.wbsRow.nameLogic.errorCode = 'eitherWbsItemCodeOrItemDescriptionIsRequried';
@@ -310,30 +302,30 @@ describe('WbsItemsRowComponent', () => {
   });
 
   it(' should validate name blur', () => {
-    const wbs = new EditingWbsRow();
-    wbs.wbs = new WbsVM();
-    wbs.wbs.id = '2';
-    wbs.nameLogic.setInitialValue('1');
+    const wbsRow = new EditingWbsRow();
+    wbsRow.wbs = new WbsVM();
+    wbsRow.wbs.id = '2';
+    wbsRow.nameLogic.setInitialValue('1');
 
     component.wbsRow.wbs = new WbsVM();
     component.wbsRow.wbs.id = '1';
     component.wbsRow.nameLogic.setInitialValue('1       ');
 
-    component.parentWbses = [component.wbsRow, wbs];
+    component.parentWbses = [component.wbsRow, wbsRow];
     expect(component.wbsRow.nameLogic.validateBlur()).toBeFalsy();
   });
 
   it(' should validate code blur', () => {
-    const wbs = new EditingWbsRow();
-    wbs.wbs = new WbsVM();
-    wbs.wbs.id = '2';
-    wbs.codeLogic.setInitialValue('1');
+    const wbsRow = new EditingWbsRow();
+    wbsRow.wbs = new WbsVM();
+    wbsRow.wbs.id = '2';
+    wbsRow.codeLogic.setInitialValue('1');
 
     component.wbsRow.wbs = new WbsVM();
     component.wbsRow.wbs.id = '1';
     component.wbsRow.codeLogic.setInitialValue('1       ');
 
-    component.parentWbses = [component.wbsRow, wbs];
+    component.parentWbses = [component.wbsRow, wbsRow];
     component.wbsRow.codeLogic.validateBlur();
 
     component.wbsRow.codeLogic.setInitialValue('11');
@@ -734,13 +726,13 @@ describe('WbsItemsRowComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('Should validate Name blur', () => {
+  it('Should validate Name blur 2', () => {
     component.wbsRow.nameLogic.value = 'new';
     component.wbsRow.wbs = new WbsVM();
     component.wbsRow.wbs.id = '1';
     component.parentWbses = new Array();
     component.parentWbses.push(component.wbsRow);
-    expect(component.validateNameBlur()).toBeTruthy();
+    expect(component.wbsRow.nameLogic.validateBlur()).toBeTruthy();
   });
 
   it('Should show confirmModal when onPromptDelete is called with true ', () => {

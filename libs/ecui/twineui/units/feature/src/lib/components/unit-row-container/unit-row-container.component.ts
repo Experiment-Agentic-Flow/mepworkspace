@@ -553,7 +553,7 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
     this.loadLocalUnitSystems();
     const localUnitSystems = this.localUnitSystems.filter(lus => lus.visible);
     const lus = this.localUnitSystems.find(lus => lus.key === this.unitRow.unitSystemId);
-    this.onChangeSystem(lus == null || !lus.visible ? localUnitSystems[0].key : this.unitRow.unitSystemId, false);
+    this.onChangeSystem(lus == undefined || !lus.visible ? localUnitSystems[0].key : this.unitRow.unitSystemId, false);
 
     setTimeout(() => {
       this.loadDefaultTargetUnits();
@@ -755,9 +755,9 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
 
     if (!this.unitRow.unitHasError) {
       const isCurrentRowElement: boolean =
-        event.relatedTarget != null &&
-        this.unitRowContainer != null &&
-        this.unitRowContainer.nativeElement != null &&
+        event.relatedTarget != undefined &&
+        this.unitRowContainer != undefined &&
+        this.unitRowContainer.nativeElement != undefined &&
         this.unitRowContainer.nativeElement.contains(event.relatedTarget as HTMLElement);
 
       this.unitRow.isRowSelected = isCurrentRowElement;

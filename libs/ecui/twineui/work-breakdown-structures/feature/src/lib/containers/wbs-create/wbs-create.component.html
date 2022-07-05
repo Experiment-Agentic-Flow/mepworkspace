@@ -219,8 +219,6 @@
               <plusminus-text-input
                 [id]="'wbs-hierarchy-input'"
                 [textInput]="numberOfLevelsLogic"
-                [minimumValue]="1"
-                [maximumValue]="consts.maxLengths.numberOfHierarchyLevels"
                 (onClickPlusEvent)="hierarchyAdd($event)"
                 [title]="numberOfLevelsLogic.value"
                 (focusout)="hierarchiesAdd($event)"
