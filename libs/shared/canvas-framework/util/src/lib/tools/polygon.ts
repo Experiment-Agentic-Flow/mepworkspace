@@ -186,12 +186,11 @@ export default class PolygonTool extends AnnotationTool {
   }
 
   protected resetToolState(): void {
+    super.resetToolState();
     this.objectsToSave.length = 0;
     this.objectsToRemove.length = 0;
-    this.resetOptions();
     this.checkedDetailScale = false;
     this.canvas.remove(ActiveCanvas.line1Text);
-    Utilities.resetActiveTool();
     this.line = null;
   }
 
@@ -210,7 +209,7 @@ export default class PolygonTool extends AnnotationTool {
     };
   }
 
-  findPoints() {
+  private findPoints() {
     const polyPoints = [];
 
     this.objectsToRemove.forEach((obj) => {
@@ -222,7 +221,7 @@ export default class PolygonTool extends AnnotationTool {
     return polyPoints;
   }
 
-  drawPolygon(pointArray) {
+  private drawPolygon(pointArray) {
     const polygon = ObjectFactory.buildPolygon(this.options, pointArray);
     polygon.strokeDashArray = [0, 0];
     polygon.objectCaching = false;
