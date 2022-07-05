@@ -36,8 +36,8 @@ export class WbsComponent implements OnInit, OnDestroy {
   readonly breadcrumbItems: BreadcrumbItem[] = [];
   wbsTypes: WbsType[];
   wbsHierarchy: WbsType;
-  wbses: EditingWbsRow[];
-  allWbses: EditingWbsRow[] = [];
+  wbsRows: EditingWbsRow[];
+  allWbsRows: EditingWbsRow[] = [];
   isSidePanel: false;
   wbsSettings = new WbsSettingsVM();
   busy = false;
@@ -48,14 +48,14 @@ export class WbsComponent implements OnInit, OnDestroy {
   @ViewChild('settingsPanel') settingsPanel: SidePanelComponent;
   @ViewChild('wbsSettingsPanel') wbsSettingsPanel: WbsSettingsComponent;
 
-  private _wbsId: string;
+  private _wbsTypeId: string;
   @Input() 
-  set wbsId(id: string) {
-    this._wbsId = id;
+  set wbsTypeId(id: string) {
+    this._wbsTypeId = id;
     this.initWbsItems();
   }
-  get wbsId() : string {
-    return this._wbsId;
+  get wbsTypeId() : string {
+    return this._wbsTypeId;
   }
   @Input() wbsCreateCaller: string;
   @Input() estimateDataAccess: EstimateDataAccess;
@@ -75,12 +75,12 @@ export class WbsComponent implements OnInit, OnDestroy {
     this.busy = true;
     
     //this.systemWbsesFacade.selectWbsTypes(this.wbsId);
-    this.wbsTypeService.getWbsTypesByRootWorkBreakDownTypeId(this.wbsId).subscribe(result => {
+    this.wbsTypeService.getWbsTypesByRootWorkBreakDownTypeId(this.wbsTypeId).subscribe(result => {
       this.selectWbsTypes(result);
     });
 
     this.systemWbsesFacade.itemsImported$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
-      if (data !== undefined && data !== null) {
+      if (data !== undefined && data !== undefined) {
         this.busy = false;
         this.systemWbsesFacade.clearImportedItems();
 
@@ -88,7 +88,7 @@ export class WbsComponent implements OnInit, OnDestroy {
         if (data === true) {
           this.busy = true;
           //this.systemWbsesFacade.selectWbsTypes(this.wbsId);
-          this.wbsTypeService.getWbsTypesByRootWorkBreakDownTypeId(this.wbsId).subscribe(result => {
+          this.wbsTypeService.getWbsTypesByRootWorkBreakDownTypeId(this.wbsTypeId).subscribe(result => {
             this.selectWbsTypes(result);
           });
         }
@@ -99,14 +99,14 @@ export class WbsComponent implements OnInit, OnDestroy {
   ngOnInit() {
     EditingWbsRow.errorId = '';
 
-    if (this.wbsId) {
+    if (this.wbsTypeId) {
       this.initWbsItems();
     }
     else {
       this.route.params.pipe(takeUntil(this.unsubscribe)).subscribe(params => {
-        this.wbsId = params['wbsId'];
+        this.wbsTypeId = params['wbsId'];
 
-        if (this.wbsId) {
+        if (this.wbsTypeId) {
           this.initWbsItems();
         }
       });
@@ -119,11 +119,11 @@ export class WbsComponent implements OnInit, OnDestroy {
       if (selectedWbsTypes && selectedWbsTypes.length > 0) {
         //this.wbsLoaded = true;
         this.busy = false;
-        const selectedWbsTypeDtos = selectedWbsTypes.filter(f => f.parentWorkBreakDownTypeId != null);
+        const selectedWbsTypeDtos = selectedWbsTypes.filter(f => f.parentWorkBreakDownTypeId != undefined);
 
         this.wbsTypes = selectedWbsTypeDtos.map(dto => WbsType.fromDto(dto));
 
-        const wbsHierarchyDto = selectedWbsTypes.find(f => f.parentWorkBreakDownTypeId == null);
+        const wbsHierarchyDto = selectedWbsTypes.find(f => f.parentWorkBreakDownTypeId == undefined);
         this.wbsHierarchy = WbsType.fromDto(wbsHierarchyDto);
         if (this.wbsHierarchy.wbsTypeClient === WbsTypeClients.system) {
           // Fix inconsistent isOnline
@@ -207,11 +207,11 @@ export class WbsComponent implements OnInit, OnDestroy {
       if (selectedWbsTypes && selectedWbsTypes.length > 0) {
         //this.wbsLoaded = true;
         this.busy = false;
-        const selectedWbsTypeDtos = selectedWbsTypes.filter(f => f.parentWorkBreakDownTypeId != null);
+        const selectedWbsTypeDtos = selectedWbsTypes.filter(f => f.parentWorkBreakDownTypeId != undefined);
 
         this.wbsTypes = selectedWbsTypeDtos.map(dto => WbsType.fromDto(dto));
 
-        const wbsHierarchyDto = selectedWbsTypes.find(f => f.parentWorkBreakDownTypeId == null);
+        const wbsHierarchyDto = selectedWbsTypes.find(f => f.parentWorkBreakDownTypeId == undefined);
         this.wbsHierarchy = WbsType.fromDto(wbsHierarchyDto);
         if (this.wbsHierarchy.wbsTypeClient === WbsTypeClients.system) {
           // Fix inconsistent isOnline
@@ -221,14 +221,14 @@ export class WbsComponent implements OnInit, OnDestroy {
 
         const wbses: WbsDto[] = [];
         selectedWbsTypeDtos
-          .filter(t => t.wbses != null && t.wbses.length > 0)
+          .filter(t => t.wbses != undefined && t.wbses.length > 0)
           .forEach(t => {
             wbses.push(...t.wbses);
           });
 
-        this.wbses = this.formWbses(wbses.map(dto => WbsVM.fromDto(dto, this.wbsTypes)));
+        this.wbsRows = this.formWbses(wbses.map(dto => WbsVM.fromDto(dto, this.wbsTypes)));
 
-        if (this.wbses.length === 0) {
+        if (this.wbsRows.length === 0) {
           this.addLevel();
         }
 
@@ -258,7 +258,7 @@ export class WbsComponent implements OnInit, OnDestroy {
 
   addLevel() {
     if (!this.hasWbsError) {
-      this.wbses.forEach(w => {
+      this.wbsRows.forEach(w => {
         w.isExpanded = false;
       });
 
@@ -270,8 +270,8 @@ export class WbsComponent implements OnInit, OnDestroy {
       const wbsRow = EditingWbsRow.fromWbsVM(wbs);
       wbsRow.levelNo = 1;
       wbsRow.isRowSelected = true;
-      this.wbses.push(wbsRow);
-      this.allWbses.push(wbsRow);
+      this.wbsRows.push(wbsRow);
+      this.allWbsRows.push(wbsRow);
       EditingWbsRow.errorId = 'new';
 
       setTimeout(() => {
@@ -300,7 +300,7 @@ export class WbsComponent implements OnInit, OnDestroy {
     formData.append('file', file, file.name);
 
     this.busy = true;
-    this.systemWbsesFacade.importItems(this.wbsId, formData);
+    this.systemWbsesFacade.importItems(this.wbsTypeId, formData);
     this.systemWbsesFacade.itemsImported$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
         // Clearing error to enable add level button
         if (data === true) {
@@ -313,8 +313,30 @@ export class WbsComponent implements OnInit, OnDestroy {
     });
   }
 
+  waitingForService() {
+    return this.allWbsRows.any(wr => wr.isCreateSave || wr.isUpdateSave);
+  }
+
   // This component is displayed on top of EC for estimate WBS and system alternate
   breadcrumbClicked() {
+    if ( ! this.waitingForService()) {
+      this.exitPanel();
+    } else {
+      // wait up to 10 seconds, checking every half second
+      let maxWaitLoops = 20;
+      const millisecondDelay = 500;
+
+      const intervalId = window.setInterval(() => {
+        --maxWaitLoops;
+        if (maxWaitLoops <= 0 || ! this.waitingForService()) {
+          window.clearInterval(intervalId);    
+          this.exitPanel();
+        }
+      }, millisecondDelay);
+    }
+  }
+
+  exitPanel() {
     if (this.wbsHierarchy.wbsTypeClient === WbsTypeClients.estimate || this.wbsCreateCaller === 'alternate') {
       //should update wbs name, in case it is updated in wbs settings panel. So emit wbs hierarchy also
       this.close.emit([this.wbsHierarchy,...this.wbsTypes]);
@@ -351,8 +373,8 @@ export class WbsComponent implements OnInit, OnDestroy {
     const result: EditingWbsRow[] = [];
 
     wbses
-      .filter(wbs => wbs.parentWorkBreakDownId == null)
-      .sort(WbsVM.compareWbsItems)
+      .filter(wbs => wbs.parentWorkBreakDownId == undefined)
+      .sort(FieldUtils.compareCodeAndName)
       .forEach(wbs => {
         const wbsVM = new WbsVM();
         wbsVM.loadFromDto(wbs);
@@ -361,7 +383,7 @@ export class WbsComponent implements OnInit, OnDestroy {
         const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
         wbsRow.levelNo = 1;
         result.push(wbsRow);
-        this.allWbses.push(wbsRow);
+        this.allWbsRows.push(wbsRow);
 
         this.formWbes(wbses, wbsRow);
       });
@@ -372,7 +394,7 @@ export class WbsComponent implements OnInit, OnDestroy {
   formWbes(wbses: WbsVM[], parentWbs: EditingWbsRow) {
     wbses
       .filter(wbs => wbs.parentWorkBreakDownId === parentWbs.wbs.id)
-      .sort(WbsVM.compareWbsItems)
+      .sort(FieldUtils.compareCodeAndName)
       .forEach(wbs => {
         const wbsVM = new WbsVM();
         wbsVM.loadFromDto(wbs);
@@ -383,7 +405,7 @@ export class WbsComponent implements OnInit, OnDestroy {
         wbsRow.levelNo = parentWbs.levelNo + 1;
         wbsRow.editingWbsRowParent = parentWbs;
         parentWbs.children.push(wbsRow);
-        this.allWbses.push(wbsRow);
+        this.allWbsRows.push(wbsRow);
 
         this.formWbes(wbses, wbsRow);
       });
@@ -403,7 +425,7 @@ export class WbsComponent implements OnInit, OnDestroy {
         };
       });
       lastModifiedDetails.push(
-        ...this.allWbses
+        ...this.allWbsRows
           .filter(wbs => wbs.wbs.lastModified && wbs.wbs.lastModifiedBy)
           .map(h => {
             return {
@@ -431,7 +453,7 @@ export class WbsComponent implements OnInit, OnDestroy {
 
   onCloseSettings() {
     this.showSettings = false;
-    const wbs = this.allWbses.find(w => w.wbsHasError);
+    const wbs = this.allWbsRows.find(w => w.wbsHasError);
 
     if (wbs) {
       wbs.setFocusOnErrorElement();

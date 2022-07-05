@@ -2,47 +2,10 @@ import { Estimate } from './Estimate';
 import { WbsItem, WbsItemCostTypeTotal, WbsItemGroupRow } from './WbsItem';
 import { EstimateDataSource } from './EstimateDataSource';
 //import { WbsItemAndFieldName } from "./EstimateItem";
-import { EstimateFieldsLoader } from './EstimateFieldsLoader';
-import { TranslocoService } from '@ngneat/transloco';
-import { of } from 'rxjs';
 import { waitForAsync, TestBed } from '@angular/core/testing';
 import { EstimatingEntity } from './TwineRec';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod } from '@hcworkspace/ecui/ui-common';
-
-export class TranslocoHelper {
-  static serviceStub: TranslocoService = <any>{
-    translate() { return '' },
-    getActiveLang() {
-      return '';
-    },
-    config: {
-      availableLangs: ['ro-ro'],
-      defaultLang: 'ro-ro',
-      reRenderOnLangChange: false
-    },
-    langChanges$: of(),
-    events$: of()
-  };
-
-  static getServiceStub() {
-    return { provide: TranslocoService, useFactory: () => TranslocoHelper.serviceStub };
-  }
-
-  static createEstimate() {
-    return new Estimate('@test', 'test estimate');
-  }
-
-  static translationEstimateFieldsLoader() {
-    EstimateFieldsLoader.translation = TestBed.inject(TranslocoService);
-  }
-
-  static setup(): Estimate {
-    const estimate = TranslocoHelper.createEstimate();
-    TranslocoHelper.translationEstimateFieldsLoader();
-    return estimate;
-  }
-}
 
 describe('WbsItem', () => {
   let estimate: Estimate;
@@ -56,7 +19,7 @@ describe('WbsItem', () => {
   }));
 
   beforeEach(() => {
-    estimate = new Estimate('@test', 'test estimate'); //TranslocoHelper.setup();
+    estimate = new Estimate('@test', 'test estimate');
     EstimateDataSource.buildMockEstimate(estimate, 10);
   });
 

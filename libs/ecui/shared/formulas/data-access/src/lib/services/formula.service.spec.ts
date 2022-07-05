@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpClientModule } from "@angular/common/http"
+import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
+import { of } from 'rxjs';
+import { CostLibraryConfig } from '@hcworkspace/ecui/cost-library/data-access';
 import { FormulaService } from './formula.service';
 import { FormulaDto, Variable } from '@hcworkspace/ecui/twine-persist';
-import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
-import { CostLibraryConfig } from '@hcworkspace/ecui/cost-library/data-access';
+import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService.spec';
 
 const config: CostLibraryConfig = <any>{ formulaURI: 'https://dev-formulaTest' };
 
@@ -59,3 +60,9 @@ describe(FormulaService.name, () => {
     expect(testRequest.request.url).toEqual(`${config.costLibraryURI}/formulas/`);
   });
 });
+
+export class FormulaServiceStub extends CrudServiceStub {
+  static provide() { return { provide: FormulaService, useFactory: () => new FormulaServiceStub() } }
+
+  getFormulas() { return of([]) }
+}

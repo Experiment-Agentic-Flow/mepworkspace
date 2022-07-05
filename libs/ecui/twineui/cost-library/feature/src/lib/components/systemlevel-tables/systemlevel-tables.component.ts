@@ -177,7 +177,7 @@ export class SystemlevelTablesComponent implements OnInit, OnDestroy {
       }
 
       if (this.loading) {
-        if (this.route.snapshot.url.last() != null && this.route.snapshot.url.last().path === 'wbsType') {
+        if (this.route.snapshot.url.last() != undefined && this.route.snapshot.url.last().path === 'wbsType') {
           setTimeout(() => {
             this.resetToSelectedWbs();
           }, 0);
@@ -238,7 +238,7 @@ export class SystemlevelTablesComponent implements OnInit, OnDestroy {
         this.loadMoreMenu();
       });
 
-    if (this.route.snapshot.url.last() != null) {
+    if (this.route.snapshot.url.last() != undefined) {
       const path = this.route.snapshot.url.last().path;
       const ltype = this.libraryTypes.find((lt) => lt.type === path);
       ltype.status = false;

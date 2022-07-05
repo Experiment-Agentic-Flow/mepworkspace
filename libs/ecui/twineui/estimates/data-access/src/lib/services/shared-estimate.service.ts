@@ -3,33 +3,30 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { Estimate } from '@hcworkspace/ecui/estimates/feature';
 import { MEPEstimateDto } from '@hcworkspace/ecui/estimates/data-access';
 
+// Temporary service: Share estimate to WBS module
 @Injectable({
   providedIn: 'root'
 })
-
-// Temporary service: Share estimate to WBS module
 export class SharedEstimateService {
+  // Using getters makes it possible to use SharedEstimateService directly in UT w/o mocking it
   private estimate: BehaviorSubject<Estimate> = new BehaviorSubject(undefined);
-  sharedEstimate$ = this.estimate.asObservable();
-
-  private mepEstimate: BehaviorSubject<MEPEstimateDto> = new BehaviorSubject(undefined);
-  mepEstimate$ = this.mepEstimate.asObservable();
+  private _sharedEstimate$ = this.estimate.asObservable();
+  get sharedEstimate$() { return this._sharedEstimate$ }
   
   // For some reason, BehaviorSubject doesn't fire sometimes, so use Subject instead
-  mepEstimates$ = new Subject<MEPEstimateDto[]>();
+  private _mepEstimates$ = new Subject<MEPEstimateDto[]>();
+  get mepEstimates$() { return this._mepEstimates$ }
 
   private selectedEstimateId: BehaviorSubject<string> = new BehaviorSubject(undefined);
-  selectedEstimateId$ = this.selectedEstimateId.asObservable();
+  private _selectedEstimateId$ = this.selectedEstimateId.asObservable();
+  get selectedEstimateId$() { return this._selectedEstimateId$ }
 
   private mepEstimateName: BehaviorSubject<{id: string, name: string}> = new BehaviorSubject(undefined);
-  mepEstimateName$ = this.mepEstimateName.asObservable();
+  private _mepEstimateName$ = this.mepEstimateName.asObservable();
+  get mepEstimateName$() { return this._mepEstimateName$ }
 
   setEstimate(estimate: Estimate) {
     this.estimate.next(estimate);
-  }
-
-  setMepEstimate(mepEstimate: MEPEstimateDto) {
-    this.mepEstimate.next(mepEstimate);
   }
   
   setMepEstimates(dtos: MEPEstimateDto[]) {
