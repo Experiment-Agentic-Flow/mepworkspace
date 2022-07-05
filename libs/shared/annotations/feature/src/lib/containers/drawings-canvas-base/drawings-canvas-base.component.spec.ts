@@ -5198,8 +5198,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it(`should display multiPageRun select snackbar when drawing has not changed`, () => {
-      activeCanvasService.multiPageRunInprogress$ = of(true);
-      component.isMultiPageRunInProgress$ = of(true);
       activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'mockDrawingId1', scale: { id: 'test' }, scaleId: 'test' });
 
       component.startSubscriptions();
@@ -5210,8 +5208,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it(`should display multiPageRun in progress snackbar when drawing has changed to one with a set scale`, () => {
-      activeCanvasService.multiPageRunInprogress$ = of(true);
-      component.isMultiPageRunInProgress$ = of(true);
       activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'drawing-id-test', scale: { id: 'test' }, scaleId: 'test' });
       stateService.selectedDrawing$ = of(<any>{ scaleId: 'test' });
 
@@ -5223,8 +5219,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it(`should display multiPageRun no scale snackbar when drawing has changed to one without a set scale`, () => {
-      activeCanvasService.multiPageRunInprogress$ = of(true);
-      component.isMultiPageRunInProgress$ = of(true);
       activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'drawing-id-test' });
       stateService.selectedDrawing$ = of(<any>{ scaleId: 'Not Set' });
 
@@ -5236,9 +5230,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it(`should hide all multiPageRun snackbars when multi page run is not in progress`, () => {
-      activeCanvasService.multiPageRunInprogress$ = of(false);
-      component.isMultiPageRunInProgress$ = of(false);
-      activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'drawing-id-test' });
+      activeCanvasService.currentMultiPageRunInfo$ = of(null);
 
       component.startSubscriptions();
 
