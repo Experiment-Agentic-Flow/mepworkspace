@@ -80,7 +80,7 @@ describe('LayoutComponent', () => {
       ],
       declarations: [
         LayoutComponent,
-        MockComponent(SpinnerDirective),
+        MockDirective(SpinnerDirective),
         MockComponent(UserSettingsMenuComponent),
         MockComponent(TopNavigationComponent),
         MockComponent(LeftNavigationComponent),

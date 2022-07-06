@@ -48,7 +48,7 @@ describe('SetJobComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [],
-      declarations: [SetJobComponent, MockComponent(SpinnerDirective)],
+      declarations: [SetJobComponent, MockDirective(SpinnerDirective)],
       providers: [
         {
           provide: ActivatedRoute,

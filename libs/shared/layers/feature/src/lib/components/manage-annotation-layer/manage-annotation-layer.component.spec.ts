@@ -77,7 +77,7 @@ describe('ManageAnnotationLayerComponent', () => {
       declarations: [
         ManageAnnotationLayerComponent,
         SliderPanelComponent,
-        MockComponent(SpinnerDirective),
+        MockDirective(SpinnerDirective),
         MockComponent(NewLayerComponent),
         MockComponent(MEPGridComponent),
         MockComponent(MepToolbarComponent),

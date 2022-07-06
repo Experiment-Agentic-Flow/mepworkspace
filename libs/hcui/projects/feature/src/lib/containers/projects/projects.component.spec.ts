@@ -76,7 +76,7 @@ describe('ProjectsComponent', () => {
         declarations: [
           ProjectsHcuiComponent,
           MockComponent(ProjectsComponent),
-          MockComponent(SpinnerDirective),
+          MockDirective(SpinnerDirective),
           MockComponent(ManageEstimateComponent),
           MockComponent(ManageProjectComponent),
         ],

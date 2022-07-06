@@ -51,7 +51,7 @@ describe('ResultsPanelComponent', () => {
       });
 
       TestBed.configureTestingModule({
-        declarations: [ResultsPanelComponent, ContentHostDirective, MockComponent(SpinnerDirective)],
+        declarations: [ResultsPanelComponent, ContentHostDirective, MockDirective(SpinnerDirective)],
         providers: [
           { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
           { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
