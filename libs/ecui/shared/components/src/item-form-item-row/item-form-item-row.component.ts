@@ -442,7 +442,8 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
       if (selectedIds !== undefined) {
         this.changeSetOfCostsForItem(selectedIds);
       }
-      this.textFieldChanged.emit({newValue: newValue,fieldName: fieldName});
+      //Couldn't able to create Item in CL, so commenting this
+      //this.textFieldChanged.emit({newValue: newValue,fieldName: fieldName});
     // } else if (fieldName === ItemFieldNames.wbsTypes) {
     //   let selectedIds: string[]; // = newValue;
     //   if (Array.isArray(newValue)) selectedIds = newValue;
@@ -481,7 +482,8 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
       const applyChange = oldValue !== newValue;
 
       if (applyChange) {
-        this.textFieldChanged.emit({newValue: newValue,fieldName: fieldName});
+        //Couldn't able to create Item in CL, so commenting this
+        //this.textFieldChanged.emit({newValue: newValue,fieldName: fieldName});
         if (this.item instanceof CLItem) {
           // if we have an undefined key for the item and we enter the key field, we create the record
           if (fieldName === this.itemKeyFieldName && this.item[this.itemKeyFieldName] === undefined) {
