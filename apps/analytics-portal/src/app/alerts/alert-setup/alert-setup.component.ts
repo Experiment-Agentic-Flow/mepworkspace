@@ -137,10 +137,10 @@ export class AlertSetupComponent implements OnInit {
         this.alertForm.get('triggerCount').setValidators(Validators.min(1));
         this.alertForm.get('triggerCount').updateValueAndValidity();
 
-        this.alertForm.get('notificationEndDate').setValidators([Validators.required, this.dateValidator(30)]);
+        this.alertForm.get('notificationEndDate').setValidators([Validators.required, this.dateValidator(31)]);
         this.alertForm.get('notificationEndDate').updateValueAndValidity();
-        this.minDate = new Date(moment().add(30, 'days').format('YYYY-MM-DD'));
-        this.alertForm.get('notificationEndDate').patchValue(new Date(moment().add(30, 'days').format('YYYY-MM-DD')));
+        this.minDate = new Date(moment().add(31, 'days').format('YYYY-MM-DD'));
+        this.alertForm.get('notificationEndDate').patchValue(new Date(moment().add(31, 'days').format('YYYY-MM-DD')));
         break;
       case AlertTrigger.Count:
         this.alertForm.get('triggerCount').setValidators([Validators.required, Validators.min(1)]);
