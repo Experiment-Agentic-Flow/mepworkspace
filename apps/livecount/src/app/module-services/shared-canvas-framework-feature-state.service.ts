@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { linePatternMap, LinePatternType, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
@@ -57,12 +58,13 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableLinkedViewTool$: Observable<boolean>;
 
   constructor(
+    private annotationsFacade: AnnotationsFacade,
+    private canvasStyleMapper: CanvasStyleMapper,
+    private drawingsFacade: DrawingsFacade,
+    private layersFacade: LayersFacade,
     private licenseFacade: LicenseFacade,
     private sharedUserSettingsFacade: SharedUserSettingsFacade,
-    private stylesFacade: StylesFacade,
-    private layersFacade: LayersFacade,
-    private drawingsFacade: DrawingsFacade,
-    private canvasStyleMapper: CanvasStyleMapper
+    private stylesFacade: StylesFacade
   ) {
     super();
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
@@ -195,5 +197,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
 
   selectNextSelectedDrawing(): void {
     this.drawingsFacade.selectNextSelectedDrawing();
+  }
+
+  linkAnnotationGroup(groupId: string, takeoffId: string): void {
+    this.annotationsFacade.linkAnnotationGroup(groupId, takeoffId);
   }
 }

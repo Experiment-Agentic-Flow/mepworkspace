@@ -87,14 +87,20 @@ describe('RepriceCostLibraryItem', () => {
     ctMat.conversionFlags = 1;
     const costTypes: CostTypeDto[] = [];
     costTypes.push(ctMat);
-    let estimateItem = new EstimateItem(new Estimate('', ''), '1');
+    const costItem = new CostItem('','');
+    costItem.costCenterId = 'CostCenterId';
+
+    const estimateItem = new EstimateItem(new Estimate('', ''), '1');
     estimateItem.costLibraryItemId = 'CLItemId';
     estimateItem.costLibraryId = 'LibraryID';
-    let estimateItems: EstimateItem[] = [];
+    estimateItem.costItemsByCode = {'labor': costItem}
+    
+    const estimateItems: EstimateItem[] = [];
     estimateItems.push(estimateItem);
-    let data = new RepriceDetails();
+    const data = new RepriceDetails();
     data.originalCLId = 'OriginalCLID';
     data.libraryId = 'OriginalCLID';
+    data.costCenterId = 'CostCenterId';
     data.estimateItems = estimateItems;
     data.fieldNames = [
       'costItemsByCode.Labor.conversionByUnit',

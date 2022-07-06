@@ -18,6 +18,7 @@ import {
 } from '@hcworkspace/shared/annotations/util';
 import {
   CanvasCommand,
+  CanvasTool,
   CANVAS_CALLBACK_NAME,
   COMMAND,
   ISO_METRIC_SCALE_ID,
@@ -35,7 +36,7 @@ import FabricCanvasMock from '../../test/mocks/fabric-canvas-mock.spec';
 import ActiveCanvas from './+state/active-canvas';
 import ActiveMode from './+state/active-mode';
 import ActiveRun from './+state/active-run';
-import ActiveTool, { CanvasTool } from './+state/active-tool';
+import ActiveTool from './+state/active-tool';
 import { ActiveCanvasService, NextTakeoff } from './+state/active.canvas.service';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
@@ -214,7 +215,6 @@ describe('CanvasManager', () => {
 
     spyOn(CircleTool, 'bindToolCircle');
     spyOn(PaintBrushTool, 'bindToolBrush');
-    spyOn(PolygonTool, 'bindTool');
     spyOn(SearchResultsTool, 'bindToolSearchResult');
     spyOn(StickyNoteTool, 'bindToolStickyNote');
 
@@ -370,11 +370,13 @@ describe('CanvasManager', () => {
         jasmine.any(PointGroupTool),
         jasmine.any(PointGroupDrawingCompareTool),
         jasmine.any(ConnectedLineTool),
+        jasmine.any(PolygonTool),
         jasmine.any(PolygonWorkspaceTool),
         jasmine.any(HighlighterTool),
         jasmine.any(PatternSearchTool),
         jasmine.any(ArrowLineTool),
         jasmine.any(RectangleTool),
+        
       ]);
     });
 
@@ -547,6 +549,53 @@ describe('CanvasManager', () => {
     );
   });
 
+  describe('cancelLinkToEstimatingStep', () => {
+    it('should do nothing, if next takeoff is not set', () => {
+      spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue(null);
+      spyOn(canvasManager, 'setTakeoffTool');
+
+      canvasManager.cancelLinkToEstimatingStep();
+
+      expect(canvasManager.setTakeoffTool).not.toHaveBeenCalled();
+    });
+
+    it('should do nothing, if next takeoff step is NOT link to estimating', () => {
+      const command = {
+        tool: {
+          name: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        },
+      } as CanvasCommand;
+      spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+        isLinkToEstimatingStep: false,
+        takeoffId: 'test-takeoff-id',
+        command,
+      });
+      spyOn(canvasManager, 'setTakeoffTool');
+
+      canvasManager.cancelLinkToEstimatingStep();
+
+      expect(canvasManager.setTakeoffTool).not.toHaveBeenCalled();
+    });
+
+    it('should set takeoff tool from next takeoff command, if next takeoff step is link to estimating', () => {
+      const command = {
+        tool: {
+          name: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        },
+      } as CanvasCommand;
+      spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+        isLinkToEstimatingStep: true,
+        takeoffId: 'test-takeoff-id',
+        command,
+      });
+      spyOn(canvasManager, 'setTakeoffTool');
+
+      canvasManager.cancelLinkToEstimatingStep();
+
+      expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(command, 'test-takeoff-id');
+    });
+  });
+
   describe('setTakeoffTool', () => {
     beforeEach(() => {
       spyOn(canvasManager, 'cancelRun');
@@ -566,7 +615,11 @@ describe('CanvasManager', () => {
       expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledBefore(canvasManager.changeTool as jasmine.Spy);
       expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledWith({
         takeoffId: 'test-takeoff-id',
-        toolName: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        command: {
+          tool: {
+            name: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          },
+        },
         isLinkToEstimatingStep: false,
       } as NextTakeoff);
       expect(canvasManager.changeTool).toHaveBeenCalledWith(command);
@@ -652,7 +705,11 @@ describe('CanvasManager', () => {
     it('if the tool is next takeoff tool, should set tool takeoffId to nextTakeoffId', () => {
       spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
         takeoffId: 'test-takeoff-id',
-        toolName: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        command: {
+          tool: {
+            name: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          },
+        },
       } as NextTakeoff);
 
       const command = {
