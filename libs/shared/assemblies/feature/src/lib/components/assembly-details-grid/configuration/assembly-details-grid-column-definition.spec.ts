@@ -1,8 +1,9 @@
+
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
-import { AssembliesConfig } from '@hcworkspace/shared/assemblies/data-access';
+import { AssembliesConfig, AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -37,6 +38,14 @@ describe('AssembliesGridColumnDefinition', () => {
       },
     });
 
+    const assembliesFacadeStub = {
+      get assemblyItems$() {
+        return of();
+      },
+      loadAssemblyItems() { return of([]);},
+      getAssembly(){  return of();}
+    }
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, HttpClientTestingModule],
       declarations: [AssemblyDetailsGridComponent, MockComponent(MEPGridComponent)],
@@ -46,6 +55,7 @@ describe('AssembliesGridColumnDefinition', () => {
         { provide: AssemblyDetailsGridConfig, useFactory: () => gridConfigStub },
         { provide: AssembliesConfig, useFactory: () => config },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
+        { provide: AssembliesFacade, useValue: assembliesFacadeStub },
       ],
     }).compileComponents();
   });
