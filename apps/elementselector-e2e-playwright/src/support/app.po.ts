@@ -65,7 +65,6 @@ export class AppPage {
     return await this.waitForLocator('.filter-list .dx-field');
   }
 
-
   async getFittingFilterInput() {
     return await this.waitForLocator('#fiiting .dx-texteditor-container input');
   }
@@ -78,8 +77,8 @@ export class AppPage {
     return await this.waitForLocator('#fiiting ');
   }
 
-  async getTooltipMessageBox() {
-    return await this.waitForLocator('.tooltip-style');
+  async getTooltip() {
+    return (await this.waitForLocator('.tooltip-style')).first();
   }
 
   async getDiameterSign() {
