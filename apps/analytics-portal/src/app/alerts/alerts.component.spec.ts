@@ -8,7 +8,6 @@ import { AlertsComponent } from './alerts.component';
 import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
 import { BehaviorSubject, of, Subscription } from 'rxjs';
 import { ResponseModel } from 'apps/analytics-portal/src/app/models/response-model';
-import { trigger } from '@angular/animations';
 import { AlertTrigger } from '../models/alert-trigger';
 import { AlertMonitor } from '../models/alert-monitor';
 
@@ -94,7 +93,6 @@ describe('AlertsComponent', () => {
     const stateSpy = spyOn(component.stateService, 'deleteAlert');
     component.selectedItem = fakeAlert;
     component.deleteAlert();
-   // tick(10);
     expect(alertSpy).toHaveBeenCalled();
     expect(stateSpy).toHaveBeenCalled();
   }));
