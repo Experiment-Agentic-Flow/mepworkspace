@@ -32,6 +32,11 @@ describe('Procurement Service', () => {
 
       expect(request.request.method).toEqual('POST');
       expect(request.request.url).toEqual(expectedUrl);
+      expect(request.request.body).toEqual({ 
+        projectId: 'project-id',
+        sourceId: 'estimate-id',
+        name: 'estimate-name',
+        applicationName: 'EstimationMEP' });
     });
   });
 });
