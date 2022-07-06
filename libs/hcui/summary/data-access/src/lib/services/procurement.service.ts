@@ -13,14 +13,14 @@ export class ProcurementService {
 
   publishItemsForContentProcurement(
     projectId: string,
-    parentId: string,
+    sourceId: string,
     estimateName: string
   ): Observable<PublishItemsForContentProcurementResponse> {
     const publishItemsForContentProcurement = <PublishItemsForContentProcurement>{
       projectId,
-      parentId,
+      sourceId,
       name: estimateName,
-      applicationName: 'MEP',
+      applicationName: 'EstimationMEP',
     };
 
     return this.httpClient.post<PublishItemsForContentProcurementResponse>(

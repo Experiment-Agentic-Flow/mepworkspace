@@ -215,7 +215,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'mycontent',
-    children: itemManagerRoutes(menuType),
+    children: [...itemManagerRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       myContentGuard: { redirectTo: 'estimates' },

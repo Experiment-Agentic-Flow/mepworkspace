@@ -17,6 +17,9 @@ export class DrawingCanvasSnackbarService {
   autoCountReviewConfig: SnackbarConfig = null;
   linkExistingTakeoffConfig: SnackbarConfig = null;
   linkToEstimatingConfig: SnackbarConfig = null;
+  multiPageRunSelectConfig: SnackbarConfig = null;
+  multiPageRunInProgressConfig: SnackbarConfig = null;
+  multiPageRunNoScaleConfig: SnackbarConfig = null;
 
   toggleLinkedViewNext(isShown) {
     if (isShown) {
@@ -129,6 +132,48 @@ export class DrawingCanvasSnackbarService {
     }
   };
 
+  toggleMultiPageRunSelect(isShown) {
+    if (isShown) {
+      this.multiPageRunSelectConfig = {
+        id: SnackbarNames.MultiPageRunSelect,
+        content: this.translocoService.translate('sharedAnnotations.multiPageRun.toast.toastContent'),
+        type: 'snack-info',
+        cancelBtnText: this.translocoService.translate('sharedAnnotations.multiPageRun.toast.cancelButton')
+      };
+    }
+    else {
+      this.multiPageRunSelectConfig = null;
+    }
+  }
+
+  toggleMultiPageRunInProgress(isShown) {
+    if (isShown) {
+      this.multiPageRunInProgressConfig = {
+        id: SnackbarNames.MultiPageRunInProgress,
+        content: this.translocoService.translate('sharedAnnotations.multiPageRun.toast.multiPageRunInprogress'),
+        type: 'snack-info',
+        cancelBtnText: this.translocoService.translate('sharedAnnotations.multiPageRun.toast.cancelButton')
+      };
+    }
+    else {
+      this.multiPageRunInProgressConfig = null;
+    }
+  }
+
+  toggleMultiPageRunNoScale(isShown) {
+    if (isShown) {
+      this.multiPageRunNoScaleConfig = {
+        id: SnackbarNames.MultiPageRunNoScale,
+        content: this.translocoService.translate('sharedAnnotations.multiPageRun.toast.noScale'),
+        type: 'snack-info',
+        cancelBtnText: this.translocoService.translate('sharedAnnotations.multiPageRun.toast.cancelButton')
+      };
+    }
+    else {
+      this.multiPageRunNoScaleConfig = null;
+    }
+  }
+
   hideAllSnackbars() {
     this.toggleLinkedViewNext(false);
     this.toggleAnnotationMerge(false);
@@ -138,5 +183,8 @@ export class DrawingCanvasSnackbarService {
     this.toggleAutoCountReview(false);
     this.toggleLinkExistingTakeoff(false);
     this.toggleLinkToEstimating(false);
+    this.toggleMultiPageRunSelect(false);
+    this.toggleMultiPageRunInProgress(false);
+    this.toggleMultiPageRunNoScale(false);
   }
 }

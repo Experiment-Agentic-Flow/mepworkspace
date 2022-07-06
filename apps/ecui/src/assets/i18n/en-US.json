@@ -930,7 +930,7 @@
       },
       "chooseCostCenterPopup":{
         "chooseCostCenterTitle": "Update Estimate Item Fields",
-        "chooseCostCenterDescription": "This item’s cost center was not found in {{costLibrary}}. Please choose a cost center to be used for the update.",
+        "chooseCostCenterDescription": "This item's cost center was not found in {{costLibrary}}. Please choose a cost center to be used for the update.",
         "rememberCheckBoxDescription": "Remember this choice for all items in this update",
         "costCenter": "Cost Center",
         "apply":"Apply",

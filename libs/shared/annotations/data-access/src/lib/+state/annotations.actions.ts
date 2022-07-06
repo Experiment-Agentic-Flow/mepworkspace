@@ -346,6 +346,11 @@ export const cloneAndUnlinkAnnotationsError = createAction(
   '[Annotations] Clone And Unlink Annotations Error'
 );
 
+export const linkAnnotationGroup = createAction(
+  '[Annotations] Link Annotation Group',
+  (payload: { groupId: string; takeoffId: string }) => payload
+);
+
 export const unlinkTakeoffs = createAction(
   '[Annotations] Unlink Takeoffs',
   (payload: { unlinkTakeoffIds: UnlinkTakeoffId[] }) => payload
@@ -437,6 +442,7 @@ const allAnnotationActions = union({
   cloneAndUnlinkAnnotations,
   cloneAndUnlinkAnnotationsSuccess,
   cloneAndUnlinkAnnotationsError,
+  linkAnnotationGroup,
   unlinkTakeoffs,
   unlinkTakeoffsSuccess,
   unlinkTakeoffsError,
