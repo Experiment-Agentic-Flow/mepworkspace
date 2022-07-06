@@ -121,4 +121,9 @@ export class EstimatesFacade {
   ) {
     this.store.dispatch(EstimateActions.updateMeasurementAndIndustry({ estimateId, systemOfMeasurement, industry }));
   }
+
+  // This method is temporary, necessary ONLY for LiveCount Beta testing
+  loadEstimatesSuccess(estimates: Estimate[]) {
+    this.store.dispatch(EstimateActions.loadEstimatesSuccess({ estimates }));
+  }
 }

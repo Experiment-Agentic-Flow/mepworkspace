@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-methods';
 
 @Component({
   selector: 'mep-wbs-extended-edit-cell-template',
@@ -8,7 +9,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
   styleUrls: ['./wbs-extended-edit-cell-template.component.scss'],
 })
 export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateComponent implements OnInit, OnDestroy {
-  extensionMethods: MEPExtensionMethods;
+  extensionMethods: WBSGridExtensionMethods;
   isGroupingApplied: boolean;
   isAlive = true;
   categoryActiveNodes: WbsNode[];
@@ -21,14 +22,13 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
   ngOnInit(): void {}
 
   loadItems(cell) {
-    const { wbsNodes } = super.loadCellLookupData(cell);
+    const { wbsNodes } = this.extensionMethods.loadWbsLookUpData(cell);
     this.categoryActiveNodes = wbsNodes;
     const currentTag = this.categoryActiveNodes.find((node) => node.nodeName === cell.value);
-    if(currentTag) {
+    if (currentTag) {
       //selectedTags should contain only one element for cell update
       this.selectedTags[0] = currentTag;
-    }
-    else {
+    } else {
       this.selectedTags = [];
     }
 
