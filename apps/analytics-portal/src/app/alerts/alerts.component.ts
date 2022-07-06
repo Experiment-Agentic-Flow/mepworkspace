@@ -73,8 +73,9 @@ export class AlertsComponent implements OnInit, OnDestroy {
     this.isCreating = false;
     this.selectedItem = alert;
     if (alert !== null){
-      console.log('alert is not null');
-      console.log(alert);
+      const alerts = this.stateService.alerts;
+      alerts.push(alert);
+      this.stateService.setAlerts(alerts);
       this.toastService.success('Alert successfully created!');
     }
   }

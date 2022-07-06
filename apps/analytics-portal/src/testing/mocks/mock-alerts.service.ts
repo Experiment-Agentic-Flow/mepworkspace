@@ -30,6 +30,9 @@ export class MockAlertsService {
     return of([]);
   }
 
+  public createAlert() {
+    return of('');
+  }
   public deleteAlert(): Observable<string> {
     return of('');
   }
