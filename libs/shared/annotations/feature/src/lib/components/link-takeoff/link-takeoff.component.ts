@@ -1,10 +1,7 @@
 import { Component } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
-import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import cloneDeep from 'lodash/cloneDeep';
 import { map, take } from 'rxjs/operators';
 
 @Component({
@@ -15,27 +12,14 @@ import { map, take } from 'rxjs/operators';
 export class LinkTakeoffComponent {
   readonly nextTakeoff$ = this.activeCanvasService.nextTakeoff$;
 
-  readonly isUnlinkedTakeoffSelected$ = this.annotationsFacade.selectedAnnotationGroup$.pipe(
+  readonly canLinkSelectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroup$.pipe(
     map((group) => {
       // if errors are not caught the observable will stop emitting
       try {
-        if (!group || group.estimateLineItemId) {
-          return false;
-        }
-        const annotationGroupType = group.annotations[0].groupType;
-        switch (this.activeCanvasService.nextTakeoff.toolName) {
-          case AnnotationsConstants.GROUP_TYPE.connectedLine: {
-            return annotationGroupType === AnnotationsConstants.GROUP_TYPE.connectedLine;
-          }
-          case AnnotationsConstants.GROUP_TYPE.pointGroup: {
-            return (
-              annotationGroupType === AnnotationsConstants.GROUP_TYPE.pointGroup ||
-              annotationGroupType === AnnotationsConstants.GROUP_TYPE.searchResults
-            );
-          }
-          default:
-            return false;
-        }
+        return this.annotationObjectInfo.canBeLinkedWithEstimating(
+          group?.annotations[0],
+          this.activeCanvasService.nextTakeoff?.command.tool.name
+        );
       } catch {
         return false;
       }
@@ -44,19 +28,16 @@ export class LinkTakeoffComponent {
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
+    private annotationObjectInfo: AnnotationObjectInfo,
     private annotationsFacade: AnnotationsFacade,
-    private canvasManager: CanvasManager,
-    private toolsProvider: ToolsProvider
+    private canvasManager: CanvasManager
   ) {}
 
   cancel() {
     const nextTakeoff = { ...this.activeCanvasService.nextTakeoff };
 
     if (nextTakeoff.isLinkToEstimatingStep) {
-      this.activeCanvasService.setNextTakeoff(nextTakeoff);
-      //set active tool
-      const tool = this.getToolByName(nextTakeoff.toolName);
-      this.canvasManager.setTakeoffTool(tool, nextTakeoff.takeoffId);
+      this.canvasManager.cancelLinkToEstimatingStep();
     } else {
       this.canvasManager.cancelRun(false);
     }
@@ -72,37 +53,12 @@ export class LinkTakeoffComponent {
   }
 
   linkSelectedAnnotationGroup() {
-    this.annotationsFacade.selectedAnnotationGroup$
-      .pipe(
-        take(1),
-        map((group) => cloneDeep(group) as AnnotationGroup)
-      )
-      .subscribe((group) => {
-        // clearing selection immediately so the button is no longer active while annotations are saving
-        this.canvasManager.clearSelection();
+    this.annotationsFacade.selectedAnnotationGroup$.pipe(take(1)).subscribe((group) => {
+      // clearing selection immediately so the button is no longer active while annotations are saving
+      this.canvasManager.clearSelection();
 
-        const nextTakeoffId = this.activeCanvasService.nextTakeoff.takeoffId;
-
-        group.estimateLineItemId = nextTakeoffId;
-        group.annotations.forEach((annotation) => {
-          annotation.takeoffId = nextTakeoffId;
-        });
-
-        this.annotationsFacade.updateAnnotationGroup(group);
-      });
-  }
-
-  private getToolByName(toolName: string) {
-    switch (toolName) {
-      case AnnotationsConstants.GROUP_TYPE.connectedLine: {
-        return this.toolsProvider.connectedLine;
-      }
-      case AnnotationsConstants.GROUP_TYPE.pointGroup: {
-        return this.toolsProvider.pointGroup;
-      }
-      default: {
-        throw new Error(`Failed to get tool by name="${toolName}, not supported`);
-      }
-    }
+      const nextTakeoffId = this.activeCanvasService.nextTakeoff.takeoffId;
+      this.annotationsFacade.linkAnnotationGroup(group.id, nextTakeoffId);
+    });
   }
 }

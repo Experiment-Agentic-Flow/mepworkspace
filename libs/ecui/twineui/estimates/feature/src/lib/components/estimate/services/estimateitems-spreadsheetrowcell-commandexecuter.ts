@@ -608,7 +608,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   }
 
   // UT in estimate.component
-  private prepareItemsToPaste(estimate: Estimate, clipboardEstimateItems: EstimateItem[]): EstimateItem[] {
+  private prepareItemsToPaste(estimate: Estimate, clipboardEstimateItems: EstimateItem[], copyAssemblyIds?: boolean): EstimateItem[] {
     const createdOn = new Date();
     const estimateItems: EstimateItem[] = [];
     // Entries are EstimateItem or EstimateItemParentHeader only
@@ -662,8 +662,14 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
             member.parentItems.remove(parent);
           }
           member.parentItemId = undefined;
-          member.assemblyHeaderId = undefined;
-          member.assemblyMemberId = undefined;
+          if (copyAssemblyIds === true) {
+            member.assemblyHeaderId = entity.assemblyHeaderId;
+            member.assemblyMemberId = entity.assemblyMemberId;
+          }
+          else {
+            member.assemblyHeaderId = undefined;
+            member.assemblyMemberId = undefined;
+          }
           EstimateItemsSpreadsheetRowCellCommandExecuter.addItemToList(
             member,
             estimateItems,
@@ -789,7 +795,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
                   if (!estimateItem.isAssemblyFooter) {
                     vrm.estimateDataAccess.addItem(estimateItem.typeId, estimateItem, ChangeMethod.RowPaste);
                     const trackableChangeAdd = new TrackableChangeAddRecord(estimateItem, ChangeMethod.RowPaste);
-                    if (vrm.trackableChangeHappenedSubject) vrm.trackableChangeHappenedSubject.next(trackableChangeAdd);
+                    vrm.trackableChangeHappened(trackableChangeAdd);
 
                     this.undoRedoStack.addChange(trackableChangeAdd, vrm.uiContext);
                   }
@@ -924,7 +930,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
         } else if (destFieldName === EstimateItem.nameof('formulaName')) {
           if (typeof value === 'string') {
             const item = estimate.formulaRepository.getAll().firstOrDefault((item) => item.name === value);
-            allowPaste = item !== undefined && item != null;
+            allowPaste = item !== undefined && item != undefined;
           }
         } else if (destDataType !== copiedCell.dataType) {
           allowPaste = false;
@@ -1088,7 +1094,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
         if (!item.isAssemblyHeader && !item.isAssemblyMember) {
           if (typeof text === 'string') {
             const item = estimate.formulaRepository.getAll().firstOrDefault((item) => item.name === text);
-            return item !== undefined && item != null;
+            return item !== undefined && item != undefined;
           }
         }
         return false;
@@ -1109,6 +1115,58 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     return canPaste;
   }
 
+  // Is given row assembly header w/ matching id?
+  private isAssemblyHeader(index: number, assemblyHeaderId: string): boolean {
+    const row = this.viewState.viewTable.getRowByIndex(index);
+    if (row === undefined) {
+      return undefined;
+    } else {
+      const ei = row.dataItem as EstimateItem;
+      return ei && ei.isAssemblyHeader && ei.assemblyHeaderId === assemblyHeaderId;
+    }
+  }
+
+  private insideAssembly(rowIndex: number, assemblyHeaderId: string): boolean {
+    // Search up for header except the header itself (don't ask why, but just copy current behavior)
+    let index = rowIndex;
+    let result = this.isAssemblyHeader(index, assemblyHeaderId);
+    if (result === true) {
+      return false; // false for skipping the header
+    } else if (result === false) {
+      // Not header, so move up 1 row
+      index--;
+
+      while (index >= 0) {
+        result = this.isAssemblyHeader(index, assemblyHeaderId);
+        if (result === true) {
+          return true;
+        } else if (result === undefined) {
+          // First row, bail out
+          break;
+        }
+        index--;
+      }
+    }
+    
+    // Then down for footer
+    index = rowIndex;
+    while (true) {
+      const row = this.viewState.viewTable.getRowByIndex(index);
+      if (row === undefined) {
+        // Last row, bail out
+        break;
+      } else {
+        const ei = row.dataItem as EstimateItem;
+        // Is it assembly footer w/ matching id?
+        if (ei && ei.isAssemblyFooter && ei.assemblyHeaderId === assemblyHeaderId) {
+          return true;
+        }
+      }
+      index++;
+    }
+    return false;
+  }
+
   public executeClipboardPasteInsert(arg?: any): boolean {
     const createdOn = new Date();
     const viewState = this.viewState;
@@ -1121,7 +1179,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       const range = ranges[0];
       const row1 = this.viewState.viewTable.getRowByIndex(range.row1);
       const row0 = this.viewState.viewTable.getRowByIndex(range.row1 - 1);
-
+      
       const firstOrder = row1?.dataItem.order;
       let aboveRowOrder: number;
       //To insert a row above the 1st row
@@ -1130,14 +1188,15 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       } else {
         aboveRowOrder = firstOrder - 1;
       }
-
+      
       const diff = firstOrder - aboveRowOrder;
 
       let itemsWereAdded = false;
       const clipRows = this.clipboard.getRows();
       if (clipRows[0].entity instanceof EstimateItem) {
         const clipboardEstimateItems = clipRows.map((row) => row.entity as EstimateItem);
-        let estimateItems = this.prepareItemsToPaste(estimate, clipboardEstimateItems);
+        const assemblyHeaderId = row1?.dataItem?.assemblyHeaderId;
+        let estimateItems = this.prepareItemsToPaste(estimate, clipboardEstimateItems, this.insideAssembly(range.row1, assemblyHeaderId));
         estimateItems = estimateItems.sort((a, b) => a.order - b.order);
         const incrementOrder = diff / (estimateItems.length + 1);
         const newEstimateItems: EstimateItem[] = [];
@@ -1482,9 +1541,9 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
           event.repriceDetails.estimateItems = estimateItemsForRepricing;
           this.setUserAppData(event.repriceDetails.fieldNames);
 
-          const repriceCostLibraryItem = new RepriceCostLibraryItem(this._itemService, this._costTypeService,this._costLibraryFacade);
+          const repriceCostLibraryItem = new RepriceCostLibraryItem(this._itemService, this._costTypeService,this._costLibraryFacade, this._modalAdapters);
           //repriceCostLibraryItem.applyCLItemsRepricing(event.repriceEstimateItemDetails);
-          repriceCostLibraryItem.repriceCostLibraryItem(event.repriceDetails).subscribe((result) => {
+          repriceCostLibraryItem.getRepricedCLItemsObservable$.subscribe((result) => {
             const message = this.translation.translate<string>('estimates.snackbar.costLibraryItemsUpdated', {
               changedCount: result.repricedItemIds.length,
               selectedCount: result.selectedItemIds.length,
@@ -1497,6 +1556,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
                this.costLibraryItemUpdate(event.repriceDetails.toShowSnackBar , message,result.itemsToUpdate);
             }
           });
+          repriceCostLibraryItem.repriceCostLibraryItem(event.repriceDetails);
         } finally {
         }
 

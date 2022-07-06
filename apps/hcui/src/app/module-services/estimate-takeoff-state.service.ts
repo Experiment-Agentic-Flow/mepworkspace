@@ -53,9 +53,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isDevAutomaticFittings$: Observable<boolean>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
-  isLengthCountAssembliesEnabled$: Observable<boolean>;
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
-  isQuantityColumnEnabled$: Observable<boolean>;
   splitPriceAndLaborUnitEnabled$: Observable<boolean>;
   isAssembliesTakeoffEnabled$: Observable<boolean>;
 
@@ -122,11 +120,9 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isDevAutomaticFittings$ = this.licenseFacade.featureDevAutomaticFittings$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.selectedEstimatePhysicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
-    this.isLengthCountAssembliesEnabled$ = this.licenseFacade.featureLengthCountAssemblies$;
-    this.isQuantityColumnEnabled$ = this.licenseFacade.featureQuantityColumn$;
     this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
 
-    this.isAssembliesTakeoffEnabled$ = 
+    this.isAssembliesTakeoffEnabled$ =
     combineLatest([this.licenseFacade.featureCraftTableAssembly$, this.licenseFacade.isNALicenseFlag$, this.estimatesFacade.selectedEstimateIndustry$]).pipe(
       takeWhile(() => this.alive),
       map(([hasCraftTableAssemblyFeature, isNALicense,estimateIndustry]) => {

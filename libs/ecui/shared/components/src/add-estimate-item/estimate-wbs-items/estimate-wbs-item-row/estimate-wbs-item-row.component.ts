@@ -16,7 +16,7 @@ export class EstimateWbsItemRowComponent implements OnInit {
 
   @Input() leafWbsHierarchyId: string;
   @Input('wbs') set setWbs(value: AddEstimateWbsItem) {
-    if (value != null) {
+    if (value != undefined) {
       this.wbs = value;
       this.backgroundColor = this.getBackgroundColor(this.wbs.levelNo);
     }
@@ -29,7 +29,7 @@ export class EstimateWbsItemRowComponent implements OnInit {
 
   rowClicked() {
     if (this.wbs.workBreakDownTypeId === this.leafWbsHierarchyId) {
-      AddEstimateWbsItem.wbsItem.next(this.wbs);
+      AddEstimateWbsItem.wbsItemClicked$.next(this.wbs);
     }
   }
 

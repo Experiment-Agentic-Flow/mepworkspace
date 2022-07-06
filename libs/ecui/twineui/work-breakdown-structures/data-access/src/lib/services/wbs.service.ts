@@ -7,6 +7,7 @@ import { WorkBreakdownStructuresConfig } from '../config/work-breakdown-structur
 import { CrudService } from '@hcworkspace/ecui/twine-persist';
 import { WbsEstimateIntersectDto } from "../models/dto/wbs-estimate-intersect";
 
+// DEV: If you change any signature of the CRUD methods, please sync it up with WbsServiceStub (in spec)
 @Injectable({
   providedIn: 'root'
 })

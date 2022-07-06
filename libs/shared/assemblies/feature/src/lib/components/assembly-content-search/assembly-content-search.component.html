@@ -13,11 +13,11 @@
       </dxi-item>
     </dx-toolbar>
   </div>
-
   <mep-content-search
     fxFlex
     id="assemblyContentSearch"
     data-test="new-content-search"
     [options]="contentSearchOptions"
+    (searchReady)="onContentSearchReady($event)"
   ></mep-content-search>
 </div>

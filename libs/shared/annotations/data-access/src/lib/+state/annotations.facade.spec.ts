@@ -1031,6 +1031,20 @@ describe('AnnotationsFacade', () => {
     });
   });
 
+  describe('linkAnnotationGroup', () => {
+    it('should dispatch linkAnnotationGroup', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.linkAnnotationGroup('groupId', 'takeoffId');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        annotationsActions.linkAnnotationGroup({ groupId: 'groupId', takeoffId: 'takeoffId' })
+      );
+    });
+  });
+
   describe('unlinkTakeoffs', () => {
     it('should dispatch an action to unlink takeoff annotations', () => {
       const storeStub = TestBed.inject(Store);
