@@ -32,12 +32,6 @@ describe('EstimateTakeoffStateService', () => {
     get featureProFixedWBS$() {
       return of(false);
     },
-    get featureLengthCountAssemblies$() {
-      return EMPTY;
-    },
-    get featureQuantityColumn$() {
-      return EMPTY;
-    },
     get featureDevPriceLabourUnit$() {
       return EMPTY;
     },
@@ -419,28 +413,6 @@ describe('EstimateTakeoffStateService', () => {
     expect(getTreeIdColorsSpy).toHaveBeenCalledWith(treeIds);
   });
 
-  it('should set isLengthCountAssembliesEnabled$ with the featureLengthCountAssemblies$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureLengthCountAssemblies$').and.returnValue(of(true));
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    let result = false;
-    service.isLengthCountAssembliesEnabled$.subscribe((res) => (result = res));
-
-    expect(result).toEqual(true);
-  });
-
-  it('should set isQuantityColumnEnabled$ with the featureQuantityColumn$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureQuantityColumn$').and.returnValue(of(true));
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    let result = false;
-    service.isQuantityColumnEnabled$.subscribe((res) => (result = res));
-
-    expect(result).toEqual(true);
-  });
-
   it('should set splitPriceAndLaborUnitEnabled$ with the featureDevPriceLabourUnit$ from LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     spyOnProperty(licenseFacade, 'featureDevPriceLabourUnit$').and.returnValue(of(true));
@@ -458,7 +430,7 @@ describe('EstimateTakeoffStateService', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       spyOnProperty(licenseFacade, 'isNALicenseFlag$').and.returnValue(of(true));
       spyOnProperty(licenseFacade, 'featureCraftTableAssembly$').and.returnValue(of(true));
-      spyOnProperty(estimatesFacade, 'selectedEstimateIndustry$').and.returnValue(of(DiscriminatorIndustry.Electrical));     
+      spyOnProperty(estimatesFacade, 'selectedEstimateIndustry$').and.returnValue(of(DiscriminatorIndustry.Electrical));
 
       const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
       const result = [];
@@ -483,7 +455,7 @@ describe('EstimateTakeoffStateService', () => {
         const estimatesFacade: EstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         spyOnProperty(licenseFacade, 'isNALicenseFlag$').and.returnValue(of(value.isNaLicense));
         spyOnProperty(licenseFacade, 'featureCraftTableAssembly$').and.returnValue(of(value.isFeatureCraftTable));
-        spyOnProperty(estimatesFacade, 'selectedEstimateIndustry$').and.returnValue(of(value.estimateIndustry));     
+        spyOnProperty(estimatesFacade, 'selectedEstimateIndustry$').and.returnValue(of(value.estimateIndustry));
 
         const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
         const result = [];

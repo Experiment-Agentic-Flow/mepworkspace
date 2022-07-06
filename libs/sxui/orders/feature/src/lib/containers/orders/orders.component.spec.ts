@@ -317,7 +317,26 @@ describe('OrdersComponent', () => {
       const orderDetailsComponent = fixture.debugElement
         .query(By.directive(OrderDetailsComponent))
         .injector.get(OrderDetailsComponent);
-      orderDetailsComponent.onOrderChange.emit();
+      orderDetailsComponent.orderDetailsChanged.emit();
+
+      component.onOrderSelected('1');
+
+      const translationKey = `${featureScopeName}.unsavedChangesWarningDialog.`;
+      expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
+        translationKey + 'title',
+        translationKey + 'message',
+        translationKey + 'continue',
+        translationKey + 'cancel'
+      );
+    });
+
+    it('should show unsaved changes dialog on another order selection while current order items has changes', () => {
+      const confirmationDialog = TestBed.inject(MepToastService);
+      spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
+      const orderDetailsComponent = fixture.debugElement
+        .query(By.directive(OrderItemsComponent))
+        .injector.get(OrderItemsComponent);
+      orderDetailsComponent.orderLineDeleted.emit();
 
       component.onOrderSelected('1');
 
@@ -338,7 +357,7 @@ describe('OrdersComponent', () => {
       const orderDetailsComponent = fixture.debugElement
         .query(By.directive(OrderDetailsComponent))
         .injector.get(OrderDetailsComponent);
-      orderDetailsComponent.onOrderChange.emit();
+      orderDetailsComponent.orderDetailsChanged.emit();
 
       component.onOrderSelected('1');
 

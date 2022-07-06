@@ -45,6 +45,7 @@ import {
   ActiveCanvasService,
   CanvasManager,
   DeletePreventedCallbackData,
+  NextTakeoff,
   SaveWorkspaceCallbackData,
   TOOLS,
 } from '@hcworkspace/shared/canvas-framework/util';
@@ -74,7 +75,6 @@ import { CompareDrawingsToolbarComponent } from '../../components/compare-drawin
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { LinkTakeoffComponent } from '../../components/link-takeoff/link-takeoff.component';
-import { MultiPageRunToastComponent } from '../../components/multi-page-run-toast/multi-page-run-toast.component';
 import { ScaleChangeNotificationPopUpComponent } from '../../components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { DrawingFiltersService } from '../../services/drawing-filters.service';
 import { LinkedViewService } from '../../services/linked-view.service';
@@ -246,8 +246,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       isCountedUpdated$: of(),
       activeDrawingSearches$: of([]),
       keyboardShortcuts$: of(),
-      featureQuantityColumn$: of(),
-      featureLengthCountAssemblies$: of(),
     };
 
     canvasStateService = <any>{
@@ -351,7 +349,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(AutoCountSearchResultComponent),
         MockComponent(AutocountRepeatSearchComponent),
         MockComponent(CompareDrawingsListComponent),
-        MockComponent(MultiPageRunToastComponent),
         MockComponent(CompareDrawingsToolbarComponent),
         MockComponent(HoverPanelComponent),
         MockComponent(ScaleChangeNotificationPopUpComponent),
@@ -1160,7 +1157,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(component.canvasToolbar.openStyleSelector).toHaveBeenCalledTimes(1);
       });
-      
+
       it(`should call openLayerSelector when the command is openLayerSelector`, () => {
         const dummyCanvasCommand = <CanvasCommand>{
           id: 'command-id',
@@ -2527,44 +2524,6 @@ describe('DrawingsCanvasBaseComponent', () => {
           expect(drawingFiltersService.appendTakeoffIdsToFilter).toHaveBeenCalledWith([takeoffId]);
         });
 
-        it('should emit canvasAnnotationsUpdated if the takeoff id corresponds to an ELI id in annotationGroups', () => {
-          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
-            annotations: <any>[
-              { id: '1', takeoffId },
-              { id: '2', takeoffId },
-              { id: '3', takeoffId },
-            ],
-          });
-
-          component.annotationGroups = <any>[{ estimateLineItemId: takeoffId }];
-
-          const fakeEvent = {
-            action: 'save',
-            data: {
-              objects: [
-                { id: '1', takeoffId },
-                { id: '2', takeoffId },
-                { id: '3', takeoffId },
-              ],
-              groupCount: { countedLength: 456.25 },
-              options: { runEnded: true, isNew: false },
-            },
-          };
-          component.onDataChanged(fakeEvent);
-
-          expect(component.canvasAnnotationsUpdated.emit).toHaveBeenCalledWith({
-            annotationGroup: {
-              estimateLineItemId: takeoffId,
-              annotations: [
-                { id: '1', takeoffId },
-                { id: '2', takeoffId },
-                { id: '3', takeoffId },
-              ],
-            },
-            quantity: 456.25,
-          });
-        });
-
         it('should emit endRun (instead of canvasAnnotationsUpdated) if run ended and is new', () => {
           (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
             annotations: <any>[
@@ -2600,7 +2559,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();
         });
 
-        it('should emit canvasLineItemAnnotationsUpdated if the takeoff id corresponds to an ELI id in annotationGroups and isFeatureQuantityColumn and isLengthCountAssemblies are true', () => {
+        it('should emit canvasLineItemAnnotationsUpdated if the takeoff id corresponds to an ELI id in annotationGroups', () => {
           (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
             annotations: <any>[
               { id: '1', takeoffId },
@@ -2624,8 +2583,6 @@ describe('DrawingsCanvasBaseComponent', () => {
             },
           };
 
-          component.isFeatureQuantityColumn = true;
-          component.isLengthCountAssemblies = true;
           component.onDataChanged(fakeEvent);
 
           expect(component.canvasLineItemAnnotationsUpdated.emit).toHaveBeenCalledWith({
@@ -2642,7 +2599,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           });
         });
 
-        it('should emit canvasLineItemAnnotationsUpdated with idsToDelete if the takeoff id corresponds to an ELI id in annotationGroups and isFeatureQuantityColumn and isLengthCountAssemblies are true and there are takeoffIdsToDelete', () => {
+        it('should emit canvasLineItemAnnotationsUpdated with idsToDelete if the takeoff id corresponds to an ELI id in annotationGroups and there are takeoffIdsToDelete', () => {
           (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
             annotations: <any>[
               { id: '1', takeoffId },
@@ -2667,8 +2624,6 @@ describe('DrawingsCanvasBaseComponent', () => {
             },
           };
 
-          component.isFeatureQuantityColumn = true;
-          component.isLengthCountAssemblies = true;
           component.onDataChanged(fakeEvent);
 
           expect(component.canvasLineItemAnnotationsUpdated.emit).toHaveBeenCalledWith({
@@ -2686,7 +2641,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           });
         });
 
-        it('should emit endRun (instead of canvasLineItemAnnotationsUpdated) if run ended, is new and isFeatureQuantityColumn and isLengthCountAssemblies are true', () => {
+        it('should emit endRun (instead of canvasLineItemAnnotationsUpdated) if run ended and is new', () => {
           (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
             annotations: <any>[
               { id: '1', takeoffId },
@@ -2708,8 +2663,6 @@ describe('DrawingsCanvasBaseComponent', () => {
             },
           };
 
-          component.isFeatureQuantityColumn = true;
-          component.isLengthCountAssemblies = true;
           component.onDataChanged(fakeEvent);
 
           const expectedGroup = {
@@ -2752,50 +2705,6 @@ describe('DrawingsCanvasBaseComponent', () => {
           const canvasCallbackData = (component.canvasCallback.emit as jasmine.Spy).calls.mostRecent().args[0];
           expect(canvasCallbackData.name).toBe(CANVAS_CALLBACK_NAME.endRunCallBack);
           expect(canvasCallbackData.data.estimateLineItemId).toBe(takeoffId);
-        });
-
-        it('should set the quantity to the countedCount if the countedLength is 0', () => {
-          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
-            annotations: <any>[
-              { id: '1', takeoffId },
-              { id: '2', takeoffId },
-              { id: '3', takeoffId },
-            ],
-          });
-
-          component.annotationGroups = <any>[{ estimateLineItemId: takeoffId }];
-          const data = {
-            objects: [
-              { id: '1', takeoffId },
-              { id: '2', takeoffId },
-              { id: '3', takeoffId },
-            ],
-            groupCount: {
-              countedLength: 0,
-              countedCount: 8,
-            },
-            options: { runEnded: false, isNew: false },
-          };
-
-          const expectedResult = {
-            estimateLineItemId: takeoffId,
-            annotations: [
-              { id: '1', takeoffId },
-              { id: '2', takeoffId },
-              { id: '3', takeoffId },
-            ],
-          };
-
-          const fakeEvent = {
-            action: 'save',
-            data,
-          };
-          component.onDataChanged(fakeEvent);
-
-          expect(component.canvasAnnotationsUpdated.emit).toHaveBeenCalledWith({
-            annotationGroup: expectedResult,
-            quantity: 8,
-          });
         });
       });
 
@@ -5243,6 +5152,48 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(operationSpy).toHaveBeenCalled();
     });
 
+    it(`should display multiPageRun select snackbar when drawing has not changed`, () => {
+      activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'mockDrawingId1', scale: { id: 'test' }, scaleId: 'test' });
+
+      component.startSubscriptions();
+
+      expect(drawingCanvasSnackbarService.toggleMultiPageRunSelect).toHaveBeenCalledWith(true);
+      expect(drawingCanvasSnackbarService.toggleMultiPageRunInProgress).toHaveBeenCalledWith(false);
+      expect(drawingCanvasSnackbarService.toggleMultiPageRunNoScale).toHaveBeenCalledWith(false);
+    });
+
+    it(`should display multiPageRun in progress snackbar when drawing has changed to one with a set scale`, () => {
+      activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'drawing-id-test', scale: { id: 'test' }, scaleId: 'test' });
+      stateService.selectedDrawing$ = of(<any>{ scaleId: 'test' });
+
+      component.startSubscriptions();
+
+      expect(drawingCanvasSnackbarService.toggleMultiPageRunInProgress).toHaveBeenCalledWith(true);
+      expect(drawingCanvasSnackbarService.toggleMultiPageRunSelect).toHaveBeenCalledWith(false);
+      expect(drawingCanvasSnackbarService.toggleMultiPageRunNoScale).toHaveBeenCalledWith(false);
+    });
+
+    it(`should display multiPageRun no scale snackbar when drawing has changed to one without a set scale`, () => {
+      activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'drawing-id-test' });
+      stateService.selectedDrawing$ = of(<any>{ scaleId: 'Not Set' });
+
+      component.startSubscriptions();
+
+      expect(drawingCanvasSnackbarService.toggleMultiPageRunNoScale).toHaveBeenCalledWith(true);
+      expect(drawingCanvasSnackbarService.toggleMultiPageRunSelect).toHaveBeenCalledWith(false);
+      expect(drawingCanvasSnackbarService.toggleMultiPageRunInProgress).toHaveBeenCalledWith(false);
+    });
+
+    it(`should hide all multiPageRun snackbars when multi page run is not in progress`, () => {
+      activeCanvasService.currentMultiPageRunInfo$ = of(null);
+
+      component.startSubscriptions();
+
+      expect(drawingCanvasSnackbarService.toggleMultiPageRunSelect).toHaveBeenCalledWith(false);
+      expect(drawingCanvasSnackbarService.toggleMultiPageRunInProgress).toHaveBeenCalledWith(false);
+      expect(drawingCanvasSnackbarService.toggleMultiPageRunNoScale).toHaveBeenCalledWith(false);
+    });
+
     it(`onMultiPageRunCancelled should cancel run`, () => {
       component.onMultiPageRunCancelled();
       expect(canvasManager.cancelRun).toHaveBeenCalledWith(false);
@@ -5348,8 +5299,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       activeCanvasService.nextTakeoff$ = of({
         takeoffId: 'takeoffId',
         isLinkToEstimatingStep: false,
-        toolName: 'toolName',
-      });
+      } as NextTakeoff);
 
       component.startSubscriptions();
 
@@ -5360,8 +5310,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       activeCanvasService.nextTakeoff$ = of({
         takeoffId: 'takeoffId',
         isLinkToEstimatingStep: true,
-        toolName: 'toolName',
-      });
+      } as NextTakeoff);
 
       component.startSubscriptions();
 
@@ -5415,26 +5364,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(drawingCanvasSnackbarService.hideAllSnackbars).toHaveBeenCalled();
     });
 
-    it('should set isFeatureQuantityColumn with the value from StateService.featureQuantityColumn$', () => {
-      stateService.featureQuantityColumn$ = of(true);
-
-      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.isFeatureQuantityColumn).toEqual(true);
-    });
-
-    it('should set isLengthCountAssemblies with the value from StateService.featureLengthCountAssemblies$', () => {
-      stateService.featureLengthCountAssemblies$ = of(true);
-
-      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.isLengthCountAssemblies).toEqual(true);
-    });
-
     it('should call selectObjectsByTakeoffId from canvas manager on init when takeoffIdToSelect has value', () => {
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
@@ -5453,7 +5382,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component = fixture.componentInstance;
         component.takeoffIdToSelect = new BehaviorSubject(takeoffId);
         fixture.detectChanges();
-  
+
         expect(canvasManager.selectObjectsByTakeoffId).not.toHaveBeenCalled();
       });
     });

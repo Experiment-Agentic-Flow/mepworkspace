@@ -26,7 +26,8 @@ export class AttributeComponent implements OnInit {
   @Output() collapseAttributeEvent = new EventEmitter();
 
   private _selectedTakeoffItem: AddEstimateTakeoffItem[] = [];
-
+  
+  @Input() isTextFieldFocus : boolean = false;
   @Input() set selectedTakeoffItems(items: AddEstimateTakeoffItem[]) {
     this._selectedTakeoffItem = [];
     if (items) {
@@ -343,7 +344,7 @@ export class AttributeComponent implements OnInit {
     this.filterText = '';
     this.breadcrumbs = [];
     setTimeout(() => {
-      if (this.wbsAttributeDropdown && this.wbsAttributeDropdown.nativeElement && this._selectedTakeoffItem.length === 0) {
+      if (this.wbsAttributeDropdown && this.wbsAttributeDropdown.nativeElement && !this.isTextFieldFocus && this._selectedTakeoffItem.length === 0) {
         this.wbsAttributeDropdown.nativeElement.focus();
       }
     }, 0);
