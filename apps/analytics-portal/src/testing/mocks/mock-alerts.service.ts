@@ -29,4 +29,8 @@ export class MockAlertsService {
   public getAlerts() {
     return of([]);
   }
+
+  public deleteAlert(): Observable<string> {
+    return of('');
+  }
 }
