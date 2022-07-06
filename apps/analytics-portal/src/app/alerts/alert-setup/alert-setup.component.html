@@ -87,7 +87,7 @@
               this.alertForm.value.triggerSelection === '' ||
               this.alertForm.value.start === null || 
               (this.alertForm.value.triggerSelection === 'Count' && this.alertForm.value.triggerCount === null) || 
-              !validDateRange" type="submit">Next</button>
+              !validDateRange || this.alertForm.value.triggerCount > 10000" type="submit">Next</button>
             <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button>
         </form>
     </div>
