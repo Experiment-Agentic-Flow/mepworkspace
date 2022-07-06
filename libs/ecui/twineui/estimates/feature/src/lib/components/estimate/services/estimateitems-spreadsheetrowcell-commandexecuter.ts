@@ -795,7 +795,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
                   if (!estimateItem.isAssemblyFooter) {
                     vrm.estimateDataAccess.addItem(estimateItem.typeId, estimateItem, ChangeMethod.RowPaste);
                     const trackableChangeAdd = new TrackableChangeAddRecord(estimateItem, ChangeMethod.RowPaste);
-                    if (vrm.trackableChangeHappenedSubject) vrm.trackableChangeHappenedSubject.next(trackableChangeAdd);
+                    vrm.trackableChangeHappened(trackableChangeAdd);
 
                     this.undoRedoStack.addChange(trackableChangeAdd, vrm.uiContext);
                   }
