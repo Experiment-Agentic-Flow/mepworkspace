@@ -81,12 +81,12 @@ test.describe('Content Browser basic tests', () => {
   });
 
   test('Test if the tooltip is visible', async () => {
-    const tooltip = await pageObject.getDiameterSign();
+    const symbol = await pageObject.getDiameterSign();
 
-    await tooltip.hover();
+    await symbol.hover();
 
-    const toolTipMessageBox = (await pageObject.getTooltipMessageBox()).first();
+    const tooltip = await pageObject.getTooltip();
 
-    await expect(toolTipMessageBox).not.toHaveClass(ClassNames.invisibleClass);
+    await expect(tooltip).not.toHaveClass(ClassNames.invisibleClass);
   });
 });
