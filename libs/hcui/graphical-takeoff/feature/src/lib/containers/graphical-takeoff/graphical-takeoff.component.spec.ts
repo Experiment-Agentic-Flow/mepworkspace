@@ -38,7 +38,6 @@ describe('GraphicalTakeoffComponent', () => {
         currentLineItemQuantity$: EMPTY,
         selectedDrawing$: EMPTY,
         selectedEstimateId$: EMPTY,
-        featureLengthCountAssemblies$: EMPTY,
         isAssembliesTakeoffEnabled$: EMPTY,
         currentAnnotationQuantities$: EMPTY,
         cancelCurrentTakeoff: () => {},
@@ -881,7 +880,7 @@ describe('GraphicalTakeoffComponent', () => {
           },
         },
       ].forEach((testcase) => {
-        it('should update assembly canvas quantity on selected line item when the item isAssembly and the featureLengthCountAssemblies is enabled', fakeAsync(() => {
+        it('should update assembly canvas quantity on selected line item when the item isAssembly', fakeAsync(() => {
           const stateService = TestBed.inject(StateService);
           spyOn(stateService, 'updateSelectedAssemblyQuantities');
           takeoffAddItemComponentReadyEventArgs = {
@@ -892,7 +891,6 @@ describe('GraphicalTakeoffComponent', () => {
               clearItemQuantity: () => {},
             },
           };
-          component.featureLengthCountAssemblies = true;
           const takeoffBottomPanelComponent = fixture.debugElement
             .query(By.directive(TakeoffBottomPanelComponent))
             .injector.get(TakeoffBottomPanelComponent);
@@ -942,7 +940,6 @@ describe('GraphicalTakeoffComponent', () => {
             clearItemQuantity: () => {},
           },
         };
-        component.featureLengthCountAssemblies = true;
         const takeoffBottomPanelComponent = fixture.debugElement
           .query(By.directive(TakeoffBottomPanelComponent))
           .injector.get(TakeoffBottomPanelComponent);
@@ -1195,17 +1192,6 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(component.setQuantityFieldAsReadOnly).toHaveBeenCalledWith(false);
     });
-  });
-
-  it('should set featureLengthCountAssemblies from StateService', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureLengthCountAssemblies$ = of(false);
-
-    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.featureLengthCountAssemblies).toEqual(false);
   });
 
   it("should set isAutomaticFittings from StateService", () => {

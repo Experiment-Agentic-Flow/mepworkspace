@@ -75,18 +75,13 @@ export class BsConfirmModalComponent extends BsBaseModal {
   get okDisabled() {
     if (this.isInputLabel) {
       if (this.inputType === "text") {
-        return this.validatorKey?
-        (this.hasError || !this.hasValue)
-        : false;
+        return this.validatorKey ? (this.hasError || !this.hasValue) : false;
       }
     } else {
       if (this.inputType === "text") {
-        return this.validatorKey?
-          (this.hasError || !this.hasValue)
-          :(FieldUtils.toLocaleLowerCase(this.value.trim()) !== FieldUtils.toLocaleLowerCase(this.confirmText));
-      }
-      else {
-        return this.numberConfig? this.numberConfig.okDisabled : true;
+        return this.validatorKey ? (this.hasError || !this.hasValue) : ! FieldUtils.sameLocaleLowerCase(this.value.trim(), this.confirmText);
+      } else {
+        return this.numberConfig ? this.numberConfig.okDisabled : true;
       }
     }
   }
@@ -179,6 +174,6 @@ export class NumberConfig {
   }
 
   get okDisabled(): boolean {
-    return this.logic? (!this.logic.hasValue || this.logic.hasError) : true;
+    return this.logic ? (!this.logic.hasValue || this.logic.hasError) : true;
   }
 }

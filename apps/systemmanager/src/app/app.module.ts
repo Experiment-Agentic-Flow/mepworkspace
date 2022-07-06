@@ -44,6 +44,7 @@ import { AuthorizationInterceptor } from '@hcworkspace/teklamep/shared/content-s
       } as TranslocoConfig,
     },
     { provide: 'trimbleIdentityUrl', useValue: environment.trimbleIdentityUrl },
+    { provide: 'gainsightKey', useValue: environment.gainsightKey },
   ],
   bootstrap: [AppComponent],
 })

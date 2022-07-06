@@ -36,9 +36,22 @@
     "deleteIconTooltip": {
       "enabled": "Remove item from order",
       "disabled": "Select an item to remove it from the order"
-    }
+    },
+    "deleteConfirmation": {
+      "title": "Remove Item?",
+      "message": "This will remove the item from the purchase order.",
+      "continue": "Yes, Remove",
+      "cancel": "Cancel"
+    },
+    "deleteSuccess": "Successfully removed the item from the order"
   },
   "orderSelection": {
     "orderNavigationLabel": "{{selectedOrderIndex}} of {{ordersCount}} orders"
+  },
+  "unsavedChangesWarningDialog": {
+    "title": "Unsaved Changes",
+    "message": "There are unsaved changes to the purchase order. Proceeding will discard these changes.",
+    "cancel": "Cancel",
+    "continue": "Proceed"
   }
 }

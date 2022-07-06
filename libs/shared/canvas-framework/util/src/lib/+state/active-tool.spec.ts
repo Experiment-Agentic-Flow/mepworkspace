@@ -1,6 +1,7 @@
 import { CIRCLE_STYLES } from '@hcworkspace/data-models/estimate-models';
+import { CanvasTool } from '@hcworkspace/shared/canvas-framework/model';
 import { MockService } from 'ng-mocks';
-import ActiveTool, { CanvasTool } from './active-tool';
+import ActiveTool from './active-tool';
 import { ActiveCanvasService } from './active.canvas.service';
 
 describe('ActiveTool', () => {

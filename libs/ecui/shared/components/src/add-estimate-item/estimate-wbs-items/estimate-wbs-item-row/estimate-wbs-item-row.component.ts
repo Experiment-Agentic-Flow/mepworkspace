@@ -16,7 +16,7 @@ export class EstimateWbsItemRowComponent implements OnInit {
 
   @Input() leafWbsHierarchyId: string;
   @Input('wbs') set setWbs(value: AddEstimateWbsItem) {
-    if (value != null) {
+    if (value != undefined) {
       this.wbs = value;
       this.backgroundColor = this.getBackgroundColor(this.wbs.levelNo);
     }

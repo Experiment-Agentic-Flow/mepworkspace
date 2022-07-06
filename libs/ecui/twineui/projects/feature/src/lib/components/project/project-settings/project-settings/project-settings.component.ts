@@ -8,7 +8,6 @@ import {
   JsonPatch
 } from '@hcworkspace/ecui/twine-persist';
 import { UnitRepository } from '@hcworkspace/ecui/units/data-access';
-import { EstimateValidator } from '@hcworkspace/ecui/estimates/feature';
 import { WizardHelper } from '../../../create-project/WizardHelper';
 import {
   ProjectDto, ProjectArchitectDto, ProjectClientDto, ProjectsFacade, ProjectArchitectService, ProjectClientService, ProjectService, ProjectTypeDto
@@ -44,7 +43,7 @@ export class ProjectSettingsComponent {
   locationSearchProvider: UnitSearchProvider = new UnitSearchProvider();
 
   locationEscapeKeyReverts = true;
-  maxLength: number = ProjectDto.constraints.size.maxLength;
+  //maxLength: number = ProjectDto.constraints.size.maxLength;
   startDate = new Date();
   project: ProjectDto;
   projectNameMaxLength: number = ProjectDto.constraints.name.maxLength;
@@ -175,10 +174,12 @@ export class ProjectSettingsComponent {
 
     this.unitLogic.showError = false;
     this.durationLogic.value = "12";
+    this.durationLogic.numberMinimumValue = 1;
+    this.durationLogic.numberMaximumValue = this.durationMaxValue;
 
     this.projectName.validatorKey = () => WizardHelper.validateProjectNameKey(this.projectName);
     this.projectName.validatorBlur = () => WizardHelper.validateProjectNameBlur(this.projectName, this.projects.map(p => p.name));
-    this.sizeLogic.validatorKey = () => this.validateProjectSizeKey();
+    //this.sizeLogic.validatorKey = () => this.validateProjectSizeKey();
 
     this.architectLogic.validatorKey = () => this.validateArchitectKey();
     this.architectLogic.validatorBlur = () => this.validateArchitectBlur();
@@ -261,7 +262,7 @@ export class ProjectSettingsComponent {
  
   beginEdit() {
     setTimeout(() => {
-      if (this.projectNameInput != null && this.projectNameInput.input && this.projectNameInput.input.nativeElement) {
+      if (this.projectNameInput != undefined && this.projectNameInput.input && this.projectNameInput.input.nativeElement) {
         if(this.projectNameInput.input.nativeElement.setSelectionRange) {
           const len = this.projectNameInput.input.nativeElement.value.length;
           this.projectNameInput.input.nativeElement.setSelectionRange(len, len);
@@ -563,9 +564,9 @@ export class ProjectSettingsComponent {
     }
   }
 
-  validateProjectSizeKey(): boolean {
-    return EstimateValidator.validateProjectSizeKey(this.sizeLogic, ProjectDto.constraints.size.maxLength);
-  }
+  // validateProjectSizeKey(): boolean {
+  //   return EstimateValidator.validateProjectSizeKey(this.sizeLogic, ProjectDto.constraints.size.maxLength);
+  // }
 
   /*validateLocationKey(): boolean {
     if (this.locationLogic?.value?.length > ProjectDto.constraints.location.maxLength) {

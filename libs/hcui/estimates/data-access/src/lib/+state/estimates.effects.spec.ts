@@ -11,6 +11,7 @@ import { EMPTY, Observable, of } from 'rxjs';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesEffects } from './estimates.effects';
 import { HcuiEstimatesFacade } from './estimates.facade';
+import { StateService } from '@hcworkspace/shared/estimates/data-access';
 
 describe('HcuiEstimatesEffects', () => {
   let actions$: Observable<any>;
@@ -32,6 +33,10 @@ describe('HcuiEstimatesEffects', () => {
       langChanges$: of(),
     };
 
+    const stateServiceStub: StateService = <any> {
+      featureBetaTesting$: of(false)
+    }
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, TranslocoTestingModule],
       providers: [
@@ -43,6 +48,7 @@ describe('HcuiEstimatesEffects', () => {
         { provide: EstimateDataService, useFactory: () => MockService(EstimateDataService) },
         { provide: ToastService, useFactory: () => MockService(ToastService, { success() {}, error() {} }) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: StateService, useFactor: () => stateServiceStub },
         {
           provide: HcuiEstimatesFacade,
           useFactory: () =>

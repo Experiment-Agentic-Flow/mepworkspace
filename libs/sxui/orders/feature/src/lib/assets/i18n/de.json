@@ -36,9 +36,22 @@
     "deleteIconTooltip": {
       "enabled": "Artikel aus der Bestellung entfernen",
       "disabled": "Wählen Sie einen Artikel aus, um ihn aus der Bestellung zu entfernen"
-    }
+    },
+    "deleteConfirmation": {
+      "title": "Artikel entfernen?",
+      "message": "Dadurch wird der Artikel aus der Bestellung entfernt.",
+      "continue": "Ja, entfernen",
+      "cancel": "Abbrechen"
+    },
+    "deleteSuccess": "Der Artikel wurde erfolgreich aus der Bestellung entfernt"
   },
   "orderSelection": {
     "orderNavigationLabel": "{{selectedOrderIndex}} von {{ordersCount}} Bestellungen"
+  },
+  "unsavedChangesWarningDialog": {
+    "title": "Nicht gespeicherte Änderungen",
+    "message": "Es gibt ungespeicherte Änderungen an der Bestellung. Beim Fortfahren werden diese Änderungen verworfen.",
+    "cancel": "Abbrechen",
+    "continue": "Fortfahren"
   }
 }

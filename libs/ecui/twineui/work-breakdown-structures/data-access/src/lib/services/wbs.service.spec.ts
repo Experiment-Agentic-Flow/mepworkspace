@@ -184,6 +184,7 @@ describe(WbsService.name, () => {
   });
 });
 
+// Helper class to provide consistent service stub/mock across unit tests
 export class WbsServiceStub extends CrudServiceStub {
   static provide() { return { provide: WbsService, useFactory: () => new WbsServiceStub() } }
 

@@ -1,38 +1,43 @@
 import { TestBed } from '@angular/core/testing';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import {StylesFacade} from '@hcworkspace/shared/styles/data-access';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { SharedCanvasFrameworkFeatureStateService } from './shared-canvas-framework-feature-state.service';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 describe('SharedCanvasFrameworkFeatureStateService', () => {
   let licenseFacade: Partial<LicenseFacade>;
+  let drawingsFacade: DrawingsFacade;
 
   beforeEach(() => {
-    licenseFacade = {};
+    licenseFacade = {
+      featureFlagData$: of(),
+    };
     const sharedSettingsFacadeStub = <any>{
       canvasSettings$: of(''),
       polarSettings$: of(''),
-      saveUserSettings() { }
+      saveUserSettings() {},
     };
-  const stylesFacadeStub = {};
-  const layersFacadeStub = {
-    activeLayerId$: of()
-  };
-  const drawingsFacadeStub = {
-    selectedDrawing$: of()
-  }
+    const stylesFacadeStub = {};
+    const layersFacadeStub = {
+      activeLayerId$: of(),
+    };
+    drawingsFacade = Object.assign(MockService(DrawingsFacade), {
+      selectedDrawing$: of(),
+    });
 
     TestBed.configureTestingModule({
-      providers: [SharedCanvasFrameworkFeatureStateService,
+      providers: [
+        SharedCanvasFrameworkFeatureStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: SharedUserSettingsFacade, useFactory: () => sharedSettingsFacadeStub },
-        { provide: StylesFacade, useFactory: () => stylesFacadeStub},
-        { provide: LayersFacade, useFactory: () => layersFacadeStub},
-        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub}
+        { provide: StylesFacade, useFactory: () => stylesFacadeStub },
+        { provide: LayersFacade, useFactory: () => layersFacadeStub },
+        { provide: DrawingsFacade, useFactory: () => drawingsFacade },
       ],
     });
   });
@@ -192,5 +197,48 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
         expect(subject.enableLinkedViewTool$).toBeObservable(hot('a', { a: value }));
       })
     );
+  });
+
+  it('should call the nextDrawing on the DrawingsFacade when selectNextDrawing is called', () => {
+    const facadeSpy = spyOn(drawingsFacade, 'nextDrawing');
+    const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+
+    subject.selectNextDrawing();
+
+    expect(facadeSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should call the previousDrawing on the DrawingsFacade when selectPreviousDrawing is called', () => {
+    const facadeSpy = spyOn(drawingsFacade, 'previousDrawing');
+    const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+
+    subject.selectPreviousDrawing();
+
+    expect(facadeSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should call the selectPreviouslySelectedDrawing on the DrawingsFacade when selectPreviouslySelectedDrawing is called', () => {
+    const facadeSpy = spyOn(drawingsFacade, 'selectPreviouslySelectedDrawing');
+    const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+
+    subject.selectPreviouslySelectedDrawing();
+
+    expect(facadeSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should call the selectNextSelectedDrawing on the DrawingsFacade when selectNextSelectedDrawing is called', () => {
+    const facadeSpy = spyOn(drawingsFacade, 'selectNextSelectedDrawing');
+    const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+
+    subject.selectNextSelectedDrawing();
+
+    expect(facadeSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('linkAnnotationGroup should throw', () => {
+    const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+    expect(() => {
+      subject.linkAnnotationGroup();
+    }).toThrow();
   });
 });
