@@ -15,15 +15,16 @@ import {
   AnnotationsConstants,
   ObjectUtils,
 } from '@hcworkspace/shared/annotations/util';
-import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import {
   CanvasCommand,
+  CanvasTool,
   CANVAS_CALLBACK_NAME,
   COMMAND,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/drawings/model';
+import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -37,7 +38,7 @@ import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
 import ActiveMode, { CanvasMode } from './+state/active-mode';
 import ActiveRun from './+state/active-run';
-import ActiveTool, { CanvasTool } from './+state/active-tool';
+import ActiveTool from './+state/active-tool';
 import ActiveUser from './+state/active-user';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import Config from './config/config';
@@ -355,7 +356,6 @@ export class CanvasManager {
     this.panZoomEventsHandler.bindPanZoomEvents();
 
     //tools
-    PolygonTool.bindTool(this.dataSerializer, this.utilities, this.workspaceUtil);
     CalibrateScaleTool.bindToolCalibrateScale(this.connection);
     CircleTool.bindToolCircle(this.utilities, this.workspaceUtil);
     StickyNoteTool.bindToolStickyNote();
@@ -378,6 +378,7 @@ export class CanvasManager {
         this.utilities,
         this.workspaceUtil
       ),
+      new PolygonTool(this.dataSerializer, this.utilities, this.workspaceUtil),
       new PolygonWorkspaceTool(this.utilities, this.workspaceUtil),
       new HighlighterTool(this.dataSerializer),
       new PatternSearchTool(this.toastService, this.translocoService, this.utilities, this.workspaceUtil),
@@ -814,11 +815,20 @@ export class CanvasManager {
     CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.unloadAnnotationsCallback);
   }
 
+  cancelLinkToEstimatingStep() {
+    const nextTakeoff = this.activeCanvasService.nextTakeoff;
+    if (!nextTakeoff?.isLinkToEstimatingStep) {
+      return;
+    }
+
+    this.setTakeoffTool(nextTakeoff.command, nextTakeoff.takeoffId);
+  }
+
   setTakeoffTool(command: CanvasCommand, takeoffId: string) {
     this.cancelRun(true);
     this.activeCanvasService.setNextTakeoff({
       takeoffId,
-      toolName: command.tool.name,
+      command: { ...command },
       isLinkToEstimatingStep: false,
     });
     this.changeTool(command);
@@ -826,7 +836,7 @@ export class CanvasManager {
 
   private setNextTakeoffOnTool(tool: CanvasTool) {
     const nextTakeoff = this.activeCanvasService.nextTakeoff;
-    if (nextTakeoff && tool.name === nextTakeoff.toolName) {
+    if (nextTakeoff && tool.name === nextTakeoff.command.tool.name) {
       tool.takeoffId = nextTakeoff.takeoffId;
     }
   }

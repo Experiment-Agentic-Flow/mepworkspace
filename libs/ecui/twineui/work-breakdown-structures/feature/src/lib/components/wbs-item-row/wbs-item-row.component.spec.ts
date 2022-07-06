@@ -272,28 +272,10 @@ describe('WbsItemsRowComponent', () => {
     component.wbsRow.children.push(wbs);
     component.allWbses = new Array<EditingWbsRow>();
 
-    component.wbsTypes = [
-      {
-        id: '1',
-        name: 'wbs',
-        code: '001',
-        createdBy: 'User1',
-        created: new Date(),
-        isJobCostCategory: false,
-        lastModifiedBy: 'user1',
-        isOnline: true,
-        lastModified: new Date(),
-        order: 1,
-        parentId: undefined,
-        parent: undefined, 
-        rootWorkBreakDownTypeId: undefined,
-        wbsHierarchyId: 'wbs1',
-        wbsHierarchy: undefined,
-        wbsTypeClient: WbsTypeClients.system,
-        clientId: "",
-        wbses: []
-      }
-    ];
+    const wbsType = new WbsType("1", "001", "wbs");
+    wbsType.wbsHierarchyId = 'wbs1';
+    wbsType.order = 1;
+    component.wbsTypes = [ wbsType ];
     component.onTabAddChildLevel(({ key: KeyboardEventKey.Enter } as unknown) as KeyboardEvent);
     component.addChildLevels();
     component.wbsRow.isExpanded = false;

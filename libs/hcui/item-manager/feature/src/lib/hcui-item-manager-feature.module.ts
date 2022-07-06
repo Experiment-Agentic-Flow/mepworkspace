@@ -23,7 +23,7 @@ import {
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ItemManagerModalComponent } from './components/item-manager-modal/item-manager-modal.component';
 import { ItemLibraryComponent } from './containers/item-library/item-library.component';
-import { RouterModule } from '@angular/router';
+import { Route, RouterModule } from '@angular/router';
 import { FavoriteListsComponent } from './containers/favorite-lists/favorite-lists.component';
 import { ItemManagerListComponent } from './components/item-list/item-list.component';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -48,7 +48,7 @@ import { FavoriteItemsToolbarComponent } from './components/favorite-items-toolb
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { AddFavoriteItemsPanelComponent } from './components/add-favorite-items-panel/add-favorite-items-panel.component';
 
-export const itemManagerRoutes = (menuType) => [
+export const itemManagerRoutes: Route[] =  [
   {
     path: '',
     data: { itemManagerRouteEnabled: true },
@@ -60,7 +60,7 @@ export const itemManagerRoutes = (menuType) => [
         component: FavoriteItemsComponent,
         canActivate: [MepAuthenticateGuard],
         data: {
-          menuType: menuType.home,
+          menuType: 'Home',
         },
       },
       {
@@ -69,7 +69,7 @@ export const itemManagerRoutes = (menuType) => [
         canActivate: [MepAuthenticateGuard],
         data: {
           itemSelected: 'false',
-          menuType: menuType.home,
+          menuType: 'Home',
           menuItemIds: ['menuEstimateTakeoff'],
         },
       },
@@ -80,7 +80,7 @@ export const itemManagerRoutes = (menuType) => [
         component: ItemLibraryComponent,
         canActivate: [MyContentGuard, MepAuthenticateGuard],
         data: {
-          menuType: menuType.home,
+          menuType: 'Home',
         },
       },
       {
@@ -89,7 +89,7 @@ export const itemManagerRoutes = (menuType) => [
         component: ItemManagerListComponent,
         canActivate: [MyContentGuard, MepAuthenticateGuard],
         data: {
-          menuType: menuType.home,
+          menuType: 'Home',
         },
       },
 
