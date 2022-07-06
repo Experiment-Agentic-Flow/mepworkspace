@@ -55,7 +55,7 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  updateAnnotationGroup({ annotationGroup }) {
+  onCanvasLineItemAnnotationsUpdated({ annotationGroup }) {
     this.saveAnnotationGroup(annotationGroup);
   }
 
