@@ -27,7 +27,7 @@ import { Router } from '@angular/router';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { custom } from 'devextreme/ui/dialog';
-import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/util';
+import { MepToastService } from '@hcworkspace/shared-user-interface-mep-toast-util';
 
 @Component({
   selector: 'mep-favorite-lists',
@@ -66,7 +66,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     private translocoService: TranslocoService,
     private itemManagerFacade: ItemManagerFacade,
     private favouritesGridConfig: FavouritesGridConfig,
-    private confirmationDialog: MepDialogService,
+    private confirmationDialog: MepToastService,
     private stateService: StateService,
     private appSettingsStateService: AppSettingsStateService,
     private router: Router
@@ -164,8 +164,14 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
 
   ngOnInit() {
     this.contentLanguages = [
-      { language: ContentLanguage.FRCH, localisedLanguage: this.translocoService.translate('itemManager.favorites.languages.languageFrenchSwitzerland') },
-      { language: ContentLanguage.DECH, localisedLanguage: this.translocoService.translate('itemManager.favorites.languages.languageGermanSwitzerland') }
+      {
+        language: ContentLanguage.FRCH,
+        localisedLanguage: this.translocoService.translate('itemManager.favorites.languages.languageFrenchSwitzerland'),
+      },
+      {
+        language: ContentLanguage.DECH,
+        localisedLanguage: this.translocoService.translate('itemManager.favorites.languages.languageGermanSwitzerland'),
+      },
     ];
 
     for (const industry in DiscriminatorIndustry) {

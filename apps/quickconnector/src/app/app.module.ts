@@ -54,6 +54,7 @@ import { HTTP_INTERCEPTORS } from '@angular/common/http';
     { provide: 'nsApiUrl', useValue: environment.nsApiUrl },
     { provide: 'discoveryApiUrl', useValue: environment.discoveryApiUrl },
     { provide: 'trimbleIdentityUrl', useValue: environment.trimbleIdentityUrl },
+    { provide: 'gainsightKey', useValue: environment.gainsightKey },
     httpLoader,
     {
       provide: TRANSLOCO_CONFIG,

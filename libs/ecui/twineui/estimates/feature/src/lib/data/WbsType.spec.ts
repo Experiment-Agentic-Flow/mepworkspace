@@ -21,7 +21,7 @@ describe('WbsType', () => {
     // }));
 
     beforeEach(() => {
-        estimate = new Estimate("@test", "test estimate");//TranslocoHelper.setup();
+        estimate = new Estimate("@test", "test estimate");
         EstimateDataSource.buildMockEstimate(estimate);
     });
 

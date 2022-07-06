@@ -50,7 +50,7 @@ export class RegionalSettingsService {
 
   private buildEUCommonSettings(region: Region) {
     return this.appSettingsStateService.selectedCustomer$.pipe(
-      filter(customer => customer != null),
+      filter(customer => customer != undefined),
       switchMap(customer => {
         return combineLatest([
           this.appSettingsStateService.createLuckinsCustomer(customer.accountName),

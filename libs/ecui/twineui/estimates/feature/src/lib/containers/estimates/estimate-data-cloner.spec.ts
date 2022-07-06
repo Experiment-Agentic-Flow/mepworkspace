@@ -1,119 +1,181 @@
 import { of } from 'rxjs';
-import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from '@hcworkspace/ecui/estimates/data-access';
-import { WbsTypeDto, WbsTypeClients, WbsDto } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
+import { MEPEstimateDto, MEPEstimateCustomPayload } from '@hcworkspace/ecui/estimates/data-access';
+import { WbsTypeDto, WbsTypeClients, WbsDto, WbsEstimateIntersectDto } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 import { EstDataCloner } from './estimate-data-cloner';
+import { EstimateItem, EstimateItemParentHeader, EstimateItemParentFooter } from '../../data/EstimateItem';
 
 describe(EstDataCloner.name, () => {
-    function wtCreate(name: string, eid: string, id: number): WbsTypeDto {
-        const wt = new WbsTypeDto();
-        wt.id = id.toString();
-        wt.name = name;
-        wt.code = wt.name.toIdentifier();
-        wt.clientId = eid;
-        wt.wbsTypeClient = WbsTypeClients.estimate;
-        return wt;
-    }
+    const eid = '1';
+    let mepEst: MEPEstimateDto;
+    let newEst: MEPEstimateDto;
+    let wtIdBase: number;
+    let wbsIdBase: number;
+    let allRootWbsTypes: WbsTypeDto[];
+    let allWbses: WbsDto[];
+    let subject: EstDataCloner;
+
+    beforeEach(() => {
+        wtIdBase = 0;
+        wbsIdBase = 0;
+        allRootWbsTypes = [];
+        allWbses = [];
+        mepEst = new MEPEstimateDto();
+        mepEst.id = eid;
+        newEst = new MEPEstimateDto();
+        newEst.id = '2';
+    });
+
+    it('should import w/o Quant, EI and est WBS', () => {
+        let dirty = false;
+        subject = new EstDataCloner(mepEst, newEst, allRootWbsTypes, allWbses, undefined, undefined, undefined, (res) => { dirty = res });
+        subject.includeQuantities = subject.includeItems = subject.includeWbses = false;
+        subject.duplicate();
+        expect(dirty).toBeFalsy();
+    });
+
+    it('should import w/ sys WBS only', () => {
+        const sysWt1 = createWt('SysWt1', eid, ++wtIdBase, WbsTypeClients.system, true);
+        allRootWbsTypes = [sysWt1];
+
+        const payload = new MEPEstimateCustomPayload(10000, 'sqft');
+        payload.alternateWbsTypeIds = [sysWt1.id];
+        mepEst.customPayload = payload.toString();
+
+        const wbs4a = createWbs(sysWt1.id);
+        allWbses = [wbs4a];
+        
+        const wbsSvc = <any>{
+            add(item: any) { return of(item); },
+            getAllWbsEstimateIntersects() { return of([createIntersect(wbs4a)]) },
+            addWbsEstimateIntersects(records: any[]) { return of(records) }
+        };
+
+        subject = new EstDataCloner(mepEst, newEst, allRootWbsTypes, allWbses, undefined, wbsSvc, undefined, () => {});
+        subject.includeQuantities = subject.includeItems = subject.includeWbses = false;
+
+        subject.duplicate();
+        expect(subject).toBeDefined();
+    });
 
     it('should work', () => {
-        const eid = '1';
-        let wtIdBase = 0;
+        const estWt1 = createWt('EstWt1', eid, ++wtIdBase, WbsTypeClients.estimate, true);
+        const estWt2 = createWt('EstWt2', eid, ++wtIdBase, WbsTypeClients.estimate, true);
+        const estWt3 = createWt('EstWt3', eid, ++wtIdBase, WbsTypeClients.estimate, true);
+        const sysWt1 = createWt('SysWt1', eid, ++wtIdBase, WbsTypeClients.system, true);
+        allRootWbsTypes = [estWt1, estWt2, estWt3, sysWt1];
 
-        const estWt1 = wtCreate('EstWt1', eid, ++wtIdBase);
-        const estWt2 = wtCreate('EstWt2', eid, ++wtIdBase);
-        const estWt3 = wtCreate('EstWt3', eid, ++wtIdBase);
+        let payload = new MEPEstimateCustomPayload(10000, 'sqft');
+        payload.attributeWbsTypeIds = [estWt1.id, sysWt1.id];
+        payload.alternateWbsTypeIds = [estWt1.id];  // Switch between above to test
 
-        const allRootWbsTypes = [estWt1, estWt2, estWt3];
+        newEst.customPayload = mepEst.customPayload = payload.toString();
+        
+        const lvl1a = createWt('Est_1_A', eid, ++wtIdBase, WbsTypeClients.estimate, false);
+        const lvl1b = createWt('Est_1_B', eid, ++wtIdBase, WbsTypeClients.estimate, false);
+        const lvl2a = createWt('Est_2_A', eid, ++wtIdBase, WbsTypeClients.estimate, false);
+        const lvl3a = createWt('Est_3_A', eid, ++wtIdBase, WbsTypeClients.estimate, false);
+        const lvl4a = createWt('Sys_1_A', eid, ++wtIdBase, WbsTypeClients.estimate, false);
 
-        const lvl1a = wtCreate('Level 1a', eid, ++wtIdBase);
-        const lvl2a = wtCreate('Level 2a', eid, ++wtIdBase);
-        const lvl1b = wtCreate('Level 1b', eid, ++wtIdBase);
-        const lvl1c = wtCreate('Level 1c', eid, ++wtIdBase);
+        const wbs1a = createWbs(lvl1a.id);
+        const wbs1b = createWbs(lvl1b.id, wbs1a.id);
+        const wbs2a = createWbs(lvl2a.id);
+        const wbs4a = createWbs(lvl4a.id);
+        allWbses = [wbs1a, wbs1b, wbs2a, wbs4a];
 
-        const wbs1a = new WbsDto();
-        wbs1a.name = 'name1a';
-        wbs1a.code = 'code1a';
-        wbs1a.id = '1';
-        wbs1a.workBreakDownTypeId = lvl1a.id;
+        const wei = createIntersect(wbs1a);
+        wei.isAlternateActive = true;
+        const weis: WbsEstimateIntersectDto[] = [wei, createIntersect(wbs1b), createIntersect(wbs4a)];
 
-        const wbs2a = new WbsDto();
-        wbs2a.name = 'name2a';
-        wbs2a.code = 'code2a';
-        wbs2a.id = '2';
-        wbs2a.workBreakDownTypeId = lvl2a.id;
-        wbs2a.parentWorkBreakDownId = wbs1a.id;
+        const item1 = new EstimateItem(eid, '1');
+        item1.workBreakDownIds = {};
+        item1.workBreakDownIds[lvl1b.code] = wbs1b.id;
+        item1.takeoffQuantity = 200;
 
-        const allWbses = [wbs1a, wbs2a];
+        const item2 = new EstimateItem(eid, '2');
+        item2.workBreakDownIds = {};
+        item2.workBreakDownIds[lvl2a.code] = wbs2a.id;
 
-        const wbs1b = new WbsDto();
-        wbs1b.name = 'name1b';
-        wbs1b.code = 'code1b';
-        wbs1b.id = '3';
-        wbs1b.workBreakDownTypeId = lvl1b.id;
-
-        allWbses.push(wbs1b);
-
-        const item1 = new TakeoffServiceEstimateItemDto();
-        item1.groupId = eid;
-        item1.itemId = '1';
-
-        const workBreakDownIds = {};
-        workBreakDownIds[lvl2a.code] = wbs2a.id;
-
-        item1.secondaryPayload = JSON.stringify({
-            costs: {},
-            workBreakDownIds: workBreakDownIds,
-            _takeoffQuantity: 200
-        });
-
-        const item2 = new TakeoffServiceEstimateItemDto();
-        item2.groupId = eid;
-        item2.itemId = '2';
-
-        const workBreakDownIds2 = {};
-        workBreakDownIds2[lvl1b.code] = wbs1b.id;
-
-        item2.secondaryPayload = JSON.stringify({
-            costs: {},
-            workBreakDownIds: workBreakDownIds2
-        });
-
-        const assmHeader = new TakeoffServiceEstimateItemDto();
-        assmHeader.groupId = eid;
-        assmHeader.itemId = '3';
-        assmHeader.secondaryPayload = JSON.stringify({ assemblyHeaderId: '1' });
-
-        const assmFooter = new TakeoffServiceEstimateItemDto();
-        assmFooter.groupId = eid;
-        assmFooter.itemId = '4';
-        assmFooter.secondaryPayload = JSON.stringify({ assemblyHeaderId: '1' });
+        const assmHeader = new EstimateItemParentHeader(eid, '3');
+        const assmFooter = new EstimateItemParentFooter(eid, '4');
 
         const wtSvc = <any>{
             getWbsTypesByRootWorkBreakDownTypeId(id: string) {
                 // Can't use switch or subscribe on undefined
-                if (id === estWt1.id) return of([estWt1, lvl1a, lvl2a]);
-                else if (id === estWt2.id) return of([estWt2, lvl1b]);
-                else return of([estWt3, lvl1c]);
+                if (id === estWt1.id) {
+                    return of([estWt1, lvl1a, lvl1b]);
+                }
+                else if (id === estWt2.id) {
+                    return of([estWt2, lvl2a]);
+                }
+                else if (id === estWt3.id) {
+                    return of([estWt3, lvl3a]);
+                }
+                else return of([sysWt1, lvl4a]);
             },
             addHierarchy(types: WbsTypeDto[]) { return of(types); }
         };
         const wbsSvc = <any>{
-            add(item: any) { return of(item); }
+            add(item: any) { return of(item); },
+            getAllWbsEstimateIntersects(eid: string) { return of(weis) },
+            addWbsEstimateIntersects(records: any[]) { return of(records) }
         };
         const eiSvc = <any>{
             // IF return undefined, UI MUST handle it properly
-            getById(id: string) { return of({ auditList: [item1, assmHeader, item2, assmFooter] }); },
             batchadd(item: any) { return of(item); },
-            getByEstimateId(id:string){return of([])}
+            getByEstimateId(id: string) { return of([item1, assmHeader, item2, assmFooter]) }
         };
 
-        let cloner = new EstDataCloner(eid, '2', allRootWbsTypes, allWbses, wtSvc, wbsSvc, eiSvc, () => {});
-        cloner.includeQuantities = false;
-        expect(cloner).toBeDefined();
+        let dirty = false;
+        subject = new EstDataCloner(mepEst, newEst, allRootWbsTypes, allWbses, wtSvc, wbsSvc, eiSvc, (res) => { dirty = res });
+        subject.includeQuantities = false;
+        subject.duplicate();
+        expect(dirty).toBeTruthy();
+        
+        // Reset
+        newEst.customPayload = payload.toString();
+        subject = new EstDataCloner(mepEst, newEst, allRootWbsTypes, allWbses, wtSvc, wbsSvc, eiSvc, () => {});
+        subject.includeItems = subject.includeWbses = false;
+        subject.duplicate();
 
-        cloner.duplicate();
-
-        cloner = new EstDataCloner(eid, '2', allRootWbsTypes, allWbses, wtSvc, wbsSvc, eiSvc, () => {});
-        cloner.includeItems = cloner.includeWbses = false;
-        cloner.duplicate();
+        // 1 sys attr and no alter
+        payload = MEPEstimateCustomPayload.fromString(newEst.customPayload);
+        expect(payload.attributeWbsTypeIds.length).toBe(1);
+        expect(payload.alternateWbsTypeIds.length).toBe(0);
     });
+
+    function createWt(name: string, eid: string, id: number, wbsTypeClient: WbsTypeClients, setRoot: boolean): WbsTypeDto {
+        const wt = new WbsTypeDto();
+        wt.id = id.toString();
+        wt.name = name;
+        wt.code = wt.name.toIdentifier();
+        if (wbsTypeClient === WbsTypeClients.estimate) {
+            wt.clientId = eid;
+        }
+        wt.wbsTypeClient = wbsTypeClient;
+        if (setRoot) {
+            wt.rootWorkBreakDownTypeId = wt.id;
+        }
+        return wt;
+    }
+
+    function createWbs(wtId: string, parentId: string = undefined): WbsDto {
+        const dto = new WbsDto();
+        dto.id = (++wbsIdBase).toString();
+        dto.name = `name${dto.id}`;
+        dto.code = `code${dto.id}`;
+        
+        dto.workBreakDownTypeId = wtId;
+        if (parentId) {
+            dto.parentWorkBreakDownId = parentId;
+        }
+        return dto;
+    }
+
+    function createIntersect(wbs: WbsDto) {
+        const wei = new WbsEstimateIntersectDto();
+        wei.estimateId = eid;
+        wei.wbsId = wbs.id;
+        wei.wbsTypeId = wbs.workBreakDownTypeId;
+        return wei;
+    }
 });
