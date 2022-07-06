@@ -12,4 +12,8 @@ export class AlertsService {
   public getAlerts() {
     return this.http.get(`${environment.notificationServiceUrl}Alerts/AlertDefinitions`);
   }
+
+  public deleteAlert(alertId: string) {
+    return this.http.delete(`${environment.notificationServiceUrl}Alerts/AlertDefinitions/${alertId}`);
+  }
 }
