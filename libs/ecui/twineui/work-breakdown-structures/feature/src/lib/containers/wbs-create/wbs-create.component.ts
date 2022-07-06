@@ -14,8 +14,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { WbsCreateHierarchyLevel, WbsCreationComponentConsts, WbsTypeClients, WbsTypeDto, WbsTypeService  } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 //import { SystemwbsesFacade } from '@hcworkspace/ecui/cost-library/data-access';
-import { KeyboardEventKey, PlusMinusTextInputComponent, TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
-import { FieldUtils, FocusHelper, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { KeyboardEventKey, PlusMinusTextInputComponent, TextInputLogic, TextInputLogicMode, WbsHierarchyNotifier } from '@hcworkspace/ecui/ui-common';
+import { ChangeType, FieldUtils, FocusHelper, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 
 export class WbsClientInfo { 
   constructor(public clientType: WbsTypeClients, public clientId: string, public caller: string) {}
@@ -78,6 +78,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   constructor(
     private router: Router,
     //private systemWbsesFacade: SystemwbsesFacade,
+    private wbsHierarchyNotifier: WbsHierarchyNotifier,    
     private wbsTypeService: WbsTypeService,
     private translation: TranslocoService
   ) {
@@ -187,8 +188,13 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
         if (this.isAutoGenerateName(parentWbsType.name)) 
           delay = 10000;
 
-        if (this.createClicked)
+        // this is how other can listen in on creation
+        this.wbsHierarchyNotifier.itemsUpdated.emit({wbsHierarchyId: parentWbsType.id, changeType: ChangeType.Add});
+
+        if (this.createClicked) {
+          // emit to parent component 
           this.createClicked.emit({wbsTypeId: parentWbsType.rootWorkBreakDownTypeId, caller: caller});
+        }
 
         if ( ! this.noRouting) {
           const url = `/wbs/${parentWbsType.rootWorkBreakDownTypeId}`;
