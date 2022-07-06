@@ -130,7 +130,7 @@ describe(AutoCompleteComponent.name, () => {
     component.onKeyUp({key: ">"} as KeyboardEvent);
     fixture.detectChanges();
     // expect(component.textInput.errorCode).toBe('fieldMustBeSpecial3');
-    expect(component.textInput.errorCode).toBe('noMatchesFound' || 'fieldMustBeSpecial3');
+    expect(component.textInput.errorCode).toBe('noMatchesFound');
   })
 
   it('ngAfterViewInit', () => {
@@ -227,8 +227,11 @@ describe(AutoCompleteComponent.name, () => {
     expect(component.textInput.errorCode).toBe("");
 
     component.usedByFlexGrid= false;
+    component.turnOffError = true;
+    
     component.onFocusOut();
     expect(component.textInput.focused).toBeFalsy();
+    expect(component.textInput.errorCode).toBe("");
 
     component.textInput.focused = false;
     component.dropdownFocused = false;

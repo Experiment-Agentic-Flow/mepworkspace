@@ -1,17 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { } from '@hcworkspace/data-models/estimate-models';
+import {} from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/annotations/feature';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { ActionType, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
-import { ToastService } from '@hcworkspace/utils-common';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { StateService } from '../../..';
 import { LiveCountGraphicalTakeoffComponent } from './live-count-graphical-takeoff.component';
-
 
 describe('LiveCountGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -31,13 +30,17 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
     const annotationsFacadeStub = MockService(AnnotationsFacade);
 
     await TestBed.configureTestingModule({
-      declarations: [LiveCountGraphicalTakeoffComponent, MockComponent(DrawingsCanvasBaseComponent), MockDirective(SpinnerDirective)],
+      declarations: [
+        LiveCountGraphicalTakeoffComponent,
+        MockComponent(DrawingsCanvasBaseComponent),
+        MockDirective(SpinnerDirective),
+      ],
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
-        { provide: ToastService, useFactory: () => toastServiceStub }
+        { provide: ToastService, useFactory: () => toastServiceStub },
       ],
     }).compileComponents();
   });
@@ -63,25 +66,65 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       expect(component.saveAnnotationGroup).toHaveBeenCalledWith(updateGroup);
     });
 
-    it('should call saveAnnotationGroups on the annotations Facade when the callback is saveAnnotationGroupsCallBack', () => {
+    it('should call saveAnnotationGroups on the annotations Facade when the callback is saveAnnotationGroupsCallBack and no actionType is specified', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       spyOn(annotationsFacade, 'saveAnnotationGroups');
+      spyOn(annotationsFacade, 'splitSaveAnnotationGroups');
+      spyOn(annotationsFacade, 'mergeSaveAnnotationGroups');
       const updateGroup = <any>{
         annotations: [{ takeoffId: 'test-takeoff-id' }],
       };
       component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack, data: [updateGroup] });
 
       expect(annotationsFacade.saveAnnotationGroups).toHaveBeenCalledWith([updateGroup]);
+      expect(annotationsFacade.splitSaveAnnotationGroups).not.toHaveBeenCalled();
+      expect(annotationsFacade.mergeSaveAnnotationGroups).not.toHaveBeenCalled();
     });
 
-    it('should not call saveAnnotationGroups on the annotations Facade when the callback is saveAnnotationGroupsCallBack if annotations group length is 0', () => {
+    it('should call splitSaveAnnotationGroups on the annotations Facade when the callback is saveAnnotationGroupsCallBack and the actionType is split', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       spyOn(annotationsFacade, 'saveAnnotationGroups');
+      spyOn(annotationsFacade, 'splitSaveAnnotationGroups');
+      spyOn(annotationsFacade, 'mergeSaveAnnotationGroups');
+      const updateGroup = <any>{
+        actionType: ActionType.split,
+        annotations: [{ takeoffId: 'test-takeoff-id' }],
+      };
+      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack, data: [updateGroup] });
+
+      expect(annotationsFacade.splitSaveAnnotationGroups).toHaveBeenCalledWith([updateGroup]);
+      expect(annotationsFacade.saveAnnotationGroups).not.toHaveBeenCalled();
+      expect(annotationsFacade.mergeSaveAnnotationGroups).not.toHaveBeenCalled();
+    });
+
+    it('should call mergeSaveAnnotationGroups on the annotations Facade when the callback is saveAnnotationGroupsCallBack and the actionType is merge', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(annotationsFacade, 'saveAnnotationGroups');
+      spyOn(annotationsFacade, 'splitSaveAnnotationGroups');
+      spyOn(annotationsFacade, 'mergeSaveAnnotationGroups');
+      const updateGroup = <any>{
+        actionType: ActionType.merge,
+        annotations: [{ takeoffId: 'test-takeoff-id' }],
+      };
+      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack, data: [updateGroup] });
+
+      expect(annotationsFacade.mergeSaveAnnotationGroups).toHaveBeenCalledWith([updateGroup]);
+      expect(annotationsFacade.splitSaveAnnotationGroups).not.toHaveBeenCalled();
+      expect(annotationsFacade.saveAnnotationGroups).not.toHaveBeenCalled();
+    });
+
+    it('should not call any saveAnnotationGroups functions on the annotations Facade when the callback is saveAnnotationGroupsCallBack if annotations group length is 0', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(annotationsFacade, 'saveAnnotationGroups');
+      spyOn(annotationsFacade, 'splitSaveAnnotationGroups');
+      spyOn(annotationsFacade, 'mergeSaveAnnotationGroups');
       const updateGroups = [];
 
       component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack, data: updateGroups });
 
       expect(annotationsFacade.saveAnnotationGroups).not.toHaveBeenCalled();
+      expect(annotationsFacade.splitSaveAnnotationGroups).not.toHaveBeenCalled();
+      expect(annotationsFacade.mergeSaveAnnotationGroups).not.toHaveBeenCalled();
     });
   });
 
@@ -92,7 +135,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       const annotationGroup = {
         annotations: [{ takeoffId: 'test-takeoff-id' }],
       } as AnnotationGroup;
-      component.updateAnnotationGroup({ annotationGroup: annotationGroup });
+      component.onCanvasLineItemAnnotationsUpdated({ annotationGroup });
 
       expect(annotationsFacade.saveNonTakeoffAnnotations).toHaveBeenCalledWith(annotationGroup);
     });
@@ -203,5 +246,5 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
 
       expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
     });
-  })
+  });
 });

@@ -36,6 +36,7 @@ export class SetJobComponent implements OnInit, OnDestroy {
         if (!estimate) {
           return;
         }
+
         this.estimatesFacade.setNextEstimate(estimate);
         if (estimate.customerId) {
           this.selectCustomer(estimate.customerId);

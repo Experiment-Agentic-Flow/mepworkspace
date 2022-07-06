@@ -5,9 +5,9 @@ import {
   AnnotationObjectStyler,
   AnnotationsConstants,
   ObjectUtils,
-  StyleConstants
+  StyleConstants,
 } from '@hcworkspace/shared/annotations/util';
-import { SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { Object as FabricObject } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
@@ -21,7 +21,8 @@ import CallbackHandler from './callback-handler';
 import Connection, { ObjectConnection } from './connection';
 import Decoration from './decoration';
 import Selector from './selector';
-
+import { fabric } from 'fabric';
+const { GROUP_TYPE } = AnnotationsConstants;
 
 @Injectable({
   providedIn: 'root',
@@ -685,6 +686,35 @@ export default class Utilities {
 
     if (Array.isArray(obj.decorations)) {
       obj.decorations.forEach((obj) => this.moveToCanvas(obj, targetCanvas));
+    }
+  }
+
+  buildSubRegionPoints(workspace: any): { x: number; y: number }[] {
+    switch (workspace.type) {
+      case GROUP_TYPE.rectangleWorkspace: {
+        const x = workspace.left - workspace.width / 2;
+        const y = workspace.top + workspace.height / 2;
+
+        const min_x = x;
+        const min_y = y - workspace.height;
+        const max_x = x + workspace.width;
+        const max_y = y;
+
+        return [
+          { x: min_x, y: min_y },
+          { x: min_x, y: max_y },
+          { x: max_x, y: max_y },
+          { x: max_x, y: min_y },
+        ];
+      }
+      case GROUP_TYPE.polygonWorkspace:
+        return workspace.points.map((point) => ({
+          x: point.x,
+          y: point.y,
+        }));
+      default:
+        console.warn('Cannot build sub-region points: given workspace is not a known workspace type.', workspace);
+        return [];
     }
   }
 }

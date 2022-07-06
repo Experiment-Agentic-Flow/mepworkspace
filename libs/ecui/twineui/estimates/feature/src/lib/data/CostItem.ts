@@ -270,12 +270,16 @@ export class CostItem extends CostItemBase {
         return CostItem.defaultCostItemObject;
     }*/
 
-    defaultObjectKeys(): string[] {
+    static defaultObjectKeys(): string[] {
         if (CostItem.defaultCostItemObject === undefined) {
             CostItem.setUpCostItemDefaults();
         }
 
         return Object.keys(CostItem.defaultCostItemObject);
+    }
+
+    defaultObjectKeys(): string[] {
+        return CostItem.defaultObjectKeys();
     }
 
     clone(copyTo?: CostItem): CostItem {
@@ -421,6 +425,8 @@ export class CostItem extends CostItemBase {
 
         if (previousValue !== costItem.totalAdjusted)
             breakpoint = 6;
+
+        CostItem.setGrossValues(costItem);             
     }
 
     get typeDisplayName(): string {
@@ -514,7 +520,7 @@ export class CostItem extends CostItemBase {
             costItem.total = costItem.unitCost * takeoffQuantityAdjusted;
             costItem.totalAdjusted = costItem.unitCostAdjusted * takeoffQuantityAdjusted;
             if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
-              if (costItem.isCostItemPopulated) {
+              if (costItem.rate || costItem.quantityAdjustment) {
                 costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
                 costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
               } else {
@@ -573,13 +579,14 @@ export class CostItem extends CostItemBase {
         //     }
         // }
 
+        const setGrossValues = (costItem.unitCostAdjusted !== this.unitCostAdjusted) || (costItem.totalAdjusted !== this.totalAdjusted);
 
         const trackableChangeUpdate = this.getChanges("", "", "", costItem);
         
         this.applyChanges(trackableChangeUpdate);
 
-        if (Object.keys(trackableChangeUpdate.toValues).indexOf(CostItem.nameof("total")) >= 0)
-            this.clearGrossValues();
+        if (setGrossValues)
+            CostItem.setGrossValues(this);
 
         return trackableChangeUpdate;
     }
@@ -588,10 +595,9 @@ export class CostItem extends CostItemBase {
     // because under certain markup situations, a single change to one item could cause
     // all items to havetheir Grosstotal to change.  Shipping this information to service would be very very expensive.
     //
-    public clearGrossValues(toNaN = false): void {
-        const value = toNaN ? NaN : 0;
-        this.grossTotal = value;
-        this.grossUnitCost = value;
+    public static setGrossValues(costItem: CostItemBase, toNaN = false): void {
+        costItem.grossTotal = toNaN ? NaN : costItem.totalAdjusted;
+        costItem.grossUnitCost = toNaN ? NaN : costItem.unitCostAdjusted;
     }
 
     
@@ -685,6 +691,16 @@ export class CostItem extends CostItemBase {
         return value ? value : 1;
     }
 
+    dumpNumericFields(prefix: string, costItem: CostItem) {
+      Object.keys(costItem).forEach(key => {
+        const value = costItem[key];
+        if (typeof value === "number" && value != 0) {
+          console.log(prefix + " - " + key + ": " + value);
+        }
+      })
+      
+    }
+
     // This code was copied over from the server and converted to TypeScript.  Aditionally, this code
     // presumes the field has already been changed and thus this method does not receive the new
     // value to apply.  Also
@@ -692,481 +708,565 @@ export class CostItem extends CostItemBase {
         const takeoffQuantityAdjusted = Undefined.toValue(estimateItem.takeoffQuantityAdjusted, 0);
         const costItem = this.cloneForCalculation();
         const costTypeFlags = costItem.costType.costTypeFlags;
+        const changedFromZero = costItem[fieldName] !== 0 && ! oldValue;
+        const changedToZero = costItem[fieldName] === 0 && !! oldValue;
+        const isCostItemPopulated = costItem.isCostItemPopulated;
+
+        let oldFlagValue = 0;
+        let newFlagValue = 0;
+
+        // console.log("changing: " + fieldName + "    costTypeFlags:" + costTypeFlags );
+        // console.log(" ---- before ---- ");
+        // this.dumpNumericFields("before: ", costItem);
 
         try {
-
             switch (fieldName) {
-                case CostItem.nameof("rate"):
-                    {
-                        //costItem.rate = value;
-                        costItem.rateAdjusted = costItem.calculateAdjustedCostFromBase(costItem.rate);
-                        costItem.unitCost = costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
-                        costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
-                        costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
-                        costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+                case CostItem.nameof("rate"): {
+                    //costItem.rate = value;
+                    costItem.rateAdjusted = costItem.calculateAdjustedCostFromBase(costItem.rate);
+                    costItem.unitCost = costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+                    costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+                    costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                    costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
 
-                        if (costItem.conversion === 0 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
-                            if (costItem.isCostItemPopulated) {
-                                costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
-                                costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
-                            } else {
-                                costItem.quantity = 0;
-                                costItem.quantityAdjusted = 0;
-                            }
-                        }
-
-                        break;
-                    }
-
-                case CostItem.nameof("rateAdjusted"):
-                    {
-                        //costItem.rateAdjusted = value;
-                        costItem.rate = costItem.calculateBaseCostFromAdjusted(costItem.rateAdjusted);
-                        costItem.unitCost = costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
-                        costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
-                        costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
-                        costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
-
-                        if (costItem.conversion === 0 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
-                            if (costItem.isCostItemPopulated) {
-                                costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
-                                costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
-                            } else {
-                                costItem.quantity = 0;
-                                costItem.quantityAdjusted = 0;
-                            }
-                        }
-
-                        break;
-                    }
-
-                    case CostItem.nameof("conversionInverted"):
-                    case CostItem.nameof("conversionByUnit"):
-                    case CostItem.nameof("conversion"):
-                    {
-                        //costItem.conversion = value;
-                        if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
-                            if (costItem.conversion === 0)
-                                costItem.conversionAdjusted = 0;
-                            else
-                                costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags));                        
-
-                            if (costItem.isCostItemPopulated) {
-                                costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
-                                costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);                        
-                            } else {
-                                costItem.quantity = 0;
-                                costItem.quantityAdjusted = 0;
-                            }
-                        } else {
-                            costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.conversion);
+                    if (costItem.conversion === 0 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
+                        if (costItem.isCostItemPopulated) {
                             costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
                             costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
-                        }
-
-                        if (costItem.rate !== 0) {
-                            costItem.unitCost = costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
-                            costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
-                            costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
-                            costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
-                        }
-
-                        break;
-                    }
-
-                    case CostItem.nameof("conversionAdjustedInverted"):
-                    case CostItem.nameof("conversionAdjustedByUnit"):
-                    case CostItem.nameof("conversionAdjusted"):
-                      {
-                        if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
-                          const conversion = costItem.conversion ? costItem.conversion : 1;
-                          const conversionAdjusted = costItem.conversionAdjusted ? costItem.conversionAdjusted : 1;
-
-                            // we will push change only to waste
-                            //if (costItem.conversionAdjusted === 0 && costItem.quantityAdjustment) {
-                            //    costItem.quantityAdjustment = 0;
-                            //} else {
-                                costItem.quantityAdjustment = CostItem.calculateAdjustment(conversionAdjusted, conversion, costItem.quantityAdjustmentMethod);
-                            //}
-
-                            if (costItem.isCostItemPopulated) {
-                                costItem.quantity = takeoffQuantityAdjusted * conversion;
-                                costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
-                            } else {
-                                costItem.quantity = 0;
-                                costItem.quantityAdjusted = 0;                          
-                            }
                         } else {
-                            costItem.conversion = costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted);
-                            costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
-                            costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
-                        }
-
-                        if (costItem.rate !== 0) {
-                            costItem.unitCost = costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
-                            costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
-                            costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
-                            costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
-                        }
-
-                        break;
-                    }
-
-                case CostItem.nameof("costAdjustment"):
-                    {
-                        //let costAdjustment = value;
-                        const costAdjustment = costItem.costAdjustment;
-
-                        // this should be handled elesewhere to prevent us from ever getting here
-                        if (costItem.costAdjustmentMethod === AdjustmentMethod.MarginPercent && costAdjustment >= 100)
-                            return undefined; //not allowed
-
-                        costItem.costAdjustment = costAdjustment;
-                        costItem.rateAdjusted = costItem.calculateAdjustedCostFromBase(costItem.rate);
-                        costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
-                        costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
-                        costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
-
-                        break;
-                    }
-
-                case CostItem.nameof("costAdjustmentMethod"):
-                    {
-                        const costAdjustmentMethod = costItem.costAdjustmentMethod;
-                        // this should be handled elesewhere to prevent us from ever getting here
-                        if (costAdjustmentMethod === AdjustmentMethod.MarginPercent && costItem.costAdjustment >= 100) {
-                            costItem.costAdjustment = 0;
-                            //needTotalsPageRecalc = true;
-                        }
-
-                        //costItem.costAdjustmentMethod = value;
-                        costItem.rateAdjusted = costItem.calculateAdjustedCostFromBase(costItem.rate);
-                        costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
-                        costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
-                        costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
-                        break;
-                    }
-
-                case CostItem.nameof("quantity"):
-                    {
-                        const isPopulated = costItem.isCostItemPopulated;
-
-                        // if (takeoffQuantityAdjusted == 0) {
-                        //     estimateItem.forceTakeoffQuantityToOne(changeMethod);
-                        //     takeoffQuantityAdjusted = estimateItem.takeoffQuantityAdjusted;
-                        // }
-
-                        // this should be handled elsewhere to prevent us from ever getting here
-                        if (takeoffQuantityAdjusted === 0)
-                            return undefined;
-
-                        costItem.conversion = costItem.quantity / takeoffQuantityAdjusted;
-                        costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.conversion);
-                        costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
-
-                        if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
-                            if (isPopulated && ! costItem.quantity) {
-                                costItem.rate = 0;
-                                costItem.rateAdjusted = 0;
-                                costItem.quantityAdjustment = 0;
-
-                                // costItem.unitCost = 0;
-                                // costItem.unitCostAdjusted = 0;
-                                // costItem.total = 0;
-                                // costItem.totalAdjusted = 0;
-                            }
-                        }
-
-                        if (costItem.rate !== 0) {
-                            costItem.unitCost = costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
-                            costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
-                            costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
-                            costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
-                        }
-
-                        break;
-                    }
-
-                case CostItem.nameof("quantityAdjusted"):
-                    {
-                        // if (takeoffQuantityAdjusted == 0) {
-                        //     estimateItem.forceTakeoffQuantityToOne(changeMethod);
-                        //     takeoffQuantityAdjusted = estimateItem.takeoffQuantityAdjusted;
-                        // }
-
-                        // this should be handled elesewhere to prevent us from ever getting here
-                        if (takeoffQuantityAdjusted === 0)
-                            return undefined;
-
-                        if (FlagField.testFlag(costItem.costType.conversionFlags, CostTypeFlags.ConversionDoNotRecalc)) {
-                            // back-calc waste 
-                            const matTakeoffQty = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
-                            costItem.quantityAdjustment = CostItem.calculateAdjustment(costItem.quantityAdjusted, matTakeoffQty, this.quantityAdjustmentMethod);
-                            costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags));
-                            // CostItem.debugAlertIfDiff(
-                            //     takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags), 
-                            //     costItem.quantityAdjusted, 
-                            //     "quantityAdjusted diff ways of calc not matching, when changed quantity");
-                        } else {
-                            costItem.conversionAdjusted = costItem.quantityAdjusted / takeoffQuantityAdjusted;
-                            costItem.conversion = costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted);
-                            costItem.quantity = costItem.calculateBaseQuantityFromAdjusted(costItem.quantityAdjusted);                        
-                        }
-
-                        if (costItem.rate !== 0) {
-                            costItem.unitCost = costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
-                            costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
-                            costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
-                            costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
-                        }
-                        break;
-                    }
-
-                case CostItem.nameof("quantityAdjustment"):
-                    {
-                        //let quantityAdjustment = value;
-                        const quantityAdjustment = costItem.quantityAdjustment;
-
-                        // this should be handled elesewhere to prevent us from ever getting here
-                        if (costItem.quantityAdjustmentMethod === AdjustmentMethod.MarginPercent && quantityAdjustment >= 100)
-                            return undefined; //not allowed
-
-                        costItem.quantityAdjustment = quantityAdjustment;
-                        const conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags));
-                        if (conversionAdjusted === 1 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne))
-                            costItem.conversionAdjusted = 0;
-                        else
-                            costItem.conversionAdjusted = conversionAdjusted;
-
-                        costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
-                        if (costItem.rate !== 0) {
-                            costItem.unitCost = costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
-                            costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
-                            costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
-                            costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
-                        }
-                        break;
-                    }
-
-                case CostItem.nameof("quantityAdjustmentMethod"):
-                    {
-                        //let quantityAdjustmentMethod = value;
-                        const quantityAdjustmentMethod = costItem.quantityAdjustmentMethod;
-
-                        if (quantityAdjustmentMethod === AdjustmentMethod.MarginPercent && costItem.quantityAdjustment >= 100) {
-                            //needTotalsPageRecalc = true;
-                            costItem.quantityAdjustment = 0;
-                        }
-
-                        costItem.quantityAdjustmentMethod = quantityAdjustmentMethod;
-                        const conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags));
-                        if (costItem.conversionAdjusted === 1 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne))
-                            costItem.conversionAdjusted = 0;
-                        else
-                            costItem.conversionAdjusted = conversionAdjusted;
-
-                        costItem.quantityAdjusted = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
-                        if (costItem.rate !== 0) {
-                            costItem.unitCost = costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
-                            costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
-                            costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
-                            costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
-                        }
-                        break;
-                    }
-
-                case CostItem.nameof("total"):
-                    {
-                        // if (takeoffQuantityAdjusted == 0) {
-                        //     estimateItem.forceTakeoffQuantityToOne(changeMethod);
-                        //     takeoffQuantityAdjusted = estimateItem.takeoffQuantityAdjusted;
-                        // }
-
-                        // this should be handled elesewhere to prevent us from ever getting here
-                        if (takeoffQuantityAdjusted === 0)
-                            return undefined;
-
-                        //costItem.total = value;
-                        costItem.unitCost = costItem.total / takeoffQuantityAdjusted;
-                        costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
-                        costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
-                        if (!costItem.unitCostAdjusted) {
-                            costItem.rate = 0;
-                            costItem.rateAdjusted = 0;
-                            costItem.conversionAdjusted = 0;
-                            costItem.conversion = 0;
-                            costItem.quantityAdjusted = 0;
                             costItem.quantity = 0;
-                        }
-                        if (costItem.rate) {//} != 0 &&
-                            //costItem.conversionAdjusted != 0) {
-                            if (FlagField.testFlag(costItem.costType.conversionFlags, CostTypeFlags.ConversionDoNotRecalc)) {
-                                costItem.rate = costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
-                                costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);
-                            } else {
-                                costItem.conversionAdjusted = costItem.unitCost / costItem.rate;
-                                costItem.conversion = costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted);
-                                costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
-                                costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
-                            }
-                        }
-                        break;
-                    }
-
-                case CostItem.nameof("totalAdjusted"):
-                    {
-                        // this should be handled elesewhere to prevent us from ever getting here
-                        if (takeoffQuantityAdjusted === 0)
-                            return undefined;
-
-                        //costItem.totalAdjusted = value;
-                        costItem.unitCostAdjusted = costItem.totalAdjusted / takeoffQuantityAdjusted;
-                        costItem.unitCost = costItem.calculateBaseCostFromAdjusted(costItem.unitCostAdjusted);
-                        costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
-                        if (!costItem.unitCostAdjusted) {
-                            costItem.rate = 0;
-                            costItem.rateAdjusted = 0;
-                            costItem.conversionAdjusted = 0;
-                            costItem.conversion = 0;
                             costItem.quantityAdjusted = 0;
-                            costItem.quantity = 0;
                         }
-
-                        if (costItem.rate !== 0) {//} &&
-                            //costItem.conversionAdjusted != 0) {
-                            if (FlagField.testFlag(costItem.costType.conversionFlags, CostTypeFlags.ConversionDoNotRecalc)) {
-                                costItem.rate = costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
-                                costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);
-                            } else {
-                                costItem.conversionAdjusted = costItem.unitCost / costItem.rate;
-                                costItem.conversion = costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted);
-                                costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
-                                costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
-                            }
-                        }
-                        break;
                     }
 
-                case CostItem.nameof("code"):
-                    {
-                        //costItem.code = value;
-                        //todo: labor/equipment/material tables!
-                        break;
-                    }
-
-                case CostItem.nameof("conversionUnit"):
-                    {
-                    // no change actually happens to any data, this is just the display mode
                     break;
-                    }
-  
-                case CostItem.nameof("unit"):
-                    {
-                        // I don't think we should ever calculate the conversion on unit change, we can not reliable know the
-                        // subtleties of material conversion, the user will always have to enter what makes sense based on the situation 
+                }
 
-                        // let newValue = costItem.unit;
-                        // const oldUnit = estimateItem.estimate.units.getByKey(oldValue);
-                        // const newUnit = estimateItem.estimate.units.getByKey(newValue);
-                        // if (oldUnit && newUnit && oldUnit.unitTypeDisplayName === newUnit.unitTypeDisplayName) {
-                        //     const factor = (oldUnit.convertMultiply / oldUnit.convertDivide) / (newUnit.convertMultiply / newUnit.convertDivide);
-                        //     if (factor !== 1.0 && costItem.rate !== 0) {
-                        //         costItem.rate /= factor;
-                        //         costItem.conversionAdjusted = costItem.unitCost / costItem.rate;
-                        //         costItem.conversion = costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted);
-                        //         costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
-                        //         costItem.quantityAdjusted = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
-                        //         //notice that the costItem's unitCost does not change in this case
-                        //     }
-                        // }
-                        break;
+                case CostItem.nameof("rateAdjusted"): {
+                    //costItem.rateAdjusted = value;
+                    costItem.rate = costItem.calculateBaseCostFromAdjusted(costItem.rateAdjusted);
+                    costItem.unitCost = costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+                    costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+                    costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                    costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+
+                    if (costItem.conversion === 0 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
+                        if (costItem.isCostItemPopulated) {
+                            costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+                            costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
+                        } else {
+                            costItem.quantity = 0;
+                            costItem.quantityAdjusted = 0;
+                        }
                     }
 
-                case CostItem.nameof("unitCost"):
-                    {
-                        //costItem.unitCost = value;
+                    break;
+                }
+
+                case CostItem.nameof("conversionInverted"):
+                case CostItem.nameof("conversionByUnit"):
+                case CostItem.nameof("conversion"): {
+                    //costItem.conversion = value;
+                    if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
+                        if (isCostItemPopulated) {
+                            costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+                            costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);                        
+                            costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags));                        
+                            if (costItem.rate === 0 && costItem.unitCost && costItem.quantity) {
+                                costItem.rate = costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+                                costItem.rateAdjusted = costItem.calculateAdjustedCostFromBase(costItem.rate);
+                            }
+                        } else {
+                            // user is in the process of turning off the material, so lets help them
+                            costItem.quantity = 0;
+                            costItem.quantityAdjusted = 0;
+                            costItem.conversionAdjusted = costItem.conversion;
+                        }
+                    } else {
+                        costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.conversion);
+                        costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+                        costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
+                    }
+
+                    if (costItem.rate !== 0) {
+                        costItem.unitCost = costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
                         costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
                         costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
                         costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
-
-                        if (!costItem.unitCostAdjusted) {
-                            costItem.rate = 0;
-                            costItem.rateAdjusted = 0;
-                            costItem.conversionAdjusted = 0;
-                            costItem.conversion = 0;
-                            costItem.quantityAdjusted = 0;
-                            costItem.quantity = 0;
-                        }
-                        if (costItem.rate !== 0) {
-                            if (FlagField.testFlag(costItem.costType.conversionFlags, CostTypeFlags.ConversionDoNotRecalc)) {
-                                costItem.rate = costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
-                                costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);
-                            } else {
-                                costItem.conversionAdjusted = costItem.unitCost / costItem.rate;
-                                costItem.conversion = costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted);
-                                costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
-                                costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
-                            }
-                        }
-                        break;
                     }
 
-                case CostItem.nameof("unitCostAdjusted"):
-                    {
-                        //costItem.unitCost = value;
-                        costItem.unitCost = costItem.calculateBaseCostFromAdjusted(costItem.unitCostAdjusted);
+                    break;
+                }
+
+                case CostItem.nameof("conversionAdjustedInverted"):
+                case CostItem.nameof("conversionAdjustedByUnit"):
+                case CostItem.nameof("conversionAdjusted"): {
+                    if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
+                      costItem.conversion = costItem.conversionAdjusted ? costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted) : 0;
+                      const conversion = costItem.conversion ? costItem.conversion : 1;
+                      const conversionAdjusted = costItem.conversionAdjusted ? costItem.conversionAdjusted : 1;
+
+                        // we will push change only to waste
+                        //if (costItem.conversionAdjusted === 0 && costItem.quantityAdjustment) {
+                        //    costItem.quantityAdjustment = 0;
+                        //} else {
+                            costItem.quantityAdjustment = CostItem.calculateAdjustment(conversionAdjusted, conversion, costItem.quantityAdjustmentMethod);
+                        //}
+
+                        if (costItem.isCostItemPopulated) {
+                            costItem.quantity = takeoffQuantityAdjusted * conversion;
+                            costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
+                        } else {
+                            costItem.quantity = 0;
+                            costItem.quantityAdjusted = 0;                          
+                        }
+                    } else {
+                        costItem.conversion = costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted);
+                        costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+                        costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
+                    }
+
+                    if (costItem.rate !== 0) {
+                        costItem.unitCost = costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+                        costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
                         costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
                         costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
-                        if (!costItem.unitCostAdjusted) {
+                    } else if (costItem.quantity && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionDoNotRecalc)) {
+                        costItem.rate = costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+                        costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);
+                    }
+
+                    break;
+                }
+
+                case CostItem.nameof("costAdjustment"): {
+                    // this should be handled elesewhere to prevent us from ever getting here
+                    if (costItem.costAdjustmentMethod === AdjustmentMethod.MarginPercent && costItem.costAdjustment >= 100)
+                        return undefined; //not allowed
+
+                    costItem.rateAdjusted = costItem.calculateAdjustedCostFromBase(costItem.rate);
+                    costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+                    costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                    costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+
+                    break;
+                }
+
+                case CostItem.nameof("costAdjustmentMethod"): {
+                    const costAdjustmentMethod = costItem.costAdjustmentMethod;
+                    // this should be handled elesewhere to prevent us from ever getting here
+                    if (costAdjustmentMethod === AdjustmentMethod.MarginPercent && costItem.costAdjustment >= 100) {
+                        costItem.costAdjustment = 0;
+                        //needTotalsPageRecalc = true;
+                    }
+
+                    //costItem.costAdjustmentMethod = value;
+                    costItem.rateAdjusted = costItem.calculateAdjustedCostFromBase(costItem.rate);
+                    costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+                    costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                    costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+                    break;
+                }
+
+                case CostItem.nameof("quantity"): {
+                    // if (takeoffQuantityAdjusted == 0) {
+                    //     estimateItem.forceTakeoffQuantityToOne(changeMethod);
+                    //     takeoffQuantityAdjusted = estimateItem.takeoffQuantityAdjusted;
+                    // }
+
+                    // this should be handled elsewhere to prevent us from ever getting here
+                    if (takeoffQuantityAdjusted === 0)
+                        return undefined;
+
+                    costItem.conversion = costItem.quantity / takeoffQuantityAdjusted;
+                    costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.conversion);
+                    costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
+
+                    if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
+                        if (isCostItemPopulated && ! costItem.quantity) {
                             costItem.rate = 0;
                             costItem.rateAdjusted = 0;
-                            costItem.conversionAdjusted = 0;
-                            costItem.conversion = 0;
-                            costItem.quantityAdjusted = 0;
-                            costItem.quantity = 0;
+                            costItem.quantityAdjustment = 0;
+
+                            // costItem.unitCost = 0;
+                            // costItem.unitCostAdjusted = 0;
+                            // costItem.total = 0;
+                            // costItem.totalAdjusted = 0;
                         }
-                        if (costItem.rate !== 0) {
-                            if (FlagField.testFlag(costItem.costType.conversionFlags, CostTypeFlags.ConversionDoNotRecalc)) {
-                                costItem.rate = costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
-                                costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);
-                            } else {
-                                costItem.conversionAdjusted = costItem.unitCost / costItem.rate;
-                                costItem.conversion = costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted);
-                                costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
-                                costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
-                                // CostItem.debugAlertIfDiff(
-                                //     takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags), 
-                                //     costItem.quantityAdjusted, 
-                                //     "quantityAdjusted diff ways of calc not matching, when changed unitCostAdjusted");
-                            }
-                        }
-                        break;
                     }
+
+                    if (costItem.rate !== 0) {
+                        costItem.unitCost = costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+                        costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+                        costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                        costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+                    } else if (costItem.quantity && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionDoNotRecalc)) {
+                        costItem.rate = costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+                        costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);
+                    }
+
+                    break;
+                }
+
+                case CostItem.nameof("quantityAdjusted"): {
+
+                    // this should be handled elesewhere to prevent us from ever getting here
+                    if (takeoffQuantityAdjusted === 0) {
+                      console.log("recalcCostItemValueChange - exiting early on field: " + fieldName);                     
+                      return undefined;
+                    }
+
+                    if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionDoNotRecalc)) {
+                        // if we are zeroing material With Waste and the item is not a material item, then presume the user is clearing out this item
+                        if ( ! isCostItemPopulated && costItem.quantityAdjusted === 0) {
+                          costItem.quantity = 0;
+                          costItem.quantityAdjustment = 0;
+                          costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags));
+                          if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
+                              if (costItem.conversion === 1)
+                                  costItem.conversion = 0;
+                              if (costItem.conversionAdjusted === 1)
+                                  costItem.conversionAdjusted = 0;
+                          }
+                        } else {
+                          // back-calc waste 
+                          //const matTakeoffQty = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+                          costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+                          costItem.quantityAdjustment = CostItem.calculateAdjustment(costItem.quantityAdjusted, costItem.quantity, this.quantityAdjustmentMethod);
+                          costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags));
+                          /*CostItem.debugAlertIfDiff(
+                              takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags), 
+                              costItem.quantityAdjusted, 
+                              "quantityAdjusted diff ways of calc not matching, when changed quantity");*/
+                        }
+                    } else {
+                        costItem.conversionAdjusted = costItem.quantityAdjusted / takeoffQuantityAdjusted;
+                        costItem.conversion = costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted);
+                        costItem.quantity = costItem.calculateBaseQuantityFromAdjusted(costItem.quantityAdjusted);                        
+                    }
+
+                    if (costItem.rate !== 0) {
+                        let conversionAdjusted = CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+                        if (costItem.conversionAdjusted === 0 && costItem.quantityAdjustment !== 0 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne))
+                          conversionAdjusted = 0;
+
+                        costItem.unitCost = costItem.rate * conversionAdjusted;
+                        costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+                        costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                        costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+                      } else if (costItem.quantity && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionDoNotRecalc)) {
+                        costItem.rate = costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+                        costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);
+                    }
+
+                    break;
+                }
+
+                case CostItem.nameof("quantityAdjustment"): {
+                    //let quantityAdjustment = value;
+                    const quantityAdjustment = costItem.quantityAdjustment;
+
+                    // this should be handled elesewhere to prevent us from ever getting here
+                    if (costItem.quantityAdjustmentMethod === AdjustmentMethod.MarginPercent && quantityAdjustment >= 100) {
+                        console.log("recalcCostItemValueChange - exiting early on field: " + fieldName);                     
+                        return undefined; //not allowed
+                    }
+
+                    costItem.quantityAdjustment = quantityAdjustment;
+
+                    const conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags));
+                    if (conversionAdjusted === 1 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne))
+                        costItem.conversionAdjusted = 0;
+                    else
+                        costItem.conversionAdjusted = conversionAdjusted;
+
+                    costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+                    costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
+
+                    if (costItem.rate !== 0) {
+                        costItem.unitCost = costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+                        costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+                        costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                        costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+                    } else if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionDoNotRecalc)) {
+                        costItem.rate = costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+                        costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);
+                    }
+                    break;
+                }
+
+                case CostItem.nameof("quantityAdjustmentMethod"): {
+                    //let quantityAdjustmentMethod = value;
+                    const quantityAdjustmentMethod = costItem.quantityAdjustmentMethod;
+
+                    if (quantityAdjustmentMethod === AdjustmentMethod.MarginPercent && costItem.quantityAdjustment >= 100) {
+                        //needTotalsPageRecalc = true;
+                        costItem.quantityAdjustment = 0;
+                    }
+
+                    costItem.quantityAdjustmentMethod = quantityAdjustmentMethod;
+                    const conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags));
+                    if (costItem.conversionAdjusted === 1 && FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne))
+                        costItem.conversionAdjusted = 0;
+                    else
+                        costItem.conversionAdjusted = conversionAdjusted;
+
+                    costItem.quantityAdjusted = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+                    if (costItem.rate !== 0) {
+                        costItem.unitCost = costItem.rate * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+                        costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+                        costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                        costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+                    }
+                    break;
+                }
+
+                case CostItem.nameof("total"): {
+                    // this should be handled elesewhere to prevent us from ever getting here
+                    if (takeoffQuantityAdjusted === 0) {
+                      console.log("recalcCostItemValueChange - exiting early on field: " + fieldName);                     
+                      return undefined;
+                    }
+
+                    costItem.unitCost = costItem.total / takeoffQuantityAdjusted;
+                    costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+                    costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+                    if (!costItem.unitCostAdjusted) {
+                        costItem.quantityAdjusted = 0;
+                        costItem.quantity = 0;
+                        costItem.rate = 0;
+                        costItem.rateAdjusted = 0;
+                        costItem.conversion = 0;
+                        if (costItem.quantityAdjustment)
+                            costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags));
+                        else
+                            costItem.conversionAdjusted = costItem.conversion;
+                    }
+
+                    if (costItem.rate) {//} != 0 &&
+                        //costItem.conversionAdjusted != 0) {
+                        if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionDoNotRecalc)) {
+                            costItem.rate = costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+                            costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);
+                            costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+                            costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
+                        } else {
+                            costItem.conversionAdjusted = costItem.unitCost / costItem.rate;
+                            costItem.conversion = costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted);
+                            costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+                            costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
+                        }
+                    } else if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionDoNotRecalc) && (costItem.quantity || costItem.quantityAdjustment)) {
+                      costItem.rate = costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+                      costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);
+                    }
+                    break;
+                }
+
+                case CostItem.nameof("totalAdjusted"): {
+                    // this should be handled elesewhere to prevent us from ever getting here
+                    if (takeoffQuantityAdjusted === 0) {
+                      console.log("recalcCostItemValueChange - exiting early on field: " + fieldName);                     
+                      return undefined;
+                    }
+
+                    costItem.unitCostAdjusted = costItem.totalAdjusted / takeoffQuantityAdjusted;
+                    costItem.unitCost = costItem.calculateBaseCostFromAdjusted(costItem.unitCostAdjusted);
+                    costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                    if (!costItem.unitCostAdjusted) {
+                        costItem.quantityAdjusted = 0;
+                        costItem.quantity = 0;
+                        costItem.rate = 0;
+                        costItem.rateAdjusted = 0;
+                        costItem.conversion = 0;
+                        if (costItem.quantityAdjustment)
+                            costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags));
+                        else
+                            costItem.conversionAdjusted = costItem.conversion;
+                    }
+
+                    if (costItem.rate !== 0) {//} &&
+                        //costItem.conversionAdjusted != 0) {
+                        if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionDoNotRecalc)) {
+                            costItem.rate = costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+                            costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);
+                            costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+                            costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
+                        } else {
+                            costItem.conversionAdjusted = costItem.unitCost / costItem.rate;
+                            costItem.conversion = costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted);
+                            costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+                            costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
+                        }
+                    } else if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionDoNotRecalc) && (costItem.quantity || costItem.quantityAdjustment)) {
+                      costItem.rate = costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+                      costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);
+                    }
+                    break;
+                }
+
+                case CostItem.nameof("code"): {
+                    //costItem.code = value;
+                    //todo: labor/equipment/material tables!
+                    break;
+                }
+
+                case CostItem.nameof("conversionUnit"): {
+                    // no change actually happens to any data, this is just the display mode
+                    oldFlagValue = oldValue ===  ConversionUnitKey.TimePerQty ? CostItemFlags.None : CostItemFlags.showConversionInverted;
+                    newFlagValue = costItem.flags;
+                    break;
+                }
+  
+                case CostItem.nameof("unit"): {
+                    // I don't think we should ever calculate the conversion on unit change, we can not reliable know the
+                    // subtleties of material conversion, the user will always have to enter what makes sense based on the situation 
+
+                    // let newValue = costItem.unit;
+                    // const oldUnit = estimateItem.estimate.units.getByKey(oldValue);
+                    // const newUnit = estimateItem.estimate.units.getByKey(newValue);
+                    // if (oldUnit && newUnit && oldUnit.unitTypeDisplayName === newUnit.unitTypeDisplayName) {
+                    //     const factor = (oldUnit.convertMultiply / oldUnit.convertDivide) / (newUnit.convertMultiply / newUnit.convertDivide);
+                    //     if (factor !== 1.0 && costItem.rate !== 0) {
+                    //         costItem.rate /= factor;
+                    //         costItem.conversionAdjusted = costItem.unitCost / costItem.rate;
+                    //         costItem.conversion = costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted);
+                    //         costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+                    //         costItem.quantityAdjusted = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+                    //         //notice that the costItem's unitCost does not change in this case
+                    //     }
+                    // }
+                    break;
+                }
+
+                case CostItem.nameof("unitCost"): {
+                    costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+                    costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                    costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+
+                    if (!costItem.unitCostAdjusted) {
+                        costItem.quantity = 0;
+                        costItem.quantityAdjusted = 0;
+                        costItem.rate = 0;
+                        costItem.rateAdjusted = 0;
+                        costItem.conversion = 0;
+                        if (costItem.quantityAdjustment)
+                            costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags));
+                        else
+                            costItem.conversionAdjusted = costItem.conversion;
+                    }
+
+                    if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionDoNotRecalc)) {
+                        if (costItem.quantityAdjustment)
+                          costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags));
+                        else
+                          costItem.conversionAdjusted = costItem.conversion;
+
+                        if (costItem.rate !== 0 || (changedFromZero && (costItem.conversionAdjusted || costItem.quantityAdjustment))) {
+                            costItem.rate = costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+                            costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);
+                            costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+                            costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
+                        }
+                    } else {
+                        if (costItem.rate !== 0) {
+                            costItem.conversionAdjusted = costItem.unitCost / costItem.rate;
+                            costItem.conversion = costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted);
+                            costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+                            costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
+                        }
+                    }
+                    break;
+                }
+
+                case CostItem.nameof("unitCostAdjusted"): {
+                    costItem.unitCost = costItem.calculateBaseCostFromAdjusted(costItem.unitCostAdjusted);
+                    costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                    costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+                    if (!costItem.unitCostAdjusted) {
+                        costItem.quantityAdjusted = 0;
+                        costItem.quantity = 0;
+                        costItem.rate = 0;
+                        costItem.rateAdjusted = 0;
+                        costItem.conversion = 0;
+                        if (costItem.quantityAdjustment)
+                            costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(CostItem.conversionMultiplier(costItem.conversion, costTypeFlags));
+                        else
+                            costItem.conversionAdjusted = costItem.conversion;
+                    }
+
+                    if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionDoNotRecalc)) {
+                        if (costItem.rate !== 0 || (changedFromZero && (costItem.conversionAdjusted || costItem.quantityAdjustment))) {
+                            costItem.rate = costItem.unitCost / CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags);
+                            costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);
+                            costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+                            costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
+                        }
+                    } else {
+                        if (costItem.rate !== 0) {
+                            costItem.conversionAdjusted = costItem.unitCost / costItem.rate;
+                            costItem.conversion = costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted);
+                            costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+                            costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
+                            /*CostItem.debugAlertIfDiff(
+                                takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversionAdjusted, costTypeFlags), 
+                                costItem.quantityAdjusted, 
+                                "quantityAdjusted diff ways of calc not matching, when changed unitCostAdjusted");*/
+                        }
+                    }
+                    break;
+                }
 
                 default:
-                    return new TrackableChangeUpdate(estimateItem.id, estimateItem.typeId, "");
+                  console.log("recalcCostItemValueChange() - fieldName did not match anything: " + fieldName);
+                  return new TrackableChangeUpdate(estimateItem.id, estimateItem.typeId, "");
 
             }
         } catch (error) {
-            console.log("recalcCostItemValueChange", error);
+            console.log("recalcCostItemValueChange() - Exception thrown in recalcCostItemValueChange on field:" + fieldName + "error: " + JSON.stringify(error));
         }
+
+        if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
+            if (costItem.conversion === 0 && costItem.quantityAdjustment == 0)
+                costItem.conversionAdjusted = 0;
+
+            if (costItem.rate || costItem.quantityAdjustment) {
+                costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+                costItem.quantityAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.quantity);
+            } else {
+                costItem.quantity = 0;
+                costItem.quantityAdjusted = 0;
+            }
+        }
+
+        // console.log(" ---- after ---- ");
+        // this.dumpNumericFields("after: ", costItem);
 
         // clear gross values, to be calculated by totals page
         // This seems reasonable to me rather than leaving the outdated values around til TP calc done
         // This also solves MEPTW-3540.  Otherwise, we will need to come up with something diff
         // to solve that
-        if (costItem.unitCostAdjusted !== this.unitCostAdjusted)
-            costItem.grossUnitCost = 0;
+        // if (costItem.unitCostAdjusted !== this.unitCostAdjusted)
+        //     costItem.grossUnitCost = 0;
 
-        if (costItem.totalAdjusted !== this.totalAdjusted)
-            costItem.grossTotal = 0;
-
+        // if (costItem.totalAdjusted !== this.totalAdjusted)
+        //     costItem.grossTotal = 0;
+        
+        const setGrossValues = 
+            fieldName === CostItem.nameof("unitCostAdjusted") || 
+            fieldName === CostItem.nameof("totalAdjusted") || 
+            costItem.unitCostAdjusted !== this.unitCostAdjusted || 
+            costItem.totalAdjusted !== this.totalAdjusted;
 
         const trackableChangeUpdate = this.getChanges(estimateItem.id, estimateItem.typeId, fieldName, costItem);
         this.applyChanges(trackableChangeUpdate);
 
-        if (Object.keys(trackableChangeUpdate.toValues).indexOf(CostItem.nameof("total")) >= 0)
-            this.clearGrossValues();
+        if(oldFlagValue !== newFlagValue){
+             trackableChangeUpdate.addFieldChange(CostItem.nameof("flags"), oldFlagValue, newFlagValue);
+        }
+
+        if (setGrossValues)
+            CostItem.setGrossValues(this);
 
         return trackableChangeUpdate;
     }
@@ -1444,7 +1544,7 @@ export class CostItem extends CostItemBase {
 
     // this attempts to put a cost item in a consistent state
     repairInconsistentCalculations(isGroupRow: boolean, takeoffQuantityAdjusted?: number): void {
-        const breakOnRepairs = true;
+        const breakOnRepairs = false;
         const costItem = this;//.cloneForCalculation();
         const beforeRepairs = this.cloneForCalculation();
 
@@ -1644,6 +1744,20 @@ export class CostItem extends CostItemBase {
         }
 
 
+        if (FlagField.testFlag(costTypeFlags, CostTypeFlags.ConversionZeroIsOne)) {
+          if (costItem.conversion === 0 && costItem.quantityAdjustment == 0)
+              costItem.conversionAdjusted = 0;
+
+          if (costItem.rate || costItem.quantityAdjustment) {
+              costItem.quantity = takeoffQuantityAdjusted * CostItem.conversionMultiplier(costItem.conversion, costTypeFlags);
+              costItem.quantityAdjusted = CostItem.calculateAdjustedFromBase(costItem.quantity, costItem.quantityAdjustment, costItem.quantityAdjustmentMethod);
+          } else {
+              costItem.quantity = 0;
+              costItem.quantityAdjusted = 0;
+          }
+        }
+
+
     } else { // group row are the inverse - the totals are locked down so we back-calc
         if (takeoffQuantityAdjusted) {
             costItem.unitCost = costItem.total / takeoffQuantityAdjusted;
@@ -1670,10 +1784,12 @@ export class CostItem extends CostItemBase {
         }
 
         // we can show an effective cost adjustment
-        if (costItem.unitCost && costItem.unitCostAdjusted != costItem.unitCost) {
+        if (costItem.unitCost && costItem.unitCostAdjusted !== costItem.unitCost) {
             costItem.costAdjustment = costItem.unitCostAdjusted/costItem.unitCost;
         }
       }
+
+      CostItem.setGrossValues(costItem);
     }
 
 

@@ -12,7 +12,7 @@ import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, combineLatest, EMPTY, Observable, Subject } from 'rxjs';
 import { map, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { filter } from 'rxjs/operators';

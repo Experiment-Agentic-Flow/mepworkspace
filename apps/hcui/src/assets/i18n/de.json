@@ -116,6 +116,7 @@
       "priceQuantity": "Preis Einheit",
       "laborQuantity": "Arbeit Einheit",
       "priceUpdateSuccessMessage": "Die Preise wurden aktualisiert",
+      "priceUpdateFailedMessage": "Preisaktualisierungen konnten nicht angewendet, bitte versuchen Sie es erneut",
       "discountMultiplier": "Rabattfaktor",
       "netPrice": "Nettopreis",
       "totalPrice": "Gesamtpreis",
@@ -531,7 +532,7 @@
     },
     "auditTrail": "Stückliste",
     "favoritesTakeoff": "Favoriten",
-    "craftTableAssemblyTakeoff": "Baugruppe",
+    "assembliesTakeoff": "Baugruppe",
     "library": "Bibliothek",
     "customItemText": "Benutzerdefinierte Artikel"
   },
@@ -780,13 +781,14 @@
   },
   "source": {
     "ItemLibrary": "Elementebibliothek",
-    "Assemblies": "Baugruppe",
+    "Assemblies": "Trimble Baugruppen",
     "BuildingData": "Trade Service",
     "Custom": "Benutzerdefiniert",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
     "TopazNaElectrical": "Trade Service",
-    "CustomAssembly": "Benutzerdefinierte Baugruppe"
+    "CustomAssembly": "Benutzerdefinierte Baugruppe",
+    "AssemblyLibrary": "Baugruppenbibliothek"
   },
   "takeoff": {
     "countBased": "Anzahl",
@@ -854,7 +856,9 @@
       "paste": "Einfügen",
       "addToRun": "Zum Ausführen hinzufügen",
       "previousDrawing": "Vorherige Zeichnung",
-      "nextDrawing": "Nächste Zeichnung"
+      "nextDrawing": "Nächste Zeichnung",
+      "previouslySelectedDrawing": "Zuvor angezeigte Zeichnung",
+      "nextSelectedDrawing": "Anschliessend angezeigte Zeichnung"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Ihre Zeichnungen hochladen",
@@ -996,6 +1000,8 @@
     "createFolder": "Ordner erstellen",
     "createItemList": "Artikelliste erstellen",
     "favorites": {
+      "library": "Bibliothek",
+      "assemblies": "Baugruppe",
       "addItemsToList": "Artikel zur Liste hinzufügen",
       "addItemsButton": "Artikel hinzufügen",
       "addToListButton": "Zur Liste hinzufügen",
@@ -1006,6 +1012,10 @@
         "editItemTooltip": "Von Trimble zur Verfügung gestellte Listen können nicht bearbeitet werden",
         "deleteItemTooltip": "Von Trimble zur Verfügung gestellte Listen können nicht gelöscht werden",
         "disabledButton": "Von Trimble zur Verfügung gestellte Listen können nicht aktualisiert werden"
+      },
+      "languages": {
+        "languageGermanSwitzerland": "Deutsch (Schweiz)",
+        "languageFrenchSwitzerland": "Französisch (Schweiz)"
       }
     },
     "deleteFolderDialog": {
@@ -1091,7 +1101,7 @@
     },
     "legend": {
       "show": "Zeichnungslegende aktivieren",
-      "hide": "Zeichnungslegende deaktivieren",  
+      "hide": "Zeichnungslegende deaktivieren",
       "header": {
         "style": "Stil",
         "quantity":"Menge",
@@ -1099,8 +1109,8 @@
         "type":"Typ",
         "estimator":"Kalkulator"
       },
-      "itemCount" :"Anzahl",  
-      "itemLength":"Länge"  
+      "itemCount" :"Anzahl",
+      "itemLength":"Länge"
     }
   },
   "contacts": {

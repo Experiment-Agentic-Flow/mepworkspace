@@ -8,6 +8,7 @@ import {
   SaveUserAppSettings,
 } from './application-settings.actions';
 import { UserData } from '../models/company-settings.model';
+import { of } from 'rxjs';
 
 describe('ApplicationSettings Facade', () => {
   const initialState: ApplicationSettingsState = {
@@ -54,3 +55,17 @@ describe('ApplicationSettings Facade', () => {
     expect(action).toEqual(jasmine.any(SaveUserAppSettings));
   });
 });
+
+// TODO: Finish
+export class ApplicationSettingsFacadeStub {
+  static facadeStub = <any>{
+      get userAppData$() {
+          return of({value: {estimateTakeoffItemsPickWindow: undefined, settings: {}}});
+      },
+      saveUserAppSettings: () => { }
+  };
+
+  static provide() {
+      return { provide: ApplicationSettingsFacade, useFactory: () => ApplicationSettingsFacadeStub.facadeStub };
+  }
+}

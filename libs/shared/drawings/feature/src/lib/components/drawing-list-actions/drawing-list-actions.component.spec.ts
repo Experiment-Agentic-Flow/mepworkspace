@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { DxCheckBoxTestDoubleComponent, DxButtonTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DxCheckBoxTestDoubleComponent, DxButtonTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { MockModule } from 'ng-mocks';
 

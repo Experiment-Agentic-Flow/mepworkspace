@@ -178,4 +178,16 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   selectPreviousDrawing() {
     this.drawingsFacade.previousDrawing();
   }
+
+  selectPreviouslySelectedDrawing(): void {
+    this.drawingsFacade.selectPreviouslySelectedDrawing();
+  }
+
+  selectNextSelectedDrawing(): void {
+    this.drawingsFacade.selectNextSelectedDrawing();
+  }
+
+  linkAnnotationGroup() {
+    throw new Error('linkAnnotationGroup is not implemented');
+  }
 }

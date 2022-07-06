@@ -5,13 +5,13 @@ import { FormulaEngineConfig } from '../config/formula-engine.config';
 import { EvaluatableFormula, EvaluatableFormulas, EvaluatedFormulaResult, CompiledFormulaResult } from '../models/formula-engine';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
 
+// DEV: If you change any signature of the CRUD methods, please sync it up with FormulaEngineServiceStub (in spec)
 @Injectable({
   providedIn: 'root'
 })
 export class FormulaEngineService {
   private headers = new HttpHeaders({ 'Content-Type': 'application/json', 'Accept-Language': 'en-US', 'X-Application': 'EstimationConstruct' });
   private readonly apiUri: string;
-  private readonly apiUriBatch: string;
 
   constructor(protected client: HttpClient, @Inject(FormulaEngineConfig) public env: FormulaEngineConfig) {
     this.apiUri = env.formulaEngineURI;

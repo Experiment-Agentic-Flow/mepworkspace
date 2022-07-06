@@ -9,7 +9,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { EstimateCloseoutComponent } from './estimate-closeout.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { MockDirective } from 'ng-mocks';
 import { Router, Routes } from '@angular/router';
 import { Component } from '@angular/core';

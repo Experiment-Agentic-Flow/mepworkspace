@@ -66,6 +66,7 @@ export interface IEnvironment {
   readonly luckinsURI: string;
   readonly luckinsURIv2: string;
   readonly mcaaWebLemURI: string;
+  readonly nodesolverURI: string;
   readonly organizerURI: string;
   readonly picklistURI: string;
   readonly pricingUpdateURI: string;
@@ -78,7 +79,6 @@ export interface IEnvironment {
   readonly termsCommonTag: string;
   readonly termsURI: string;
   readonly toolsURI: string;
-  readonly topazAssemblyURI: string;
   readonly topazAssembliesURI: string;
   readonly topazDiscoveryURI: string;
   readonly topazURI: string;
@@ -86,6 +86,11 @@ export interface IEnvironment {
   readonly viewsURI: string;
   readonly wbsReferenceDataURI: string;
   readonly contentProcurementManagerURI: string;
+  readonly mantaEmailServiceURI: string;
+  readonly requestSupplierFromAddress: string;
+  readonly requestSupplierFromName: string;
+  readonly requestSupplierToAddress: string;
+  readonly requestSupplierToName: string;
 }
 
 interface IEnvironmentFeatures {
@@ -185,6 +190,7 @@ export class IEnvironmentTest implements IEnvironment {
   luckinsURI = null;
   luckinsURIv2 = null;
   mcaaWebLemURI = null;
+  nodesolverURI = null;
   organizerURI = null;
   picklistURI = null;
   pricingUpdateURI = null;
@@ -197,7 +203,6 @@ export class IEnvironmentTest implements IEnvironment {
   termsCommonTag = null;
   termsURI = null;
   toolsURI = null;
-  topazAssemblyURI = null;
   topazAssembliesURI = null;
   topazDiscoveryURI = null;
   topazURI = null;
@@ -206,4 +211,9 @@ export class IEnvironmentTest implements IEnvironment {
   wbsReferenceDataURI = null;
   logRocketKey = null;
   contentProcurementManagerURI = null;
+  mantaEmailServiceURI = null;
+  requestSupplierFromAddress = null;
+  requestSupplierFromName = null;
+  requestSupplierToAddress = null;
+  requestSupplierToName = null;
 }

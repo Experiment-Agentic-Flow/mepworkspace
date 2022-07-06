@@ -784,7 +784,7 @@ export class ViewTable {
 
                         // TODO: fix this hack
                         let estimate = viewRec["estimate"] as Estimate;
-                        let visible = estimate != null ? estimate.testAssemblyShowEnd : false;
+                        let visible = estimate != undefined ? estimate.testAssemblyShowEnd : false;
                         let description = viewRec[descriptionOrNameFieldName"];
                         endGroupRow.dataItem[descriptionOrNameFieldName] = "End " + description;
                         endGroupRow.visible = visible;
@@ -845,7 +845,8 @@ export class ViewTable {
         const noConditions = (conditions1 === undefined || conditions1.length === 0) && (conditions2 === undefined || conditions2.length === 0);
 
         //console.log(`VT.createSortedAndGroupedRows run: ${viewRecs.length} rows`);
-        if (viewRecs.length === 0) return [];
+        if (viewRecs.length === 0) 
+            return [];
 
         const addOrderField = this._orderFieldName;
 
@@ -1053,7 +1054,7 @@ export class ViewTable {
         //     this.filteringService.filtered.emit();
         // }
 
-        const timeEnd = Date.now();
+        //const timeEnd = Date.now();
         //console.log("VT.createSortedAndGroupedRows end: " + ((timeEnd - timeStart) / 1000) + " secs");
         
         //newRows = this.insertChildItems(newRows, sorts);

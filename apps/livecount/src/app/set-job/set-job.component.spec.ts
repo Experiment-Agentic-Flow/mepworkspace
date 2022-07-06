@@ -4,7 +4,7 @@ import { EstimateDataService, EstimatesFacade } from '@hcworkspace/shared/estima
 import { EstimateWithCustomerId } from '@hcworkspace/shared/estimates/model';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { MockComponent, MockService } from 'ng-mocks';
 import { NEVER, of, ReplaySubject } from 'rxjs';
 import { ROUTE_PATHS } from '../app.constants';

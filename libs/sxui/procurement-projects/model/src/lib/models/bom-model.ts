@@ -3,7 +3,7 @@ export interface BomModel {
   projectId: string;
   name: string;
   description: string;
-  sourceType: string;
+  applicationName: string;
   createDate: Date;
   createdBy: string;
   lastUpdatedDate: Date;

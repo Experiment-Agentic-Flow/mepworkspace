@@ -8,7 +8,7 @@ import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
 import * as cloneDeep from 'lodash/cloneDeep';
 import { AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { Estimate } from 'libs/ecui/twineui/estimates/feature/src/lib/data/Estimate';
+import { Estimate } from '@hcworkspace/ecui/estimates/feature';
 import { EstimateItem, EstimateItemGroupRow, EstimateItemParentHeader } from 'libs/ecui/twineui/estimates/feature/src/lib/data/EstimateItem';
 import { CostItem } from 'libs/ecui/twineui/estimates/feature/src/lib/data/CostItem';
 import { EstimateTakeoffItemsPickWindow } from '@hcworkspace/ecui/shared/components';
@@ -67,7 +67,7 @@ export class EstimateWbsItem extends WbsDto {
 // }
 
 export class AddEstimateWbsItem extends EstimateWbsItem {
-  static wbsItem = new Subject<AddEstimateWbsItem>();
+  static wbsItemClicked$ = new Subject<AddEstimateWbsItem>();
 
   constructor(init?: Partial<AddEstimateWbsItem>) {
     super();

@@ -55,11 +55,11 @@ describe('LegendProcessor', () => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
-        { provide: ActiveCanvasService, useFactory: () => activeCanvasService },
-        { provide: CanvasManager, useFactory: () => canvasManager },
-        { provide: LegendAnnotationProcessor, useFactory: () => legendAnnotationProcessor },
-        { provide: LegendItemProcessor, useFactory: () => legendItemProcessor },
-        { provide: StateService, useFactory: () => stateService },
+        { provide: ActiveCanvasService, useValue: activeCanvasService },
+        { provide: CanvasManager, useValue: canvasManager },
+        { provide: LegendAnnotationProcessor, useValue: legendAnnotationProcessor },
+        { provide: LegendItemProcessor, useValue: legendItemProcessor },
+        { provide: StateService, useValue: stateService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
@@ -81,6 +81,8 @@ describe('LegendProcessor', () => {
         },
       },
     } as Drawing;
+
+    (canvasManager.getBackgroundCanvasTopLeft as jasmine.Spy).and.returnValue({ left: 5, top: 7 });
   });
 
   describe('generateActiveLegendOnCanvas', () => {
@@ -172,7 +174,7 @@ describe('LegendProcessor', () => {
             {
               estimator: 'A.D.',
               quantity: 77.68,
-              type: { key: 'test', value: 'Test' },
+              type: { key: '', value: 'Test' },
               description: [],
               showQuantity: true,
               svgShapes: [
@@ -558,7 +560,7 @@ describe('LegendProcessor', () => {
             {
               estimator: 'A.D.',
               quantity: 77.68,
-              type: { key: 'test', value: 'test' },
+              type: { key: '', value: 'test' },
               description: [],
               showQuantity: true,
               svgShapes: [
@@ -713,7 +715,7 @@ describe('LegendProcessor', () => {
             },
             setCoords: jasmine.createSpy('legend.setCoords'),
           } as any as fabric.Group & Annotation;
-          spyOn(fabric.util, 'groupSVGElements').and.callFake((elements, options) => legend);
+          spyOn(fabric.util, 'groupSVGElements').and.callFake(() => legend);
         });
 
         it('should generate legend and save it', async () => {
@@ -765,15 +767,21 @@ describe('LegendProcessor', () => {
           expect(legend.hidden).toEqual(false);
           expect(legend.counted).toEqual(true);
           expect(legend.subTargetCheck).toEqual(true);
-          expect(legend.left).toEqual(800);
-          expect(legend.top).toEqual(370);
+          expect(legend.left).toEqual(45);
+          expect(legend.top).toEqual(43);
+          expect(legend.originX).toEqual('left');
+          expect(legend.originY).toEqual('top');
           expect(legend.angle).toEqual(0);
           expect(legend.scaleX).toEqual(1);
           expect(legend.scaleY).toEqual(1);
           expect(legend.lockUniScaling).toEqual(true);
           expect(legend.lockScalingFlip).toEqual(true);
 
-          expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', { active: true });
+          expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', {
+            active: true,
+            position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
+            sortItem: { property: 'quantity', direction: 'Ascending' },
+          });
         });
 
         it('should read legend options from active drawing if legend is already generated when toggled', async () => {
@@ -889,7 +897,11 @@ describe('LegendProcessor', () => {
         it('should save legend if options are different', async () => {
           activeDrawing.legend = { active: false } as Legend;
           await legendProcessor.toggleLegend(true, activeDrawing, annotations);
-          expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', { active: true });
+          expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', {
+            active: true,
+            position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
+            sortItem: { property: 'quantity', direction: 'Ascending' },
+          });
         });
 
         it('should save legend if position is changed', async () => {
@@ -1081,7 +1093,7 @@ describe('LegendProcessor', () => {
         {
           estimator: 'A.D.',
           quantity: 5,
-          type: { key: 'test', value: 'test' },
+          type: { key: '', value: 'test' },
           description: [],
           showQuantity: true,
           svgShapes: [
@@ -1154,7 +1166,8 @@ describe('LegendProcessor', () => {
       //call toggleLegend to have default position
       await legendProcessor.toggleLegend(true, activeDrawing, annotations);
       expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', {
-        position: { top: 370, left: 800, angle: 0, scaleX: 1, scaleY: 1 },
+        active: true,
+        position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
         sortItem: {
           direction: SORT_DIRECTION.Ascending,
           property: LEGEND_CONSTANTS.QUANTITY_PROPERTY,
@@ -1164,7 +1177,8 @@ describe('LegendProcessor', () => {
 
       await legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing, annotations);
       expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', {
-        position: { top: 370, left: 800, angle: 0, scaleX: 1, scaleY: 1 },
+        active: true,
+        position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
         sortItem: {
           direction: SORT_DIRECTION.Descending,
           property: LEGEND_CONSTANTS.QUANTITY_PROPERTY,
@@ -1174,7 +1188,8 @@ describe('LegendProcessor', () => {
 
       await legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing, annotations);
       expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', {
-        position: { top: 370, left: 800, angle: 0, scaleX: 1, scaleY: 1 },
+        active: true,
+        position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
         sortItem: {
           direction: SORT_DIRECTION.Ascending,
           property: LEGEND_CONSTANTS.QUANTITY_PROPERTY,
@@ -1191,7 +1206,8 @@ describe('LegendProcessor', () => {
       //call toggleLegend to have default position
       await legendProcessor.toggleLegend(true, activeDrawing, annotations);
       expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', {
-        position: { top: 370, left: 800, angle: 0, scaleX: 1, scaleY: 1 },
+        active: true,
+        position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
         sortItem: {
           direction: SORT_DIRECTION.Ascending,
           property: LEGEND_CONSTANTS.QUANTITY_PROPERTY,
@@ -1201,7 +1217,8 @@ describe('LegendProcessor', () => {
 
       await legendProcessor.sortLegend('sortLegendEstimator_5', activeDrawing, annotations);
       expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', {
-        position: { top: 370, left: 800, angle: 0, scaleX: 1, scaleY: 1 },
+        active: true,
+        position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
         sortItem: {
           direction: SORT_DIRECTION.Ascending,
           property: LEGEND_CONSTANTS.ESTIMATOR_PROPERTY,

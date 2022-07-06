@@ -8,12 +8,12 @@ import {
   estimateCloseoutRoutes,
   GeneralExpenseResolverService,
   LaborResolverService,
-  SubResolverService
+  SubResolverService,
 } from '@hcworkspace/hcui/closeout/feature';
 import {
   estimateTakeoffRoutes,
   EstimateV2Guard,
-  WbsNodesResolverService
+  WbsNodesResolverService,
 } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import {
   EstimatesComponent,
@@ -21,15 +21,15 @@ import {
   EstimatesProjectGuard,
   EstimatesResolverService,
   EstimateV1Guard,
-  UserResolverService
+  UserResolverService,
 } from '@hcworkspace/hcui/estimates/feature';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import {
   picklistRoutes,
   PicklistSetupEstimateResolver,
-  SystemSetupEstimateResolver
-} from '@hcworkspace/hcui/picklist/feature';
+  SystemSetupEstimateResolver,
+} from '@hcworkspace/hcui/legacy/picklist/feature';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
 import { RedirectGuard } from '@hcworkspace/shared/application-guard/data-access';
 import { contactsFeatureRoutes } from '@hcworkspace/shared/contacts/feature';
@@ -39,14 +39,20 @@ import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/sh
 import { LogoutComponent } from '@hcworkspace/shared/mep-authenticate/feature';
 import {
   CustomerResolverService,
-  LicenseExpiredComponent, MepCustomerComponent
+  LicenseExpiredComponent,
+  MepCustomerComponent,
 } from '@hcworkspace/shared/mep-license/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { ProjectsResolverService } from '@hcworkspace/shared/projects/feature';
 import { sharedSitesFeatureRoutes } from '@hcworkspace/shared/sites/feature';
-import { TakeoffGuard, TakeoffResolverService, takeoffRoutes, ticksheetRoutes } from '@hcworkspace/takeoff';
-import { uiCommonRoutes } from '@hcworkspace/ui-common';
-import { FeatureFlagGuard } from '@hcworkspace/utils-common';
+import {
+  TakeoffGuard,
+  TakeoffResolverService,
+  takeoffRoutes,
+  ticksheetRoutes,
+} from '@hcworkspace/hcui/legacy/takeoff/feature';
+import { uiCommonRoutes } from '@hcworkspace/shared/legacy/ui-common';
+import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
 import { menuType } from './menu/menu-type';
@@ -111,7 +117,7 @@ const appRoutes: Routes = [
   {
     path: 'eula',
     loadChildren: () =>
-      import('@hcworkspace/shared/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
+      import('@hcworkspace/shared/platform/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,
@@ -174,8 +180,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'drawing-viewer',
-    loadChildren: () =>
-    import('@hcworkspace/shared/annotations/feature').then((m) => m.DrawingViewerModule),
+    loadChildren: () => import('@hcworkspace/shared/annotations/feature').then((m) => m.DrawingViewerModule),
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,
@@ -183,8 +188,8 @@ const appRoutes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: true,
       } as TopBarElements,
-    isSidebarShown: false,
-    }
+      isSidebarShown: false,
+    },
   },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   {
@@ -210,7 +215,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'mycontent',
-    children: itemManagerRoutes(menuType),
+    children: [...itemManagerRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       myContentGuard: { redirectTo: 'estimates' },
@@ -383,7 +388,7 @@ const appRoutes: Routes = [
         isSettingsCogHidden: true,
         isMenuIconAndEstimateNameHidden: true,
         isEstimateIconLinkActive: false,
-      }  as TopBarElements,
+      } as TopBarElements,
       isSidebarShown: false,
     },
   },

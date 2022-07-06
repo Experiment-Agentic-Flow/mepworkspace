@@ -34,7 +34,6 @@ export class FavoritesTakeoffComponent implements OnInit {
   FAVORITES_PROVIDER_KEY = 'favorites';
   contentSearchOptions = new ContentSearchOptions();
   showAddTakeoffPanel$ = new BehaviorSubject(false);
-  isLengthCountAssembliesEnabled$: Observable<boolean>;
   selectedLineItem$: Observable<EstimateLineItem>;
 
   constructor(
@@ -49,7 +48,6 @@ export class FavoritesTakeoffComponent implements OnInit {
     this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
       'takeoff.addTakeoffButton'
     );
-    this.isLengthCountAssembliesEnabled$ = this.stateService.isLengthCountAssembliesEnabled$;
     this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
 
     this.stateService.favoritesContentProviders$.pipe(take(1)).subscribe((providers) => {

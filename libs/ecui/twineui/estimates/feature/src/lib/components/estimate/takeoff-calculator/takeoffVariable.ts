@@ -1,4 +1,4 @@
-import { Variable } from 'libs/ecui/twine-persist/src/lib/costlibraries/models/dto/formula/variable';
+import { Variable } from '@hcworkspace/ecui/twine-persist';
 import { TextInputLogic, TextInputLogicMode } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
 import { EstimateValidator } from '../../create/create-estimate.component';
 
@@ -11,11 +11,11 @@ export class TakeoffVariable {
     this.textInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, "V6:Z-");
     this.textInputLogic.completeEditAfterMillisecondDelay = 750;
     this.textInputLogic.setInitialValue(variable.initialValue);
-    this.textInputLogic.validatorKey = () => this.validateTakeoffVariableKey();
+    //this.textInputLogic.validatorKey = () => this.validateTakeoffVariableKey();
   }
-  validateTakeoffVariableKey(): boolean {
-    return EstimateValidator.validateProjectSizeKey(this.textInputLogic);
-  }
+  // validateTakeoffVariableKey(): boolean {
+  //   return EstimateValidator.validateProjectSizeKey(this.textInputLogic);
+  // }
 
   get id(): string {
     return this.variable.id ? this.variable.id : '';

@@ -277,7 +277,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     }
 
     onKeyDown(event: KeyboardEvent) {
-        if (this.keySuggestion != null) {
+        if (this.keySuggestion != undefined) {
             this.keyIndex = this.source.indexOf(this.keySuggestion);
         }
 
