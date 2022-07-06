@@ -15,6 +15,7 @@ export class AssemblyPriceLaborGridColumnDefinition {
     allowReordering: false,
     cellTemplate: 'precisionTwoCell',
     width: '50%',
+    minWidth: 250,
   });
 
   labor = createColumnOptions({
