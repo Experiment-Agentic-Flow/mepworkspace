@@ -80,7 +80,7 @@ describe('LicenseEffects', () => {
     it('should return loadLicense when the service returns results', () => {
       const customerFacade = TestBed.inject(CustomerFacade);
       customerFacade.customer$ = of(<any>
-        {
+        [{
           id: 'test',
           name: 'customer1',
           ebsAccountNumber: '',
@@ -89,7 +89,7 @@ describe('LicenseEffects', () => {
           feature: 'FEA-MEP-CORE',
           uuid: 'test'
         },
-      ]);
+        ]);
       const responseLicense: any = {
         id: 'test',
         accountName: 'test',
