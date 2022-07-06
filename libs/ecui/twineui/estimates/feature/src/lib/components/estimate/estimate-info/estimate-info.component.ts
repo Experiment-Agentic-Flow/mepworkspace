@@ -25,7 +25,7 @@ export class EstimateInfoComponent implements OnInit, OnDestroy, AfterViewChecke
 
     consts = {
         name: { minLength: MEPEstimateDto.constraints.name.minLength, maxLength: MEPEstimateDto.constraints.name.maxLength },
-        projectSize: { maxLength: MEPEstimateDto.constraints.size.maxLength }
+        //projectSize: { maxLength: MEPEstimateDto.constraints.size.maxLength }
     };
 
     name: TextInputLogic = new TextInputLogic();
@@ -46,7 +46,7 @@ export class EstimateInfoComponent implements OnInit, OnDestroy, AfterViewChecke
 
         this.name.validatorKey = () => this.validateNameKey();
         this.name.validatorBlur = () => this.validateNameBlur();
-        this.sizeLogic.validatorKey = () => this.validateProjectSizeKey();
+        //this.sizeLogic.validatorKey = () => this.validateProjectSizeKey();
 
         this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
         this.unitEscapeKeyReverts = true;
@@ -219,9 +219,9 @@ export class EstimateInfoComponent implements OnInit, OnDestroy, AfterViewChecke
         return EstimateValidator.validateNameBlur(this.name, this.estimates.filter(es => es.id !== this.estimate.id));
     }
 
-    validateProjectSizeKey(): boolean {
-        return EstimateValidator.validateProjectSizeKey(this.sizeLogic, this.consts.projectSize.maxLength);
-    }
+    //validateProjectSizeKey(): boolean {
+    //    return EstimateValidator.validateProjectSizeKey(this.sizeLogic, this.consts.projectSize.maxLength);
+    //}
 
     //To edit estimate name
     beginEdit() {

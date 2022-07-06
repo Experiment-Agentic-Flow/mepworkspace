@@ -2,7 +2,7 @@ import { DiscriminatorIndustry, PhysicalDrawing, WorkBreakdownTree } from '@hcwo
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { DRAFT, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
-import { Currency } from '@hcworkspace/utils-common';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { hcuiEstimatesQuery } from './estimates.selectors';
 
 describe('Hcui Estimates Selectors', () => {

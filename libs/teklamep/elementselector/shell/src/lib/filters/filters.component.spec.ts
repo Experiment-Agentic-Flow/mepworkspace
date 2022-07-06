@@ -13,25 +13,27 @@ import * as util from '@hcworkspace/teklamep/elementselector/util';
 import { FiltersComponent } from './filters.component';
 import { FilterItem, Property } from '@hcworkspace/teklamep/shared/content-service';
 import { keyCodes, UtilsService, SelectableProperties, MeasureUnit } from '@hcworkspace/teklamep/elementselector/util';
-import { DevextremeTestDoublesModule, DxSelectBoxTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import {
+  DevextremeTestDoublesModule,
+  DxSelectBoxTestDoubleComponent,
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import {
   TreeViewState,
   SelectablePropertiesState,
   FiltersState,
-  TrimbleIdState,
   EditComponentState,
-  CommonPropertiesState,
+  SelectedItemState,
 } from '../+state/elementselector-shell.reducer';
+import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
 
 describe('FiltersComponent', () => {
   let store: MockStore<{
     treeView: TreeViewState;
     selectableProperties: SelectablePropertiesState;
     filters: FiltersState;
-    trimbleId: TrimbleIdState;
     editComponent: EditComponentState;
-    commonProperties: CommonPropertiesState;
+    selectedItem: SelectedItemState;
   }>;
   let component: FiltersComponent;
   let fixture: ComponentFixture<FiltersComponent>;
@@ -119,14 +121,15 @@ describe('FiltersComponent', () => {
       fittingsMap: new Map<string, Property[]>([['test-fitting', []]]),
       areFiltersDisabled: false,
     },
-    trimbleId: {
-      trimbleId: 'test_trimbleId',
-    },
     editComponent: {
       editComponent: undefined,
-    },
-    commonProperties: {
       commonProperties: {},
+    },
+    selectedItem: {
+      manufacturerName: 'test_manufacturerName',
+      productLineName: 'test_productLineName',
+      properties: [],
+      trimbleId: 'test_trimbleId',
     },
   };
 
@@ -152,6 +155,12 @@ describe('FiltersComponent', () => {
       declarations: [FiltersComponent],
       providers: [
         provideMockStore({ initialState: mockedState }),
+        {
+          provide: AptrinsicService,
+          useValue: {
+            aptrinsicTrack: (param1, param2) => {},
+          },
+        },
         UtilsService,
         {
           provide: TRANSLOCO_CONFIG,
@@ -167,17 +176,15 @@ describe('FiltersComponent', () => {
         treeView: TreeViewState;
         selectableProperties: SelectablePropertiesState;
         filters: FiltersState;
-        trimbleId: TrimbleIdState;
         editComponent: EditComponentState;
-        commonProperties: CommonPropertiesState;
+        selectedItem: SelectedItemState;
       }>
     >(Store) as MockStore<{
       treeView: TreeViewState;
       selectableProperties: SelectablePropertiesState;
       filters: FiltersState;
-      trimbleId: TrimbleIdState;
       editComponent: EditComponentState;
-      commonProperties: CommonPropertiesState;
+      selectedItem: SelectedItemState;
     }>;
     fixture = TestBed.createComponent(FiltersComponent);
 
@@ -192,52 +199,6 @@ describe('FiltersComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('ngOnInit - categories - no data', () => {
-    (component as any).categories = undefined;
-    (component as any).currentFitting = undefined;
-    const state = {
-      fittingsMap: [],
-      discipline: 'Piping',
-      fitting: null,
-    };
-
-    spyOn((component as any).filtersStore, 'pipe').and.returnValue(of(state));
-    component.ngOnInit();
-
-    expect(component.categories).toEqual(undefined);
-    expect(component.currentFitting).toEqual(undefined);
-  });
-
-  it('ngOnInit - categories', () => {
-    (component as any).categories = undefined;
-    (component as any).currentFitting = undefined;
-
-    const expectedCategories = [
-      { id: 'bend', name: 'en.bend' },
-      { id: 'endpiece', name: 'en.endpiece' },
-    ];
-    const translatedCategories = ['en.bend', 'en.endpiece'];
-    const expectedCurrentFitting = { id: 'bend', name: 'en.bend' };
-    const expectedDisabledFilters = true;
-    const state = {
-      fittingsMap: new Map<string, Property[]>([
-        ['bend', []],
-        ['endpiece', []],
-      ]),
-      discipline: 'Piping',
-      fitting: 'bend',
-      areFiltersDisabled: true,
-    };
-
-    spyOn((component as any).filtersStore, 'pipe').and.returnValue(of(state));
-    spyOn((component as any).translocoService, 'selectTranslate').and.returnValue(of(translatedCategories));
-    component.ngOnInit();
-
-    expect(component.categories).toEqual(expectedCategories);
-    expect(component.currentFitting).toEqual(expectedCurrentFitting);
-    expect(component.disabledFilters).toEqual(expectedDisabledFilters);
   });
 
   using

@@ -2,47 +2,10 @@ import { Estimate } from './Estimate';
 import { WbsItem, WbsItemCostTypeTotal, WbsItemGroupRow } from './WbsItem';
 import { EstimateDataSource } from './EstimateDataSource';
 //import { WbsItemAndFieldName } from "./EstimateItem";
-import { EstimateFieldsLoader } from './EstimateFieldsLoader';
-import { TranslocoService } from '@ngneat/transloco';
-import { of } from 'rxjs';
 import { waitForAsync, TestBed } from '@angular/core/testing';
 import { EstimatingEntity } from './TwineRec';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod } from '@hcworkspace/ecui/ui-common';
-
-export class TranslocoHelper {
-  static serviceStub: TranslocoService = <any>{
-    translate() { return '' },
-    getActiveLang() {
-      return '';
-    },
-    config: {
-      availableLangs: ['ro-ro'],
-      defaultLang: 'ro-ro',
-      reRenderOnLangChange: false
-    },
-    langChanges$: of(),
-    events$: of()
-  };
-
-  static getServiceStub() {
-    return { provide: TranslocoService, useFactory: () => TranslocoHelper.serviceStub };
-  }
-
-  static createEstimate() {
-    return new Estimate('@test', 'test estimate');
-  }
-
-  static translationEstimateFieldsLoader() {
-    EstimateFieldsLoader.translation = TestBed.inject(TranslocoService);
-  }
-
-  static setup(): Estimate {
-    const estimate = TranslocoHelper.createEstimate();
-    TranslocoHelper.translationEstimateFieldsLoader();
-    return estimate;
-  }
-}
 
 describe('WbsItem', () => {
   let estimate: Estimate;
@@ -56,7 +19,7 @@ describe('WbsItem', () => {
   }));
 
   beforeEach(() => {
-    estimate = new Estimate('@test', 'test estimate'); //TranslocoHelper.setup();
+    estimate = new Estimate('@test', 'test estimate');
     EstimateDataSource.buildMockEstimate(estimate, 10);
   });
 
@@ -89,20 +52,20 @@ describe('WbsItem', () => {
     EstimateDataSource.buildMockEstimate(estimate);
 
     const wbsItems = estimate.wbsItems.getAll();
-    wbsItem = wbsItems[0] as WbsItem;
-    const wbsItemUnassigned = WbsItem.createUnassignedWbsItem('', '', wbsItem.wbsType) as WbsItem;
+    wbsItem = wbsItems[0];
+    const wbsItemUnassigned = WbsItem.createUnassignedWbsItem('', '', wbsItem.wbsType);
 
     wbsItem.parentWbsItem = wbsItemUnassigned;
     let result = wbsItem.isUnassignedField(FieldPath.nameof<WbsItem>('parentWbsItem'));
     expect(result).toBeTruthy();
 
-    wbsItem.parentWbsItem = undefined; //wbsItems[1] as WbsItem;
+    wbsItem.parentWbsItem = undefined; //wbsItems[1];
     result = wbsItem.isUnassignedField(FieldPath.nameof<WbsItem>('parentWbsItem'));
     expect(result).toBeTruthy();
 
-    wbsItem.parentWbsItem = new WbsItem('', '', '', wbsItem.wbsType);
+    wbsItem.parentWbsItem = new WbsItem('', '', '', '', wbsItem.wbsType);
 
-    wbsItem.parentWbsItem = new WbsItem('', '', '', 'object');
+    wbsItem.parentWbsItem = new WbsItem('', '', '', '', 'object');
     const orderFieldName = wbsItem.orderFieldName;
     const title = wbsItem.title;
     const typeDisplayName = wbsItem.typeDisplayName;
@@ -116,11 +79,11 @@ describe('WbsItem', () => {
     EstimateDataSource.buildMockEstimate(estimate);
 
     const wbsItems = estimate.wbsItems.getAll();
-    wbsItem = wbsItems[0] as WbsItem;
-    const wbsItemUnassigned = WbsItem.createUnassignedWbsItem('', '', wbsItem.wbsType) as WbsItem;
+    wbsItem = wbsItems[0];
+    const wbsItemUnassigned = WbsItem.createUnassignedWbsItem('', '', wbsItem.wbsType);
     expect(wbsItemUnassigned).toBeTruthy();
 
-    // wbsItemUnassigned = WbsItem.createUnassignedWbsItem("", "", undefined) as WbsItem;
+    // wbsItemUnassigned = WbsItem.createUnassignedWbsItem("", "", undefined);
     // expect(wbsItemUnassigned).toBeFalsy();
   });
 
@@ -163,7 +126,7 @@ describe('WbsItem', () => {
 
   it('recalcOnFieldChange', () => {
     const recs = estimate.wbsItems.getAll();
-    const wbsItem = recs[0] as WbsItem;
+    const wbsItem = recs[0];
 
     wbsItem.quantity = 3;
     wbsItem.unitCost = 4;
@@ -193,7 +156,7 @@ describe('WbsItem', () => {
 
   it('fieldChangeAllowed', () => {
     const recs = estimate.wbsItems.getAll();
-    const item = recs[0] as WbsItem;
+    const item = recs[0];
 
     // Just use all methods to inc. branches
     // TODO: Better way
@@ -206,7 +169,7 @@ describe('WbsItem', () => {
 
   it('fieldChangeRequiresRecalc', () => {
     const recs = estimate.wbsItems.getAll();
-    const item = recs[0] as WbsItem;
+    const item = recs[0];
     const totalingFields = item.totalingFields;
     let isUnassignedField = item.isUnassignedField(WbsItem.nameof('parentWbsItem') + '.wbs');
     expect(item.fieldChangeRequiresRecalc(WbsItem.nameof('quantity'))).toBeTruthy();
@@ -218,7 +181,7 @@ describe('WbsItem', () => {
 
   it('copy FieldValue', () => {
     const recs = estimate.wbsItems.getAll();
-    const item = recs[0] as WbsItem;
+    const item = recs[0];
 
     const parentWbsItem = item.parentWbsItem;
     item.addToWbsItemCostTypeTotals('', 1);

@@ -116,6 +116,7 @@
       "priceQuantity": "Unité de prix",
       "laborQuantity": "Unité de travail",
       "priceUpdateSuccessMessage": "Les prix ont été mis à jour",
+      "priceUpdateFailedMessage": "Erreur lors de l'application des mises à jour de prix. Veuillez réessayer",
       "discountMultiplier": "Facteur de réduction",
       "netPrice": "Prix net",
       "totalPrice": "Prix total",
@@ -531,7 +532,7 @@
     },
     "auditTrail": "Liste d'articles",
     "favoritesTakeoff": "Favoris",
-    "craftTableAssemblyTakeoff": "Assemblages",
+    "assembliesTakeoff": "Assemblages",
     "library": "Bibliothèque",
     "customItemText": "Articles personnalisés"
   },
@@ -780,13 +781,14 @@
   },
   "source": {
     "ItemLibrary": "Bibliothèque d'articles",
-    "Assemblies": "Assemblages",
+    "Assemblies": "Assemblages Trimble",
     "BuildingData": "Trade Service",
     "Custom": "Personnaliser",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
     "TopazNaElectrical": "Trade Service",
-    "CustomAssembly": "Assemblage personnalisé"
+    "CustomAssembly": "Assemblage personnalisé",
+    "AssemblyLibrary": "Bibliothèque des assemblages"
   },
   "takeoff": {
     "countBased": "Coût",
@@ -854,7 +856,11 @@
       "paste": "Coller",
       "addToRun": "Ajouter à l'exécution",
       "previousDrawing": "Dessin précédent",
-      "nextDrawing": "Dessin suivant"
+      "nextDrawing": "Dessin suivant",
+      "previouslySelectedDrawing": "Dessin précédemment visualisé",
+      "nextSelectedDrawing": "Dessin subséquemment visualisé",
+      "setActiveStyle": "Définir le style actif",
+      "setActiveLayer": "Définir le calque actif"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
@@ -996,6 +1002,8 @@
     "createFolder": "Créer un dossier",
     "createItemList": "Créer une liste d'articles",
     "favorites": {
+      "library": "Bibliothèque",
+      "assemblies": "Assemblages",
       "addItemsToList": "Ajouter des articles à la liste",
       "addItemsButton": "Ajouter des articles",
       "addToListButton": "Ajouter dans la liste",
@@ -1006,6 +1014,10 @@
         "editItemTooltip": "Impossible de modifier les listes fournies par Trimble",
         "deleteItemTooltip": "Impossible de supprimer les listes fournies par Trimble",
         "disabledButton": "Impossible de mettre à jour les listes fournies par Trimble"
+      },
+      "languages": {
+        "languageGermanSwitzerland": "Allemand (Suisse)",
+        "languageFrenchSwitzerland": "Français (Suisse)"
       }
     },
     "deleteFolderDialog": {
@@ -1091,7 +1103,7 @@
     },
     "legend": {
       "show": "Activer la légende du dessin",
-      "hide": "Désactiver la légende du dessin",  
+      "hide": "Désactiver la légende du dessin",
       "header": {
         "style": "Style",
         "quantity":"Quantité",
@@ -1099,8 +1111,8 @@
         "type":"Type",
         "estimator":"Calculateur"
       },
-      "itemCount" :"Nombre",  
-      "itemLength":"Longueur" 
+      "itemCount" :"Nombre",
+      "itemLength":"Longueur"
     }
   },
   "contacts": {

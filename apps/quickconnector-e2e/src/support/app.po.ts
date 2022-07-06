@@ -11,8 +11,7 @@ export class AppPage {
   navigateTo(token: string, environment: string) {
     let url = browser.baseUrl + '?';
     url += environment ? `environment=${environment}&` : this.stringEmpty;
-    url += token ? `e2etoken=${token}&` : this.stringEmpty;
-    url += `useTopazV3=true`;
+    url += token ? `e2etoken=${token}&`: this.stringEmpty;
 
     return browser.driver.get(url) as Promise<any>;
   }
@@ -94,6 +93,10 @@ export class AppPage {
 
   getImageFromDetailArea() {
     return element(by.className('solution-details')).element(by.tagName('img'));
+  }
+
+  getLoadingPanel(){
+    return element(by.className('dx-loadpanel-wrapper'));
   }
 
   async getAccessToken() {

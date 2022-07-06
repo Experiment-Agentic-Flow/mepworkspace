@@ -8,7 +8,10 @@ import { of } from 'rxjs';
 import * as fromESActions from '../+state/elementselector-shell.actions';
 import { Store } from '@ngrx/store';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DevextremeTestDoublesModule, DxListTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import {
+  DevextremeTestDoublesModule,
+  DxListTestDoubleComponent,
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { using } from 'jasmine-test-cases';
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -33,9 +36,8 @@ import {
   TreeViewState,
   SelectablePropertiesState,
   FiltersState,
-  TrimbleIdState,
   EditComponentState,
-  CommonPropertiesState,
+  SelectedItemState,
 } from '../+state/elementselector-shell.reducer';
 
 describe('PropertiesTableComponent', () => {
@@ -43,9 +45,8 @@ describe('PropertiesTableComponent', () => {
     treeView: TreeViewState;
     selectableProperties: SelectablePropertiesState;
     filters: FiltersState;
-    trimbleId: TrimbleIdState;
     editComponent: EditComponentState;
-    commonProperties: CommonPropertiesState;
+    selectedItem: SelectedItemState;
   }>;
   let component: PropertiesTableComponent;
   let fixture: ComponentFixture<PropertiesTableComponent>;
@@ -103,11 +104,8 @@ describe('PropertiesTableComponent', () => {
 
   const testEditComponent = {
     editComponent: { id: '2ed9d27e-f4e1-4c5f-b7ed-495bcb45d344', componentId: '2ed9d27e-f4e1-4c5f-b7ed-495bcb45d344' },
-    isComponentLoading: false,
-  };
-
-  const testCommonProperties = {
     commonProperties: { manufacturerName: 'test' },
+    isComponentLoading: false,
   };
 
   const property: Property = {
@@ -152,15 +150,16 @@ describe('PropertiesTableComponent', () => {
       fittingsMap: new Map<string, Property[]>([['test-fitting', []]]),
       areFiltersDisabled: false,
     },
-    trimbleId: {
-      trimbleId: 'test_trimbleId',
-    },
     editComponent: {
       editComponent: undefined,
+      commonProperties: {},
       isCompononentLoading: false,
     },
-    commonProperties: {
-      commonProperties: {},
+    selectedItem: {
+      manufacturerName: 'test_manufacturerName',
+      productLineName: 'test_productLineName',
+      properties: [],
+      trimbleId: 'test_trimbleId',
     },
   };
 
@@ -195,17 +194,15 @@ describe('PropertiesTableComponent', () => {
         treeView: TreeViewState;
         selectableProperties: SelectablePropertiesState;
         filters: FiltersState;
-        trimbleId: TrimbleIdState;
         editComponent: EditComponentState;
-        commonProperties: CommonPropertiesState;
+        selectedItem: SelectedItemState;
       }>
     >(Store) as MockStore<{
       treeView: TreeViewState;
       selectableProperties: SelectablePropertiesState;
       filters: FiltersState;
-      trimbleId: TrimbleIdState;
       editComponent: EditComponentState;
-      commonProperties: CommonPropertiesState;
+      selectedItem: SelectedItemState;
     }>;
 
     jasmine.clock().uninstall();
@@ -226,30 +223,6 @@ describe('PropertiesTableComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('test ngAfterViewInit without edit mode', () => {
-    component.ngAfterViewInit();
-
-    expect((component as any).initialPreselection).toBe(false);
-    expect((component as any).editElement).toBe(undefined);
-    expect((component as any).editcomponentId).toBe(undefined);
-    expect((component as any).commonProperties).toBeUndefined();
-  });
-
-  it('test ngAfterViewInit in edit mode', () => {
-    store.setState({
-      ...mockedState,
-      editComponent: testEditComponent,
-      commonProperties: undefined,
-    });
-
-    component.ngAfterViewInit();
-
-    expect((component as any).initialPreselection).toBe(true);
-    expect((component as any).editElement).toEqual(testEditComponent.editComponent);
-    expect((component as any).editcomponentId).toBe(testEditComponent.editComponent.componentId);
-    expect((component as any).commonProperties).toBeUndefined();
   });
 
   it('test on init show warning', () => {
@@ -274,14 +247,17 @@ describe('PropertiesTableComponent', () => {
   it('test ngAfterViewInit with common properties', () => {
     store.setState({
       ...mockedState,
-      editComponent: undefined,
-      commonProperties: testCommonProperties,
+      editComponent: {
+        commonProperties: testEditComponent.commonProperties,
+        editComponent: undefined,
+        isComponentLoading: false,
+      },
     });
 
     component.ngAfterViewInit();
 
     expect((component as any).initialPreselection).toBe(true);
-    expect((component as any).commonProperties).toEqual(testCommonProperties.commonProperties);
+    expect((component as any).commonProperties).toEqual(testEditComponent.commonProperties);
     expect((component as any).editElement).toBeUndefined();
   });
 
@@ -332,6 +308,10 @@ describe('PropertiesTableComponent', () => {
       const propertyIndex = 0;
 
       (component as any).initialPreselection = true;
+      spyOn((component as any).utilService, 'populatePropertySet');
+      spyOn((component as any).contentService, 'getComponentContributors').and.returnValue({
+        data: { templateAttributes: {} },
+      });
 
       component.preselectElement(event, property, propertyIndex);
 
@@ -355,6 +335,9 @@ describe('PropertiesTableComponent', () => {
       spyOn((component as any).utilService, 'populatePropertySet').and.returnValue(
         PropertiesTableComponentMocks.valueForSelectableProp[property.propertyName]
       );
+      spyOn((component as any).contentService, 'getComponentContributors').and.returnValue({
+        data: { templateAttributes: {} },
+      });
       spyOn(component as any, 'selectDeselectElement');
 
       (component as any).initialPreselection = true;
@@ -388,7 +371,7 @@ describe('PropertiesTableComponent', () => {
     });
 
   it('test reset data and Trimble id', () => {
-    spyOn((component as any).storeTrimbleId, 'dispatch');
+    spyOn((component as any).selectedItemStore, 'dispatch');
 
     component.resetDataAndTrimbleId();
 
@@ -765,11 +748,11 @@ describe('PropertiesTableComponent', () => {
         component.unselectedProperties = unselectedProperties;
         component.selectableProperties = selectableProperties;
         spyOn(component as any, 'findTrimbleIdBasedOnProperties').and.returnValue('testTrimbleId');
-        spyOn((component as any).storeTrimbleId, 'dispatch').and.callThrough();
+        spyOn((component as any).selectedItemStore, 'dispatch').and.callThrough();
 
         (component as any).makeSoftSelection();
 
-        expect((component as any).storeTrimbleId.dispatch).toHaveBeenCalledWith(
+        expect((component as any).selectedItemStore.dispatch).toHaveBeenCalledWith(
           fromESActions.foundTrimbleId({ trimbleId: expectedFoundTrimbleId })
         );
 

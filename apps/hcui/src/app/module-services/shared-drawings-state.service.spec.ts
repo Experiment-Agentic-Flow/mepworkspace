@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { of } from 'rxjs';
 import { TakeoffView, TakeoffDataModel } from '@hcworkspace/data-models/estimate-models';
-import { TakeoffService } from '@hcworkspace/hcui/old-takeoff/data-access';
+import { TakeoffService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { hot } from 'jasmine-marbles/es6';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -13,18 +13,18 @@ import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-acce
 
 describe('SharedDrawingsStateService', () => {
   const licenseFacadeStub = <any>{
-    featureFlagData$: of()
-  }
+    featureFlagData$: of(),
+  };
 
   const mepAuthenticateFacadeStub = <any>{
     userId$: of(),
-    token$: of()
+    token$: of(),
   };
 
   const estimatesFacadeStub = <any>{
     selectedEstimateId$: of(),
-    isMetric$: of()
-  }
+    isMetric$: of(),
+  };
 
   const mockDrawingConfig = <any>{
     drawingsConvertURI: 'test-url',
@@ -41,7 +41,7 @@ describe('SharedDrawingsStateService', () => {
         { provide: GraphicalTakeoffFacade, useValue: {} },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
-      ]
+      ],
     });
   });
 
@@ -68,7 +68,7 @@ describe('SharedDrawingsStateService', () => {
       subject.canDeleteDrawing('drawing-id').subscribe({
         next(v) {
           emissions.push(v);
-        }
+        },
       });
 
       expect(emissions).toEqual([false]);
@@ -86,7 +86,7 @@ describe('SharedDrawingsStateService', () => {
       subject.canDeleteDrawing('drawing-id').subscribe({
         next(v) {
           emissions.push(v);
-        }
+        },
       });
 
       expect(emissions).toEqual([true]);
@@ -146,16 +146,15 @@ describe('SharedDrawingsStateService', () => {
 
       expect(result[0]).toEqual(false);
     });
-  })
-
+  });
 
   it('Should call annotationsFacade.updateAnnotationsScale ', () => {
     const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
-    annotationsFacadeStub.updateAnnotationsScale = () => { };
+    annotationsFacadeStub.updateAnnotationsScale = () => {};
 
     const updateAnnotationsScaleSpy = spyOn(annotationsFacadeStub, 'updateAnnotationsScale');
     const subject = TestBed.inject(SharedDrawingsStateService);
-    const scaleMultiplierRatio = 2.3333
+    const scaleMultiplierRatio = 2.3333;
     subject.updateAnnotationsScale('ScaleId', scaleMultiplierRatio);
 
     expect(updateAnnotationsScaleSpy).toHaveBeenCalledWith('ScaleId', scaleMultiplierRatio);
@@ -163,11 +162,11 @@ describe('SharedDrawingsStateService', () => {
 
   it('Should call annotationsFacade.updateEstimateItemsScale ', () => {
     const graphicalTakeoffFacadeStub = TestBed.inject(GraphicalTakeoffFacade) as GraphicalTakeoffFacade;
-    graphicalTakeoffFacadeStub.updateScale = () => { };
+    graphicalTakeoffFacadeStub.updateScale = () => {};
 
     const updateEstimateItmesSpy = spyOn(graphicalTakeoffFacadeStub, 'updateScale');
     const subject = TestBed.inject(SharedDrawingsStateService);
-    const scaleMultiplierRatio = 2.3333
+    const scaleMultiplierRatio = 2.3333;
     subject.updateEstimateItemsScale('ScaleId', scaleMultiplierRatio);
 
     expect(updateEstimateItmesSpy).toHaveBeenCalledWith('ScaleId', scaleMultiplierRatio);
@@ -214,17 +213,6 @@ describe('SharedDrawingsStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_IsometricScale: value } });
         const subject = TestBed.inject(SharedDrawingsStateService);
         expect(subject.isometricScale$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('trimbleConversionService$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_TrimbleConversionService: value } });
-        const subject = TestBed.inject(SharedDrawingsStateService);
-        expect(subject.useTrimbleConversionService$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

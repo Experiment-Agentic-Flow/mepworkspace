@@ -3,7 +3,7 @@ import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
+import { LuckinsFacade } from '@hcworkspace/hcui/legacy/luckinsmodule';
 import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';

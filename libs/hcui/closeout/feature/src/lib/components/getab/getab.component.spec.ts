@@ -1,12 +1,12 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
-import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
+import { DevextremeTestDoublesModule } from "@hcworkspace/shared/testing/devextreme/test-double/util";
 import { GetabComponent } from './getab.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { of, ReplaySubject } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { GridRowManagerService } from 'libs/utils-common/src/lib/services/grid-row-manager/grid-row-manager.service';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { GridRowManagerService } from 'libs/shared/legacy/utils-common/src/lib/services/grid-row-manager/grid-row-manager.service';
 
 describe('GetabComponent', () => {
 

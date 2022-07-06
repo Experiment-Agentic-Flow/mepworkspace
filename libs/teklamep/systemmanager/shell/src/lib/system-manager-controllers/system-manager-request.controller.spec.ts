@@ -14,8 +14,8 @@ describe('SystemManagerRequestController', () => {
     controller = TestBed.configureTestingModule({
       providers: [
         { provide: DotNetRequestMessageService, useClass: DotNetRequestMessageServiceMock },
-        SystemManagerRequestController
-      ]
+        SystemManagerRequestController,
+      ],
     }).get(SystemManagerRequestController);
   });
 
@@ -43,6 +43,24 @@ describe('SystemManagerRequestController', () => {
 
     expect(getSelectedDiciplineSpy).toHaveBeenCalledTimes(1);
     expect(getSelectedDiciplineSpy).toHaveBeenCalledWith('getSelectedDiscipline');
+  });
+
+  it('getAccessToken test', () => {
+    const getAccessTokenSpy = spyOn((controller as any).messageHandler, 'sendRequest');
+
+    controller.getAccessToken();
+
+    expect(getAccessTokenSpy).toHaveBeenCalledTimes(1);
+    expect(getAccessTokenSpy).toHaveBeenCalledWith('getAccessToken');
+  });
+
+  it('getConsent test', () => {
+    const getConsentSpy = spyOn((controller as any).messageHandler, 'sendRequest');
+
+    controller.getConsent();
+
+    expect(getConsentSpy).toHaveBeenCalledTimes(1);
+    expect(getConsentSpy).toHaveBeenCalledWith('getConsent');
   });
 
   it('closeWindow test', () => {

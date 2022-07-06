@@ -3,8 +3,9 @@
  */
 
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { Breadcrumb } from '@hcworkspace/shared/ui';
+import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
 import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
+import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 
 @Component({
@@ -16,7 +17,10 @@ export class NavbarSelectorComponent implements OnInit {
   @Input() breadcrumbs: Breadcrumb[] = [];
   @Output() selectedItem = new EventEmitter<number>();
 
-  constructor(private aptrinsicService: AptrinsicService) {}
+  constructor(
+    private aptrinsicService: AptrinsicService,
+    private readonly contentBrowserFacade: ContentBrowserFacade
+  ) {}
 
   ngOnInit(): void {}
 
@@ -24,6 +28,7 @@ export class NavbarSelectorComponent implements OnInit {
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.backByBreadcrumbs, {
       [AptrinsicConstants.option]: this.breadcrumbs[index].name,
     });
+    this.contentBrowserFacade.displayWarning(undefined);
     this.selectedItem.emit(index);
   }
 }

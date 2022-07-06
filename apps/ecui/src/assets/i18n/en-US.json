@@ -2,7 +2,7 @@
   "appName": "Estimation Construct",
   "lastModified": "Last Modified",
   "lastModifiedBy": "Last Modified By",
-  "createdOn": "Created On",
+  "createdOn": "Created",
   "createNew": "Create New",
   "delete": "Delete",
   "edit": "Edit",
@@ -60,18 +60,20 @@
       "quantityOverTime": "Quantity/Time"
     },
   "wbs": {
-    "title": "Wbs System-Level Table",
-    "title-est": "Estimate Wbs Table",
+    "title": "WBS System-Level Table",
+    "title-est": "Estimate WBS Table",
     "addButton": "ADD LEVEL {{value}}",
     "numberOfLevelsInHierarchyTitle": "Number of levels in Hierarchy",
     "breadcrumbTitle": "WORK BREAKDOWN STRUCTURES",
     "breadcrumbEstWbs": "WBS",
     "modalPopup": {
-      "deleteConfirmationTitle": "Confirm Delete WBS Hierarchy",
-      "deleteConfirmationDescription": "Deleting the selected WBS hierarchy will also result in the deletion of any child hierarchy levels.This operation cannot be undone.",
-      "cantDeleteTitle": "WBS Hierarchy Cannot be Deleted",
-      "cantDeleteDescription": "The selected WBS Hierarchy (and/or it's child hierarchy levels) are currently being referenced by a Cost Library and cannot be deleted.",
-      "deleteError": "Error occured while deleting wbs item.",
+      "deleteConfirmationTitle": "Confirm delete of WBS Item",
+      "deleteConfirmationDescription": "This operation cannot be undone.",
+      "deleteAndChildrenConfirmationTitle": "Confirm delete of WBS Item and its children",
+      "deleteAndChildrenConfirmationDescription": "Deleting the selected WBS Item will also result in the deletion of all its children (and their children and so on).  This operation cannot be undone.",
+      "cantDeleteTitle": "WBS Item cannot be Deleted",
+      "cantDeleteDescription": "The selected WBS Item (and/or it's children) are currently being referenced by a Cost Library and cannot be deleted.",
+      "deleteError": "Error occured while deleting WBS item.",
       "cantTakeOfflineTitle": "Cannot deactivate WBS System-Level Table",
       "cantTakeOfflineDescription": "The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be deactivated."
     },
@@ -91,7 +93,7 @@
       "codePlaceholder": "Enter a code",
       "descriptionPlaceholder": "Enter a description",
       "addSuccess": "WBS Item successfully added.",
-      "wbsItemDeleteEstimateItemUpdateFailed": "Updates to estimate items failed after Wbs Item deletion.",
+      "wbsItemDeleteEstimateItemUpdateFailed": "Updates to estimate items failed after WBS Item deletion.",
       "level": "LEVEL"
     },
     "setting": {
@@ -120,15 +122,17 @@
     "enableMultiDimension": "Enable multi-dimensional pricing for items",
     "costCenterLabelName": "Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
     "multiPricingOn": "By turning this on, items will support the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences",
-    "defaultCostLibraryName": "Cost Library [{{value}}]"
+    "defaultCostLibraryName": "Cost Library {{level}}{{value}}"
   },
   "wbsCreationWizard": {
     "escTextWbs": "Esc",
     "wbsPageTitle": "DEFINE WORK BREAKDOWN STRUCTURE HIERARCHY",
-    "wbsNameLabel": "Work Breakdown Structure (WBS) Name",
-    "wbsNamePlaceholder": "Work Breakdown Structure (WBS) Name",
-    "wbsCreateInfo": "To create your own WBS hierarchy, we need to collect some information about the hierarchy you would like to define.",
-    "wbsSpinnerLabel": "WBS Hierarchy Levels",
+    "wbsNameLabel": "Name",
+    "wbsNamePlaceholder": "Name",
+    "wbsHierarchy": "WBS hierarchy",
+    "alternateTable": "Alternate table hierarchy",
+    "wbsCreateInfo": "To create your own {{level}}{{type}}, we need to collect some information about the hierarchy you would like to define.",
+    "wbsSpinnerLabel": "Hierarchy Levels",
     "createButtonWbs": "CREATE",
     "defaultHierarchyName": "Work Breakdown Structure [{{value}}]",
     "defaultAlternateName": "Alternate [{{value}}]",
@@ -518,7 +522,7 @@
     "namePlaceholder": "Enter a name",
     "lastModified": "Last Modified",
     "lastModifiedBy": "Last Modified By",
-    "createdOn": "Created On",
+    "createdOn": "Created",
     "sharingTitle": "Cost Library Status",
     "sharingLabel": "Activate/Deactivate cost library",
     "online": "Active",
@@ -705,7 +709,8 @@
     "initialize": "by initializing",
     "reprice": "by repricing",
     "referencedItemDeleted": "Referenced item deleted",
-    "referencedItemDeactivated": "Referenced item deactivated"
+    "referencedItemDeactivated": "Referenced item deactivated",
+    "unknown": "Unknown"
   },
 
   "estimates": {
@@ -908,12 +913,29 @@
         "showGridlines": "Show gridlines on print:"
       },
       "alternate": {
-        "chooseWbs": "Choose an existing WBS that you would like to use as an alternate, or click create new.",
-        "wbsAlternate": "WBS Alternate",
-        "selectWbs": "Select WBS",
-        "noAlternate": "No Table Chosen As Alternate",
+        "chooseWbs": "Choose an existing WBS Hierarchy that you would like to use as your Alternates, or click Create New.",
+        "baseEstimate": "Base Estimate", 
+        "wbsAlternate": "WBS Alternates",
+        "selectWbs": "Select WBS Hierarchy",
+        "noAlternate": "No WBS Hierarchy Chosen As Alternate",
+        "selectedAlternateWbs": "WBS Hierarchy: ",
         "estimateLevel": "Estimate Level",
-        "systemLevel": "System Level"
+        "systemLevel": "System Level",
+        "createPanelTitle": "Define Alternates WBS Hierarchy",
+        "changeTable": "Change Table",
+        "changeTableTitle": "Change Alternate Table",
+        "changeWbs": "Choose a new WBS table you would like to use for alternates.",
+        "change": "Change",
+        "editTable": "Edit Table"
+      },
+      "chooseCostCenterPopup":{
+        "chooseCostCenterTitle": "Update Estimate Item Fields",
+        "chooseCostCenterDescription": "This item's cost center was not found in {{costLibrary}}. Please choose a cost center to be used for the update.",
+        "rememberCheckBoxDescription": "Remember this choice for all items in this update",
+        "costCenter": "Cost Center",
+        "apply":"Apply",
+        "cancel":"Cancel",
+        "close":"Close"
       }
     },
     "title": "Estimates",
@@ -965,6 +987,7 @@
     "views": {
       "twineViews": {
         "totalsPage": "Totals",
+        "wbsItem": "WBS Table",
         "takeoff": "Takeoff",
         "allDetails": "All Details",
         "labor": "Labor",
@@ -1006,6 +1029,21 @@
   },
 
   "fieldDisplayNames": {
+    "displayCategory": {
+      "wbsHeader": "Work Breakdown Structures"
+    },
+    "wbsItem": {
+      "wbsType.name": "Level Name",
+      "id": "Id",
+      "code": "Code",
+      "name": "Name",
+      "isActive": "Active",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "unitCost": "Unit Cost",
+      "total": "Total",
+      "isAlternateActive": "TODO: Is Alternate Active"
+    },
     "totalsPageRowItem": {
       "id": "Id",
       "name": "Name",
@@ -1046,10 +1084,11 @@
       "formulaName": "Formula Name",
       "assemblyHeaderId": "Assembly Header Id",
       "assemblyMemberId": "Assembly Member Id",
+      "isActive": "Active",
       "order": "Takeoff Order",
-      "createdOn": "Created On",
+      "createdOn": "Created",
       "createdBy": "Created By",
-      "lastModifiedOn": "Last Modified On",
+      "lastModifiedOn": "Last Modified",
       "lastModifiedBy": "Last Modified By",
       "takeoffQuantity": "Takeoff Quantity",
       "takeoffQuantityAdjusted": "Takeoff Quantity - Adjusted",

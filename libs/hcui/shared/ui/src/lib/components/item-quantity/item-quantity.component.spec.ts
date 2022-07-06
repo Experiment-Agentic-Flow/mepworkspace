@@ -8,7 +8,7 @@ import { MeasureTypeComponent } from '../measure-type/measure-type.component';
 import { TakeoffMode } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffIdentifier } from '../../models/takeoff-identifier';
 import { Directive, Input } from '@angular/core';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 
 @Directive({ selector: '[readOnly]' })
 class ReadOlnyStubDirective {
@@ -125,6 +125,21 @@ describe('ItemQuantityComponent', () => {
     expect(quantityEditedSpy).toHaveBeenCalledWith(0);
   });
 
+  describe('quantityNumericRepresentation', () => {
+    it('should be null if value is 0', () => {
+      component.value = 0;
+      
+      expect(component.quantityNumericRepresentation).toBeNull();
+    });
+
+    it('should be real value if value is not 0', () => {
+      component.value = 11.21;
+
+      expect(component.quantityNumericRepresentation).toBe(11.21);
+    });
+  });
+  
+
   describe('setFocus()', () => {
     it('should call focus on the quantity input component to reset takeoff and remove annotations', () => {
       component.quantityInput = <any>{
@@ -193,6 +208,19 @@ describe('ItemQuantityComponent', () => {
 
       component.onValueChanged(valueChangedArgs);
       expect(emitValueSpy).not.toHaveBeenCalled();
+    });
+    
+    it('should set quantity as undefined if value is 0 and there is no previousValue and no event', () => {
+      const valueChangedArgs = {
+        value: 0,
+        previousValue: null,
+        event: null,
+      };
+
+      component.quantity.setValue(123);
+      component.onValueChanged(valueChangedArgs);
+
+      expect(component.quantity.value).toBe(undefined);
     });
   });
 

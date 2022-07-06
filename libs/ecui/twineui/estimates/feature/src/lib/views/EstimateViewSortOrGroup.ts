@@ -3,8 +3,8 @@ import { ViewSortInfo, GroupOverrideDescripOrName, GroupMode } from "@hcworkspac
 import { DataType } from "@hcworkspace/ecui/utils-common";
 import { FieldInfo } from "@hcworkspace/ecui/utils-common";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
-import { EstimateItem } from "libs/ecui/twineui/estimates/feature/src/lib/data/EstimateItem";
-import { WbsItem } from "libs/ecui/twineui/estimates/feature/src/lib/data/WbsItem";
+import { EstimateItem } from "@hcworkspace/ecui/estimates/feature";
+import { WbsItem } from "@hcworkspace/ecui/estimates/feature";
 
 export class EstimateViewSortOrGroup {
     static descriptionOrNameField = FieldPath.nameof<EstimateItem>("description");

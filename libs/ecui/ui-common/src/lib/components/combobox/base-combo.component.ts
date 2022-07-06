@@ -79,7 +79,7 @@ export class BaseComboComponent<TItem> implements AfterContentChecked {
   protected getDiv(str: string): HTMLElement {
     const div = Object.throwIfUndefined(document.getElementById(str));
     // tslint:disable-next-line: no-string-throw
-    if (div == null) throw 'Missing div with id ' + str;
+    if (div == undefined) throw 'Missing div with id ' + str;
     return div;
   }
 

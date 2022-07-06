@@ -30,8 +30,8 @@ import { TakeoffSummary } from '../models/takeoff-summary.model';
 import { PricedItem } from '../models/priced-item.model';
 import { TranslocoService } from '@ngneat/transloco';
 
-import { ToastService } from '@hcworkspace/utils-common';
-import { LogsFacade } from '@hcworkspace/logger';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 // !! Dev Note: Dependencies on other data-access libs should be avoided where possible as this usually points to an unwanted coupling.
 // In this instance the summary API currently has hard depedencies on the estimate and drawing models and cannot be avoided.
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';

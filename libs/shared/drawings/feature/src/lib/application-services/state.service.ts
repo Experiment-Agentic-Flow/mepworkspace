@@ -19,7 +19,6 @@ export abstract class StateService {
     abstract selectedPhysicalDrawingId$: Observable<string>;
     abstract isometricScale$: Observable<boolean>;
     abstract isMetric$: Observable<boolean>;
-    abstract useTrimbleConversionService$: Observable<boolean>
     abstract enableDetachedWindows$: Observable<boolean>;
     abstract drawingExportDisabled$: Observable<boolean>;
 
