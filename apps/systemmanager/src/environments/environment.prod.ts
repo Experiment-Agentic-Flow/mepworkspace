@@ -5,5 +5,5 @@
 export const environment = {
   production: true,
   trimbleIdentityUrl: 'https://id.trimble.com/oauth/userinfo',
-  gainsightKey: '',
+  gainsightKey: 'AP-EFN21FXV8DEG-2',
 };
