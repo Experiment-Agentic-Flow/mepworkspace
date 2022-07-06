@@ -164,7 +164,7 @@ describe('UserConfig', () => {
     .it('map common properties product type', (commonProperties, expectedCommonProperties) => {
       (UserConfig as any).commonProperties = commonProperties;
 
-      (UserConfig as any).mapCommonPropertiesProductTpe();
+      (UserConfig as any).mapCommonPropertiesProductType();
 
       expect(UserConfig.CommonProperties).toEqual(expectedCommonProperties);
     });
