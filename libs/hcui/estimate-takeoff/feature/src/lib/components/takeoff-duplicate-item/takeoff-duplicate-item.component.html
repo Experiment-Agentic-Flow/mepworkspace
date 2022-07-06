@@ -73,10 +73,10 @@
         <mep-pricing-labor
           [currencySymbol]="currencySymbol$ | async"
           [editable]="false"
-          [isTotalsCalculationsEnabled]="!duplicateItem?.isAssembly"
+          [isTotalsCalculationsEnabled]="true"
           [isSplitPriceAndLaborUnitEnabled]="isSplitPriceAndLaborUnitEnabled"
           [(priceLaborQuantity)]="priceLabor"
-          [showPriceLaborUnitColumn]="!duplicateItem?.isAssembly"
+          [showPriceLaborUnitColumn]="true"
         ></mep-pricing-labor>
       </form>
     </ng-template>

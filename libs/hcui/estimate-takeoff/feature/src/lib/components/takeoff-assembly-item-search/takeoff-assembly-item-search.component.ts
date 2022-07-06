@@ -40,7 +40,6 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
   activeToolbarItem$ = this.activeToolbarItemSubject.asObservable();
   shouldDeselectRow = new BehaviorSubject(false);
   contentSearchOptions = new ContentSearchOptions();
-  isLengthCountAssembliesEnabled = false;
   activeDrawing = null;
   selectedEstimateId = null;
 
@@ -73,10 +72,6 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
           requestOptions
         );
       });
-
-    this.stateService.isLengthCountAssembliesEnabled$
-      .pipe(take(1))
-      .subscribe((result) => (this.isLengthCountAssembliesEnabled = result));
 
     this.stateService.selectedDrawing$
       .pipe(takeWhile(() => this.isAlive))
@@ -134,11 +129,10 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
           this.stateService.selectedEstimateId$,
           this.stateService.contentProviders$,
           this.stateService.selectedDrawing$,
-          this.stateService.isLengthCountAssembliesEnabled$
         )
       )
       .subscribe(
-        ([addedItem, selectedEstimateId, contentProviders, selectedDrawing, isLengthCountAssembliesEnabled]) => {
+        ([addedItem, selectedEstimateId, contentProviders, selectedDrawing]) => {
           const addedItemCasted = addedItem as any;
           const creationConfig: EstimateLineItemCreationConfig = {
             itemId:
@@ -150,41 +144,24 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
           };
           this.isSpinnerVisible = true;
 
-          if (isLengthCountAssembliesEnabled) {
-            this.estimateItemService.getContentItemDetails(creationConfig).subscribe(
-              (result) => {
-                this.addAssemblyItem.emit(result);
+          this.estimateItemService.getContentItemDetails(creationConfig).subscribe(
+            (result) => {
+              this.addAssemblyItem.emit(result);
 
-                this.toastService.success(
-                  this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemSuccess')
-                );
-                this.contentSearchOptions.api?.clearSelectedResults();
-                this.isSpinnerVisible = false;
-              },
-              () => {
-                this.toastService.error(
-                  this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemFailure')
-                );
-                this.isSpinnerVisible = false;
-              }
-            );
-          } else {
-            this.estimateItemService.addAssemblyItem(creationConfig).subscribe(
-              () => {
-                this.toastService.success(
-                  this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemSuccess')
-                );
-                this.contentSearchOptions.api?.clearSelectedResults();
-                this.isSpinnerVisible = false;
-              },
-              () => {
-                this.toastService.error(
-                  this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemFailure')
-                );
-                this.isSpinnerVisible = false;
-              }
-            );
-          }
+              this.toastService.success(
+                this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemSuccess')
+              );
+              this.contentSearchOptions.api?.clearSelectedResults();
+              this.isSpinnerVisible = false;
+            },
+            () => {
+              this.toastService.error(
+                this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemFailure')
+              );
+              this.isSpinnerVisible = false;
+            }
+          );
+
         }
       );
   }
@@ -225,13 +202,10 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
     selectedCustomItem.drawingId = this.activeDrawing?.id ?? this.selectedEstimateId;
     selectedCustomItem.drawingName = this.activeDrawing?.name;
 
-    if (this.isLengthCountAssembliesEnabled) {
-      selectedCustomItem.assemblyItemFrequency = 1;
-      selectedCustomItem.assemblyItemQuantity = 1;
-      this.addAssemblyItem.emit(selectedCustomItem);
-    } else {
-      this.estimateTakeoffFacade.addAssemblyItem(selectedCustomItem);
-    }
+    selectedCustomItem.assemblyItemFrequency = 1;
+    selectedCustomItem.assemblyItemQuantity = 1;
+    this.addAssemblyItem.emit(selectedCustomItem);
+
     this.toastService.success(this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemSuccess'));
     this.shouldDeselectRow.next(true);
   }

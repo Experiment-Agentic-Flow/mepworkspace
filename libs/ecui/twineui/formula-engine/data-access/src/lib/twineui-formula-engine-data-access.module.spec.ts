@@ -10,5 +10,6 @@ describe('TwineuiFormulaEngineDataAccessModule', () => {
 
   it('should create', () => {
     expect(TwineuiFormulaEngineDataAccessModule).toBeDefined();
+    TwineuiFormulaEngineDataAccessModule.forRoot(undefined);
   });
 });

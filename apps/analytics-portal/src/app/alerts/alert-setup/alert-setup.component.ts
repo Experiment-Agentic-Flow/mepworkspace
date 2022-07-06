@@ -25,6 +25,7 @@ export class AlertSetupComponent implements OnInit {
   public textBoxDisabled = true;
   public adList: AdViewModel[];
   public defaultDate;
+  public validDateRange = true;
   public minDate: Date;
   bsInlineValue = new Date();
   bsInlineRangeValue: Date[];
@@ -191,6 +192,15 @@ export class AlertSetupComponent implements OnInit {
     /* unselected */
     else{
       this.alertForm.value.selectedAds.splice(this.alertForm.value.selectedAds.indexOf(+event.target.value), 1);
+    }
+  }
+
+  validateDateRange(event: Date[]){
+    if(event[1] <= new Date(moment().add(1, 'days').format('YYYY-MM-DD'))){
+      this.validDateRange = false;
+    }
+    else{
+      this.validDateRange = true;
     }
   }
 }
