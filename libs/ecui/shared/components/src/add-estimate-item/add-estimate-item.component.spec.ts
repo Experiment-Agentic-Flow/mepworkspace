@@ -8,7 +8,7 @@ import { StoreModule, Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import * as $ from 'jquery';
 
-import { AddEstimateItemComponent } from './add-estimate-item.component';
+import { AddEstimateBrowseType, AddEstimateItemComponent } from './add-estimate-item.component';
 
 import { RouterTestingModule } from '@angular/router/testing';
 import { EstimateClItemRowComponent } from './estimate-cl-items/estimate-cl-item-row/estimate-cl-item-row.component';
@@ -36,7 +36,7 @@ import {
   CostLibraryService,
   ItemDto,
   AssemblyDto} from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
+import { ApplicationSettingsFacade, UserData} from '@hcworkspace/ecui/application-settings';
 import { WbsAttribute } from './attributes/models/wbs-attribute';
 import { AttributeComponent } from './attributes/attribute/attribute.component';
 import {
@@ -56,6 +56,8 @@ import { KeyboardEventKey } from '../../../../ui-common/src/lib/components/commo
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
 import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { By } from '@angular/platform-browser';
+import { ChangeType } from "@twineworkspace/utils-common";
+import { UserAppDataViewModel } from "../models/user-app-data-model";
 
 describe('AddEstimateItemComponent', () => {
   let component: AddEstimateItemComponent;
@@ -64,6 +66,9 @@ describe('AddEstimateItemComponent', () => {
   const costLibraryServiceStub = <any>{
     getLibraryForSpreadsheet(id: string) {
       return of({ items: undefined });
+    },
+    getCostLibraryItems(id: string) {
+      return of([]);
     }
   };
 
@@ -427,7 +432,6 @@ describe('AddEstimateItemComponent', () => {
   });
 
   it('should check estimateCostLibraryChanged and estimateWbsChanged', () => {
-    component.allTopWbsTypes = [];
     component.costLibraries = [];
  
     //const systemWbsesFacadeStub = TestBed.inject(SystemwbsesFacade);
@@ -435,19 +439,16 @@ describe('AddEstimateItemComponent', () => {
     const costLibrary = { id: '1', workBreakdownTypeIds: ['1'] } as CostLibraryDto;
     component.costLibraries.push(costLibrary);
     
-    const wbsType = new WbsTypeDto();
-    wbsType.id = '1';
-    wbsType.rootWorkBreakDownTypeId = '2';
-    wbsType.isOnline = true;
-    component.allTopWbsTypes.push(wbsType);
-    component.wbsHierarchyDtos = [];
-    component.estimateCostLibraryChanged('1@2');
-    // expect(component.addEstimateItemUserAppData.selectedWbsTypeId).toBe('1');
+    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("1")
+    component.wbsHierarchies = [wbsHierarchy];
+    component.selectedCostLibraryIdWithCostCenter = "1@2";
+    component.selectedCostLibraryChanged();
+    // expect(component.selectedWbsTypeId).toBe('1');
     // expect(selectWbsTypes).toHaveBeenCalledWith('2');
 
     //estimateWbsChanged
     component.organizeByWbsChanged(undefined);
-    expect(component.addEstimateItemUserAppData.selectedWbsTypeId).toBe(undefined);
+    expect(component.selectedWbsTypeId).toBe(undefined);
     component.clear();
     component.initialize();
     // spyOn(document, 'getElementById').and.callFake(arg =>{
@@ -456,18 +457,17 @@ describe('AddEstimateItemComponent', () => {
     //   }
     // });
     // component.initialize();
-    component.addEstimateItemUserAppData.selectedWbsTypeId = '1';
+    component.selectedWbsTypeId = '1';
     component.organizeByWbsChanged('1', true);
-    expect(component.addEstimateItemUserAppData.selectedWbsTypeId).toBe('1');
+    expect(component.selectedWbsTypeId).toBe('1');
     fixture.detectChanges();
 
-    component.addEstimateItemUserAppData.selectedWbsTypeId = '1';
+    component.selectedWbsTypeId = '1';
     component.organizeByWbsChanged('1', false);
-    expect(component.addEstimateItemUserAppData.selectedWbsTypeId).toBe('1');
+    expect(component.selectedWbsTypeId).toBe('1');
   });
 
   it('should check else part of estimateCostLibraryChanged', () => {
-    component.allTopWbsTypes = [];
     component.costLibraries = [];
  
     //const systemWbsesFacadeStub = TestBed.inject(SystemwbsesFacade);
@@ -475,21 +475,20 @@ describe('AddEstimateItemComponent', () => {
     const costLibrary = { id: '1', workBreakdownTypeIds: ['1'] } as CostLibraryDto;
     component.costLibraries.push(costLibrary);
 
-    component.allTopWbsTypes = [];
-    const wbs = new WbsTypeDto();
-    wbs.id = '1';
-    wbs.rootWorkBreakDownTypeId = '2';
-    wbs.isOnline = false;
-    component.allTopWbsTypes.push(wbs);
-    component.wbsHierarchyDtos = [];
-    component.estimateCostLibraryChanged('1@2');
-    expect(component.addEstimateItemUserAppData.selectedWbsTypeId).toBeDefined();
+    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("1");
+
+    component.wbsHierarchies = [wbsHierarchy];
+    component.selectedCostLibraryIdWithCostCenter = "1@2";
+
+    component.selectedCostLibraryChanged();
+    expect(component.selectedWbsTypeId).toBeDefined();
     expect(component.loading).toBeFalsy();
   });
 
   it('should check ngOnInit - AllCostLibraries and AllSystemWbses', () => {
     const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
-    const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
+    //const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
+
     const costCenters: CostCenterDto[] = [];
     const costCenter = new CostCenterDto();
     costCenter.id = '1';
@@ -507,114 +506,91 @@ describe('AddEstimateItemComponent', () => {
       } as CostLibraryDto,
       { id: '2@4', isOnline: true, name: 'CL 1', workBreakdownTypeIds: [] } as CostLibraryDto
     ];
-    const wbses = [];
-    let wbs = new WbsTypeDto();
-    wbs.id = '1';
-    wbs.isOnline = true;
-    wbses.push(wbs);
+    // const wbses = [];
+    // let wbs = new WbsTypeDto();
+    // wbs.id = '1';
+    // wbs.isOnline = true;
+    // wbses.push(wbs);
 
-    wbs = new WbsTypeDto();
-    wbs.id = '2';
-    wbs.isOnline = true;
-    wbses.push(wbs);
+    // wbs = new WbsTypeDto();
+    // wbs.id = '2';
+    // wbs.isOnline = true;
+    // wbses.push(wbs);
 
     spyOnProperty(costLibraryFacade, 'allCostlibraries$', 'get').and.returnValue(of(costLibraries));
-    spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
+    //spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
 
-    component.addEstimateItemUserAppData.selectedCostLibraryId = costLibraries[0].id;
+    component.selectedCostLibraryId = costLibraries[0].id;
     component.ngOnInit();
     expect(component.costLibraries.length).toBe(2);
-    expect(component.allTopWbsTypes.length).toBe(2);
-    component.wbsHierarchyDtos = [];
-
-    component.estimateCostLibraryChanged(costLibraries[1].id);
+    //expect(component.allTopWbsTypes.length).toBe(2);
+    component.wbsHierarchies = [];
+    component.selectedCostLibraryIdWithCostCenter = costLibraries[1].id;
+    component.selectedCostLibraryChanged();
     fixture.detectChanges();
 
-    component.addEstimateItemUserAppData.selectedCostLibraryId = '1';
-    component.ngOnInit();
-    component.estimateCostLibraryChanged(costLibraries[0].id);
-
     component.costLibraries = costLibraries;
-    component.addEstimateItemUserAppData.selectedCostLibraryId = '4';
-    component.estimateCostLibraryChanged('3@5');
+    component.selectedCostLibraryId = '3';
+    //component.allTopWbsTypes = [];
+    // const wbsType = new WbsTypeDto();
+    // wbsType.id = '3';
+    // wbsType.rootWorkBreakDownTypeId = '2';
+    //component.allTopWbsTypes.push(wbsType);
 
-    component.costLibraries = costLibraries;
-    component.addEstimateItemUserAppData.selectedCostLibraryId = '3';
-    component.allTopWbsTypes = [];
-    const wbsType = new WbsTypeDto();
-    wbsType.id = '3';
-    wbsType.rootWorkBreakDownTypeId = '2';
-    component.allTopWbsTypes.push(wbsType);
-    component.estimateCostLibraryChanged('1@6');
-    expect(costLibraries[1].workBreakdownTypeIds[0]).not.toEqual(component.allTopWbsTypes[0].id);
+    component.selectedCostLibraryChanged();
+    //expect(costLibraries[1].workBreakdownTypeIds[0]).not.toEqual(component.allTopWbsTypes[0].id);
     expect(component.loading).toBeFalsy();
     expect(component.costTypeIconsInUse.length).toBe(0);
   });
 
-  it('should check ngOnInit - GetSelectedWbsTypes', () => {
-    //const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-    const wbses: WbsTypeDto[] = [];
-    const wbs = new WbsTypeDto();
-    wbs.id = '1';
-    wbs.parentWorkBreakDownTypeId = '1';
-    wbs.order = 1;
-    wbs.wbses = [new WbsDto()];
-    wbs.wbses[0].id = '1';
-    wbses.push(wbs);
+  it('should initializeFromDtos', () => {
+    const wbsHierarchy  = WbsHierarchy.createSimpleHierarchy("1", 2);
 
-    const wbs1 = new WbsTypeDto();
-    wbs1.id = '2';
-    wbs1.order = 2;
-    wbs1.parentWorkBreakDownTypeId = '2';
-    wbs1.wbses = [new WbsDto()];
-    wbs1.wbses[0].id = '2';
-    wbs1.wbses[0].parentWorkBreakDownId = '1';
-    wbses.push(wbs1);
+    let wbsParent: Wbs;
+    wbsHierarchy.wbsTypes.forEach(wt => {
+      const wbs = new Wbs();
+      wbs.id = "wbs " + wt.id;
+      wbs.workBreakDownTypeId = wt.id;
+      wbs.wbsType = wt;
+      if (wbsParent) {
+        wbs.parent = wbsParent;
+        wbs.parentWorkBreakDownId = wbsParent.id;
+      }
 
-    const wbs2 = new WbsTypeDto();
-    wbs2.id = '3';
-    wbs2.order = 3;
-    wbs2.parentWorkBreakDownTypeId = '3';
-    wbs2.wbses = [new WbsDto()];
-    wbs2.wbses[0].id = '3';
-    wbs2.wbses[0].parentWorkBreakDownId = '2';
-    wbses.push(wbs2);
+      wt.wbses = [wbs];
+      wbsParent = wbs;
+    });
 
-    //const spyGetSelectedWbsTypes = spyOnProperty(systemWbsesFacade, 'getSelectedWbsTypes$', 'get');
-    //spyGetSelectedWbsTypes.and.returnValue(of(wbses));
-    component.organizeByWbsSetSelectedWbsTypes(wbses);
+       
+    component.selectedWbsTypeId = wbsHierarchy.id;
     
-    component.addEstimateItemUserAppData.selectedCostLibraryId = '1';
-    component.ngOnInit();
-    expect(component.flatWbses.length).toBe(3);
-    expect(component.wbses.length).toBe(1);
-    expect(component.wbses[0].id).toBe('1');
-    expect(component.wbses[0].children.length).toBe(1);
-    expect(component.wbses[0].children[0].id).toBe('2');
-    expect(component.wbses[0].children[0].children.length).toBe(1);
-    expect(component.wbses[0].children[0].children[0].id).toBe('3');
-    fixture.detectChanges();
+    component.wbsHierarchies = [wbsHierarchy];
 
-    component.parentWbsItemSelection('4');
-    expect(wbses[2].id).not.toBe('4');
-    fixture.detectChanges();
+    const costLibraries = [];
+ 
+    const costLibrary = { 
+      id: '1', 
+      isOnline: true,
+      name: 'CL 2',
+      workBreakdownTypeIds: [wbsHierarchy.id] } as CostLibraryDto;
 
-    component.parentWbsItemSelection('3');
-    expect(wbses[2].id).toBe('3');
+    costLibraries.push(costLibrary);
 
-    //Else part
-    const wbses1 = [];
-    const wbs3 = new WbsTypeDto();
-    wbs3.id = '4';
-    wbs3.order = 4;
-    wbs3.parentWorkBreakDownTypeId = null;
-    wbs3.wbses = [new WbsDto()];
-    wbs3.wbses[0].id = '4';
-    wbs3.wbses[0].parentWorkBreakDownId = '2';
-    wbses1.push(wbs3);
+    component.selectedCostLibraryId = '1';
 
-    //spyGetSelectedWbsTypes.and.returnValue(of(wbses1));
-    component.organizeByWbsSetSelectedWbsTypes(wbses1);
+    // actually, we need to work with DTOs
+    let wbsTypeDtos = wbsHierarchy.createWbsTypeDtos();
+    let wbsDtos = wbsHierarchy.wbsTypes.map(wt => wt.wbses[0].toDto());
+
+    component.initializeFromDtos(costLibraries, wbsTypeDtos, wbsDtos, [], undefined);
+    expect(component.flatWbses.length).toBe(0);
+
+    wbsHierarchy.wbsTypes = [wbsHierarchy.wbsTypes[0]];
+    wbsTypeDtos = wbsHierarchy.createWbsTypeDtos();
+    wbsDtos = wbsHierarchy.wbsTypes.map(wt => wt.wbses[0].toDto());
+
+    component.initializeFromDtos(costLibraries, wbsTypeDtos, wbsDtos, [], undefined);
+    expect(component.flatWbses.length).toBe(1);
     
     component.ngOnInit();
     expect(component.costTypeIconsInUse.length).toBe(0);
@@ -639,14 +615,14 @@ describe('AddEstimateItemComponent', () => {
 
     component.selectedParentEstimateWbsItems = [new AddEstimateWbsItem()];
     component.selectedParentEstimateWbsItems[0].isSelected = false;
-    AddEstimateWbsItem.wbsItem.next(wbsItem);
+    AddEstimateWbsItem.wbsItemClicked$.next(wbsItem);
     fixture.detectChanges();
    // expect(component.selectedCostLibraryItemsOrAssemblies.length).toBe(2);
   //  expect(component.selectedCostLibraryItemsOrAssemblies[0].id).toBe('1');
   //  expect(component.selectedCostLibraryItemsOrAssemblies[1].id).toBe('3');
     const wbsItem1 = new AddEstimateWbsItem();
     wbsItem1.id = '2';
-    AddEstimateWbsItem.wbsItem.next(wbsItem1);
+    AddEstimateWbsItem.wbsItemClicked$.next(wbsItem1);
     fixture.detectChanges();
     // expect(component.selectedCostLibraryItemsOrAssemblies.length).toBe(2);
     // expect(component.selectedCostLibraryItemsOrAssemblies[0].id).toBe('2');
@@ -823,49 +799,103 @@ describe('AddEstimateItemComponent', () => {
     expect(component.previouslySelectedTakeoffItems).toBe(undefined);
   });
 
-  it('get all cost library items', () => {
-    const library = new LibraryDataDto();
+  xit('get all cost library items', () => {
+    //const library = new LibraryDataDto();
     const item = new ItemDto();
     item.code = '123';
     item.id = '123';
     item.description = 'test';
-    library.id = '123';
-    library.items = [];
-    library.items.push(item);
+    // library.id = '123';
+    // library.items = [];
+    // library.items.push(item);
+    let items = [item];
 
-    spyOn(costLibraryServiceStub, 'getLibraryForSpreadsheet').and.returnValue(of(library));
-    component.wbsHierarchyDtos = [];
-    component.estimateCostLibraryChanged('1');
-    expect(library.items.length).toBeGreaterThan(0);
+    spyOn(costLibraryServiceStub, 'getCostLibraryItems').and.returnValue(of(items));
+    // component.wbsHierarchies = [];
+    // component.estimateCostLibraryChanged('1');
+    expect(items.length).toBeGreaterThan(0);
     expect(component.costTypeIconsInUse.length).toBe(0);
   });
 
+  it('wbsHierarchyWasChanged', () => {
+    const hier = new WbsHierarchy();
+    hier.id = "1";
+    component.attributes = [new WbsAttribute()];
+    component.wbsHierarchyWasChanged("1", ChangeType.Add);
+    component.wbsHierarchyWasChanged("1", ChangeType.Update);
+    component.wbsHierarchyWasChanged("1", ChangeType.Delete);
+    expect(component.attributes.length).toEqual(0);
+  });  
+  
+  it('loadAppDataSettingsFromDto', () => {
+    const userAppDataDto = new UserData();
+    component.selectedCostLibraryId = "";
+    component.loadAppDataSettingsFromDto(userAppDataDto);
+    expect(component.selectedCostLibraryId).toBeFalsy();
+
+    userAppDataDto.value = new UserAppDataViewModel();
+    component.loadAppDataSettingsFromDto(userAppDataDto);
+    expect(component.selectedCostLibraryId).toBeFalsy();
+
+    userAppDataDto.value.estimateTakeoffItemsPickWindow = {};
+    component.loadAppDataSettingsFromDto(userAppDataDto);        
+    expect(component.selectedCostLibraryId).toBeFalsy();
+
+    userAppDataDto.value.estimateTakeoffItemsPickWindow = {selectedCostLibraryId: "2"};
+    component.loadAppDataSettingsFromDto(userAppDataDto);
+    expect(component.selectedCostLibraryId).toBe("2");        
+
+  });  
+
+  it('costLibraryListSelectionChanged', () => {
+    // no cost cneter
+    component.selectedCostLibraryId = "1";    
+    component.costLibraryListSelectionChanged("2");
+    expect(component.selectedCostLibraryId).toBe("2");
+
+    // with cost cneter
+    component.selectedCostLibraryId = "2";    
+    component.costLibraryListSelectionChanged("2@3");
+    expect(component.selectedCostLibraryId).toBe("2");
+    expect(component.selectedCostCenterId).toBe("3");
+
+    // no change (else)
+    component.costLibraryListSelectionChanged("2@3");
+    expect(component.selectedCostCenterId).toBe("3");
+  });  
+
+  it('loadCostLibraryItemsFromServiceFailed ', () => {
+    const error = {};
+    component.loading = true;
+    component.loadCostLibraryItemsFromServiceFailed(undefined);    
+    expect(component.loading).toBe(false);
+  });  
+
+  it('loadCostLibraryItems', () => {
+    let items: ItemDto[] = [];
+    let item = new ItemDto();
+    item.description = "hello";
+    item.costs = {};
+    item.costs["Labor"] = new CostDto();
+    item.costs["Labor"].costTypeId = "1";
+    item.costs["Material"] = new CostDto();
+    items.push(item);
+    item = new ItemDto();
+    item.costs = {};
+    item.costs["Labor"] = new CostDto();
+    item.isDeleted = true; 
+    items.push(item);
+
+    component.loadCostLibraryItems(items);    
+    expect(component.allCostLibraryItems.length).toBe(1);
+    expect(component.allCostLibraryItemsWithDeleted.length).toBe(2);
+  });  
+
   function setupAttributes() {
-    //parent wbs type
-    const wbsType = new WbsTypeDto();
-    wbsType.id = '1';
-    wbsType.code = 'wbs';
-    wbsType.wbsTypeClient = WbsTypeClients.system;
-    component.allWbsTypes = [];
-    component.allWbsTypes.push(wbsType);
-    component.allTopWbsTypes = [];
-    component.allTopWbsTypes.push(wbsType);
-
-    //child wbs type
-    const wbsType2 = new WbsTypeDto();
-    wbsType2.id = '2';
-    wbsType.code = 'wbs1';
-    wbsType2.wbsTypeClient = WbsTypeClients.system;
-    wbsType2.parentWorkBreakDownTypeId = '1';
-    component.allWbsTypes.push(wbsType2);
-
-    //all wbs types
-    const wbsTypes: WbsTypeDto[] = [];
-    wbsTypes.push(wbsType);
-    wbsTypes.push(wbsType2);
+    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("Test 1", 2);
 
     //list of choices of parent wbs types for user to select from to use for attributing items being added to the estimate
-    component.attributes.push(new WbsAttribute(wbsType, wbsTypes));
+    component.attributes.push(new WbsAttribute(wbsHierarchy));
   }
 
   it('should select attributes', () => {
@@ -877,9 +907,18 @@ describe('AddEstimateItemComponent', () => {
     expect(component.attributes[0].included).toBeTruthy();
   });
 
+  it('should deleteAttribute', () => {
+    setupAttributes();
+    component.attributeWbsTypeIds = ["Test 1"];
+    component.deleteAttribute("wrongid");
+    expect(component.attributeWbsTypeIds.includes("Test 1")).toBeTruthy();
+    component.deleteAttribute("Test 1");
+    expect(component.attributeWbsTypeIds.includes("Test 1")).toBeFalsy();
+  });
+
   it('should show selected attributes', () => {
     setupAttributes();
-    component.attributeWbsTypeIds = ['1'];
+    component.attributeWbsTypeIds = ["Test 1"];
 
     component.updateSelectedAttributes();
     expect(component.attributes.filter(at => at.included).length).toBe(1);
@@ -919,83 +958,93 @@ describe('AddEstimateItemComponent', () => {
   });
 
   it('should check onSearch', () => {
-    const wbses = [];
-    const wbs = new WbsTypeDto();
-    wbs.id = '1';
-    wbs.code = 'code_test';
-    wbs.name = 'code name';
-    wbs.parentWorkBreakDownTypeId = '1';
-    wbs.order = 1;
-    wbs.wbses = [new WbsDto()];
-    wbs.wbses[0].id = '1';
-    wbses.push(wbs);
+    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");
+    const lowestWbsType = wbsHierarchy.wbsTypes.last();
+    const wbs = new Wbs();
+    wbs.id = "1";
+    wbs.name = "code_test";
+    wbs.code = "code test";
+    
+    lowestWbsType.wbses = [wbs];
+
+    component.wbsHierarchies = [wbsHierarchy];
+    // const wbses = [];
+    // const wbs = new WbsTypeDto();
+    // wbs.id = '1';
+    // wbs.code = 'code_test';
+    // wbs.name = 'code name';
+    // wbs.parentWorkBreakDownTypeId = '1';
+    // wbs.order = 1;
+    // wbs.wbses = [new WbsDto()];
+    // wbs.wbses[0].id = '1';
+    // wbses.push(wbs);
 
     const ct = new AddEstimateTakeoffItem();
     ct.itemDto = new ItemDto();
     ct.id = '1';
     ct.code = 'code test';
     ct.description = 'code desc';
-    ct.workBreakDownIds = { [wbs.code]: '1' };
+    ct.workBreakDownIds = { [lowestWbsType.code]: '1' };
 
     const ct1 = new AddEstimateTakeoffItem();
     ct1.itemDto = new ItemDto();
     ct1.id = '1';
     ct1.code = 'code test';
-    ct1.workBreakDownIds = { [wbs.code]: '1' };
+    ct1.workBreakDownIds = { [lowestWbsType.code]: '1' };
 
-    const wbsType = new WbsTypeDto();
-    wbsType.id = '1';
-    wbsType.rootWorkBreakDownTypeId = '2';
-    wbsType.isOnline = true;
-    wbsType.name = 'code';
-    component.allTopWbsTypes.push(wbsType);
+    // const wbsType = new WbsTypeDto();
+    // wbsType.id = '1';
+    // wbsType.rootWorkBreakDownTypeId = '2';
+    // wbsType.isOnline = true;
+    // wbsType.name = 'code';
+    // //component.allTopWbsTypes.push(wbsType);
 
-    component.addEstimateItemUserAppData.selectedWbsTypeId = '1';
+    component.selectedWbsTypeId = '1';
 
-    component.flatWbses = wbses;
+    component.flatWbses = lowestWbsType.wbses.map(w => new AddEstimateWbsItem(w.toDto()));
     component.costLibraryItems = [ct, ct1];
     component.searchBox.searchTextLogic = new TextInputLogic();
     component.searchBox.searchTextLogic.value = 'code';
-    const wbsType1: WbsTypeDto = {
-      code: wbs.code,
-      clientId: '1',
-      created: new Date(),
-      createdBy: '',
-      id: '1',
-      isDefault: false,
-      isJobCostCategory: false,
-      isOnline: true,
-      lastModified: new Date(),
-      lastModifiedBy: '',
-      name: 'new',
-      order: 1,
-      parentWorkBreakDownTypeId: '',
-      rootWorkBreakDownTypeId: '',
-      wbsHierarchyId: '',
-      wbsTypeClient: WbsTypeClients.system,
-      wbses: []
-    };
-    component.wbsTypeLevels = [];
-    component.wbsTypeLevels.push(wbsType1);
+    // const wbsType1: WbsTypeDto = {
+    //   code: wbs.code,
+    //   clientId: '1',
+    //   created: new Date(),
+    //   createdBy: '',
+    //   id: '1',
+    //   isDefault: false,
+    //   isJobCostCategory: false,
+    //   isOnline: true,
+    //   lastModified: new Date(),
+    //   lastModifiedBy: '',
+    //   name: 'new',
+    //   order: 1,
+    //   parentWorkBreakDownTypeId: '',
+    //   rootWorkBreakDownTypeId: '',
+    //   wbsHierarchyId: '',
+    //   wbsTypeClient: WbsTypeClients.system,
+    //   wbses: []
+    // };
+    component.wbsTypeLevels = wbsHierarchy.wbsTypes;
+    //component.wbsTypeLevels.push(wbsType1);
 
-    component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+    component.onKeyUpSearch({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     component.onSearch();
-    expect(component.source.length).toBe(2);
+    expect(component.searchSource.length).toBe(2);
 
-    component.onKeyUp({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent);
-    expect(component.source.length).toBe(2);
+    component.onKeyUpSearch({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent);
+    expect(component.searchSource.length).toBe(2);
 
-    component.onKeyUp({ key: KeyboardEventKey.ArrowDown } as KeyboardEvent);
-    expect(component.source.length).toBe(2);
+    component.onKeyUpSearch({ key: KeyboardEventKey.ArrowDown } as KeyboardEvent);
+    expect(component.searchSource.length).toBe(2);
 
-    component.onKeyUp({ key: KeyboardEventKey.Backspace } as KeyboardEvent);
-    expect(component.source.length).toBe(2);
+    component.onKeyUpSearch({ key: KeyboardEventKey.Backspace } as KeyboardEvent);
+    expect(component.searchSource.length).toBe(2);
 
     const wbsItem = new AddEstimateWbsItem();
     wbsItem.id = '1';
     wbsItem.workBreakDownTypeId = '2';
     wbsItem.parentWorkBreakDownId = undefined;
-    AddEstimateWbsItem.wbsItem.next(wbsItem);
+    AddEstimateWbsItem.wbsItemClicked$.next(wbsItem);
     expect(wbsItem.parentWorkBreakDownId).toBeUndefined();
 
     const wbsItem1 = new AddEstimateWbsItem();
@@ -1009,7 +1058,7 @@ describe('AddEstimateItemComponent', () => {
     component.selectedEstimateWbsItem = new AddEstimateWbsItem();
     component.selectedEstimateWbsItem.code = 'Wbs 1';
 
-    AddEstimateWbsItem.wbsItem.next(wbsItem1);
+    AddEstimateWbsItem.wbsItemClicked$.next(wbsItem1);
     expect(component.selectedEstimateWbsItem).toBeDefined();
 
     const assemblyDto = new AssemblyDto();
@@ -1023,7 +1072,7 @@ describe('AddEstimateItemComponent', () => {
     item.key = '1@1';
     component.singleSelectFromItemsOnly = true;
     component.onFieldSelection(item);
-    expect(component.flatWbses[0].isSelected).toBeTruthy();
+    expect(component.flatWbses[0].isSelected).toBeTrue();
 
     item = new HierarchicalItem('code-test');
     item.key = '1@2';
@@ -1049,7 +1098,7 @@ describe('AddEstimateItemComponent', () => {
   });
 
   it('should clear search text', () => {
-    component.closeDropdown({} as FocusEvent);
+    component.closeSearchDropdown({} as FocusEvent);
     component.searchBox.searchTextLogic = new TextInputLogic();
     component.searchBox.searchTextLogic.value = 'test';
     component.searchTextClear();
@@ -1080,6 +1129,36 @@ describe('AddEstimateItemComponent', () => {
     component.searchBox.searchTextLogic.value = 'co';
     isDisabled = component.searchButtonDisabled;
     expect(component.searchButtonDisabled).toBe(true);
+  });
+
+  it('lookupItemByIdAndClone', () => {
+
+    let itemFound: ItemDto; 
+    component.allCostLibraryItemsWithDeleted = [];
+    component.allCostLibraryItems = [];
+    component.lookupItemByIdAndClone("1", false);
+    itemFound = component.lookupItemByIdAndClone("1", true);
+    expect(itemFound).toBeFalsy();
+    let item = new ItemDto();
+    item.id = "1";
+    component.allCostLibraryItemsWithDeleted = [item];
+    component.allCostLibraryItems = component.allCostLibraryItemsWithDeleted;
+
+    component.lookupItemByIdAndClone("1", false);
+    itemFound = component.lookupItemByIdAndClone("1", true);
+    expect(itemFound).toBeTruthy();
+  });
+
+
+  it('handleAttributeKeydown', () => {
+    const someElement = fixture.nativeElement as HTMLElement;
+    const event = new KeyboardEvent("1");
+    event.cancelBubble = false;
+    component.handleAttributeKeydown(event, someElement);
+    expect(event.cancelBubble).toBe(true);
+    component.handleAttributeKeydown(event, "some elemnt id");
+    expect(event.cancelBubble).toBe(true);
+
   });
 
   it('onKeyDownAttribute', () => {
@@ -1265,34 +1344,44 @@ describe('AddEstimateItemComponent', () => {
   });
 
   it('onEstimateBrowseItemChange',()=>{
-    const id = 'Assembly';
-    component.wbsHierarchyDtos = [];
-    component.selectedBrowseItem ="Assembly";
-    component.onEstimateBrowseItemChange(id);
+    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("Assembly");
+    const lowestWbsType = wbsHierarchy.wbsTypes.last();
+
+    const wbs = new Wbs();
+    wbs.id = "1";
+    wbs.code = "code";
+    wbs.name = "name";
+    lowestWbsType.wbses = [wbs];
+
+    component.wbsHierarchies = [wbsHierarchy];
+    component.browsingForItemsOrAssemblies = AddEstimateBrowseType.Assembly;
+    component.onBrowseForAssemblies();
 
     component.selectedEstimateWbsItem = new AddEstimateWbsItem();
-    component.onEstimateBrowseItemChange(id);
-    expect(component.selectedBrowseItem).toEqual(id);
+    component.onBrowseForAssemblies();
+    expect(component.browsingForItemsOrAssemblies).toEqual(AddEstimateBrowseType.Assembly);
 
     let assemblyDto = new AssemblyDto();
     assemblyDto.libraryId = '1';
     assemblyDto.workBreakDownIds = {['wbs']: ''};
     component.allAssemblies = [assemblyDto, new AssemblyDto()];
-    component.addEstimateItemUserAppData.selectedCostLibraryId = '1';
-    component.onEstimateBrowseItemChange(id);
-    expect(component.selectedBrowseItem).toEqual(id);
+    component.selectedCostLibraryId = '1';
+    component.onBrowseForAssemblies();
+    expect(component.browsingForItemsOrAssemblies).toEqual(AddEstimateBrowseType.Assembly);
 
     assemblyDto = new AssemblyDto();
     assemblyDto.libraryId = '1';
     assemblyDto.workBreakDownIds = {['wbs']: 'id'};
     component.allAssemblies = [assemblyDto, new AssemblyDto()];
-    component.addEstimateItemUserAppData.selectedCostLibraryId = '1';
-    const wbsType= new WbsTypeDto();
-    wbsType.wbsTypeClient = WbsTypeClients.system;
-    wbsType.code = 'wbs';
-    wbsType.rootWorkBreakDownTypeId = '1';
-    component.allWbsTypes.push(wbsType);
+    component.selectedCostLibraryId = '1';
+    // const wbsType= new WbsTypeDto();
+    // wbsType.wbsTypeClient = WbsTypeClients.system;
+    // wbsType.code = 'wbs';
+    // wbsType.rootWorkBreakDownTypeId = '1';
+    // component.allWbsTypes.push(wbsType);
 
+    lowestWbsType.code = "wbs";
+    
     const clItem = new AddEstimateTakeoffItem();
     clItem.id = '1';
     clItem.workBreakDownIds = {['wbs']:'id'};
@@ -1301,22 +1390,22 @@ describe('AddEstimateItemComponent', () => {
     component.costLibraries = [];
     const costLibrary = { id: '1', workBreakdownTypeIds: ['1'] } as CostLibraryDto;
     component.costLibraries.push(costLibrary);
-    const wbs = new WbsDto();
-    wbs.id = 'id';
+    // const wbs = new WbsDto();
+    // wbs.id = 'id';
     component.allWbsDtos = [wbs];
-    component.onEstimateBrowseItemChange(id);
-    expect(component.selectedBrowseItem).toEqual(id);
+    component.onBrowseForAssemblies();
+    expect(component.browsingForItemsOrAssemblies).toEqual(AddEstimateBrowseType.Assembly);
   });
 
   it('should display flat cost library items', () => {
-    component.wbsHierarchyDtos = [];
-    component.selectedBrowseItem = "Item";
+    component.wbsHierarchies = [];
+    component.browsingForItemsOrAssemblies = AddEstimateBrowseType.Item;
     const item = new AddEstimateTakeoffItem();
     item.id = "1";
     item.code= "code";
     component.costLibraryItems = [item];
-    component.onEstimateBrowseItemChange("Item");
-    expect(component.selectedBrowseItem).toEqual('Item');
+    component.onBrowseForItems();
+    expect(component.browsingForItemsOrAssemblies).toEqual(AddEstimateBrowseType.Item);
 
     component.costLibraries = [];
     const costLibrary = { id: '1', workBreakdownTypeIds: ['1'] } as CostLibraryDto;
@@ -1326,13 +1415,13 @@ describe('AddEstimateItemComponent', () => {
     component.allWbsDtos = [wbs];
     item.workBreakDownIds = {['wbs']:''};
     component.costLibraryItems = [item];
-    component.onEstimateBrowseItemChange("Item");
-    expect(component.selectedBrowseItem).toEqual('Item');
+    component.onBrowseForItems();
+    expect(component.browsingForItemsOrAssemblies).toEqual(AddEstimateBrowseType.Item);
 
     item.workBreakDownIds = {['wbs']:'id'};
     component.costLibraryItems = [item];
-    component.onEstimateBrowseItemChange("Item");
-    expect(component.selectedBrowseItem).toEqual('Item');
+    component.onBrowseForItems();
+    expect(component.browsingForItemsOrAssemblies).toEqual(AddEstimateBrowseType.Item);
   })
 
   it('on Blur Attribute Choice',()=>{
@@ -1445,27 +1534,20 @@ describe('AddEstimateItemComponent', () => {
     });
 
     it('close other opened accordian while opening other Attribute', () => {
-      let wbsAttribute = new WbsAttribute();
-      let wbsAttribute2 = new WbsAttribute();
+      let wh1 = WbsHierarchy.createSimpleHierarchy("test1");
+      let wh2 = WbsHierarchy.createSimpleHierarchy("test2");
+      let wbsAttribute = new WbsAttribute(wh1);
+      let wbsAttribute2 = new WbsAttribute(wh2);
       let attributes: WbsAttribute[] = [];
 
-      const wbsType = new WbsTypeDto();
-      wbsType.id = '1';
-
-      const wbsType2 = new WbsTypeDto();
-      wbsType.id = '2';
-
-      wbsAttribute.wbsType = wbsType;
       wbsAttribute.expanded = true;
-
-      wbsAttribute2.wbsType = wbsType2;
       wbsAttribute2.expanded = true;
 
       attributes.push(wbsAttribute);
       attributes.push(wbsAttribute2);
 
       component.attributes = attributes;
-      component.onExpandAttribute(component.attributes[0].wbsType.id);
+      component.onExpandAttribute(component.attributes[0].wbsHierarchy.id);
       expect(component.attributes[1].expanded).toBeFalsy(); 
 
       component.attributes = attributes;
