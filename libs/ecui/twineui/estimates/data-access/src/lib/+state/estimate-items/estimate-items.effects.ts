@@ -15,7 +15,7 @@ export class EstimateItemsEffects {
   selectEstimateItems$ = createEffect(() => this.dataPersistence.fetch(EstimateItemsActionTypes.SelectEstimateItems, {
     run: (action: SelectEstimateItems, state: EstimateItemsPartialState) => {
       return this.estimateItemService.getByEstimateId(action.payload).pipe(
-        //return this.estimateItemService.getById(action.payload).pipe(/*** Construct Estimate Item Service***/  
+    //return this.estimateItemService.getById(action.payload).pipe(/*** Construct Estimate Item Service***/
         map(data => {
           return new EstimateItemsSelected(data);
         })

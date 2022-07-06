@@ -26,7 +26,8 @@ export class AttributeComponent implements OnInit {
   @Output() collapseAttributeEvent = new EventEmitter();
 
   private _selectedTakeoffItem: AddEstimateTakeoffItem[] = [];
-
+  
+  @Input() isTextFieldFocus : boolean = false;
   @Input() set selectedTakeoffItems(items: AddEstimateTakeoffItem[]) {
     this._selectedTakeoffItem = [];
     if (items) {
@@ -70,7 +71,7 @@ export class AttributeComponent implements OnInit {
               // if more than one level, load the bottom level list with siblings
               this.attribute.wbsItemsList = this.allWbsDtos
                 .filter(w => w.parentWorkBreakDownId === wbs.parentWorkBreakDownId && this.wbsHasCompletePath(w))
-                .sort(this.compareWbs);
+                .sort(FieldUtils.compareCodeAndName);
             }
 
             //rebuild the drilled path and breadcrumbs
@@ -225,7 +226,7 @@ export class AttributeComponent implements OnInit {
             w.name.toLowerCase().includes(searchText) ||
             (w.code + ' ' + w.name).toLowerCase().includes(searchText))
       )
-      .sort(this.compareWbs);
+      .sort(FieldUtils.compareCodeAndName);
   }
 
   keyDownBreadCrumb(event: KeyboardEvent, index: number) {
@@ -267,7 +268,7 @@ export class AttributeComponent implements OnInit {
         const topTypeId = this.attribute.wbsTypeHierarchy[0].id;
         this.attribute.wbsItemsList = this.allWbsDtos
           .filter(w => w.workBreakDownTypeId === topTypeId && this.wbsHasCompletePath(w))
-          .sort(this.compareWbs);
+          .sort(FieldUtils.compareCodeAndName);
 
         this.filterText = '';
         this.breadcrumbs = [];
@@ -277,7 +278,7 @@ export class AttributeComponent implements OnInit {
         const wbs = this.breadcrumbs[index - 1].wbsItem;
         this.attribute.wbsItemsList = this.allWbsDtos
           .filter(w => w.parentWorkBreakDownId === wbs.id && this.wbsHasCompletePath(w))
-          .sort(this.compareWbs);
+          .sort(FieldUtils.compareCodeAndName);
 
         this.filterText = '';
         this.breadcrumbs.splice(index);
@@ -338,12 +339,12 @@ export class AttributeComponent implements OnInit {
     const topTypeId = this.attribute.wbsTypeHierarchy[0].id;
     this.attribute.wbsItemsList = this.allWbsDtos
       .filter(w => w.workBreakDownTypeId === topTypeId && this.wbsHasCompletePath(w))
-      .sort(this.compareWbs);
+      .sort(FieldUtils.compareCodeAndName);
 
     this.filterText = '';
     this.breadcrumbs = [];
     setTimeout(() => {
-      if (this.wbsAttributeDropdown && this.wbsAttributeDropdown.nativeElement && this._selectedTakeoffItem.length === 0) {
+      if (this.wbsAttributeDropdown && this.wbsAttributeDropdown.nativeElement && !this.isTextFieldFocus && this._selectedTakeoffItem.length === 0) {
         this.wbsAttributeDropdown.nativeElement.focus();
       }
     }, 0);
@@ -478,7 +479,7 @@ export class AttributeComponent implements OnInit {
 
         this.attribute.wbsItemsList = this.allWbsDtos
           .filter(w => w.parentWorkBreakDownId === wbs.id && this.wbsHasCompletePath(w))
-          .sort(this.compareWbs);
+          .sort(FieldUtils.compareCodeAndName);
       }
     }
   }
@@ -498,14 +499,6 @@ export class AttributeComponent implements OnInit {
     return undefined;
   }
 
-  compareWbs(wbs1: WbsDto, wbs2: WbsDto) {
-    let cmp = FieldUtils.compareStrings(wbs1.code, wbs2.code);
-    if (cmp == 0)
-      cmp = FieldUtils.compareStrings(wbs1.name, wbs2.name);
-
-    return cmp;
-  }
-
   private findFirstLower(wbs: WbsDto, results: WbsDto[]): boolean {
     let wbsType = this.attribute.wbsTypeHierarchy.find(wt => wt.id === wbs.workBreakDownTypeId);
     const index = this.attribute.wbsTypeHierarchy.indexOf(wbsType);
@@ -522,7 +515,7 @@ export class AttributeComponent implements OnInit {
       .filter(
         w => w.workBreakDownTypeId === wbsType.id && w.parentWorkBreakDownId === wbs.id && this.wbsHasCompletePath(w)
       )
-      .sort(this.compareWbs);
+      .sort(FieldUtils.compareCodeAndName);
     if (wbses.length === 0) return false;
 
     for (let ix = 0; ix < wbses.length; ++ix) {

@@ -123,4 +123,17 @@ describe('AlertSetupComponent', () => {
     expect(component.alertForm.value.monitorSelection).not.toEqual('');
     expect(component.alertForm.value.triggerSelection).not.toEqual('');
   });
+
+  it('should fill out the form on init', () => {
+
+    component.validateDateRange([new Date(moment().add(1, 'days').format('YYYY-MM-DD')),
+      new Date(moment().add(1, 'years').add(3, 'days').format('YYYY-MM-DD'))]);
+
+    expect(component.validDateRange).toEqual(true);
+
+    component.validateDateRange([new Date(moment().add(-3, 'days').format('YYYY-MM-DD')),
+      new Date(moment().add(-2, 'days').format('YYYY-MM-DD'))]);
+
+    expect(component.validDateRange).toEqual(false);
+  });
 });

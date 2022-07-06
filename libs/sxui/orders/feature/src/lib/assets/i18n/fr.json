@@ -36,9 +36,22 @@
     "deleteIconTooltip": {
       "enabled": "Supprimer l'article de la commande",
       "disabled": "Sélectionnez un article pour le supprimer de la commande"
-    }
+    },
+    "deleteConfirmation": {
+      "title": "Supprimer l'article ?",
+      "message": "Cette action supprimera l'article du bon de commande.",
+      "continue": "Oui, supprimer",
+      "cancel": "Annuler"
+    },
+    "deleteSuccess": "L'article a bien été supprimé de la commande"
   },
   "orderSelection": {
     "orderNavigationLabel": "{{selectedOrderIndex}} de {{ordersCount}} commandes"
+  },
+  "unsavedChangesWarningDialog": {
+    "title": "Modifications non sauvegardées",
+    "message": "Des modifications non sauvegardées ont été apportées à la commande. Si vous continuez, ces modifications seront annulées.",
+    "cancel": "Annuler",
+    "continue": "Poursuivre"
   }
 }

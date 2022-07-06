@@ -465,31 +465,6 @@ describe(WbsRowComponent.name, () => {
     helper.mustHaveIds([`droplist${comp.wbses[2].wbsType.id}`]);
   });
 
-  it('should compare wbs', () => {
-    let wbs1 = new WbsVM();
-    let wbs2 = new WbsVM();
-    expect(comp.compareWbs(wbs1, wbs2)).toBe(0);
-
-    wbs1.code = '1';
-    wbs2.code = '0';
-    expect(comp.compareWbs(wbs1, wbs2)).toBe(1);
-
-    wbs1.code = '1';
-    wbs2.code = '2';
-    expect(comp.compareWbs(wbs1, wbs2)).toBe(-1);
-
-    wbs1 = new WbsVM();
-    wbs1.name = '1';
-
-    wbs2 = new WbsVM();
-    wbs2.name = '0';
-    expect(comp.compareWbs(wbs1, wbs2)).toBe(1);
-
-    wbs1.name = '1';
-    wbs2.name = '2';
-    expect(comp.compareWbs(wbs1, wbs2)).toBe(-1);
-  });
-
   it('wbs cell click', () => {
     comp.clickWbsCell(null);
 

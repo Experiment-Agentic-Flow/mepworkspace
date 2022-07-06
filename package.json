@@ -15,6 +15,7 @@
     "e2e:cb": "npx playwright test --config=apps/contentbrowser-e2e-playwright/playwright.config.ts",
     "e2e:sm": "npx playwright test --config=apps/systemmanager-e2e-playwright/playwright.config.ts",
     "e2e:lcc": "ng e2e livecount-e2e --protractorConfig apps/livecount-e2e/protractor.conf.js",
+    "e2e:es": "npx playwright test --config=apps/elementselector-e2e-playwright/playwright.config.ts",
     "e2e:feature": "ng e2e hcui-e2e --protractorConfig apps/hcui-e2e/protractor.feature.conf.js",
     "affected:all": "./node_modules/.bin/nx affected --target=test --all --progress=false --watch=false --source-map=true --code-coverage",
     "affected:apps": "./node_modules/.bin/nx affected:apps",

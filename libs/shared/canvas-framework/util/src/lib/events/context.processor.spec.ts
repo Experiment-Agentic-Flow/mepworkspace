@@ -1,12 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { Annotation } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
+import { ActiveCanvasService, NextTakeoff } from '../+state/active.canvas.service';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
-import Constants, { MODES } from '../config/constants';
+import { MODES } from '../config/constants';
 import { ContextInfo, ContextProcessor } from './context.processor';
 
 const { GROUP_TYPE } = AnnotationsConstants;
@@ -14,8 +16,25 @@ const { GROUP_TYPE } = AnnotationsConstants;
 describe('ContextProcessor', () => {
   let contextProcessor: ContextProcessor;
 
+  let activeCanvasService: ActiveCanvasService;
+  let annotationObjectInfo: AnnotationObjectInfo;
+
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+
+    activeCanvasService = MockService(ActiveCanvasService);
+    spyOnAllFunctions(activeCanvasService);
+
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    spyOnAllFunctions(annotationObjectInfo);
+
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [
+        { provide: ActiveCanvasService, useFactory: () => activeCanvasService },
+        { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
+      ],
+    });
     contextProcessor = TestBed.inject(ContextProcessor);
   });
 
@@ -104,6 +123,75 @@ describe('ContextProcessor', () => {
 
           const result = contextProcessor.buildContextInfo(pointer);
           expect(result.selectedObject).toEqual(testAnnotation);
+        });
+      });
+
+      describe('nextTakeoffToolName', () => {
+        it('should not be defined if there is no next takeoff', () => {
+          ActiveRun.inProgress = true;
+          spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue(undefined);
+
+          const contextInfo = contextProcessor.buildContextInfo(null);
+
+          expect(contextInfo.estimatingGroupType).not.toBeDefined();
+        });
+
+        it('should be command tool name if there is a next takeoff', () => {
+          ActiveRun.inProgress = true;
+          spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+            command: {
+              tool: {
+                name: 'test-tool-name',
+              },
+            },
+          } as NextTakeoff);
+
+          const contextInfo = contextProcessor.buildContextInfo(null);
+
+          expect(contextInfo.estimatingGroupType).toBe('test-tool-name');
+        });
+      });
+
+      describe('isLinkToEstimatingStep', () => {
+        it('should be false if there is no next takeoff', () => {
+          ActiveRun.inProgress = true;
+          spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue(undefined);
+
+          const contextInfo = contextProcessor.buildContextInfo(null);
+
+          expect(contextInfo.isLinkToEstimatingStep).toBe(false);
+        });
+
+        it('should be false if next takeoff is NOT in link to estimating step', () => {
+          ActiveRun.inProgress = true;
+          spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+            isLinkToEstimatingStep: false,
+            command: {
+              tool: {
+                name: 'test-tool-name',
+              },
+            },
+          } as NextTakeoff);
+
+          const contextInfo = contextProcessor.buildContextInfo(null);
+
+          expect(contextInfo.isLinkToEstimatingStep).toBe(false);
+        });
+
+        it('should be true if next takeoff is in link to estimating step', () => {
+          ActiveRun.inProgress = true;
+          spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+            isLinkToEstimatingStep: true,
+            command: {
+              tool: {
+                name: 'test-tool-name',
+              },
+            },
+          } as NextTakeoff);
+
+          const contextInfo = contextProcessor.buildContextInfo(null);
+
+          expect(contextInfo.isLinkToEstimatingStep).toBe(true);
         });
       });
     });
@@ -360,19 +448,56 @@ describe('ContextProcessor', () => {
 
   describe('canAddToRun()', () => {
     it('should return false if active run is in progress', () => {
-      const result = contextProcessor.canAddToRun({ activeRun: true } as ContextInfo);
-      expect(result).toBe(false);
-    });
-
-    it('should return false if the selected object is not defined', () => {
-      const result = contextProcessor.canAddToRun({} as ContextInfo);
-      expect(result).toBe(false);
-    });
-
-    it('should return true if not active run and the selected object support add to run', () => {
       spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
+      const contextInfo = {
+        activeRun: true,
+        isLinkToEstimatingStep: false,
+        selectedObject: { id: 'test-selected-object-id' },
+      } as ContextInfo;
 
-      const result = contextProcessor.canAddToRun({ selectedObject: {} } as ContextInfo);
+      const result = contextProcessor.canAddToRun(contextInfo);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if is linking to estimating', () => {
+      spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
+      const contextInfo = {
+        activeRun: false,
+        isLinkToEstimatingStep: true,
+        selectedObject: { id: 'test-selected-object-id' },
+      } as ContextInfo;
+
+      const result = contextProcessor.canAddToRun(contextInfo);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if the selected object does not support add to run', () => {
+      spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(false);
+      const contextInfo = {
+        activeRun: false,
+        isLinkToEstimatingStep: false,
+        selectedObject: { id: 'test-selected-object-id' },
+      } as ContextInfo;
+
+      const result = contextProcessor.canAddToRun(contextInfo);
+
+      expect(AnnotationObjectInfo.supportAddToRun).toHaveBeenCalledWith(contextInfo.selectedObject);
+      expect(result).toBe(false);
+    });
+
+    it('should return true if the selected object support add to run', () => {
+      spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
+      const contextInfo = {
+        activeRun: false,
+        isLinkToEstimatingStep: false,
+        selectedObject: { id: 'test-selected-object-id' },
+      } as ContextInfo;
+
+      const result = contextProcessor.canAddToRun(contextInfo);
+
+      expect(AnnotationObjectInfo.supportAddToRun).toHaveBeenCalledWith(contextInfo.selectedObject);
       expect(result).toBe(true);
     });
   });
@@ -402,79 +527,110 @@ describe('ContextProcessor', () => {
 
   describe('canSplit()', () => {
     it('should return false if active run is in progress', () => {
-      const mock = { activeRun: true, selectedObject: { id: 'a1' } };
-      const result = contextProcessor.canSplit(mock as ContextInfo);
+      spyOn(AnnotationObjectInfo, 'supportSplit').and.returnValue(true);
+      const contextInfo = { activeRun: true, selectedObject: { id: 'a1' } } as ContextInfo;
+
+      const result = contextProcessor.canSplit(contextInfo);
+
       expect(result).toBe(false);
     });
 
-    it('should return false if not active run, but selected object is undefined', () => {
-      const mock = { activeRun: false, selectedObject: undefined };
-      const result = contextProcessor.canSplit(mock as ContextInfo);
+    it('should return false if is linking to estimating', () => {
+      spyOn(AnnotationObjectInfo, 'supportSplit').and.returnValue(true);
+      const contextInfo = { isLinkToEstimatingStep: true, selectedObject: { id: 'a1' } } as ContextInfo;
+
+      const result = contextProcessor.canSplit(contextInfo);
+
       expect(result).toBe(false);
     });
 
     it('should return true if not active run and selected object supports merge', () => {
       const supportSpy = spyOn(AnnotationObjectInfo, 'supportSplit').and.returnValue(true);
-      const mock = {
+      const contextInfo = {
         activeRun: false,
         selectedObject: { id: 'a1' },
         objects: [{ id: 'a1' }],
         group: [{ id: 'a1' }, { id: 'b2' }],
-      };
+      } as ContextInfo;
 
-      const result = contextProcessor.canSplit(mock as ContextInfo);
+      const result = contextProcessor.canSplit(contextInfo);
 
       expect(result).toBe(true);
-      expect(supportSpy).toHaveBeenCalledWith(mock.selectedObject, mock.group, mock.objects);
+      expect(supportSpy).toHaveBeenCalledWith(contextInfo.selectedObject, contextInfo.group, contextInfo.objects);
     });
   });
 
   describe('canMerge()', () => {
     it('should return false if active run is in progress', () => {
-      const mock = { activeRun: true, selectedObject: { id: 'a1' } };
-      const result = contextProcessor.canMerge(mock as ContextInfo);
+      spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
+      const contextInfo = { activeRun: true, selectedObject: { id: 'a1' } } as ContextInfo;
+
+      const result = contextProcessor.canMerge(contextInfo);
+
       expect(result).toBe(false);
     });
 
-    it('should return false if not active run, but selected object is undefined', () => {
-      const mock = { activeRun: false, selectedObject: undefined };
-      const result = contextProcessor.canMerge(mock as ContextInfo);
+    it('should return false if is linking to estimating', () => {
+      spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
+      const contextInfo = { isLinkToEstimatingStep: true, selectedObject: { id: 'a1' } } as ContextInfo;
+
+      const result = contextProcessor.canMerge(contextInfo);
+
       expect(result).toBe(false);
     });
 
     it('should return true if not active run and selected object supports merge', () => {
       const supportSpy = spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
-      const mock = {
+      const contextInfo = {
         activeRun: false,
         selectedObject: { id: 'a1' },
         objects: [{ id: 'a1' }],
         group: [{ id: 'a1' }, { id: 'b2' }],
-      };
+      } as ContextInfo;
 
-      const result = contextProcessor.canMerge(mock as ContextInfo);
+      const result = contextProcessor.canMerge(contextInfo);
 
       expect(result).toBe(true);
-      expect(supportSpy).toHaveBeenCalledWith(mock.group);
+      expect(supportSpy).toHaveBeenCalledWith(contextInfo.group);
     });
   });
 
   describe('canDelete()', () => {
-    it('should return false if the context object is not defined', () => {
-      const result = contextProcessor.canDelete(null as ContextInfo);
+    it('should return false if the selected object is not defined', () => {
+      const result = contextProcessor.canDelete({} as ContextInfo);
       expect(result).toBe(false);
     });
 
-    it('should return true if not active run and the selected object support add to run', () => {
-      spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
+    it('should return false if a run is active', () => {
+      const result = contextProcessor.canDelete({ activeRun: true, selectedObject: {} } as ContextInfo);
+      expect(result).toBe(false);
+    });
 
-      const result = contextProcessor.canAddToRun({ selectedObject: {} } as ContextInfo);
+    it('should return false if linking with estimating', () => {
+      const result = contextProcessor.canDelete({ isLinkToEstimatingStep: true, selectedObject: {} } as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return true if the selected object can be deleted', () => {
+      const result = contextProcessor.canDelete({ selectedObject: {} } as ContextInfo);
       expect(result).toBe(true);
     });
   });
 
   describe('copy()', () => {
-    it('should return false if run is active', () => {
-      const result = contextProcessor.canCopy({ activeRun: true } as ContextInfo);
+    it('should return false if a run is active', () => {
+      const result = contextProcessor.canCopy({
+        activeRun: true,
+        selectedObject: { groupType: GROUP_TYPE.circle },
+      } as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return false if linking with estimating', () => {
+      const result = contextProcessor.canCopy({
+        isLinkToEstimatingStep: true,
+        selectedObject: { groupType: GROUP_TYPE.circle },
+      } as ContextInfo);
       expect(result).toBe(false);
     });
 
@@ -483,47 +639,70 @@ describe('ContextProcessor', () => {
       expect(result).toBe(false);
     });
 
-    it('should return true if run is not active and exist selected object', () => {
-      const result = contextProcessor.canCopy({ selectedObject: {} } as ContextInfo);
+    it('should return false if selected object is a linked view', () => {
+      const result = contextProcessor.canCopy({ selectedObject: { groupType: GROUP_TYPE.linkedView } } as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return true if selected object can be copied', () => {
+      const result = contextProcessor.canCopy({ selectedObject: { groupType: GROUP_TYPE.circle } } as ContextInfo);
       expect(result).toBe(true);
     });
   });
 
   describe('paste()', () => {
-    it('should return false if run is active', () => {
-      const result = contextProcessor.canPaste({ activeRun: true } as ContextInfo);
+    it('should return false if a run is active', () => {
+      const result = contextProcessor.canPaste({
+        activeRun: true,
+      } as ContextInfo);
       expect(result).toBe(false);
     });
 
-    it('should return false if the selected object is defined', () => {
+    it('should return false if linking with estimating', () => {
+      const result = contextProcessor.canPaste({
+        isLinkToEstimatingStep: true,
+      } as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return false if an object is selected', () => {
       const result = contextProcessor.canPaste({ selectedObject: {} } as ContextInfo);
       expect(result).toBe(false);
     });
 
-    it('should return true if run is not active and not exist selected object', () => {
-      const result = contextProcessor.canPaste({} as ContextInfo);
+    it('should return true if no object is selected', () => {
+      const result = contextProcessor.canPaste({ selectedObject: null } as ContextInfo);
       expect(result).toBe(true);
     });
   });
 
   describe('canChangeZOrder()', () => {
     it('should return false if selected object is not defined', () => {
-      const result = contextProcessor.canChangeZOrder({ } as ContextInfo);
+      const result = contextProcessor.canChangeZOrder({} as ContextInfo);
       expect(result).toBe(false);
     });
 
-    [
-      AnnotationsConstants.GROUP_TYPE.linkedView,
-      AnnotationsConstants.GROUP_TYPE.legend
-    ].forEach((groupType) =>
+    it('should return false if is linking to estimating', () => {
+      const result = contextProcessor.canChangeZOrder({
+        isLinkToEstimatingStep: true,
+        selectedObject: {
+          groupType: AnnotationsConstants.GROUP_TYPE.circle,
+        },
+      } as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    [AnnotationsConstants.GROUP_TYPE.linkedView, AnnotationsConstants.GROUP_TYPE.legend].forEach((groupType) =>
       it(`should return false if group type is ${groupType}`, () => {
         const result = contextProcessor.canChangeZOrder({
-          selectedObject:{   
-            groupType: groupType     
-          }  
+          selectedObject: {
+            groupType: groupType,
+          },
         } as ContextInfo);
         expect(result).toBe(false);
-      }));
+      })
+    );
+
     [
       AnnotationsConstants.GROUP_TYPE.areaAnnotation,
       AnnotationsConstants.GROUP_TYPE.arrow,
@@ -542,11 +721,77 @@ describe('ContextProcessor', () => {
     ].forEach((groupType) =>
       it(`should return true if group type is ${groupType}`, () => {
         const result = contextProcessor.canChangeZOrder({
-          selectedObject:{   
-            groupType: groupType     
-          }  
+          selectedObject: {
+            groupType: groupType,
+          },
         } as ContextInfo);
         expect(result).toBe(true);
-      }));
+      })
+    );
+  });
+
+  describe('canLinkToEstimating()', () => {
+    it('should return true if selected object can be linked to estimating', () => {
+      (annotationObjectInfo.canBeLinkedWithEstimating as jasmine.Spy).and.returnValue(true);
+      const contextInfo = {
+        isLinkToEstimatingStep: true,
+        estimatingGroupType: 'test-tool-name',
+        selectedObject: { id: 'test-selected-object-id' },
+      } as ContextInfo;
+
+      const result = contextProcessor.canLinkToEstimating(contextInfo);
+
+      expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledWith(
+        { id: 'test-selected-object-id' },
+        'test-tool-name'
+      );
+      expect(result).toBe(true);
     });
+
+    it('should return false if selected object CANNOT be linked to estimating', () => {
+      (annotationObjectInfo.canBeLinkedWithEstimating as jasmine.Spy).and.returnValue(false);
+      const contextInfo = {
+        isLinkToEstimatingStep: true,
+        estimatingGroupType: 'test-tool-name',
+        selectedObject: { id: 'test-selected-object-id' },
+      } as ContextInfo;
+
+      const result = contextProcessor.canLinkToEstimating(contextInfo);
+
+      expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledWith(
+        { id: 'test-selected-object-id' },
+        'test-tool-name'
+      );
+      expect(result).toBe(false);
+    });
+
+    it('should return false if not linking to estimating', () => {
+      (annotationObjectInfo.canBeLinkedWithEstimating as jasmine.Spy).and.returnValue(true);
+      const contextInfo = {
+        isLinkToEstimatingStep: false,
+        estimatingGroupType: 'test-tool-name',
+        selectedObject: { id: 'test-selected-object-id' },
+      } as ContextInfo;
+
+      const result = contextProcessor.canLinkToEstimating(contextInfo);
+
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('canCancelLinkToEstimating()', () => {
+    it('should return true if linking to estimating', () => {
+      const result = contextProcessor.canCancelLinkToEstimating({
+        isLinkToEstimatingStep: true,
+      } as ContextInfo);
+      expect(result).toBe(true);
+    });
+
+    it('should return false if NOT linking to estimating', () => {
+      const result = contextProcessor.canCancelLinkToEstimating({
+        isLinkToEstimatingStep: false,
+      } as ContextInfo);
+      expect(result).toBe(false);
+    });
+  });
 });

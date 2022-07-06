@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, Inject, OnInit } from '@angular/core';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { Store, select } from '@ngrx/store';
@@ -10,6 +10,7 @@ import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { FORBIDDEN, UNAUTHORIZED } from 'http-status-codes';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { combineLatest } from 'rxjs';
+import { first } from 'rxjs/operators';
 import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
 import { Router } from '@angular/router';
 import { AptrinsicService, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
@@ -42,6 +43,7 @@ export class ContentBrowserShellComponent implements OnInit {
   breadCrumbs: Breadcrumb[] = [{ name: 'test' }, { name: 'test' }];
   alreadyClosed = false;
   consent = undefined;
+  private gainsightKey: string;
   private selectedItem: any;
   private currentWarning: { name: string; type: string };
 
@@ -53,8 +55,10 @@ export class ContentBrowserShellComponent implements OnInit {
     private readonly identifyService: IdentifyService,
     private readonly aptrinsicService: AptrinsicService,
     private readonly dataSharingService: DataSharingService,
-    private router: Router
+    private router: Router,
+    @Inject('gainsightKey') gainsightKey: string
   ) {
+    this.gainsightKey = gainsightKey;
     combineLatest([
       this.contentBrowserFacade.filterCategories$,
       this.contentBrowserFacade.selectedFilterCategories$,
@@ -68,10 +72,10 @@ export class ContentBrowserShellComponent implements OnInit {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
 
-    //this.setupDataSharing();
+    this.setupDataSharing();
     this.setError();
     this.setSelectedItem();
-    if (UserConfig.PreselectedProductType && !UserConfig.CommonProperties) {
+    if (UserConfig.PreselectedProductType && !UserConfig.IsEditMode) {
       this.navbarDisabled = true;
     }
     if (UserConfig.IsEditMode) {
@@ -85,23 +89,30 @@ export class ContentBrowserShellComponent implements OnInit {
    */
   private setupGainsight() {
     this.userInfoStore.dispatch(fromSharedState.getUserInfo());
-    this.userInfoStore.pipe(select(fromSharedState.getUserDetails)).subscribe((user) => {
-      this.identifyService.setupAptrinsic(user, IdentifyService.defaultCBAccount);
-    });
+    this.userInfoStore
+      .pipe(select(fromSharedState.getUserDetails))
+      .pipe(first((data) => !!data))
+      .subscribe((user) => {
+        this.identifyService.setupAptrinsic(user, IdentifyService.defaultCBAccount, this.gainsightKey);
+      });
   }
 
   /**
    * Show the modal for collecting data and store the consent
    */
   private setupDataSharing() {
+    this.dataSharingService.consent.subscribe((userConsent) => {
+      this.consent = userConsent.toString();
+      if (userConsent) {
+        this.setupGainsight();
+        this.aptrinsicService.shouldTrackData(true);
+      } else {
+        this.aptrinsicService.shouldTrackData(false);
+      }
+    });
     if (UserConfig.Consent === '') {
-      this.dataSharingService.setUpDataSharingModal().subscribe((userConsent) => {
-        this.consent = userConsent.toString();
-        if (userConsent) {
-          this.setupGainsight();
-        }
-      });
-    } else if (UserConfig.Consent === 'true') {
+      this.dataSharingService.showModal();
+    } else if (UserConfig.Consent?.toLocaleLowerCase() === 'true') {
       this.setupGainsight();
     }
   }

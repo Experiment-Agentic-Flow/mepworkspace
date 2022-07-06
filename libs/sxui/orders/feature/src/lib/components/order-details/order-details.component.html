@@ -1,9 +1,4 @@
-<div
-  id="details-container"
-  class="details-container"
-  [formGroup]="orderForm"
-  *transloco="let t; read: 'orders'"
->
+<div id="details-container" class="details-container" [formGroup]="orderForm" *transloco="let t; read: 'orders'">
   <div class="order-details">
     <div fxLayout="row" fxLayoutAlign="space-between center" class="order-details-header-container">
       <h3 id="order-details-header">{{ t('orderDetails') }}</h3>
@@ -12,10 +7,10 @@
         class="order-status-select"
         [items]="orderStatuses"
         bindLabel="translation"
+        bindValue="key"
         name="status"
         formControlName="status"
-        [ngModel]="order.status"
-        [ngModelOptions]="{ standalone: true }"
+        [(ngModel)]="order.status"
         [multiple]="false"
         [clearable]="false"
         [searchable]="false"

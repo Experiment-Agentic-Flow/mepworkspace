@@ -69,7 +69,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private bomService: BomService,
     private projectsFacade: SxuiProjectsFacade,
-    private confrimationDialog: ConfirmationDialog
+    private confirmationDialog: ConfirmationDialog
   ) {
     this.projectsFacade.selectedBom$
       .pipe(takeUntil(this.unsubscribe$))
@@ -343,7 +343,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     const orderDialogContinueButtonText = `${this.bomGridTranslationKey}.orderDialog.continue`;
     const orderDialogCancelButtonText = `${this.bomGridTranslationKey}.orderDialog.cancel`;
 
-    const result = this.confrimationDialog.customOkConfirmation(
+    const result = this.confirmationDialog.customOkConfirmation(
       orderDialogTitle,
       orderDialogMessage,
       orderDialogContinueButtonText,

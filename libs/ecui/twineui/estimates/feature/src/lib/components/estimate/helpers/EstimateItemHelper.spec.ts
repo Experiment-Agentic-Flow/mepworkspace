@@ -1,4 +1,3 @@
-import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from '@hcworkspace/ecui/estimates/data-access';
 import { Estimate } from '../../../data/Estimate';
 import { EstimateItem } from '../../../data/EstimateItem';
 import { EstimateItemHelper } from './EstimateItemHelper';
@@ -7,8 +6,6 @@ describe(EstimateItemHelper.name, () => {
     it('parseEstimateItems', () => {
         const estimate = new Estimate('1', 'test');
         const items: EstimateItem[] = [];
-         // const dtos: TakeoffServiceEstimateItemDto[] = [];
-         const dtos: EstimateItem[] = [];
 
         // const header = new TakeoffServiceEstimateItemDto();
         // header.groupId = estimate.id;
@@ -19,10 +16,9 @@ describe(EstimateItemHelper.name, () => {
         // dtos.push(header);
 
         const header = new EstimateItem(estimate.id,'1');
-        header.description =  'Test';
-        header.assemblyHeaderId = '1';   
-        dtos.push(header);
-
+        header.description = 'Test';
+        header.assemblyHeaderId = '1';
+        
         // let item = new TakeoffServiceEstimateItemDto();
         // item.groupId = estimate.id;
         // item.itemId = '2';
@@ -30,12 +26,11 @@ describe(EstimateItemHelper.name, () => {
         //     id: item.itemId, description: 'M1', assemblyHeaderId: header.itemId, assemblyMemberId: item.itemId, parentItemId: header.itemId
         // });
         // dtos.push(item);
-        let item = new EstimateItem(estimate.id,'2'); 
-        item.description = 'M1';
-        item.assemblyHeaderId=  header.id, 
-        item.assemblyMemberId='2';
-        item.parentItemId=header.id;        
-        dtos.push(item);
+        const item1 = new EstimateItem(estimate.id,'2'); 
+        item1.description = 'M1';
+        item1.assemblyHeaderId = header.id, 
+        item1.assemblyMemberId = '2';
+        item1.parentItemId = header.id;
 
         // item = new TakeoffServiceEstimateItemDto();
         // item.groupId = estimate.id;
@@ -45,12 +40,11 @@ describe(EstimateItemHelper.name, () => {
         // });
         // dtos.push(item);
 
-        item = new EstimateItem(estimate.id,'3');
-         item. description= 'M2';
-         item.assemblyHeaderId=header.id;
-         item.assemblyMemberId= '3';
-         item.parentItemId=  header.id;
-         dtos.push(item);
+        const item2 = new EstimateItem(estimate.id,'3');
+        item2. description = 'M2';
+        item2.assemblyHeaderId = header.id;
+        item2.assemblyMemberId = '3';
+        item2.parentItemId = header.id;
 
         // const footer = new TakeoffServiceEstimateItemDto();
         // footer.groupId = estimate.id;
@@ -59,14 +53,19 @@ describe(EstimateItemHelper.name, () => {
         //     id: footer.itemId, description: '(End Assembly: Test)', assemblyHeaderId: header.itemId
         // });
         // dtos.push(footer);
-        const footer = new EstimateItem(estimate.id,'43');
-        footer.description='(End Assembly: Test)';
-        footer.assemblyHeaderId= header.id;
-        dtos.push(footer);
+        const footer = new EstimateItem(estimate.id,'4');
+        footer.description = '(End Assembly: Test)';
+        footer.assemblyHeaderId = header.id;
 
-        
+        const normal = new EstimateItem(estimate.id, '5');
+        normal.description = 'Normal';
+
         EstimateItemHelper.endAssembly = EstimateItemHelper.endAssemblyConst;
-        expect(EstimateItemHelper.parseEstimateItems(estimate, dtos, items)).toBe(0);
-        expect(items.length).toBe(dtos.length);
+        EstimateItemHelper.parseEstimateItems(estimate, [header, item1, footer], items);
+        expect(items.length).toBe(3);
+
+        items.clear();
+        EstimateItemHelper.parseEstimateItems(estimate, [header, item2, normal], items);
+        expect(items.length).toBe(4);
     });
 });

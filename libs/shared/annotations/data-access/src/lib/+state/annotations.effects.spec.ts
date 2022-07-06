@@ -2290,6 +2290,73 @@ describe('AnnotationEffects', () => {
     });
   });
 
+  describe('linkAnnotationGroup$', () => {
+    it('should dispatch annotationsError if group is not found by id', () => {
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      annotationFacade.annotationGroups$ = of([
+        {
+          id: 'different-group-id',
+          annotations: [{}],
+        },
+      ] as AnnotationGroup[]);
+
+      actions$ = hot('a', {
+        a: AnnotationsActions.linkAnnotationGroup({ groupId: 'payload-group-id', takeoffId: 'payload-takeoff-id' }),
+      });
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.linkAnnotationGroup$).toBeObservable(
+        hot('a', { a: AnnotationsActions.annotationsError() })
+      );
+    });
+
+    it('should dispatch updateAnnotationGroup to update takeoffId on a found group and its annotations', () => {
+      const existingGroup = {
+        id: 'payload-group-id',
+        estimateLineItemId: null,
+        annotations: [
+          {
+            id: 'id0',
+            takeoffId: null,
+          },
+          {
+            id: 'id1',
+            takeoffId: null,
+          },
+        ],
+      } as AnnotationGroup;
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      annotationFacade.annotationGroups$ = of([existingGroup]);
+
+      actions$ = hot('a', {
+        a: AnnotationsActions.linkAnnotationGroup({ groupId: 'payload-group-id', takeoffId: 'payload-takeoff-id' }),
+      });
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.linkAnnotationGroup$).toBeObservable(
+        hot('a', {
+          a: AnnotationsActions.updateAnnotationGroup({
+            id: 'payload-group-id',
+            estimateLineItemId: 'payload-takeoff-id',
+            annotations: [
+              {
+                id: 'id0',
+                takeoffId: 'payload-takeoff-id',
+              },
+              {
+                id: 'id1',
+                takeoffId: 'payload-takeoff-id',
+              },
+            ],
+          } as AnnotationGroup),
+        })
+      );
+
+      // it should not modify existing reference because that would be mutating state
+      expect(existingGroup.estimateLineItemId).toBeFalsy();
+    });
+  });
+
   describe('unlinkTakeoff$', () => {
     it('should dispatch unlinkTakeoffsSuccess action on success', () => {
       const unlinkTakeoffIds: UnlinkTakeoffId[] = [
