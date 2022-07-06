@@ -32,4 +32,8 @@ describe('Orders Actions', () => {
   it('should return set orders breadcrumbs action', () => {
     expect(OrdersActions.setOrdersBreadcrumbs.type).toEqual('[Orders] Set Orders BreadCrumbs');
   });
+
+  it('should return delete orderline action', () => {
+    expect(OrdersActions.deleteOrderLine.type).toEqual('[Orders] Delete Order Line');
+  });
 });

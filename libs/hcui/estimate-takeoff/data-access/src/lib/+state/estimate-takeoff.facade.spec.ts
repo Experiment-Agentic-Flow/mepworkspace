@@ -242,21 +242,7 @@ describe('EstimateTakeoffFacade', () => {
     subject.setSelectedLineItemSize('size 1');
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.setSelectedLineItemSize({ size: 'size 1' }));
-  });
-
-  it('updateAssemblyItem should dispatch an action with the updated assemblyItem', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(EstimateTakeoffFacade);
-
-    const assemblyItem: EstimateLineItem = <any>{};
-
-    subject.updateAssemblyItem(assemblyItem);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.updateAssemblyItem({ assemblyItem: assemblyItem })
-    );
-  });
+  });  
 
   it('setLineItemDescriptionAlreadyExists should dispatch an action to set the setIsLineItemDescriptionUniqueError for creating new custom item', () => {
     const storeMock = TestBed.inject(Store);
@@ -267,34 +253,6 @@ describe('EstimateTakeoffFacade', () => {
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
       EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true })
-    );
-  });
-
-  it('deleteAssemblyItem should dispatch an action with deleted assemblyItem', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(EstimateTakeoffFacade);
-
-    const deletedAssemblyItem: EstimateLineItem = <any>{};
-
-    subject.deleteAssemblyItem(deletedAssemblyItem);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.deleteAssemblyItem({ assemblyItem: deletedAssemblyItem })
-    );
-  });
-
-  it('should dispatch an addAssemblyItem action with the new assembly item', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(EstimateTakeoffFacade);
-
-    const newAssemblyItem: EstimateLineItem = <any>{ id: 123 };
-
-    subject.addAssemblyItem(newAssemblyItem);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.addAssemblyItem({ assemblyItem: newAssemblyItem })
     );
   });
 
