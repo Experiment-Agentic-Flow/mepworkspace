@@ -80,7 +80,7 @@ export const environment: IEnvironment = {
     selectionOutline: false,
     pinnedViews: false,
     linkedViews: false,
-    craftTableAssemblyTakeoff: false
+    craftTableAssemblyTakeoff: false,
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -243,6 +243,9 @@ export const environment: IEnvironment = {
   get mcaaWebLemURI() {
     return 'https://dev-services.trimbleplatform.ninja/mcaaweblems';
   },
+  get nodesolverURI() {
+    return 'https://dev-nodesolverws.mepdevelopment.com';
+  },
   get organizerURI() {
     return 'https://org-api.us-east-1.stage.connect.trimble.com/v1/';
   },
@@ -284,9 +287,6 @@ export const environment: IEnvironment = {
   get toolsURI() {
     return '';
   },
-  get topazAssemblyURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/topaz/assembly/v3';
-  },
   get topazAssembliesURI() {
     return 'https://stg-topaz.mepdevelopment.net/assembly';
   },
@@ -308,7 +308,25 @@ export const environment: IEnvironment = {
     //return "http://localhost:50291/wbsreferencedata";
   },
   get contentProcurementManagerURI() {
-    return 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager/bom';
-    //return 'http://localhost:39417/contentprocurementmanager/bom';
+    return 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager';
+    // return 'http://localhost:39417/contentprocurementmanager';
+  },
+
+  get mantaEmailServiceURI() {
+    //return 'http://localhost:50015/emails';
+    return 'https://dev-services.trimbleplatform.ninja/emails';
+  },
+
+  get requestSupplierFromAddress() {
+    return 'noreply@trimble.com';
+  },
+  get requestSupplierFromName() {
+    return 'Trade Service';
+  },
+  get requestSupplierToAddress() {
+    return 'mike_warden@trimble.com';
+  },
+  get requestSupplierToName() {
+    return 'Mike Warden';
   },
 };

@@ -13,7 +13,7 @@
     <button
       class="theme-button-primary"
       *ngIf="(nextTakeoff$ | async).isLinkToEstimatingStep"
-      [disabled]="!(isUnlinkedTakeoffSelected$ | async)"
+      [disabled]="!(canLinkSelectedAnnotationGroup$ | async)"
       (click)="linkSelectedAnnotationGroup()"
     >
       {{ t('linkToEstimating') }}

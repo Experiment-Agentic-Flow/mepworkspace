@@ -15,11 +15,11 @@ import {
   Origin,
   WbsNodeExtended,
 } from '@hcworkspace/data-models/estimate-models';
-import { ClearButtonDirective } from '@hcworkspace/shared/ui';
+import { ClearButtonDirective } from '@hcworkspace/shared/legacy/ui';
 import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { DrawingSelectionComponent } from '@hcworkspace/shared/drawings/feature';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Guid } from 'guid-typescript';
 import {
   SliderPanelComponent,
@@ -54,7 +54,6 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       const stateServiceStub = MockService(StateService, {
         currencySymbol$: of(undefined),
         customerWbsNodes$: of([]),
-        isLengthCountAssembliesEnabled$: of(false),
         splitPriceAndLaborUnitEnabled$: splitPriceAndLaborUnitEnabledSubject.asObservable(),
       });
       const estimateItemServiceStub = MockService(EstimateLineItemService, {
@@ -341,7 +340,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         quantity: 5,
       };
       component.isOpen = true;
-      
+
       const assemblyContents = [
         {
           estimateId: 'estimateId',

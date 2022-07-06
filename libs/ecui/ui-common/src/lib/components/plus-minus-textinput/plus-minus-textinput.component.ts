@@ -1,8 +1,6 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectorRef, ElementRef, AfterViewInit } from "@angular/core"
 import { TextInputComponent } from "../textinput/textinput.component";
 import { KeyboardEventKey } from '../common/keyboard';
-import { TextInputValidator } from "../textinput/logic/text-input-logic";
-import { FormatParse } from "@hcworkspace/ecui/utils-common";
 import { SpreadsheetClipboard } from "../spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard";
 
 @Component({
@@ -16,9 +14,6 @@ import { SpreadsheetClipboard } from "../spreadsheet/spreadsheet-clipboard/sprea
 })
 export class PlusMinusTextInputComponent extends TextInputComponent implements AfterViewInit {
     @Input() unitTextForNumber: string;
-    //@Input() unitTextId: string;
-    @Input() minimumValue: number;
-    @Input() maximumValue: number;
     @Input() inputDisabled: boolean;
     @Input() plusButtonDisabled: boolean;
     @Input() minusButtonDisabled: boolean;
@@ -36,85 +31,26 @@ export class PlusMinusTextInputComponent extends TextInputComponent implements A
     // tslint:disable-next-line: no-output-on-prefix
     @Output() onFocusOutEvent = new EventEmitter<any>();
 
-    public hasMaximum: boolean;
-    public hasMinimum: boolean;
+    //public hasMaximum: boolean;
+    //public hasMinimum: boolean;
     public increment: number;
 
     constructor(changeDetectionRef: ChangeDetectorRef, clipboard: SpreadsheetClipboard) {
         super(changeDetectionRef, clipboard);
         if (this.maxLength === undefined) {
-            this.maxLength = 1;
+            this.maxLength = 15;
         }
 
         this.increment = 1;
     }
 
-    ngAfterViewInit() {
-        this.hasMaximum = this.maximumValue !== undefined;
-        this.hasMinimum = this.minimumValue !== undefined;
-
-        //if (this.maxLength == undefined) {
-        //    this.maxLength = 15;
-        //    if (this.hasMaximum) {
-        //        let text = this.maximumValue.toString();
-        //        if (text.length > 0)
-        //            this.maxLength = text.length
-        //    }
-        //}
-
-        //if (this.unitText == undefined) {
-        //    this.unitText = "";
-
-        //    if (this.unitTextId) {
-        //        let elem = document.getElementById(this.unitTextId);
-        //        if (elem)
-        //            this.unitText = elem.innerText;
-        //    }
-        //}
-
-
-        if (this.textInput.validatorKey === undefined) {
-            this.textInput.validatorKey = () => {
-                if (this.textInput.value.trim().length > 0) {
-                    const res = TextInputValidator.isNumber(this.textInput.value);
-                    if (!res) {
-                        this.textInput.errorCode = 'fieldMustBeNumeric';
-                        return false;
-                    }
-
-                    this.textInput.errorCode = '';
-                    return true;
-                }
-            };
-        }
-
-        if ((this.hasMinimum || this.hasMaximum) && this.textInput.validatorBlur === undefined) {
-            this.textInput.validatorBlur = () => {
-                this.textInput.errorCode = "";
-                if (this.hasMaximum && this.textInput.integerValue > this.maximumValue ||
-                    this.hasMinimum && this.textInput.integerValue < this.minimumValue) {
-
-                    if (this.hasMaximum && this.hasMinimum)
-                        this.textInput.errorCode = "fieldMustBeNumericInRange";
-                    else if (this.hasMinimum)
-                        this.textInput.errorCode = "fieldMustBeNumericGreaterThan";
-                    else
-                        this.textInput.errorCode = "fieldMustBeNumericLessThan";
-
-                    this.textInput.errorArgs = { minimumValue: this.minimumValue, maximumValue: this.maximumValue };
-                }
-
-                if (this.textInput.hasError)
-                    return false;
-
-                return true;
-            };
-        }
-    }
-
     onClickPlus(event) {
-        let numberValue = FormatParse.parseIntegerFromFormat(this.textInput.value, 'V12');
-        
+        let numberValue = this.textInput.floatingPointValue;
+        let minimumValue = this.textInput?.numberMinimumValue;
+        let maximumValue = this.textInput?.numberMaximumValue;
+        let hasMinimum = minimumValue != undefined;
+        let hasMaximum = maximumValue != undefined;
+
         //for duration logic in project creation wizard
         if (this.incrementBy !== undefined) {
             if (numberValue <= 11) {
@@ -128,26 +64,26 @@ export class PlusMinusTextInputComponent extends TextInputComponent implements A
 
         const newValue = numberValue + this.increment;
 
-        if (!this.hasMaximum || newValue <= this.maximumValue) {
+        if (!hasMaximum || newValue <= maximumValue) {
             this.textInput.setValueDirect(newValue);
             this.textInput.commitChanges();
-        } else if(this.hasMaximum && newValue <= this.incrementalMaxValue) {
+        } else if(hasMaximum && newValue <= this.incrementalMaxValue) {
             this.textInput.setValueDirect(newValue);
             this.textInput.commitChanges();
             this.textInput.errorCode = "fieldMustBeNumericGreaterThan";
         }
 
-        if (this.hasMaximum && newValue > this.maximumValue ||
-            this.hasMinimum && newValue < this.minimumValue) {
+        if (hasMaximum && newValue > maximumValue ||
+            hasMinimum && newValue < minimumValue) {
 
-            if (this.hasMaximum && this.hasMinimum)
+            if (hasMaximum && hasMinimum)
                 this.textInput.errorCode = "fieldMustBeNumericInRange";
-            else if (this.hasMinimum)
+            else if (hasMinimum)
                 this.textInput.errorCode = "fieldMustBeNumericGreaterThan";
             else
                 this.textInput.errorCode = "fieldMustBeNumericLessThan";
 
-            this.textInput.errorArgs = { minimumValue: this.minimumValue, maximumValue: this.maximumValue };
+            this.textInput.errorArgs = { minimumValue: minimumValue, maximumValue: maximumValue };
         }
 
         this.textInput.focused = true;
@@ -155,7 +91,9 @@ export class PlusMinusTextInputComponent extends TextInputComponent implements A
     }
 
     onClickMinus(event) {
-        let numberValue = FormatParse.parseIntegerFromFormat(this.textInput.value, 'V12');
+        let numberValue = this.textInput.floatingPointValue;
+        let minimumValue = this.textInput?.numberMinimumValue;
+        let hasMinimum = minimumValue != undefined;
 
         //for duration logic in project creation wizard
         if (this.incrementBy !== undefined) {
@@ -171,7 +109,7 @@ export class PlusMinusTextInputComponent extends TextInputComponent implements A
 
         const newValue = numberValue - this.increment;
 
-        if (!this.hasMinimum || newValue >= this.minimumValue) {
+        if (!hasMinimum || newValue >= minimumValue) {
             this.textInput.setValueDirect(newValue);
             this.textInput.commitChanges();
         }

@@ -19,6 +19,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Router, RoutesRecognized } from '@angular/router';
+import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
 import * as moment from 'moment';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { BehaviorSubject, Observable } from 'rxjs';
@@ -49,6 +50,7 @@ export class StateService {
   public readonly idToken$: Observable<string>;
   public readonly isAuthenticated$: Observable<boolean>;
   public readonly notifications$: Observable<NotificationViewModel[]>;
+  public readonly alerts$: Observable<AlertViewModel[]>;
   public readonly unreadConversationCount$: Observable<number>;
   public readonly unreadNotificationCount$: Observable<number>;
   public readonly tokenTimeout$: Observable<moment.Moment>;
@@ -70,6 +72,7 @@ export class StateService {
   private readonly subjectIdToken = new BehaviorSubject<string>(null);
   private readonly subjectIsAuthenticated = new BehaviorSubject<boolean>(false);
   private readonly subjectNotifications = new BehaviorSubject<NotificationViewModel[]>([]);
+  private readonly subjectAlerts = new BehaviorSubject<AlertViewModel[]>([]);
   private readonly subjectUnreadConversationCount = new BehaviorSubject<number>(0);
   private readonly subjectUnreadNotificationCount = new BehaviorSubject<number>(0);
   private readonly subjectTokenTimeout = new BehaviorSubject<moment.Moment>(moment().add(1, 'hours'));
@@ -86,6 +89,7 @@ export class StateService {
     this.idToken$ = this.subjectIdToken.asObservable();
     this.isAuthenticated$ = this.subjectIsAuthenticated.asObservable();
     this.notifications$ = this.subjectNotifications.asObservable();
+    this.alerts$ = this.subjectAlerts.asObservable();
     this.unreadConversationCount$ = this.subjectUnreadConversationCount.asObservable();
     this.unreadNotificationCount$ = this.subjectUnreadNotificationCount.asObservable();
     this.tokenTimeout$ = this.subjectTokenTimeout.asObservable();
@@ -126,6 +130,10 @@ export class StateService {
 
   public get notifications(): NotificationViewModel[] {
     return this.subjectNotifications.getValue();
+  }
+
+  public get alerts(): AlertViewModel[] {
+    return this.subjectAlerts.getValue();
   }
 
   public get tokenTimeout(): moment.Moment {
@@ -250,6 +258,16 @@ export class StateService {
 
   public setCurrentUser(user: UserViewModel) {
     this.subjectCurrentUser.next(user);
+  }
+
+  public setAlerts(alerts: AlertViewModel[]) {
+    this.subjectAlerts.next(alerts);
+  }
+
+  public deleteAlert(alert: AlertViewModel){
+    let alertList = this.alerts;
+    alertList = alertList.filter((x) =>  x.name !== alert.name);
+    this.setAlerts(alertList);
   }
 
   public setDataSharingAccepted(dataSharingAccepted: boolean) {

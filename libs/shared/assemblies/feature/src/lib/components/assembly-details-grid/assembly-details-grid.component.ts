@@ -1,9 +1,13 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { takeUntil } from 'rxjs/operators';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { ActivatedRoute, ParamMap } from '@angular/router';
-import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import * as $ from 'jquery';
+import { Subject } from 'rxjs';
+import { filter } from 'rxjs/operators';
+
 import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 
@@ -13,17 +17,29 @@ import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid
   styleUrls: ['./assembly-details-grid.component.scss'],
   providers: [AssemblyDetailsGridConfig, AssemblyDetailsGridColumnDefinition],
 })
-export class AssemblyDetailsGridComponent implements OnInit {
+export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
+  @Output() validateAssembly = new EventEmitter<boolean>();
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
+  unsubscribe$ = new Subject();
 
-  constructor(private gridConfig: AssemblyDetailsGridConfig, private service: AssembliesService, private route: ActivatedRoute, private translocoService: TranslocoService,) {
+  constructor(
+    private gridConfig: AssemblyDetailsGridConfig,
+    private route: ActivatedRoute,
+    private translocoService: TranslocoService,
+    private assembliesFacade :AssembliesFacade
+  ) {
+
+
   }
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params: ParamMap) => {
       this.selectedAssemblyId = params.get('assemblyId');
+      if(this.selectedAssemblyId){
+        this.assembliesFacade.loadAssemblyItems();
+      }
     });
 
     this.setupGridOptions();
@@ -42,6 +58,7 @@ export class AssemblyDetailsGridComponent implements OnInit {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [];
     this.gridOptions.wordWrapEnabled = true;
+    this.gridOptions.onRowValidating = this.onRowValidating;
     this.gridOptions.width = '100%';
     this.gridOptions.scrolling = createScrollOptions({
       showScrollbar: 'onHover',
@@ -52,7 +69,12 @@ export class AssemblyDetailsGridComponent implements OnInit {
       this.addNoDataText(event);
     };
 
-    this.gridOptions.dataSource = this.selectedAssemblyId ? this.service.getAssemblyItems() : [];
+    this.assembliesFacade.assemblyItems$.pipe(
+      filter((assemblyItems) => assemblyItems.length !== 0),
+      takeUntil(this.unsubscribe$))
+      .subscribe((assemblyItems) => {
+        this.gridOptions.dataSource = assemblyItems;
+      })
   }
 
   private addNoDataText(event: any) {
@@ -61,13 +83,19 @@ export class AssemblyDetailsGridComponent implements OnInit {
     if (noDataSpan.length > 0) {
       const replaceNoDataSpan = document.createElement('span');
       replaceNoDataSpan.id = 'noDataSpan';
-      replaceNoDataSpan.append(
-        `${this.translocoService.translate('noDataText')}`
-      );
+      replaceNoDataSpan.append(`${this.translocoService.translate('noDataText')}`);
 
       setTimeout(() => {
         noDataSpan.html(replaceNoDataSpan);
       }, 100);
     }
+  }
+
+  onRowValidating = (e) => {
+    this.validateAssembly.emit(e.isValid);
+  };
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 }

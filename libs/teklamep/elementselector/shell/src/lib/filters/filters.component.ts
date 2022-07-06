@@ -12,10 +12,11 @@ import * as fromESShellReducer from '../+state/elementselector-shell.reducer';
 import { FilterItem, Property } from '@hcworkspace/teklamep/shared/content-service';
 import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { TranslocoService } from '@ngneat/transloco';
-import { AptrinsicService } from '@hcworkspace/teklamep/elementselector/gainsight';
 import { first, take } from 'rxjs/operators';
 import { sortObjectsArrayByProperties } from '@hcworkspace/teklamep/shared/utils/helpers';
 import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
+import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
+import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 
 @Component({
   selector: 'hcworkspace-element-selector-filters',
@@ -58,7 +59,7 @@ export class FiltersComponent implements OnInit {
       });
 
     this.filtersStore.pipe(select(fromESShellReducer.getAvailableShapes)).subscribe((data) => {
-      if (data.shapes && !!data.shapes.length) {
+      if (data.shapes && !!data.shapes.length && !data.shapes.every((shape) => this.shapes.includes(shape))) {
         this.shapes = data.shapes;
         this.currentShape = data.shapes[0];
       }
@@ -151,8 +152,8 @@ export class FiltersComponent implements OnInit {
         })
       );
 
-      this.aptrinsicService.aptrinsicTrack(AptrinsicService.changeFitting, {
-        [AptrinsicService.newFitting]: this.currentFitting.name,
+      this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.changeFitting, {
+        [AptrinsicConstants.newFitting]: this.currentFitting.name,
       });
     }
   }

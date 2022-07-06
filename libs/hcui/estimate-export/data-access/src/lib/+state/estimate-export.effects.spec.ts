@@ -7,7 +7,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jasmine-marbles';
 
 import { ExportEstimateEffects } from './estimate-export.effects';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import * as EstimateExportActions from './estimate-export.actions';
 import { EstimateExportService } from '../services/estimate-export.service';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
@@ -30,18 +30,18 @@ describe('ExportEstimateEffects', () => {
       exportEstimate() {},
       downloadEstimateReport() {},
       getBomListSummaryV1() {},
-      getBomListSummaryV2() {}
+      getBomListSummaryV2() {},
     };
 
     const stateServiceStub: StateService = {
-      closeoutState$ : of(<any>{}),
+      closeoutState$: of(<any>{}),
       allDrawings$: of(<any>{}),
       getSummaryWithDrawings() {
         return of(<any>{});
       },
       getSummary() {
         return of(<any>{});
-      }
+      },
     };
 
     TestBed.configureTestingModule({
@@ -66,7 +66,9 @@ describe('ExportEstimateEffects', () => {
 
       const subject: ExportEstimateEffects = TestBed.inject(ExportEstimateEffects);
 
-      actions$ = hot('a', { a: EstimateExportActions.ReadExportEstimateTemplate({ selectedEstimate: selectedEstimate }) });
+      actions$ = hot('a', {
+        a: EstimateExportActions.ReadExportEstimateTemplate({ selectedEstimate: selectedEstimate }),
+      });
 
       expect(subject.readExportEstimateTemplate$).toBeObservable(
         hot('a', {
@@ -83,7 +85,9 @@ describe('ExportEstimateEffects', () => {
 
       const subject: ExportEstimateEffects = TestBed.inject(ExportEstimateEffects);
 
-      actions$ = hot('a', { a: EstimateExportActions.ReadExportEstimateTemplate({ selectedEstimate: selectedEstimate }) });
+      actions$ = hot('a', {
+        a: EstimateExportActions.ReadExportEstimateTemplate({ selectedEstimate: selectedEstimate }),
+      });
 
       expect(subject.readExportEstimateTemplate$).toBeObservable(
         hot('a', {
@@ -147,7 +151,7 @@ describe('ExportEstimateEffects', () => {
       const resource = <any>{};
       const selectedEstimate = <Estimate>{ id: 'id' };
       const takeoffSummary = <TakeoffSummary>{ pricedItems: <PricedItem[]>{} };
-      const bomList = <Bom[]> {};
+      const bomList = <Bom[]>{};
 
       const stateService: StateService = TestBed.inject(StateService);
       spyOn(stateService, 'getSummaryWithDrawings').and.returnValue(of(takeoffSummary));
@@ -179,7 +183,7 @@ describe('ExportEstimateEffects', () => {
       const resource = <any>{};
       const selectedEstimate = <Estimate>{ id: 'id' };
       const estimateLineItemList = { data: <EstimateLineItem[]>{} };
-      const bomList = <Bom[]> {};
+      const bomList = <Bom[]>{};
 
       const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'getSummary').withArgs('id').and.returnValue(of(estimateLineItemList));

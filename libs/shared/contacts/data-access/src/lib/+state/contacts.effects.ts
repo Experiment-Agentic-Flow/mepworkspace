@@ -6,7 +6,7 @@ import * as ContactsActions from './contacts.actions';
 import { switchMap, map, catchError, tap, exhaustMap, withLatestFrom } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { ContactsFacade } from './contacts.facade';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
 

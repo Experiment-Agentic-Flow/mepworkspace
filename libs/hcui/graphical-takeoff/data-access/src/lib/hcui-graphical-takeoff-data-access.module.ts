@@ -9,7 +9,7 @@ import { GraphicalTakeoffEffects } from './+state/graphical-takeoff.effects';
   imports: [
     CommonModule,
     StoreModule.forFeature(GRAPHICAL_TAKEOFF_FEATURE_KEY, reducer, {
-      initialState: initialState
+      initialState: initialState,
     }),
     EffectsModule.forFeature([GraphicalTakeoffEffects]),
   ],

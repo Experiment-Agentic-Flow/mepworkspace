@@ -1,26 +1,36 @@
 import { Inject, Injectable } from '@angular/core';
 import { IAssetManager } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
+import { of } from 'rxjs';
 
-import { from, Observable } from 'rxjs';
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
-import { AssembliesConfig } from '../config/assemblies.config';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AssetManagerService {
+  constructor(@Inject(AssetManagerConfig) private assetManager: IAssetManager) {}
 
-  private environment;
-
-  constructor(@Inject(AssembliesConfig) private assembliesConfig: AssembliesConfig, @Inject(AssetManagerConfig) private assetManager: IAssetManager ) {
-    this.environment = this.assembliesConfig.assetManagerEnvironment as "prod" | "stg";
+  getItems() {
+    return of(this.assetManager.getItems());
   }
 
-  configAuth(accessToken: string, idToken: string): Observable<boolean> {
-    const assetManagerConfigured = this.assetManager.configureAuth(this.environment, accessToken, idToken);
-    console.log(assetManagerConfigured);
-    return from(assetManagerConfigured);
+  getAssembly(name: string) {
+    return of(this.assetManager.getAssembly(name));
   }
+
+  addItem(
+    topazItem: {
+      binaryUrl: string;
+      id: string;
+      name: string;
+      owner: string;
+      creationDate: Date;
+    },
+    item: any,
+    metadata?: Map<string, string> | undefined
+  ) {
+    this.assetManager.addItem(topazItem, metadata);
+    return of(item);
+  }
+
 }
-
-

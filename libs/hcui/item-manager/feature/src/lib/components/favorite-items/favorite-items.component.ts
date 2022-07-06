@@ -16,9 +16,10 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { FavoriteItemsGridConfig } from './configuration/favorite-items-grid.config';
 import { ActivatedRoute } from '@angular/router';
-import { FavoriteItemViewModel, FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, FavoriteItemViewModel, FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { FavoriteToolbarOptions } from '../../models/FavoriteToolbarOptions';
 
 @Component({
   selector: 'mep-favorite-items',
@@ -43,6 +44,9 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
   menuItemDisabled$ = new BehaviorSubject(true);
   addItemsDisabled$ = new BehaviorSubject(true);
   activeArea: ActiveArea;
+  improveFavoritesFeatureEnabled$: Observable<boolean>;
+  showAssemblies$ = new BehaviorSubject(false);
+  activeToolbarOption: FavoriteToolbarOptions = null;
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -68,6 +72,9 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
       if (favorite) {
         this.populateNavItems();
         this.addItemsDisabled$.next(this.selectedFavorite.isSeedData ?? false);
+        this.showAssemblies$.next(
+          this.selectedFavorite.industry === DiscriminatorIndustry.Electrical
+          && (this.selectedFavorite.region === 'US' || this.selectedFavorite.region === 'CA'));
       }
       this.isDataLoaded = true;
     });
@@ -84,6 +91,8 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
     this.stateService.favoriteItemsContentProviders$.pipe(take(1)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });
+
+    this.improveFavoritesFeatureEnabled$ = this.stateService.improveFavoritesFeatureEnabled$;
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
@@ -197,5 +206,9 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
 
   importFiles(){
     throw new Error('Method not implemented.');
+  }
+
+  onActiveToolbarItemChange(e){
+    this.activeToolbarOption = e;
   }
 }

@@ -37,18 +37,10 @@
         {{ d('scaleLabel') }}
         <span class="item-required-mark">&nbsp;*</span>
       </label>
-      <ng-select
-        id="createWorkspaceScaleInput"
-        class="createWorkspaceSelect"
-        [clearable]="false"
-        [searchable]="false"
-        formControlName="detailScale"
-        [readonly]="isIsometricScale$ | async"
-      >
-        <ng-option *ngFor="let scale of scalesData$ | async" [value]="scale">
-          {{ scale.name }}
-        </ng-option>
-      </ng-select>
+      <dx-select-box id="createWorkspaceScaleInput" class="createWorkspaceSelect" [items]="scalesData$ | async"
+        formControlName="detailScale" displayExpr="name" valueExpr="this" [disabled]="isIsometricScale$ | async"
+        [dropDownOptions]="{maxHeight: 200}">
+      </dx-select-box>
     </div>
     <div class="form-group">
       <label class="checkbox-container">

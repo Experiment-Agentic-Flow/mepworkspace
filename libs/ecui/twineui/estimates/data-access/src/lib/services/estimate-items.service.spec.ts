@@ -1,12 +1,15 @@
 import { TestBed, waitForAsync, inject } from '@angular/core/testing';
 import { HttpClientModule } from "@angular/common/http"
-
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
+import { of } from 'rxjs';
+
 import { EstimateItemService } from './estimate-items.service';
 import { MEPAuditViewEstimateItemDto } from '../models/dto/estimate-item';
 import { EstimateItemDeleteRequest, EstimateItemBatchDeleteRequest } from '../+state/estimate-items/estimate-items.actions';
 import { EstimatesConfig } from '../config/estimate.config';
-import { JsonPatch } from "libs/ecui/twine-persist/src/lib/CrudService"
+import { JsonPatch } from "@hcworkspace/ecui/twine-persist"
+import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
+import { CurdServiceStub } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 const config: EstimatesConfig = <any>{ 
   takeoffURI: 'https://dev-takeoffTest',
@@ -188,4 +191,39 @@ describe(EstimateItemService.name, () => {
     expect(testRequest.request.url).toEqual(url);
     expect(testRequest.request.headers.get('Accept-Language')).toEqual('nl-SX');
   });
+
+  it('should check getByEstimateId', () => {
+    const service: EstimateItemService = TestBed.inject(EstimateItemService);
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const results = [];
+    const estimateItems = [new EstimateItem('1','1'), new EstimateItem('1','2')];
+    service.getByEstimateId('1').subscribe(result => {
+      results.push(result);
+    })
+    const testRequest = httpTestingController.expectOne(`${config.estimateItemURI}/EstimateItem/EstimateItems/1`);
+    testRequest.flush(estimateItems);
+    expect(testRequest.request.method).toEqual('GET');
+    expect(testRequest.request.url).toEqual(`${config.estimateItemURI}/EstimateItem/EstimateItems/1`);
+    expect(testRequest.request.headers.get('Content-Type')).toEqual('application/json');
+    expect(testRequest.request.headers.get('X-Application')).toEqual('EstimationConstruct');
+    expect(testRequest.request.headers.get('Accept-Language')).toEqual('en-US');
+  });
 });
+
+export class EstimateItemServiceStub extends CurdServiceStub {
+  private static theStub = new EstimateItemServiceStub();
+
+  static provide() {
+      // Can use instances instead
+      return { provide: EstimateItemService, useFactory: () => EstimateItemServiceStub.theStub };
+  }
+
+  // add is also for update
+  static spyAdd(stub: EstimateItemService, returnValue: any = {auditList: {}}) { return spyOn(stub, 'add').and.returnValue(of(returnValue)) }
+  static spyDelete(stub: EstimateItemService, returnValue: boolean) { return spyOn(stub, 'delete').and.returnValue(of(returnValue)) }
+  
+  batchadd(values: MEPAuditViewEstimateItemDto[]) { return of() }
+  batchdelete(request: EstimateItemBatchDeleteRequest) { return of(true) }
+  addEstimateItem(value: string[]) { return of([]) }
+  getByEstimateId(estimateId: string) { return of([]) }
+}

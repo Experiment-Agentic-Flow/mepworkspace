@@ -122,11 +122,11 @@ export class LocalizationManager {
     if (this.language === LocalizationManager.supportedCultures[0]) {
       // For default language, find TransUnit and use its source
       trans = this.translations[0].transUnits.firstOrDefault(tu => tu.id === key);
-      return trans != null ? trans.source : `String not found for key ${key}`;
+      return trans != undefined ? trans.source : `String not found for key ${key}`;
     } else {
       // For other, use target
       trans = this.translations[this.langIndex].transUnits.firstOrDefault(tu => tu.id === key);
-      return trans != null ? trans.target : `${this.language} string not found for key ${key}`;
+      return trans != undefined ? trans.target : `${this.language} string not found for key ${key}`;
     }
   }
 }

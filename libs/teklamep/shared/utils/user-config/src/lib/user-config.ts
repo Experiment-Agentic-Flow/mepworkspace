@@ -43,6 +43,19 @@ export class UserConfig {
   private static resultBoundObjectName: string;
   private static isDisciplineGiven: boolean = false;
   private static isEditMode: boolean = false;
+  private static consent = UserConfig.stringEmpty;
+  private static possibleCommonProperties = [
+    'productType',
+    'type',
+    'productLine',
+    'manufacturerName',
+    'diameter1Description',
+    'diameter1',
+    'diameter2Description',
+    'diameter2',
+    'diameter3Description',
+    'diameter3',
+  ];
 
   public static showBendablePipes = 'ShowBendablePipes';
 
@@ -82,8 +95,20 @@ export class UserConfig {
     return UserConfig.isEditMode;
   }
 
+  static get Consent(): string {
+    return UserConfig.consent;
+  }
+
+  static set Consent(consent: string) {
+    UserConfig.consent = consent;
+  }
+
   static get AccessToken(): string {
     return UserConfig.accessToken;
+  }
+
+  static set AccessToken(accessToken: string) {
+    UserConfig.accessToken = accessToken;
   }
 
   static get InputObjectName(): string {
@@ -165,7 +190,17 @@ export class UserConfig {
 
     this.commonProperties = {};
 
+    for (const property of this.possibleCommonProperties) {
+      if (params.searchParams.get(property)) {
+        this.commonProperties[property] = params.searchParams.get(property);
+      }
+    }
+
     this.featureFlags = {};
+
+    this.isEditMode = params.searchParams.get(e2eTrimbleId) ? true : false;
+
+    this.consent = 'false';
 
     if (params.searchParams.get(showbendablepipes)) {
       this.featureFlags[UserConfig.showBendablePipes] = params.searchParams.get(showbendablepipes) === 'true';
@@ -185,6 +220,7 @@ export class UserConfig {
     const wpfIsEditMode = 'isEditMode';
     const preselectedProductType = 'preselectedProductType';
     const preselectedComponentGroup = 'preselectedComponentGroup';
+    const wpfDataCollectionConsent = 'consent';
 
     this.openMode =
       window[this.inputObjectName][wpfOpenModeUrlParam] && window[this.inputObjectName][wpfOpenModeUrlParam].toString()
@@ -222,14 +258,16 @@ export class UserConfig {
     this.featureFlags = window[this.inputObjectName][wpfFeatureFlags]
       ? JSON.parse(window[this.inputObjectName][wpfFeatureFlags])
       : {};
-      
+
     this.commonProperties = window[this.inputObjectName][wpfCommonProperties]
       ? JSON.parse(window[this.inputObjectName][wpfCommonProperties])
       : {};
 
-    this.isEditMode = window[this.inputObjectName][wpfIsEditMode]
-      ? window[this.inputObjectName][wpfIsEditMode]
-      : false;
+    this.isEditMode = window[this.inputObjectName][wpfIsEditMode] ? window[this.inputObjectName][wpfIsEditMode] : false;
+
+    this.consent = window[this.inputObjectName][wpfDataCollectionConsent]
+      ? window[this.inputObjectName][wpfDataCollectionConsent]
+      : this.stringEmpty;
   }
 
   /**

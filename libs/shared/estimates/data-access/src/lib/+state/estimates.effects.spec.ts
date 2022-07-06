@@ -10,13 +10,15 @@ import { MockService } from 'ng-mocks';
 
 import { DiscriminatorIndustry, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 import * as EstimateActions from './estimates.actions';
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
 import { EstimateDataService } from './../services/estimate-data.service';
 import { HttpErrorResponse } from '@angular/common/http';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { StateService } from '../application-services/state.service';
 
 describe('EstimatesEffects', () => {
   let actions$: Observable<any>;
@@ -45,6 +47,10 @@ describe('EstimatesEffects', () => {
       langChanges$: of(),
     };
 
+    const stateServiceStub: StateService = <any> {
+      featureBetaTesting$: of(false)
+    }
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, TranslocoTestingModule],
       providers: [
@@ -53,6 +59,7 @@ describe('EstimatesEffects', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
+        { provide: StateService, useFactory: () => stateServiceStub},
         provideMockActions(() => actions$),
         provideMockStore({ initialState }),
         {
@@ -132,6 +139,34 @@ describe('EstimatesEffects', () => {
       const estimateResponse = of([
         <any>{
           id: 'estimate-1',
+          industry: DiscriminatorIndustry.Mechanical,
+          region: 'UK',
+          workBreakdownTreeList: [],
+        },
+      ]);
+
+      const createdEstimateResponse = cold('a', { a: estimateResponse });
+
+      const serviceStub = TestBed.inject(EstimateDataService);
+      const serviceSpy = spyOn(serviceStub, 'getEstimates').and.returnValue(createdEstimateResponse);
+
+      actions$ = hot('-a', { a: EstimateActions.loadEstimates() });
+
+      expect(subject.loadEstimates$).toBeObservable(
+        hot('-a', { a: EstimateActions.loadEstimatesSuccess({ estimates: <any>estimateResponse }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should emit an EstimatesLoaded action after success retrieving estimates when LC_BetaTesting flag is true', () => {
+      const subject = TestBed.inject(EstimatesEffects);
+      const stateService = TestBed.inject(StateService);
+      stateService.featureBetaTesting$ = of(true);
+
+      const estimateResponse = of([
+        <any>{
+          id: 'estimate-1',
+          name: 'LiveCount Beta test',
           industry: DiscriminatorIndustry.Mechanical,
           region: 'UK',
           workBreakdownTreeList: [],
@@ -553,7 +588,6 @@ describe('EstimatesEffects', () => {
         id: 'estimate-id',
         name: 'Selected Estimate',
       } as Estimate);
-      estimatesFacade.pendingUpdate$ = of({ estimateId: 'estimate-id' });
 
       const subject = TestBed.inject(EstimatesEffects);
 
@@ -577,7 +611,6 @@ describe('EstimatesEffects', () => {
 
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedEstimate$ = of({ id: 'estimate-id' } as Estimate);
-      estimatesFacade.pendingUpdate$ = of(null);
 
       const subject = TestBed.inject(EstimatesEffects);
 
@@ -589,121 +622,6 @@ describe('EstimatesEffects', () => {
         hot('-a', { a: EstimateActions.editEstimateFailure({ error: 'error' }) })
       );
       expect(console.error).toHaveBeenCalledTimes(1);
-    });
-
-    describe('if pending subJob update', () => {
-      it('should insert a first subJob', () => {
-        const serviceStub = TestBed.inject(EstimateDataService);
-
-        const updatedEstimate = {
-          id: 'estimate-id',
-          name: 'Updated Estimate',
-          subJobs: [{ id: 'subJob-id', name: 'SubJob Name' }],
-        } as Estimate;
-        spyOn(serviceStub, 'updateEstimate').and.returnValue(cold('a', { a: updatedEstimate }));
-
-        const estimatesFacade = TestBed.inject(EstimatesFacade);
-        estimatesFacade.selectedEstimate$ = of({
-          id: 'estimate-id',
-          name: 'Selected Estimate',
-        } as Estimate);
-        estimatesFacade.pendingUpdate$ = of({
-          estimateId: 'estimate-id',
-          subJobs: [{ id: 'subJob-id', name: 'SubJob Name' }],
-        });
-
-        const subject = TestBed.inject(EstimatesEffects);
-
-        actions$ = hot('-a', {
-          a: EstimateActions.selectNextEstimate(),
-        });
-
-        expect(subject.selectNextEstimate$).toBeObservable(
-          hot('-a', { a: EstimateActions.editEstimateSuccess({ estimate: updatedEstimate }) })
-        );
-        expect(serviceStub.updateEstimate).toHaveBeenCalledWith({
-          id: 'estimate-id',
-          name: 'Selected Estimate',
-          subJobs: [{ id: 'subJob-id', name: 'SubJob Name' }],
-        } as Estimate);
-      });
-
-      it('should insert an additional subJob', () => {
-        const serviceStub = TestBed.inject(EstimateDataService);
-
-        const updatedEstimate = {
-          id: 'estimate-id',
-          name: 'Updated Estimate',
-          subJobs: [{ id: 'existing-subJob-id', name: 'Existing SubJob Name' }],
-        } as Estimate;
-        spyOn(serviceStub, 'updateEstimate').and.returnValue(cold('a', { a: updatedEstimate }));
-
-        const estimatesFacade = TestBed.inject(EstimatesFacade);
-        estimatesFacade.selectedEstimate$ = of({
-          id: 'estimate-id',
-          name: 'Selected Estimate',
-          subJobs: [{ id: 'existing-subJob-id', name: 'Existing SubJob Name' }],
-        } as Estimate);
-        estimatesFacade.pendingUpdate$ = of({
-          estimateId: 'estimate-id',
-          subJobs: [{ id: 'subJob-id', name: 'SubJob Name' }],
-        });
-
-        const subject = TestBed.inject(EstimatesEffects);
-
-        actions$ = hot('-a', {
-          a: EstimateActions.selectNextEstimate(),
-        });
-
-        expect(subject.selectNextEstimate$).toBeObservable(
-          hot('-a', { a: EstimateActions.editEstimateSuccess({ estimate: updatedEstimate }) })
-        );
-        expect(serviceStub.updateEstimate).toHaveBeenCalledWith({
-          id: 'estimate-id',
-          name: 'Selected Estimate',
-          subJobs: [
-            { id: 'existing-subJob-id', name: 'Existing SubJob Name' },
-            { id: 'subJob-id', name: 'SubJob Name' },
-          ],
-        } as Estimate);
-      });
-
-      it('should rename an existing subJob', () => {
-        const serviceStub = TestBed.inject(EstimateDataService);
-
-        const updatedEstimate = {
-          id: 'estimate-id',
-          name: 'Updated Estimate',
-          subJobs: [{ id: 'existing-subJob-id', name: 'Updated SubJob Name' }],
-        } as Estimate;
-        spyOn(serviceStub, 'updateEstimate').and.returnValue(cold('a', { a: updatedEstimate }));
-
-        const estimatesFacade = TestBed.inject(EstimatesFacade);
-        estimatesFacade.selectedEstimate$ = of({
-          id: 'estimate-id',
-          name: 'Selected Estimate',
-          subJobs: [{ id: 'existing-subJob-id', name: 'Existing SubJob Name' }],
-        } as Estimate);
-        estimatesFacade.pendingUpdate$ = of({
-          estimateId: 'estimate-id',
-          subJobs: [{ id: 'existing-subJob-id', name: 'Updated SubJob Name' }],
-        });
-
-        const subject = TestBed.inject(EstimatesEffects);
-
-        actions$ = hot('-a', {
-          a: EstimateActions.selectNextEstimate(),
-        });
-
-        expect(subject.selectNextEstimate$).toBeObservable(
-          hot('-a', { a: EstimateActions.editEstimateSuccess({ estimate: updatedEstimate }) })
-        );
-        expect(serviceStub.updateEstimate).toHaveBeenCalledWith({
-          id: 'estimate-id',
-          name: 'Selected Estimate',
-          subJobs: [{ id: 'existing-subJob-id', name: 'Updated SubJob Name' }],
-        } as Estimate);
-      });
     });
   });
 

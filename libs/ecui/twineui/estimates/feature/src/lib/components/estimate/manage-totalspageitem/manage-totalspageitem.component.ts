@@ -384,14 +384,10 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
             if (index <= 0) {
               index = 1;
             }
-            let itemList = this.totalsPageItemList;
-            // removing Net costs and Grand total row from the list
-            itemList = itemList.filter(i => i.typeDisplay !== "Net Costs" && i.typeDisplay !== "Grand Total");
-
             const currentItem = this.totalsPageItemList[index];
             const previousItem  = this.totalsPageItemList[index-1];
             const diff = currentItem.totalsPageItem.order - previousItem.totalsPageItem.order;
-            const incrementOrder = diff / (itemList.length + 1);
+            const incrementOrder = diff / (this.totalsPageItemList.length + 1);
             const order = currentItem.totalsPageItem.order + incrementOrder;
 
             const totalsPageItem = cloneDeep(event.row);
@@ -454,6 +450,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
             if (oldValue !== tpi.active ) {  
               // MEPTW-2969, If Deactivated markup which is being referenced in one of the deactive markup, and then if they still want to re-enable, showing the confirmation dialog and set the Apply To  to Default.        
               const applyToInfo = this.totalsPageItemList.firstOrDefault(tp => tp.totalsPageItem.id ===  tpi.applyToMarkupsAndTotals[0]); 
+              
               const isUsed  = this.checkForInuse(tpi);
               if (isUsed && isUsed.totalsPageItem.active && command !== MoreKeys.TurnOn) {
                 this.deleteOrDeactivate = PopupActionTypes.Deactivate;
@@ -643,7 +640,9 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
       //this.subtotals.push(tpi);
       const typeDisplay = this.getTypeDisplay(tpi);
       const totalsPageEditItem = new TotalsPageEditItem(tpi, this.costTypes, typeDisplay);
-      this.totalsPageItemList.push(totalsPageEditItem);
+      if(totalsPageEditItem.totalsPageItem.isGrandTotal)
+         totalsPageEditItem.totalsPageItem.order = this.totalsPageItems.length;
+      this.totalsPageItemList.push(totalsPageEditItem)
     });
 
     //this.totalsPageItemList = [...this.totalsPageEditItems];
@@ -658,6 +657,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
       if (this.panelVisible)
         this.panelVisible.emit(false);
     }
+    this.loadFromTotalsPageItems();
   }
 
   public getTypeDisplay(totalsPageItem: TotalsPageItem): string {
@@ -736,6 +736,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
         this.removeApplyToMark(this.totalsPageItemToDelete);
         this.itemDeleted.emit(this.totalsPageItemToDelete.totalsPageItem);
         this.totalsPageItemList.remove(this.totalsPageItemToDelete);
+        this.totalsPageItemColumnHeadersLogic.rows = this.totalsPageItemList;
         this.selectDeletedBottomRow();
       }
     } else if (this.totalsPageItemToActiveOrDeactive && this.deleteOrDeactivate === PopupActionTypes.Deactivate) {
@@ -838,7 +839,9 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
   }
 
   checkForInuse(totalsPageItem:TotalsPageItem) {
-    const isUsed = this.totalsPageItemList.firstOrDefault(tp => tp.totalsPageItem.applyToMarkupsAndTotals[0] === totalsPageItem.id);
+    // MEPTW-3693, First check the markup is active, then check applyto
+    const activeMarkups = this.totalsPageItemList.filter(tp => tp.totalsPageItem.isMarkup && tp.totalsPageItem.active);
+    const isUsed = activeMarkups.firstOrDefault(tp => tp.totalsPageItem.applyToMarkupsAndTotals[0] === totalsPageItem.id);
       if(isUsed) {
         return isUsed;
       }

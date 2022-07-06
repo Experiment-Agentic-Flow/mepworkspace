@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { RuleResultFactory, RuleResult } from './rule-result';
 
 describe('RuleResultFactory', () => {

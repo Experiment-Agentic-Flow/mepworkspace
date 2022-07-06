@@ -1,10 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { StateService } from '../../application-services/state.service';
 import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { CreateWorkspacePopupComponent } from './create-workspace-popup.component';
@@ -13,6 +12,7 @@ import { ScalesService } from '../../services/scales.service';
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { DxPopupComponent } from 'devextreme-angular';
+import { DxSelectBoxModule } from 'devextreme-angular';
 
 describe('CreateWorkspacePopupComponent', () => {
   let component: CreateWorkspacePopupComponent;
@@ -34,7 +34,7 @@ describe('CreateWorkspacePopupComponent', () => {
       isCurrentDrawingScaleIsometric$: of(),
     };
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, NgSelectModule, FormsModule, ReactiveFormsModule],
+      imports: [TranslocoTestingModule, DxSelectBoxModule, FormsModule, ReactiveFormsModule],
       declarations: [DxPopupTestDoubleComponent, CreateWorkspacePopupComponent],
       providers: [
         FormBuilder,

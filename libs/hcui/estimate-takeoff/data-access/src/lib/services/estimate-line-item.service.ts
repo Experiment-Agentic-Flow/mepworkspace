@@ -6,7 +6,6 @@ import {
   EstimateLineItemCreationConfig,
   Catalog,
   Origin,
-  ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
 import { FilterOptions } from '../models/filter-options';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
@@ -21,7 +20,7 @@ import { map, tap } from 'rxjs/operators';
 import { CalculateAssemblyPriceLaborRequest } from '../models/calculate-assembly-price-labor-request.model';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { TranslocoService } from '@ngneat/transloco';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Store } from '@ngrx/store';
 import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { EstimateTakeoffPartialState } from '../+state/estimate-takeoff.reducer';
@@ -85,30 +84,6 @@ export class EstimateLineItemService {
     );
   }
 
-  calculateAssemblyPriceLabor(
-    assemblyQuantity: number,
-    estimateLineItem: EstimateLineItem,
-    isPriceLaborSplitEnabled: boolean
-  ): Observable<AssemblyPriceLabor> {
-    const request = <CalculateAssemblyPriceLaborRequest>{
-      assemblyQuantity: assemblyQuantity,
-      assemblyContents: estimateLineItem.children.map((child) => ({
-        discountMultiplier: child.discountMultiplier,
-        quantity: child.quantity,
-        unitPrice: child.unitPrice,
-        priceLaborUnit: child.priceLaborUnit,
-        labor: child.labor,
-        priceQuantity: child.priceQuantity,
-        laborQuantity: child.laborQuantity,
-      })),
-    };
-
-    const url = isPriceLaborSplitEnabled
-      ? `${this.takeoffConfig.estimateLineItemURIV2}/assemblylineitem/calculate-assembly-pricelabor`
-      : `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/calculate-assembly-pricelabor`;
-    return this.httpClient.post<AssemblyPriceLabor>(url, request);
-  }
-
   calculateLengthCountAssemblyPriceLabor(
     estimateLineItem: EstimateLineItem,
     isDuplicate: boolean,
@@ -117,15 +92,15 @@ export class EstimateLineItemService {
     const assemblyLength = estimateLineItem.assemblyLength;
     const assemblyCount = estimateLineItem.assemblyCount;
     const request = <CalculateAssemblyPriceLaborRequest>{
+      assemblyCount: assemblyCount,
+      assemblyLength: assemblyLength,
       assemblyContents: estimateLineItem.children.map((child) => ({
         discountMultiplier: child.discountMultiplier,
         quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount, isDuplicate),
         unitPrice: child.unitPrice,
         priceLaborUnit: child.priceLaborUnit,
         labor: child.labor,
-        assemblyLength:
-          child.measureType.toLowerCase() === ItemMeasureType.Length && assemblyLength ? assemblyLength : 0,
-        assemblyCount: child.measureType.toLowerCase() === ItemMeasureType.Count && assemblyCount ? assemblyCount : 0,
+        measureType: child.measureType,
         priceQuantity: child.priceQuantity,
         laborQuantity: child.laborQuantity,
       })),
@@ -221,8 +196,7 @@ export class EstimateLineItemService {
 
     if (requestOptions.filterOptions.catalog === Catalog.Custom) {
       loadUrl += '/customlineitem/records/custom-items';
-    }
-    else {
+    } else {
       loadUrl += '/estimatelineitem/records';
     }
 
@@ -289,23 +263,6 @@ export class EstimateLineItemService {
     );
   }
 
-  addAssemblyItem(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {
-    return estimateLineItemCreationConfig.contentProvider.getContentDetails(estimateLineItemCreationConfig.itemId).pipe(
-      map((contentItem) => {
-        const estimateLineItem = this.mapToEstimateLine(
-          estimateLineItemCreationConfig.estimateId,
-          { ...contentItem, quantity: 1 },
-          estimateLineItemCreationConfig.drawingId,
-          estimateLineItemCreationConfig.drawingName
-        );
-        return estimateLineItem;
-      }),
-      tap((estimateLineItem) => {
-        this.estimateTakeoffFacade.addAssemblyItem(estimateLineItem);
-      })
-    );
-  }
-
   getAssemblyContents(estimateId: string, assemblyLineItemId: string) {
     return this.httpClient.get<EstimateLineItem[]>(
       `${this.takeoffConfig.estimateLineItemURI}/assemblylineitem/records/get-assembly-contents` +
@@ -342,6 +299,22 @@ export class EstimateLineItemService {
         );
         return estimateLineItem;
       })
+    );
+  }
+
+  deleteEstimateLineItems(keys: string[], estimateId: string) {
+    const request = {
+      keys,
+      estimateId,
+    };
+
+    const httpOptions = {
+      body: request,
+    };
+
+    return this.httpClient.delete(
+      `${this.takeoffConfig.estimateLineItemURI}/v2/estimatelineitem/records`,
+      httpOptions
     );
   }
 

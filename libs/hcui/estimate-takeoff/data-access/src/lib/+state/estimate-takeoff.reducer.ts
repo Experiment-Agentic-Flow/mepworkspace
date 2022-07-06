@@ -260,52 +260,6 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-
-    case EstimateTakeoffActions.updateAssemblyItem.type: {
-      state = {
-        ...state,
-        selectedEstimateLineItem: {
-          ...state.selectedEstimateLineItem,
-          catalog: Catalog.Custom,
-          itemId: undefined,
-          children: state.selectedEstimateLineItem.children.map((assemblyItem) =>
-            assemblyItem.id === action.assemblyItem.id
-              ? { ...assemblyItem, quantity: action.assemblyItem.quantity }
-              : assemblyItem
-          ),
-        },
-      };
-      break;
-    }
-    case EstimateTakeoffActions.deleteAssemblyItem.type: {
-      const index = state.selectedEstimateLineItem.children.findIndex((x) => x.id === action.assemblyItem.id);
-      const lineItemChildren = cloneDeep(state.selectedEstimateLineItem.children);
-      lineItemChildren.splice(index, 1),
-        (state = {
-          ...state,
-          selectedEstimateLineItem: {
-            ...state.selectedEstimateLineItem,
-            catalog: Catalog.Custom,
-            itemId: undefined,
-            children: lineItemChildren,
-          },
-        });
-      break;
-    }
-    case EstimateTakeoffActions.addAssemblyItem.type: {
-      const lineItemChildrens = cloneDeep(state.selectedEstimateLineItem.children);
-      lineItemChildrens.unshift(action.assemblyItem);
-      state = {
-        ...state,
-        selectedEstimateLineItem: {
-          ...state.selectedEstimateLineItem,
-          catalog: Catalog.Custom,
-          itemId: undefined,
-          children: lineItemChildrens,
-        },
-      };
-      break;
-    }
     case EstimateTakeoffActions.resetIsAuditTrailLoaded.type: {
       state = {
         ...state,

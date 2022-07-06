@@ -5,7 +5,7 @@ import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 
 import { NxModule } from '@nrwl/angular';
-import { hot } from 'jasmine-marbles';
+import { getTestScheduler, hot } from 'jasmine-marbles';
 
 import { GraphicalTakeoffEffects } from './graphical-takeoff.effects';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
@@ -14,11 +14,11 @@ import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/annot
 import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockService } from 'ng-mocks';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
-import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';
+import { AutomaticFittingsSolverService } from '@hcworkspace/hcui/automatic-fittings/data-access';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 
 describe('GraphicalTakeoffEffects', () => {
@@ -30,12 +30,16 @@ describe('GraphicalTakeoffEffects', () => {
       userId$: of(''),
       userName$: of(''),
       enableDetachedWindows$: of(true),
-      notifyDetachedWindows() {}
+      get featureDevAutomaticFittings$() {
+        return of(false)
+      },
+      notifyDetachedWindows() {},
     };
 
     const estimateTakeoffFacadeStub = {
       createLineItem(item) {},
       deleteLineItem(itemId: string) {},
+      deleteLineItems(itemIds: string[]) {},
       selectedLineItem$: of(),
       isLineItemCreated$: of(false),
       isLineItemError$: of(false),
@@ -44,6 +48,7 @@ describe('GraphicalTakeoffEffects', () => {
       isLineItemQuantityUpdated$: of(false),
       isLineItemQuantitiesUpdated$: of(false),
       resetIsAuditTrailLoaded() {},
+      deleteLineItemsByAnnotationGroup(itemIds: string[], fittingId: string ) {}
     };
 
     const annotationsFacadeStub = {
@@ -114,7 +119,7 @@ describe('GraphicalTakeoffEffects', () => {
       annotationsFacade.currentAnnotation$ = of(<any>{ annotations: [{ id: 'annotation-id-1' }] });
 
       spyOn(annotationsFacade, 'persistAnnotation');
-      spyOn(stateService,'notifyDetachedWindows' );
+      spyOn(stateService, 'notifyDetachedWindows');
       spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(
         of(<AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] })
       );
@@ -179,7 +184,7 @@ describe('GraphicalTakeoffEffects', () => {
       expect(annotationsService.saveAnnotationGroup).toHaveBeenCalledWith(expected);
       expect(annotationsFacade.persistAnnotation).toHaveBeenCalledWith(expected);
       expect(stateService.notifyDetachedWindows).not.toHaveBeenCalled();
-    })
+    });
 
     it('should add current user info to the annotation data if no user info is present', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
@@ -519,6 +524,28 @@ describe('GraphicalTakeoffEffects', () => {
   });
   //end describe updateScaleSuccess$
 
+  describe('deleteLineItemsByAnnotationGroup$', () => {
+    it('should call estimateTakeoffFacade.deleteLineItemsByAnnotationGroup method when there are no errors', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const stateService = TestBed.inject(StateService);
+
+      spyOn(estimateTakeoffFacade, 'deleteLineItemsByAnnotationGroup');
+      spyOnProperty(stateService, 'featureDevAutomaticFittings$').and.returnValue(of(true));
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.deleteLineItemsByAnnotationGroup({
+          itemIds: ["id1", "id2"],
+          fittingId: "id1"
+        }),
+      });
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+      effects.deleteLineItemsByAnnotationGroup$.subscribe();
+      getTestScheduler().flush();
+
+      expect(estimateTakeoffFacade.deleteLineItemsByAnnotationGroup).toHaveBeenCalledWith(["id1", "id2"], "id1");
+    });
+  });
+
   describe('updateAnnotationGroup', () => {
     it('should call updateLineItemQuantity on the estimateTakeoffFacade', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
@@ -720,7 +747,7 @@ describe('GraphicalTakeoffEffects', () => {
         a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
           annotationGroup: <any>{ id: '123456', estimateLineItemId: 'est12346' },
           count: 12.3,
-          length: 45.6
+          length: 45.6,
         }),
       });
 
@@ -748,7 +775,7 @@ describe('GraphicalTakeoffEffects', () => {
         a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
           annotationGroup: <any>{ id: '123456', estimateLineItemId: 'est12346' },
           count: 12.3,
-          length: 45.6
+          length: 45.6,
         }),
       });
 
@@ -779,7 +806,7 @@ describe('GraphicalTakeoffEffects', () => {
         a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
           annotationGroup: <any>{ id: '123456', estimateLineItemId: 'est12346' },
           count: 12.3,
-          length: 45.6
+          length: 45.6,
         }),
       });
 
@@ -813,7 +840,7 @@ describe('GraphicalTakeoffEffects', () => {
         a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
           annotationGroup: <any>{ id: '123456', estimateLineItemId: 'est12346' },
           count: 12.3,
-          length: 45.6
+          length: 45.6,
         }),
       });
 
@@ -846,7 +873,7 @@ describe('GraphicalTakeoffEffects', () => {
         a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
           annotationGroup: <any>{ id: '123456', estimateLineItemId: 'est12346' },
           count: 12.3,
-          length: 45.6
+          length: 45.6,
         }),
       });
 
@@ -881,7 +908,7 @@ describe('GraphicalTakeoffEffects', () => {
         a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
           annotationGroup: <any>{ id: '123456', estimateLineItemId: 'est12346' },
           count: 12.3,
-          length: 45.6
+          length: 45.6,
         }),
       });
 
@@ -945,7 +972,7 @@ describe('GraphicalTakeoffEffects', () => {
 
       spyOn(estimateTakeoffFacade, 'deleteLineItem');
       spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
-      spyOn(stateService,'notifyDetachedWindows' );
+      spyOn(stateService, 'notifyDetachedWindows');
 
       estimateTakeoffFacade.isLineItemError$ = of(false);
       estimateTakeoffFacade.isLineItemDeleted$ = of(true);
@@ -1257,7 +1284,7 @@ describe('GraphicalTakeoffEffects', () => {
       const estimateLineItem = <EstimateLineItem>{};
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.generateAutomaticFittings({
-          estimateLineItem: estimateLineItem
+          estimateLineItem: estimateLineItem,
         }),
       });
 
@@ -1272,7 +1299,6 @@ describe('GraphicalTakeoffEffects', () => {
 
       expect(toastService.success).not.toHaveBeenCalled();
       expect(toastService.error).toHaveBeenCalled();
-
     });
   });
 
@@ -1318,5 +1344,26 @@ describe('GraphicalTakeoffEffects', () => {
     annotation1.takeoffId = automaticFittings[0].id;
     annotation2.takeoffId = automaticFittings[1].id;
     expect(updateCurrentAnnotationSpy).toHaveBeenCalledWith(currentAnnotation);
+  });
+
+  describe('deleteLineItems$', () => {
+    it('should call estimateTakeoffFacade.deleteLineItems method', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const stateService = TestBed.inject(StateService);
+
+      spyOn(estimateTakeoffFacade, 'deleteLineItems');
+      spyOnProperty(stateService, 'featureDevAutomaticFittings$').and.returnValue(of(true));
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.deleteLineItems({
+          itemIds: ["id1", "id2"],
+        }),
+      });
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+      effects.deleteLineItems$.subscribe();
+      getTestScheduler().flush();
+
+      expect(estimateTakeoffFacade.deleteLineItems).toHaveBeenCalledWith(["id1", "id2"]);
+    });
   });
 });

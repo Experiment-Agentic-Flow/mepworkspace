@@ -19,6 +19,8 @@ export class ItemManagerStateService extends StateService {
   companySettings$: Observable<CompanySettings>;
   importFavourites$: Observable<boolean>;
   priceAndLaborUnitFeatureEnabled$: Observable<boolean>;
+  improveFavoritesFeatureEnabled$: Observable<boolean>;
+  assembliesContentProviders$: Observable<ContentProvider[]>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -34,6 +36,8 @@ export class ItemManagerStateService extends StateService {
     this.importFavourites$ = featureFlagData$.pipe(map((data) => data.TruEst_ImportFavourites));
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.priceAndLaborUnitFeatureEnabled$ = featureFlagData$.pipe(map((data) => data.TruEst_DEV_PriceLabourUnit));
+    this.improveFavoritesFeatureEnabled$ = featureFlagData$.pipe(map((data) => data.TruEst_ImproveFavorites));
+    this.assembliesContentProviders$ = this.contentProviderFactory.assembliesContentProviders$;
   }
 
   clearSelectedEstimate() {

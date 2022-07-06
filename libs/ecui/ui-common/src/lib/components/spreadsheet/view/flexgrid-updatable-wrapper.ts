@@ -13,13 +13,18 @@ import { ViewColumn } from "./view-column";
 import { ColumnInfo } from "@hcworkspace/ecui/utils-common";
 import { ViewSelection } from "./view-selection";
 import "../common/wijmo/flexgrid/flexgrid-extensions";
+import { CssStyleOverride } from "@hcworkspace/ecui/ui-common";
 
 export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
     private _wijmoColumns: WijmoColumn[] = [];
     private _columns: ColumnInfo[] = [];
-    private _numberOfPaddingRows = 100;
-    public includeEmptyBottomRow = true;
     private lastActiveEditorValue: string;
+    private itemStyleInitialValues = CssStyleOverride.initialValues();
+    private readonly defaultNumberOfPaddingRows = 100;
+    // Row height=38px doesn't change w/ zooming but rect.height decreases w/ zooming in
+    private readonly defaultRowHeight = 38;
+    numberOfPaddingRows = this.defaultNumberOfPaddingRows;
+    includeEmptyBottomRow = true;
 
     public currentSelection = new ViewSelection(0, 0);
 
@@ -86,7 +91,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
 
             _flexGrid.formatItem.addHandler(
                 (s: FlexGrid, e: FormatItemEventArgs) => {
-                    this.itemFormatter(this._viewState, e.panel, e.row, e.col, e.cell);
+                    this.itemStyler(this._viewState, e.panel, e.row, e.col, e.cell);
                 });
 
             // _flexGrid.cellEditEnding.addHandler(
@@ -287,14 +292,6 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         return this._wijmoColumns;
     }
 
-    get numberOfPaddingRows(): number {
-        return this._numberOfPaddingRows;
-    }
-
-    set numberOfPaddingRows(value: number) {
-        this._numberOfPaddingRows = value;
-    }
-
     invalidate(fullUpdate?: boolean): void {
         if (this._flexGrid)
             this._flexGrid.invalidate(fullUpdate);
@@ -359,9 +356,11 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
     updateRows(rows: Array<WijmoRow>) {
 
         if (rows && this._flexGrid)  {
+            this.numberOfPaddingRows = this.calcDynamicRows();
+
             this._flexGrid.rows.beginUpdate();
             this._flexGrid.rows.clear();
-            rows.forEach((row) => { this._flexGrid.rows.push(row); });
+            rows.forEach(row => this._flexGrid.rows.push(row));
 
             if (this.includeEmptyBottomRow) {
                 const row = ViewRow.createEmptyBottomRow();
@@ -377,10 +376,84 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         }
 
         //this.invalidate(false);
-   }
+    }
 
-   removeRowsByIndexes(rowIndexes: number[]) {
+    private calcDynamicRows(): number {
+        let num = this.defaultNumberOfPaddingRows;
+        if (this._flexGrid.hostElement) {
+            const rect = this._flexGrid.hostElement.getBoundingClientRect();
+            // Use floor since it'll have slight more (3) rows due to column header and footer rows (taking some space)
+            const temp = Math.floor(rect.height / this.defaultRowHeight);
+            if (temp > 0) {
+                num = temp;
+            }
+        }
+        return num;
+    }
 
+    resetNumberOfPaddingRows() {
+        const oldNum = this.numberOfPaddingRows;
+        this.numberOfPaddingRows = this.calcDynamicRows();
+        
+        if (oldNum < this.numberOfPaddingRows) {
+            for (let i = 0; i < this.numberOfPaddingRows - oldNum; i++) {
+                const row = ViewRow.createPaddingRow();
+                this._flexGrid.rows.push(row);
+            }
+        } else if (oldNum > this.numberOfPaddingRows) {
+            for (let i = 0; i < oldNum - this.numberOfPaddingRows; i++) {
+                const last = this._flexGrid.rows.last();
+                if (last instanceof ViewRow) {
+                    if (ViewRow.isPaddingRow(last)) {
+                        this._flexGrid.rows.pop();
+                    }
+                }
+            }
+        }
+    }
+
+    resetPaddingRowOnToggleCollapse(row: ViewGroupRow): void {
+        const groupRows = this._flexGrid.rows.filter(x => x instanceof ViewGroupRow);
+        if (groupRows.length > 0) {
+            if (groupRows.last().dataItem.id === row.dataItem.id) {
+                const paddingRows = this._flexGrid.rows.filter(x => {
+                    const isViewRow = x instanceof ViewRow;
+                    if (isViewRow) {
+                        const viewRowtoCheckForPadding = x as ViewRow;
+                        if (ViewRow.isPaddingRow(viewRowtoCheckForPadding)) {
+                            return true;
+                        }
+                    }
+                    return false;
+                });
+
+                const originalCountOfRecords = this._flexGrid.rows.length - paddingRows.length;
+                const emptyRow = 1;
+                if (originalCountOfRecords < this.numberOfPaddingRows) {
+                    if (row.isCollapsed) {
+                        for (let rowIndex = originalCountOfRecords; rowIndex <= this.numberOfPaddingRows + emptyRow; rowIndex++) {
+                            const row = ViewRow.createPaddingRow();
+                            this._flexGrid.rows.push(row);
+                        }
+                    } else {
+                        let noOfRowsToDelete = this._flexGrid.rows.length - (this.numberOfPaddingRows + emptyRow);
+                        if (noOfRowsToDelete < 0) {
+                            noOfRowsToDelete = -noOfRowsToDelete;
+                        }
+                        for (let rowIndex = 0; rowIndex < noOfRowsToDelete; rowIndex++) {
+                            if (this._flexGrid.rows.last() instanceof ViewRow) {
+                                if (ViewRow.isPaddingRow(this._flexGrid.rows.last())) {
+                                    this._flexGrid.rows.pop();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    removeRowsByIndexes(rowIndexes: number[]) {
         if (rowIndexes && this._flexGrid) {
             rowIndexes = rowIndexes.sort((i1: number, i2: number) => i1 - i2);
             
@@ -395,7 +468,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         }
 
         //this.invalidate(false);
-   }
+    }
 
     updateFooterRow(row: WijmoRow) {
 
@@ -471,7 +544,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
       });
           
       return rows;
-  }    
+    }    
 
     getSelectedRowIndexes(): number [] {
         return this.getSelectedRows().map(r => r.index);
@@ -537,8 +610,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         return cells;
     }
     
-    public setSelectionToCell(rowIndex: number, colIndex: number)
-    {
+    public setSelectionToCell(rowIndex: number, colIndex: number) {
         this._flexGrid.select(rowIndex, colIndex);  // This works w/ Angular 10
         //this._flexGrid.select(new CellRange(rowIndex, colIndex, rowIndex, colIndex));            
     }
@@ -613,12 +685,17 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
 
     // only use this to set styles and indents etc.  Don't format the text here
 
-    itemFormatter(viewState: /*Spreadsheet*/ViewState, panel: GridPanel, rowIndex: number, columnIndex: number, cell: HTMLElement) {
+    itemStyler(viewState: /*Spreadsheet*/ViewState, panel: GridPanel, rowIndex: number, columnIndex: number, cell: HTMLElement) {
         //let cellTypeName = "???";
 
-        cell.style.backgroundColor = "";
-        cell.style.color = "";
-        cell.style.textIndent = "0px";
+        //
+        // make sure any property you change on the cell.style in this method is part 
+        // of class CssStyleOverride and has an initial value return by CssStyleOverride.initialValues()
+        //
+
+        Object.keys(this.itemStyleInitialValues).forEach(key => {
+          cell.style[key] = this.itemStyleInitialValues[key];
+        });
         
         if (panel.cellType === CellType.Cell) {
             // TODO: Uncomment if editRange is ever defined
@@ -631,6 +708,9 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
             const row = viewState.getViewTable().getRowByIndex(rowIndex);
 
             if (column && row) {
+
+                const overrideStyle = viewState.getFieldValueTextStyle(row, column.fieldName, column.dataType);
+
                 let level = viewState.getDetailItemLevel();
 
                 const parentRow = row.parentRow;
@@ -676,6 +756,23 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                 cell.style.color = color
                 cell.style.textIndent = textIndent;
                 cell.style.fontWeight = weight;
+
+                if (overrideStyle) {
+                    Object.keys(overrideStyle).forEach(key => {
+                      if (overrideStyle[key] != undefined)
+                          cell.style[key] = overrideStyle[key];
+                    });
+
+                    if (overrideStyle.fontStyle === "italic" && column.align === "right") {
+                        if (cell.textContent && cell.textContent.trim()) {
+                            // TODO: someone who is good at CSS need sto figure out a way to fix clipping of right-justified italic text
+                            // https://stackoverflow.com/questions/26146549/chrome-cuts-off-parts-of-type-on-the-left-firefox-and-ie-display-fine-chrome-b/26147290#26147290
+                            // https://stackoverflow.com/questions/38723407/how-to-prevent-a-text-from-overflowing-and-from-being-clipped
+                            // https://stackoverflow.com/questions/21460772/right-aligned-italic-text-in-textbox-cut-off
+
+                        }
+                    }
+                }
 
                 const selectionRange = panel.grid.selection;
                 const selectMode = (selectionRange &&

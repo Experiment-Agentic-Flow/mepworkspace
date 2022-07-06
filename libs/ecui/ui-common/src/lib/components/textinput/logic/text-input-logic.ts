@@ -35,8 +35,7 @@ export class TextInputLogic extends BaseInputLogic {
     if (numberFormatterParser) this._numberFormatterParser = numberFormatterParser;
     else {
       this._numberFormatterParser = {
-        formatNumber: (valueNumber: number, format: string) =>
-        FormatParse.getFormattedNumberText(valueNumber, format),
+        formatNumber: (valueNumber: number, format: string) => FormatParse.getFormattedNumberText(valueNumber, format),
         parseNumber: (valueText: string, format: string) => FormatParse.parseFloatFromFormat(valueText, 'V12')
       };
     }
@@ -53,6 +52,9 @@ export class TextInputLogic extends BaseInputLogic {
   private _numberFormatterParser: NumberFormatterParser;
   private _numberValue: number;
   private _floatingPointFormat: string;
+
+  public numberMinimumValue: number;
+  public numberMaximumValue: number;
 
   // if this is non zero, we will "complete" the edit for the user afte this delay in milliseconds.  If the user makes more
   // changes befor the millisecond deley, we resit the timer.  This allows the user to type out a multi character number and
@@ -91,12 +93,14 @@ export class TextInputLogic extends BaseInputLogic {
       this.validateKey();
       // seems we need to do this too because some things are tested only in blur,
       // and the revert might because a blur caused an error originally
-      if (!this.hasError) this.validateBlur();
+      if (!this.hasError) 
+        this.validateBlur();
     }
   }
 
   commitChanges() {
-    if (!this.hasError || this.isWarning) this._valueOriginal = this._value;
+    if (!this.hasError || this.isWarning) 
+      this._valueOriginal = this._value;
 
     this.userTypedSinceLastCommit = false;
   }
@@ -112,7 +116,7 @@ export class TextInputLogic extends BaseInputLogic {
   set value(val: string) {
     if (val !== this._value) {
       this._value = val;
-      
+
       // we keep track of an initial (original) value for the textInput, and escape (after editing) will revert to the initial value
       if (this._valueOriginal == undefined) {
         this._valueOriginal = this._value;
@@ -148,7 +152,8 @@ export class TextInputLogic extends BaseInputLogic {
     } else {
       this._valueOriginal = val ? val : '';
       this._value = val;
-      if (validateKey) this.validateKey();
+      if (validateKey) 
+        this.validateKey();
 
       this.parseNumberValues(val);
     }
@@ -168,15 +173,16 @@ export class TextInputLogic extends BaseInputLogic {
   }
 
   get hasValue(): boolean {
-    return this.value != null && this.value.trim().length > 0;
+    return this.value != undefined && this.value.trim().length > 0;
   }
   get hasOptionFieldValue(): boolean {
-    return this.value != null && this.value.trim().length >= 0;
+    return this.value != undefined && this.value.trim().length >= 0;
   }
 
   validateKey(): boolean {
     let isValid = true;
-    if (this.validatorKey) isValid = this.validatorKey();
+    if (this.validatorKey) 
+      isValid = this.validatorKey();
 
     // if (isValid) {
     //     if (this.logicMode == TextInputLogicMode.FloatingPoint) {
@@ -203,29 +209,43 @@ export class TextInputLogic extends BaseInputLogic {
     if (this.logicMode === TextInputLogicMode.FloatingPoint) {
       const result = this._numberFormatterParser.parseNumber(this._value, this._floatingPointFormat);
       isValid = !isNaN(result);
-      if (isValid) this._numberValue = result;
+      if (isValid) 
+        this._numberValue = result;
     } else if (this.logicMode === TextInputLogicMode.Integer) {
       const result = this._numberFormatterParser.parseNumber(this._value, 'N0');
       isValid = !isNaN(result);
-      if (isValid) this._numberValue = result;
+      if (isValid) 
+        this._numberValue = result;
     }
-    if (this.hasError) return false;
+    
+    if (this.hasError) 
+      return false;
 
-    if (isValid) this.clearError();
+    if (isValid) {
+      this.clearError();
+      if (this.errorStateChanged) 
+        this.errorStateChanged(false);
+    }
     else {
       this.errorCode = TextInputErrorCodes.FieldMustBeNumeric;
-      if (this.errorStateChanged) this.errorStateChanged(true);
+      if (this.errorStateChanged) 
+        this.errorStateChanged(true);
     }
 
-    if (this.errorStateChanged) this.errorStateChanged(false);
-
     const res = this.validatorBlur ? this.validatorBlur() : true;
-    if (res) this.dirty = false;
+    
+    // DVR: I don't understand why we would clear the dirty flag here.  Especially for when 
+    // there is no blur validator.  It seems that the owner of the logic should be the one to clear the  
+    // dirty flag if they want
+    if (res) 
+      this.dirty = false;
+
     return res;
   }
 
   public get integerValue(): number {
-    if (typeof this._numberValue === 'number') return Math.round(this._numberValue);
+    if (typeof this._numberValue === 'number') 
+      return Math.round(this._numberValue);
     //else if (this._numberValue == undefined && (this.logicMode == TextInputLogicMode.FloatingPointOrUndefined || this.logicMode == TextInputLogicMode.IntegerOrUndefined))
 
     return undefined;
@@ -242,39 +262,57 @@ export class TextInputLogic extends BaseInputLogic {
       this._value = this._numberFormatterParser.formatNumber(this._numberValue, 'N0');
   }
 
+  public checkNumberRangeError(numberValue: number, minimumValue: number | undefined, maximumValue: number | undefined): string {
+    const hasMinimum = minimumValue != undefined;
+    const hasMaximum = maximumValue != undefined;
+
+    let minMaxErrorCode = "";
+
+    if (hasMinimum && hasMaximum)
+      minMaxErrorCode = numberValue < minimumValue || numberValue > maximumValue ? "fieldMustBeNumericInRange" : "";
+    else if (hasMinimum && ! hasMaximum)
+      minMaxErrorCode = numberValue < minimumValue ? "fieldMustBeNumericGreaterThan" : "";
+    else if ( ! hasMinimum && hasMaximum)
+      minMaxErrorCode = numberValue > maximumValue ? "fieldMustBeNumericLessThan" : "";
+
+      return minMaxErrorCode;
+  }
+
   // if we are handling a number, parse the text and store the number.  Show error if the text is not a number.
   parseNumberValues(value: string, dontSetErrorOnThisChange: boolean = false) {
-    const numberMode =
-      this.logicMode === TextInputLogicMode.Integer || this.logicMode === TextInputLogicMode.FloatingPoint;
-    const numberOrUnassignedMode =
-      this.logicMode === TextInputLogicMode.IntegerOrUndefined ||
-      this.logicMode === TextInputLogicMode.FloatingPointOrUndefined;
+
+    const previousErrorCode = this.errorCode;
+    const numberMode = this.logicMode === TextInputLogicMode.Integer || this.logicMode === TextInputLogicMode.FloatingPoint;
+    const numberOrUnassignedMode = this.logicMode === TextInputLogicMode.IntegerOrUndefined || this.logicMode === TextInputLogicMode.FloatingPointOrUndefined;
 
     if (numberMode || numberOrUnassignedMode) {
       let result = numberOrUnassignedMode ? undefined : 0;
       let validNumber = true; // Valid for empty string
-      if (value) value = value.trim();
+      if (value) 
+        value = value.trim();
 
       if (value) {
         if (this.logicMode === TextInputLogicMode.Integer || this.logicMode === TextInputLogicMode.IntegerOrUndefined) {
           result = FormatParse.parseIntegerFromFormat(value, 'N'); // parseInt(value, 10);
-        } else if (
-          this.logicMode === TextInputLogicMode.FloatingPoint ||
-          this.logicMode === TextInputLogicMode.FloatingPointOrUndefined
-        ) {
+        } else if (this.logicMode === TextInputLogicMode.FloatingPoint || this.logicMode === TextInputLogicMode.FloatingPointOrUndefined) {
           result = this._numberFormatterParser.parseNumber(value, this._floatingPointFormat);
         }
 
         validNumber = !isNaN(result);
       }
-
-      const previousErrorCode = this.errorCode;
-
+  
       if (!validNumber && this.isFloatingPointThrowError && !dontSetErrorOnThisChange) {
         this.errorCode = TextInputErrorCodes.FieldMustBeNumeric;
       } else {
         this.errorCode = '';
         this._numberValue = result;
+        if (validNumber) {
+          const minMaxErrorCode = this.checkNumberRangeError(this._numberValue, this.numberMinimumValue, this.numberMaximumValue);
+          if (minMaxErrorCode) {
+            this.errorCode = minMaxErrorCode;
+            this.errorArgs = { minimumValue: this.numberMinimumValue, maximumValue: this.numberMaximumValue };
+          }
+        }
       }
 
       if (this.errorStateChanged) {
@@ -332,8 +370,8 @@ export class TextInputValidator {
   // Don't validate special chars here since they're different for callers
 
   // This should be replaced at some point
-  static isNumber(value: string): boolean {
-    const result = FormatParse.parseFloatFromFormat(value, 'V12');
-    return !isNaN(result);
-  }
+  // static isNumber(value: string): boolean {
+  //   const result = FormatParse.parseFloatFromFormat(value, 'V12');
+  //   return !isNaN(result);
+  // }
 }
