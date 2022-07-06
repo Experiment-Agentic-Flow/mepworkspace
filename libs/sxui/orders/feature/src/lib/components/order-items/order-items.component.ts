@@ -1,6 +1,6 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { Column } from 'devextreme/ui/data_grid';
 import { TranslocoService } from '@ngneat/transloco';
 import cloneDeep from 'lodash/cloneDeep';
@@ -15,6 +15,9 @@ import { OrderItemsGridColumnDefinitions } from './configuration/order-items-gri
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
+import { OrderLineViewModel } from '@hcworkspace/sxui/orders/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepToastService } from '@hcworkspace/shared-user-interface-mep-toast-util';
 
 @Component({
   selector: 'mep-sxui-order-items',
@@ -23,9 +26,11 @@ import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service'
   providers: [OrderItemsGridConfig, OrderItemsGridColumnDefinitions],
 })
 export class OrderItemsComponent implements OnInit, OnDestroy {
+  @Output() orderLineDeleted = new EventEmitter<string>();
+
   readonly translationBaseSelector = 'orders.orderItems';
   gridOptions: MEPGridOptions;
-  selectedRow$: BehaviorSubject<any> = new BehaviorSubject(null);
+  selectedRows$ = new BehaviorSubject<OrderLineViewModel[]>([]);
 
   private unsubscribe$ = new Subject();
 
@@ -34,7 +39,9 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
     private ordersColumnsDefinitions: OrderItemsGridColumnDefinitions,
     private translocoService: TranslocoService,
     private ordersFacade: OrdersFacade,
-    private ordersTranslocoLoadService: OrdersTranslocoLoadService
+    private ordersTranslocoLoadService: OrdersTranslocoLoadService,
+    private confirmationDialog: MepToastService,
+    private toastService: ToastService
   ) {}
 
   ngOnInit(): void {
@@ -66,7 +73,7 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
   }
 
   onSelectionChanged = (event) => {
-    this.selectedRow$.next(event.selectedRowsData[0]);
+    this.selectedRows$.next(event.selectedRowsData);
   };
 
   private showCellNotification = (cell: { data?: any; column?: Column }) => {
@@ -89,16 +96,48 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
       {
         ...defaultDeleteToolbarItem,
         id: 'order-items-delete-item',
-        disableItem$: this.selectedRow$.pipe(map((value) => value === null)),
-        tooltipText$: this.selectedRow$.pipe(
-          map((value) =>
-            this.translocoService.translate(
-              `${this.translationBaseSelector}.deleteIconTooltip.${value === null ? 'disabled' : 'enabled'}`
+        disableItem$: this.selectedRows$.asObservable().pipe(map((selectedRows) => !(selectedRows.length > 0))),
+        tooltipText$: this.selectedRows$
+          .asObservable()
+          .pipe(
+            map((selectedRows) =>
+              this.translocoService.translate(
+                `${this.translationBaseSelector}.deleteIconTooltip.${selectedRows.length > 0 ? 'enabled' : 'disabled'}`
+              )
             )
-          )
-        ),
+          ),
+        itemClicked: () => {
+          this.deleteOrderLine(this.selectedRows$.value[0].id);
+        },
       },
     ];
+  }
+
+  private deleteOrderLine(orderLineId: string) {
+    const confirmationDialogTitle = `${this.translationBaseSelector}.deleteConfirmation.title`;
+    const confirmationDialogMessage = `${this.translationBaseSelector}.deleteConfirmation.message`;
+    const confirmationDialogContinue = `${this.translationBaseSelector}.deleteConfirmation.continue`;
+    const confirmationDialogCancel = `${this.translationBaseSelector}.deleteConfirmation.cancel`;
+
+    const result = this.confirmationDialog.customOkConfirmation(
+      confirmationDialogTitle,
+      confirmationDialogMessage,
+      confirmationDialogContinue,
+      confirmationDialogCancel
+    );
+
+    result.afterClosed$
+      .pipe(
+        filter((isSuccess) => !!isSuccess),
+        take(1)
+      )
+      .subscribe(() => {
+        this.ordersFacade.deleteOrderLine(orderLineId);
+        this.orderLineDeleted.emit(orderLineId);
+        this.toastService.success(
+          this.translocoService.translateObject(`${this.translationBaseSelector}.deleteSuccess`)
+        );
+      });
   }
 
   ngOnDestroy() {

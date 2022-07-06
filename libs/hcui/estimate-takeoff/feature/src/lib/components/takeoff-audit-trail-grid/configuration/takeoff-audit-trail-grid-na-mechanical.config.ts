@@ -34,7 +34,6 @@ export class TakeoffAuditTrailGridNaMechanicalConfig {
       ...this.columnDefinitions.workBreakdownExtendedColumns,
       this.columnDefinitions.drawing,
       this.columnDefinitions.quantityCountLength,
-      this.columnDefinitions.quantity,
       this.columnDefinitions.attachments,
       this.columnDefinitions.price,
       this.columnDefinitions.discountMultiplier,

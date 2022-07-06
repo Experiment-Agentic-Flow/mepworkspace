@@ -288,6 +288,10 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId));
   }
 
+  linkAnnotationGroup(groupId: string, takeoffId: string) {
+    this.store.dispatch(AnnotationActions.linkAnnotationGroup({ groupId, takeoffId }))
+  }
+
   unlinkTakeoffs(unlinkTakeoffIds: UnlinkTakeoffId[]) {
     this.store.dispatch(AnnotationActions.unlinkTakeoffs({ unlinkTakeoffIds }));
   }

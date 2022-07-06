@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -13,6 +13,8 @@ import { OrderItemsGridColumnDefinitions } from './configuration/order-items-gri
 import { OrderItemsComponent } from './order-items.component';
 import { OrderLineViewModel } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepToastService } from '@hcworkspace/shared-user-interface-mep-toast-util';
 
 describe('OrderItemsComponent', () => {
   let component: OrderItemsComponent;
@@ -51,10 +53,15 @@ describe('OrderItemsComponent', () => {
 
       const ordersFacadeStub = MockService(OrdersFacade, {
         orderLines$: EMPTY,
+        deleteOrderLine: () => {},
       });
 
       const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
         isTranslationLoaded$: of(true),
+      });
+
+      const confirmationDialogStub = MockService(MepToastService, {
+        customOkConfirmation: () => ({ afterClosed$: EMPTY }),
       });
 
       TestBed.configureTestingModule({
@@ -66,6 +73,7 @@ describe('OrderItemsComponent', () => {
           { provide: OrderItemsGridConfig, useFactory: () => gridConfigFactoryStub },
           { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
           { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
+          { provide: MepToastService, useFactory: () => confirmationDialogStub },
         ],
       }).compileComponents();
 
@@ -147,7 +155,7 @@ describe('OrderItemsComponent', () => {
 
         mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: ['test'] } as any);
 
-        component.selectedRow$.subscribe((value) => expect(value).toEqual('test'));
+        component.selectedRows$.subscribe((value) => expect(value).toEqual(<any>['test']));
       })
     );
   });
@@ -195,13 +203,13 @@ describe('OrderItemsComponent', () => {
     });
 
     it('should be disabled if no row is selected', () => {
-      component.selectedRow$.next(null);
+      component.selectedRows$.next([]);
       fixture.detectChanges();
       deleteButton.disableItem$.subscribe((value) => expect(value).toBeTruthy());
     });
 
     it('should be enabled if a row is selected', () => {
-      component.selectedRow$.next({});
+      component.selectedRows$.next([<OrderLineViewModel>{ id: '1' }]);
       fixture.detectChanges();
       deleteButton.disableItem$.subscribe((value) => expect(value).toBeFalsy());
     });
@@ -211,7 +219,7 @@ describe('OrderItemsComponent', () => {
       spyOn(transloco, 'translate');
 
       deleteButton.tooltipText$.subscribe();
-      component.selectedRow$.next(null);
+      component.selectedRows$.next([]);
 
       expect(transloco.translate).toHaveBeenCalledWith('orders.orderItems.deleteIconTooltip.disabled');
     });
@@ -221,11 +229,80 @@ describe('OrderItemsComponent', () => {
       spyOn(transloco, 'translate');
 
       deleteButton.tooltipText$.subscribe();
-      component.selectedRow$.next({});
+      component.selectedRows$.next([<OrderLineViewModel>{ id: '1' }]);
 
-      expect(transloco.translate).toHaveBeenCalledWith(
-        'orders.orderItems.deleteIconTooltip.enabled'
-      );
+      expect(transloco.translate).toHaveBeenCalledWith('orders.orderItems.deleteIconTooltip.enabled');
+    });
+
+    describe('delete order line', () => {
+      let ordersFacade: OrdersFacade;
+      let toastService: ToastService;
+      let dialogConfirmation: Subject<boolean>;
+      let confirmationDialog: MepToastService;
+      beforeEach(() => {
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translateObject')
+          .withArgs('orders.orderItems.deleteSuccess')
+          .and.returnValue(<any>'deleteSuccess');
+        toastService = TestBed.inject(ToastService);
+        spyOn(toastService, 'success');
+        ordersFacade = TestBed.inject(OrdersFacade);
+        spyOn(ordersFacade, 'deleteOrderLine');
+        dialogConfirmation = new Subject<boolean>();
+        confirmationDialog = TestBed.inject(MepToastService);
+        spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({
+          afterClosed$: dialogConfirmation.asObservable(),
+        });
+        spyOn(component.orderLineDeleted, 'emit');
+
+        component.selectedRows$.next([<OrderLineViewModel>{ id: '1' }]);
+        deleteButton.itemClicked({});
+      });
+
+      it('should display a delete confirmation dialog', () => {
+        expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
+          `${component.translationBaseSelector}.deleteConfirmation.title`,
+          `${component.translationBaseSelector}.deleteConfirmation.message`,
+          `${component.translationBaseSelector}.deleteConfirmation.continue`,
+          `${component.translationBaseSelector}.deleteConfirmation.cancel`
+        );
+      });
+
+      describe('delete confirmed', () => {
+        beforeEach(() => {
+          dialogConfirmation.next(true);
+        });
+
+        it('should delete the line', () => {
+          expect(ordersFacade.deleteOrderLine).toHaveBeenCalledWith('1');
+        });
+
+        it('should display a success toast message', () => {
+          expect(toastService.success).toHaveBeenCalledWith('deleteSuccess');
+        });
+
+        it('should notify a line has been deleted', () => {
+          expect(component.orderLineDeleted.emit).toHaveBeenCalledWith('1');
+        });
+      });
+
+      describe('delete cancelled', () => {
+        beforeEach(() => {
+          dialogConfirmation.next(false);
+        });
+
+        it('should not delete the line', () => {
+          expect(ordersFacade.deleteOrderLine).not.toHaveBeenCalled();
+        });
+
+        it('should not display toast message', () => {
+          expect(toastService.success).not.toHaveBeenCalled();
+        });
+
+        it('should not notify a line has been deleted', () => {
+          expect(component.orderLineDeleted.emit).not.toHaveBeenCalled();
+        });
+      });
     });
   });
 });

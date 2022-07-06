@@ -6,7 +6,10 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { TreeViewComponent } from './tree-view.component';
-import { DevextremeTestDoublesModule, DxTreeViewTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import {
+  DevextremeTestDoublesModule,
+  DxTreeViewTestDoubleComponent,
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { keyEvent, UtilsService, MeasureUnit, SelectableProperties } from '@hcworkspace/teklamep/elementselector/util';
@@ -26,6 +29,7 @@ import {
 } from '../+state/elementselector-shell.reducer';
 import { Property } from '@hcworkspace/teklamep/shared/content-service';
 import { By } from '@angular/platform-browser';
+import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
 
 describe('TreeViewComponent', () => {
   let store: MockStore<{
@@ -142,6 +146,12 @@ describe('TreeViewComponent', () => {
       ],
       providers: [
         provideMockStore({ initialState: mockedState }),
+        {
+          provide: AptrinsicService,
+          useValue: {
+            aptrinsicTrack: (param1, param2) => {},
+          },
+        },
         UtilsService,
         ErrorHandlerService,
         {

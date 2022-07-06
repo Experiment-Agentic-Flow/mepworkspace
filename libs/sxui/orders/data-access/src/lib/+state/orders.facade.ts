@@ -24,6 +24,10 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.createOrders({ createOrdersRequest }));
   }
 
+  deleteOrderLine(orderLineId: string) {
+    this.store.dispatch(OrdersActions.deleteOrderLine({ orderLineId }));
+  }
+
   orderSelected(id: string) {
     this.store.dispatch(OrdersActions.orderSelected({ id }));
   }
