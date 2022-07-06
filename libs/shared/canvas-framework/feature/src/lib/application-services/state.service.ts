@@ -63,4 +63,5 @@ export abstract class StateService {
   abstract selectPreviousDrawing(): void;
   abstract selectPreviouslySelectedDrawing(): void;
   abstract selectNextSelectedDrawing(): void;
+  abstract linkAnnotationGroup(groupId: string, takeoffId: string): void;
 }
