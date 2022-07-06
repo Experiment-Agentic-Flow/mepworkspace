@@ -1,5 +1,4 @@
-import { Component, ElementRef, HostBinding, OnDestroy, OnInit, Pipe, PipeTransform, ViewChild } from '@angular/core';
-import { AlertTrigger } from 'apps/analytics-portal/src/app/models/alert-trigger';
+import { Component, ElementRef, HostBinding, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
 import { ResponseModel } from 'apps/analytics-portal/src/app/models/response-model';
 import { AlertsService } from 'apps/analytics-portal/src/app/services/alerts.service';
