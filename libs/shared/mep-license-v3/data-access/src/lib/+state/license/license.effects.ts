@@ -19,9 +19,9 @@ export class LicenseEffects {
   loadLicense$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LicenseActions.loadLicense),
-      withLatestFrom(this.customerFacade.allCustomer$),
-      concatMap(([action, customers]) => {
-        const  selectedCustomerCoreFeature = customers.find(s => s.accountId === action.customerId)?.feature;
+      withLatestFrom(this.customerFacade.customer$),
+      concatMap(([action, customer]) => {
+        const selectedCustomerCoreFeature = customer.feature;
         const type = LicenseType[action.licenseType as unknown as keyof LicenseType]
         const license: any = {
           licenseType: type,
