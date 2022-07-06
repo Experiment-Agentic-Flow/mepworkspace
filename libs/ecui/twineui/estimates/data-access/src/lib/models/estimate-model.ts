@@ -67,7 +67,7 @@ export class EstimateWbsItem extends WbsDto {
 // }
 
 export class AddEstimateWbsItem extends EstimateWbsItem {
-  static wbsItem = new Subject<AddEstimateWbsItem>();
+  static wbsItemClicked$ = new Subject<AddEstimateWbsItem>();
 
   constructor(init?: Partial<AddEstimateWbsItem>) {
     super();
