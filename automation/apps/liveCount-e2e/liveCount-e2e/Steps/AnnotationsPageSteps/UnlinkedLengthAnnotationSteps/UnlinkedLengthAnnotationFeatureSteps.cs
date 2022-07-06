@@ -67,8 +67,8 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
-    [Then(@"I validate the unlinked length Annotation Properties Side Panel for (.*)")]
-    public void ThenIValidateTheUnlinkedLengthAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    [Then(@"I validate the unlinked one segment length Annotation Properties Side Panel for (.*)")]
+    public void ThenIValidateTheUnlinkedOneSegmentLengthAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
       switch (unitOfMeasure)
       {

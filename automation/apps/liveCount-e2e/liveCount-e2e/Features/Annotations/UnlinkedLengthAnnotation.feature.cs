@@ -20,7 +20,7 @@ namespace liveCount_e2e.Features.Annotations
     [System.CodeDom.Compiler.GeneratedCodeAttribute("TechTalk.SpecFlow", "3.9.0.0")]
     [System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     [Xunit.TraitAttribute("Category", "LengthAnnotation")]
-    public partial class LengthAnnotationCreateAndModifyFeature : object, Xunit.IClassFixture<LengthAnnotationCreateAndModifyFeature.FixtureData>, System.IDisposable
+    public partial class UnlinkedLengthAnnotationCreateAndModifyFeature : object, Xunit.IClassFixture<UnlinkedLengthAnnotationCreateAndModifyFeature.FixtureData>, System.IDisposable
     {
         
         private static TechTalk.SpecFlow.ITestRunner testRunner;
@@ -33,7 +33,7 @@ namespace liveCount_e2e.Features.Annotations
 #line 1 "UnlinkedLengthAnnotation.feature"
 #line hidden
         
-        public LengthAnnotationCreateAndModifyFeature(LengthAnnotationCreateAndModifyFeature.FixtureData fixtureData, liveCount_e2e_XUnitAssemblyFixture assemblyFixture, Xunit.Abstractions.ITestOutputHelper testOutputHelper)
+        public UnlinkedLengthAnnotationCreateAndModifyFeature(UnlinkedLengthAnnotationCreateAndModifyFeature.FixtureData fixtureData, liveCount_e2e_XUnitAssemblyFixture assemblyFixture, Xunit.Abstractions.ITestOutputHelper testOutputHelper)
         {
             this._testOutputHelper = testOutputHelper;
             this.TestInitialize();
@@ -42,7 +42,7 @@ namespace liveCount_e2e.Features.Annotations
         public static void FeatureSetup()
         {
             testRunner = TechTalk.SpecFlow.TestRunnerManager.GetTestRunner();
-            TechTalk.SpecFlow.FeatureInfo featureInfo = new TechTalk.SpecFlow.FeatureInfo(new System.Globalization.CultureInfo("en-US"), "Features/Annotations", "Length Annotation Create and Modify", null, ProgrammingLanguage.CSharp, featureTags);
+            TechTalk.SpecFlow.FeatureInfo featureInfo = new TechTalk.SpecFlow.FeatureInfo(new System.Globalization.CultureInfo("en-US"), "Features/Annotations", "Unlinked Length Annotation Create and Modify", null, ProgrammingLanguage.CSharp, featureTags);
             testRunner.OnFeatureStart(featureInfo);
         }
         
@@ -83,7 +83,7 @@ namespace liveCount_e2e.Features.Annotations
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Draw a 1 segment unlinked length annotation using default layer and style")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Draw a 1 segment unlinked length annotation using default layer and style")]
         [Xunit.TraitAttribute("Category", "basicUnlinkedLengthDraw")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -128,14 +128,15 @@ this.ScenarioInitialize(scenarioInfo);
   testRunner.And("I select the annotation", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 11
-  testRunner.Then(string.Format("I validate the unlinked length Annotation Properties Side Panel for {0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+  testRunner.Then(string.Format("I validate the unlinked one segment length Annotation Properties Side Panel for {" +
+                            "0}", unitOfMeasure), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Draw a 3 segment unlinked length annotation using default layer and style")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Draw a 3 segment unlinked length annotation using default layer and style")]
         [Xunit.TraitAttribute("Category", "basicUnlinkedLengthDraw")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -188,7 +189,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Draw a 1 segment unlinked length annotation using custom layer and style", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Draw a 1 segment unlinked length annotation using custom layer and style")]
         [Xunit.TraitAttribute("Category", "basicUnlinkedLengthDraw")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -241,7 +242,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Draw a 3 segment unlinked length annotation using custom layer and style", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Draw a 3 segment unlinked length annotation using custom layer and style")]
         [Xunit.TraitAttribute("Category", "basicUnlinkedLengthDraw")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -294,7 +295,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Draw length annotation with active polar mode using default layer and style", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Draw length annotation with active polar mode using default layer and style")]
         [Xunit.TraitAttribute("Category", "lengthAnnotationDrawPolarMode")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -350,7 +351,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Undo active unlinked length draw operation by context menu", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Undo active unlinked length draw operation by context menu")]
         [Xunit.TraitAttribute("Category", "unlinkedLengthUndoContextMenu")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "2", new string[0])]
@@ -404,7 +405,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Undo active unlinked length draw operation by shortcut key", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Undo active unlinked length draw operation by shortcut key")]
         [Xunit.TraitAttribute("Category", "unlinkedLengthUndoShortCutKey")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "1", new string[0])]
@@ -458,7 +459,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Update Layer and Style for placed length annotation", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Update Layer and Style for placed length annotation")]
         [Xunit.TraitAttribute("Category", "UpdateLayerStyle")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -511,7 +512,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Move placed unlinked length annotation with default style and layer by point", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Move placed unlinked length annotation with default style and layer by point")]
         [Xunit.TraitAttribute("Category", "movePoint")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "start", new string[0])]
@@ -573,7 +574,7 @@ this.ScenarioInitialize(scenarioInfo);
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Move placed unlinked length annotation with custom style and custom layer by poin" +
             "t", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Move placed unlinked length annotation with custom style and custom layer by poin" +
             "t")]
         [Xunit.TraitAttribute("Category", "movePoint")]
@@ -636,7 +637,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Draw length annotation with adder vertical length", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Draw length annotation with adder vertical length")]
         [Xunit.TraitAttribute("Category", "unlinkedLengthAddersModeContextMenu")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "0.5", new string[0])]
@@ -697,7 +698,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Draw unlinked length annotation with adder vertical length", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Draw unlinked length annotation with adder vertical length")]
         [Xunit.TraitAttribute("Category", "unlinkedLengthAddersModeShortcutKey")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "0.5", new string[0])]
@@ -758,7 +759,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Update vertical adder length value for placed unlinked length annotation", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Update vertical adder length value for placed unlinked length annotation")]
         [Xunit.TraitAttribute("Category", "updateVerticalAdderUnlinkedLength")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", "10.5", new string[0])]
@@ -818,7 +819,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Draw disconnected length annotation", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Draw disconnected length annotation")]
         [Xunit.TraitAttribute("Category", "unlinkedLengthDisconnected")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -874,7 +875,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Draw length annotation with uncounted points", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Draw length annotation with uncounted points")]
         [Xunit.TraitAttribute("Category", "uncountPoints")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -930,7 +931,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Uncount points in placed length run by annotation properties", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Uncount points in placed length run by annotation properties")]
         [Xunit.TraitAttribute("Category", "uncountPoints")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -983,7 +984,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Uncount points in placed length run by shortcut key", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Uncount points in placed length run by shortcut key")]
         [Xunit.TraitAttribute("Category", "uncountPoints")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -1036,7 +1037,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Re-count uncounted points in placed length run by annotation properties", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Re-count uncounted points in placed length run by annotation properties")]
         [Xunit.TraitAttribute("Category", "recountPoints")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -1092,7 +1093,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Re-count uncounted points in placed length run by shortcut key", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Re-count uncounted points in placed length run by shortcut key")]
         [Xunit.TraitAttribute("Category", "recountPoints")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -1148,7 +1149,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Uncount segments in placed length run by annotation properties", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Uncount segments in placed length run by annotation properties")]
         [Xunit.TraitAttribute("Category", "uncountSegments")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -1201,7 +1202,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Uncount segments in placed length run by shortcut key", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Uncount segments in placed length run by shortcut key")]
         [Xunit.TraitAttribute("Category", "uncountSegments")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -1254,7 +1255,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Re-count uncounted segments in placed length run by shortcut key", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Re-count uncounted segments in placed length run by shortcut key")]
         [Xunit.TraitAttribute("Category", "RecountSegments")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -1310,7 +1311,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Re-count uncounted segments in placed length run by annotation properties", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Re-count uncounted segments in placed length run by annotation properties")]
         [Xunit.TraitAttribute("Category", "RecountSegments")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -1366,7 +1367,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Draw length annotation by Add to Run using context menu", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Draw length annotation by Add to Run using context menu")]
         [Xunit.TraitAttribute("Category", "addToRun")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -1422,7 +1423,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Draw length annotation by Add to Run using shortcut key", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Draw length annotation by Add to Run using shortcut key")]
         [Xunit.TraitAttribute("Category", "addToRun")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -1478,7 +1479,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Cancel Add to Run length draw by undo", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Cancel Add to Run length draw by undo")]
         [Xunit.TraitAttribute("Category", "addToRun")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -1537,7 +1538,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Cancel Add to Run length draw by annotation toolbar", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Cancel Add to Run length draw by annotation toolbar")]
         [Xunit.TraitAttribute("Category", "addToRun")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -1596,7 +1597,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Cancel Add to Run length draw by drawing change", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Cancel Add to Run length draw by drawing change")]
         [Xunit.TraitAttribute("Category", "addToRun")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -1655,7 +1656,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Insert points to an existing length run", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Insert points to an existing length run")]
         [Xunit.TraitAttribute("Category", "insertPoint")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -1708,7 +1709,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Split an existing unlinked length run on point", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Split an existing unlinked length run on point")]
         [Xunit.TraitAttribute("Category", "splitLength")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -1761,7 +1762,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Split an existing unlinked length run on segment", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Split an existing unlinked length run on segment")]
         [Xunit.TraitAttribute("Category", "splitLength")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -1814,7 +1815,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Cancel the split an existing linked length run", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Cancel the split an existing linked length run")]
         [Xunit.TraitAttribute("Category", "splitLength")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -1870,7 +1871,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Merge placed length annotations", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Merge placed length annotations")]
         [Xunit.TraitAttribute("Category", "mergeLength")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -1927,7 +1928,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Merge placed length annotation to unlinked manual counted point", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Merge placed length annotation to unlinked manual counted point")]
         [Xunit.TraitAttribute("Category", "mergeLength")]
         [Xunit.TraitAttribute("Category", "invalidMerge")]
@@ -1985,7 +1986,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Merge placed length annotation into itself", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Merge placed length annotation into itself")]
         [Xunit.TraitAttribute("Category", "mergeLength")]
         [Xunit.TraitAttribute("Category", "invalidMerge")]
@@ -2040,7 +2041,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Copy paste unlinked length annotation on same drawing", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Copy paste unlinked length annotation on same drawing")]
         [Xunit.TraitAttribute("Category", "copyPaste")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -2093,7 +2094,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Copy paste unlinked length annotation on different drawing with scale", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Copy paste unlinked length annotation on different drawing with scale")]
         [Xunit.TraitAttribute("Category", "copyPaste")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -2146,7 +2147,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Delete points in length run by context menu", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Delete points in length run by context menu")]
         [Xunit.TraitAttribute("Category", "deletePoint")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -2199,7 +2200,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Delete points in length run by shortcut key", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Delete points in length run by shortcut key")]
         [Xunit.TraitAttribute("Category", "deletePoint")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -2252,7 +2253,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Delete length annotation group", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Delete length annotation group")]
         [Xunit.TraitAttribute("Category", "deleteAnnotationGroup")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -2305,7 +2306,7 @@ this.ScenarioInitialize(scenarioInfo);
         }
         
         [Xunit.SkippableTheoryAttribute(DisplayName="Link an unlinked length annotation", Skip="Ignored")]
-        [Xunit.TraitAttribute("FeatureTitle", "Length Annotation Create and Modify")]
+        [Xunit.TraitAttribute("FeatureTitle", "Unlinked Length Annotation Create and Modify")]
         [Xunit.TraitAttribute("Description", "Link an unlinked length annotation")]
         [Xunit.TraitAttribute("Category", "deleteAnnotationGroup")]
         [Xunit.InlineDataAttribute("LcSelenium", "Imperial (feet, inches)", new string[0])]
@@ -2364,12 +2365,12 @@ this.ScenarioInitialize(scenarioInfo);
             
             public FixtureData()
             {
-                LengthAnnotationCreateAndModifyFeature.FeatureSetup();
+                UnlinkedLengthAnnotationCreateAndModifyFeature.FeatureSetup();
             }
             
             void System.IDisposable.Dispose()
             {
-                LengthAnnotationCreateAndModifyFeature.FeatureTearDown();
+                UnlinkedLengthAnnotationCreateAndModifyFeature.FeatureTearDown();
             }
         }
     }
