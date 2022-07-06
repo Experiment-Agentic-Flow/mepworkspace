@@ -144,7 +144,7 @@ export function getAssetManagerFactory() {
     },
     {
       provide: AssetManagerConfig,
-      useFactory: () => getAssetManagerFactory(),
+      useFactory: () => window["assetManager"],
     },
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
     { provide: ContentProvidersStateServiceInterface, useExisting: ContentProvidersStateService },
