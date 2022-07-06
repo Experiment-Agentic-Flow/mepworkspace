@@ -1,5 +1,16 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
+#autoCountSearchResultHeader {
+  display: flex;
+  flex-flow: row nowrap;
+}
+
+#autoCountSearchResultEditSearch {
+  justify-content: flex-end;
+  display: flex;
+  align-items: center;
+}
+
 #autoCountSearchResultButtons {
   margin-top: $spacing-05;
   gap: $spacing-02;
