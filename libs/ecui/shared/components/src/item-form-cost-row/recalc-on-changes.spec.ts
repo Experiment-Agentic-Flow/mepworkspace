@@ -62,10 +62,43 @@ describe('RecalcOnChanges', () => {
     it('recalcCostItem', () => {
         // Test coverage for now
         // TODO: Right test
+        
         expect(RecalcOnChanges.recalcCostItem(costItem, nameof<CostItem>("rate"), 10)).toBeDefined();
         expect(RecalcOnChanges.recalcCostItem(costItem, nameof<CostItem>("conversion"), 10)).toBeDefined();
         expect(RecalcOnChanges.recalcCostItem(costItem, nameof<CostItem>("unitCost"), 10)).toBeDefined();
         expect(RecalcOnChanges.recalcCostItem(costItem, nameof<CostItem>("quantityAdjustment"), 10)).toBeDefined();
+        expect(RecalcOnChanges.recalcCostItem(costItem, nameof<CostItem>("conversionInverted"), 10)).toBeDefined();
+        expect(RecalcOnChanges.recalcCostItem(costItem, nameof<CostItem>("conversionByUnit"), 10)).toBeDefined();
+
+        costItem.quantityAdjustment = 1;
+        costItem.conversion = 1;
+        costItem.costType.conversionFlags = 1;
+        costItem.conversionByUnitIsInverted = true;
+        expect(RecalcOnChanges.recalcCostItem(costItem, nameof<CostItem>("rate"), 10)).toBeDefined();
+        expect(RecalcOnChanges.recalcCostItem(costItem, nameof<CostItem>("quantityAdjustment"), 10)).toBeDefined();
+        expect(RecalcOnChanges.recalcCostItem(costItem, nameof<CostItem>("conversion"), 10)).toBeDefined();
+        expect(RecalcOnChanges.recalcCostItem(costItem, nameof<CostItem>("unitCost"), 10)).toBeDefined();
+        expect(RecalcOnChanges.recalcCostItem(costItem, nameof<CostItem>("conversionInverted"), 10)).toBeDefined();
+        expect(RecalcOnChanges.recalcCostItem(costItem, nameof<CostItem>("conversionByUnit"), 10)).toBeDefined();
+
+        costItem.conversion = 0;
+        expect(RecalcOnChanges.recalcCostItem(costItem, nameof<CostItem>("rate"), 10)).toBeDefined();
+        expect(RecalcOnChanges.recalcCostItem(costItem, nameof<CostItem>("quantityAdjustment"), 10)).toBeDefined();
+        expect(RecalcOnChanges.recalcCostItem(costItem, nameof<CostItem>("conversion"), 10)).toBeDefined();
+        expect(RecalcOnChanges.recalcCostItem(costItem, nameof<CostItem>("unitCost"), 10)).toBeDefined();
+        expect(RecalcOnChanges.recalcCostItem(costItem, nameof<CostItem>("conversionInverted"), 10)).toBeDefined();
+        expect(RecalcOnChanges.recalcCostItem(costItem, nameof<CostItem>("conversionByUnit"), 10)).toBeDefined();
+
+        costItem.costType.conversionFlags = 2;
+        costItem.quantityAdjustment = 1;
+        expect(RecalcOnChanges.recalcCostItem(costItem, nameof<CostItem>("unitCost"), 10)).toBeDefined();
+
+        costItem.conversion = 1;
+        expect(RecalcOnChanges.recalcCostItem(costItem, nameof<CostItem>("unitCost"), 10)).toBeDefined();
+
+        costItem.rate = 0;
+        expect(RecalcOnChanges.recalcCostItem(costItem, nameof<CostItem>("unitCost"), 10)).toBeDefined();
+
     });
 
     it('calculateAdjustedFromBase, calculateBaseFromAdjusted, fixFractionalErrors', () => {
@@ -83,6 +116,10 @@ describe('RecalcOnChanges', () => {
         expect(RecalcOnChanges.fixFractionalErrors(2.99999)).toBe(2.99999);
         expect(RecalcOnChanges.fixFractionalErrors(2.9999999)).toBe(3);
         expect(RecalcOnChanges.fixFractionalErrors(2.12345678901234)).toBe(2.12345678901234);
+        expect(RecalcOnChanges.fixFractionalErrors(2.49999999998432)).toBe(2.49999999998432);
+        expect(RecalcOnChanges.fixFractionalErrors(223.000)).toBe(223);
+        expect(RecalcOnChanges.fixFractionalErrors(2.9999988)).toBe(2.9999988);
+
 
         expect(RecalcOnChanges.calculateBaseFromAdjusted(5, 2, AdjustmentMethod.Multiply)).toBe(2.5);
         expect(RecalcOnChanges.calculateBaseFromAdjusted(6, 200, AdjustmentMethod.MarkupPercent)).toBe(2);
@@ -93,5 +130,39 @@ describe('RecalcOnChanges', () => {
 
         expect(RecalcOnChanges.calculateBaseFromAdjusted(5, -100, AdjustmentMethod.MarkupPercent)).toBe(5); // divide by zero case
         expect(RecalcOnChanges.calculateBaseFromAdjusted(5, 100, AdjustmentMethod.DiscountPercent)).toBe(5);   // divide by zero case
+    });
+
+    it('conversion Field Change', () => {
+        const costItem = new CostItem();
+        let fieldName = nameof<CostItem>("conversionInverted");
+        expect(RecalcOnChanges.conversionFieldChange(costItem, fieldName, 1)).toEqual({ fieldName: 'conversion', value: 1, changedUiFields: Object({}) });
+        expect(RecalcOnChanges.conversionFieldChange(costItem, fieldName, undefined)).toEqual({ fieldName: 'conversion', value: 0, changedUiFields: Object({}) });
+
+        fieldName = nameof<CostItem>("conversionByUnit");
+        expect(RecalcOnChanges.conversionFieldChange(costItem, fieldName, 1)).toEqual({ fieldName: 'conversion', value: 1, changedUiFields: Object({}) });
+
+        costItem.conversionByUnitIsInverted = true;
+        expect(RecalcOnChanges.conversionFieldChange(costItem, fieldName, 1)).toEqual({ fieldName: 'conversion', value: 1, changedUiFields: Object({}) });
+        expect(RecalcOnChanges.conversionFieldChange(costItem, fieldName, undefined)).toEqual({ fieldName: 'conversion', value: 0, changedUiFields: Object({}) });
+    
+        fieldName = nameof<CostItem>("conversion");
+        expect(RecalcOnChanges.conversionFieldChange(costItem, fieldName, 1)).toEqual({ fieldName: 'conversion', value: 1, changedUiFields: Object({}) });
+    
+        fieldName = nameof<CostItem>("conversionUnit");
+        expect(RecalcOnChanges.conversionFieldChange(costItem, fieldName, 1)).toEqual({ fieldName: 'flags', value: 0, changedUiFields: Object({ conversionByUnit: 0 }) });
+
+        fieldName = nameof<CostItem>("unitCost");
+        expect(RecalcOnChanges.conversionFieldChange(costItem, fieldName, 1)).toEqual({ fieldName: 'unitCost', value: 1, changedUiFields: Object({ conversionByUnit: 0 }) });
+
+        fieldName = nameof<CostItem>("code");
+        expect(RecalcOnChanges.conversionFieldChange(costItem, fieldName, undefined)).toEqual(undefined);
+
+        fieldName = nameof<CostItem>("code");
+        expect(RecalcOnChanges.conversionFieldChange(costItem, fieldName, true)).toEqual(undefined);
+
+        fieldName = nameof<CostItem>("code");
+        expect(RecalcOnChanges.conversionFieldChange(costItem, fieldName, '')).toEqual(undefined);
+
+
     });
 });
