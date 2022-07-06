@@ -150,10 +150,10 @@ describe('ProjectsComponent', () => {
       imports: [TranslocoTestingModule],
       declarations: [
         ProjectsComponent,
-        MockComponent(BusyDirective),
+        MockDirective(BusyDirective),
         MockComponent(MEPGridComponent),
         MockComponent(MepToolbarComponent),
-        MockComponent(SpinnerDirective),
+        MockDirective(SpinnerDirective),
       ],
       providers: [
         { provide: ProjectsGridConfig, useFactory: () => projectsGridConfigStub },

@@ -151,7 +151,7 @@ describe('AutocountSidePanelComponent', () => {
         SliderPanelTestDoubleComponent,
         DxAccordionTestDoubleComponent,
         DxTemplateTestDoubleDirective,
-        MockComponent(SpinnerDirective),
+        MockDirective(SpinnerDirective),
       ],
       providers: [
         {

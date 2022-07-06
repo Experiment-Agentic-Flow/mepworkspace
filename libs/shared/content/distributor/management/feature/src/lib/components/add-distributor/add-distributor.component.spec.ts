@@ -61,7 +61,7 @@ describe('AddDistributorComponent', () => {
           FormGroupStubDirective,
           AddDistributorComponent,
           MockComponent(MEPGridComponent),
-          MockComponent(SpinnerDirective),
+          MockDirective(SpinnerDirective),
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

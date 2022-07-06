@@ -50,7 +50,7 @@ describe('RegionSelectionComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, TranslocoTestingModule, FormsModule, CommonModule, NgSelectModule],
-      declarations: [RegionSelectionComponent, MockComponent(SpinnerDirective), MockComponent(NgSelectComponent)],
+      declarations: [RegionSelectionComponent, MockDirective(SpinnerDirective), MockComponent(NgSelectComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {

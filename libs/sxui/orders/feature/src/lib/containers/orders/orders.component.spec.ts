@@ -62,7 +62,7 @@ describe('OrdersComponent', () => {
           MockComponent(OrderItemsComponent),
           MockComponent(NavigationBreadcrumbsComponent),
           MockComponent(MepToolbarComponent),
-          MockComponent(SpinnerDirective),
+          MockDirective(SpinnerDirective),
           MockComponent(OrderSelectionComponent),
         ],
         providers: [

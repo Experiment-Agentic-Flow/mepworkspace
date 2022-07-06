@@ -92,7 +92,7 @@ describe('BomGridComponent', () => {
         declarations: [
           BomItemGridComponent,
           MockComponent(MEPGridComponent),
-          MockComponent(SpinnerDirective),
+          MockDirective(SpinnerDirective),
           MockComponent(PricingStatusComponent),
         ],
         providers: [

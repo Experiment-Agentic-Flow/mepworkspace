@@ -44,7 +44,7 @@ describe('RequestDistributorComponent', () => {
         RequestDistributorComponent,
         MockComponent(CountrySelectComponent),
         MockDirective(BusyDirective),
-        MockComponent(SpinnerDirective),
+        MockDirective(SpinnerDirective),
       ],
       providers: [
         { provide: FormBuilder, useFactory: () => formBuilder },

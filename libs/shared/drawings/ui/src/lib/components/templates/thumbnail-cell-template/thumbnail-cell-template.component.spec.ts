@@ -10,7 +10,7 @@ describe('ThumbnailCellTemplateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ThumbnailCellTemplateComponent, DxTemplateTestDoubleDirective, MockComponent(SpinnerDirective)],
+      declarations: [ThumbnailCellTemplateComponent, DxTemplateTestDoubleDirective, MockDirective(SpinnerDirective)],
     }).compileComponents();
   });
 
