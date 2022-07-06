@@ -24,7 +24,7 @@ import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 import { Column } from 'devextreme/ui/data_grid';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 import { CreateOrderLineViewModel } from '@hcworkspace/sxui/orders/model';
-import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/util';
+import { MepToastService } from '@hcworkspace/shared-user-interface-mep-toast-util';
 
 @Component({
   selector: 'mep-sxui-bom-item-grid',
@@ -69,7 +69,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private bomService: BomService,
     private projectsFacade: SxuiProjectsFacade,
-    private confrimationDialog: MepDialogService
+    private confrimationDialog: MepToastService
   ) {
     this.projectsFacade.selectedBom$
       .pipe(takeUntil(this.unsubscribe$))
@@ -338,18 +338,10 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const orderDialogTitle = this.translocoService.translate(
-      `${this.bomGridTranslationKey}.orderDialog.title.${this.orderDialogContent}`
-    );
-    const orderDialogMessage = this.translocoService.translate(
-      `${this.bomGridTranslationKey}.orderDialog.message.${this.orderDialogContent}`
-    );
-    const orderDialogContinueButtonText = this.translocoService.translate(
-      `${this.bomGridTranslationKey}.orderDialog.continue`
-    );
-    const orderDialogCancelButtonText = this.translocoService.translate(
-      `${this.bomGridTranslationKey}.orderDialog.cancel`
-    );
+    const orderDialogTitle = `${this.bomGridTranslationKey}.orderDialog.title.${this.orderDialogContent}`;
+    const orderDialogMessage =`${this.bomGridTranslationKey}.orderDialog.message.${this.orderDialogContent}`;
+    const orderDialogContinueButtonText = `${this.bomGridTranslationKey}.orderDialog.continue`;
+    const orderDialogCancelButtonText = `${this.bomGridTranslationKey}.orderDialog.cancel`;
 
     const result = this.confrimationDialog.customOkConfirmation(
       orderDialogTitle,

@@ -1,7 +1,7 @@
 <div
   *transloco="let tl; read: 'wbs.itemRowHeader'"
   id="wbs-row"
-  [ngStyle]="{ backgroundColor: wbsRow?.isRowSelected ? 'white' : backgroundColor }"
+  [ngStyle]="{ backgroundColor: wbsRow?.isRowSelected ? 'white' : (wbsRow?.isNewParentWbs ? '#f8f4f8' : backgroundColor) }"
   class="wbs-row row align-items-center pl-2 pr-2"
   [attr.tabindex]="!isDisabled ? -1 : null"
   (focus)="wbsRowFocus($event, true)"
@@ -70,6 +70,7 @@
           data-role="tagsinput"
           [simulateNextInputControlOnEnter]="false"
           [isBubbleErrorToolTip]="true"
+          (editingComplete)="codeEditComplete($event)"
           (focus)="onFocus($event)"
         >
         </text-input>
@@ -98,6 +99,7 @@
           data-role="tagsinput"
           [simulateNextInputControlOnEnter]="false"
           [isBubbleErrorToolTip]="true"
+          (editingComplete)="nameEditComplete($event)"
           (focus)="onFocus($event)"
         >
         </text-input>

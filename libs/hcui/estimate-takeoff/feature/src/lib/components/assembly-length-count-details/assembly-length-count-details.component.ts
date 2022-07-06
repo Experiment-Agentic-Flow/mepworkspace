@@ -29,7 +29,7 @@ import { AssemblyCalculationService } from '@hcworkspace/hcui/estimate-takeoff/d
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import cloneDeep from 'lodash/cloneDeep';
-import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/util';
+import { MepToastService } from '@hcworkspace/shared-user-interface-mep-toast-util';
 
 @Component({
   selector: 'mep-assembly-length-count-details',
@@ -72,7 +72,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
   constructor(
     private columnDefinitions: AssemblyLengthCountItemsGridDefinition,
     private translocoService: TranslocoService,
-    private confirmationDialog: MepDialogService,
+    private confirmationDialog: MepToastService,
     private assemblyCalculationService: AssemblyCalculationService
   ) {
     this.gridOptions = createGridOptions({

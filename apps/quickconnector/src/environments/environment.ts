@@ -11,6 +11,7 @@ export const environment = {
   nsApiUrl: 'https://stg-nodesolverws.mepdevelopment.com/api/v1/nodesolver/nodes',
   discoveryApiUrl: 'https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3/Components',
   trimbleIdentityUrl: 'https://stage.id.trimblecloud.com/oauth/userinfo',
+  gainsightKey: '',
 };
 
 /*
