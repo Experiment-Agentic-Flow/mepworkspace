@@ -44,7 +44,9 @@ import {
   WbsTypeDto,
   WbsTypeClients,
   WbsTypeService,
-  WbsService
+  WbsService,
+  WbsHierarchy,
+  Wbs
 } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 import { AddEstimateTakeoffItem, AddEstimateWbsItem } from '@hcworkspace/ecui/estimates/data-access';
 import { EstimateService } from '@hcworkspace/ecui/estimates/data-access';
@@ -56,8 +58,8 @@ import { KeyboardEventKey } from '../../../../ui-common/src/lib/components/commo
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
 import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { By } from '@angular/platform-browser';
-import { ChangeType } from "@twineworkspace/utils-common";
 import { UserAppDataViewModel } from "../models/user-app-data-model";
+import { ChangeType } from "@hcworkspace/ecui/utils-common";
 
 describe('AddEstimateItemComponent', () => {
   let component: AddEstimateItemComponent;
@@ -1072,7 +1074,7 @@ describe('AddEstimateItemComponent', () => {
     item.key = '1@1';
     component.singleSelectFromItemsOnly = true;
     component.onFieldSelection(item);
-    expect(component.flatWbses[0].isSelected).toBeTrue();
+    expect(component.flatWbses[0].isSelected).toBeTruthy();
 
     item = new HierarchicalItem('code-test');
     item.key = '1@2';
