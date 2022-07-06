@@ -142,7 +142,7 @@ export class UserConfig {
     } else {
       this.initializeParameters();
     }
-    this.mapCommonPropertiesProductTpe();
+    this.mapCommonPropertiesProductType();
 
     return this.resultBoundObjectName;
   }
@@ -212,7 +212,7 @@ export class UserConfig {
   /**
    * maps common properties product type
    */
-  private static mapCommonPropertiesProductTpe() {
+  private static mapCommonPropertiesProductType() {
     for (const [key, _] of Object.entries(this.commonProperties)) {
       const property = this.commonProperties[key].toLowerCase();
       if (key === 'productType') {
