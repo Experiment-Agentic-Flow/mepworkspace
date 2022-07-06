@@ -1,5 +1,5 @@
 @LengthAnnotation
-Feature: Length Annotation Create and Modify
+Feature: Unlinked Length Annotation Create and Modify
 
 @basicUnlinkedLengthDraw
 Scenario: Draw a 1 segment unlinked length annotation using default layer and style
@@ -8,7 +8,7 @@ Scenario: Draw a 1 segment unlinked length annotation using default layer and st
   And I upload the drawing and set <unitOfMeasure> scale
   When I draw one segment unlinked length annotation on default layer with default style 
   And I select the annotation
-  Then I validate the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
+  Then I validate the unlinked one segment length Annotation Properties Side Panel for <unitOfMeasure> 
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
