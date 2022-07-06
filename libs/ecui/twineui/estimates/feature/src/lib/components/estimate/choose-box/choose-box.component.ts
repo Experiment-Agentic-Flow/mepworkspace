@@ -5,7 +5,7 @@ import { BsComboBoxComponent } from 'libs/ecui/ui-common/src/lib/components/bs-c
 //callback interfaces
 export interface IsChoosable {
   // tslint:disable-next-line: callable-types
-  (item: object, fieldName: string): { canOpenChooser: boolean; isReadOnly: boolean };
+  (item: object, fieldName: string): { isChoosableColumn: boolean, canOpenChooser: boolean; isReadOnly: boolean };
 }
 
 export class ChooseBoxData {
@@ -68,7 +68,7 @@ export class ChooseBoxComponent implements AfterViewInit {
 
   @Input() dontFilterFirstChoice = true; //allow keep (unassigned) choice when filter a list
 
-  @Output() close = new EventEmitter();
+  @Output() close = new EventEmitter<boolean>();
 
   // initializeSelections() {
   //   if (this.selections && this.comboboxes) {
@@ -238,14 +238,14 @@ export class ChooseBoxComponent implements AfterViewInit {
     if (this.chooseBoxAccept) {
       this.chooseBoxAccept(this.getChooseBoxData());
     }
-
-    this.close.emit();
+    // true for refresh
+    this.close.emit(true);
   }
 
   onCancel() {
     this.selectedValue = [];
     this.collapseComboBoxes();
 
-    this.close.emit();
+    this.close.emit(false);
   }
 }

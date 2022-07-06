@@ -124,8 +124,8 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
             const totalsPageItems = estimate.totalsPageItems.getAll().filter(tp => tp.active && tp.isMarkup && tp.applyToMarkupsAndTotals && tp.applyToMarkupsAndTotals[0]); 
             totalsPageItems.forEach(tpi => {
                 if (totalsPageItemsInUse.firstOrDefault(used => used.id == tpi.applyToMarkupsAndTotals[0])) {
-                    tpi.applyToMarkupsAndTotals = [];
                     evrm.fieldWasChanged(tpi, FieldPath.nameof<TotalsPageItem>("applyToMarkupsAndTotals"), [], ChangeMethod.ReferencedItemDeleted);
+                    tpi.applyToMarkupsAndTotals = [];
                 }
             });
         }
@@ -583,8 +583,7 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
                         totalsPageItems.forEach(tpItem => {
                           vrm.estimateDataAccess.addItem(tpItem.typeId, tpItem, ChangeMethod.RowPaste);
                           const trackableChangeAdd = new TrackableChangeAddRecord(tpItem, ChangeMethod.RowPaste);
-                          if (vrm.trackableChangeHappenedSubject) 
-                              vrm.trackableChangeHappenedSubject.next(trackableChangeAdd);
+                          vrm.trackableChangeHappened(trackableChangeAdd);
 
                           this.undoRedoStack.addChange(trackableChangeAdd, vrm.uiContext);                                         
                           itemsWereAdded = true;

@@ -13,23 +13,11 @@ import { FormulaService } from "@hcworkspace/ecui/shared/formulas/data-access";
 import { FormulaRepository } from "@hcworkspace/ecui/shared/formulas/data-access";
 import { Estimate, EstimateLoader, EstimateDataSource, EstimateItem } from "@hcworkspace/ecui/estimates/feature";
 import { ViewState } from "@hcworkspace/ecui/ui-common";
-import { TranslocoHelper } from "../../../data/WbsItem.spec";
+import { TranslocoHelper } from "libs/ecui/utils-common/src/lib/test/transloco-helper";
 import { ViewInfoLoader } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader';
 import { TypeId } from "../../../data/TypeId";
 import { MEPEstimateDto } from "@hcworkspace/ecui/estimates/data-access";
-
-export class SettingsHelper {
-    static facadeStub = <any>{
-        get userAppData$() {
-            return of({value: {estimateTakeoffItemsPickWindow: undefined, settings: {}}});
-        },
-        saveUserAppSettings: () => { }
-    };
-
-    static getFacadeStub() {
-        return { provide: ApplicationSettingsFacade, useFactory: () => SettingsHelper.facadeStub };
-    }
-}
+import { ApplicationSettingsFacadeStub } from 'libs/ecui/application-settings/src/lib/+state/application-settings.facade.spec';
 
 describe('transition', () => {
     let estimate: Estimate;
@@ -49,7 +37,7 @@ describe('transition', () => {
         TestBed.configureTestingModule({
             imports: [RouterTestingModule, TranslocoTestingModule, FormulasModule],
             providers: [
-                TranslocoHelper.getServiceStub(), SettingsHelper.getFacadeStub(),
+                TranslocoHelper.provide(), ApplicationSettingsFacadeStub.provide(),
                 { provide: FormulaService, useFactory: () => formulaServiceStub },
                 { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
             ]
