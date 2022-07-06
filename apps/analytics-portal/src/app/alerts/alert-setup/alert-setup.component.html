@@ -88,7 +88,7 @@
               this.alertForm.value.start === null || 
               (this.alertForm.value.triggerSelection === 'Count' && this.alertForm.value.triggerCount === null) || 
               !validDateRange || this.alertForm.value.triggerCount > 10000" type="submit">Next</button>
-            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button>
+            <button class="btn btn-outline-dark next-button" (click)="cancel()">Cancel</button>
         </form>
     </div>
 </div>
@@ -113,7 +113,7 @@
             </div>
             <button class="btn btn-primary next-button" [disabled]="this.alertForm.value.selectedAds.length < 1" type="submit">Next</button>
             <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(1)" type="submit">Back</button>
-            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button>
+            <button class="btn btn-outline-dark next-button" (click)="cancel()">Cancel</button>
         </form>
     </div>
 </div>
@@ -147,7 +147,7 @@
             [disabled]="this.alertForm.value.alertName === null || this.alertForm.value.alertName === '' ||
             this.alertForm.value.notificationEndDate === null">Next</button>
             <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(2)" type="submit">Back</button>
-            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button>
+            <button class="btn btn-outline-dark next-button" (click)="cancel()" type="submit">Cancel</button>
         </form>
     </div>
 </div>
@@ -257,7 +257,7 @@
             </div>
             <button class="btn btn-primary next-button" type="submit">Submit</button>
             <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(3)" type="submit">Back</button>
-            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button>
+            <button class="btn btn-outline-dark next-button" (click)="cancel()">Cancel</button>
         </form>
     </div>
 </div>
