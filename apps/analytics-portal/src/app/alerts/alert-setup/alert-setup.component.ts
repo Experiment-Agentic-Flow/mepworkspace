@@ -58,7 +58,6 @@ export class AlertSetupComponent implements OnInit {
         new Date(this.alert.notificationEndDate) : new Date(moment().add(2, 'days').format('YYYY-MM-DD')),
          [Validators.required, this.dateValidator(1)])
     });
-    debugger
     this.adsService.getAds().subscribe((response: ResponseModel<AdViewModel[]>) => {
       this.adList = response.data;
     });
@@ -103,10 +102,9 @@ export class AlertSetupComponent implements OnInit {
 
   submit(){
     const alert =this.processNewAlert();
-    debugger
     this.alertsService.createAlert(alert).subscribe((response: ResponseModel<string>)  => {
-      this.alert.alertDefinitionId = response.data;
-      this.returnEvent.emit(this.alert);
+      alert.alertDefinitionId = response.data;
+      this.returnEvent.emit(alert);
     },
     (err) => this.errorService.navigateToErrorPage());
   }

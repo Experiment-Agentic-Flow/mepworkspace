@@ -47,4 +47,12 @@ describe('AlertsService', () => {
 
     expect(getSpy).toHaveBeenCalled();
   }));
+
+  it('should make the correct get call when createAlert is called', fakeAsync(() => {
+    const req = new AlertViewModel();
+    const getSpy = spyOn(http, 'post').and.returnValue(of(req));
+    service.createAlert(req);
+
+    expect(getSpy).toHaveBeenCalled();
+  }));
 });

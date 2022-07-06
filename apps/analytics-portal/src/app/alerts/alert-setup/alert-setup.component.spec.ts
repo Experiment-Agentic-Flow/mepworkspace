@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { Validators } from '@angular/forms';
 import { AdsService } from 'apps/analytics-portal/src/app/services/ads.service';
 import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
@@ -141,5 +142,13 @@ describe('AlertSetupComponent', () => {
       new Date(moment().add(-2, 'days').format('YYYY-MM-DD'))]);
 
     expect(component.validDateRange).toEqual(false);
+  });
+
+  it('should call create on submit', () => {
+    const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(of(''));
+    component.submit();
+
+
+    expect(createSpy).toHaveBeenCalled();
   });
 });
