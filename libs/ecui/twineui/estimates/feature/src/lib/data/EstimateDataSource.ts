@@ -2,7 +2,7 @@ import { Estimate } from './Estimate'
 import { EstimateItem, EstimateItemGroupRow, EstimateItemParentHeader } from './EstimateItem'
 import { WbsLink } from './WbsLink'
 import { WbsItem } from './WbsItem'
-import { WbsTypeLike as WbsType } from './WbsLike'
+import { WbsType } from './WbsType'
 import { WbsHierarchy } from './WbsHierarchy';
 import { CostItem } from './CostItem'
 import { CostType } from './CostType'
@@ -11,6 +11,7 @@ import { MockEstimate } from './mockestimate'
 import { WbsTypeClients } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 import { TwineException } from "@hcworkspace/ecui/utils-common";
 import { TotalsPageItem } from './totalspageitem'
+import { WbsEstimateIntersectDto } from "libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/models/dto/wbs-estimate-intersect"
 
 export class EstimateDataSourceParts {
     estimateItems: Array<EstimateItem>;
@@ -18,6 +19,7 @@ export class EstimateDataSourceParts {
     wbsTypes: Array<WbsType>;
     systemWbsTypes: Array<WbsType>;
     wbsItems: Array<WbsItem>;
+    wbsEstimateIntersectDtos: Array<WbsEstimateIntersectDto>;
     wbsLinks: Array<WbsLink>;
     costTypes: Array<CostType>;
     costCenters: Array<CostCenter>;
@@ -182,7 +184,7 @@ export class EstimateDataSource {
                         }
                     }
                 }*/
-
+                item.updateAlternateActivation();
                 item.recalcGrandTotalAndUnitCost(item.isAssemblyHeaderOrFooter);
             });
 
@@ -194,7 +196,7 @@ export class EstimateDataSource {
             // estimate.costTypes.forEach(costType => {
             //     costType.costItems.forEach(costItem => {
             //         if (costItem.jobCostCategoryId)
-            //             costItem.jobCostCategoryWbsItem = estimate.wbsItems.getById(costItem.jobCostCategoryId) as WbsItem;
+            //             costItem.jobCostCategoryWbsItem = estimate.wbsItems.getById(costItem.jobCostCategoryId);
             //     });
             // });
 
@@ -300,7 +302,7 @@ export class EstimateDataSource {
                               costType.costItems.add(costItem);
                             else
                               costType.initializeCostItem(costItem);
-                                
+                              
                             const isGroupRow = item instanceof EstimateItemGroupRow  || item instanceof EstimateItemParentHeader;
                             costItem.repairInconsistentCalculations(isGroupRow, item.takeoffQuantityAdjusted);
                         }
@@ -325,6 +327,8 @@ export class EstimateDataSource {
                     item.loadFromWorkBreakDownIds();
                     item.workBreakDownIds = undefined;
                 }
+
+                item.updateAlternateActivation();
                 item.recalcGrandTotalAndUnitCost(item.isAssemblyHeaderOrFooter);
             });
 
@@ -380,7 +384,9 @@ export class EstimateDataSource {
                     wt.isOnline = false;
 
                 const wbsHierarchy = new WbsHierarchy(estimate.id, wt.id, wt.name, wt.code);
+                wbsHierarchy.rootWorkBreakDownTypeId = wt["rootWorkBreakDownTypeId"];
                 wbsHierarchy.wbsTypeClient = wt.wbsTypeClient;
+                wbsHierarchy.clientId = wt.clientId;
                 wbsHierarchy.isOnline = wt.isOnline;
 
                 // fix buggy records
@@ -446,7 +452,7 @@ export class EstimateDataSource {
 
         // creating unassigned records is much easier if the parent unassigned item exists before tryimng to make the children.
         // so we build a list in ancestor order to do that
-        allWbsTypes = estimate.wbsTypes.getAll();
+        //allWbsTypes = estimate.wbsTypes.getAll();
         const ancestorOrder: WbsType[] = [];
         // build a list where the first items are level 0, next are level 1, then level 2, etc.
         while (ancestorOrder.length < allWbsTypes.length) {
@@ -480,7 +486,7 @@ export class EstimateDataSource {
         });
 
         // hook up the wbsItem parents
-        estimate.wbsTypes.forEach((wt) => {
+        allWbsTypes.forEach((wt) => {
             const parent = wt.parentWbsType;
             if (parent) {
                 wt.wbsItems.forEach((wi) => {
@@ -489,6 +495,46 @@ export class EstimateDataSource {
                     }
                 });
             }
+        });
+
+        if (parts.wbsEstimateIntersectDtos) {
+          parts.wbsEstimateIntersectDtos.forEach(wei => {
+            let wbsItem: WbsItem;
+            if (wei.wbsId)
+              wbsItem = estimate.wbsItems.getById(wei.wbsId);
+            else if (wei.wbsTypeId) {
+              const wbsType = estimate.wbsTypes.getById(wei.wbsTypeId) as WbsType;
+              if (wbsType) {
+                wbsItem = wbsType.unassignedWbsItem;
+              }
+            }
+            
+            if (wbsItem) {
+              wbsItem.copyFromWbsEstimateIntersectDto(wei); 
+            }
+          });
+        }
+
+        if ( ! estimate.info.alternateWbsTypeIds)
+          estimate.info.alternateWbsTypeIds = [];
+
+        if ( ! estimate.alternateWbsTypeCodes)
+            estimate.alternateWbsTypeCodes = [];
+
+        estimate.info.alternateWbsTypeIds.forEach(id => {
+          let wbsType: WbsType;
+          let wbsHierarchy = estimate.wbsHierarchies.getById(id);
+
+          if ( ! wbsHierarchy)
+              wbsHierarchy = estimate.wbsHierarchies.firstOrDefault(wh => wh.rootWorkBreakDownTypeId === id);
+
+          if (wbsHierarchy)
+            wbsType = wbsHierarchy.wbsTypes.last();
+          else
+            wbsType = estimate.wbsTypes.getById(id);
+          
+          if (wbsType)
+            estimate.alternateWbsTypeCodes.push(wbsType.code);
         });
     }
 
@@ -553,6 +599,7 @@ export class EstimateDataSource {
         });
     }
 
+    // TODO: When can we get rid of mock estimate?
     static buildMockEstimate(estimate: Estimate, maxItems?: number) {
         const parts = new EstimateDataSourceParts();
 

@@ -93,6 +93,44 @@ describe('LicenseFacade', () => {
     });
   });
 
+  describe('isNALicenseFlag$ ', () => {
+    it('should return true if not a uk license and not a swiss license', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ TruEst_UKLicense: false, TruEst_SwissLicense: false });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.isNALicenseFlag$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
+
+    [
+      {isSwissLicense: true, isUKLicense: false},
+      {isSwissLicense: false, isUKLicense: true},
+      {isSwissLicense: true, isUKLicense: true},
+    ].forEach((value) =>
+    it(`should return false when UKLicense is ${value.isUKLicense} and SwissLicense is ${value.isSwissLicense}`, () => {
+        const mockStore = TestBed.inject(Store);
+        spyOn(mockStore, 'select').and.callFake((selector) => {
+          if (selector === licenseQuery.featureFlagData) {
+            return of(<FeatureToggleData>{ TruEst_UKLicense: value.isUKLicense, TruEst_SwissLicense: value.isSwissLicense });
+          }
+        });
+        const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+        const emits = [];
+        facade.isNALicenseFlag$.subscribe((data) => emits.push(data));
+
+        expect(emits).toEqual([false]);
+      })
+    );
+  });
+
   describe('Feature Flags', () => {
     it('featureFlagData$ should return an observable of the feature flags for the current user', () => {
       const mockStore = TestBed.inject(Store);
@@ -383,21 +421,6 @@ describe('LicenseFacade', () => {
     expect(emits).toEqual([true]);
   });
 
-  it('featureReplaceLineItem$ should return whether the current user has the TruEst_ReplaceItem feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.featureFlagData) {
-        return of(<FeatureToggleData>{ TruEst_ReplaceItem: true });
-      }
-    });
-    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.featureReplaceLineItem$.subscribe((data) => emits.push(data));
-
-    expect(emits).toEqual([true]);
-  });
-
   it('featureProcurement$ should return whether the current user has the TruEst_CX_Procurement feature flag', () => {
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'select').and.callFake((selector) => {
@@ -424,36 +447,6 @@ describe('LicenseFacade', () => {
 
     const emits = [];
     facade.featureDevPriceLabourUnit$.subscribe((data) => emits.push(data));
-
-    expect(emits).toEqual([true]);
-  });
-
-  it('featureLengthCountAssemblies$ should return whether the current user has the TruEst_LengthCountAssemblies feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.featureFlagData) {
-        return of(<FeatureToggleData>{ TruEst_LengthCountAssemblies: true });
-      }
-    });
-    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.featureLengthCountAssemblies$.subscribe((data) => emits.push(data));
-
-    expect(emits).toEqual([true]);
-  });
-
-  it('featureQuantityColumn$ should return whether the current user has the TruEst_Dev_QuantityColumn feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.featureFlagData) {
-        return of(<FeatureToggleData>{ TruEst_Dev_QuantityColumn: true });
-      }
-    });
-    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.featureQuantityColumn$.subscribe((data) => emits.push(data));
 
     expect(emits).toEqual([true]);
   });
@@ -559,6 +552,21 @@ describe('LicenseFacade', () => {
 
     const emits = [];
     facade.hideSystems$.subscribe((data) => emits.push(data));
+
+    expect(emits).toEqual([true]);
+  });
+
+  it('featureImproveFavorites$ should return whether the current user has the TruEst_ImproveFavorites feature flag', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>{ TruEst_ImproveFavorites: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+    const emits = [];
+    facade.featureImproveFavorites$.subscribe((data) => emits.push(data));
 
     expect(emits).toEqual([true]);
   });

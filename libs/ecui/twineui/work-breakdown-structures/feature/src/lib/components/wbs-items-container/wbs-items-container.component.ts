@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { EstimateDataAccess } from "@hcworkspace/ecui/estimates/feature";
 import { DropdownItem } from '@hcworkspace/ecui/ui-common';
 import { EditingWbsRow } from '../../../../../data-access/src/lib/models/wbs-model';
 
@@ -18,13 +19,15 @@ export class WbsItemsContainerComponent {
   @Input() wbsTypeClient: number;
   public wbs: EditingWbsRow;
   @Input('wbs') set setLevel(value: EditingWbsRow) {
-    if (value != null) {
+    if (value != undefined) {
       this.wbs = value;
     }
   }
   @Input() parentWbses: EditingWbsRow[];
   @Input() allWbses: EditingWbsRow[];
   @Input() showSettingsPanel = false;
+  @Input() estimateDataAccess: EstimateDataAccess;
+  
 
   deleteAlert(event: { showLoader: boolean }) {
     this.wbsDelete.emit({ showLoader: event.showLoader });

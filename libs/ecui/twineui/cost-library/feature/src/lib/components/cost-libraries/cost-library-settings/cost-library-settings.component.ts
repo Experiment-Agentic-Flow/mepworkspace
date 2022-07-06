@@ -154,9 +154,10 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
 
   beginEdit() {
     this.name.focused = true;
+    // this.focusHelper.requestFocusOnId('name-');
     setTimeout(() => {
-      if (this.libraryName != null && this.libraryName.input && this.libraryName.input.nativeElement) {
-        if (this.libraryName.input.nativeElement.setSelectionRange) {
+      if (this.libraryName != undefined && this.libraryName.input && this.libraryName.input.nativeElement) {
+        if(this.libraryName.input.nativeElement.setSelectionRange) {
           const len = this.libraryName.input.nativeElement.value.length;
           this.libraryName.input.nativeElement.setSelectionRange(len, len);
           this.libraryName.input.nativeElement.focus();
@@ -209,7 +210,7 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
   }
 
   changeName() {
-    if (!this.name.hasError && (this.name.hasChanges || this.name.value !== this.nameBackUp)) {
+    if (!this.name.hasError  && (this.name.hasChanges || this.name.value !== this.nameBackUp)) {
       const patch = new JsonPatch();
       patch.replace('/name', this.name.value.trim());
 
@@ -251,7 +252,7 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
           this.showSnackbar(
             this.translation.translate('libraries.costLibraries.view.snackBar.successfullySetToOnline'),
             SnackbarEntryMessageType.Success,
-            SnackbarEntryActionType.None,
+            SnackbarEntryActionType.None,            
             undefined
           );
         }
@@ -259,7 +260,7 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
           this.showSnackbar(
             this.translation.translate('libraries.costLibraries.view.snackBar.successfullySetToOffline'),
             SnackbarEntryMessageType.Success,
-            SnackbarEntryActionType.None,
+            SnackbarEntryActionType.None,            
             undefined
           );
         }
@@ -270,7 +271,7 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
           this.showSnackbar(
             this.translation.translate('errorMessageForServiceFailures.updatingOnline'),
             SnackbarEntryMessageType.Error,
-            SnackbarEntryActionType.None,
+            SnackbarEntryActionType.None,            
             undefined
           );
         }
@@ -285,7 +286,7 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
   }
 
   // Snackbar stuff
-  public showSnackbar(messageId: string, messageType: SnackbarEntryMessageType, actionType: SnackbarEntryActionType, data: any) {
+  public showSnackbar(messageId: string, messageType:SnackbarEntryMessageType, actionType: SnackbarEntryActionType, data: any) {
     this._snackbarService.show(
       'Cost library',
       messageType,

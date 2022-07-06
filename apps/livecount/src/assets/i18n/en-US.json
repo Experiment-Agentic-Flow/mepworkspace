@@ -114,7 +114,11 @@
       "paste": "Paste",
       "addToRun": "Add to Run",
       "previousDrawing": "Previous Drawing",
-      "nextDrawing": "Next Drawing"
+      "nextDrawing": "Next Drawing",
+      "previouslySelectedDrawing": "Previously Viewed Drawing",
+      "nextSelectedDrawing": "Subsequently Viewed Drawing",
+      "setActiveStyle": "Set Active Style",
+      "setActiveLayer": "Set Active Layer"
     },
     "drawingScale": {
       "noScale": "No Scale",
@@ -226,5 +230,10 @@
       "nextButton": "Next",
       "cancelButton": "Cancel"
     }
+  },
+  "invalidLicense": {
+    "title": "Uh-oh. No license was found.",
+    "message": "No LiveCount license associated with this email was found. Don’t let your time with LiveCount end! Contact your system administrator today to renew your license.",
+    "logOut": "Log Out"
   }
 }

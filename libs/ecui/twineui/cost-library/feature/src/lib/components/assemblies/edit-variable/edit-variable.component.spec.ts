@@ -320,18 +320,19 @@ describe('EditVariableComponent', () => {
     expect(onChangeSpy).not.toHaveBeenCalled();
   });
 
-  it('should validate Number field on key',()=>{
-    const textInput = new TextInputLogic(TextInputLogicMode.FloatingPoint);
-    textInput.value = "1k";
-    expect(component.validateNumberOnKey(textInput)).toBeTruthy();
+  // TextInput has its own number validation
+  // it('should validate Number field on key',()=>{
+  //   const textInput = new TextInputLogic(TextInputLogicMode.FloatingPoint);
+  //   textInput.value = "1k";
+  //   expect(component.validateNumberOnKey(textInput)).toBeTruthy();
 
-    textInput.value = "1";
-    component.validateNumberOnKey(textInput);
-    expect(textInput.hasError).toBeFalsy();
+  //   textInput.value = "1";
+  //   component.validateNumberOnKey(textInput);
+  //   expect(textInput.hasError).toBeFalsy();
 
-    component.initialValueLogic= new TextInputLogic(TextInputLogicMode.FloatingPoint);
-    component.initialValueLogic.value = "1234567890123456";
-    component.validateNumberOnKey(component.initialValueLogic);
-    expect(component.initialValueLogic.hasError).toBeFalsy();
-  })
+  //   component.initialValueLogic= new TextInputLogic(TextInputLogicMode.FloatingPoint);
+  //   component.initialValueLogic.value = "1234567890123456";
+  //   component.validateNumberOnKey(component.initialValueLogic);
+  //   expect(component.initialValueLogic.hasError).toBeFalsy();
+  // })
 });

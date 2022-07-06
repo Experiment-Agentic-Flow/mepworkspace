@@ -16,6 +16,7 @@ import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { ContentService, EType, Property } from '@hcworkspace/teklamep/shared/content-service';
 
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
+import { first } from 'rxjs/operators';
 
 @Component({
   selector: 'hcworkspace-properties-table',
@@ -59,9 +60,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
   constructor(
     private readonly storeSelectableProperties: Store<fromESState.SelectablePropertiesState>,
     private readonly filterStore: Store<fromESState.FiltersState>,
-    private readonly storeTrimbleId: Store<fromESState.TrimbleIdState>,
     private readonly editComponentStore: Store<fromESState.EditComponentState>,
-    private readonly commonPropertiesStore: Store<fromESState.CommonPropertiesState>,
     private readonly selectedItemStore: Store<fromESState.SelectedItemState>,
     private readonly handlerService: ErrorHandlerService,
     private readonly contentService: ContentService,
@@ -84,15 +83,14 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
         if (data.noContent) {
           // show warning
           this.handlerService.toggleWarning(errorUtil.noDataWarning);
-        }
-        else {
+        } else {
           // close warning
           this.handlerService.toggleWarning(errorUtil.noDataWarning, true);
         }
       }
       this.dataExist = !data.noContent;
       if (Object.keys(this.selectableProperties).length > 0) {
-        this.storeTrimbleId.dispatch(fromESActions.foundTrimbleId({ trimbleId: util.emptyString }));
+        this.selectedItemStore.dispatch(fromESActions.foundTrimbleId({ trimbleId: util.emptyString }));
       }
     });
 
@@ -111,24 +109,22 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
    * after content init read edit element from store
    */
   ngAfterViewInit(): void {
-    this.editComponentStore.pipe(select(fromESState.getEditComponent)).subscribe((editComponent) => {
-      if (!editComponent) {
-        this.initialPreselection = false;
-        return;
-      }
-      this.initialPreselection = true;
-      this.editElement = editComponent;
-      this.editcomponentId = editComponent.componentId;
-    });
+    this.editComponentStore
+      .pipe(select(fromESState.getEditComponent))
+      .pipe(first((editComponent) => !!editComponent))
+      .subscribe((editComponent) => {
+        this.initialPreselection = true;
+        this.editElement = editComponent;
+        this.editcomponentId = editComponent.componentId;
+      });
 
-    this.commonPropertiesStore.pipe(select(fromESState.getCommonProperties)).subscribe((commonProperties) => {
-      if (!commonProperties || !Object.keys(commonProperties).length) {
-        this.initialPreselection = false;
-        return;
-      }
-      this.commonProperties = commonProperties;
-      this.initialPreselection = true;
-    });
+    this.editComponentStore
+      .pipe(select(fromESState.getCommonProperties))
+      .pipe(first((commonProperties) => !!commonProperties))
+      .subscribe((commonProperties) => {
+        this.commonProperties = commonProperties;
+        this.initialPreselection = true;
+      });
   }
 
   /**
@@ -161,10 +157,14 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     const selectableProps: util.SelectableProperties = {};
     selectableProps[property.propertyName] = new Array<util.SelectableItem>();
     selectableProps[property.propertyName].addSelectableItem(
-      this.utilService.populatePropertySet(property, this.editElement, this.commonProperties)
+      this.utilService.populatePropertySet(
+        property,
+        this.contentService.getComponentContributors(this.editElement, 'stabi')?.data.templateAttributes,
+        this.commonProperties
+      )
     );
 
-    if (!selectableProps[property.propertyName]) {
+    if (!selectableProps[property.propertyName] || !selectableProps[property.propertyName].length) {
       return;
     }
 
@@ -359,9 +359,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
    * @returns Array<any>
    */
   private getAvailableItems(componentList: DxListComponent) {
-    return componentList && componentList.items
-      ? componentList.items.filter((item) => !item.disabled)
-      : [];
+    return componentList && componentList.items ? componentList.items.filter((item) => !item.disabled) : [];
   }
 
   /**
@@ -602,13 +600,13 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     }
 
     if (allUnselectedColumnsAreSoftSelected) {
-      this.storeTrimbleId.dispatch(
+      this.selectedItemStore.dispatch(
         fromESActions.foundTrimbleId({
           trimbleId: this.findTrimbleIdBasedOnProperties(softSelectedItems),
         })
       );
     } else {
-      this.storeTrimbleId.dispatch(fromESActions.foundTrimbleId({ trimbleId: util.emptyString }));
+      this.selectedItemStore.dispatch(fromESActions.foundTrimbleId({ trimbleId: util.emptyString }));
     }
   }
 

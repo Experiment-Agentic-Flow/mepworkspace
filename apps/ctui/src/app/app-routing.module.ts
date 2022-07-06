@@ -116,7 +116,7 @@ const routes: Routes = [
   {
     path: 'eula',
     loadChildren: () =>
-      import('@hcworkspace/shared/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
+      import('@hcworkspace/shared/platform/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,

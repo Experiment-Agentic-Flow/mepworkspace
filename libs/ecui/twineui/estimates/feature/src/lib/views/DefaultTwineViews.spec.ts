@@ -6,14 +6,14 @@ import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { DataType } from "@hcworkspace/ecui/utils-common";
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { Estimate } from "../data/Estimate";
-import { WbsTypeLike as WbsType } from '../data/WbsLike';
+import { WbsType } from '../data/WbsType';
 import { CostType } from '../data/CostType';
 import { WbsItemFlags } from '../data/WbsItemFlags';
 import { EstimateDataSource } from '../data/EstimateDataSource';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoHelper } from '../data/WbsItem.spec';
+import { TranslocoHelper } from 'libs/ecui/utils-common/src/lib/test/transloco-helper';
 import { ViewColumnInfo } from '../../../../../../ui-common/src/lib/components/spreadsheet/view/view.module';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
@@ -53,7 +53,7 @@ describe('DefaultTwineViews', () => {
             TranslocoLocaleModule.init(),
             FormulasModule
         ],
-        providers: [TranslocoHelper.getServiceStub(),
+        providers: [TranslocoHelper.provide(),
             { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
             { provide: FormulaService, useFactory: () => formulaServiceStub },
             { provide: FormulaRepository, useFactory: () => formulaRepositoryStub }
@@ -62,7 +62,7 @@ describe('DefaultTwineViews', () => {
     }));
 
     beforeEach(() => {
-        estimate = new Estimate("@test", "test estimate");//TranslocoHelper.setup();
+        estimate = new Estimate("@test", "test estimate");
         EstimateDataSource.buildMockEstimate(estimate);
 
         wbsTypes = estimate.wbsTypes.getAll();

@@ -11,11 +11,19 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { of, EMPTY } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 
-import { ApplicationSettingsFacade, ApplicationSettingsConfigService, ApplicationSettingsConfig } from '@hcworkspace/application-settings';
+import {
+  ApplicationSettingsFacade,
+  ApplicationSettingsConfigService,
+  ApplicationSettingsConfig,
+} from '@hcworkspace/application-settings';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
-import { LoggerConfigService } from '@hcworkspace/logger';
-import { LogRocketService, MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LoggerConfigService } from '@hcworkspace/shared/legacy/logger';
+import {
+  LogRocketService,
+  MepAuthenticateFacade,
+  SessionToken,
+} from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LayoutComponent } from '@hcworkspace/shared/navigation/feature';
 import { LocalesRecord, CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
@@ -26,13 +34,12 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { menuType } from './menu/menu-type';
 
-
 @Component({ selector: 'mep-layout', template: '' })
-class LayoutStubComponent { }
+class LayoutStubComponent {}
 
 const appSettingsConfig: ApplicationSettingsConfig = <any>{
   applicationSettingsURI: 'https://applicationsettingsTest',
-  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' }
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
 };
 
 describe('AppComponent', () => {
@@ -40,12 +47,12 @@ describe('AppComponent', () => {
     const storeStub = {
       select: () => of(),
       dispatch: jasmine.createSpy('Store.dispatch'),
-      pipe: () => of()
+      pipe: () => of(),
     };
 
     const appSettingsFacadeStub = <ApplicationSettingsFacade>{
-      companySettings$: of(<CompanySettings>{})
-    }
+      companySettings$: of(<CompanySettings>{}),
+    };
 
     const navigationFacadeStub = {
       menuType$: EMPTY,
@@ -53,18 +60,18 @@ describe('AppComponent', () => {
     };
 
     const projectsFacadeStub = <ProjectsFacade>{
-      selectedProject$: of(<ProjectResponse>{})
-    }
+      selectedProject$: of(<ProjectResponse>{}),
+    };
 
     const estimationsFacadeStub = <EstimatesFacade>{
-      selectedEstimate$: of(<Estimate>{})
-    }
+      selectedEstimate$: of(<Estimate>{}),
+    };
 
     const mepAuthenticateFacadeStub = <MepAuthenticateFacade>{
       isTrimbleAdmin$: of(false),
       sessionToken$: of({}),
-      isLogRocketEnabled$: of(false)
-    }
+      isLogRocketEnabled$: of(false),
+    };
 
     TestBed.configureTestingModule({
       imports: [
@@ -75,17 +82,21 @@ describe('AppComponent', () => {
         TranslocoTestingModule,
         TranslocoLocaleModule.init(),
       ],
-      declarations: [
-        LayoutComponent,
-      ],
+      declarations: [LayoutComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store, useFactory: () => storeStub },
-        { provide: MepAuthenticateFacade, useFactory: () => MockService(MepAuthenticateFacade, mepAuthenticateFacadeStub) },
+        {
+          provide: MepAuthenticateFacade,
+          useFactory: () => MockService(MepAuthenticateFacade, mepAuthenticateFacadeStub),
+        },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
         { provide: EstimatesFacade, useFactory: () => MockService(EstimatesFacade, estimationsFacadeStub) },
         { provide: ProjectsFacade, useFactory: () => MockService(ProjectsFacade, projectsFacadeStub) },
-        { provide: ApplicationSettingsFacade, useFactory: () => MockService(ApplicationSettingsFacade, appSettingsFacadeStub) },
+        {
+          provide: ApplicationSettingsFacade,
+          useFactory: () => MockService(ApplicationSettingsFacade, appSettingsFacadeStub),
+        },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
         { provide: AptrinsicService, useFactory: () => MockService(AptrinsicService) },
         { provide: LoggerConfigService, useValue: {} },
@@ -93,7 +104,7 @@ describe('AppComponent', () => {
           provide: LogRocketService,
           useFactory: () =>
             MockService(LogRocketService, {
-              initLogRocket(): void { },
+              initLogRocket(): void {},
             }),
         },
       ],
@@ -157,12 +168,9 @@ describe('AppComponent', () => {
     });
 
     using
-      .cases(
-        [true, menuType.estimates,],
-        [true, menuType.projects],
-        [true, menuType.home]
-      )
-      .it('it should set title to undefined if the menu type is not set or the project is not selected or the estimate is not selected',
+      .cases([true, menuType.estimates], [true, menuType.projects], [true, menuType.home])
+      .it(
+        'it should set title to undefined if the menu type is not set or the project is not selected or the estimate is not selected',
         (isMenuTypeLoaded, menuType) => {
           const fixture = TestBed.createComponent(AppComponent);
 
@@ -181,13 +189,14 @@ describe('AppComponent', () => {
           fixture.detectChanges();
 
           expect(navigationFacadeSpy).toHaveBeenCalledWith(undefined);
-        });
+        }
+      );
 
     it('it should set user settings after the translations are loaded', () => {
       const fixture = TestBed.createComponent(AppComponent);
 
       const translocoService = TestBed.inject(TranslocoService);
-      translocoService.events$ = of(<any>{ type: 'translationLoadSuccess' });
+      translocoService.events$ = of(<any>{ type: 'translationLoadSuccess', payload: { scope: null } });
 
       const navigationFacade = TestBed.inject(NavigationFacade);
       const navigationFacadeSpy = spyOn(navigationFacade, 'setUserSettings');
@@ -241,7 +250,7 @@ describe('AppComponent', () => {
       mepAuthenticateFacade.isLogRocketEnabled$ = of(true);
       mepAuthenticateFacade.sessionToken$ = of(<SessionToken>{
         name: 'Test-Name',
-        email: 'Test-Email'
+        email: 'Test-Email',
       });
 
       const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
@@ -258,7 +267,7 @@ describe('AppComponent', () => {
       const fixture = TestBed.createComponent(AppComponent);
       const app = fixture.componentInstance;
       const logRocketService = TestBed.inject(LogRocketService);
-      const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => { });
+      const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
       app.ngOnInit();
       expect(initLogRocketSpy).toHaveBeenCalled();
     });

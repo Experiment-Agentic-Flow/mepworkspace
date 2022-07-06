@@ -485,7 +485,7 @@ export class ViewConditionInfo implements ConditionInfo {
         }
 
         return text;
-    }   
+    }
 /*
     // Add ViewRec to setOfValues
     addValue(viewRec: ViewRec, checks: Array<[string, boolean]>) {
@@ -615,6 +615,8 @@ export class ViewInfo {
     // This makes it impossible to find default TWINE view after reading its id, hence just use their English names as ids.
     // But User views will use Guid as id though.
     id: string;
+
+    version: string;
 
     name: string;
     key: string; // way to identify certain kinds of views that we want to be able to find independent of the name

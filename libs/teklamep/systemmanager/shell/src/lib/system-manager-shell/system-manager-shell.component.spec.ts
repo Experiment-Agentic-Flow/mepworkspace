@@ -17,6 +17,18 @@ import { By } from '@angular/platform-browser';
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 import { SystemManagerItem } from '@hcworkspace/teklamep/systemmanager/util';
 import { SystemManagerComponentMocks } from './system-manager-shell.component.mocks';
+import {
+  AptrinsicService,
+  IdentifyService,
+  TeklamepSharedGainsightModule,
+} from '@hcworkspace/teklamep/shared/gainsight';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { UserInfoState } from '@hcworkspace/teklamep/shared/state';
+import { Store } from '@ngrx/store';
+import { TeklamepSharedUserInfoModule, UserDetails } from '@hcworkspace/teklamep/shared/user-info';
+import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { BehaviorSubject } from 'rxjs';
 
 describe('SystemManagerShellComponent', () => {
   const unselectIndex = -1;
@@ -32,9 +44,17 @@ describe('SystemManagerShellComponent', () => {
     { name: 'testSystemName1', code: 'testSystemCode1' },
     { name: 'testSystemName2', code: 'testSystemCode2' },
   ];
+  const mockedState = {
+    userInfo: {
+      user: undefined,
+    },
+  };
 
   let component: SystemManagerShellComponent;
   let fixture: ComponentFixture<SystemManagerShellComponent>;
+  let store: MockStore<{
+    userInfo: UserInfoState;
+  }>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -46,9 +66,13 @@ describe('SystemManagerShellComponent', () => {
         TeklamepSharedErrorModule,
         TranslocoTestingModule,
         TeklamepSharedLoadingScreenModule,
+        TeklamepSharedUserInfoModule,
+        TeklamepSharedGainsightModule,
+        TeklamepSharedDataSharingModule,
       ],
       declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent],
       providers: [
+        provideMockStore({ initialState: mockedState }),
         {
           provide: TRANSLOCO_CONFIG,
           useValue: {
@@ -56,10 +80,27 @@ describe('SystemManagerShellComponent', () => {
             missingHandler: { logMissingKey: false },
           },
         },
+        {
+          provide: AptrinsicService,
+          useValue: {
+            aptrinsicTrack: (param1, param2) => {},
+            shouldTrackData: (param) => {},
+          },
+        },
+        {
+          provide: 'gainsightKey',
+          useValue: 'gainsightTestKey',
+        },
+        IdentifyService,
       ],
     }).compileComponents();
+    store = TestBed.inject<Store<{ userInfo: UserInfoState }>>(Store) as MockStore<{
+      userInfo: UserInfoState;
+    }>;
 
     fixture = TestBed.createComponent(SystemManagerShellComponent);
+    TestBed.inject(AptrinsicService);
+    TestBed.inject(IdentifyService);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -73,18 +114,73 @@ describe('SystemManagerShellComponent', () => {
   });
 
   using
-    .cases([disciplineListMock, 1], [undefined, 0], [null, 0])
-    .it('ngOnInit method', (disciplineList, getDisciplineListCalledTime) => {
+    .cases([disciplineListMock, 1, undefined], [undefined, 0, undefined], [null, 0, undefined])
+    .it('ngOnInit method', (disciplineList, getDisciplineListCalledTime, accessToken) => {
       component.disciplineList = disciplineList;
       spyOn(JSON, 'parse');
       spyOn(component as any, 'populateLists');
       spyOn(component as any, 'getSelectedDiscipline');
+      spyOn((component as any).dataManager, 'getAccessToken').and.returnValue(accessToken);
 
       component.ngOnInit();
 
+      expect((component as any).dataManager.getAccessToken).toHaveBeenCalledTimes(1);
       expect((component as any).populateLists).toHaveBeenCalledTimes(1);
       expect((component as any).getSelectedDiscipline).toHaveBeenCalledTimes(getDisciplineListCalledTime);
     });
+
+  using
+    .cases(['true', 0, 1], ['false', 0, 0], ['', 1, 0])
+    .it('setupDataSharing', (consentValue, showModalCalls, gainsightCalls) => {
+      spyOnProperty(UserConfig, 'Consent', 'get').and.returnValue(consentValue);
+
+      spyOn((component as any).dataSharingService, 'showModal');
+
+      var spy = spyOn(component as any, 'setupGainsight');
+
+      (component as any).setupDataSharing();
+
+      expect(spy).toHaveBeenCalledTimes(gainsightCalls);
+      expect((component as any).dataSharingService.showModal).toHaveBeenCalledTimes(showModalCalls);
+    });
+
+  using.cases([true, 1], [false, 0]).it('setupDataSharing consent subscribe', (consentValue, gainsightCalls) => {
+    spyOnProperty(UserConfig, 'Consent', 'get').and.returnValue('false');
+    (component as any).dataSharingService.consent = new BehaviorSubject(consentValue);
+
+    var setupSpy = spyOn(component as any, 'setupGainsight');
+    spyOn((component as any).aptrinsicService, 'shouldTrackData');
+
+    (component as any).setupDataSharing();
+
+    expect(setupSpy).toHaveBeenCalledTimes(gainsightCalls);
+    expect((component as any).aptrinsicService.shouldTrackData).toHaveBeenCalledWith(consentValue);
+  });
+
+  it('SetupGainsight', () => {
+    const testUserDetials: UserDetails = {
+      localization: 'en',
+      email: 'test@mock.com',
+      firstName: 'mockFirstName',
+      id: 'mockId',
+      lastName: 'mockLastName',
+    };
+    spyOn((component as any).identifyService, 'setupAptrinsic');
+
+    store.setState({
+      ...mockedState,
+      userInfo: { ...mockedState.userInfo, user: testUserDetials },
+    });
+    spyOn((component as any).userInfoStore, 'dispatch');
+    (component as any).setupGainsight();
+
+    expect((component as any).identifyService.setupAptrinsic).toHaveBeenCalledWith(
+      testUserDetials,
+      IdentifyService.defaultSMAccount,
+      'gainsightTestKey'
+    );
+    expect((component as any).userInfoStore.dispatch).toHaveBeenCalledTimes(1);
+  });
 
   using
     .cases([disciplineListMock, false], [[], true], [null, true])
@@ -117,7 +213,7 @@ describe('SystemManagerShellComponent', () => {
 
       (component as any).preselectDiscipline(preselectedDiscipline);
 
-      expect(onSelectDisciplineSpy).toHaveBeenCalledWith(0);
+      expect(onSelectDisciplineSpy).toHaveBeenCalledWith(0, true);
     });
 
   using
@@ -129,26 +225,33 @@ describe('SystemManagerShellComponent', () => {
       (component as any).preselectDiscipline(preselectedDiscipline);
 
       expect(onSelectDisciplineSpy).toHaveBeenCalledTimes(1);
-      expect(onSelectDisciplineSpy).toHaveBeenCalledWith(onSelectDisciplineIndex);
+      expect(onSelectDisciplineSpy).toHaveBeenCalledWith(onSelectDisciplineIndex, true);
     });
 
-  it('onSelectDiscipline - select a discipline', () => {
-    const testIndex = 0;
-    spyOn(component as any, 'setUserInputs');
-    spyOn(component as any, 'disableDeleteButtonAndNameCodeList');
-    spyOn((component as any).dataManager, 'filterSystemTypes');
+  [
+    { isPreselected: true, numberOfAptrinsicCalls: 0 },
+    { isPreselected: false, numberOfAptrinsicCalls: 1 },
+  ].forEach((args) => {
+    it('onSelectDiscipline - select a discipline', () => {
+      const testIndex = 0;
+      spyOn(component as any, 'setUserInputs');
+      spyOn(component as any, 'disableDeleteButtonAndNameCodeList');
+      spyOn((component as any).dataManager, 'filterSystemTypes');
+      const aptrinsicSpy = spyOn((component as any)?.aptrinsicService, 'aptrinsicTrack');
 
-    component.disciplineList = disciplineListMock;
-    component.onSelectDiscipline(testIndex);
+      component.disciplineList = disciplineListMock;
+      component.onSelectDiscipline(testIndex, args.isPreselected);
 
-    expect((component as any).setUserInputs).toHaveBeenCalledWith(undefined, undefined);
-    expect((component as any).disableDeleteButtonAndNameCodeList).toHaveBeenCalledWith(true, false);
-    expect((component as any).dataManager.filterSystemTypes).toHaveBeenCalledWith(disciplineListMock[0].key);
-    expect(component.selectedDisciplineIndex).toEqual(testIndex);
-    expect(component.newButtonDisabled).toEqual(true);
-    expect(component.userInputTitleText).toEqual('systemNameCode');
-    expect(component.selectedSystemTypeIndex).toEqual(unselectIndex);
-    expect(component.systemNameAndCodeList).toEqual([]);
+      expect(aptrinsicSpy).toHaveBeenCalledTimes(args.numberOfAptrinsicCalls);
+      expect((component as any).setUserInputs).toHaveBeenCalledWith(undefined, undefined);
+      expect((component as any).disableDeleteButtonAndNameCodeList).toHaveBeenCalledWith(true, false);
+      expect((component as any).dataManager.filterSystemTypes).toHaveBeenCalledWith(disciplineListMock[0].key);
+      expect(component.selectedDisciplineIndex).toEqual(testIndex);
+      expect(component.newButtonDisabled).toEqual(true);
+      expect(component.userInputTitleText).toEqual('systemNameCode');
+      expect(component.selectedSystemTypeIndex).toEqual(unselectIndex);
+      expect(component.systemNameAndCodeList).toEqual([]);
+    });
   });
 
   it('onSelectDiscipline - deselect a discipline', () => {
@@ -172,6 +275,7 @@ describe('SystemManagerShellComponent', () => {
     .cases([[], false], [systemNameCodeMock, false], [[{ name: 'testSystemName1', code: 'testSystemCode1' }], true])
     .it('onSelectSystemType - select a system type', (expectedSystemNameCodeList, expectedDeleteButonOnEdit) => {
       const testIndex = 0;
+      const aptrinsicSpy = spyOn((component as any)?.aptrinsicService, 'aptrinsicTrack');
       spyOn(component as any, 'setUserInputs');
       spyOn(component as any, 'disableDeleteButtonAndNameCodeList');
       spyOn(component as any, 'resetInputsTitleAndNameCodeIndex');
@@ -189,6 +293,7 @@ describe('SystemManagerShellComponent', () => {
       expect(component.userInputTitleText).toEqual('systemNameCode');
       expect(component.systemNameAndCodeList).toEqual(expectedSystemNameCodeList);
       expect(component.deleteButtonOnEditDisabled).toEqual(expectedDeleteButonOnEdit);
+      expect(aptrinsicSpy).toHaveBeenCalledTimes(1);
     });
 
   it('onSelectSystemType - deselect a system type', () => {
@@ -218,6 +323,7 @@ describe('SystemManagerShellComponent', () => {
       'onSelectSystemNameCode - select a system nameCode',
       (expectedSystemNameCodeList, expectedDeleteButtonValue) => {
         const testIndex = 0;
+        const aptrinsicSpy = spyOn((component as any)?.aptrinsicService, 'aptrinsicTrack');
         spyOn(component as any, 'setUserInputs');
         spyOn(component as any, 'setDisabledStateOnDeleteButtons');
 
@@ -237,6 +343,7 @@ describe('SystemManagerShellComponent', () => {
         );
         expect(component.userInputTitleText).toEqual('editSystemNameCode');
         expect(component.selectedSystemNameCodeIndex).toEqual(testIndex);
+        expect(aptrinsicSpy).toHaveBeenCalledTimes(1);
       }
     );
 
@@ -271,6 +378,7 @@ describe('SystemManagerShellComponent', () => {
       spyOn((component as any).dataManager, 'deleteSystemProperty');
       spyOn((component as any).dataManager, 'filterSystemNameCodes').and.returnValue(expectedSystemNameCodeList);
       spyOn(component as any, 'onSelectSystemNameCode');
+      const aptrinsicSpy = spyOn((component as any)?.aptrinsicService, 'aptrinsicTrack');
 
       component.systemNameAndCodeList = systemNameCodeMock;
       component.systemTypeList = systemTypeListMock;
@@ -282,6 +390,7 @@ describe('SystemManagerShellComponent', () => {
 
       component.deleteWarningConfirmation(true);
 
+      expect(aptrinsicSpy).toHaveBeenCalledTimes(1);
       expect(component.isDeleteWarningVisible).toEqual(false);
       expect((component as any).dataManager.deleteSystemProperty).toHaveBeenCalledTimes(1);
       expect((component as any).dataManager.filterSystemNameCodes).toHaveBeenCalledTimes(1);
@@ -307,12 +416,14 @@ describe('SystemManagerShellComponent', () => {
     });
 
   it('newButtonClicked', () => {
+    const aptrinsicSpy = spyOn((component as any)?.aptrinsicService, 'aptrinsicTrack');
     spyOn(component as any, 'setUserInputs');
     spyOn(component as any, 'disableDeleteButtonAndNameCodeList');
     spyOn(component as any, 'resetInputsTitleAndNameCodeIndex').and.callThrough();
 
     component.newButtonClicked();
 
+    expect(aptrinsicSpy).toHaveBeenCalledTimes(1);
     expect((component as any).setUserInputs).toHaveBeenCalledWith('', '', false, true, false);
     expect((component as any).disableDeleteButtonAndNameCodeList).toHaveBeenCalledTimes(1);
     expect((component as any).resetInputsTitleAndNameCodeIndex).toHaveBeenCalledWith('newSystemNameCode');
@@ -336,6 +447,7 @@ describe('SystemManagerShellComponent', () => {
       code: 'testListPropertyCode',
     };
 
+    const aptrinsicSpy = spyOn((component as any)?.aptrinsicService, 'aptrinsicTrack');
     spyOn(component as any, 'setUserInputs');
     spyOn(component as any, 'onSelectSystemNameCode');
     spyOn(component as any, 'setDisabledStateOnDeleteButtons');
@@ -353,9 +465,9 @@ describe('SystemManagerShellComponent', () => {
 
     component.saveUserChanges(mockListProperty);
 
+    expect(aptrinsicSpy).toHaveBeenCalledTimes(2);
     expect((component as any).setUserInputs).toHaveBeenCalledWith(undefined, undefined);
     expect((component as any).setDisabledStateOnDeleteButtons).toHaveBeenCalledWith(false, false);
-    expect((component as any).onSelectSystemNameCode).toHaveBeenCalledWith(component.systemNameAndCodeList.length - 1);
     expect((component as any).dataManager.createSystemProperty).toHaveBeenCalledWith(
       mockListProperty,
       systemTypeListMock[0].key,
@@ -373,6 +485,7 @@ describe('SystemManagerShellComponent', () => {
         code: 'testListPropertyCode',
       };
 
+      const aptrinsicSpy = spyOn((component as any)?.aptrinsicService, 'aptrinsicTrack');
       spyOn(component as any, 'setDisabledStateOnDeleteButtons');
       spyOn((component as any).dataManager, 'updateSystemProperty');
       spyOn((component as any).dataManager, 'filterSystemNameCodes').and.returnValue(expectedSystemNameCodeList);
@@ -388,6 +501,7 @@ describe('SystemManagerShellComponent', () => {
 
       component.saveUserChanges(mockListProperty);
 
+      expect(aptrinsicSpy).toHaveBeenCalledTimes(2);
       expect((component as any).setDisabledStateOnDeleteButtons).toHaveBeenCalledWith(false, false);
       expect((component as any).dataManager.updateSystemProperty).toHaveBeenCalledWith(
         expectedSystemNameCodeList[0],
@@ -576,11 +690,34 @@ describe('SystemManagerShellComponent', () => {
         expect(initialListProperty.name).toEqual(expectedListPropertyName);
       }
     );
+
+  [
+    { alreadyClosedState: false, expectedCallTimes: 1 },
+    { alreadyClosedState: true, expectedCallTimes: 0 },
+  ].forEach((args) => {
+    it('beforeUnloadHandler', () => {
+      const spy = spyOn((component as any)?.aptrinsicService, 'aptrinsicTrack');
+      component.isWindowClosed = args.alreadyClosedState;
+
+      component.beforeUnloadHandler();
+
+      expect(spy).toHaveBeenCalledTimes(args.expectedCallTimes);
+    });
+  });
 });
 
 describe('SystemManagerShellComponent - IT', () => {
   let component: SystemManagerShellComponent;
   let fixture: ComponentFixture<SystemManagerShellComponent>;
+  let store: MockStore<{
+    userInfo: UserInfoState;
+  }>;
+
+  const mockedState = {
+    userInfo: {
+      user: undefined,
+    },
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -592,9 +729,11 @@ describe('SystemManagerShellComponent - IT', () => {
         TeklamepSharedErrorModule,
         TranslocoTestingModule,
         TeklamepSharedLoadingScreenModule,
+        TeklamepSharedDataSharingModule,
       ],
       declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent],
       providers: [
+        provideMockStore({ initialState: mockedState }),
         {
           provide: TRANSLOCO_CONFIG,
           useValue: {
@@ -602,10 +741,27 @@ describe('SystemManagerShellComponent - IT', () => {
             missingHandler: { logMissingKey: false },
           },
         },
+        {
+          provide: AptrinsicService,
+          useValue: {
+            aptrinsicTrack: (param1, param2) => {},
+            shouldTrackData: (param) => {},
+          },
+        },
+        {
+          provide: 'gainsightKey',
+          useValue: 'gainsightTestKey',
+        },
+        IdentifyService,
       ],
     }).compileComponents();
 
+    store = TestBed.inject<Store<{ userInfo: UserInfoState }>>(Store) as MockStore<{
+      userInfo: UserInfoState;
+    }>;
     fixture = TestBed.createComponent(SystemManagerShellComponent);
+    TestBed.inject(AptrinsicService);
+    TestBed.inject(IdentifyService);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -654,10 +810,14 @@ describe('SystemManagerShellComponent - IT', () => {
   });
 
   it('closeWindow', () => {
+    const spyAptrinsic = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
     const spyCloseWindow = spyOn((component as any).windowHandler, 'closeWindow');
     const spyGetJSONData = spyOn((component as any).dataManager as any, 'getJSONDataAsString');
 
     component.closeWindow();
+
+    expect(component.isWindowClosed).toBeTruthy();
+    expect(spyAptrinsic).toHaveBeenCalledTimes(1);
     expect(spyCloseWindow).toHaveBeenCalledTimes(1);
     expect(spyGetJSONData).toHaveBeenCalledTimes(1);
   });

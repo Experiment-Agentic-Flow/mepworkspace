@@ -25,7 +25,7 @@ import { SummaryGridColumnDefinition } from './configuration/summary-grid-column
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
 import { Catalog, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SendQuoteComponent } from '../send-quote/send-quote.component';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -36,7 +36,7 @@ import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { NotificationService } from '../../services/notification.service';
 import { DialogService } from '@ngneat/dialog';
 import { SelectProjectComponent } from '@hcworkspace/shared/projects/feature';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
 describe('SummaryGridComponent', () => {
   let cases;
@@ -1485,6 +1485,32 @@ describe('SummaryGridComponent', () => {
       component.onPricingStatusHidden({ isSuccess: false, isFinal: true });
 
       expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
+    });
+
+    it('should show an error message when the pricing request completes unsuccessfully', () => {
+      const toastService = TestBed.inject(ToastService);
+      toastService.error = jasmine.createSpy('error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.callFake((key) => {
+        if (key === 'summary.grid.priceUpdateFailedMessage') {
+          return <any>'translated-failure-message';
+        }
+
+        return <any>'';
+      });
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      component.mepGrid.dxGrid = {
+        instance: {
+          refresh: jasmine.createSpy('refresh'),
+        },
+      } as any;
+
+      component.onPricingStatusHidden({ isSuccess: false, isFinal: true });
+
+      expect(toastService.error).toHaveBeenCalledWith('translated-failure-message');
     });
   });
 

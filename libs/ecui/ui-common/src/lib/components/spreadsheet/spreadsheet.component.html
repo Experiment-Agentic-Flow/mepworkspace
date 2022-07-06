@@ -103,12 +103,14 @@
     <!-- Grid cells -->
     <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item" let-cell="cell" [autoSizeRows]="false">
       <div class="row" [id]="'cell' + column.fieldName" *ngIf="!columnUsesCustomEditor(column)">
+        <!-- UX will come up w/ right cue for rows deactivated for Alternate -->
         <div *ngIf="!textEditing(cell.row.index, cell.col.index)"
           class="col cellText useEllipses text-display"
           [ngStyle]="{
             'justify-content': column?.align === 'right' ? 'flex-end' : column?.align,
             'text-align': column?.align
           }"
+          [style.color]="!cell.row.dataItem?.deactivated? 'black' : 'gray'"
           (mousedown)="clickCell($event, cell)"
           (dblclick)="dblClickCell($event, cell)"
         >
@@ -135,6 +137,7 @@
             class="col cellText useEllipses text-display"
             *ngIf="notCustomEditing(cell.row.index, cell.col.index)"
             [ngStyle]="{ 'text-align': column.align }"
+            [style.color]="!cell.row.dataItem?.deactivated? 'black' : 'gray'"
             (mousedown)="clickCell($event, cell)"
             (dblclick)="dblClickCell($event, cell)"
           >
@@ -220,6 +223,7 @@
             [fontSize]="'14px'"
             [disabled]="false"
             [isCssNoBorder]="false"
+            [usedByFlexGrid]="true"
             fontIcon="true"
             [icon]="'arrow_drop_down'"
             iconSize="24px"
@@ -318,7 +322,7 @@
   </ng-template>
 
   <!-- Grid row headers -->
-  <ng-template wjFlexGridCellTemplate [cellType]="'RowHeader'" let-cell="cell" let-isGroupRow="cell.row.level != null">
+  <ng-template wjFlexGridCellTemplate [cellType]="'RowHeader'" let-cell="cell" let-isGroupRow="cell.row.level != undefined">
     <div
       (click)="rowHeaderWasClicked($event, cell.row)"
       (dblclick)="rowHeaderWasDblClicked($event, cell.row)"

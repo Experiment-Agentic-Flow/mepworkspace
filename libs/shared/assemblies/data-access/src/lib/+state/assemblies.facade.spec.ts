@@ -1,0 +1,148 @@
+import { AssembliesActions } from '@hcworkspace/shared/assemblies/data-access';
+import { TestBed } from '@angular/core/testing';
+import { Store } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { of } from 'rxjs';
+import { AssembliesFacade } from './assemblies.facade';
+import { AssembliesPartialState, AssembliesState } from './assemblies.reducer';
+import { assembliesQuery } from './assemblies.selectors';
+import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+
+describe('AssembliesFacade', () => {
+  const initialState: AssembliesState = {
+    folders: [],
+    assemblyItems: []
+  };
+
+  let store: MockStore<AssembliesPartialState>;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [AssembliesFacade, provideMockStore({ initialState })],
+    });
+
+    store = TestBed.inject(Store) as MockStore<AssembliesPartialState>;
+  });
+
+  it('should be created', () => {
+    const subject = TestBed.inject(AssembliesFacade);
+    expect(subject).toBeTruthy();
+  });
+
+  it('folders$ should return folders', () => {
+    const expectedFolders = [
+      {id: '123', name: 'Folder', path: '/root'},
+      {id: '1234', name: 'Folder3', path: '/root/GUI'},
+      {id: '1235', name: 'Folder2', path: '/root/TREE'}
+    ];
+    const storeMock = TestBed.inject(Store);
+    spyOn(storeMock, 'select').and.callFake((selector) => {
+      if (selector === assembliesQuery.getAllFolders) {
+        return of(expectedFolders);
+      }
+    });
+    const subject = TestBed.inject(AssembliesFacade);
+
+    const emits = [];
+    subject.folders$.subscribe((folders) => emits.push(folders));
+    expect(emits[0]).toEqual(expectedFolders);
+  });
+
+  it('loadFolders should dispatch a loadFolders action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(AssembliesFacade);
+    const expectedParentId = '123456';
+
+    subject.loadFolders(expectedParentId);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.loadFolders({ parentFolderId: expectedParentId }));
+  });
+
+  describe('createFolder', () => {
+    it('should dispatch a createFolder action with default addToState value if parameter not provided', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(AssembliesFacade);
+
+      subject.createFolder('folder', '1234');
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.createFolder({newFolderName: 'folder', parentFolderId: '1234', addToState: true }));
+    });
+
+    [true, false].forEach((value) => {
+      it(`should dispatch a createFolder action with addToState value set to ${value} when provided`, () => {
+        const storeMock = TestBed.inject(Store);
+        storeMock.dispatch = jasmine.createSpy('dispatch');
+        const subject = TestBed.inject(AssembliesFacade);
+
+        subject.createFolder('folder', '1234', value);
+
+        expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.createFolder({ newFolderName: 'folder', parentFolderId: '1234', addToState: value }));
+      });
+    });
+  });
+
+  it('unloadFolders should dispatch a unloadFolders action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(AssembliesFacade);
+    const expectedParentId = '123456';
+
+    subject.unloadFolders(expectedParentId);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.unloadFolders({ parentFolderId: '123456' }));
+  });
+
+  it('deleteFolder should dispatch deleteFolder action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(AssembliesFacade);
+    const expectedfolderId = '123456';
+
+    subject.deleteFolder(expectedfolderId);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteFolder({ folderId: '123456' }));
+  });
+
+  it('addAssemblyItem should dispatch addAssemblyItem action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(AssembliesFacade);
+    const assemblyItem: AssemblyItem =
+      {
+        itemDescription: 'Item description 1',
+        size: '1/2',
+        base: 'Cnt',
+        quantity: 5,
+        price: 250,
+        labor: 12,
+        priceLaborUnit: 10,
+        id:'11'
+      };
+
+    subject.addAssemblyItem(assemblyItem);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.addAssemblyItem({ item : assemblyItem}));
+  });
+
+  it('loadAssemblyItems should dispatch loadAssemblyItems action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(AssembliesFacade);
+
+    subject.loadAssemblyItems();
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblyItems());
+  });
+
+  it('getAssembly should dispatch getAssembly action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(AssembliesFacade);
+
+    subject.getAssembly('name');
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.getAssembly({name:'name'}));
+  });
+})

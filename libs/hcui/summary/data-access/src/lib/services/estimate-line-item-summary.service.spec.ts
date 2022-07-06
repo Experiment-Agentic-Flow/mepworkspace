@@ -1,18 +1,19 @@
-import { of } from 'rxjs';
-import { TestBed } from '@angular/core/testing';
-import { SummaryDataAccessConfig } from '../config/summary.config';
-import { EstimateLineItemSummaryService } from './estimate-line-item-summary.service';
-import * as AspNetData from 'devextreme-aspnet-data-nojquery';
-import * as $ from 'jquery';
-import { LogsFacade } from '@hcworkspace/logger';
-import CustomStore from 'devextreme/data/custom_store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { SummaryNotification } from '../models/summary-notification-model';
-import { QuoteCreateRequestModel } from '../models/quote-create-request.model';
-import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
-import { SummaryFacade } from '../+state/summary.facade';
+import { TestBed } from '@angular/core/testing';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import * as AspNetData from 'devextreme-aspnet-data-nojquery';
+import CustomStore from 'devextreme/data/custom_store';
+import * as $ from 'jquery';
+import { of } from 'rxjs';
+
 import { SummaryGridLoadSuccess } from '../+state/summary.actions';
+import { SummaryFacade } from '../+state/summary.facade';
+import { SummaryDataAccessConfig } from '../config/summary.config';
+import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
+import { QuoteCreateRequestModel } from '../models/quote-create-request.model';
+import { SummaryNotification } from '../models/summary-notification-model';
+import { EstimateLineItemSummaryService } from './estimate-line-item-summary.service';
 
 describe('Estimate Line Item Summary Service', () => {
   const getStore = (options: any) => {
@@ -106,10 +107,13 @@ describe('Estimate Line Item Summary Service', () => {
 
       const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
 
-      const datasourceConfig = estimateLineItemSummaryService.getDataSourceConfiguration({ estimateId: '1', authorizationToken: 'token' });
+      const datasourceConfig = estimateLineItemSummaryService.getDataSourceConfiguration({
+        estimateId: '1',
+        authorizationToken: 'token',
+      });
 
       expect(createStoreSpy.calls.first().args[0].loadUrl).toEqual(
-        'http://estimate-line-item/estimatelineitem/records/summary/1'
+        'http://estimate-line-item/summary/1'
       );
 
       expect(datasourceConfig.dataSource.filter()).toEqual(['estimateId', '=', '1']);
@@ -363,20 +367,20 @@ describe('Estimate Line Item Summary Service', () => {
       const rollUpKeys = ['itemId', 'sizeString'];
 
       const configStub: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
-      configStub.estimateLineItemURI = 'http://estimate-line-item';
+      configStub.estimateLineItemURI=  'http://estimate-line-item';
 
       const subject = TestBed.inject(EstimateLineItemSummaryService);
       subject.getSummary(estimateId).subscribe();
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const req = httpTestingController.expectOne(
-        'http://estimate-line-item/estimatelineitem/records/summary/' +
+        'http://estimate-line-item/summary/' +
           estimateId +
           `?rollUpKeys=${JSON.stringify([...rollUpKeys])}`
       );
       expect(req.request.method).toEqual('GET');
       expect(req.request.url).toEqual(
-        'http://estimate-line-item/estimatelineitem/records/summary/' +
+        'http://estimate-line-item/summary/' +
           estimateId +
           `?rollUpKeys=${JSON.stringify([...rollUpKeys])}`
       );

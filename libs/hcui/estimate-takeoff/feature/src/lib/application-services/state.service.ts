@@ -15,6 +15,7 @@ export abstract class StateService {
   abstract contentProviders$: Observable<ContentProvider[]>;
   abstract favoritesContentProviders$: Observable<ContentProvider[]>;
   abstract assemblyFavoritesContentProviders$: Observable<ContentProvider[]>;
+  abstract assembliesContentProviders$: Observable<ContentProvider[]>;
   abstract currencySymbol$: Observable<string>;
   abstract selectedEstimateId$: Observable<string>;
   abstract accessToken$: Observable<string>;
@@ -23,7 +24,6 @@ export abstract class StateService {
   abstract estimateIndustry$: Observable<DiscriminatorIndustry>;
   abstract isSwissRegion$: Observable<boolean>;
   abstract featureLineItemAttachments$: Observable<boolean>;
-  abstract featureReplaceLineItem$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
   abstract wbsLastCreatedNode$: Observable<WbsNode>;
   abstract estimateReferenceTrees$: Observable<WbsReferenceData[]>;
@@ -37,12 +37,12 @@ export abstract class StateService {
   abstract isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
   abstract estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
   abstract isAutomaticFittingsEnabled$: Observable<boolean>;
+  abstract isDevAutomaticFittings$: Observable<boolean>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
-  abstract isLengthCountAssembliesEnabled$: Observable<boolean>;
-  abstract isQuantityColumnEnabled$: Observable<boolean>;
   abstract selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   abstract splitPriceAndLaborUnitEnabled$: Observable<boolean>;
+  abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
 
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);

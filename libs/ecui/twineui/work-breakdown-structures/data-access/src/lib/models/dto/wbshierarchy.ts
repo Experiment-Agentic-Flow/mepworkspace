@@ -2,8 +2,8 @@ import { WbsTypeDto } from '../dto/wbstype';
 
 export class WbsHierarchyDto {
   static constraints = {
-    code: {minLength: 0, maxLength: 35},
-    name: {minLength: 0, maxLength: 35},
+    code: {minLength: 1, maxLength: 35},
+    name: {minLength: 1, maxLength: 35},
     wbsTypes: { maxNumberOf: 7},
   };
 

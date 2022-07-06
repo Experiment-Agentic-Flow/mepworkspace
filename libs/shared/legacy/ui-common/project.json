@@ -1,0 +1,25 @@
+{
+  "root": "libs/shared/legacy/ui-common",
+  "sourceRoot": "libs/shared/legacy/ui-common/src",
+  "projectType": "library",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/legacy/ui-common/src/test.ts",
+        "tsConfig": "libs/shared/legacy/ui-common/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/legacy/ui-common/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-legacy-ui-common"]
+    },
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/shared/legacy/ui-common/**/*.ts", "libs/shared/legacy/ui-common/**/*.html"]
+      }
+    }
+  },
+  "generators": {},
+  "tags": ["scope:legacy"]
+}

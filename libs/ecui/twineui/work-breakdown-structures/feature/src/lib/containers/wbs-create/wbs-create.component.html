@@ -204,7 +204,7 @@
               id="wbs-hierarchy"
               [ngClass]="notVisible ? 'estimate-wbs-create-hierarchy' : 'wbs-create-hierarchy'"
             >
-              {{ 'wbsCreationWizard.wbsCreateInfo' | transloco }}
+              {{wbsCreateInfo}}
             </div>
             <div
               id="wbs-hierarchy-input-box"
@@ -219,8 +219,6 @@
               <plusminus-text-input
                 [id]="'wbs-hierarchy-input'"
                 [textInput]="numberOfLevelsLogic"
-                [minimumValue]="1"
-                [maximumValue]="consts.maxLengths.numberOfHierarchyLevels"
                 (onClickPlusEvent)="hierarchyAdd($event)"
                 [title]="numberOfLevelsLogic.value"
                 (focusout)="hierarchiesAdd($event)"

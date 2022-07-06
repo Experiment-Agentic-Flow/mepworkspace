@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, Inject } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { ApplicationSettingsConfigService } from '../config/application-settings-config.service';
 import { ApplicationSettingsConfig } from '../config/application-settings.config';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';

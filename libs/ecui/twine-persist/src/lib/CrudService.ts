@@ -44,7 +44,7 @@ export class CrudService {
     return this.getRequest<T>(id);
   }
 
-  // Prefer shorter name
+  // Prefer shorter name to create
   add<T>(value: T): Observable<T> {
     return this.postRequest<T>('', value);
   }

@@ -9,6 +9,8 @@ import {
   AnnotationDeleteProcessor,
   AnnotationSplitProcessor,
   AnnotationAddPointProcessor,
+  ActiveCanvasService,
+  NextTakeoff,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -19,7 +21,7 @@ import {
   DxContextMenuDoubleComponent,
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
-} from '@hcworkspace/devextreme-test-doubles';
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 describe('ContextMenuComponent', () => {
@@ -29,43 +31,57 @@ describe('ContextMenuComponent', () => {
   const BORDER_TOP_STYLE = 'border-top: 1px solid #C4C4C4;';
   const BORDER_BOTTOM_STYLE = 'border-bottom: 1px solid #C4C4C4;';
 
+  let activeCanvasService: ActiveCanvasService;
+  let annotationAddPointProcessor: AnnotationAddPointProcessor;
   let annotationClipboard: AnnotationClipboard;
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
+  let annotationSplitProcessor: AnnotationSplitProcessor;
   let canvasManager: CanvasManager;
   let contextProcessor: ContextProcessor;
   let cursorProcessor: CursorEventsProcessor;
   let keyboardEventsHandler: KeyboardEventsHandler;
+  let stateService: StateService;
   let toolsService: ToolsService;
-  let annotationSplitProcessor: AnnotationSplitProcessor;
-  let annotationAddPointProcessor: AnnotationAddPointProcessor;
 
   beforeEach(() => {
-    const stateServiceStub: StateService = <any>{
+    stateService = {
       enableCopyPasteAnnotations$: of(true),
       enableMergeSplitAnnotations$: of(true),
       enableAddersElevation$: of(true),
       enableMultiPageRuns$: of(true),
       enableInsertPoint$: of(true),
-      canvasSettings$: of({ verticalLength: 'Adder'}),
-      selectedDrawing$: of()
-    };
+      canvasSettings$: of({ verticalLength: 'Adder' }),
+      selectedDrawing$: of(),
+      linkAnnotationGroup: jasmine.createSpy('stateService.linkAnnotationGroup') as any,
+    } as StateService;
+
+    activeCanvasService = MockService(ActiveCanvasService);
+    spyOnAllFunctions(activeCanvasService);
 
     annotationClipboard = MockService(AnnotationClipboard);
     spyOnAllFunctions(annotationClipboard);
+
     annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
     spyOnAllFunctions(annotationDeleteProcessor);
+
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
+
     contextProcessor = MockService(ContextProcessor);
     spyOnAllFunctions(contextProcessor);
+
     cursorProcessor = MockService(CursorEventsProcessor);
     spyOnAllFunctions(cursorProcessor);
+
     keyboardEventsHandler = MockService(KeyboardEventsHandler);
     spyOnAllFunctions(keyboardEventsHandler);
+
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
+
     annotationSplitProcessor = MockService(AnnotationSplitProcessor);
     spyOnAllFunctions(annotationSplitProcessor);
+
     annotationAddPointProcessor = MockService(AnnotationAddPointProcessor);
     spyOnAllFunctions(annotationAddPointProcessor);
 
@@ -79,16 +95,17 @@ describe('ContextMenuComponent', () => {
       imports: [TranslocoTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: ActiveCanvasService, useValue: activeCanvasService },
+        { provide: AnnotationAddPointProcessor, useValue: annotationAddPointProcessor },
+        { provide: AnnotationClipboard, useValue: annotationClipboard },
         { provide: AnnotationDeleteProcessor, useValue: annotationDeleteProcessor },
+        { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: ContextProcessor, useValue: contextProcessor },
         { provide: CursorEventsProcessor, useValue: cursorProcessor },
         { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
+        { provide: StateService, useValue: stateService },
         { provide: ToolsService, useValue: toolsService },
-        { provide: AnnotationClipboard, useValue: annotationClipboard },
-        { provide: StateService, useValue: stateServiceStub },
-        { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor},
-        { provide: AnnotationAddPointProcessor, useValue: annotationAddPointProcessor}
       ],
     }).compileComponents();
 
@@ -132,7 +149,7 @@ describe('ContextMenuComponent', () => {
       describe('if contextInfo is returned', () => {
         let contextInfo: ContextInfo;
         beforeEach(() => {
-          contextInfo = { objects: [{id:'test'}] } as ContextInfo;
+          contextInfo = { objects: [{ id: 'test' }] } as ContextInfo;
           (cursorProcessor.onContextMenu as any).and.returnValue(contextInfo);
         });
 
@@ -236,13 +253,12 @@ describe('ContextMenuComponent', () => {
               item.callback();
               expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
             });
-
           });
 
           describe('Elevations (vertical length is type Elevation)', () => {
             beforeEach(() => {
               const stateServiceStub = TestBed.inject(StateService);
-              stateServiceStub.canvasSettings$ = of(<any>{ verticalLength: 'Elevation'});
+              stateServiceStub.canvasSettings$ = of(<any>{ verticalLength: 'Elevation' });
               fixture = TestBed.createComponent(ContextMenuComponent);
               component = fixture.componentInstance;
               fixture.detectChanges();
@@ -298,13 +314,16 @@ describe('ContextMenuComponent', () => {
               item.callback();
               expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
             });
-
           });
         });
+
         describe('selectedDrawing$', () => {
           it('should return isIsometric as true when scale type is NoScale ', () => {
             const stateServiceStub = TestBed.inject(StateService);
-            stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: '123', scale: { id: '123', scaleType: ScaleType.NoScale } });
+            stateServiceStub.selectedDrawing$ = of(<any>{
+              scaleId: '123',
+              scale: { id: '123', scaleType: ScaleType.NoScale },
+            });
 
             fixture = TestBed.createComponent(ContextMenuComponent);
             component = fixture.componentInstance;
@@ -331,6 +350,7 @@ describe('ContextMenuComponent', () => {
             expect(component.isIsometric).toBeFalsy();
           });
         });
+
         it('should show cancel item if run can be canceled', () => {
           (contextProcessor.canCancelRun as any).and.returnValue(true);
 
@@ -495,7 +515,10 @@ describe('ContextMenuComponent', () => {
               (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(commandTool);
 
               const stateServiceStub = TestBed.inject(StateService);
-              stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: '123', scale: { id: '123', scaleType: ScaleType.NoScale } });
+              stateServiceStub.selectedDrawing$ = of(<any>{
+                scaleId: '123',
+                scale: { id: '123', scaleType: ScaleType.NoScale },
+              });
 
               fixture = TestBed.createComponent(ContextMenuComponent);
               component = fixture.componentInstance;
@@ -525,7 +548,6 @@ describe('ContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'addToRunMenuItem');
               expect(item).toBeDefined();
-              console.log(item);
               expect(item.disabled).toBeFalsy();
               expect(component.isIsometric).toBeFalsy();
             });
@@ -552,7 +574,6 @@ describe('ContextMenuComponent', () => {
               expect(toolsService.getAdditionTool).not.toHaveBeenCalled();
               expect(canvasManager.changeTool).not.toHaveBeenCalled();
             });
-
           });
 
           describe('Add Point To Line', () => {
@@ -589,8 +610,8 @@ describe('ContextMenuComponent', () => {
             });
 
             it('should call addPointToLine passing in the contextInfo on addPointMenuItem when addPoint is chosen', () => {
-              const point = {x:1, y:1};
-              const group = [{id:'test'}];
+              const point = { x: 1, y: 1 };
+              const group = [{ id: 'test' }];
               contextInfo.canvasClickPoint = point;
               contextInfo.group = group;
               (contextProcessor.canAddPointToLine as any).and.returnValue(true);
@@ -600,7 +621,7 @@ describe('ContextMenuComponent', () => {
               const item = component.items.find((x) => x.id === 'addPointMenuItem');
               item.callback();
 
-              expect(annotationAddPointProcessor.addPointToLine).toHaveBeenCalledWith(group, selectedObject, point );
+              expect(annotationAddPointProcessor.addPointToLine).toHaveBeenCalledWith(group, selectedObject, point);
             });
           });
 
@@ -647,7 +668,10 @@ describe('ContextMenuComponent', () => {
 
               item.callback();
 
-              expect(annotationSplitProcessor.splitAnnotationGroup).toHaveBeenCalledWith({ objects: [{id:'test'}], selectedObject: selectedObject });
+              expect(annotationSplitProcessor.splitAnnotationGroup).toHaveBeenCalledWith({
+                objects: [{ id: 'test' }],
+                selectedObject: selectedObject,
+              });
             });
           });
 
@@ -718,7 +742,6 @@ describe('ContextMenuComponent', () => {
 
               expect(annotationDeleteProcessor.deleteActiveObjects).toHaveBeenCalledWith();
             });
-
           });
 
           describe('Copy', () => {
@@ -775,6 +798,59 @@ describe('ContextMenuComponent', () => {
               expect(item).toBeUndefined();
 
               expect(annotationClipboard.paste).not.toHaveBeenCalled();
+            });
+          });
+
+          describe('Link to Estimating', () => {
+            it('should not show the "Link to Estimating" item if cannot link', () => {
+              (contextProcessor.canLinkToEstimating as any).and.returnValue(false);
+
+              component.onShowing(e);
+
+              const item = component.items.find((x) => x.id === 'contextLinkToEstimating');
+              expect(item).toBeUndefined();
+            });
+
+            it('should show the "Link to Estimating" item if can link', () => {
+              (contextProcessor.canLinkToEstimating as any).and.returnValue(true);
+              contextInfo.selectedObject = { groupId: 'test-group-id' };
+              spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({
+                takeoffId: 'test-takeoff-id',
+              } as NextTakeoff);
+
+              component.onShowing(e);
+
+              const item = component.items.find((x) => x.id === 'contextLinkToEstimating');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('en.canvas.contextMenu.linkToEstimating');
+
+              item.callback();
+
+              expect(canvasManager.clearSelection).toHaveBeenCalledWith();
+              expect(stateService.linkAnnotationGroup).toHaveBeenCalledWith('test-group-id', 'test-takeoff-id');
+            });
+
+            it('should not show the "Cancel" item if cannot cancel link step', () => {
+              (contextProcessor.canCancelLinkToEstimating as any).and.returnValue(false);
+
+              component.onShowing(e);
+
+              const item = component.items.find((x) => x.id === 'cancelLinkToEstimating');
+              expect(item).toBeUndefined();
+            });
+
+            it('should show the "Cancel" item if cannot cancel link step', () => {
+              (contextProcessor.canCancelLinkToEstimating as any).and.returnValue(true);
+
+              component.onShowing(e);
+
+              const item = component.items.find((x) => x.id === 'cancelLinkToEstimating');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('en.canvas.contextMenu.cancel');
+
+              item.callback();
+
+              expect(canvasManager.cancelLinkToEstimatingStep).toHaveBeenCalled();
             });
           });
         });
