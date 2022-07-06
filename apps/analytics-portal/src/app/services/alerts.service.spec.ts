@@ -15,6 +15,7 @@ describe('AlertsService', () => {
     get() { }
     put() { }
     post() { }
+    delete() {}
   }
 
   let service: AlertsService;
@@ -44,6 +45,13 @@ describe('AlertsService', () => {
     response.data = [new AlertViewModel()];
     const getSpy = spyOn(http, 'get').and.returnValue(of(response));
     service.getAlerts();
+
+    expect(getSpy).toHaveBeenCalled();
+  }));
+
+  it('should make the correct delete call when delete alerts is called', fakeAsync(() => {
+    const getSpy = spyOn(http, 'delete');
+    service.deleteAlert('');
 
     expect(getSpy).toHaveBeenCalled();
   }));
