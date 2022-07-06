@@ -1328,7 +1328,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       else {
         this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength });
       }
-
     } else {
       const quantity = countedLength === 0 ? countedCount : countedLength;
 
@@ -1691,6 +1690,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (parentSearchId) {
       this.showAutoCountSearchResultPopup(parentSearchId);
     }
+  }
+
+  onEditPrimarySearch(): void {
+    this.isAutoCountSearchResultVisibleSubject.next(false);
+    this.isAutoCountSearchPatternVisibleSubject.next(true);
   }
 
   private setDefaultAddersValue(): void {

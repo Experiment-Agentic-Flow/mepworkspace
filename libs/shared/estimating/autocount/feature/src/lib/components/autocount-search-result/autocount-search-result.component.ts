@@ -25,6 +25,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   @Output() reviewOnDrawing: EventEmitter<ResultsToDraw> = new EventEmitter<ResultsToDraw>();
   @Output() drawAutoCountResults: EventEmitter<ResultsToDraw> = new EventEmitter<ResultsToDraw>();
   @Output() defineSecondarySearchArea: EventEmitter<SecondarySearchArea> = new EventEmitter<SecondarySearchArea>();
+  @Output() editSearch = new EventEmitter();
   searchResult$: Observable<SearchResult>;
   filteredMatches: MatchExtended[] = [];
   searchId: string;
@@ -192,5 +193,9 @@ export class AutoCountSearchResultComponent implements OnDestroy {
       });
     });
     return selectedMatches;
+  }
+
+  onEditSearch(): void {
+    this.editSearch.emit();
   }
 }
