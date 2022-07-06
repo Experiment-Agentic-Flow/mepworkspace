@@ -17,7 +17,7 @@ export class AlertsService {
   public createAlert(alert: AlertViewModel) {
     return this.http.post(`${environment.notificationServiceUrl}Alerts/AlertDefinitions`, alert);
   }
-  
+
   public deleteAlert(alertId: string) {
     return this.http.delete(`${environment.notificationServiceUrl}Alerts/AlertDefinitions/${alertId}`);
   }
