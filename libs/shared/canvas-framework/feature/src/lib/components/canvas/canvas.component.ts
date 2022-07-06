@@ -13,7 +13,7 @@ import { linePatternMap } from '@hcworkspace/data-models/estimate-models';
 import { Annotation } from '@hcworkspace/shared/annotations/model';
 import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
 import { CanvasCallback, CanvasCommand, CANVAS_CALLBACK_NAME, CANVAS_CALLBACK_TYPE, COMMAND, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
-import { ActiveCanvasService, CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, CanvasManager, CanvasMode, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/drawings/model';
 import { PointTexts, PolarSettings, VerticalLengths } from '@hcworkspace/shared/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -325,7 +325,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.canvasManager.toggleShadows(canvasCommand.state);
         break;
       case COMMAND.toggleMode:
-        this.canvasManager.changeMode(canvasCommand.tool);
+        this.canvasManager.changeMode(canvasCommand.tool as CanvasMode);
         break;
       case COMMAND.togglePolar:
         this.canvasManager.setPolarMode(!canvasCommand.state);

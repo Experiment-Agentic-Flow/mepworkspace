@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import {StylesFacade} from '@hcworkspace/shared/styles/data-access';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { hot } from 'jasmine-marbles';
 import { SharedCanvasFrameworkFeatureStateService } from './shared-canvas-framework-feature-state.service';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
@@ -11,12 +11,18 @@ import { environment } from '../../environments/environment';
 import { linePatternMap, LinePatternType } from '@hcworkspace/data-models/estimate-models';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { MockService } from 'ng-mocks';
 
 describe('SharedCanvasFrameworkFeatureStateService', () => {
+  let annotationsFacade: AnnotationsFacade;
   let licenseFacade: Partial<LicenseFacade>;
   let drawingFacade: Partial<DrawingsFacade>;
-  
+
   beforeEach(() => {
+    annotationsFacade = MockService(AnnotationsFacade);
+    spyOnAllFunctions(annotationsFacade)
+
     licenseFacade = {
       featureFlagData$: of(),
     };
@@ -24,28 +30,28 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       canvasSettings$: of(''),
       polarSettings$: of(''),
       saveUserSettings() {},
-    }
+    };
     const stylesFacadeStub = {};
     const layersFacadeStub = {
-      activeLayerId$: of()
+      activeLayerId$: of(),
     };
     drawingFacade = {
       selectedDrawing$: of(),
-      previousDrawing() { },
-      nextDrawing() { },
-      selectPreviouslySelectedDrawing() { },
-      selectNextSelectedDrawing() { },
-      
-    }
+      previousDrawing() {},
+      nextDrawing() {},
+      selectPreviouslySelectedDrawing() {},
+      selectNextSelectedDrawing() {},
+    };
 
     TestBed.configureTestingModule({
       providers: [
         SharedCanvasFrameworkFeatureStateService,
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: SharedUserSettingsFacade, useFactory: () => sharedSettingsFacadeStub },
-        { provide: StylesFacade, useFactory: () => stylesFacadeStub},
-        { provide: LayersFacade, useFactory: () => layersFacadeStub},
-        { provide: DrawingsFacade, useFactory: () => drawingFacade}
+        { provide: StylesFacade, useFactory: () => stylesFacadeStub },
+        { provide: LayersFacade, useFactory: () => layersFacadeStub },
+        { provide: DrawingsFacade, useFactory: () => drawingFacade },
       ],
     });
   });
@@ -272,6 +278,12 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     subject.selectNextSelectedDrawing();
 
     expect(facadeSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('linkAnnotationGroup should use annotationsFacade', () => {
+    const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+    subject.linkAnnotationGroup('test-group-id', 'test-takeoff-id');
+    expect(annotationsFacade.linkAnnotationGroup).toHaveBeenCalledWith('test-group-id', 'test-takeoff-id');
   });
 
   describe('selectedOrDefaultStyle$', () => {

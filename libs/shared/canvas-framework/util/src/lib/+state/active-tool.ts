@@ -1,25 +1,6 @@
-import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasTool } from '@hcworkspace/shared/canvas-framework/model';
 import Constants from '../config/constants';
 
-export interface CanvasTool {
-  name: string;
-  selectMode: boolean;
-  groupMode: boolean;
-  takeoffId?: string;
-  groupId?: string;
-  takeoffItem?: any;
-  isAddition?: boolean;
-  activeSymbolPath?: string;
-  svgWidth?: number;
-  svgHeight?: number;
-  continuedRun?: boolean;
-  runInfo?: MultiPageRunInfo;
-  secondarySearchArea?: SecondarySearchArea;
-  pointStyleSVG?: string;
-  drawingCompare?: boolean;
-  paused?: boolean;
-}
 
 export default class ActiveTool {
   private static canvasTool: CanvasTool = {
