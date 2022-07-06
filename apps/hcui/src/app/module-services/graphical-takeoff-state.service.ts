@@ -20,7 +20,6 @@ export class GraphicalTakeoffStateService extends StateService {
   currentAnnotationQuantities$ = this.annotationsFacade.currentAnnotationQuantities$;
   selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
-  featureLengthCountAssemblies$: Observable<boolean>;
   featureDevAutomaticFittings$: Observable<boolean>;
   featureAutomaticFittings$: Observable<boolean>;
   isAssembliesTakeoffEnabled$: Observable<boolean>;
@@ -43,7 +42,6 @@ export class GraphicalTakeoffStateService extends StateService {
 
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-    this.featureLengthCountAssemblies$ = this.licenseFacade.featureLengthCountAssemblies$;
     this.featureDevAutomaticFittings$ = this.licenseFacade.featureDevAutomaticFittings$;
     this.isAssembliesTakeoffEnabled$ =
     combineLatest([this.licenseFacade.featureCraftTableAssembly$, this.licenseFacade.isNALicenseFlag$, this.estimatesFacade.selectedEstimateIndustry$]).pipe(

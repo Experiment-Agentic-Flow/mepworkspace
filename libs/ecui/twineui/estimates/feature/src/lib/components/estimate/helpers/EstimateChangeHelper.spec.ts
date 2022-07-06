@@ -4,7 +4,7 @@ import {
     FieldPath, TrackableChangeUpdate, TrackableChangeAddRecord, TrackableChangeDeleteRecord, ChangeType, ChangeMethod, HistoryFieldChange, DataType,FieldInfo, 
     ChangeModel, ConditionCriteria, RepositoryById
 } from '@hcworkspace/ecui/utils-common';
-import { TranslocoHelper } from "../../../data/WbsItem.spec";
+import { TranslocoHelper } from "libs/ecui/utils-common/src/lib/test/transloco-helper";
 import { Estimate } from '../../../data/Estimate';
 import { EstimateItem } from '../../../data/EstimateItem';
 import { TotalsPageItem, TotalsPageItemType } from '../../../data/totalspageitem';
@@ -30,7 +30,7 @@ describe(EstimateChangeHelper.name, () => {
             imports: [TranslocoTestingModule],
             providers: [
                 { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-                TranslocoHelper.getServiceStub()
+                TranslocoHelper.provide()
             ]
         }).compileComponents();
     }));
