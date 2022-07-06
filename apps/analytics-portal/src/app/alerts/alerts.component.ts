@@ -1,5 +1,4 @@
-import { Component, ElementRef, HostBinding, OnDestroy, OnInit, Pipe, PipeTransform, ViewChild } from '@angular/core';
-import { AlertTrigger } from 'apps/analytics-portal/src/app/models/alert-trigger';
+import { Component, ElementRef, HostBinding, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
 import { ResponseModel } from 'apps/analytics-portal/src/app/models/response-model';
 import { AlertsService } from 'apps/analytics-portal/src/app/services/alerts.service';
@@ -51,8 +50,10 @@ export class AlertsComponent implements OnInit, OnDestroy {
 
   public deleteAlert() {
     this.stateService.deleteAlert(this.selectedItem);
+    this.subscriptions.push(this.alertsService.deleteAlert(this.selectedItem.alertDefinitionId).subscribe(() => {
+      this.toastService.success('Alert deleted.');
+    }));
     this.selectedItem = null;
-    this.toastService.success('Alert deleted.');
   }
 
   public editAlert() {
