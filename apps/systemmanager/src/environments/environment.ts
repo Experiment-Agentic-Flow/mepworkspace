@@ -7,7 +7,9 @@
 // The list of file replacements can be found in `angular.json`.
 
 export const environment = {
-  production: false
+  production: false,
+  trimbleIdentityUrl: 'https://stage.id.trimblecloud.com/oauth/userinfo',
+  gainsightKey: '',
 };
 
 /*

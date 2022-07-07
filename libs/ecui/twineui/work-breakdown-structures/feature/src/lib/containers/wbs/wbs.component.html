@@ -16,7 +16,7 @@
               <div class="col">
                 <section-header>
                   <!-- Title -->
-                  <breadcrumb id="wbs-breadcrumb" class="section-title" [items]="breadcrumbItems" (itemClicked)="breadcrumbClicked($event)"></breadcrumb>
+                  <breadcrumb id="wbs-breadcrumb" class="section-title" [items]="breadcrumbItems" (itemClicked)="breadcrumbClicked()"></breadcrumb>
                   <!-- font buttons -->
                   <icon-button
                     id="wbs-settings"
@@ -110,12 +110,13 @@
         <!-- height: calc(100vh - 290px);-->
           <wbs-items-container
             #wbsItemContainer
-            *ngFor="let wbs of wbses"
+            *ngFor="let wbsRow of wbsRows"
             [wbsTypes]="wbsTypes"
-            [wbs]="wbs"
-            [parentWbses]="wbses"
+            [wbs]="wbsRow"
+            [parentWbses]="wbsRows"
             [wbsTypeClient]="wbsHierarchy.wbsTypeClient"
-            [allWbses]="allWbses"
+            [estimateDataAccess]="estimateDataAccess"
+            [allWbses]="allWbsRows"
             [showSettingsPanel]="showSettings"
             (wbsDelete)="busy = $event.showLoader"
           ></wbs-items-container>

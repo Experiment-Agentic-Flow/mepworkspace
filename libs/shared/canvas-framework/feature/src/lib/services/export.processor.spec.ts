@@ -3,7 +3,6 @@ import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectLoader } from '@hcworkspace/shared/annotations/util';
 import { CanvasManager, Connection } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { ImageUtil } from '@hcworkspace/shared/util';
 import { fabric } from 'fabric';
 import jsPDF from 'jspdf';
 import { MockService } from 'ng-mocks';
@@ -14,7 +13,6 @@ describe('ExportProcessor', () => {
   let annotationObjectLoader: AnnotationObjectLoader;
   let canvasManager: CanvasManager;
   let connection: Connection;
-  let imageUtil: ImageUtil;
   let legendProcessor: LegendProcessor;
 
   let exportProcessor: ExportProcessor;
@@ -22,7 +20,7 @@ describe('ExportProcessor', () => {
   const mockPdf = {
     output: jasmine.createSpy('jsPDF.output'),
     save: jasmine.createSpy('jsPDF.save'),
-    addImage: jasmine.createSpy('jsPDF.addImage')
+    addImage: jasmine.createSpy('jsPDF.addImage'),
   } as any as jsPDF;
 
   beforeEach(() => {
@@ -35,13 +33,11 @@ describe('ExportProcessor', () => {
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
 
-    imageUtil = MockService(ImageUtil);
-    spyOnAllFunctions(imageUtil);
-
     legendProcessor = MockService(LegendProcessor);
     spyOnAllFunctions(legendProcessor);
 
     spyOnAllFunctions(fabric);
+    spyOnAllFunctions(fabric.util);
 
     spyOnAllFunctions(libs);
 
@@ -51,7 +47,6 @@ describe('ExportProcessor', () => {
         { provide: AnnotationObjectLoader, useFactory: () => annotationObjectLoader },
         { provide: CanvasManager, useFactory: () => canvasManager },
         { provide: Connection, useFactory: () => connection },
-        { provide: ImageUtil, useFactory: () => imageUtil },
         { provide: LegendProcessor, useFactory: () => legendProcessor },
       ],
     });
@@ -60,29 +55,41 @@ describe('ExportProcessor', () => {
   });
 
   describe('createCanvasForExport', () => {
-    it('should return a canvas with given annotations and background drawing', async () => {
+    it('should return a canvas with given annotations and svg background drawing', async () => {
       // ARRANGE
+      const backgroundImage = {
+        left: 0,
+        top: 0,
+        calcCoords: jasmine.createSpy('backgroundImage.calcCoords').and.returnValue({
+          tl: { x: -40, y: -80 },
+          tr: { x: 600, y: -80 },
+          br: { x: 600, y: 400 },
+          bl: { x: -40, y: 400 },
+        }) as any,
+        setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
+      } as fabric.Image;
       const canvas = {
         add: jasmine.createSpy('canvas.add'),
-        setWidth: jasmine.createSpy('canvas.setWidth'),
-        setHeight: jasmine.createSpy('canvas.setHeight'),
-        setBackgroundImage: jasmine.createSpy('canvas.setBackgroundImage'),
+        setWidth: jasmine.createSpy('canvas.setWidth').and.callFake(function (width) {
+          this.width = width;
+        }),
+        setHeight: jasmine.createSpy('canvas.setHeight').and.callFake(function (height) {
+          this.height = height;
+        }),
+        setBackgroundImage: jasmine
+          .createSpy('canvas.setBackgroundImage')
+          .and.callFake(function (imageUrl, callback, options) {
+            if (imageUrl === 'test-image-path' && options.crossOrigin === 'anonymous') {
+              this.backgroundImage = backgroundImage;
+            }
+            callback();
+          }),
         requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
         toSVG: jasmine.createSpy('canvas.toSVG'),
       } as any as fabric.Canvas;
       (fabric.Canvas as any as jasmine.Spy).and.callFake(function (el, options) {
         Object.assign(canvas, options);
         return canvas;
-      });
-
-      const fabricImage = { name: 'test-fabric-image' } as fabric.Image;
-      (fabric.Image as any as jasmine.Spy).and.callFake(function (el, options) {
-        return fabricImage;
-      });
-
-      (imageUtil.loadImage as jasmine.Spy).and.returnValue({
-        width: 640,
-        height: 480,
       });
 
       const loadedObjects = [
@@ -108,6 +115,7 @@ describe('ExportProcessor', () => {
       const result = await exportProcessor.createCanvasForExport(
         {
           imagePath: 'test-image-path',
+          scale: { id: 'test-drawing-scale-id' },
         } as Drawing,
         annotationGroups
       );
@@ -115,12 +123,13 @@ describe('ExportProcessor', () => {
       // ASSERT
       expect(result).toBe(canvas);
 
-      expect(imageUtil.loadImage).toHaveBeenCalledWith('test-image-path?_');
-      expect(canvas.setBackgroundImage).toHaveBeenCalledWith(fabricImage, null, { originX: 'left', originY: 'top' });
       expect(canvas.setWidth).toHaveBeenCalledWith(640);
       expect(canvas.setHeight).toHaveBeenCalledWith(480);
+      expect(backgroundImage.left).toEqual(40);
+      expect(backgroundImage.top).toEqual(80);
 
-      expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas });
+      expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
+      expect(canvasManager.setDrawingScale).toHaveBeenCalledWith({ id: 'test-drawing-scale-id' });
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects);
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects);
       expect(loadedObjects[0].top).toBe(165);
@@ -131,13 +140,35 @@ describe('ExportProcessor', () => {
       expect(loadedObjects[1].decorations[0].left).toBe(130);
     });
 
-    it('should include legend if generated', async () => {
+    it('should return a canvas with given annotations and png background drawing with rotation', async () => {
       // ARRANGE
+      const backgroundImage = {
+        left: 0,
+        top: 0,
+        calcCoords: jasmine.createSpy('backgroundImage.calcCoords').and.returnValue({
+          bl: { x: -40, y: 400 },
+          br: { x: 600, y: 400 },
+          tl: { x: -40, y: -80 },
+          tr: { x: 600, y: -80 },
+        }) as any,
+        setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
+      } as fabric.Image;
       const canvas = {
-        add: () => {},
-        setWidth: jasmine.createSpy('canvas.setWidth'),
-        setHeight: jasmine.createSpy('canvas.setWidth'),
-        setBackgroundImage: jasmine.createSpy('canvas.setBackgroundImage'),
+        add: jasmine.createSpy('canvas.add'),
+        setWidth: jasmine.createSpy('canvas.setWidth').and.callFake(function (width) {
+          this.width = width;
+        }),
+        setHeight: jasmine.createSpy('canvas.setHeight').and.callFake(function (height) {
+          this.height = height;
+        }),
+        setBackgroundImage: jasmine
+          .createSpy('canvas.setBackgroundImage')
+          .and.callFake(function (imageUrl, callback, options) {
+            if (imageUrl === 'test-image-path' && options.crossOrigin === 'anonymous') {
+              this.backgroundImage = backgroundImage;
+            }
+            callback();
+          }),
         requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
         toSVG: jasmine.createSpy('canvas.toSVG'),
       } as any as fabric.Canvas;
@@ -151,9 +182,183 @@ describe('ExportProcessor', () => {
         return fabricImage;
       });
 
-      (imageUtil.loadImage as jasmine.Spy).and.returnValue({
-        width: 640,
-        height: 480,
+      const loadedObjects = [
+        {
+          top: 0,
+          left: 0,
+        },
+        {
+          top: -10,
+          left: 30,
+          decorations: [
+            {
+              top: 20,
+              left: -40,
+            },
+          ],
+        },
+      ];
+      (annotationObjectLoader.load as jasmine.Spy).and.returnValue(Promise.resolve(loadedObjects));
+
+      // ACT
+      const annotationGroups = [{ id: 'annotation-id-0' }, { id: 'annotation-id-1' }] as AnnotationGroup[];
+      const result = await exportProcessor.createCanvasForExport(
+        {
+          pngPath: 'test-image-path',
+          scale: { id: 'test-drawing-scale-id' },
+          rotation: 270,
+        } as Drawing,
+        annotationGroups
+      );
+
+      // ASSERT
+      expect(result).toBe(canvas);
+
+      expect(canvas.setWidth).toHaveBeenCalledWith(640);
+      expect(canvas.setHeight).toHaveBeenCalledWith(480);
+
+      expect(backgroundImage.setOptions).toHaveBeenCalledWith({ originX: 'left', originY: 'top', angle: 270 });
+      expect((fabric.util as any).applyTransformToObject).not.toHaveBeenCalled();
+
+      expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
+      expect(canvasManager.setDrawingScale).toHaveBeenCalledWith({ id: 'test-drawing-scale-id' });
+      expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects);
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects);
+      expect(loadedObjects[0].top).toBe(165);
+      expect(loadedObjects[0].left).toBe(170);
+      expect(loadedObjects[1].top).toBe(155);
+      expect(loadedObjects[1].left).toBe(200);
+      expect(loadedObjects[1].decorations[0].top).toBe(185);
+      expect(loadedObjects[1].decorations[0].left).toBe(130);
+    });
+
+    it('should return a canvas with given annotations and png background drawing with a transformation matrix', async () => {
+      // ARRANGE
+      const backgroundImage = {
+        left: 0,
+        top: 0,
+        calcCoords: jasmine.createSpy('backgroundImage.calcCoords').and.returnValue({
+          bl: { x: -40, y: 400 },
+          br: { x: 600, y: 400 },
+          tl: { x: -40, y: -80 },
+          tr: { x: 600, y: -80 },
+        }) as any,
+        setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
+      } as fabric.Image;
+      const canvas = {
+        add: jasmine.createSpy('canvas.add'),
+        setWidth: jasmine.createSpy('canvas.setWidth').and.callFake(function (width) {
+          this.width = width;
+        }),
+        setHeight: jasmine.createSpy('canvas.setHeight').and.callFake(function (height) {
+          this.height = height;
+        }),
+        setBackgroundImage: jasmine
+          .createSpy('canvas.setBackgroundImage')
+          .and.callFake(function (imageUrl, callback, options) {
+            if (imageUrl === 'test-image-path' && options.crossOrigin === 'anonymous') {
+              this.backgroundImage = backgroundImage;
+            }
+            callback();
+          }),
+        requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
+        toSVG: jasmine.createSpy('canvas.toSVG'),
+      } as any as fabric.Canvas;
+      (fabric.Canvas as any as jasmine.Spy).and.callFake(function (el, options) {
+        Object.assign(canvas, options);
+        return canvas;
+      });
+
+      const fabricImage = { name: 'test-fabric-image' } as fabric.Image;
+      (fabric.Image as any as jasmine.Spy).and.callFake(function (el, options) {
+        return fabricImage;
+      });
+
+      const loadedObjects = [
+        {
+          top: 0,
+          left: 0,
+        },
+        {
+          top: -10,
+          left: 30,
+          decorations: [
+            {
+              top: 20,
+              left: -40,
+            },
+          ],
+        },
+      ];
+      (annotationObjectLoader.load as jasmine.Spy).and.returnValue(Promise.resolve(loadedObjects));
+
+      // ACT
+      const annotationGroups = [{ id: 'annotation-id-0' }, { id: 'annotation-id-1' }] as AnnotationGroup[];
+      const result = await exportProcessor.createCanvasForExport(
+        {
+          pngPath: 'test-image-path',
+          scale: { id: 'test-drawing-scale-id' },
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        } as Drawing,
+        annotationGroups
+      );
+
+      // ASSERT
+      expect(result).toBe(canvas);
+
+      expect(canvas.setWidth).toHaveBeenCalledWith(640);
+      expect(canvas.setHeight).toHaveBeenCalledWith(480);
+
+      expect(backgroundImage.setOptions).toHaveBeenCalledWith({ originX: 'left', originY: 'top' });
+      expect((fabric.util as any).applyTransformToObject).toHaveBeenCalledWith(backgroundImage, [1, 2, 3, 4, 5, 6]);
+
+      expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
+      expect(canvasManager.setDrawingScale).toHaveBeenCalledWith({ id: 'test-drawing-scale-id' });
+      expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects);
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects);
+      expect(loadedObjects[0].top).toBe(165);
+      expect(loadedObjects[0].left).toBe(170);
+      expect(loadedObjects[1].top).toBe(155);
+      expect(loadedObjects[1].left).toBe(200);
+      expect(loadedObjects[1].decorations[0].top).toBe(185);
+      expect(loadedObjects[1].decorations[0].left).toBe(130);
+    });
+
+    it('should include legend if generated', async () => {
+      // ARRANGE
+      const backgroundImage = {
+        left: 0,
+        top: 0,
+        calcCoords: jasmine.createSpy('backgroundImage.calcCoords').and.returnValue({
+          bl: { x: -40, y: 400 },
+          br: { x: 600, y: 400 },
+          tl: { x: -40, y: -80 },
+          tr: { x: 600, y: -80 },
+        }) as any,
+        setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
+      } as fabric.Image;
+      const canvas = {
+        add: () => {},
+        setWidth: jasmine.createSpy('canvas.setWidth').and.callFake(function (width) {
+          this.width = width;
+        }),
+        setHeight: jasmine.createSpy('canvas.setHeight').and.callFake(function (height) {
+          this.height = height;
+        }),
+        setBackgroundImage: jasmine
+          .createSpy('canvas.setBackgroundImage')
+          .and.callFake(function (imageUrl, callback, options) {
+            if (imageUrl === 'test-image-path' && options.crossOrigin === 'anonymous') {
+              this.backgroundImage = backgroundImage;
+            }
+            callback();
+          }),
+        requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
+        toSVG: jasmine.createSpy('canvas.toSVG'),
+      } as any as fabric.Canvas;
+      (fabric.Canvas as any as jasmine.Spy).and.callFake(function (el, options) {
+        Object.assign(canvas, options);
+        return canvas;
       });
 
       const loadedObjects = [
@@ -190,7 +395,7 @@ describe('ExportProcessor', () => {
   describe('exportCanvasToSvgPdf', () => {
     it('should return the exported canvas as svg in a document', async () => {
       (libs.jsPDF as any as jasmine.Spy).and.callFake(function (orientation, px, format) {
-        Object.assign(mockPdf, orientation, px, format)
+        Object.assign(mockPdf, orientation, px, format);
         return mockPdf;
       });
 
@@ -231,5 +436,5 @@ describe('ExportProcessor', () => {
 
       expect(result).toBeTruthy();
     });
-  })
+  });
 });

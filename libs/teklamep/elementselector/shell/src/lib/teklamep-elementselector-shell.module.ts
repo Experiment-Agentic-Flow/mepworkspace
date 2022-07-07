@@ -14,10 +14,8 @@ import {
   reducerFilters,
   reducerTreeView,
   reducerSelectableProperties,
-  reducerTrimbleId,
   reducerEditComponent,
   reducerSelectedItem,
-  reducerCommonProperties,
 } from './+state/elementselector-shell.reducer';
 import { ElementSelectorEffects } from './+state/elementselector-shell.effects';
 import { FiltersComponent } from './filters/filters.component';
@@ -29,9 +27,9 @@ import { UtilsService, TeklamepElementselectorUtilModule } from '@hcworkspace/te
 import { TeklamepSharedStateModule } from '@hcworkspace/teklamep/shared/state';
 import { TeklamepSharedUserInfoModule } from '@hcworkspace/teklamep/shared/user-info';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
-import { TeklamepElementselectorGainsightModule } from '@hcworkspace/teklamep/elementselector/gainsight';
 import { TeklamepSharedContentServiceModule } from '@hcworkspace/teklamep/shared/content-service';
 import { TeklamepSharedGainsightModule } from '@hcworkspace/teklamep/shared/gainsight';
+import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
 
 @NgModule({
   imports: [
@@ -45,18 +43,16 @@ import { TeklamepSharedGainsightModule } from '@hcworkspace/teklamep/shared/gain
     StoreModule.forFeature('filters', reducerFilters),
     StoreModule.forFeature('treeView', reducerTreeView),
     StoreModule.forFeature('selectableProperties', reducerSelectableProperties),
-    StoreModule.forFeature('trimbleId', reducerTrimbleId),
     StoreModule.forFeature('editComponent', reducerEditComponent),
-    StoreModule.forFeature('commonProperties', reducerCommonProperties),
     StoreModule.forFeature('selectedItem', reducerSelectedItem),
     EffectsModule.forRoot([ElementSelectorEffects]),
-    TeklamepElementselectorGainsightModule,
     TeklamepSharedGainsightModule,
     TeklamepSharedContentServiceModule,
     HttpClientModule,
     TranslocoModule,
     TeklamepSharedStateModule,
     TeklamepSharedUserInfoModule,
+    TeklamepSharedDataSharingModule,
   ],
   declarations: [ElementSelectorShellComponent, FiltersComponent, PropertiesTableComponent, TreeViewComponent],
   providers: [ErrorHandlerService, UtilsService, { provide: ErrorHandler, useClass: ErrorHandlerService }],

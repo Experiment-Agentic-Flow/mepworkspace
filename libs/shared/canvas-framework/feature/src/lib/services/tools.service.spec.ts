@@ -508,6 +508,10 @@ describe('ToolsService', () => {
         toolsProvider.togglePolarOverride,
         toolsProvider.nextDrawing,
         toolsProvider.previousDrawing,
+        toolsProvider.previouslySelectedDrawing,
+        toolsProvider.nextSelectedDrawing,
+        toolsProvider.openLayerSelector,
+        toolsProvider.openStyleSelector,
       ]);
     });
 

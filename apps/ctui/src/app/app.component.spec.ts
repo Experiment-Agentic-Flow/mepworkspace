@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import {
+  LogRocketService,
   MepAuthenticateFacade,
   SessionToken
 } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -48,6 +49,13 @@ describe('AppComponent', () => {
             }),
         },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
+        {
+          provide: LogRocketService,
+          useFactory: () =>
+            MockService(LogRocketService, {
+              initLogRocket(): void {},
+            }),
+        },
       ],
     }).compileComponents();
   });
@@ -134,7 +142,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
 
     const translocoService = TestBed.inject(TranslocoService);
-    translocoService.events$ = of({ type: 'translationLoadSuccess' } as any);
+    translocoService.events$ = of({ type: 'translationLoadSuccess', payload: { scope: null } } as any);
 
     const navigationFacade = TestBed.inject(NavigationFacade);
     const navigationFacadeSpy = spyOn(navigationFacade, 'setUserSettings');
@@ -142,4 +150,42 @@ describe('AppComponent', () => {
 
     expect(navigationFacadeSpy).toHaveBeenCalled();
   });
+
+  it('should call initLogRocket', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+    const logRocketService = TestBed.inject(LogRocketService);
+    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => { });
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.isLogRocketEnabled$ = of(true);
+    mepAuthenticateFacade.sessionToken$ = of({
+      name: 'Test-Name',
+      email: 'Test-Email',
+    } as SessionToken);
+
+
+    fixture.detectChanges();
+
+    expect(initLogRocketSpy).toHaveBeenCalled();
+  });
+
+  it('should  not call initLogRocket when isLogRocketEnabled is false', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+    const logRocketService = TestBed.inject(LogRocketService);
+    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => { });
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
+    mepAuthenticateFacade.sessionToken$ = of({
+      name: 'Test-Name',
+      email: 'Test-Email',
+    } as SessionToken);
+
+
+    fixture.detectChanges();
+
+    expect(initLogRocketSpy).not.toHaveBeenCalled();
+  });
+
+
 });

@@ -1,11 +1,9 @@
 import { EstimateItem, EstimateItemGroupRow } from './EstimateItem'
 import { EstimatingEntity, EstimatingGroupEntity, TwineRec } from './TwineRec'
 //import { WbsItem, WbsItemGroupRow } from './WbsItem'
-//import { WbsType } from './WbsType'
-import { WbsItemLike as WbsItem } from './WbsLike';
-//import { WbsItem  } from './WbsItem'
-import { WbsTypeLike as WbsType } from './WbsLike';
-import { WbsHierarchyLike as WbsHierarchy } from './WbsLike';
+import { WbsType } from './WbsType'
+import { WbsItem  } from './WbsItem'
+import { WbsHierarchy } from './WbsHierarchy';
 
 import { CostItem } from './CostItem'
 import { CostType } from './CostType'
@@ -18,12 +16,13 @@ import { RepositoryById, RepositoryByKey } from  "@hcworkspace/ecui/utils-common
 import { TypeId } from './TypeId';
 import { Guid } from 'guid-typescript';
 import { Undefined } from  "@hcworkspace/ecui/utils-common";;
-import { MEPEstimateCustomPayload, MEPEstimateDto } from "libs/ecui/twineui/estimates/data-access/src/lib/models/dto/estimate";
+import { MEPEstimateCustomPayload, MEPEstimateDto } from "@hcworkspace/ecui/estimates/data-access";
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { TotalsPageRowItem } from "./totalspagerowitem";
 import { TotalsPageItem, TotalsPageItemCalculatedValue } from "./totalspageitem";
 import { Formula } from '@hcworkspace/ecui/twine-persist';
+// tslint:disable: member-ordering
 
 export class EstimateBase extends TwineRec {
     id: string;
@@ -86,6 +85,8 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     // temp
     public info: EstInfo = new EstInfo();
 
+    public alternateWbsTypeCodes: string[] = [];
+
     // temp
     public currentEstimateItem: EstimateItem | undefined;
 
@@ -97,6 +98,9 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     // putting prodUnits here is handy, but might put it somewhere else someday
     //public prodUnits: { id: string, name: string }[] = [];
 
+    public showTotalsPageDashesWhileRecalculating = true;
+    public showGrossColumnDashesWhileRecalculating = true;
+    // May not needed since MEPEstimateDto has it
     projectId: string;
 
     // this controls this feature
@@ -108,6 +112,17 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         return result.fieldInfos ?? [];
 
       return [];
+    }
+
+    public updateAlternateActivation(wbsItemOpt?: WbsItem): boolean {
+      let wasChanged = false;
+
+      this.estimateItems.forEach(ei => {
+        if (ei.updateAlternateActivation(wbsItemOpt))
+          wasChanged = true;
+      });
+
+      return wasChanged;
     }
 
     public setFieldInfosByTypeId(typeId: string, fieldInfos: FieldInfo[]): void {
@@ -205,7 +220,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         this.initNetCosts();
         this.estimateItems.forEach(ei => {
             // only include normal items, estimate.estimateItems includes assembly headers!
-            if (ei.isNormalItem) {
+            if (ei.isNormalItem && ei.isActive) {
                 Object.keys(ei.costItemsByCode).forEach(code => {
                     const cost = ei.costItemsByCode[code];
                     if (cost /*&& ! cost.costType.isDeleted*/) { //we could have costs in an estimate associated with a deleted cost type
@@ -341,7 +356,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
                     const costItem = costItems[index];
                     if (costItem) {
                         if (checkOnlyHoursAndTotals) {
-                            if (costItem.totalAdjusted || (costType.hasHours && costItem.quantity)) {
+                            if (costItem.totalAdjusted || (costType.hasHours && costItem.quantityAdjusted)) {
                                 costTypes.push(costType);
                                 break;                  
                             }
@@ -498,14 +513,12 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     }
 
     private addWbsType(estimate: Estimate, wbsType: WbsType) {
-        //wbsType.estimate = estimate;
-        wbsType.estimateId = estimate.id;
-        wbsType.wbsItems.forEach(wbsItem => { /*wbsItem.estimate = estimate, */wbsItem.estimateId = estimate.id; });
+        this.addEstimatingEntity(estimate, wbsType);
+        wbsType.wbsItems.forEach(wbsItem => this.addEstimatingEntity(estimate, wbsItem));
     }
 
     private addWbsItem(estimate: Estimate, wbsItem: WbsItem) {
-        //wbsItem.estimate = estimate;
-        wbsItem.estimateId = estimate.id;
+        this.addEstimatingEntity(estimate, wbsItem);
     }
 
     getWbsTypeByCode(code: string): WbsType | undefined {
@@ -870,10 +883,14 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         if (estimateItem.parentItemId) {
             const parent = this.estimateItems.getById(estimateItem.parentItemId);
             if (parent) {
-              if (!parent.childItems) parent.childItems = [];
+              if (!parent.childItems) 
+                  parent.childItems = [];
               //Added below condition to avoid duplicate entries - MEPTW-2658
-              if (parent.childItems.indexOf(estimateItem) === -1) parent.childItems.push(estimateItem);
-              if (!estimateItem.parentItems) estimateItem.parentItems = [];
+              if (parent.childItems.indexOf(estimateItem) === -1) 
+                  parent.childItems.push(estimateItem);
+              
+              if (!estimateItem.parentItems) 
+                  estimateItem.parentItems = [];
               estimateItem.parentItems.push(parent);
             }
         }

@@ -1,17 +1,16 @@
 import { Injectable } from '@angular/core';
 import { Annotation } from '@hcworkspace/shared/annotations/model';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationQuantityProcessor, AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import sortBy from 'lodash/sortBy';
 const { GROUP_TYPE } = AnnotationsConstants;
-import { featureScopeName } from '../transloco.scope';
 
 export interface LegendItem {
   estimator: string;
   quantity: number;
   type: {
-    key: string;
+    key: 'connectedLine' | 'pointGroup' | '';
     value: string;
   };
   description: string[];
@@ -34,7 +33,7 @@ export class LegendItemProcessor {
   private readonly maxStrokeWidth = 12;
   private readonly styleLineLength = 75;
 
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService, private annotationQuantity: AnnotationQuantityProcessor) {}
 
   /**
    * Creates an array of legend items based on an array of grouped annotations.
@@ -69,8 +68,6 @@ export class LegendItemProcessor {
       style: this.readStyle(annotations),
     };
 
-    let previousElevation = this.getFirstElevation(annotations);
-
     annotations.forEach((annotation) => {
       if (!this.trySetBasicProperties(annotation, legendItem)) {
         return;
@@ -78,19 +75,18 @@ export class LegendItemProcessor {
 
       this.setSvgAnnotation(annotation, legendItem);
       this.setDescription(annotation, legendItem);
-      this.setQuantity(annotation, legendItem, previousElevation);
-
-      if (annotation.ordinal > 1) {
-        previousElevation = annotation.elevation;
-      }
     });
+
+  
+    if (legendItem.type.key === GROUP_TYPE.connectedLine) {
+      legendItem.quantity = this.annotationQuantity.getQuantities(annotations).countedLength;
+    } else if (legendItem.type.key === GROUP_TYPE.pointGroup) {
+      legendItem.quantity = this.annotationQuantity.getQuantities(annotations).countedCount;
+    }
 
     if (legendItem.quantity === 0) {
       return undefined;
     }
-
-    legendItem.quantity = Math.round(legendItem.quantity * 100) / 100;
-
     return legendItem;
   }
 
@@ -133,8 +129,6 @@ export class LegendItemProcessor {
     };
 
     const styleByType = styleMap.find((styleItem) => styleItem.type === type);
-    // if (!styleByType) return result; // TODO: I don't think a unit test can cover this branch
-
     const style = styleByType.style;
 
     let fabricObject: fabric.Object;
@@ -206,20 +200,6 @@ export class LegendItemProcessor {
   }
 
   /**
-   * Calculates quantity for legend item based on annotation and previous elevation.
-   */
-  private setQuantity(annotation: Annotation, legendItem: LegendItem, previousElevation: number) {
-    const isCircleInConnectedLine = annotation.type === 'circle' && annotation.groupType === GROUP_TYPE.connectedLine;
-    if (!annotation.counted && !isCircleInConnectedLine) {
-      // add uncounted circles in connected line to quantify adder/elevation
-      return;
-    }
-
-    legendItem.quantity += this.getLengthOrCount(annotation);
-    legendItem.quantity += this.getAdderOrElevation(annotation, previousElevation);
-  }
-
-  /**
    * Sets the legend item's view type and estimator's initials.
    * @returns true if properties were set, false otherwise.
    */
@@ -266,15 +246,15 @@ export class LegendItemProcessor {
     return initials;
   }
 
-  private convertToLegendType(type: string) {
+  private convertToLegendType(type: string): 'connectedLine' | 'pointGroup' {
     switch (type) {
       case GROUP_TYPE.connectedLine: {
-        return GROUP_TYPE.connectedLine;
+        return 'connectedLine';
       }
       case GROUP_TYPE.pointGroup:
       case GROUP_TYPE.searchResults:
       default: {
-        return GROUP_TYPE.pointGroup;
+        return 'pointGroup';
       }
     }
   }
@@ -287,8 +267,6 @@ export class LegendItemProcessor {
     const styleMap: { type: string; style: string }[] = [];
 
     styleVoteMap.forEach((voteMapItem) => {
-      // if (!voteMapItem.styles || voteMapItem.styles.length <= 0) return; // TODO: I don't think a unit test can cover this branch
-
       const sortedStyles = sortBy(voteMapItem.styles, (x) => x.votes);
       const votedStyle = sortedStyles[voteMapItem.styles.length - 1].style;
       styleMap.push({ type: voteMapItem.type, style: JSON.parse(votedStyle) });
@@ -395,61 +373,5 @@ export class LegendItemProcessor {
     } else {
       foundStyleItem.votes++;
     }
-  }
-
-  /**
-   * Calculates total adder or total elevation of annotations.
-   * @returns Height: total adder or total elevation
-   */
-  private getAdderOrElevation(annotation: Annotation, previousElevation: number) {
-    if (annotation.type !== this.annotationTypes.circle && annotation.groupType !== GROUP_TYPE.connectedLine) {
-      return 0;
-    }
-
-    return (annotation.adder || 0) + (this.calculateElevation(annotation.elevation, previousElevation) || 0);
-  }
-
-  /**
-   * Calculates elevation based on previous elevation
-   */
-  private calculateElevation(elevation: number, previousElevation: number) {
-    const calculatedElevation = Math.abs(elevation - previousElevation);
-    return calculatedElevation || 0;
-  }
-
-  /**
-   * Adds currentAnnotation's quantities to legend item (count/length)
-   */
-  private getLengthOrCount(annotation: Annotation) {
-    switch (annotation.type) {
-      case this.annotationTypes.line: {
-        if (annotation.groupType === GROUP_TYPE.connectedLine) {
-          const scaledX = annotation.scaleX || 1;
-          const scaledY = annotation.scaleY || 1;
-          return annotation.length * scaledX * scaledY || 0;
-        }
-        break;
-      }
-      case this.annotationTypes.circle: {
-        if (annotation.groupType === GROUP_TYPE.pointGroup || annotation.groupType === GROUP_TYPE.searchResults) {
-          return 1;
-        }
-        break;
-      }
-    }
-    return 0;
-  }
-
-  private getFirstElevation(annotations: Annotation[]) {
-    let elevation = 0;
-
-    const circle = annotations.find((obj) => {
-      return obj.type === this.annotationTypes.circle && obj.groupType === GROUP_TYPE.connectedLine && obj.ordinal <= 1;
-    });
-
-    if (circle && circle.elevation) {
-      elevation = circle.elevation;
-    }
-    return elevation;
   }
 }

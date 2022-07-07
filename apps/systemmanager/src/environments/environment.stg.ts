@@ -3,5 +3,7 @@
  */
 
 export const environment = {
-  production: true
+  production: true,
+  trimbleIdentityUrl: 'https://stage.id.trimblecloud.com/oauth/userinfo',
+  gainsightKey: 'AP-EFN21FXV8DEG-2-2',
 };

@@ -12,16 +12,24 @@
       "deleteButtonTooltip": "Eine Baugruppe löschen",
       "deleteButtonDisabledTooltip": "Wählen Sie eine zu löschende Baugrupe aus",
       "successDelete": "Baugruppe wurde gelöscht",
-      "failureDelete": "Baugruppe wurde nicht gelöscht"
+      "failureDelete": "Baugruppe wurde nicht gelöscht",
+      "createAssemblyButton": "Baugruppe erstellen",
+      "permanentlyDeleteAssembly": "Bestätigen Sie, dass Sie diese Baugruppe löschen möchten"
     },
     "assemblyDetailsGrid": {
       "itemDescription": "Artikelbeschreibung",
       "size": "Abmessung",
       "base": "Basis",
-      "qty": "Menge"
+      "qty": "Menge",
+      "assemblyQuantityMessage": "Dieser Wert muss eine Zahl grösser als 0 sein"
     },
     "assembliesContentSearch": {
-      "library": "Bibliothek"
+      "library": "Bibliothek",
+      "addButtonText":"Hinzufügen",
+      "addButtonTooltip": "Element zur Baugruppe hinzufügen",
+      "addButtonDisabledTooltip": "Wählen Sie einen Artile zum Hinzufügen zur Baugruppe aus",
+      "successAddItem": "Element erfolgreich zur Baugruppe hinzugefügt",
+      "failureAddItem": "Element konnte nicht zur Baugruppe hinzugefügt werden"
     },
     "assemblyDetails": {
       "nameLabel": "Baugruppenname",
@@ -29,5 +37,24 @@
       "priceLaborLabel": "Preise und Arbeitskosten",
       "assemblyUnitPrice": "Preis pro Baugruppe Einheit ($)",
       "assemblyUnitLabor": "Arbeitskosten pro Baugruppe Einheit (h)"
+    },
+    "assembliesFoldersTree": {
+      "deleteButtonTooltip": "Einen Ordner löschen",
+      "deleteButtonDisabledTooltip": "Wählen Sie einen Ordner zum Löschen",
+      "successDelete": "Ordner wurde gelöscht",
+      "failureDelete": "Ordner wurde nicht gelöscht",
+      "permanentlyDeleteFolder": "Bestätigen Sie, dass Sie den Ordner und seinen gesamten Inhalt löschen möchten",
+      "addAssembliesFolder": "Ordner hinzufügen"
+    },
+    "manageFolder": {
+      "createNewFolder": "Neuen Ordner erstellen",
+      "folderNameLabel": "Ordnername",
+      "folderNameRequired": "Ordnername ist erforderlich",
+      "create": "Erstellen",
+      "cancel": "Abbrechen",
+      "addTopLevelFolder":"Ordner der obersten Ebene hinzufügen",
+      "folderNamePlaceholder": "Name eingeben",
+      "createNewFolderSuccess": "Neuer Ordner wurde erfolgreich erstellt",
+      "createNewFolderFailure": "Neuer Ordner wurde nicht hinzugefügt"
     }
 }

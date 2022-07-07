@@ -1,0 +1,24 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { CreateOrdersRequest, OrderLineViewModel, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { Observable } from 'rxjs';
+import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class OrderService {
+  constructor(private httpClient: HttpClient, private config: OrdersDataAccessConfig) {}
+
+  createOrders(createOrdersRequest: CreateOrdersRequest): Observable<string[]> {
+    return this.httpClient.post<string[]>(`${this.config.procurementOrderURI}/order/createorders`, createOrdersRequest);
+  }
+
+  getOrderById(id: string): Observable<OrderViewModel> {
+    return this.httpClient.get<OrderViewModel>(`${this.config.procurementOrderURI}/order/${id}`);
+  }
+
+  getOrderLinesByOrderId(orderId: string): Observable<OrderLineViewModel[]> {
+    return this.httpClient.get<OrderLineViewModel[]>(`${this.config.procurementOrderURI}/orderline/getorderlinesbyheaderid/${orderId}`);
+  }
+}

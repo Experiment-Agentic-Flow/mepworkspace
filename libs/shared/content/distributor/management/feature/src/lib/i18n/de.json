@@ -38,6 +38,8 @@
     "noResultsText": "Keine Ergebnisse gefunden",
     "submitRequestSuccess": "Neue Beziehungsanfrage erfolgreich gesendet",
     "submitRequestFailure": "Fehler beim Senden der neuen Beziehungsanfrage",
+    "recommendEmailSuccess": "Neue Empfehlungsanfrage erfolgreich gesendet",
+    "recommendEmailFailure": "Fehler beim Senden der neuen Empfehlungsanfrage",
     "within1Mile": "innerhalb von 1 Meile",
     "within5Miles": "innerhalb von 5 Meilen",
     "within10Miles": "innerhalb von 10 Meilen",

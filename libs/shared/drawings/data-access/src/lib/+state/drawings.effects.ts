@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { ToastService } from '@hcworkspace/utils-common';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
@@ -8,7 +9,6 @@ import { combineLatest, of } from 'rxjs';
 import {
   catchError,
   concatMap,
-  filter,
   map,
   mapTo,
   mergeMap,
@@ -71,6 +71,10 @@ import {
   LoadDrawings,
   LoadDrawingScales,
   LowPriorityRefreshDrawings,
+  NextDrawing,
+  NextDrawingSuccess,
+  PreviousDrawing,
+  PreviousDrawingSuccess,
   QueryUploadedDrawings,
   QueryUploadedDrawingsError,
   QueryUploadedDrawingsSuccess,
@@ -115,27 +119,19 @@ export class DrawingsEffects implements OnInitEffects {
     private trimbleConversionService: TrimbleConversionService,
     private trimbleNotificationsService: TrimbleNotificationsService,
     private stateService: StateService,
-    private isometricScaleService: IsometricScalesService
-  ) { }
+    private isometricScaleService: IsometricScalesService,
+    private drawingFacade: DrawingsFacade
+  ) {}
 
   ngrxOnInitEffects() {
-    // The following subscription is added after effects are initialized, because it depends on state
-    // being initialized. If state is not initialized, it cannot subscribe to selectors from state (for example,
-    // stateService.useTrimbleConversionService$ cannot read feature flags from license state).
-    this.stateService.useTrimbleConversionService$
-      .pipe(
-        filter((use) => use),
-        take(1)
-      )
-      .subscribe(() => {
-        this.trimbleNotificationsService.startConnection();
-        this.trimbleNotificationsService.drawingCreated$.subscribe((args) => {
-          this.store.dispatch(new DrawingCreated(args.drawingId, args.estimateId, args.isFileConverted));
-        });
-        this.trimbleNotificationsService.conversionError$.subscribe((args) => {
-          this.store.dispatch(new ConvertDrawingError('', args.drawingId, ''));
-        });
-      });
+    this.trimbleNotificationsService.startConnection();
+    this.trimbleNotificationsService.drawingCreated$.subscribe((args) => {
+      this.store.dispatch(new DrawingCreated(args.drawingId, args.estimateId, args.isFileConverted));
+    });
+    this.trimbleNotificationsService.conversionError$.subscribe((args) => {
+      this.store.dispatch(new ConvertDrawingError('', args.drawingId, ''));
+    });
+
     return { type: DrawingsActionTypes.DrawingEffectsInit };
   }
 
@@ -557,7 +553,8 @@ export class DrawingsEffects implements OnInitEffects {
         return this.exportService.exportDrawings(action.drawingIds, action.estimateName)
           .pipe(
             map(() => new DownloadDrawingsSuccess()),
-            catchError( (_) => {
+            catchError((err) => {
+              console.error(err);
               this.toastService.error(this.translocoService.translate('drawings.drawingExportError'));
               return of(new DownloadDrawingsError())
             })
@@ -565,4 +562,23 @@ export class DrawingsEffects implements OnInitEffects {
       })
   ))
 
+  nextDrawing$ = createEffect(() => this.actions$.pipe(
+    ofType<NextDrawing>(DrawingsActionTypes.NextDrawing),
+    withLatestFrom(this.drawingFacade.allDrawings$, this.drawingFacade.selectedId$),
+    switchMap(([_, drawings, selectedDrawingId]) => {
+      const drawingIndex = drawings.findIndex((drawing) => drawing.id === selectedDrawingId);
+      const nextDrawingId = (drawingIndex == drawings.length - 1) ? drawings[0].id : drawings[drawingIndex + 1].id;
+      return of(new NextDrawingSuccess(nextDrawingId));
+    })
+  ));
+
+  previousDrawing$ = createEffect(() => this.actions$.pipe(
+      ofType<PreviousDrawing>(DrawingsActionTypes.PreviousDrawing),
+      withLatestFrom(this.drawingFacade.allDrawings$, this.drawingFacade.selectedId$),
+      switchMap(([_, drawings, selectedDrawingId]) => {
+        const drawingIndex = drawings.findIndex((drawing) => drawing.id === selectedDrawingId);
+        const previousDrawingId = (drawingIndex == 0) ? drawings[drawings.length - 1].id : drawings[drawingIndex - 1].id;
+        return of(new PreviousDrawingSuccess(previousDrawingId));
+      })
+  ));
 }

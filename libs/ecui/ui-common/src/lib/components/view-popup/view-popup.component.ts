@@ -113,7 +113,7 @@ export class ViewPopupComponent {
         this.inputLabel = this.translate("viewName");
 
     this.cancelText = this.translation.translate("cancel");
-    this.okText = this.translation.translate(operation !== MoreKeys.Delete? "estimates.viewManager.save" : "ok");
+    this.okText = this.translation.translate(operation !== MoreKeys.Delete? "view.viewManager.save" : "ok");
 
     this.yesReplace = false;
     this.replacingId = undefined;
@@ -186,7 +186,7 @@ export class ViewPopupComponent {
   get okDisabled(): boolean {
  
     if (this.operation === MoreKeys.Delete) {
-      return FieldUtils.toLocaleLowerCase(this.name.value.trim()) !== FieldUtils.toLocaleLowerCase(this.deleteText);
+      return ! FieldUtils.sameLocaleLowerCase(this.name.value.trim(), this.deleteText);
     }
     if (this.operation !== ViewInfoOperations.SaveAs) {
       return this.name.hasError || !this.name.hasValue || (this.operation === ViewInfoOperations.Rename && this.name.hasValue && this.name.value === this.view.name);

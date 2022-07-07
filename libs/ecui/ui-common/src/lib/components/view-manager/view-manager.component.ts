@@ -22,7 +22,7 @@ import {
 } from 'libs/ecui/ui-common/src/lib/components/bs-dropdown/base-dropdown/base-dropdown';
 import { SearchComponent } from 'libs/ecui/ui-common/src/lib/components/search/search.component';
 import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-menu.component';
-import { FeatureFacade } from 'libs/ecui/twine-persist/src/lib/+state/feature/feature.facade';
+import { FeatureFacade } from '@hcworkspace/ecui/twine-persist';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 

@@ -1,16 +1,23 @@
 import { Injectable } from '@angular/core';
-import { combineLatest, Observable, of } from 'rxjs';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { LinePatternType, ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { CanvasSettings, KeyboardShortcuts, PolarSettings, SegmentLengths } from '@hcworkspace/shared/user-settings/model';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { linePatternMap, LinePatternType, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
-import { map, pluck } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
-import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing, Legend } from '@hcworkspace/shared/drawings/model';
+import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
+import {
+  CanvasSettings,
+  KeyboardShortcuts,
+  PolarSettings,
+  SegmentLengths,
+} from '@hcworkspace/shared/user-settings/model';
+import { combineLatest, Observable, of } from 'rxjs';
+import { map, pluck } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -35,7 +42,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   polarSettings$: Observable<PolarSettings>;
   enableLegend$: Observable<boolean>;
   enablePolarModeTool$: Observable<boolean>;
-  selectedOrDefaultStyle$: Observable<any>;
+  selectedOrDefaultStyle$: Observable<CanvasStyle>;
   enableAddersElevation$: Observable<boolean>;
   enableInsertPoint$: Observable<boolean>;
   enableDrawingCompare$: Observable<boolean>;
@@ -50,11 +57,13 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableLinkedViewTool$: Observable<boolean>;
 
   constructor(
-      private licenseFacade: LicenseFacade,
-      private sharedUserSettingsFacade: SharedUserSettingsFacade,
-      private stylesFacade: StylesFacade,
-      private layersFacade: LayersFacade,
-      private drawingsFacade: DrawingsFacade) {
+    private licenseFacade: LicenseFacade,
+    private sharedUserSettingsFacade: SharedUserSettingsFacade,
+    private stylesFacade: StylesFacade,
+    private layersFacade: LayersFacade,
+    private drawingsFacade: DrawingsFacade,
+    private canvasStyleMapper: CanvasStyleMapper
+  ) {
     super();
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
@@ -109,60 +118,52 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enablePolarModeTool$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings)
     );
-    this.enableStyles$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_Styles || environmentFeatures.filters)
-    );
-    this.enableLayers$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_Layers || environmentFeatures.layers)
-    );
+    this.enableStyles$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Styles || environmentFeatures.filters));
+    this.enableLayers$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Layers || environmentFeatures.layers));
     this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
-    this.enableAddersElevation$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
-    this.enableMultiPageRuns$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_MultiPageRuns || environmentFeatures.multiPageRuns));
+    this.enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
+    );
+    this.enableMultiPageRuns$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_MultiPageRuns || environmentFeatures.multiPageRuns)
+    );
     this.enableDebugTool$ = of(environmentFeatures.debugTools);
     this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
-    this.showSegmentLength$ = combineLatest([this.sharedUserSettingsFacade.canvasSettings$.pipe(
-      pluck('showSegmentLength')), this.drawingsFacade.selectedDrawing$.pipe(
-        pluck('scale', 'scaleType')
-      )])
-      .pipe(map(([selectedSegmentLength, scaleType]) => {
+    this.showSegmentLength$ = combineLatest([
+      this.sharedUserSettingsFacade.canvasSettings$.pipe(pluck('showSegmentLength')),
+      this.drawingsFacade.selectedDrawing$.pipe(pluck('scale', 'scaleType')),
+    ]).pipe(
+      map(([selectedSegmentLength, scaleType]) => {
         return selectedSegmentLength === SegmentLengths.showWhenSelected && scaleType !== ScaleType.NoScale;
-      }));
-    this.showVerticalLength$ = this.sharedUserSettingsFacade.canvasSettings$.pipe(
-      pluck('showVerticalLength'));
-    this.showPointText$ = this.sharedUserSettingsFacade.canvasSettings$.pipe(
-      pluck('showPointText'));
+      })
+    );
+    this.showVerticalLength$ = this.sharedUserSettingsFacade.canvasSettings$.pipe(pluck('showVerticalLength'));
+    this.showPointText$ = this.sharedUserSettingsFacade.canvasSettings$.pipe(pluck('showPointText'));
 
-    this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$, this.enableLayers$, this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
+    this.selectedOrDefaultStyle$ = combineLatest([
+      this.enableStyles$,
+      this.enableLayers$,
+      this.stylesFacade.activeStyle$,
+      this.layersFacade.activeLayerId$,
+    ]).pipe(
       map(([stylesEnabled, layersEnabled, style, layerId]) => {
-        if(stylesEnabled) {
-          return  {
-            fill: style.fillColor,
-            stroke: style.lineColor,
-            strokeWidth: style.strokeWidth,
-            vertexStroke: style.pointColor,
-            highlighterColor: style.highlighterColor,
-            highlighterWidth: style.highlighterWidth,
-            linePattern: style.linePattern,
-            styleId: style.id,
-            circleStyle: style.pointStyle,
-            symbolPointId: style.symbolPointId,
-            radius: style.pointSize,
+        if (stylesEnabled) {
+          const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);
+          return {
+            ...canvasStyle,
             layerId: layersEnabled ? layerId : 'default',
-            transparency: style.transparency,
-            pointText: style.pointText,
-            opacity: style.opacity
           };
         }
-        return  {
+        return {
           stroke: '#084a91',
           strokeWidth: 3,
           vertexStroke: '#084a91',
           fill: '#084a91',
-          linePattern: LinePatternType.Solid,
-          styleId: 'default'
+          linePattern: linePatternMap[LinePatternType.Solid],
+          styleId: 'default',
         };
-      }
-    ));
+      })
+    );
 
     this.keyboardShortcuts$ = this.sharedUserSettingsFacade.keyboardShortcuts$;
   }
@@ -177,5 +178,17 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
 
   selectPreviousDrawing() {
     this.drawingsFacade.previousDrawing();
+  }
+
+  selectPreviouslySelectedDrawing(): void {
+    this.drawingsFacade.selectPreviouslySelectedDrawing();
+  }
+
+  selectNextSelectedDrawing(): void {
+    this.drawingsFacade.selectNextSelectedDrawing();
+  }
+
+  linkAnnotationGroup() {
+    throw new Error('linkAnnotationGroup is not implemented');
   }
 }

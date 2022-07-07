@@ -6,4 +6,5 @@ export interface Customer {
   ebsAccountNumber: string,
   licenseType: LicenseType,
   sku: string
+  feature?: string;
 }

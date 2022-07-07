@@ -135,6 +135,12 @@ const layersReducer = createReducer(
     ...state,
     selectedLayerId: null
   })),
+  on(LayersActions.resetActiveLayer, (state) => {
+    return {
+      ...state,
+      activeLayerId: 'default'
+    };
+  }),
   on(LayersActions.deleteLayer, (state, action) => ({
     ...state,
     isLayerDeleteInProgress: true

@@ -175,6 +175,14 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.saveAnnotationGroups(annotationGroups));
   }
 
+  splitSaveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {
+    this.store.dispatch(AnnotationActions.splitSaveAnnotationGroups(annotationGroups));
+  }
+
+  mergeSaveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {
+    this.store.dispatch(AnnotationActions.mergeSaveAnnotationGroups(annotationGroups));
+  }
+
   toggleCanvasRefresh(isCanvasRefreshEnabled: boolean) {
     this.store.dispatch(AnnotationActions.toggleCanvasRefresh(isCanvasRefreshEnabled));
   }
@@ -278,6 +286,10 @@ export class AnnotationsFacade {
 
   cloneAndUnlinkAnnotations(originalDrawingId: string, revisedDrawingId: string) {
     this.store.dispatch(AnnotationActions.cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId));
+  }
+
+  linkAnnotationGroup(groupId: string, takeoffId: string) {
+    this.store.dispatch(AnnotationActions.linkAnnotationGroup({ groupId, takeoffId }))
   }
 
   unlinkTakeoffs(unlinkTakeoffIds: UnlinkTakeoffId[]) {

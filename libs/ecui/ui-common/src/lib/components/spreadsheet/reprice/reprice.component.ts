@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { CostLibraryDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { DisplayCategory, FocusHelper } from '@hcworkspace/ecui/utils-common';
-import { EstimateItem } from 'libs/ecui/twineui/estimates/feature/src/lib/data/EstimateItem';
+import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
 import { FieldInfoHeaderMode, FieldInfoSelectionMode } from '../../field-list/field-list.model';
 import { TextInputLogic } from '../../textinput/logic/text-input-logic';
 import { RepriceMode } from './helpers/reprice-mode';
@@ -58,16 +58,12 @@ export class RepriceComponent implements OnInit, AfterViewChecked, OnChanges {
     }
   }
 
-  @Input('selectedFields') set setSelectedFields(selectedFields: string[]) {
-    if (selectedFields) {
-      this.selectedFields = selectedFields;
-      this.fieldNames = selectedFields;
-    }
-  }
-
   // this allows a modal adapter to load data rather than using @Input
-  init(repriceMode: RepriceMode) {
-    this.repriceMode = repriceMode;
+  init(data: { repriceMode:RepriceMode, selectedFields: string[] }) {
+    this.repriceMode = data.repriceMode; 
+    this.selectedFields = data.selectedFields; 
+    this.fieldNames = data.selectedFields;
+    this.selectedFields = [...this.selectedFields]; 
   }
 
   ngOnChanges() {

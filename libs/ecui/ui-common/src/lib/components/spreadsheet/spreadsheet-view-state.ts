@@ -1,17 +1,16 @@
 // this is TEMP
 import { GroupRow as WjGroupRow, Row as WjRow } from '@grapecity/wijmo.grid';
+import { FlexGridUpdatableWrapper } from "../../../../../twineui/estimates/feature/src/lib/components/estimate/spreadsheet/view/FlexGridUpdatableWrapper";
 import { ColumnInfo } from "@hcworkspace/ecui/utils-common";
-import { ChangeMethod } from '../../../../../utils-common/src';
-
+import { ViewStateCellEdit } from '../../../../../twineui/estimates/feature/src/lib/components/estimate/spreadsheet/view/ViewStateCellEdit';
+import { ViewStateColumns } from '../../../../../twineui/estimates/feature/src/lib/components/estimate/spreadsheet/view/ViewStateColumns';
+import { ViewInfo } from '../../../../../twineui/estimates/feature/src/lib/components/estimate/spreadsheet/view/ViewInfo';
+import { ViewRec } from '../../../../../twineui/estimates/feature/src/lib/components/estimate/spreadsheet/view/ViewRec';
+import { ViewRow, ViewGroupRow } from "../../../../../twineui/estimates/feature/src/lib/components/estimate/spreadsheet/view/ViewRow";
+import { ViewTable } from "../../../../../twineui/estimates/feature/src/lib/components/estimate/spreadsheet/view/ViewTable";
+import { ViewSelection } from "../../../../../twineui/estimates/feature/src/lib/components/estimate/spreadsheet/view/ViewSelection";
 import { InsertColumnManager } from "./insert-column/insert-column.component";
-import { FlexGridUpdatableWrapper } from './view/flexgrid-updatable-wrapper';
-import { ViewInfo } from './view/view-info';
-import { ViewRec } from './view/view-rec';
-import { ViewGroupRow, ViewRow } from './view/view-row';
-import { ViewSelection } from './view/view-selection';
-import { ViewStateCellEdit } from './view/view-state-cell-edit';
-import { ViewStateColumns } from './view/view-state-columns';
-import { ViewTable } from './view/view-table';
+import { ChangeMethod } from '../../../../../twineui/estimates/feature/src/lib/components/estimate/spreadsheet/view/ChangeMethods';
 
 // The intention is for the ViewState to know nothing about the data being managed.  
 // Ideally not even knowing specifics of the Flexgrid, only knowing about an UpdatableGridWrapper.  
