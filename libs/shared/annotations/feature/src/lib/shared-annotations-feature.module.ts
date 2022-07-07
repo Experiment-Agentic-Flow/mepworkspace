@@ -47,6 +47,7 @@ import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-t
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-viewer.component';
+import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
 
 @NgModule({
   imports: [
@@ -98,6 +99,7 @@ import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-view
     DebugToolsPanelComponent,
     ScaleChangeNotificationPopUpComponent,
     DrawingViewerComponent,
+    FiltersAndViewsPanelComponent
   ],
   exports: [
     DrawingsCanvasBaseComponent,
@@ -105,6 +107,7 @@ import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-view
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
     DrawingViewerComponent,
+    FiltersAndViewsPanelComponent
   ],
   providers: [
     {
