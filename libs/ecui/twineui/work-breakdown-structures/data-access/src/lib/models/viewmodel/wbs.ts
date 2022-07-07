@@ -8,8 +8,6 @@ export class Wbs {
   libraryId: string;
   code: string;
   name: string;
-  quantity: string;
-  unit: string;
   parentWorkBreakDownId: string;
   parent: Wbs;
   wbsType: WbsTypeVM;
@@ -19,21 +17,15 @@ export class Wbs {
   lastModifiedBy: string;
 
   // this is just to help cost library and estimate records to share certain code.
-  get parentWbsItem(): Wbs { return this.parent };
-
-  static compareWbsItems(a: {code: string; name: string; }, b: {code: string; name: string; }) {
-    let cmp = FieldUtils.compareStrings(a.code, b.code);
-    if (cmp === 0) 
-      cmp = FieldUtils.compareStrings(a.name, b.name);
-
-    return cmp;
-  }
-
-
+  get parentWbsItem(): Wbs { return this.parent }
+  set parentWbsItem(value) { this.parent = value; }
+  get parentWbsItemId(): string {return this.parentWorkBreakDownId }
+  set parentWbsItemId(value) { this.parentWorkBreakDownId = value; }
+  
   static fromDto(dto: WbsDto, systemWbsTypes: WbsTypeVM[]) {
     const vm = new Wbs();
 
-    Object.assign(vm, dto);
+    vm.loadFromDto(dto);
 
     //look up wbstype record
     vm.wbsType = systemWbsTypes.find(wt => wt.id === dto.workBreakDownTypeId);
@@ -78,8 +70,6 @@ export class Wbs {
     this.libraryId = dto.libraryId;
     this.code = dto.code;
     this.name = dto.name;
-    this.quantity = dto.quantity;
-    this.unit = dto.unit;
     this.parentWorkBreakDownId = dto.parentWorkBreakDownId;
     this.workBreakDownTypeId = dto.workBreakDownTypeId;
     this.rootWorkBreakDownTypeId = dto.rootWorkBreakDownTypeId;
@@ -91,10 +81,8 @@ export class Wbs {
     const dto = new WbsDto();
     dto.id = this.id;
     dto.libraryId = this.libraryId;
-    dto.code = this.code != null ? this.code.trim() : undefined;
-    dto.name = this.name != null ? this.name.trim() : undefined;
-    dto.quantity = this.quantity;
-    dto.unit = this.unit;
+    dto.code = this.code != undefined ? this.code.trim() : undefined;
+    dto.name = this.name != undefined ? this.name.trim() : undefined;
     dto.parentWorkBreakDownId = this.parentWorkBreakDownId;
     dto.workBreakDownTypeId = this.workBreakDownTypeId;
     dto.rootWorkBreakDownTypeId = this.rootWorkBreakDownTypeId;

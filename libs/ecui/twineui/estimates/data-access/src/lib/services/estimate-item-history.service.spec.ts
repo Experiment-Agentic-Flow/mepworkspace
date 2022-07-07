@@ -61,4 +61,4 @@ export class EstimateItemHistoryServiceStub {
     static provide() { return { provide: EstimateItemHistoryService, useFactory: () => new EstimateItemHistoryServiceStub() } }
     getForEstimate(estimateId: string) { return of([]) }
     getForItem(estimateItemId: string) { return of([]) }
-  }
+}

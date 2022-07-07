@@ -5,5 +5,7 @@
 export const environment = {
   production: true,
   nsApiUrl: 'https://nodesolver.trimbleplatform.com/api/v1/nodesolver/nodes',
-  discoveryApiUrl: 'https://cloud.api.trimble.com/topaz/discovery/v3/Components'
+  discoveryApiUrl: 'https://cloud.api.trimble.com/topaz/discovery/v3/Components',
+  trimbleIdentityUrl: 'https://id.trimble.com/oauth/userinfo',
+  gainsightKey: 'AP-YRJDC3KBUYD6-2',
 };

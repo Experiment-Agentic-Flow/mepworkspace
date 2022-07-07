@@ -9,14 +9,14 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { AddDistributorComponent } from './components/add-distributor/add-distributor.component';
 import { DistributorManagementComponent } from './containers/distributor-management.component';
 import { DistributorsGridComponent } from './components/distributors-grid/distributors-grid.component';
 import { DistributorStatusCellTemplateComponent } from './components/distributors-grid/templates/distributor-status-cell-template.component';
 import { DistributorDistanceCellTemplateComponent } from './components/add-distributor/templates/distributor-distance-cell-template.component';
 import { RequestConnectionDialogComponent } from './components/request-connection-dialog/request-connection-dialog.component';
-import { SharedContentDistributorSharedUiModule } from '@hcworkspace/shared/content/distributor/shared/ui';
+import { SharedContentDistributorSharedLegacyUiModule } from '@hcworkspace/shared/content/distributor/shared/ui';
 import { DistributorsSelectComponent } from './components/distributors-select/distributors-select.component';
 import { RequestDistributorComponent } from './components/request-distributor/request-distributor.component';
 
@@ -63,8 +63,8 @@ export const distributorsFeatureRoutes: Route[] = [
     TranslocoModule,
     DxDataGridModule,
     RouterModule,
-    SharedUiModule,
-    SharedContentDistributorSharedUiModule,
+    SharedLegacyUiModule,
+    SharedContentDistributorSharedLegacyUiModule,
   ],
   declarations: [
     DistributorManagementComponent,

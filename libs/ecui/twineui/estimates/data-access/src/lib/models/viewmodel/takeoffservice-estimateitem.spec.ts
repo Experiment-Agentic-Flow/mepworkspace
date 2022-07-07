@@ -4,9 +4,10 @@ import { EstimateDataSource } from '@hcworkspace/ecui/estimates/feature';
 
 import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
 import { Estimate } from "@hcworkspace/ecui/estimates/feature"
-import { TranslocoTestingModule } from "@ngneat/transloco";
+import { TranslocoTestingModule, TranslocoService  } from "@ngneat/transloco";
 import { waitForAsync, TestBed } from "@angular/core/testing";
-import { TranslocoHelper } from 'libs/ecui/twineui/estimates/feature/src/lib/data/WbsItem.spec'
+import { TranslocoHelper } from 'libs/ecui/utils-common/src/lib/test/transloco-helper';
+import { EstimateFieldsLoader } from 'libs/ecui/twineui/estimates/feature/src/lib/data/EstimateFieldsLoader';
 
 describe('TakeoffServiceEstimateItem', () => {
     let estimate: Estimate;
@@ -14,12 +15,13 @@ describe('TakeoffServiceEstimateItem', () => {
     beforeEach(waitForAsync(() => {
         TestBed.configureTestingModule({
             imports: [TranslocoTestingModule],
-            providers: [TranslocoHelper.getServiceStub()]
+            providers: [TranslocoHelper.provide()]
         }).compileComponents();
     }));
 
     beforeEach(() => {
-        estimate = TranslocoHelper.setup();
+        EstimateFieldsLoader.translation = TestBed.inject(TranslocoService);
+        estimate = new Estimate('@test', 'test estimate');
         EstimateDataSource.buildMockEstimate(estimate);
     });
 
@@ -34,9 +36,9 @@ describe('TakeoffServiceEstimateItem', () => {
         expect(dto.itemId).toBe(item.id);
 
         let ei: EstimateItem;
-
-        ei = TakeoffServiceEstimateItem.getEstimateItem(dto);
-        expect(dto.itemId).toBe(ei.id);
+        let estItem =  new EstimateItem("EstimateId", 'EstItemId');
+        ei = TakeoffServiceEstimateItem.getEstimateItem(estItem);
+        expect(estItem.id).toBe(ei.id);
 
         /*expect(item.description).toBe(ei.description);
 

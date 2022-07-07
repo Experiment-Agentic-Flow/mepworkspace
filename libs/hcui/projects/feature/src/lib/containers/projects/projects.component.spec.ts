@@ -7,7 +7,7 @@ import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { ManageProjectComponent, ProjectsComponent } from '@hcworkspace/shared/projects/feature';
 import { ProjectStatus } from '@hcworkspace/shared/projects/model';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import {
   defaultLinkToolbarItem,
   defaultSecondaryButtonToolbarItem,

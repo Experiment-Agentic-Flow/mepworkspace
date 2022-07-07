@@ -37,7 +37,7 @@ describe('AssembliesComponent', () => {
       hasItems: false
     };
 
-    component.selectedFolder(item as AssemblyFolder);
+    component.selectedFolderChanged(item as AssemblyFolder);
     expect( component.selectedFolderItem).toEqual(item);
   });
 });

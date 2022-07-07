@@ -1,23 +1,58 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { of, throwError } from 'rxjs';
+import { delay } from 'rxjs/operators';
 import { FormBuilder } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { CountrySelectComponent } from '@hcworkspace/shared/ui';
+import { Router } from '@angular/router';
+import { CountrySelectComponent, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { StateService } from '../../application-services/state.service';
+import { BusyDirective, ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { RequestDistributorComponent } from './request-distributor.component';
+import { SharedMepEmailService } from '@hcworkspace/shared-platform-mep-email-data-access';
+import { MepEmailModel } from '@hcworkspace/shared-platform-mep-email-model';
 
 describe('RequestDistributorComponent', () => {
   let component: RequestDistributorComponent;
   let fixture: ComponentFixture<RequestDistributorComponent>;
   const formBuilder: FormBuilder = new FormBuilder();
 
+  const mockStateService = MockService(StateService, {
+    isRecommendDistributorsEnabled$: of(true),
+    companyName$: of('test-company'),
+
+    requestSupplierFromAddress: 'noreply@trimble.com',
+    requestSupplierFromName: 'Trade Service',
+    requestSupplierToAddress: '',
+    requestSupplierToName: '',
+  });
+
+  const mockMepEmailService = MockService(SharedMepEmailService, {
+    sendEmail: (emailModel: MepEmailModel) => of({}),
+  });
+
+  const mockToastService = MockService(ToastService, {
+    success: (message: string) => of({}),
+    error: (message: string) => of({}),
+  });
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [RequestDistributorComponent, MockComponent(CountrySelectComponent)],
+      declarations: [
+        RequestDistributorComponent,
+        MockComponent(CountrySelectComponent),
+        MockDirective(BusyDirective),
+        MockComponent(SpinnerDirective),
+      ],
       providers: [
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: Router, useFactory: () => MockService(Router) },
+        { provide: StateService, useFactory: () => mockStateService },
+        { provide: SharedMepEmailService, useFactory: () => mockMepEmailService },
+        { provide: ToastService, useFactory: () => mockToastService },
       ],
     }).compileComponents();
   });
@@ -55,8 +90,10 @@ describe('RequestDistributorComponent', () => {
   });
 
   it('should restrict the country codes', () => {
-    const countrySelect = fixture.debugElement.query(By.directive(CountrySelectComponent)).injector.get(CountrySelectComponent);
-    expect(countrySelect.restrictedCodes).toEqual("CA,US,GB");
+    const countrySelect = fixture.debugElement
+      .query(By.directive(CountrySelectComponent))
+      .injector.get(CountrySelectComponent);
+    expect(countrySelect.restrictedCodes).toEqual('CA,US,GB');
   });
 
   it('should disable the submit button by default', () => {
@@ -73,9 +110,95 @@ describe('RequestDistributorComponent', () => {
       city: 'test',
       state: 'test',
       postalCode: 'test',
-      countrySelect: 'test'
-    })
+      countrySelect: 'test',
+    });
     fixture.detectChanges();
     expect(submitButton.disabled).toBeFalsy();
-  })
+  });
+
+  it('should return the correct country name based on specific codes', () => {
+    let countryName = component.lookupCountryName('CA');
+    expect(countryName).toEqual('Canada');
+
+    countryName = component.lookupCountryName('US');
+    expect(countryName).toEqual('USA');
+
+    countryName = component.lookupCountryName('GB');
+    expect(countryName).toEqual('United Kingdom');
+
+    countryName = component.lookupCountryName('XX');
+    expect(countryName).toEqual('');
+  });
+
+  describe('Form Submission', () => {
+    it('should issue the send email call when the user submits the form', () => {
+      const mepEmailService = TestBed.inject(SharedMepEmailService);
+      const sendEmailSpy = spyOn(mepEmailService, 'sendEmail').and.returnValue(of({} as any));
+
+      component.onSubmitForm();
+
+      expect(sendEmailSpy).toHaveBeenCalled();
+    });
+
+    it('should show the success toast when email has been sent successfully', () => {
+      const toastService = TestBed.inject(ToastService);
+      const toastSuccessSpy = spyOn(toastService, 'success');
+
+      component.onSubmitForm();
+
+      expect(toastSuccessSpy).toHaveBeenCalled();
+    });
+
+    it('should show the error toast when email has NOT been sent successfully', () => {
+      const mepEmailService = TestBed.inject(SharedMepEmailService);
+      spyOn(mepEmailService, 'sendEmail').and.returnValue(throwError('error'));
+
+      const toastService = TestBed.inject(ToastService);
+      const toastErrorSpy = spyOn(toastService, 'error');
+
+      component.onSubmitForm();
+
+      expect(toastErrorSpy).toHaveBeenCalled();
+    });
+
+    it('should redirect user to add supplier page when email has been sent successfully', () => {
+      const router = TestBed.inject(Router);
+      const navigateSpy = spyOn(router, 'navigate');
+
+      component.onSubmitForm();
+
+      expect(navigateSpy).toHaveBeenCalledWith(['/mydistributors/add']);
+    });
+
+    it('should show the busy indicator until the form has successfully submitted', fakeAsync(() => {
+      const spinnerStates = [];
+
+      const mepEmailService = TestBed.inject(SharedMepEmailService);
+      spyOn(mepEmailService, 'sendEmail').and.returnValue(of({}).pipe(delay(10)));
+
+      component.onSubmitForm();
+      fixture.detectChanges();
+
+      let spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      spinnerStates.push(spinner.mepSpinner);
+      tick(100);
+      fixture.detectChanges();
+
+      spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      spinnerStates.push(spinner.mepSpinner);
+
+      expect(spinnerStates).toEqual([true, false]);
+    }));
+
+    it('should hide the busy indicator when email has NOT been sent successfully', () => {
+      const mepEmailService = TestBed.inject(SharedMepEmailService);
+      spyOn(mepEmailService, 'sendEmail').and.returnValue(throwError('error'));
+
+      component.onSubmitForm();
+      fixture.detectChanges();
+
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toBeFalsy();
+    });
+  });
 });

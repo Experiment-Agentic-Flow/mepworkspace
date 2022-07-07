@@ -34,8 +34,22 @@ const routes: Routes = [
       topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: false,
+        isGainsightHidden: false,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: 'assembly-builder',
+    canActivate: [MepAuthenticateGuard],
+    component: AssemblyBuilderComponent,
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
         isGainsightHidden: true,
         isUserSettingsHidden: false,
+        isApplicationIconInteractive: true
       } as TopBarElements,
       isSidebarShown: false,
     },
@@ -47,7 +61,7 @@ const routes: Routes = [
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,
-        isGainsightHidden: true,
+        isGainsightHidden: false,
         isUserSettingsHidden: false,
         isApplicationIconInteractive: true
       } as TopBarElements,
@@ -102,7 +116,7 @@ const routes: Routes = [
   {
     path: 'eula',
     loadChildren: () =>
-      import('@hcworkspace/shared/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
+      import('@hcworkspace/shared/platform/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,

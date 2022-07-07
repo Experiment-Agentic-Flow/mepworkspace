@@ -198,6 +198,26 @@ export const saveAnnotationGroupsSuccess = createAction(
   (payload: AnnotationGroupSaveObject[]) => ({payload})
 )
 
+export const splitSaveAnnotationGroups = createAction(
+  '[Annotations] Split Save Annotation Groups',
+  (payload: AnnotationGroupSaveObject[]) => ({payload})
+);
+
+export const splitSaveAnnotationGroupsSuccess = createAction(
+  '[Annotations] Split Save Annotations Groups Success',
+  (payload: AnnotationGroupSaveObject[]) => ({payload})
+);
+
+export const mergeSaveAnnotationGroups = createAction(
+  '[Annotations] Merge Save Annotation Groups',
+  (payload: AnnotationGroupSaveObject[]) => ({payload})
+);
+
+export const mergeSaveAnnotationGroupsSuccess = createAction(
+  '[Annotations] Merge Save Annotations Groups Success',
+  (payload: AnnotationGroupSaveObject[]) => ({payload})
+);
+
 export const saveAnnotationGroupsError = createAction(
   '[Annotations] Save Annotation Groups Error'
 )
@@ -326,6 +346,11 @@ export const cloneAndUnlinkAnnotationsError = createAction(
   '[Annotations] Clone And Unlink Annotations Error'
 );
 
+export const linkAnnotationGroup = createAction(
+  '[Annotations] Link Annotation Group',
+  (payload: { groupId: string; takeoffId: string }) => payload
+);
+
 export const unlinkTakeoffs = createAction(
   '[Annotations] Unlink Takeoffs',
   (payload: { unlinkTakeoffIds: UnlinkTakeoffId[] }) => payload
@@ -392,6 +417,10 @@ const allAnnotationActions = union({
   saveAnnotationGroups,
   saveAnnotationGroupsSuccess,
   saveAnnotationGroupsError,
+  splitSaveAnnotationGroups,
+  splitSaveAnnotationGroupsSuccess,
+  mergeSaveAnnotationGroups,
+  mergeSaveAnnotationGroupsSuccess,
   annotationLayerChanged,
   annotationAdderElevationValueChanged,
   loadMultiPageRunProperties,
@@ -413,6 +442,7 @@ const allAnnotationActions = union({
   cloneAndUnlinkAnnotations,
   cloneAndUnlinkAnnotationsSuccess,
   cloneAndUnlinkAnnotationsError,
+  linkAnnotationGroup,
   unlinkTakeoffs,
   unlinkTakeoffsSuccess,
   unlinkTakeoffsError,

@@ -3,8 +3,8 @@ import { Store } from '@ngrx/store';
 import { AppState, ClearToken } from './+state/app.reducer';
 import { filter, takeWhile, withLatestFrom, takeUntil } from 'rxjs/operators';
 import { NavigationEnd, Router } from '@angular/router';
-import { Observable, Subject } from 'rxjs';
-import { KeyboardEventKey, ViewInfo } from '@hcworkspace/ecui/ui-common';
+import { Subject } from 'rxjs';
+import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { CredentialService, AuthFacade } from '@hcworkspace/ecui/twine-persist';
 import * as LogRocket from 'logrocket';
 import { watch } from 'rxjs-watcher';
@@ -58,10 +58,12 @@ export class AppComponent implements OnInit {
   userName: string;
   userEmail: string;
   private unsubscribe = new Subject<void>();
+  // Or just use {id, name} instead
   estimate: Estimate;
-  estimateName: string;
+  get estimateName(): string {
+    return this.estimate?.name;
+  }
   estimateDtos: MEPEstimateDto[];
-  views: ViewInfo[] = [];
   idleTimeout: number = 0;
 
   clickMenuExpandCollapse() {
@@ -167,13 +169,13 @@ export class AppComponent implements OnInit {
     //this.showBusy$ = this.store.select(state => state.isBusy);
 
     this.menuItems = [];
-
     this.menuData = [{ text: 'Dashboard', link: '/dashboard', dataTest: 'dashboard-link' }];
 
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe((lang) => {
       // Commented out since translation isn't loaded successfully even if language is changed
       //this.loadMenuItems();
       localStorage.setItem('languageId', lang);
+      document.title = this.translation.translate('appName');
     });
 
     this.translation.events$
@@ -182,6 +184,7 @@ export class AppComponent implements OnInit {
       .subscribe(() => {
         FormatParse.translationLoaded(this.translation);
         this.loadMenuItems();
+        document.title = this.translation.translate('appName');
       });
 
     //TODO: Fix it once feature flag ready
@@ -235,32 +238,29 @@ export class AppComponent implements OnInit {
       });
     });
 
-    this.appConfigFacade.navMenuExpand$.pipe(takeUntil(this.unsubscribe)).subscribe((isMenuExpand) => {
+    this.appConfigFacade.navMenuExpand$.pipe(takeUntil(this.unsubscribe)).subscribe(isMenuExpand => {
       this.isMenuExpanded = isMenuExpand;
       this.navMenuWidth();
     });
 
-    this.sharedEstimateService.sharedEstimate$.subscribe((estimate) => {
+    this.sharedEstimateService.sharedEstimate$.subscribe(estimate => {
       this.showEstimateHeader(estimate);
     });
 
-    this.sharedEstimateService.mepEstimates$.subscribe((dtos) => {
+    this.sharedEstimateService.mepEstimates$.subscribe(dtos => {
       this.estimateDtos = dtos;
     });
 
-    this.sharedEstimateService.mepEstimateName$.subscribe((data) => {
-      if (this.estimate) {
-        this.estimateName = data.name;
-      }
+    this.sharedEstimateService.mepEstimateName$.subscribe(data => {
       if (this.estimateDtos) {
-        const me = this.estimateDtos.firstOrDefault((dto) => dto.id === data.id);
+        const me = this.estimateDtos.firstOrDefault(dto => dto.id === data.id);
         if (me) {
           me.name = data.name;
         }
       }
     });
 
-    this.utilityService.signOut$.subscribe((data) => {
+    this.utilityService.signOut$.subscribe(data => {
       if (data) {
         this.signOut();
       }
@@ -271,12 +271,11 @@ export class AppComponent implements OnInit {
     if (estimate && this.router.url.includes(estimate.id)) {
       // && !this.router.url.includes('addons')) {
       this.estimate = estimate;
-      this.estimateName = estimate.name;
       //} else if (this.router.url.includes('addons')) {
       //  this.estimateName = this.translation.translate('estimates.estimate.manageTotalsPage.estimateHeaderTitle');
     } else {
-      this.estimateName = undefined;
       this.estimateDtos = undefined;
+      this.estimate = undefined;
     }
   }
 
@@ -305,13 +304,6 @@ export class AppComponent implements OnInit {
   }
 
   loadMenuItems() {
-    document.title = this.translation.translate('appName');
-    let isSelected = false;
-
-    if (this.location.path().match(this.estimateURL)) {
-      isSelected = true;
-    }
-
     this.menuItems = [];
 
     this.featureMenuItems = [

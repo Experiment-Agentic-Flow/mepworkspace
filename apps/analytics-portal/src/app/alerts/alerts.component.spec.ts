@@ -1,0 +1,104 @@
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { AlertsService } from 'apps/analytics-portal/src/app/services/alerts.service';
+import { StateService } from 'apps/analytics-portal/src/app/services/state.service';
+import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
+import { MockAlertsService } from 'apps/analytics-portal/src/testing/mocks/mock-alerts.service';
+
+import { AlertsComponent } from './alerts.component';
+import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
+import { BehaviorSubject, of, Subscription } from 'rxjs';
+import { ResponseModel } from 'apps/analytics-portal/src/app/models/response-model';
+import { AlertTrigger } from '../models/alert-trigger';
+import { AlertMonitor } from '../models/alert-monitor';
+
+describe('AlertsComponent', () => {
+  let component: AlertsComponent;
+  let fixture: ComponentFixture<AlertsComponent>;
+
+  const fakeAlert: AlertViewModel = {
+    alertDefinitionId: 'id',
+    trigger: AlertTrigger.Count,
+    count: 2,
+    monitor: AlertMonitor.AdClick,
+    ads: ['ad1', 'ad2'],
+    name: 'name',
+    dataStartDate: 'startDate',
+    dataEndDate: 'endDate',
+    notificationEndDate: 'notifEndDate',
+    isNotifiedByEmail: false
+  } as AlertViewModel;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [ AlertsComponent ],
+      providers: [
+        { provide: StateService, useClass: MockStateService },
+        { provide: AlertsService, useClass: MockAlertsService }
+      ]
+    })
+    .compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(AlertsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should call getAlerts and init alerts on init', fakeAsync(() => {
+    const response = new ResponseModel<AlertViewModel[]>();
+    response.data = [new AlertViewModel()];
+    const getAlertsSpy = spyOn(component.alertsService, 'getAlerts').and.returnValue(new BehaviorSubject(response));
+    const setAlertsSpy = spyOn(component.stateService, 'setAlerts');
+    component.ngOnInit();
+    tick(10);
+    expect(getAlertsSpy).toHaveBeenCalled();
+    expect(setAlertsSpy).toHaveBeenCalledWith(response.data);
+  }));
+
+  it('should unsubscribe from all subscriptions when calling ngOnDestroy', () => {
+    component.subscriptions.push(of('test').subscribe(() => {
+      component.ngOnDestroy();
+      component.subscriptions.forEach((s: Subscription) => {
+        expect(s.closed).toEqual(true);
+      });
+    }));
+  });
+
+  it('should set isCreating to true and start a new alert model when initiateCreationProcess is called', () => {
+    component.initiateCreationProcess();
+    expect(component.isCreating).toBe(true);
+    expect(component.selectedItem).toEqual(new AlertViewModel());
+  });
+
+  it('should set isCreating to false and start a new alert model when initiateCreationProcess is called with a non null value', () => {
+    const toastSpy = spyOn(component.toastService, 'success');
+    component.disableEditorComponent(new AlertViewModel());
+    expect(component.isCreating).toBe(false);
+    expect(toastSpy).toHaveBeenCalledWith('Alert successfully created!');
+  });
+
+  it('should set the selected item to null when closeAlert is called', () => {
+    component.selectedItem = new AlertViewModel();
+    component.closeAlert();
+    expect(component.selectedItem).toBe(null);
+  });
+
+  it('should call deleteAlert and delete the alert when a delete event is recieved', fakeAsync(() => {
+    const alertSpy = spyOn(component.alertsService, 'deleteAlert').and.returnValue(of(''));
+    const stateSpy = spyOn(component.stateService, 'deleteAlert');
+    component.selectedItem = fakeAlert;
+    component.deleteAlert();
+    expect(alertSpy).toHaveBeenCalled();
+    expect(stateSpy).toHaveBeenCalled();
+  }));
+
+  it('should set isCreating to true when editAlert is called', () => {
+    component.editAlert();
+    expect(component.isCreating).toEqual(true);
+  });
+});

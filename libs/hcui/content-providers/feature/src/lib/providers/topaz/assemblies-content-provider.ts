@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { take, filter, map, switchMap } from 'rxjs/operators';
+import { take, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
 import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
@@ -15,22 +15,22 @@ import {
 import { of } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
 import {
-  AssemblyComponent,
-  LengthCountAssemblyComponent,
   AssemblySearchAdapter,
   AssemblySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
+import { AssemblyComponent, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
+import { StateService } from '../../application-services/state.service';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class AssembliesContentProvider implements ContentProvider {
   providerKey = 'assemblies';
   contentSearchConfig: ContentSearchProviderConfig;
-  isLengthCountAssembliesEnabled: boolean;
 
   constructor(
     private assemblySearchAdapter: AssemblySearchAdapter,
     private assemblySearchService: AssemblySearchService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private stateService: StateService
   ) {
     this.translocoService.events$
       .pipe(
@@ -53,8 +53,7 @@ export class AssembliesContentProvider implements ContentProvider {
       });
   }
 
-  getContentDetails(assemblyId: string, isFeatureFlagEnabled: boolean) {
-    this.isLengthCountAssembliesEnabled = isFeatureFlagEnabled;
+  getContentDetails(assemblyId: string) {
     return of([
       this.assemblySearchAdapter.cachedSearchResults.find((assembly) => assembly.assemblyId === assemblyId),
       this.assemblySearchAdapter.cachedLengthCountSearchResults.find((assembly) => assembly.assemblyId === assemblyId),
@@ -65,19 +64,18 @@ export class AssembliesContentProvider implements ContentProvider {
         } else if (assembly[1]) {
           return of(cloneDeep(assembly[1]));
         }
-        if (!this.isLengthCountAssembliesEnabled) {
-          return this.assemblySearchService.searchAssembly(assemblyId);
-        } else {
-          return this.assemblySearchService.searchLengthCountAssembly(assemblyId);
-        }
+        return this.assemblySearchService.searchLengthCountAssembly(assemblyId);
       }),
-      map((assembly) => {
+      withLatestFrom(this.stateService.isSplitPriceLaborEnabled$),
+      map(([assembly, isSplitPriceLaborEnabled]) => {
         const item: ContentItem = {
           assemblyType: assembly.assemblyType,
           itemId: assembly.assemblyId,
           itemDescription: assembly.name,
           catalogNumber: undefined,
-          children: this.mapAssemblyComponentToContentItem(assembly.components),
+          children: isSplitPriceLaborEnabled
+            ? this.mapSplitPriceLaborAssemblyComponentToContentItem(assembly.components)
+            : this.mapAssemblyComponentToContentItem(assembly.components),
           laborHours: undefined,
           manufacturerName: undefined,
           measureType: undefined,
@@ -90,17 +88,17 @@ export class AssembliesContentProvider implements ContentProvider {
           catalog: Catalog.Assemblies,
         };
 
-        if (this.isLengthCountAssembliesEnabled) {
-          const assemblyType =
-            (item.assemblyType as string) === 'Count'
-              ? AssemblyType.Count
-              : (item.assemblyType as string) === 'Length'
+
+        const assemblyType =
+          (item.assemblyType as string) === 'Count'
+            ? AssemblyType.Count
+            : (item.assemblyType as string) === 'Length'
               ? AssemblyType.Length
               : (item.assemblyType as string) === 'Length & Count'
-              ? AssemblyType.LengthAndCount
-              : item.assemblyType;
-          item.assemblyType = assemblyType;
-        }
+                ? AssemblyType.LengthAndCount
+                : item.assemblyType;
+        item.assemblyType = assemblyType;
+
 
         switch (item.assemblyType) {
           case undefined:
@@ -152,6 +150,34 @@ export class AssembliesContentProvider implements ContentProvider {
     return mappedItems;
   }
 
+  private mapSplitPriceLaborAssemblyComponentToContentItem(
+    assemblyComponents: AssemblyComponent[] | LengthCountAssemblyComponent[]
+  ): ContentItem[] {
+    const mappedItems = assemblyComponents.map(
+      (component) =>
+        <ContentItem>{
+          itemId: component.componentId,
+          itemDescription: component.productName,
+          itemType: component.productClass,
+          manufacturerName: component.manufacturerName,
+          size: this.determineSize(component.componentName),
+          catalogNumber: component.catalogNumber,
+          quantity: component.quantity,
+          materialName: component.material,
+          measureType: this.setMeasureType(component),
+          priceQuantity: component.pricing?.uomQuantity,
+          laborQuantity: component.labor?.uomQuantity,
+          priceLaborUnit: 1,
+          priceLaborUnitMeasure: '',
+          unitPrice: this.setUnitPrice(component),
+          laborHours: this.setLaborHours(component),
+          catalog: Catalog.Assemblies,
+          assemblyItemFrequency: component.frequency,
+        }
+    );
+    return mappedItems;
+  }
+
   private mapPriceLaborUnit(uom: string) {
     switch (uom) {
       case 'E':
@@ -175,10 +201,10 @@ export class AssembliesContentProvider implements ContentProvider {
    **/
   private handlePriceLaborUomVariance(component) {
     const priceUoMQuantity = this.mapPriceLaborUnit(
-      this.isLengthCountAssembliesEnabled ? component.pricing?.uom?.trim() : component.traser?.uom?.trim()
+      component.pricing?.uom?.trim()
     );
     const laborUoMQuantity = this.mapPriceLaborUnit(
-      this.isLengthCountAssembliesEnabled ? component.labor?.uom?.trim() : component.accubid?.uom?.trim()
+      component.labor?.uom?.trim()
     );
 
     if (!priceUoMQuantity && !laborUoMQuantity) {
@@ -190,18 +216,12 @@ export class AssembliesContentProvider implements ContentProvider {
     }
     // In the case of a mismatch, multiply up either the price or labor values to maintain a single priceLaborUnit value.
     else if (priceUoMQuantity < laborUoMQuantity) {
-      if (this.isLengthCountAssembliesEnabled) {
         component.pricing.list = component.pricing.list * (laborUoMQuantity / priceUoMQuantity);
-      } else {
-        component.traser.column3Price = component.traser.column3Price * (laborUoMQuantity / priceUoMQuantity);
-      }
+
       return laborUoMQuantity;
     } else if (laborUoMQuantity < priceUoMQuantity) {
-      if (this.isLengthCountAssembliesEnabled) {
         component.labor.value = component.labor.value * (priceUoMQuantity / laborUoMQuantity);
-      } else {
-        component.accubid.labor = component.accubid.labor * (priceUoMQuantity / laborUoMQuantity);
-      }
+
       return priceUoMQuantity;
     }
 
@@ -226,7 +246,7 @@ export class AssembliesContentProvider implements ContentProvider {
     if (component.traser?.column3Price) {
       unitPrice = component.traser.column3Price;
     }
-    if (this.isLengthCountAssembliesEnabled && component.pricing?.list) {
+    if (component.pricing?.list) {
       unitPrice = component.pricing.list;
     }
     return unitPrice;
@@ -237,7 +257,7 @@ export class AssembliesContentProvider implements ContentProvider {
     if (component.accubid?.labor) {
       laborHours = component.accubid.labor;
     }
-    if (this.isLengthCountAssembliesEnabled && component.labor?.value) {
+    if (component.labor?.value) {
       laborHours = component.labor.value;
     }
     return laborHours;

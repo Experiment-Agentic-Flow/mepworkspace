@@ -1,6 +1,6 @@
 import { TestBed, async } from '@angular/core/testing';
 import { HttpClientModule } from "@angular/common/http"
-import { TwinePersistConfigService } from 'libs/ecui/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 
 import { Observable, of } from 'rxjs';
 
@@ -16,7 +16,7 @@ import { WbsItemsEffects } from './wbs-items.effects';
 import { LoadWbsItems, WbsItemsLoaded, CreateWbsItem, WbsItemCreated, WbsItemDelete, WbsItemDeleted, WbsItemsLoadError, WbsItemDeleteError, WbsItemEdit, WbsItemEdited } from './wbs-items.actions';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { WbsItem } from './wbs-items.reducer';
-import { JsonPatch } from 'libs/ecui/twine-persist/src/lib/CrudService';
+import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { WbsDto } from '../models/dto/wbs';
 import { WbsService } from '../services/wbs.service';
 
@@ -29,19 +29,26 @@ describe('WbsItemsEffects', () => {
     const mockWbsService = jasmine.createSpyObj('WbsService', ['getWbses']);
     mockWbsService.getWbses.and.returnValue(of([]));
 
-    const serviceStub: WbsService = <any>{
+    const wbsServiceStub: WbsService = <any>{
       getWbses() {
         return of([]);
       },
       add: (wbsItem: WbsItem) => { },
       delete: () => { },
-      update: (id: string, patch: JsonPatch) => { }
+      update: (id: string, patch: JsonPatch) => { },
+      getAllWbsEstimateIntersects: (estimateId: string) => of([]),
+      getWbsEstimateIntersects: (estimateId: string, wbsTypeId: string) => of({}),
+      addWbsEstimateIntersects: (items: object[]) => of([]),
+      updateWbsEstimateIntersect: (items: object[]) => of([]),
+      deleteWbsEstimateIntersect: (items: object[]) => of(true),    
+      deleteIntersectsByEstimate: (estimateId: string) => of(true),
+      restoreIntersectsByEstimate: (estimateId: string) => of([])  
     }
 
     TestBed.configureTestingModule({
       imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
       providers: [WbsItemsEffects, DataPersistence, provideMockActions(() => actions),
-        { provide: WbsService, useFactory: () => serviceStub },
+        { provide: WbsService, useFactory: () => wbsServiceStub },
         { provide: TwinePersistConfigService, useValue: { } }]
     });
 

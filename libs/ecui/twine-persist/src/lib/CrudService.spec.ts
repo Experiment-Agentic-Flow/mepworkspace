@@ -5,6 +5,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { Injectable } from '@angular/core';
 import { CrudService, JsonPatch } from './CrudService';
 import { MockCrudService } from './mock.crud.service';
+import { of } from 'rxjs';
 
 class Entity {
   id: string;
@@ -361,3 +362,15 @@ describe(MockCrudService.name, () => {
     })
   ));
 });
+
+// Helper class to provide base stub for its children
+export class CrudServiceStub {
+  get() { return of([]) }
+  getDeleted() { return of([])}
+  getById(id: string) { return of(undefined) }
+  add(item: any) { return of(item) }
+  update(id: string, patch: JsonPatch) { return of(undefined) }
+  patch(id: string, ids: string[]) { return of(undefined) }
+  delete(id: string) { return true }
+  restore(id: string) { return of(undefined) }
+}

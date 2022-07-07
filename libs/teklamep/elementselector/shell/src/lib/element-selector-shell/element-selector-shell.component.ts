@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, Inject, OnInit } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
 import * as fromESShellAction from './../+state/elementselector-shell.actions';
@@ -10,10 +10,11 @@ import * as fromESState from '../+state/elementselector-shell.reducer';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
-import { IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
+import { AptrinsicService, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { UNAUTHORIZED, FORBIDDEN } from 'http-status-codes';
 import { SelectedItem } from '@hcworkspace/teklamep/elementselector/util';
-import { AptrinsicService } from '@hcworkspace/teklamep/elementselector/gainsight';
+import { DataSharingService } from '@hcworkspace/teklamep/shared/data-sharing';
+import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 
 @Component({
   selector: 'hcworkspace-element-selector-shell',
@@ -23,6 +24,7 @@ import { AptrinsicService } from '@hcworkspace/teklamep/elementselector/gainsigh
 export class ElementSelectorShellComponent implements OnInit {
   primaryButtonTextName: string;
   enablePrimaryButton = true;
+  consent = undefined;
   foundTrimbleId = '';
   serializedOutput = '';
   boundObjectName: string;
@@ -35,10 +37,12 @@ export class ElementSelectorShellComponent implements OnInit {
   selectedManufacturerName: string;
   selectedProductLineName: string;
   selectedProperties: SelectedItem[];
+  private gainsightKey: string;
 
   readonly totalColumnsNumberRef = 4;
   readonly boundMethodNamePrimaryButton = 'getSelectionResult';
   readonly boundMethodNameSecondaryButton = 'closeWindow';
+  readonly boundMethodDataSharingConsent = 'setDataSharingConsent';
   readonly secondaryButtonTextName = 'cancel';
 
   constructor(
@@ -46,15 +50,17 @@ export class ElementSelectorShellComponent implements OnInit {
     private readonly handlerService: ErrorHandlerService,
     private readonly storeError: Store<fromSharedState.ErrorState>,
     private readonly storeFilters: Store<fromESState.FiltersState>,
-    private readonly storeTrimbleId: Store<fromESState.TrimbleIdState>,
     private readonly storeSelProps: Store<fromESState.SelectablePropertiesState>,
     private readonly userInfoStore: Store<fromSharedState.UserInfoState>,
     private readonly storeSelectedItem: Store<fromESState.SelectedItemState>,
     private readonly storeEditComponent: Store<fromESState.EditComponentState>,
-    private readonly storeCommonProperties: Store<fromESState.CommonPropertiesState>,
     private readonly aptrinsicService: AptrinsicService,
-    private readonly identifyService: IdentifyService
-  ) {}
+    private readonly dataSharingService: DataSharingService,
+    private readonly identifyService: IdentifyService,
+    @Inject('gainsightKey') gainsightKey: string
+  ) {
+    this.gainsightKey = gainsightKey;
+  }
 
   /**
    * on init
@@ -64,15 +70,13 @@ export class ElementSelectorShellComponent implements OnInit {
     this.boundObjectName = UserConfig.setBoundObject(url);
     this.isFlowpathSelector = OpenMode.ForFlowpaths === UserConfig.OpenMode;
 
-    this.setupGainsight();
+    this.setupDataSharing();
     this.setPrimaryButtonText();
     this.setTrimbleId();
     this.setNumberOfPropertyColumns();
     this.setError();
     this.setSelectedItem();
     this.initialize();
-
-    this.userInfoStore.dispatch(fromSharedState.getUserInfo());
   }
 
   /**
@@ -86,7 +90,7 @@ export class ElementSelectorShellComponent implements OnInit {
         })
       );
     } else if (UserConfig.CommonProperties && Object.keys(UserConfig.CommonProperties).length) {
-      this.storeCommonProperties.dispatch(
+      this.storeEditComponent.dispatch(
         fromESShellAction.loadCommonProperties({ commonProperties: UserConfig.CommonProperties })
       );
     } else {
@@ -98,9 +102,30 @@ export class ElementSelectorShellComponent implements OnInit {
    * Sets the user details and
    */
   private setupGainsight() {
+    this.userInfoStore.dispatch(fromSharedState.getUserInfo());
     this.userInfoStore.pipe(select(fromSharedState.getUserDetails)).subscribe((user) => {
-      this.identifyService.setupAptrinsic(user, IdentifyService.defaultESAccount);
+      this.identifyService.setupAptrinsic(user, IdentifyService.defaultESAccount, this.gainsightKey);
     });
+  }
+
+  /**
+   * Show the modal for collecting data and store the consent
+   */
+  private setupDataSharing() {
+    this.dataSharingService.consent.subscribe((userConsent) => {
+      this.consent = userConsent.toString();
+      if (userConsent) {
+        this.setupGainsight();
+        this.aptrinsicService.shouldTrackData(true);
+      } else {
+        this.aptrinsicService.shouldTrackData(false);
+      }
+    });
+    if (UserConfig.Consent === '') {
+      this.dataSharingService.showModal();
+    } else if (UserConfig.Consent?.toLocaleLowerCase() === 'true') {
+      this.setupGainsight();
+    }
   }
 
   /**
@@ -113,16 +138,16 @@ export class ElementSelectorShellComponent implements OnInit {
     this.storeSelectedItem
       .pipe(select(fromESState.getSelectedProductline))
       .subscribe((data) => (this.selectedProductLineName = data));
-    this.storeSelectedItem
-      .pipe(select(fromESState.getSelectedProperties))
-      .subscribe((data) => (this.selectedProperties = data));
+    this.storeSelectedItem.pipe(select(fromESState.getSelectedProperties)).subscribe((data) => {
+      this.selectedProperties = data;
+    });
   }
 
   /**
    * Sets trimble id
    */
   private setTrimbleId() {
-    this.storeTrimbleId.pipe(select(fromESState.getTrimbleId)).subscribe((data) => {
+    this.storeSelectedItem.pipe(select(fromESState.getTrimbleId)).subscribe((data) => {
       this.foundTrimbleId = data;
       this.enablePrimaryButton = !!this.foundTrimbleId;
       this.parsedValue = JSON.stringify({
@@ -161,7 +186,7 @@ export class ElementSelectorShellComponent implements OnInit {
       // We should trigger error even if the error status is unauthorized or forbidden
       const errorStatus: string = error.status.toString();
       const type: string =
-        errorStatus === AptrinsicService.tagError404 ? AptrinsicService.tagWarning : AptrinsicService.tagError;
+        errorStatus === AptrinsicConstants.tagError404 ? AptrinsicConstants.tagWarning : AptrinsicConstants.tagError;
       this.sendErrorHandlingInfo(errorStatus, type);
 
       if (error.status !== UNAUTHORIZED && error.status !== FORBIDDEN) {
@@ -179,7 +204,7 @@ export class ElementSelectorShellComponent implements OnInit {
       // if a warning occurs, the selector will emit the warning, which will be handled by error handling service
       if (!!warning) {
         this.handlerService.toggleWarning(warning);
-        this.sendErrorHandlingInfo(warning.name, AptrinsicService.tagWarning);
+        this.sendErrorHandlingInfo(warning.name, AptrinsicConstants.tagWarning);
       }
     });
   }
@@ -188,7 +213,7 @@ export class ElementSelectorShellComponent implements OnInit {
    * Disable the UI interaction for the user (when an error occurs)
    */
   private disableUiInteraction() {
-    this.storeTrimbleId.dispatch(fromESShellAction.foundTrimbleId({ trimbleId: null }));
+    this.storeSelectedItem.dispatch(fromESShellAction.foundTrimbleId({ trimbleId: null }));
     this.storeFilters.dispatch(fromESShellAction.changeFiltersDisabledStatus({ newValue: true }));
     this.productsStore.dispatch(
       fromESShellAction.showTreeViewLoadingScreen({ showTreeViewLoading: true, manufacturers: [], noContent: false })
@@ -214,8 +239,11 @@ export class ElementSelectorShellComponent implements OnInit {
    * Method called on place/edit button
    */
   primaryButtonMethod() {
+    if (this.consent && window[this.boundObjectName]) {
+      window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
+    }
     this.aptrinsicService.aptrinsicTrack(
-      this.primaryButtonTextName === 'place' ? AptrinsicService.placeButton : AptrinsicService.editButton,
+      this.primaryButtonTextName === 'place' ? AptrinsicConstants.placeButton : AptrinsicConstants.editButton,
       {}
     );
     this.sendSelectedItemDataToGainsight();
@@ -225,7 +253,10 @@ export class ElementSelectorShellComponent implements OnInit {
    * Method called on cancel button
    */
   secondaryButtonMethod() {
-    this.aptrinsicService.aptrinsicTrack(AptrinsicService.cancelButton, {});
+    if (this.consent && window[this.boundObjectName]) {
+      window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
+    }
+    this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.cancelButton, {});
     if (this.enablePrimaryButton) {
       this.sendSelectedItemDataToGainsight();
     }
@@ -237,11 +268,11 @@ export class ElementSelectorShellComponent implements OnInit {
   private sendSelectedItemDataToGainsight() {
     let gainsightParameters;
     gainsightParameters = {
-      [AptrinsicService.selectedManufacturer]: this.selectedManufacturerName,
+      [AptrinsicConstants.selectedManufacturer]: this.selectedManufacturerName,
     };
     gainsightParameters = {
       ...gainsightParameters,
-      [AptrinsicService.selectedProductLine]: this.selectedProductLineName,
+      [AptrinsicConstants.selectedProductLine]: this.selectedProductLineName,
     };
     this.selectedProperties.forEach((prop) => {
       let propertyName = prop.property;
@@ -251,7 +282,7 @@ export class ElementSelectorShellComponent implements OnInit {
         [propertyName]: prop.selectedValue.displayValue,
       };
     });
-    this.aptrinsicService.aptrinsicTrack(AptrinsicService.selectedElement, gainsightParameters);
+    this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.selectedElement, gainsightParameters);
   }
 
   /**
@@ -261,9 +292,9 @@ export class ElementSelectorShellComponent implements OnInit {
    * @param type - error or warning
    */
   private sendErrorHandlingInfo(info: string, type: string) {
-    this.aptrinsicService.aptrinsicTrack(AptrinsicService.tagErrorEvent, {
-      [AptrinsicService.tagType]: type,
-      [AptrinsicService.tagInfo]: info,
+    this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.tagErrorEvent, {
+      [AptrinsicConstants.tagType]: type,
+      [AptrinsicConstants.tagInfo]: info,
     });
   }
 }

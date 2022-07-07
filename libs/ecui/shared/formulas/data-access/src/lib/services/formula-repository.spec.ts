@@ -5,6 +5,7 @@ import { FormulaRepository } from './formula-repository';
 import { Formula, JsonPatch, Variable } from '@hcworkspace/ecui/twine-persist';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { CostLibraryConfig } from '@hcworkspace/ecui/cost-library/data-access';
+import { of } from "rxjs"
 
 const config: CostLibraryConfig = <any>{ formulaURI: 'https://dev-formulaTest' };
 
@@ -146,3 +147,10 @@ describe("FormulaRepository", () => {
         done();
     });
 });
+
+export class FormulaRepositoryStub {
+    static provide() { return { provide: FormulaRepository, useFactory: () => new FormulaRepositoryStub() } } 
+    getFormulas() { return of([]) }
+    getById() { return of(undefined) }
+    // TODO: More
+}

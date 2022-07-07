@@ -54,45 +54,24 @@
         "priceUpdateSuccessMessage": "Prices have been updated",
         "priceUpdateFailedMessage": "Failed to apply pricing updates, please try again",
         "userDefinedPriceTooltip": "Supplier Price set by user"
-      }
-    },
-    "orders": {
-      "orderDetails": "Order Details",
-      "projectName": "Project Name",
-      "bomName": "BOM Name",
-      "purchaseOrder": "Purchase Order #",
-      "supplier": "Supplier",
-      "account": "Account #",
-      "emailOrderToSupplier": "Email order to supplier",
-      "contactEmail": "Contact Email",
-      "deliveryDetails": "Delivery Details",
-      "requiredDate": "Required By Date",
-      "datePlaceholder": "dd/mm/yyyy",
-      "dateDisplayFormat": "dd/MM/yyyy",
-      "cancel": "Cancel",
-      "shippingAddress": "Shipping Address",
-      "billingAddress": "Billing Address",
-      "internalNotes": "Internal Notes",
-      "save": "Save",
-      "orderStatuses": {
-        "draft": "Draft"
       },
-      "orderItems": {
-        "title": "Items in Order",
-        "itemDescription": "Item Description",
-        "size": "Size",
-        "price": "Price",
-        "quantity": "Qty",
-        "totalCost": "Total Cost of Order",
-        "totalQuantity": "Total Quantity of Order",
-        "quantityTooltip": "Quantity needs to be greater than 0 or the item removed"
+      "createOrdersFailure": "An error occurred creating the order(s), please try again",
+      "orderDialog": {
+        "continue": "Continue",
+        "cancel": "Cancel",
+        "title": {
+          "noSupplierSet": "No Item Suppliers Set",
+          "someSupplierNotSet": "Item Without Supplier"
+        },
+        "message": {
+          "noSupplierSet": "All selected items have no supplier. An order can not be created.",
+          "someSupplierNotSet": "You've selected items that have no supplier. They will not be part of an order."
+        }
       }
     }
   },
   "projects": "Projects",
   "bomList": "BOM List",
-  "ordering": "Ordering",
-  "returnToBOM": "Return to BOM",
   "estimator": "Estimator",
   "projectManager": "Project Manager",
   "internalProjectId": "Internal Project ID",

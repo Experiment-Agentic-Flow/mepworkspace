@@ -9,12 +9,12 @@ import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/annot
 
 import { concatMap, map, mapTo, retry, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { catchError, filter, tap } from 'node_modules/rxjs/operators';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, concat, forkJoin, of, race, throwError } from 'rxjs';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService } from '../application-services/state.service';
-import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';
+import { AutomaticFittingsSolverService } from '@hcworkspace/hcui/automatic-fittings/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 @Injectable()
@@ -314,6 +314,28 @@ export class GraphicalTakeoffEffects {
         );
       })
     )
+  );
+
+  deleteLineItemsByAnnotationGroup$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(GraphicalTakeoffActions.deleteLineItemsByAnnotationGroup),
+      withLatestFrom(this.stateService.featureDevAutomaticFittings$),
+      filter(([_, isDevAutomaticFittings]) => isDevAutomaticFittings === true),
+      tap(([action, _]) => {
+        this.estimateTakeoffFacade.deleteLineItemsByAnnotationGroup(action.itemIds, action.fittingId);
+      })
+    ), { dispatch: false }
+  );
+
+  deleteLineItems$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(GraphicalTakeoffActions.deleteLineItems),
+      withLatestFrom(this.stateService.featureDevAutomaticFittings$),
+      filter(([_, isDevAutomaticFittings]) => isDevAutomaticFittings === true),
+      tap(([action, _]) => {
+        this.estimateTakeoffFacade.deleteLineItems(action.itemIds);
+      })
+    ), { dispatch: false }
   );
 
   deleteTakeoffSuccess$ = createEffect(() =>

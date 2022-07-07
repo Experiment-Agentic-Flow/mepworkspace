@@ -125,10 +125,12 @@
   "wbsCreationWizard": {
     "escTextWbs": "Esc",
     "wbsPageTitle": "WERKVERDELINGSSTRUCTUUR HIËRARCHIE DEFINIËREN",
-    "wbsNameLabel": "Naam werkverdelingsstructuur (WBS)",
-    "wbsNamePlaceholder": "Naam werkverdelingsstructuur (WBS)",
-    "wbsCreateInfo": "Als u een eigen WBS-hiërarchie wilt maken, moeten we wat gegevens verzamelen over de hiërarchie die u wilt definiëren.",
-    "wbsSpinnerLabel": "WBS-hiërarchieniveaus",
+    "wbsNameLabel": "Naam",
+    "wbsNamePlaceholder": "Naam",
+    "wbsHierarchy": "nl - WBS hierarchy",
+    "alternateTable": "nl - Alternate table hierarchy",
+    "wbsCreateInfo": "Als u een eigen {{level}}{{type}} wilt maken, moeten we wat gegevens verzamelen over de hiërarchie die u wilt definiëren.",
+    "wbsSpinnerLabel": "Hiërarchieniveaus",
     "createButtonWbs": "AANMAKEN",
     "defaultHierarchyName": "Werkverdelingsstructuur [{{value}}]",
     "defaultAlternateName": "nl - Alternate [{{value}}]",
@@ -706,7 +708,8 @@
     "initialize": "nl - by initializing",
     "reprice": "nl - by repricing",
     "referencedItemDeleted": "nl - Referenced item deleted",
-    "referencedItemDeactivated": "nl - Referenced item deactivated"
+    "referencedItemDeactivated": "nl - Referenced item deactivated",
+    "unknown": "nl - Unknown"
   },
   "estimates": {
     "estimate": {
@@ -908,12 +911,29 @@
         "showGridlines": "nl - Show gridlines on print:"
       },
       "alternate": {
-        "chooseWbs": "nl - Choose an existing WBS that you would like to use as an alternate, or click create new.",
+        "chooseWbs": "nl - Choose an existing WBS Hierarchy that you would like to use as your Alternates, or click Create New.",
+        "baseEstimate": "nl - Base Estimate", 
         "wbsAlternate": "nl - WBS Alternate",
-        "selectWbs": "nl - Select WBS",
-        "noAlternate": "nl - No Table Chosen As Alternate",
+        "selectWbs": "nl - Select WBS Hierarchy",
+        "noAlternate": "nl - No WBS Hierarchy Chosen As Alternate",
+        "selectedAlternateWbs": "nl - WBS Hierarchy: ",
         "estimateLevel": "nl - Estimate Level",
-        "systemLevel": "nl - System Level"
+        "systemLevel": "nl - System Level",
+        "createPanelTitle": "nl - Define Alternate WBS Hierarchy",
+        "changeTable": "nl - Change Table",
+        "changeTableTitle": "nl - Change Alternate Table",
+        "changeWbs": "nl - Choose a new WBS table you would like to use for alternates.",
+        "change": "nl - Change",
+        "editTable": "nl - Edit Table"
+      },
+      "chooseCostCenterPopup":{
+        "chooseCostCenterTitle": "nl - Update Estimate Item Fields",
+        "chooseCostCenterDescription": "nl - This item's cost center was not found in {{costLibrary}}. Please choose a cost center to be used for the update.",
+        "rememberCheckBoxDescription": "nl - Remember this choice for all items in this update",
+        "costcenter": "nl - Cost Center",
+        "apply":"nl - Apply",
+        "cancel":"nl - Cancel",
+        "close":"nl - Close"
       }
     },
     "title": "nl - Estimates",
@@ -996,6 +1016,21 @@
   },
 
   "fieldDisplayNames": {
+    "displayCategory": {
+      "wbsHeader": "nl - Work Breakdown Structures"
+    },    
+    "wbsItem": {
+      "wbsType.name": "nl - Level Name",
+      "id": "nl  - Id",
+      "code": "nl  - Code",
+      "name": "nl  - Name",
+      "isActive": "nl  - Active",
+      "quantity": "nl  - Quantity",
+      "unit": "nl - Unit",
+      "unitCost": "nl  - Unit Cost",
+      "total": "nl  - Total",
+      "isAlternateActive": "nl  - TODO: Is Alternate Active"
+    },    
     "totalsPageRowItem": {
       "id": "nl - Id",
       "value": "nl - Value",
@@ -1031,10 +1066,11 @@
       "formulaName": "nl - Formula Name",
       "assemblyHeaderId": "nl - Assembly Header Id",
       "assemblyMemberId": "nl - Assembly Member Id",
+      "isActive": "nl - Active",
       "order": "nl - Takeoff Order",
-      "createdOn": "nl - Created On",
+      "createdOn": "Aanmaakdatum",
       "createdBy": "nl - Created By",
-      "lastModifiedOn": "nl - Last Modified On",
+      "lastModifiedOn": "nl - Last Modified",
       "lastModifiedBy": "nl - Last Modified By",
       "takeoffQuantity": "nl - Takeoff Quantity",
       "takeoffQuantityAdjusted": "nl - Takeoff Quantity - Adjusted",

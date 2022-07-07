@@ -54,45 +54,24 @@
         "priceUpdateSuccessMessage": "Die Preise wurden aktualisiert",
         "priceUpdateFailedMessage": "Preisaktualisierungen konnten nicht angewendet, bitte versuchen Sie es erneut",
         "userDefinedPriceTooltip": "Lieferantenpreis festgelegt durch Benutzer"
-      }
-    },
-    "orders": {
-      "orderDetails": "Details zur Bestellung",
-      "projectName": "Name des Projekts",
-      "bomName": "Stücklistenname",
-      "purchaseOrder": "Bestellnummer",
-      "supplier": "Lieferant",
-      "account": "Konto-Nr.",
-      "emailOrderToSupplier": "Bestellung per E-Mail an den Lieferanten",
-      "contactEmail": "Kontakt E-Mail",
-      "deliveryDetails": "Lieferdetails",
-      "requiredDate": "Erforderlich-bis-Datum",
-      "datePlaceholder": "TT.MM.JJJJ",
-      "dateDisplayFormat": "dd.MM.yyyy",
-      "cancel": "Abbrechen",
-      "shippingAddress": "Lieferadresse",
-      "billingAddress": "Rechnungsadresse",
-      "internalNotes": "Interne Notizen",
-      "save": "Speichern",
-      "orderStatuses": {
-        "draft": "In Bearbeitung"
       },
-      "orderItems": {
-        "title": "Artikel in Bestellung",
-        "itemDescription": "Artikel Bezeichnung",
-        "size": "Abmessung",
-        "price": "Preis",
-        "quantity": "Menge",
-        "totalCost": "Gesamtkosten der Bestellung",
-        "totalQuantity": "Gesamtmenge der Bestellung",
-        "quantityTooltip": "Die Menge muss grösser als 0 sein oder der Artikel muss entfernt werden"
+      "createOrdersFailure": "Bei der Erstellung der Bestellung(en) ist ein Fehler aufgetreten; bitte versuchen Sie es erneut.",
+      "orderDialog": {
+        "continue": "Fortfahren",
+        "cancel": "Abbrechen",
+        "title": {
+          "noSupplierSet": "Keine Lieferanten eingestellt",
+          "someSupplierNotSet": "Artikel ohne Lieferant"
+        },
+        "message": {
+          "noSupplierSet": "Alle ausgewählten Artikel haben keinen Lieferanten. Eine Bestellung kann nicht erstellt werden.",
+          "someSupplierNotSet": "Sie haben Artikel ausgewählt, die keinen Lieferanten haben. Diese werden nicht in die Bestellung aufgenommen."
+        }
       }
     }
   },
   "projects": "Projekte",
   "bomList": "Stückliste",
-  "ordering": "Bestellung",
-  "returnToBOM": "Zurück zur Stückliste",
   "estimator": "Kalkulator",
   "projectManager": "Projektleiter",
   "internalProjectId": "Interne Projekt-ID",

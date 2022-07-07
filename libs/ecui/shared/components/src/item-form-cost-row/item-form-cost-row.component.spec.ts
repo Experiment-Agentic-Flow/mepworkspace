@@ -24,8 +24,9 @@ import { ItemRow, ItemRowCollections, ItemUpdate } from '@hcworkspace/ecui/share
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { UiCommonModule } from '../../../../ui-common/src/lib/ui-common.module';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-import { FieldPath, FormatParse } from '@hcworkspace/ecui/utils-common';
-import { SnackbarService, TrackableChangeUpdate } from '@hcworkspace/ecui/ui-common';
+import { DataEntryMode, DataType, FieldPath, FormatParse } from '@hcworkspace/ecui/utils-common';
+import { DataEntryInfo, DataEntryLogic, SnackbarService, TrackableChangeUpdate } from '@hcworkspace/ecui/ui-common';
+import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 
 describe(ItemFormCostRowComponent.name, () => {
   let component: ItemFormCostRowComponent;
@@ -70,6 +71,7 @@ describe(ItemFormCostRowComponent.name, () => {
     // wireup the costitem
     //const costType = new CostType();
     const costType = CostTypeTemplates.getMockCostTypes()[1];
+    costType.displayNameUnit = 'cm';
 
     // costType.id = "1";
     // costType.code = "Equipment";
@@ -244,6 +246,10 @@ describe(ItemFormCostRowComponent.name, () => {
     component.initFromInputs();
     const foundCC = component.label.indexOf(costCenterName) >= 0;
     expect(foundCC).toBeFalsy();
+
+    component.costItem = undefined;
+    component.initFromInputs();
+
   });
 
   it('should handle Material, which will add takeoff unit, and jcc', () => {
@@ -269,6 +275,7 @@ describe(ItemFormCostRowComponent.name, () => {
     costItem.rate = testRate;
     costItem.conversion = testProd;
     costItem.unitCost = testUnitCost;
+    costItem.unit = 'cm';
 
     const key = CostType.composeCostKey(costType, costCenter);
     item.costs[key] = costItem;
@@ -287,7 +294,7 @@ describe(ItemFormCostRowComponent.name, () => {
       costCenters: [],
       systemCostTypes: [costType],
       formulas: [],
-      units: []
+      units: [ UnitWithCode.createBasic('1','cm', 'cm', '')]
     };
     component.itemRow = new ItemRow(item, collections, []);
 
@@ -330,6 +337,7 @@ describe(ItemFormCostRowComponent.name, () => {
     component.itemRow = new ItemRow(item, collections, []);
 
     component.initFromInputs();
+    component.languageChanged();
 
     const oldValue = component.costItem.unitCost;
     const logicUC = component.dataEntryLogics.firstOrDefault(del => del.dataEntryInfo.fieldName === 'unitCost');
@@ -378,5 +386,26 @@ describe(ItemFormCostRowComponent.name, () => {
     component.setUpProdUnits(undefined);
     component.setupJobCostCategory(undefined);
     expect(component.prodUnits.length).toBe(2);
+
+    const data = new DataEntryLogic('1','new',new DataEntryInfo(DataEntryMode.ComboBox,'',DataType.String, ''),undefined);
+    component.setupJobCostCategory(data);
+    expect(data.comboBoxSelectedId).toEqual('');
   });
+
+  it('init From Updated',()=>{
+    component.updated$ = new Observable();
+    //spyOn(component.updated$,"subscribe").and.throwError("error");
+    component.initFromUpdated();
+
+    component.updated$ = undefined;
+    component.itemRow = new ItemRow(new Item(), undefined, undefined);
+    component.itemRow.costItemUpdated$ = undefined;
+    component.initFromUpdated();
+    expect(component.updated$).toBeUndefined();
+  });
+
+  it("should clear Field Errors",()=>{
+    
+
+  })
 });

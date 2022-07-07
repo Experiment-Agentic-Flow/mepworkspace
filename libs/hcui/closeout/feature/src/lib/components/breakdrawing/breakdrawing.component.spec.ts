@@ -1,5 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
+import { DevextremeTestDoublesModule } from "@hcworkspace/shared/testing/devextreme/test-double/util";
 import { BreakdrawingComponent } from './breakdrawing.component';
 import { of } from 'rxjs';
 import { Breakdown, BreakdownPayloadModel, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
@@ -7,6 +7,8 @@ import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { using } from 'jasmine-test-cases';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 
 describe('BreakdrawingComponent', () => {
   let component: BreakdrawingComponent;
@@ -29,7 +31,7 @@ describe('BreakdrawingComponent', () => {
 
     dummyPayload = {
       id: "1",
-      estimateId: "3",
+      estimateId: "estimateId",
       selectedBreakdown: null,
       globalFactors: [],
       systemBreakdowns: [],
@@ -48,12 +50,25 @@ describe('BreakdrawingComponent', () => {
       }
     };
 
+    const stateService = <any>{
+      get allDrawings$() {
+        return of([
+          {
+            id: 'estimateId',
+            estimateId: 'estimateId',
+            name: 'No Drawing'
+          }
+        ]);
+      },
+    };
+
     TestBed.configureTestingModule({
       declarations: [BreakdrawingComponent, SignedDecimalPipe],
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: CloseoutFacade, useFactory: () => closeoutFacade }
+        { provide: CloseoutFacade, useFactory: () => closeoutFacade },
+        { provide: CloseoutStateService, useFactory: () => stateService }
       ]
     })
       .compileComponents();
@@ -183,5 +198,49 @@ describe('BreakdrawingComponent', () => {
       for (let index = 0; index < result.length; index++) {
         expect(result[index].name).toEqual(expectedResult[index].name);
       }
+    });
+
+    it('should map the drawings name based on drawingId or set No Drawing if the drawing was removed', () => {
+      const drawings: Drawing[] = [
+        <any>{
+          id: '0',
+          name: 'No Drawing',
+          estimateId: '0'
+        },
+        <any>{
+          id: '1',
+          name: 'drawing1',
+        },
+        <any>{
+          id: '2',
+          name: 'drawing2',
+        },
+      ];
+
+      const breakdown: BreakdownPayloadModel = <any>{
+        drawingBreakdowns: [
+          {
+            name: 'oldName1',
+            drawingId: '3',
+          },
+          {
+            name: 'oldName1',
+            drawingId: '1',
+          },
+        ],
+      };
+
+      const stateService = TestBed.inject(CloseoutStateService);
+      spyOnProperty(stateService, 'allDrawings$').and.returnValue(of(drawings));
+
+      const closeoutFacade = TestBed.inject(CloseoutFacade);
+      spyOnProperty(closeoutFacade, 'breakdown$').and.returnValue(of(breakdown));
+
+      fixture = TestBed.createComponent(BreakdrawingComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.updatedBreakdownPayload.drawingBreakdowns[0].name).toEqual(drawings[0].name);
+      expect(component.updatedBreakdownPayload.drawingBreakdowns[1].name).toEqual(drawings[1].name);
     });
 });

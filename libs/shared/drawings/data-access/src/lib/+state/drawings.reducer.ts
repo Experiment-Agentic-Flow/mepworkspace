@@ -1,8 +1,6 @@
 import { Scale, UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
+import { ConversionResult, Drawing, Page, UploadRequestResponse } from '@hcworkspace/shared/drawings/model';
 import cloneDeep from 'lodash/cloneDeep';
-import { ConversionResult, Page } from '@hcworkspace/shared/drawings/model';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { UploadRequestResponse } from '@hcworkspace/shared/drawings/model';
 import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
 
 export const DRAWINGS_FEATURE_KEY = 'drawings';
@@ -10,6 +8,8 @@ export const DRAWINGS_FEATURE_KEY = 'drawings';
 export interface DrawingsState {
   convertingList: Partial<Drawing>[];
   drawingsList: Drawing[]; // list of Drawings; analogous to a sql normalized table
+  previousSelectedIds: string[];
+  nextSelectedIds: string[];
   scales: Scale[];
   uoms: UnitOfMeasure[];
   selectedId?: string; // which Drawings record has been selected
@@ -21,41 +21,49 @@ export interface DrawingsState {
   uomsLoaded: boolean;
   error?: any; // last none error (if any)
   busy?: boolean;
+
   // Conversion Serverless
   pendingConversions: UploadRequestResponse[];
   conversionResults: ConversionResult[];
+
   selectedDrawingIds: string[]; // list of drawings selected in the drawing-list
   drawingsWithAnnotations: string[];
   isDrawingSwapComplete: boolean;
   isDrawingSwapError: boolean;
   isLoadDrawingsWithAnnotationsSuccess: boolean;
+  activeSort: { sortBy: keyof Drawing, sortOrder: 'asc' | 'desc' };
 }
 
 export const initialState: DrawingsState = {
   convertingList: [],
   drawingsList: [],
+  previousSelectedIds: [],
+  nextSelectedIds: [],
   loaded: false,
   scales: [],
   uoms: [],
   scalesLoaded: false,
   uomsLoaded: false,
+  selectedDrawingScaleId: null,
 
   // Conversion Serverless
   pendingConversions: [],
   conversionResults: [],
+
   selectedDrawingIds: [],
   busy: false,
   drawingsWithAnnotations: [],
   isDrawingSwapComplete: false,
   isDrawingSwapError: false,
-  isLoadDrawingsWithAnnotationsSuccess: false
+  isLoadDrawingsWithAnnotationsSuccess: false,
+  activeSort: { sortBy: 'name', sortOrder: 'asc' },
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
   switch (action.type) {
     // Remove any converting items when ngrx bootstraps (stale data will be restored from local storage otherwise).
     case DrawingsActionTypes.EffectsInit: {
-      state = { ...state, convertingList: [] }
+      state = { ...state, busy: false, convertingList: [] }
       break;
     }
     case DrawingsActionTypes.SaveDocumentToConvert: {
@@ -138,13 +146,17 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         }
       });
       const drawingsList = setProperties(action.payload, changes);
-
+      const drawingIds = drawingsList.map(x => x.id);
+      const previousSelectedIds = state.previousSelectedIds.filter(d => drawingIds.includes(d));
+      const nextSelectedIds = state.nextSelectedIds.filter(d => drawingIds.includes(d));
       const selectedIdExists = drawingsList.find(d => d.id === state.selectedId);
       const selectedId = selectedIdExists ? state.selectedId : getDigitalDrawingIdOrDefault(drawingsList);
 
       state = {
         ...state,
         drawingsList,
+        previousSelectedIds,
+        nextSelectedIds,
         selectedId,
         loaded: true
       };
@@ -152,23 +164,48 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
     case DrawingsActionTypes.DrawingsLoaded: {
       //filter the drawings that are already added from converting drawings
-      const convertedDrawings = action.payload.map(x => x.imagePath);
-      const convertingList = state.convertingList.filter(c => convertedDrawings.every(imgPath => !imgPath.includes(c.id)));
-
+      const drawingPaths = action.payload.map((drawing) => drawing.imagePath || drawing.pngPath);
+      const convertingList = state.convertingList.filter((c) =>
+        drawingPaths.every((imgPath) => !imgPath?.includes(c.id))
+      );
+      const selectedIdExists = action.payload.find((d) => d.id === state.selectedId);
+      const noDrawingId = action.payload.find((drawing) => drawing.order === 1000000)?.id;
+       
+      const drawingIds = action.payload.map((x) => x.id);
+      const selectedId =
+        noDrawingId === state.selectedId || !selectedIdExists || !state.selectedId
+          ? getDigitalDrawingIdOrDefault(action.payload)
+          : state.selectedId;
+      const { previousSelectedIds, nextSelectedIds } = getUpdatedSelectedIds(
+        state.selectedId,
+        selectedId,
+        state.previousSelectedIds,
+        state.nextSelectedIds
+      );
       state = {
         ...state,
         convertingList: convertingList,
         drawingsList: action.payload,
-        selectedId: getDigitalDrawingIdOrDefault(action.payload),
-        loaded: true
+        previousSelectedIds: previousSelectedIds.filter((d) => drawingIds.includes(d)),
+        nextSelectedIds: nextSelectedIds.filter((d) => drawingIds.includes(d)),
+        selectedId,
+        loaded: true,
       };
       break;
     }
     case DrawingsActionTypes.SelectDrawing: {
+      const { previousSelectedIds, nextSelectedIds } = getUpdatedSelectedIds(
+        state.selectedId,
+        action.drawingId,
+        state.previousSelectedIds,
+        state.nextSelectedIds
+      );
       state = {
         ...state,
         selectedId: action.drawingId,
-        selectedDrawingScaleId: null
+        selectedDrawingScaleId: null,
+        previousSelectedIds,
+        nextSelectedIds,
       };
       break;
     }
@@ -184,6 +221,8 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = {
         ...state,
         drawingsList: [],
+        previousSelectedIds: [],
+        nextSelectedIds: [],
         selectedDrawingScaleId: null,
         selectedDrawingIds: [],
         loaded: false,
@@ -193,37 +232,79 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
     case DrawingsActionTypes.DeleteDrawingSuccess: {
       const drawingsList = state.drawingsList.filter(d => d.id !== action.drawingId);
+      const previousSelectedIds = state.previousSelectedIds.filter(d => d !== action.drawingId);
+      const nextSelectedIds = state.nextSelectedIds.filter(d => d !== action.drawingId);
       state = {
         ...state,
         drawingsList,
+        previousSelectedIds,
+        nextSelectedIds,
         selectedId: getDigitalDrawingIdOrDefault(drawingsList),
       };
       break;
     }
     case DrawingsActionTypes.DeleteDrawingsSuccess: {
       const drawingsList = state.drawingsList.filter(d => !action.drawingIds.includes(d.id));
+      const previousSelectedIds = state.previousSelectedIds.filter(d => !action.drawingIds.includes(d));
+      const nextSelectedIds = state.nextSelectedIds.filter(d => !action.drawingIds.includes(d));
       state = {
         ...state,
         drawingsList,
+        previousSelectedIds,
+        nextSelectedIds,
         selectedId: getDigitalDrawingIdOrDefault(drawingsList),
       };
       break;
     }
-    case DrawingsActionTypes.NextDrawing: {
-      const drawingList = state.drawingsList;
+    case DrawingsActionTypes.NextDrawingSuccess:
+    case DrawingsActionTypes.PreviousDrawingSuccess:{
       const currentDrawingId = state.selectedId;
+      const idToSelect =  action.drawingId;
+      const { previousSelectedIds, nextSelectedIds } = getUpdatedSelectedIds(
+        currentDrawingId,
+        idToSelect,
+        state.previousSelectedIds,
+        state.nextSelectedIds
+      );
       state = {
         ...state,
-        selectedId: getNextDrawingId(drawingList, currentDrawingId)
+        selectedId: idToSelect,
+        previousSelectedIds,
+        nextSelectedIds,
       };
       break;
     }
-    case DrawingsActionTypes.PreviousDrawing: {
-      const drawingList = state.drawingsList;
-      const currentDrawingId = state.selectedId;
+    case DrawingsActionTypes.SelectPreviouslySelectedDrawing: {
+      if (state.previousSelectedIds.length === 0) {
+        break;
+      }
+
+      const nextSelectedIds = [...state.nextSelectedIds, state.selectedId];
+      const previousSelectedIds = [...state.previousSelectedIds];
+      const selectedId = previousSelectedIds.pop();
+
       state = {
         ...state,
-        selectedId: getPreviousDrawingId(drawingList, currentDrawingId)
+        selectedId,
+        previousSelectedIds,
+        nextSelectedIds,
+      };
+      break;
+    }
+    case DrawingsActionTypes.SelectNextSelectedDrawing: {
+      if (state.nextSelectedIds.length === 0) {
+        break;
+      }
+
+      const previousSelectedIds = [...state.previousSelectedIds, state.selectedId];
+      const nextSelectedIds = [...state.nextSelectedIds];
+      const selectedId = nextSelectedIds.pop();
+
+      state = {
+        ...state,
+        selectedId,
+        previousSelectedIds,
+        nextSelectedIds
       };
       break;
     }
@@ -535,6 +616,17 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
+
+    case DrawingsActionTypes.SortDrawings: {
+      state = {
+        ...state,
+        activeSort: {
+          sortBy: action.sortName,
+          sortOrder: action.sortOrder
+        },
+      }
+    }
+
   }
   return state;
 }
@@ -551,14 +643,14 @@ function getTotalTimeSeconds(uploaded: Date, finished: Date) {
   return (finished.getTime() - uploaded.getTime()) / 1000;
 }
 
-function getNextDrawingId(drawingList: Drawing[], currentDrawingId: string) {
-  const drawingIndex = drawingList.findIndex((drawing) => drawing.id === currentDrawingId);
-  return (drawingIndex == drawingList.length - 1) ? drawingList[0].id : drawingList[drawingIndex + 1].id;
-}
-
-function getPreviousDrawingId(drawingList: Drawing[], currentDrawingId: string) {
-  const drawingIndex = drawingList.findIndex((drawing) => drawing.id === currentDrawingId);
-  return (drawingIndex == 0) ? drawingList[drawingList.length - 1].id : drawingList[drawingIndex - 1].id;
+/*This function is used to maintain the stacks for historical previous and next drawings
+that the user can go through using the keyboard shortcuts <-Left and Right-> keys
+*/
+function getUpdatedSelectedIds(currentSelectedId: string, idToSelect: string,  previousSelectedIds: string[], nextSelectedIds: string[]) {
+  if (currentSelectedId === idToSelect || !idToSelect) {
+    return { previousSelectedIds, nextSelectedIds };
+  }
+  return { previousSelectedIds: [...previousSelectedIds, currentSelectedId], nextSelectedIds: [] };
 }
 
 export function getDigitalDrawingIdOrDefault(drawingList: Drawing[]): string {

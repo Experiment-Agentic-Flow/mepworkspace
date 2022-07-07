@@ -14,7 +14,6 @@ import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { ViewState } from '@hcworkspace/ecui/ui-common';
 import { TotalsPageItem, TotalsPageItemType } from './totalspageitem';
 import { WbsItem } from './WbsItem';
-import { WbsItemLike } from './WbsLike';
 import { WbsLink } from './WbsLink'
 
 describe('Estimate', () => {
@@ -111,12 +110,12 @@ describe('Estimate', () => {
 
     estimate.ensureKeyWbsType();
 
-    wt = estimate.getKeyWbsType() as WbsType;
+    wt = estimate.getKeyWbsType();
     expect(wt).toBeTruthy();
 
     //again
     estimate.ensureKeyWbsType();
-    wt = estimate.getKeyWbsType() as WbsType;
+    wt = estimate.getKeyWbsType();
 
     expect(wt).toBeTruthy();
 
@@ -124,7 +123,7 @@ describe('Estimate', () => {
     estimate.costTypes.getAll().forEach(wt => (wt.isDefaultType = false));
 
     estimate.ensureKeyWbsType();
-    wt = estimate.getKeyWbsType() as WbsType;
+    wt = estimate.getKeyWbsType();
 
     expect(wt).toBeTruthy();
   });
@@ -336,7 +335,7 @@ describe('Estimate', () => {
     estimate.wbsItems.removeById(wbsItem.id);
 
     let wbsType = <any>{
-      id: '1', name: 'name', code: 'code', estimateId: '0', wbsItems: new RepositoryById<WbsItemLike>()
+      id: '1', name: 'name', code: 'code', estimateId: '0', wbsItems: new RepositoryById<WbsItem>()
     };
     wbsType.wbsItems.add(wbsItem);
     wbsItem.wbsType = wbsType;
@@ -369,7 +368,7 @@ describe('Estimate', () => {
     // connectWbsItemsToEstimateItems
     expect(estimate).toBeDefined();
     wbsType = <any>{
-      id: '-1', name: 'name', code: 'code', estimateId: '0', wbsItems: new RepositoryById<WbsItemLike>()
+      id: '-1', name: 'name', code: 'code', estimateId: '0', wbsItems: new RepositoryById<WbsItem>()
     };
     estimate.wbsTypes.add(wbsType);
 

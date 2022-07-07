@@ -1,0 +1,56 @@
+import { AssemblyFolder, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { createAction, props } from '@ngrx/store';
+
+export const loadFolders = createAction('[Assemblies] Load Folders', props<{ parentFolderId: string }>());
+
+export const loadFoldersSuccess = createAction(
+  '[Assemblies] Load Folders Success',
+  props<{ folders: AssemblyFolder[] }>()
+);
+
+export const loadFoldersFailure = createAction('[Assemblies] Load Folders Failure', props<{ error: any }>());
+
+export const unloadFolders = createAction('[Assemblies] Unload Folders', props<{ parentFolderId: string }>());
+
+export const createFolder = createAction(
+  '[Assemblies] Create Folder',
+  props<{ newFolderName: string; parentFolderId: string; addToState: boolean }>()
+);
+
+export const createFolderSuccess = createAction(
+  '[Assemblies] Create Folder Success',
+  props<{ newFolder: AssemblyFolder; addToState: boolean }>()
+);
+
+export const createFolderFailure = createAction('[Assemblies] Create Folder Failure', props<{ error: any }>());
+
+export const createFolderStructure = createAction('[Assemblies] CreateFolderStructure');
+
+export const createFolderStructureSuccess = createAction('[Assemblies] CreateFolderStructureSuccess');
+
+export const addAssemblyItem = createAction(
+  '[Assemblies] AddAssemblyItem',
+  props<{ item: AssemblyItem}>()
+);
+export const addAssemblyItemSuccess = createAction(
+  '[Assemblies] AddAssemblyItemSuccess',
+  props<{ item: AssemblyItem }>()
+);
+export const addAssemblyItemFailure = createAction('[Assemblies] AddAssemblyItemFailure', props<{ error: any }>());
+
+export const loadAssemblyItems = createAction('[Assemblies] LoadAssemblyItems');
+export const loadAssemblyItemsSuccess = createAction(
+  '[Assemblies] LoadAssemblyItemsSuccess',
+  props<{ items: AssemblyItem[] }>()
+);
+export const loadAssemblyItemsFailure = createAction('[Assemblies] Create Folder Failure', props<{ error: any }>());
+
+export const getAssembly = createAction('[Assemblies] GetAssembly', props<{ name: string }>());
+export const getAssemblySuccess = createAction('[Assemblies] GetAssemblySuccess');
+export const getAssemblyFailure = createAction('[Assemblies] GetAssemblyFailure', props<{ error: any }>());
+
+export const deleteFolder = createAction('[Assemblies] Delete Folder', props<{ folderId: string }>());
+
+export const deleteFolderSuccess = createAction('[Assemblies] Delete Folder Success', props<{ folderId: string }>());
+
+export const deleteFolderFailure = createAction('[Assemblies] Delete Folder Failure', props<{ error: any }>());

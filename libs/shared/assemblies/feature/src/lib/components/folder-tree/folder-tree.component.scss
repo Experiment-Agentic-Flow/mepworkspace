@@ -1,7 +1,11 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
+#folder-tree-container{
+  height: 100%;
+}
+
 ::ng-deep #assembliesTreeList {
-   height: 100%;
+  height: calc(100% - 51px);
   .dx-row.dx-selection > .dx-treelist-cell-expandable {
     background-color: $col_gray_light;
     border-color: $col_gray_light;
@@ -29,4 +33,9 @@
     font-weight: $font-weight-semi-bold;
     font-size: $font-size-16;
   }
+
+}
+
+.separator {
+  border-top: 1px solid $col_gray_1;
 }

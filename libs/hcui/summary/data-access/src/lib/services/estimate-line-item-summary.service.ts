@@ -1,12 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { Store } from '@ngrx/store';
 import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
+
 import { SummaryGridLoadSuccess } from '../+state/summary.actions';
 import { SummaryPartialState } from '../+state/summary.reducer';
 import { SummaryDataAccessConfig } from '../config/summary.config';
@@ -35,7 +36,7 @@ export class EstimateLineItemSummaryService {
     const options: Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions),
-      loadUrl: `${this.summaryConfig.estimateLineItemURI}/estimatelineitem/records/summary/${requestOptions.estimateId}`,
+      loadUrl: `${this.summaryConfig.estimateLineItemURI}/summary/${requestOptions.estimateId}`,
       updateUrl: `${this.summaryConfig.estimateLineItemURI}/estimatelineitem/records`,
       errorHandler: (error) => this.onErrorHandler(error),
     };
@@ -117,7 +118,7 @@ export class EstimateLineItemSummaryService {
   getSummary(estimateId: string) {
     return this.httpClient.get<any>(
       this.summaryConfig.estimateLineItemURI +
-        '/estimatelineitem/records/summary/' +
+        '/summary/' +
         estimateId +
         `?rollUpKeys=${JSON.stringify([...this.rollUpKeys])}`
     );

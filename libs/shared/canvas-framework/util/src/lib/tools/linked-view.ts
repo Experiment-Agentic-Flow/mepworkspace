@@ -45,48 +45,36 @@ export default class LinkedViewTool extends AnnotationTool {
     }
 
     if (!ActiveTool.tool.paused) {
-      this.options.ordinal = this.options.ordinal + 1;
-
-      //Always create a new group id
-      this.options.groupId = ObjectUtils.generateGuid();
-
-      let pCoords = ActiveCanvas.canvas.getPointer(event.e);
-
-      const svgPath = ActiveTool.tool.pointStyleSVG;
-
-      this.addLink(svgPath, pCoords, true);
+      this.addLink(event);
     } else {
       this.options = this.resetOptions();
     }
   }
 
-  addLink(svgPath, pCoords, invokeCallBack, linkedViewPartnerId = '') {
-    fabric.loadSVGFromURL(svgPath, (objects) => {
-      objects.forEach((obj) => (obj.fill = '#009ad9'));
-      this.options.width = 384;
-      this.options.height = 384;
-      this.options.linkedViewPartnerId = linkedViewPartnerId;
+  addLink(event) {
+    this.options.ordinal = this.options.ordinal + 1;
 
-      const linkView = ObjectFactory.buildPathGroup(this.options, objects, pCoords);
-      linkView.scaleToWidth(50);
-      linkView.scaleToHeight(50);
+    //Always create a new group id
+    this.options.groupId = ObjectUtils.generateGuid();
 
-      ActiveCanvas.canvas.add(linkView);
-      this.currentLinkAnnotations.push(linkView);
+    const pCoords = ActiveCanvas.canvas.getPointer(event.e);
+    this.options.left = pCoords.x;
+    this.options.top = pCoords.y;
+    const linkedView = ObjectFactory.buildLinkedView(this.options);
 
-      if (invokeCallBack) {
-        CallbackHandler.invoke({
-          name: CANVAS_CALLBACK_NAME.linkedViewPointPlaced,
-          type: 'notify',
-          data: {
-            linkData: [this.dataSerializer.serializeObject(linkView)],
-            viewData: ActiveCanvas.backgroundCanvas.getCanvasPanZoom(),
-          },
-        });
-      }
-
-      ActiveCanvas.canvas.requestRenderAll();
+    ActiveCanvas.canvas.add(linkedView);
+    this.currentLinkAnnotations.push(linkedView);
+    
+    CallbackHandler.invoke({
+      name: CANVAS_CALLBACK_NAME.linkedViewPointPlaced,
+      type: 'notify',
+      data: {
+        linkData: [this.dataSerializer.serializeObject(linkedView)],
+        viewData: ActiveCanvas.backgroundCanvas.getCanvasPanZoom(),
+      },
     });
+
+    ActiveCanvas.canvas.requestRenderAll();
   }
 
   resetOptions() {

@@ -1,10 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
+import { ActivatedRoute } from '@angular/router';
+import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-
+import { of } from 'rxjs';
 import { AssemblyPriceLaborGridComponent } from './assembly-price-labor-grid.component';
 import { AssemblyPriceLaborGridConfig } from './configuration/assembly-price-labor-grid-config';
+
 
 describe('AssemblyPriceLaborGridComponent', () => {
   const mockGridOptions = {
@@ -12,9 +15,21 @@ describe('AssemblyPriceLaborGridComponent', () => {
     toolbarOptions: {} as any,
     editing: {} as any,
   } as MEPGridOptions;
+  const activatedRouteMock = {
+    paramMap: of({
+      get: () => { },
+    }),
+  } as any;
+
+  const assembliesFacadeStub = {
+    get assemblyItems$() {
+      return of();
+    },
+  }
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       declarations: [AssemblyPriceLaborGridComponent],
       providers: [
         {
@@ -24,13 +39,9 @@ describe('AssemblyPriceLaborGridComponent', () => {
               getGridOptions: () => mockGridOptions,
             }),
         },
-        {
-          provide: AssembliesService,
-          useFactory: () =>
-            MockService(AssembliesService, {
-              getAssemblyItems: () => [],
-            }),
-        },
+        { provide: AssembliesFacade, useValue: assembliesFacadeStub },
+
+        { provide: ActivatedRoute, useValue: activatedRouteMock },
       ],
     }).compileComponents();
   });
@@ -56,8 +67,12 @@ describe('AssemblyPriceLaborGridComponent', () => {
     expect(component.gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
   });
 
-  it('should calculate total price and labor per assembly unit', () => {
-    const items = [
+  it(`should call 'calculatePriceAndLabor' when selectedAssemblyId is not null`, () => {
+    const fixture = TestBed.createComponent(AssemblyPriceLaborGridComponent);
+    const component = fixture.componentInstance;
+
+    const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
+    spyOnProperty(assembliesFacade, 'assemblyItems$').and.returnValue(of([
       {
         itemDescription: 'Item description 1',
         size: '1/2',
@@ -70,37 +85,77 @@ describe('AssemblyPriceLaborGridComponent', () => {
       {
         itemDescription: 'Item description 2',
         size: '3/4',
-        base: 'Cnt',
+        base: 'Length',
         quantity: 22,
         price: 1500,
         labor: 225,
         priceLaborUnit: 100,
       },
-    ];
+    ]));
 
-    const fixture = TestBed.createComponent(AssemblyPriceLaborGridComponent);
-    const component = fixture.componentInstance;
+    const calculatePriceAndLaborSpy = spyOn(component, 'calculatePriceAndLabor');
+    const activatedRouteSub = TestBed.inject(ActivatedRoute) as any;
+    activatedRouteSub.paramMap = of({
+      get: () => '2',
+    } as any);
+
     fixture.detectChanges();
 
-    const result = component.calculatePriceAndLabor(items);
-
-    expect(result[0].price).toEqual(455);
-    expect(result[0].labor).toEqual(55.5);
+    expect(component.selectedAssemblyId).toEqual('2');
+    expect(calculatePriceAndLaborSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should should call deselectAll when selection is changed', () => {
-    const fixture = TestBed.createComponent(AssemblyPriceLaborGridComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+  describe('calculatePriceAndLabor', () => {
+    it('should calculate total price and labor per assembly unit', () => {
+      const items = [
+        {
+          itemDescription: 'Item description 1',
+          size: '1/2',
+          base: 'Cnt',
+          quantity: 5,
+          price: 250,
+          labor: 12,
+          priceLaborUnit: 10,
+          id:'11'
+        },
+        {
+          itemDescription: 'Item description 2',
+          size: '3/4',
+          base: 'Cnt',
+          quantity: 22,
+          price: 1500,
+          labor: 225,
+          priceLaborUnit: 100,
+          id:'21'
+        },
+      ];
 
-    const event = {
-      component: {
-        deselectAll: jasmine.createSpy(),
-      },
-    };
+      const fixture = TestBed.createComponent(AssemblyPriceLaborGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
 
-    component.onSelectionChanged(event);
+      const result = component.calculatePriceAndLabor(items);
 
-    expect(event.component.deselectAll).toHaveBeenCalled();
+      expect(result[0].price).toEqual(455);
+      expect(result[0].labor).toEqual(55.5);
+    });
+  });
+
+  describe('onSelectionChanged ', () => {
+    it('should call deselectAll when selection is changed', () => {
+      const fixture = TestBed.createComponent(AssemblyPriceLaborGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = {
+        component: {
+          deselectAll: jasmine.createSpy(),
+        },
+      };
+
+      component.onSelectionChanged(event);
+
+      expect(event.component.deselectAll).toHaveBeenCalled();
+    });
   });
 });

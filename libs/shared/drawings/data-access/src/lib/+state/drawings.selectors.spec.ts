@@ -63,6 +63,7 @@ describe('Drawings Selectors', () => {
         conversionResults: [],
         isDrawingSwapComplete: false,
         isDrawingSwapError: false,
+        activeSort:{ sortBy:'scale', sortOrder: 'asc'}
       },
       busy: false,
     };
@@ -76,6 +77,51 @@ describe('Drawings Selectors', () => {
 
         expect(results.length).toBe(3);
         expect(selId).toBe('DRAWING-BBB');
+      });
+
+      it('should return list of drawings as desc order when  sortOrder is desc', () => {
+        const drawings = [{ scale: 'drawing-1' }, { scale: 'drawing-3' }, { scale: 'drawing-2' }];
+        storeState = {
+          drawings: {
+            ...storeState.drawings,
+            drawingsList: drawings,
+            activeSort: { sortBy: 'scale', sortOrder: 'desc' }
+          },
+        };
+
+        const results = drawingsQuery.getAllDrawings(storeState);
+        expect(results.length).toBe(3);
+        expect(results).toEqual(<any>[{ scale: 'drawing-3' }, { scale: 'drawing-2' }, { scale: 'drawing-1' }]);
+      });
+
+      it('should return list of drawings as asc order when  sortOrder is asc', () => {
+        const drawings = [{ scale: 'drawing-1' }, { scale: 'drawing-3' }, { scale: 'drawing-2' }];
+        storeState = {
+          drawings: {
+            ...storeState.drawings,
+            drawingsList: drawings,
+            activeSort: { sortBy: 'scale', sortOrder: 'asc' }
+          },
+        };
+
+        const results = drawingsQuery.getAllDrawings(storeState);
+        expect(results.length).toBe(3);
+        expect(results).toEqual(<any>[{ scale: 'drawing-1' }, { scale: 'drawing-2' }, { scale: 'drawing-3' }]);
+      });
+
+      it('should return list of drawings as desc order when  sortOrder is desc and values are equal in list', () => {
+        const drawings = [{ scale: 'drawing-1', name: 'bca' }, { scale: 'drawing-1', name: 'abc' }, { scale: 'drawing-2', name: 'zac' }];
+        storeState = {
+          drawings: {
+            ...storeState.drawings,
+            drawingsList: drawings,
+            activeSort: { sortBy: 'scale', sortOrder: 'desc' }
+          },
+        };
+
+        const results = drawingsQuery.getAllDrawings(storeState);
+        expect(results.length).toBe(3);
+        expect(results).toEqual(<any>[{ scale: 'drawing-2', name: 'zac' }, { scale: 'drawing-1', name: 'bca' }, { scale: 'drawing-1', name: 'abc' }]);
       });
     });
 
@@ -96,6 +142,12 @@ describe('Drawings Selectors', () => {
       const result = drawingsQuery.getError(storeState);
 
       expect(result).toBe(ERROR_MSG);
+    });
+
+    it("getActiveSort() should return the current active sort storeState", () => {
+      const result = drawingsQuery.getActiveSort(storeState);
+
+      expect(result).toEqual({ sortBy: 'scale', sortOrder: 'asc' });
     });
 
     it("getLoadedUoMs() should return the current 'uomsLoaded' status", () => {

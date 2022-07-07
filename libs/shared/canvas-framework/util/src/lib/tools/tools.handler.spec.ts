@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
-import { ActiveCanvasService } from '../+state/active.canvas.service';
+import { ActiveCanvasService, NextTakeoff } from '../+state/active.canvas.service';
 import Constants from '../config/constants';
 import CallbackHandler, { CancelRunCallBackData } from '../core/callback-handler';
 import Utilities from '../core/utilities';
@@ -137,8 +137,12 @@ describe('AnnotationToolsHandler', () => {
             nextTakeoff = {
               isLinkToEstimatingStep: false,
               takeoffId: 'next-takeoff-id',
-              toolName: 'takeoff-tool-name',
-            };
+              command: {
+                tool: {
+                  name: 'takeoff-tool-name',
+                },
+              },
+            } as NextTakeoff;
 
             annotationToolsHandler.bindTools(canvas, [tool]);
 
@@ -209,8 +213,12 @@ describe('AnnotationToolsHandler', () => {
           nextTakeoff = {
             isLinkToEstimatingStep: false,
             takeoffId: 'next-takeoff-id',
-            toolName: 'takeoff-tool-name',
-          };
+            command: {
+              tool: {
+                name: 'takeoff-tool-name',
+              },
+            },
+          } as NextTakeoff;
 
           annotationToolsHandler.bindTools(canvas, [tool]);
 

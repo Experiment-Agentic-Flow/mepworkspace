@@ -1,0 +1,63 @@
+import { Injectable } from '@angular/core';
+import { createEffect, Actions, ofType } from '@ngrx/effects';
+import { forkJoin, of } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
+import { OrderService } from '../services/order.service';
+
+import * as OrdersActions from './orders.actions';
+
+@Injectable()
+export class OrdersEffects {
+  createOrders$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.createOrders),
+      switchMap((action) => {
+        return this.orderService.createOrders(action.createOrdersRequest).pipe(
+          map((orderIds) => {
+            return OrdersActions.createOrdersSuccess({ orderIds: orderIds });
+          }),
+          catchError(() => {
+            return of(OrdersActions.createOrdersFailure());
+          })
+        );
+      })
+    )
+  );
+
+  createOrdersSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.createOrdersSuccess),
+      map((action) => {
+        return OrdersActions.loadOrder({ id: action.orderIds[0] });
+      })
+    )
+  );
+
+  loadOrder$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.loadOrder),
+      switchMap((action) => {
+        return forkJoin([
+          this.orderService.getOrderById(action.id),
+          this.orderService.getOrderLinesByOrderId(action.id),
+        ]).pipe(
+          map(([orderView, orderLineViews]) => {
+            return OrdersActions.loadOrderSuccess({ orderView, orderLineViews });
+          }),
+          catchError(() => {
+            return of(OrdersActions.loadOrderFailure());
+          })
+        );
+      })
+    )
+  );
+
+  orderSelected$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.orderSelected),
+      map((action) => OrdersActions.loadOrder({ id: action.id }))
+    )
+  );
+
+  constructor(private actions$: Actions, private orderService: OrderService) {}
+}
