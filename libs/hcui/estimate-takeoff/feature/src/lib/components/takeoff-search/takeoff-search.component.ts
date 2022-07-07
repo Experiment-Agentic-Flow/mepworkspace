@@ -35,7 +35,6 @@ export class TakeoffSearchComponent implements OnInit {
   estimateLineItem: EstimateLineItem;
   contentSearchOptions = new ContentSearchOptions();
   showAddTakeoffPanel$ = new BehaviorSubject(false);
-  isLengthCountAssembliesEnabled$: Observable<boolean>;
   selectedLineItem$ : Observable<EstimateLineItem>;
   constructor(
     private stateService: StateService,
@@ -58,13 +57,12 @@ export class TakeoffSearchComponent implements OnInit {
     this.stateService.contentProviders$.pipe(
       take(1),
       //Change for the below line when assembly-library is complete so that assemblies does not appear at all in the library tab
-      //map((providers: ContentProvider[]) => providers.filter((provider) => provider.providerKey !== "assemblies"  && provider.providerKey !== "assembly-library"))     
-      map((providers: ContentProvider[]) => providers.filter((provider) => provider.providerKey !== "assembly-library"))     
+      //map((providers: ContentProvider[]) => providers.filter((provider) => provider.providerKey !== "assemblies"  && provider.providerKey !== "assembly-library"))
+      map((providers: ContentProvider[]) => providers.filter((provider) => provider.providerKey !== "assembly-library"))
       ).subscribe((providers) => {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });
 
-    this.isLengthCountAssembliesEnabled$ = this.stateService.isLengthCountAssembliesEnabled$;
     this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
   }
 

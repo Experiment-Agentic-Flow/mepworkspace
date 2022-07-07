@@ -297,6 +297,111 @@ describe('DrawingCanvasSnackbarService', () => {
     }); 
   });
 
+  describe('toggleMultiPageRunSelect', () => {
+    it(`should set the multi page run select config if argument is true`, () => {
+      const expected: SnackbarConfig = {
+        id: SnackbarNames.MultiPageRunSelect,
+        content: 'translatedContent',
+        type: 'snack-info',
+        cancelBtnText: 'translatedCancel'
+      };
+
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
+        'translatedContent',
+        'translatedCancel'
+      );
+
+      service.toggleMultiPageRunSelect(true);
+
+      expect(service.multiPageRunSelectConfig).toEqual(expected);
+      expect(translateSpy.calls.all()[0].args[0]).toEqual('sharedAnnotations.multiPageRun.toast.toastContent');
+      expect(translateSpy.calls.all()[1].args[0]).toEqual('sharedAnnotations.multiPageRun.toast.cancelButton');
+    });
+
+    it(`should set the multi page run select config to null if argument is false`, () => {
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+  
+      service.toggleMultiPageRunSelect(false);
+  
+      expect(service.multiPageRunSelectConfig).toBeNull();
+      expect(translateSpy).not.toHaveBeenCalled();
+    }); 
+  });
+
+  describe('toggleMultiPageRunInProgress', () => {
+    it(`should set the multi page run in progress config if argument is true`, () => {
+      const expected: SnackbarConfig = {
+        id: SnackbarNames.MultiPageRunInProgress,
+        content: 'translatedContent',
+        type: 'snack-info',
+        cancelBtnText: 'translatedCancel'
+      };
+
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
+        'translatedContent',
+        'translatedCancel'
+      );
+
+      service.toggleMultiPageRunInProgress(true);
+
+      expect(service.multiPageRunInProgressConfig).toEqual(expected);
+      expect(translateSpy.calls.all()[0].args[0]).toEqual('sharedAnnotations.multiPageRun.toast.multiPageRunInprogress');
+      expect(translateSpy.calls.all()[1].args[0]).toEqual('sharedAnnotations.multiPageRun.toast.cancelButton');
+    });
+
+    it(`should set the multi page run in progress config to null if argument is false`, () => {
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+  
+      service.toggleMultiPageRunInProgress(false);
+  
+      expect(service.multiPageRunInProgressConfig).toBeNull();
+      expect(translateSpy).not.toHaveBeenCalled();
+    }); 
+  });
+
+  describe('toggleMultiPageRunNoScale', () => {
+    it(`should set the multi page run no scale config if argument is true`, () => {
+      const expected: SnackbarConfig = {
+        id: SnackbarNames.MultiPageRunNoScale,
+        content: 'translatedContent',
+        type: 'snack-info',
+        cancelBtnText: 'translatedCancel'
+      };
+
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
+        'translatedContent',
+        'translatedCancel'
+      );
+
+      service.toggleMultiPageRunNoScale(true);
+
+      expect(service.multiPageRunNoScaleConfig).toEqual(expected);
+      expect(translateSpy.calls.all()[0].args[0]).toEqual('sharedAnnotations.multiPageRun.toast.noScale');
+      expect(translateSpy.calls.all()[1].args[0]).toEqual('sharedAnnotations.multiPageRun.toast.cancelButton');
+    });
+
+    it(`should set the multi page run no scale config to null if argument is false`, () => {
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+  
+      service.toggleMultiPageRunNoScale(false);
+  
+      expect(service.multiPageRunNoScaleConfig).toBeNull();
+      expect(translateSpy).not.toHaveBeenCalled();
+    }); 
+  });
+
   describe('hideAllSnackbars', () => {
     it(`should hide all the snackbars`, () => {
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
@@ -308,6 +413,9 @@ describe('DrawingCanvasSnackbarService', () => {
       const autoCountReviewSpy = spyOn(service, 'toggleAutoCountReview');
       const linkExistingTakeoffSpy = spyOn(service, 'toggleLinkExistingTakeoff');
       const linkToEstimatingSpy = spyOn(service, 'toggleLinkToEstimating');
+      const multiPageRunSelectSpy = spyOn(service, 'toggleMultiPageRunSelect');
+      const multiPageRunInProgressSpy = spyOn(service, 'toggleMultiPageRunInProgress');
+      const multiPageRunNoScaleSpy = spyOn(service, 'toggleMultiPageRunNoScale');
 
       service.hideAllSnackbars();
 
@@ -319,6 +427,9 @@ describe('DrawingCanvasSnackbarService', () => {
       expect(autoCountReviewSpy).toHaveBeenCalledWith(false);
       expect(linkExistingTakeoffSpy).toHaveBeenCalledWith(false);
       expect(linkToEstimatingSpy).toHaveBeenCalledWith(false);
+      expect(multiPageRunSelectSpy).toHaveBeenCalledWith(false);
+      expect(multiPageRunInProgressSpy).toHaveBeenCalledWith(false);
+      expect(multiPageRunNoScaleSpy).toHaveBeenCalledWith(false);
     });
   });
 });

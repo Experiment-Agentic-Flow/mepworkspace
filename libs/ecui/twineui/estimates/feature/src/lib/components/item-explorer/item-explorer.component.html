@@ -16,6 +16,7 @@
           [updated$]="itemRow.itemUpdated$"
           [isEstimateItem]="true"
           (fieldChanged)="itemFieldChanged($event)"
+          (itemRowFieldChanged)="textFieldChanged($event)"
         >
         </item-form-item-row>
       </div>
@@ -120,6 +121,7 @@
                         [collapseChildWbsLists]="collapseChildWbsLists"
                         [updateToService]="false"
                         [isItemExplorer]="true"
+                        (selectedWbs)="selectWbs($event)"
                       ></wbs-row>
                     </ng-container>
                   </div>
@@ -196,6 +198,7 @@
                           [maxlength]="memoMax"
                           [(ngModel)]="memo"
                           name="memo"
+                          (focusout)="updateMemoOrNote()"
                         ></textarea>
                       </div>
                     </div>
@@ -219,6 +222,7 @@
                           [maxlength]="noteMax"
                           [(ngModel)]="note"
                           name="note"
+                          (focusout)="updateMemoOrNote()"
                         ></textarea>
                       </div>
                     </div>
@@ -382,7 +386,7 @@
           isButtonMedium="true"
           height="2.5em"
           (onButton)="updateEstimateItem()"
-          [disabled]="itemRow.errorIds.length"
+          [disabled]="itemRow.errorIds.length || disableApply"
         >
         </primary-button>
       </div>

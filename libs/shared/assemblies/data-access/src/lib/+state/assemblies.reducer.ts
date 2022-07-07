@@ -1,4 +1,4 @@
-import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
+import { AssemblyFolder, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
@@ -6,7 +6,8 @@ import * as AssembliesActions from './assemblies.actions';
 export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
 
 export interface AssembliesState {
-  folders: AssemblyFolder[]
+  folders: AssemblyFolder[],
+  assemblyItems: AssemblyItem[],
 }
 
 export interface AssembliesPartialState {
@@ -14,7 +15,8 @@ export interface AssembliesPartialState {
 }
 
 export const initialState: AssembliesState = {
-  folders: []
+  folders: [],
+  assemblyItems: []
 };
 
 const assembliesReducer = createReducer(
@@ -40,6 +42,20 @@ const assembliesReducer = createReducer(
     folders: (state.folders.filter((obj) => {
       return obj.parentId !== action.parentFolderId
     }))
+  })),
+
+  on(AssembliesActions.addAssemblyItemSuccess, (state, action) => ({
+    ...state,
+    assemblyItems: [action.item, ...state.assemblyItems],
+  })),
+  on(AssembliesActions.loadAssemblyItems, (state) => ({
+    ...state,
+    assemblyItems: [],
+  })),
+
+  on(AssembliesActions.loadAssemblyItemsSuccess, (state, action) => ({
+    ...state,
+    assemblyItems: [...action.items],
   })),
   on(AssembliesActions.deleteFolderSuccess, (state, action) => {
     let deletedFolders = new Array<string>();

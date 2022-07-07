@@ -520,6 +520,14 @@ describe('ItemExplorerComponent', () => {
     expect(component.file).toEqual(file1[0]);
   });
 
+  it('updateMemoOrNote', () => {
+    component.memo = 'a';
+    component.note = 'a';
+
+    component.updateMemoOrNote();
+    expect(component.disableApply).toBeFalsy();
+  });
+
   afterAll(() => {
     TestBed.resetTestingModule();
   });

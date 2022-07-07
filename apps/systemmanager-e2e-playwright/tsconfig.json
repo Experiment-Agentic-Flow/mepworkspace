@@ -3,7 +3,7 @@
     "files": [],
     "include": ["**\\*.ts"],
     "compilerOptions": {
-      "outDir": "../../dist/out-tsc/apps/systemmanager-playwright-e2e",
+      "outDir": "../../dist/out-tsc/apps/systemmanager-e2e-playwright",
       "module": "commonjs",
       "target": "es5",
     },
