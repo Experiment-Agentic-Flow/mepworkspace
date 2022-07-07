@@ -28,7 +28,7 @@ export class OrderService {
     const request = {
       unitPrice: unitPrice,
       uom: uom,
-      newQuantity: newQuantity,
+      quantity: newQuantity,
     };
     return this.httpClient.post<number>(`${this.config.procurementOrderURI}/orderline/calculateTotalPrice`, request);
   }

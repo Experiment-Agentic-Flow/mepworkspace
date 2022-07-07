@@ -31,7 +31,7 @@ export const orderLineQuantityUpdated = createAction(
 
 export const orderLineRecalculateSuccess = createAction(
   '[Orders] Order Line Recalculated',
-  props<{ newTotalPrice: number }>()
+  props<{ lineId: string; newQuantity: number, newTotalPrice: number }>()
 );
 
 export const orderLineRecalculateFailure = createAction(

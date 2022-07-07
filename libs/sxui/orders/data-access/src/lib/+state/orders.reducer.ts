@@ -38,6 +38,15 @@ const ordersReducer = createReducer(
     order: orderView,
     orderLines: orderLineViews,
   })),
+  on(OrdersActions.orderLineRecalculateSuccess, (state, { lineId, newQuantity, newTotalPrice }) => {
+    const orderLine = { ...state.orderLines.find((orderLine) => orderLine.id === lineId) };
+    orderLine.quantity = newQuantity;
+    orderLine.totalPrice = newTotalPrice;
+    return {
+      ...state,
+      orderLines: [...state.orderLines.filter((orderLine) => orderLine.id !== lineId), orderLine],
+    };
+  }),
   on(OrdersActions.orderLineRecalculateFailure, (state, { lineId, oldQuantity }) => {
     const orderLine = { ...state.orderLines.find((orderLine) => orderLine.id === lineId) };
     orderLine.quantity = oldQuantity;
