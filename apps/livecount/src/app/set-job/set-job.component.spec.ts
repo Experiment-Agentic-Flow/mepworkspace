@@ -121,7 +121,7 @@ describe('SetJobComponent', () => {
         expect(estimatesFacade.setNextEstimate).toHaveBeenCalledWith({
           id: 'test-job-id',
           customerId: 'test-customer-id',
-        });
+        } as EstimateWithCustomerId);
       });
 
       describe('if it is the same customer that is already selected', () => {
@@ -193,7 +193,7 @@ describe('SetJobComponent', () => {
         initComponent();
         expect(estimatesFacade.setNextEstimate).toHaveBeenCalledWith({
           id: 'test-job-id',
-        });
+        } as EstimateWithCustomerId);
       });
 
       it('should navigate to customer selection', () => {

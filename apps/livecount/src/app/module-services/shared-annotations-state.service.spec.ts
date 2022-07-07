@@ -9,7 +9,7 @@ import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -22,6 +22,7 @@ import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
 import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
 import { environment } from '../../environments/environment';
+import { View } from '@hcworkspace/shared/views/model';
 
 describe('SharedAnnotationStateService', () => {
   const estimatesFacadeStub = {
@@ -165,7 +166,7 @@ describe('SharedAnnotationStateService', () => {
 
       subject.setScaleOnDrawing({ id: 'ScaleId' }, { id: 'activeDrawId', scaleId: 'activeDrawScaleId' });
 
-      expect(editDrawingScaleSpy).toHaveBeenCalledWith('activeDrawId', { id: 'ScaleId' }, 'activeDrawScaleId');
+      expect(editDrawingScaleSpy).toHaveBeenCalledWith('activeDrawId', { id: 'ScaleId' } as Scale, 'activeDrawScaleId');
     });
 
     it('Should not call drawingsFacade.editDrawingScale if scale is falsy and activedrawing is Truthy', () => {
@@ -514,9 +515,12 @@ describe('SharedAnnotationStateService', () => {
       spyOn(viewsFacade, 'createLinkedView');
       const subject = TestBed.inject(SharedAnnotationStateService);
 
-      subject.createLinkedView(<any>{ id: 'opening_link' }, <any>{ id: 'closing_link' });
+      subject.createLinkedView({ id: 'opening_link' } as View, { id: 'closing_link' } as View);
 
-      expect(viewsFacade.createLinkedView).toHaveBeenCalledWith({ id: 'opening_link' }, { id: 'closing_link' });
+      expect(viewsFacade.createLinkedView).toHaveBeenCalledWith(
+        { id: 'opening_link' } as View,
+        { id: 'closing_link' } as View
+      );
     });
   });
 
