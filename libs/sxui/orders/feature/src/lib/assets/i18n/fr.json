@@ -33,6 +33,7 @@
     "totalCost": "Coût total de la commande",
     "totalQuantity": "Quantité totale de la commande",
     "quantityTooltip": "La quantité doit être supérieure à 0 ou l'article doit être supprimé",
+    "quantityRangeWarning": "La quantité doit être supérieure à 0",
     "deleteIconTooltip": {
       "enabled": "Supprimer l'article de la commande",
       "disabled": "Sélectionnez un article pour le supprimer de la commande"
