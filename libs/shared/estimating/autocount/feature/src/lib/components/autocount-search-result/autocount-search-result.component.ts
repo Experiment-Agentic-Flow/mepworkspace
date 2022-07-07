@@ -1,14 +1,16 @@
-import { Component, EventEmitter, Output, OnDestroy } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
+import { Style } from '@hcworkspace/data-models/estimate-models';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   Match,
   MatchExtended,
-  SearchResult,
-  ResultsToDraw,
-  SecondarySearchArea,
   PatternSearchArea,
+  ResultsToDraw,
+  SearchResult,
+  SecondarySearchArea,
   SelectedMatch,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
 import { map, take, takeUntil } from 'rxjs/operators';
@@ -32,6 +34,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   dateTimeFormat: string;
   remainingSelectionCount = 0;
   allResultsSelected = false;
+  selectedAutoCountStyleId: string;
   private searchResults$: Observable<SearchResult[]>;
   searchResult: SearchResult;
   private currentSearchConfidence = 1;
@@ -45,7 +48,8 @@ export class AutoCountSearchResultComponent implements OnDestroy {
     private autocountFacade: AutocountFacade,
     private searchResultService: SearchResultService,
     private translocoService: TranslocoService,
-    private cropImageService: CropImageService
+    private cropImageService: CropImageService,
+    private stylesFacade: StylesFacade
   ) {
     this.searchResults$ = this.autocountFacade.activeDrawingSearches$;
     this.selectedMatches$ = this.autocountFacade.selectedMatches$;
@@ -75,6 +79,10 @@ export class AutoCountSearchResultComponent implements OnDestroy {
         if (subSearchId) {
           this.searchResult = this.searchResult.subSearches.find((subSearch) => subSearch.searchId === subSearchId);
         }
+
+        this.stylesFacade.activeStyleId$.pipe(take(1)).subscribe((value) => {
+          this.selectedAutoCountStyleId = value;
+        });
 
         this.matches = this.searchResult.matches.map((match) => ({ ...match }));
         this.sortAndFilterMatches(this.matches);
@@ -151,10 +159,15 @@ export class AutoCountSearchResultComponent implements OnDestroy {
       const resultsToDraw: ResultsToDraw = {
         searchId: this.searchResult.searchId,
         matches: selectedMatches,
+        style: this.getActiveStyle(this.selectedAutoCountStyleId),
       };
       this.drawAutoCountResults.emit(resultsToDraw);
       this.close.emit();
     }
+  }
+
+  onSelectedAutoCountStyleChanged(styleId: string) {
+    this.selectedAutoCountStyleId = styleId;
   }
 
   onDefineSecondarySearchArea(match: Match) {
@@ -192,5 +205,15 @@ export class AutoCountSearchResultComponent implements OnDestroy {
       });
     });
     return selectedMatches;
+  }
+
+  private getActiveStyle(activeStyleId: string): Style {
+    let selectedStyle: Style;
+
+    this.stylesFacade.styles$
+      .pipe(map((styles) => styles.find((style) => style.id === activeStyleId)))
+      .subscribe((value) => (selectedStyle = value));
+
+    return selectedStyle;
   }
 }

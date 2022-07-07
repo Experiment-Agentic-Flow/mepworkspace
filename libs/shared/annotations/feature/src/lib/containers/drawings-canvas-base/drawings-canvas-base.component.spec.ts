@@ -4507,7 +4507,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       resultsToDraw = {
         searchId: '_searchId_',
-        matches: matches,
+        matches: matches
       };
     });
 

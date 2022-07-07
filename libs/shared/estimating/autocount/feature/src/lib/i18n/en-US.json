@@ -51,7 +51,8 @@
     "drawResultsButton": "Draw Results",
     "uncountedResults": "uncounted search results",
     "reviewOnDrawingButton": "Review on Drawing",
-    "selectAllResults": "Select All Results"
+    "selectAllResults": "Select All Results",
+    "styleLabel": "Style"
   },
   "repeatSearch": {
     "cancelButton": "Cancel",
