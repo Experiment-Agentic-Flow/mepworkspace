@@ -30,6 +30,10 @@
   }
 }
 
+#searchConfidenceSlider {
+  margin: 7px
+}
+
 :host ::ng-deep #searchConfidence {
   .dx-field .dx-slider {
     flex: 1;

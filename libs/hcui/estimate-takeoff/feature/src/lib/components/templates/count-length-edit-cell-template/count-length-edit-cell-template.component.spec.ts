@@ -6,6 +6,7 @@ import { DxDataGridModule, DxNumberBoxComponent } from 'devextreme-angular';
 import { CountLengthEditCellTemplateComponent } from './count-length-edit-cell-template.component';
 import { MockComponent } from 'ng-mocks';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { TakeoffAuditTrailGridExtensionMethods } from '../../takeoff-audit-trail-grid/configuration/takeoff-audit-trail-grid-extension-methods';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
@@ -81,7 +82,9 @@ describe('CountLengthEditCellTemplateComponent', () => {
     ];
 
     const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: true };
-    spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue(cellLookupData);
+    fixture.componentInstance.extensionMethods = <TakeoffAuditTrailGridExtensionMethods>{
+      lengthAndCountCellLookupData: () => cellLookupData,
+    };
 
     fixture.detectChanges();
     tick(100);
@@ -94,11 +97,12 @@ describe('CountLengthEditCellTemplateComponent', () => {
   }));
 
   it('should set read-only-cell ngClass when isReadOnly is true', fakeAsync(() => {
-    const cellLookupData = { cellText: 3, isReadOnly: true };
-    spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue(cellLookupData);
-
     const fixture = TestBed.createComponent(WrapperComponent);
     const component = fixture.componentInstance;
+    const cellLookupData = { cellText: 3, isReadOnly: true };
+    fixture.componentInstance.extensionMethods = <TakeoffAuditTrailGridExtensionMethods>{
+      lengthAndCountCellLookupData: () => cellLookupData,
+    };
     const dataSourceRow = {};
     component.dataSource = [dataSourceRow];
     component.columns = [
