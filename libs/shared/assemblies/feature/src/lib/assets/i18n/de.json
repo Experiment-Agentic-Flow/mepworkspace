@@ -24,7 +24,12 @@
       "assemblyQuantityMessage": "Dieser Wert muss eine Zahl grösser als 0 sein"
     },
     "assembliesContentSearch": {
-      "library": "Bibliothek"
+      "library": "Bibliothek",
+      "addButtonText":"Hinzufügen",
+      "addButtonTooltip": "Element zur Baugruppe hinzufügen",
+      "addButtonDisabledTooltip": "Wählen Sie einen Artile zum Hinzufügen zur Baugruppe aus",
+      "successAddItem": "Element erfolgreich zur Baugruppe hinzugefügt",
+      "failureAddItem": "Element konnte nicht zur Baugruppe hinzugefügt werden"
     },
     "assemblyDetails": {
       "nameLabel": "Baugruppenname",

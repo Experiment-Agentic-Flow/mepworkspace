@@ -23,6 +23,16 @@ export class WbsType {
   wbsTypeClient: WbsTypeClients;
   clientId: string;
 
+  // deal with naming misalignment
+  get parentWorkBreakDownTypeId() { return this.parentId; }
+  set parentWorkBreakDownTypeId(value) { this.parentId = value;}
+  
+  get isHierarchyWbsType(): boolean {
+    return ! this.parentId;
+    // TODO: someday soon
+    //return this.id == this.rootWorkBreakDownTypeId
+  }
+
   constructor(id = "", code = "", name = "") {
       this.isJobCostCategory = false;
       this.wbses = [];
@@ -56,6 +66,28 @@ export class WbsType {
     vm.clientId = dto.clientId;
 
     return vm;
+  }
+
+  toDto(): WbsTypeDto {
+    const dto = new WbsTypeDto();
+
+    dto.id = this.id;
+    dto.code = this.code;
+    dto.isJobCostCategory = this.isJobCostCategory;
+    dto.name = this.name;
+    dto.order = this.order;
+    dto.parentWorkBreakDownTypeId = this.parentWorkBreakDownTypeId;
+    dto.rootWorkBreakDownTypeId = this.rootWorkBreakDownTypeId;
+    dto.wbsHierarchyId = this.wbsHierarchyId;
+    dto.created = this.created;
+    dto.isOnline = this.isOnline;
+    dto.lastModified = this.lastModified;
+    dto.createdBy = this.createdBy;
+    dto.lastModifiedBy = this.lastModifiedBy;
+    dto.wbsTypeClient = this.wbsTypeClient
+    dto.clientId = this.clientId;
+
+    return dto;
   }
 
   static connectWbsTypes(wbsTypes: WbsType[]) {

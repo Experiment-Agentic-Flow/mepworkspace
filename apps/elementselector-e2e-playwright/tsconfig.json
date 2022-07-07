@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "files": [],
+  "include": ["**\\*.ts"],
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc/apps/elementselector-e2e-playwright",
+    "module": "commonjs",
+    "target": "es5",
+  },
+}

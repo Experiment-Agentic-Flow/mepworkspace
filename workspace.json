@@ -46,6 +46,7 @@
     "ecui-work-breakdown-structures-feature": "libs/ecui/twineui/work-breakdown-structures/feature",
     "elementselector": "apps/elementselector",
     "elementselector-e2e": "apps/elementselector-e2e",
+    "elementselector-e2e-playwright": "apps/elementselector-e2e-playwright",
     "estimate-models": "libs/data-models/estimate-models",
     "hangers": "apps/hangers",
     "hangers-data-access": "libs/hangers/data-access",

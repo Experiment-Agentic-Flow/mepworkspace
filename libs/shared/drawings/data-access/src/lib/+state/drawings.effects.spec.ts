@@ -191,55 +191,49 @@ describe('DrawingsEffects', () => {
   });
 
   describe('ngrxOnInitEffects', () => {
-    describe('if using trimble conversion service', () => {
-      beforeEach(() => {
-        stateService.useTrimbleConversionService$ = of(true);
-      });
+    it('should start notifications connection', () => {
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      drawingsEffects.ngrxOnInitEffects();
+      expect(trimbleNotificationsService.startConnection).toHaveBeenCalled();
+    });
 
-      it('should start notifications connection', () => {
-        const drawingsEffects = TestBed.inject(DrawingsEffects);
-        drawingsEffects.ngrxOnInitEffects();
-        expect(trimbleNotificationsService.startConnection).toHaveBeenCalled();
-      });
+    it('should dispatch DrawingCreated on drawingCreated$ notifications', () => {
+      const drawingCreatedSubject = new Subject<{
+        drawingId: string;
+        estimateId: string;
+        isFileConverted: boolean;
+      }>();
+      trimbleNotificationsService.drawingCreated$ = drawingCreatedSubject.asObservable();
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
 
-      it('should dispatch DrawingCreated on drawingCreated$ notifications', () => {
-        const drawingCreatedSubject = new Subject<{
-          drawingId: string;
-          estimateId: string;
-          isFileConverted: boolean;
-        }>();
-        trimbleNotificationsService.drawingCreated$ = drawingCreatedSubject.asObservable();
-        const mockStore = TestBed.inject(Store);
-        mockStore.dispatch = jasmine.createSpy('dispatch');
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      drawingsEffects.ngrxOnInitEffects();
 
-        const drawingsEffects = TestBed.inject(DrawingsEffects);
-        drawingsEffects.ngrxOnInitEffects();
+      expect(mockStore.dispatch).not.toHaveBeenCalled();
 
-        expect(mockStore.dispatch).not.toHaveBeenCalled();
+      drawingCreatedSubject.next({ drawingId: 'did1', estimateId: 'eid1', isFileConverted: false });
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new DrawingCreated('did1', 'eid1', false));
 
-        drawingCreatedSubject.next({ drawingId: 'did1', estimateId: 'eid1', isFileConverted: false });
-        expect(mockStore.dispatch).toHaveBeenCalledWith(new DrawingCreated('did1', 'eid1', false));
+      drawingCreatedSubject.next({ drawingId: 'did2', estimateId: 'eid2', isFileConverted: true });
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new DrawingCreated('did2', 'eid2', true));
+    });
 
-        drawingCreatedSubject.next({ drawingId: 'did2', estimateId: 'eid2', isFileConverted: true });
-        expect(mockStore.dispatch).toHaveBeenCalledWith(new DrawingCreated('did2', 'eid2', true));
-      });
+    it('should dispatch ConvertDrawingError on conversionError$ notifications', () => {
+      const conversionErrorSubject = new Subject<{ drawingId: string; estimateId: string }>();
+      trimbleNotificationsService.conversionError$ = conversionErrorSubject.asObservable();
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
 
-      it('should dispatch ConvertDrawingError on conversionError$ notifications', () => {
-        const conversionErrorSubject = new Subject<{ drawingId: string; estimateId: string }>();
-        trimbleNotificationsService.conversionError$ = conversionErrorSubject.asObservable();
-        const mockStore = TestBed.inject(Store);
-        mockStore.dispatch = jasmine.createSpy('dispatch');
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      drawingsEffects.ngrxOnInitEffects();
+      expect(mockStore.dispatch).not.toHaveBeenCalled();
 
-        const drawingsEffects = TestBed.inject(DrawingsEffects);
-        drawingsEffects.ngrxOnInitEffects();
-        expect(mockStore.dispatch).not.toHaveBeenCalled();
+      conversionErrorSubject.next({ drawingId: 'did1', estimateId: 'eid1' });
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new ConvertDrawingError('', 'did1', ''));
 
-        conversionErrorSubject.next({ drawingId: 'did1', estimateId: 'eid1' });
-        expect(mockStore.dispatch).toHaveBeenCalledWith(new ConvertDrawingError('', 'did1', ''));
-
-        conversionErrorSubject.next({ drawingId: 'did2', estimateId: 'eid2' });
-        expect(mockStore.dispatch).toHaveBeenCalledWith(new ConvertDrawingError('', 'did2', ''));
-      });
+      conversionErrorSubject.next({ drawingId: 'did2', estimateId: 'eid2' });
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new ConvertDrawingError('', 'did2', ''));
     });
   });
 

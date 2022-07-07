@@ -445,17 +445,18 @@ export class FieldUtils {
         }
     }
 
-    // annoy with our two part names like "Uniformat: Uniformat 3" of "My Wbs: Level 2"
-    // so this converts things like that to "Uniformat 3" or "My Wbs 2"
+    // Our two part names like "Uniformat: Uniformat 3" or "My Example Wbs: Level 2" are annoying when you want something compact.
+    // So this converts things like that to "Uniformat 3" or "My Example Wbs 2".  If the user enters level name like "Minor Section", 
+    // that will be preserved.  We only shorten names that follow a particular pattern - "Level <n>" or "<HierarchyName> <n>" 
     static shortenWbsFieldDisplayName(fieldDisplayName: string, levelText?: string): string {
       let index = fieldDisplayName.indexOf(":");
       if (index > 0) {
         let prefix = fieldDisplayName.substring(0, index).trim();
         let remainder = fieldDisplayName.substring(index+1).trim();
         if (remainder.indexOf(prefix) === 0)
-            fieldDisplayName = remainder;
+            fieldDisplayName = remainder.trim();
         else if (levelText && remainder.indexOf(levelText) === 0)
-          fieldDisplayName = prefix + remainder.replace(levelText, "");
+            fieldDisplayName = prefix.trim() + " " + remainder.replace(levelText, "").trim();
       }
       
       return fieldDisplayName;
