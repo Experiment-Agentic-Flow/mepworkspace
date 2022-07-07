@@ -165,8 +165,8 @@ describe('OrderDetailsComponent', () => {
     expect(fixture.componentInstance.contactSelectComponent.clearSelectedContacts).toHaveBeenCalled();
   });
 
-  it('should call onOrderChange event when the form is changed and is not pristine', () => {
-    const statusChangeSpy = spyOn(component.onOrderChange, 'emit');
+  it('should emit order details changed event when the form is changed and is not pristine', () => {
+    const statusChangeSpy = spyOn(component.orderDetailsChanged, 'emit');
 
     component.orderForm.markAsDirty();
     component.internalNotesControl.setValue('x');
@@ -174,8 +174,8 @@ describe('OrderDetailsComponent', () => {
     expect(statusChangeSpy).toHaveBeenCalled();
   });
 
-  it('should NOT call onOrderChange event when the form is changed but is pristine', () => {
-    const statusChangeSpy = spyOn(component.onOrderChange, 'emit');
+  it('should not emit order details changed event when the form is changed but is pristine', () => {
+    const statusChangeSpy = spyOn(component.orderDetailsChanged, 'emit');
 
     component.internalNotesControl.setValue('x');
 

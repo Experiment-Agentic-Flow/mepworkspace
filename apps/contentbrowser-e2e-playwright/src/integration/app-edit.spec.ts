@@ -30,10 +30,16 @@ test.describe('Content Browser basic tests', () => {
     });
   });
 
-  test('Test should check if it is added to the breadcrumb when navigate', async () => {
+  test('Test should check if the category is added to the breadcrumb when navigate', async () => {
     const breadcrumbLastItemSelected = (await pageObject.getBreadcrumbs()).last();
 
     expect(await breadcrumbLastItemSelected.textContent()).toBe(category);
+  });
+
+  test('Test should check if the breadcrumb is active', async () => {
+    const breadcrumbsNavbar = await pageObject.getNavbar();
+
+    await expect(breadcrumbsNavbar).not.toHaveClass(ClassNames.disabledNavbarClass);
   });
 
   test('Test that Edit button has the correct display', async () => {

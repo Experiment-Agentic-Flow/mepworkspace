@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
 import { distinctUntilChanged, map, take, takeWhile, tap } from 'rxjs/operators';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
@@ -12,7 +12,6 @@ import { Router } from '@angular/router';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { custom } from 'devextreme/ui/dialog';
 import ScrollView from 'devextreme/ui/scroll_view';
-import { FileUploadErrorEvent } from '../file-upload/file-upload.component';
 import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import {
   defaultCreateToolbarItem,
@@ -26,7 +25,7 @@ import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
   templateUrl: './drawing-grid.component.html',
   styleUrls: ['./drawing-grid.component.scss'],
 })
-export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
+export class DrawingGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
 
   alive = true;
@@ -45,7 +44,6 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
   selectedEstimateId: string;
   selectedEstimateName: string;
   uploadButtonId = 'new-drawing-list-upload-button';
-  useTrimbleConversionService: boolean;
   noDigitalDrawingsSelected$ = new BehaviorSubject(true);
   isBusy$: Observable<boolean>;
   isDialogVisible = false;
@@ -154,14 +152,6 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateId = selectedEstimate.id;
       this.selectedEstimateName = selectedEstimate.name;
-    });
-  }
-
-  ngAfterViewInit() {
-    this.stateService.useTrimbleConversionService$.pipe(take(1)).subscribe((useTrimbleConversionService) => {
-      setTimeout(() => {
-        this.useTrimbleConversionService = useTrimbleConversionService;
-      });
     });
   }
 
@@ -524,41 +514,12 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.resetDxFileUploaderIfAllLoaded(e.component);
   }
 
-  get uploadHeaders$(): Observable<{ Authorization: string }> {
-    return this.stateService.accessToken$.pipe(map((token) => ({ Authorization: `Bearer ${token}` })));
-  }
-  get uploadUrl() {
-    return `${this.stateService.drawingsConvertURI}/convert`;
-  }
-
-  onUploaded(event: {
-    component: { _files: any[]; _options: any; reset: () => void };
-    request: XMLHttpRequest;
-    file: File;
-  }) {
-    let responseObj;
-    try {
-      responseObj = JSON.parse(event.request.response);
-    } catch (e) {
-      responseObj = e;
-    }
-    this.drawingsFacade.convertDrawing(responseObj.convertId, event.file.name, this.selectedEstimateId, this.userId);
-
-    this.resetDxFileUploaderIfAllLoaded(event.component);
-  }
-
   private resetDxFileUploaderIfAllLoaded(dxFileUploaderComponent: {
     _files: { _isLoaded: boolean }[];
     reset: () => void;
   }) {
     if (dxFileUploaderComponent._files.every((file) => file._isLoaded)) {
       dxFileUploaderComponent.reset();
-    }
-  }
-
-  onUploadError(event: FileUploadErrorEvent) {
-    if (event.httpStatus === 401) {
-      this.stateService.clearSession();
     }
   }
 

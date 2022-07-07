@@ -87,7 +87,7 @@ export class AnnotationQuantityProcessor {
         }
 
         if (addCountedLength && thisObject.counted === true) {
-          totalLength += thisObject.length;
+          totalLength = totalLength + thisObject.length;
           countedLength += thisObject.length;
         }
 
@@ -162,8 +162,8 @@ export class AnnotationQuantityProcessor {
       countedCount,
       totalSegments,
       countedSegments,
-      totalLength,
-      countedLength,
+      totalLength: Number(totalLength.toFixed(2)),
+      countedLength: Number(countedLength.toFixed(2)),
       adderCounts,
     };
   }

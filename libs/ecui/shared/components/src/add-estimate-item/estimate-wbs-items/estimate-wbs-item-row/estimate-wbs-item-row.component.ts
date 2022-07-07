@@ -29,7 +29,7 @@ export class EstimateWbsItemRowComponent implements OnInit {
 
   rowClicked() {
     if (this.wbs.workBreakDownTypeId === this.leafWbsHierarchyId) {
-      AddEstimateWbsItem.wbsItem.next(this.wbs);
+      AddEstimateWbsItem.wbsItemClicked$.next(this.wbs);
     }
   }
 
