@@ -13,6 +13,16 @@
     // xy200CanvasCoordinates
     "xCoord": 200,
     "yCoord": 200
+  },
+  {
+    // xy250CanvasCoordinates
+    "xCoord": 250,
+    "yCoord": 250
+  },
+  {
+    // xy300CanvasCoordinates
+    "xCoord": 300,
+    "yCoord": 300
   }
 ]
 
