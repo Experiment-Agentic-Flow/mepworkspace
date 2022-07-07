@@ -85,31 +85,31 @@ describe('HttpInterceptService', () => {
     const nextHandlerStub = { handle: () => {} };
     nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
 
-    const fakeRequest = <any>{
+    const fakeRequest = {
       clone(request) {
         return { ...request };
       },
       url: 'testURI',
-    };
+    } as any;
 
     const translation = TestBed.inject(TranslocoService);
     const activeLangSpyOn = spyOn(translation, 'getActiveLang');
     activeLangSpyOn.and.returnValue('fr-CH');
 
     const subject: HttpInterceptService = TestBed.inject(HttpInterceptService);
-    subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
+    subject.intercept(fakeRequest, nextHandlerStub as any).subscribe(
       () => {},
       () => {}
     );
 
-    expect(nextHandlerStub.handle).toHaveBeenCalledWith(
-      jasmine.objectContaining({
+    expect((nextHandlerStub.handle as jasmine.Spy).calls.argsFor(0)).toEqual([
+      {
         setHeaders: {
           Authorization: 'Bearer auth-token',
           'Accept-Language': 'fr-CH',
         },
-      })
-    );
+      },
+    ]);
   });
 
   it('should include Bearer in the authentication credentials for all http requests', () => {
@@ -140,7 +140,7 @@ describe('HttpInterceptService', () => {
       () => {}
     );
 
-    expect(nextHandlerStub.handle).toHaveBeenCalledWith(
+    expect(nextHandlerStub.handle as any).toHaveBeenCalledWith(
       jasmine.objectContaining({
         setHeaders: {
           Authorization: 'Bearer test-token',

@@ -83,7 +83,7 @@ describe('CursorEventsProcessor', () => {
 
       const result = subject.onContextMenu(mouseEvent);
 
-      expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(mouseEvent);
+      expect(ActiveCanvas.canvas.getPointer as any).toHaveBeenCalledWith(mouseEvent);
       expect(result.canvasClickPoint).toEqual(ActiveCanvas.canvas.getPointer(mouseEvent));
     });
 
@@ -333,8 +333,8 @@ describe('CursorEventsProcessor', () => {
       expect(result.x).toBe(3344);
       expect(result.y).toBe(4455);
 
-      expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(windowEvent);
-      expect(ActiveCanvas.canvas.getPointer).not.toHaveBeenCalledWith(mouseEvent);
+      expect(ActiveCanvas.canvas.getPointer as any).toHaveBeenCalledWith(windowEvent);
+      expect(ActiveCanvas.canvas.getPointer as any).not.toHaveBeenCalledWith(mouseEvent);
     });
   });
 
@@ -350,8 +350,8 @@ describe('CursorEventsProcessor', () => {
       expect(result.x).toBe(1344);
       expect(result.y).toBe(2455);
 
-      expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(windowEvent);
-      expect(ActiveCanvas.canvas.getPointer).not.toHaveBeenCalledWith(mouseEvent);
+      expect(ActiveCanvas.canvas.getPointer as any).toHaveBeenCalledWith(windowEvent);
+      expect(ActiveCanvas.canvas.getPointer as any).not.toHaveBeenCalledWith(mouseEvent);
     });
   });
 
@@ -360,23 +360,23 @@ describe('CursorEventsProcessor', () => {
       callback();
 
       subject.getMostRecentPointer();
-      expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(mouseEvent);
+      expect(ActiveCanvas.canvas.getPointer as any).toHaveBeenCalledWith(mouseEvent);
 
       (ActiveCanvas.canvas.getPointer as jasmine.Spy).calls.reset();
 
       subject.getLastCanvasPointer();
-      expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(mouseEvent);
+      expect(ActiveCanvas.canvas.getPointer as any).toHaveBeenCalledWith(mouseEvent);
     });
   }
 
   function shouldGetLastCanvasPointer(callback: Function) {
-    (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.returnValues(null, { x: 56, y: 78 });
+    (ActiveCanvas.canvas.getPointer as any).and.returnValues(null, { x: 56, y: 78 });
 
     callback();
 
     const lastPoint = subject.getLastCanvasPointer();
 
-    expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(mouseEvent);
+    expect(ActiveCanvas.canvas.getPointer as any).toHaveBeenCalledWith(mouseEvent);
     expect(lastPoint.x).toBe(56);
     expect(lastPoint.y).toBe(78);
 
@@ -390,7 +390,7 @@ describe('CursorEventsProcessor', () => {
 
     const canvasPointer = subject.getLastCanvasPointer();
 
-    expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(windowEvent);
+    expect(ActiveCanvas.canvas.getPointer as any).toHaveBeenCalledWith(windowEvent);
     expect(ActiveCanvas.canvas.getVpCenter).toHaveBeenCalled();
     expect(canvasPointer.x).toEqual(12);
     expect(canvasPointer.y).toEqual(34);

@@ -203,7 +203,10 @@ describe('NotificationEffects', () => {
           },
         })
       );
-      expect(ngrxSignalr.findHub).toHaveBeenCalledWith('test-hub-name', 'test-notifications-url');
+      expect((ngrxSignalr.findHub as jasmine.Spy).calls.argsFor(0)).toEqual([
+        'test-hub-name',
+        'test-notifications-url',
+      ]);
     });
 
     it('should return hubNotFound if hub is not found', () => {
@@ -225,7 +228,10 @@ describe('NotificationEffects', () => {
           }),
         })
       );
-      expect(ngrxSignalr.findHub).toHaveBeenCalledWith('test-hub-name', 'test-notifications-url');
+      expect((ngrxSignalr.findHub as jasmine.Spy).calls.argsFor(0)).toEqual([
+        'test-hub-name',
+        'test-notifications-url',
+      ]);
     });
   });
 
