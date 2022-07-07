@@ -64,7 +64,9 @@ export class OrdersEffects {
       ofType(OrdersActions.orderLineQuantityUpdated),
       switchMap((action) => {
         return this.orderService.calculateOrderLineTotalPrice(action.unitPrice, action.uom, action.newQuantity).pipe(
-          map((totalPrice) => OrdersActions.orderLineRecalculateSuccess({ newTotalPrice: totalPrice })),
+          map((totalPrice) =>
+            OrdersActions.orderLineRecalculateSuccess({ lineId: action.lineId, newQuantity: action.newQuantity, newTotalPrice: totalPrice })
+          ),
           catchError(() => {
             return of(
               OrdersActions.orderLineRecalculateFailure({ lineId: action.lineId, oldQuantity: action.oldQuantity })

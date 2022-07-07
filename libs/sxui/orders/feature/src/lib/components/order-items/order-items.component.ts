@@ -27,6 +27,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 })
 export class OrderItemsComponent implements OnInit, OnDestroy {
   @Output() orderLineDeleted = new EventEmitter<string>();
+  @Output() orderLineChanged = new EventEmitter<string>();
 
   readonly translationBaseSelector = 'orders.orderItems';
   gridOptions: MEPGridOptions;
@@ -99,6 +100,8 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
       event.oldData.quantity,
       event.newData.quantity
     );
+
+    this.orderLineChanged.emit(event.oldData.id);
   };
 
   private setupToolbar() {
