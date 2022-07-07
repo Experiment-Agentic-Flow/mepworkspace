@@ -5,6 +5,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxDataGridModule } from 'devextreme-angular';
 import { CountLengthCellTemplateComponent } from './count-length-cell-template.component';
+import { TakeoffAuditTrailGridExtensionMethods } from '../../takeoff-audit-trail-grid/configuration/takeoff-audit-trail-grid-extension-methods';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
@@ -65,9 +66,12 @@ describe('CountLengthCellTemplateComponent', () => {
     expect(component).toBeTruthy();
   });
 
-
     it('should set title with value from getCellText', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
+      const cellLookupData = { cellText: 5, isReadOnly: false };
+      fixture.componentInstance.extensionMethods = <TakeoffAuditTrailGridExtensionMethods>{
+        lengthAndCountCellLookupData: () => cellLookupData,
+      };
       const component = fixture.componentInstance;
       const dataSourceRow = {};
       component.dataSource = [dataSourceRow];
@@ -78,9 +82,6 @@ describe('CountLengthCellTemplateComponent', () => {
           cellTemplate: 'countLengthTemplate',
         },
       ];
-      const cellLookupData = { cellText: 5, isReadOnly: false };
-
-      spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue(cellLookupData);
 
       fixture.detectChanges();
       tick(100);
@@ -96,6 +97,10 @@ describe('CountLengthCellTemplateComponent', () => {
 
     it('should not display the title when getCellText returns null', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
+      const cellLookupData = { cellText: null, isReadOnly: false };
+      fixture.componentInstance.extensionMethods = <TakeoffAuditTrailGridExtensionMethods>{
+        lengthAndCountCellLookupData: () => cellLookupData,
+      };
       const component = fixture.componentInstance;
       const dataSourceRow = {};
       component.dataSource = [dataSourceRow];
@@ -106,8 +111,6 @@ describe('CountLengthCellTemplateComponent', () => {
           cellTemplate: 'countLengthTemplate',
         },
       ];
-      const cellLookupData = { cellText: null, isReadOnly: false };
-      spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue(cellLookupData);
 
       fixture.detectChanges();
       tick(100);
@@ -122,6 +125,10 @@ describe('CountLengthCellTemplateComponent', () => {
 
     it('should set `read-only-cell` ngClass when isReadOnly is true', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
+      const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: true };
+      fixture.componentInstance.extensionMethods = <TakeoffAuditTrailGridExtensionMethods>{
+        lengthAndCountCellLookupData: () => cellLookupData,
+      };
       const component = fixture.componentInstance;
       const dataSourceRow = {};
       component.dataSource = [dataSourceRow];
@@ -132,9 +139,6 @@ describe('CountLengthCellTemplateComponent', () => {
           cellTemplate: 'countLengthTemplate',
         },
       ];
-
-      const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: true };
-      spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue(cellLookupData);
 
       fixture.detectChanges();
       tick(100);
@@ -147,6 +151,10 @@ describe('CountLengthCellTemplateComponent', () => {
 
     it('should display the annotation icon when showAnnotationIcon is true', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
+      const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: true };
+      fixture.componentInstance.extensionMethods = <TakeoffAuditTrailGridExtensionMethods>{
+        lengthAndCountCellLookupData: () => cellLookupData,
+      };
       const component = fixture.componentInstance;
       const dataSourceRow = {};
       component.dataSource = [dataSourceRow];
@@ -157,10 +165,6 @@ describe('CountLengthCellTemplateComponent', () => {
           cellTemplate: 'countLengthTemplate',
         },
       ];
-
-      const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: true };
-      spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue(cellLookupData);
-
       fixture.detectChanges();
       tick(100);
 
@@ -170,9 +174,12 @@ describe('CountLengthCellTemplateComponent', () => {
       expect(annotationIcon).toBeDefined();
     }));
 
-
     it('should not display the annotation icon when showAnnotationIcon is false', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
+      const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: false };
+      fixture.componentInstance.extensionMethods = <TakeoffAuditTrailGridExtensionMethods>{
+        lengthAndCountCellLookupData: () => cellLookupData,
+      };
       const component = fixture.componentInstance;
       const dataSourceRow = {};
       component.dataSource = [dataSourceRow];
@@ -183,9 +190,6 @@ describe('CountLengthCellTemplateComponent', () => {
           cellTemplate: 'countLengthTemplate',
         },
       ];
-
-      const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: false };
-      spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue(cellLookupData);
 
       fixture.detectChanges();
       tick(100);
