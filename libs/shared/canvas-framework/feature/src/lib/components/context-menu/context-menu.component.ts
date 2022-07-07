@@ -8,7 +8,7 @@ import {
   CursorEventsProcessor,
   KeyboardEventsHandler,
   AnnotationSplitProcessor,
-  AnnotationAddPointProcessor
+  AnnotationAddPointProcessor,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
@@ -52,27 +52,35 @@ export class ContextMenuComponent implements OnDestroy {
     private annotationSplitProcessor: AnnotationSplitProcessor,
     private annotationAddPointProcessor: AnnotationAddPointProcessor
   ) {
-
     combineLatest([
       this.stateService.enableCopyPasteAnnotations$,
       this.stateService.enableMergeSplitAnnotations$,
       this.stateService.enableInsertPoint$,
       this.stateService.enableAddersElevation$,
       this.stateService.enableMultiPageRuns$,
-      this.stateService.canvasSettings$
+      this.stateService.canvasSettings$,
     ])
-    .pipe(takeWhile(() => this.isAlive))
-    .subscribe(([enableCopyPaste, enableMergeSplit, enableInsertPoint, enableAddersElevation, enableMultiPageRuns, canvasSettings]) => {
-      this.useCopyPasteAnnotationsFeature = enableCopyPaste;
-      this.useMergeSplitAnnotationsFeature = enableMergeSplit;
-      this.useInsertPointAnnotationsFeature = enableInsertPoint;
-      this.isAddersAndElevationsEnabled = enableAddersElevation;
-      this.isMultiPageRunsEnabled = enableMultiPageRuns;
-      this.canvasSettings = canvasSettings;
-    });
-    this.stateService.selectedDrawing$.pipe(takeWhile(() => this.isAlive)).subscribe(activeDrawing => {
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe(
+        ([
+          enableCopyPaste,
+          enableMergeSplit,
+          enableInsertPoint,
+          enableAddersElevation,
+          enableMultiPageRuns,
+          canvasSettings,
+        ]) => {
+          this.useCopyPasteAnnotationsFeature = enableCopyPaste;
+          this.useMergeSplitAnnotationsFeature = enableMergeSplit;
+          this.useInsertPointAnnotationsFeature = enableInsertPoint;
+          this.isAddersAndElevationsEnabled = enableAddersElevation;
+          this.isMultiPageRunsEnabled = enableMultiPageRuns;
+          this.canvasSettings = canvasSettings;
+        }
+      );
+    this.stateService.selectedDrawing$.pipe(takeWhile(() => this.isAlive)).subscribe((activeDrawing) => {
       this.isIsometric = !!activeDrawing?.scaleId && activeDrawing.scale?.scaleType === ScaleType.NoScale;
-    })
+    });
   }
 
   readonly items: ContextMenuItem[] = [];
@@ -83,13 +91,11 @@ export class ContextMenuComponent implements OnDestroy {
       return;
     }
 
+    this.items.length = 0;
     const contextInfo = this.cursorProcessor.onContextMenu(mouseEvent);
     if (!contextInfo) {
-      e.cancel = true;
       return;
     }
-
-    this.items.length = 0;
 
     this.addMenuItemsForAnnotations(contextInfo);
     this.addMenuItemsForAnnotationOrder(contextInfo);
@@ -124,7 +130,11 @@ export class ContextMenuComponent implements OnDestroy {
         text: this.translocoService.translate('canvas.contextMenu.addPoint'),
         cssStyle: '',
         callback: () => {
-          this.annotationAddPointProcessor.addPointToLine(contextInfo.group, contextInfo.selectedObject, contextInfo.canvasClickPoint);
+          this.annotationAddPointProcessor.addPointToLine(
+            contextInfo.group,
+            contextInfo.selectedObject,
+            contextInfo.canvasClickPoint
+          );
         },
       });
     }
@@ -208,7 +218,7 @@ export class ContextMenuComponent implements OnDestroy {
         callback: () => this.canvasManager.endRun(false),
       });
     }
-    
+
     if (this.isMultiPageRunsEnabled && this.contextProcessor.canMultiPageRun(contextInfo)) {
       this.items.push({
         id: 'multiPageRunMenuItem',
@@ -221,7 +231,7 @@ export class ContextMenuComponent implements OnDestroy {
 
     //adders and elevation
     if (this.isAddersAndElevationsEnabled && this.contextProcessor.canToggleAddersAndElevations(contextInfo)) {
-      if(this.canvasSettings.verticalLength === "Adder") {
+      if (this.canvasSettings.verticalLength === 'Adder') {
         this.items.push({
           id: 'toggleAddersMenuItem',
           text: this.getAdderMenuItemText(),
@@ -229,8 +239,7 @@ export class ContextMenuComponent implements OnDestroy {
           disabled: this.isIsometric,
           callback: () => this.canvasManager.toggleAddersAndElevationsMode(),
         });
-      }
-      else if(this.canvasSettings.verticalLength === "Elevation") {
+      } else if (this.canvasSettings.verticalLength === 'Elevation') {
         this.items.push({
           id: 'toggleElevationMenuItem',
           text: this.getElevationMenuItemText(),
@@ -261,19 +270,18 @@ export class ContextMenuComponent implements OnDestroy {
   }
 
   private getAdderMenuItemText() {
-    if(!this.adderElevationPaneOpen) {
+    if (!this.adderElevationPaneOpen) {
       return this.translocoService.translate('canvas.contextMenu.adder.enable');
     }
     return this.translocoService.translate('canvas.contextMenu.adder.disable');
   }
 
   private getElevationMenuItemText() {
-    if(!this.adderElevationPaneOpen) {
+    if (!this.adderElevationPaneOpen) {
       return this.translocoService.translate('canvas.contextMenu.elevation.enable');
     }
     return this.translocoService.translate('canvas.contextMenu.elevation.disable');
   }
-
 
   private addMenuItemsForAnnotationOrder(contextInfo: ContextInfo) {
     if (!this.contextProcessor.canChangeZOrder(contextInfo)) {

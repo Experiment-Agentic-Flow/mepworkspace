@@ -8,7 +8,7 @@ import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
-import { MODES, MOUSE_EVENT_BUTTONS, REVIEW_COLOR } from '../config/constants';
+import { MODES, MOUSE_EVENT_BUTTON, REVIEW_COLOR } from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import { DecorationSpecialTypes } from '../models/decoration-special-types';
 import { ContextInfo, ContextProcessor } from './context.processor';
@@ -115,7 +115,7 @@ describe('CursorEventsProcessor', () => {
 
     it('should not invoke CallbackHandler if is not ReviewOnDrawingInProgress', () => {
       mouseEvent = {
-        button: MOUSE_EVENT_BUTTONS.left,
+        button: MOUSE_EVENT_BUTTON.left,
       } as MouseEvent;
 
       const target: any = {
@@ -132,10 +132,10 @@ describe('CursorEventsProcessor', () => {
 
     using
       .cases(
-        [MOUSE_EVENT_BUTTONS.middle],
-        [MOUSE_EVENT_BUTTONS.right],
-        [MOUSE_EVENT_BUTTONS.fourth],
-        [MOUSE_EVENT_BUTTONS.fifth]
+        [MOUSE_EVENT_BUTTON.middle],
+        [MOUSE_EVENT_BUTTON.right],
+        [MOUSE_EVENT_BUTTON.fourth],
+        [MOUSE_EVENT_BUTTON.fifth]
       )
       .it('should not invoke CallbackHandler for other mouse events than mouse button left', (mouseButton) => {
         mouseEvent = {
@@ -157,7 +157,7 @@ describe('CursorEventsProcessor', () => {
 
     it('should not invoke CallbackHandler if annotation is counted', () => {
       mouseEvent = {
-        button: MOUSE_EVENT_BUTTONS.left,
+        button: MOUSE_EVENT_BUTTON.left,
       } as MouseEvent;
 
       const target: any = {
@@ -173,7 +173,7 @@ describe('CursorEventsProcessor', () => {
 
     using.cases([null], [undefined]).it('should not invoke CallbackHandler without annotation', (target) => {
       mouseEvent = {
-        button: MOUSE_EVENT_BUTTONS.left,
+        button: MOUSE_EVENT_BUTTON.left,
       } as MouseEvent;
 
       const canvasService = TestBed.inject(ActiveCanvasService);
@@ -187,7 +187,7 @@ describe('CursorEventsProcessor', () => {
       .cases([false], [true])
       .it('should invoke updateAnnotationReviewCallback with select status changed', (selected) => {
         mouseEvent = {
-          button: MOUSE_EVENT_BUTTONS.left,
+          button: MOUSE_EVENT_BUTTON.left,
         } as MouseEvent;
 
         const target: any = {
@@ -210,7 +210,7 @@ describe('CursorEventsProcessor', () => {
 
     using.cases([false], [true]).it('should set base fill color consistent with selected status', (selected) => {
       mouseEvent = {
-        button: MOUSE_EVENT_BUTTONS.left,
+        button: MOUSE_EVENT_BUTTON.left,
       } as MouseEvent;
 
       const target: any = {
