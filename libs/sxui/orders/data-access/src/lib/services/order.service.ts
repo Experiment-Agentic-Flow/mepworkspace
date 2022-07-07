@@ -19,6 +19,17 @@ export class OrderService {
   }
 
   getOrderLinesByOrderId(orderId: string): Observable<OrderLineViewModel[]> {
-    return this.httpClient.get<OrderLineViewModel[]>(`${this.config.procurementOrderURI}/orderline/getorderlinesbyheaderid/${orderId}`);
+    return this.httpClient.get<OrderLineViewModel[]>(
+      `${this.config.procurementOrderURI}/orderline/getorderlinesbyheaderid/${orderId}`
+    );
+  }
+
+  calculateOrderLineTotalPrice(unitPrice: number, uom: number, newQuantity: number): Observable<number> {
+    const request = {
+      unitPrice: unitPrice,
+      uom: uom,
+      newQuantity: newQuantity,
+    };
+    return this.httpClient.post<number>(`${this.config.procurementOrderURI}/orderline/calculateTotalPrice`, request);
   }
 }

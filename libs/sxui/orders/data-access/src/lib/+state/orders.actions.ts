@@ -11,10 +11,7 @@ export const createOrdersSuccess = createAction('[Orders] Create Orders Success'
 
 export const createOrdersFailure = createAction('[Orders] Create Orders Failure');
 
-export const deleteOrderLine = createAction(
-  '[Orders] Delete Order Line',
-  props<{ orderLineId: string }>()
-);
+export const deleteOrderLine = createAction('[Orders] Delete Order Line', props<{ orderLineId: string }>());
 
 export const loadOrder = createAction('[Orders] Load Order', props<{ id: string }>());
 
@@ -26,6 +23,21 @@ export const loadOrderSuccess = createAction(
 export const loadOrderFailure = createAction('[Orders] Load Order Failure');
 
 export const orderSelected = createAction('[Orders] Order Selected', props<{ id: string }>());
+
+export const orderLineQuantityUpdated = createAction(
+  '[Orders] Order Line Qty Updated',
+  props<{ lineId: string; unitPrice: number; uom: number; oldQuantity: number; newQuantity: number }>()
+);
+
+export const orderLineRecalculateSuccess = createAction(
+  '[Orders] Order Line Recalculated',
+  props<{ newTotalPrice: number }>()
+);
+
+export const orderLineRecalculateFailure = createAction(
+  '[Orders] Order Line Recalculation Failure',
+  props<{ lineId: string; oldQuantity: number }>()
+);
 
 export const setOrdersBreadcrumbs = createAction(
   '[Orders] Set Orders BreadCrumbs',
