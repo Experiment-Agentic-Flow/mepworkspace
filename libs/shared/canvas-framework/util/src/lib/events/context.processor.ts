@@ -18,7 +18,7 @@ export type ContextInfo = ReturnType<ContextProcessor['buildContextInfo']>;
 })
 export class ContextProcessor {
   buildContextInfo(pointer: { x: number; y: number }) {
-    if (ActiveMode.mode.name === MODES.pan) {
+    if (ActiveMode.mode.name === MODES.pan || ActiveMode.isPanning) {
       return null;
     }
 
