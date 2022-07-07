@@ -1,7 +1,7 @@
 import { AttributeComponent } from "./attribute.component";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { WbsAttribute } from "../models/wbs-attribute";
-import { WbsTypeDto, WbsDto } from "@hcworkspace/ecui/work-breakdown-structures/data-access";
+import { WbsTypeDto, WbsDto, WbsHierarchy, WbsType } from "@hcworkspace/ecui/work-breakdown-structures/data-access";
 import { FormsModule } from "@angular/forms";
 import { AddEstimateTakeoffItem } from "@hcworkspace/ecui/estimates/data-access";
 import { KeyboardEventKey } from '../../../../../../ui-common/src/lib/components/common/keyboard';
@@ -43,6 +43,8 @@ describe('AttributeComponent', () => {
       allWbsTypes.push(wbsType);
       allWbsTypes.push(wbsType2);
       allWbsTypes.push(wbsType3);
+
+      const wbsHierarchy = WbsHierarchy.getHierarchiesFromWbsTypes(allWbsTypes.map(wt => WbsType.fromDto(wt)))[0];
 
       //set up the wbses
       component.allWbsDtos = [];
@@ -116,7 +118,7 @@ describe('AttributeComponent', () => {
       component.allWbsDtos.push(wbs);
 
       //set up the attribute
-      component.attribute = new WbsAttribute(wbsType, allWbsTypes, component.allWbsDtos);
+      component.attribute = new WbsAttribute(wbsHierarchy, component.allWbsDtos);
     }
 
     function setupComponentSimpleThreeLevel() {
@@ -159,6 +161,8 @@ describe('AttributeComponent', () => {
       allWbsTypes.push(wbsType3);
       allWbsTypes.push(wbsType4);
 
+      const wbsHierarchy = WbsHierarchy.getHierarchiesFromWbsTypes(allWbsTypes.map(wt => WbsType.fromDto(wt)))[0];
+
       //set up the wbses
       component.allWbsDtos = [];
       let wbs = new WbsDto();
@@ -185,7 +189,7 @@ describe('AttributeComponent', () => {
       component.allWbsDtos.push(wbs);
 
       //set up the attribute
-      component.attribute = new WbsAttribute(wbsType1, allWbsTypes, component.allWbsDtos);
+      component.attribute = new WbsAttribute(wbsHierarchy, component.allWbsDtos);
     }
 
     beforeEach(() => {
