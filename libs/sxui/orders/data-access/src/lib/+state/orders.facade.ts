@@ -32,6 +32,10 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.orderSelected({ id }));
   }
 
+  orderLineQuantityUpdated(lineId: string, unitPrice: number, uom: number, oldQuantity: number, newQuantity: number) {
+    this.store.dispatch(OrdersActions.orderLineQuantityUpdated({ lineId, unitPrice, uom, oldQuantity, newQuantity }));
+  }
+
   setOrdersBreadcrumbs(ordersBreadcrumbs: Breadcrumb[]) {
     this.store.dispatch(OrdersActions.setOrdersBreadcrumbs({ ordersBreadcrumbs }));
   }

@@ -59,5 +59,21 @@ export class OrdersEffects {
     )
   );
 
+  orderLineRecalculated$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.orderLineQuantityUpdated),
+      switchMap((action) => {
+        return this.orderService.calculateOrderLineTotalPrice(action.unitPrice, action.uom, action.newQuantity).pipe(
+          map((totalPrice) => OrdersActions.orderLineRecalculateSuccess({ newTotalPrice: totalPrice })),
+          catchError(() => {
+            return of(
+              OrdersActions.orderLineRecalculateFailure({ lineId: action.lineId, oldQuantity: action.oldQuantity })
+            );
+          })
+        );
+      })
+    )
+  );
+
   constructor(private actions$: Actions, private orderService: OrderService) {}
 }

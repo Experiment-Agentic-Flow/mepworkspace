@@ -70,7 +70,7 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
     this.gridOptions.extensionMethods = createExtensionMethods({
       showCellNotification: this.showCellNotification,
     });
-    this.gridOptions.onRowUpdated = this.onRowUpdated;
+    this.gridOptions.onRowUpdating = this.onRowUpdating;
   }
 
   onSelectionChanged = (event) => {
@@ -91,8 +91,14 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
     return notification;
   };
 
-  private onRowUpdated = (event) => {
-    //!MW!
+  private onRowUpdating = (event) => {
+    this.ordersFacade.orderLineQuantityUpdated(
+      event.oldData.id,
+      event.oldData.unitPrice,
+      event.oldData.uom,
+      event.oldData.quantity,
+      event.newData.quantity
+    );
   };
 
   private setupToolbar() {
