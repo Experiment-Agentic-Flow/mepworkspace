@@ -3,8 +3,8 @@ import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DxTemplateDirective } from 'devextreme-angular';
 import { MockDirective } from 'ng-mocks';
-
 import { WbsExtendedEditCellTemplateComponent } from './wbs-extended-edit-cell-template.component';
+import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-methods';
 
 describe('WbsExtendedEditCellTemplateComponentComponent', () => {
   let component: WbsExtendedEditCellTemplateComponent;
@@ -51,12 +51,14 @@ describe('WbsExtendedEditCellTemplateComponentComponent', () => {
     const cellInfo: any = { value: 'Level 1' };
     const expectedSelectedTag = wbsNodes.find((node) => node.nodeName === cellInfo.value);
 
-    spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue({ wbsNodes });
-
     fixture.detectChanges();
+    const cellLookupData = { wbsNodes: wbsNodes };
+    fixture.componentInstance.extensionMethods = <WBSGridExtensionMethods>{
+      loadWbsLookUpData: () => cellLookupData,
+      customerForestId: 'testForestId',
+    };
 
     const result = component.loadItems(cellInfo);
-    expect(BaseCellTemplateComponent.prototype.loadCellLookupData).toHaveBeenCalledTimes(1);
     expect(result).toEqual(wbsNodes);
     expect(component.selectedTags).toEqual([expectedSelectedTag]);
     expect(component.categoryActiveNodes).toEqual(wbsNodes);
@@ -80,13 +82,16 @@ describe('WbsExtendedEditCellTemplateComponentComponent', () => {
     const component = fixture.componentInstance;
     const cellInfo: any = { value: null };
 
-    spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue({ wbsNodes });
-
     fixture.detectChanges();
 
+    const cellLookupData = { wbsNodes: wbsNodes };
+    fixture.componentInstance.extensionMethods = <WBSGridExtensionMethods>{
+      loadWbsLookUpData: () => cellLookupData,
+      customerForestId: 'testForestId',
+    };
+
     const result = component.loadItems(cellInfo);
-    
-    expect(BaseCellTemplateComponent.prototype.loadCellLookupData).toHaveBeenCalledTimes(1);
+
     expect(result).toEqual(wbsNodes);
     expect(component.selectedTags).toEqual([]);
     expect(component.categoryActiveNodes).toEqual(wbsNodes);
