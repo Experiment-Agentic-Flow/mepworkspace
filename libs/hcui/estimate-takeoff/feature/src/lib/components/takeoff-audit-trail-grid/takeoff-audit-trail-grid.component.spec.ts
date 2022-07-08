@@ -205,7 +205,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     { dataField: 'workBreakdown3', treeId: 'id3', name: 'WorkBreakdown3', color: 'blue' },
     { dataField: 'workBreakdown4', treeId: 'id4', name: 'WorkBreakdown4', color: 'green' },
   ].forEach((testCase) =>
-    it('loadCellLookupData() should return category nodes and color for any wbs datafield', () => {
+    it('loadWbsLookUpData() should return category nodes and color for any wbs datafield', () => {
       const wbsNodes: WbsNode[] = [
         <WbsNode>{
           forestId: 'testForestId',
@@ -242,13 +242,13 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.wbsTreeActiveNodesDictionary[testCase.name] = wbsNodes;
       fixture.detectChanges();
 
-      const result = component.loadCellLookupData({ column: { dataField: testCase.dataField } });
+      const result = component.loadWbsLookUpData({ column: { dataField: testCase.dataField } });
 
       expect(result).toEqual({ wbsNodes: wbsNodes, color: testCase.color });
     })
   );
 
-  it('loadCellLookupData() should return an empty list for wbsNodes if there are no active nodes for specified category', () => {
+  it('loadWbsLookUpData() should return an empty list for wbsNodes if there are no active nodes for specified category', () => {
     const treeName = 'Work Breakdown';
     const treeId = '1231321';
     const color = 'blue';
@@ -282,7 +282,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     component.wbsTreeActiveNodesDictionary[treeName] = [];
     fixture.detectChanges();
 
-    const result = component.loadCellLookupData({ column: { dataField: dataField } });
+    const result = component.loadWbsLookUpData({ column: { dataField: dataField } });
 
     expect(result).toEqual({ wbsNodes: [], color: color });
   });
@@ -1491,67 +1491,16 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(component.estimateWbsTrees).toEqual(expectedWbsTrees);
   });
 
-  it('loadCellLookupData() should set showAnnotation on true if there is annotationGroupId for count column', () => {
-    const cellData = {
-      column: {
-        dataField: 'count',
-        name: 'count',
-      },
-      data: { assemblyType: AssemblyType.Count, assemblyCount: 2, annotationGroupId: 2 },
-    };
+  describe('lengthAndCountCellLookupData() ', () => {
+    it('should set showAnnotation on true if there is annotationGroupId for count column', () => {
+      const cellData = {
+        column: {
+          dataField: 'count',
+          name: 'count',
+        },
+        data: { assemblyType: AssemblyType.Count, assemblyCount: 2, annotationGroupId: 2 },
+      };
 
-    const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-    columnDefinitions.length = { dataField: 'length' };
-    columnDefinitions.count = { dataField: 'count' };
-
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const result = component.loadCellLookupData(cellData);
-
-    expect(result).toEqual({ cellText: cellData.data.assemblyCount, isReadOnly: true, showAnnotationIcon: true });
-  });
-
-  it('loadCellLookupData() should set showAnnotation on true if there is annotationGroupId for length column', () => {
-    const cellData = {
-      column: {
-        dataField: 'length',
-        name: 'length',
-      },
-      data: { assemblyType: AssemblyType.Length, assemblyLength: 3, annotationGroupId: 2 },
-    };
-
-    const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-    columnDefinitions.length = { dataField: 'length' };
-    columnDefinitions.count = { dataField: 'count' };
-
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const result = component.loadCellLookupData(cellData);
-
-    expect(result).toEqual({ cellText: cellData.data.assemblyLength, isReadOnly: true, showAnnotationIcon: true });
-  });
-
-  [
-    {
-      column: {
-        dataField: 'length',
-        name: 'length',
-      },
-      data: { measureType: ItemMeasureType.Length, quantity: 4 },
-    },
-    {
-      column: {
-        dataField: 'count',
-        name: 'count',
-      },
-      data: { measureType: ItemMeasureType.Count, quantity: 5 },
-    },
-  ].forEach((testcase) => {
-    it('loadCellLookupData() should set cellText with quantity for non assembly items', () => {
       const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       columnDefinitions.length = { dataField: 'length' };
       columnDefinitions.count = { dataField: 'count' };
@@ -1560,29 +1509,20 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const result = component.loadCellLookupData(testcase);
+      const result = component.lengthAndCountCellLookupData(cellData);
 
-      expect(result).toEqual({ cellText: testcase.data.quantity, isReadOnly: false, showAnnotationIcon: false });
+      expect(result).toEqual({ cellText: cellData.data.assemblyCount, isReadOnly: true, showAnnotationIcon: true });
     });
-  });
 
-  [
-    {
-      column: {
-        dataField: 'length',
-        name: 'length',
-      },
-      data: { measureType: ItemMeasureType.Count },
-    },
-    {
-      column: {
-        dataField: 'count',
-        name: 'count',
-      },
-      data: { measureType: ItemMeasureType.Length },
-    },
-  ].forEach((testcase) => {
-    it('loadCellLookupData() should set cellText with null when ItemMeasureType is different from column name', () => {
+    it('should set showAnnotation on true if there is annotationGroupId for length column', () => {
+      const cellData = {
+        column: {
+          dataField: 'length',
+          name: 'length',
+        },
+        data: { assemblyType: AssemblyType.Length, assemblyLength: 3, annotationGroupId: 2 },
+      };
+
       const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       columnDefinitions.length = { dataField: 'length' };
       columnDefinitions.count = { dataField: 'count' };
@@ -1591,9 +1531,71 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const result = component.loadCellLookupData(testcase);
+      const result = component.lengthAndCountCellLookupData(cellData);
 
-      expect(result).toEqual({ cellText: null, isReadOnly: true, showAnnotationIcon: false });
+      expect(result).toEqual({ cellText: cellData.data.assemblyLength, isReadOnly: true, showAnnotationIcon: true });
+    });
+
+    [
+      {
+        column: {
+          dataField: 'length',
+          name: 'length',
+        },
+        data: { measureType: ItemMeasureType.Length, quantity: 4 },
+      },
+      {
+        column: {
+          dataField: 'count',
+          name: 'count',
+        },
+        data: { measureType: ItemMeasureType.Count, quantity: 5 },
+      },
+    ].forEach((testcase) => {
+      it('should set cellText with quantity for non assembly items', () => {
+        const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+        columnDefinitions.length = { dataField: 'length' };
+        columnDefinitions.count = { dataField: 'count' };
+
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const result = component.lengthAndCountCellLookupData(testcase);
+
+        expect(result).toEqual({ cellText: testcase.data.quantity, isReadOnly: false, showAnnotationIcon: false });
+      });
+    });
+
+    [
+      {
+        column: {
+          dataField: 'length',
+          name: 'length',
+        },
+        data: { measureType: ItemMeasureType.Count },
+      },
+      {
+        column: {
+          dataField: 'count',
+          name: 'count',
+        },
+        data: { measureType: ItemMeasureType.Length },
+      },
+    ].forEach((testcase) => {
+      it('should set cellText with null when ItemMeasureType is different from column name', () => {
+        const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+        columnDefinitions.length = { dataField: 'length' };
+        columnDefinitions.count = { dataField: 'count' };
+
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const result = component.lengthAndCountCellLookupData(testcase);
+
+        expect(result).toEqual({ cellText: null, isReadOnly: true, showAnnotationIcon: false });
+      });
     });
   });
 

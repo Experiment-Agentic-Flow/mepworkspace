@@ -192,9 +192,9 @@
         "disableSharing": "Deactivate WBS Table"
       },
       "snackBar": {
-        "successfullyDeleted": "WBS successfully deleted",
-        "successfullySetToOnline": "WBS successfully activated",
-        "successfullySetToOffline": "WBS successfully deactivated"
+        "successfullyDeleted": "WBS Hierarchy successfully deleted",
+        "successfullySetToOnline": "WBS Hierarchy successfully activated",
+        "successfullySetToOffline": "WBS Hierarchy successfully deactivated"
       }
     }
   },
@@ -351,7 +351,7 @@
     "invalidEmailAddress": "Invalid email address",
     "emailAddressInProject": "The user is part of the project",
     "maximumSupportedLevelsReached": "Maximum supported levels 7 reached",
-    "wbsAlreadyExists": "Duplicate WBS hierarchy names not permitted",
+    "wbsAlreadyExists": "Duplicate WBS Hierarchy names not permitted",
     "wbsHierarchyLevelAlreadyExists": "Duplicate WBS level names not permitted",
     "mustBeginWithNonNumber": "Cannot begin with a number",
     "unitMustBeginWithNonNumber": "Unit must begin with a non-number",
@@ -594,7 +594,7 @@
     "noWbs1": "No WBS Information Available",
     "noWbs2": "Try enabling a WBS filter to view information.",
     "noWbsTypes1": "No WBS Information Available",
-    "noWbsTypes2": "Try adding one or more WBS for this cost library."
+    "noWbsTypes2": "Try adding one or more WBS Hierarchy for this cost library."
   },
   "itemFormGrandRow": {
     "grand": "Grand",
@@ -603,7 +603,7 @@
   },
   "wbsRow": {
     "Unassigned_Wbs": "(Unassigned)",
-    "incompleteHierarchyWarning": "The WBS hierarchy is incomplete.",
+    "incompleteHierarchyWarning": "The WBS Hierarchy is incomplete.",
     "wbsAssignmentUpdateError": "There was an error saving the WBS assignment."
   },
   "filterComboBox": {
@@ -930,7 +930,7 @@
       },
       "chooseCostCenterPopup":{
         "chooseCostCenterTitle": "Update Estimate Item Fields",
-        "chooseCostCenterDescription": "This item’s cost center was not found in {{costLibrary}}. Please choose a cost center to be used for the update.",
+        "chooseCostCenterDescription": "This item's cost center was not found in {{costLibrary}}. Please choose a cost center to be used for the update.",
         "rememberCheckBoxDescription": "Remember this choice for all items in this update",
         "costCenter": "Cost Center",
         "apply":"Apply",
