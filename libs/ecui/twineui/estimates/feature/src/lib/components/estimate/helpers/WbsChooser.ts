@@ -18,6 +18,7 @@ import {
 // Helper to choose WBSes for estimate
 export class WbsChooser {
     estimate: Estimate;
+    wbsTypeChoosing: WbsType;
     constructor(private translation: TranslocoService, private estimateViewRecManager: EstimateViewRecManager) {}
 
     getChooseBoxData: GetChooseBoxData = (item: any, fieldName: string, value: any) => {
@@ -36,6 +37,8 @@ export class WbsChooser {
     
           const wbses = this.estimate.wbsItems.getAll();
     
+          this.wbsTypeChoosing = wbsType;
+
           //get the item's bottom level wbs assignment, which could be the fake, unassigned wbsitem
           const bottomWbsType = hier.last();
           let bottomWbsItem = item.wbsItemsByCode[bottomWbsType.code];

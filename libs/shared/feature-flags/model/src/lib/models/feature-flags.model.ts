@@ -188,5 +188,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_AutomaticFittings: false,
   TruEst_Dev_AddTakeoff_Saga: false,
   TruEst_ImproveFavorites: false,
-  LC_BetaTesting: false
+  LC_BetaTesting: false,
 };
