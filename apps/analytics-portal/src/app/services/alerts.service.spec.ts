@@ -49,10 +49,18 @@ describe('AlertsService', () => {
     expect(getSpy).toHaveBeenCalled();
   }));
 
-  it('should make the correct delete call when delete alerts is called', fakeAsync(() => {
-    const getSpy = spyOn(http, 'delete');
-    service.deleteAlert('');
+  it('should make the correct get call when createAlert is called', fakeAsync(() => {
+    const req = new AlertViewModel();
+    const getSpy = spyOn(http, 'post').and.returnValue(of(req));
+    service.createAlert(req);
 
     expect(getSpy).toHaveBeenCalled();
+  }));
+
+  it('should make the correct delete call when delete alerts is called', fakeAsync(() => {
+    const spy = spyOn(http, 'delete');
+    service.deleteAlert('');
+
+    expect(spy).toHaveBeenCalled();
   }));
 });

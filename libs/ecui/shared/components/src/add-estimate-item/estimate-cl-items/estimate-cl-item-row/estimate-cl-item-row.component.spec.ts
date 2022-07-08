@@ -30,6 +30,7 @@ describe('EstimateClItemRowComponent', () => {
     let costTypes = CostTypeTemplates.getTemplates();
     component.iconNames= [];
     component.costTypeCodeToIcons = {};
+    costTypes.forEach(ct => ct.code = ct.name);
     costTypes.forEach(ct => component.costTypeCodeToIcons[ct.code] = ct.iconName);
 
     component.costTypeIconsInUse = [ costTypes[0].iconName, costTypes[0].iconName ]; //costTypes.map(ct => ct.iconName);
@@ -45,6 +46,9 @@ describe('EstimateClItemRowComponent', () => {
     
     component.setData = aeti;
 
+    component.costTypeCodeToIcons = {};
+    component.setData = item;
+
     expect(component.iconNames.length).toBe(2);
     //expect(component.iconNames.filter(iconName => iconName !== "").length).toBe(2);
 
@@ -53,3 +57,4 @@ describe('EstimateClItemRowComponent', () => {
     expect(component.iconNames.length).toBe(0);
   })
 });
+
