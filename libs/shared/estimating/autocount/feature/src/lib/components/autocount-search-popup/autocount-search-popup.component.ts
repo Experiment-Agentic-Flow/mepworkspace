@@ -1,6 +1,11 @@
 import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { PatternSearchArea, SearchResult, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  PatternSearchArea,
+  RepeatSearchOptions,
+  SearchResult,
+  SecondarySearchArea,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, Subject } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
@@ -125,13 +130,7 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
 
   search() {
     if (this.isEditSearch) {
-      const targets: { fileUrl: string }[] = [this.url].map((url) => {
-        return {
-          fileUrl: url,
-        };
-      });
-      this.autocountFacade.repeatSearches([this.searchId], targets);
-      this.autocountFacade.deletePatternSearch(this.searchId);
+      this.rerunSearch();
     } else {
       this.createPatternSearch();
     }
@@ -139,7 +138,16 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
     this.onClose();
   }
 
-  private createPatternSearch() {
+  private rerunSearch(): void {
+    const options: RepeatSearchOptions = {
+      minimumConfidence: this.selectedConfidence / 100,
+      rotations: this.rotations,
+      useExistingSubRegion: true,
+    };
+    this.autocountFacade.rerunSearch(this.searchId, this.url, options);
+  }
+
+  private createPatternSearch(): void {
     const confidence = this.selectedConfidence / 100;
     this.autocountFacade.createPatternSearch({
       searchId: this.area.secondarySearchArea?.searchId,
@@ -204,8 +212,10 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
       this.selectedRotation = this.rotationsList[1];
     } else {
       this.selectedRotation = this.rotationsList[2];
-    }
-    this.onChangeRotation();
+      this.customRotationStart = this.rotations[0];
+      this.customRotationEnd = this.rotations[this.rotations.length - 1];
+      this.customRotationInterval = this.rotations[1] - this.rotations[0];
+    }    
   }
 
   private isEqual(array1: number[], array2: number[]) {
