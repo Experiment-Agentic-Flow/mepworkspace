@@ -58,7 +58,7 @@ export const environment = {
   */
 
   // Web Service Urls (When running services on localhast)
-  // reportServiceUrl: 'http://localhost:2502/reports',
+  // reportServiceUrl: 'http://localhost:2502/',
   // notificationServiceUrl: 'http://localhost:43839/',
   // userServiceUrl: 'http://localhost:42951/',
   // customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list'
@@ -116,6 +116,10 @@ export const environment = {
       search: 'baa38f06-e148-4293-9d7d-fd2360e4c4e4',
       engagementTrends: '491b292c-dfcc-4450-9195-c28e5b0012d9'
     }
+  },
+
+  alertReportIds: {
+    ads: '6b4e2724-5ad1-4ae1-871f-1d38a99a231e'
   },
 
   reportIds: {
