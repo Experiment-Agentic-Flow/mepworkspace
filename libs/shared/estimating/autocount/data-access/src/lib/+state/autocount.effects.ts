@@ -182,4 +182,38 @@ export class AutocountEffects {
       })
     )
   );
+
+  rerunSearch$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.rerunSearch),
+      concatMap((action) => {
+        const searchId = action.searchId;
+        const fileUrl = action.fileUrl;
+        const options = action.options;
+        const targets: { fileUrl: string }[] = [fileUrl].map((url) => {
+          return {
+            fileUrl: url,
+          };
+        });
+        return this.autocountService.repeatSearches([searchId], targets, options).pipe(
+          map((response) => {
+            this.autocountService.deletePatternSearchResult(searchId);
+            const message = this.translocoService.translate('autoCount.action.createSearchSuccess');
+            this.toastService.success(message);
+
+            return AutocountActions.loadSearches(fileUrl);
+
+            // const message = this.translocoService.translate('autoCount.repeatSearch.repeatSearchesToaster');
+            // this.toastService.success(message);
+
+            // return AutocountActions.repeatSearchesSuccess(searchIds, targets);
+          }),
+          catchError((error) => {
+            //return of(AutocountActions.createPatternSearchFailure({ error }));
+            return of(AutocountActions.rerunSearchFailure({ error }));            
+          })
+        );
+      })
+    )
+  );
 }

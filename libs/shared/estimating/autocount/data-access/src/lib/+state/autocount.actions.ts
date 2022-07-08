@@ -1,4 +1,10 @@
-import { Count, SearchResult, SearchTemplate, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  Count,
+  RepeatSearchOptions,
+  SearchResult,
+  SearchTemplate,
+  SelectedMatch,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { createAction, props } from '@ngrx/store';
 
 export const loadSearches = createAction('[Autocount] Load Searches', (drawingUrl: string) => ({ drawingUrl }));
@@ -59,6 +65,24 @@ export const repeatSearchesFailure = createAction(
   '[Autocount] Repeat Searches Failure',
   props<{ searchIds: string[]; targets: { fileUrl: string }[]; error: any }>()
 );
+
+export const rerunSearch = createAction(
+  '[Autocount] Rerun Search',
+  (searchId: string, fileUrl: string, options: RepeatSearchOptions) => ({
+    searchId,
+    fileUrl,
+    options,
+  })
+);
+export const rerunSearchSuccess = createAction(
+  '[Autocount] Rerun Search Success',
+  (searchId: string, fileUrl: string, options: RepeatSearchOptions) => ({
+    searchId,
+    fileUrl,
+    options,
+  })
+);
+export const rerunSearchFailure = createAction('[Autocount] Rerun Search Failure', props<{ error: any }>());
 
 export const setSelectedSearchId = createAction('[Autocount] Set Selected Search Id', (searchId: string) => ({
   searchId,
