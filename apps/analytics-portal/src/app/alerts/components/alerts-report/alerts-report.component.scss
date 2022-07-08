@@ -44,6 +44,9 @@
 
   .report {
     border: 1px solid #cbcdd6;
-    height: 120vw;
+    height: calc(1.21*(100vw - 460px));
+    @media only screen and (max-width: 891px) {
+      height: calc(1.21*(100vw - 60px));
+    }
   }
 }
