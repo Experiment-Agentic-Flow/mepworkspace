@@ -134,6 +134,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   }
 
   onNewSearchClicked() {
+    this.autocountFacade.setSelectedSearchId(null);
     this.newSearchClicked.emit();
   }
 
