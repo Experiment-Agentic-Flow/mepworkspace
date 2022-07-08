@@ -1,4 +1,16 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+  Output,
+  SimpleChanges,
+  ViewChild
+} from '@angular/core';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Subscription } from 'rxjs';
 import { environment } from '../../../../environments/environment';
@@ -18,7 +30,7 @@ import { ConfirmDeleteComponent } from './confirm-delete/confirm-delete.componen
   templateUrl: './alerts-report.component.html',
   styleUrls: ['./alerts-report.component.scss']
 })
-export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit {
+export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, OnChanges {
   @Input() alert: AlertViewModel = null;
   @Output() deleteEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() editEvent: EventEmitter<any> = new EventEmitter<any>();
@@ -110,12 +122,18 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit {
   ngOnInit(): void {
   }
   ngAfterViewInit(): void{
-    //don't have the report yet
-    //this.initReportsExternal();
+    this.initReportsExternal();
   }
   ngOnDestroy(): void {
     this.expirationTimers.forEach(e => clearInterval(e));
     this.subscriptions.forEach(s => s.unsubscribe());
+  }
+  ngOnChanges(changes: SimpleChanges): void {
+    this.expirationTimers.forEach(e => clearInterval(e));
+     if(changes.firstChange){
+      this.reportService.resetHtmlElement(this.report.nativeElement);
+     }
+    this.initReportsExternal();
   }
 
   public formatDate(inputDate: string){
@@ -124,12 +142,13 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   public initReportsExternal(): void {
-    const ids = environment.reportIds.manufacturer;
+    const ids = environment.alertReportIds;
     const customerGuid = this.stateService.currentUser.customerCTidv1;
 
     this.subscriptions.push(
-      this.reportService.getEmbedReport(customerGuid, this.alert.alertDefinitionId).subscribe((x: EmbedReportViewModel) => {
-        this.embedReport(x, this.report.nativeElement, this.alert.alertDefinitionId);
+      this.reportService.getEmbedReport(customerGuid,
+        ids.ads).subscribe((x: EmbedReportViewModel) => {
+        this.embedReport(x, this.report.nativeElement, ids.ads);
       }));
   }
 
