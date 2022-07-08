@@ -1,8 +1,8 @@
 import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { PatternSearchArea, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { PatternSearchArea, SearchResult, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { Subject } from 'rxjs';
+import { combineLatest, Subject } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { CropImageService } from '../../application-services/crop-image.service';
 import { featureScopeName } from '../../transloco.scope';
@@ -33,6 +33,9 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
   drawingRotation = 0;
   searchInWorkspace = false;
   showSearchInWorkspace = false;
+  isEditSearch = false;
+  searchId: string;
+  //private searchResult: SearchResult;
 
   @Output() editSearchArea = new EventEmitter<SecondarySearchArea>();
   /** May emit parent search id of cancelled secondary search. */
@@ -57,6 +60,21 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
         this.initializeRotations();
       }
     });
+
+    // combineLatest([this.autocountFacade.activeDrawingSearches$, this.autocountFacade.selectedSearchId$])
+    //   .pipe(takeUntil(this.unsubscribe$))
+    //   .subscribe(([searchResults, selectedSearchId]) => {
+    //     if (searchResults) {
+    //       const searchIdex = searchResults.findIndex((item) => item.searchId === selectedSearchId);
+    //       this.searchResult = searchIdex === -1 ? null : searchResults[searchIdex];
+    //       this.searchName = this.searchResult?.name;
+    //       if (this.searchResult) {
+    //         this.rotations = this.searchResult.rotations;
+    //         this.setSelectedRotation(this.searchResult.rotations);
+    //         this.selectedConfidence = this.searchResult.confidence * 100;
+    //       }
+    //     }
+    //   });
   }
 
   ngOnDestroy(): void {
@@ -86,19 +104,38 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
     return Boolean(this.area?.secondarySearchArea);
   }
 
-  init(url: string, area: PatternSearchArea, rotation: number) {
+  init(url: string, area: PatternSearchArea, rotation: number, searchResult?: SearchResult) {
     this.url = url;
     this.area = area;
     this.searchInWorkspace = this.area.points && this.area.points.length > 0;
     this.showSearchInWorkspace = !this.isSecondary() && this.searchInWorkspace;
     this.drawingRotation = rotation;
+    this.isEditSearch = !!searchResult;
+    this.searchId = searchResult?.searchId;
+    if (searchResult) {
+      this.searchName = searchResult.name;
+      this.rotations = searchResult.rotations;
+      this.setSelectedRotation(searchResult.rotations);
+      this.selectedConfidence = searchResult.confidence * 100;
+    }
     return this.cropImageService.getDataUrls([area], url, 0, rotation).then((item) => {
       this.imgDataURL = item[0];
     });
   }
 
   search() {
-    this.createPatternSearch();
+    if (this.isEditSearch) {
+      const targets: { fileUrl: string }[] = [this.url].map((url) => {
+        return {
+          fileUrl: url,
+        };
+      });
+      this.autocountFacade.repeatSearches([this.searchId], targets);
+      this.autocountFacade.deletePatternSearch(this.searchId);
+    } else {
+      this.createPatternSearch();
+    }
+
     this.onClose();
   }
 
@@ -119,7 +156,7 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
   }
 
   cancel() {
-    this.onClose(this.area?.secondarySearchArea?.searchId);
+    this.onClose(this.searchId || this.area?.secondarySearchArea?.searchId);
   }
 
   editSelection() {
@@ -158,6 +195,21 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
       this.rotations = temp;
       this.customRotationResults = this.rotations.toString();
     });
+  }
+
+  private setSelectedRotation(rotations: number[]): void {
+    if (this.isEqual(rotations, [0])) {
+      this.selectedRotation = this.rotationsList[0];
+    } else if (this.isEqual(rotations, [0, 90, 180, 270])) {
+      this.selectedRotation = this.rotationsList[1];
+    } else {
+      this.selectedRotation = this.rotationsList[2];
+    }
+    this.onChangeRotation();
+  }
+
+  private isEqual(array1: number[], array2: number[]) {
+    return array1.length === array2.length && array1.every((value, index) => value === array2[index]);
   }
 
   onChangeRotation(): void {

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Count, SearchResult, SearchTemplate, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
+import { Count, SearchTemplate, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
 import { Store } from '@ngrx/store';
 import * as AutocountActions from './autocount.actions';
 import { AutocountPartialState } from './autocount.reducer';

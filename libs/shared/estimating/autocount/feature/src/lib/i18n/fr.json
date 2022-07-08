@@ -40,7 +40,9 @@
     "editSelection": "Modifier la sélection",
     "graphicalElement": "Élément graphique utilisé pour ce comptage automatique:",
     "searchInWorkspaceLabel":"Rechercher dans l'espace de travail",
-    "searchEntireDrawingLabel":"Rechercher dans tout le dessin"
+    "searchEntireDrawingLabel":"Rechercher dans tout le dessin",
+    "rerunButton": "Relancer",
+    "editPrimarySearchLabel": "Modifier la recherche primaire"
   },
   "searchResult": {
     "autoCountLabel": "Comptage automatique",
