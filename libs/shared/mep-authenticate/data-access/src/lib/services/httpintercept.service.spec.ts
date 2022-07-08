@@ -122,12 +122,12 @@ describe('HttpInterceptService', () => {
     const nextHandlerStub = { handle: () => {} };
     nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
 
-    const fakeRequest = <any>{
+    const fakeRequest = {
       clone(request) {
         return { ...request };
       },
       url: 'testURI',
-    };
+    } as any;
 
     const translation = TestBed.inject(TranslocoService);
     const activeLangSpyOn = spyOn(translation, 'getActiveLang');
@@ -135,19 +135,19 @@ describe('HttpInterceptService', () => {
     activeLangSpyOn.and.returnValue(activeLanguage);
 
     const subject = TestBed.inject(HttpInterceptService);
-    subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
+    subject.intercept(fakeRequest, nextHandlerStub as any).subscribe(
       () => {},
       () => {}
     );
 
-    expect(nextHandlerStub.handle as any).toHaveBeenCalledWith(
-      jasmine.objectContaining({
+    expect((nextHandlerStub.handle as jasmine.Spy).calls.argsFor(0)).toEqual([
+      {
         setHeaders: {
           Authorization: 'Bearer test-token',
           'Accept-Language': activeLanguage,
         },
-      })
-    );
+      },
+    ]);
   });
 
   // // See note on licence in ts file for why this has been disabled.
@@ -160,32 +160,32 @@ describe('HttpInterceptService', () => {
 
   //   const nextHandlerStub = { handle: () => { } };
   //   nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
-  //   const fakeRequest = <any>{
-  //     clone(request) {
-  //       return { ...request };
-  //     },
-  //     url: 'testURI',
-  //   };
+  // const fakeRequest = {
+  //   clone(request) {
+  //     return { ...request };
+  //   },
+  //   url: 'testURI',
+  // } as any;
 
   //   const translation = TestBed.inject(TranslocoService);
   //   const activeLangSpyOn = spyOn(translation, 'getActiveLang');
   //   activeLangSpyOn.and.returnValue('de-CH');
 
   //   const subject = TestBed.inject(HttpInterceptService);
-  //   subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
+  //   subject.intercept(fakeRequest, nextHandlerStub as any).subscribe(
   //     () => { },
   //     () => { }
   //   );
 
-  //   expect(nextHandlerStub.handle).toHaveBeenCalledWith(
-  //     jasmine.objectContaining({
-  //       setHeaders: {
-  //         ['x-licenseid']: 'license-id',
-  //         Authorization: 'Bearer auth-token',
-  //         'Accept-Language': 'de-CH',
-  //       },
-  //     })
-  //   );
+    // expect((nextHandlerStub.handle as jasmine.Spy).calls.argsFor(0)).toEqual([
+    //   {
+    //     setHeaders: {
+    //       ['x-licenseid']: 'license-id',
+    //       Authorization: 'Bearer auth-token',
+    //       'Accept-Language': 'de-CH',
+    //     },
+    //   },
+    // ]);
   // });
 
   it('should NOT log authentication http request failures', () => {
@@ -197,15 +197,15 @@ describe('HttpInterceptService', () => {
       .createSpy('handle')
       .and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
 
-    const fakeRequest = <any>{
+    const fakeRequest = {
       clone(request) {
         return { ...request };
       },
       url: 'testURI',
-    };
+    } as any;
 
     const subject = TestBed.inject(HttpInterceptService);
-    subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
+    subject.intercept(fakeRequest, nextHandlerStub as any).subscribe(
       () => {},
       () => {}
     );
@@ -222,15 +222,15 @@ describe('HttpInterceptService', () => {
       .createSpy('handle')
       .and.returnValue(throwError(new HttpErrorResponse({ status: 500 })));
 
-    const fakeRequest = <any>{
+    const fakeRequest = {
       clone(request) {
         return { ...request };
       },
       url: 'testURI',
-    };
+    } as any;
 
     const subject = TestBed.inject(HttpInterceptService);
-    subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
+    subject.intercept(fakeRequest, nextHandlerStub as any).subscribe(
       () => {},
       () => {}
     );
