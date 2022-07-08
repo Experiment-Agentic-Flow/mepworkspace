@@ -4,9 +4,10 @@ import { View } from '@hcworkspace/shared/views/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { AbstractControl, AsyncValidator, AsyncValidatorFn, FormBuilder, FormControl, FormGroup, NG_ASYNC_VALIDATORS, ValidationErrors, Validators } from '@angular/forms';
 import { Observable, of, Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { catchError, map, takeUntil } from 'rxjs/operators';
 import { ViewsService } from 'libs/shared/views/data-access/src/lib/services/views.service';
 import { UniqueViewNameValidator } from './unique-view-name.directive';
+import { UniqueViewNameValidator2 } from '../unique-view2.directive';
 
 @Component({
   selector: 'mep-views-panel',
@@ -21,6 +22,7 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
   @ViewChild('viewsListSection') viewsListSection;
 
   unsubscribe = new Subject();
+  submitted = false;
   saveViewForm: FormGroup;
   allViews: View[] = [];
   filteredViews: View[];
@@ -34,11 +36,12 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
     private canvasManager: CanvasManager,
     private formBuilder: FormBuilder,
     private viewsService: ViewsService,
-    private uniqueViewNameValidator: UniqueViewNameValidator
-    // private drawingsService: DrawingsService
+    private uniqueViewNameValidator: UniqueViewNameValidator,
+    private uniqueViewNameValidator2: UniqueViewNameValidator2
   ) {}
 
   ngOnInit(): void {
+    console.log('ngonit')
     this.initForm();
     this.viewsFacade.allViews$.pipe(takeUntil(this.unsubscribe)).subscribe(x => {
       if (x.length > this.allViews.length) {
@@ -67,10 +70,16 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   initForm() {
     this.saveViewForm = new FormGroup({
-      // drawingId: new FormControl(),
       // name: new FormControl('', {asyncValidators: [this.uniqueViewNameValidator.validate.bind(this.uniqueViewNameValidator)], updateOn: 'blur'})
-      'name': new FormControl(null, {asyncValidators: [this.uniqueViewNameValidator.validate.bind(this.uniqueViewNameValidator)]})
+      // 'name': new FormControl(null, {asyncValidators: [this.uniqueViewNameValidator.validate.bind(this.uniqueViewNameValidator)]})
+      // 'name': new FormControl(null, {asyncValidators: [this.uniqueViewNameValidator2.validate.bind(this.uniqueViewNameValidator2)]})
+      // 'name': new FormControl('', Validators.required, this.isViewNameUnique.bind(this.isViewNameUnique))
+      // 'name': new FormControl(null, {validators: Validators.required, asyncValidators: this.isViewNameUnique, updateOn: 'submit'})
+      // 'name': new FormControl(null, [] ,this.isViewNameUnique())
+
+      'name': new FormControl(null, {validators: Validators.required, asyncValidators: this.isViewNameUnique()})
     });
+    console.log(this.saveViewForm.get('name').value)
 
     // this.saveViewForm = this.formBuilder.group({
     //   // name: []
@@ -79,12 +88,18 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   resetForm() {
     this.saveViewForm.reset();
+    console.log('reset')
   }
 
   onSubmit() {
     // if(!this.isViewNameUnique()) return;
-    console.log(this.saveViewForm.controls['name'])
-    if(!this.saveViewForm.controls['name'].value || this.saveViewForm.controls['name'].errors) return;
+    // console.log(this.saveViewForm.controls['name'])
+    // console.log(this.saveViewForm)
+    // if(!this.isViewNameUnique()) return;
+    // if(!this.saveViewForm.controls['name'].value || this.saveViewForm.controls['name'].errors) return;
+    this.submitted = true;
+    // if(this.saveViewForm.errors || this.saveViewForm.invalid) return;
+    if(this.saveViewForm.controls['name'].errors || this.saveViewForm.invalid) return;
     console.log(this.drawingId)
     const transfromRaw = this.canvasManager.getViewportTransform();
     const newTransform = {
@@ -108,6 +123,7 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
       userName: null
     };
     this.viewsFacade.createPinnedView(viewToAdd);
+    this.submitted = false;
   }
 
   assignCopy() {
@@ -124,10 +140,31 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
     }
   }
 
-  // isViewNameUnique() {
-  //   // const controlName = this.saveViewForm.get('name');
-  //   const control = this.saveViewForm.controls['name'];
-  //   console.log(control.value);
+  isViewNameUnique(): AsyncValidatorFn {
+    return (control: AbstractControl): Observable<ValidationErrors | null> => {
+      this.submitted = false;
+      // console.log(this.saveViewForm)
+      // console.log(control.value)
+      // if (control.value === '') return new Observable;
+      return this.viewsService.getViewNameExists(this.drawingId, control.value).pipe(
+        map(viewExists => (viewExists ? { duplicate: true } : null)),
+        catchError(() => of(null))
+      );
+    }
+  }
+
+
+
+  // isViewNameUnique(control: AbstractControl): Observable<ValidationErrors | null> {
+  //   const viewName = control.value;
+  //     // console.log(this.saveViewForm)
+  //     console.log(control.value)
+  //     return this.viewsService.getViewNameExists(this.drawingId, viewName).pipe(
+  //       map(viewExists => (viewExists ? { duplicate: true } : null)),
+  //       catchError(() => of(null))
+  //     );
+  //   }
+
 
   //   this.viewsService.getViewNameExists(this.drawingId, control.value).subscribe(value => {
   //     console.log(value);
@@ -138,7 +175,6 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
   //     control.setErrors(null);
   //     return true;
   //   });
-  // }
 
   deletePinnedView(view: View) {
     this.viewsFacade.deletePinnedView(view);
