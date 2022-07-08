@@ -23,7 +23,6 @@ import {
 import {
   CostLibrariesFacade,
   SystemwbsesFacade,
-  LibraryDataDto,
   AssembliesFacade
 } from '@hcworkspace/ecui/cost-library/data-access';
 import {
