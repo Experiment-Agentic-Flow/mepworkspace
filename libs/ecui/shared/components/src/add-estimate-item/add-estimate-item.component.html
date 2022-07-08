@@ -23,9 +23,9 @@
                   [inheritBackground]="true"
                   [hierarchy]="'costCenters'"
                   [itemsSource]="costLibraries"
-                  [selectedValue]="addEstimateItemUserAppData?.selectedCostLibraryIdWithCostCenter"
+                  [selectedValue]="selectedCostLibraryIdWithCostCenter"
                   [isHierarchyAvailable]="true"
-                  (onItem)="estimateCostLibraryChanged($event)"
+                  (onItem)="costLibraryListSelectionChanged($event)"
                   height="24px"
                   width="100%"
                   menuWidth="auto"
@@ -50,8 +50,8 @@
                 <bs-combo-box
                   [id]="'addEstimateItemWbsHierarchies'"
                   [inheritBackground]="true"
-                  [itemsSource]="wbsHierarchyDtos"
-                  [selectedValue]="addEstimateItemUserAppData?.selectedWbsTypeId"
+                  [itemsSource]="wbsHierarchiesAndNone"
+                  [selectedValue]="selectedWbsTypeId"
                   (onItem)="organizeByWbsChanged($event)"
                   height="24px"
                   width="100%"
@@ -77,16 +77,16 @@
                 id="itemRadioButton"
                 type="radio"
                 class="col-auto ml-2 cursor-pointer"
-                [checked]="selectedBrowseItem === 'Item'"
-                (click)="onEstimateBrowseItemChange('Item')"
+                [checked]="browsingForItems"
+                (click)="onBrowseForItems()"
               />
               <label for="itemRadioButton" class="col-auto ml-2 mb-0" style="margin-top: 1px;">{{tl('estimates.estimate.addEstimateItem.items')}}</label>
               <input
                 id="assemblyRadioButton"
                 type="radio"
                 class="col-auto ml-2 cursor-pointer"
-                [checked]="selectedBrowseItem !== 'Item'"
-                (click)="onEstimateBrowseItemChange('Assembly')"
+                [checked]="browsingForAssemblies"
+                (click)="onBrowseForAssemblies()"
               />
               <label for="assemblyRadioButton" class="col-auto ml-2 mb-0" style="margin-top: 1px;">{{tl('estimates.estimate.addEstimateItem.assemblies')}}</label>
             </div>
@@ -96,13 +96,13 @@
         <div id="searchBarRow" class="row pb-3">
           <div class="col">
             <div id="search-bar-view">
-              <div class="search-container prevent-dragdrop" #search (focusout)="closeDropdown($event)" draggable="false">
-                <div (keyup)="onKeyUp($event)" class="search-input mr-3">
+              <div class="search-container prevent-dragdrop" #search (focusout)="closeSearchDropdown($event)" draggable="false">
+                <div (keyup)="onKeyUpSearch($event)" class="search-input mr-3">
                   <bs-hierarchical-combo-box
                     #searchBox
                     style="width:100%"
                     [id]="'search'"
-                    [itemsSource]="source"
+                    [itemsSource]="searchSource"
                     [isHierarchyAvailable]="true"
                     [hierarchy]="'childList'"
                     (onItem)="onFieldSelection($event)"
@@ -114,7 +114,7 @@
                     [itemFontIcon]="true"
                     (searchRightIconClicked)="searchTextClear()"
                     (searchedTextChanged)="onSearchedTextChanged()"
-                    (focus)="deselectSelectedItem()"
+                    (focus)="deselectSelectedSearchItem()"
                     (dropdownToggled)="dropdownIndex = -1"
                   ></bs-hierarchical-combo-box>
                 </div>
@@ -181,7 +181,7 @@
                   (click)="onRowSelection(item, $event)"
                   draggable="true"
                   [isSelected]="selectedIndexes? selectedIndexes.indexOf(item) != -1 : ''"
-                  [selectedBrowseItem]="selectedBrowseItem"
+                  [selectedBrowseItem]="browsingForItemsOrAssemblies"
                   [costTypeIconsInUse] = "costTypeIconsInUse"
                   [costTypeCodeToIcons]="costTypeCodeToIcons"
                   (dragstart)="onDrag($event, item)"
@@ -322,7 +322,7 @@
                         attribute.included ? 'attribute-gray' : 'attribute-black'
                       ]"
                     >
-                      {{ attribute.wbsType.name }}
+                      {{ attribute.wbsHierarchy.name }}
                     </div>
                     <div class="col-auto float-right" *ngIf="attribute.included">
                       <i class="ticons ticons-check attribute-check attribute-gray"></i>
@@ -341,7 +341,7 @@
                   <ng-container *ngFor="let attribute of attributes">
                     <wbs-attribute
                       *ngIf="attribute.included"
-                      [id]="'attribute' + attribute.wbsType.id"
+                      [id]="'attribute' + attribute.wbsHierarchy.id"
                       [attribute]="attribute"
                       [allWbsDtos]="allWbsDtos"
                       [selectedTakeoffItems]="selectedTakeoffItems"

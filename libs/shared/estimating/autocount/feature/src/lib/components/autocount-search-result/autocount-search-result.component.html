@@ -32,12 +32,21 @@
     </button>
   </div>
 
-  <label id="confidenceLabel" class="theme-input-label">
-    {{ t('confidenceLabel') }}
-  </label>
+  <div class="theme-checkbox-input form-group">
+    <input
+      id="autoCountSelectAllResultsInput"
+      type="checkbox"
+      [(ngModel)]="allResultsSelected"
+      (change)="selectAll($event.target.checked)"
+    />
+    <label for="autoCountSelectAllResultsInput" class="theme-checkbox-label">{{ t('selectAllResults') }}</label>
+  </div>
 
-  <div class="row">
+  <div class="row form-group">
     <div id="searchConfidence" class="col-4">
+      <label id="confidenceLabel" class="theme-input-label">
+        {{ t('confidenceLabel') }}
+      </label>
       <dx-slider
         id="searchConfidenceSlider"
         [(min)]="currentSearchConfidence"
@@ -49,14 +58,13 @@
         <dxo-tooltip [enabled]="true" [format]="formatConfidence" showMode="always" position="top"></dxo-tooltip>
       </dx-slider>
     </div>
-    <div class="theme-checkbox-input">
-      <input
-        id="autoCountSelectAllResultsInput"
-        type="checkbox"
-        [(ngModel)]="allResultsSelected"
-        (change)="selectAll($event.target.checked)"
-      />
-      <label for="autoCountSelectAllResultsInput" class="theme-checkbox-label">{{ t('selectAllResults') }}</label>
+
+    <div id="autoCountStyle" class="col-3">
+      <label id="confidenceLabel" class="theme-input-label">{{ t('styleLabel') }}</label>
+      <mep-style-selector
+        [selectedStyle]="selectedAutoCountStyleId"
+        (styleSelectionChanged)="onSelectedAutoCountStyleChanged($event)"
+      ></mep-style-selector>
     </div>
   </div>
 

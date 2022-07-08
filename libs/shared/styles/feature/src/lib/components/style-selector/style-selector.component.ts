@@ -14,8 +14,8 @@ export class StyleSelectorComponent {
   isAlive = true;
   _selectedStyleId: string;
 
-  @Input() set selectedStyle(style){
-    this._selectedStyleId = style || 'default';
+  @Input() set selectedStyle(styleId: string){
+    this._selectedStyleId = styleId || 'default';
   };
 
   @Output() styleSelectionChanged = new EventEmitter<string>();

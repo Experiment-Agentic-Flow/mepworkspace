@@ -54,7 +54,8 @@
     "uncountedResults": "ungezählte Suchergebnisse",
     "reviewOnDrawingButton": "Überprüfung auf Zeichnung",
     "selectAllResults": "Alle Ergebnisse auswählen",
-    "editSearchButton": "Suche bearbeiten"
+    "editSearchButton": "Suche bearbeiten",
+    "styleLabel": "Stil"
   },
   "repeatSearch": {
     "cancelButton": "Abbrechen",

@@ -207,4 +207,16 @@ describe('OrdersFacade', () => {
       );
     });
   });
+
+  describe('deleteOrderLine', () => {
+    it('should dispatch an action to delete order line', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.deleteOrderLine('1');
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.deleteOrderLine({ orderLineId: '1' }));
+    });
+  });
 });
