@@ -56,8 +56,9 @@ import { HierarchicalItem } from '../../../../ui-common/src/lib/components/bs-dr
 import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { KeyboardEventKey } from '../../../../ui-common/src/lib/components/common/keyboard';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
-import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostTypeDto, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { By } from '@angular/platform-browser';
+import { Router } from '@angular/router';
 import { UserAppDataViewModel } from "../models/user-app-data-model";
 import { ChangeType } from "@hcworkspace/ecui/utils-common";
 
@@ -102,17 +103,22 @@ describe('AddEstimateItemComponent', () => {
         return of([]);
       },
       get loadError$() {
-        return of("")
+        return of("error");
       },
       updateCostLibrary: () => {},
       deleteCostLibrary: () => {},
       loadAll() {},
-      costLibrariesWithCostCenters: () => {}
+      costLibrariesWithCostCenters: () => {},
+      clearCostLibraryError: () => {}
     };
 
     const appSettingsFacadeStub = <any>{
       get userAppData$() {
-        return of({});
+        return of({
+          value: {
+            estimateTakeoffItemsPickWindow: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsTypeId: "1" }
+          }
+        });
       },
       saveUserAppSettings: () => {}
     };
@@ -186,11 +192,15 @@ describe('AddEstimateItemComponent', () => {
         return of([]);
       },
       get error$() {
-        return of("");
+        return of("error");
       },
       loadAllAssemblies: (value: any) => {},
       clearAssemblyError() {}
     };
+
+    const router: Router = <any>{
+      navigate() {}
+    };  
 
     TestBed.configureTestingModule({
       imports: [
@@ -228,7 +238,7 @@ describe('AddEstimateItemComponent', () => {
         { provide: EstimateService, useFactory: () => estimateServiceStub },
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
         { provide: FormulaService, useFactory: () => formulaServiceStub },
-
+        { provide: Router, useFactory: () => router },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub }
       ]
     }).compileComponents();
@@ -238,6 +248,7 @@ describe('AddEstimateItemComponent', () => {
     fixture = TestBed.createComponent(AddEstimateItemComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    localStorage.setItem('selectedFeature',"estimates");
   });
 
   it('should create', () => {
@@ -441,11 +452,7 @@ describe('AddEstimateItemComponent', () => {
     const costLibrary = { id: '1', workBreakdownTypeIds: ['1'] } as CostLibraryDto;
     component.costLibraries.push(costLibrary);
     
-    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("1")
-    component.wbsHierarchies = [wbsHierarchy];
-    component.selectedCostLibraryIdWithCostCenter = "1@2";
-    component.selectedCostLibraryChanged();
-    // expect(component.selectedWbsTypeId).toBe('1');
+    // expect(component.addEstimateItemUserAppData.selectedWbsTypeId).toBe('1');
     // expect(selectWbsTypes).toHaveBeenCalledWith('2');
 
     //estimateWbsChanged
@@ -506,23 +513,39 @@ describe('AddEstimateItemComponent', () => {
         workBreakdownTypeIds: ['1', '2'],
         costCenters
       } as CostLibraryDto,
+      {
+        id: '1@3',
+        isOnline: true,
+        name: 'CL 21',
+        isDefault: true,
+        workBreakdownTypeIds: ['1', '2'],
+        costCenters
+      } as CostLibraryDto,
       { id: '2@4', isOnline: true, name: 'CL 1', workBreakdownTypeIds: [] } as CostLibraryDto
     ];
-    // const wbses = [];
-    // let wbs = new WbsTypeDto();
-    // wbs.id = '1';
-    // wbs.isOnline = true;
-    // wbses.push(wbs);
-
-    // wbs = new WbsTypeDto();
-    // wbs.id = '2';
-    // wbs.isOnline = true;
-    // wbses.push(wbs);
 
     spyOnProperty(costLibraryFacade, 'allCostlibraries$', 'get').and.returnValue(of(costLibraries));
     //spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
 
     component.selectedCostLibraryId = costLibraries[0].id;
+    component.ngOnInit();
+    expect(component.costLibraries.length).toBe(3);
+
+    component.estimateId= '1';
+    let wbsType = new WbsTypeDto();
+    wbsType.parentWorkBreakDownTypeId = null;
+    wbsType.wbsTypeClient = WbsTypeClients.estimate;
+    wbsType.clientId = component.estimateId;
+
+    const costType = new CostTypeDto();
+    costType.iconName = "test";
+
+    const wbsTypeService = TestBed.inject(WbsTypeService);
+    const costTypeService = TestBed.inject(CosttypeService)
+    spyOn(wbsTypeService, 'getWbsTypes').and.returnValue(of([wbsType]));
+    spyOn(costTypeService, 'getAllCostTypes').and.returnValue(of([costType]));
+    component.singleSelectFromItemsOnly = true;
+    component.libraryId = costLibraries[1].id;
     component.ngOnInit();
     expect(component.costLibraries.length).toBe(2);
     //expect(component.allTopWbsTypes.length).toBe(2);
@@ -540,7 +563,10 @@ describe('AddEstimateItemComponent', () => {
     //component.allTopWbsTypes.push(wbsType);
 
     component.selectedCostLibraryChanged();
-    //expect(costLibraries[1].workBreakdownTypeIds[0]).not.toEqual(component.allTopWbsTypes[0].id);
+    component.costLibraries = costLibraries;
+    wbsType = new WbsTypeDto();
+    wbsType.id = '3';
+    wbsType.rootWorkBreakDownTypeId = '2';
     expect(component.loading).toBeFalsy();
     expect(component.costTypeIconsInUse.length).toBe(0);
   });
@@ -596,6 +622,14 @@ describe('AddEstimateItemComponent', () => {
     
     component.ngOnInit();
     expect(component.costTypeIconsInUse.length).toBe(0);
+
+    const assemblyDto = new AssemblyDto();
+    assemblyDto.libraryId = '1';
+    assemblyDto.id = '1';
+    assemblyDto.workBreakDownIds = {['wbs']: ''};
+    assemblyDto.members = [new AssemblyMember()];
+    component.allAssemblies = [assemblyDto, new AssemblyDto()];
+
   });
 
   // TODO: Put back expect
@@ -656,6 +690,19 @@ describe('AddEstimateItemComponent', () => {
       preventDefault: () => {}
     } as DragEvent);
     component.allowDropBrowserListItem({ dataTransfer: {}, preventDefault: () => {} } as DragEvent);
+    expect(component.takeoffList.length).toBe(1);
+
+    component.selectedIndexes = [item];
+    component.onDrag({ dataTransfer: {} } as DragEvent, item);
+
+    component.selectedIndexes = undefined;
+    component.drop({
+      isTrusted: true,
+      dataTransfer: { dropEffect: 'none', effectAllowed: 'all' },
+      type: 'drop',
+      defaultPrevented: false,
+      preventDefault: () => {}
+    } as DragEvent);
     expect(component.takeoffList.length).toBe(1);
   //  expect(component.takeoffList[0].code).toBe(':Item 1');
   });
@@ -815,8 +862,6 @@ describe('AddEstimateItemComponent', () => {
     let items = [item];
 
     spyOn(costLibraryServiceStub, 'getCostLibraryItems').and.returnValue(of(items));
-    // component.wbsHierarchies = [];
-    // component.estimateCostLibraryChanged('1');
     expect(items.length).toBeGreaterThan(0);
     expect(component.costTypeIconsInUse.length).toBe(0);
   });
@@ -1044,7 +1089,8 @@ describe('AddEstimateItemComponent', () => {
     const assemblyDto = new AssemblyDto();
     assemblyDto.libraryId = '1';
     assemblyDto.id = '1';
-    assemblyDto.workBreakDownIds = {['wbs']: ''};
+    assemblyDto.description = "test";
+    assemblyDto.workBreakDownIds = {['wbs']: 'wbs'};
     assemblyDto.members = [new AssemblyMember()];
 
     //field selection in search result
@@ -1071,10 +1117,17 @@ describe('AddEstimateItemComponent', () => {
     expect(component.takeoffList.length).toBe(0);
 
     component.allAssemblies = [assemblyDto, new AssemblyDto()];
+    component.searchBox.searchTextLogic.value = 'test';
+    component.onSearch();
+    expect(component.takeoffList.length).toBe(0);
+
     component.costLibraryItems = [];
     component.onSearchSelection(item);
     expect(component.takeoffList.length).toBe(0);
 
+    component.searchBox.searchTextLogic.value = 'no item';
+    component.onSearch();
+    expect(component.showNoDataFound).toBeTruthy();
   });
 
   it('should clear search text', () => {
@@ -1160,7 +1213,7 @@ describe('AddEstimateItemComponent', () => {
     component.attributes.push(new WbsAttribute());
     component.attributes[0].included = true;
     component.onKeyDownAttribute(
-      { code: 'ArrowDown', preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
+      { key: 'ArrowDown', preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
       0
     );
     expect(component.attributes.length).toBe(2);
@@ -1170,8 +1223,8 @@ describe('AddEstimateItemComponent', () => {
     setupAttributes();
     component.attributes.push(new WbsAttribute());
     component.onKeyDownAttribute(
-      { code: 'ArrowUp', preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
-      2
+      { key: 'ArrowUp', preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
+      1
     );
     expect(component.attributes.length).toBe(2);
   });
@@ -1179,13 +1232,13 @@ describe('AddEstimateItemComponent', () => {
   it('onKeyDownAttribute3', () => {
     setupAttributes();
     component.attributes.push(new WbsAttribute());
-    component.onKeyDownAttribute({ code: 'Escape' } as KeyboardEvent, 2);
+    component.onKeyDownAttribute({ key: 'Escape' } as KeyboardEvent, 2);
     expect(component.showAttributeChoices).toBeFalsy();
   });
 
   it('onKeyDownAttribute3', () => {
     setupAttributes();
-    component.onKeyDownAttribute({ code: 'Tab' } as KeyboardEvent, 2);
+    component.onKeyDownAttribute({ key: 'Tab' } as KeyboardEvent, 2);
     expect(component.attributes.length).toBe(1);
   });
 
@@ -1557,6 +1610,39 @@ describe('AddEstimateItemComponent', () => {
     });
 
   });
+
+  it("filter CostLibrary Items Or Assemblies",()=>{
+    let assemblyDto = new AssemblyDto();
+    assemblyDto.libraryId = '1';
+    assemblyDto.workBreakDownIds = {['wbs']: 'wbs'};
+    component.allAssemblies = [assemblyDto, new AssemblyDto()];
+
+    const wbsType = new WbsTypeDto();
+    wbsType.id = '1';
+    wbsType.rootWorkBreakDownTypeId = '2';
+    wbsType.isOnline = true;
+    wbsType.wbsTypeClient = WbsTypeClients.system;
+    wbsType.code = 'wbs';
+
+    component.costLibraries = [];
+    const costLibrary = { id: '1', workBreakdownTypeIds: ['1'] } as CostLibraryDto;
+    component.costLibraries.push(costLibrary);
+    component.filterCostLibraryItemsOrAssemblies();
+
+    component.noneWbsId = '1';
+    component.filterCostLibraryItemsOrAssemblies();
+
+  });
+
+  it("should apply User AppData",()=>{
+    component.costLibraries = [];
+    const costLibrary = { id: '1', workBreakdownTypeIds: ['1'] } as CostLibraryDto;
+    const costCenter = new CostCenterDto();
+    costCenter.id = "1";
+    costLibrary.costCenters = [];
+    costLibrary.costCenters.push(costCenter);
+    component.costLibraries.push(costLibrary);
+  })
 
   afterAll(() => {
     TestBed.resetTestingModule();
