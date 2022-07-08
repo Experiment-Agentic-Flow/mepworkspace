@@ -1,5 +1,5 @@
 import { Component, OnInit, Input } from '@angular/core';
-import { AddEstimateWbsItem } from '@hcworkspace/ecui/estimates/data-access';
+import { BrowserListWbsItem } from '@hcworkspace/ecui/estimates/data-access';
 import { KeyboardEventKey } from '../../../../../../ui-common/src/lib/components/common/keyboard';
 
 @Component({
@@ -9,16 +9,16 @@ import { KeyboardEventKey } from '../../../../../../ui-common/src/lib/components
 })
 export class EstimateWbsItemRowComponent implements OnInit {
 
-  wbs: AddEstimateWbsItem;
+  wbs: BrowserListWbsItem;
   backgroundColor: string;
   hovered = false;
   focused = false;
 
   @Input() leafWbsHierarchyId: string;
-  @Input('wbs') set setWbs(value: AddEstimateWbsItem) {
+  @Input('wbs') set setWbs(value: BrowserListWbsItem) {
     if (value != undefined) {
       this.wbs = value;
-      this.backgroundColor = this.getBackgroundColor(this.wbs.levelNo);
+      this.backgroundColor = this.getBackgroundColor(this.wbs.levelNumber);
     }
   }
 
@@ -29,7 +29,7 @@ export class EstimateWbsItemRowComponent implements OnInit {
 
   rowClicked() {
     if (this.wbs.workBreakDownTypeId === this.leafWbsHierarchyId) {
-      AddEstimateWbsItem.wbsItemClicked$.next(this.wbs);
+      BrowserListWbsItem.wbsItemClicked$.next(this.wbs);
     }
   }
 
