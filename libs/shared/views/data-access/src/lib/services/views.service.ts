@@ -18,6 +18,10 @@ export class ViewsService {
    return this.httpClient.get<View[]>(this.env.viewsURI + "/" + estimateId);
   }
 
+  getViewNameExists(drawingId: string, viewName: string): Observable<boolean>{
+    return this.httpClient.get<boolean>(this.env.viewsURI + `?drawingId=${drawingId}&name=${viewName}`);
+   }
+
   createPinnedView(view): Observable<any>{
     return this.httpClient.post<View>(this.env.viewsURI + '/pinned', view);
   }

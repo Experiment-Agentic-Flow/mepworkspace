@@ -1,20 +1,19 @@
-import { AfterViewChecked, Component, EventEmitter, Input, OnInit, OnDestroy, Output, ViewChild } from '@angular/core';
-import { ViewsConfig, ViewsFacade } from '@hcworkspace/shared/views/data-access';
+import { AfterViewChecked, Component, EventEmitter, Input, OnInit, OnDestroy, Output, ViewChild, Directive, forwardRef } from '@angular/core';
+import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
 import { View } from '@hcworkspace/shared/views/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpClient } from '@angular/common/http';
-// import { DrawingsService } from '@hcworkspace/shared/drawings/data-access';
-import { AbstractControl, AsyncValidatorFn, FormBuilder, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
+import { AbstractControl, AsyncValidator, AsyncValidatorFn, FormBuilder, FormControl, FormGroup, NG_ASYNC_VALIDATORS, ValidationErrors, Validators } from '@angular/forms';
 import { Observable, of, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { ViewsService } from 'libs/shared/views/data-access/src/lib/services/views.service';
-import { ViewsEffects } from 'libs/shared/views/data-access/src/lib/+state/views.effects';
+import { UniqueViewNameValidator } from './unique-view-name.directive';
 
 @Component({
   selector: 'mep-views-panel',
   templateUrl: './views-panel.component.html',
   styleUrls: ['./views-panel.component.scss'],
 })
+
 export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked {
   @Input() drawingId: string;
   @Input() estimateJobId: string;
@@ -35,9 +34,7 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
     private canvasManager: CanvasManager,
     private formBuilder: FormBuilder,
     private viewsService: ViewsService,
-    private env: ViewsConfig,
-    private viewEffect: ViewsEffects,
-    private http: HttpClient
+    private uniqueViewNameValidator: UniqueViewNameValidator
     // private drawingsService: DrawingsService
   ) {}
 
@@ -69,12 +66,15 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   initForm() {
-    // this.saveViewForm = new FormGroup({
-    //   'name': new FormControl(null, Validators.required)//, this.isViewNameUnique)
-    // });
-    this.saveViewForm = this.formBuilder.group({
-      name: []
+    this.saveViewForm = new FormGroup({
+      // drawingId: new FormControl(),
+      // name: new FormControl('', {asyncValidators: [this.uniqueViewNameValidator.validate.bind(this.uniqueViewNameValidator)], updateOn: 'blur'})
+      'name': new FormControl(null, {asyncValidators: [this.uniqueViewNameValidator.validate.bind(this.uniqueViewNameValidator)]})
     });
+
+    // this.saveViewForm = this.formBuilder.group({
+    //   // name: []
+    // });
   }
 
   resetForm() {
@@ -82,7 +82,10 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   onSubmit() {
-    if(!this.isViewNameUnique()) return;
+    // if(!this.isViewNameUnique()) return;
+    console.log(this.saveViewForm.controls['name'])
+    if(!this.saveViewForm.controls['name'].value || this.saveViewForm.controls['name'].errors) return;
+    console.log(this.drawingId)
     const transfromRaw = this.canvasManager.getViewportTransform();
     const newTransform = {
       a: transfromRaw[0],
@@ -121,94 +124,20 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
     }
   }
 
-  isViewNameUnique() {
-    // const controlName = this.saveViewForm.get('name');
-    const controlName = this.saveViewForm.controls['name'];
-    console.log(controlName.value);
-    // console.log(this.viewsFacade.loadViewsForEstimate(controlName));
-    // console.log(this.viewEffect.loadViews$.pipe);
-    // console.log(this.viewsLoaded)
-    // return this.viewEffect.loadViews$.pipe(
-    //   map((data) => {
-    //     console.log(data);
-    //     if (!controlName.value || (data === controlName.value)) {
-    //       controlName.setErrors({duplicate: true});
-    //       console.log(controlName.setErrors);
-    //       return false;
-    //     }
-    //     controlName.setErrors(null);
-    //     console.log(controlName.setErrors);
-    //     return true;
-    //   })
-    // )
-    console.log(this.http.get<View[]>(this.env.viewsURI + "/" + this.estimateJobId))
-    return this.viewsService.getViewsForEstimate(this.estimateJobId).pipe(
-      map((data) => { //empty?
-        if (!controlName.value || (data === controlName.value)) {
-          controlName.setErrors({duplicate: true});
-          console.log(controlName.setErrors);
-          return false;
-        }
-        controlName.setErrors(null);
-        console.log(controlName.setErrors);
-        return true;
-      })
-    )
-  }
-
-  // isViewNameUnique(): AsyncValidatorFn {
   // isViewNameUnique() {
-  // // isViewNameUnique(control: FormControl): {[uniqueName: string]: boolean} {
-  //   // const control = this.saveViewForm.controls['name'];
+  //   // const controlName = this.saveViewForm.get('name');
+  //   const control = this.saveViewForm.controls['name'];
+  //   console.log(control.value);
 
-  //   const controlName = this.saveViewForm.get('name');
-  //   return (control: AbstractControl): Observable<ValidationErrors | null> => {
-  //   if (!controlName.value
-  //   || (this.allViews?.length && this.allViews.some(viewName => viewName.name === controlName.value))) 
-  //   {
-  //     controlName.setErrors(null);
-  //     return;
-  //   }
-  //   controlName.setErrors(null);
-  //   return null;
-  // }
-
-    // return (control: AbstractControl): Observable<ValidationErrors | null> => {
-    //   return this.drawingsService.drawingNameExists(this.estimateJobId, controlName.value)
-    //   .pipe(
-    //     map (result => {
-    //       if (!controlName || result) { 
-    //         controlName.setErrors({duplicate: true});
-    //       } else {
-    //         controlName.setErrors(null);
-    //       }
-    //       !result;
-    //   })
-    //   );
-    // }
-
-    // if (!control.value
-    //     || (this.allViews?.length && this.allViews.some(viewName => viewName.name === control.value))) {
-    //   control.setErrors({duplicate: true});
-    //   return false;
-    // }
-    // control.setErrors(null);
-    // return true;
-  // }
-
-  // isViewNameUnique2(control2: FormControl): Promise<any> | Observable <any> {
-  //   const promise = new Promise<any>((resolve, reject) => {
-  //   const controlName = this.saveViewForm.get('name');
-  //   if (!controlName.value
-  //   || (this.allViews?.length && this.allViews.some(viewName => viewName.name === controlName.value))) 
-  //   {
-  //     controlName.setErrors(null);
-  //     resolve({'duplicate': true});
-  //   }
-  //   controlName.setErrors(null);
-  //   resolve(null);
-  // })
-  //   return promise;
+  //   this.viewsService.getViewNameExists(this.drawingId, control.value).subscribe(value => {
+  //     console.log(value);
+  //     if (!control.value || value) {
+  //       control.setErrors({duplicate: true});
+  //       return false;
+  //     }
+  //     control.setErrors(null);
+  //     return true;
+  //   });
   // }
 
   deletePinnedView(view: View) {
