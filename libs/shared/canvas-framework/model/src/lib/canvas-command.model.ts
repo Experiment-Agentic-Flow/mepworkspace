@@ -1,4 +1,5 @@
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
+import { CanvasTool } from './canvas-tool';
 
 export interface CanvasCommand {
   id?: string;
@@ -7,13 +8,13 @@ export interface CanvasCommand {
   category: TOOL_CATEGORY;
   command?: COMMAND;
   commandArgs?: any;
-  tool?: any;
+  tool?: CanvasTool;
   takeoff?: boolean;
   executed?: boolean;
   cssIcon?: string;
   svgIcon?: string;
   enabled?: boolean;
-  callback?: () => void,
+  callback?: () => void;
   default?: boolean;
   active?: boolean;
   allowAnnotations?: boolean;

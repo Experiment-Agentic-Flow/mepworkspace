@@ -25,6 +25,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
   @Input() item: Item;
   @Output() collapseLists = new EventEmitter<any>();
   @Output() select = new EventEmitter();
+  @Output() selectedWbs = new EventEmitter();
   @Input() collapseChildWbsLists: Subject<any>;
   @Input() isItemExplorer = false;
   private _wbses: WbsItem[];
@@ -368,6 +369,9 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
 
     //if no change, we're done
     if (wbs.id === this.wbses[level].id) return;
+    else {
+      this.selectedWbs.emit();
+    }
 
     tempWbses[level] = wbs;
 
@@ -434,6 +438,9 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
 
     //if no change, we're done
     if (bottomwbs.id === this.wbses[this.wbses.length - 1].id) return;
+    else {
+      this.selectedWbs.emit();
+    }
 
     //prevent tests and mock data from updating to service
     if (this.updateToService) {

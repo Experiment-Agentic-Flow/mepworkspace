@@ -15,9 +15,8 @@ describe('LegendItemProcessor', () => {
     annotationQuantity = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantity);
     (annotationQuantity.getQuantities as jasmine.Spy).and.returnValue({
-      totalLength: 1,
-      totalCount: 10,
-      countedCount: 0,
+      countedLength: 1,
+      countedCount: 10,
     });
     spyOn(fabric, 'Circle').and.callFake(function () {
       this.toSVG = () => '';
@@ -54,7 +53,7 @@ describe('LegendItemProcessor', () => {
         const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(5, 'group-id', {
           length: undefined,
         });
-        (annotationQuantity.getQuantities as jasmine.Spy).and.returnValue(<any>{ totalLength: 0 });
+        (annotationQuantity.getQuantities as jasmine.Spy).and.returnValue(<any>{ countedLength: 0 });
 
         const annotationGroups = [annotations];
         const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
@@ -86,7 +85,7 @@ describe('LegendItemProcessor', () => {
     describe('groupType = connectedLine', () => {
       it('should generateLegendItems for a connected line', () => {
         (annotationQuantity.getQuantities as jasmine.Spy).and.returnValue({
-          totalLength: 10,
+          countedLength: 10,
           totalCount: 100,
           countedCount: 20,
         });
@@ -103,8 +102,7 @@ describe('LegendItemProcessor', () => {
     describe('groupType = pointGroup', () => {
       it('should generateLegendItems', () => {
         (annotationQuantity.getQuantities as jasmine.Spy).and.returnValue({
-          totalLength: 50,
-          totalCount: 1,
+          countedLength: 50,
           countedCount: 100,
         });
         const annotations = AnnotationsHelper.generateAnnotationObjects.circles(5, {
@@ -115,7 +113,7 @@ describe('LegendItemProcessor', () => {
         const annotationGroups = [annotations];
         const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
 
-        expect(legendItems[0].quantity).toEqual(1);
+        expect(legendItems[0].quantity).toEqual(100);
         expect(legendItems[0].type.key).toEqual(LEGEND_ITEM_TYPES.count);
       });
     });
@@ -123,8 +121,7 @@ describe('LegendItemProcessor', () => {
     describe('groupType = searchResults', () => {
       it('should generateLegendItems', () => {
         (annotationQuantity.getQuantities as jasmine.Spy).and.returnValue({
-          totalLength: 10,
-          totalCount: 20,
+          countedLength: 10,
           countedCount: 5,
         });
 
@@ -136,7 +133,7 @@ describe('LegendItemProcessor', () => {
         const annotationGroups = [annotations];
         const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
 
-        expect(legendItems[0].quantity).toEqual(20);
+        expect(legendItems[0].quantity).toEqual(5);
         expect(legendItems[0].type.key).toEqual(LEGEND_ITEM_TYPES.count);
       });
     });
@@ -246,7 +243,8 @@ describe('LegendItemProcessor', () => {
         annotations[3].baseFill = 'pink';
         annotations[4].baseFill = 'blue';
 
-        const result = legendItemProcessor.generateLegendItems([annotations]);
+        const annotationGroups = [annotations];
+        const result = legendItemProcessor.generateLegendItems(annotationGroups);
 
         expect(result[0].style[0].style.fill).toEqual('pink');
       });
@@ -267,7 +265,8 @@ describe('LegendItemProcessor', () => {
             "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s.";
         });
 
-        const result = legendItemProcessor.generateLegendItems([annotations]);
+        const annotationGroups = [annotations];
+        const result = legendItemProcessor.generateLegendItems(annotationGroups);
 
         expect(result[0].description).toEqual([
           'Lorem Ipsum is simply dummy text of the printing and typesetting industry. ',
@@ -281,7 +280,8 @@ describe('LegendItemProcessor', () => {
           x.description = 'Lorem Ipsum';
         });
 
-        const result = legendItemProcessor.generateLegendItems([annotations]);
+        const annotationGroups = [annotations];
+        const result = legendItemProcessor.generateLegendItems(annotationGroups);
 
         expect(result[0].description).toEqual(['Lorem Ipsum']);
       });
@@ -292,7 +292,9 @@ describe('LegendItemProcessor', () => {
             'CONTRARY TO POPULAR BELIEF, LOREM IPSUM IS NOT SIMPLY RANDOM TEXT. IT HAS ROOTS IN A PIECE OF CLASSICAL LATIN LITERATURE FROM 45 BC, MAKING IT OVER 2000 YEARS OLD.';
         });
 
-        const result = legendItemProcessor.generateLegendItems([annotations]);
+        const annotationGroups = [annotations];
+        const result = legendItemProcessor.generateLegendItems(annotationGroups);
+
 
         expect(result[0].description).toEqual([
           'CONTRARY TO POPULAR BELIEF, LOREM IPSUM IS NOT SIMPLY ',

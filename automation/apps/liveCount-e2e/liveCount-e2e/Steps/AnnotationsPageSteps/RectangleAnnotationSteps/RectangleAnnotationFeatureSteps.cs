@@ -97,8 +97,8 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 
-    [Then(@"I validate the Annotation Properties Side Panel for (.*)")]
-    public void ThenIValidateTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    [Then(@"I validate the rectangle Annotation Properties Side Panel for (.*)")]
+    public void ThenIValidateTheRectangleAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
       switch (unitOfMeasure)
       {
@@ -119,6 +119,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
           _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity().ShouldBe(annotationPropertiesMetric.area);
           _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity().ShouldBe(annotationPropertiesMetric.perimeter);
           break;
+
         default:
           "invalidUoM".ShouldBe("Imperial or Metric UnitOfMeasure");
           break;

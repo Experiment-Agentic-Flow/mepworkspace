@@ -54,7 +54,8 @@
     "uncountedResults": "résultats de recherche non comptés",
     "reviewOnDrawingButton": "Révision du dessin",
     "selectAllResults": "Sélectionner tous les résultats",
-    "editSearchButton": "Modifier la recherche"
+    "editSearchButton": "Modifier la recherche",
+    "styleLabel": "Style"
   },
   "repeatSearch": {
     "cancelButton": "Annuler",

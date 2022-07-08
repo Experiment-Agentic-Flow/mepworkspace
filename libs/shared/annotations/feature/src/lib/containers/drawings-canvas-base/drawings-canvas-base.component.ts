@@ -166,8 +166,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
 
   @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data: any }>();
-  @Output() canvasAnnotationsUpdated: EventEmitter<any> = new EventEmitter<any>();
-  @Output() canvasLineItemAnnotationsUpdated: EventEmitter<any> = new EventEmitter<any>();
+  @Output() canvasLineItemAnnotationsUpdated = new EventEmitter<{
+      annotationGroup: AnnotationGroup;
+      countedCount: number;
+      countedLength: number;
+      idsToDelete?: string[];
+  }>();
   @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
   @Input() hasBottomPanel: boolean;
@@ -217,9 +221,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
-
-  isFeatureQuantityColumn: boolean;
-  isLengthCountAssemblies: boolean;
 
   constructor(
     private annotationSerializer: AnnotationSerializer,
@@ -283,14 +284,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           this.notifyDetachedWindowService.notifyDetachedWindows();
         }
       });
-
-    this.stateService.featureQuantityColumn$.pipe(take(1)).subscribe((featureQuantityColumn) => {
-      this.isFeatureQuantityColumn = featureQuantityColumn;
-    });
-
-    this.stateService.featureLengthCountAssemblies$.pipe(take(1)).subscribe((featureLengthCountAssemblies) => {
-      this.isLengthCountAssemblies = featureLengthCountAssemblies;
-    });
 
     this.snackbarService.hideAllSnackbars();
 
@@ -580,6 +573,22 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([selectedDrawing, previousRunInfo]) => {
         this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId;
+
+        this.snackbarService.toggleMultiPageRunSelect(false);
+        this.snackbarService.toggleMultiPageRunInProgress(false);
+        this.snackbarService.toggleMultiPageRunNoScale(false);
+
+        if (!!previousRunInfo) {
+          if (this.isMultiPageRunDrawingChanged) {
+            if (this.isScaleSet) {
+              this.snackbarService.toggleMultiPageRunInProgress(true);
+            } else {
+              this.snackbarService.toggleMultiPageRunNoScale(true);
+            }
+          } else {
+            this.snackbarService.toggleMultiPageRunSelect(true);
+          }
+        }
       });
 
     this.activeCanvasService.nextTakeoff$.pipe(takeUntil(this.unsubscribe)).subscribe((nextTakeoff) => {
@@ -1314,7 +1323,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private updateLinkedAnnotationObjects(
     objects: (Annotation & { rawShape: string })[],
     groupCount: { countedLength: number; countedCount: number },
-    takeoffIdsToDelete?: []
+    takeoffIdsToDelete?: string[]
   ) {
     const annotationGroup = this.getAnnotationObjectsAsAnnotationGroup(objects);
     if (!annotationGroup) {
@@ -1323,17 +1332,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     const countedCount = groupCount.countedCount;
     const countedLength = groupCount.countedLength;
-    if (this.isFeatureQuantityColumn && this.isLengthCountAssemblies) {
-      if (takeoffIdsToDelete && takeoffIdsToDelete.length > 0) {
-        const idsToDelete = takeoffIdsToDelete?.filter((takeoffId) => takeoffId !== annotationGroup.estimateLineItemId);
-        this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength, idsToDelete });
-      } else {
-        this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength });
-      }
-    } else {
-      const quantity = countedLength === 0 ? countedCount : countedLength;
-
-      this.canvasAnnotationsUpdated.emit({ annotationGroup, quantity });
+    if (takeoffIdsToDelete && takeoffIdsToDelete.length > 0) {
+      const idsToDelete = takeoffIdsToDelete?.filter(takeoffId =>
+        takeoffId !== annotationGroup.estimateLineItemId
+      );
+      this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength, idsToDelete });
+    }
+    else {
+      this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength });
     }
   }
 

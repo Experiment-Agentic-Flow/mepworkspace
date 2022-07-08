@@ -9,7 +9,6 @@ import { combineLatest, of } from 'rxjs';
 import {
   catchError,
   concatMap,
-  filter,
   map,
   mapTo,
   mergeMap,
@@ -122,26 +121,17 @@ export class DrawingsEffects implements OnInitEffects {
     private stateService: StateService,
     private isometricScaleService: IsometricScalesService,
     private drawingFacade: DrawingsFacade
-  ) { }
+  ) {}
 
   ngrxOnInitEffects() {
-    // The following subscription is added after effects are initialized, because it depends on state
-    // being initialized. If state is not initialized, it cannot subscribe to selectors from state (for example,
-    // stateService.useTrimbleConversionService$ cannot read feature flags from license state).
-    this.stateService.useTrimbleConversionService$
-      .pipe(
-        filter((use) => use),
-        take(1)
-      )
-      .subscribe(() => {
-        this.trimbleNotificationsService.startConnection();
-        this.trimbleNotificationsService.drawingCreated$.subscribe((args) => {
-          this.store.dispatch(new DrawingCreated(args.drawingId, args.estimateId, args.isFileConverted));
-        });
-        this.trimbleNotificationsService.conversionError$.subscribe((args) => {
-          this.store.dispatch(new ConvertDrawingError('', args.drawingId, ''));
-        });
-      });
+    this.trimbleNotificationsService.startConnection();
+    this.trimbleNotificationsService.drawingCreated$.subscribe((args) => {
+      this.store.dispatch(new DrawingCreated(args.drawingId, args.estimateId, args.isFileConverted));
+    });
+    this.trimbleNotificationsService.conversionError$.subscribe((args) => {
+      this.store.dispatch(new ConvertDrawingError('', args.drawingId, ''));
+    });
+
     return { type: DrawingsActionTypes.DrawingEffectsInit };
   }
 
