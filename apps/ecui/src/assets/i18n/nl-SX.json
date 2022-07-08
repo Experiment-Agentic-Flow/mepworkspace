@@ -191,8 +191,8 @@
       },
       "snackBar": {
         "successfullyDeleted": "WBS is verwijderd",
-        "successfullySetToOnline": "nl - WBS successfully activated",
-        "successfullySetToOffline": "nl - WBS successfully deactivated"
+        "successfullySetToOnline": "nl - WBS Hierarchy successfully activated",
+        "successfullySetToOffline": "nl - WBS Hierarchy successfully deactivated"
       }
     }
   },
