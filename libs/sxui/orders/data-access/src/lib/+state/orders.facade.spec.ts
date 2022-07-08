@@ -219,4 +219,24 @@ describe('OrdersFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.deleteOrderLine({ orderLineId: '1' }));
     });
   });
+
+  describe('orderLineQuantityUpdated', () => {
+    it('should dispatch an order line updated action to recalculate its total price', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.orderLineQuantityUpdated('line-id', 100, 1, 1, 2);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        OrdersActions.orderLineQuantityUpdated({
+          lineId: 'line-id',
+          unitPrice: 100,
+          uom: 1,
+          oldQuantity: 1,
+          newQuantity: 2,
+        })
+      );
+    });
+  });
 });

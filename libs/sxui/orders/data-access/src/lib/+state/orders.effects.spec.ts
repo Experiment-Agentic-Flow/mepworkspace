@@ -20,6 +20,7 @@ describe('OrdersEffects', () => {
       createOrders: () => EMPTY,
       getOrderById: () => EMPTY,
       getOrderLinesByOrderId: () => EMPTY,
+      calculateOrderLineTotalPrice: () => EMPTY,
     });
 
     actions$ = new ReplaySubject(1);
@@ -260,6 +261,49 @@ describe('OrdersEffects', () => {
       actions$.next(OrdersActions.orderSelected({ id: '1' }));
 
       expect(emits[0]).toEqual(OrdersActions.loadOrder({ id: '1' }));
+    });
+  });
+
+  describe('orderLineRecalculated$', () => {
+    it('should return an action when order line quantity update was successful', () => {
+      const orderService = TestBed.inject(OrderService);
+      spyOn(orderService, 'calculateOrderLineTotalPrice').and.returnValue(of(123));
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.orderLineRecalculated$.subscribe((result) => emits.push(result));
+
+      const orderLineQtyUpdatedParams = {
+        lineId: 'item-id',
+        unitPrice: 100,
+        uom: 1,
+        oldQuantity: 1,
+        newQuantity: 2,
+      };
+      actions$.next(OrdersActions.orderLineQuantityUpdated(orderLineQtyUpdatedParams));
+
+      expect(emits[0]).toEqual(
+        OrdersActions.orderLineRecalculateSuccess({ lineId: 'item-id', newQuantity: 2, newTotalPrice: 123 })
+      );
+      expect(orderService.calculateOrderLineTotalPrice).toHaveBeenCalledWith(100, 1, 2);
+    });
+
+    it('should return an action when order line quantity update failed', () => {
+      const orderService = TestBed.inject(OrderService);
+      spyOn(orderService, 'calculateOrderLineTotalPrice').and.returnValue(throwError('error'));
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.orderLineRecalculated$.subscribe((result) => emits.push(result));
+
+      const orderLineQtyUpdatedParams = {
+        lineId: 'item-id',
+        unitPrice: 100,
+        uom: 1,
+        oldQuantity: 1,
+        newQuantity: 2,
+      };
+      actions$.next(OrdersActions.orderLineQuantityUpdated(orderLineQtyUpdatedParams));
+
+      expect(emits[0]).toEqual(OrdersActions.orderLineRecalculateFailure({ lineId: 'item-id', oldQuantity: 1 }));
     });
   });
 });
