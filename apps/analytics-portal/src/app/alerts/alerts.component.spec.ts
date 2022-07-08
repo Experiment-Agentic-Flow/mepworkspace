@@ -10,6 +10,12 @@ import { BehaviorSubject, of, Subscription } from 'rxjs';
 import { ResponseModel } from 'apps/analytics-portal/src/app/models/response-model';
 import { AlertTrigger } from '../models/alert-trigger';
 import { AlertMonitor } from '../models/alert-monitor';
+import { ToastService } from 'apps/analytics-portal/src/app/services/toast.service';
+import { MockToastService } from 'apps/analytics-portal/src/testing/mocks/mock-toast-service';
+import { CustomerService } from 'apps/analytics-portal/src/app/services/customer.service';
+import { MockCustomerService } from 'apps/analytics-portal/src/testing/mocks/mock-customer.service';
+import { RouterTestingModule } from '@angular/router/testing';
+import { HomeManufacturerComponent } from 'apps/analytics-portal/src/app/home/components/home-manufacturer/home-manufacturer.component';
 
 describe('AlertsComponent', () => {
   let component: AlertsComponent;
@@ -33,8 +39,11 @@ describe('AlertsComponent', () => {
       declarations: [ AlertsComponent ],
       providers: [
         { provide: StateService, useClass: MockStateService },
-        { provide: AlertsService, useClass: MockAlertsService }
-      ]
+        { provide: AlertsService, useClass: MockAlertsService },
+        { provide: ToastService, useClass: MockToastService},
+        { provide: CustomerService, useClass: MockCustomerService},
+      ],
+      imports: [RouterTestingModule.withRoutes([{path: 'home', component: HomeManufacturerComponent}])]
     })
     .compileComponents();
   });
