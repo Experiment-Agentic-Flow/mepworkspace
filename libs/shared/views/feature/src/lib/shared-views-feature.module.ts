@@ -7,6 +7,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
+import { UniqueViewNameValidator } from './components/views-panel/unique-view-name.directive';
 
 @NgModule({
   imports: [
