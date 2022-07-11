@@ -14,40 +14,66 @@ namespace hcui_e2e.Pages.FavoritesLists
   [Binding]
   public class FavoritesListsPage : BasePageModel
   {
+    // By elements
+    private By _byCatalogNumber = By.CssSelector("[data-test-field=\"catalogNumber\"]");
+    private By _byClosePanel = By.Id("closePanel");
+    private By _byContentSources = By.Id("content-sources");
+    private By _byCreateButton = By.Id("createButton");
+    private By _byCreateNewContact = By.Id("createNewContact");
+    private By _byDeleteButton = By.Id("deleteButton");
+    private By _byDescription = By.CssSelector("[data-test-field=\"description\"]");
+    private By _byEditButton = By.Id("editButton");
+    private By _byFavouriteContentLanguageSelect = By.Id("favouriteContentLanguageSelect");
+    private By _byFavouriteIndustrySelect = By.Id("favouriteIndustrySelect");
+    private By _byFavouriteNameInput = By.Name("favouriteNameInput");
+    private By _byFavoritesLists = By.Id("Favorites Lists");
+    private By _byHeaderName = By.CssSelector("[data-test-header=\"name\"]");
+    private By _byIndustry = By.CssSelector("[data-test-field=\"industry\"]");
+    private By _ItemLibrary = By.Id("Item Library");
+    private By _ItemType = By.CssSelector("[data-test-field=\"itemType\"]");
+    private By _byManufacturer = By.CssSelector("[data-test-field=\"manufacturer\"]");
+    private By _byMenuMyContent = By.Id("menuMycontent");
+    private By _byMenuProjects = By.Id("menuProjects");
+    private By _byModalCancel = By.Id("modalCancel");
+    private By _byModalSubmit =  By.Id("modalSubmit");
+    private By _byName = By.CssSelector("[data-test-field=\"name\"]");
+    private By _byNoItemsMessage = By.Id("noItemsMessage");
+    private By _bySize = By.CssSelector("[data-test-field=\"size\"]");
+    private By _bySource = By.CssSelector("[data-test-field=\"source\"]");
 
-    private IWebElement _addItemsButton => WebDriver.FindElement(By.Id("createButton"));
-    private IReadOnlyCollection<IWebElement> _allCatalogNumbers => WebDriver.FindElements(By.CssSelector("[data-test-field=\"catalogNumber\"]"));
-    private IReadOnlyCollection<IWebElement> _allDescriptions => WebDriver.FindElements(By.CssSelector("[data-test-field=\"description\"]"));
-    private IReadOnlyCollection<IWebElement> _allFavoritesListsNames => WebDriver.FindElements(By.CssSelector("[data-test-field=\"name\"]"));
-    private IReadOnlyCollection<IWebElement> _allItemTypes => WebDriver.FindElements(By.CssSelector("[data-test-field=\"itemType\"]"));
-    private IReadOnlyCollection<IWebElement> _allManufacturers => WebDriver.FindElements(By.CssSelector("[data-test-field=\"manufacturer\"]"));
-    private IReadOnlyCollection<IWebElement> _allNameDisplayed => WebDriver.FindElements(By.CssSelector("[data-test-field=\"name\"]"));
-    private IReadOnlyCollection<IWebElement> _allSizes => WebDriver.FindElements(By.CssSelector("[data-test-field=\"size\"]"));
-    private IReadOnlyCollection<IWebElement> _allSources => WebDriver.FindElements(By.CssSelector("[data-test-field=\"source\"]"));
-    private IWebElement _cancelButton => WebDriver.FindElement(By.Id("modalCancel"));
-    private IWebElement _contentLanguageDropdown => WebDriver.FindElement(By.Id("favouriteContentLanguageSelect"));
+    private IWebElement _addItemsButton => WebDriver.FindElement(_byCreateButton);
+    private IReadOnlyCollection<IWebElement> _allCatalogNumbers => WebDriver.FindElements(_byCatalogNumber);
+    private IReadOnlyCollection<IWebElement> _allDescriptions => WebDriver.FindElements(_byDescription);
+    private IReadOnlyCollection<IWebElement> _allFavoritesListsNames => WebDriver.FindElements(_byName);
+    private IReadOnlyCollection<IWebElement> _allItemTypes => WebDriver.FindElements(_ItemType);
+    private IReadOnlyCollection<IWebElement> _allManufacturers => WebDriver.FindElements(_byManufacturer);
+    private IReadOnlyCollection<IWebElement> _allNameDisplayed => WebDriver.FindElements(_byName);
+    private IReadOnlyCollection<IWebElement> _allSizes => WebDriver.FindElements(_bySize);
+    private IReadOnlyCollection<IWebElement> _allSources => WebDriver.FindElements(_bySource);
+    private IWebElement _cancelButton => WebDriver.FindElement(_byModalCancel);
+    private IWebElement _contentLanguageDropdown => WebDriver.FindElement(_byFavouriteContentLanguageSelect);
     private IReadOnlyCollection<IWebElement> _contentLanguageOption => WebDriver.FindElements(By.CssSelector("div[class^='ng-option']"));
-    private IWebElement _createButton => WebDriver.FindElement(By.Id("modalSubmit"));
-    private IWebElement _createListButton => WebDriver.FindElement(By.Id("createButton"));
-    private IWebElement _deleteButton => WebDriver.FindElement(By.Id("deleteButton"));
-    private IWebElement _editButton => WebDriver.FindElement(By.Id("editButton"));
-    private IWebElement _favoritesLists => WebDriver.FindElement(By.Id("Favorites Lists"));
-    private IWebElement _favoritesListsLink => WebDriver.FindElement(By.Id("Favorites Lists"));    
-    private IWebElement _industryDisplayed => WebDriver.FindElement(By.CssSelector("[data-test-field=\"industry\"]"));
+    private IWebElement _createButton => WebDriver.FindElement(_byModalSubmit);
+    private IWebElement _createListButton => WebDriver.FindElement(_byCreateButton);
+    private IWebElement _deleteButton => WebDriver.FindElement(_byDeleteButton);
+    private IWebElement _editButton => WebDriver.FindElement(_byEditButton);
+    private IWebElement _favoritesLists => WebDriver.FindElement(_byFavoritesLists);
+    private IWebElement _favoritesListsLink => WebDriver.FindElement(_byFavoritesLists);    
+    private IWebElement _industryDisplayed => WebDriver.FindElement(_byIndustry);
     private IWebElement _industryDropdownArrow => WebDriver.FindElement(By.ClassName("ng-arrow-wrapper"));
-    private IWebElement _industrySelect => WebDriver.FindElement(By.Id("favouriteIndustrySelect"));
-    private IWebElement _itemLibraryLink => WebDriver.FindElement(By.Id("Item Library"));
+    private IWebElement _industrySelect => WebDriver.FindElement(_byFavouriteIndustrySelect);
+    private IWebElement _itemLibraryLink => WebDriver.FindElement(_ItemLibrary);
     private IReadOnlyCollection<IWebElement> _industryToSelect => WebDriver.FindElements(By.ClassName("ng-option-label"));
-    private IWebElement _languageSelect => WebDriver.FindElement(By.Id("favouriteContentLanguageSelect"));
-    private IWebElement _menuMyContent => WebDriver.FindElement(By.Id("menuMycontent"));
+    private IWebElement _languageSelect => WebDriver.FindElement(_byFavouriteContentLanguageSelect);
+    private IWebElement _menuMyContent => WebDriver.FindElement(_byMenuMyContent);
     
-    public IWebElement _menuProjects => WebDriver.FindElement(By.Id("menuProjects"));
-    private IWebElement _modalSubmit => WebDriver.FindElement(By.Id("modalSubmit"));    
-    private IWebElement _nameDisplayed => WebDriver.FindElement(By.CssSelector("[data-test-field=\"name\"]"));
-    private IWebElement _nameTextbox => WebDriver.FindElement(By.Name("favouriteNameInput"));
-    private IWebElement _noItemsMessage => WebDriver.FindElement(By.Id("noItemsMessage"));
-    private IWebElement _saveButton => WebDriver.FindElement(By.Id("modalSubmit"));
-    private IWebElement _yesDeleteButton => WebDriver.FindElement(By.Id("modalSubmit"));
+    public IWebElement _menuProjects => WebDriver.FindElement(_byMenuProjects);
+    private IWebElement _modalSubmit => WebDriver.FindElement(_byModalSubmit);    
+    private IWebElement _nameDisplayed => WebDriver.FindElement(_byName);
+    private IWebElement _nameTextbox => WebDriver.FindElement(_byFavouriteNameInput);
+    private IWebElement _noItemsMessage => WebDriver.FindElement(_byNoItemsMessage);
+    private IWebElement _saveButton => WebDriver.FindElement(_byModalSubmit);
+    private IWebElement _yesDeleteButton => WebDriver.FindElement(_byModalSubmit);
 
     public FavoritesListsPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
@@ -86,47 +112,58 @@ namespace hcui_e2e.Pages.FavoritesLists
     public void ClickNameDisplayed(int i)
     {
       Actions actions = new Actions(WebDriver);
-      ActionsHelper.Click(_allNameDisplayed.ElementAt(i), Times.ONE_SECOND);
+      ActionsHelper.Click(_allNameDisplayed.ElementAt(i));
       actions.SendKeys(Keys.ArrowDown).Build().Perform();
     }
     public void ClickSaveButton() => ActionsHelper.Click(_saveButton);
     public void ClickYesDeleteButton() => ActionsHelper.Click(_yesDeleteButton);    
     public int CountOfAllFavoritesListsDisplayed() => _allFavoritesListsNames.Count;
     public int CountOfAllListsDisplayed() => _allFavoritesListsNames.Count;
-    public int CountNameDisplayed() => ActionsHelper.ReturnCount(_allNameDisplayed, By.CssSelector("[data-test-field=\"name\"]"), 300);
-    public string DescriptionDisplayed(int elementNo) => ActionsHelper.ReturnText(_allDescriptions.ElementAt(elementNo), By.CssSelector("[data-test-field=\"description\"]"));
-    public void DoubleClickListAt(int elementNo) => ActionsHelper.DblClick(_allFavoritesListsNames.ElementAt(elementNo));
+    public int CountNameDisplayed() => ActionsHelper.ReturnCount(_allNameDisplayed, _byName, 300);
+    public string DescriptionDisplayed(int elementNo) => ActionsHelper.ReturnText(_allDescriptions.ElementAt(elementNo), _byDescription);
+  //  public void DoubleClickListAt(int elementNo) => ActionsHelper.DblClick(_allFavoritesListsNames.ElementAt(elementNo));
+    public void DoubleClickListAt(int elementNo) => ActionsHelper.DoubleClick(_allFavoritesListsNames.ElementAt(elementNo), By.CssSelector("[data-test-field=\"name\"]"));
     public void ClearName()
     {  
       ActionsHelper.DblClick(_nameTextbox);
       _nameTextbox.SendKeys(Keys.Delete);    
     }
     public void EnterName(string listName) => ActionsHelper.SendKeys(_nameTextbox, listName);    
-    public string IndustryDisplayed() => ActionsHelper.ReturnText(_industryDisplayed, By.CssSelector("[data-test-field=\"industry\"]"));
-    public string ItemTypeDisplayed(int elementNo) => ActionsHelper.ReturnText(_allItemTypes.ElementAt(elementNo), By.CssSelector("[data-test-field=\"itemType\"]"));
-    public string ManufacturerDisplayed(int elementNo) => ActionsHelper.ReturnText(_allManufacturers.ElementAt(elementNo), By.CssSelector("[data-test-field=\"manufacturer\"]"));
+    public string IndustryDisplayed() => ActionsHelper.ReturnText(_industryDisplayed, _byIndustry);
+    public string ItemTypeDisplayed(int elementNo) => ActionsHelper.ReturnText(_allItemTypes.ElementAt(elementNo), _ItemType);
+    public string ManufacturerDisplayed(int elementNo) => ActionsHelper.ReturnText(_allManufacturers.ElementAt(elementNo), _byManufacturer);
     public void MoveDown() => _nameDisplayed.SendKeys(Keys.ArrowDown);
-    public string NameDisplayedValue() => ActionsHelper.ReturnText(_nameDisplayed, By.CssSelector("[data-test-field=\"name\"]"), Times.ONE_SECOND);
+    public string NameDisplayedValue() => ActionsHelper.ReturnText(_nameDisplayed, _byName,100);
     public void NameIsClickable() => WaitHelper.WaitUntilElementToBeClickable(_nameDisplayed);
-    public string NoItemsMessageValue() => ActionsHelper.ReturnText(_noItemsMessage, By.Id("noItemsMessage"));
+    public string NoItemsMessageValue() => ActionsHelper.ReturnText(_noItemsMessage, _byNoItemsMessage);
     public void SelectContentLanguage(string contentlanguage)
     {
       ClickContentLanguageDropdown();
       ActionsHelper.ClickSpecificRecord(_contentLanguageOption, contentlanguage, Times.MINUTE);
     }
-
-    public void SelectFavoritesList(string listName)
-    {
-      ActionsHelper.ClickOnMatchingText(_allFavoritesListsNames.ElementAt(0), listName, _allFavoritesListsNames);
-    }
+    public void SelectFavoritesList(string listName) =>   ActionsHelper.ClickOnMatchingText(_allFavoritesListsNames.ElementAt(0), listName, _allFavoritesListsNames);
     public void SelectIndustry(string industry) => _industryToSelect.First(x => x.Text == industry).Click();
-    public string SizeDisplayed(int elementNo) => ActionsHelper.ReturnText(_allSizes.ElementAt(elementNo), By.CssSelector("[data-test-field=\"size\"]"));
-    public string SourceDisplayed(int elementNo) => ActionsHelper.ReturnText(_allSources.ElementAt(elementNo), By.CssSelector("[data-test-field=\"source\"]"));
-    public void WaitForCreateButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("createNewContact"), 300);
-    public void WaitForFavoritesListsToBeVisible() => ActionsHelper.IsElementVisible(By.Id("Favorites Lists"), 300);
-    public bool WaitForMyContentToBeVisibile() => ActionsHelper.IsElementVisible(By.Id("menuMyContent"), 300);
-    public bool WaitForNoItemsToBeVisibile() => ActionsHelper.IsElementVisible(By.Id("noItemsMessage"), 50);
-    public void WaitForSaveButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("createNewContact"), 300);
-    public void WaitForYesDeleteButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("modalSubmit"), 300);  
+    public string SizeDisplayed(int elementNo) => ActionsHelper.ReturnText(_allSizes.ElementAt(elementNo), _bySize);
+    public string SourceDisplayed(int elementNo) => ActionsHelper.ReturnText(_allSources.ElementAt(elementNo), _bySource );
+    public void WaitForClosePanelToBeVisible() => ActionsHelper.IsElementVisible(_byClosePanel);
+    public void WaitForContentSourcesToBeVisible() => ActionsHelper.IsElementVisible(_byContentSources);
+    public void WaitForCreateButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(_byCreateNewContact, 300);
+    public void WaitForFavoriteListSpinnerToBeInvisible() => ActionsHelper.IsElementInvisible(By.CssSelector("[style=\"max-height: 96px; max-width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); \"]"));
+    public void WaitForFavoritesListsToBeVisible() => ActionsHelper.IsElementVisible(_byFavoritesLists);
+    public void WaitForFavoritesListsToBeDisplayed() => ActionsHelper.IsElementDisplayed(_favoritesLists);
+    public void WaitForFavoritesNameInputToBeVisible() => ActionsHelper.IsElementVisible( (_byFavouriteNameInput));
+    public void WaitForHeaderNameToBeVisible() => ActionsHelper.IsElementVisible(_byHeaderName);
+    public bool WaitForMyContentToBeVisible() => ActionsHelper.IsElementVisible(_byMenuMyContent);
+    public bool WaitForNoItemsToBeVisibile() => ActionsHelper.IsElementVisible(_byNoItemsMessage, 50);
+    public void WaitForSaveButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(_byCreateNewContact, 300);
+    public void WaitForYesDeleteButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(_byModalSubmit, 300);
+
+    public void WaitForCreateButtonToBeVisible() => ActionsHelper.IsElementVisible(_byCreateButton);
+    public void WaitForModalSubmitToBeInvisible() => ActionsHelper.IsElementInvisible(_byModalSubmit);
+
+    public void WaitForNameToBeVisible(int elementNo) => ActionsHelper.IsElementDisplayed(_allFavoritesListsNames.ElementAt(elementNo));
+    public void WaitForNameToBeClickable(int elementNo) => WaitHelper.WaitUntilElementToBeClickable(_allNameDisplayed.ElementAt(elementNo));
+     public void WaitNameVisible(int elementNo) => ActionsHelper.IsElementDisplayed(_allCatalogNumbers.ElementAt(elementNo),6000);
+
   }
 }
