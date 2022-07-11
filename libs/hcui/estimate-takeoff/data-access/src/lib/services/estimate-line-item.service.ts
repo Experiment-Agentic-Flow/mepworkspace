@@ -16,7 +16,7 @@ import { AuditTrailLoadService } from './audit-trail-load.service';
 import { HttpClient } from '@angular/common/http';
 import { Guid } from 'guid-typescript';
 import { RequestOptions } from '../models/request-options';
-import { map, tap } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { CalculateAssemblyPriceLaborRequest } from '../models/calculate-assembly-price-labor-request.model';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -25,6 +25,7 @@ import { Store } from '@ngrx/store';
 import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { EstimateTakeoffPartialState } from '../+state/estimate-takeoff.reducer';
 import { AssemblyCalculationService } from './assembly-calculation.service';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 @Injectable({
   providedIn: 'root',
@@ -316,6 +317,16 @@ export class EstimateLineItemService {
       `${this.takeoffConfig.estimateLineItemURI}/v2/estimatelineitem/records`,
       httpOptions
     );
+  }
+
+  saveTakeoff(estimateLineItem: EstimateLineItem, annotationGroup: AnnotationGroup) {
+    const request = {
+      correlationId: Guid.create().toString(),
+      estimateLineItemView: estimateLineItem,
+      annotationDomain: annotationGroup
+    }
+    // return this.httpClient.post<any>('https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator', request);
+    return this.httpClient.post<any>('http://localhost:57947/takeofforchestrators/takeofforchestrator', request);
   }
 
   private isNewCustomItem(estimateLineItem: EstimateLineItem) {
