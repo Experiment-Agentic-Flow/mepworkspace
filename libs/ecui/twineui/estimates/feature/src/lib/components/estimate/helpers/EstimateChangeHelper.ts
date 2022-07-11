@@ -988,12 +988,12 @@ export class EstimateChangeHelper extends ChangeHelper {
 
         changeHistoryRow.expandedSections.push(expandedSection);
         remainder.forEach(fieldChange => {
-          if (fieldChange.fieldName !== EstimateItem.nameof("takeoffQuantityMultiplier") && fieldChange.fromValue !== 1) {
-          const entryText = fieldChange.formatFromValue();
-          const entry = new ChangeHistoryRowEntry(fieldChange.fieldDisplayName, entryText);
-          entry.toText = this.toText;
-          expandedSection.entries.push(entry);
-          };
+         if (!(fieldChange.fieldName === EstimateItem.nameof("takeoffQuantityMultiplier") && fieldChange.fromValue === 1)) {
+            const entryText = fieldChange.formatFromValue();
+            const entry = new ChangeHistoryRowEntry(fieldChange.fieldDisplayName, entryText);
+            entry.toText = this.toText;
+            expandedSection.entries.push(entry);
+         };
         });
       }
     } else if (cm.changeType == ChangeType.Delete) {
