@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { CustomerRole } from 'apps/analytics-portal/src/app/models/customer-role';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { CustomerService } from '../../../../../src/app/services/customer.service';
 import { StateService } from '../../../../../src/app/services/state.service';
@@ -30,5 +31,27 @@ describe('AuthenticatedNavComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should emit a false sidebarOpenEvent when closeSidebar is called', () => {
+    const emitSpy = spyOn(component.sidebarOpenEvent, 'emit');
+    component.closeSidebar();
+
+    expect(emitSpy).toHaveBeenCalled();
+  });
+
+  it('should set elligibleCustomerRoleContacts to true for contractor customer', () => {
+    const custRoleSpy = spyOn(component.customerService, 'getCustomerRoleFromString').and.returnValue(CustomerRole.contractor);
+    component.ngOnInit();
+
+    expect(component.isElligibleCustomerRoleContacts).toBe(true);
+  });
+
+  it('should set elligibleCustomerRoleContacts and elligibleCustomerRoleAlerts to true for manuf customer', () => {
+    const custRoleSpy = spyOn(component.customerService, 'getCustomerRoleFromString').and.returnValue(CustomerRole.manufacturer);
+    component.ngOnInit();
+
+    expect(component.isElligibleCustomerRoleContacts).toBe(true);
+    expect(component.isElligibleCustomerRoleAlerts).toBe(true);
   });
 });

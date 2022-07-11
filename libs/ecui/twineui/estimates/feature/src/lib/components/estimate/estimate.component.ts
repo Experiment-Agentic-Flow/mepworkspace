@@ -2768,10 +2768,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
   }
 
-  chooserClose(refresh: boolean = false) {
+  chooserClose(confirmClicked: boolean = false) {
     this.chooseModal.hide();
     this.viewState.setFocusOnGrid();
-    if (refresh) {
+    if (confirmClicked && this.wbsChooser.wbsTypeChoosing && this.alternateUsesWbsType(this.wbsChooser.wbsTypeChoosing.id)) {
       this.updateAlternateAndRefresh();
     }
   }
@@ -2885,7 +2885,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
         if (!this.userAppData.value)
           this.userAppData.value = {
-            estimateTakeoffItemsPickWindow: undefined,
+            addItemsToEstimateBrowser: undefined,
             settings: {},
             repriceEstimateItemsSelections: [],
           };

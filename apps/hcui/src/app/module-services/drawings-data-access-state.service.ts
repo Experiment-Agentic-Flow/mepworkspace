@@ -16,7 +16,6 @@ export class DrawingsDataAccessStateService extends StateService {
   currentUserId$: Observable<string>;
   authToken$: Observable<string>;
   isometricScale$: Observable<boolean>;
-  useTrimbleConversionService$: Observable<boolean>;
   isNoDrawingRequired$: Observable<boolean>;
 
   constructor(
@@ -35,10 +34,6 @@ export class DrawingsDataAccessStateService extends StateService {
 
     this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
 
-    this.useTrimbleConversionService$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_TrimbleConversionService)
-    );
-    
     this.isNoDrawingRequired$ = of(true);
   }
 
