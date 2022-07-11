@@ -84,30 +84,6 @@ export class EstimateLineItemService {
     );
   }
 
-  calculateAssemblyPriceLabor(
-    assemblyQuantity: number,
-    estimateLineItem: EstimateLineItem,
-    isPriceLaborSplitEnabled: boolean
-  ): Observable<AssemblyPriceLabor> {
-    const request = <CalculateAssemblyPriceLaborRequest>{
-      assemblyQuantity: assemblyQuantity,
-      assemblyContents: estimateLineItem.children.map((child) => ({
-        discountMultiplier: child.discountMultiplier,
-        quantity: child.quantity,
-        unitPrice: child.unitPrice,
-        priceLaborUnit: child.priceLaborUnit,
-        labor: child.labor,
-        priceQuantity: child.priceQuantity,
-        laborQuantity: child.laborQuantity,
-      })),
-    };
-
-    const url = isPriceLaborSplitEnabled
-      ? `${this.takeoffConfig.estimateLineItemURIV2}/assemblylineitem/calculate-assembly-pricelabor`
-      : `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/calculate-assembly-pricelabor`;
-    return this.httpClient.post<AssemblyPriceLabor>(url, request);
-  }
-
   calculateLengthCountAssemblyPriceLabor(
     estimateLineItem: EstimateLineItem,
     isDuplicate: boolean,
@@ -284,23 +260,6 @@ export class EstimateLineItemService {
       `${this.takeoffConfig.estimateLineItemURI}/assemblylineitem/records/exists` +
         `?estimateId=${estimateId}` +
         `&itemDescription=${encodedDescription}`
-    );
-  }
-
-  addAssemblyItem(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {
-    return estimateLineItemCreationConfig.contentProvider.getContentDetails(estimateLineItemCreationConfig.itemId).pipe(
-      map((contentItem) => {
-        const estimateLineItem = this.mapToEstimateLine(
-          estimateLineItemCreationConfig.estimateId,
-          { ...contentItem, quantity: 1 },
-          estimateLineItemCreationConfig.drawingId,
-          estimateLineItemCreationConfig.drawingName
-        );
-        return estimateLineItem;
-      }),
-      tap((estimateLineItem) => {
-        this.estimateTakeoffFacade.addAssemblyItem(estimateLineItem);
-      })
     );
   }
 

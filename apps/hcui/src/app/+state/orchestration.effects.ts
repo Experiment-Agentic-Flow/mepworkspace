@@ -352,10 +352,10 @@ export class OrchestrationEffects {
     )
   );
 
-  deleteEstimateLineItemsSuccess$ = createEffect(
+  deleteLineItemsByAnnotationGroupSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(EstimateTakeoffActions.deleteLineItemsSuccess),
+        ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess),
         withLatestFrom(this.licenseFacade.featureDevAutomaticFittings$),
         filter(([_, isDevAutomaticFittings]) => isDevAutomaticFittings === true),
         tap(([action, _]) => {

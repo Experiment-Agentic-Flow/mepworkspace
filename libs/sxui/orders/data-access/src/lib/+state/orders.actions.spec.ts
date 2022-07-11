@@ -24,4 +24,16 @@ describe('Orders Actions', () => {
   it('should return load orders failure action', () => {
     expect(OrdersActions.loadOrderFailure.type).toEqual('[Orders] Load Order Failure');
   });
+
+  it('should return order selected action', () => {
+    expect(OrdersActions.orderSelected.type).toEqual('[Orders] Order Selected');
+  });
+
+  it('should return set orders breadcrumbs action', () => {
+    expect(OrdersActions.setOrdersBreadcrumbs.type).toEqual('[Orders] Set Orders BreadCrumbs');
+  });
+
+  it('should return delete orderline action', () => {
+    expect(OrdersActions.deleteOrderLine.type).toEqual('[Orders] Delete Order Line');
+  });
 });

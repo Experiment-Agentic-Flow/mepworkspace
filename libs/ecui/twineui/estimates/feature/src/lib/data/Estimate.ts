@@ -16,7 +16,7 @@ import { RepositoryById, RepositoryByKey } from  "@hcworkspace/ecui/utils-common
 import { TypeId } from './TypeId';
 import { Guid } from 'guid-typescript';
 import { Undefined } from  "@hcworkspace/ecui/utils-common";;
-import { MEPEstimateCustomPayload, MEPEstimateDto } from "libs/ecui/twineui/estimates/data-access/src/lib/models/dto/estimate";
+import { MEPEstimateCustomPayload, MEPEstimateDto } from "@hcworkspace/ecui/estimates/data-access";
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { TotalsPageRowItem } from "./totalspagerowitem";
@@ -100,7 +100,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
     public showTotalsPageDashesWhileRecalculating = true;
     public showGrossColumnDashesWhileRecalculating = true;
-
+    // May not needed since MEPEstimateDto has it
     projectId: string;
 
     // this controls this feature

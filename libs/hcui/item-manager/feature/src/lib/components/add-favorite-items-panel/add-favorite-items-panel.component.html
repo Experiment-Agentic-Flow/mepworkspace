@@ -1,0 +1,15 @@
+<div id="contentSearchContainer" *ngIf="_activeFavoriteToolbarOption === favoriteToolbarOptionsType.Library">
+  <mep-content-search
+    data-test="new-content-search"
+    [options]="contentSearchOptions"
+    (searchReady)="onContentSearchReady($event)"
+  ></mep-content-search>
+</div>
+
+<div id="assembliesContainer" *ngIf="_activeFavoriteToolbarOption === favoriteToolbarOptionsType.Assemblies">
+  <mep-content-search
+    data-test="new-assemblies-search"
+    [options]="contentSearchOptions"
+    (searchReady)="onContentSearchReady($event)"
+  ></mep-content-search>
+</div>

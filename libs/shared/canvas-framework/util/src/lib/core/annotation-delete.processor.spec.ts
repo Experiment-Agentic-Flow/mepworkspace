@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { ActionType } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectStyler, AnnotationReverter, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasTool, CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveTool, { CanvasTool } from '../+state/active-tool';
+import ActiveTool from '../+state/active-tool';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';

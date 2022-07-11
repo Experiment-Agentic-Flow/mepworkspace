@@ -154,14 +154,32 @@ export class EstimateTakeoffEffects {
   );
 
   deleteEstimateLineItems$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(EstimateTakeoffActions.deleteLineItems),
+    withLatestFrom(this.stateService.selectedEstimateId$),
+    concatMap(([action, estimateId]) =>
+      this.estimateItemService.deleteEstimateLineItems(action.itemIds, estimateId).pipe(
+        map(() => {
+          return EstimateTakeoffActions.deleteLineItemsSuccess();
+        }),
+        catchError(() => {
+          this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'));
+          return of(EstimateTakeoffActions.estimateTakeoffError());
+        })
+      )
+    )
+  )
+);
+
+  deleteLineItemsByAnnotationGroup$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateTakeoffActions.deleteLineItems),
+      ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationGroup),
       withLatestFrom(this.stateService.selectedEstimateId$),
       concatMap(([action, estimateId]) =>
         this.estimateItemService.deleteEstimateLineItems(action.itemIds, estimateId).pipe(
           map(() => {
             this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric'));
-            return EstimateTakeoffActions.deleteLineItemsSuccess({ fittingId: action.fittingId });
+            return EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess({ fittingId: action.fittingId });
           }),
           catchError(() => {
             this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'));
@@ -171,46 +189,7 @@ export class EstimateTakeoffEffects {
       )
     )
   );
-
-  calculateAssemblyPriceLabour$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(
-        EstimateTakeoffActions.updateSelectedLineItemQuantity,
-        EstimateTakeoffActions.updateAssemblyItem,
-        EstimateTakeoffActions.deleteAssemblyItem,
-        EstimateTakeoffActions.addAssemblyItem
-      ),
-      withLatestFrom(
-        this.estimateTakeoffFacade.selectedLineItem$,
-        this.stateService.isLengthCountAssembliesEnabled$,
-        this.stateService.isPriceLaborSplitEnabled$
-      ),
-      filter(
-        ([_, selectedEstimateLineItem, isLengthCountAssembliesEnabled]) =>
-          selectedEstimateLineItem.isAssembly && !isLengthCountAssembliesEnabled
-      ),
-      switchMap(([_, selectedEstimateLineItem, __, isPriceLaborSplitEnabled]) => {
-        return this.estimateItemService
-          .calculateAssemblyPriceLabor(
-            selectedEstimateLineItem.quantity,
-            selectedEstimateLineItem,
-            isPriceLaborSplitEnabled
-          )
-          .pipe(
-            map((response) => {
-              return EstimateTakeoffActions.calculateAssemblyPriceLaborSuccess({ calculated: response });
-            }),
-            catchError(() => {
-              this.toastService.error(
-                this.translocoService.translate('estimateTakeoff.addItem.assemblyPriceLaborCalculationError')
-              );
-              return of(EstimateTakeoffActions.calculateAssemblyPriceLaborFailed());
-            })
-          );
-      })
-    )
-  );
-
+  
   calculateLengthCountAssemblyPriceLabor$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
@@ -221,14 +200,13 @@ export class EstimateTakeoffEffects {
       ),
       withLatestFrom(
         this.estimateTakeoffFacade.selectedLineItem$,
-        this.stateService.isLengthCountAssembliesEnabled$,
         this.stateService.isPriceLaborSplitEnabled$
       ),
       filter(
-        ([_, selectedEstimateLineItem, isLengthCountAssembliesEnabled]) =>
-          selectedEstimateLineItem.isAssembly && isLengthCountAssembliesEnabled
+        ([_, selectedEstimateLineItem]) =>
+          selectedEstimateLineItem.isAssembly
       ),
-      switchMap(([_, selectedEstimateLineItem, __, isPriceLaborSplitEnabled]) => {
+      switchMap(([_, selectedEstimateLineItem, isPriceLaborSplitEnabled]) => {
         return this.estimateItemService
           .calculateLengthCountAssemblyPriceLabor(selectedEstimateLineItem, false, isPriceLaborSplitEnabled)
           .pipe(

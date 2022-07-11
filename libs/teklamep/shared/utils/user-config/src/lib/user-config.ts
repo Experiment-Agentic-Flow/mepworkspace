@@ -44,6 +44,18 @@ export class UserConfig {
   private static isDisciplineGiven: boolean = false;
   private static isEditMode: boolean = false;
   private static consent = UserConfig.stringEmpty;
+  private static possibleCommonProperties = [
+    'productType',
+    'type',
+    'productLine',
+    'manufacturerName',
+    'diameter1Description',
+    'diameter1',
+    'diameter2Description',
+    'diameter2',
+    'diameter3Description',
+    'diameter3',
+  ];
 
   public static showBendablePipes = 'ShowBendablePipes';
 
@@ -130,6 +142,8 @@ export class UserConfig {
     } else {
       this.initializeParameters();
     }
+    this.mapCommonPropertiesProductType();
+
     return this.resultBoundObjectName;
   }
 
@@ -178,14 +192,36 @@ export class UserConfig {
 
     this.commonProperties = {};
 
+    for (const property of this.possibleCommonProperties) {
+      if (params.searchParams.get(property)) {
+        this.commonProperties[property] = params.searchParams.get(property);
+      }
+    }
+
     this.featureFlags = {};
 
-    this.isEditMode = false;
+    this.isEditMode = params.searchParams.get(e2eTrimbleId) ? true : false;
 
     this.consent = 'false';
 
     if (params.searchParams.get(showbendablepipes)) {
       this.featureFlags[UserConfig.showBendablePipes] = params.searchParams.get(showbendablepipes) === 'true';
+    }
+  }
+
+  /**
+   * maps common properties product type
+   */
+  private static mapCommonPropertiesProductType() {
+    for (const [key, _] of Object.entries(this.commonProperties)) {
+      const property = this.commonProperties[key].toLowerCase();
+      if (key === 'productType') {
+        if (property.includes('elbow')) {
+          this.commonProperties[key] = 'elbow';
+        } else if (property.includes('reducer')) {
+          this.commonProperties[key] = 'reducer';
+        }
+      }
     }
   }
 

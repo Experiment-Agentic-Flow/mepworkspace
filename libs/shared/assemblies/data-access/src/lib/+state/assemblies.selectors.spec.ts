@@ -1,4 +1,4 @@
-import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
+import { AssemblyFolder, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { assembliesQuery } from './assemblies.selectors';
 
 describe('Assemblies Selectors', () => {
@@ -11,24 +11,6 @@ describe('Assemblies Selectors', () => {
             folders: []
             }
         }
-    });
-
-    describe('Asset Manager Loaded', () => {
-        it("getAssetManagerLoaded() should return the initial 'loaded' status", () => {
-            const expectedLoaded = false;
-
-            const result = assembliesQuery.getAssetManagerLoaded(storeState);
-
-            expect(result).toEqual(expectedLoaded);
-        });
-
-        it("getAssetManagerLoaded() should return true as 'loaded' status", () => {
-            const expectedLoaded = true;
-            storeState.assemblies.isAssetManagerLoaded = true;
-            const result = assembliesQuery.getAssetManagerLoaded(storeState);
-
-            expect(result).toEqual(expectedLoaded);
-        });
     });
 
     describe('Get All Folders', () => {
@@ -50,5 +32,33 @@ describe('Assemblies Selectors', () => {
 
           expect(result).toEqual(expectedFolders);
       });
+  });
+
+  it("getAssemblyItems() should return the 'assemblyItems' array", () => {
+    const items: AssemblyItem[] = [
+      {
+        itemDescription: 'Item description 1',
+        size: '1/2',
+        base: 'Cnt',
+        quantity: 5,
+        price: 250,
+        labor: 12,
+        priceLaborUnit: 10,
+        id:'11'
+      },
+      {
+        itemDescription: 'Item description 2',
+        size: '3/4',
+        base: 'Length',
+        quantity: 22,
+        price: 1500,
+        labor: 225,
+        priceLaborUnit: 100,
+        id:'12'
+      }]
+      storeState.assemblies.assemblyItems = items;
+      const result = assembliesQuery.getAssemblyItems(storeState);
+
+      expect(result).toEqual(items);
   });
 });

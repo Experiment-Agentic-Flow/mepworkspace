@@ -7,6 +7,7 @@ import { estimatesQuery } from './estimates.selectors';
 import { LoadEstimates, CreateEstimate, UpdateEstimate, DeleteEstimate, ClearDeletedEstimate, ClearEstimatesState, SelectEstimate, ClearUpdatedEstimate } from './estimates.actions';
 import { MEPEstimateDto, CreateMEPEstimateDto } from '../models/dto/estimate';
 
+// DEV: Please sync up with EstimatesFacadeStub (in spec) whenever you change EstimatesFacade
 @Injectable()
 export class EstimatesFacade {
   loaded$ = this.store.pipe(select(estimatesQuery.getLoaded));

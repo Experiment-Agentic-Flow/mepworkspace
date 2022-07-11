@@ -28,6 +28,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <SpecFlowObsoleteCodeBehindFiles Remove="Features\GraphicalTakeoff\ItemLibraryCRUD.feature.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <UpToDateCheckBuild Remove="Features\Drawing\ContinueWithDrawingFeature.feature.cs" />
   </ItemGroup>
 
@@ -90,7 +94,23 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Helper\Takeoff\" />
+    <SpecFlowFeatureFiles Update="Features\GraphicalTakeoff\PinnedViews.feature">
+      <Visible>$(UsingMicrosoftNETSdk)</Visible>
+      <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
+    </SpecFlowFeatureFiles>
+    <SpecFlowFeatureFiles Update="Features\GraphicalTakeoff\LinkedViews.feature">
+      <Visible>$(UsingMicrosoftNETSdk)</Visible>
+      <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
+    </SpecFlowFeatureFiles>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Features\GraphicalTakeoff\PinnedViews.feature.cs">
+      <DependentUpon>PinnedViews.feature</DependentUpon>
+    </Compile>
+    <Compile Update="Features\GraphicalTakeoff\LinkedViews.feature.cs">
+      <DependentUpon>LinkedViews.feature</DependentUpon>
+    </Compile>
   </ItemGroup>
 
 </Project>

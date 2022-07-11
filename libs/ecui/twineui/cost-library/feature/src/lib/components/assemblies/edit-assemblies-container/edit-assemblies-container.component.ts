@@ -26,7 +26,7 @@ import { DropdownItem } from '@hcworkspace/ecui/ui-common';
 import { MoreKeys } from '@hcworkspace/ecui/ui-common';
 import { SortingColumnHeadersLogic } from '@hcworkspace/ecui/ui-common';
 import { TableComponent } from '@hcworkspace/ecui/ui-common';
-import { FormulaEngineManager } from 'libs/ecui/twineui/estimates/feature/src/lib/components/estimate/view/formulaengine-manager';
+import { FormulaEngineManager } from '@hcworkspace/ecui/estimates/feature';
 import { FormulaDefinitionChanges } from '@hcworkspace/ecui/ui-common';
 import { FormulaTools } from '@hcworkspace/ecui/twine-persist';
 import { UnitRepository } from '@hcworkspace/ecui/units/data-access';
@@ -519,9 +519,9 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     this.assemblyMember.code = assemblyMemberAddedFromTakeoffItem.code;//takeoffCode ?? "";
     this.assemblyMember.items = [];
     const item = new AssemblyMemberItem();
-    item.itemId = assemblyMemberAddedFromTakeoffItem.itemDto?.id ?? "";
+    item.itemId = assemblyMemberAddedFromTakeoffItem.id ?? "";
     this.assemblyMember.items.push(item);
-    this.assemblyMember.unit = assemblyMemberAddedFromTakeoffItem.itemDto?.takeoffUnit ?? "";
+    this.assemblyMember.unit = assemblyMemberAddedFromTakeoffItem.unit ?? "";
     this.updateMembers();
   }
 

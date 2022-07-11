@@ -3,7 +3,6 @@ import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@ang
 import { By } from '@angular/platform-browser';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ContentViewType, ItemQuantityComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
-import { AssemblyDetailsComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { SpinnerDirective, ToggleButtonComponent } from '@hcworkspace/shared/legacy/ui';
 import { BusyDirective } from '@hcworkspace/shared/legacy/utils-common';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
@@ -12,9 +11,9 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockModule, MockPipe, MockService } from 'ng-mocks';
 import { TakeoffAddItemComponent } from './takeoff-add-item.component';
 import { StateService } from '../../application-services/state.service';
-import { EMPTY, of, ReplaySubject, Subject, throwError } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
-import { Catalog, EstimateLineItem, ItemMeasureType, Origin } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, ItemMeasureType, Origin } from '@hcworkspace/data-models/estimate-models';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { Component, forwardRef } from '@angular/core';
@@ -85,7 +84,6 @@ describe('TakeoffAddItemComponent', () => {
           MockDirective(BusyDirective),
           MockDirective(SpinnerDirective),
           MockItemQuantityComponent,
-          MockComponent(AssemblyDetailsComponent),
           MockComponent(TakeoffAssemblyItemSearchComponent),
           MockComponent(PricingLaborComponent),
           MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
@@ -755,100 +753,6 @@ describe('TakeoffAddItemComponent', () => {
     });
   });
 
-  describe('uniqueAssemblyDescriptionValidatorFn', () => {
-    it('should fail the validation when a description is not unique', () => {
-      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-      const component = fixture.componentInstance;
-      component.estimateLineItem = <any>{
-        estimateId: 'estimateID',
-        isAssembly: true,
-        catalog: Catalog.Custom,
-      };
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of({ duplicatedDescription: true }));
-
-      let emittedValue;
-      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: 'NON UNIQUE VALUE' });
-      result.subscribe((value) => (emittedValue = value));
-
-      expect(emittedValue).toEqual({ duplicatedDescription: true });
-      expect(estimateLineItemService.assemblyItemExists).toHaveBeenCalled();
-    });
-
-    it('should pass the validation when a description is unique', () => {
-      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-      const component = fixture.componentInstance;
-      component.estimateLineItem = <any>{ estimateId: 'estimateID' };
-      component.estimateLineItem = <any>{
-        estimateId: 'estimateID',
-        isAssembly: true,
-        catalog: Catalog.Custom,
-      };
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of(null));
-
-      let emittedValue;
-      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: 'UNIQUE VALUE' });
-      result.subscribe((value) => (emittedValue = value));
-
-      expect(emittedValue).toBeNull();
-      expect(estimateLineItemService.assemblyItemExists).toHaveBeenCalled();
-    });
-
-    it('should not validate when estimate id or description are null', () => {
-      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-      const component = fixture.componentInstance;
-      component.estimateLineItem = <any>{ estimateId: null };
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of(null));
-
-      let emittedValue;
-      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: null });
-      result.subscribe((value) => (emittedValue = value));
-
-      expect(emittedValue).toBeNull();
-      expect(estimateLineItemService.assemblyItemExists).not.toHaveBeenCalled();
-    });
-
-    it('should not validate when estimate line item is not a customized assembly', () => {
-      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-      const component = fixture.componentInstance;
-      component.estimateLineItem = <any>{
-        estimateId: 'estimateID',
-        isAssembly: true,
-        catalog: Catalog.Assemblies,
-      };
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of(null));
-
-      let emittedValue;
-      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: 'DESCRIPTION' });
-      result.subscribe((value) => (emittedValue = value));
-
-      expect(emittedValue).toBeNull();
-      expect(estimateLineItemService.assemblyItemExists).not.toHaveBeenCalled();
-    });
-
-    it('should not validate when API throws error', () => {
-      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-      const component = fixture.componentInstance;
-      component.estimateLineItem = <any>{
-        estimateId: 'estimateID',
-        isAssembly: true,
-        catalog: Catalog.Custom,
-      };
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(throwError('Error'));
-
-      let emittedValue;
-      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: 'DESCRIPTION' });
-      result.subscribe((value) => (emittedValue = value));
-
-      expect(emittedValue).toBeNull();
-      expect(estimateLineItemService.assemblyItemExists).toHaveBeenCalled();
-    });
-  });
-
   describe('Validation', () => {
     describe('Selected Size', () => {
       it('should fail validation when a size was not selected with a required error', () => {
@@ -962,241 +866,6 @@ describe('TakeoffAddItemComponent', () => {
       const submitButton = fixture.debugElement.query(By.css('#submitButton')).nativeElement as HTMLButtonElement;
 
       expect(submitButton.disabled).toBeFalsy();
-    });
-  });
-
-  describe('Assemblies', () => {
-    beforeEach(() => {
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ isAssembly: true });
-    });
-
-    it('should not show option to switch automatic fittings if estimate line item is assembly', () => {
-      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-      fixture.componentInstance.viewType = ContentViewType.UK;
-      fixture.componentInstance.isOpen = true;
-      fixture.componentInstance.estimateLineItem = <any>{ isAssembly: true };
-
-      fixture.detectChanges();
-
-      const automaticFittingsToggle = fixture.debugElement.query(By.css('#automaticFittingsToggle'));
-      expect(automaticFittingsToggle).toBeFalsy();
-      expect(fixture.componentInstance.showAutomaticFittings).toBe(false);
-    });
-
-    describe('Assembly details', () => {
-      it('should NOT show assembly details when the current line item is not assembly item', () => {
-        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.selectedLineItem$ = of(<any>{ isAssembly: false });
-
-        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-        const component = fixture.componentInstance;
-        component.isOpen = true;
-        fixture.detectChanges();
-
-        const assemblyDetailsComponent = fixture.debugElement.query(By.directive(AssemblyDetailsComponent));
-        expect(assemblyDetailsComponent).toBeNull();
-      });
-
-      it('should show assembly details section when the current line item is an assembly', () => {
-        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.selectedLineItem$ = of(<any>{
-          isAssembly: true,
-          children: <any>[
-            {
-              id: '1',
-            },
-          ],
-        });
-
-        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-        const component = fixture.componentInstance;
-        component.isOpen = true;
-        fixture.detectChanges();
-
-        const assemblyDetailsComponent = fixture.debugElement
-          .query(By.directive(AssemblyDetailsComponent))
-          .injector.get(AssemblyDetailsComponent);
-
-        expect(assemblyDetailsComponent).not.toBeNull();
-        expect(assemblyDetailsComponent.assemblyItems).toEqual(<any>[{ id: '1' }]);
-      });
-
-      it('should refresh the assembly details when the assembly line item has been updated with a new quantity', () => {
-        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        const lineItemSubject = new ReplaySubject<EstimateLineItem>(1);
-        estimateTakeoffFacade.selectedLineItem$ = lineItemSubject.asObservable();
-        const lineItem = <any>{
-          isAssembly: true,
-          quantity: 10,
-          children: <any>[{ id: '1' }],
-        };
-        lineItemSubject.next(lineItem);
-
-        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-        const component = fixture.componentInstance;
-
-        component.isOpen = true;
-        fixture.detectChanges();
-
-        // Act
-        lineItemSubject.next({ ...lineItem, quantity: 100 });
-        fixture.detectChanges();
-
-        const assemblyDetailsComponent = fixture.debugElement
-          .query(By.directive(AssemblyDetailsComponent))
-          .injector.get(AssemblyDetailsComponent);
-
-        // Assert
-        expect(assemblyDetailsComponent.assemblyQuantity).toEqual(100);
-      });
-
-      it('should update the assembly item in state when the assembly item is changed', () => {
-        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.updateAssemblyItem = jasmine.createSpy('updateAssemblyItem');
-
-        const subject = TestBed.createComponent(TakeoffAddItemComponent).componentInstance;
-        const assemblyItem = <any>{ id: '1', quantity: 2 };
-        subject.onAssemblyItemChanged(assemblyItem);
-
-        expect(estimateTakeoffFacade.updateAssemblyItem).toHaveBeenCalledWith(assemblyItem);
-      });
-
-      it('should delete the assembly item in state when the delete assembly item is clicked', () => {
-        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.deleteAssemblyItem = jasmine.createSpy('deleteAssemblyItem');
-        const subject = TestBed.createComponent(TakeoffAddItemComponent).componentInstance;
-
-        const assemblyItemDeleted = <any>{ id: '1', quantity: 2 };
-        subject.onDeleteAssemblyItemClicked(assemblyItemDeleted);
-
-        expect(estimateTakeoffFacade.deleteAssemblyItem).toHaveBeenCalledWith(assemblyItemDeleted);
-      });
-    });
-
-    describe('Assembly description', () => {
-      it('should add assemblyDescriptionFormControl control on form', () => {
-        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.selectedLineItem$ = of(<any>{ isAssembly: true });
-
-        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-        const component = fixture.componentInstance;
-
-        fixture.detectChanges();
-
-        expect(component.assemblyDescriptionControl).toBeTruthy();
-      });
-
-      it('should fail validation when a description is not specified', () => {
-        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        const errors = component.assemblyDescriptionControl.validator(<any>{ value: undefined });
-        expect(errors).toEqual({ required: true });
-      });
-
-      it('should fail validation when a description is too long', () => {
-        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        const errors = component.assemblyDescriptionControl.validator(<any>{ value: 'x'.repeat(101) });
-        expect(errors).toEqual({ maxlength: { requiredLength: 100, actualLength: 101 } });
-      });
-
-      it('should pass validation when a description is specified', () => {
-        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-        const component = fixture.componentInstance;
-        component.isOpen = true;
-        fixture.detectChanges();
-
-        const errors = component.assemblyDescriptionControl.validator(<any>{ value: 'Assembly description' });
-        expect(errors).toEqual(null);
-      });
-
-      it('should ONLY set the description value when the item is an assembly', async () => {
-        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        const lineItemSource = new Subject<any>();
-        estimateTakeoffFacade.selectedLineItem$ = lineItemSource.asObservable(); //of(<any>{ isAssembly: true, itemDescription: 'description' });
-        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-        const component = fixture.componentInstance;
-        component.isOpen = true;
-        const descriptionControlStub = new FormControl(null, []);
-        descriptionControlStub.setValue = jasmine.createSpy('setValue');
-        spyOnProperty(component, 'assemblyDescriptionControl').and.returnValue(descriptionControlStub);
-
-        fixture.detectChanges();
-
-        lineItemSource.next({ isAssembly: true, itemDescription: 'assembly-description' });
-        lineItemSource.next({ isAssembly: false, itemDescription: 'item-description' });
-
-        expect(descriptionControlStub.setValue).toHaveBeenCalledTimes(1);
-        expect(descriptionControlStub.setValue).toHaveBeenCalledWith('assembly-description');
-      });
-    });
-
-    describe('Assembly Item Search', () => {
-      it('should show the search assembly item panel when the add assembly item option is clicked', () => {
-        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        component.onAddAssemblyItemClicked();
-        fixture.detectChanges();
-
-        const asemblyItemSearch = fixture.debugElement
-          .query(By.directive(TakeoffAssemblyItemSearchComponent))
-          .injector.get(TakeoffAssemblyItemSearchComponent);
-
-        expect(asemblyItemSearch).not.toBeNull();
-      });
-
-      it('should hide the search assembly item panel when the user closes the search', () => {
-        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-        const component = fixture.componentInstance;
-        component.isAssemblyItemSearchVisible = true;
-        fixture.detectChanges();
-
-        const asemblyItemSearch = fixture.debugElement
-          .query(By.directive(TakeoffAssemblyItemSearchComponent))
-          .injector.get(TakeoffAssemblyItemSearchComponent);
-
-        asemblyItemSearch.closeAssemblyItemSearch.emit();
-        fixture.detectChanges();
-
-        const asemblyItemSearchElement = fixture.debugElement.query(By.directive(TakeoffAssemblyItemSearchComponent));
-
-        expect(asemblyItemSearchElement).toBeNull();
-      });
-    });
-  });
-
-  describe('Quantity', () => {
-    it('should set allow-zero-quantity property to true of item quantity component, when selected item is not an assembly', () => {
-      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-      const component = fixture.componentInstance;
-      component.estimateLineItem = <any>{ itemDescription: 'Item description', isAssembly: false };
-      component.isOpen = true;
-      fixture.detectChanges();
-
-      const customItemComponent = fixture.debugElement.query(By.directive(ItemQuantityComponent));
-      expect((customItemComponent.nativeElement as HTMLElement).getAttribute('ng-reflect-allow-zero-quantity')).toEqual(
-        'true'
-      );
-    });
-
-    it('should set allow-zero-quantity property to false of item quantity component, when selected item is an assembly', () => {
-      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-      const component = fixture.componentInstance;
-      component.estimateLineItem = <any>{ itemDescription: 'Item description', isAssembly: true };
-      component.isOpen = true;
-      fixture.detectChanges();
-
-      const customItemComponent = fixture.debugElement.query(By.directive(ItemQuantityComponent));
-      expect((customItemComponent.nativeElement as HTMLElement).getAttribute('ng-reflect-allow-zero-quantity')).toEqual(
-        'false'
-      );
     });
   });
 
