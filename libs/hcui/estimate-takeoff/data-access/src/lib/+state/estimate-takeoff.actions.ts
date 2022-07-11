@@ -2,6 +2,7 @@ import { createAction, props, union } from '@ngrx/store';
 import { AssemblyType, ContentItemSize, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 export const calculateAssemblyPriceLaborSuccess = createAction(
   '[EstimateTakeoff] Assembly Price Labor Calculation Success',
@@ -145,6 +146,11 @@ export const updateAssemblyComponentItem = createAction(
   props<{ updates: {assemblyItem: EstimateLineItem, assemblyType: AssemblyType} }>()
 );
 
+export const saveTakeoff = createAction(
+  '[EstimateTakeoff] Save Takeoff',
+  props<{ estimateLineItem: EstimateLineItem, annotationGroup: AnnotationGroup }>()
+);
+
 const estimateTakeoffActions = union({
   calculateAssemblyPriceLaborSuccess,
   calculateAssemblyPriceLaborFailed,
@@ -183,7 +189,8 @@ const estimateTakeoffActions = union({
   createLineItemsSuccess,
   addAssemblyComponentItem,
   deleteAssemblyComponentItem,
-  updateAssemblyComponentItem
+  updateAssemblyComponentItem,
+  saveTakeoff,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

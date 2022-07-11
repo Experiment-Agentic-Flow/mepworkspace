@@ -17,6 +17,7 @@ import {
   TakeoffAddItemQuantityClearedEventArgs,
 } from './takeoff-add-item-event-args.model';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 @Component({
   selector: 'mep-takeoff-item',
@@ -60,6 +61,8 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   isLengthMeasureType$: Observable<boolean>;
   isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
   generateAutomaticFittings = false;
+  useSagaFlow: boolean;
+  currentAnnotation: AnnotationGroup;
 
   get quantityControl() {
     return this.itemQuantity?.quantityForm?.get('quantity');
@@ -147,7 +150,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
         this.componentReady.emit({
           estimateLineItem: lineItem,
           api: {
-            commit: this.onCommitButtonClicked.bind(this),
+            commit: this.onCommit.bind(this),
             cancel: this.onCancelButtonClicked.bind(this),
             clearItemQuantity: this.clearItemQuantity.bind(this),
           },
@@ -191,16 +194,19 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       map((lineItem) => {
         return lineItem.drawingId === lineItem.estimateId;
       })
-    )
+    );
 
     this.isAutoFittingsToggleVisible$ = combineLatest([
       this.stateService.isAutomaticFittingsEnabled$,
       this.isLengthMeasureType$,
-      isNoDrawingSelected$
+      isNoDrawingSelected$,
     ]).pipe(
       map(
         ([isAutomaticFittingsEnabled, isLengthMeasureType, isNoDrawingSelected]) =>
-          this.showAutomaticFittings === true && isAutomaticFittingsEnabled === true && isLengthMeasureType === true && isNoDrawingSelected === false
+          this.showAutomaticFittings === true &&
+          isAutomaticFittingsEnabled === true &&
+          isLengthMeasureType === true &&
+          isNoDrawingSelected === false
       )
     );
 
@@ -210,7 +216,13 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
         this.generateAutomaticFittings = isAutoFittingsToggleVisible === true && isAutoFittingsToggled === true;
       });
 
-      this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
+    this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
+    this.stateService.isDevAddTakeoffSaga$.pipe(take(1)).subscribe((isDevAddTakeoffSaga) => {
+      this.useSagaFlow = isDevAddTakeoffSaga;
+    });
+    this.stateService.currentAnnotation$
+    .pipe(takeUntil(this.unsubscribe))
+    .subscribe((currentAnnotation) => (this.currentAnnotation = currentAnnotation));
   }
 
   ngAfterViewInit() {
@@ -223,9 +235,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     this.unsubscribe.next();
   }
 
-
-
-  onCommitButtonClicked() {
+  onCommit() {
     this.isFormSubmitted = true;
 
     if (this.addTakeoffForm?.invalid || !this.itemQuantity.quantityForm.valid) {
@@ -244,6 +254,16 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     //set any wbs tags on estimate line item
     this.takeoffWbsService.setWbsPropertiesForLineItem(this.estimateLineItem, wbsNodes);
 
+    if (this.useSagaFlow && !this.generateAutomaticFittings && this.annotationGroupId != null) {
+      this.commitWithSagaRequest();
+    } else {
+      this.commitWithDistinctRequests();
+    }
+
+    this.isFormSubmitted = false;
+  }
+
+  commitWithDistinctRequests() {
     if (this.generateAutomaticFittings) {
       this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(this.estimateLineItem);
     } else {
@@ -251,7 +271,10 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     }
 
     this.takeoffCommitted.emit();
-    this.isFormSubmitted = false;
+  }
+
+  commitWithSagaRequest() {
+    this.estimateTakeoffFacade.saveTakeoff(this.estimateLineItem, this.currentAnnotation);
   }
 
   onCancelButtonClicked() {
