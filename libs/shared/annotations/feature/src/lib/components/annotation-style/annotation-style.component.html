@@ -4,6 +4,7 @@
       <h3 id="style-title">{{ t('style') }}</h3>
     </div>
     <div id="form-group">
+      <h5 id="style-sub-title">Style Preset</h5>
       <mep-style-selector
         [selectedStyle]="this.annotationsFacade.selectedAnnotationStyleId$ | async"
         (styleSelectionChanged)="onSelectedAnnotationStyleChanged($event)"
