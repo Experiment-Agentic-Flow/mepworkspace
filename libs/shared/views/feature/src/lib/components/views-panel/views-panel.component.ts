@@ -4,7 +4,7 @@ import { View } from '@hcworkspace/shared/views/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { AbstractControl, AsyncValidator, AsyncValidatorFn, FormBuilder, FormControl, FormGroup, NG_ASYNC_VALIDATORS, ValidationErrors, Validators } from '@angular/forms';
 import { Observable, of, Subject } from 'rxjs';
-import { catchError, filter, map, startWith, switchMap, take, takeUntil, tap } from 'rxjs/operators';
+import { catchError, debounceTime, filter, map, startWith, switchMap, take, takeUntil, tap } from 'rxjs/operators';
 import { ViewsService } from 'libs/shared/views/data-access/src/lib/services/views.service';
 import { UniqueViewNameValidator } from './unique-view-name.directive';
 import { UniqueViewNameValidator2 } from './unique-view2.directive';
@@ -85,19 +85,21 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   
   // async onSubmit() {
-  onSubmit() {
-    console.log('before')
+  async onSubmit() {
 
     //Waits 1/4 second before submitted - validator
-    setTimeout(() => {
-      console.log('wait')
+    // setTimeout(() => {
+    if (this.saveViewForm.controls['name'].errors?.required) return;
+    await this.viewsService.getViewNameExists(this.drawingId, this.saveViewForm.get('name').value).toPromise();
+
       this.submitted = true;
       console.log(this.saveViewForm)
       console.log(this.saveViewForm.invalid)
       console.log(this.saveViewForm.controls['name'].errors)
   
-      if(this.saveViewForm.controls['name'].errors || this.saveViewForm.invalid) return;
+      if(this.saveViewForm.invalid) return;
       console.log(this.drawingId)
+
       const transfromRaw = this.canvasManager.getViewportTransform();
       const newTransform = {
         a: transfromRaw[0],
@@ -120,9 +122,10 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
         userName: null
       };
       this.viewsFacade.createPinnedView(viewToAdd);
+
       this.submitted = false;
       console.log(this.saveViewForm)
-    }, 250)
+    // }, 250)
 
     //Attempt to use await for validation promise
     // var asyncResult = await this.isViewNameUnique().toPromise();
@@ -169,8 +172,8 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
       this.submitted = false;
       console.log(this.saveViewForm)
       console.log(control.value)
-      // if (control.value === '') return new Observable;
       return this.viewsService.getViewNameExists(this.drawingId, control.value).pipe(
+        // debounceTime(250),
         map(viewExists => (viewExists ? { duplicate: true } : null)),
         catchError(() => of(null))
       );

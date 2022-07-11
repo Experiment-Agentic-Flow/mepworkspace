@@ -18,7 +18,7 @@
         <input
           id="view-name"
           class="save-view-input input-with-clear theme-input"
-          [class.invalid]="saveViewForm?.controls['name']?.errors?.duplicate && submitted"
+          [class.invalid]="saveViewForm?.controls['name']?.errors?.duplicate"
           name="name"
           formControlName="name"
           [placeholder]="t('newViewPlaceholder')"
@@ -27,11 +27,8 @@
           autocomplete="off"
           trim="blur"
         />
-        <ng-container *ngIf="saveViewForm.controls['name']?.errors?.duplicate && submitted">
-          <label class="theme-input-error-message" *ngIf="saveViewForm.controls['name']?.errors?.duplicate && submitted">
-          <!-- <label class="theme-input-error-message" *ngIf="saveViewForm.controls['name']?.errors?.duplicate"> -->
-            <!-- <ng-container *ngIf="!saveViewForm.get('name').valid">
-              <label class="theme-input-error-message" *ngIf="saveViewForm.get('name')?.errors?['duplicate']"> -->
+        <ng-container *ngIf="saveViewForm.controls['name']?.errors?.duplicate">
+          <label class="theme-input-error-message" *ngIf="saveViewForm.controls['name']?.errors?.duplicate">
             {{ t('invalidViewName') }}
           </label>
         </ng-container>

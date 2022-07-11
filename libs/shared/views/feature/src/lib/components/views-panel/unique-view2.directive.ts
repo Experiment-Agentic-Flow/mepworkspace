@@ -18,7 +18,7 @@ import { catchError, map, take } from 'rxjs/operators';
 @Injectable({ providedIn: 'root' })
 export class UniqueViewNameValidator2 implements AsyncValidator {
   @Input('mepUniqueViewName') viewName: string;
-  @Input('drawingID') drawingId: string;
+  @Input('drawingId') drawingId: string;
 
   constructor(private viewsService: ViewsService) {}
 
