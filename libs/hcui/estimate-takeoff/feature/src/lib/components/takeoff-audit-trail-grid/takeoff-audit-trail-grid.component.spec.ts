@@ -1440,7 +1440,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       item.itemClicked('test');
       fixture.detectChanges();
 
-      expect(component.replaceSelectedRowClicked.emit).toHaveBeenCalledWith({ id: '1', quantity: 10 } as any);
+      expect((component.replaceSelectedRowClicked.emit as jasmine.Spy).calls.argsFor(0)).toEqual([
+        { id: '1', quantity: 10 },
+      ]);
     });
   });
 
