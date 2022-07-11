@@ -51,10 +51,10 @@
     </ng-container>
 
     <div id="buttons" class="modal-footer flex-row d-flex justify-content-between" style="margin-top: 5px;">
-        <primary-button [text]="'cancel' | transloco | uppercase" (onButton)="close.emit(false)" isButtonMedium="true" width="112px"
+        <primary-button [text]="'Cancel' | transloco" (onButton)="close.emit(false)" isButtonMedium="true" width="112px"
             height="32px" borderRadius="2px" isColorChanged="true" [id]="'cancel'"></primary-button>
     
-        <primary-button [text]="'ok' | transloco | uppercase" [disabled]="okDisabled" (onButton)="close.emit(true)" isButtonMedium="true"
+        <primary-button [text]="'Ok' | transloco" [disabled]="okDisabled" (onButton)="close.emit(true)" isButtonMedium="true"
             width="112px" height="32px" borderRadius="2px" [id]="'ok'"></primary-button>
     </div>
 </div>
