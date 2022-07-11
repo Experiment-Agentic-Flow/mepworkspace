@@ -15,7 +15,8 @@
                         (input)="filterWbs(wbs?.wbsType?.id)"
                         (blur)="loseFocus($event, wbs?.wbsType?.id)"
                         (click)="initDropDown($event, wbs?.wbsType?.id)"
-                        (keydown)="onkeydown($event)"
+                        (keydown)="onkeydown($event,wbs?.wbsType?.id)"
+                        autocomplete="off"
                         [title]="wbs?.code + ' ' + wbs?.name"
                         value='{{wbs?.isUnassignedWbsItem || !wbs?.id ? unassignText : wbs?.code + " " + wbs?.name}}'
                         />
@@ -62,7 +63,8 @@
                             (input)="filterWbs(wbs?.wbsType?.id)"
                             (blur)="loseFocus($event, wbs?.wbsType?.id)"
                             (click)="initDropDown($event, wbs?.wbsType?.id)"
-                            (keydown)="onkeydown($event)"
+                            (keydown)="onkeydown($event,wbs?.wbsType?.id)"
+                            autocomplete="off"
                             [title]="wbs?.code + ' ' + wbs?.name"
                             value='{{wbs?.isUnassignedWbsItem || !wbs?.id ? unassignText : wbs?.code + " " + wbs?.name}}'
                             />
