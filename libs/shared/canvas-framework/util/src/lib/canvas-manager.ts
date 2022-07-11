@@ -86,6 +86,7 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
+import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 
 @Injectable({
   providedIn: 'root',
@@ -106,6 +107,7 @@ export class CanvasManager {
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationSplitProcessor: AnnotationSplitProcessor,
     private annotationToolsHandler: AnnotationToolsHandler,
+    private canvasStyleMapper: CanvasStyleMapper,
     private confirmationDialog: ConfirmationDialog,
     private connection: Connection,
     private cursorEventsHandler: CursorEventsHandler,
@@ -1997,7 +1999,7 @@ export class CanvasManager {
   drawSearchResults(results: ResultsToDraw) {
     const matches = results.matches;
 
-    const options: any = {};
+    const options: any = this.canvasStyleMapper.mapToCanvasProperties(results.style);
     options.searchId = results.searchId;
     options.groupId = ObjectUtils.generateGuid();
     options.groupType = 'searchResults';

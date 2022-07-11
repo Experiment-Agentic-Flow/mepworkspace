@@ -8,14 +8,26 @@
       [selectedDrawing]="activeDrawing"
     >
     </mep-drawing-tab>
+    <mep-filters-and-views-panel 
+      [isFilterAndViewsPanelOpen]="isFilterAndViewsPanelOpen"
+      [filterAndViewsPanelTitleText]="filterAndViewsPanelTitleText" 
+      [showViews]="showViews"
+      [selectedEstimateId]="selectedEstimateId" 
+      [activeDrawing]="activeDrawing"
+      (cancelTakeoff)="onCancelCurrentTakeoff($event)" 
+      (onFilterAndViewsPanelClose)="onFilterAndViewsPanelClosed()">
+    </mep-filters-and-views-panel>
+
     <div id="takeoffMasterContainer">
         <mep-drawing-view-toolbar
           id="sidePanelToolbar"
+          [ngClass]="{ 'filter-panel-open': isFilterAndViewsPanelOpen }"
           [activeDrawing]="activeDrawing"
           [canRotate]="!hasVisibleAnnotations"
           (rotationChangedEvent)="onRotationChangedEvent($event)"
           (toolSelected)="onToolSelected($event)"
           [detachedMode] = "true"
+          (viewsSelected)="onViewsSelected($event)"
         ></mep-drawing-view-toolbar>
       
         <mep-canvas       

@@ -1,5 +1,5 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { linePatternMap, LinePatternType, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import {
   ActionType,
   CalibrationKnownLength,
@@ -83,6 +83,7 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
+import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -93,6 +94,7 @@ describe('CanvasManager', () => {
   let annotationSplitProcessor: AnnotationSplitProcessor;
   let annotationToolsHandler: AnnotationToolsHandler;
   let canvasManager: CanvasManager;
+  let canvasStyleMapper: CanvasStyleMapper;
   let confirmationDialog: ConfirmationDialog;
   let connection: Connection;
   let cursorEventsHandler: CursorEventsHandler;
@@ -173,6 +175,8 @@ describe('CanvasManager', () => {
 
     translocoService = MockService(TranslocoService);
     spyOnAllFunctions(translocoService);
+
+    canvasStyleMapper = MockService(CanvasStyleMapper);
 
     const confirmationDialog: ConfirmationDialog = {
       okConfirmation() {},
@@ -278,6 +282,7 @@ describe('CanvasManager', () => {
         { provide: TranslocoService, useValue: translocoService },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
       ],
     }).inject(CanvasManager);
   });
@@ -323,6 +328,7 @@ describe('CanvasManager', () => {
         annotationQuantityProcessor,
         annotationSplitProcessor,
         annotationToolsHandler,
+        canvasStyleMapper,
         confirmationDialog,
         connection,
         cursorEventsHandler,
@@ -2830,6 +2836,23 @@ describe('CanvasManager', () => {
       resultsToDraw = {
         matches,
         searchId: 'searchId',
+        style: {
+          id: '1',
+          name: 'style1',
+          pointStyle: 'arrow',
+          strokeWidth: 1,
+          highlighterWidth: 2,
+          linePattern: LinePatternType.DashDot,
+          pointSize: 3,
+          lineColor: 'blue',
+          highlighterColor: 'yellow',
+          pointText: 'text1',
+          transparency: 0.5,
+          pointColor: 'green',
+          fillColor: 'red',
+          opacity: 1,
+          symbolPointId: 'id1',
+        },
       };
     });
 
@@ -2837,6 +2860,23 @@ describe('CanvasManager', () => {
       beforeEach(() => {
         fabricCircle = AnnotationsHelper.generateAnnotationObjects_circles(1)[0];
         spyOn(ObjectFactory, 'buildCircle').and.returnValue(fabricCircle);
+
+        spyOn(canvasStyleMapper, 'mapToCanvasProperties').and.returnValue({
+          fill: 'red',
+          stroke: 'blue',
+          strokeWidth: 1,
+          vertexStroke: 'green',
+          highlighterColor: 'yellow',
+          highlighterWidth: 2,
+          linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
+          styleId: '1',
+          circleStyle: 'arrow',
+          radius: 3,
+          transparency: 0.5,
+          pointText: 'text1',
+          opacity: 1,
+          symbolPointId: 'id1',
+        });
       });
       afterEach(() => {
         ActiveTool.properties.pointText = null;
@@ -2845,8 +2885,24 @@ describe('CanvasManager', () => {
       it('drawSearchResults: should draw search results for the given matches', () => {
         canvasManager.drawSearchResults(resultsToDraw);
 
+        expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(resultsToDraw.style);
+
         resultsToDraw.matches.forEach((result) => {
           const options = {
+            fill: 'red',
+            stroke: 'blue',
+            strokeWidth: 1,
+            vertexStroke: 'green',
+            highlighterColor: 'yellow',
+            highlighterWidth: 2,
+            linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
+            styleId: '1',
+            circleStyle: 'arrow',
+            radius: 3,
+            transparency: 0.5,
+            pointText: 'text1',
+            opacity: 1,
+            symbolPointId: 'id1',
             searchId: resultsToDraw.searchId,
             groupId: resultsToDraw.searchId,
             groupType: AnnotationsConstants.GROUP_TYPE.searchResults,
@@ -2870,8 +2926,24 @@ describe('CanvasManager', () => {
 
         canvasManager.drawSearchResults(resultsToDraw);
 
+        expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(resultsToDraw.style);
+
         resultsToDraw.matches.forEach(() => {
           const options = {
+            fill: 'red',
+            stroke: 'blue',
+            strokeWidth: 1,
+            vertexStroke: 'green',
+            highlighterColor: 'yellow',
+            highlighterWidth: 2,
+            linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
+            styleId: '1',
+            circleStyle: 'arrow',
+            radius: 3,
+            transparency: 0.5,
+            pointText: 'text1',
+            opacity: 1,
+            symbolPointId: 'id1',
             searchId: resultsToDraw.searchId,
             groupId: resultsToDraw.searchId,
             groupType: AnnotationsConstants.GROUP_TYPE.searchResults,

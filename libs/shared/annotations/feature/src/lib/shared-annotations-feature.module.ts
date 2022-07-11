@@ -46,6 +46,7 @@ import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-t
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-viewer.component';
+import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
 import { AnnotationColorComponent } from './components/annotation-color/annotation-color.component';
 import { ColorPickerModule } from 'ngx-color-picker';
 
@@ -100,6 +101,7 @@ import { ColorPickerModule } from 'ngx-color-picker';
     ScaleChangeNotificationPopUpComponent,
     DrawingViewerComponent,
     AnnotationColorComponent,
+    FiltersAndViewsPanelComponent,
   ],
   exports: [
     DrawingsCanvasBaseComponent,
@@ -107,6 +109,7 @@ import { ColorPickerModule } from 'ngx-color-picker';
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
     DrawingViewerComponent,
+    FiltersAndViewsPanelComponent
   ],
   providers: [
     {
