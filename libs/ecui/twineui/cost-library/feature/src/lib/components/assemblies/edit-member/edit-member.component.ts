@@ -123,11 +123,11 @@ export class EditMemberComponent implements OnInit, OnDestroy {
       // added below code for bugfix/MEPTW-1796, made changes to display only CL item code.
       this.itemLogic.value = addEstimateTakeoffItem.code;//takeoffCode ?? "";
       this.itemDescriptionLogic.value = addEstimateTakeoffItem.description ?? "";
-      if (addEstimateTakeoffItem.itemDto) {
+      if ( ! addEstimateTakeoffItem.isAssembly) {
         const changes = new FormulaDefinitionChanges(this.assemblyMember.id);
-        changes.unit = addEstimateTakeoffItem.itemDto.takeoffUnit ?? "";
+        changes.unit = addEstimateTakeoffItem.unit ?? "";
         this.addItemFromDialog = true;
-        this.onFormulaChanged(changes, addEstimateTakeoffItem.itemDto.id);
+        this.onFormulaChanged(changes, addEstimateTakeoffItem.id);
       }
       this.itemAdd.emit(addEstimateTakeoffItem);
       this.itemLogic.focused = false;

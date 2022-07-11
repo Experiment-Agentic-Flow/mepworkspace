@@ -35,7 +35,7 @@
       Contacts
     </a>
   </li>
-  <li>
+  <li *ngIf="isElligibleCustomerRoleAlerts">
     <a
       class="nav-link"
       routerLink="/alerts"
@@ -51,7 +51,7 @@
           >{{ this.stateService.unreadNotificationCount$ | async }}</span
         > -->
       </span>
-      Notifications
+      Alerts
     </a>
   </li>
   <li *ngIf="showMessagesFeature">

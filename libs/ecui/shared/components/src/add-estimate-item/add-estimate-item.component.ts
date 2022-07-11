@@ -7,7 +7,6 @@ import * as cloneDeep from 'lodash/cloneDeep';
 
 import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 import {
-  SystemwbsesFacade,
   CostLibrariesFacade,
   AssembliesFacade,
 } from '@hcworkspace/ecui/cost-library/data-access';
@@ -22,11 +21,10 @@ import { WbsAttribute } from './attributes/models/wbs-attribute';
 //TODO: import should be start with '@hcworkspace/ecui/'
 import { WbsTypeService } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbstype.service';
 import { WbsService } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbs.service';
-import { EstimateService } from '@hcworkspace/ecui/estimates/data-access';
+import { BrowserListItem } from '@hcworkspace/ecui/estimates/data-access';
 import {
-  AddEstimateItemUserAppData,
   AddEstimateTakeoffItem,
-  AddEstimateWbsItem,
+  BrowserListWbsItem,
 } from '@hcworkspace/ecui/estimates/data-access';
 import { FeatureFacade } from '@hcworkspace/ecui/twine-persist';
 import { ChangeType, FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
@@ -46,7 +44,7 @@ import { KeyboardEventKey } from '../../../../ui-common/src/lib/components/commo
 import { AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostTypeDto, CosttypeService, CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { UserAppDataViewModel } from '../models/user-app-data-model';
-import { SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, WbsHierarchyNotifier } from '@hcworkspace/ecui/ui-common';
+import { SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, WbsHierarchyNotifier, WbsItemNotifier } from '@hcworkspace/ecui/ui-common';
 import { Router } from '@angular/router';
 import { CostLibrary } from "libs/ecui/twineui/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.reducer";
 import { UserData } from "@hcworkspace/data-models/estimate-models";
@@ -85,7 +83,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   wbsHierarchies: WbsHierarchy[] = [];  
   wbsHierarchiesAndNone: WbsHierarchy[] = [];
-  costLibraryItems: AddEstimateTakeoffItem[] = [];
+  costLibraryItems: BrowserListItem[] = [];
   allCostLibraryItems: ItemDto[] = [];
   allCostLibraryItemsWithDeleted: ItemDto[] = [];
   costLibraries: CostLibraryDto[] = [];
@@ -101,17 +99,17 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   
   selectedCostLibraryId: string;
   selectedCostCenterId: string;
-  selectedWbsTypeId: string;
+  selectedWbsHierarchyId: string;
   get selectedCostLibraryIdWithCostCenter(): string { return this.selectedCostCenterId ? (this.selectedCostLibraryId + "@" + this.selectedCostCenterId) : this.selectedCostLibraryId; }
   set selectedCostLibraryIdWithCostCenter(value: string) { this.selectedCostLibraryId = value.split("@")[0]; this.selectedCostCenterId = value.split("@")[1]; }
 
   //userAppData: UserAppDataViewModel = new UserAppDataViewModel();
-  selectedCostLibraryItemsOrAssemblies: AddEstimateTakeoffItem[] = [];
-  flatWbses: AddEstimateWbsItem[] = [];
-  wbses: AddEstimateWbsItem[] = [];
+  selectedCostLibraryItemsOrAssemblies: BrowserListItem[] = [];
+  flatWbses: BrowserListWbsItem[] = [];
+  wbses: BrowserListWbsItem[] = [];
   leafWbsHierarchyId: string;
-  selectedEstimateWbsItem: AddEstimateWbsItem;
-  selectedParentEstimateWbsItems: AddEstimateWbsItem[] = [];
+  selectedBrowserListWbsItem: BrowserListWbsItem;
+  selectedParentBrowserListWbsItems: BrowserListWbsItem[] = [];
   private unsubscribe = new Subject<void>();
   private subjectCount = new Subject<Number>();
   private count = 0;
@@ -129,15 +127,17 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   readonly numberConfig = new NumberConfig();
   private duplicateItem: AddEstimateTakeoffItem;
   private wbsHierarchyChangedSubscription: Subscription;
+  private wbsItemChangedSubscription: Subscription;
+  
   
   //---------for Drag and Drop---------
-  draggedData: AddEstimateTakeoffItem;
+  //draggedData: BrowserListItem;
 
   //-----------for Multiselect-----------
   isSearchFieldOnFocus: boolean = false;
-  selectedIndexes: AddEstimateTakeoffItem[] = [];
+  selectedBrowserListItems: BrowserListItem[] = [];
   selectedTakeoffItems: AddEstimateTakeoffItem[] = [];
-  previouslySelected: AddEstimateTakeoffItem;
+  previouslySelectedBrowserListItem: BrowserListItem;
   previouslySelectedTakeoffItems: AddEstimateTakeoffItem;
   costCenter: CostCenterDto;
   searchSource: { id: string; name: string; childList: { id: string; name: string; iconName: string }[] }[] = [];
@@ -164,10 +164,10 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     private wbsTypeService: WbsTypeService,
     private wbsService: WbsService,
     private wbsHierarchyNotifier: WbsHierarchyNotifier,
+    private wbsItemNotifier: WbsItemNotifier,
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private featureFacade: FeatureFacade,
     private translation: TranslocoService,
-    private estimateService: EstimateService,
     private assembliesFacade: AssembliesFacade,
     private readonly _snackbarService: SnackbarService,
     private router: Router,
@@ -184,10 +184,14 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
 
     if (this.wbsHierarchyNotifier)
-      this.wbsHierarchyChangedSubscription = this.wbsHierarchyNotifier.itemsUpdated.subscribe(data => { this.wbsHierarchyWasChanged(data.wbsHierarchyId, data.changeType)});
+      this.wbsHierarchyChangedSubscription = this.wbsHierarchyNotifier.itemsUpdated.subscribe(data => { this.wbsHierarchyChangeNotified(data.wbsHierarchyId, data.changeType)});
+
+    if (this.wbsItemNotifier)
+      this.wbsItemChangedSubscription = this.wbsItemNotifier.itemsUpdated.subscribe(data => { this.wbsItemChangeNotified(data.wbsTypeId, data.changeType)});
+
   }
 
-  wbsHierarchyWasChanged(wbsHierarchyId: string, changeType: ChangeType) {
+  wbsHierarchyChangeNotified(wbsHierarchyId: string, changeType: ChangeType) {
     // we assume that this will be an estimate-level wbs
     if (changeType == ChangeType.Delete) {
         this.deleteAttribute(wbsHierarchyId);
@@ -200,6 +204,40 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         });
     }
   }
+
+  wbsItemChangeNotified(wbsTypeId: string, changeType: ChangeType) {
+      this.wbsService.getWbses().subscribe(allWbsDtos => {
+          this.wbsItemChangeNotifiedUpdateWbsItems(wbsTypeId, changeType, allWbsDtos);  
+      });
+  }
+
+
+  wbsItemChangeNotifiedUpdateWbsItems(wbsTypeId: string, changeType: ChangeType, allWbsDtos: WbsDto[]): boolean {
+      let refreshAttributes = false;  
+      let refreshOrganizeBy = false;  
+      this.attributes.forEach(attribute => {
+          if (attribute.wbsHierarchy.wbsTypes.firstOrDefault(wt => wt.id == wbsTypeId))
+             refreshAttributes = true;
+      });
+
+      const wbsHierarchy = this.wbsHierarchies.firstOrDefault(wh => wh.id == this.selectedWbsHierarchyId);
+      if (wbsHierarchy && wbsHierarchy.wbsTypes.firstOrDefault(wt => wt.id == wbsTypeId)) {
+        refreshOrganizeBy = true;  
+      }
+
+      this.allWbsDtos = allWbsDtos;
+
+      if (refreshAttributes) {
+          this.refreshAttributesList();
+      }
+
+      if (refreshOrganizeBy) {  
+         this.organizeByWbsChanged(wbsHierarchy.id, true);
+      }
+
+      return refreshAttributes || refreshOrganizeBy;
+  }
+
 
   private getCostCenterIdFromLibraryId(libraryId: string): string {
     let costCenterId = '';
@@ -274,7 +312,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       }
     });
  
-    AddEstimateWbsItem.wbsItemClicked$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateWbsItem) => { this.wbsItemClicked(estimateWbsItem);});
+    BrowserListWbsItem.wbsItemClicked$.pipe(takeUntil(this.unsubscribe)).subscribe((browserListWbsItem) => { this.wbsItemClicked(browserListWbsItem);});
 
     this.subjectCount.pipe(takeUntil(this.unsubscribe)).subscribe((value) => {
       this.itemsOrAssemblyLoaded = value > 0;
@@ -298,23 +336,23 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.costTypeIconsInUse = this.getIconInUseForSelectedItems();
   }
 
-  wbsItemClicked(estimateWbsItem) {
-    this.selectedIndexes = [];
+  wbsItemClicked(browserListWbsItem) {
+    this.selectedBrowserListItems = [];
     if (this.singleSelectFromItemsOnly) {
       this.takeoffList = [];
     }
-    this.previouslySelected = undefined;
-    if (this.selectedEstimateWbsItem) {
-      this.selectedEstimateWbsItem.isSelected = false;
+    this.previouslySelectedBrowserListItem = undefined;
+    if (this.selectedBrowserListWbsItem) {
+      this.selectedBrowserListWbsItem.isSelected = false;
     }
 
-    this.selectedParentEstimateWbsItems.forEach((spw) => (spw.isSelected = false));
-    if (estimateWbsItem.parentWorkBreakDownId) {
-      this.parentWbsItemSelection(estimateWbsItem.parentWorkBreakDownId);
+    this.selectedParentBrowserListWbsItems.forEach((spw) => (spw.isSelected = false));
+    if (browserListWbsItem.parentWorkBreakDownId) {
+      this.parentWbsItemSelection(browserListWbsItem.parentWorkBreakDownId);
     }
 
-    estimateWbsItem.isSelected = true;
-    this.selectedEstimateWbsItem = estimateWbsItem;
+    browserListWbsItem.isSelected = true;
+    this.selectedBrowserListWbsItem = browserListWbsItem;
 
     if (this.browsingForItemsOrAssemblies === AddEstimateBrowseType.Item) {
       this.selectedCostLibraryItemsOrAssemblies = this.costLibraryItems.filter((clItem) => {
@@ -323,7 +361,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
           const wbsId = clItem.workBreakDownIds[key];
           workBreakDownIds.push(wbsId);
         });
-        return workBreakDownIds.indexOf(this.selectedEstimateWbsItem.id) > -1;
+        return workBreakDownIds.indexOf(this.selectedBrowserListWbsItem.id) > -1;
       });
       //this.getCostTypeInUseForSelectedWBS();
       this.costTypeIconsInUse = this.getIconInUseForSelectedItems();
@@ -343,13 +381,13 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
           workBreakDownIds = assemblyDto['wbses'];
 
         const ids = workBreakDownIds ? Object.values(workBreakDownIds) : [];
-        return ids.indexOf(this.selectedEstimateWbsItem.id) > -1;
+        return ids.indexOf(this.selectedBrowserListWbsItem.id) > -1;
       });
 
       const costCenterId = this.getCostCenterIdFromLibraryId(libraryIdWithCostCenter);
 
       this.selectedCostLibraryItemsOrAssemblies = selectedAssemblies.map((assemblyDto) =>
-        AddEstimateTakeoffItem.createFromAssemblyDto(assemblyDto, costCenterId)
+        BrowserListItem.createFromAssemblyDto(assemblyDto, costCenterId)
       );
     }
   }
@@ -389,10 +427,10 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.userAppDataLoaded = new UserAppDataViewModel();
     
     this.userAppDataLoaded.loadFromDto(userAppDataDto);
-    if (this.userAppDataLoaded.value && this.userAppDataLoaded.value.estimateTakeoffItemsPickWindow) {
-      this.selectedCostCenterId = this.userAppDataLoaded.value.estimateTakeoffItemsPickWindow.selectedCostCenterId;
-      this.selectedCostLibraryId = this.userAppDataLoaded.value.estimateTakeoffItemsPickWindow.selectedCostLibraryId;
-      this.selectedWbsTypeId = this.userAppDataLoaded.value.estimateTakeoffItemsPickWindow.selectedWbsTypeId;
+    if (this.userAppDataLoaded.value && this.userAppDataLoaded.value.addItemsToEstimateBrowser) {
+      this.selectedCostCenterId = this.userAppDataLoaded.value.addItemsToEstimateBrowser.selectedCostCenterId;
+      this.selectedCostLibraryId = this.userAppDataLoaded.value.addItemsToEstimateBrowser.selectedCostLibraryId;
+      this.selectedWbsHierarchyId = this.userAppDataLoaded.value.addItemsToEstimateBrowser.selectedWbsHierarchyId;
     }    
   }
 
@@ -400,14 +438,14 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     let userAppDataLoaded = this.userAppDataLoaded ?? new UserAppDataViewModel();
     
     if ( ! userAppDataLoaded.value)
-      userAppDataLoaded.value = {estimateTakeoffItemsPickWindow: undefined, settings: undefined };
+      userAppDataLoaded.value = {addItemsToEstimateBrowser: undefined, settings: undefined };
 
-    if ( ! userAppDataLoaded.value.estimateTakeoffItemsPickWindow)
-      userAppDataLoaded.value.estimateTakeoffItemsPickWindow = { selectedCostLibraryId: this.selectedCostLibraryId, selectedCostCenterId: this.selectedCostCenterId, selectedWbsTypeId: this.selectedWbsTypeId};
+    if ( ! userAppDataLoaded.value.addItemsToEstimateBrowser)
+      userAppDataLoaded.value.addItemsToEstimateBrowser = { selectedCostLibraryId: this.selectedCostLibraryId, selectedCostCenterId: this.selectedCostCenterId, selectedWbsHierarchyId: this.selectedWbsHierarchyId};
     else {
-      userAppDataLoaded.value.estimateTakeoffItemsPickWindow.selectedCostLibraryId = this.selectedCostLibraryId;
-      userAppDataLoaded.value.estimateTakeoffItemsPickWindow.selectedCostCenterId = this.selectedCostCenterId;
-      userAppDataLoaded.value.estimateTakeoffItemsPickWindow.selectedWbsTypeId = this.selectedWbsTypeId;
+      userAppDataLoaded.value.addItemsToEstimateBrowser.selectedCostLibraryId = this.selectedCostLibraryId;
+      userAppDataLoaded.value.addItemsToEstimateBrowser.selectedCostCenterId = this.selectedCostCenterId;
+      userAppDataLoaded.value.addItemsToEstimateBrowser.selectedWbsHierarchyId = this.selectedWbsHierarchyId;
     }
 
     if (this.applicationSettingsFacade && this.userAppDataLoaded)
@@ -461,7 +499,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
           }
 
           t_wbses.forEach((wbs) => {
-            this.flatWbses.push(new AddEstimateWbsItem(wbs));
+            this.flatWbses.push(new BrowserListWbsItem(wbs));
 
             if (wbs.parentWorkBreakDownId != undefined) {
               parentWbsIds.push(wbs.parentWorkBreakDownId);
@@ -490,7 +528,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
             this.selectedCostLibraryIdWithCostCenter
           );
           this.selectedCostLibraryItemsOrAssemblies = selectedAssemblies.map((assemblyDto) =>
-            AddEstimateTakeoffItem.createFromAssemblyDto(assemblyDto, costCenterId)
+            BrowserListItem.createFromAssemblyDto(assemblyDto, costCenterId)
           );
         }
       }
@@ -519,6 +557,11 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.wbsHierarchyChangedSubscription = undefined;
     }
 
+    if (this.wbsItemChangedSubscription) {
+      this.wbsItemChangedSubscription.unsubscribe();
+      this.wbsItemChangedSubscription = undefined;
+    }
+
   }
 
   initialize() {
@@ -541,19 +584,19 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     //this.addEstimateItemUserAppData = new AddEstimateItemUserAppData();
     this.selectedCostLibraryId = undefined;
     this.selectedCostCenterId = undefined;
-    this.selectedWbsTypeId = undefined;
+    this.selectedWbsHierarchyId = undefined;
 
     this.selectedCostLibraryItemsOrAssemblies = [];
     this.wbses = [];
     this.leafWbsHierarchyId = undefined;
     this.takeoffList = [];
-    this.draggedData = undefined;
+    //this.draggedData = undefined;
   }
 
   parentWbsItemSelection(parentId: string) {
     const parentEstWbsItem = this.flatWbses.find((fw) => fw.id === parentId);
     if (parentEstWbsItem) {
-      this.selectedParentEstimateWbsItems.push(parentEstWbsItem);
+      this.selectedParentBrowserListWbsItems.push(parentEstWbsItem);
       parentEstWbsItem.isSelected = true;
       parentEstWbsItem.isExpanded = true;
       if (parentEstWbsItem.parentWorkBreakDownId) {
@@ -598,8 +641,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       if (costLibrary.workBreakdownTypeIds && costLibrary.workBreakdownTypeIds.length > 0) {
         const wbsHierarchiesThisCostLibrary = this.wbsHierarchies.filter(wh => costLibrary.workBreakdownTypeIds.indexOf(wh.id) >= 0 || costLibrary.workBreakdownTypeIds.indexOf(wh.wbsTypes.last().id) >= 0);
         this.wbsHierarchiesAndNone = [...wbsHierarchiesThisCostLibrary, this.noneWbsTypeHierarchy()];
-        if (this.selectedWbsTypeId) {
-          wbsHierarchy = this.wbsHierarchiesAndNone.find(wh => wh.matchesAnyId(this.selectedWbsTypeId));
+        if (this.selectedWbsHierarchyId) {
+          wbsHierarchy = this.wbsHierarchiesAndNone.find(wh => wh.matchesAnyId(this.selectedWbsHierarchyId));
         }
 
         if ( ! wbsHierarchy)
@@ -656,7 +699,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         this.allCostLibraryItemsWithDeleted = allCostLibraryItems;
         if (this.allCostLibraryItems) {
           this.allCostLibraryItems.forEach((itemDto, idx, items) => {
-            this.costLibraryItems.push(AddEstimateTakeoffItem.createFromItemDto(itemDto, this.selectedCostCenterId));
+            this.costLibraryItems.push(BrowserListItem.createFromItemDto(itemDto, this.selectedCostCenterId));
             if (idx === items.length - 1) {
               this.loading = false;
             }
@@ -669,8 +712,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
           //this.getCostTypeInUseForSelectedWBS();
           this.costTypeIconsInUse = this.getIconInUseForSelectedItems();
         } else {
-          if (this.selectedWbsTypeId === this.noneWbsId) {
-            this.organizeByWbsChanged(this.selectedWbsTypeId, true);
+          if (this.selectedWbsHierarchyId === this.noneWbsId) {
+            this.organizeByWbsChanged(this.selectedWbsHierarchyId, true);
           }
         }
         this.costTypeIconsInUse = this.getIconInUseForSelectedItems();
@@ -687,14 +730,14 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   organizeByWbsChanged(wbsHierarchyId: string, refresh: boolean = false) {
     //clear the search dropdown while changing the CL/WBS from the CL/WBS dropdown
     this.searchTextClear();
-    if (this.selectedWbsTypeId === wbsHierarchyId && !refresh) {
+    if (this.selectedWbsHierarchyId === wbsHierarchyId && !refresh) {
       return;
     }
-    this.selectedWbsTypeId = wbsHierarchyId;
+    this.selectedWbsHierarchyId = wbsHierarchyId;
     this.selectedCostLibraryItemsOrAssemblies = [];
-    this.selectedEstimateWbsItem = undefined;
-    this.selectedIndexes = [];
-    this.previouslySelected = undefined;
+    this.selectedBrowserListWbsItem = undefined;
+    this.selectedBrowserListItems = [];
+    this.previouslySelectedBrowserListItem = undefined;
     this.wbses = [];
     this.flatWbses = [];
 
@@ -713,17 +756,17 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       }
     }
 
-    // write out the change to this.selectedWbsTypeId
+    // write out the change to this.selectedWbsHierarchyId
     this.writeAppDataSettings();
   }
   
-  formWbses(wbses: AddEstimateWbsItem[]): AddEstimateWbsItem[] {
-    const result: AddEstimateWbsItem[] = [];
+  formWbses(wbses: BrowserListWbsItem[]): BrowserListWbsItem[] {
+    const result: BrowserListWbsItem[] = [];
     wbses
       .filter((wbs) => wbs.parentWorkBreakDownId == null)
-      .sort(AddEstimateWbsItem.compare)
+      .sort(BrowserListWbsItem.compare)
       .forEach((wbs) => {
-        wbs.levelNo = 1;
+        wbs.levelNumber = 1;
         result.push(wbs);
         this.formWbes(wbses, wbs);
       });
@@ -731,12 +774,12 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     return result;
   }
 
-  formWbes(wbses: AddEstimateWbsItem[], parentWbs: AddEstimateWbsItem) {
+  formWbes(wbses: BrowserListWbsItem[], parentWbs: BrowserListWbsItem) {
     wbses
       .filter((wbs) => wbs.parentWorkBreakDownId === parentWbs.id)
-      .sort(AddEstimateWbsItem.compare)
+      .sort(BrowserListWbsItem.compare)
       .forEach((wbs) => {
-        wbs.levelNo = parentWbs.levelNo + 1;
+        wbs.levelNumber = parentWbs.levelNumber + 1;
         parentWbs.children.push(wbs);
         this.formWbes(wbses, wbs);
       });
@@ -927,13 +970,13 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     return costLibraryItem;
   }
 
-  addItemToTakeoff(items: AddEstimateTakeoffItem[]) {
+  addItemToTakeoffList(items: BrowserListItem[]) {
     //revoked the changes (comment out for bugfix/MEPTW-1796 - the item code should be copied as is).
     //According to the requirement on Takeoff panel should have both  WBS minor code and CL item code separated by a Colon.
     //Instead for bugfix/MEPTW-1796, made changes in estimate component to display only CL item code.
     let code = '';
-    if (this.selectedEstimateWbsItem && this.selectedEstimateWbsItem.code) {
-      code = this.selectedEstimateWbsItem.code.trim();
+    if (this.selectedBrowserListWbsItem && this.selectedBrowserListWbsItem.code) {
+      code = this.selectedBrowserListWbsItem.code.trim();
     }
 
     if (this.wbsHeadingCode) {
@@ -949,7 +992,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         // if (this.selectedBrowseItem === AddEstimateBrowseType.Assembly.toString())
         //   item.isAssembly = true;
 
-        const result: AddEstimateTakeoffItem = AddEstimateTakeoffItem.duplicateForAddList(
+        const result: AddEstimateTakeoffItem = AddEstimateTakeoffItem.createFromBrowserListItem(
           item,
           costLibraryId,
           (id: string, itemGotDeleted: boolean) => this.lookupItemByIdAndClone(id, itemGotDeleted)
@@ -977,10 +1020,11 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     event.stopPropagation();
   }
 
-  onKeyupSelectedItems(event: KeyboardEvent, item: AddEstimateTakeoffItem, index: number) {
+  onKeyupSelectedBrowserListItems(event: KeyboardEvent, item: BrowserListItem, index: number) {
     if (event.key === KeyboardEventKey.Space || event.key === KeyboardEventKey.Enter) {
-      if (this.selectedIndexes === undefined || this.selectedIndexes.length === 0) this.onRowSelection(item, event);
-      this.addItemToTakeoff(this.selectedIndexes);
+      if (this.selectedBrowserListItems === undefined || this.selectedBrowserListItems.length === 0) 
+        this.onRowSelection(item, event);
+      this.addItemToTakeoffList(this.selectedBrowserListItems);
     }
 
     if (event.key === KeyboardEventKey.ArrowUp || (event.shiftKey && event.key === KeyboardEventKey.Tab)) {
@@ -990,8 +1034,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         if ((event.shiftKey && event.key !== KeyboardEventKey.Tab) || event.ctrlKey) {
           this.onRowSelection(this.selectedCostLibraryItemsOrAssemblies[index - 1], event);
         } else {
-          this.selectedIndexes = [selectedCostLibraryItem];
-          this.previouslySelected = selectedCostLibraryItem;
+          this.selectedBrowserListItems = [selectedCostLibraryItem];
+          this.previouslySelectedBrowserListItem = selectedCostLibraryItem;
         }
         const element = selectedCostLibraryItem.divElement;
         if (element) {
@@ -1009,8 +1053,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
           if (event.shiftKey || event.ctrlKey) {
             this.onRowSelection(this.selectedCostLibraryItemsOrAssemblies[index + 1], event);
           } else {
-            this.selectedIndexes = [selectedCostLibraryItem];
-            this.previouslySelected = selectedCostLibraryItem;
+            this.selectedBrowserListItems = [selectedCostLibraryItem];
+            this.previouslySelectedBrowserListItem = selectedCostLibraryItem;
           }
           const element = selectedCostLibraryItem.divElement;
 
@@ -1074,24 +1118,24 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   //---------for Drag and Drop---------
-  onDrag(event, item) {
+  onDragBrowserListItem(event, item) {
     //event.dataTransfer.addElement(item.length);
     event.dataTransfer.dropEffect = 'copy';
-    if (this.selectedIndexes.indexOf(item) === -1) {
-      this.selectedIndexes = [];
-      this.selectedIndexes.push(item);
+    if (this.selectedBrowserListItems.indexOf(item) === -1) {
+      this.selectedBrowserListItems = [];
+      this.selectedBrowserListItems.push(item);
     }
   }
 
-  drop(event) {
+  dropBrowserListItem(event) {
     event.preventDefault();
-    if (this.selectedIndexes && this.selectedIndexes.length > 0) {
-      this.addItemToTakeoff(this.selectedIndexes);
-      this.selectedIndexes = [];
+    if (this.selectedBrowserListItems && this.selectedBrowserListItems.length > 0) {
+      this.addItemToTakeoffList(this.selectedBrowserListItems);
+      this.selectedBrowserListItems = [];
     }
   }
 
-  allowDrop(ev) {
+  allowDropBrowserListItem(ev) {
     ev.preventDefault();
   }
 
@@ -1106,34 +1150,34 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   onRowSelection(item, event) {
     this.clearTakeoffSelection();
     if (this.singleSelectFromItemsOnly) {
-      this.selectedIndexes = [];
+      this.selectedBrowserListItems = [];
       this.takeoffList = [];
-      this.selectedIndexes = [item];
-      this.previouslySelected = item;
-      this.addItemToTakeoff(this.selectedIndexes);
+      this.selectedBrowserListItems = [item];
+      this.previouslySelectedBrowserListItem = item;
+      this.addItemToTakeoffList(this.selectedBrowserListItems);
     } else {
       if (event.shiftKey) {
         const firstIndex = this.selectedCostLibraryItemsOrAssemblies.indexOf(
-          this.previouslySelected !== undefined ? this.previouslySelected : this.selectedCostLibraryItemsOrAssemblies[0]
+          this.previouslySelectedBrowserListItem !== undefined ? this.previouslySelectedBrowserListItem : this.selectedCostLibraryItemsOrAssemblies[0]
         );
         const lastIndex = this.selectedCostLibraryItemsOrAssemblies.indexOf(item);
-        this.selectedIndexes = [];
-        this.selectedIndexes = this.selectedCostLibraryItemsOrAssemblies.slice(
+        this.selectedBrowserListItems = [];
+        this.selectedBrowserListItems = this.selectedCostLibraryItemsOrAssemblies.slice(
           firstIndex > lastIndex ? lastIndex : firstIndex,
           lastIndex > firstIndex ? lastIndex + 1 : firstIndex + 1
         );
       } else if (event.ctrlKey) {
-        if (this.selectedIndexes.indexOf(item) === -1) {
-          this.selectedIndexes.push(item);
-          this.previouslySelected = item;
+        if (this.selectedBrowserListItems.indexOf(item) === -1) {
+          this.selectedBrowserListItems.push(item);
+          this.previouslySelectedBrowserListItem = item;
         } else {
-          this.selectedIndexes.remove(item);
-          this.selectedIndexes = [...this.selectedIndexes];
+          this.selectedBrowserListItems.remove(item);
+          this.selectedBrowserListItems = [...this.selectedBrowserListItems];
         }
       } else {
-        this.selectedIndexes = [];
-        this.selectedIndexes.push(item);
-        this.previouslySelected = item;
+        this.selectedBrowserListItems = [];
+        this.selectedBrowserListItems.push(item);
+        this.previouslySelectedBrowserListItem = item;
       }
     }
   }
@@ -1168,8 +1212,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
   }
 
-  addItemToTakeoffOnDoubleClick(item: AddEstimateTakeoffItem) {
-    if (!this.singleSelectFromItemsOnly) this.addItemToTakeoff([item]);
+  addItemToTakeoffOnDoubleClick(item: BrowserListItem) {
+    if (!this.singleSelectFromItemsOnly) 
+      this.addItemToTakeoffList([item]);
   }
 
   getRemovedTakeoffItem(item: AddEstimateTakeoffItem) {
@@ -1291,8 +1336,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.takeoffList = [];
       this.previouslySelectedTakeoffItems = undefined;
       if (this.singleSelectFromItemsOnly) {
-        this.selectedIndexes = [];
-        this.previouslySelected = undefined;
+        this.selectedBrowserListItems = [];
+        this.previouslySelectedBrowserListItem = undefined;
       }
     }
   }
@@ -1314,15 +1359,15 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       if(data !== 'removeTakeoffPaneSelection') {
         this.selectedTakeoffItems = [];
       }
-      this.selectedIndexes = [];
-      this.previouslySelected = undefined;
+      this.selectedBrowserListItems = [];
+      this.previouslySelectedBrowserListItem = undefined;
       //this.removeFocusOfTakeoff();
       const dropDown = document.getElementById('searchList');
       if (dropDown.classList.contains('show')) dropDown.classList.remove('show');
     }
     if (this.singleSelectFromItemsOnly) {
       this.takeoffList = undefined;
-      this.selectedIndexes = undefined;
+      this.selectedBrowserListItems = undefined;
     }
   }
 
@@ -1409,7 +1454,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.duplicateItem = undefined;
   }
 
-  onFieldSelection(event: HierarchicalItem) {
+  onSearchSelection(event: HierarchicalItem) {
     const wbsSelectedItem = this.flatWbses.find((x) => x.id === event.key.split('@')[1]);
     const costLibraryWbsSelectedItem = this.costLibraryItems.find((x) => x.id === event.key.split('@')[1]);
     const assemblySelectedItem = this.allAssemblies.find((x) => x.id === event.key.split('@')[1]);
@@ -1417,21 +1462,23 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
     if (wbsSelectedItem) {
       wbsSelectedItem.isExpanded = true;
-      AddEstimateWbsItem.wbsItemClicked$.next(wbsSelectedItem);
+      BrowserListWbsItem.wbsItemClicked$.next(wbsSelectedItem);
     }
 
     const costLibraryId = ''; //  TODO
     if (costLibraryWbsSelectedItem || assemblySelectedItem) {
       if (costLibraryWbsSelectedItem) 
-        addItemToTakeoff.push(costLibraryWbsSelectedItem);
+        addItemToTakeoff.push(costLibraryWbsSelectedItem.toAddEstimateTakeoffItem());
       else if (assemblySelectedItem) {
-        addItemToTakeoff.push(AddEstimateTakeoffItem.createFromAssemblyDto(assemblySelectedItem, costLibraryId));
+        const bli = BrowserListItem.createFromAssemblyDto(assemblySelectedItem, costLibraryId);
+        addItemToTakeoff.push(bli.toAddEstimateTakeoffItem());
       }
+
       const wbsTypeCode = this.wbsTypeLevels ? this.wbsTypeLevels.last().code : undefined;
-      const workBreakDownIds: AddEstimateWbsItem[] = [];
+      const workBreakDownIds: BrowserListWbsItem[] = [];
       let wbsId: string;
 
-      if(this.flatWbses.length > 0){
+      if (this.flatWbses.length > 0){
         addItemToTakeoff.forEach((clItemOrAssembly) => {
           wbsId = clItemOrAssembly.workBreakDownIds[wbsTypeCode];
           const leafNode = this.flatWbses.find((item) => item.id === wbsId);
@@ -1439,7 +1486,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
             workBreakDownIds.push(leafNode);
             if (this.singleSelectFromItemsOnly) {
               leafNode.isExpanded = true;
-              AddEstimateWbsItem.wbsItemClicked$.next(leafNode);
+              BrowserListWbsItem.wbsItemClicked$.next(leafNode);
             }
           }
         });
@@ -1448,7 +1495,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
           workBreakDownIds.forEach((x) => {
             if (x) {
               this.wbsHeadingCode = x.code;
-              this.addItemToTakeoff(addItemToTakeoff);
+              this.addItemToTakeoffList(addItemToTakeoff);
               if (this.singleSelectFromItemsOnly) {
                 const index = this.selectedCostLibraryItemsOrAssemblies.findIndex(
                   (item) => item.id === costLibraryWbsSelectedItem.id
@@ -1460,11 +1507,11 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         }
       }
       else {
-        this.addItemToTakeoff(addItemToTakeoff);
+        this.addItemToTakeoffList(addItemToTakeoff);
       }
-
      
     }
+
     this.searchTextClear();
   }
 
@@ -1506,7 +1553,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   searchInWbs(searchText: string) {
-    const searchList: AddEstimateWbsItem[] = this.flatWbses.filter(
+    const searchList: BrowserListWbsItem[] = this.flatWbses.filter(
       (x) =>
         x.name.toLowerCase().includes(searchText.toLowerCase()) ||
         x.code.toLowerCase().includes(searchText.toLowerCase())
@@ -1518,7 +1565,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         const result = {
           id: item.id,
           name: item.code + ' - ' + item.name,
-          iconName: 'L' + item.levelNo,
+          iconName: 'L' + item.levelNumber,
         };
         return result;
       })
@@ -1527,7 +1574,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   searchInCostLibrary(searchText: string) {
-    const searchData: AddEstimateTakeoffItem[] = this.costLibraryItems.filter((item) => {
+    const searchData = this.costLibraryItems.filter((item) => {
       if (item.description && item.code)
         return (
           item.description.toLowerCase().includes(searchText.toLowerCase()) ||
@@ -1556,7 +1603,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
           workBreakDownIds.forEach((x) => {
             if (x) {
               wbsLeafNodes.push({ id: x.id, name: x.code + ' - ' + x.name, iconName: 'false' });
-              const items: AddEstimateTakeoffItem[] = searchData.filter(
+              const items = searchData.filter(
                 (data) => data.workBreakDownIds[wbsTypeCode] === x.id
               );
               wbsLeafNodes.push(
@@ -1611,7 +1658,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
     if (searchData.length > 0) {
       const wbsType = this.wbsTypeLevels.last().code;
-      const workBreakDownIds: AddEstimateWbsItem[] = [];
+      const workBreakDownIds: BrowserListWbsItem[] = [];
       let wbsId: string;
 
       searchData.forEach((assemblyDto) => {
@@ -1706,7 +1753,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   deselectSelectedSearchItem() {
     this.isSearchFieldOnFocus = true;
-    this.selectedIndexes = [];
+    this.selectedBrowserListItems = [];
     this.selectedTakeoffItems = [];
 
     if (this.singleSelectFromItemsOnly) {
@@ -1758,8 +1805,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.searchTextClear();
     this.browsingForItemsOrAssemblies = which;
 
-    if (this.selectedEstimateWbsItem) {
-      AddEstimateWbsItem.wbsItemClicked$.next(this.selectedEstimateWbsItem);
+    if (this.selectedBrowserListWbsItem) {
+      BrowserListWbsItem.wbsItemClicked$.next(this.selectedBrowserListWbsItem);
     }
     if (this.flatWbses.length <= 0) {
       this.selectedCostLibraryItemsOrAssemblies = [];
@@ -1768,7 +1815,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   filterCostLibraryItemsOrAssemblies() {
-    if (this.selectedWbsTypeId === this.noneWbsId) {
+    if (this.selectedWbsHierarchyId === this.noneWbsId) {
       if (this.browsingForItemsOrAssemblies === AddEstimateBrowseType.Item && this.costLibraryItems) {
         //filter unassigned cl items to show on none wbstype selection
         this.filterUnassignedCLOrAssemblyItems(this.costLibraryItems);
@@ -1782,16 +1829,17 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
           this.selectedCostLibraryIdWithCostCenter
         );
         const assemblyItems = selectedAssemblies.map((assemblyDto) =>
-          AddEstimateTakeoffItem.createFromAssemblyDto(assemblyDto, costCenterId)
+          BrowserListItem.createFromAssemblyDto(assemblyDto, costCenterId)
         );
 
-        if (this.selectedWbsTypeId === this.noneWbsId && assemblyItems.length > 0) {
+        if (this.selectedWbsHierarchyId === this.noneWbsId && assemblyItems.length > 0) {
           this.filterUnassignedCLOrAssemblyItems(assemblyItems);
         } else {
           this.selectedCostLibraryItemsOrAssemblies = assemblyItems;
         }
       }
     }
+
     if (
       this.wbsHierarchies.length === 1 &&
       this.wbsHierarchies[0].id === this.noneWbsId &&
@@ -1802,11 +1850,10 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
   }
 
-  filterUnassignedCLOrAssemblyItems(costOrAssemblyList: AddEstimateTakeoffItem[]) {
-    const costLibrary = this.costLibraries.find(
-      (cl) => cl.id === this.selectedCostLibraryId
-    );
+  filterUnassignedCLOrAssemblyItems(costOrAssemblyList: BrowserListItem[]) {
+    const costLibrary = this.costLibraries.find(cl => cl.id === this.selectedCostLibraryId);
     const systemLevelLowestWbsTypes = this.wbsHierarchies.filter((wh) => wh.wbsTypeClient === WbsTypeClients.system).map(wh => wh.wbsTypes.last());
+
     this.selectedCostLibraryItemsOrAssemblies = costOrAssemblyList.filter((item) => {
       return (
         Object.keys(item.workBreakDownIds).length === 0 ||
@@ -1814,6 +1861,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         Object.keys(item.workBreakDownIds).every((key) => {
           //filter system level WBS and check whether the CL has the wbs linked
           const wbsTypeItem = systemLevelLowestWbsTypes.find(wt => key === wt.code);
+          if (wbsTypeItem == undefined || costLibrary == undefined)
+            return false;
+
           const parentWbsHierarchy = costLibrary.workBreakdownTypeIds.includes(wbsTypeItem.wbsHierarchy.id) ? wbsTypeItem?.wbsHierarchy : undefined;
           // also check whether wbstype has a valid wbs level assigned
           const selectedWbsDto = this.allWbsDtos.firstOrDefault((wbs) => wbs.id === item.workBreakDownIds[key]);
@@ -1889,6 +1939,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         if (iconsUsed.indexOf(ct.iconName) < 0) 
             iconsUsed.push(ct.iconName);
       });
+
     let itemCode:string[] = []
     let itemFlag:boolean = true
     iconsUsed.sort((a, b) => iconsOrder.indexOf(a) - iconsOrder.indexOf(b));
@@ -1896,10 +1947,12 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       itemCode.push(item.code)
       itemFlag = false
     });
+
     if (!itemFlag) {
       this.maxCharItemsOrAssemblies = itemCode.reduce((a, b) => {
           return a.length > b.length ? a : b;
      });
+
      //calculation for itemcodewidth
      const width = 7.266
      this.itemCodeStyleWidth = width * this.maxCharItemsOrAssemblies.length + 15
