@@ -988,7 +988,7 @@ export class EstimateChangeHelper extends ChangeHelper {
 
         changeHistoryRow.expandedSections.push(expandedSection);
         remainder.forEach(fieldChange => {
-          if (fieldChange.fieldName !== "takeoffQuantityMultiplier" && fieldChange.fromValue !== 1) {
+          if (fieldChange.fieldName !== EstimateItem.nameof("takeoffQuantityMultiplier") && fieldChange.fromValue !== 1) {
           const entryText = fieldChange.formatFromValue();
           const entry = new ChangeHistoryRowEntry(fieldChange.fieldDisplayName, entryText);
           entry.toText = this.toText;
