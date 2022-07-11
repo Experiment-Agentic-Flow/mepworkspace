@@ -73,7 +73,6 @@ import { ContentProvidersStateService } from './module-services/content-provider
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 
-
 @NgModule({
   declarations: [AppComponent],
   imports: [
@@ -138,12 +137,11 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
     },
     {
       provide: AssetManagerConfig,
-      useExisting: AssetManager,
+      useFactory: () => new AssetManager('stg'),
     },
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
     { provide: ContentProvidersStateServiceInterface, useExisting: ContentProvidersStateService },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
-
   ],
   bootstrap: [AppComponent],
 })
