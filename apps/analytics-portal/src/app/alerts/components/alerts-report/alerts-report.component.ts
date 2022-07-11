@@ -143,11 +143,11 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
 
   public initReportsExternal(): void {
     const ids = environment.alertReportIds;
-    const customerGuid = this.stateService.currentUser.customerCTidv1;
+    const alertId = this.alert.alertDefinitionId;
 
     this.subscriptions.push(
-      this.reportService.getEmbedReport(customerGuid,
-        ids.ads).subscribe((x: EmbedReportViewModel) => {
+      this.reportService.getEmbedReport(alertId,
+        ids.ads, true).subscribe((x: EmbedReportViewModel) => {
         this.embedReport(x, this.report.nativeElement, ids.ads);
       }));
   }
@@ -173,9 +173,9 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
       this.logService.writeLine('Report Embed Token will be updated in ' + timeout + ' milliseconds.');
       this.expirationTimers.push(
         setTimeout(() => {
-          const customerId = this.stateService.currentUser.customerCTidv1;
+          const alertId = this.alert.alertDefinitionId;
           this.subscriptions.push(
-            this.reportService.getEmbedReport(customerId, reportId).subscribe((x: EmbedReportViewModel) => {
+            this.reportService.getEmbedReport(alertId, reportId, true).subscribe((x: EmbedReportViewModel) => {
               this.reportService.resetEmbedToken(element, x);
               this.setTokenExpirationListener(x.embedToken, reportId, element);
             }));
