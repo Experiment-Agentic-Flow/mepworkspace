@@ -17,7 +17,7 @@
 */
 
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { environment } from '../../../src/environments/environment';
@@ -40,13 +40,15 @@ export class ReportsService {
     this.powerBiService = new NgxPowerBiService();
   }
 
-  public getEmbedReport(customerId: string, reportId: string): Observable<EmbedReportViewModel> {
+  public getEmbedReport(dataId: string, reportId: string, alertReport: boolean = false): Observable<EmbedReportViewModel> {
     const apiUrl = this.getUrlForEmbedReport(
-      customerId,
+      dataId,
       reportId
     );
+    let queryParams = new HttpParams();
+    queryParams = queryParams.append('alertReport', alertReport);
     return this.http
-      .get<EmbedReportViewModel>(apiUrl)
+      .get<EmbedReportViewModel>(apiUrl,{params: queryParams})
       .pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
 
