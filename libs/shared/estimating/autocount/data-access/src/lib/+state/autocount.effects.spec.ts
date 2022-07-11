@@ -1,5 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { Count, SearchResult, SearchTemplate } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  Count,
+  RepeatSearchOptions,
+  SearchResult,
+  SearchTemplate,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -337,6 +342,106 @@ describe('AutocountEffects', () => {
           a: AutocountActions.repeatSearchesFailure({
             searchIds,
             targets,
+            error: 'error',
+          }),
+        })
+      );
+    });
+  });
+
+  describe('rerunSearch$', () => {
+    it('should dispatch rerunSearchSuccess on success', () => {
+      (autocountService.repeatSearches as jasmine.Spy).and.callFake(() => {
+        return of(true);
+      });
+
+      const searchId = 'searchId1';
+      const fileUrl = 'fileUrl1';
+      const options: RepeatSearchOptions = {
+        rotations: [0, 90],
+        minimumConfidence: 20,
+        useExistingSubRegion: true,
+        name: '_rename_',
+      };
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.rerunSearch(searchId, fileUrl, options),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.rerunSearch$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.rerunSearchSuccess(searchId, fileUrl),
+        })
+      );
+      expect(toastService.success).toHaveBeenCalledWith('en.autoCount.action.createSearchSuccess');
+    });
+
+    it('should dispatch rerunSearchFailure on error', () => {
+      (autocountService.repeatSearches as jasmine.Spy).and.returnValue(cold('#', {}, 'error'));
+      const searchId = 'searchId1';
+      const fileUrl = 'fileUrl1';
+      const options: RepeatSearchOptions = {
+        rotations: [0, 90],
+        minimumConfidence: 20,
+        useExistingSubRegion: true,
+        name: '_rename_',
+      };
+
+      actions$ = hot('-a', {
+        a: AutocountActions.rerunSearch(searchId, fileUrl, options),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.rerunSearch$).toBeObservable(
+        hot('-a', {
+          a: AutocountActions.rerunSearchFailure({
+            error: 'error',
+          }),
+        })
+      );
+    });
+  });
+
+  describe('rerunSearchSuccess$', () => {
+    it('should dispatch loadSearches on success', () => {
+      (autocountService.deletePatternSearchResult as jasmine.Spy).and.callFake(() => {
+        return of(true);
+      });
+
+      const searchId = 'searchId1';
+      const fileUrl = 'fileUrl1';
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.rerunSearchSuccess(searchId, fileUrl),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.rerunSearchSuccess$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.loadSearches(fileUrl),
+        })
+      );
+    });
+
+    it('should dispatch deletePatternSearchFailure on error', () => {
+      (autocountService.deletePatternSearchResult as jasmine.Spy).and.returnValue(cold('#', {}, 'error'));
+      const searchId = 'searchId1';
+      const fileUrl = 'fileUrl1';
+
+      actions$ = hot('-a', {
+        a: AutocountActions.rerunSearchSuccess(searchId, fileUrl),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.rerunSearchSuccess$).toBeObservable(
+        hot('-a', {
+          a: AutocountActions.deletePatternSearchFailure({
+            searchId: 'searchId1',
             error: 'error',
           }),
         })

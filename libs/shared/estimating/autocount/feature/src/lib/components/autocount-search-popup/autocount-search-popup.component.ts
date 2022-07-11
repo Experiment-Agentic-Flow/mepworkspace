@@ -40,7 +40,6 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
   showSearchInWorkspace = false;
   isEditSearch = false;
   searchId: string;
-  //private searchResult: SearchResult;
 
   @Output() editSearchArea = new EventEmitter<SecondarySearchArea>();
   /** May emit parent search id of cancelled secondary search. */
@@ -65,21 +64,6 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
         this.initializeRotations();
       }
     });
-
-    // combineLatest([this.autocountFacade.activeDrawingSearches$, this.autocountFacade.selectedSearchId$])
-    //   .pipe(takeUntil(this.unsubscribe$))
-    //   .subscribe(([searchResults, selectedSearchId]) => {
-    //     if (searchResults) {
-    //       const searchIdex = searchResults.findIndex((item) => item.searchId === selectedSearchId);
-    //       this.searchResult = searchIdex === -1 ? null : searchResults[searchIdex];
-    //       this.searchName = this.searchResult?.name;
-    //       if (this.searchResult) {
-    //         this.rotations = this.searchResult.rotations;
-    //         this.setSelectedRotation(this.searchResult.rotations);
-    //         this.selectedConfidence = this.searchResult.confidence * 100;
-    //       }
-    //     }
-    //   });
   }
 
   ngOnDestroy(): void {
@@ -148,7 +132,7 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
     this.autocountFacade.rerunSearch(this.searchId, this.url, options);
   }
 
-  private createPatternSearch(): void {
+  private createPatternSearch() {
     const confidence = this.selectedConfidence / 100;
     this.autocountFacade.createPatternSearch({
       searchId: this.area.secondarySearchArea?.searchId,
