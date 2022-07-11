@@ -1593,7 +1593,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   setUserAppData(fieldNames: string[]) {
     if (!this.userAppData.value)
       this.userAppData.value = {
-        estimateTakeoffItemsPickWindow: undefined,
+        addItemsToEstimateBrowser: undefined,
         settings: {},
         repriceEstimateItemsSelections: [],
       };
