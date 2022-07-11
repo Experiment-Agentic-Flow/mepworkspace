@@ -1,6 +1,11 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Count, SearchResult, SearchTemplate } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  Count,
+  RepeatSearchOptions,
+  SearchResult,
+  SearchTemplate,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { cold } from 'jasmine-marbles';
 import { AutocountConfig } from '../config/autocount.config';
 import { AutocountService } from './autocount.service';
@@ -180,8 +185,14 @@ describe('AutocountService', () => {
     it('should repeat searches on the server side', (done) => {
       const searchIds = ['searchId1', 'searchId2'];
       const targets = [{ fileUrl: 'fileUrl1' }, { fileUrl: 'fileUrl2' }];
+      const options: RepeatSearchOptions = {
+        rotations: [0, 90],
+        minimumConfidence: 20,
+        useExistingSubRegion: true,
+        name: '_rename_',
+      };
 
-      autocountService.repeatSearches(searchIds, targets).subscribe((result: any) => {
+      autocountService.repeatSearches(searchIds, targets, options).subscribe((result: any) => {
         expect(result).toBeTruthy();
         expect(result.data).toBe(true);
         done();

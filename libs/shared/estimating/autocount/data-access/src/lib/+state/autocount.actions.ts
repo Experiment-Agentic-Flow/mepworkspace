@@ -76,10 +76,9 @@ export const rerunSearch = createAction(
 );
 export const rerunSearchSuccess = createAction(
   '[Autocount] Rerun Search Success',
-  (searchId: string, fileUrl: string, options: RepeatSearchOptions) => ({
+  (searchId: string, fileUrl: string) => ({
     searchId,
     fileUrl,
-    options,
   })
 );
 export const rerunSearchFailure = createAction('[Autocount] Rerun Search Failure', props<{ error: any }>());

@@ -197,7 +197,10 @@ export class AutocountEffects {
         });
         return this.autocountService.repeatSearches([searchId], targets, options).pipe(
           map(() => {
-            return AutocountActions.rerunSearchSuccess(searchId, fileUrl, options);
+            const message = this.translocoService.translate('autoCount.action.createSearchSuccess');
+            this.toastService.success(message);
+
+            return AutocountActions.rerunSearchSuccess(searchId, fileUrl);
           }),
           catchError((error) => {
             return of(AutocountActions.rerunSearchFailure({ error }));
@@ -214,9 +217,6 @@ export class AutocountEffects {
         const searchId = action.searchId;
         return this.autocountService.deletePatternSearchResult(searchId).pipe(
           map(() => {
-            const message = this.translocoService.translate('autoCount.action.createSearchSuccess');
-            this.toastService.success(message);
-
             return AutocountActions.loadSearches(action.fileUrl);
           }),
           catchError((error) => {

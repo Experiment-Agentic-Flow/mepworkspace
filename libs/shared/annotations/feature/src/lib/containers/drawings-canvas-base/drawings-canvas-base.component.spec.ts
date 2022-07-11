@@ -4429,6 +4429,143 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
+  describe('onEditPrimarySearch', () => {
+    const matches = [
+      {
+        innerX: 20,
+        innerY: 20,
+        levelName: '',
+        className: '',
+        centerX: 10,
+        centerY: 10,
+        parentCenterX: 10,
+        parentCenterY: 10,
+        hasSubMatch: false,
+        minX: 10,
+        minY: 10,
+        maxX: 10,
+        maxY: 10,
+        confidence: 0.8,
+        orientation: 10,
+        height: 10,
+        width: 10,
+        counted: true,
+        selected: true,
+        imgDataURL: '',
+      },
+      {
+        innerX: 20,
+        innerY: 20,
+        levelName: '',
+        className: '',
+        centerX: 10,
+        centerY: 10,
+        parentCenterX: 10,
+        parentCenterY: 10,
+        hasSubMatch: false,
+        minX: 10,
+        minY: 10,
+        maxX: 10,
+        maxY: 10,
+        confidence: 0.95,
+        orientation: 10,
+        height: 10,
+        width: 10,
+        counted: true,
+        selected: true,
+        imgDataURL: '',
+      },
+    ];
+
+    const searchResult: SearchResult = {
+      searchId: '_searchId_',
+      userId: '_userId_',
+      url: '_url_',
+      name: '_name_',
+      workspaceName: '_workspaceName_',
+      isAbandoned: false,
+      isDone: true,
+      isRepeatable: true,
+      startDate: '11/02/2021 07:20',
+      confidence: 0.8,
+      delta: 1,
+      height: 1,
+      width: 1,
+      matches: matches,
+      rotations: [],
+      styleId: '_styleId_',
+      subSearches: [],
+      totalCounted: 0,
+    };
+
+    const groups = <any>[
+      {
+        id: '1',
+        annotations: <any>[{ id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 }],
+      },
+      {
+        id: '2',
+        annotations: <any>[
+          { id: '12', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 },
+        ],
+      },
+    ];
+    beforeEach(() => {
+      component.activeDrawing.pngPath ='_imagePath_'
+      component.activeDrawing.rotation = 90;
+      canvasManager.loadedDrawingUrl$ = of('_imagePath_');
+      stateService.isCountedUpdated$ = of(false);
+      annotationsFacade.annotationGroups$ = of(groups);
+      stateService.activeDrawingSearches$ = of([searchResult]);
+      stateService.selectedSearchId$ = of('_searchId_');
+      spyOn(component.autoCountSearchPopupComponent, 'init');
+    });
+
+    it('should hide autocount search result dialog', (done) => {
+      component.isAutoCountSearchResultVisibleSubject.next(true);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      component.onEditPrimarySearch();
+
+      component.isAutoCountSearchResultVisible$.subscribe((value) => {
+        expect(value).toEqual(false);
+        done();
+      });
+    });
+
+    it('should show autocount search pattern dialog', (done) => {
+      component.isAutoCountSearchPatternVisibleSubject.next(false);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      component.onEditPrimarySearch();
+
+      component.isAutoCountSearchPatternVisible$.subscribe((value) => {
+        expect(value).toEqual(true);
+        done();
+      });
+    });
+
+    it('should initialize autocount search pattern dialog', () => {
+      component.ngOnInit();
+      fixture.detectChanges();
+      component.onEditPrimarySearch();
+
+      const area: PatternSearchArea = {
+        patternHeight: matches[1].height,
+        patternWidth: matches[1].width,
+        patternX: matches[1].centerX,
+        patternY: matches[1].centerY,
+      };
+      expect(component.autoCountSearchPopupComponent.init).toHaveBeenCalledWith(
+        '_imagePath_', area, 90, searchResult
+      )
+    });
+
+
+  });
+
   describe('onContentReady', () => {
     const parameters = [
       { input: 'autoCountSearchResultPopup', result: '0 16px' },
