@@ -1713,8 +1713,20 @@ describe('MEPGridComponent', () => {
 
         // Assert
         expect(component.dxGrid.instance.beginUpdate).toHaveBeenCalledTimes(1);
-       expect(component.dxGrid.instance.columnOption as any).toHaveBeenCalledWith('columnA', 'visible', true);
-       expect(component.dxGrid.instance.columnOption as any).toHaveBeenCalledWith('columnB', 'visible', true);
+        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
+          {
+            id: 'columnA',
+            optionName: 'visible',
+            optionValue: true,
+          },
+        ]);
+        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
+          {
+            id: 'columnB',
+            optionName: 'visible',
+            optionValue: true,
+          },
+        ]);
         expect(component.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
       });
     });
@@ -1736,8 +1748,20 @@ describe('MEPGridComponent', () => {
 
         // Assert
         expect(component.dxGrid.instance.beginUpdate).toHaveBeenCalledTimes(1);
-        expect(component.dxGrid.instance.columnOption as any).toHaveBeenCalledWith('columnA', 'visible', false);
-        expect(component.dxGrid.instance.columnOption as any).toHaveBeenCalledWith('columnB', 'visible', false);
+        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
+          {
+            id: 'columnA',
+            optionName: 'visible',
+            optionValue: false,
+          },
+        ]);
+        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
+          {
+            id: 'columnB',
+            optionName: 'visible',
+            optionValue: false,
+          },
+        ]);
         expect(component.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
       });
     });
@@ -1903,9 +1927,27 @@ describe('MEPGridComponent', () => {
           component.onGroupingChanged();
 
           expect(component.dxGrid.instance.beginUpdate).toHaveBeenCalledTimes(1);
-          expect(component.dxGrid.instance.columnOption as any).toHaveBeenCalledWith('itemType', 'groupIndex', 0);
-          expect(component.dxGrid.instance.columnOption as any).toHaveBeenCalledWith('supplier', 'groupIndex', 1);
-          expect(component.dxGrid.instance.columnOption as any).toHaveBeenCalledWith('area', 'groupIndex', undefined);
+          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
+            {
+              id: 'itemType',
+              optionName: 'groupIndex',
+              optionValue: 0,
+            },
+          ]);
+          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
+            {
+              id: 'supplier',
+              optionName: 'groupIndex',
+              optionValue: 1,
+            },
+          ]);
+          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
+            {
+              id: 'area',
+              optionName: 'groupIndex',
+              optionValue: undefined,
+            },
+          ]);
           expect(component.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
         });
 

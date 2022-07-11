@@ -133,7 +133,7 @@ describe('LinkedViewTool', () => {
       }));
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       expect(ObjectUtils.generateGuid).toHaveBeenCalled();
-      expect(ActiveCanvas.canvas.getPointer as any).toHaveBeenCalledWith(event.e);
+      expect((ActiveCanvas.canvas.getPointer as jasmine.Spy).calls.argsFor(0)).toEqual([event.e]);
       expect(ActiveCanvas.backgroundCanvas.getCanvasPanZoom).toHaveBeenCalled();
       expect(CallbackHandler.invoke).toHaveBeenCalledWith({
         name: CANVAS_CALLBACK_NAME.linkedViewPointPlaced,
