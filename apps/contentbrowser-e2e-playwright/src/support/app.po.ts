@@ -60,6 +60,10 @@ export class AppPage {
     return await this.waitForLocator('.navigation-breadcrumbs .breadcrumb');
   }
 
+  async getNavbar() {
+    return (await this.waitForLocator('mep-navbar-selector'));
+  }
+
   async getGridSelectionButtons() {
     return await this.waitForLocator('.grid-selection-container .selection-button');
   }
@@ -122,6 +126,10 @@ export class AppPage {
 
   async getError() {
     return await this.waitForLocator('.error');
+  }
+
+  async getDetailListProperties() {
+    return await this.waitForLocator('.grouped-properties .property-row-container');
   }
 
   async getEntityListPropertyByName(entityListEntry: Locator, name: string) {

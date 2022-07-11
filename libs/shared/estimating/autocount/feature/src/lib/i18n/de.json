@@ -38,7 +38,9 @@
     "customRotationIntervalLabel": "Intervall",
     "customRotationWarning": "Warnung: Die Ausführung von Suchen mit mehr als einer Rotation kann einige Minuten dauern.",
     "editSelection": "Auswahl bearbeiten",
-    "graphicalElement": "Grafisches Element, das für diese automatische Zählung verwendet wird:"
+    "graphicalElement": "Grafisches Element, das für diese automatische Zählung verwendet wird:",
+    "searchInWorkspaceLabel": "Suche im Arbeitsbereich",
+    "searchEntireDrawingLabel": "Gesamte Zeichnung durchsuchen"
   },
   "searchResult": {
     "autoCountLabel": "Automatische Zählung",
@@ -49,7 +51,8 @@
     "drawResultsButton": "Ergebnisse zeichnen",
     "uncountedResults": "ungezählte Suchergebnisse",
     "reviewOnDrawingButton": "Überprüfung auf Zeichnung",
-    "selectAllResults": "Alle Ergebnisse auswählen"
+    "selectAllResults": "Alle Ergebnisse auswählen",
+    "styleLabel": "Stil"
   },
   "repeatSearch": {
     "cancelButton": "Abbrechen",

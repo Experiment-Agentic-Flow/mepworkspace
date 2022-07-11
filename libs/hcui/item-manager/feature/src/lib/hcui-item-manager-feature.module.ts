@@ -2,10 +2,8 @@ import { NgModule } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { NgSelectModule } from '@ng-select/ng-select';
-
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-
 import { ItemManagerComponent } from './containers/item-manager/item-manager.component';
 import { ContentPaneComponent } from './components/content-pane/content-pane.component';
 import {
@@ -20,11 +18,12 @@ import {
   DxSelectBoxModule,
   DxValidationGroupModule,
   DxValidatorModule,
+  DxToolbarModule
 } from 'devextreme-angular';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ItemManagerModalComponent } from './components/item-manager-modal/item-manager-modal.component';
 import { ItemLibraryComponent } from './containers/item-library/item-library.component';
-import { RouterModule } from '@angular/router';
+import { Route, RouterModule } from '@angular/router';
 import { FavoriteListsComponent } from './containers/favorite-lists/favorite-lists.component';
 import { ItemManagerListComponent } from './components/item-list/item-list.component';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -33,7 +32,6 @@ import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component';
 import { MyContentGuard } from './my-content.guard';
-
 import { CreateCustomItemComponent } from './components/create-custom-item/create-custom-item.component';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { FavoriteListModalComponent } from './components/favorite-list-modal/favorite-list-modal.component';
@@ -46,8 +44,11 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
 import { ItemListGridComponent } from './components/item-list-grid/item-list-grid.component';
 import { ItemListQuantityIsCellTemplateComponent } from './components/item-list-grid/templates/item-list-quantity-is-cell-template.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { FavoriteItemsToolbarComponent } from './components/favorite-items-toolbar/favorite-items-toolbar.component';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { AddFavoriteItemsPanelComponent } from './components/add-favorite-items-panel/add-favorite-items-panel.component';
 
-export const itemManagerRoutes = (menuType) => [
+export const itemManagerRoutes: Route[] =  [
   {
     path: '',
     data: { itemManagerRouteEnabled: true },
@@ -59,7 +60,7 @@ export const itemManagerRoutes = (menuType) => [
         component: FavoriteItemsComponent,
         canActivate: [MepAuthenticateGuard],
         data: {
-          menuType: menuType.home,
+          menuType: 'Home',
         },
       },
       {
@@ -68,7 +69,7 @@ export const itemManagerRoutes = (menuType) => [
         canActivate: [MepAuthenticateGuard],
         data: {
           itemSelected: 'false',
-          menuType: menuType.home,
+          menuType: 'Home',
           menuItemIds: ['menuEstimateTakeoff'],
         },
       },
@@ -79,7 +80,7 @@ export const itemManagerRoutes = (menuType) => [
         component: ItemLibraryComponent,
         canActivate: [MyContentGuard, MepAuthenticateGuard],
         data: {
-          menuType: menuType.home,
+          menuType: 'Home',
         },
       },
       {
@@ -88,7 +89,7 @@ export const itemManagerRoutes = (menuType) => [
         component: ItemManagerListComponent,
         canActivate: [MyContentGuard, MepAuthenticateGuard],
         data: {
-          menuType: menuType.home,
+          menuType: 'Home',
         },
       },
 
@@ -116,6 +117,7 @@ export const itemManagerRoutes = (menuType) => [
     DxListModule,
     DxDataGridModule,
     DxSelectBoxModule,
+    DxToolbarModule,
     TranslocoLocaleModule.init(),
     FormsModule,
     RouterModule,
@@ -132,6 +134,7 @@ export const itemManagerRoutes = (menuType) => [
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepSliderPanelModule,
+    AngularSvgIconModule
   ],
   providers: [DecimalPipe, FavouritesGridConfig],
   declarations: [
@@ -148,6 +151,8 @@ export const itemManagerRoutes = (menuType) => [
     NavigationSidebarComponent,
     FavoriteListModalComponent,
     FavoriteItemsComponent,
+    FavoriteItemsToolbarComponent,
+    AddFavoriteItemsPanelComponent,
   ],
   exports: [ItemListQuantityIsCellTemplateComponent],
 })

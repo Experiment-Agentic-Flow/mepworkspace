@@ -287,9 +287,6 @@ export const environment: IEnvironment = {
   get toolsURI() {
     return '';
   },
-  get topazAssemblyURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/topaz/assembly/v3';
-  },
   get topazAssembliesURI() {
     return 'https://stg-topaz.mepdevelopment.net/assembly';
   },
@@ -312,7 +309,7 @@ export const environment: IEnvironment = {
   },
   get contentProcurementManagerURI() {
     return 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager';
-    //return 'http://localhost:39417/contentprocurementmanager';
+    // return 'http://localhost:39417/contentprocurementmanager';
   },
 
   get mantaEmailServiceURI() {

@@ -15,6 +15,29 @@
       />
     </div>
 
+    <div class="form-group" *ngIf="showSearchInWorkspace">
+      <div class="theme-radio-input-large">
+        <input
+          id="searchInWorkspaceRadioButton"
+          type="radio"
+          name="searchPlaceItem"
+          [checked]="searchInWorkspace"
+          (change)="searchInWorkspace = true"
+        />
+        <label class="theme-radio-label" for="searchInWorkspaceRadioButton"> {{ t('searchInWorkspaceLabel') }} </label>
+      </div>
+      <div class="theme-radio-input-large">
+        <input
+          id="searchOnDrawingRadioButton"
+          type="radio"
+          name="searchPlaceItem"
+          [checked]="!searchInWorkspace"
+          (change)="searchInWorkspace = false"
+        />
+        <label class="theme-radio-label" for="searchOnDrawingRadioButton"> {{ t('searchEntireDrawingLabel') }} </label>
+      </div>
+    </div>
+
     <div class="form-group">
       <label for="createSearchConfidence" class="theme-input-label">
         {{ t('confidenceLabel') }}
@@ -95,6 +118,7 @@
         {{ t('customRotationWarning') }}
       </div>
     </div>
+
     <div class="dialog-buttons">
       <button id="createSearchCancelButton" type="button" class="theme-button-secondary" (click)="cancel()">
         {{ t('cancelButton') }}

@@ -1,12 +1,13 @@
 import { Component, EventEmitter, Input, Output, ViewChild } from "@angular/core";
-import { BsComponentModalComponent, DropdownItem } from '@hcworkspace/ecui/ui-common';
+import { BsComponentModalComponent, DropdownItem, WbsItemNotifier, WbsTypeNotifier  } from '@hcworkspace/ecui/ui-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { WbsTypeClients } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
-import { ContentTreeItem } from "libs/ecui/shared/components/src/content-tree/content-tree-item";
+import { ContentTreeItem } from "@hcworkspace/ecui/shared/components";
 import { WbsHierarchy } from "../../../data/WbsHierarchy";
 import { WbsType } from "../../../data/WbsType";
 import { WbsItem } from "../../../data/WbsItem";
+import { Subscription } from "rxjs";
 
 @Component({
     selector: "twineworkspace-alternate",
@@ -32,7 +33,8 @@ export class AlternateComponent {
     addMenuItems: DropdownItem[] = [];
     ctItems: ContentTreeItem[] = [];
     alternateHierarchyName = "";
-
+    private wbsItemChangedSubscription: Subscription;
+    
     get anAlternateIsSelected(): boolean {
       return !!this.selectedWbsHierarchyId;
     }
@@ -40,7 +42,24 @@ export class AlternateComponent {
     private translationLanguageChanged: TranslationLanguageChanged;
     private baseEstimateLabel = "";
 
-    constructor(private translation: TranslocoService) {
+    constructor(
+      private translation: TranslocoService,
+      private wbsItemNotifier: WbsItemNotifier) {
+
+        this.wbsItemChangedSubscription = this.wbsItemNotifier.itemsUpdated.subscribe(data => {
+          
+          // if one of the wbsitems used by this alternate have changed, reload
+          if (this.selectedWbsHierarchyId) {
+            const wbsHierarchy = this.wbsHierarchiesPlusEmpty.firstOrDefault(wh => wh.id === this.selectedWbsHierarchyId);         
+            if (wbsHierarchy && wbsHierarchy.isMyIdOrTypeId(data.wbsTypeId)) {
+                // TODO: it might be nice to figure out what changed and not just rebuild the whole tree, but 
+                // for now just clear and rebuild
+                this.ctItems.clear();
+                this.buildTree(wbsHierarchy.wbsTypes);
+            }
+          }
+        });        
+        
         this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
         this.languageChanged();
     }
@@ -84,7 +103,8 @@ export class AlternateComponent {
         if (wbsHierarchy) {
           this.alternateHierarchyName = wbsHierarchy.name;
           this.buildTree(wbsHierarchy.wbsTypes);
-        } else if (this.selectedWbsHierarchyId.length) {
+        } 
+        else if (this.selectedWbsHierarchyId.length) {
           // Clear missing hierarchy. Don't delete this case
           this.selectedWbsHierarchyId = '';
         }
@@ -92,6 +112,10 @@ export class AlternateComponent {
 
     ngOnDestroy() {
         this.translationLanguageChanged.destroy();
+        if (this.wbsItemChangedSubscription) {
+          this.wbsItemChangedSubscription.unsubscribe();
+          this.wbsItemChangedSubscription = undefined;
+        }
     }
 
     selectedWbsHierarchyIdChanged(wid: string) {
@@ -104,18 +128,27 @@ export class AlternateComponent {
         this.alternateTypeIdsChanged.emit(this.selectedWbsHierarchyId ? [this.selectedWbsHierarchyId] : []);
     }
 
+    private hiersLength = 0;
+
     // TODO: Customization for only leaves have cb/rb
     private buildTree(hiers: WbsType[]) {
         if (hiers && hiers.length > 0) {
             const wbsItems = hiers[0].wbsItems.getAll();
+            this.hiersLength = hiers.length;
+            
             wbsItems.forEach(wbs => {
-                const wbsType = wbs.wbsType as WbsType;
+                const wbsType = wbs.wbsType;
                 const item = new ContentTreeItem(wbs.id, this.getContentLabel(wbs));
                 // For non-leaves, default isChecked to false and later on, let getIntersect update it
                 item.isChecked = wbsType.isLowestLevel ? wbs.isAlternateActive : false;
                 this.ctItems.push(item);
+                
                 if ( ! wbs.isUnassignedWbsItem) {
                   this.getChildren(item, wbs, 1, hiers);
+                  // Remove incomplete item
+                  if (this.itemHasIncompletePath(item)) {
+                    this.ctItems.remove(item);
+                  }
                 }
                 this.loadActivateFromWbsItem(wbs, item);
                 if (wbs.isUnassignedWbsItem) {
@@ -131,14 +164,23 @@ export class AlternateComponent {
             return;
         };
         const children = wbs.getChildItems();
-        children.forEach(child => {
-            const wbsType = child.wbsType as WbsType;
-            const childItem = new ContentTreeItem(child.id, this.getContentLabel(child));
+        children.forEach(childWbs => {
+            const wbsType = childWbs.wbsType;
+            const childItem = new ContentTreeItem(childWbs.id, this.getContentLabel(childWbs));
             childItem.isChecked = wbsType.isLowestLevel ? wbs.isAlternateActive : false;
             item.addChild(childItem);
-            this.getChildren(childItem, child, level + 1, hier);
-            this.loadActivateFromWbsItem(child, childItem);
+
+            this.getChildren(childItem, childWbs, level + 1, hier);
+            this.loadActivateFromWbsItem(childWbs, childItem);
+            if (this.itemHasIncompletePath(childItem)) {
+              item.children.remove(childItem);
+            }
         });
+    }
+
+    // item is incomplete if it has no children and is a non-leaf node
+    private itemHasIncompletePath(item: ContentTreeItem): boolean {
+      return item.children.length == 0 && item.level < this.hiersLength - 1;
     }
 
     // the WbsItems in the estimate already have isAlternateActive and isAlternateChildrenExclusive loaded

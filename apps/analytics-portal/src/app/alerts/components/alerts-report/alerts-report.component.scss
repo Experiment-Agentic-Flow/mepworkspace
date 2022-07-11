@@ -4,12 +4,24 @@
   background: white;
   min-height: calc(100vh - 192px);
   max-width: calc(100vw - 460px);
-  @include media-breakpoint-down(s) {
+  @media only screen and (max-width: 891px) {
     width: 100%;
     max-width: 100%;
+
+    h1.alert-name{
+      max-width: 100%;
+    }
   }
-  .h1{
+  .header-body{
+    display: flex;
+    justify-content: space-between;
+  }
+  h1{
     overflow-wrap: break-word;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: calc(100vw - 460px);
   }
   .material-icons{
     cursor: pointer;
@@ -19,13 +31,14 @@
   table{
     border: 1px solid #cbcdd6;
     min-width: 100%;
-    line-height: 5px;
     // top right/left bottom
     th {
       padding: 20px 30px 2px;
+      line-height: 1.5;
     }
     td {
       padding: 2px 30px 30px;
+      line-height: 1.5;
     }
   }
 

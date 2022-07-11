@@ -24,6 +24,7 @@ describe('AssembliesService', () => {
       const assemblyFolderR = {
         id: '122sd-rr-4f-wwsf-6',
         path: 'ctuiRoot/Electrical/123W',
+        name: '123W'
       } as AssemblyFolderResponse;
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
       const result = assembliesService.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolderR);
@@ -39,6 +40,7 @@ describe('AssembliesService', () => {
       const assemblyFolderR = {
         id: '122sd-rr-4f-wwsf-6',
         path: 'ctuiRoot/Electrical/123W',
+        name: '123W'
       } as AssemblyFolderResponse;
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
       const result = assembliesService.mapAssemblyFolderResponseToAssemblyFolder(
@@ -57,8 +59,8 @@ describe('AssembliesService', () => {
   describe('getFoldersByParentId', () => {
     it('should get assemblies folders by parent id', () => {
       const assembliesFolders: AssemblyFolderResponse[] = [
-        { id: '123', path: 'Folder1' },
-        { id: '1234', path: 'Folder1/Folder2' },
+        { id: '123', path: 'Folder1', name: 'Folder1'},
+        { id: '1234', path: 'Folder1/Folder2', name: 'Folder2' },
       ] as any;
 
       const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
@@ -101,15 +103,6 @@ describe('AssembliesService', () => {
       expect(request.request.method).toEqual('GET');
       expect(result.length).toEqual(1);
       expect(result[0].length).toEqual(assemblies.length);
-    });
-  });
-
-  describe('getAssemblyItems', () => {
-    it('should get assembly details', () => {
-      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
-
-      const result: AssemblyItem[] = assembliesService.getAssemblyItems();
-      expect(result.length).toEqual(30);
     });
   });
 
@@ -179,6 +172,28 @@ describe('AssembliesService', () => {
 
       expect(result[0].id).toEqual(resultFolder.id);
       expect(result[0].path).toEqual(resultFolder.path);
+    });
+  });
+
+  describe('deleteAssembliesFolder', () => {
+    it('should call delete', () => {
+      const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
+      config.assetURI = 'http://customassemblies.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
+
+      const result = [];
+      assembliesService.deleteAssembliesFolder('123-tt894-sjjf-3756').subscribe((res) => result.push(res));
+
+      const request = httpTestingController.expectOne(
+        'http://customassemblies.service/folder/folders/delete?folderId=123-tt894-sjjf-3756'
+      );
+      request.flush('');
+
+      expect(request.request.method).toEqual('DELETE');
+      expect(result.length).toEqual(1);
+      expect(result[0]).toEqual('');
     });
   });
 });

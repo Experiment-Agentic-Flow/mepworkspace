@@ -49,6 +49,16 @@ export class FieldUtils {
         return stringValue;
     }
 
+    static sameLocaleLowerCase(text1: string, text2: string) {
+        if (text1 == undefined)
+            text1 = "";
+
+        if (text2 == undefined)
+            text2 = "";
+
+        return text1.toLocaleLowerCase(FieldUtils._comparisonLocale) === text2.toLocaleLowerCase(FieldUtils._comparisonLocale);
+    }
+
     static toLocaleLowerCase(text: string) {
         return text.toLocaleLowerCase(FieldUtils._comparisonLocale);
     }
@@ -399,6 +409,15 @@ export class FieldUtils {
          }
     }
 
+    static compareCodeAndName(a: {code: string, name: string}, b: {code: string, name: string}): number {
+        let cmp = FieldUtils.compareStrings(a.code, b.code);
+    
+        if (cmp === 0) 
+          cmp = FieldUtils.compareStrings(a.name, b.name);
+    
+        return cmp;
+    }
+
     static slashPathToDottedPath(path: string): string {
         if (path.startsWith("/"))
             path = path.substr(1);
@@ -426,17 +445,18 @@ export class FieldUtils {
         }
     }
 
-    // annoy with our two part names like "Uniformat: Uniformat 3" of "My Wbs: Level 2"
-    // so this converts things like that to "Uniformat 3" or "My Wbs 2"
+    // Our two part names like "Uniformat: Uniformat 3" or "My Example Wbs: Level 2" are annoying when you want something compact.
+    // So this converts things like that to "Uniformat 3" or "My Example Wbs 2".  If the user enters level name like "Minor Section", 
+    // that will be preserved.  We only shorten names that follow a particular pattern - "Level <n>" or "<HierarchyName> <n>" 
     static shortenWbsFieldDisplayName(fieldDisplayName: string, levelText?: string): string {
       let index = fieldDisplayName.indexOf(":");
       if (index > 0) {
         let prefix = fieldDisplayName.substring(0, index).trim();
         let remainder = fieldDisplayName.substring(index+1).trim();
         if (remainder.indexOf(prefix) === 0)
-            fieldDisplayName = remainder;
+            fieldDisplayName = remainder.trim();
         else if (levelText && remainder.indexOf(levelText) === 0)
-          fieldDisplayName = prefix + remainder.replace(levelText, "");
+            fieldDisplayName = prefix.trim() + " " + remainder.replace(levelText, "").trim();
       }
       
       return fieldDisplayName;

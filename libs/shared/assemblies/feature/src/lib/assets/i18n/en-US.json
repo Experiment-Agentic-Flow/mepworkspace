@@ -13,7 +13,8 @@
       "deleteButtonDisabledTooltip": "Select an assembly to delete",
       "successDelete": "Assembly was deleted",
       "failureDelete": "Assembly was not deleted",
-      "createAssemblyButton": "Create Assembly"
+      "createAssemblyButton": "Create Assembly",
+      "permanentlyDeleteAssembly": "Confirm you want to delete this assembly"
     },
     "assemblyDetailsGrid": {
       "itemDescription": "Item Description",
@@ -23,7 +24,12 @@
       "assemblyQuantityMessage": "This value must be a number greater than 0"
     },
     "assembliesContentSearch": {
-      "library": "Library"
+      "library": "Library",
+      "addButtonText":"Add",
+      "addButtonTooltip": "Add Item to Assembly",
+      "addButtonDisabledTooltip": "Select item to add to assembly",
+      "successAddItem": "Successfully added item to the assembly",
+      "failureAddItem": "Failed to add item to the assembly"
     },
     "assemblyDetails": {
       "nameLabel": "Assembly Name",
@@ -33,6 +39,11 @@
       "assemblyUnitLabor": "Labor per Assembly Unit (Hrs)"
     },
     "assembliesFoldersTree": {
+      "deleteButtonTooltip": "Delete a folder",
+      "deleteButtonDisabledTooltip": "Select a folder to delete",
+      "successDelete": "Folder was deleted",
+      "failureDelete": "Folder was not deleted",
+      "permanentlyDeleteFolder": "Confirm you want to delete folder and all of its contents",
       "addAssembliesFolder": "Add a folder"
     },
     "manageFolder": {
@@ -43,6 +54,7 @@
       "cancel": "Cancel",
       "addTopLevelFolder":"Add top level folder",
       "folderNamePlaceholder": "Enter name",
-      "createNewFolderSuccess": "New folder was successfully created"
+      "createNewFolderSuccess": "New folder was successfully created",
+      "createNewFolderFailure": "New folder was not added"
     }
 }

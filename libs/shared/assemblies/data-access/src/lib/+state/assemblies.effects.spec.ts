@@ -16,6 +16,7 @@ import { AssetManagerService } from '../services/assetmanager.service';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesEffects } from './assemblies.effects';
 import { AssembliesService } from '../services/assemblies.service';
+import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 
 describe('AssembliesEffects', () => {
   let effects: AssembliesEffects;
@@ -44,24 +45,6 @@ describe('AssembliesEffects', () => {
     });
 
     effects = TestBed.inject(AssembliesEffects);
-  });
-
-  it('should dispatch an action to setAccessManagerSuccess when an setAccessManager action is triggered', () => {
-    const serviceStub = TestBed.inject(AssetManagerService);
-    const subject = TestBed.inject(AssembliesEffects);
-
-    const configureAuthResponse = cold('a', { a: true });
-    spyOn(serviceStub, 'configAuth').and.returnValue(configureAuthResponse);
-    actions$ = hot('-a', {
-      a: AssembliesActions.setAssetManager({
-        accessToken: '',
-        idToken: ''
-      }),
-    });
-
-    expect(subject.init$).toBeObservable(
-      hot('-a', { a: AssembliesActions.setAssetManagerSuccess({ isConfigured: true }) })
-    );
   });
 
   it('should dispatch an action to createFolderStructureSuccess when an createFolderStructure action is triggered', () => {
@@ -223,6 +206,228 @@ describe('AssembliesEffects', () => {
       expect(subject.createFolder$).toBeObservable(
         hot('-a', { a: AssembliesActions.createFolderFailure({ error: errorResponse }) })
       );
+    });
+  });
+  it('should dispatch an action to createFolderStructureSuccess when an createFolderStructure action is triggered', () => {
+    const serviceStub = TestBed.inject(AssembliesService);
+    const subject = TestBed.inject(AssembliesEffects);
+
+    spyOn(serviceStub, 'createFolderStructure').and.returnValue(of({}));
+    actions$ = hot('-a', {
+      a: AssembliesActions.createFolderStructure()
+    });
+
+    expect(subject.createFolderStructure$).toBeObservable(
+      hot('-a', { a: AssembliesActions.createFolderStructureSuccess() })
+    );
+  });
+
+  describe('deleteFolder$', () => {
+    it('should dispatch an action to deleteFolderSuccess after folder was deleted', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const deleteResponse = of(true)
+
+      const folderServiceResponse = cold('a', { a: deleteResponse });
+      const serviceSpy = spyOn(serviceStub, 'deleteAssembliesFolder').and.returnValue(folderServiceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.deleteFolder({ folderId: '456' }),
+      });
+
+      expect(subject.deleteFolder$).toBeObservable(
+        hot('-a', { a: AssembliesActions.deleteFolderSuccess({ folderId: '456' }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to deleteFolderFailure on error from server', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const folderServiceResponse = cold('#', null, errorResponse);
+      const serviceSpy = spyOn(serviceStub, 'deleteAssembliesFolder').and.returnValue(folderServiceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.deleteFolder({ folderId: '456' }),
+      });
+
+      expect(subject.deleteFolder$).toBeObservable(
+        hot('-a', { a: AssembliesActions.deleteFolderFailure({ error: errorResponse }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+  });
+
+
+  describe('loadAssemblyItems$', () => {
+    it('should dispatch an action to loadAssemblyItemsSuccess after load assembly items', () => {
+      const serviceStub = TestBed.inject(AssetManagerService);
+      const subject = TestBed.inject(AssembliesEffects);
+
+
+      const metadata: Map<string, any> = new Map();
+      metadata.set('itemDescription', 'Item description 1');
+      metadata.set('size', '1/2');
+      metadata.set('base', 'Cnt');
+      metadata.set('quantity', 5);
+      metadata.set('price', 250);
+      metadata.set('labor', 12);
+      metadata.set('priceLaborUnit', 10);
+
+      const item ={ id:'123', metadata};
+
+      const folderServiceResponse = cold('a', { a: [item] });
+      const serviceSpy = spyOn(serviceStub, 'getItems').and.returnValue(folderServiceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.loadAssemblyItems(),
+      });
+
+      expect(subject.loadAssemblyItems$).toBeObservable(
+        hot('-a', { a: AssembliesActions.loadAssemblyItemsSuccess({items:[{
+          itemDescription: 'Item description 1',
+          id:'123',
+          size: '1/2',
+          base: 'Cnt',
+          quantity: 5,
+          price: 250,
+          labor: 12,
+          priceLaborUnit: 10,
+        }]}) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    })
+
+    it('should dispatch an action to loadAssemblyItemsFailure on error from server', () => {
+      const serviceStub = TestBed.inject(AssetManagerService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const folderServiceResponse = cold('#', null, errorResponse);
+      const serviceSpy = spyOn(serviceStub, 'getItems').and.returnValue(folderServiceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.loadAssemblyItems(),
+      });
+
+      expect(subject.loadAssemblyItems$).toBeObservable(
+        hot('-a', { a: AssembliesActions.loadAssemblyItemsFailure({ error: errorResponse }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('getAssembly$', () => {
+    it('should dispatch an action to getAssemblySuccess after load assembly items', () => {
+      const serviceStub = TestBed.inject(AssetManagerService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const folderServiceResponse = cold('a', { a:'name' });
+      const serviceSpy = spyOn(serviceStub, 'getAssembly').and.returnValue(folderServiceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.getAssembly({name:'name'}),
+      });
+
+      expect(subject.getAssembly$).toBeObservable(
+        hot('-a', { a: AssembliesActions.getAssemblySuccess() })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to getAssemblyFailure on error from server', () => {
+      const serviceStub = TestBed.inject(AssetManagerService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const folderServiceResponse = cold('#', null, errorResponse);
+      const serviceSpy = spyOn(serviceStub, 'getAssembly').and.returnValue(folderServiceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.getAssembly({name:'name'}),
+      });
+
+      expect(subject.getAssembly$).toBeObservable(
+        hot('-a', { a: AssembliesActions.getAssemblyFailure({ error: errorResponse }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('addAssemblyItem$', () => {
+    it('should dispatch an action to addAssemblyItemSuccess after added item ', () => {
+      const serviceStub = TestBed.inject(AssetManagerService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const folderServiceResponse = cold('a', { a: {
+        itemDescription: 'Item description 1',
+        size: '1/2',
+        id:'122',
+        base: 'Cnt',
+        quantity: 5,
+        price: 250,
+        labor: 12,
+        priceLaborUnit: 10,
+      } });
+      const serviceSpy = spyOn(serviceStub, 'addItem').and.returnValue(folderServiceResponse);
+      const item: AssemblyItem =
+        {
+          itemDescription: 'Item description 1',
+          size: '1/2',
+          id:'122',
+          base: 'Cnt',
+          quantity: 5,
+          price: 250,
+          labor: 12,
+          priceLaborUnit: 10,
+        };
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.addAssemblyItem({item}),
+      });
+
+      expect(subject.addAssemblyItem$).toBeObservable(
+        hot('-a', { a: AssembliesActions.addAssemblyItemSuccess({item}) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to addAssemblyItemFailure on error from server', () => {
+      const serviceStub = TestBed.inject(AssetManagerService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const folderServiceResponse = cold('#', null, errorResponse);
+      const serviceSpy = spyOn(serviceStub, 'addItem').and.returnValue(folderServiceResponse);
+      const item: AssemblyItem =
+      {
+        itemDescription: 'Item description 1',
+        size: '1/2',
+        id:'122',
+        base: 'Cnt',
+        quantity: 5,
+        price: 250,
+        labor: 12,
+        priceLaborUnit: 10,
+      };
+    actions$ = hot('-a', {
+      a: AssembliesActions.addAssemblyItem({item}),
+    });
+
+      expect(subject.addAssemblyItem$).toBeObservable(
+        hot('-a', { a: AssembliesActions.addAssemblyItemFailure({ error: errorResponse }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
     });
   });
 });

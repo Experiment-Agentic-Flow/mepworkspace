@@ -784,7 +784,7 @@ export class ViewTable {
 
                         // TODO: fix this hack
                         let estimate = viewRec["estimate"] as Estimate;
-                        let visible = estimate != null ? estimate.testAssemblyShowEnd : false;
+                        let visible = estimate != undefined ? estimate.testAssemblyShowEnd : false;
                         let description = viewRec[descriptionOrNameFieldName"];
                         endGroupRow.dataItem[descriptionOrNameFieldName] = "End " + description;
                         endGroupRow.visible = visible;
