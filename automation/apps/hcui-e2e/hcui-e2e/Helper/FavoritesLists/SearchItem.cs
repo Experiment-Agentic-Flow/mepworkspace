@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace hcui_e2e.Helper.Takeoff
 {
   class SearchItem
@@ -11,8 +7,6 @@ namespace hcui_e2e.Helper.Takeoff
     public string Size { get; set; }
     public string ItemType { get; set; }
     public string Manufacturer { get; set; }
-    public string ItemSource { get; set; }
-    
-    
+    public string ItemSource { get; set; }    
   }
 }

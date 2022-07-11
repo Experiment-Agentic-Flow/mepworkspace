@@ -18,21 +18,6 @@ Scenario: Create Favorites List
 		| USElec         |
 		| USMech         |
 
-Scenario: Delete Favorites List
-	Given the user for <regionIndustry> has logged in
-	When the user deletes a favorites list
-	Then the favorites list is deleted
-
-   Examples:
-		| regionIndustry |
-		| CAElec         |
-    | CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
-		| USElec         |
-		| USMech         |
     
   Scenario: Delete all Favorites List
 	Given the user for <regionIndustry> has logged in

@@ -19,7 +19,6 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     private FavoritesListsHelper _favoritesListsHelper;
     private FavoritesListsPage _favoritesListsPage;
     private FavoritesListsHelper _favoritesListsSetup;
-    private SearchItemHelper _takeoffHelper;
     public string favoritesListName = "TestFirstListName";
     public string favoritesListNameEdited = "TestFirstListNameEdited";
 
@@ -44,7 +43,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     [Then(@"the favorites list is created")]
     public void ThenTheFavoritesListIsCreated()
     {
-      _favoritesListsHelper.CheckFavoritesListCreated(_favoritesListsSetup.ScenarioRegionIndustry, favoritesListName);
+      _favoritesListsHelper.CheckFavoritesListCreated(_favoritesListsSetup.ScenarioRegionIndustry, favoritesListName).ShouldBeTrue();
       _favoritesListsHelper.DeleteAllFavoritesLists();
     }
 
@@ -97,7 +96,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     [Then(@"the favorites list is edited")]
     public void ThenTheFavoritesListIsEdited()
     {
-      _favoritesListsHelper.CheckFavoritesListEdited(favoritesListNameEdited);
+      _favoritesListsHelper.CheckFavoritesListEdited(favoritesListNameEdited).ShouldBe(true);
     }
 
     [When(@"the user adds items to a Favorites List")]
@@ -112,7 +111,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     [Then(@"the items are added to the Favorites List")]
     public void ThenTheItemsAreAddedToTheFavoritesList()
     {
-      SearchItem searchItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"Takeoff.json"))[_favoritesListsHelper.GetRegionIndex(_favoritesListsSetup.ScenarioRegionIndustry)];
+      SearchItem searchItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[_favoritesListsHelper.GetRegionIndex(_favoritesListsSetup.ScenarioRegionIndustry)];
       Thread.Sleep(3000);
       _favoritesListsPage.ClickFirstInFavoritesList();
       _favoritesListsPage.CatalogNumberDisplayed(0).ShouldBe(searchItem.CatalogNumber);
