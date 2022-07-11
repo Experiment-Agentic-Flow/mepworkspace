@@ -40,16 +40,18 @@ export class ReportsService {
     this.powerBiService = new NgxPowerBiService();
   }
 
-  public getEmbedReport(dataId: string, reportId: string, alertReport: boolean = false): Observable<EmbedReportViewModel> {
+  public getEmbedReport(customerId: string, reportId: string,): Observable<EmbedReportViewModel> {
     const apiUrl = this.getUrlForEmbedReport(
-      dataId,
+      customerId,
       reportId
     );
-    let queryParams = new HttpParams();
-    queryParams = queryParams.append('alertReport', alertReport);
     return this.http
-      .get<EmbedReportViewModel>(apiUrl,{params: queryParams})
+      .get<EmbedReportViewModel>(apiUrl)
       .pipe(catchError(ErrorService.handleHttpErrorResponse));
+  }
+
+  public getAlertEmbedReport(alertDefinitionId: string) {
+    return this.http.get<EmbedReportViewModel>(`${environment.reportServiceUrl}Reports/Alert/${alertDefinitionId}`);
   }
 
   public getChildEmbedReport(customerId: string, childCustomerId: string, reportId: string): Observable<EmbedReportViewModel> {

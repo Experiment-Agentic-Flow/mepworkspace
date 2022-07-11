@@ -146,8 +146,7 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
     const alertId = this.alert.alertDefinitionId;
 
     this.subscriptions.push(
-      this.reportService.getEmbedReport(alertId,
-        ids.ads, true).subscribe((x: EmbedReportViewModel) => {
+      this.reportService.getAlertEmbedReport(alertId).subscribe((x: EmbedReportViewModel) => {
         this.embedReport(x, this.report.nativeElement, ids.ads);
       }));
   }
@@ -175,7 +174,7 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
         setTimeout(() => {
           const alertId = this.alert.alertDefinitionId;
           this.subscriptions.push(
-            this.reportService.getEmbedReport(alertId, reportId, true).subscribe((x: EmbedReportViewModel) => {
+            this.reportService.getAlertEmbedReport(alertId).subscribe((x: EmbedReportViewModel) => {
               this.reportService.resetEmbedToken(element, x);
               this.setTokenExpirationListener(x.embedToken, reportId, element);
             }));
