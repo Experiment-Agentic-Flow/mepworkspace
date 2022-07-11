@@ -242,7 +242,7 @@ describe('OrderItemsComponent', () => {
       beforeEach(() => {
         const translocoService = TestBed.inject(TranslocoService);
         spyOn(translocoService, 'translateObject')
-          .withArgs('orders.orderItems.deleteSuccess')
+          .withArgs('orders.orderItems.deleteSuccess' as any)
           .and.returnValue(<any>'deleteSuccess');
         toastService = TestBed.inject(ToastService);
         spyOn(toastService, 'success');
