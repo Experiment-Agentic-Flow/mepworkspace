@@ -7,7 +7,7 @@ import { Observable, of, Subject } from 'rxjs';
 import { catchError, filter, map, startWith, switchMap, take, takeUntil, tap } from 'rxjs/operators';
 import { ViewsService } from 'libs/shared/views/data-access/src/lib/services/views.service';
 import { UniqueViewNameValidator } from './unique-view-name.directive';
-import { UniqueViewNameValidator2 } from '../unique-view2.directive';
+import { UniqueViewNameValidator2 } from './unique-view2.directive';
 
 @Component({
   selector: 'mep-views-panel',
