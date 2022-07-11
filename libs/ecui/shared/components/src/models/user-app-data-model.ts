@@ -18,16 +18,16 @@ export class UserAppDataViewModel {
 }
 
 export interface UserDataModelValue {
-  estimateTakeoffItemsPickWindow: EstimateTakeoffItemsPickWindow;
+  addItemsToEstimateBrowser: AddItemsToEstimateBrowser;
   settings: object;
   itemsOrAssembliesSelections?: CostLibraryItemsOrAssemblies[];
   repriceEstimateItemsSelections?: string[];
 }
 
-export interface EstimateTakeoffItemsPickWindow {
+export interface AddItemsToEstimateBrowser {
   selectedCostLibraryId: string;
   selectedCostCenterId: string;
-  selectedWbsTypeId: string;
+  selectedWbsHierarchyId: string;
 }
 
 export interface CostLibraryItemsOrAssemblies {

@@ -2880,7 +2880,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
         if (!this.userAppData.value)
           this.userAppData.value = {
-            estimateTakeoffItemsPickWindow: undefined,
+            addItemsToEstimateBrowser: undefined,
             settings: {},
             repriceEstimateItemsSelections: [],
           };
