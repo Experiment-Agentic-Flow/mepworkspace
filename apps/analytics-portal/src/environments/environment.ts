@@ -58,13 +58,13 @@ export const environment = {
   */
 
   // Web Service Urls (When running services on localhast)
-  // reportServiceUrl: 'http://localhost:2502/',
+  reportServiceUrl: 'http://localhost:2502/',
   // notificationServiceUrl: 'http://localhost:43839/',
   // userServiceUrl: 'http://localhost:42951/',
   // customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list'
 
   // Web Service Urls (Dev Environment)
-  reportServiceUrl: 'https://dev-analyticsreportservice.mepdevelopment.net/',
+  // reportServiceUrl: 'https://dev-analyticsreportservice.mepdevelopment.net/',
   notificationServiceUrl: 'https://dev-analyticsnotificationservice.mepdevelopment.net/',
   userServiceUrl: 'https://dev-analyticsuserservice.mepdevelopment.net/',
   customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list',
