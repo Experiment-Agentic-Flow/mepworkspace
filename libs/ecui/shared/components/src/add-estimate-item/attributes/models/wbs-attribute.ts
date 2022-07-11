@@ -13,7 +13,7 @@ export class WbsAttribute {
       if (wbsHierarchy) {
         this.wbsHierarchy = wbsHierarchy;
 
-        const topLevelWbsTypeId = this.wbsHierarchy.wbsTypes[0].id;
+        const topLevelWbsTypeId = this.wbsHierarchy.wbsTypes.length > 0 ? this.wbsHierarchy.wbsTypes[0].id : "";
         this.wbsItemsList = allWbsDtos.filter( w => w.workBreakDownTypeId === topLevelWbsTypeId)
           .sort(FieldUtils.compareCodeAndName);
       }
