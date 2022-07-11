@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { CostDto, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
-import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/estimates/data-access';
+import { AddEstimateTakeoffItem, BrowserListItem } from '@hcworkspace/ecui/estimates/data-access';
 
 import { EstimateClItemRowComponent } from './estimate-cl-item-row.component';
 
@@ -30,17 +30,22 @@ describe('EstimateClItemRowComponent', () => {
     let costTypes = CostTypeTemplates.getTemplates();
     component.iconNames= [];
     component.costTypeCodeToIcons = {};
+    costTypes.forEach(ct => ct.code = ct.name);
     costTypes.forEach(ct => component.costTypeCodeToIcons[ct.code] = ct.iconName);
 
     component.costTypeIconsInUse = [ costTypes[0].iconName, costTypes[0].iconName ]; //costTypes.map(ct => ct.iconName);
-    const item = new AddEstimateTakeoffItem();
-    item.itemDto = new ItemDto();
+
+    const itemDto = new ItemDto();
     const costDto = new CostDto();
     costDto.code = costTypes[0].code;
     const costDto1 = new CostDto();
     costDto1.code = costTypes[1].code;
-    item.costs = { [costTypes[0].code]: costDto, [costTypes[1].code]: costDto1};
-    component.setData = item;
+    itemDto.costs = { [costTypes[0].code]: costDto, [costTypes[1].code]: costDto1};
+    const bli = BrowserListItem.createFromItemDto(itemDto, "");
+    const addEstimateTakeoffItem = bli.toAddEstimateTakeoffItem();
+    
+    component.costTypeCodeToIcons = {};
+    component.setData = addEstimateTakeoffItem;
 
     expect(component.iconNames.length).toBe(2);
     //expect(component.iconNames.filter(iconName => iconName !== "").length).toBe(2);
@@ -50,3 +55,4 @@ describe('EstimateClItemRowComponent', () => {
     expect(component.iconNames.length).toBe(0);
   })
 });
+

@@ -36,7 +36,8 @@ import {
   EstimatesFacade,
   MEPEstimateDto,
   EstimateItemService,
-  SharedEstimateService
+  SharedEstimateService,
+  BrowserListItem
 } from '@hcworkspace/ecui/estimates/data-access';
 import { CosttypeService, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
@@ -444,12 +445,13 @@ describe('EstimateComponent', () => {
     component.showEstimateAddItemPopup();
     expect(component.attributeWbsTypeIds.length).toBe(0);
 
-    // Requires ids
-    const item1 = new AddEstimateTakeoffItem();
-    item1.id = 'ei1';
+    const itemDto = new ItemDto();
+    itemDto.id = 'ei1';
     // Set itemDto before code
-    item1.itemDto = new ItemDto();
-    item1.code = '10:0001';
+    itemDto.code = '10:0001';
+
+    // Requires ids
+    const item1 = BrowserListItem.createFromItemDto(itemDto, "").toAddEstimateTakeoffItem();
     
     // Hide it
     component.estimate = new Estimate('test', 'test');
