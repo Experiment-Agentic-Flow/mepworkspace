@@ -42,7 +42,7 @@
     <label for="autoCountSelectAllResultsInput" class="theme-checkbox-label">{{ t('selectAllResults') }}</label>
   </div>
 
-  <div class="row form-group">
+  <div id="autoCountOptions" class="row form-group">
     <div id="searchConfidence" class="col-4">
       <label id="confidenceLabel" class="theme-input-label">
         {{ t('confidenceLabel') }}
@@ -60,7 +60,7 @@
     </div>
 
     <div id="autoCountStyle" class="col-3">
-      <label id="confidenceLabel" class="theme-input-label">{{ t('styleLabel') }}</label>
+      <label id="styleLabel" class="theme-input-label">{{ t('styleLabel') }}</label>
       <mep-style-selector
         [selectedStyle]="selectedAutoCountStyleId"
         (styleSelectionChanged)="onSelectedAutoCountStyleChanged($event)"
