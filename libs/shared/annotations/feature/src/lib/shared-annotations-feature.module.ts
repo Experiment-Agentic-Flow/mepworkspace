@@ -46,10 +46,13 @@ import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-t
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-viewer.component';
+import { AnnotationColorComponent } from './components/annotation-color/annotation-color.component';
+import { ColorPickerModule } from 'ngx-color-picker';
 
 @NgModule({
   imports: [
     CommonModule,
+    ColorPickerModule,
     FormsModule,
     ReactiveFormsModule,
     NgSelectModule,
@@ -96,6 +99,7 @@ import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-view
     DebugToolsPanelComponent,
     ScaleChangeNotificationPopUpComponent,
     DrawingViewerComponent,
+    AnnotationColorComponent,
   ],
   exports: [
     DrawingsCanvasBaseComponent,

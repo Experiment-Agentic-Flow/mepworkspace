@@ -75,9 +75,12 @@
     "unlinked": "Unverknüpft"
   },
   "sidebar": {
-    "annotation": "Anmerkung",
+    "annotationDetails": "Details zur Kommentierung",
     "apply": "Anwenden",
-    "close": "Schliessen"
+    "close": "Schliessen",
+    "fill-label": "Füllung",
+    "outline-label": "Umriss",
+    "line-label": "Linie"
   },
   "canvas": {
     "calibratedScaleName": "Kalibriert"

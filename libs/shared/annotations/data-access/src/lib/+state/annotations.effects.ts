@@ -415,6 +415,22 @@ export class AnnotationsEffects {
     })
   ));
 
+  annotationColorChanged$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.annotationColorChanged),
+    withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationIds$),
+    concatMap(([action, selectedAnnotation, selectedAnnotationIds]) => {
+      const commandArgs = {
+        groupId: selectedAnnotation?.id,
+        color: action.color,
+        annotationProperty: action.annotationProperty,
+        selectedAnnotationIds,
+      };
+      const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectColor, commandArgs);
+      command.executeImmediately = true;
+      return of(AnnotationActions.setActiveCanvasCommand(command));
+    })
+  ));
+
   annotationStyleChanged$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.annotationStyleChanged),
     withLatestFrom(this.stylesFacade.styles$, this.annotationsFacade.selectedAnnotationGroup$),

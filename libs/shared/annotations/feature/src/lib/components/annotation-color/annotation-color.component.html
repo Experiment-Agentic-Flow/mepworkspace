@@ -1,0 +1,18 @@
+<div class="pick-color form-group">
+  <span>
+    {{ label }}
+  </span>
+  <input
+    type="text"
+    class="colorPicker color-picker-box"
+    readonly
+    (click)="colorPickerOpen = true"
+    [colorPicker]="annotationColor"
+    [cpPresetColors]="presetColors"
+    [value]="annotationColor"
+    [style.background]="newColor"
+    [(cpToggle)]="colorPickerOpen"
+    [cpPosition]="'bottom-left'"
+    (colorPickerChange)="onColorPickerChanged($event)"
+  />
+</div>
