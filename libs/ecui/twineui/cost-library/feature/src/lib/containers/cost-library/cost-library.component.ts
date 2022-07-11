@@ -1217,7 +1217,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
     if (!this.userAppData.value) {
       this.userAppData.value = {
-        estimateTakeoffItemsPickWindow: undefined,
+        addItemsToEstimateBrowser: undefined,
         settings: {},
         itemsOrAssembliesSelections: undefined,
       };
