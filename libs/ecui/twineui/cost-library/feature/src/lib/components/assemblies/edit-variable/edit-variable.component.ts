@@ -28,7 +28,7 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
     minimumLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
     initialValueLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
     showAddItemScreen: boolean;
-    attributeWbsTypeIds: string[] = [];
+    //attributeWbsTypeIds: string[] = [];
     variableUnitLogic: TextInputLogic = new TextInputLogic();
     unitSearchProvider: UnitSearchProvider = new UnitSearchProvider();
     unitEscapeKeyReverts = true;

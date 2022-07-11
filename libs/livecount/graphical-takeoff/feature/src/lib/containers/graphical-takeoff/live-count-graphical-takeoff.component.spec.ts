@@ -135,7 +135,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       const annotationGroup = {
         annotations: [{ takeoffId: 'test-takeoff-id' }],
       } as AnnotationGroup;
-      component.updateAnnotationGroup({ annotationGroup: annotationGroup });
+      component.onCanvasLineItemAnnotationsUpdated({ annotationGroup });
 
       expect(annotationsFacade.saveNonTakeoffAnnotations).toHaveBeenCalledWith(annotationGroup);
     });
