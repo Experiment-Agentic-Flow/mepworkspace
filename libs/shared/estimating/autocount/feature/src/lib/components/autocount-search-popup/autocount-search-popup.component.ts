@@ -143,6 +143,7 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
       minimumConfidence: this.selectedConfidence / 100,
       rotations: this.rotations,
       useExistingSubRegion: true,
+      name: this.searchName,
     };
     this.autocountFacade.rerunSearch(this.searchId, this.url, options);
   }
@@ -215,7 +216,8 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
       this.customRotationStart = this.rotations[0];
       this.customRotationEnd = this.rotations[this.rotations.length - 1];
       this.customRotationInterval = this.rotations[1] - this.rotations[0];
-    }    
+    }
+    this.customRotationResults = this.rotations.toString();
   }
 
   private isEqual(array1: number[], array2: number[]) {

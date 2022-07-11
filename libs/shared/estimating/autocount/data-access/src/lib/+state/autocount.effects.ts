@@ -196,21 +196,31 @@ export class AutocountEffects {
           };
         });
         return this.autocountService.repeatSearches([searchId], targets, options).pipe(
-          map((response) => {
-            this.autocountService.deletePatternSearchResult(searchId);
+          map(() => {
+            return AutocountActions.rerunSearchSuccess(searchId, fileUrl, options);
+          }),
+          catchError((error) => {
+            return of(AutocountActions.rerunSearchFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  rerunSearchSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.rerunSearchSuccess),
+      concatMap((action) => {
+        const searchId = action.searchId;
+        return this.autocountService.deletePatternSearchResult(searchId).pipe(
+          map(() => {
             const message = this.translocoService.translate('autoCount.action.createSearchSuccess');
             this.toastService.success(message);
 
-            return AutocountActions.loadSearches(fileUrl);
-
-            // const message = this.translocoService.translate('autoCount.repeatSearch.repeatSearchesToaster');
-            // this.toastService.success(message);
-
-            // return AutocountActions.repeatSearchesSuccess(searchIds, targets);
+            return AutocountActions.loadSearches(action.fileUrl);
           }),
           catchError((error) => {
-            //return of(AutocountActions.createPatternSearchFailure({ error }));
-            return of(AutocountActions.rerunSearchFailure({ error }));            
+            return of(AutocountActions.deletePatternSearchFailure({ searchId, error }));
           })
         );
       })
