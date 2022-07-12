@@ -5,7 +5,7 @@ import { filter, takeWhile, withLatestFrom, takeUntil } from 'rxjs/operators';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
-import { CredentialService, AuthFacade } from '@hcworkspace/ecui/twine-persist';
+//import { CredentialService, AuthFacade } from '@hcworkspace/ecui/twine-persist';
 import * as LogRocket from 'logrocket';
 import { watch } from 'rxjs-watcher';
 import {
@@ -18,14 +18,15 @@ import { FeatureFacade } from '@hcworkspace/ecui/twine-persist';
 import { TranslocoService } from '@ngneat/transloco';
 import { Location } from '@angular/common';
 import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
-import { MepAuthApi } from '@hcworkspace/ecui/mepauthenticate';
+//import { MepAuthApi } from '@hcworkspace/ecui/mepauthenticate';
 import { MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/estimates/feature';
 import { ModalUrlService } from '@hcworkspace/ecui/utils-common';
 import { FormatParse } from '@hcworkspace/ecui/utils-common';
 import { BnNgIdleService } from 'bn-ng-idle';
-import { AptrinsicService } from '@hcworkspace/ecui/gainsight';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { UtilityService } from './services/Utility.Service';
+import { MepAuthenticateFacade, LogRocketService } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Component({
   selector: 'twine-root',
@@ -42,7 +43,7 @@ export class AppComponent implements OnInit {
   //showBusy$: Observable<boolean>;
   featureFlagData$ = this.featureFacade.featureFlagData$;
   featureFlagAcquired$ = this.featureFacade.featureFlagsAcquired$;
-  authSessionAcquired$ = this.authFacade.sessionAcquired$;
+  authSessionAcquired$ = this.mepAuthenticateFacade.sessionAcquired$;
   customerLoaded$ = this.customerFacade.loaded$;
   customerError$ = this.customerFacade.error$;
   isSignOut = false;
@@ -77,8 +78,9 @@ export class AppComponent implements OnInit {
   }
 
   constructor(
-    private authFacade: AuthFacade,
-    private readonly credentialsService: CredentialService,
+    //private authFacade: AuthFacade,
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    //private readonly credentialsService: CredentialService,
     private router: Router,
     private readonly store: Store<AppState>,
     private featureFacade: FeatureFacade,
@@ -89,7 +91,7 @@ export class AppComponent implements OnInit {
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private customerFacade: CustomerFacade,
     private location: Location,
-    private appApi: MepAuthApi,
+   // private appApi: MepAuthApi,
     private sharedEstimateService: SharedEstimateService,
     private bnIdle: BnNgIdleService,
     private aptrinsicService: AptrinsicService,
@@ -103,21 +105,21 @@ export class AppComponent implements OnInit {
       this.isModal = this.modalUrlService.isModal(event.url);
       this.showEstimateHeader(undefined);
     });
-    this.idleTimeout = this.credentialsService.setIdleTimeoutMinutes;
+    //this.idleTimeout = this.credentialsService.setIdleTimeoutMinutes;
   }
 
   ngOnInit() {
     if (this.idleTimeout > 0) {
-      this.bnIdle.startWatching(this.credentialsService.setIdleTimeoutMinutes * 60).subscribe((isTimedOut: boolean) => {
-        if (isTimedOut) this.signOut();
-      });
+     // this.bnIdle.startWatching(this.credentialsService.setIdleTimeoutMinutes * 60).subscribe((isTimedOut: boolean) => {
+      //  if (isTimedOut) this.signOut();
+     // });
     }
     this.removeApstrinic();
-    this.authFacade.sessionToken$
+    this.mepAuthenticateFacade.sessionToken$
       .pipe(
         takeWhile(() => this.alive),
         filter((token) => token != null && token.accessToken != null && token.accessToken.trim() != ''),
-        withLatestFrom(this.authFacade.isLogRocketEnabled$),
+        withLatestFrom(this.mepAuthenticateFacade.isLogRocketEnabled$),
         watch('LR setup')
       )
       .subscribe(([x, lr]) => {
@@ -188,10 +190,10 @@ export class AppComponent implements OnInit {
       });
 
     //TODO: Fix it once feature flag ready
-    this.appApi.validAuthentication$.pipe(takeUntil(this.unsubscribe)).subscribe((valid) => {
+     this.mepAuthenticateFacade.validAuthentication$.pipe(takeUntil(this.unsubscribe)).subscribe((valid) => {
       this.featureFacade.featureFlagsAcquired$.pipe(takeUntil(this.unsubscribe)).subscribe((flag) => {
         this.featureFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
-          if (valid && flag && data != null) {
+          if (/*valid &&*/ flag && data != null) {
             localStorage.setItem('allowedFeatures',JSON.stringify({data}));
             if (data['Twine_Estimate'] && data['Twine_CostLib']) {
               if (this.location.path().match(this.estimateURL) && !this.location.path().match(this.projectURL)) {
@@ -236,7 +238,7 @@ export class AppComponent implements OnInit {
             );
         });
       });
-    });
+     });
 
     this.appConfigFacade.navMenuExpand$.pipe(takeUntil(this.unsubscribe)).subscribe(isMenuExpand => {
       this.isMenuExpanded = isMenuExpand;
@@ -390,10 +392,10 @@ export class AppComponent implements OnInit {
       'externalRedirect',
       {
         externalUrl:
-          this.credentialsService.logoutUrl +
-          id_token_hint +
-          this.credentialsService.logoutRedirectUrl +
-          this.credentialsService.redirectUrl,
+         // this.credentialsService.logoutUrl +
+          id_token_hint// +
+          //this.credentialsService.logoutRedirectUrl +
+          //this.credentialsService.redirectUrl,
       },
     ]);
   }

@@ -1,13 +1,13 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
-import { LoginComponent, MepAuthGuard } from '@hcworkspace/ecui/mepauthenticate';
+//import { LoginComponent, MepAuthGuard } from '@hcworkspace/ecui/mepauthenticate';
 
 import { RedirectGuard } from './services/redirect.guard';
 import { librariesRoutes } from '@hcworkspace/ecui/cost-library/feature';
 import { estimatingRoutes } from '@hcworkspace/ecui/estimates/feature';
 import { WbsCreateComponent, WbsComponent } from '@hcworkspace/ecui/work-breakdown-structures/feature';
-
+//import { AccessGuard } from '@hcworkspace/shared/application-guard/data-access';
 // For development experimentation.
 import { SandBoxModule } from '@hcworkspace/ecui/utils-common';
 import { TwineFeatureGuard } from '@hcworkspace/ecui/twine-persist';
@@ -18,16 +18,20 @@ import { EditFormulaComponent } from '@hcworkspace/ecui/shared/formulas/feature'
 import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
 import { projectsRoutes } from '@hcworkspace/ecui/projects/feature';
 import { CostTypeTableComponent } from '@hcworkspace/ecui/cost-types/feature'
+import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { AccessGuard } from './services/guards/access.guard';
 
-const authGuards: any[] = [MepAuthGuard, LicenseGuard, CustomerGuard, TwineFeatureGuard];
+const authGuards: any[] = [/*MepAuthGuard, */MepAuthenticateGuard  ,AccessGuard,/* LicenseGuard, CustomerGuard,*/ TwineFeatureGuard];
 
 const appRoutes: Routes = [
 
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: 'AccessForbidden', component: AccessForbiddenComponent },
   { path: '',  redirectTo: "libraries", pathMatch: "full" },
-  { path: 'login', component: LoginComponent },
-  { path: 'login/:code', component: LoginComponent },
+  // { path: 'login', component: LoginComponent },
+  // { path: 'login/:code', component: LoginComponent },
+  { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
+  { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'libraries', children: [...librariesRoutes], canActivate: [...authGuards] },
   { path: 'wbs/create', component: WbsCreateComponent, canActivate: [...authGuards] },
   { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [...authGuards] },
