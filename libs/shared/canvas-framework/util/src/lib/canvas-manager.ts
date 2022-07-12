@@ -1259,12 +1259,15 @@ export class CanvasManager {
         this.utilities.setObjectSpecialStyle(annotation);
         annotation.dirty = true;
 
-        const previousLine = annotation.connections?.find((connection) => connection.attach === 'end')?.line;
+        // selected more points for connected-line
+        if (properties.selectedAnnotationIds && properties.selectedAnnotationIds.length > 1) {
+          const previousLine = annotation.connections?.find((connection) => connection.attach === 'end')?.line;
 
-        if (previousLine) {
-          previousLine[properties.annotationProperty] = properties.color;
-          this.utilities.setObjectSpecialStyle(previousLine);
-          previousLine.dirty = true;
+          if (previousLine) {
+            previousLine[properties.annotationProperty] = properties.color;
+            this.utilities.setObjectSpecialStyle(previousLine);
+            previousLine.dirty = true;
+          }
         }
       }
     });

@@ -72,7 +72,8 @@
     "multipleValues": "Valeurs multiples",
     "includeInLength": "Inclure dans la longueur",
     "linked": "Associé",
-    "unlinked": "Dissocié"
+    "unlinked": "Dissocié",
+    "stylePresetLabel": "[Style Preset]"
   },
   "sidebar": {
     "annotationDetails": "Détails de l'annotation",
