@@ -16,7 +16,7 @@ import { combineLatest } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
-import { ReceivedNotificationMessage } from './models/notification-message';
+import { ReceivedNotificationMessage, RefreshType } from './models/notification-message';
 
 @Injectable({
   providedIn: 'root',
@@ -99,7 +99,7 @@ export class NotificationsHandler {
         if (!message.actionParams || !Array.isArray(message.actionParams)) {
           return;
         }
-        this.setAnnotationsVisibility(message.actionParams, false);
+        this.setAnnotationsVisibilityByTakeoffIds(message.actionParams, false);
         break;
       }
       case NOTIFICATION_COMMANDS.softDeleteTakeoff: {
@@ -116,7 +116,7 @@ export class NotificationsHandler {
           return;
         }
 
-        this.setAnnotationsVisibility(message.actionParams, true);
+        this.setAnnotationsVisibilityByTakeoffIds(message.actionParams, true);
         break;
       }
       case NOTIFICATION_COMMANDS.restoreTakeoff: {
@@ -165,6 +165,42 @@ export class NotificationsHandler {
         this.annotationsFacade.updateDescriptionsByTakeoffIds(descriptionByTakeoffIds);
         break;
       }
+      case NOTIFICATION_COMMANDS.deleteMeasurement: {
+        if (!message.actionParams || !Array.isArray(message.actionParams.measurementIds)) {
+          return;
+        }
+
+        this.setAnnotationsVisibilityByGroupIds(message.actionParams.measurementIds, false);
+
+        break;
+      }
+      case NOTIFICATION_COMMANDS.restoreMeasurement: {
+        if (!message.actionParams || !Array.isArray(message.actionParams.measurementIds)) {
+          return;
+        }
+
+        this.setAnnotationsVisibilityByGroupIds(message.actionParams.measurementIds, true);
+
+        break;
+      }
+      case NOTIFICATION_COMMANDS.rejectDrawingDelete: {
+        this.drawingsFacade.restoreDrawing(message.actionParams.drawingId);
+        break;
+      }
+      case NOTIFICATION_COMMANDS.refresh: {
+        if (message.actionParams.type === RefreshType.Drawings) {
+          this.estimatesFacade.selectedEstimateId$
+            .pipe(
+              filter((selectedEstimateId) => Boolean(selectedEstimateId)),
+              take(1)
+            )
+            .subscribe((estimateId) => {
+              this.drawingsFacade.refreshDrawings(estimateId);
+            });
+        }
+
+        break;
+      }
       default: {
         console.warn('handler not implemented', message);
         break;
@@ -209,12 +245,16 @@ export class NotificationsHandler {
           takeoffIds,
         },
       ];
-      this.setAnnotationsVisibility(drawingWithTakeOffIds, isVisible);
+      this.setAnnotationsVisibilityByTakeoffIds(drawingWithTakeOffIds, isVisible);
     });
   }
 
-  private setAnnotationsVisibility(drawingWithTakeOffIds: TakeOffIdsByDrawingId[], isVisible: boolean) {
+  private setAnnotationsVisibilityByTakeoffIds(drawingWithTakeOffIds: TakeOffIdsByDrawingId[], isVisible: boolean) {
     this.annotationsFacade.setAnnotationsVisibilityByTakeoffId(drawingWithTakeOffIds, isVisible);
+  }
+
+  private setAnnotationsVisibilityByGroupIds(groupIds: string[], isVisible: boolean) {
+    this.annotationsFacade.setAnnotationsVisibilityByGroupIds([...new Set(groupIds)], isVisible);
   }
 
   private isGraphicalTakeoffActiveRoute(): boolean {
@@ -273,6 +313,8 @@ export class NotificationsHandler {
 
           this.estimatesFacade.editEstimate(estimate);
         }
+      } else {
+        this.estimatesFacade.updateMeasurementAndIndustry(id, measurementSystem, industryEnum);
       }
     });
   }

@@ -1,18 +1,17 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import {
-  CANVAS_CALLBACK,
   EstimateLineItem,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
-import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
-import { distinctUntilChanged, filter, takeWhile, skipWhile, takeUntil, take } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
+import { distinctUntilChanged, filter, takeWhile, skipWhile, takeUntil, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/annotations/model';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 import {
   TakeoffAddItemComponentReadyEventArgs,
@@ -20,6 +19,7 @@ import {
   TakeoffAddItemQuantityClearedEventArgs,
 } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -46,11 +46,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isTakeoffPanelOpen$ = new BehaviorSubject(false);
   isQuantityReadOnly = false;
   selectedEstimateLineItem: EstimateLineItem;
-  featureLengthCountAssemblies: boolean;
   private takeoffAddItemPanelApi;
   drawingCompareConfig: DrawingCompareConfig;
   isSpinnerVisible: boolean;
-  showAssemblies$: Observable<boolean>;
+  showAssembliesTakeoff$: Observable<boolean>;
+  isDevAutomaticFittings: boolean;
+  isAutomaticFittings: boolean;
+  selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
 
   constructor(
     private stateService: StateService,
@@ -63,7 +65,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         takeWhile(() => this.alive),
         distinctUntilChanged()
       )
-      .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));   
+      .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
   }
 
   ngOnInit() {
@@ -80,6 +82,20 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.takeoffBottomPanel?.auditTrail.refreshAuditTrail();
       });
 
+      this.stateService.isAnnotationGroupDeleted$
+      .pipe(
+        withLatestFrom(this.stateService.featureDevAutomaticFittings$),
+        filter(
+          ([isAnnotationGroupDeleted, featureDevAutomaticFittings]) =>
+            isAnnotationGroupDeleted && featureDevAutomaticFittings &&
+            this.activeBottomPanel === TakeoffBottomPanelType.AuditTrail
+      ),
+        takeWhile(() => this.alive)
+      )
+      .subscribe(() => {
+        this.takeoffBottomPanel?.auditTrail.refreshAuditTrail();
+      });
+
     this.stateService.currentAnnotation$
       .pipe(takeWhile(() => this.alive))
       .subscribe((currentAnnotation) => (this.currentAnnotation = currentAnnotation));
@@ -88,21 +104,24 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(takeWhile(() => this.alive))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
 
-    this.stateService.featureLengthCountAssemblies$
-      .pipe(take(1))
-      .subscribe((featureLengthCountAssemblies) => (this.featureLengthCountAssemblies = featureLengthCountAssemblies));
+    this.showAssembliesTakeoff$ = this.stateService.isAssembliesTakeoffEnabled$;
 
-    this.showAssemblies$ = this.stateService.enableCraftTableAssembly$;
+    this.stateService.featureDevAutomaticFittings$.pipe(take(1)).subscribe((featureDevAutomaticFittings) => {
+      this.isDevAutomaticFittings = featureDevAutomaticFittings;
+    });
+
+    this.stateService.featureAutomaticFittings$.pipe(take(1)).subscribe((featureAutomaticFittings) => {
+      this.isAutomaticFittings = featureAutomaticFittings;
+    });
 
     this.setupSaveAnnotations();
   }
 
-  updateAnnotationGroup({ annotationGroup, quantity }) {
-    this.graphicalTakeoffFacade.updateAnnotationGroup(annotationGroup, quantity);
-  }
-
-  updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength }) {
+  updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete }) {
     this.graphicalTakeoffFacade.updateLineItemAnnotationGroup(annotationGroup, countedCount, countedLength);
+    if(this.isDevAutomaticFittings && this.isAutomaticFittings && idsToDelete && idsToDelete.length > 0) {
+      this.graphicalTakeoffFacade.deleteLineItems(idsToDelete);
+    }
   }
 
   deleteTakeoff(estimateLineItemId, estimateLineItemDescription) {
@@ -113,6 +132,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onRemoveRowFromAuditTrail(estimateLineItem) {
     this.deleteTakeoff(estimateLineItem.id, estimateLineItem.itemDescription);
+  }
+
+  onSelectItemIdFromAuditTrail(id: string) {
+    this.selectedItemIdFromAuditTrail$.next(id);
   }
 
   //Takeoff toolbar related
@@ -132,8 +155,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.setActiveBottomPanel(TakeoffBottomPanelType.AuditTrail);
   }
 
-  onTakeOffToolbarCraftTableAssembly() {
-    this.setActiveBottomPanel(TakeoffBottomPanelType.CraftTableAssembly);
+  onTakeoffToolbarAssembliesTakeoff() {
+    this.setActiveBottomPanel(TakeoffBottomPanelType.Assemblies);
   }
 
   setActiveBottomPanel(panel: TakeoffBottomPanelType) {
@@ -168,12 +191,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
   }
 
-  onCanvasCallback(e: { name: CANVAS_CALLBACK }) {
+  onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME }) {
     switch (e.name) {
-      case CANVAS_CALLBACK.endRunCallBack:
+      case CANVAS_CALLBACK_NAME.endRunCallBack:
         this.takeoffAddItemPanelApi.commit();
         break;
-      case CANVAS_CALLBACK.cancelRunCallBack:
+      case CANVAS_CALLBACK_NAME.cancelRunCallBack:
         this.cancelRun();
         break;
     }
@@ -224,8 +247,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  onCanvasAnnotationsDeleted({ itemId, itemDescription }) {
-    this.deleteTakeoff(itemId, itemDescription || null);
+  onCanvasAnnotationsDeleted({ itemId, itemDescription, takeoffIdsToDelete: takeoffIdsToDelete }) {
+    if(this.isDevAutomaticFittings && this.isAutomaticFittings) {
+      this.graphicalTakeoffFacade.deleteLineItemsByAnnotationGroup(takeoffIdsToDelete, itemId);
+    } else {
+      this.deleteTakeoff(itemId, itemDescription || null);
+    }
   }
 
   onScaleChanged = (scaleData) =>
@@ -275,11 +302,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.createAnnotationGroup(e.estimateLineItem.id, e.estimateLineItem.measureType);
 
-    if (e.estimateLineItem.isAssembly && this.featureLengthCountAssemblies) {
+    if (e.estimateLineItem.isAssembly) {
       this.stateService.currentAnnotationQuantities$
         .pipe(
           takeUntil(this.isTakeoffPanelOpen$.pipe(filter((isOpen) => !isOpen))),
-          skipWhile((quantity) => !quantity)
+          filter((quantity) => quantity != null)
         )
         .subscribe((quantity) => {
           if (quantity.countedLength > 0 || quantity.countedCount > 0) {

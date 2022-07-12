@@ -22,7 +22,7 @@ export class RibbonBarComponent implements AfterViewInit{
   private _resizeTimer: any;
 
   ngAfterViewInit() {
-    if (this.moreComponent == null) {
+    if (this.moreComponent == undefined) {
       // tslint:disable-next-line: no-string-throw
       throw "Missing MoreComponent named 'moreComponent'";
     }

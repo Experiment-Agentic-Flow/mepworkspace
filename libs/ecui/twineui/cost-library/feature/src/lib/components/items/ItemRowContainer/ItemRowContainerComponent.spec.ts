@@ -9,7 +9,7 @@ import { MatIconTestingModule } from '@angular/material/icon/testing';
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter as CostCenterVM, Item as CLItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
-import { WizardSvgIconCollection } from 'apps/ecui/src/assets/images/WizardSvgIconCollection';
+//import { WizardSvgIconCollection } from 'apps/ecui/src/assets/images/WizardSvgIconCollection';
 import { Formula } from '@hcworkspace/ecui/twine-persist';
 import { ItemRowContainerComponent } from './ItemRowContainerComponent';
 import { ItemRow, Item, ItemUpdate, GrandCostItem } from '@hcworkspace/ecui/shared/cost-library/feature';
@@ -50,7 +50,7 @@ import { WbsRowComponent } from 'libs/ecui/ui-common/src/lib/components/wbs-row/
 import { MockComponent } from 'ng-mocks';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService, TRANSLOCO_TRANSPILER } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TypeId } from 'libs/ecui/twineui/estimates/feature/src/lib/data/TypeId';
+import { TypeId } from '@hcworkspace/ecui/estimates/feature';
 
 describe(ItemRowContainerComponent.name, () => {
   let comp: ItemRowContainerComponent;

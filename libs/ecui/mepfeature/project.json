@@ -3,7 +3,7 @@
   "root": "libs/ecui/mepfeature",
   "sourceRoot": "libs/ecui/mepfeature/src",
   "prefix": "mep",
-  "architect": {
+  "targets": {
     "build": {
       "builder": "@angular-devkit/build-angular:ng-packagr",
       "options": {
@@ -12,7 +12,7 @@
       }
     },
     "lint": {
-      "builder": "@angular-eslint/builder:lint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
           "libs/ecui/mepfeature/**/*.ts",
@@ -21,7 +21,7 @@
       }
     },
     "test": {
-      "builder": "@angular-devkit/build-angular:karma",
+      "executor": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "libs/ecui/mepfeature/src/test.ts",
         "tsConfig": "libs/ecui/mepfeature/tsconfig.spec.json",

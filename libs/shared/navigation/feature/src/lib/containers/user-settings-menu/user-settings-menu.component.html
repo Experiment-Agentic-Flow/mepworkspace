@@ -52,7 +52,7 @@
         </ng-container>
       </div>
 
-      <div class="settings-logout">
+      <div class="settings-logout" *ngIf="canSignOut$ | async" >
         <button id="signOut" class="theme-button-ghost" data-test="sign-out-button" (click)="logout()">
           {{ t('signOut') }}
         </button>

@@ -1,0 +1,66 @@
+{
+  "action": {
+    "createSearchSuccess": "Automatische Zählung initiiert, Ergebnisse können in der Seitenleiste gefunden werden, wenn die Suche abgeschlossen ist",
+    "deleteSearchSuccess": "Automatische Zählung wurde erfolgreich gelöscht",
+    "deleteSearchFailed": "Fehler beim Löschen",
+    "deleteMatchSuccess": "Übereinstimmung gelöscht"
+  },
+  "toast": {
+    "toastContent": "Ziehen Sie ein Rechteck um den grafischen Bereich, den Sie für die automatische Zählung verwenden möchten",
+    "toastContentDefineSecondarySearchArea": "Zeichnen Sie ein Rechteck um den grafischen Bereich, den Sie für Ihre Sekundärsuche innerhalb des bestehenden primären Suchbereichs verwenden möchten",
+    "cancelButton": "Abbrechen",
+    "contentReviewOnDrawing": "Überprüfung auf Zeichnung läuft",
+    "cancelButtonReviewOnDrawing": "Überprüfung beenden",
+    "secondarySearchAreaOutside": "Der sekundäre Suchbereich darf nicht ausserhalb des festgelegten primären Suchbereichs liegen. Zeichnen Sie bitte ein Rechteck innerhalb des Bereichs, den Sie für Ihre bestehende Primärsuche verwendet haben"
+  },
+  "panel": {
+    "autoCount": "Automatische Zählung",
+    "newSearch": "Neue Suche",
+    "repeatSearch": "Suche wiederholen"
+  },
+  "search": {
+    "cancelButton": "Abbrechen",
+    "searchButton": "Suchen",
+    "autoCountLabel": "Automatische Zählung",
+    "primarySearchLabel": "Neue Primärsuche",
+    "secondarySearchLabel": "Neue Sekundärsuche",
+    "nameLabel": "Name",
+    "namePlaceholder": "Name eingeben",
+    "confidenceLabel": "Konfidenz",
+    "rotationLabel": "Rotation",
+    "originalRotation": "Ursprüngliche Rotation",
+    "cardinalRotations": "90° Rotationen",
+    "customRotations": "Benutzerdefinierte Rotationen",
+    "customRotationLabel": "Benutzerdefinierte Rotation",
+    "customRotationResultsLabel": "Rotationsergebnisse",
+    "customRotationStartLabel": "Start",
+    "customRotationEndLabel": "Ende",
+    "customRotationIntervalLabel": "Intervall",
+    "customRotationWarning": "Warnung: Die Ausführung von Suchen mit mehr als einer Rotation kann einige Minuten dauern.",
+    "editSelection": "Auswahl bearbeiten",
+    "graphicalElement": "Grafisches Element, das für diese automatische Zählung verwendet wird:",
+    "searchInWorkspaceLabel": "Suche im Arbeitsbereich",
+    "searchEntireDrawingLabel": "Gesamte Zeichnung durchsuchen"
+  },
+  "searchResult": {
+    "autoCountLabel": "Automatische Zählung",
+    "primarySearchLabel": "Primärsuche:",
+    "secondarySearchLabel": "Sekundärsuche:",
+    "confidenceLabel": "Konfidenz",
+    "closeButton": "Schliessen",
+    "drawResultsButton": "Ergebnisse zeichnen",
+    "uncountedResults": "ungezählte Suchergebnisse",
+    "reviewOnDrawingButton": "Überprüfung auf Zeichnung",
+    "selectAllResults": "Alle Ergebnisse auswählen"
+  },
+  "repeatSearch": {
+    "cancelButton": "Abbrechen",
+    "searchButton": "Suchen",
+    "autoCountLabel": "Automatische Zählung",
+    "repeatSearchLabel": "Suche wiederholen",
+    "commentLabel": "Wählen Sie die Suchvorgänge aus, die Sie wiederholen möchten, und wählen Sie dann die Zeichnungen aus, nach denen Sie suchen möchten",
+    "previousSearchesLabel": "Frühere Suchanfragen",
+    "drawingsLabel": "Zeichnungen",
+    "repeatSearchesToaster": "Automatische Zählung initiiert, Ergebnisse können in der Seitenleiste gefunden werden, wenn die Suche abgeschlossen ist"
+  }
+}

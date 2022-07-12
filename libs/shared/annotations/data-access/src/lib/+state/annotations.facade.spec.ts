@@ -198,6 +198,32 @@ describe('AnnotationsFacade', () => {
     });
   });
 
+  describe('splitSaveAnnotationGroups', () => {
+    it('should dispatch an action to save a split annotation group', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      const expected = <any>{ id: 'test' };
+
+      subject.splitSaveAnnotationGroups(expected);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.splitSaveAnnotationGroups(expected));
+    });
+  });
+
+  describe('mergeSaveAnnotationGroups', () => {
+    it('should dispatch an action to save a split annotation group', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      const expected = <any>{ id: 'test' };
+
+      subject.mergeSaveAnnotationGroups(expected);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.mergeSaveAnnotationGroups(expected));
+    });
+  });
+
   describe('toggleCanvasRefresh', () => {
     it('should dispatch an action to change the canvas refresh behavior', () => {
       const storeStub = TestBed.inject(Store);
@@ -913,7 +939,7 @@ describe('AnnotationsFacade', () => {
       const takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[] = [
         {
           drawingId: 'drawingId',
-          takeoffIds: ['takeoffId1', 'takeofId2'],
+          takeoffIds: ['takeoffId1', 'takeoffId2'],
         },
       ];
       const payload = {
@@ -925,6 +951,24 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setAnnotationsVisibilityByTakeoffId(payload));
     });
   });
+
+  describe('setAnnotationsVisibilityByGroupIds', () => {
+    it('should dispatch a setAnnotationsVisibilityByGroupIds action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+
+      const groupIds: string[] = ['groupId1', 'groupId2'];
+      const payload = {
+        groupIds: groupIds,
+        isVisible: false,
+      };
+
+      facade.setAnnotationsVisibilityByGroupIds(groupIds, false);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setAnnotationsVisibilityByGroupIds(payload));
+    });
+  });
+
   describe('manuallyAlignDrawings', () => {
     it('should dispatch a manuallyAlignDrawings action', () => {
       const storeStub = TestBed.inject(Store);
@@ -983,6 +1027,20 @@ describe('AnnotationsFacade', () => {
 
       expect(dispatchSpy).toHaveBeenCalledWith(
         annotationsActions.cloneAndUnlinkAnnotations('originalDrawingId', 'revisedDrawingId')
+      );
+    });
+  });
+
+  describe('linkAnnotationGroup', () => {
+    it('should dispatch linkAnnotationGroup', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.linkAnnotationGroup('groupId', 'takeoffId');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        annotationsActions.linkAnnotationGroup({ groupId: 'groupId', takeoffId: 'takeoffId' })
       );
     });
   });

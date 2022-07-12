@@ -16,7 +16,7 @@
         "karmaConfig": "libs/shared/data-sharing/util/karma.conf.js"
       },
       "outputs": [
-        "testreports/data-sharing-util"
+        "testreports/shared-data-sharing-util"
       ]
     }
   },

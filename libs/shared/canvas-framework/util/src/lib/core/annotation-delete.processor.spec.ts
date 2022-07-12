@@ -1,18 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import { ActionType } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectStyler, AnnotationReverter, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { CanvasTool, CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveTool, { CanvasTool } from '../+state/active-tool';
+import ActiveTool from '../+state/active-tool';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
-import Constants from '../config/constants';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
 import CallbackHandler from './callback-handler';
 import Connection, { ObjectConnection, ObjectConnectionIds } from './connection';
 import DataSerializer from './data-serializer';
 import Selector from './selector';
 import Utilities from './utilities';
+
 
 const { GROUP_TYPE } = AnnotationsConstants;
 
@@ -759,7 +760,7 @@ describe('AnnotationDeleteProcessor', () => {
       annotationDeleteProcessor.deleteLinkedView([linkedViewObject]);
 
       expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-        name: Constants.CALLBACK.saveAnnotationsCallBack,
+        name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
         type: 'data',
         action: 'saveGroups',
         data: { objects: saveObjects, options: {actionType: ActionType.linkedViewDelete}},
@@ -800,7 +801,7 @@ describe('AnnotationDeleteProcessor', () => {
       annotationDeleteProcessor.deleteLinkedView([linkedViewObject]);
 
       expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-        name: Constants.CALLBACK.saveAnnotationsCallBack,
+        name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
         type: 'data',
         action: 'saveGroups',
         data: { objects: saveObjects, options: {actionType: ActionType.linkedViewDelete}},
@@ -841,7 +842,7 @@ describe('AnnotationDeleteProcessor', () => {
       annotationDeleteProcessor.deleteLinkedView([linkedViewObject]);
 
       expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-        name: Constants.CALLBACK.saveAnnotationsCallBack,
+        name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
         type: 'data',
         action: 'saveGroups',
         data: { objects: saveObjects, options: {actionType: ActionType.linkedViewDelete}},

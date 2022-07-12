@@ -5,10 +5,10 @@ export const environment = {
   showToasts: false,
   tpassUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=twineui_dev_v4:all+openid&response_type=code&redirect_uri=',
-  redirectUrl: 'https://dev-twine.trimbleplatform.ninja/login',
+  redirectUrl: 'https://dev-ecui.trimbleplatform.ninja/login',
   clientIdQ: '&client_id=',
-  consumerKey: '1d27b5c9-72aa-4fd0-a3c2-113607e43b8e',
-  productId: '1f754b16-7f29-4913-b6ef-b9e833f20038',
+  consumerKey: '8ca04dc6-a1cb-4942-b751-c4543e5bd9b9',
+  productId: '92295166-2d31-4d61-a8df-c3d62793c311',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout?id_token_hint=',
   logoutRedirectUrl: '&post_logout_redirect_uri=',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
@@ -36,7 +36,7 @@ export const environment = {
   licenseType: 'EmsNamed',
   useWijmo: true,
   wijmoLIC:
-  'trimbleplatform|dev-twine.trimbleplatform.ninja|stg-twine.trimbleplatform.ninja|prod-twine.trimbleplatform.com,945544433573373#B0Lc6eJplciJFepZGSlpGcGNzRGVTb6ZDTxg6MoVEcntUMSBVa8EWRTt4cGBjTWxmVENjSLlESCRFSrljbMZ6bR54NvQXaZRHejdlcrY7Tql6QxcEVDdFc9hlRTNHWz9mUClDa7U5aodGMpNlVpdkRG94dHJ6K6UXavlXVDVkZrgkbtpGb6B5QOF7N6A7RhZXbrJDMlNFUPd7KsREbqRXao9kU9cTOuJ6crFVRs5WWXtmYKBlU6kGNwhmcndXTW3SNGRVb5IVZnN6Z7xWR4YzTwd6Z9p6KF9keHNnWIN5a84EMHJ5dY56coN7KXhWWYpUe7AlTxglazlXYI5WUMVVYyImW5BHVohDaDdWS8tmWoVme8dlewFEa6x6NLpncRRnZll5cw2kI0IyUiwiIBRjN9YTOBRjI0ICSiwyMzMjN9MDN8ATM0IicfJye#4Xfd5nIzMEMCJiOiMkIsISZy36Qg2Wbql6ViojIOJyebpjIkJHUiwiIzQTN4ATMgMjM8ATMyAjMiojI4J7QiwiIt36Yu4mcvZGdhxGclxmYtlmc49SZul6d45CZvJHcsEmaulmbu4mcvZGdhxGclxmYtlmc49SZul6d45yZ4NHLhpmbp9mLtJ7bmRXYsBXZsJWbpJHduUmbpdHdtYXZkxSby3mZ4FGbwVGbi5WayRnI0IyctRkIsIiLj9WSgwSZsJWbpJHViojIh94QiwiIzczMzcTNzMDN4QTN5QTOiojIklkIs4XXbpjInxmZiwiIyYXMyAjMiojIyVmdiwSZzxWYmpjIyNHZisnOiwmbBJye0ICRiwiI34zZNdjQiJ4VWp7Nqh7K7w4N8NFcWhzNJ36LFhUQ6BlVMVGTDdENtVjRS9ERQFmVeJZN',
+  'dev-ecui.trimbleplatform.ninja|stg-ecui.trimbleplatform.ninja,273519269422978#B0VYLZzL6Q7TxkDNsRHO9MWWPpGVnFTbTVVYmJUM7RESClmVFFjVzgleBx6aYR5KBJ7dldkbJNGSapVaUBXRNJHU8InVxRUQ6dXeidzLxJ7LTpVYvQTboBDTYV4KJVHTmFVdzAVT9JlQWJmdtdkR7EXaB54ShR7L0pXOzEkT82UdrIVSsh6ZGt6NMZGc9FnWNBTMxZzdwoEMC96cRB7Rrl5VzJ7MapVYWpXWv44NLdkZXVnbPlncBNzVa94MSNEZvwkesJka996MkRFUmBzSV5kcTJ5YhFHWn9WdQFXOUZDcq3iNCdUZSdnMFB5NrpnUxFjNvkTMHJnSxN6NvFlcRt4VLJGdyhEdydTMzFUQiojITJCLiYDN7QTR4U4NiojIIJCL8cjM8cTM4IzN0IicfJye35XX3JyMDBjQiojIDJCLiUmcvNEIv5mapdlI0IiTis7W0ICZyBlIsISN5kzM5ADI9AjNwIjMwIjI0ICdyNkIsISYq9Wau9Sby3mZ4FGbwVGbi5WayRnLpV7Yl5yZ4NHLhpmbp9mLtJ7bmRXYsBXZsJWbpJHdukWdjVWL6VGZiojIz5GRiwiIuMmbJBCLlxmYtlmcUJiOiEmTDJCLigzN9IjM4kjNykTM5MzNyIiOiQWSiwSfdtlOicGbmJCLiEjdyIDMyIiOiIXZ6JCLlNHbhZmOiI7ckJye0ICbuFkI1pjIEJCLi4TPRFHcHxUcVdlMxcVZFNHTylEax9mQ4VXZnhDewtkeLp7UY3iWHZmdGBlQVJ6KTJHZl96LPtWRrcjUahDarJzcUN6SpRVd44XNwA',
   storeInLocal: true,
   showAptrinsic: true,
   setIdleTimeoutMinutes: 240

@@ -3,9 +3,9 @@
   "root": "libs/ecui/shared/units/data-access",
   "sourceRoot": "libs/ecui/shared/units/data-access/src",
   "prefix": "twineworkspace",
-  "architect": {
+  "targets": {
     "lint": {
-      "builder": "@angular-eslint/builder:lint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
           "libs/ecui/shared/units/data-access/**/*.ts",
@@ -14,7 +14,7 @@
       }
     },
     "test": {
-      "builder": "@angular-devkit/build-angular:karma",
+      "executor": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "libs/ecui/shared/units/data-access/src/test.ts",
         "tsConfig": "libs/ecui/shared/units/data-access/tsconfig.spec.json",

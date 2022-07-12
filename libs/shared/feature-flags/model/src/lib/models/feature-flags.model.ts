@@ -40,7 +40,6 @@ export interface IFeatureToggle {
   TruEst_CX_Supplier_Pricing: boolean;
   TruEst_AutomaticFittings: boolean;
   TruEst_LC_MergeSplitAnnotations: boolean;
-  TruEst_ReplaceItem: boolean;
   TruEst_LC_InsertPoint: boolean;
   TruEst_LC_DrawingCompare: boolean;
   TruEst_LC_MultiPageRuns: boolean;
@@ -48,12 +47,14 @@ export interface IFeatureToggle {
   TruEst_CX_Procurement: boolean;
   TruEst_DEV_PriceLabourUnit: boolean;
   TruEst_LC_FakeLinked: boolean;
-  TruEst_LengthCountAssemblies: boolean;
   TruEst_LC_SelectionOutline: boolean;
-  TruEst_Dev_QuantityColumn: boolean;
   TruEst_LC_PinnedViews: boolean;
   TruEst_LC_LinkedViews: boolean;
   TruEst_CraftTableAssemblyTakeoff: boolean;
+  TruEst_DEV_AutomaticFittings: boolean;
+  TruEst_Dev_AddTakeoff_Saga: boolean;
+  TruEst_ImproveFavorites: boolean;
+  LC_BetaTesting: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -102,11 +103,9 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_CX_Supplier_Pricing: boolean;
   TruEst_AutomaticFittings: boolean;
   TruEst_LC_MergeSplitAnnotations: boolean;
-  TruEst_ReplaceItem: boolean;
   TruEst_LC_CanvasRendering: boolean;
   TruEst_LC_InsertPoint: boolean;
   LC_CreateJobs: boolean;
-  TruEst_LC_TrimbleConversionService: boolean;
   TruEst_LC_DrawingCompare: boolean;
   TruEst_LC_KeyboardShortcuts: boolean;
   TruEst_LC_MultiPageRuns: boolean;
@@ -115,12 +114,14 @@ export class FeatureToggleData implements IFeatureToggle {
   LC_DebugTools: boolean;
   TruEst_DEV_PriceLabourUnit: boolean;
   TruEst_LC_FakeLinked: boolean;
-  TruEst_LengthCountAssemblies: boolean;
   TruEst_LC_SelectionOutline: boolean;
-  TruEst_Dev_QuantityColumn: boolean;
   TruEst_LC_PinnedViews: boolean;
   TruEst_LC_LinkedViews: boolean;
   TruEst_CraftTableAssemblyTakeoff: boolean;
+  TruEst_DEV_AutomaticFittings: boolean;
+  TruEst_Dev_AddTakeoff_Saga: boolean;
+  TruEst_ImproveFavorites: boolean;
+  LC_BetaTesting: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -169,11 +170,9 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_CX_Supplier_Pricing: false,
   TruEst_AutomaticFittings: false,
   TruEst_LC_MergeSplitAnnotations: false,
-  TruEst_ReplaceItem: false,
   TruEst_LC_CanvasRendering: false,
   TruEst_LC_InsertPoint: false,
   LC_CreateJobs: false,
-  TruEst_LC_TrimbleConversionService: false,
   TruEst_LC_DrawingCompare: false,
   TruEst_LC_KeyboardShortcuts: false,
   TruEst_LC_MultiPageRuns: false,
@@ -182,10 +181,12 @@ export const initialFeatureData: FeatureToggleData = {
   LC_DebugTools: false,
   TruEst_DEV_PriceLabourUnit: false,
   TruEst_LC_FakeLinked: false,
-  TruEst_LengthCountAssemblies: false,
   TruEst_LC_SelectionOutline: false,
-  TruEst_Dev_QuantityColumn: false,
   TruEst_LC_PinnedViews: false,
   TruEst_LC_LinkedViews: false,
-  TruEst_CraftTableAssemblyTakeoff: false
+  TruEst_CraftTableAssemblyTakeoff: false,
+  TruEst_DEV_AutomaticFittings: false,
+  TruEst_Dev_AddTakeoff_Saga: false,
+  TruEst_ImproveFavorites: false,
+  LC_BetaTesting: false,
 };

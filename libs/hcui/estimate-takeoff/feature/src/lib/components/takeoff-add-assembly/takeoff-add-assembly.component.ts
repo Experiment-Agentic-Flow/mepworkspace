@@ -15,10 +15,11 @@ import { LengthCountAssemblyComponent, PriceLaborQuantity } from '@hcworkspace/h
 import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
+  TakeoffAddItemQuantityClearedEventArgs,
 } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -32,6 +33,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
   @Input() annotationGroupId: string;
   @Input() isOpen: boolean;
+  @Input() alwaysShowClearButton = false;
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
   @Input() showBusy = true;
@@ -41,6 +43,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   @Output() takeoffCancelled = new EventEmitter();
   @Output() takeoffCommitted = new EventEmitter();
   @Output() componentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
+  @Output() takeoffQuantitiesCleared = new EventEmitter<TakeoffAddItemQuantityClearedEventArgs>();
 
   addAssemblyForm: FormGroup;
   countQuantity = 0;
@@ -242,8 +245,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       this.showBusy = true;
       this.estimateLineItem.origin = Origin.Manual;
       this.estimateLineItem.annotationGroupId = this.annotationGroupId;
-      this.estimateLineItem.assemblyCount = this.countQuantity;
-      this.estimateLineItem.assemblyLength = this.lengthQuantity;
 
       let wbsNodes: WbsNodeExtended[] = [];
       if (this.addAssemblyForm.value.workBreakdowns != null) {
@@ -282,6 +283,10 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       this.lengthQuantity,
       this.estimateLineItem.assemblyCount
     );
+  }
+
+  onQuantitiesCleared() {
+    this.takeoffQuantitiesCleared.emit({ estimateLineItem: this.estimateLineItem });
   }
 
   onPanelClosed() {

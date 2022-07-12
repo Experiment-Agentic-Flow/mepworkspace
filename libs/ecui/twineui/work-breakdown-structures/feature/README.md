@@ -1,7 +1,7 @@
-# twineui-work-breakdown-structures-feature
+# ecui-work-breakdown-structures-feature
 
 This library was generated with [Nx](https://nx.dev).
 
 ## Running unit tests
 
-Run `nx test twineui-work-breakdown-structures-feature` to execute the unit tests.
+Run `nx test ecui-work-breakdown-structures-feature` to execute the unit tests.

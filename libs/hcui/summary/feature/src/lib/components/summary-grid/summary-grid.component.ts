@@ -54,7 +54,7 @@ import { SummaryGridNaElectricalConfig } from './configuration/summary-grid-na-e
 import { SummaryGridNaMechanicalConfig } from './configuration/summary-grid-na-mechanical.config';
 import { SummaryGridUkConfig } from './configuration/summary-grid-uk.config';
 import { SummaryGridSwissConfig } from './configuration/summary-grid-swiss.config';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   defaultCustomButtonToolbarItem,
   defaultCustomHtmlToolbarItem,
@@ -690,10 +690,15 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   onPricingStatusHidden(e: { isSuccess: boolean; isFinal: boolean }) {
-    if (e.isSuccess && e.isFinal) {
-      this.isGridLoadPanelDisabled = false;
+    if (e.isSuccess && !e.isFinal) return;
+
+    this.isGridLoadPanelDisabled = false;
+
+    if (e.isSuccess) {
       this.toastService.success(`${this.translocoService.translate('summary.grid.priceUpdateSuccessMessage')}`);
       this.reloadGridData();
+    } else {
+      this.toastService.error(`${this.translocoService.translate('summary.grid.priceUpdateFailedMessage')}`);
     }
   }
 

@@ -4,6 +4,7 @@ import { FabricExtensionsAmorphousVertex } from './fabric.extensions.amorphous-v
 import { FabricExtensionsAnnotationCanvas } from './fabric.extensions.annotation-canvas';
 import { FabricExtensionsAnnotationOutline } from './fabric.extensions.annotation-outline';
 import { FabricExtensionsCircleStyled } from './fabric.extensions.circle-styled';
+import { FabricExtensionsLinkedView } from './fabric.extensions.linked-view';
 import { FabricExtensionsObject } from './fabric.extensions.object';
 import { FabricExtensionsPolyVertex } from './fabric.extensions.poly-vertex';
 import { FabricExtensionsPolygonWorkspace } from './fabric.extensions.polygon-workspace';
@@ -18,12 +19,14 @@ export class FabricExtensionsService {
     private fabricExtensionsActiveSelection: FabricExtensionsActiveSelection,
     private fabricExtensionsAnnotationCanvas: FabricExtensionsAnnotationCanvas,
     private fabricExtensionsCircleStyled: FabricExtensionsCircleStyled,
+    private fabricExtensionsLinkedView: FabricExtensionsLinkedView,
     private fabricExtensionsAnnotationOutline: FabricExtensionsAnnotationOutline
   ) {}
 
   initialize() {
     this.fabricExtensionsActiveSelection.initializeExtension();
     this.fabricExtensionsCircleStyled.initializeExtension();
+    this.fabricExtensionsLinkedView.initialize();
     FabricExtensionsAmorphousVertex.initialize();
     this.fabricExtensionsAnnotationCanvas.initialize();
     FabricExtensionsObject.initialize();

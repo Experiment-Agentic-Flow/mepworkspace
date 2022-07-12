@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 import { LengthCountAssemblyComponent } from './length-count-assembly.component';
@@ -244,6 +244,60 @@ describe('LengthCountAssemblyComponent', () => {
       expect(countEditedSpy).toHaveBeenCalledWith(123);
     });
 
+    it('should reset the count field and set the countNumericRepresentation as undefined when assembly type is count based only', () => {
+      const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+      const component = fixture.componentInstance;
+      component.countNumericRepresentation = 2;
+      component.lengthNumericRepresentation = 2;
+      component.assemblyType = AssemblyType.Count;
+      fixture.detectChanges();
+
+      const spyCountField = spyOn(component.lengthCountForm.get('count'), 'reset');
+      const spyLengthField = spyOn(component.lengthCountForm.get('length'), 'reset');
+      component.resetForm();
+
+      expect(spyCountField).toHaveBeenCalled();
+      expect(spyLengthField).not.toHaveBeenCalled();
+      expect(component.countNumericRepresentation).toBeUndefined();
+      expect(component.lengthNumericRepresentation).toEqual(2);
+    })
+
+    it('should reset the length field and set the lengthNumericRepresentation as undefined when assembly type is length based only', () => {
+      const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+      const component = fixture.componentInstance;
+      component.countNumericRepresentation = 2;
+      component.lengthNumericRepresentation = 2;
+      component.assemblyType = AssemblyType.Length;
+      fixture.detectChanges();
+
+      const spyCountField = spyOn(component.lengthCountForm.get('count'), 'reset');
+      const spyLengthField = spyOn(component.lengthCountForm.get('length'), 'reset');
+      component.resetForm();
+
+      expect(spyCountField).not.toHaveBeenCalled();
+      expect(spyLengthField).toHaveBeenCalled();
+      expect(component.lengthNumericRepresentation).toBeUndefined();
+      expect(component.countNumericRepresentation).toEqual(2);
+    })
+
+    it('should reset both the length and count fields and set the lengthNumericRepresentation and countNumericRepresentation as undefined when assembly type is length and count based', () => {
+      const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+      const component = fixture.componentInstance;
+      component.countNumericRepresentation = 2;
+      component.lengthNumericRepresentation = 2;
+      component.assemblyType = AssemblyType.LengthAndCount;
+      fixture.detectChanges();
+
+      const spyCountField = spyOn(component.lengthCountForm.get('count'), 'reset');
+      const spyLengthField = spyOn(component.lengthCountForm.get('length'), 'reset');
+      component.resetForm();
+
+      expect(spyCountField).toHaveBeenCalled();
+      expect(spyLengthField).toHaveBeenCalled();
+      expect(component.countNumericRepresentation).toBeUndefined();
+      expect(component.lengthNumericRepresentation).toBeUndefined();
+    })
+
     it('should emit the count value when changes were as a result of handling internal state i.e form reset, input value changed', () => {
       const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
       const component = fixture.componentInstance;
@@ -345,6 +399,19 @@ describe('LengthCountAssemblyComponent', () => {
 
     expect(result).toEqual({ equalsZero: true });
   });
+
+  it('should reset the form and emit when onClearButtonClicked() is called', () => {
+    const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const spyClearEvent = spyOn(component.quantitiesCleared, 'emit');
+    const spyResetEvent = spyOn(component, 'resetForm').and.callThrough();
+    component.onClearButtonClicked();
+
+    expect(spyResetEvent).toHaveBeenCalled();
+    expect(spyClearEvent).toHaveBeenCalled();
+  })
 
   describe('ngOnChanges', () => {
     [
@@ -490,21 +557,6 @@ describe('LengthCountAssemblyComponent', () => {
     });
   });
 
-  it('should reset the lengthCountForm when resetForm() is called', () => {
-    const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.lengthNumericRepresentation = 2;
-    component.countNumericRepresentation = 5;
-
-    const resetSpy = spyOn(component.lengthCountForm, 'reset');
-    component.resetForm();
-
-    expect(resetSpy).toHaveBeenCalled();
-    expect(component.lengthNumericRepresentation).toEqual(undefined);
-    expect(component.countNumericRepresentation).toEqual(undefined);
-  });
-
   it('should set lengthNumericRepresentation upon setting value', () => {
     const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
     const component = fixture.componentInstance;
@@ -556,6 +608,18 @@ describe('LengthCountAssemblyComponent', () => {
 
     expect(component.count).toBeFalsy();
     expect(component.countNumericRepresentation).toBe(1);
+  });
+
+  it('should set the mepclearbutton directive', () => {
+    const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
+    fixture.detectChanges();
+
+    const lengthInput = fixture.debugElement.nativeElement.querySelector('#lengthInput');
+    const countInput = fixture.debugElement.nativeElement.querySelector('#countInput');
+    fixture.detectChanges();
+
+    expect(countInput.attributes.getNamedItem("mepclearbutton")).toBeTruthy();
+    expect(lengthInput.attributes.getNamedItem("mepclearbutton")).toBeTruthy();
   });
 
   it('should set lengthNumericRepresentation upon setting value even if length is falsy', () => {

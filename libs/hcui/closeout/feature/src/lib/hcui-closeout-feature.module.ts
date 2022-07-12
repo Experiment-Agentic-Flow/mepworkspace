@@ -4,10 +4,10 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
-import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
+import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -147,7 +147,7 @@ export const estimateCloseoutRoutes = (menuType) => [
 
 @NgModule({
   imports: [
-    UtilsCommonModule,
+    SharedLegacyUtilsCommonModule,
     CommonModule,
     DxDataGridModule,
     DxButtonModule,
@@ -166,8 +166,8 @@ export const estimateCloseoutRoutes = (menuType) => [
     TranslocoModule,
     TranslocoLocaleModule.init(),
     EstimateModelsModule,
-    HcuiSharedUiModule,
-    SharedUiModule,
+    HcuiSharedLegacyUiModule,
+    SharedLegacyUiModule,
   ],
   declarations: [
     CloseoutComponent,
@@ -212,4 +212,4 @@ export const estimateCloseoutRoutes = (menuType) => [
     EstimateCloseoutFinalPricingComponent,
   ],
 })
-export class HcuiCloseoutFeatureModule { }
+export class HcuiCloseoutFeatureModule {}

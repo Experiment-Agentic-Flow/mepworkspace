@@ -3,9 +3,9 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { FeatureFlagsAuthService } from './feature-flags-auth.service';
 
 describe('FeatureFlagsAuthService', () => {
-  const mepAuthenticateFacadeStub = <any>{
-    logout() {},
-  };
+  const mepAuthenticateFacadeStub = {
+    logout: () => { },
+  } as any;
 
   beforeEach(() => {
     TestBed.configureTestingModule({

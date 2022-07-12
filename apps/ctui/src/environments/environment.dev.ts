@@ -3,20 +3,21 @@ import { Feature, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  applicationHome: 'welcome',
+  applicationHome: 'assemblies',
   applicationId: 'craft-table',
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
-  aptrinsicKey: '',
+  aptrinsicKey: 'AP-DWFABTWVGCBM-2',
+  assetURI: 'https://dev-services.trimbleplatform.ninja/asset',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
   consumerKey: 'e7e64ec7-9d98-4532-939f-2c55bb494135',
-  assetURI: 'https://dev-services.trimbleplatform.ninja/asset',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
+  logRocketKey: 'nrtgow/crafttabledev',
   productId: 'a71a3d50-658f-4f2c-8a24-096738f38785',
   production: false,
   redirectUrl: 'https://dev-ctui.trimbleplatform.ninja/login',
@@ -24,8 +25,7 @@ export const environment: IEnvironment = {
   showToasts: true,
   termsCommonTag: 'MEP-COMMON',
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
-  tpassUrl:
-    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_ctui_dev&response_type=code&redirect_uri=',
+  tpassUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_ctui_dev&response_type=code&redirect_uri=',
   type: 'dev',
   topazURI: 'https://dev-topaz.mepdevelopment.net/consumer/v3',
 };

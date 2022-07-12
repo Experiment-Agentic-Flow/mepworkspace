@@ -5,6 +5,7 @@ import { WbsTypeDto } from '../models/dto/wbstype';
 import { Observable } from 'rxjs';
 import { CrudService } from '@hcworkspace/ecui/twine-persist';
 
+// DEV: If you change any signature of the CRUD methods, please sync it up with WbsTypeServiceStub (in spec)
 @Injectable({
   providedIn: 'root'
 })
@@ -31,7 +32,7 @@ export class WbsTypeService extends CrudService {
     return this.getRequest(`${rootWorkBreakDownTypeId}/hierarchy`);
   }
 
-  importItems(rootWorkBreakDownTypeId: string , formData: FormData): Observable<boolean> {
+  importItems(rootWorkBreakDownTypeId: string, formData: FormData): Observable<boolean> {
     return this.postForm<boolean>(`${rootWorkBreakDownTypeId}/import`, formData);
   }
 }

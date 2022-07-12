@@ -3,9 +3,9 @@
   "root": "libs/ecui/twineui/projects/data-access",
   "sourceRoot": "libs/ecui/twineui/projects/data-access/src",
   "prefix": "twineworkspace",
-  "architect": {
+  "targets": {
     "lint": {
-      "builder": "@angular-eslint/builder:lint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
           "libs/ecui/twineui/projects/data-access/**/*.ts",
@@ -14,13 +14,13 @@
       }
     },
     "test": {
-      "builder": "@angular-devkit/build-angular:karma",
+      "executor": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "libs/ecui/twineui/projects/data-access/src/test.ts",
         "tsConfig": "libs/ecui/twineui/projects/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/twineui/projects/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/ecui-twineui-projects-data-access"]
+      "outputs": ["testreports/ecui-projects-data-access"]
     }
   },
   "schematics": {}

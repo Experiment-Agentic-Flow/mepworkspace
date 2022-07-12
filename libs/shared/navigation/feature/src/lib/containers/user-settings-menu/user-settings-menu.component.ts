@@ -1,6 +1,6 @@
 import { Component, HostListener, Inject, OnDestroy, OnInit } from '@angular/core';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { DialogFnsType } from '@hcworkspace/shared/util';
+import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { custom } from 'devextreme/ui/dialog';
 import { Subject } from 'rxjs';
@@ -20,6 +20,7 @@ export class UserSettingsMenuComponent implements OnInit, OnDestroy {
   isUserSettingsPopoverVisible$ = this.navigationFacade.isUserSettingsPopoverVisible$;
   userSettings$ = this.navigationFacade.userSettings$;
   isAuthenticated$ = this.stateService.isAuthenticated$;
+  canSignOut$ = this.stateService.canSignOut$;
   userName$ = this.stateService.userName$;
   companyName$ = this.stateService.companyName$;
   showMyTrimbleAccountMenuLink$ = this.stateService.showMyTrimbleAccountMenuLink$;
@@ -67,26 +68,28 @@ export class UserSettingsMenuComponent implements OnInit, OnDestroy {
 
   logout() {
     const signOutText = this.translocoService.translate('settingsMenu.signOut');
-    const confirmLogOut = this.dialogFns.custom({
-      title: signOutText,
-      message: this.translocoService.translate('settingsMenu.signOutConfirm'),
-      buttons: [
-        {
-          text: this.translocoService.translate('settingsMenu.signOutCancel'),
-          onClick: () => {
-            return false;
+    const confirmLogOut = this.dialogFns
+      .custom({
+        title: signOutText,
+        message: this.translocoService.translate('settingsMenu.signOutConfirm'),
+        buttons: [
+          {
+            text: this.translocoService.translate('settingsMenu.signOutCancel'),
+            onClick: () => {
+              return false;
+            },
           },
-        },
-        {
-          text: signOutText,
-          elementAttr: { class: 'modal-blue-button' },
-          onClick: () => {
-            return true;
+          {
+            text: signOutText,
+            elementAttr: { class: 'modal-blue-button' },
+            onClick: () => {
+              return true;
+            },
           },
-        },
-      ],
-      showTitle: true,
-    }).show();
+        ],
+        showTitle: true,
+      })
+      .show();
 
     confirmLogOut.then((dialogResult) => {
       if (dialogResult) {

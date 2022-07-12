@@ -20,8 +20,20 @@
         (takeoffCancelled)="onTakeoffCancelled()"
       ></mep-favorites-takeoff>
     </div>
-    <div id="craftTableAssemblyContainer" *ngIf="activePanel === takeoffBottomPanelType.CraftTableAssembly">
-      <mep-craft-table-assembly></mep-craft-table-assembly>
+    <div id="assembliesTakeoffContainer" *ngIf="activePanel === takeoffBottomPanelType.Assemblies">
+      <mep-assemblies-takeoff
+        [alwaysShowClearButtonOnQuantity]="true"
+        [annotationGroupId]="annotationGroupId"
+        [panelHeight]="'100%'"
+        [showAutomaticFittings]="true"
+        [isQuantityReadOnly]="isQuantityReadOnly"
+        (takeoffPanelComponentReady)="onTakeoffPanelComponentReady($event)"
+        (takeoffPanelOpenChange)="onTakeoffPanelOpenChange($event)"
+        (takeoffMeasureTypeChanged)="onTakeoffMeasureTypeChanged($event)"
+        (takeoffQuantityCleared)="onTakeoffQuantityCleared($event)"
+        (takeoffCommitted)="onTakeoffCommitted()"
+        (takeoffCancelled)="onTakeoffCancelled()"
+      ></mep-assemblies-takeoff>
     </div>
     <div id="contentSearchContainer" *ngIf="activePanel === takeoffBottomPanelType.Library">
       <mep-takeoff-search
@@ -60,6 +72,7 @@
     <div id="auditTrailContainer" *ngIf="activePanel === takeoffBottomPanelType.AuditTrail">
       <mep-takeoff-audit-trail
         (removeRow)="onRemoveRow($event)"
+        (selectedItemId)="onSelectItemId($event)"
         [gridStoreKey]="auditTrailGridStoreKey"
         [hasGraphicalTakeoff]="true"
         [duplicatePanelTopPosition]="'40px'"

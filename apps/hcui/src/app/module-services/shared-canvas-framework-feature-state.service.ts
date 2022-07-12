@@ -170,4 +170,24 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   saveLegend(drawingId: string, legend: Legend) {
     this.drawingsFacade.saveLegend(drawingId, legend);
   }
+
+  selectNextDrawing() {
+    this.drawingsFacade.nextDrawing();
+  }
+
+  selectPreviousDrawing() {
+    this.drawingsFacade.previousDrawing();
+  }
+
+  selectPreviouslySelectedDrawing(): void {
+    this.drawingsFacade.selectPreviouslySelectedDrawing();
+  }
+
+  selectNextSelectedDrawing(): void {
+    this.drawingsFacade.selectNextSelectedDrawing();
+  }
+
+  linkAnnotationGroup() {
+    throw new Error('linkAnnotationGroup is not implemented');
+  }
 }

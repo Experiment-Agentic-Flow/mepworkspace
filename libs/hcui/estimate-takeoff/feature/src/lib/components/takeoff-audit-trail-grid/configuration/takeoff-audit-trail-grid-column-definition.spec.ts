@@ -32,7 +32,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       allDrawings$: of(),
       selectedEstimatePhysicalDrawings$: of(),
       splitPriceAndLaborUnitEnabled$: of(),
-      isQuantityColumnEnabled$: of(),
     });
 
     TestBed.configureTestingModule({
@@ -100,6 +99,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         expected: {
           dataField: 'count',
           alignment: 'right',
+          width: 95,
           customCellTemplate: {
             templateName: 'countLengthTemplate',
             component: CountLengthCellTemplateComponent,
@@ -116,6 +116,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         expected: {
           dataField: 'length',
           alignment: 'right',
+          width: 95,
           customCellTemplate: {
             templateName: 'countLengthTemplate',
             component: CountLengthCellTemplateComponent,
@@ -125,22 +126,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           allowEditing: true,
           editorOptions: { format: '#0.00', step: 0, showClearButton: false },
           filterOperations: ['=', '<>', '<', '>', '<=', '>=', 'between'],
-        },
-      },
-      {
-        propertyName: 'quantity',
-        expected: {
-          dataField: 'quantity',
-          alignment: 'right',
-          customCellTemplate: {
-            templateName: 'quantityTemplate',
-            component: QuantityCellTemplateComponent,
-          },
-          headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false,
-          allowFiltering: true,
-          allowEditing: true,
-          editorOptions: { format: '#0.00', step: 0, showClearButton: true },
         },
       },
       {
@@ -423,24 +408,10 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
   });
 
   describe('quantity', () => {
-    it('should hide the quantityCountLength columns and show quantity column when quantityCountLength are not enabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isQuantityColumnEnabled$ = of(false);
-
-      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-
-      expect(definitions.quantityCountLength.visible).toBeFalsy();
-      expect(definitions.quantity.visible).toBeTruthy();
-    });
-
-    it('should show the quantityCountLength columns and hide quantity column when quantityCountLength are enabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isQuantityColumnEnabled$ = of(true);
-
+    it('should show the quantityCountLength columns ', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
 
       expect(definitions.quantityCountLength.visible).toBeTruthy();
-      expect(definitions.quantity.visible).toBeFalsy();
     });
   });
 

@@ -1,13 +1,13 @@
 import { Guid } from 'guid-typescript';
 import { EstimateItem } from '../../data/EstimateItem';
 import { 
-    EstimateItemService, 
+    EstimateItemService, MEPEstimateDto, MEPEstimateCustomPayload,
     MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto,
     TakeoffServiceEstimateItem
 } from '@hcworkspace/ecui/estimates/data-access';
 import { 
     WbsDto, WbsService, WbsTypeService,
-    WbsTypeDto, WbsTypeClients
+    WbsTypeDto, WbsTypeClients, WbsEstimateIntersectDto
 } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 import { EstimateItemHelper } from '../../components/estimate/helpers/EstimateItemHelper';
 
@@ -15,13 +15,16 @@ class LevelInfo {
     constructor(public readonly source: WbsTypeDto) {}
     clone: WbsTypeDto;
     wbses: {source: WbsDto, clone: WbsDto}[] = [];
-}
-  
+} 
 class HierInfo {
     // Est WT and its whole hierarchy
     constructor(public readonly source: WbsTypeDto, public readonly hierWts: WbsTypeDto[]) {}
     clone: WbsTypeDto;
     levels: LevelInfo[] = [];
+}
+class WtInfo {
+    newId: string;
+    constructor(public readonly id: string, public readonly type: WbsTypeClients) {}
 }
   
 export class EstDataCloner {
@@ -34,13 +37,43 @@ export class EstDataCloner {
     // Old type.code:wbs.id to new pair map
     // If needed, include parent type code in key
     private wtMap: {[key: string]: string} = {};
-    
-    constructor(private readonly oldId: string, private readonly newId: string,
+    private wtOldNewMap: {[key: string]: string} = {};
+    private wbsOldNewMap: {[key: string]: string} = {};
+    // Attributes/alternate
+    private attrInfos: WtInfo[];
+    private alterInfo: WtInfo;
+    private weis: WbsEstimateIntersectDto[];
+
+    constructor(private readonly oldEst: MEPEstimateDto, private readonly newEst: MEPEstimateDto,
       private readonly allWbsTypes: WbsTypeDto[], private readonly allWbses: WbsDto[], 
       private readonly wtSvc: WbsTypeService, private readonly wbsSvc: WbsService, private readonly eiSvc: EstimateItemService,
-      private readonly doneHandler: () => void) 
+      private readonly doneHandler: (dirty: boolean) => void) 
     {
-      this.estWts = this.allWbsTypes.filter(wt => wt.wbsTypeClient === WbsTypeClients.estimate && wt.clientId === oldId);
+        this.estWts = this.allWbsTypes.filter(wt => wt.wbsTypeClient === WbsTypeClients.estimate && wt.clientId === this.oldEst.id);
+        this.parsePayload();
+    }
+
+    private parsePayload() {
+        let payload: MEPEstimateCustomPayload;
+        if (this.oldEst.customPayload) {
+            payload = MEPEstimateCustomPayload.fromString(this.oldEst.customPayload);
+            if (payload.attributeWbsTypeIds) {
+                this.attrInfos = [];
+                payload.attributeWbsTypeIds.forEach(id => {
+                    const wt = this.allWbsTypes.firstOrDefault(w => w.id === id);
+                    if (wt) {
+                        this.attrInfos.push(new WtInfo(wt.id, wt.wbsTypeClient));
+                    }
+                })
+            }
+            if (payload.alternateWbsTypeIds) {
+                const wt = this.allWbsTypes.firstOrDefault(w => w.id === payload.alternateWbsTypeIds[0]);
+                if (wt) {
+                    this.alterInfo = new WtInfo(wt.id, wt.wbsTypeClient);
+                    this.wbsSvc.getAllWbsEstimateIntersects(this.oldEst.id).subscribe(data => this.weis = data);
+                }
+            }
+        }
     }
   
     // SIGH, JS is single threaded and TS has limited support w/ MT (via Worker w/ JS script)!
@@ -48,7 +81,6 @@ export class EstDataCloner {
         // Uncomment to trace
         //console.log(`Duplicating estimate data from ${this.oldId} to ${this.newId}`)
         //console.log(`Including: items=${this.includeItems}, quantities=${this.includeQuantities}, wbses=${this.includeWbses}`)
-
         if (this.estWts.length) {
             this.getWtHiers();
         } else {
@@ -75,6 +107,7 @@ export class EstDataCloner {
                 if (++start < this.estWts.length) {
                     this.getWtHier(start);
                 } else {
+                    // Done getting hiers, so clone them
                     this.cloneWtHiers();
                 }
             }
@@ -82,9 +115,10 @@ export class EstDataCloner {
     }
     
     private cloneWtHiers() {
-        this.hierInfos.forEach(hierInfo => this.cloneWtHier(hierInfo));
-        if (this.includeWbses)
+        if (this.includeWbses) {
+            this.hierInfos.forEach(hierInfo => this.cloneWtHier(hierInfo));
             this.postHier(0);
+        }
         else
             this.getEstItems();
     }
@@ -93,25 +127,34 @@ export class EstDataCloner {
         const estWt = hierInfo.source;
         let wt = new WbsTypeDto();
         wt.wbsTypeClient = estWt.wbsTypeClient;
-        wt.clientId = this.newId;
+        wt.clientId = this.newEst.id;
     
-        // Name must be unique. eg: 'CD Wbs' to 'CD Wbs_1'
-        for (let i = 1; ; i++) {
-            const name = estWt.name + '_' + i;
-            if (!this.allWbsTypes.any(wt => wt.name === name)) {
-                wt.name = name;
-                break;
-            }
-        }
+        // Name like 'Est Wbs' must be unique inside an estimate and among system ones but not across estimates
+        // So above can be duplicated as is
+        wt.name = estWt.name;
       
         wt.code = wt.name.toIdentifier();
         // Set WbsType id so that cloning its wbses knows the id
         wt.id = Guid.create().toString();
         hierInfo.clone = wt;
+        this.wtOldNewMap[estWt.id] = wt.id;
         //console.log("cloneWtHier")
         //console.log("estWt", estWt)
         //console.log("wt", wt)
         //console.log("hierWts", hierInfo.hierWts)
+
+        // Hook up attrInfos and alterInfo
+        if (this.attrInfos) {
+            const atInfo = this.attrInfos.firstOrDefault(at => at.id === estWt.id);
+            if (atInfo) {
+                //console.log("hooked up attr", estWt.id, wt.id)
+                atInfo.newId = wt.id;
+            }
+        }
+        if (this.alterInfo && this.alterInfo.id === estWt.id) {
+            //console.log("hooked up alter", estWt.id, wt.id);
+            this.alterInfo.newId = wt.id;
+        }
     
         // It's a hierarchy, not just one WT, that need cloned
         // 1st level needs replaced later on, and all levels' wbses need cloned
@@ -120,10 +163,11 @@ export class EstDataCloner {
             const oldLvl = hierInfo.hierWts[i];
             wt = new WbsTypeDto();
             wt.id = Guid.create().toString();
+            this.wtOldNewMap[oldLvl.id] = wt.id;
             wt.name = oldLvl.name;
             wt.code = wt.name.toIdentifier();
             wt.wbsTypeClient = estWt.wbsTypeClient;
-            wt.clientId = this.newId;
+            wt.clientId = this.newEst.id;
     
             const lvlInfo = new LevelInfo(oldLvl);
             lvlInfo.clone = wt;
@@ -140,6 +184,7 @@ export class EstDataCloner {
                 Object.assign(cloneWbs, wbs);
                 // Reset id
                 cloneWbs.id = Guid.create().toString();
+                this.wbsOldNewMap[wbs.id] = cloneWbs.id;
                 // and type id
                 cloneWbs.workBreakDownTypeId = wt.id;
                 // Map and add
@@ -175,12 +220,15 @@ export class EstDataCloner {
         this.wtSvc.addHierarchy(hierToAdd).subscribe((addedHier) => {
             // Add cloned wbses
             const cloneWbses: WbsDto[] = [];
-            hierInfo.levels.forEach(lvl => lvl.wbses.forEach(pair => cloneWbses.push(pair.clone)));
+            hierInfo.levels.forEach(lvl => {
+                lvl.wbses.forEach(pair => cloneWbses.push(pair.clone));
+            });
 
             if (cloneWbses.length) {
                 //console.log("added hier", addedHier, cloneWbses.length)
                 this.postWbs(0, cloneWbses, start);
             } else {
+                //console.log("DW added hier", start, this.hierInfos.length)
                 if (++start < this.hierInfos.length) {
                     this.postHier(start);
                 } else {
@@ -213,15 +261,18 @@ export class EstDataCloner {
  
     private getEstItems() {
         if (this.includeItems)
-            this.eiSvc.getById(this.oldId).subscribe(data => this.cloneEstItems(data));
+            this.eiSvc.getByEstimateId(this.oldEst.id).subscribe(data => this.cloneEstItems(data));
+          //this.eiSvc.getById(this.oldId).subscribe(data => this.cloneEstItems(data));/*** Construct Estimate Item Service***/
         else
             this.doneDuplicate();
     }
 
-    private cloneEstItems(data: any) {
+    private cloneEstItems(data: EstimateItem[]) {
+//  private cloneEstItems(data: any) {/*** Construct Estimate Item Service***/
         // Its auditList is defined
         const estimateItems: EstimateItem[] = [];
-        EstimateItemHelper.parseEstimateItems(this.oldId, data.auditList, estimateItems);
+        EstimateItemHelper.parseEstimateItems(this.oldEst.id, data, estimateItems);
+      //EstimateItemHelper.parseEstimateItems(this.oldId, data.auditList, estimateItems);/*** Construct Estimate Item Service***/
 
         if (!this.includeQuantities) {
             estimateItems.forEach(ei => {
@@ -235,7 +286,7 @@ export class EstDataCloner {
         const dtos: TakeoffServiceEstimateItemDto[] = [];
         estimateItems.forEach(ei => {
             // Replace
-            ei.estimateId = this.newId;
+            ei.estimateId = this.newEst.id;
             // ei is source estimate's, so replace
             ei.id = Guid.create().toString();
 
@@ -283,7 +334,71 @@ export class EstDataCloner {
         }
     }
 
+    private cloneIntersects() {
+        // Check includeWbses to include est intersects or not
+        const source = this.includeWbses? 
+            this.weis : 
+            this.weis.filter(wei => this.alterInfo && this.alterInfo.id === wei.wbsTypeId && this.alterInfo.type === WbsTypeClients.system);
+        const clones = [];
+
+        source.forEach(wei => {
+            const clone = new WbsEstimateIntersectDto();
+            Object.assign(clone, wei);
+            clone.id = Guid.create().toString();
+            clone.estimateId = this.newEst.id;
+            // System intersects may look missing because their WBS aren't mapped
+            if (this.wtOldNewMap.hasOwnProperty(wei.wbsTypeId)) {
+                clone.wbsTypeId = this.wtOldNewMap[wei.wbsTypeId];
+                clone.wbsId = this.wbsOldNewMap[wei.wbsId];
+            } else {
+                // So just copy them
+                clone.wbsTypeId = wei.wbsTypeId;
+                clone.wbsId = wei.wbsId;
+            }
+            clones.push(clone);
+        });
+        if (clones.length > 0) {
+            this.wbsSvc.addWbsEstimateIntersects(clones).subscribe(() => {});
+        }
+    }
+
     private doneDuplicate() {
-        this.doneHandler();
+        if (this.weis && this.weis.length > 0) {
+            this.cloneIntersects();
+        }
+        this.doneHandler(this.updateEstClones());
+    }
+
+    // Update cloned est w/ est WBS clones
+    private updateEstClones(): boolean {
+        let estAttrs = this.attrInfos? this.attrInfos.filter(wt => wt.type === WbsTypeClients.estimate) : [];
+        let hasEstAlter = this.alterInfo && this.alterInfo.type === WbsTypeClients.estimate;
+        
+        // Include est attrs/alter if true
+        if (this.includeWbses) {
+            estAttrs = estAttrs.filter(wt => wt.newId !== undefined);
+            if (hasEstAlter) {
+                hasEstAlter = hasEstAlter && this.alterInfo.newId !== undefined;
+            }
+        }
+        
+        if (estAttrs.length > 0 || hasEstAlter) {
+            const payload = MEPEstimateCustomPayload.fromString(this.newEst.customPayload);
+            
+            if (estAttrs.length > 0) {
+                estAttrs.forEach(ea => {
+                    payload.attributeWbsTypeIds.findAndRemove(id => id === ea.id);
+                    if (this.includeWbses) {
+                        payload.attributeWbsTypeIds.push(ea.newId);
+                    }
+                });
+            }
+            if (hasEstAlter) {
+                payload.alternateWbsTypeIds = this.includeWbses? [this.alterInfo.newId] : [];
+            }
+            this.newEst.customPayload = payload.toString();
+            return true;
+        }
+        return false;
     }
 }

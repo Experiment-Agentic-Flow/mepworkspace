@@ -59,4 +59,9 @@ export abstract class StateService {
   abstract enableLinkedViewTool$: Observable<boolean>;
 
   abstract saveLegend(drawingId: string, legend: Legend): void;
+  abstract selectNextDrawing(): void;
+  abstract selectPreviousDrawing(): void;
+  abstract selectPreviouslySelectedDrawing(): void;
+  abstract selectNextSelectedDrawing(): void;
+  abstract linkAnnotationGroup(groupId: string, takeoffId: string): void;
 }

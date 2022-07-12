@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
@@ -13,11 +14,13 @@ import { MenuConfigFactory } from './../menu/menu-config-factory';
 @Injectable({ providedIn: 'root' })
 export class NavigationStateService implements StateService {
   isAuthenticated$: Observable<boolean>;
+  canSignOut$: Observable<boolean>;
   userName$: Observable<string>;
   companyName$: Observable<string>;
   showMyTrimbleAccountMenuLink$: Observable<boolean>;
   myTrimbleAccountURI$: Observable<string>;
   menuOptions$: Observable<MenuOptions>;
+  headerText$: Observable<string>;
 
   //using v2 licensing + application settings for hcui, should provided v3 for sxui or other new apps
   constructor(
@@ -26,9 +29,11 @@ export class NavigationStateService implements StateService {
     private licenseFacade: LicenseFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private menuConfigFactory: MenuConfigFactory,
-    private navigationFacade: NavigationFacade
+    private navigationFacade: NavigationFacade,
+    private estimateFacade: EstimatesFacade
   ) {
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
+    this.canSignOut$ = this.mepAuthenticationFacade.hasIdToken$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
     this.companyName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer?.name));
 
@@ -45,6 +50,15 @@ export class NavigationStateService implements StateService {
         return this.menuConfigFactory.getMenuOptions(menuType);
       })
     );
+
+    this.headerText$ = combineLatest([this.navigationFacade.title$, this.estimateFacade.selectedSubJob$]).pipe(
+      map(([title, selectedSubJob]) => {
+        const subJobName = selectedSubJob?.name;
+        return subJobName && title
+          ? this.stringTruncate(title) + ' - ' + this.stringTruncate(subJobName)
+          : this.stringTruncate(title);
+      })
+    );
   }
 
   logout() {
@@ -53,5 +67,9 @@ export class NavigationStateService implements StateService {
 
   getHeaderIcon() {
     return '../assets/images/LiveCountLogo.svg';
+  }
+
+  stringTruncate(inputString: string) {
+    return inputString?.length > 60 ? inputString.substr(0, 60) + '...' : inputString;
   }
 }

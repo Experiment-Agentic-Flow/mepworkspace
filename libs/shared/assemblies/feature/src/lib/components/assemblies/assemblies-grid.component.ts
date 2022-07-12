@@ -2,16 +2,19 @@ import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
 import { Assembly, AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { ToastService } from '@hcworkspace/utils-common';
+import {
+  defaultCreateToolbarItem,
+  defaultDeleteToolbarItem,
+  MEPToolbarItem,
+  createToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
-import { AssembliesGridColumnDefinition } from './configuration/assemblies-grid-column-definition';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
-
 
 @Component({
   selector: 'mep-assemblies-grid',
@@ -27,13 +30,16 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   gridOptions: MEPGridOptions;
   selectedFolderValue: AssemblyFolder;
   selectedRow = new BehaviorSubject<Assembly>(undefined);
+  toolbarItems = [];
 
   @Input() set selectedFolder(value: AssemblyFolder) {
-
     if (value) {
       this.selectedFolderValue = value;
       this.isSpinnerVisible = true;
       this.setupDataSource(this.selectedFolderValue.id);
+    } else {
+      this.selectedFolderValue = null;
+      this.clearDataSource();
     }
   }
 
@@ -44,15 +50,19 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     private router: Router,
     private translocoService: TranslocoService,
     private confirmationDialog: ConfirmationDialog,
-    private toastService: ToastService,
-  ) { }
+    private toastService: ToastService
+  ) {
+    this.setToolbarItems();
+  }
 
   ngOnInit(): void {
     this.setupGridOptions();
   }
 
   deleteSelectedAssembly(assemblyToDetele: Assembly) {
-    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+    const deleteDialog = this.confirmationDialog.deleteConfirmation(
+      this.translocoService.translate('assemblies.assembliesGrid.permanentlyDeleteAssembly')
+    );
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
@@ -67,17 +77,14 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       () => {
         const selectedRowKey = this.mepGrid.dxGrid.instance.getSelectedRowKeys()[0];
         this.deleteRowFromGridDataSource(selectedRowKey);
-        this.toastService.success(
-          this.translocoService.translate('assemblies.assembliesGrid.successDelete')
-        );
+        this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.successDelete'));
         this.isSpinnerVisible = false;
       },
       () => {
-        this.toastService.error(
-          this.translocoService.translate('assemblies.assembliesGrid.failureDelete')
-        );
+        this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureDelete'));
         this.isSpinnerVisible = false;
-      });
+      }
+    );
   }
 
   setupDataSource(folderId) {
@@ -91,8 +98,17 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       });
   }
 
+  clearDataSource() {
+    this.isSpinnerVisible = false;
+    this.hasAssemblies = false;
+    if (this.gridOptions) {
+      this.gridOptions.dataSource = null;
+    }
+  }
+
   setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions();
+    this.gridOptions.columnAutoWidth = false;
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [];
@@ -109,8 +125,8 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
           .asObservable()
           .pipe(
             map((row) =>
-              row ?
-                this.translocoService.translate('assemblies.assembliesGrid.deleteButtonTooltip')
+              row
+                ? this.translocoService.translate('assemblies.assembliesGrid.deleteButtonTooltip')
                 : this.translocoService.translate('assemblies.assembliesGrid.deleteButtonDisabledTooltip')
             )
           ),
@@ -118,12 +134,17 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
           this.deleteSelectedAssembly(this.selectedRow.value);
         },
       },
+      this.createAssemblyButton(),
     ];
     this.gridOptions.onRowDblClick = this.onRowDblClick;
   }
 
+  setToolbarItems() {
+    this.toolbarItems = [this.createAssemblyButton()] as MEPToolbarItem[];
+  }
+
   onRowDblClick = (e) => {
-    this.router.navigateByUrl(`/assembly-builder/${e.data.id}`);
+    this.router.navigate(['/assembly-builder', e.data.id]);
   };
 
   onSelectionChanged(e) {
@@ -135,7 +156,25 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   deleteRowFromGridDataSource(key: any) {
+    this.hasAssemblies = this.mepGrid.dxGrid.instance.getDataSource().items().length > 1;
+
     const rowIndex = this.mepGrid.dxGrid.instance.getRowIndexByKey(key);
     this.mepGrid.dxGrid.instance.deleteRow(rowIndex);
+  }
+
+  createAssembly() {
+    this.router.navigate(['/assembly-builder']);
+  }
+
+  createAssemblyButton() {
+    return createToolbarItem({
+      ...defaultCreateToolbarItem,
+      disableItem$: of(false),
+      id: 'createAssembly',
+      text: this.translocoService.translate('assemblies.assembliesGrid.createAssemblyButton'),
+      itemClicked: (action: MEPToolbarItem) => {
+        this.createAssembly();
+      },
+    });
   }
 }

@@ -1,12 +1,13 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { CANVAS_CALLBACK } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/annotations/model';
+import { ActionType, AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/annotations/model';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { ToastService } from '@hcworkspace/utils-common';
+
 
 @Component({
   selector: 'mep-lc-graphical-takeoff',
@@ -31,26 +32,30 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.cancelCurrentTakeoff();
   }
 
-  onCanvasCallback(e: { name: CANVAS_CALLBACK; data: any }) {
+  onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
     switch (e.name) {
-      case CANVAS_CALLBACK.cancelRunCallBack: {
-        this.activeCanvasService.cancelRun(Boolean(e.data.isExternal));
-        break;
-      }
-      case CANVAS_CALLBACK.endRunCallBack: {
+      case CANVAS_CALLBACK_NAME.endRunCallBack: {
         this.saveAnnotationGroup(e.data);
         break;
       }
-      case CANVAS_CALLBACK.saveAnnotationGroupsCallBack: {
+      case CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack: {
         if (e.data.length > 0) {
-          this.annotationsFacade.saveAnnotationGroups(e.data);
+          if(e.data[0].actionType === ActionType.split) {
+            this.annotationsFacade.splitSaveAnnotationGroups(e.data);
+          }
+          else if(e.data[0].actionType === ActionType.merge) {
+            this.annotationsFacade.mergeSaveAnnotationGroups(e.data);
+          }
+          else {
+            this.annotationsFacade.saveAnnotationGroups(e.data);
+          }
         }
         break;
       }
     }
   }
 
-  updateAnnotationGroup({ annotationGroup }) {
+  onCanvasLineItemAnnotationsUpdated({ annotationGroup }) {
     this.saveAnnotationGroup(annotationGroup);
   }
 

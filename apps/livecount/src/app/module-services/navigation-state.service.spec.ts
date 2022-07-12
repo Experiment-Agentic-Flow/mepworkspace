@@ -10,6 +10,7 @@ import { EMPTY, of } from 'rxjs';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
 import { NavigationStateService } from './navigation-state.service';
 import { menuType } from '../menu/menu-type';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 
 describe('NavigationStateService', () => {
   beforeEach(() => {
@@ -19,14 +20,19 @@ describe('NavigationStateService', () => {
         {
           provide: MepAuthenticateFacade,
           useFactory: () =>
-            MockService(MepAuthenticateFacade, { isAuthenticated$: EMPTY, userName$: EMPTY, logout() { } }),
+            MockService(MepAuthenticateFacade, {
+              isAuthenticated$: EMPTY,
+              userName$: EMPTY,
+              hasIdToken$: EMPTY,
+              logout() {},
+            }),
         },
         { provide: CustomerFacade, useFactory: () => MockService(CustomerFacade, { selectedCustomer$: EMPTY }) },
         {
           provide: LicenseFacade,
           useFactory: () =>
             MockService(LicenseFacade, {
-              featureFlagData$: EMPTY
+              featureFlagData$: EMPTY,
             }),
         },
         {
@@ -49,6 +55,14 @@ describe('NavigationStateService', () => {
             MockService(NavigationFacade, {
               menuType$: EMPTY,
               isMenuTypeLoaded$: EMPTY,
+              title$: of('Header-Text'),
+            }),
+        },
+        {
+          provide: EstimatesFacade,
+          useFactory: () =>
+            MockService(EstimatesFacade, {
+              selectedSubJob$: EMPTY,
             }),
         },
       ],
@@ -84,16 +98,29 @@ describe('NavigationStateService', () => {
 
   it('should set showMyTrimbleAccountMenuLink to true by default when lmpURL is defined in environment file', () => {
     const subject = TestBed.inject(NavigationStateService);
-    subject.showMyTrimbleAccountMenuLink$.subscribe(res => {
-      expect(res).toBeTruthy()
-    })
+    subject.showMyTrimbleAccountMenuLink$.subscribe((res) => {
+      expect(res).toBeTruthy();
+    });
   });
 
   it('should set myTrimbleAccountURI to lmpURL value by default from environment file', () => {
     const subject = TestBed.inject(NavigationStateService);
-    subject.myTrimbleAccountURI$.subscribe(link => {
+    subject.myTrimbleAccountURI$.subscribe((link) => {
       expect(link).toBe('https://lmp-stg.mepdevelopment.com');
-    })
+    });
+  });
+
+  [true, false].forEach((hasIdToken) => {
+    it(`should set canSignOut as value of mepAuthenticationFacade.hasIdToken$ = "${hasIdToken}"`, (done) => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.hasIdToken$ = of(hasIdToken);
+      const subject = TestBed.inject(NavigationStateService);
+
+      subject.canSignOut$.subscribe((canSignOut) => {
+        expect(canSignOut).toEqual(hasIdToken);
+        done();
+      });
+    });
   });
 
   it('should call authentication facade logout on logout', () => {
@@ -106,7 +133,7 @@ describe('NavigationStateService', () => {
     expect(logoutSpy).toHaveBeenCalled();
   });
 
-  it('should get the menuOptions when menu type is loaded and user is autenticated', () => {
+  it('should get the menuOptions when menu type is loaded and user is authenticated', () => {
     const menuConfigFactory = TestBed.inject(MenuConfigFactory);
     const getMenuOptionsSpy = spyOn(menuConfigFactory, 'getMenuOptions').and.callFake(() => of(<any>{}));
 
@@ -129,5 +156,31 @@ describe('NavigationStateService', () => {
     const subject: NavigationStateService = TestBed.inject(NavigationStateService);
     const result = subject.getHeaderIcon();
     expect(result).toEqual('../assets/images/LiveCountLogo.svg');
+  });
+
+  it('should get the headerText when have jobname and sub job name', () => {
+    const estimateFacade = TestBed.inject(EstimatesFacade);
+    estimateFacade.selectedSubJob$ = of({ id: '1', name: 'test' });
+
+    const navigationFacade = TestBed.inject(NavigationFacade);
+    navigationFacade.title$ = of('Header-Text');
+    const subject: NavigationStateService = TestBed.inject(NavigationStateService);
+
+    const emits = [];
+    subject.headerText$.subscribe((headerText) => emits.push(headerText));
+    expect(emits[0]).toEqual('Header-Text - test');
+  });
+
+  it('should get the headerText only when there is jobname', () => {
+    const estimateFacade = TestBed.inject(EstimatesFacade);
+    estimateFacade.selectedSubJob$ = of(null);
+
+    const navigationFacade = TestBed.inject(NavigationFacade);
+    navigationFacade.title$ = of('Header-Text');
+    const subject: NavigationStateService = TestBed.inject(NavigationStateService);
+
+    const emits = [];
+    subject.headerText$.subscribe((headerText) => emits.push(headerText));
+    expect(emits[0]).toEqual('Header-Text');
   });
 });

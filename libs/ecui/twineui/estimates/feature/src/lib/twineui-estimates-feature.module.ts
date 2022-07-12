@@ -12,7 +12,7 @@ import { EstimateComponent } from './components/estimate/estimate.component';
 import { CreateEstimateComponent } from './components/create/create-estimate.component';
 import { TranslocoModule, TRANSLOCO_MISSING_HANDLER, TranslocoMissingHandler, TranslocoConfig } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { environment } from 'apps/ecui/src/environments/environment';
+//import { environment } from 'apps/ecui/src/environments/environment';
 
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 import { WjInputModule } from '@grapecity/wijmo.angular2.input';
@@ -22,12 +22,12 @@ import { WjInputModule } from '@grapecity/wijmo.angular2.input';
 //import { EstimateCanDeactivateGuard } from './components/estimate/services/estimate-can-deactivate-guard';
 import { EstimateInfoComponent } from './components/estimate/estimate-info/estimate-info.component';
 import { EstimateWbsComponent } from './components/estimate/estimate-wbs/estimate-wbs/estimate-wbs.component';
-import { TwineuiWorkBreakdownStructuresFeatureModule } from '@hcworkspace/ecui/work-breakdown-structures/feature';
+import { TwineuiWorkBreakdownStructuresFeatureModule } from 'libs/ecui/twineui/work-breakdown-structures/feature/src/lib/twineui-work-breakdown-structures-feature.module';
 import { ImportEstimateComponent } from './components/import-estimate/import-estimate.component';
 import { TakeoffCalculatorComponent } from './components/estimate/takeoff-calculator/takeoff-calculator.component';
 import { UtilsCommonModule, UserAppDataResolverService, ModalUrlService } from '@hcworkspace/ecui/utils-common';
 import { UiCommonModule } from 'libs/ecui/ui-common/src/lib/ui-common.module';
-import { CostLibraryWithCostCenterResolverService } from 'libs/ecui/twineui/cost-library/data-access/src/lib/services/costlibrarywithcostcenter-resolve.service';
+import { CostLibraryWithCostCenterResolverService } from '@hcworkspace/ecui/cost-library/data-access';
 import { ManageTotalsPageItemComponent } from './components/estimate/manage-totalspageitem/manage-totalspageitem.component';
 import { EditSubtotalComponent } from './components/estimate/manage-totalspageitem/edit-subtotal/edit-subtotal.component';
 import { EditMarkupComponent } from './components/estimate/manage-totalspageitem/edit-markup/edit-markup.component';
@@ -46,6 +46,7 @@ import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components
 import { ItemExplorerComponent } from './components/item-explorer/item-explorer.component';
 import { RepriceComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/reprice.component';
 import { AlternateComponent } from './components/estimate/alternate/alternate.component';
+import { ChangeTableComponent } from './components/estimate/alternate/change-table.component';
 
 const authGuards: any[] = [MepAuthGuard, LicenseGuard, CustomerGuard, TwineFeatureGuard];
 
@@ -69,15 +70,15 @@ export const estimatingRoutes: Route[] = [
     }
 ];
 
-class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
-  handle(key: string, config: TranslocoConfig) {
-    if (environment.env === 'dev') {
-        const startsWith = ["commands.tooltips.", "fieldDisplayNames.estimateItem.costItem_", "fieldDisplayNames.costType."];
-        const okIfFails = startsWith.any(sw => key.startsWith(sw));
+export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
+  handle(key: string) {
+    // if (environment.env === 'dev') {
+    //     const startsWith = ["commands.tooltips.", "fieldDisplayNames.estimateItem.costItem_", "fieldDisplayNames.costType."];
+    //     const okIfFails = startsWith.any(sw => key.startsWith(sw));
 
-        if ( ! okIfFails)
-            console.warn(`twineui-estimates: Missing translation for '${key}'`);
-    }
+    //     if ( ! okIfFails)
+    //         console.warn(`twineui-estimates: Missing translation for '${key}'`);
+    // }
 
     return key;
   }
@@ -116,7 +117,8 @@ class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     //AutoCompareComponent,
     ItemExplorerComponent,
     RepriceComponent,
-    AlternateComponent
+    AlternateComponent,
+    ChangeTableComponent
   ],
   // Commented out to fix errors of ng b twineui -c prod
   // TwineuiProjectsFeatureModule references estimatingRoutes directly, hence the latter doesn't need export

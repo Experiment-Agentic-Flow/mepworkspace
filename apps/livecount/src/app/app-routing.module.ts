@@ -5,6 +5,7 @@ import { RegionSelectionComponent } from '@hcworkspace/application-settings';
 import { jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
 import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/drawings/feature';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LogoutComponent } from '@hcworkspace/shared/mep-authenticate/feature';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { ApierrorComponent } from './apierror/apierror.component';
@@ -14,14 +15,16 @@ import { AccessGuard } from './services/guards/access.guard';
 import { RedirectGuard } from '@hcworkspace/shared/application-guard/data-access';
 import { JobsGuard } from './services/guards/jobs.guard';
 import { SetJobComponent } from './set-job/set-job.component';
+import { InvalidLicenseComponent } from '@hcworkspace/shared/mep-license-v3/feature';
+import { NothingComponent } from './nothing/nothing.component';
 
 const routes: Routes = [
-  { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: '', redirectTo: ROUTE_PATHS.DRAWINGS, pathMatch: 'full' },
+  { path: ROUTE_PATHS.EXTERNAL_REDIRECT, component: RedirectGuard, canActivate: [RedirectGuard] },
   {
     path: ROUTE_PATHS.EULA,
     loadChildren: () =>
-      import('@hcworkspace/shared/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
+      import('@hcworkspace/shared/platform/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
     data: {
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
@@ -154,8 +157,7 @@ const routes: Routes = [
   },
   {
     path: ROUTE_PATHS.DRAWING_VIEWER,
-    loadChildren: () =>
-      import('@hcworkspace/shared/annotations/feature').then((m) => m.DrawingViewerModule),
+    loadChildren: () => import('@hcworkspace/shared/annotations/feature').then((m) => m.DrawingViewerModule),
     data: {
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
@@ -164,8 +166,49 @@ const routes: Routes = [
         isUserSettingsHidden: true,
       },
       isSidebarShown: false,
-    }
+    },
   },
+  {
+    path: ROUTE_PATHS.INVALID_LICENSE,
+    component: InvalidLicenseComponent,
+    data: {
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: ROUTE_PATHS.LOGOUT,
+    component: LogoutComponent,
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
+  // this route MUST be deleted after LiveCount Beta testing
+  {
+    path: 'nothing',
+    component: NothingComponent,
+    data: {
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
+  // this route MUST be always the last one
   { path: '**', redirectTo: '' },
 ];
 

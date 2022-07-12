@@ -1,6 +1,10 @@
 {
   "assemblies": {
-    "providerName": "Assemblages",
+    "providerName": "Assemblages Trimble",
+    "assemblyDescription": "Nom de l'assemblage"
+  },
+  "assemblyLibrary": {
+    "providerName": "Bibliothèque des assemblages",
     "assemblyDescription": "Nom de l'assemblage"
   },
   "buildingData": {
