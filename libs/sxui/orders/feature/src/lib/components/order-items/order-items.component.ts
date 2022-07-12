@@ -17,7 +17,7 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { OrderLineViewModel } from '@hcworkspace/sxui/orders/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { MepToastService } from '@hcworkspace/shared-user-interface-mep-toast-util';
+import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui'
 
 @Component({
   selector: 'mep-sxui-order-items',
@@ -40,7 +40,7 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private ordersFacade: OrdersFacade,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
-    private confirmationDialog: MepToastService,
+    private confirmationDialogService: MepConfirmationDialogService,
     private toastService: ToastService
   ) {}
 
@@ -119,7 +119,7 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
     const confirmationDialogContinue = `${this.translationBaseSelector}.deleteConfirmation.continue`;
     const confirmationDialogCancel = `${this.translationBaseSelector}.deleteConfirmation.cancel`;
 
-    const result = this.confirmationDialog.customOkConfirmation(
+    const result = this.confirmationDialogService.customOkConfirmation(
       confirmationDialogTitle,
       confirmationDialogMessage,
       confirmationDialogContinue,

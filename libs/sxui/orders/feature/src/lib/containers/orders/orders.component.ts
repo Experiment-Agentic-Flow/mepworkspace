@@ -13,7 +13,7 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { Router } from '@angular/router';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { featureScopeName } from '../../transloco.scope';
-import { MepToastService } from '@hcworkspace/shared-user-interface-mep-toast-util';
+import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 
 @Component({
   selector: 'mep-orders',
@@ -35,7 +35,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     private ordersFacade: OrdersFacade,
     private router: Router,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
-    private confirmationDialog: MepToastService
+    private confirmationDialog: MepConfirmationDialogService
   ) {
     const breadCrumbs = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
 

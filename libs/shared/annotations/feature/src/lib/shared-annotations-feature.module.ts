@@ -25,7 +25,6 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DrawingViewToolbarComponent } from './components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { AnnotationPropertiesComponent } from './components/annotation-properties/annotation-properties.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { SharedUserInterfaceMepToastUtilModule } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SharedLayersFeatureModule } from '@hcworkspace/shared/layers/feature';
 import { AnnotationFiltersPanelComponent } from './components/annotation-filters-panel/annotation-filters-panel.component';
@@ -61,7 +60,6 @@ import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-view
     DxScrollViewModule,
     NgbTooltipModule,
     SharedUserInterfaceMepSliderPanelModule,
-    SharedUserInterfaceMepToastUtilModule,
     SharedUserInterfaceMepSnackbarModule,
     SharedUserInterfaceMepGridModule,
     SharedViewsFeatureModule,

@@ -18,7 +18,6 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { SharedUserInterfaceMepToastUtilModule } from '@hcworkspace/shared-user-interface-mep-toast-util'
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -45,8 +44,7 @@ export const ordersFeatureRoutes: Route[] = [
     SharedUserInterfaceMepToolbarModule,
     SharedLegacyUiModule,
     SharedContactsUiModule,
-    SharedLegacyUtilsCommonModule,
-    SharedUserInterfaceMepToastUtilModule
+    SharedLegacyUtilsCommonModule
   ],
   declarations: [
     OrdersComponent,

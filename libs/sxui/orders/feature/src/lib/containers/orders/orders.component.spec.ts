@@ -21,7 +21,7 @@ import { OrderItemsComponent } from '../../components/order-items/order-items.co
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { Navigation, NavigationExtras, Router } from '@angular/router';
 import { featureScopeName } from '../../transloco.scope';
-import { MepToastService } from '@hcworkspace/shared-user-interface-mep-toast-util';
+import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
@@ -46,7 +46,7 @@ describe('OrdersComponent', () => {
         isTranslationLoaded$: of(true),
       });
 
-      const confirmationDialogStub = MockService(MepToastService, {
+      const confirmationDialogStub = MockService(MepConfirmationDialogService, {
         customOkConfirmation: () => ({
           afterClosed$: EMPTY,
         }),
@@ -71,7 +71,7 @@ describe('OrdersComponent', () => {
           { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
           { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
           { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
-          { provide: MepToastService, useFactory: () => confirmationDialogStub },
+          { provide: MepConfirmationDialogService, useFactory: () => confirmationDialogStub },
         ],
       }).compileComponents();
 
@@ -312,7 +312,7 @@ describe('OrdersComponent', () => {
     });
 
     it('should show unsaved changes dialog on another order selection while current order has changes', () => {
-      const confirmationDialog = TestBed.inject(MepToastService);
+      const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
       spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
       const orderDetailsComponent = fixture.debugElement
         .query(By.directive(OrderDetailsComponent))
@@ -331,7 +331,7 @@ describe('OrdersComponent', () => {
     });
 
     it('should show unsaved changes dialog on another order selection while current order items has changes', () => {
-      const confirmationDialog = TestBed.inject(MepToastService);
+      const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
       spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
       const orderDetailsComponent = fixture.debugElement
         .query(By.directive(OrderItemsComponent))
@@ -352,7 +352,7 @@ describe('OrdersComponent', () => {
     it('should select another order if you click continue to discard changes happened on the current order', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       spyOn(ordersFacade, 'orderSelected');
-      const confirmationDialog = TestBed.inject(MepToastService);
+      const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
       spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(true) });
       const orderDetailsComponent = fixture.debugElement
         .query(By.directive(OrderDetailsComponent))

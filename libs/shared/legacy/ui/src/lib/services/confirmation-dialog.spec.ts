@@ -285,4 +285,28 @@ describe('SharedConfirmationDialog', () => {
       });
     }));
   });
+
+  using.cases([false], [true]).it(
+    'should call open on the dialog service with customOkConfirmation',
+    fakeAsync((canClose) => {
+      const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
+
+      confirmationDialog.customOkConfirmation('title', 'message', 'primaryButton', 'secondaryButton', canClose);
+      flush();
+
+      expect(confirmSpy).toHaveBeenCalledWith(CustomDialogComponent, {
+        enableClose: false,
+        width: '307px',
+        height: 'auto',
+        minHeight: '120px',
+        data: {
+          title: 'title',
+          message: 'message',
+          primaryButtonText: 'primaryButton',
+          secondaryButtonText: 'secondaryButton',
+          isCloseButtonDisabled: canClose,
+        },
+      });
+    })
+  );
 });

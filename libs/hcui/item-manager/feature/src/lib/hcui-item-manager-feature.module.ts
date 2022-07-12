@@ -46,7 +46,7 @@ import { ItemListQuantityIsCellTemplateComponent } from './components/item-list-
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { FavoriteItemsToolbarComponent } from './components/favorite-items-toolbar/favorite-items-toolbar.component';
 import { AngularSvgIconModule } from 'angular-svg-icon';
-import { SharedUserInterfaceMepToastUtilModule } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { SharedUserInterfaceMepDialogUiModule } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { AddFavoriteItemsPanelComponent } from './components/add-favorite-items-panel/add-favorite-items-panel.component';
 
 export const itemManagerRoutes: Route[] =  [
@@ -136,7 +136,7 @@ export const itemManagerRoutes: Route[] =  [
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepSliderPanelModule,
     AngularSvgIconModule,
-    SharedUserInterfaceMepToastUtilModule,
+    SharedUserInterfaceMepDialogUiModule,
   ],
   providers: [DecimalPipe, FavouritesGridConfig],
   declarations: [
