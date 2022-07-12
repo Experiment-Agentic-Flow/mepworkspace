@@ -29,11 +29,11 @@ import { WizardSvgIconCollection } from '../assets/images/WizardSvgIconCollectio
 // TODO: Location and sharing w/ others
 import { TwineLocComponent } from './TwineLocComponent';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { MepauthenticateModule, MepAuthApi, WindowToken, windowProvider } from '@hcworkspace/ecui/mepauthenticate';
+import { /*MepauthenticateModule, MepAuthApi,*/ WindowToken, windowProvider } from '@hcworkspace/ecui/mepauthenticate';
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
-import {  MepfeatureModule, MepFeatureAuthApi } from '@hcworkspace/ecui/mepfeature';
+import {  MepfeatureModule/*, MepFeatureAuthApi*/ } from '@hcworkspace/ecui/mepfeature';
 //import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
-import { MepFeatureAuthService } from "./module-services/MepFeatureAuthService";
+//import { MepFeatureAuthService } from "./module-services/MepFeatureAuthService";
 import { featureReducer, featureInitialState } from '@hcworkspace/ecui/twine-persist';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 
@@ -54,12 +54,12 @@ import { WjInputModule } from '@grapecity/wijmo.angular2.input';
 
 import * as wijmo from '@grapecity/wijmo';
 import { environment } from '../environments/environment';
-import { MepAuthApiService } from './module-services/MepAuthApi.service';
+//import { MepAuthApiService } from './module-services/MepAuthApi.service';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
 import { GainsightModule } from '@hcworkspace/ecui/gainsight';
-import { gainsightConfig } from './module-configs/gainsight.config';
+//import { gainsightConfig } from './module-configs/gainsight.config_old';
 import { ApplicationSettingsModule } from '@hcworkspace/ecui/application-settings';
-import { applicationSettingsConfig } from './module-configs/settings-service-config';
+//import { applicationSettingsConfig } from './module-configs/settings-service-config';
 import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/ecui/application-settings';
 import { LicenseModule, LicenseApi } from '@hcworkspace/ecui/meplicense';
 import { licenseConfig } from './module-configs/licenseConfig';
@@ -94,6 +94,46 @@ import { SharedCostTypesDataAccessModule } from '@hcworkspace/ecui/shared/cost-t
 import { SharedUnitsDataAccessModule } from '@hcworkspace/ecui/shared/units/data-access';
 import { SharedFormulasDataAccessModule } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { BnNgIdleService } from 'bn-ng-idle';
+import {
+  MepFeatureApi,
+  MepFeatureAuthApi,
+  SharedFeatureFlagsDataAccessModule,
+} from '@hcworkspace/shared/feature-flags/data-access';
+import {
+  HttpInterceptService,
+  SharedMepAuthenticateDataAccessModule,
+  MepAuthenticateEffects,
+} from '@hcworkspace/shared/mep-authenticate/data-access';
+import { FeatureFlagsApiService } from './module-services/feature-flags-api.service';
+import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.service';
+import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
+import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
+import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
+import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
+import { OrchestrationEffects } from './+state/orchestration.effects';
+import { DataPersistence } from '@nrwl/angular';
+import { mepLicenseConfig } from './module-configs/mep-license.config';
+import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
+import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
+import { loggerConfig } from './module-configs/logger.config';
+import { featureFlagsConfig } from './module-configs/feature-flags.config';
+import {
+  SharedTermsOfServiceDataAccessModule,
+  StateService as TermsStateServiceInterface,
+} from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { termsConfig } from './module-configs/terms.config';
+import { TermsStateService } from './module-services/terms-state.service';
+import { applicationSettingsConfig } from './module-configs/application-settings.config';
+import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
+import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
+import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
+import { NavigationStateService } from './module-services/navigation-state.service';
+import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
+import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
+import { gainsightConfig } from './module-configs/gainsight.config';
+import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
+
 import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components'
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -102,15 +142,15 @@ const env = browserWindow['__environment'] || {};
   // declarations: [AppComponent, ParentnavComponent, TwineLocComponent],   // removed ParentNavComponent as a) not used and b) failing unit tests
   declarations: [AppComponent, TwineLocComponent, AccessForbiddenComponent],
   providers: [
-    { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
-    { provide: MepAuthApi, useExisting: MepAuthApiService },
+   // { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
+   // { provide: MepAuthApi, useExisting: MepAuthApiService },
     { provide: LicenseApi, useExisting: LicenseApiService },
     // For now, Twine doesn't need AppSettingsStateService calls.
     // Since it is abstract class, I'm providing it as service here and returning empty value.
     { provide: AppSettingsStateServiceInterface, useExisting: '' },
     {
       provide: HTTP_INTERCEPTORS,
-      useClass: TwineHttpInterceptService,
+      useClass: HttpInterceptService,
       multi: true
     },
     { provide: WindowToken, useFactory: windowProvider },
@@ -119,6 +159,19 @@ const env = browserWindow['__environment'] || {};
       useValue: defaultsTranslocoConfig as TranslocoConfig
     },
     translocoLoader,
+    { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
+    { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
+    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
+    { provide: TermsStateServiceInterface, useExisting: TermsStateService },
+    { provide: ApplicationSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
+    {
+      provide: NAVIGATION_STATE_SERVICE,
+      useExisting: NavigationStateService,
+    },
+    {
+      provide: GainsightConfigService,
+      useValue: gainsightConfig,
+    },
     BnNgIdleService
   ],
   imports: [
@@ -163,7 +216,7 @@ const env = browserWindow['__environment'] || {};
     AppRoutingModule,
     UiCommonModule,
     FeatureToggleModule,
-    MepauthenticateModule.forRoot(mepAuthConfig),
+    //F.forRoot(mepAuthConfig),
     MepfeatureModule.forRoot(mepFeatureConfig),
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     TwineuiProjectsFeatureModule,
@@ -182,7 +235,18 @@ const env = browserWindow['__environment'] || {};
     TranslocoLocaleModule.init(),
     WjGridModule,
     WjInputModule,
-    GainsightModule.forRoot(gainsightConfig)
+    SharedMepAuthenticateDataAccessModule.forRoot(mepAuthConfig),
+    EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects]),
+    SharedMepLicenseV3FeatureModule,
+    SharedMepLicenseV3DataAccessModule.forRoot(mepLicenseConfig),
+    SharedLegacyLoggerModule.forRoot(loggerConfig),
+    SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
+    SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
+    SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
+    SharedLoginOrchestrationDataAccessModule,
+    SharedGainsightDataAccessModule,
+   
+    //GainsightModule.forRoot(gainsightConfig)
   ],
   bootstrap: [AppComponent]
 })
