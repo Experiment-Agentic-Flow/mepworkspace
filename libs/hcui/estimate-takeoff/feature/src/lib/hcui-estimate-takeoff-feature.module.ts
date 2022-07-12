@@ -53,7 +53,7 @@ import { AssemblyLengthCountDetailsComponent } from './components/assembly-lengt
 import { TakeoffDuplicateAssemblyItemComponent } from './components/takeoff-duplicate-assembly-item/takeoff-duplicate-assembly-item.component';
 import { CountLengthEditCellTemplateComponent } from './components/templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
 import { AssembliesTakeoffComponent } from './components/assemblies-takeoff/assemblies-takeoff.component';
-import { SharedUserInterfaceMepToastUtilModule } from '@hcworkspace/shared-user-interface-mep-toast-util';
+import { SharedUserInterfaceMepToastUtilModule } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {
