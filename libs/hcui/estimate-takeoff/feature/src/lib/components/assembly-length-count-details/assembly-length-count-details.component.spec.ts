@@ -11,7 +11,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AccordionComponent } from '@hcworkspace/hcui/shared/ui';
 import { AssemblyCalculationService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
-import { MepToastService } from '@hcworkspace/shared-user-interface-mep-toast-util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
 describe('AssemblyLengthCountDetailsComponent', () => {
   let component: AssemblyLengthCountDetailsComponent;

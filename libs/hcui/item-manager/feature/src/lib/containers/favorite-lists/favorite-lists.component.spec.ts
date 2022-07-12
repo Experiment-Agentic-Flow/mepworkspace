@@ -17,7 +17,7 @@ import { Router } from '@angular/router';
 import { using } from 'jasmine-test-cases';
 import { Component, Input, Directive } from '@angular/core';
 import { skip, take } from 'rxjs/operators';
-import { MepToastService } from '@hcworkspace/shared-user-interface-mep-toast-util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
 @Component({ selector: 'mep-no-items', template: '' })
 class NoItemsStub {

@@ -14,7 +14,7 @@ import { StateService } from '../../application-services/state.service';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { EstimateGridComponent } from './estimate-grid.component';
-import { MepToastService } from '@hcworkspace/shared-user-interface-mep-toast-util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
 describe('EstimateGridComponent', () => {
   const estimates = [
