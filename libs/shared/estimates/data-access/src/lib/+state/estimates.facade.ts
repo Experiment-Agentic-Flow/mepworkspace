@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
-import { Estimate, EstimateWithCustomerId, SubJob } from '@hcworkspace/shared/estimates/model';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Estimate, EstimateWithCustomerId, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimates/model';
 import { select, Store } from '@ngrx/store';
 import { BehaviorSubject } from 'rxjs';
 import * as EstimateActions from './estimates.actions';
 import { EstimatePartialState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-
 
 @Injectable({
   providedIn: 'root',
@@ -114,4 +114,16 @@ export class EstimatesFacade {
     this.store.dispatch(EstimateActions.setNextEstimate({ estimate }));
   }
 
+  updateMeasurementAndIndustry(
+    estimateId: string,
+    systemOfMeasurement: MeasurementSystem,
+    industry: DiscriminatorIndustry
+  ) {
+    this.store.dispatch(EstimateActions.updateMeasurementAndIndustry({ estimateId, systemOfMeasurement, industry }));
+  }
+
+  // This method is temporary, necessary ONLY for LiveCount Beta testing
+  loadEstimatesSuccess(estimates: Estimate[]) {
+    this.store.dispatch(EstimateActions.loadEstimatesSuccess({ estimates }));
+  }
 }

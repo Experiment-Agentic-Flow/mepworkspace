@@ -16,6 +16,7 @@
     "deleteAnnotation": "Delete",
     "copy": "Copy",
     "paste": "Paste",
+    "linkToEstimating": "Link to Estimating",
     "multiPageRun": "Multi-Page Run",
     "adder": {
       "enable": "Enable Adders",
@@ -26,17 +27,6 @@
       "disable": "Disable Elevation"
     }
   },
-  "showLegend": "Activate Drawing Legend",
-  "hideLegend": "Deactivate Drawing Legend",
-  "legendHeader": {
-    "style": "Style",
-    "quantity":"Quantity",
-    "description":"Description",
-    "type":"Type",
-    "estimator":"Estimator"
-  },
-  "legendItemCount" :"Count",
-  "legendItemLenght":"Length",
   "showPointText": "Show Point Text",
   "hidePointText": "Hide Point Text",
   "toast": {

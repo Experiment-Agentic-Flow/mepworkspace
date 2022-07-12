@@ -2,6 +2,7 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { ErrorService } from 'apps/analytics-portal/src/app/services/error.service';
 import { ModalService, ModalSize } from 'apps/analytics-portal/src/app/services/modal.service';
 import { StateService } from 'apps/analytics-portal/src/app/services/state.service';
+import { ToastService } from 'apps/analytics-portal/src/app/services/toast.service';
 import { DataSharingComponent } from 'libs/shared/data-sharing/util/src/lib/components/data-sharing/data-sharing.component';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Subscription } from 'rxjs';
@@ -16,7 +17,8 @@ export class DataSharingService implements OnDestroy{
   constructor(
     public modalService: ModalService,
     public stateService: StateService,
-    public errorService: ErrorService) { }
+    public errorService: ErrorService,
+    public toastService: ToastService) { }
 
   ngOnDestroy(): void {
     this.subscriptions.forEach(s => s.unsubscribe());
@@ -30,7 +32,7 @@ export class DataSharingService implements OnDestroy{
         title: 'Welcome to Trimble Analytics',
         // eslint-disable-next-line max-len
         text: 'Construction Analytics is your organization\'s performance engine, calibrated to your needs.\n\nBenefit from real-time insights on item use trends, track project status, and more across your organization.  For contractor users only, by using Construction Analytics, you may be sharing certain project level information including company name, project name, company state, item number and details, and quantity with other Construction Analytics users in your organization and your preferred parts manufacturers\n\nPlease allow 24 hours for your changes to take effect.',
-        buttonText: 'Get Started',
+        buttonText: 'Continue',
         consentRelationUuid: null,
         accepted: null,
         userUuid: this.stateService.currentUser.userId,
@@ -38,7 +40,11 @@ export class DataSharingService implements OnDestroy{
         closeButton
       });
       this.subscriptions.push(this.modalRef.content.errorResponse.subscribe(
-        () => this.errorService.navigateToErrorPage('The application encountered an error communicating with the Profile Service.')
+        () => {
+          this.modalRef.hide();
+          this.toastService.error('We encountered an issue saving your data sharing preference. You will be prompted again at sign in.');
+          navigateToRedirectUrl();
+        }
       ));
       this.subscriptions.push(this.modalRef.content.acceptSubmitted.subscribe(() => {
         this.dataSharingSubmitted(true, navigateToRedirectUrl);

@@ -7,245 +7,225 @@ import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
-import CallbackHandler from '../core/callback-handler';
+import { CancelRunCallBackData } from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
+import { AnnotationTool } from './tool.annotation';
 
-export default class PolygonTool {
-  static bindTool(dataSerializer: DataSerializer, utilities: Utilities, workspaceUtil: WorkspaceUtil) {
-    const utilitiesWorkspace = workspaceUtil;
-    const options = resetOptions();
+export default class PolygonTool extends AnnotationTool {
+  private vertex;
+  private line = null;
+  private runStarted = false;
+  private readonly objectsToSave: any[] = [];
+  private readonly objectsToRemove: any[] = [];
+  private checkedDetailScale = false;
 
-    let strokeDash;
-    let vertex, line;
-    let runStarted = false;
-    const objectsToSave = [];
-    const objectsToRemove = [];
-    let checkedDetailScale = false;
+  constructor(
+    private dataSerializer: DataSerializer,
+    private utilities: Utilities,
+    private workspaceUtil: WorkspaceUtil
+  ) {
+    super();
+  }
 
-    const canvas = ActiveCanvas.foregroundCanvas;
+  isActive(): boolean {
+    return (
+      ActiveTool.tool &&
+      (ActiveTool.tool.name === GROUP_TYPE.connectedPolygon || ActiveTool.tool.name === GROUP_TYPE.areaAnnotation)
+    );
+  }
 
-    canvas.on('mouse:up', createHandler(onMouseUp));
-    canvas.on('mouse:move', createHandler(onMouseMove));
-    canvas.on('key:down', createHandler(onKeyDown));
-    canvas.on(Constants.EVENTS.endRun, createHandler(endRun));
-    canvas.on(Constants.EVENTS.cancelRun, createHandler(cancelRun));
+  onMouseUp(event) {
+    if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
+      return;
+    }
+    if (this.options.groupId === '') {
+      this.options.groupId = ObjectUtils.generateGuid();
+    }
+    this.options.groupType = ActiveTool.tool.name;
+    this.runStarted = true;
+    ActiveRun.inProgress = true;
 
-    return;
+    const pointer = this.canvas.getPointer(event.e);
+    const startPoint = this.canvas.getPointer(event.e);
 
-    function onMouseUp(event) {
-      if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
-        return;
-      }
-
-      if (options.groupId === '') {
-        options.groupId = ObjectUtils.generateGuid();
-      }
-
-      options.groupType = ActiveTool.tool.name;
-
-      runStarted = true;
-      ActiveRun.inProgress = true;
-      const pointer = canvas.getPointer(event.e);
-      const startPoint = pointer;
-
-      if (PolarUtils.isPolarActive() && line) {
-        startPoint.x = line.x2;
-        startPoint.y = line.y2;
-      }
-
-      const points = [startPoint.x, startPoint.y, pointer.x, pointer.y];
-
-      strokeDash = [0, 0];
-      options.baseStroke = ActiveTool.properties.stroke;
-      options.baseFill = ActiveTool.properties.fill;
-      options.baseVertexStroke = ActiveTool.properties.vertexStroke;
-      options.strokeDashArray = strokeDash;
-      options.stroke = options.baseVertexStroke;
-      options.baseStroke = options.baseVertexStroke;
-
-      line = ObjectFactory.buildLine(options, points);
-      vertex = ObjectFactory.buildPolyVertex(options, startPoint.x, startPoint.y, 5);
-
-      if (!checkedDetailScale) {
-        const detailScale = utilitiesWorkspace.getDetailScale(vertex);
-        options.detailScaleMultiplier = detailScale.detailScaleMultiplier;
-        options.workspaceId = detailScale.workspaceId;
-        checkedDetailScale = true;
-      }
-
-      canvas.add(vertex);
-      objectsToRemove.push(vertex);
-
-      canvas.add(line);
-      objectsToRemove.push(line);
-
-      ActiveRun.run = objectsToSave;
+    if (PolarUtils.isPolarActive() && this.line) {
+      startPoint.x = this.line.x2;
+      startPoint.y = this.line.y2;
     }
 
-    function onMouseMove(event) {
-      if (!runStarted) {
-        return;
-      }
+    let points = [startPoint.x, startPoint.y, pointer.x, pointer.y];
 
-      canvas.remove(ActiveCanvas.line1Text);
+    this.options.baseStroke = ActiveTool.properties.stroke;
+    this.options.baseFill = ActiveTool.properties.fill;
+    this.options.baseVertexStroke = ActiveTool.properties.vertexStroke;
+    this.options.strokeDashArray = [0, 0];
+    this.options.stroke = this.options.baseVertexStroke;
+    this.options.baseStroke = this.options.baseVertexStroke;
 
-      const pCoords = PolarUtils.getPointerOrPolarCoords(event.e, line.x1, line.y1);
+    this.line = ObjectFactory.buildLine(this.options, points);
+    this.vertex = ObjectFactory.buildPolyVertex(this.options, startPoint.x, startPoint.y, 5);
 
-      line.set({ x2: pCoords.x, y2: pCoords.y }).set('scaleX', 1).set('scaleY', 1);
+    if (!this.checkedDetailScale) {
+      const detailScale = this.workspaceUtil.getDetailScale(this.vertex);
+      this.options.detailScaleMultiplier = detailScale.detailScaleMultiplier;
+      this.options.workspaceId = detailScale.workspaceId;
+      this.checkedDetailScale = true;
+    }
+    this.canvas.add(this.vertex);
+    this.objectsToRemove.push(this.vertex);
 
-      if (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
-        const rawLength = Calculate.getLineLength(line.x1, line.y1, pCoords.x, pCoords.y);
-        let calcLength = 0;
-        if (options.detailScaleMultiplier) {
-          calcLength = rawLength * options.detailScaleMultiplier;
-        } else {
-          calcLength = rawLength * Config.SCALEMULTIPLIER;
-        }
+    this.canvas.add(this.line);
+    this.objectsToRemove.push(this.line);
 
-        calcLength = Math.round(calcLength * 1e2) / 1e2;
-        const point = Calculate.getLineCenterPoint(line.x1, line.y1, pCoords.x, pCoords.y);
+    ActiveRun.run = this.objectsToSave;
+  }
 
-        ActiveCanvas.line1Text.set({
-          left: point.x,
-          top: point.y,
-          text: calcLength + Config.DRAWINGSCALE.drawingUoM.abbreviation,
-        });
-        canvas.add(ActiveCanvas.line1Text);
-      }
-
-      line.setCoords();
-      canvas.requestRenderAll();
+  onMouseMove(event) {
+    if (!this.runStarted) {
+      return;
     }
 
-    function onKeyDown(e) {
-      if (e.which === Constants.KEY_CODES.Enter) {
-        endRun();
-      } else if (e.which === Constants.KEY_CODES.Escape) {
-        cancelRun({});
+    this.canvas.remove(ActiveCanvas.line1Text);
+
+    const pCoords = PolarUtils.getPointerOrPolarCoords(event.e, this.line.x1, this.line.y1);
+    this.line.set({ x2: pCoords.x, y2: pCoords.y }).set('scaleX', 1).set('scaleY', 1);
+
+    if (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
+      const rawLength = Calculate.getLineLength(this.line.x1, this.line.y1, pCoords.x, pCoords.y);
+      let calcLength = 0;
+
+      if (this.options.detailScaleMultiplier) {
+        calcLength = rawLength * this.options.detailScaleMultiplier;
+      } else {
+        calcLength = rawLength * Config.SCALEMULTIPLIER;
       }
-    }
 
-    function endRun() {
-      if (objectsToRemove.length < 5) {
-        // at least 3 vertices (+2 lines) to create a polygon with area > 0
-        return;
-      }
+      calcLength = Math.round(calcLength * 1e2) / 1e2;
+      const point = Calculate.getLineCenterPoint(this.line.x1, this.line.y1, pCoords.x, pCoords.y);
 
-      runStarted = false;
-      ActiveRun.inProgress = false;
-
-      line.set({
-        x2: objectsToRemove[0].left,
-        y2: objectsToRemove[0].top,
+      ActiveCanvas.line1Text.set({
+        left: point.x,
+        top: point.y,
+        text: calcLength + Config.DRAWINGSCALE.drawingUoM.abbreviation,
       });
-
-      line.setCoords();
-      objectsToRemove.push(line);
-
-      const polygonPoints = findPoints();
-      const polygon = drawPolygon(polygonPoints);
-
-      // initially the polygon is build with coords of center as top and left
-      canvas.add(polygon);
-      polygon.setCoords();
-      polygon.sendToBack();
-      utilities.setObjectSpecialStyle(polygon);
-
-      //clear placeholder lines
-      canvas.remove(...objectsToRemove);
-
-      Calculate.setAndRenderPolygonPerimeter(polygon);
-      Calculate.setAndRenderPolygonArea(polygon);
-      objectsToSave.push(polygon);
-
-      const notify = (polygon as any).groupType === GROUP_TYPE.areaAnnotation;
-
-      dataSerializer.saveObjects(objectsToSave, { isNew: true, unCount: false, notify });
-
-      resetToolState();
-      canvas.requestRenderAll();
+      this.canvas.add(ActiveCanvas.line1Text);
     }
 
-    function cancelRun(args: { isExternal?: boolean }) {
-      runStarted = false;
-      ActiveRun.inProgress = false;
+    this.line.setCoords();
+    this.canvas.requestRenderAll();
+  }
 
-      canvas.remove(...objectsToRemove);
-      canvas.remove(...objectsToSave);
+  onKeyDown(e) {
+    if (e.which == Constants.KEY_CODES.Enter) {
+      this.endRun();
+    } else if (e.which === Constants.KEY_CODES.Escape) {
+      this.cancelRun({ isExternal: false });
+    }
+  }
 
-      resetToolState();
-      canvas.requestRenderAll();
-
-      CallbackHandler.invoke({
-        name: Constants.CALLBACK.cancelRunCallBack,
-        type: 'notify',
-        data: { isExternal: args.isExternal, groupId: options.groupId },
-      });
+  endRun() {
+    if (this.objectsToRemove.length < 5) {
+      // at least 3 vertices (+2 lines) to create a polygon with area > 0
+      return;
     }
 
-    function resetToolState() {
-      objectsToSave.length = 0;
-      objectsToRemove.length = 0;
-      resetOptions(options);
-      checkedDetailScale = false;
-      canvas.remove(ActiveCanvas.line1Text);
-      Utilities.resetActiveTool();
-      line = null;
-    }
+    this.runStarted = false;
+    ActiveRun.inProgress = false;
 
-    function resetOptions(options = {}) {
-      return Object.assign(options, {
-        groupId: '',
-        groupType: undefined,
-        baseStroke: undefined,
-        baseFill: undefined,
-        baseVertexStroke: undefined,
-        strokeDashArray: undefined,
-        stroke: undefined,
-        detailScaleMultiplier: null,
-        workspaceId: '',
-        fill: undefined,
-      });
-    }
+    this.line.set({
+      x2: this.objectsToRemove[0].left,
+      y2: this.objectsToRemove[0].top,
+    });
 
-    function findPoints() {
-      const polyPoints = [];
+    this.line.setCoords();
+    this.objectsToRemove.push(this.line);
 
-      objectsToRemove.forEach((obj) => {
-        if (obj.type === 'polyVertex') {
-          polyPoints.push({ x: obj.left, y: obj.top });
-        }
-      });
+    const polygonPoints = this.findPoints();
+    const polygon = this.drawPolygon(polygonPoints);
 
-      return polyPoints;
-    }
+    // initially the polygon is build with coords of center as top and left
+    this.canvas.add(polygon);
+    polygon.setCoords();
+    this.utilities.setObjectSpecialStyle(polygon);
 
-    function drawPolygon(pointArray) {
-      strokeDash = [0, 0];
+    //clear placeholder lines
+    this.canvas.remove(...this.objectsToRemove);
 
-      const polygon = ObjectFactory.buildPolygon(options, pointArray);
-      polygon.strokeDashArray = strokeDash;
-      polygon.objectCaching = false;
+    Calculate.setAndRenderPolygonPerimeter(polygon);
+    Calculate.setAndRenderPolygonArea(polygon);
+    this.objectsToSave.push(polygon);
 
-      return polygon;
-    }
+    const notify = (polygon as any).groupType === GROUP_TYPE.areaAnnotation;
 
-    /**
-     * Creates event handler (function) for this tool.
-     */
-    function createHandler(handler: (args?) => void) {
-      return function (eventArg: any) {
-        if (
-          ActiveTool.tool &&
-          (ActiveTool.tool.name === GROUP_TYPE.connectedPolygon || ActiveTool.tool.name === GROUP_TYPE.areaAnnotation)
-        ) {
-          handler(eventArg);
-        }
-      };
-    }
+    this.dataSerializer.saveObjects(this.objectsToSave, { isNew: true, unCount: false, notify });
+
+    this.resetToolState();
+    this.canvas.requestRenderAll();
+  }
+
+  cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
+    this.runStarted = false;
+    ActiveRun.inProgress = false;
+
+    this.canvas.remove(...this.objectsToRemove);
+    this.canvas.remove(...this.objectsToSave);
+    this.canvas.requestRenderAll();
+
+    const data = {
+      isExternal: args.isExternal,
+      groupId: this.options.groupId,
+    };
+
+    this.resetToolState();
+
+    return data;
+  }
+
+  protected resetToolState(): void {
+    super.resetToolState();
+    this.objectsToSave.length = 0;
+    this.objectsToRemove.length = 0;
+    this.checkedDetailScale = false;
+    this.canvas.remove(ActiveCanvas.line1Text);
+    this.line = null;
+  }
+
+  protected getDefaultOptions() {
+    return {
+      groupId: '',
+      groupType: undefined,
+      baseStroke: undefined,
+      baseFill: undefined,
+      baseVertexStroke: undefined,
+      strokeDashArray: undefined,
+      stroke: undefined,
+      detailScaleMultiplier: null,
+      workspaceId: '',
+      fill: undefined,
+    };
+  }
+
+  private findPoints() {
+    const polyPoints = [];
+
+    this.objectsToRemove.forEach((obj) => {
+      if (obj.type === 'polyVertex') {
+        polyPoints.push({ x: obj.left, y: obj.top });
+      }
+    });
+
+    return polyPoints;
+  }
+
+  private drawPolygon(pointArray) {
+    const polygon = ObjectFactory.buildPolygon(this.options, pointArray);
+    polygon.strokeDashArray = [0, 0];
+    polygon.objectCaching = false;
+
+    return polygon;
   }
 }

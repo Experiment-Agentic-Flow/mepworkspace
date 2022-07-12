@@ -10,7 +10,7 @@ module.exports = function (config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../testreports/canvas',
+      outputDir: '../../../../testreports/shared-canvas-framework-model',
       outputFile: 'shared-canvas-framework-model.xml'
     },
     coverageIstanbulReporter: {

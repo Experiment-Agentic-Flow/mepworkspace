@@ -4,7 +4,7 @@ import { AccessGuard } from './access.guard';
 import { EMPTY, Observable, of } from 'rxjs';
 import { Router, UrlTree } from '@angular/router';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { TermsOfServiceFacade } from '@hcworkspace/shared/terms-of-service/data-access';
+import { TermsOfServiceFacade } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
@@ -37,14 +37,12 @@ describe('AccessGuard', () => {
       get sessionAcquired$() {
         return EMPTY;
       },
-      logout() {},
+      logout: () => { },
     };
 
-    const routerStub: Router = <any>{
-      parseUrl() {
-        return of();
-      },
-    };
+    const routerStub: Router = {
+      parseUrl: () => of(),
+    } as any;
 
     TestBed.configureTestingModule({
       providers: [

@@ -2,7 +2,21 @@
 
 #assemblyDetailsGridContainer {
   height: 100%;
+  overflow: hidden;
 }
+
+:host ::ng-deep #assemblyDetailsGridContainer mep-grid .dx-sort {
+  display: none !important;
+}
+
+:host ::ng-deep #assemblyDetailsGridContainer {
+  .dx-datagrid {
+    .dx-datagrid-rowsview {
+      border: none;
+    }
+  }
+}
+
 :host ::ng-deep .mep-grid-compact {
   .dx-datagrid {
     .dx-datagrid-content {
@@ -13,7 +27,7 @@
             background-color: $col_gray_light;
           }
         }
-        
+
         &.dx-selection {
           td {
             &.row-selector {

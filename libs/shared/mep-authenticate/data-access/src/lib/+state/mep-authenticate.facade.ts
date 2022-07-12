@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { tap, take } from 'rxjs/operators';
+import { take } from 'rxjs/operators';
 import { SessionToken } from '../models/session-token.model';
-import { Logout, GetSession, ClearSession, SetToken, ClearToken, Login, Authorize, AuthenticatedLogin, UpdateAccessToken } from './mep-authenticate.actions';
+import { AuthenticatedLogin, Authorize, ClearSession, ClearToken, GetSession, Login, Logout, SetToken, UpdateAccessToken } from './mep-authenticate.actions';
 import { MepAuthenticateState } from './mep-authenticate.reducer';
 import { mepAuthenticateQuery } from './mep-authenticate.selectors';
 
@@ -29,13 +29,7 @@ export class MepAuthenticateFacade {
   constructor(private store: Store<{ auth: MepAuthenticateState }>) { }
 
   logout() {
-    this.store
-      .select(mepAuthenticateQuery.getSessionToken)
-      .pipe(
-        take(1),
-        tap((sessionToken: SessionToken) => this.store.dispatch(new Logout(sessionToken.uuid)))
-      )
-      .subscribe();
+    this.store.dispatch(new Logout());
   }
 
   getSession() {

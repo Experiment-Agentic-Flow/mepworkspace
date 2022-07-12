@@ -6,7 +6,7 @@ import { FormatValue } from "@hcworkspace/ecui/utils-common";
 import { GroupMode, ViewConditionInfo, ViewInfo, ViewSortInfo, GrandTotalRowInfo } from "./view-info";
 import { ColumnInfo } from "@hcworkspace/ecui/utils-common";
 import { ViewRec, ViewGroupRec, ViewRecGroupType,  } from './view-rec'
-import { ViewRecManager } from "./view-rec-manager";
+import {  CssStyleOverride, ViewRecManager } from "./view-rec-manager";
 import { FlexGridUpdatableWrapper } from "./flexgrid-updatable-wrapper";
 import { Subject } from "rxjs";
 import { ViewRow, ViewGroupRow } from "./view-row"
@@ -456,12 +456,12 @@ export class ViewState {//extends SpreadsheetViewState {
             
             if (this._grid)
                 this.refreshGrid(reason ?? ViewTableRowsChangedReason.view);    
-            else {
-                // For FF, _grid may not be ready yet and, if yes, delay calling refreshGrid
-                this.waitforGrid(250, () => {
-                    this.refreshGrid(reason ?? ViewTableRowsChangedReason.view);
-                });
-            }
+            // else {
+            //     // For FF, _grid may not be ready yet and, if yes, delay calling refreshGrid
+            //     this.waitforGrid(250, () => {
+            //         this.refreshGrid(reason ?? ViewTableRowsChangedReason.view);
+            //     });
+            // }
         } /* TODO: Uncomment when false
         else {
             this.invalidateGrid();
@@ -1357,6 +1357,16 @@ export class ViewState {//extends SpreadsheetViewState {
         return this.viewStateColumns.columnToRightIsHidden(which);
     }
 
+    public getFieldValueTextStyle(row: ViewRow, fieldName: string, dataType: DataType): CssStyleOverride {
+      const value = ViewRow.isDataItemRow(row) ? this.getFieldValue(row.dataItem, fieldName) : "";
+      let style: CssStyleOverride;
+
+      if (this.viewRecManager.fieldValueStyler)
+          style = this.viewRecManager.fieldValueStyler(row, value, fieldName, dataType);
+
+      return style;
+    }
+
     public getFormattedGridText(row: { dataItem: object }, column: ColumnInfo) {
         if (ViewRow.isDataItemRow(row) && column !== undefined) {
           // if (column.dataType == DataType.String && column.valueToTextMap && column.valueToTextMap.length)  {
@@ -1641,6 +1651,13 @@ export class ViewState {//extends SpreadsheetViewState {
             });
 
             this.viewStateColumns.insertedColumns(fieldInfos, this.insertColumnIndex);
+
+            const selection = this.getSelection();
+            if (selection.ranges.length) {
+                const row = selection.ranges[0].row1;
+                const column = selection.ranges[0].column1;
+                this.setSelectionToCell(row, column);
+            } 
         }
     }
 

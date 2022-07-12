@@ -9,7 +9,7 @@ import { MockComponent } from 'ng-mocks';
 
 import { DistributorsGridComponent } from '../components/distributors-grid/distributors-grid.component';
 import { DistributorManagementComponent } from './distributor-management.component';
-import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
+import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/legacy/ui';
 
 @Component({ template: '' })
 class StubComponent {}

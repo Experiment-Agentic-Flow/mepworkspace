@@ -9,16 +9,17 @@ import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/annot
 
 import { concatMap, map, mapTo, retry, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { catchError, filter, tap } from 'node_modules/rxjs/operators';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, concat, forkJoin, of, race, throwError } from 'rxjs';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService } from '../application-services/state.service';
-import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';
+import { AutomaticFittingsSolverService } from '@hcworkspace/hcui/automatic-fittings/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 @Injectable()
 export class GraphicalTakeoffEffects {
+  enableDetachedWindow: boolean;
   constructor(
     private actions$: Actions,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
@@ -29,8 +30,12 @@ export class GraphicalTakeoffEffects {
     private translocoService: TranslocoService,
     private toolsService: ToolsService,
     private stateService: StateService,
-    private automaticFittingsSolverService: AutomaticFittingsSolverService
-  ) {}
+    private automaticFittingsSolverService: AutomaticFittingsSolverService,
+  ) {  
+    this.stateService.enableDetachedWindows$.pipe(take(1)).subscribe(enableDetachedWindow => {
+      this.enableDetachedWindow = enableDetachedWindow;
+    });
+  }
 
   saveAnnotations$ = createEffect(() =>
     this.actions$.pipe(
@@ -50,6 +55,7 @@ export class GraphicalTakeoffEffects {
           take(1),
           withLatestFrom(this.stateService.userId$, this.stateService.userName$),
           switchMap(([item, userId, userName]) => {
+         
             if (item?.annotations.length > 0) {
               // adding user info here because unlike updateAnnotationGroup$, this does not go through annotations facade and effects
               if (!item.user) {
@@ -64,6 +70,11 @@ export class GraphicalTakeoffEffects {
               );
             } else {
               return of(true);
+            }
+          }),
+          tap(() => {
+            if (this.enableDetachedWindow) {
+              this.stateService.notifyDetachedWindows();
             }
           }),
           catchError((error) => {
@@ -292,12 +303,39 @@ export class GraphicalTakeoffEffects {
 
             return of(GraphicalTakeoffActions.deleteTakeoffSuccess({ estimateLineItemId: action.estimateLineItemId }));
           }),
+          tap(() => {
+            if (this.enableDetachedWindow) {
+              this.stateService.notifyDetachedWindows();
+            }
+          }),
           catchError((error) => {
             return of(GraphicalTakeoffActions.deleteTakeoffFailure({ message: '' }));
           })
         );
       })
     )
+  );
+
+  deleteLineItemsByAnnotationGroup$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(GraphicalTakeoffActions.deleteLineItemsByAnnotationGroup),
+      withLatestFrom(this.stateService.featureDevAutomaticFittings$),
+      filter(([_, isDevAutomaticFittings]) => isDevAutomaticFittings === true),
+      tap(([action, _]) => {
+        this.estimateTakeoffFacade.deleteLineItemsByAnnotationGroup(action.itemIds, action.fittingId);
+      })
+    ), { dispatch: false }
+  );
+
+  deleteLineItems$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(GraphicalTakeoffActions.deleteLineItems),
+      withLatestFrom(this.stateService.featureDevAutomaticFittings$),
+      filter(([_, isDevAutomaticFittings]) => isDevAutomaticFittings === true),
+      tap(([action, _]) => {
+        this.estimateTakeoffFacade.deleteLineItems(action.itemIds);
+      })
+    ), { dispatch: false }
   );
 
   deleteTakeoffSuccess$ = createEffect(() =>

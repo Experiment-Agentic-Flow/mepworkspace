@@ -3,9 +3,9 @@
   "sourceRoot": "libs/ecui/twine-persist/src",
   "projectType": "library",
   "prefix": "mep",
-  "architect": {
+  "targets": {
     "test": {
-      "builder": "@angular-devkit/build-angular:karma",
+      "executor": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "libs/ecui/twine-persist/src/test.ts",
         "tsConfig": "libs/ecui/twine-persist/tsconfig.spec.json",
@@ -14,7 +14,7 @@
       "outputs": ["testreports/ecui-twine-persist"]
     },
     "lint": {
-      "builder": "@angular-eslint/builder:lint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
           "libs/ecui/twine-persist/**/*.ts",

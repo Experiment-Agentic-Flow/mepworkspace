@@ -1,39 +1,54 @@
 import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import {StylesFacade} from '@hcworkspace/shared/styles/data-access';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { hot } from 'jasmine-marbles';
 import { SharedCanvasFrameworkFeatureStateService } from './shared-canvas-framework-feature-state.service';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { of } from 'rxjs';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { environment } from '../../environments/environment';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { MockService } from 'ng-mocks';
 
 describe('SharedCanvasFrameworkFeatureStateService', () => {
+  let annotationsFacade: AnnotationsFacade;
   let licenseFacade: Partial<LicenseFacade>;
+  let drawingFacade: Partial<DrawingsFacade>;
 
   beforeEach(() => {
-    licenseFacade = {};
+    annotationsFacade = MockService(AnnotationsFacade);
+    spyOnAllFunctions(annotationsFacade)
+
+    licenseFacade = {
+      featureFlagData$: of(),
+    };
     const sharedSettingsFacadeStub = <any>{
       canvasSettings$: of(''),
       polarSettings$: of(''),
       saveUserSettings() {},
-    }
+    };
     const stylesFacadeStub = {};
     const layersFacadeStub = {
-      activeLayerId$: of()
+      activeLayerId$: of(),
     };
-    const drawingsFacadeStub = {
-      selectedDrawing$: of()
-    }
+    drawingFacade = {
+      selectedDrawing$: of(),
+      previousDrawing() {},
+      nextDrawing() {},
+      selectPreviouslySelectedDrawing() {},
+      selectNextSelectedDrawing() {},
+    };
 
     TestBed.configureTestingModule({
       providers: [
         SharedCanvasFrameworkFeatureStateService,
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: SharedUserSettingsFacade, useFactory: () => sharedSettingsFacadeStub },
-        { provide: StylesFacade, useFactory: () => stylesFacadeStub},
-        { provide: LayersFacade, useFactory: () => layersFacadeStub},
-        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub}
+        { provide: StylesFacade, useFactory: () => stylesFacadeStub },
+        { provide: LayersFacade, useFactory: () => layersFacadeStub },
+        { provide: DrawingsFacade, useFactory: () => drawingFacade },
       ],
     });
   });
@@ -50,6 +65,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   describe('enableMergeSplitAnnotations$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        environment.features.mergeSplit = false;
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MergeSplitAnnotations: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableMergeSplitAnnotations$).toBeObservable(hot('a', { a: value }));
@@ -101,9 +117,10 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
-  describe('enableManualLinkedCountTool$', () => {
+  describe('enableManualCountTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        environment.features.manualCountTool = false;
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_ManualCountAnnotation: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableManualCountTool$).toBeObservable(hot('a', { a: value }));
@@ -113,6 +130,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   describe('enableLengthTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        environment.features.lengthTool = false;
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_LengthAnnotation: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableLengthTool$).toBeObservable(hot('a', { a: value }));
@@ -158,6 +176,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   describe('enableAddersElevation$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        environment.features.addersElevation = false;
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableAddersElevation$).toBeObservable(hot('a', { a: value }));
@@ -167,6 +186,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   describe('enableMultiPageRuns$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        environment.features.multiPageRuns = false;
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MultiPageRuns: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableMultiPageRuns$).toBeObservable(hot('a', { a: value }));
@@ -219,5 +239,47 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
         expect(subject.enableLinkedViewTool$).toBeObservable(hot('a', { a: value }));
       })
     );
+  });
+
+  it('should call the nextDrawing on the DrawingsFacade when selectNextDrawing is called', () => {
+    const facadeSpy = spyOn(drawingFacade, 'nextDrawing');
+    const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+
+    subject.selectNextDrawing();
+
+    expect(facadeSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should call the previousDrawing on the DrawingsFacade when selectPreviousDrawing is called', () => {
+    const facadeSpy = spyOn(drawingFacade, 'previousDrawing');
+    const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+
+    subject.selectPreviousDrawing();
+
+    expect(facadeSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should call the selectPreviouslySelectedDrawing on the DrawingsFacade when selectPreviouslySelectedDrawing is called', () => {
+    const facadeSpy = spyOn(drawingFacade, 'selectPreviouslySelectedDrawing');
+    const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+
+    subject.selectPreviouslySelectedDrawing();
+
+    expect(facadeSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should call the selectNextSelectedDrawing on the DrawingsFacade when selectNextSelectedDrawing is called', () => {
+    const facadeSpy = spyOn(drawingFacade, 'selectNextSelectedDrawing');
+    const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+
+    subject.selectNextSelectedDrawing();
+
+    expect(facadeSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('linkAnnotationGroup should use annotationsFacade', () => {
+    const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+    subject.linkAnnotationGroup('test-group-id', 'test-takeoff-id');
+    expect(annotationsFacade.linkAnnotationGroup).toHaveBeenCalledWith('test-group-id', 'test-takeoff-id');
   });
 });

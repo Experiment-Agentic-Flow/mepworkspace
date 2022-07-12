@@ -16,6 +16,7 @@
     "deleteAnnotation": "Löschen",
     "copy": "Kopieren",
     "paste": "Einfügen",
+    "linkToEstimating": "[Link to Estimating]",
     "multiPageRun": "Mehrseitige Lauf",
     "adder": {
       "enable": "Addierer aktivieren",
@@ -26,17 +27,6 @@
       "disable": "Höhe deaktivieren"
     }
   },
-  "showLegend": "Zeichnungslegende aktivieren",
-  "hideLegend": "Zeichnungslegende deaktivieren",
-  "legendHeader": {
-    "style": "Stil",
-    "quantity":"Menge",
-    "description":"Bezeichnung",
-    "type":"Typ",
-    "estimator":"Kalkulator"
-  },
-  "legendItemCount" :"Anzahl",  
-  "legendItemLenght":"Länge",
   "showPointText": "Punkttext anzeigen",
   "hidePointText": "Punkttext ausblenden",
   "toast": {

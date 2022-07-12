@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { DiscriminatorIndustry, Style } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
+import { ToolsProvider, StateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
@@ -13,10 +13,10 @@ import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { NEVER, Observable, of } from 'rxjs';
+import { EMPTY, NEVER, Observable, of } from 'rxjs';
 import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
-import { ReceivedNotificationMessage } from './models/notification-message';
+import { ReceivedNotificationMessage, RefreshType } from './models/notification-message';
 import { NotificationsHandler } from './notifications.handler';
 
 describe('NotificationsHandler', () => {
@@ -31,6 +31,7 @@ describe('NotificationsHandler', () => {
   let notificationsHandler: NotificationsHandler;
   let router: Router;
   let stylesFacade: StylesFacade;
+  let stateService: StateService;
 
   beforeEach(() => {
     activeCanvasService = MockService(ActiveCanvasService);
@@ -48,11 +49,14 @@ describe('NotificationsHandler', () => {
     customerFacade.customerSelected$ = of(false);
 
     drawingsFacade = MockService(DrawingsFacade);
+    drawingsFacade.selectedId$ = EMPTY;
     spyOnAllFunctions(drawingsFacade);
 
     estimatesFacade = MockService(EstimatesFacade);
     spyOnAllFunctions(estimatesFacade);
     estimatesFacade.allEstimates$ = NEVER;
+    estimatesFacade.nextEstimate$ = NEVER;
+    estimatesFacade.selectedEstimateId$ = NEVER;
 
     layersFacade = MockService(LayersFacade);
     layersFacade.setActiveLayer = () => {};
@@ -69,6 +73,8 @@ describe('NotificationsHandler', () => {
 
     router = MockService(Router);
     spyOnAllFunctions(router);
+
+    stateService = MockService(StateService);
 
     notificationsHandler = TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -112,6 +118,10 @@ describe('NotificationsHandler', () => {
         {
           provide: Router,
           useValue: router,
+        },
+        {
+          provide: StateService,
+          useValue: stateService,
         },
       ],
     }).inject(NotificationsHandler);
@@ -440,9 +450,10 @@ describe('NotificationsHandler', () => {
         });
 
         expect(estimatesFacade.editEstimate).not.toHaveBeenCalled();
+        expect(estimatesFacade.updateMeasurementAndIndustry).not.toHaveBeenCalled();
       });
 
-      it('should do nothing if the job is not found by Id', () => {
+      it('should not edit estimate if the job is not found by Id', () => {
         const estimate = {
           id: 'estimate-id',
           name: 'estimate_name',
@@ -464,6 +475,34 @@ describe('NotificationsHandler', () => {
 
         estimatesFacade.allEstimates$.lift;
         expect(estimatesFacade.editEstimate).not.toHaveBeenCalled();
+      });
+
+      it('should update pending for Measurement and Industry if the job is not found by Id', () => {
+        const estimate = {
+          id: 'estimate-id',
+          name: 'estimate_name',
+          industry: DiscriminatorIndustry.Electrical,
+          measurementSystem: MeasurementSystem.UsScale,
+        } as Estimate;
+
+        estimatesFacade.allEstimates$ = of([estimate]);
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.updateJob,
+          actionParams: {
+            id: 'job_id',
+            name: 'job_name_updated',
+            industry: 'Electrical',
+            systemOfMeasurement: 'Imperial',
+          },
+        });
+
+        estimatesFacade.allEstimates$.lift;
+        expect(estimatesFacade.updateMeasurementAndIndustry).toHaveBeenCalledWith(
+          'job_id',
+          MeasurementSystem.UsScale,
+          DiscriminatorIndustry['Electrical']
+        );
       });
 
       it('should do nothing if the job is not changed', () => {
@@ -793,6 +832,54 @@ describe('NotificationsHandler', () => {
       });
     });
 
+    describe('deleteMeasurement/restoreMeasurement', () => {
+      [
+        { command: NOTIFICATION_COMMANDS.deleteMeasurement, expected: false } as const,
+        { command: NOTIFICATION_COMMANDS.restoreMeasurement, expected: true } as const,
+      ].forEach((testCase) => {
+        it(`should call setAnnotationsVisibilityByGroupIds from annotationsFacade with isVisible ${testCase.expected} if command is ${testCase.command}`, () => {
+          notificationsHandler.handle({
+            action: testCase.command,
+            actionParams: {
+              measurementIds: ['group1', 'group1'],
+            },
+          });
+          expect(annotationsFacade.setAnnotationsVisibilityByGroupIds).toHaveBeenCalledWith(
+            ['group1'],
+            testCase.expected
+          );
+        });
+      });
+
+      [NOTIFICATION_COMMANDS.deleteMeasurement as const, NOTIFICATION_COMMANDS.restoreMeasurement as const].forEach(
+        (command) => {
+          [null, undefined].forEach((actionParams) => {
+            it(`should not call setAnnotationsVisibilityByGroupIds from annotationsFacade for command ${command} if actionParams are ${actionParams}`, () => {
+              notificationsHandler.handle({
+                action: command,
+                actionParams: actionParams,
+              });
+              expect(annotationsFacade.setAnnotationsVisibilityByGroupIds).not.toHaveBeenCalled();
+            });
+          });
+        }
+      );
+
+      [NOTIFICATION_COMMANDS.deleteMeasurement as const, NOTIFICATION_COMMANDS.restoreMeasurement as const].forEach(
+        (command) => {
+          it(`should not call setAnnotationsVisibilityByGroupIds from annotationsFacade for command ${command} if actionParams are not array`, () => {
+            notificationsHandler.handle({
+              action: command,
+              actionParams: {
+                measurementIds: 'group1',
+              } as any, // bad request
+            });
+            expect(annotationsFacade.setAnnotationsVisibilityByGroupIds).not.toHaveBeenCalled();
+          });
+        }
+      );
+    });
+
     describe('unlinkTakeoff', () => {
       it('should clear annotation takeoff', () => {
         notificationsHandler.handle({
@@ -958,6 +1045,69 @@ describe('NotificationsHandler', () => {
         expect(annotationsFacade.updateDescriptionsByTakeoffIds).toHaveBeenCalledWith([
           { description: actionParams.description, takeoffIds: [actionParams.takeoffId] },
         ]);
+      });
+    });
+
+    describe('rejectDrawingDelete', () => {
+      it('should restore deleted drawing', () => {
+        const actionParams = {
+          drawingId: 'drawingId',
+          message: 'test-message',
+        };
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.rejectDrawingDelete,
+          actionParams,
+        });
+
+        expect(drawingsFacade.restoreDrawing).toHaveBeenCalledWith(actionParams.drawingId);
+      });
+    });
+
+    describe('refresh', () => {
+      describe('drawings', () => {
+        it('should not reload drawings if type of actionParams is not "drawings"', () => {
+          const actionParams = {
+            type: RefreshType.Unknown,
+          };
+
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.refresh,
+            actionParams,
+          });
+
+          expect(drawingsFacade.refreshDrawings).not.toHaveBeenCalled();
+        });
+
+        it('should not reload drawings if is not selected a estimate', () => {
+          const actionParams = {
+            type: RefreshType.Drawings,
+          };
+
+          estimatesFacade.selectedEstimateId$ = of(null);
+
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.refresh,
+            actionParams,
+          });
+
+          expect(drawingsFacade.refreshDrawings).not.toHaveBeenCalled();
+        });
+
+        it('should reload drawings if type of actionParams is "drawings"', () => {
+          const actionParams = {
+            type: RefreshType.Drawings,
+          };
+
+          estimatesFacade.selectedEstimateId$ = of('selectedEstimateId-test');
+
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.refresh,
+            actionParams,
+          });
+
+          expect(drawingsFacade.refreshDrawings).toHaveBeenCalledWith('selectedEstimateId-test');
+        });
       });
     });
   });

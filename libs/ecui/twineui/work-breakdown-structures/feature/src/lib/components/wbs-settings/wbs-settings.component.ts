@@ -59,7 +59,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
   private translationLanguageChanged: TranslationLanguageChanged;
 
   @Input('wbsSettingsData') set setWbsSettingsData(value: WbsSettingsVM) {
-    if (value != null) {
+    if (value != undefined) {
       this.loadWbsSettingsData(value, false);
     }
   }
@@ -173,7 +173,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
     });
 
     this.systemWbsesFacade.updateError$.subscribe((error) => {
-      if (error != null && error.status === 409) {
+      if (error != undefined && error.status === 409) {
         this.duplicatedName = this.name.value;
         this.name.errorCode = 'wbsAlreadyExists';
         this.name.focused = true;
@@ -211,7 +211,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
 
   beginEdit() {
     setTimeout(() => {
-      if (this.wbsTypeNameInput != null && this.wbsTypeNameInput.input && this.wbsTypeNameInput.input.nativeElement) {
+      if (this.wbsTypeNameInput != undefined && this.wbsTypeNameInput.input && this.wbsTypeNameInput.input.nativeElement) {
         if(this.wbsTypeNameInput.input.nativeElement.setSelectionRange) {
           const len = this.wbsTypeNameInput.input.nativeElement.value.length;
           this.wbsTypeNameInput.input.nativeElement.setSelectionRange(len, len);
@@ -240,7 +240,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
 
   validateNameBlur(): boolean {
     if (!this.name.hasValue) {
-      this.name.setValueDirect(this.name.value != null ? this.name.value.trim() : '');
+      this.name.setValueDirect(this.name.value != undefined ? this.name.value.trim() : '');
       this.name.errorCode = 'fieldIsRequired';
       return false;
     }
@@ -362,6 +362,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
     const patch = new JsonPatch();
     if (this.wbsType.name !== this.name.value && !this.name.hasError) {
       patch.replace('/name', this.name.value.trim());
+      this.wbsType.name = this.name.value.trim();
     }
     patch.replace('/isOnline', this.wbsType.isOnline);
     this.systemWbsesFacade.updateWbsType(this.wbsType.id, patch);

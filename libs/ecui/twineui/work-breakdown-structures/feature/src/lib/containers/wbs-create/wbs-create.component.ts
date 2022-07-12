@@ -12,11 +12,10 @@ import {
 import { Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
-import { WbsCreateHierarchyLevel, WbsCreationComponentConsts, WbsTypeClients, WbsTypeDto } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
-import { SystemwbsesFacade } from '@hcworkspace/ecui/cost-library/data-access';
-import { KeyboardEventKey, PlusMinusTextInputComponent, TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
-import { FieldUtils, FocusHelper, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { WbsCreateHierarchyLevel, WbsCreationComponentConsts, WbsTypeClients, WbsTypeDto, WbsTypeService  } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
+//import { SystemwbsesFacade } from '@hcworkspace/ecui/cost-library/data-access';
+import { KeyboardEventKey, PlusMinusTextInputComponent, TextInputLogic, TextInputLogicMode, WbsHierarchyNotifier } from '@hcworkspace/ecui/ui-common';
+import { ChangeType, FieldUtils, FocusHelper, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 
 export class WbsClientInfo { 
   constructor(public clientType: WbsTypeClients, public clientId: string, public caller: string) {}
@@ -46,7 +45,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   // TODO: Move it to WBS setting component if it's going to support creating estmate WBSes
   @Input() wbsClientInfo: WbsClientInfo;
   @Input() notVisible = false;
-  @Input() isEstimateWbsType = false;
+  @Input() noRouting = false;
   @Output() cancelClicked = new EventEmitter();
   @Output() createClicked = new EventEmitter<{wbsTypeId: string, caller: string}>();
 
@@ -61,15 +60,15 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   private unsubscribe = new Subject<void>();
 
   allWbsHierarchyNames: string[];
+  allSystemHierarchyNames: string[];
   allEstimateHierarchyNames: string[];
-  allSystemWbses = [];
   consts = WbsCreationComponentConsts;
-  allEstimateWbses: WbsTypeDto[];
   enableOrDisableButtons = false;
   enableOrDisableRadioButton = false;
   hierarchyLevels: WbsCreateHierarchyLevel[] = [];
   spinnerFocusOutCalled: boolean;
   private translationLanguageChanged: TranslationLanguageChanged;
+  wbsCreateInfo = '';
 
   // keep track of where in the wizard we are
   public step;
@@ -78,7 +77,9 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
 
   constructor(
     private router: Router,
-    private systemWbsesFacade: SystemwbsesFacade,
+    //private systemWbsesFacade: SystemwbsesFacade,
+    private wbsHierarchyNotifier: WbsHierarchyNotifier,    
+    private wbsTypeService: WbsTypeService,
     private translation: TranslocoService
   ) {
     // current design will be single-panel, just the second one
@@ -93,6 +94,9 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     this.wbsCreateURL = '/wbs/create';
     this.numberOfLevelsLogic = new TextInputLogic(TextInputLogicMode.Integer);
     this.numberOfLevelsLogic.setInitialValue(1);
+    this.numberOfLevelsLogic.numberMinimumValue = 1;
+    this.numberOfLevelsLogic.numberMaximumValue = this.consts.maxLengths.numberOfHierarchyLevels;
+
     this.name.validateKey = () => this.validateNameKey();
     this.name.validateBlur = () => this.validateNameBlur();
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -111,45 +115,93 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
       this.hierarchyAdd();
     }
 
-    this.systemWbsesFacade.loadAllSystemWbses();
-    this.systemWbsesFacade.allSystemWbses$.subscribe(result => {
+    //this.systemWbsesFacade.loadAllSystemWbses();
+    //this.systemWbsesFacade.allSystemWbses$.subscribe(result => {
       // allSystemWbses$ result is an array of all the system top level
       // "hierarchy" wbsTypes, not all the system wbsTypes nor all the system wbses,
       // Probably need to rename some of these things
       //
+    this.wbsTypeService.getWbsTypes().subscribe(result => {
+      result = result ? result.filter(wbsTypeDto => WbsTypeDto.isHierarchyWbsType(wbsTypeDto)) : [];
+
       if (this.wbsClientInfo) {
-        this.allEstimateWbses = result.filter(wbs=> wbs.clientId === this.wbsClientInfo.clientId )
+        this.allEstimateHierarchyNames = result.filter(wbsType => wbsType.wbsTypeClient === WbsTypeClients.estimate && wbsType.clientId === this.wbsClientInfo.clientId).map(w => w.name);
+        
+        if (this.wbsClientInfo.caller === 'estimate-wbs') {
+          const type = this.translation.translate('wbsCreationWizard.wbsHierarchy');
+          this.wbsCreateInfo = this.translation.translate('wbsCreationWizard.wbsCreateInfo', { type, level: '' });
+        } else {
+          const type = this.translation.translate('wbsCreationWizard.alternateTable');
+          const level = this.translation.translate(`estimates.estimate.alternate.${this.wbsClientInfo.clientType === WbsTypeClients.estimate ? 'estimateLevel' : 'systemLevel'}`);
+          this.wbsCreateInfo = this.translation.translate('wbsCreationWizard.wbsCreateInfo', { type, level: level + ' ' });
+        }
+      } else {
+        const type = this.translation.translate('wbsCreationWizard.wbsHierarchy');
+        this.wbsCreateInfo = this.translation.translate('wbsCreationWizard.wbsCreateInfo', { type, level: '' });
       }
+
       this.allWbsHierarchyNames = result.map(wbsType => wbsType.name);
-      this.allSystemWbses = result.filter(wbsType => wbsType.wbsTypeClient === WbsTypeClients.system);
+      this.allSystemHierarchyNames = result.filter(wbsType => wbsType.wbsTypeClient === WbsTypeClients.system).map(w => w.name);
 
       this.createDefaultWbsHierarchyName();
     });
-
+/*
     this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedWbsTypes => {
       if (selectedWbsTypes != null && selectedWbsTypes.length > 0) {
-        const parentWbsType = selectedWbsTypes.find(swt => swt.parentWorkBreakDownTypeId == null);
+        const parentWbsType = selectedWbsTypes.find(swt => swt.parentWorkBreakDownTypeId == undefined);
+        const caller = this.wbsClientInfo?.caller ?? "";
 
         if (parentWbsType != null) {
           let delay = 0;
           this.systemWbsesFacade.clearSelectedWbsTypes();
-          if (this.isAutoGenerateName(parentWbsType.name)) delay = 10000;
+          if (this.isAutoGenerateName(parentWbsType.name)) 
+            delay = 10000;
 
-          if (this.isEstimateWbsType) {
-            this.createClicked.emit({wbsTypeId: parentWbsType.rootWorkBreakDownTypeId, caller: this.wbsClientInfo.caller});
-          }
-          else {
-            setTimeout(() => this.router.navigate([`/wbs/${parentWbsType.rootWorkBreakDownTypeId}`]), delay);
+          if (this.createClicked)
+            this.createClicked.emit({wbsTypeId: parentWbsType.rootWorkBreakDownTypeId, caller: caller});
+
+          if ( ! this.noRouting) {
+            const url = `/wbs/${parentWbsType.rootWorkBreakDownTypeId}`;
+            setTimeout(() => this.router.navigate([url]), delay);
           }
         }
       }
     });
+
     this.systemWbsesFacade.error$.subscribe(error => {
       if (error != null && error.status === 409) {
         this.name.errorCode = 'wbsAlreadyExists';
         this.name.focused = true;
       }
     });
+*/
+  }
+
+  wbsTypesWereCreated(selectedWbsTypes: WbsTypeDto[]) {
+    if (selectedWbsTypes != undefined && selectedWbsTypes.length > 0) {
+      const parentWbsType = selectedWbsTypes.find(swt => swt.parentWorkBreakDownTypeId == undefined);
+      const caller = this.wbsClientInfo?.caller ?? "";
+
+      if (parentWbsType != undefined) {
+        let delay = 0;
+        //this.systemWbsesFacade.clearSelectedWbsTypes();
+        if (this.isAutoGenerateName(parentWbsType.name)) 
+          delay = 10000;
+
+        // this is how other can listen in on creation
+        this.wbsHierarchyNotifier.itemsUpdated.emit({wbsHierarchyId: parentWbsType.id, changeType: ChangeType.Add});
+
+        if (this.createClicked) {
+          // emit to parent component 
+          this.createClicked.emit({wbsTypeId: parentWbsType.rootWorkBreakDownTypeId, caller: caller});
+        }
+
+        if ( ! this.noRouting) {
+          const url = `/wbs/${parentWbsType.rootWorkBreakDownTypeId}`;
+          setTimeout(() => this.router.navigate([url]), delay);
+        }
+      }
+    }
   }
 
   private isAutoGenerateName(name: string): boolean {
@@ -243,9 +295,13 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   createWbs() {
+    let forceOnline = this.wbsClientInfo != undefined && this.wbsClientInfo.caller === 'alternate';
     const wbsTypeDto = new WbsTypeDto();
+
     wbsTypeDto.name = this.name.value;
     wbsTypeDto.code = wbsTypeDto.name.toIdentifier();
+    wbsTypeDto.isOnline = forceOnline;
+
     const copyClient = this.wbsClientInfo && (
       this.wbsClientInfo.caller === 'estimate-wbs'  // For estimate WBS
       || this.wbsClientInfo.clientType === WbsTypeClients.estimate  // For estimate level alternate 
@@ -265,6 +321,8 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
       const dto = new WbsTypeDto();
       dto.name = hLevel.name.value;
       dto.code = dto.name.toIdentifier();
+      dto.isOnline = forceOnline;
+
       if (copyClient) {
         dto.wbsTypeClient = this.wbsClientInfo.clientType;
         dto.clientId = this.wbsClientInfo.clientId;
@@ -275,19 +333,38 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
 
     dtos.forEach(dto => wbsCreateCollection.push(dto));
 
-    this.systemWbsesFacade.createWbs(wbsCreateCollection);
+    //this.systemWbsesFacade.createWbs(wbsCreateCollection);
+    this.wbsTypeService.addHierarchy(wbsCreateCollection).subscribe(result => {
+      this.wbsTypesWereCreated(result);
+    }, 
+    error => {
+      this.wbsTypesCreationError(error);
+    });
+  }
+
+  wbsTypesCreationError(error) {
+    if (error != undefined && error.status === 409) {
+      this.name.errorCode = 'wbsAlreadyExists';
+      this.name.focused = true;
+    }
   }
 
   createDefaultWbsHierarchyName() {
+    const alternate = this.wbsClientInfo && this.wbsClientInfo.caller === 'alternate';
+    const alternateNameFallback = "Alternate [{{value}}]";
+    const wbsNameFallback = "Work Breakdown Structure [{{value}}]";
     let index = 1;
-    let defaultHierName = 'wbsCreationWizard.defaultHierarchyName';
-    if (this.wbsClientInfo && this.wbsClientInfo.caller === 'alternate') {
-      defaultHierName = 'wbsCreationWizard.defaultAlternateName';
+    let defaultHierNameKey = 'wbsCreationWizard.defaultHierarchyName';
+    if (alternate) {
+      defaultHierNameKey = 'wbsCreationWizard.defaultAlternateName';
     }
 
     if (this.allWbsHierarchyNames.length) {
       while (true) {
-        const defaultName = this.translation.translate(defaultHierName, { value: index });
+        let defaultName = this.translation.translate(defaultHierNameKey, { value: index });
+        if (defaultName.endsWith(defaultHierNameKey))
+            defaultName = (alternate ? alternateNameFallback : wbsNameFallback).replace("{{value}}", index.toString());
+
         const existData = this.allWbsHierarchyNames.find(wbsHierarchyName => wbsHierarchyName === defaultName);
         if (!existData) {
           this.name.value = defaultName;
@@ -297,7 +374,11 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
         }
       }
     } else {
-      this.name.value = this.translation.translate(defaultHierName, { value: index });
+      let defaultName = this.translation.translate(defaultHierNameKey, { value: index });
+      if (defaultName.endsWith(defaultHierNameKey))
+        defaultName = (alternate ? alternateNameFallback : wbsNameFallback).replace("{{value}}", index.toString());
+
+      this.name.value = defaultName;
       return;
     }
   }
@@ -368,7 +449,8 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   public setCreatingSingle(): void {
     this.createHierarchyOfWbsTypes = false;
     this.numberOfLevelsLogic.setValueDirect(1);
-    while (this.hierarchyLevels.length > 1) this.hierarchyRemove();
+    while (this.hierarchyLevels.length > 1) 
+      this.hierarchyRemove();
   }
 
   public setCreatingHierarchy(): void {
@@ -469,8 +551,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     if (this.hierarchyLevels.length > 1) {
       const hierarchyLevel = this.hierarchyLevels.pop();
       const hierarchyLevels = this.hierarchyLevels.filter(
-        hl =>
-        FieldUtils.toLocaleLowerCase(hl.name.value).trim() === FieldUtils.toLocaleLowerCase(hierarchyLevel.name.value).trim() &&
+        hl => FieldUtils.sameLocaleLowerCase(hl.name.value.trim(), hierarchyLevel.name.value.trim()) &&
           (!hl.name.hasError || hl.name.errorCode === 'wbsHierarchyLevelAlreadyExists')
       );
 
@@ -519,7 +600,8 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     if (this.name.dirty && this.name.value !== undefined) {
       const trim = this.name.value.trim();
       // trim = trim.replace(/ +/g, " ");
-      if (this.name.value !== trim) this.name.value = trim;
+      if (this.name.value !== trim) 
+        this.name.value = trim;
 
       if (this.name.value.length > this.consts.maxLengths.wbsHierarchyName) {
         this.name.errorCode = 'fieldMustBeFewerChars';
@@ -533,21 +615,21 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
         return false;
       }
 
-      if (this.name.hasError) return false;
+      if (this.name.hasError) 
+        return false;
     }
 
-    if(this.allEstimateWbses && this.name.dirty) {
-      const nameInUse = this.allEstimateWbses.any(wbs => wbs.name.toLowerCase() === this.name.value.toLowerCase());
-      if (!nameInUse)
-      var systemWbsesInUse = this.allSystemWbses.any(wbs => wbs.name.toLowerCase() === this.name.value.toLowerCase());
-      else
-      this.name.errorCode = nameInUse ? 'wbsAlreadyExists' : '';
-      if (systemWbsesInUse)
-      this.name.errorCode = systemWbsesInUse ? 'wbsAlreadyExists' : '';
+    if (this.allEstimateHierarchyNames && this.name.dirty) {
+      const estimateNameInUse = this.allEstimateHierarchyNames.any(name => name.toLowerCase() === this.name.value.toLowerCase());
+      const systemNameInUse = this.allSystemHierarchyNames.any(name => name.toLowerCase() === this.name.value.toLowerCase());
+      
+      this.name.errorCode = estimateNameInUse || systemNameInUse ? "wbsAlreadyExists" : "";
+
     } else if (this.allWbsHierarchyNames && this.name.dirty) {
       const nameInUse = this.allWbsHierarchyNames.any(name => name.toLowerCase() === this.name.value.toLowerCase());
-      this.name.errorCode = nameInUse ? 'wbsAlreadyExists' : '';
+      this.name.errorCode = nameInUse ? "wbsAlreadyExists" : "";
     }
+
     return true;
   }
 

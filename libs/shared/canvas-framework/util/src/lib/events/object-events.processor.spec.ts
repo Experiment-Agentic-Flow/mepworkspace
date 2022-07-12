@@ -1,22 +1,24 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationObjectStyler, AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { CanvasTool, CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
-import ActiveTool, { CanvasTool } from '../+state/active-tool';
+import ActiveTool from '../+state/active-tool';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Constants, { MODES } from '../config/constants';
+import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
+import AnnotationOutlineManager from '../core/annotation-outline.manager';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
-import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
+import PendingSelectionManager from '../core/pending-selection.manager';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { ObjectEventsProcessor } from './object-events.processor';
-import PendingSelectionManager from '../core/pending-selection.manager';
-import AnnotationOutlineManager from '../core/annotation-outline.manager';
+
 const { GROUP_TYPE } = AnnotationsConstants;
 
 describe('ObjectEventsProcessor', () => {
@@ -393,7 +395,7 @@ describe('ObjectEventsProcessor', () => {
           expect(CallbackHandler.invoke).not.toHaveBeenCalled();
         } else {
           expect(CallbackHandler.invoke).toHaveBeenCalledWith(
-            jasmine.objectContaining({ name: Constants.CALLBACK.objectsSelectedCallBack })
+            jasmine.objectContaining({ name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack })
           );
         }
       });
@@ -505,7 +507,7 @@ describe('ObjectEventsProcessor', () => {
       });
 
       expect(CallbackHandler.invoke).toHaveBeenCalledWith(
-        jasmine.objectContaining({ name: Constants.CALLBACK.selectionClearedCallBack })
+        jasmine.objectContaining({ name: CANVAS_CALLBACK_NAME.selectionClearedCallBack })
       );
     });
 
@@ -656,7 +658,7 @@ describe('ObjectEventsProcessor', () => {
 
     it('should invoke sortLegend call back', () => {
       const invocation = {
-        name: Constants.CALLBACK.sortLegendCallBack,
+        name: CANVAS_CALLBACK_NAME.sortLegendCallBack,
         type: 'legend',
         data: { columnHeaderId: 'columnHeaderId' },
       };

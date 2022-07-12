@@ -1,4 +1,5 @@
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
+import { CanvasTool } from './canvas-tool';
 
 export interface CanvasCommand {
   id?: string;
@@ -7,12 +8,13 @@ export interface CanvasCommand {
   category: TOOL_CATEGORY;
   command?: COMMAND;
   commandArgs?: any;
-  tool?: any;
+  tool?: CanvasTool;
   takeoff?: boolean;
   executed?: boolean;
   cssIcon?: string;
   svgIcon?: string;
   enabled?: boolean;
+  callback?: () => void;
   default?: boolean;
   active?: boolean;
   allowAnnotations?: boolean;
@@ -97,7 +99,7 @@ export enum COMMAND {
   linkedView = 'linkedView',
   /**
    * Command to export svg markup of all annotations on canvas.
-   * @fires CANVAS_CALLBACK.svgExported
+   * @fires CANVAS_CALLBACK_NAME.svgExported
    */
   svgExport = 'svgExport',
   resetActiveTool = 'resetActiveTool',
@@ -114,4 +116,10 @@ export enum COMMAND {
   paste = 'paste',
   undo = 'undo',
   addToRun = 'addToRun',
+  nextDrawing = 'nextDrawing',
+  previousDrawing = 'previousDrawing',
+  previouslySelectedDrawing = 'previouslySelectedDrawing',
+  nextSelectedDrawing = 'nextSelectedDrawing',
+  openStyleSelector = 'openStyleSelector',
+  openLayerSelector = 'openLayerSelector',
 }

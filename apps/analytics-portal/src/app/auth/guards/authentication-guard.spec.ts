@@ -15,6 +15,8 @@ import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/
 import { MockProfilesService } from 'libs/shared/data-sharing/util/src/lib/mocks/mock-profiles-service';
 import { GetUserRelationsResponseModel } from 'libs/shared/data-sharing/util/src/lib/models/get-user-relations-response-model';
 import { BehaviorSubject } from 'rxjs';
+import { StorageService } from 'apps/analytics-portal/src/app/services/storage.service';
+import { MockStorageService } from 'apps/analytics-portal/src/testing/mocks/mock-storage.service';
 
 describe('AuthGuard', () => {
     let authenticationGuard: AuthenticationGuard;
@@ -56,7 +58,8 @@ describe('AuthGuard', () => {
                 { provide: StateService, useClass: MockStateService},
                 { provide: UserService, useClass: MockUserService},
                 { provide: ModalService, useClass: MockModalService},
-                { provide: ProfilesService, useClass: MockProfilesService}
+                { provide: ProfilesService, useClass: MockProfilesService},
+                { provide: StorageService, useClass: MockStorageService}
             ]
         })
         .compileComponents(); // compile template and css
@@ -85,14 +88,11 @@ describe('AuthGuard', () => {
       expect(await authenticationGuard.canActivate()).toBe(false);
     });
 
-    it('should set dataSharing to true when accepted is true', async () => {
-      spyOn(authenticationGuard.profilesService, 'accepted').and.returnValue(true);
-      const setDataSharingSpy = spyOn(authenticationGuard.stateService, 'setDataSharingAccepted');
-      await authenticationGuard.canActivate();
-
-      expect(setDataSharingSpy).toHaveBeenCalledWith(true);
+    it('should call unsubscribeSubscriptiosn on ngOnDestroy', () => {
+      const unsubSpy = spyOn(authenticationGuard.lifeCycleService, 'unsubscribeSubscriptions');
+      authenticationGuard.ngOnDestroy();
+      expect(unsubSpy).toHaveBeenCalled();
     });
-
     // TODO: Handle the Auth service login before returning false
     // it('should not be able to hit route when terms is false', async () => {
     //   const user = new UserViewModel();

@@ -1,10 +1,10 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade, LogRocketService } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
-import {  filter, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-root',
@@ -13,13 +13,14 @@ import {  filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 })
 export class AppComponent implements OnInit, OnDestroy {
   title = 'CraftTable';
-  private unsubscribe = new Subject();
+  private unsubscribe$ = new Subject();
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private aptrinsicService: AptrinsicService,
     private translocoService: TranslocoService,
-    private navigationFacade: NavigationFacade
+    private navigationFacade: NavigationFacade,
+    private logRocketService: LogRocketService,
   ) {}
 
   ngOnInit(): void {
@@ -27,20 +28,21 @@ export class AppComponent implements OnInit, OnDestroy {
       .pipe(
         filter((token) => token !== null),
         withLatestFrom(this.mepAuthenticateFacade.isLogRocketEnabled$),
-        takeUntil(this.unsubscribe)
+        takeUntil(this.unsubscribe$)
       )
       .subscribe(([x, lr]) => {
         if (lr) {
           this.aptrinsicService.initializeGainsight();
+          this.logRocketService.initLogRocket();
         }
       });
 
       this.translocoService.events$
       .pipe(
-        filter((event) => event.type === 'translationLoadSuccess'),
-        takeUntil(this.unsubscribe)
+        filter((event) => event.type === 'translationLoadSuccess' && !event.payload.scope),
+        takeUntil(this.unsubscribe$)
       )
-      .subscribe((event) => {
+      .subscribe(() => {
         this.navigationFacade.setUserSettings([
           {
             id: 'companySettingsMenuLink',
@@ -50,7 +52,6 @@ export class AppComponent implements OnInit, OnDestroy {
           },
         ]);
       });
-
   }
 
   logout(){
@@ -58,7 +59,6 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.unsubscribe.next();
+    this.unsubscribe$.next();
   }
-
 }

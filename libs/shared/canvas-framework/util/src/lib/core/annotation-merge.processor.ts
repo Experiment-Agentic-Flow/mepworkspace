@@ -1,7 +1,7 @@
 import { Injectable } from "@angular/core";
 import { ActionType } from "@hcworkspace/shared/annotations/model";
 import { AnnotationObjectInfo } from "@hcworkspace/shared/annotations/util";
-import { ToastService } from "@hcworkspace/utils-common";
+import { ToastService } from "@hcworkspace/shared/legacy/utils-common";
 import { TranslocoService } from "@ngneat/transloco";
 import DataSerializer from "./data-serializer";
 import { ObjectFactory } from "./object-factory";
@@ -106,7 +106,7 @@ export class AnnotationMergeProcessor {
 
     const commonPropertySet = ObjectFactory.getActiveProperties();
     const propertySetSource = firstPointOfEndGroup.takeoffId && !lastPointOfStartGroup.takeoffId ? firstPointOfEndGroup : lastPointOfStartGroup;
-    ['groupId', 'industry', 'layer', 'layerId', 'opacity', 'subJobId', 'takeoffId', 'takeoffItem'].forEach((prop) => {
+    ['groupId', 'industry', 'layer', 'layerId', 'opacity', 'subJobId', 'takeoffId', 'takeoffItem', 'description'].forEach((prop) => {
       commonPropertySet[prop] = propertySetSource[prop];
     });
 

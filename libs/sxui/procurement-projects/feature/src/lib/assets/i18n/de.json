@@ -54,43 +54,24 @@
         "priceUpdateSuccessMessage": "Die Preise wurden aktualisiert",
         "priceUpdateFailedMessage": "Preisaktualisierungen konnten nicht angewendet, bitte versuchen Sie es erneut",
         "userDefinedPriceTooltip": "Lieferantenpreis festgelegt durch Benutzer"
-      }
-    },
-    "orders": {
-      "orderDetails": "Order Details",
-      "projectName": "Name des Projekts",
-      "bomName": "Stücklistenname",
-      "purchaseOrder": "Purchase Order #",
-      "supplier": "Lieferant",
-      "account": "Account #",
-      "emailOrderToSupplier": "Email order to supplier",
-      "contactEmail": "Contact Email",
-      "deliveryDetails": "Delivery Details",
-      "requiredDate": "Required By Date",
-      "datePlaceholder": "TT.MM.JJJJ",
-      "dateDisplayFormat": "dd.MM.yyyy",
-      "cancel": "Abbrechen",
-      "shippingAddress": "Shipping Address",
-      "billingAddress": "Billing Address",
-      "internalNotes": "Internal Notes",
-      "orderStatuses": {
-        "draft": "In Bearbeitung"
       },
-      "orderItems": {
-        "title": "Artikel in Bestellung",
-        "itemDescription": "Artikel Bezeichnung",
-        "size": "Abmessung",
-        "price": "Preis",
-        "quantity": "Menge",
-        "totalCost": "Gesamtkosten der Bestellung",
-        "totalQty": "Gesamtmenge der Bestellung"
+      "createOrdersFailure": "Bei der Erstellung der Bestellung(en) ist ein Fehler aufgetreten; bitte versuchen Sie es erneut.",
+      "orderDialog": {
+        "continue": "Fortfahren",
+        "cancel": "Abbrechen",
+        "title": {
+          "noSupplierSet": "Keine Lieferanten eingestellt",
+          "someSupplierNotSet": "Artikel ohne Lieferant"
+        },
+        "message": {
+          "noSupplierSet": "Alle ausgewählten Artikel haben keinen Lieferanten. Eine Bestellung kann nicht erstellt werden.",
+          "someSupplierNotSet": "Sie haben Artikel ausgewählt, die keinen Lieferanten haben. Diese werden nicht in die Bestellung aufgenommen."
+        }
       }
     }
   },
   "projects": "Projekte",
   "bomList": "Stückliste",
-  "ordering": "Bestellung",
-  "returnToBOM": "Zurück zur Stückliste",
   "estimator": "Kalkulator",
   "projectManager": "Projektleiter",
   "internalProjectId": "Interne Projekt-ID",

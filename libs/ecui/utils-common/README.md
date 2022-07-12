@@ -1,4 +1,4 @@
-# UtilsCommon
+# ecui-UtilsCommon
 
 This library was generated with [Angular CLI](https://github.com/angular/angular-cli) version 7.2.0.
 
@@ -18,7 +18,7 @@ After building your library with `ng build utils-common`, go to the dist folder 
 
 ## Running unit tests
 
-Run `ng test utils-common` to execute the unit tests via [Karma](https://karma-runner.github.io).
+Run `ng test ecui-utils-common` to execute the unit tests via [Karma](https://karma-runner.github.io).
 
 ## Further help
 

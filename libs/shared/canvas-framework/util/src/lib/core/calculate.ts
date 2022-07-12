@@ -330,12 +330,12 @@ export default class Calculate {
 
   static getScaleMultiplier(scale: any): number {
     if (scale && scale.scaleType !== ScaleType.NoScale) {
-      if (scale.drawingUoM.isMetric) {
-        let calc1: any = (scale.drawingLength / scale.screenLength / Config.DRAWING_DPI) * Config.CMMULTIPLIER;
-        return parseFloat(calc1);
+      if (scale.screenUoM.isMetric) {
+        return parseFloat(
+          ((scale.drawingLength / scale.screenLength / Config.DRAWING_DPI) * Config.CMMULTIPLIER).toString()
+        );
       } else {
-        let calc2: any = scale.drawingLength / scale.screenLength / Config.DRAWING_DPI;
-        return parseFloat(calc2);
+        return parseFloat((scale.drawingLength / scale.screenLength / Config.DRAWING_DPI).toString());
       }
     }
     return 1; //default scale multiplier
@@ -408,7 +408,7 @@ export default class Calculate {
   public static getCanvasCoordsFromPatternCoords(patternX: number, patternY: number) {
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
-    const vectorRasterDpiRatio = Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI;
+    const vectorRasterDpiRatio = Config.PNG_IMAGE_DPI / Config.DRAWING_DPI;
 
     let x = patternX / vectorRasterDpiRatio;
 
@@ -431,7 +431,7 @@ export default class Calculate {
   static getPatternCoordsFromCanvasCoords(left: number, top: number) {
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
-    const vectorRasterDpiRatio = Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI;
+    const vectorRasterDpiRatio = Config.PNG_IMAGE_DPI / Config.DRAWING_DPI;
 
     const rotatedCoords = this.rotateCoordinatesAroundCenterImage(left, top, true);
 

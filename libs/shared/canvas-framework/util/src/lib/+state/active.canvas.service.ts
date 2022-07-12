@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
-import { FailedToNegotiateWithServerError } from '@microsoft/signalr/dist/esm/Errors';
+import { CanvasCommand, MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { MODES } from '../config/constants';
+import CallbackHandler from '../core/callback-handler';
 
 export interface NextTakeoff {
   takeoffId: string;
-  toolName: string;
+  command: CanvasCommand;
   isLinkToEstimatingStep: boolean;
 }
 
@@ -36,7 +37,7 @@ export class ActiveCanvasService {
     return this.multiPageRunInProgressSubject.getValue();
   }
 
-  private currentMultiPageRunInfoSubject = new BehaviorSubject< { revisionId: string }>(null);
+  private currentMultiPageRunInfoSubject = new BehaviorSubject<MultiPageRunInfo>(null);
   currentMultiPageRunInfo$ = this.currentMultiPageRunInfoSubject.asObservable();
   public get currentMultiPageRunInfo() {
     return this.currentMultiPageRunInfoSubject.getValue();
@@ -82,6 +83,10 @@ export class ActiveCanvasService {
   cancelRun(isExternal: boolean) {
     this.clearNextTakeoff();
     this.cancelRun$.next(isExternal);
+    const runInfo = this.currentMultiPageRunInfo;
+    if (runInfo?.isNew) {
+      CallbackHandler.invokeDeleteAnnotationCallBack({ groupId: runInfo.groupId });
+    }
     this.clearMultiPageRunInfo();
   }
 
@@ -93,7 +98,7 @@ export class ActiveCanvasService {
     this.nextTakeoffSubject.next(null);
   }
 
-  setMultiPageRunInfo(multiPageRunInfo: { revisionId: string }) {
+  setMultiPageRunInfo(multiPageRunInfo: MultiPageRunInfo) {
     this.multiPageRunInProgressSubject.next(true);
     this.currentMultiPageRunInfoSubject.next(multiPageRunInfo);
   }

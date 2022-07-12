@@ -6,7 +6,8 @@ export const environment: IEnvironment = {
   production: true,
   type: 'stg',
   showToasts: true,
-  tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_stg&response_type=code&redirect_uri=',
+  tpaasUrl:
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_stg&response_type=code&redirect_uri=',
   redirectUrl: 'https://stg-hcui.trimbleplatform.ninja/login',
   clientIdQ: '&client_id=',
   consumerKey: '48af96a3-ad5a-46e7-89b2-268c66fccb08',
@@ -78,7 +79,7 @@ export const environment: IEnvironment = {
     selectionOutline: false,
     pinnedViews: false,
     linkedViews: false,
-    craftTableAssemblyTakeoff: false
+    craftTableAssemblyTakeoff: false,
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -105,8 +106,8 @@ export const environment: IEnvironment = {
   trimbleConversionURI: 'https://stg-services.trimbleplatform.ninja/conversion',
   trimbleNotificationsURI: 'https://stg-services.trimbleplatform.ninja/signalr',
   drawingCompareSettings: {
-    drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
-    drawingCompareManualURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-manual/v1.0',
+    drawingCompareAutoURI: 'https://cloud.stage.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
+    drawingCompareManualURI: 'https://cloud.stage.api.trimblecloud.com/manta/drawing-compare-manual/v1.0',
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
@@ -114,6 +115,7 @@ export const environment: IEnvironment = {
   drawingsURI: 'https://stg-services.trimbleplatform.ninja/drawings',
   estimateDataURI: 'https://stg-services.trimbleplatform.ninja/estimatedata/estimate',
   estimateLineItemURI: 'https://stg-services.trimbleplatform.ninja/estimatelineitem',
+  estimateLineItemURIV2: 'https://stg-services.trimbleplatform.ninja/estimatelineitem/v2',
   estimateURI: 'https://stg-services.trimbleplatform.ninja/estimates/estimate',
   extendedProjectsURI: 'https://stg-services.trimbleplatform.ninja/extendedprojects/project',
   favoriteURI: 'https://stg-services.trimbleplatform.ninja/inventories/favorite',
@@ -129,6 +131,7 @@ export const environment: IEnvironment = {
   luckinsURI: 'https://stg-services.trimbleplatform.ninja/luckinsservice',
   luckinsURIv2: 'https://stg-services.trimbleplatform.ninja/luckinsservice/v2',
   mcaaWebLemURI: 'https://stg-services.trimbleplatform.ninja/mcaaweblems',
+  nodesolverURI: 'https://stg-nodesolverws.mepdevelopment.com/',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   picklistURI: 'https://stg-services.trimbleplatform.ninja/estimates/picklist',
   pricingUpdateURI: 'https://stg-services.trimbleplatform.ninja/priceupdates',
@@ -140,12 +143,19 @@ export const environment: IEnvironment = {
   takeoffV2_URI: 'https://stg-services.trimbleplatform.ninja/takeoffs/V2',
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
   toolsURI: '',
-  topazAssemblyURI: 'https://cloud.stage.api.trimblecloud.com/topaz/assembly/v3',
   topazAssembliesURI: 'https://stg-topaz.mepdevelopment.net/assembly',
   topazDiscoveryURI: 'https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3',
   topazURI: 'https://stg-topaz.mepdevelopment.net/consumer/v3',
-  trimbleEcom: 'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja',
+  trimbleEcom:
+    'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja',
   viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view',
   wbsReferenceDataURI: 'https://stg-services.trimbleplatform.ninja/wbsreferencedata',
-  contentProcurementManagerURI: 'https://stg-services.trimbleplatform.ninja//contentprocurementmanager/bom',
+  contentProcurementManagerURI: 'https://stg-services.trimbleplatform.ninja//contentprocurementmanager',
+
+  mantaEmailServiceURI: 'https://stg-services.trimbleplatform.ninja/emails',
+
+  requestSupplierFromAddress: 'noreply@trimble.com',
+  requestSupplierFromName: 'Trade Service',
+  requestSupplierToAddress: 'mike_warden@trimble.com',
+  requestSupplierToName: 'Mike Warden',
 };

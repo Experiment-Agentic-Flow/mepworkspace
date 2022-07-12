@@ -5,7 +5,7 @@ import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/d
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { StateService } from '@hcworkspace/shared/navigation/feature';
 import { MenuOptions } from '@hcworkspace/shared/navigation/model';
-import { combineLatest, Observable } from 'rxjs';
+import { combineLatest, Observable, of } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { MenuConfigFactory } from './../menu/menu-config-factory';
@@ -13,11 +13,13 @@ import { MenuConfigFactory } from './../menu/menu-config-factory';
 @Injectable({ providedIn: 'root' })
 export class NavigationStateService implements StateService {
   isAuthenticated$: Observable<boolean>;
+  canSignOut$: Observable<boolean>;
   userName$: Observable<string>;
   companyName$: Observable<string>;
   showMyTrimbleAccountMenuLink$: Observable<boolean>;
   myTrimbleAccountURI$: Observable<string>;
   menuOptions$: Observable<MenuOptions>;
+  headerText$: Observable<string>;
 
   //using v2 licensing + application settings for hcui, should provided v3 for sxui or other new apps
   constructor(
@@ -29,6 +31,7 @@ export class NavigationStateService implements StateService {
     private navigationFacade: NavigationFacade
   ) {
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
+    this.canSignOut$ = of(true);
     this.userName$ = this.mepAuthenticationFacade.userName$;
     this.companyName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer?.accountName));
 
@@ -36,9 +39,7 @@ export class NavigationStateService implements StateService {
       this.licenseFacade.featureLMP$,
       this.applicationSettingsFacade.companySettings$,
     ]).pipe(
-      map(([featureLMP, companySettings]) => {
-        return !(featureLMP && companySettings.region === 'UK');
-      })
+      map(([featureLMP, companySettings]) => !(featureLMP && companySettings.region === 'UK'))
     );
 
     this.myTrimbleAccountURI$ = this.licenseFacade.featureLMP$.pipe(
@@ -49,6 +50,7 @@ export class NavigationStateService implements StateService {
       filter(([menuType, isLoaded]) => menuType && isLoaded),
       switchMap(([menuType, isLoaded]) => this.menuConfigFactory.getMenuOptions(menuType))
     );
+    this.headerText$ = of();
   }
 
   logout() {

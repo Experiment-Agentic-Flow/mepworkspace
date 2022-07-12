@@ -3,23 +3,25 @@ import {
   AnnotationObjectInfo,
   AnnotationObjectStyler,
   AnnotationsConstants,
-  ObjectUtils,
+  ObjectUtils
 } from '@hcworkspace/shared/annotations/util';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import ActiveUser from '../+state/active-user';
 import Constants, { MODES } from '../config/constants';
+import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
+import AnnotationOutlineManager from '../core/annotation-outline.manager';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
-import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
+import PendingSelectionManager from '../core/pending-selection.manager';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
-import WorkspaceUtil from '../core/utilities.workspace';
-import PendingSelectionManager from '../core/pending-selection.manager';
-import AnnotationOutlineManager from '../core/annotation-outline.manager';
 import { UncountUtils } from '../core/utilities.uncount';
+import WorkspaceUtil from '../core/utilities.workspace';
+
 const { GROUP_TYPE } = AnnotationsConstants;
 
 @Injectable({
@@ -261,13 +263,13 @@ export class ObjectEventsProcessor {
     if (group) {
       this.annotationOutlineManager.create([group]);
       CallbackHandler.invoke({
-        name: Constants.CALLBACK.objectsSelectedCallBack,
+        name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
         type: 'notify',
         data: { group, targetObject: selObject, isExternal: isExternal, clickPoint },
       });
     } else {
       CallbackHandler.invoke({
-        name: Constants.CALLBACK.objectsSelectedCallBack,
+        name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
         type: 'notify',
         data: { group: [selObject], targetObject: selObject, isExternal: isExternal, clickPoint },
       });
@@ -275,6 +277,8 @@ export class ObjectEventsProcessor {
   }
 
   onSelectionCleared() {
+    ActiveCanvas.canvas.requestRenderAll();
+    
     if (!ActiveCanvas.processEvent.select) {
       return;
     }
@@ -289,7 +293,7 @@ export class ObjectEventsProcessor {
 
     this.annotationOutlineManager.clear();
 
-    CallbackHandler.invoke({ name: Constants.CALLBACK.selectionClearedCallBack, type: 'notify', data: {} });
+    CallbackHandler.invoke({ name: CANVAS_CALLBACK_NAME.selectionClearedCallBack, type: 'notify', data: {} });
   }
 
   onObjectsMoving(e: any) {
@@ -482,7 +486,7 @@ export class ObjectEventsProcessor {
       const target = e.subTargets[0];
 
       CallbackHandler.invoke({
-        name: Constants.CALLBACK.sortLegendCallBack,
+        name: CANVAS_CALLBACK_NAME.sortLegendCallBack,
         type: 'legend',
         data: { columnHeaderId: target.id },
       });

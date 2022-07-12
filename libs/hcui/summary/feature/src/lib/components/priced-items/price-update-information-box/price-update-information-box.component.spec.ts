@@ -4,7 +4,7 @@ import { of, BehaviorSubject } from 'rxjs';
 import { PriceUpdateInformationBoxComponent } from './price-update-information-box.component';
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { By } from '@angular/platform-browser';
-import { DevextremeTestDoublesModule, DxButtonTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxButtonTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { StateService } from '../../../application-services/state.service';
 import { PriceUpdateStatus } from '../../../../../../data-access/src/lib/models/price-update-status.enum';
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';

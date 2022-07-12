@@ -13,20 +13,19 @@ import { MCAA_FEATURE_KEY } from '@hcworkspace/hcui/mcaa/data-access';
 import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/application-settings';
 import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/drawings/data-access';
-import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/symbol-points/data-access'
-import { TAKEOFF_FEATURE_KEY } from '@hcworkspace/data-models/estimate-models';
-import { IPADDRESS_FEATURE_KEY } from '@hcworkspace/ipaddress';
+import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/symbol-points/data-access';
+import { IPADDRESS_FEATURE_KEY } from '@hcworkspace/shared/legacy/ipaddress';
 import { ITEMMANAGER_FEATURE_KEY } from '@hcworkspace/hcui/item-manager/data-access';
-import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/terms-of-service/data-access';
+import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { WBS_FEATURE_KEY } from '@hcworkspace/hcui/wbs/data-access';
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/mep-license/data-access';
-import { ANNOTATIONS_FEATURE_KEY } from '@hcworkspace/shared/annotations/data-access';
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
 import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';
-import { STYLES_FEATURE_KEY} from '@hcworkspace/shared/styles/data-access';
+import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/styles/data-access';
 import { PROJECTS_FEATURE_KEY } from '@hcworkspace/shared/projects/data-access';
 import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/layers/data-access';
-import { DISTRIBUTOR_PRICING_FEATURE_KEY } from '@hcworkspace/shared/content/distributor/pricing/data-access';
+import { TAKEOFF_FEATURE_KEY } from '@hcworkspace/hcui/legacy/takeoff/data-access';
+
 export interface AppState {
   router: fromRouter.RouterReducerState;
 }
@@ -63,7 +62,6 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       TERMS_FEATURE_KEY,
       ITEMMANAGER_FEATURE_KEY,
       WBS_FEATURE_KEY,
-      ANNOTATIONS_FEATURE_KEY,
       ORCHESTRATION_FEATURE_KEY,
       ESTIMATETAKEOFF_FEATURE_KEY,
       SCALES_FEATURE_KEY,
@@ -71,7 +69,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       USER_SETTINGS_FEATURE_KEY,
       STYLES_FEATURE_KEY,
       PROJECTS_FEATURE_KEY,
-      LAYERS_FEATURE_KEY
+      LAYERS_FEATURE_KEY,
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

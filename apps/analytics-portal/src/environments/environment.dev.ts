@@ -91,6 +91,7 @@ export const environment = {
       quoteWins: '9de0234c-86ba-4cf9-8147-4a375b3f8bfe',
       score: '982a1de6-2a10-4a48-82ef-de3e1c46d147',
       search: 'baa38f06-e148-4293-9d7d-fd2360e4c4e4',
+      engagementTrends: '491b292c-dfcc-4450-9195-c28e5b0012d9'
     }
   },
 
@@ -117,7 +118,8 @@ export const environment = {
       loginData: 'aab5237a-103f-4373-ad44-2c3fe5bbe6e9',
       sysqueActivity: '76d8d394-474d-455b-8c60-e8eac0134da3',
       rawContribution: '6b17438a-d868-4041-b0e2-5f3e8e5f94bb',
-      manufacturersGap: '5dbe19d1-76bd-43e7-a266-638c8466b1e9'
+      manufacturersGap: '5dbe19d1-76bd-43e7-a266-638c8466b1e9',
+      qbr: 'b07f5360-253c-4ce7-a9cf-bde129a0e190'
     }
   }
 };

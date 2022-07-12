@@ -49,6 +49,16 @@
             "glob": "pdf.worker.js",
             "input": "node_modules/ngx-extended-pdf-viewer/assets",
             "output": "/assets/"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/@trimble-creator/creator-craft-table/dist",
+            "output": "node_modules/@trimble-creator/"
+          },
+          {
+            "glob": "*.wasm",
+            "input": "node_modules/@technology/dbkitwrapper",
+            "output": "/wasm/"
           }
         ],
         "styles": [

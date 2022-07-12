@@ -2,7 +2,12 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
-import { CanvasComponent, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
+import {
+  CanvasComponent,
+  ToolsProvider,
+  StateService as CanvasStateService,
+} from '@hcworkspace/shared/canvas-framework/feature';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -16,7 +21,8 @@ import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolb
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { hot } from 'jasmine-marbles';
 
 describe('DrawingViewerComponent', () => {
@@ -26,80 +32,84 @@ describe('DrawingViewerComponent', () => {
   let toolsProvider: ToolsProvider;
   let annotationsFacade: AnnotationsFacade;
   let stateServiceStub: StateService;
+  let canvasStateService: CanvasStateService;
+  let estimatesFacade: EstimatesFacade;
   let mockActivatedRoute: ActivatedRoute;
   let mockDrawingViewerStore: DrawingViewerStore;
   let toastService;
 
-  beforeEach(waitForAsync(() => {
-    annotationSerializer = <any>{
-      ungroup() { }
-    }
+  beforeEach(
+    waitForAsync(() => {
+      annotationSerializer = <any>{
+        ungroup() {},
+      };
 
-    stateServiceStub = <any>{
-      getDrawingsForEstimate() { },
-      selectedEstimateId$: of(<any>{ id: "123" }),
-      allLayers$: of(),
-      selectedOrDefaultStyle$: of(),
-      allScales$: of(),
-      selectedSubJob$: of()
-    };
+      stateServiceStub = <any>{
+        getDrawingsForEstimate() {},
+        selectedEstimateId$: of(<any>{ id: '123' }),
+        allLayers$: of(),
+        selectedOrDefaultStyle$: of(),
+        allScales$: of(),
+        selectedSubJob$: of(),
+      };
 
-    annotationsFacade = <any>{
-      isCanvasRefreshEnabled$: of(false),
-      toggleCanvasRefresh() { }
-    };
+      canvasStateService = <any>{};
 
-    toastService = MockService(ToastService);
+      annotationsFacade = <any>{
+        isCanvasRefreshEnabled$: of(false),
+        toggleCanvasRefresh() {},
+      };
 
-    mockActivatedRoute = <any>{
-      queryParams: of({ drawingId: "1234" })
-    };
+      toastService = MockService(ToastService);
 
-    mockDrawingViewerStore = <any>{
-      drawingsList$: of(<any>[{ name: "drawing1", scale: { id: "test1" }, scaleId: "test1" }]),
-      annotations$: of(<any>[{ id: 123 }]),
-      selectedDrawingId$: of(<any>'test'),
-      selectedDrawing$: of({ id: 'drawing1' }),
-      loadDrawingsForEstimate() { },
-      loadAnnotationsForDrawing() { },
-      updateSelectedDrawing() { }
-    };
+      mockActivatedRoute = <any>{
+        queryParams: of({ drawingId: '1234' }),
+      };
 
-    TestBed.overrideComponent(
-      DrawingViewerComponent,
-      {
+      mockDrawingViewerStore = <any>{
+        drawingsList$: of(<any>[{ name: 'drawing1', scale: { id: 'test1' }, scaleId: 'test1' }]),
+        annotations$: of(<any>[{ id: 123 }]),
+        selectedDrawingId$: of(<any>'test'),
+        selectedDrawing$: of({ id: 'drawing1' }),
+        loadDrawingsForEstimate() {},
+        loadAnnotationsForDrawing() {},
+        updateSelectedDrawing() {},
+      };
+
+      TestBed.overrideComponent(DrawingViewerComponent, {
         set: {
-          providers: [{
-            provide: DrawingViewerStore,
-            useValue: mockDrawingViewerStore
-          }]
-        }
+          providers: [
+            {
+              provide: DrawingViewerStore,
+              useValue: mockDrawingViewerStore,
+            },
+          ],
+        },
       });
 
-    TestBed.configureTestingModule({
-      imports: [
-        FeatureToggleModule,
-        TranslocoTestingModule,
-        RouterTestingModule
-      ],
-      declarations: [
-        DrawingViewerComponent,
-        MockComponent(CanvasComponent),
-        MockComponent(DrawingViewToolbarComponent),
-      ],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: StateService, useValue: stateServiceStub },
-        { provide: AnnotationsFacade, useValue: annotationsFacade },
-        { provide: AnnotationSerializer, useValue: annotationSerializer },
-        { provide: DrawingViewerStore, useValue: mockDrawingViewerStore },
-        { provide: ActivatedRoute, useValue: mockActivatedRoute },
-        { provide: ToastService, useValue: toastService }
-      ],
-      schemas: [NO_ERRORS_SCHEMA],
-    }).compileComponents();
-    toolsProvider = TestBed.inject(ToolsProvider);
-  }));
+      TestBed.configureTestingModule({
+        imports: [FeatureToggleModule, TranslocoTestingModule, RouterTestingModule, MultiWindowModule],
+        declarations: [
+          DrawingViewerComponent,
+          MockComponent(CanvasComponent),
+          MockComponent(DrawingViewToolbarComponent),
+        ],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: StateService, useValue: stateServiceStub },
+          { provide: CanvasStateService, useFactory: () => canvasStateService },
+          { provide: AnnotationsFacade, useValue: annotationsFacade },
+          { provide: AnnotationSerializer, useValue: annotationSerializer },
+          { provide: DrawingViewerStore, useValue: mockDrawingViewerStore },
+          { provide: ActivatedRoute, useValue: mockActivatedRoute },
+          { provide: ToastService, useValue: toastService },
+          { privide: MultiWindowService, useFactory: () => MultiWindowService },
+        ],
+        schemas: [NO_ERRORS_SCHEMA],
+      }).compileComponents();
+      toolsProvider = TestBed.inject(ToolsProvider);
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(DrawingViewerComponent);
@@ -115,22 +125,22 @@ describe('DrawingViewerComponent', () => {
     it('should call loadDrawingsForEstimate when the selected estimate changes ', () => {
       component.activeRoute = <any>{ queryParams: of({ drawingId: null }) };
       const stateService = TestBed.inject(StateService);
-      stateService.selectedEstimateId$ = of(<any>{ id: "1234" })
+      stateService.selectedEstimateId$ = of(<any>{ id: '1234' });
       const drawingViewerStore = TestBed.inject(DrawingViewerStore);
-      spyOn(drawingViewerStore, "loadDrawingsForEstimate");
+      spyOn(drawingViewerStore, 'loadDrawingsForEstimate');
 
       component.startSubscriptions();
 
-      expect(drawingViewerStore.loadDrawingsForEstimate).toHaveBeenCalledWith({ id: "1234" });
+      expect(drawingViewerStore.loadDrawingsForEstimate).toHaveBeenCalledWith({ id: '1234' });
     });
 
     it('should set the active drawing to the one provided by the route parameters ', () => {
       component.activeRoute = <any>{ queryParams: of({ drawingId: 'drawing1' }) };
       const drawingViewerStore = TestBed.inject(DrawingViewerStore);
-      spyOn(drawingViewerStore, "updateSelectedDrawing");
+      spyOn(drawingViewerStore, 'updateSelectedDrawing');
       component.startSubscriptions();
 
-      expect(drawingViewerStore.updateSelectedDrawing).toHaveBeenCalledWith("drawing1");
+      expect(drawingViewerStore.updateSelectedDrawing).toHaveBeenCalledWith('drawing1');
     });
 
     it('should get selected drawing from getSelectedDrawing', () => {
@@ -139,8 +149,8 @@ describe('DrawingViewerComponent', () => {
       const drawingViewerStore = TestBed.inject(DrawingViewerStore);
       drawingViewerStore.selectedDrawingId$ = of('drawing1');
       drawingViewerStore.selectedDrawing$ = of(<any>{ id: 'drawing1' });
-      spyOn(annotationsFacade, "toggleCanvasRefresh");
-      spyOn(drawingViewerStore, "loadAnnotationsForDrawing");
+      spyOn(annotationsFacade, 'toggleCanvasRefresh');
+      spyOn(drawingViewerStore, 'loadAnnotationsForDrawing');
 
       component.startSubscriptions();
 
@@ -150,15 +160,44 @@ describe('DrawingViewerComponent', () => {
       expect(component.activeAnnotations).toBeNull();
       expect(drawingViewerStore.loadAnnotationsForDrawing).toHaveBeenCalled();
     });
+
+    it('should call loadAnnotationsForDrawing on retrieveNotification ', () => {
+      const drawingViewerStore = TestBed.inject(DrawingViewerStore);
+      drawingViewerStore.selectedDrawingId$ = of('drawing1');
+      drawingViewerStore.loadAnnotationsForDrawing('drawing1');
+      const multiWindowService = TestBed.inject(MultiWindowService);
+      spyOn(multiWindowService, 'onMessage').and.returnValue(of(<any>{ data: { drawingId: 'drawing1' } }));
+
+      spyOn(drawingViewerStore, 'loadAnnotationsForDrawing');
+
+      component.startSubscriptions();
+      fixture.detectChanges();
+      expect(drawingViewerStore.loadAnnotationsForDrawing).toHaveBeenCalled();
+    });
+
+    it('should not call loadAnnotationsForDrawing on retrieveNotification when drawingid is different ', () => {
+      const drawingViewerStore = TestBed.inject(DrawingViewerStore);
+      drawingViewerStore.selectedDrawingId$ = of('drawing-8');
+      drawingViewerStore.loadAnnotationsForDrawing('drawing-8');
+      const multiWindowService = TestBed.inject(MultiWindowService);
+      spyOn(multiWindowService, 'onMessage').and.returnValue(of(<any>{ data: { drawingId: 'drawing2' } }));
+
+      spyOn(drawingViewerStore, 'loadAnnotationsForDrawing');
+
+      fixture.detectChanges();
+      expect(drawingViewerStore.loadAnnotationsForDrawing).not.toHaveBeenCalled();
+    });
   });
 
   describe('defineObservables', () => {
     it('should get list of drawings when no drawingSearchText', () => {
       component.drawingSearchText.next('');
       const drawingViewerStore = TestBed.inject(DrawingViewerStore);
-      const drawings = <any>[{ name: "drawing1", scale: { id: "test1" }, scaleId: "test1" },
-      { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
-      { id: 'id2', name: 'abc', order: 3, isDigitalDrawing: true }]
+      const drawings = <any>[
+        { name: 'drawing1', scale: { id: 'test1' }, scaleId: 'test1' },
+        { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
+        { id: 'id2', name: 'abc', order: 3, isDigitalDrawing: true },
+      ];
       drawingViewerStore.drawingsList$ = hot('a', { a: drawings });
 
       component.defineObservables();
@@ -173,21 +212,25 @@ describe('DrawingViewerComponent', () => {
         { id: 'id1', name: 'ABC', order: 1000000, isDigitalDrawing: true },
         { id: 'id2', name: 'abc', order: 3, isDigitalDrawing: true },
         { id: 'id3', name: 'def', order: 2, isDigitalDrawing: true },
-      ]
+      ];
       component.drawingViewerStore.drawingsList$ = hot('a', { a: drawings });
       component.defineObservables();
       fixture.detectChanges();
 
-      expect(component.drawings$).toBeObservable(hot('a', {
-        a: [{ id: 'id1', name: 'ABC', order: 1000000, isDigitalDrawing: true },
-        { id: 'id2', name: 'abc', order: 3, isDigitalDrawing: true }]
-      }));
+      expect(component.drawings$).toBeObservable(
+        hot('a', {
+          a: [
+            { id: 'id1', name: 'ABC', order: 1000000, isDigitalDrawing: true },
+            { id: 'id2', name: 'abc', order: 3, isDigitalDrawing: true },
+          ],
+        })
+      );
     });
 
     it('should not return drawings when no drawings in state', () => {
       component.drawingSearchText.next('');
       const drawingViewerStore = TestBed.inject(DrawingViewerStore);
-      drawingViewerStore.drawingsList$ =  hot('a', { a: [] });
+      drawingViewerStore.drawingsList$ = hot('a', { a: [] });
       component.defineObservables();
       fixture.detectChanges();
 
@@ -212,7 +255,7 @@ describe('DrawingViewerComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.allScales$ = of(<any>[{ id: '123', scale: null, drawingUoM: {} }]);
       component.drawingSearchText.next('drawing1');
-      const drawings = <any>[ { name: 'drawing1', scale: { id: 'test1' }, scaleId: 'test1' }];
+      const drawings = <any>[{ name: 'drawing1', scale: { id: 'test1' }, scaleId: 'test1' }];
       component.drawingViewerStore.drawingsList$ = hot('a', { a: drawings });
 
       component.defineObservables();
@@ -265,7 +308,7 @@ describe('DrawingViewerComponent', () => {
         { id: '2', annotations: [mockObject2], user: { id: 'b2', name: 'qwerty' } },
       ] as AnnotationGroup[];
 
-      spyOn(annotationSerializer, "ungroup").and.returnValues([mockObject], [mockObject2]);
+      spyOn(annotationSerializer, 'ungroup').and.returnValues([mockObject], [mockObject2]);
 
       component.drawingChanged = true;
       component.annotationGroups = mockAnnotationGroups;
@@ -331,7 +374,6 @@ describe('DrawingViewerComponent', () => {
       expect(changeSpy).toHaveBeenCalled();
     });
 
-
     it('should filter annotation Groups based on selected sub job Id', () => {
       spyOn(component, 'loadAnnotations');
       component.drawingChanged = false;
@@ -355,7 +397,6 @@ describe('DrawingViewerComponent', () => {
     const toolCommandNames: (keyof ToolsProvider)[] = ['pan', 'select', 'zoomIn', 'zoomOut'];
     toolCommandNames.forEach((toolCommandName) => {
       it(`should processCommand if command is ${toolCommandName}`, () => {
-
         component.onToolSelected(toolsProvider[toolCommandName]);
 
         expect(component.processCommand).toHaveBeenCalled();
@@ -366,8 +407,8 @@ describe('DrawingViewerComponent', () => {
   describe('onSelectedDrawingChanged', () => {
     it('should call updateSelectedDrawing on drawing change', () => {
       const drawingViewerStore = TestBed.inject(DrawingViewerStore);
-      spyOn(drawingViewerStore, "updateSelectedDrawing");
-      component.onSelectedDrawingChanged("drawing1");
+      spyOn(drawingViewerStore, 'updateSelectedDrawing');
+      component.onSelectedDrawingChanged('drawing1');
 
       expect(drawingViewerStore.updateSelectedDrawing).toHaveBeenCalled();
     });

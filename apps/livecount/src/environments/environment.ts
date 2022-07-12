@@ -20,8 +20,8 @@ export const environment: IEnvironment = {
     // return "http://localhost:60088";
   },
   get annotationsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/annotations';
-    //return 'http://localhost:49791/annotations';
+   return 'https://dev-services.trimbleplatform.ninja/annotations';
+   //return 'http://localhost:12485/annotations';
   },
   annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
 
@@ -63,39 +63,40 @@ export const environment: IEnvironment = {
   licenseFeatures: [
     <Feature>{ coreFeature: 'FEA-LC-CORE-NAME', licenseType: LicenseType.EmsNamed },
     <Feature>{ coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },
+    <Feature>{ coreFeature: 'FEA-MEP-ANYW-CORE-POOL', licenseType: LicenseType.EmsPooled },
   ],
   get lmpURI() {
     return 'https://lmp-stg.mepdevelopment.com';
   },
   features: {
     copyPasteAnnotations: false,
-    addersElevation: false,
+    addersElevation: true,
     settings: true,
     dimensionTool: false,
     arrowTool: false,
     highlighterTool: false,
     rectangularWorkspaceTool: false,
     showOnDrawing: false,
-    drawingLegend: false,
+    drawingLegend: true,
     polarModeSettings: false,
     symbolPoints: false,
     polygonWorkspaceTool: false,
-    manualCountTool: false,
-    lengthTool: false,
+    manualCountTool: true,
+    lengthTool: true,
     styles: false,
     annotationProperties: false,
     drawingExport: false,
     layers: false,
     autoCountTool: false,
-    areaTool: false,
+    areaTool: true,
     filters: false,
-    mergeSplit: false,
+    mergeSplit: true,
     canvasRendering: false,
     insertPoint: false,
     createJobs: false,
     drawingCompare: false,
     keyboardShortcuts: false,
-    multiPageRuns: false,
+    multiPageRuns: true,
     detachedWindows: false,
     fakeLinked: false,
     debugTools: false,

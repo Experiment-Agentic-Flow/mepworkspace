@@ -11,6 +11,7 @@ import {
   TakeoffAddItemQuantityClearedEventArgs,
   TakeoffAuditTrailComponent,
   TakeoffSearchComponent,
+  AssembliesTakeoffComponent
 } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -42,6 +43,7 @@ describe('GraphicalPanelBottomComponent', () => {
           TakeoffBottomPanelComponent,
           SliderPanelMockComponent,
           MockComponent(TakeoffAuditTrailComponent),
+          MockComponent(AssembliesTakeoffComponent),
           MockComponent(TakeoffSearchComponent),
           MockComponent(FavoritesTakeoffComponent),
           MockComponent(CustomItemsOverviewComponent),
@@ -180,6 +182,110 @@ describe('GraphicalPanelBottomComponent', () => {
     it('should show automatic fittings toggle on takeoff item panel', () => {
       expect(takeoffSearchComponent.showAutomaticFittings).toEqual(true);
     });
+  });
+
+  describe('Assemblies Takeoff', () => {
+    let assembliesTakeoffComponent: AssembliesTakeoffComponent;
+    beforeEach(() => {
+      fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+      component = fixture.componentInstance;
+      component.activePanel = TakeoffBottomPanelType.Assemblies;
+      fixture.detectChanges();
+      assembliesTakeoffComponent = fixture.debugElement
+        .query(By.directive(AssembliesTakeoffComponent))
+        .injector.get(AssembliesTakeoffComponent);
+    });
+
+    it('should always show clear quantity buton on takeoff item panel', () => {
+      expect(assembliesTakeoffComponent.alwaysShowClearButtonOnQuantity).toEqual(true);
+    });
+
+    it('should set assemblies takeoff item annotation group id', () => {
+      component.annotationGroupId = '1';
+      fixture.detectChanges();
+
+      expect(assembliesTakeoffComponent.annotationGroupId).toEqual('1');
+    });
+
+    it('should set assemblies takeoff item panel height', () => {
+      expect(assembliesTakeoffComponent.panelHeight).toEqual('100%');
+    });
+
+    it('should show automatic fittings toggle on takeoff item panel', () => {
+      expect(assembliesTakeoffComponent.showAutomaticFittings).toEqual(true);
+    });
+
+    it('should set assemblies takeoff item is quantity read only', () => {
+      component.isQuantityReadOnly = true;
+      fixture.detectChanges();
+
+      expect(assembliesTakeoffComponent.isQuantityReadOnly).toEqual(true);
+    });
+
+    it('should emit an event when the assemblies takeoff item component open change', () => {
+      spyOn(component.takeoffPanelOpenChange, 'emit');
+
+      assembliesTakeoffComponent.takeoffPanelOpenChange.emit(true);
+
+      expect(component.takeoffPanelOpenChange.emit).toHaveBeenCalledWith(true);
+    });
+
+    it('should emit an event when the assemblies takeoff item component is ready', () => {
+      spyOn(component.takeoffPanelComponentReady, 'emit');
+
+      const takeoffAddItemComponentReadyEventArgs = <TakeoffAddItemComponentReadyEventArgs>{
+        estimateLineItem: { id: '1' },
+        api: {
+          commit: () => {},
+          cancel: () => {},
+          clearItemQuantity: () => {},
+        },
+      };
+      assembliesTakeoffComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
+
+      expect(component.takeoffPanelComponentReady.emit).toHaveBeenCalledWith(takeoffAddItemComponentReadyEventArgs);
+    });
+
+    it('should emit an event when the assemblies takeoff item measure type is changed', () => {
+      spyOn(component.takeoffMeasureTypeChanged, 'emit');
+
+      const takeoffAddItemMeasureTypeEventArgs = <TakeoffAddItemMeasureTypeEventArgs>{
+        estimateLineItem: { id: '1' },
+        measureType: ItemMeasureType.Count,
+      };
+      assembliesTakeoffComponent.takeoffMeasureTypeChanged.emit(takeoffAddItemMeasureTypeEventArgs);
+
+      expect(component.takeoffMeasureTypeChanged.emit).toHaveBeenCalledWith(takeoffAddItemMeasureTypeEventArgs);
+    });
+
+    it('should emit an event when the assemblies takeoff item quantity is cleared', () => {
+      spyOn(component.takeoffQuantityCleared, 'emit');
+
+      const takeoffAddItemQuantityClearedEventArgs = <TakeoffAddItemQuantityClearedEventArgs>{
+        estimateLineItem: { id: '1' },
+      };
+      assembliesTakeoffComponent.takeoffQuantityCleared.emit(takeoffAddItemQuantityClearedEventArgs);
+
+      expect(component.takeoffQuantityCleared.emit).toHaveBeenCalledWith(takeoffAddItemQuantityClearedEventArgs);
+    });
+
+    it('should emit an event when the assemblies takeoff item is commited', () => {
+      spyOn(component.takeoffCommitted, 'emit');
+
+      assembliesTakeoffComponent.takeoffCommitted.emit();
+
+      expect(component.takeoffCommitted.emit).toHaveBeenCalled();
+    });
+
+    it('should emit an event when the assemblies takeoff item is cancelled', () => {
+      spyOn(component.takeoffCancelled, 'emit');
+
+      assembliesTakeoffComponent.takeoffCancelled.emit();
+
+      expect(component.takeoffCancelled.emit).toHaveBeenCalled();
+    });
+
+  
   });
 
   describe('Favorites Takeoff', () => {
@@ -399,5 +505,21 @@ describe('GraphicalPanelBottomComponent', () => {
     it('should set has graphical takeoff on audit trail grid', () => {
       expect(takeoffAuditTrailComponent.hasGraphicalTakeoff).toBeTruthy();
     });
+  });
+
+  it('should emit selectItemIdFromAuditTrail event with the selected line item id on onSelectItemId', () => {
+    const eventMock = <any>{
+      id: '123456',
+    };
+    fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const selectedItemIdSpy = spyOn(component.selectItemIdFromAuditTrail, 'emit');
+    component.onSelectItemId(eventMock);
+
+    fixture.detectChanges();
+
+    expect(selectedItemIdSpy).toHaveBeenCalledWith(eventMock);
   });
 });

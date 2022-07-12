@@ -1,16 +1,17 @@
 import { Injectable } from '@angular/core';
 import { ActionType } from '@hcworkspace/shared/annotations/model';
 import { AnnotationReverter, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import groupBy from 'lodash/groupBy';
 import pull from 'lodash/pull';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
-import Constants from '../config/constants';
 import CallbackHandler from './callback-handler';
 import Connection, { ObjectConnection, ObjectConnectionIds } from './connection';
 import DataSerializer from './data-serializer';
 import Selector from './selector';
 import Utilities from './utilities';
+
 
 const { GROUP_TYPE } = AnnotationsConstants;
 
@@ -108,6 +109,9 @@ export class AnnotationDeleteProcessor {
     }
 
     const updatedGroup = Selector.getObjectGroup(objects[0].groupId);
+    let takeoffIdsToDelete = [];
+    objects.forEach(object => takeoffIdsToDelete.push(object.takeoffId));
+
     if (updatedGroup.length > 0) {
       this.dataSerializer.saveObjects(updatedGroup, {
         isNew: false,
@@ -115,7 +119,7 @@ export class AnnotationDeleteProcessor {
         notify: true,
         context: null,
         recalcOrdinal: true,
-      });
+      }, takeoffIdsToDelete);
     } else {
       if (objects[0]?.takeoffId) {
         this.annotationReverter.revert();
@@ -242,7 +246,7 @@ export class AnnotationDeleteProcessor {
     ];
 
     CallbackHandler.invoke({
-      name: Constants.CALLBACK.saveAnnotationsCallBack,
+      name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
       type: 'data',
       action: 'saveGroups',
       data: { objects: saveObjects, options: {actionType: ActionType.linkedViewDelete}},

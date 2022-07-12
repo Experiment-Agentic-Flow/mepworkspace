@@ -3,5 +3,5 @@ export enum ToolbarOptions {
   Search = 'search',
   CustomItem = 'custom-item',
   AuditTrail = 'audit-trail',
-  CraftTableAssembly = 'craft-table-assembly'
+  Assemblies = 'assemblies'
 }

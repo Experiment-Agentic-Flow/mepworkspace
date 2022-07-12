@@ -38,23 +38,21 @@ describe('AppComponent', () => {
             MockService(MepAuthenticateFacade, {
               isLogRocketEnabled$: EMPTY,
               sessionToken$: EMPTY,
-              logout() {
-                return true;
-              },
+              logout: () => true,
             }),
         },
         {
           provide: LogRocketService,
           useFactory: () =>
             MockService(LogRocketService, {
-              initLogRocket(): void {},
+              initLogRocket: () => { },
             }),
         },
         {
           provide: AptrinsicService,
           useFactory: () =>
             MockService(AptrinsicService, {
-              initializeGainsight() {},
+              initializeGainsight: () => { },
             }),
         },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
@@ -89,7 +87,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout').and.callFake(() => {});
+    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout').and.callFake(() => { });
     app.logout();
     expect(logoutSpy).toHaveBeenCalled();
   });
@@ -98,7 +96,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     const logRocketService = TestBed.inject(LogRocketService);
-    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
+    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => { });
     app.ngOnInit();
     expect(initLogRocketSpy).toHaveBeenCalled();
   });
@@ -119,10 +117,10 @@ describe('AppComponent', () => {
   it('should disable gainsight tracking when logging is disabled and sessionToken  is set', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
-    mepAuthenticateFacade.sessionToken$ = of(<SessionToken>{
+    mepAuthenticateFacade.sessionToken$ = of({
       name: 'Test-Name',
       email: 'Test-Email',
-    });
+    } as SessionToken);
 
     const aptrinsicService = TestBed.inject(AptrinsicService);
     const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
@@ -136,10 +134,10 @@ describe('AppComponent', () => {
   it('should enable gainsight tracking when logging is enabled', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.isLogRocketEnabled$ = of(true);
-    mepAuthenticateFacade.sessionToken$ = of(<SessionToken>{
+    mepAuthenticateFacade.sessionToken$ = of({
       name: 'Test-Name',
       email: 'Test-Email',
-    });
+    } as SessionToken);
 
     const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
     const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
@@ -150,11 +148,11 @@ describe('AppComponent', () => {
     expect(initializeGainsightSpy).toHaveBeenCalled();
   });
 
- it('it should set user settings after the translations are loaded', () => {
+  it('it should set user settings after the translations are loaded', () => {
     const fixture = TestBed.createComponent(AppComponent);
 
     const translocoService = TestBed.inject(TranslocoService);
-    translocoService.events$ = of(<any>{ type: 'translationLoadSuccess' });
+    translocoService.events$ = of({ type: 'translationLoadSuccess', payload: { scope: null } } as any);
 
     const navigationFacade = TestBed.inject(NavigationFacade);
     const navigationFacadeSpy = spyOn(navigationFacade, 'setUserSettings');

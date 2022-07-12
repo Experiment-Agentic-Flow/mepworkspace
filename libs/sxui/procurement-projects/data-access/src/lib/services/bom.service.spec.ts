@@ -1,6 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { BomConfig } from '../config/bomConfig';
 import { BomService } from './bom.service';
@@ -55,7 +55,7 @@ describe('BomService', () => {
   it('should get boms', () => {
     const service: BomService = TestBed.inject(BomService);
     const configStub: BomConfig = TestBed.inject(BomConfig);
-    configStub.contentProcurementManagerURI = 'http://contentprocurementmanager/bom';
+    configStub.contentProcurementManagerURI = 'http://contentprocurementmanager';
 
     service.getBoms('id').subscribe();
 
@@ -67,7 +67,7 @@ describe('BomService', () => {
   it('should get boms count', () => {
     const service: BomService = TestBed.inject(BomService);
     const configStub: BomConfig = TestBed.inject(BomConfig);
-    configStub.contentProcurementManagerURI = 'http://contentprocurementmanager/bom';
+    configStub.contentProcurementManagerURI = 'http://contentprocurementmanager';
 
     service.getBomsCount('id').subscribe();
 
@@ -117,7 +117,7 @@ describe('BomService', () => {
 
       const datasourceConfig = bomService.getDataSourceConfiguration({ bomId: '1', authorizationToken: 'token' });
 
-      expect(createStoreSpy.calls.first().args[0].loadUrl).toEqual('http://contentprocurement/bom-lines/1');
+      expect(createStoreSpy.calls.first().args[0].loadUrl).toEqual('http://contentprocurement/bomlines/1');
 
       expect(datasourceConfig.dataSource.filter()).toEqual(['bomId', '=', '1']);
     });
@@ -132,7 +132,7 @@ describe('BomService', () => {
 
       bomService.getDataSourceConfiguration({ bomId: '1', authorizationToken: 'token' });
 
-      expect(createStoreSpy.calls.first().args[0].updateUrl).toEqual('http://contentprocurement/bom-lines');
+      expect(createStoreSpy.calls.first().args[0].updateUrl).toEqual('http://contentprocurement/bomlines');
     });
 
     it('should be configured to dispatch an action to flag that the bom lines grid has loaded', async () => {

@@ -4,7 +4,7 @@ import {
     FieldPath, TrackableChangeUpdate, TrackableChangeAddRecord, TrackableChangeDeleteRecord, ChangeType, ChangeMethod, HistoryFieldChange, DataType,FieldInfo, 
     ChangeModel, ConditionCriteria, RepositoryById
 } from '@hcworkspace/ecui/utils-common';
-import { TranslocoHelper } from "../../../data/WbsItem.spec";
+import { TranslocoHelper } from "libs/ecui/utils-common/src/lib/test/transloco-helper";
 import { Estimate } from '../../../data/Estimate';
 import { EstimateItem } from '../../../data/EstimateItem';
 import { TotalsPageItem, TotalsPageItemType } from '../../../data/totalspageitem';
@@ -12,7 +12,7 @@ import { TotalsPageRowItem } from "../../../data/totalspagerowitem";
 import { EstimateFieldsLoader } from "../../../data/EstimateFieldsLoader";
 import { EstimateFieldInfoTemplates } from "../../../data/EstimateFieldInfoTemplates";
 import { EstimateChangeHelper } from './EstimateChangeHelper';
-import { TrackableChangeDto } from 'libs/ecui/twineui/estimates/data-access/src/lib/models/dto/trackable-change-dto';
+import { TrackableChangeDto } from '@hcworkspace/ecui/estimates/data-access';
 import { ChangeHistoryRow } from 'libs/ecui/ui-common/src/lib/components/change-history/change-history-row/change-history-row';
 import { ViewConditionInfo } from '@hcworkspace/ecui/ui-common'
 import { TypeId } from '../../../data/TypeId';
@@ -30,7 +30,7 @@ describe(EstimateChangeHelper.name, () => {
             imports: [TranslocoTestingModule],
             providers: [
                 { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-                TranslocoHelper.getServiceStub()
+                TranslocoHelper.provide()
             ]
         }).compileComponents();
     }));
@@ -277,33 +277,33 @@ describe(EstimateChangeHelper.name, () => {
             EstimateChangeHelper.fixDto(dto as any, cm);
         });
 
-         // const k1 = 'formulaId'; 
-        // const k2 = 'formulaName'; 
-        const ei = subject.estimate.estimateItems.getById('1'); 
-        // const tcu = new TrackableChangeUpdate('id', EstimateItem.typeId, k1); 
-        // tcu.addFieldChange(k1, '', '1'); 
-         
-        // EstimateChangeHelper.beforeUpdateItem(tcu, ei); 
-        // expect(tcu.baseChangeFieldName).toBe(k2); 
-        // expect(tcu.toValues[k2]).toBe('F1'); 
-        // expect(tcu.toValues[k1]).toBeUndefined(); 
- 
-        // tcu.addFieldChange(k1, '1', '2'); 
-        // EstimateChangeHelper.beforeUpdateItem(tcu, ei); 
-        // expect(tcu.toValues[k2]).toBe('F2'); 
- 
-        // tcu.addFieldChange(k1, '2', ''); 
-        // EstimateChangeHelper.beforeUpdateItem(tcu, ei); 
-        // expect(tcu.toValues[k2]).toBe(''); 
- 
-        // Convert costItemsByCode.$costType.flags to .conversionUnit 
-        const tcu = new TrackableChangeUpdate('id', EstimateItem.typeId, "costItemsByCode.Labor.flags"); 
-        tcu.fromValues = { costItemsByCode: {Labor: {flags: 0}}}; 
-        tcu.toValues = { costItemsByCode: {Labor: {flags: 1}}}; 
-        EstimateChangeHelper.beforeUpdateItem(tcu, ei); 
- 
-        tcu.fromValues = { costItemsByCode: {Labor: {flags: 1}}}; 
-        tcu.toValues = { costItemsByCode: {Labor: {flags: 0}}}; 
-        EstimateChangeHelper.beforeUpdateItem(tcu, ei); 
-    }); 
+        // const k1 = 'formulaId';
+        // const k2 = 'formulaName';
+         const ei = subject.estimate.estimateItems.getById('1');
+        // const tcu = new TrackableChangeUpdate('id', EstimateItem.typeId, k1);
+        // tcu.addFieldChange(k1, '', '1');
+        
+        // EstimateChangeHelper.beforeUpdateItem(tcu, ei);
+        // expect(tcu.baseChangeFieldName).toBe(k2);
+        // expect(tcu.toValues[k2]).toBe('F1');
+        // expect(tcu.toValues[k1]).toBeUndefined();
+
+        // tcu.addFieldChange(k1, '1', '2');
+        // EstimateChangeHelper.beforeUpdateItem(tcu, ei);
+        // expect(tcu.toValues[k2]).toBe('F2');
+
+        // tcu.addFieldChange(k1, '2', '');
+        // EstimateChangeHelper.beforeUpdateItem(tcu, ei);
+        // expect(tcu.toValues[k2]).toBe('');
+
+        // Convert costItemsByCode.$costType.flags to .conversionUnit
+        const tcu = new TrackableChangeUpdate('id', EstimateItem.typeId, "costItemsByCode.Labor.flags");
+        tcu.fromValues = { costItemsByCode: {Labor: {flags: 0}}};
+        tcu.toValues = { costItemsByCode: {Labor: {flags: 1}}};
+        EstimateChangeHelper.beforeUpdateItem(tcu, ei);
+
+        tcu.fromValues = { costItemsByCode: {Labor: {flags: 1}}};
+        tcu.toValues = { costItemsByCode: {Labor: {flags: 0}}};
+        EstimateChangeHelper.beforeUpdateItem(tcu, ei);
+    });
 })

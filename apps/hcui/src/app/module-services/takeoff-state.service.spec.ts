@@ -3,9 +3,9 @@ import { EMPTY } from 'rxjs';
 import { TakeoffStateService } from './takeoff-state.service';
 import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access'
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { of } from 'rxjs';
-import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
+import { PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { HideSystemsService } from '../services/hide-systems.service';
 
 describe('TakeoffStateService', () => {
@@ -14,24 +14,24 @@ describe('TakeoffStateService', () => {
       isUkLicenseFlag$: EMPTY,
       featureFlagData$: EMPTY,
       isEUContent$: EMPTY,
-      isCHLicenseFlag$: EMPTY
+      isCHLicenseFlag$: EMPTY,
     };
 
     const drawingsFacadeStub: DrawingsFacade = <any>{
-      allDrawings$: EMPTY
+      allDrawings$: EMPTY,
     };
     const picklistsFacadeStub: PicklistsFacade = <any>{
-      customItem$: EMPTY
+      customItem$: EMPTY,
     };
 
     const contentProviderFactoryStub: ContentProviderFactory = <any>{
-      contentProvider$: of()
+      contentProvider$: of(),
     };
 
     const hideSystemsServiceStub = <any>{
       checkHideSystems() {
         return of(false);
-      }
+      },
     };
 
     TestBed.configureTestingModule({
@@ -41,8 +41,8 @@ describe('TakeoffStateService', () => {
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: ContentProviderFactory, useFactory: () => contentProviderFactoryStub },
         { provide: PicklistsFacade, useFactory: () => picklistsFacadeStub },
-        { provide: HideSystemsService, useFactory: () => hideSystemsServiceStub}
-      ]
+        { provide: HideSystemsService, useFactory: () => hideSystemsServiceStub },
+      ],
     });
   });
 
@@ -55,10 +55,9 @@ describe('TakeoffStateService', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.isUkLicenseFlag$ = of(true);
 
-
     const emits = [];
     const subject = TestBed.inject(TakeoffStateService);
-    subject.isUkLicense$.subscribe(e => emits.push(e));
+    subject.isUkLicense$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(true);
   });
@@ -69,7 +68,7 @@ describe('TakeoffStateService', () => {
 
     const emits = [];
     const subject = TestBed.inject(TakeoffStateService);
-    subject.featureFlagData$.subscribe(e => emits.push(e));
+    subject.featureFlagData$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(true);
   });
@@ -80,7 +79,7 @@ describe('TakeoffStateService', () => {
 
     const emits = [];
     const subject = TestBed.inject(TakeoffStateService);
-    subject.isEUContent$.subscribe(e => emits.push(e));
+    subject.isEUContent$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual({});
   });
@@ -91,7 +90,7 @@ describe('TakeoffStateService', () => {
 
     const emits = [];
     const subject = TestBed.inject(TakeoffStateService);
-    subject.isCHLicense$.subscribe(e => emits.push(e));
+    subject.isCHLicense$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(true);
   });
@@ -102,7 +101,7 @@ describe('TakeoffStateService', () => {
 
     const emits = [];
     const subject = TestBed.inject(TakeoffStateService);
-    subject.isCHLicense$.subscribe(e => emits.push(e));
+    subject.isCHLicense$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(true);
   });
@@ -113,7 +112,7 @@ describe('TakeoffStateService', () => {
 
     const emits = [];
     const subject = TestBed.inject(TakeoffStateService) as TakeoffStateService;
-    subject.contentProviders$.subscribe(e => emits.push(e));
+    subject.contentProviders$.subscribe((e) => emits.push(e));
     expect(emits[0]).toEqual({});
   });
 
@@ -123,18 +122,18 @@ describe('TakeoffStateService', () => {
 
     const emits = [];
     const subject = TestBed.inject(TakeoffStateService);
-    subject.customItem$.subscribe(e => emits.push(e));
+    subject.customItem$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual({});
   });
 
   it('should set "hideSystems$" to value of "checkHideSystems" method from the HideSystemsService', () => {
     const hideSystemsService = TestBed.inject(HideSystemsService);
-    spyOn(hideSystemsService, "checkHideSystems").and.returnValue(of(true));
+    spyOn(hideSystemsService, 'checkHideSystems').and.returnValue(of(true));
 
     const emits = [];
     const subject = TestBed.inject(TakeoffStateService);
-    subject.hideSystems$.subscribe(e => emits.push(e));
+    subject.hideSystems$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(true);
   });

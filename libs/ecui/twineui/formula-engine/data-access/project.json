@@ -3,9 +3,9 @@
   "root": "libs/ecui/twineui/formula-engine/data-access",
   "sourceRoot": "libs/ecui/twineui/formula-engine/data-access/src",
   "prefix": "twineworkspace",
-  "architect": {
+  "targets": {
     "lint": {
-      "builder": "@angular-eslint/builder:lint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
           "libs/ecui/twineui/formula-engine/data-access/**/*.ts",
@@ -14,13 +14,13 @@
       }
     },
     "test": {
-      "builder": "@angular-devkit/build-angular:karma",
+      "executor": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "libs/ecui/twineui/formula-engine/data-access/src/test.ts",
         "tsConfig": "libs/ecui/twineui/formula-engine/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/twineui/formula-engine/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/ecui-twineui-formula-engine-data-access"]
+      "outputs": ["testreports/ecui-formula-engine-data-access"]
     }
   },
   "schematics": {}

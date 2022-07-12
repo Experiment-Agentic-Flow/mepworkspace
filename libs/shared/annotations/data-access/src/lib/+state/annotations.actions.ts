@@ -198,6 +198,26 @@ export const saveAnnotationGroupsSuccess = createAction(
   (payload: AnnotationGroupSaveObject[]) => ({payload})
 )
 
+export const splitSaveAnnotationGroups = createAction(
+  '[Annotations] Split Save Annotation Groups',
+  (payload: AnnotationGroupSaveObject[]) => ({payload})
+);
+
+export const splitSaveAnnotationGroupsSuccess = createAction(
+  '[Annotations] Split Save Annotations Groups Success',
+  (payload: AnnotationGroupSaveObject[]) => ({payload})
+);
+
+export const mergeSaveAnnotationGroups = createAction(
+  '[Annotations] Merge Save Annotation Groups',
+  (payload: AnnotationGroupSaveObject[]) => ({payload})
+);
+
+export const mergeSaveAnnotationGroupsSuccess = createAction(
+  '[Annotations] Merge Save Annotations Groups Success',
+  (payload: AnnotationGroupSaveObject[]) => ({payload})
+);
+
 export const saveAnnotationGroupsError = createAction(
   '[Annotations] Save Annotation Groups Error'
 )
@@ -268,6 +288,18 @@ export const setAnnotationsVisibilityByTakeoffIdError = createAction(
   '[Annotations] Set Visibility By Takeoff Id Error'
 );
 
+export const setAnnotationsVisibilityByGroupIds = createAction(
+  '[Annotations] Set Visibility By Group Ids ',
+  (payload: { groupIds: string[]; isVisible: boolean }) => payload
+);
+
+export const setAnnotationsVisibilityByGroupIdsSuccess = createAction(
+  '[Annotations] Set Visibility By Group Ids Success',
+  (payload: { groupIds: string[]; isVisible: boolean }) => payload
+);
+
+export const setAnnotationsVisibilityByGroupIdsError = createAction('[Annotations] Set Visibility By Group Ids Error');
+
 export const manuallyAlignDrawings = createAction(
   '[Annotations] Manual Align Drawings',
   (drawingPoints: Array<{key: string,value: number}> ) => ({drawingPoints})
@@ -312,6 +344,11 @@ export const cloneAndUnlinkAnnotationsSuccess = createAction(
 
 export const cloneAndUnlinkAnnotationsError = createAction(
   '[Annotations] Clone And Unlink Annotations Error'
+);
+
+export const linkAnnotationGroup = createAction(
+  '[Annotations] Link Annotation Group',
+  (payload: { groupId: string; takeoffId: string }) => payload
 );
 
 export const unlinkTakeoffs = createAction(
@@ -380,6 +417,10 @@ const allAnnotationActions = union({
   saveAnnotationGroups,
   saveAnnotationGroupsSuccess,
   saveAnnotationGroupsError,
+  splitSaveAnnotationGroups,
+  splitSaveAnnotationGroupsSuccess,
+  mergeSaveAnnotationGroups,
+  mergeSaveAnnotationGroupsSuccess,
   annotationLayerChanged,
   annotationAdderElevationValueChanged,
   loadMultiPageRunProperties,
@@ -388,6 +429,9 @@ const allAnnotationActions = union({
   setAnnotationsVisibilityByTakeoffId,
   setAnnotationsVisibilityByTakeoffIdSuccess,
   setAnnotationsVisibilityByTakeoffIdError,
+  setAnnotationsVisibilityByGroupIds,
+  setAnnotationsVisibilityByGroupIdsSuccess,
+  setAnnotationsVisibilityByGroupIdsError,
   manuallyAlignDrawings,
   manuallyAlignDrawingsSuccess,
   manuallyAlignDrawingsError,
@@ -398,6 +442,7 @@ const allAnnotationActions = union({
   cloneAndUnlinkAnnotations,
   cloneAndUnlinkAnnotationsSuccess,
   cloneAndUnlinkAnnotationsError,
+  linkAnnotationGroup,
   unlinkTakeoffs,
   unlinkTakeoffsSuccess,
   unlinkTakeoffsError,

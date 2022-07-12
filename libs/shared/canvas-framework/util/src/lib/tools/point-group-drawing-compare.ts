@@ -1,8 +1,9 @@
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
-import Constants, { MODES } from '../config/constants';
+import { MODES } from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
@@ -49,7 +50,7 @@ export default class PointGroupDrawingCompareTool extends PointGroupTool {
         ActiveCanvas.canvas.add(point);
         pointsForThisStep.push({ name: point.name, top: point.top, left: point.left });
         CallbackHandler.invoke({
-          name: Constants.CALLBACK.getCurrentRunCallBack,
+          name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
           type: 'notify',
           data: { manualAlignStep: ActiveCanvas.manualAlignStep, currentRun: pointsForThisStep },
         });
