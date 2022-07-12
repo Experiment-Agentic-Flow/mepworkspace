@@ -17,8 +17,15 @@ export class ScopedStore {
 
   select<U>(selector: MemoizedSelector<object, U, DefaultProjectorFn<U>>): Observable<U> {
     return this.scopeService.registeredScope$.pipe(
-      switchMap((scopeKey) => this.store.select(createSelector(getScopedFeatureState(scopeKey, getFeatureState), selector))),
-      takeUntil(this.unsubscribe),
+      switchMap((scopeKey) => {
+        const featureScopeSelector = getScopedFeatureState(scopeKey, getFeatureState);
+        const scopedFeatureSelector = createSelector(featureScopeSelector, (state) => selector(state));
+
+        const scopedState = this.store.select(scopedFeatureSelector);
+
+        return scopedState;
+      }),
+      takeUntil(this.unsubscribe)
     );
   }
 
