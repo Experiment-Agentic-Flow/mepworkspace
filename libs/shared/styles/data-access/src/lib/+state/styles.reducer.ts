@@ -137,7 +137,7 @@ const stylesReducer = createReducer(
   on(stylesActions.resetActiveStyle, (state) => {
     //resetting active style will check for default style in the list of styles
     //if we don't have default style then it will make the first style as activestyle
-    const styleId =  (state.styles.findIndex((x) => x.id === defaultStyle.id) === -1) ? state.styles[0].id : defaultStyle.id;    
+    const styleId =  (state.styles?.findIndex((x) => x.id === defaultStyle.id) === -1) ? state.styles[0].id : defaultStyle.id;    
     return {
       ...state,
       activeStyleId: styleId
