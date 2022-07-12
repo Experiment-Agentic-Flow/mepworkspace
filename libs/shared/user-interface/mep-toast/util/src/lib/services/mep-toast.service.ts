@@ -1,158 +1,106 @@
 import { Injectable } from '@angular/core';
-
-import { DialogService } from '@ngneat/dialog';
-import { TranslocoService } from '@ngneat/transloco';
-import { CustomDialogComponent } from '../../../../../../legacy/ui/src/lib/components/custom-dialog/custom-dialog.component';
+import notify from 'devextreme/ui/notify';
 
 @Injectable({
   providedIn: 'root',
 })
 export class MepToastService {
-  constructor(private translocoService: TranslocoService, private dialog: DialogService) {}
+  messageOptions = {
+    message: '',
+    type: '',
+    displayTime: 2000,
+    elementAttr: { id: '' },
+    messageArray: null,
+  };
 
-  customOkConfirmation(
-    title?: string,
-    message?: string,
-    primaryButtonText?: string,
-    secondaryButtonText?: string,
-    isClosedDisabled?: boolean
-  ) {
-    const dialogHeight = 'auto';
-    const dialogWidth = '307px';
-    const dialogMinHeight = '120px';
+  constructor() {}
 
-    return this.customDialog(
-      title,
-      message,
-      primaryButtonText,
-      secondaryButtonText,
-      isClosedDisabled,
-      dialogHeight,
-      dialogMinHeight,
-      dialogWidth
-    );
-  }
-
-  okConfirmation(message?: string, isCloseDisabled?: boolean) {
-    const dialogHeight = 'auto';
-    const dialogWidth = '307px';
-    const dialogMinHeight = '120px';
-
-    const result = this.customDialog(
-      null,
-      message,
-      'ok',
-      null,
-      isCloseDisabled,
-      dialogHeight,
-      dialogMinHeight,
-      dialogWidth
-    );
-    return result;
-  }
-
-  deleteConfirmation(message?: string) {
-    const currentLanguage = this.translocoService.getActiveLang().substring(0, 2);
-    const dialogHeight = 'auto';
-    let dialogWidth = '307px';
-    const dialogMinHeight = '120px';
-
-    if (currentLanguage === 'fr') {
-      dialogWidth = '355px';
-    }
-
-    const result = this.customDialog(
-      'permanentlyDeleteItem',
-      message,
-      'yesDelete',
-      'cancelButton',
-      false,
-      dialogHeight,
-      dialogMinHeight,
-      dialogWidth
-    );
-    return result;
-  }
-
-  quitEditConfirmation() {
-    const currentLanguage = this.translocoService.getActiveLang().substring(0, 2);
-    let dialogHeight = '141px';
-    let dialogWidth = '307px';
-
-    if (currentLanguage === 'fr') {
-      dialogHeight = '141px';
-      dialogWidth = '358px';
-    }
-
-    if (currentLanguage === 'de') {
-      dialogHeight = '162px';
-      dialogWidth = '348px';
-    }
-
-    const result = this.customDialog(
-      'quitEdit',
-      'warningQuit',
-      'yesQuit',
-      'keepEditing',
-      false,
-      dialogHeight,
-      dialogHeight,
-      dialogWidth
-    );
-    return result;
-  }
-
-  quitCreateConfirmation() {
-    const currentLanguage = this.translocoService.getActiveLang().substring(0, 2);
-    let dialogHeight = '141px';
-    let dialogWidth = '307px';
-
-    if (currentLanguage === 'fr') {
-      dialogWidth = '331px';
-    }
-
-    if (currentLanguage === 'de') {
-      dialogHeight = '162px';
-      dialogWidth = '348px';
-    }
-
-    const result = this.customDialog(
-      'quitCreate',
-      'warningQuit',
-      'yesQuit',
-      'keepCreating',
-      false,
-      dialogHeight,
-      dialogHeight,
-      dialogWidth
-    );
-    return result;
-  }
-
-  private customDialog(
-    title: string,
-    message: string,
-    primaryButtonText: string,
-    secondaryButtonText: string,
-    isCloseDisabled: boolean,
-    dialogHeight: string,
-    dialogMinHeight: string,
-    dialogWidth: string
-  ): any {
-    const dialogRef = this.dialog.open(CustomDialogComponent, {
-      enableClose: false,
-      width: dialogWidth,
-      height: dialogHeight,
-      minHeight: dialogMinHeight,
-      data: {
-        title: this.translocoService.translate(title),
-        message: this.translocoService.translate(message),
-        primaryButtonText: this.translocoService.translate(primaryButtonText),
-        secondaryButtonText: this.translocoService.translate(secondaryButtonText),
-        isCloseButtonDisabled: isCloseDisabled,
-      },
+  // Create a multi-line toast message using an array of strings
+  multiLineToastTemplate = (): HTMLDivElement => {
+    const msgDiv = document.createElement('div');
+    this.messageOptions.messageArray.forEach((msgLine, i) => {
+      if (i > 0) {
+        msgDiv.appendChild(document.createElement('br'));
+      }
+      const msgSpan = document.createElement('span');
+      msgSpan.innerHTML = msgLine;
+      msgDiv.appendChild(msgSpan);
     });
 
-    return dialogRef;
+    return msgDiv;
+  };
+
+  createToast(msg: string, type: string) {
+    switch (type) {
+      case 'info':
+        this.info(msg);
+        break;
+      case 'error':
+        this.error(msg);
+        break;
+      case 'success':
+        this.success(msg);
+        break;
+      case 'warning':
+        this.warning(msg);
+        break;
+      case 'custom':
+        this.custom(msg);
+        break;
+      default:
+        this.info(msg);
+        break;
+    }
+  }
+
+  info(msg: string, id: string = 'toastInfo', duration: number = 2000) {
+    this.messageOptions.message = msg;
+    this.messageOptions.type = 'info';
+    this.messageOptions.elementAttr.id = id;
+    this.messageOptions.displayTime = duration;
+    notify(this.messageOptions);
+    console.log(msg);
+  }
+
+  error(msg: string, id: string = 'toastError', duration: number = 2000, msgArray: string[] = null) {
+    if (!!msgArray) {
+      this.messageOptions.message = '';
+      this.messageOptions.messageArray = msgArray;
+      this.messageOptions['contentTemplate'] = this.multiLineToastTemplate;
+    } else {
+      this.messageOptions.message = msg;
+    }
+    this.messageOptions.type = 'error';
+    this.messageOptions.elementAttr.id = id;
+    this.messageOptions.displayTime = duration;
+    notify(this.messageOptions);
+    console.error(msg);
+  }
+
+  success(msg: string, id: string = 'toastSuccess', duration: number = 2000) {
+    this.messageOptions.message = msg;
+    this.messageOptions.type = 'success';
+    this.messageOptions.elementAttr.id = id;
+    this.messageOptions.displayTime = duration;
+    notify(this.messageOptions);
+    console.log(msg);
+  }
+
+  warning(msg: string, id: string = 'toastWarning', duration: number = 2000) {
+    this.messageOptions.message = msg;
+    this.messageOptions.type = 'warning';
+    this.messageOptions.elementAttr.id = id;
+    this.messageOptions.displayTime = duration;
+    notify(this.messageOptions);
+    console.warn(msg);
+  }
+
+  custom(msg: string, id: string = 'toastCustom', duration: number = 2000) {
+    this.messageOptions.message = msg;
+    this.messageOptions.type = 'custom';
+    this.messageOptions.elementAttr.id = id;
+    this.messageOptions.displayTime = duration;
+    notify(this.messageOptions);
+    console.warn(msg);
   }
 }

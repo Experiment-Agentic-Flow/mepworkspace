@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AutoCountSidePanelComponent } from './components/autocount-side-panel/autocount-side-panel.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { SharedUserInterfaceMepToastUIModule } from '@hcworkspace/shared-user-interface-mep-toast-ui';
+import { SharedUserInterfaceMepToastUtilModule } from '@hcworkspace/shared-user-interface-mep-toast-util';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import {
@@ -36,7 +36,7 @@ import { AutocountRepeatSearchComponent } from './components/autocount-repeat-se
     DxScrollViewModule,
     DxListModule,
     SharedUserInterfaceMepSliderPanelModule,
-    SharedUserInterfaceMepToastUIModule,
+    SharedUserInterfaceMepToastUtilModule,
     TranslocoModule,
     SharedLegacyUiModule,
   ],

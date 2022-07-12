@@ -20,7 +20,7 @@
         "tsConfig": "libs/shared/user-interface/mep-toast/util/tsconfig.spec.json",
         "karmaConfig": "libs/shared/user-interface/mep-toast/util/karma.conf.js"
       },
-      "outputs": ["testreports/shared-user-interface-mep-dialog-util"]
+      "outputs": ["testreports/shared-user-interface-mep-toast-util"]
     },
     "generators": {
       "@schematics/angular:component": {
