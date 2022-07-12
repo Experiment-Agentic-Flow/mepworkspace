@@ -7,7 +7,7 @@ import { RouterModule } from '@angular/router';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { SharedUserInterfaceMepToastUtilModule } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { SharedUserInterfaceMepDialogUiModule } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
@@ -62,7 +62,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     HcuiSharedLegacyUiModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
-    SharedUserInterfaceMepToastUtilModule,
+    SharedUserInterfaceMepDialogUiModule,
     FlexLayoutModule,
   ],
   declarations: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent],

@@ -51,7 +51,7 @@ import { SummaryDrawingGroupingTemplateComponent } from './components/summary-gr
 import { SharedContentDistributorPricingStatusModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SummaryWbsGroupingTemplateComponent } from './components/summary-grid/templates/summary-wbs-grouping-template/summary-wbs-grouping-template.component';
 import { SharedProjectsFeatureModule } from '@hcworkspace/shared/projects/feature';
-import { SharedUserInterfaceMepToastUtilModule } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { SharedUserInterfaceMepDialogUiModule } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 
 export const summaryRoutes: Route[] = [
   {
@@ -99,7 +99,7 @@ export const summaryRoutes: Route[] = [
     SharedLegacyUiModule,
     SharedContentDistributorPricingStatusModule,
     SharedProjectsFeatureModule,
-    SharedUserInterfaceMepToastUtilModule,
+    SharedUserInterfaceMepDialogUiModule,
   ],
   declarations: [
     SummaryComponent,

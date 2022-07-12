@@ -14,7 +14,7 @@ import { OrderItemsComponent } from './order-items.component';
 import { OrderLineViewModel } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { MepToastService } from '@hcworkspace/shared-user-interface-mep-toast-util';
+import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 
 describe('OrderItemsComponent', () => {
   let component: OrderItemsComponent;
@@ -60,7 +60,7 @@ describe('OrderItemsComponent', () => {
         isTranslationLoaded$: of(true),
       });
 
-      const confirmationDialogStub = MockService(MepToastService, {
+      const confirmationDialogStub = MockService(MepConfirmationDialogService, {
         customOkConfirmation: () => ({ afterClosed$: EMPTY }),
       });
 
@@ -73,7 +73,7 @@ describe('OrderItemsComponent', () => {
           { provide: OrderItemsGridConfig, useFactory: () => gridConfigFactoryStub },
           { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
           { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
-          { provide: MepToastService, useFactory: () => confirmationDialogStub },
+          { provide: MepConfirmationDialogService, useFactory: () => confirmationDialogStub },
         ],
       }).compileComponents();
 
@@ -238,7 +238,7 @@ describe('OrderItemsComponent', () => {
       let ordersFacade: OrdersFacade;
       let toastService: ToastService;
       let dialogConfirmation: Subject<boolean>;
-      let confirmationDialog: MepToastService;
+      let confirmationDialog: MepConfirmationDialogService;
       beforeEach(() => {
         const translocoService = TestBed.inject(TranslocoService);
         spyOn(translocoService, 'translateObject')
@@ -249,7 +249,7 @@ describe('OrderItemsComponent', () => {
         ordersFacade = TestBed.inject(OrdersFacade);
         spyOn(ordersFacade, 'deleteOrderLine');
         dialogConfirmation = new Subject<boolean>();
-        confirmationDialog = TestBed.inject(MepToastService);
+        confirmationDialog = TestBed.inject(MepConfirmationDialogService);
         spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({
           afterClosed$: dialogConfirmation.asObservable(),
         });

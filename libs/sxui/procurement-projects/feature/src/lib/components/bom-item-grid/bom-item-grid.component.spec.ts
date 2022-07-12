@@ -19,12 +19,12 @@ import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
-import { MepToastService } from '@hcworkspace/shared-user-interface-mep-toast-util';
+import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 
 describe('BomGridComponent', () => {
   let component: BomItemGridComponent;
   let fixture: ComponentFixture<BomItemGridComponent>;
-  let mockConfirmationDialog: MepToastService;
+  let mockConfirmationDialog: MepConfirmationDialogService;
 
   beforeEach(
     waitForAsync(() => {
@@ -55,7 +55,7 @@ describe('BomGridComponent', () => {
         publishItemsForDistributorPricing: () => {},
       });
 
-      mockConfirmationDialog = MockService(MepToastService, {
+      mockConfirmationDialog = MockService(MepConfirmationDialogService, {
         customOkConfirmation: () => ({
           afterClosed$: EMPTY,
         }),
@@ -103,7 +103,7 @@ describe('BomGridComponent', () => {
           { provide: BomGridColumnDefinition, useFactory: () => bomGridColumnDefinitionStub },
           { provide: BomItemGridConfig, useFactory: () => gridConfigFactoryStub },
           { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
-          { provide: MepToastService, useFactory: () => mockConfirmationDialog },
+          { provide: MepConfirmationDialogService, useFactory: () => mockConfirmationDialog },
         ],
       }).compileComponents();
     })
