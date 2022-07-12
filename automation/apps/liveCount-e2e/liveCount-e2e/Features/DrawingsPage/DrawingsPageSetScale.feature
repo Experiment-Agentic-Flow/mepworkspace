@@ -2,10 +2,10 @@
 Feature: Lcc Drawings Page Set Scale
 
 Scenario: Expand scale list and verify default scale values present 
-  Given the user for <regionIndustry> has logged in
-  And the user creates a new <unitOfMeasure> job
-  When the user uploads a <drawing> with <pages>
-  And I expand the Scale dropdown
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  When the estimator uploads a <drawing> with <pages>
+  And the estimator expands the Scale dropdown
   Then The default list of <unitOfMeasure> scales is present
 
     Examples: 
@@ -14,11 +14,11 @@ Scenario: Expand scale list and verify default scale values present
     | LcSelenium       | Metric (centimeters, meters) | SinglePage  | 1     |
 
 Scenario: Assign Single Drawing Scale by Scale Dropdown
-  Given the user for <regionIndustry> has logged in
-  And the user creates a new <unitOfMeasure> job
-  When the user uploads a <drawing> with <pages>
-  And I assign a drawing <scale> by the scale dropdown
-  And I leave and then return to the Drawings page
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  When the estimator uploads a <drawing> with <pages>
+  And the estimator assigns a drawing <scale> by the scale dropdown
+  And the estimator leaves and then returns to the Drawings page
   Then Assigned <scale> is retained for drawing
   
     Examples: 
@@ -27,11 +27,11 @@ Scenario: Assign Single Drawing Scale by Scale Dropdown
     | LcSelenium     | Metric (centimeters, meters) | SinglePage | 1     | 1 : 500    |
 
 Scenario: Assign Single Scale To All Selected Drawings
-  Given the user for <regionIndustry> has logged in
-  And the user creates a new <unitOfMeasure> job
-  When the user uploads a <drawing> with <pages>
-  And I set <scale> for all drawings
-  And I leave and then return to the Drawings page
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  When the estimator uploads a <drawing> with <pages>
+  And the estimator sets <scale> for all drawings
+  And the estimator leaves and then returns to the Drawings page
   Then Assigned <scale> is retained for all drawings
   
     Examples: 
@@ -40,9 +40,9 @@ Scenario: Assign Single Scale To All Selected Drawings
     | LcSelenium       | Metric (centimeters, meters) | 4Page       | 4     | 1 : 500    |
 
 Scenario: Set Scale button diabled when no drawings selected
-  Given the user for <regionIndustry> has logged in
-  And the user creates a new <unitOfMeasure> job
-  When the user uploads a <drawing> with <pages>
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  When the estimator uploads a <drawing> with <pages>
   Then The set scale button is disabled
 
       Examples: 
