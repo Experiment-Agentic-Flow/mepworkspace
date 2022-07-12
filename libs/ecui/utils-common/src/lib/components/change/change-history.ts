@@ -97,12 +97,10 @@ export class ChangeHistoryGroup {
   ascending: boolean = true;
   selectedFilter: string;
   changeHistoryRows: ChangeHistoryRow[] = [];
-  multiSelection = false;
   visible: boolean = true;
   canFilterByItem: boolean = false;
 
-  constructor(public id: string, public objectTypeId: string) {
-  }
+  constructor(public id: string, public objectTypeId: string) {}
 }
 
 // Helper to handle change history for containers like Estimate or CostLibrary (but somewhat neutral to them)
@@ -155,7 +153,7 @@ export class ChangeHelper {
   private updateChangesForGroup(group: ChangeHistoryGroup) {
     let changes: ChangeModel[] = [];
     let multiSelection = false;
-
+    
     if (this.selectedItems && this.selectedItems.length) {
         changes = this.changes.filter(cm => cm.objectTypeId === group.objectTypeId);
         // Filter by item if applicable
@@ -180,14 +178,12 @@ export class ChangeHelper {
 
     const changeHistoryRows = [];
     changes.forEach(cm => {
-      if ( ! cm.changeHistoryRow || group.multiSelection != multiSelection) {
-        cm.changeHistoryRow = new ChangeHistoryRow();
-        if ( ! multiSelection) {
-          this.load(cm.changeHistoryRow, cm);
-        } else {
-          const selectedItem = this.selectedItems.firstOrDefault(item => cm.objectId === item.id);
-          this.load(cm.changeHistoryRow, cm, selectedItem?.label);
-        }
+      cm.changeHistoryRow = new ChangeHistoryRow();
+      if ( ! multiSelection) {
+        this.load(cm.changeHistoryRow, cm);
+      } else {
+        const selectedItem = this.selectedItems.firstOrDefault(item => cm.objectId === item.id);
+        this.load(cm.changeHistoryRow, cm, selectedItem?.label);
       }
       changeHistoryRows.push(cm.changeHistoryRow);
     });

@@ -519,9 +519,9 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     this.assemblyMember.code = assemblyMemberAddedFromTakeoffItem.code;//takeoffCode ?? "";
     this.assemblyMember.items = [];
     const item = new AssemblyMemberItem();
-    item.itemId = assemblyMemberAddedFromTakeoffItem.itemDto?.id ?? "";
+    item.itemId = assemblyMemberAddedFromTakeoffItem.id ?? "";
     this.assemblyMember.items.push(item);
-    this.assemblyMember.unit = assemblyMemberAddedFromTakeoffItem.itemDto?.takeoffUnit ?? "";
+    this.assemblyMember.unit = assemblyMemberAddedFromTakeoffItem.unit ?? "";
     this.updateMembers();
   }
 
