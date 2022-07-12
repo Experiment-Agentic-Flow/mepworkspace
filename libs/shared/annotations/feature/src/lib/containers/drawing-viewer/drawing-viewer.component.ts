@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
 import { CanvasComponent} from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
@@ -13,6 +13,7 @@ import { ActivatedRoute } from '@angular/router';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { MultiWindowService } from 'ngx-multi-window';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-drawing-viewer',
@@ -23,6 +24,7 @@ import { MultiWindowService } from 'ngx-multi-window';
 export class DrawingViewerComponent implements OnInit {
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
   @ViewChild(DrawingViewToolbarComponent) drawingViewToolbarComponent: DrawingViewToolbarComponent;
+  @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
 
   activeDrawing: Drawing = null;
   activeAnnotations: { objects: any[] } = null;
@@ -38,6 +40,11 @@ export class DrawingViewerComponent implements OnInit {
   drawingAndScale$: Observable<Drawing>;
   drawingSearchText$ = this.drawingSearchText.asObservable();
   private selectedSubJob: SubJob;
+  
+  filterAndViewsPanelTitleText: string;
+  isFilterAndViewsPanelOpen = false;
+  selectedEstimateId = null;
+  showViews = false;
   tabs = [
     {
       name: 'tab1',
@@ -54,6 +61,7 @@ export class DrawingViewerComponent implements OnInit {
     public drawingViewerStore: DrawingViewerStore,
     public activeRoute: ActivatedRoute,
     public  multiWindowService: MultiWindowService,
+    private translocoService: TranslocoService,
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -65,6 +73,7 @@ export class DrawingViewerComponent implements OnInit {
 
   startSubscriptions() {
     this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
+      this.selectedEstimateId = estimateId;
       this.drawingViewerStore.loadDrawingsForEstimate(estimateId);
     });
     this.activeRoute.queryParams.subscribe(params => {
@@ -185,6 +194,22 @@ export class DrawingViewerComponent implements OnInit {
   onSelectedDrawingChanged = (selectedDrawing) => {
     this.drawingViewerStore.updateSelectedDrawing(selectedDrawing.id);
   };
+
+  onViewsSelected(event) {
+    this.isFilterAndViewsPanelOpen = event;
+    this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.views.views');
+    this.showViews = true;
+  }
+
+  onCancelCurrentTakeoff(id) {
+    this.drawingViewerStore.updateSelectedDrawing(id);
+    this.cancelCurrentTakeoff.emit();
+  }
+
+  onFilterAndViewsPanelClosed() {
+    this.isFilterAndViewsPanelOpen = false;
+    this.drawingViewToolbarComponent.deselectFiltersAndViews();
+  }
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
