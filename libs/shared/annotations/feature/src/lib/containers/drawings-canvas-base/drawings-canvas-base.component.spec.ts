@@ -1149,7 +1149,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       it(`should call openStyleSelector when the command is openStyleSelector`, () => {
         const dummyCanvasCommand = <CanvasCommand>{
           id: 'command-id',
-          command: COMMAND.openStyleSelector
+          command: COMMAND.openStyleSelector,
         };
         spyOn(component.canvasToolbar, 'openStyleSelector');
 
@@ -2632,7 +2632,7 @@ describe('DrawingsCanvasBaseComponent', () => {
             },
             countedCount: 123.45,
             countedLength: 456.25,
-            idsToDelete: ['id1','id2']
+            idsToDelete: ['id1', 'id2'],
           });
         });
 
@@ -4498,20 +4498,18 @@ describe('DrawingsCanvasBaseComponent', () => {
       totalCounted: 0,
     };
 
-    const groups = <any>[
+    const groups = [
       {
         id: '1',
-        annotations: <any>[{ id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 }],
+        annotations: [{ id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 }],
       },
       {
         id: '2',
-        annotations: <any>[
-          { id: '12', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 },
-        ],
+        annotations: [{ id: '12', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 }],
       },
-    ];
+    ] as AnnotationGroup[];
     beforeEach(() => {
-      component.activeDrawing.pngPath ='_imagePath_'
+      component.activeDrawing.pngPath = '_imagePath_';
       component.activeDrawing.rotation = 90;
       canvasManager.loadedDrawingUrl$ = of('_imagePath_');
       stateService.isCountedUpdated$ = of(false);
@@ -4558,12 +4556,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         patternX: matches[1].centerX,
         patternY: matches[1].centerY,
       };
-      expect(component.autoCountSearchPopupComponent.init).toHaveBeenCalledWith(
-        '_imagePath_', area, 90, searchResult
-      )
+      expect(component.autoCountSearchPopupComponent.init).toHaveBeenCalledWith('_imagePath_', area, 90, searchResult);
     });
-
-
   });
 
   describe('onContentReady', () => {
@@ -4644,7 +4638,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       resultsToDraw = {
         searchId: '_searchId_',
-        matches: matches
+        matches: matches,
       };
     });
 
@@ -4721,7 +4715,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('onMergeModeActivated', () => {
     it('should call toggleAnnotationMerge with true', () => {
-
       component.onMergeModeActivated();
 
       expect(drawingCanvasSnackbarService.toggleAnnotationMerge).toHaveBeenCalledWith(true);
@@ -4730,7 +4723,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('cancelMerge', () => {
     it('should call toggleAnnotationMerge with false and call cancelMerge on the canvasManager', () => {
-
       component.onMergeModeCancelled();
 
       expect(canvasManager.cancelMerge).toHaveBeenCalled();
@@ -4750,7 +4742,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('onSplitModeActivated', () => {
     it('should call toggleAnnotationSplit with true', () => {
-
       component.onSplitModeActivated();
 
       expect(drawingCanvasSnackbarService.toggleAnnotationSplit).toHaveBeenCalledWith(true);
@@ -4769,7 +4760,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('cancelSplit', () => {
     it('should call toggleAnnotationSplit with false and cancel the split operation', () => {
-
       component.cancelSplit();
 
       expect(drawingCanvasSnackbarService.toggleAnnotationSplit).toHaveBeenCalledWith(false);
@@ -5285,7 +5275,11 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it(`should display multiPageRun select snackbar when drawing has not changed`, () => {
-      activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'mockDrawingId1', scale: { id: 'test' }, scaleId: 'test' });
+      activeCanvasService.currentMultiPageRunInfo$ = of(<any>{
+        revisionId: 'mockDrawingId1',
+        scale: { id: 'test' },
+        scaleId: 'test',
+      });
 
       component.startSubscriptions();
 
@@ -5295,7 +5289,11 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it(`should display multiPageRun in progress snackbar when drawing has changed to one with a set scale`, () => {
-      activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'drawing-id-test', scale: { id: 'test' }, scaleId: 'test' });
+      activeCanvasService.currentMultiPageRunInfo$ = of(<any>{
+        revisionId: 'drawing-id-test',
+        scale: { id: 'test' },
+        scaleId: 'test',
+      });
       stateService.selectedDrawing$ = of(<any>{ scaleId: 'test' });
 
       component.startSubscriptions();
@@ -5505,10 +5503,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(canvasManager.selectObjectsByTakeoffId).toHaveBeenCalledWith('3', false);
     });
 
-    [
-      undefined,
-      null,
-    ].forEach((takeoffId) => {
+    [undefined, null].forEach((takeoffId) => {
       it('should not call selectObjectsByTakeoffId from canvas manager on init when takeoffIdToSelect has no value', () => {
         fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
         component = fixture.componentInstance;

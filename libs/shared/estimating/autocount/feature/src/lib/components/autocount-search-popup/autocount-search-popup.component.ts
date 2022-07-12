@@ -7,7 +7,7 @@ import {
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { CropImageService } from '../../application-services/crop-image.service';
 import { featureScopeName } from '../../transloco.scope';
@@ -21,6 +21,8 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
   private readonly ORIGINAL_ROTATION = 'original';
   private readonly CUSTOM_ROTATION = 'custom';
   private readonly CARDINAL_ROTATION = '90';
+  private readonly ORIGINAL_ROTATION_VALUES = [0];
+  private readonly CARDINAL_ROTATION_VALUES = [0, 90, 180, 270];
 
   searchName = '';
   selectedConfidence = 80;
@@ -99,7 +101,7 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
     this.searchInWorkspace = this.area.points && this.area.points.length > 0;
     this.showSearchInWorkspace = !this.isSecondary() && this.searchInWorkspace;
     this.drawingRotation = rotation;
-    this.isEditSearch = !!searchResult;
+    this.isEditSearch = Boolean(searchResult);
     this.searchId = searchResult?.searchId;
     if (searchResult) {
       this.searchName = searchResult.name;
@@ -191,9 +193,9 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
   }
 
   private setSelectedRotation(rotations: number[]): void {
-    if (this.isEqual(rotations, [0])) {
+    if (this.isEqual(rotations, this.ORIGINAL_ROTATION_VALUES)) {
       this.selectedRotation = this.rotationsList[0];
-    } else if (this.isEqual(rotations, [0, 90, 180, 270])) {
+    } else if (this.isEqual(rotations, this.CARDINAL_ROTATION_VALUES)) {
       this.selectedRotation = this.rotationsList[1];
     } else {
       this.selectedRotation = this.rotationsList[2];
@@ -210,9 +212,9 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
 
   onChangeRotation(): void {
     if (this.selectedRotation.value === this.ORIGINAL_ROTATION) {
-      this.rotations = [0];
+      this.rotations = this.ORIGINAL_ROTATION_VALUES;
     } else if (this.selectedRotation.value === this.CARDINAL_ROTATION) {
-      this.rotations = [0, 90, 180, 270];
+      this.rotations = this.CARDINAL_ROTATION_VALUES;
     } else {
       this.onChangedInterval();
     }

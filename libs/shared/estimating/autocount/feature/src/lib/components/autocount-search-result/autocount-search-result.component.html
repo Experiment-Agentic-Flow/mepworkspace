@@ -10,7 +10,7 @@
         <strong>{{ searchResult?.startDate + 'Z' | date: dateTimeFormat }}</strong>
       </h5>
     </div>
-    <div *ngIf="!!!subSearchId" id="autoCountSearchResultEditSearch">
+    <div *ngIf="!subSearchId" id="autoCountSearchResultEditSearch">
       <button class="theme-button-outline" (click)="onEditSearch()">
         {{ t('editSearchButton') }}
       </button>    
