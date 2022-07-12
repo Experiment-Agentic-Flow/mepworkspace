@@ -95,10 +95,6 @@ export const environment = {
     }
   },
 
-  alertReportIds: {
-    ads: '6b4e2724-5ad1-4ae1-871f-1d38a99a231e'
-  },
-
   reportIds: {
     manufacturer: {
       ads: 'ec6c80b0-2485-4efc-8349-4af41533c32f',
