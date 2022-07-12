@@ -4,6 +4,7 @@
   "lastModifiedBy": "Laatst gewijzigd door",
   "createdOn": "Aanmaakdatum",
   "createNew": "nl - Create New",
+  "createNewButton": "nl - Create New",
   "delete": "Wis",
   "edit": "nl - Edit",
   "owner": "Eigenaar",
@@ -30,7 +31,7 @@
   "importButton": "nl - Import",
   "add": "nl - ADD",
   "addButton": "nl - Add",
-  "subtract": "nl - SUBTRACT",
+  "subtractButton": "nl - Subtract",
   "search": "nl -Search",
   "searchButton": "nl - Search",
   "apply": "nl - APPLY",
@@ -172,7 +173,7 @@
       "title": "TABELLEN OP SYSTEEMNIVEAU",
       "name": "Naam",
       "status": "Status",
-      "newTable": "NIEUWE TABEL",
+      "newTable": "Nieuwe Tabel",
       "tableName": {
         "costTypeTable": "Kostentype tabel",
         "wbsTable": "Werkverdelingsstructuren (WBS)",
@@ -730,7 +731,8 @@
         "formulaNotFound": "nl - Failed to find the formula for the selected item '[[0]]'.",
         "memberItemDeleted": "nl - Selected Member Item '[[0]]' is deleted",
         "memberItemDeletedOnHeader": "nl - Member Item(s) '[[0]]' of the Selected Assembly is deleted",
-        "quantityResult": "nl - Quantity Result"
+        "quantityResult": "nl - Quantity Result",
+        "okButton": "nl - Ok"
       },
       "addEstimateItem": {
         "addItemToEstimate": "nl - Add to Estimate",
@@ -939,6 +941,7 @@
         "changeTableTitle": "nl - Change Alternate Table",
         "changeWbs": "nl - Choose a new WBS table you would like to use for alternates.",
         "changeButton": "nl - Change",
+        "cancelButton": "nl - Cancel",
         "editTableButton": "nl - Edit Table"
       },
       "chooseCostCenterPopup":{
@@ -972,7 +975,9 @@
       "namePlaceholder": "nl - Give your imported estimate a new name",
       "titleMove": "nl - Move Estimate to Project",
       "projectMovePlaceholder": "nl - Choose the project you wish to move to",
-      "noProjects":"nl - No Projects to choose from"
+      "noProjects":"nl - No Projects to choose from",
+      "okButton": "nl - Ok",
+      "cancelButton": "nl - Cancel"
     },
     "deleteEstimate": {
       "title": "nl - Confirm Delete Estimate",

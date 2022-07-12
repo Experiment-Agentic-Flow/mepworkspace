@@ -27,10 +27,10 @@
     </bs-combo-box>
 
     <div id="ct-buttons" class="flex-row d-flex justify-content-between" style="margin-top: 32px; float: right;">
-        <primary-button [text]="'cancel' | transloco" (onButton)="onCancel()" isButtonMedium="true" width="112px" class="pr-4"
+        <primary-button text="{{tl('cancelButton')}}" title="{{tl('cancelButton')}}" (onButton)="onCancel()" isButtonMedium="true" width="112px" class="pr-4"
             height="32px" borderRadius="2px" isColorChanged="true" [id]="'ct-cancel'"></primary-button>
     
-        <primary-button [text]="tl('changeButton')" (onButton)="onOk()" isButtonMedium="true" [disabled]="okDisabled"
+        <primary-button text="{{tl('changeButton')}}" title="{{tl('changeButton')}}" (onButton)="onOk()" isButtonMedium="true" [disabled]="okDisabled"
             width="112px" height="32px" borderRadius="2px" [id]="'ct-ok'"></primary-button>
     </div>
 </div>
