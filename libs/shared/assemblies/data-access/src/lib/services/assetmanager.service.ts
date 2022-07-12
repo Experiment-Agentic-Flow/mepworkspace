@@ -7,8 +7,15 @@ import { AssetManagerConfig } from '../config/assetmanager-config.service';
   providedIn: 'root',
 })
 export class AssetManagerService {
+  constructor(@Inject(AssetManagerConfig) private assetManager: IAssetManager) {}
 
-  constructor(@Inject(AssetManagerConfig) private assetManager: IAssetManager) { }
+  getViewer() {
+    return this.assetManager.initWeb3d();
+  }
+
+  async showGrid() {
+    await this.assetManager.showGrid();
+  }
 
   // addItem(topazItem: {
   //   binaryUrl: string;
@@ -28,5 +35,3 @@ export class AssetManagerService {
   //   this.assetManager.updateAssemblyName(name);
   // }
 }
-
-
