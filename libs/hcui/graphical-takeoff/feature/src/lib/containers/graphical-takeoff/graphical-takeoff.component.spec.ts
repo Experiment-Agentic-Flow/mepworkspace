@@ -80,18 +80,6 @@ describe('GraphicalTakeoffComponent', () => {
     })
   );
 
-  it('updateAnnotationGroup should call updateAnnotationGroup on the graphicalTakeoffFacade', () => {
-    const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-    const updateAnnotationGroupSpy = spyOn(graphicalTakeoffFacade, 'updateAnnotationGroup');
-
-    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-
-    const mockEventData = { annotationGroup: {}, quantity: 3 };
-    component.updateAnnotationGroup(mockEventData);
-    expect(updateAnnotationGroupSpy).toHaveBeenCalledWith(mockEventData.annotationGroup, mockEventData.quantity);
-  });
-
   it('updateLineItemAnnotationGroup should call updateLineItemAnnotationGroup on the graphicalTakeoffFacade', () => {
     const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
     const updateLineItemAnnotationGroupSpy = spyOn(graphicalTakeoffFacade, 'updateLineItemAnnotationGroup');
@@ -100,7 +88,7 @@ describe('GraphicalTakeoffComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const mockEventData = { annotationGroup: {}, countedCount: 3, countedLength: 5 };
+    const mockEventData = { annotationGroup: {} as AnnotationGroup, countedCount: 3, countedLength: 5 };
     const mepDrawingsCanvasBase = fixture.debugElement
       .query(By.directive(DrawingsCanvasBaseComponent))
       .injector.get(DrawingsCanvasBaseComponent);
@@ -1285,7 +1273,7 @@ describe('GraphicalTakeoffComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const mockEventData = { annotationGroup: {}, countedCount: 3, countedLength: 5, idsToDelete: ['123', '789'] };
+    const mockEventData = { annotationGroup: {} as AnnotationGroup, countedCount: 3, countedLength: 5, idsToDelete: ['123', '789'] };
     const mepDrawingsCanvasBase = fixture.debugElement
       .query(By.directive(DrawingsCanvasBaseComponent))
       .injector.get(DrawingsCanvasBaseComponent);

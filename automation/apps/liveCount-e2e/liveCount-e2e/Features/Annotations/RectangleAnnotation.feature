@@ -7,7 +7,7 @@ Scenario: Draw rectangle annotation using default layer and style
   And I upload the drawing and set <unitOfMeasure> scale
   When I draw a rectangle annotation on default layer with default style
   And I select the annotation
-  Then I validate the Annotation Properties Side Panel for <unitOfMeasure>
+  Then I validate the rectangle Annotation Properties Side Panel for <unitOfMeasure>
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -21,7 +21,7 @@ Scenario: Draw rectangle annotation using custom layer and style
   And I upload the drawing and set <unitOfMeasure> scale
   When I draw a rectangle annotation on custom layer with custom style 
   And I select the annotation
-  Then I validate the Annotation Properties Side Panel for <unitofMeasure>
+  Then I validate the rectangle Annotation Properties Side Panel for <unitOfMeasure>
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -37,7 +37,7 @@ Scenario: Update Layer and Style for placed rectangle annotation
   When I draw a rectangle annotation on default layer with default style  
   And I update layerName and styleName
   And I select the annotation
-  Then I validate the Annotation Properties Side Panel for <unitofMeasure>
+  Then I validate the rectangle Annotation Properties Side Panel for <unitOfMeasure>
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -53,7 +53,7 @@ Scenario: Move placed rectangle annotation
   And I move the annotation to a new location
   And I leave and return to the canvas
   And I select the annotation
-  Then I validate the Annotation Properties Side Panel for <unitofMeasure>
+  Then I validate the rectangle Annotation Properties Side Panel for <unitOfMeasure>
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -97,7 +97,7 @@ Scenario: Copy paste rectangle annotation on same drawing with default layer / s
   When I draw a rectangle annotation on default layer with default style 
   And I copy and paste the annotation on the same drawing
   And I select the annotation
-  Then I validate the Annotation Properties Side Panel for <unitofMeasure>
+  Then I validate the rectangle Annotation Properties Side Panel for <unitOfMeasure>
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -112,7 +112,7 @@ Scenario: Copy paste rectangle annotation on same drawing with custom layer / st
   When I draw a rectangle annotation on custom layer with custom style 
   And I copy and paste the annotation on the same drawing
   And I select the annotation
-  Then I validate the Annotation Properties Side Panel for <unitofMeasure>
+  Then I validate the rectangle Annotation Properties Side Panel for <unitOfMeasure>
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -127,7 +127,7 @@ Scenario: Copy paste rectangle annotation on different drawing with default laye
   When I draw a rectangle annotation on default layer with default style 
   And I copy and paste the annotation on a different drawing
   And I select the annotation
-  Then I validate the Annotation Properties Side Panel for <unitofMeasure>
+  Then I validate the rectangle Annotation Properties Side Panel for <unitOfMeasure>
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -142,7 +142,7 @@ Scenario: Copy paste rectangle annotation on different drawing with custom layer
   When I draw a rectangle annotation on custom layer with custom style 
   And I copy and paste the annotation on a different drawing
   And I select the annotation
-  Then I validate the Annotation Properties Side Panel for <unitofMeasure>
+  Then I validate the rectangle Annotation Properties Side Panel for <unitOfMeasure>
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
