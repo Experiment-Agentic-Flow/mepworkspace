@@ -9,7 +9,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultLinkToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { BusyDirective } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockService, MockDirective } from 'ng-mocks';
 import { of } from 'rxjs';
 
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '../../application-services/state.service';
