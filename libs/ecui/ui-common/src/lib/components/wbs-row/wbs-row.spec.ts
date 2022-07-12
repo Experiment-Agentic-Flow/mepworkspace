@@ -439,26 +439,26 @@ describe(WbsRowComponent.name, () => {
     comp.filterWbs('2');
 
     const wbsinput = document.getElementById(`wbs${comp.wbses[2].wbsType.id}`) as EventTarget;
-    comp.onkeydown({ key: 'shift', target: wbsinput, preventDefault: () => {} } as KeyboardEvent, '');
-    comp.onkeydown({ key: 'tab', target: wbsinput, preventDefault: () => {} } as KeyboardEvent, '');
-    comp.onkeydown({ key: 'enter', target: wbsinput, preventDefault: () => {} } as KeyboardEvent, '');
-    comp.onkeydown({ key: 'down', target: wbsinput, preventDefault: () => {} } as KeyboardEvent, '');
-    comp.onkeydown({ key: 'up', target: wbsinput, preventDefault: () => {} } as KeyboardEvent, '');
+    comp.onkeydown({ key: 'shift', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
+    comp.onkeydown({ key: 'tab', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
+    comp.onkeydown({ key: 'enter', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
+    comp.onkeydown({ key: 'down', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
+    comp.onkeydown({ key: 'up', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
 
     fixture.detectChanges();
-    comp.onkeydown({ key: 'ctrl', target: wbsinput, preventDefault: () => {} } as KeyboardEvent, '');
-    comp.onkeydown({ key: 'back', target: wbsinput, preventDefault: () => {} } as KeyboardEvent, '');
+    comp.onkeydown({ key: 'ctrl', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
+    comp.onkeydown({ key: 'back', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
 
     comp.filterWbs('2');
 
-    comp.onkeydown({ key: 'up', target: wbsinput, preventDefault: () => {} } as KeyboardEvent, '');
-    comp.onkeydown({ key: 'up', target: wbsinput, preventDefault: () => {} } as KeyboardEvent, '');
-    comp.onkeydown({ key: 'down', target: wbsinput, preventDefault: () => {} } as KeyboardEvent, '');
-    comp.onkeydown({ key: '', target: wbsinput, preventDefault: () => {} } as KeyboardEvent, '');
+    comp.onkeydown({ key: 'up', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
+    comp.onkeydown({ key: 'up', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
+    comp.onkeydown({ key: 'down', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
+    comp.onkeydown({ key: '', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
 
     fixture.detectChanges();
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, comp.wbses[2].wbsType.id);
-    comp.onkeydown({ key: 'enter', target: wbsinput, preventDefault: () => {} } as KeyboardEvent, '');
+    comp.onkeydown({ key: 'enter', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
     fixture.detectChanges();
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, comp.wbses[2].wbsType.id);
     fixture.detectChanges();
@@ -507,7 +507,7 @@ describe(WbsRowComponent.name, () => {
     comp.loseFocus({} as FocusEvent, '4');
 
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '2');
-    comp.onkeydown({ key: 'down', target: wbsinput, preventDefault: () => {} } as KeyboardEvent, '');
+    comp.onkeydown({ key: 'down', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
 
     comp.loseFocus({} as FocusEvent, '2');
     expect(spy).toHaveBeenCalled();
