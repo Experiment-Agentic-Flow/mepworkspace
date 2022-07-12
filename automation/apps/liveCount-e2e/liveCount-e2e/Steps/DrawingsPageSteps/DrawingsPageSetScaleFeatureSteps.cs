@@ -25,7 +25,7 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
     }
 
-    [When(@"I expand the Scale dropdown")]
+    [When(@"the estimator expands the Scale dropdown")]
     public void WhenIExpandTheScaleDropdown()
     {
       _drawingsPage.ClickDrawingScaleDropdownByIndex(1);
@@ -50,13 +50,13 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
       }
     }
 
-    [When(@"I assign a drawing (.*) by the scale dropdown")]
+    [When(@"the estimator assigns a drawing (.*) by the scale dropdown")]
     public void WhenIAssignADrawingByTheScaleDropdown(string scale)
     {
       _drawingsHelper.ClickScaleDropdownSelectScale(1, scale);
     }
 
-    [When(@"I leave and then return to the Drawings page")]
+    [When(@"the estimator leaves and then returns to the Drawings page")]
     public void WhenILeaveAndThenReturnToTheDrawingsPage()
     {
       _leftHandNavigationPanelPage.ClickTakeoffLink();
@@ -71,7 +71,7 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
       _drawingsPage.ReturnTextAssignedDrawingScale(0).ShouldBe(scale);
     }
 
-    [When(@"I set (.*) for all drawings")]
+    [When(@"the estimator sets (.*) for all drawings")]
     public void WhenISetForAllDrawings(string scale)
     {
       _drawingsHelper.SetSingleScaleMultipleDrawings(scale);
