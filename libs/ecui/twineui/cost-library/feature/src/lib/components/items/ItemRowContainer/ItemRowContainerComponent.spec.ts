@@ -281,7 +281,7 @@ describe(ItemRowContainerComponent.name, () => {
     spyOn(comp.fieldChanged, 'emit');
     comp.itemService = (new MockCostLibraryItemService() as unknown) as CostLibraryItemService;
     const itemservice = TestBed.inject(CostLibraryItemService);
-    const spy = spyOn(itemservice, 'update').and.returnValue(throwError('error'));
+    const spy = spyOn(itemservice, 'update').and.returnValue(throwError('error') as any);
     comp.memoFieldChange();
     expect(comp.fieldChanged.emit).toHaveBeenCalled();
     expect(comp.showSnackbar).toBeTruthy();
@@ -906,7 +906,7 @@ describe(ItemRowContainerComponent.name, () => {
 
     //document.createElement('');
     const dummyElement = document.createElement('input');
-    document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(dummyElement);
+    document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(dummyElement as any);
     comp.file = 'file';
 
     comp.onAddImageDivClick(event);
@@ -921,7 +921,7 @@ describe(ItemRowContainerComponent.name, () => {
 
     comp.file = 'file';
     const itemservice = TestBed.inject(CostLibraryItemService);
-    const spy = spyOn(itemservice, 'uploadImageAndUpdateDomain').and.returnValue(of('1'));
+    const spy = spyOn(itemservice, 'uploadImageAndUpdateDomain').and.returnValue(of('1') as any);
     const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
     comp.setFile({ target: { files: file } });
     expect(comp.file).toBeDefined();
@@ -935,8 +935,8 @@ describe(ItemRowContainerComponent.name, () => {
     comp.library.items = [itemVM];
     comp.file = 'file';
     const itemservice = TestBed.inject(CostLibraryItemService);
-    const spy = spyOn(itemservice, 'uploadImageAndUpdateDomain').and.returnValue(of('1'));
-    const spy1 = spyOn(itemservice, 'deleteImage').and.returnValue(of(true));
+    const spy = spyOn(itemservice, 'uploadImageAndUpdateDomain').and.returnValue(of('1') as any);
+    const spy1 = spyOn(itemservice, 'deleteImage').and.returnValue(of(true) as any);
 
     // const fileInput = spyOn(comp.myFileInput.nativeElement, 'contains');
     // fileInput.and.returnValue(true);
@@ -953,7 +953,7 @@ describe(ItemRowContainerComponent.name, () => {
     expect(comp.file).toBe(null);
     expect(comp.showSnackbar).toBeTruthy();
 
-    spy1.and.returnValue(throwError('error'));
+    spy1.and.returnValue(throwError('error') as any);
     comp.fileRemove(event);
     expect(comp.showSnackbar).toBeTruthy();
 
@@ -967,7 +967,7 @@ describe(ItemRowContainerComponent.name, () => {
     comp.library.items = [itemVM];
     comp.file = 'file';
     const itemservice = TestBed.inject(CostLibraryItemService);
-    spyOn(itemservice, 'uploadImageAndUpdateDomain').and.returnValue(throwError('error'));
+    spyOn(itemservice, 'uploadImageAndUpdateDomain').and.returnValue(throwError('error') as any);
     comp.setFile({ target: {} });
     expect(comp.showSnackbar).toBeTruthy();
   });
