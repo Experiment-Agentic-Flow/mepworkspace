@@ -1912,7 +1912,7 @@ describe('MEPGridComponent', () => {
           ]);
         });
 
-        it('should apply column grouping while grouping selection change', () => {
+        fit('should apply column grouping while grouping selection change', () => {
           fixture.detectChanges();
           component.groupByColumns = ['itemType', 'supplier'];
           component.gridOptions.grouping = {};
@@ -1927,27 +1927,16 @@ describe('MEPGridComponent', () => {
           component.onGroupingChanged();
 
           expect(component.dxGrid.instance.beginUpdate).toHaveBeenCalledTimes(1);
-          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
-            {
-              id: 'itemType',
-              optionName: 'groupIndex',
-              optionValue: 0,
-            },
-          ]);
-          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
-            {
-              id: 'supplier',
-              optionName: 'groupIndex',
-              optionValue: 1,
-            },
-          ]);
-          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
-            {
-              id: 'area',
-              optionName: 'groupIndex',
-              optionValue: undefined,
-            },
-          ]);
+          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)[0]).toEqual('itemType');
+          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)[1]).toEqual('groupIndex');
+          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)[2]).toEqual(0);
+          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(1)[0]).toEqual('supplier');
+          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(1)[1]).toEqual('groupIndex');
+          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(1)[2]).toEqual(1);
+          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(2)[0]).toEqual('area');
+          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(2)[1]).toEqual('groupIndex');
+          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(2)[2]).toEqual(undefined);
+
           expect(component.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
         });
 
