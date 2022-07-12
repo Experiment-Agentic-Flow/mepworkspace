@@ -97,9 +97,9 @@ export default class PatternSearchTool extends AnnotationTool {
 
     this.utilities.clearSelection();
     this.mouseState = 'up';
-
+    this.rectangle.angle = 90;
     const { patternHeight, patternWidth, patternX, patternY } = this.calculatePatternArea(this.rectangle);
-
+   
     if (
       this.isValidCoordinate(patternWidth) &&
       this.isValidCoordinate(patternHeight) &&
@@ -113,12 +113,14 @@ export default class PatternSearchTool extends AnnotationTool {
         const patternMaxY = patternY + patternHeight / 2;
 
         const secondarySearchArea = ActiveTool.tool.secondarySearchArea;
-
+console.log(secondarySearchArea)
         const searchAreaMinX = secondarySearchArea.centerX - secondarySearchArea.width / 2;
         const searchAreaMaxX = secondarySearchArea.centerX + secondarySearchArea.width / 2;
         const searchAreaMinY = secondarySearchArea.centerY - secondarySearchArea.height / 2;
         const searchAreaMaxY = secondarySearchArea.centerY + secondarySearchArea.height / 2;
-
+        const rotation = secondarySearchArea.rotation;
+        const workspaces = this.workspaceUtil.getWorkspaces();
+        this.workspaceUtil.isPointInPolygon({x:this.rectangle.left, y: this.rectangle.top}, workspaces)
         if (
           !this.isInside(patternMinX, searchAreaMinX, searchAreaMaxX) ||
           !this.isInside(patternMaxX, searchAreaMinX, searchAreaMaxX) ||
