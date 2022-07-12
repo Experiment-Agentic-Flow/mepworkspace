@@ -72,7 +72,8 @@
     "multipleValues": "Mehrere Werte",
     "includeInLength": "In die Länge einbeziehen",
     "linked": "Verknüpft",
-    "unlinked": "Unverknüpft"
+    "unlinked": "Unverknüpft",
+    "stylePresetLabel": "[Style Preset]"
   },
   "sidebar": {
     "annotationDetails": "Details zur Kommentierung",
