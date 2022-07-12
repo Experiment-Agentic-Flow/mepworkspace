@@ -147,10 +147,14 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     );
   }
 
-  onkeydown(e: KeyboardEvent,getWbsTypeId: string) {
+  onkeydown(e: KeyboardEvent) {
+    const elm = e.target as HTMLDivElement;
+    const id = elm.id;
+    const wbsTypeId = id.substr(3); //id is 'wbs' + wbstypeid
+    const level = this._wbstypes.findIndex(wt => wt.id === wbsTypeId);
+    const key: string = e.key.toLowerCase();
     if(e.key === KeyboardEventKey.Escape) {
-      const input = document.getElementById('wbs' + getWbsTypeId) as HTMLInputElement;
-      const level = this._wbstypes.findIndex(wt => wt.id === getWbsTypeId);
+      const input = document.getElementById('wbs' + wbsTypeId) as HTMLInputElement;
       if(this.isItemExplorer && this._wbses[level].code === '') {
         input.value = this.unassignText;
       }
@@ -159,11 +163,6 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
       }
       
     }
-    const elm = e.target as HTMLDivElement;
-    const id = elm.id;
-    const wbsTypeId = id.substr(3); //id is 'wbs' + wbstypeid
-    const level = this._wbstypes.findIndex(wt => wt.id === wbsTypeId);
-    const key: string = e.key.toLowerCase();
 
     if (key.indexOf('tab') >= 0) return;
 
