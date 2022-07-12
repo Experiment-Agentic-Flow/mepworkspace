@@ -11,11 +11,10 @@ import { ChangeHistoryGroup } from '@hcworkspace/ecui/utils-common';
 export class ChangeFilterComponent {
     private _group: ChangeHistoryGroup;
     @Input() set group(value: ChangeHistoryGroup) {
+        // value is always defined
         this._group = value;
-        if (value) {
-            this.filterProvider.setItems(value.filters);
-            this.filterProvider.reloadSuggestions();
-        }
+        this.filterProvider.setItems(value.filters);
+        this.filterProvider.reloadSuggestions();
     }
     get group() { return this._group }
 
@@ -45,9 +44,11 @@ export class ChangeFilterComponent {
 
     onSuggestionEntered(id: string) {
         const item = this.filterProvider.findItem(this.filterLogic.value);
-        const filter = item?.getValue();
-        if (filter?.id.length) {
-            this.onFilter(filter.id);
+        if (item) {
+            const filter = item.getValue();
+            if (filter && filter.id && filter.id.length) {
+                this.onFilter(filter.id);
+            }
         }
     }
 }
