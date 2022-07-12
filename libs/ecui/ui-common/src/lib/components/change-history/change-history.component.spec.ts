@@ -44,5 +44,6 @@ describe(ChangeHistoryComponent.name, () => {
 
         component.tabsComp.tabs[0].active = false;
         component.changeHelper.viewChanged.emit([true]);
+        component.ngOnDestroy();
     });
 });
