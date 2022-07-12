@@ -191,8 +191,8 @@
       },
       "snackBar": {
         "successfullyDeleted": "WBS is verwijderd",
-        "successfullySetToOnline": "nl - WBS successfully activated",
-        "successfullySetToOffline": "nl - WBS successfully deactivated"
+        "successfullySetToOnline": "nl - WBS Hierarchy successfully activated",
+        "successfullySetToOffline": "nl - WBS Hierarchy successfully deactivated"
       }
     }
   },
@@ -928,7 +928,7 @@
       },
       "chooseCostCenterPopup":{
         "chooseCostCenterTitle": "nl - Update Estimate Item Fields",
-        "chooseCostCenterDescription": "nl - This item’s cost center was not found in {{costLibrary}}. Please choose a cost center to be used for the update.",
+        "chooseCostCenterDescription": "nl - This item's cost center was not found in {{costLibrary}}. Please choose a cost center to be used for the update.",
         "rememberCheckBoxDescription": "nl - Remember this choice for all items in this update",
         "costcenter": "nl - Cost Center",
         "apply":"nl - Apply",

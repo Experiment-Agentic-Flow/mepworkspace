@@ -2368,7 +2368,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('onDataChanged()', () => {
     beforeEach(() => {
-      spyOn(component.canvasAnnotationsUpdated, 'emit');
       spyOn(component.canvasCallback, 'emit');
       spyOn(component.canvasLineItemAnnotationsUpdated, 'emit');
     });
@@ -2379,7 +2378,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.onDataChanged(fakeEvent);
 
       expect(annotationSerializer.groupObjects).not.toHaveBeenCalled();
-      expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();
       expect(component.canvasLineItemAnnotationsUpdated.emit).not.toHaveBeenCalled();
       expect(annotationsFacade.saveNonTakeoffAnnotations).not.toHaveBeenCalled();
     });
@@ -2403,8 +2401,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.onDataChanged(fakeEvent);
 
         expect(annotationSerializer.groupObjects).not.toHaveBeenCalled();
-        expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();
-        expect(component.canvasLineItemAnnotationsUpdated.emit).not.toHaveBeenCalled();
         expect(annotationsFacade.saveNonTakeoffAnnotations).not.toHaveBeenCalled();
       });
 
@@ -2556,7 +2552,6 @@ describe('DrawingsCanvasBaseComponent', () => {
             name: CANVAS_CALLBACK_NAME.endRunCallBack,
             data: expectedGroup,
           });
-          expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();
         });
 
         it('should emit canvasLineItemAnnotationsUpdated if the takeoff id corresponds to an ELI id in annotationGroups', () => {
@@ -4512,7 +4507,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       resultsToDraw = {
         searchId: '_searchId_',
-        matches: matches,
+        matches: matches
       };
     });
 
