@@ -4,6 +4,7 @@
   "lastModifiedBy": "Last Modified By",
   "createdOn": "Created",
   "createNew": "Create New",
+  "createNewButton": "Create New",
   "delete": "Delete",
   "edit": "Edit",
   "owner": "Owner",
@@ -30,7 +31,7 @@
   "importButton": "Import",
   "add": "Add",
   "addButton": "Add",
-  "subtract": "Subtract",
+  "subtractButton": "Subtract",
   "search": "Search",
   "searchButton": "Search",
   "apply": "APPLY",
@@ -174,7 +175,7 @@
       "title": "SYSTEM-LEVEL TABLES",
       "name": "Name",
       "status": "Status",
-      "newTable": "NEW TABLE",
+      "newTable": "New Table",
       "tableName": {
         "costTypeTable": "Cost Type Table",
         "wbsTable": "Work Breakdown Structures (WBS)",
@@ -732,7 +733,8 @@
         "formulaNotFound": "Failed to find the formula for the selected item '[[0]]'.",
         "memberItemDeleted": "Selected Member Item '[[0]]' is deleted",
         "memberItemDeletedOnHeader": "Member Item(s) '[[0]]' of the Selected Assembly is deleted",
-        "quantityResult": "Quantity Result"
+        "quantityResult": "Quantity Result",
+        "okButton": "Ok"
       },
       "addEstimateItem": {
         "addItemToEstimate": "Add to Estimate",
@@ -941,6 +943,7 @@
         "changeTableTitle": "Change Alternate Table",
         "changeWbs": "Choose a new WBS table you would like to use for alternates.",
         "changeButton": "Change",
+        "cancelButton": "Cancel",
         "editTableButton": "Edit Table"
       },
       "chooseCostCenterPopup":{
@@ -974,7 +977,9 @@
       "namePlaceholder": "Give your imported estimate a new name",
       "titleMove": "Move Estimate to Project",
       "projectMovePlaceholder": "Choose the project you wish to move to",
-      "noProjects":"No Projects to choose from"
+      "noProjects":"No Projects to choose from",
+      "okButton": "Ok",
+      "cancelButton": "Cancel"
     },
     "deleteEstimate": {
       "title": "Confirm Delete Estimate",
