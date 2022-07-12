@@ -1,312 +1,155 @@
-import { fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { DialogService } from '@ngneat/dialog';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TestBed, inject } from '@angular/core/testing';
 import { MepToastService } from './mep-toast.service';
-import { using } from 'jasmine-test-cases';
-import { CustomDialogComponent } from '../../../../../../legacy/ui/src/lib/components/custom-dialog/custom-dialog.component';
 
 describe('MepToastService', () => {
-  let service: MepToastService;
-
-  const translocoService = {
-    getActiveLang() {},
-    translate(value: string) {
-      return value;
-    },
-  };
-
-  const dialogServiceStub = {
-    open() {},
-  };
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      providers: [
-        MepToastService,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: DialogService, useFactory: () => dialogServiceStub },
-        { provide: TranslocoService, useFactory: () => translocoService },
-      ],
-    }).compileComponents();
-
-    service = TestBed.inject(MepToastService);
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [MepToastService],
+    });
+    spyOn(window.console, 'log');
+    spyOn(window.console, 'error');
+    spyOn(window.console, 'warn');
   });
 
-  it('should be created', () => {
+  it('should be created', inject([MepToastService], (service: MepToastService) => {
     expect(service).toBeTruthy();
-  });
+  }));
 
-  describe('custom ok confirmation', () => {
-    using.cases([false], [true]).it(
-      'should call open on the dialog service with customOkConfirmation',
-      fakeAsync((canClose: boolean) => {
-        const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
+  it('should call info if a create toast of type info is called', inject(
+    [MepToastService],
+    (service: MepToastService) => {
+      spyOn(service, 'info');
 
-        service.customOkConfirmation('title', 'message', 'primaryButton', 'secondaryButton', canClose);
-        flush();
+      service.createToast('test', 'info');
 
-        expect(confirmSpy).toHaveBeenCalledWith(CustomDialogComponent, {
-          enableClose: false,
-          width: '307px',
-          height: 'auto',
-          minHeight: '120px',
-          data: {
-            title: 'title',
-            message: 'message',
-            primaryButtonText: 'primaryButton',
-            secondaryButtonText: 'secondaryButton',
-            isCloseButtonDisabled: canClose,
-          },
-        });
-      })
-    );
-  });
+      expect(service.info).toHaveBeenCalled();
+    }
+  ));
 
-  describe('okConfirmation', () => {
-    using
-      .cases(
-        ['de', false],
-        ['de', true],
-        ['en-gb', false],
-        ['en-gb', true],
-        ['en-us', false],
-        ['en-us', true],
-        ['fr', false],
-        ['fr', true]
-      )
-      .it(
-        'should call open on the dialog service with specific defaults',
-        fakeAsync((activeLanguage: any, canClose: boolean) => {
-          const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
-          const languageSpy = spyOn(translocoService, 'getActiveLang').and.returnValue(activeLanguage);
+  it('should call error if a create toast of type error is called', inject(
+    [MepToastService],
+    (service: MepToastService) => {
+      spyOn(service, 'error');
 
-          service.okConfirmation('message', canClose);
-          flush();
+      service.createToast('test', 'error');
 
-          expect(confirmSpy).toHaveBeenCalledWith(CustomDialogComponent, {
-            enableClose: false,
-            width: '307px',
-            height: 'auto',
-            minHeight: '120px',
-            data: {
-              title: null,
-              message: 'message',
-              primaryButtonText: 'ok',
-              secondaryButtonText: null,
-              isCloseButtonDisabled: canClose,
-            },
-          });
-        })
-      );
-  });
+      expect(service.error).toHaveBeenCalled();
+    }
+  ));
 
-  describe('deleteConfirmation', () => {
-    using.cases(['de'], ['en-gb'], ['en-us']).it(
-      'should call open on the dialog service with specific default if active language is not french',
-      fakeAsync((activeLanguage: any) => {
-        const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
-        const languageSpy = spyOn(translocoService, 'getActiveLang').and.returnValue(activeLanguage);
+  it('should assign specific message options properties when error is called with valid message array', inject(
+    [MepToastService],
+    (service: MepToastService) => {
+      const messageArray = ['a', 'b', 'c'];
+      service.error('message', 'id', 150, messageArray);
 
-        service.deleteConfirmation('message');
-        flush();
+      expect(service.messageOptions.message).toEqual('');
+      expect(service.messageOptions.messageArray).toEqual(messageArray);
+      expect(service.messageOptions['contentTemplate']).toBeTruthy();
+    }
+  ));
 
-        expect(confirmSpy).toHaveBeenCalledWith(CustomDialogComponent, {
-          enableClose: false,
-          width: '307px',
-          height: 'auto',
-          minHeight: '120px',
-          data: {
-            title: 'permanentlyDeleteItem',
-            message: 'message',
-            primaryButtonText: 'yesDelete',
-            secondaryButtonText: 'cancelButton',
-            isCloseButtonDisabled: false,
-          },
-        });
-      })
-    );
+  it('should call success if a create toast of type success is called', inject(
+    [MepToastService],
+    (service: MepToastService) => {
+      spyOn(service, 'success');
 
-    it('should change the dialog height if active language is french', fakeAsync(() => {
-      const transloco = TestBed.inject(TranslocoService);
+      service.createToast('test', 'success');
 
-      const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
-      const languageSpy = spyOn(transloco, 'getActiveLang').and.returnValue('fr-test');
+      expect(service.success).toHaveBeenCalled();
+    }
+  ));
 
-      service.deleteConfirmation();
-      flush();
+  it('should call warning if a create toast of type warning is called', inject(
+    [MepToastService],
+    (service: MepToastService) => {
+      spyOn(service, 'warning');
 
-      expect(languageSpy).toHaveBeenCalled();
-      expect(confirmSpy).toHaveBeenCalledWith(
-        CustomDialogComponent,
-        jasmine.objectContaining({
-          enableClose: false,
-          width: '355px',
-          height: 'auto',
-          minHeight: '120px',
-          data: {
-            title: 'permanentlyDeleteItem',
-            message: undefined,
-            primaryButtonText: 'yesDelete',
-            secondaryButtonText: 'cancelButton',
-            isCloseButtonDisabled: false,
-          },
-        })
-      );
-    }));
-  });
+      service.createToast('test', 'warning');
 
-  describe('quitEditConfirmation', () => {
-    using.cases(['en-gb'], ['en-us']).it(
-      'should call open on the dialog service with default parameters if active language is en',
-      fakeAsync((activeLanguage: any) => {
-        const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
-        const languageSpy = spyOn(translocoService, 'getActiveLang').and.returnValue(activeLanguage);
+      expect(service.warning).toHaveBeenCalled();
+    }
+  ));
 
-        service.quitEditConfirmation();
-        flush();
+  it('should call custom if a create toast of type custom is called', inject(
+    [MepToastService],
+    (service: MepToastService) => {
+      spyOn(service, 'custom');
 
-        expect(confirmSpy).toHaveBeenCalledWith(CustomDialogComponent, {
-          enableClose: false,
-          width: '307px',
-          height: '141px',
-          minHeight: '141px',
-          data: {
-            title: 'quitEdit',
-            message: 'warningQuit',
-            primaryButtonText: 'yesQuit',
-            secondaryButtonText: 'keepEditing',
-            isCloseButtonDisabled: false,
-          },
-        });
-      })
-    );
+      service.createToast('test', 'custom');
 
-    it('should change the dialog height and width if active language is french', fakeAsync(() => {
-      const transloco = TestBed.inject(TranslocoService);
+      expect(service.custom).toHaveBeenCalled();
+    }
+  ));
 
-      const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
-      const languageSpy = spyOn(transloco, 'getActiveLang').and.returnValue('fr-test');
+  it('should call info if a create toast is called with no type', inject(
+    [MepToastService],
+    (service: MepToastService) => {
+      spyOn(service, 'info');
 
-      service.quitEditConfirmation();
-      flush();
+      service.createToast('test', '');
 
-      expect(languageSpy).toHaveBeenCalled();
-      expect(confirmSpy).toHaveBeenCalledWith(CustomDialogComponent, {
-        enableClose: false,
-        width: '358px',
-        height: '141px',
-        minHeight: '141px',
-        data: {
-          title: 'quitEdit',
-          message: 'warningQuit',
-          primaryButtonText: 'yesQuit',
-          secondaryButtonText: 'keepEditing',
-          isCloseButtonDisabled: false,
-        },
-      });
-    }));
+      expect(service.info).toHaveBeenCalled();
+    }
+  ));
 
-    it('should change the dialog height and width if active language is German', fakeAsync(() => {
-      const transloco = TestBed.inject(TranslocoService);
+  it('should log to the console when an info toast is created', inject(
+    [MepToastService],
+    (service: MepToastService) => {
+      service.info('test');
 
-      const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
-      const languageSpy = spyOn(transloco, 'getActiveLang').and.returnValue('de-test');
+      expect(window.console.log).toHaveBeenCalled();
+    }
+  ));
 
-      service.quitEditConfirmation();
-      flush();
+  it('should log to the console when an error toast is created', inject(
+    [MepToastService],
+    (service: MepToastService) => {
+      service.error('test');
 
-      expect(languageSpy).toHaveBeenCalled();
-      expect(confirmSpy).toHaveBeenCalledWith(CustomDialogComponent, {
-        enableClose: false,
-        width: '348px',
-        height: '162px',
-        minHeight: '162px',
-        data: {
-          title: 'quitEdit',
-          message: 'warningQuit',
-          primaryButtonText: 'yesQuit',
-          secondaryButtonText: 'keepEditing',
-          isCloseButtonDisabled: false,
-        },
-      });
-    }));
-  });
+      expect(window.console.error).toHaveBeenCalled();
+    }
+  ));
 
-  describe('quitCreateConfirmation', () => {
-    using.cases(['en-gb'], ['en-us']).it(
-      'should call open on the dialog service with default parameters if active language is en',
-      fakeAsync((activeLanguage: any) => {
-        const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
-        const languageSpy = spyOn(translocoService, 'getActiveLang').and.returnValue(activeLanguage);
+  it('should log to the console when a success toast is created', inject(
+    [MepToastService],
+    (service: MepToastService) => {
+      service.success('test');
 
-        service.quitCreateConfirmation();
-        flush();
+      expect(window.console.log).toHaveBeenCalled();
+    }
+  ));
 
-        expect(confirmSpy).toHaveBeenCalledWith(CustomDialogComponent, {
-          enableClose: false,
-          width: '307px',
-          height: '141px',
-          minHeight: '141px',
-          data: {
-            title: 'quitCreate',
-            message: 'warningQuit',
-            primaryButtonText: 'yesQuit',
-            secondaryButtonText: 'keepCreating',
-            isCloseButtonDisabled: false,
-          },
-        });
-      })
-    );
+  it('should log to the console when a warning toast is created', inject(
+    [MepToastService],
+    (service: MepToastService) => {
+      service.warning('test');
 
-    it('should change the dialog width if active language is french', fakeAsync(() => {
-      const transloco = TestBed.inject(TranslocoService);
+      expect(window.console.warn).toHaveBeenCalled();
+    }
+  ));
 
-      const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
-      const languageSpy = spyOn(transloco, 'getActiveLang').and.returnValue('fr-test');
+  it('should log to the console when a custom toast is created', inject(
+    [MepToastService],
+    (service: MepToastService) => {
+      service.custom('test');
 
-      service.quitCreateConfirmation();
-      flush();
+      expect(window.console.warn).toHaveBeenCalled();
+    }
+  ));
 
-      expect(languageSpy).toHaveBeenCalled();
-      expect(confirmSpy).toHaveBeenCalledWith(CustomDialogComponent, {
-        enableClose: false,
-        width: '331px',
-        height: '141px',
-        minHeight: '141px',
-        data: {
-          title: 'quitCreate',
-          message: 'warningQuit',
-          primaryButtonText: 'yesQuit',
-          secondaryButtonText: 'keepCreating',
-          isCloseButtonDisabled: false,
-        },
-      });
-    }));
+  describe('multiLineToastTemplate()', () => {
+    it('should generate HTML for a multi-line toast message using the provided array of strings', () => {
+      const service = TestBed.inject(MepToastService);
+      service.messageOptions = <any>{
+        messageArray: ['Error Number 1', 'Error Number 2'],
+      };
 
-    it('should change the dialog height and width if active language is German', fakeAsync(() => {
-      const transloco = TestBed.inject(TranslocoService);
+      const result = service.multiLineToastTemplate();
 
-      const confirmSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
-      const languageSpy = spyOn(transloco, 'getActiveLang').and.returnValue('de-test');
+      const expected = '<span>Error Number 1</span><br><span>Error Number 2</span>';
 
-      service.quitCreateConfirmation();
-      flush();
-
-      expect(languageSpy).toHaveBeenCalled();
-      expect(confirmSpy).toHaveBeenCalledWith(CustomDialogComponent, {
-        enableClose: false,
-        width: '348px',
-        height: '162px',
-        minHeight: '162px',
-        data: {
-          title: 'quitCreate',
-          message: 'warningQuit',
-          primaryButtonText: 'yesQuit',
-          secondaryButtonText: 'keepCreating',
-          isCloseButtonDisabled: false,
-        },
-      });
-    }));
+      expect(result.innerHTML).toEqual(expected);
+    });
   });
 });

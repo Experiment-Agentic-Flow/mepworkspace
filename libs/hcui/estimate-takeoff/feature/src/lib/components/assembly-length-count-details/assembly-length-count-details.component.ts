@@ -29,7 +29,7 @@ import { AssemblyCalculationService } from '@hcworkspace/hcui/estimate-takeoff/d
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import cloneDeep from 'lodash/cloneDeep';
-import { MepToastService } from '@hcworkspace/shared-user-interface-mep-toast-util';
+import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 
 @Component({
   selector: 'mep-assembly-length-count-details',
@@ -72,7 +72,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
   constructor(
     private columnDefinitions: AssemblyLengthCountItemsGridDefinition,
     private translocoService: TranslocoService,
-    private confirmationDialog: MepToastService,
+    private confirmationDialogService: MepConfirmationDialogService,
     private assemblyCalculationService: AssemblyCalculationService
   ) {
     this.gridOptions = createGridOptions({
@@ -104,7 +104,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
   }
 
   deleteAssembly() {
-    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+    const deleteDialog = this.confirmationDialogService.deleteConfirmation();
     deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
         this.mepGrid?.dxGrid?.instance.deleteRow(this.selectedRowIndex);
