@@ -19,20 +19,20 @@ export class AccessGuard implements CanActivate {
 
   canActivate(): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
     return combineLatest([
-      this.customerFacade.customerSelected$,
+    //  this.customerFacade.customerSelected$,
       this.licenseFacade.licenseCheckedOut$,
       this.mepAuthenticationFacade.sessionAcquired$,
       //this.appSettingsFacade.isValidRegion$,
     ]).pipe(
       switchMap(([isSelectedCustomer, isLicenseCheckedOut/*, isSessionAcquired, isValidRegion*/]) => {
-        if (isSelectedCustomer && isLicenseCheckedOut /*&& isSessionAcquired && isValidRegion*/) {
+        if (/*isSelectedCustomer &&*/ isLicenseCheckedOut /*&& isSessionAcquired && isValidRegion*/) {
           return of(true);
         } else {
-          if (!isSelectedCustomer) {
-            return this.buildTree('libraries');
-          }
+          //if (!isSelectedCustomer) {
+          //  return this.buildTree('customers');
+         // }
           if (isLicenseCheckedOut /*&& !isValidRegion && isSessionAcquired*/) {
-            return this.buildTree('region');
+            return this.buildTree('libraries');
           }
           return this.buildTree('apiError');
         }

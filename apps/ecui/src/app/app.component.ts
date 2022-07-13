@@ -12,7 +12,7 @@ import {
   TwinePersistConfig,
   AppconfigFacade,
   TwinePersistConfigService,
-  CustomerFacade,
+ // CustomerFacade,
 } from '@hcworkspace/ecui/twine-persist';
 import { FeatureFacade } from '@hcworkspace/ecui/twine-persist';
 import { TranslocoService } from '@ngneat/transloco';
@@ -27,7 +27,7 @@ import { BnNgIdleService } from 'bn-ng-idle';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { UtilityService } from './services/Utility.Service';
 import { MepAuthenticateFacade, LogRocketService } from '@hcworkspace/shared/mep-authenticate/data-access';
-
+import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 @Component({
   selector: 'twine-root',
   templateUrl: './app.component.html',
@@ -45,7 +45,7 @@ export class AppComponent implements OnInit {
   featureFlagAcquired$ = this.featureFacade.featureFlagsAcquired$;
   authSessionAcquired$ = this.mepAuthenticateFacade.sessionAcquired$;
   customerLoaded$ = this.customerFacade.loaded$;
-  customerError$ = this.customerFacade.error$;
+  //customerError$ = this.customerFacade.error$;
   isSignOut = false;
 
   estimateURL: string;
@@ -84,7 +84,7 @@ export class AppComponent implements OnInit {
     private router: Router,
     private readonly store: Store<AppState>,
     private featureFacade: FeatureFacade,
-    @Inject(TwinePersistConfigService) private env: TwinePersistConfig,
+    //@Inject(TwinePersistConfigService) private env: TwinePersistConfig,
     private translation: TranslocoService,
     private readonly modalUrlService: ModalUrlService,
     private appConfigFacade: AppconfigFacade,
@@ -95,7 +95,9 @@ export class AppComponent implements OnInit {
     private sharedEstimateService: SharedEstimateService,
     private bnIdle: BnNgIdleService,
     private aptrinsicService: AptrinsicService,
-    private utilityService: UtilityService
+    private utilityService: UtilityService,
+    private logRocketService: LogRocketService,
+
   ) {
     this.estimateURL = '/estimates';
     this.projectURL = '/projects';
@@ -137,14 +139,14 @@ export class AppComponent implements OnInit {
 
         if (lr) {
           this.aptrinsicService.initializeGainsight();
-          if (this.env.logRocketProjectId) {
-            LogRocket.init(this.env.logRocketProjectId);
-            LogRocket.startNewSession();
-            LogRocket.identify(this.userName, {
-              name: this.userName,
-              email: this.userEmail,
-            });
-          }
+          // if (this.env.logRocketProjectId) {
+          //   LogRocket.init(this.env.logRocketProjectId);
+          //   LogRocket.startNewSession();
+          //   LogRocket.identify(this.userName, {
+          //     name: this.userName,
+          //     email: this.userEmail,
+          //   });
+          // }
         }
         //register logged in user's name and email with gainsight
         if (window['aptrinsic']) {
@@ -167,6 +169,7 @@ export class AppComponent implements OnInit {
           this.applicationSettingsFacade.loadUserAppSettings();
         }
       });
+      this.logRocketService.initLogRocket();
 
     //this.showBusy$ = this.store.select(state => state.isBusy);
 
@@ -290,13 +293,13 @@ export class AppComponent implements OnInit {
   }
 
   private removeApstrinic() {
-    if (!this.env.showAptrinsic) {
-      let element = document.getElementById('apt-widget');
+    // if (!this.env.showAptrinsic) {
+    //   let element = document.getElementById('apt-widget');
 
-      if (element) {
-        element.remove();
-      }
-    }
+    //   if (element) {
+    //     element.remove();
+    //   }
+    // }
   }
 
   ngOnDestroy() {
@@ -383,21 +386,22 @@ export class AppComponent implements OnInit {
   isModal = false;
 
   signOut() {
-    const auth = JSON.parse(localStorage.getItem('auth'));
-    const id_token_hint = auth?.token?.idToken ?? '';
-    localStorage.clear();
-    this.store.dispatch(new ClearToken());
-    this.isSignOut = true;
-    this.router.navigate([
-      'externalRedirect',
-      {
-        externalUrl:
-         // this.credentialsService.logoutUrl +
-          id_token_hint// +
-          //this.credentialsService.logoutRedirectUrl +
-          //this.credentialsService.redirectUrl,
-      },
-    ]);
+    this.mepAuthenticateFacade.logout();
+    // const auth = JSON.parse(localStorage.getItem('auth'));
+    // const id_token_hint = auth?.token?.idToken ?? '';
+    // localStorage.clear();
+    // this.store.dispatch(new ClearToken());
+    // this.isSignOut = true;
+    // this.router.navigate([
+    //   'externalRedirect',
+    //   {
+    //     externalUrl:
+    //      // this.credentialsService.logoutUrl +
+    //       id_token_hint// +
+    //       //this.credentialsService.logoutRedirectUrl +
+    //       //this.credentialsService.redirectUrl,
+    //   },
+    // ]);
   }
 
   setLanguage(lang: string) {

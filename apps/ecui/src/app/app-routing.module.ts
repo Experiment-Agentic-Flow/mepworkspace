@@ -10,8 +10,9 @@ import { WbsCreateComponent, WbsComponent } from '@hcworkspace/ecui/work-breakdo
 //import { AccessGuard } from '@hcworkspace/shared/application-guard/data-access';
 // For development experimentation.
 import { SandBoxModule } from '@hcworkspace/ecui/utils-common';
-import { TwineFeatureGuard } from '@hcworkspace/ecui/twine-persist';
-import { LicenseGuard, CustomerGuard, LicenseErrorsComponent } from '@hcworkspace/ecui/meplicense';
+//import { TwineFeatureGuard } from '@hcworkspace/ecui/twine-persist';
+
+//import { LicenseGuard, CustomerGuard, LicenseErrorsComponent } from '@hcworkspace/ecui/meplicense';
 import { UnitComponent } from '@hcworkspace/ecui/units/feature';
 import { FormulasComponent } from '@hcworkspace/ecui/shared/formulas/feature';
 import { EditFormulaComponent } from '@hcworkspace/ecui/shared/formulas/feature';
@@ -20,8 +21,11 @@ import { projectsRoutes } from '@hcworkspace/ecui/projects/feature';
 import { CostTypeTableComponent } from '@hcworkspace/ecui/cost-types/feature'
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { AccessGuard } from './services/guards/access.guard';
+//import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
+import { TopBarElements } from '@hcworkspace/shared/navigation/model';
+import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
 
-const authGuards: any[] = [/*MepAuthGuard, */MepAuthenticateGuard  ,AccessGuard,/* LicenseGuard, CustomerGuard,*/ TwineFeatureGuard];
+const authGuards: any[] = [/*MepAuthGuard, */MepAuthenticateGuard  ,AccessGuard,/* LicenseGuard, CustomerGuard, TwineFeatureGuard*/];
 
 const appRoutes: Routes = [
 
@@ -39,10 +43,39 @@ const appRoutes: Routes = [
   { path: 'units/unitstable', component: UnitComponent, canActivate: [...authGuards] },
   { path: 'formulas/formulastable', component: FormulasComponent, canActivate: [...authGuards] },
   { path: 'formulas/formulastable/:formulaId', component: EditFormulaComponent, canActivate: [...authGuards] },
-  { path: 'error', component: LicenseErrorsComponent },
+  //{ path: 'error', component: LicenseErrorsComponent },
   { path: 'projects', children: [...projectsRoutes], canActivate: [...authGuards] },
   { path: 'projects/estimates', children: [...estimatingRoutes], canActivate: [...authGuards] },
   { path: 'libraries/cost/costtypetable', component: CostTypeTableComponent, canActivate:  [...authGuards] },
+  {
+    path: 'apiError',
+    loadChildren: () =>
+      import('@hcworkspace/shared/application-error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: 'customers',
+    canActivate: [MepAuthenticateGuard],
+    component: MepCustomerComponent,
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+    resolve: { CustomerResolverService },
+  },
   // TODO: Probably should redirect to dashboard, but since we don't have that yet... libraries it is.
   // { path: '**', redirectTo: 'libraries' },
 ];
