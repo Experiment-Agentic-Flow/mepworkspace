@@ -123,10 +123,7 @@ export class EstimateTakeoffFacade {
 
   saveTakeoff(estimateLineItem: EstimateLineItem, annotationGroup: AnnotationGroup) {
     this.store.dispatch(
-      EstimateTakeoffActions.saveTakeoff({
-        estimateLineItem: estimateLineItem,
-        annotationGroup: annotationGroup
-      })
+      EstimateTakeoffActions.saveTakeoff({ estimateLineItem: estimateLineItem, annotationGroup: annotationGroup })
     );
   }
 }
