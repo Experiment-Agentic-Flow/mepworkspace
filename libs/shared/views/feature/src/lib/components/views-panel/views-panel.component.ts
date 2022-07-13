@@ -27,7 +27,6 @@ import { ViewsService } from '@hcworkspace/shared/views/data-access';
   templateUrl: './views-panel.component.html',
   styleUrls: ['./views-panel.component.scss'],
 })
-
 export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked {
   @Input() drawingId: string;
   @Input() estimateJobId: string;
@@ -35,7 +34,6 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
   @ViewChild('viewsListSection') viewsListSection;
 
   unsubscribe = new Subject();
-  submitted = false;
   saveViewForm: FormGroup;
   allViews: View[] = [];
   filteredViews: View[];

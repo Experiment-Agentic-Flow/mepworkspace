@@ -1,13 +1,15 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { ViewsPanelComponent } from './views-panel.component';
 import { MockDirectives, MockService } from 'ng-mocks';
 import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { ViewsService } from '@hcworkspace/shared/views/data-access';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { By } from '@angular/platform-browser';
 
 describe('ViewsPanelComponent', () => {
   let component: ViewsPanelComponent;
@@ -109,13 +111,19 @@ describe('ViewsPanelComponent', () => {
       createPinnedView: (view) => {},
       deletePinnedView: (view) => {},
     };
-    const formBuilder: FormBuilder = new FormBuilder();
+
+    const viewsServiceStub = {
+      getViewNameExists: (drawingId: string, viewName: string) => {}
+    };
+
+    const formControl: FormControl = new FormControl();
 
     await TestBed.configureTestingModule({
       declarations: [ViewsPanelComponent, MockDirectives(SpinnerDirective)],
       providers: [
         { provide: CanvasManager, useValue: canvasManager },
         { provide: ViewsFacade, useValue: viewsFacadeStub },
+        { provide: ViewsService, useValue: viewsServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
       imports: [ReactiveFormsModule, TranslocoTestingModule],
@@ -176,8 +184,40 @@ describe('ViewsPanelComponent', () => {
     });
   });
 
+  //Add test for when form is invalid
+
+  describe('ngSubmit', () => {
+    it('should call viewsService api call getViewNameExists when form is valid', () => {
+      const viewsService = TestBed.inject(ViewsService);
+      spyOn(viewsService, 'getViewNameExists');
+      
+      // expect(viewsService.getViewNameExists).toHaveBeenCalled();
+    });
+
+    it('should not call viewsService api call getViewNameExists when form invalid', () => {
+      const viewsService = TestBed.inject(ViewsService);
+      spyOn(viewsService, 'getViewNameExists');
+      
+      // expect(viewsService.getViewNameExists).toHaveBeenCalled();
+    });
+
+    it('should be called when "Enter" key is pressed', fakeAsync(() => {
+      // const onSubmitSpy = spyOn(component, 'onSubmit');
+      // component.saveViewForm.controls['name'].errors = null;
+      const debugForm = fixture.debugElement.query(By.css('#submitViewForm'));
+      const nativeForm = debugForm.nativeElement;
+
+      nativeForm.dispatchEvent(new KeyboardEvent('submit', { key: 'Enter', code: '13' }));
+
+      flush();
+      // expect(onSubmitSpy).toHaveBeenCalled();
+    }));
+  });
+
   describe('onSubmit', () => {
     it('should return false if view name is not unique', () => {
+      const viewsService = TestBed.inject(ViewsService);
+      // spyOn(viewsFacade, 'createPinnedView');
       spyOn(component, 'isViewNameUnique');
       component.onSubmit();
       expect(component.isViewNameUnique).toHaveBeenCalled();
@@ -188,7 +228,8 @@ describe('ViewsPanelComponent', () => {
       spyOn(viewsFacade, 'createPinnedView');
       component.drawingId = 'drawing-id';
       component.estimateJobId = 'estimate-job-id';
-      spyOn(component, 'isViewNameUnique').and.returnValue(true);
+      // spyOn(component, 'isViewNameUnique').and.returnValue(true);
+      spyOn(component, 'isViewNameUnique').and.returnValue(null);
       component.onSubmit();
 
       expect(viewsFacade.createPinnedView).toHaveBeenCalledWith(
@@ -291,32 +332,75 @@ describe('ViewsPanelComponent', () => {
     });
   });
 
+  // describe('getViewNameExists', () => {
+  //   it('should return null when name is unique', () => {
+  //     const viewsService = TestBed.inject(ViewsService);
+  //     spyOn(viewsService, 'getViewNameExists');
+  //     // spyOn(component, 'isViewNameUnique');
+  //     component.onSubmit();
+  //     expect(viewsService.getViewNameExists).toHaveBeenCalled();
+  //     //Expect validators to udpate
+  //   });
+
+  //   it('should return ValidationErrors when name is unique', () => {
+  //     const viewsService = TestBed.inject(ViewsService);
+  //     spyOn(viewsService, 'getViewNameExists');
+  //     spyOn(component, 'isViewNameUnique');
+  //     component.onSubmit();
+  //     expect(component.isViewNameUnique).toHaveBeenCalled();
+  //     //Expect validators to udpate
+  //   });
+  // });
+
   describe('isViewNameUnique', () => {
+    // it('should call viewsService api call getViewNameExists', () => {
+    //   const viewsService = TestBed.inject(ViewsService);
+    //   spyOn(viewsService, 'getViewNameExists');
+    //   component.onSubmit();
+
+    //   expect(viewsService.getViewNameExists).toHaveBeenCalled();
+    // });
+
     it('should return false if view name is not unique', () => {
+      const viewsService = TestBed.inject(ViewsService);
+      spyOn(viewsService, 'getViewNameExists');
+      spyOn(component, 'isViewNameUnique');
+      component.onSubmit();
+      expect(component.isViewNameUnique).toHaveBeenCalled();
+      
       component.saveViewForm.setValue({ name: 'name 1' });
       component.allViews = allViewsMockData;
-      const isUnique = component.isViewNameUnique();
+      // const isUnique = component.isViewNameUnique();
+      spyOn(component, 'isViewNameUnique')
+      component.onSubmit();
 
       expect(component.saveViewForm.get('name').hasError('duplicate')).toBe(true);
-      expect(isUnique).toBe(false);
+      // expect(isUnique).toBe(false);
+      expect(component.isViewNameUnique).toHaveBeenCalled();
     });
 
     it('should return true if view name is unique', () => {
       component.saveViewForm.setValue({ name: 'name 3' });
       component.allViews = allViewsMockData;
-      const isUnique = component.isViewNameUnique();
+      // const isUnique = component.isViewNameUnique();
+      spyOn(component, 'isViewNameUnique')
+      component.onSubmit();
 
       expect(component.saveViewForm.get('name').hasError('duplicate')).toBe(false);
-      expect(isUnique).toBe(true);
+      // expect(isUnique).toBe(true);
+      expect(component.isViewNameUnique).toHaveBeenCalled();
     });
 
     it('should return true if there are no views', () => {
       component.saveViewForm.setValue({ name: 'name 3' });
       component.allViews = null;
-      const isUnique = component.isViewNameUnique();
+      // const isUnique = component.isViewNameUnique();
+      spyOn(component, 'isViewNameUnique')
+      component.onSubmit();
 
       expect(component.saveViewForm.get('name').hasError('duplicate')).toBe(false);
-      expect(isUnique).toBe(true);
+      // expect(isUnique).toBe(true);
+      expect(component.isViewNameUnique).toHaveBeenCalled();
     });
   });
 
