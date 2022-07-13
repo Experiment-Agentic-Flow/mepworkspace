@@ -42,6 +42,6 @@ export class AssetManagerService {
   }
 
   async fitGridToView() {
-    await this.assetManager.showGrid();
+    await this.assetManager.fitGridToView();
   }
 }
