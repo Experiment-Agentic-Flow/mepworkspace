@@ -114,11 +114,9 @@ export class ElementSelectorShellComponent implements OnInit {
   private setupDataSharing() {
     this.dataSharingService.consent.subscribe((userConsent) => {
       this.consent = userConsent.toString();
-
       if (this.consent && window[this.boundObjectName]) {
         window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
       }
-
       if (userConsent) {
         this.setupGainsight();
         this.aptrinsicService.shouldTrackData(true);
