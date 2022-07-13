@@ -12,7 +12,7 @@ export class AnnotationColorComponent implements OnInit, OnDestroy {
   @Input() annotationProperty: 'baseFill' | 'baseStroke' | 'baseVertexStroke';
   @Input() label = '';
 
-  colorPickerOpen: boolean;
+  colorPickerOpen = false;
   annotationColor = '#009AD9';
   newColor = '#009AD9';
 
@@ -62,7 +62,7 @@ export class AnnotationColorComponent implements OnInit, OnDestroy {
     this.colorChanged$
       .pipe(takeUntil(this.unsubscribe$), debounceTime(1500), distinctUntilChanged())
       .subscribe((newColor) => {
-        if (newColor?.toLowerCase() !== this.annotationColor?.toLowerCase()) {
+        if (newColor.toLowerCase() !== this.annotationColor.toLowerCase()) {
           this.colorPickerOpen = false;
           this.annotationFacade.selectedAnnotationColorChanged(this.annotationProperty, newColor);
         }
