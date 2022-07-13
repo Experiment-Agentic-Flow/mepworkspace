@@ -705,7 +705,7 @@ describe('BomGridComponent', () => {
 
       component.mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['supplier']);
 
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('componentId', 'groupIndex', 99);
+      expect(component.mepGrid.dxGrid.instance.columnOption as any).toHaveBeenCalledWith('componentId', 'groupIndex', 99);
     });
   });
 
