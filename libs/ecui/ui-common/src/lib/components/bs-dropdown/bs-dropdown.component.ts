@@ -23,7 +23,7 @@ export class BsDropdownComponent extends BaseDropdown implements OnInit, OnChang
     @Input() text: string;
     @Input() buttonClass = "text-button primary-button";
     @Input() charIcon: string;
-    @Input() isChevronIconNotVisible = false;
+    @Input() fontIcon = false;
     @Input() allignItems = false;
     @Input() toolTipTextForButton = '';
     @Output() focus = new EventEmitter<FocusEvent>();
