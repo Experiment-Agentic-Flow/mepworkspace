@@ -433,7 +433,7 @@ describe('SummaryFeatureStateService', () => {
     const service = TestBed.inject(SummaryFeatureStateService);
     service.saveContact(<any>{ id: 'Contact Id 1' });
 
-    expect(contactsFacade.saveContact).toHaveBeenCalledWith({ id: 'Contact Id 1' });
+    expect(contactsFacade.saveContact).toHaveBeenCalledWith({ id: 'Contact Id 1' }  as any);
   });
 
   it('should get the currency$ from estimate facade and return the currency symbol', () => {

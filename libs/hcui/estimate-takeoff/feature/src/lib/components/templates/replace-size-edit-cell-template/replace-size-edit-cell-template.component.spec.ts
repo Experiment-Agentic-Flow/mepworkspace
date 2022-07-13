@@ -89,7 +89,7 @@ describe('ReplaceSizeEditCellTemplateComponent', () => {
     it('should set "showMultipleSizes" to true if selectedItem has multiple sizes and it is not a Custom item and to false otherwise', () => {
       const estimateLineItem: EstimateLineItem = <EstimateLineItem>{ id: '1' };
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      spyOnProperty(estimateTakeoffFacade, 'selectedLineItem$').and.returnValue(of(testCase.selectedItemData));
+      spyOnProperty(estimateTakeoffFacade, 'selectedLineItem$').and.returnValue(of(testCase.selectedItemData as any));
 
       const fixture = TestBed.createComponent(ReplaceSizeEditCellTemplateComponent);
       const component = fixture.componentInstance;

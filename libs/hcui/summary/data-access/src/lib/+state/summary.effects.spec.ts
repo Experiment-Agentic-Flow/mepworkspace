@@ -178,7 +178,7 @@ describe('SummaryEffects', () => {
       actions$.next(new LoadSummary());
 
       // Assert
-      expect(getSummarySpy).toHaveBeenCalledWith([], { id: 'estimate-id' });
+      expect(getSummarySpy).toHaveBeenCalledWith([], { id: 'estimate-id' } as any);
     });
 
     it('should dispatch a SummaryLoaded action when summary was successfully retrieved', () => {

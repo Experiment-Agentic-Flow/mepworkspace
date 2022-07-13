@@ -168,7 +168,7 @@ describe('SharedAnnotationStateService', () => {
 
       subject.setScaleOnDrawing({ id: 'ScaleId' }, { id: 'activeDrawId', scaleId: 'activeDrawScaleId' });
 
-      expect(editDrawingScaleSpy).toHaveBeenCalledWith('activeDrawId', { id: 'ScaleId' }, 'activeDrawScaleId');
+      expect(editDrawingScaleSpy).toHaveBeenCalledWith('activeDrawId', { id: 'ScaleId' }  as any, 'activeDrawScaleId');
     });
 
     it('Should not call drawingsFacade.editDrawingScale if scale is falsy and activedrawing is Truthy', () => {
@@ -669,10 +669,9 @@ describe('SharedAnnotationStateService', () => {
       const viewsFacade = TestBed.inject(ViewsFacade) as ViewsFacade;
       spyOn(viewsFacade, 'createLinkedView');
       const subject = TestBed.inject(SharedAnnotationStateService);
-
       subject.createLinkedView(<any>{ id: 'opening_link' }, <any>{ id: 'closing_link' });
 
-      expect(viewsFacade.createLinkedView).toHaveBeenCalledWith({ id: 'opening_link' }, { id: 'closing_link' });
+      expect(viewsFacade.createLinkedView).toHaveBeenCalledWith({id:"opening_link"}  as any, {id:"closing_link"}  as any);
     });
   });
 

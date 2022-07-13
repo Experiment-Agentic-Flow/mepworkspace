@@ -68,7 +68,7 @@ describe('EstimateCloseoutSubContractorsComponent', () => {
     jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
 
     const closeoutFacade = TestBed.inject(CloseoutFacade);
-    spyOnProperty(closeoutFacade, 'subGroups$').and.returnValue(of({}));
+    spyOnProperty(closeoutFacade, 'subGroups$').and.returnValue(of({} as any));
 
     const fixture = TestBed.createComponent(EstimateCloseoutSubContractorsComponent);
     const component = fixture.componentInstance;
