@@ -6,7 +6,7 @@
           <div class="col text-truncate">{{ tl('title') }}
           </div>
           <div class="col-auto" *ngIf="fieldSelectionMode == 1">
-            <primary-button [id]="'insertColumnAdd'" [text]="'apply' | transloco" [disabled]="selectedIds?.length == 0"
+            <primary-button [id]="'insertColumnAdd'" text="{{tl('applyButton')}}" title="{{tl('applyButton')}}" [disabled]="selectedIds?.length == 0"
               [rightIcon]="false" isButtonMedium="true" height="2.5em" (onButton)="onInsertColumn()"></primary-button>
           </div>
         </div>
