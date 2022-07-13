@@ -14,19 +14,21 @@ describe('AddFavoriteItemsPanelComponent', () => {
   let component: AddFavoriteItemsPanelComponent;
   let fixture: ComponentFixture<AddFavoriteItemsPanelComponent>;
 
-  const stateService = MockService(StateService, {
-    favoriteItemsContentProviders$: of(<any>[
-      { id: '1', contentSearchConfig: { providerKey: 'library1' } },
-      { id: '2', contentSearchConfig: { providerKey: 'library2' } },
-    ]),
-
-    assembliesContentProviders$: of(<any>[
-      { id: '3', contentSearchConfig: { providerKey: 'assembly1' } },
-      { id: '4', contentSearchConfig: { providerKey: 'assembly2' } },
-    ])
-  }); 
+  let stateService;
 
   beforeEach(async () => {
+    stateService = MockService(StateService, {
+      favoriteItemsContentProviders$: of(<any>[
+        { id: '1', contentSearchConfig: { providerKey: 'library1' } },
+        { id: '2', contentSearchConfig: { providerKey: 'library2' } },
+      ]),
+  
+      assembliesContentProviders$: of(<any>[
+        { id: '3', contentSearchConfig: { providerKey: 'assembly1' } },
+        { id: '4', contentSearchConfig: { providerKey: 'assembly2' } },
+      ])
+    }); 
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [ 
@@ -37,7 +39,6 @@ describe('AddFavoriteItemsPanelComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: FavoritesService, useFactory: () => MockService(FavoritesService) },
         { provide: StateService, useFactory: () => stateService },
-       
       ]
     })
     .compileComponents();
@@ -54,24 +55,26 @@ describe('AddFavoriteItemsPanelComponent', () => {
   });
 
   describe('activeFavoriteToolbarOption input',() => {
-    it('shouldset the active content serach to assemblies when the assemblies tab is open', async () => {
+    it('should set the active content serach to assemblies when the assemblies tab is open', async () => {
       spyOn(component, 'onActiveToolbarOptionChanged').and.returnValue();
       component.activeFavoriteToolbarOption = FavoriteToolbarOptions.Assemblies;
+      component.showAssembliesSearch = true;
       
       fixture.detectChanges();
      
       expect(fixture.debugElement.query(By.css('#assembliesContainer'))).not.toBeNull();
-      expect(fixture.debugElement.query(By.css('#contentSearchContainer'))).toBeNull();
+      expect(fixture.debugElement.query(By.css('#librarySearchContainer'))).toBeNull();
     });
 
-    it('shouldset the active content search to libraries when the library tab is open', async () => {
+    it('should set the active content search to libraries when the library tab is open', async () => {
       spyOn(component, 'onActiveToolbarOptionChanged').and.returnValue();
       component.activeFavoriteToolbarOption = FavoriteToolbarOptions.Library;
-      
+      component.showLibrarySearch = true;
+
       fixture.detectChanges();
      
       expect(fixture.debugElement.query(By.css('#assembliesContainer'))).toBeNull();
-      expect(fixture.debugElement.query(By.css('#contentSearchContainer'))).not.toBeNull();
+      expect(fixture.debugElement.query(By.css('#librarySearchContainer'))).not.toBeNull();
     });
   });
 
@@ -81,17 +84,44 @@ describe('AddFavoriteItemsPanelComponent', () => {
     });
   });
 
-  describe('onActiveToolbarOptionChanged', () =>{
-    it('should set the content search content providers to the favoriteItemContentProviders when the currect tab is library', () => {
-      component.onActiveToolbarOptionChanged(FavoriteToolbarOptions.Library);
+  describe('onActiveToolbarOptionChanged', () => {
 
-      expect(fixture.componentInstance.contentSearchOptions.providers).toEqual(<any>[ { providerKey: 'library1' },{ providerKey: 'library2' } ]);
+    describe('current tab is library', () => {
+      it('should set the content search content providers to the favoriteItemContentProviders', () => {
+        component.onActiveToolbarOptionChanged(FavoriteToolbarOptions.Library);
+  
+        expect(component.contentSearchOptions.providers).toEqual(<any>[ { providerKey: 'library1' },{ providerKey: 'library2' } ]);
+      });
+      
+      [ <any>[ { providerKey: 'library1' },{ providerKey: 'library2' } ], <any>[] ].forEach(providers => {
+        it(`should set showLibrarySearch to ${providers.length > 0} after loading providers: ${JSON.stringify(providers)}`, () => {
+          const stateService = TestBed.inject(StateService);
+          stateService.favoriteItemsContentProviders$ = of(providers);
+
+          component.onActiveToolbarOptionChanged(FavoriteToolbarOptions.Library);
+    
+          expect(component.showLibrarySearch).toEqual(providers.length > 0);
+        });
+      })
     });
 
-    it('should set the content search content providers to the assembliesContentProviders when the currect tab is assemblies', () => {
-      component.onActiveToolbarOptionChanged(FavoriteToolbarOptions.Assemblies);
+    describe('current tab is assemblies', () => {
+      it('should set the content search content providers to the assembliesContentProviders', () => {
+        component.onActiveToolbarOptionChanged(FavoriteToolbarOptions.Assemblies);
+  
+        expect(component.contentSearchOptions.providers).toEqual(<any>[ { providerKey: 'assembly1' },{ providerKey: 'assembly2' } ]);
+      });
+      
+      [ <any>[ { providerKey: 'assembly1' },{ providerKey: 'assembly2' } ], <any>[] ].forEach(providers => {
+        it(`should set showAssembliesSearch to ${providers.length > 0} after loading providers: ${JSON.stringify(providers)}`, () => {
+          const stateService = TestBed.inject(StateService);
+          stateService.assembliesContentProviders$ = of(providers);
 
-      expect(fixture.componentInstance.contentSearchOptions.providers).toEqual(<any>[ { providerKey: 'assembly1' },{ providerKey: 'assembly2' } ]);
+          component.onActiveToolbarOptionChanged(FavoriteToolbarOptions.Assemblies);
+    
+          expect(component.showAssembliesSearch).toEqual(providers.length > 0);
+        });
+      })
     });
   });
 
