@@ -91,6 +91,9 @@ export class QuickConnectorShellComponent implements OnInit {
   private setupDataSharing() {
     this.dataSharingService.consent.subscribe((userConsent) => {
       this.consent = userConsent.toString();
+      if (this.consent && window[this.boundObjectName]) {
+        window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
+      }
       if (userConsent) {
         this.setupGainsight();
         this.aptrinsicService.shouldTrackData(true);
@@ -136,9 +139,6 @@ export class QuickConnectorShellComponent implements OnInit {
    * Function called when the cancel buton is pressed
    */
   closeWindow(): void {
-    if (this.consent && window[this.boundObjectName]) {
-      window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
-    }
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByCloseButton, {});
     this.alreadyClosed = true;
   }
@@ -147,9 +147,6 @@ export class QuickConnectorShellComponent implements OnInit {
    * Function called when the connect button is pressed
    */
   pressConnect(): void {
-    if (this.consent && window[this.boundObjectName]) {
-      window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
-    }
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.pressedConnect, {});
     this.alreadyClosed = true;
   }
