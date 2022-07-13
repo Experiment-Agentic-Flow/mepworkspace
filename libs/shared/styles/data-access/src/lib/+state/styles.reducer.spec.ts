@@ -329,4 +329,15 @@ describe('styles Reducer', () => {
     expect(result).toBeDefined();
     expect(result.activeStyleId).toEqual('1111');
   });
+
+  it('resetActiveStyle should not set activeStyleId if styles are empty', () => {
+    const initialState: StylesState = <any>{
+      styles: [],
+    };
+    const action = stylesActions.resetActiveStyle();
+    const result: StylesState = reducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.activeStyleId).toBeUndefined();
+  });
 });
