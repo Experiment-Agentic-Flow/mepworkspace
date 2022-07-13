@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Pages;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using System.Threading;
 
@@ -24,6 +25,10 @@ namespace hcui_e2e.Pages.NavigationMenu
       Thread.Sleep(5000);
       ActionsHelper.Click(_closeoutLink);
     }
-    public void ClickLabourLink() => ActionsHelper.Click(_labourLink);
+    public void ClickLabourLink()
+    {
+      ActionsHelper.Click(_labourLink);
+      WaitHelper.WaitUntilElementIsVisible(By.Id("crewRateBtn"), Times.MINUTE);
+    }
   }
 }
