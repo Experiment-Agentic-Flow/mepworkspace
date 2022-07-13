@@ -98,10 +98,10 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     const translocoService = TestBed.inject(TranslocoService);
     spyOn(translocoService, 'translate').and.callFake((key) => {
       if (key === 'estimateTakeoffFeature.assemblyDetails.noItems') {
-        return <any>'No assembly items found.';
+        return 'No assembly items found.' as any;
       }
 
-      return <any>'';
+      return '' as any;
     });
     fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
     component = fixture.componentInstance;
@@ -162,7 +162,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
       component.isDrawingItems = true;
 
-      component.assemblyItems = <any>[
+      component.assemblyItems = ([
         {
           id: '1',
           itemDescription: 'item-a',
@@ -170,12 +170,12 @@ describe('AssemblyLengthCountDetailsComponent', () => {
           measureType: ItemMeasureType.Length,
           assemblyItemFrequency: 2,
         },
-      ];
+      ]) as any;
       fixture.detectChanges();
 
-      component.mepGrid = <any>{
-        dxGrid: <any>{
-          instance: <any>{
+      component.mepGrid = {
+        dxGrid: {
+          instance: ({
             option() {},
             columnOption: jasmine.createSpy('columnOption'),
             getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
@@ -186,9 +186,9 @@ describe('AssemblyLengthCountDetailsComponent', () => {
             getVisibleColumns: jasmine
               .createSpy('getVisibleColumns')
               .and.returnValue([{ name: 'measureType', cssClass: 'css-class' }]),
-          },
-        },
-      };
+          }) as any,
+        } as any,
+      } as any;
 
       const newAssemblyItem = {
         id: '3',
@@ -212,16 +212,20 @@ describe('AssemblyLengthCountDetailsComponent', () => {
         { type: 'insert', data: newAssemblyItem, index: 0 },
       ]);
 
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('measureType', 'allowEditing', false);
+      expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
+        'measureType',
+        'allowEditing',
+        false,
+      ]);
     });
 
     it('should be disabled add assembly button in the toolbar when annotation has been started', () => {
       const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
       const component = fixture.componentInstance;
-      component.assemblyItems = <any>[{ id: '1' }, { id: '2' }];
+      component.assemblyItems = ([{ id: '1' }, { id: '2' }]) as any;
       component.isDrawingItems = true;
 
-      component.assemblyItems = <any>[
+      component.assemblyItems = ([
         {
           id: '1',
           itemDescription: 'item-a',
@@ -229,12 +233,12 @@ describe('AssemblyLengthCountDetailsComponent', () => {
           measureType: ItemMeasureType.Length,
           assemblyItemFrequency: 2,
         },
-      ];
+      ]) as any;
       fixture.detectChanges();
 
-      component.mepGrid = <any>{
-        dxGrid: <any>{
-          instance: <any>{
+      component.mepGrid = {
+        dxGrid: ({
+          instance: ({
             option() {},
             columnOption: jasmine.createSpy('columnOption'),
             getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
@@ -245,9 +249,9 @@ describe('AssemblyLengthCountDetailsComponent', () => {
             getVisibleColumns: jasmine
               .createSpy('getVisibleColumns')
               .and.returnValue([{ name: 'measureType', cssClass: 'css-class' }]),
-          },
-        },
-      };
+          }) as any,
+        }) as any,
+      } as any;
 
       const newAssemblyItem = {
         id: '3',
@@ -279,7 +283,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
       component.isDrawingItems = true;
 
-      component.assemblyItems = <any>[
+      component.assemblyItems = ([
         {
           id: '1',
           itemDescription: 'item-a',
@@ -287,12 +291,12 @@ describe('AssemblyLengthCountDetailsComponent', () => {
           measureType: ItemMeasureType.Length,
           assemblyItemFrequency: 2,
         },
-      ];
+      ]) as any;
       fixture.detectChanges();
 
-      component.mepGrid = <any>{
+      component.mepGrid = ({
         dxGrid: undefined,
-      };
+      }) as any;
 
       const newAssemblyItem = {
         id: '3',
@@ -322,7 +326,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
       component.isDrawingItems = true;
 
-      component.assemblyItems = <any>[
+      component.assemblyItems = ([
         {
           id: '1',
           itemDescription: 'item-a',
@@ -330,7 +334,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
           measureType: ItemMeasureType.Length,
           assemblyItemFrequency: 2,
         },
-      ];
+      ]) as any;
       fixture.detectChanges();
 
       component.mepGrid = undefined;
@@ -364,7 +368,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       component = fixture.componentInstance;
       component.lengthQuantity = 5;
       component.countQuantity = 2;
-      component.assemblyItems = <any>[
+      component.assemblyItems = ([
         {
           id: '1',
           itemDescription: 'item-a',
@@ -379,7 +383,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
           measureType: ItemMeasureType.Count,
           assemblyItemFrequency: 5,
         },
-      ];
+      ]) as any;
       fixture.detectChanges();
 
       const calculateTotalQuantity = component.gridOptions.columns.find(
@@ -412,7 +416,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       component = fixture.componentInstance;
       component.lengthQuantity = undefined;
       component.countQuantity = undefined;
-      component.assemblyItems = <any>[
+      component.assemblyItems = ([
         {
           id: '1',
           itemDescription: 'item-a',
@@ -427,7 +431,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
           measureType: ItemMeasureType.Count,
           assemblyItemFrequency: 5,
         },
-      ];
+      ]) as any;
       fixture.detectChanges();
 
       const calculateTotalQuantity = component.gridOptions.columns.find(
@@ -451,7 +455,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     it('should insert the new item in store when changes contain newAssemblyItem', () => {
       fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
       component = fixture.componentInstance;
-      component.assemblyItems = <any>[
+      component.assemblyItems = ([
         {
           id: '1',
           itemDescription: 'item-a',
@@ -459,12 +463,12 @@ describe('AssemblyLengthCountDetailsComponent', () => {
           measureType: ItemMeasureType.Length,
           assemblyItemFrequency: 2,
         },
-      ];
+      ]) as any;
       fixture.detectChanges();
 
-      component.mepGrid = <any>{
-        dxGrid: <any>{
-          instance: <any>{
+      component.mepGrid = ({
+        dxGrid: ({
+          instance: ({
             option() {},
             columnOption: jasmine.createSpy('columnOption'),
             getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
@@ -475,9 +479,9 @@ describe('AssemblyLengthCountDetailsComponent', () => {
             getVisibleColumns: jasmine
               .createSpy('getVisibleColumns')
               .and.returnValue([{ name: 'measureType', cssClass: 'css-class' }]),
-          },
-        },
-      };
+          }) as any,
+        }) as any,
+      }) as any;
 
       const newAssemblyItem = {
         id: '3',
@@ -505,7 +509,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     it('should not insert the new item in store when changes does not contain newAssemblyItem', () => {
       fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
       component = fixture.componentInstance;
-      component.assemblyItems = <any>[
+      component.assemblyItems = ([
         {
           id: '1',
           itemDescription: 'item-a',
@@ -513,12 +517,12 @@ describe('AssemblyLengthCountDetailsComponent', () => {
           measureType: ItemMeasureType.Length,
           assemblyItemFrequency: 2,
         },
-      ];
+      ]) as any;
       fixture.detectChanges();
 
-      component.mepGrid = <any>{
-        dxGrid: <any>{
-          instance: <any>{
+      component.mepGrid = ({
+        dxGrid: ({
+          instance: ({
             columnOption: jasmine.createSpy('columnOption'),
             getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
               store: jasmine.createSpy('store').and.returnValue({
@@ -528,11 +532,11 @@ describe('AssemblyLengthCountDetailsComponent', () => {
             getVisibleColumns: jasmine
               .createSpy('getVisibleColumns')
               .and.returnValue([{ name: 'measureType', cssClass: 'css-class' }]),
-          },
-        },
-      };
+          }) as any,
+        }) as any,
+      }) as any;
 
-      const newChanges: SimpleChanges = <any>{};
+      const newChanges: SimpleChanges = ({}) as any;
       component.ngOnChanges(newChanges);
 
       expect(component.mepGrid.dxGrid.instance.getDataSource().store().push).not.toHaveBeenCalled();
@@ -544,11 +548,11 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const event = <any>{
+    const event = ({
       toolbarOptions: {
         elementAttr: null,
       },
-    };
+    }) as any;
 
     component.gridOptions.onToolbarPreparing(event);
 
@@ -560,12 +564,12 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     it('should be disabled if no rows are selected', () => {
       const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
       const component = fixture.componentInstance;
-      component.assemblyItems = <any>[{ id: '1' }, { id: '2' }];
+      component.assemblyItems = ([{ id: '1' }, { id: '2' }]) as any;
       fixture.detectChanges();
 
       let expected: boolean;
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
+      component.gridOptions.onSelectionChanged(({ selectedRowsData: [] }) as any);
 
       expect(expected).toEqual(true);
     });
@@ -573,14 +577,14 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     it('should be disabled when one row is selected while list has more than one item and annotation has been started', () => {
       const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
       const component = fixture.componentInstance;
-      component.assemblyItems = <any>[{ id: '1' }, { id: '2' }];
+      component.assemblyItems = ([{ id: '1' }, { id: '2' }]) as any;
       component.isDrawingItems = true;
 
       fixture.detectChanges();
 
       let expected: boolean;
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
+      component.gridOptions.onSelectionChanged(({ selectedRowsData: [{ id: '1' }] }) as any);
 
       expect(expected).toEqual(true);
     });
@@ -588,13 +592,13 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     it('should be enabled if one row is selected while list has more than one item', () => {
       const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
       const component = fixture.componentInstance;
-      component.assemblyItems = <any>[{ id: '1' }, { id: '2' }];
+      component.assemblyItems = ([{ id: '1' }, { id: '2' }]) as any;
 
       fixture.detectChanges();
 
       let expected: boolean;
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
+      component.gridOptions.onSelectionChanged(({ selectedRowsData: [{ id: '1' }] }) as any);
 
       expect(expected).toEqual(false);
     });
@@ -602,13 +606,13 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     it('should NOT be enabled if one row is selected while list has only one item', () => {
       const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
       const component = fixture.componentInstance;
-      component.assemblyItems = <any>[{ id: '1' }];
+      component.assemblyItems = ([{ id: '1' }]) as any;
 
       fixture.detectChanges();
 
       let expected: boolean;
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
+      component.gridOptions.onSelectionChanged(({ selectedRowsData: [{ id: '1' }] }) as any);
 
       expect(expected).toEqual(true);
     });
@@ -616,14 +620,14 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     it('should provide a translated tooltip of deleteAssemblyItem while list has more than one item and one is selected', () => {
       const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
       const component = fixture.componentInstance;
-      component.assemblyItems = <any>[{ id: '1' }, { id: '2' }];
+      component.assemblyItems = ([{ id: '1' }, { id: '2' }]) as any;
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
 
       fixture.detectChanges();
 
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
+      component.gridOptions.onSelectionChanged(({ selectedRowsData: [{ id: '1' }] }) as any);
 
       expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.assemblyDetails.deleteAssemblyItem');
     });
@@ -631,14 +635,14 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     it('should provide a translated tooltip of selectRowToDelete while list has more than one item and no row is selected', () => {
       const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
       const component = fixture.componentInstance;
-      component.assemblyItems = <any>[{ id: '1' }, { id: '2' }];
+      component.assemblyItems = ([{ id: '1' }, { id: '2' }]) as any;
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
 
       fixture.detectChanges();
 
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
+      component.gridOptions.onSelectionChanged(({ selectedRowsData: [] }) as any);
 
       expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.assemblyDetails.selectRowToDelete');
     });
@@ -646,14 +650,14 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     it('should provide a translated tooltip of listCannotBeEmpty while list has only one item and any row is selected', () => {
       const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
       const component = fixture.componentInstance;
-      component.assemblyItems = <any>[{ id: '1' }];
+      component.assemblyItems = ([{ id: '1' }]) as any;
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
 
       fixture.detectChanges();
 
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
+      component.gridOptions.onSelectionChanged(({ selectedRowsData: [{ id: '1' }] }) as any);
 
       expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.assemblyDetails.listCannotBeEmpty');
     });
@@ -661,11 +665,11 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     it('should call deleteAssembly() on the delete assembly button click', () => {
       const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
       const component = fixture.componentInstance;
-      component.assemblyItems = <any>[{ id: '1' }, { id: '2' }];
+      component.assemblyItems = ([{ id: '1' }, { id: '2' }]) as any;
 
       fixture.detectChanges();
 
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
+      component.gridOptions.onSelectionChanged(({ selectedRowsData: [{ id: '1' }] }) as any);
       spyOn(component, 'deleteAssembly');
       component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
 
@@ -675,19 +679,19 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     it('should deleteRow and deselect row on confirming delete action', fakeAsync(() => {
       const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
       const component = fixture.componentInstance;
-      component.assemblyItems = <any>[{ id: '1' }, { id: '2' }];
+      component.assemblyItems = ([{ id: '1' }, { id: '2' }]) as any;
 
       const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
       spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
 
-      component.mepGrid = <any>{
-        dxGrid: <any>{
-          instance: <any>{
+      component.mepGrid = ({
+        dxGrid: ({
+          instance: ({
             deselectAll: jasmine.createSpy('deselectAll'),
             deleteRow: jasmine.createSpy('deleteRow'),
-          },
-        },
-      };
+          }) as any,
+        }) as any,
+      }) as any;
 
       component.selectedRowIndex = 0;
       const gridInstance = component.mepGrid.dxGrid.instance;
@@ -701,18 +705,18 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     it('should deleteRow and deselect all rows if dialogResult is false', async () => {
       const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
       const component = fixture.componentInstance;
-      component.assemblyItems = <any>[{ id: '1' }, { id: '2' }];
+      component.assemblyItems = ([{ id: '1' }, { id: '2' }]) as any;
 
       const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
       spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
-      component.mepGrid = <any>{
-        dxGrid: <any>{
-          instance: <any>{
+      component.mepGrid = ({
+        dxGrid: ({
+          instance: ({
             deselectAll: jasmine.createSpy('deselectAll'),
             deleteRow: jasmine.createSpy('deleteRow'),
-          },
-        },
-      };
+          }) as any,
+        }) as any,
+      }) as any;
 
       component.selectedRowIndex = 0;
       const gridInstance = component.mepGrid.dxGrid.instance;
@@ -731,7 +735,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
           { id: '2', measureType: ItemMeasureType.Count },
         ],
         currentAssemblyType: AssemblyType.Count,
-        deletedItem: { id: '3', measureType: ItemMeasureType.Count },
+        deletedItem: { id: '3', measureType: ItemMeasureType.Count } as EstimateLineItem,
         expectedAssemblyType: null,
         resetAssemblyType: false,
       },
@@ -741,7 +745,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
           { id: '2', measureType: ItemMeasureType.Length },
         ],
         currentAssemblyType: AssemblyType.Length,
-        deletedItem: { id: '3', measureType: ItemMeasureType.Length },
+        deletedItem: { id: '3', measureType: ItemMeasureType.Length } as EstimateLineItem,
         expectedAssemblyType: null,
         resetAssemblyType: false,
       },
@@ -751,7 +755,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
           { id: '2', measureType: ItemMeasureType.Count },
         ],
         currentAssemblyType: AssemblyType.LengthAndCount,
-        deletedItem: { id: '3', measureType: ItemMeasureType.Count },
+        deletedItem: { id: '3', measureType: ItemMeasureType.Count } as EstimateLineItem,
         expectedAssemblyType: null,
         resetAssemblyType: false,
       },
@@ -761,7 +765,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
           { id: '2', measureType: ItemMeasureType.Count },
         ],
         currentAssemblyType: AssemblyType.LengthAndCount,
-        deletedItem: { id: '3', measureType: ItemMeasureType.Length },
+        deletedItem: { id: '3', measureType: ItemMeasureType.Length } as EstimateLineItem,
         expectedAssemblyType: AssemblyType.Count,
         resetAssemblyType: false,
       },
@@ -771,7 +775,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
           { id: '2', measureType: ItemMeasureType.Length },
         ],
         currentAssemblyType: AssemblyType.LengthAndCount,
-        deletedItem: { id: '3', measureType: ItemMeasureType.Count },
+        deletedItem: { id: '3', measureType: ItemMeasureType.Count } as EstimateLineItem,
         expectedAssemblyType: AssemblyType.Length,
         resetAssemblyType: false,
       },
@@ -787,24 +791,24 @@ describe('AssemblyLengthCountDetailsComponent', () => {
         const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
         spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
 
-        component.mepGrid = <any>{
-          dxGrid: <any>{
-            instance: <any>{
+        component.mepGrid = ({
+          dxGrid: ({
+            instance: ({
               getDataSource() {
-                return <any>{
+                return ({
                   items() {
                     return testCase.gridItems;
                   },
-                };
+                }) as any;
               },
-            },
-          },
-        };
+            }) as any,
+          }) as any,
+        }) as any;
 
         component.onRowRemoved({ data: testCase.deletedItem });
 
         expect(spyDeleteItemClicked).toHaveBeenCalledWith({
-          assemblyItem: testCase.deletedItem,
+          assemblyItem: testCase.deletedItem as EstimateLineItem,
           assemblyType: testCase.expectedAssemblyType,
         });
         expect(component.resetAssemblyType).toEqual(testCase.resetAssemblyType);
@@ -819,9 +823,9 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       component.isDrawingItems = false;
       fixture.detectChanges();
 
-      component.mepGrid = <any>{
-        dxGrid: <any>{
-          instance: <any>{
+      component.mepGrid = ({
+        dxGrid: ({
+          instance: ({
             option() {},
             columnOption: jasmine.createSpy('columnOption'),
             getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
@@ -832,9 +836,9 @@ describe('AssemblyLengthCountDetailsComponent', () => {
             getVisibleColumns: jasmine
               .createSpy('getVisibleColumns')
               .and.returnValue([{ name: 'measureType', cssClass: 'css-class' }]),
-          },
-        },
-      };
+          }) as any,
+        }) as any,
+      }) as any;
 
       expect(component.gridOptions.toolbarOptions.items).toEqual(
         jasmine.arrayContaining([jasmine.objectContaining({ template: 'addAction' })])
@@ -888,7 +892,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       component.onRowUpdated(event);
 
       expect(spyAssemblyItemChanged).toHaveBeenCalledWith({
-        assemblyItem: event.data,
+        assemblyItem: event.data as EstimateLineItem,
         assemblyType: component.assemblyType,
       });
       expect(spyAssemblyItemChanged).toHaveBeenCalledTimes(1);
@@ -907,7 +911,10 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
       component.onRowUpdated(event);
 
-      expect(spyAssemblyItemChanged).toHaveBeenCalledWith({ assemblyItem: event.data, assemblyType: null });
+      expect(spyAssemblyItemChanged).toHaveBeenCalledWith({
+        assemblyItem: event.data as EstimateLineItem,
+        assemblyType: null,
+      });
       expect(spyAssemblyItemChanged).toHaveBeenCalledTimes(1);
     });
 
@@ -932,10 +939,10 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const event = <any>{ newData: { assemblyItemQuantity: 5 }, oldData: {} };
+      const event = { newData: { assemblyItemQuantity: 5 }, oldData: {} } as any;
       component.onRowUpdating(event);
 
-      expect((<any>event).oldData.quantityManuallyChanged).toBe(true);
+      expect((event as any).oldData.quantityManuallyChanged).toBe(true);
     });
 
     it("should set assemblyItemFrequencyManuallyChanged as true on event's oldData", () => {
@@ -946,7 +953,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       const event = { newData: { assemblyItemFrequency: 10 }, oldData: {} };
       component.onRowUpdating(event);
 
-      expect((<any>event).oldData.assemblyItemFrequencyManuallyChanged).toBe(true);
+      expect((event as any).oldData.assemblyItemFrequencyManuallyChanged).toBe(true);
     });
 
     [
@@ -1034,15 +1041,18 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       fixture.detectChanges();
 
       const expectedSelectedRowIndex = 1;
-      component.mepGrid = <any>{
-        dxGrid: <any>{
-          instance: <any>{
+      component.mepGrid = {
+        dxGrid: ({
+          instance: {
             getRowIndexByKey: jasmine.createSpy('getRowIndexByKey').and.returnValue(expectedSelectedRowIndex),
-          },
-        },
-      };
+          } as any,
+        }) as any,
+      } as any;
 
-      component.onSelectionChanged(<any>{ selectedRowsData: [<any>{ id: 'id1' }], selectedRowKeys: ['id1'] });
+      component.onSelectionChanged({
+        selectedRowsData: [({ id: 'id1' }) as any],
+        selectedRowKeys: ['id1'],
+      } as any);
 
       expect(component.selectedRowIndex).toEqual(expectedSelectedRowIndex);
     });

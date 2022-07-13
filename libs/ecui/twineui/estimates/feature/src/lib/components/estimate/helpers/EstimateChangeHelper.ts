@@ -13,7 +13,7 @@ import { ConversionUnitKey, CostItem } from '../../../data/CostItem';
 import { ChangeHistoryRow, ChangeHistoryRowEntry, ChangeHistoryRowSection } from 'libs/ecui/ui-common/src/lib/components/change-history/change-history-row/change-history-row';
 import { TrackableChangeDto } from '@hcworkspace/ecui/estimates/data-access';
 import { ViewConditionInfo } from "@hcworkspace/ecui/ui-common";
-import { TwineRec } from "../../../data/TwineRec";
+import { EstimatingEntity, TwineRec } from "../../../data/TwineRec";
 import { TotalsPageRowItem } from "../../../data/totalspagerowitem";
 import * as cloneDeep from 'lodash/cloneDeep';
 
@@ -214,11 +214,7 @@ export class EstimateChangeHelper extends ChangeHelper {
     createCostTypeValuesToTextMap () {
         const costTypes: {code: string; name: string}[] = this.estimate.costTypes.getAll();
         const map: ValueToText[] = [];
-
-        costTypes.forEach(ct => {
-            map.push(new ValueToText(ct.code, ct.name));
-        });
-
+        costTypes.forEach(ct => map.push(new ValueToText(ct.code, ct.name)));
         return map;
     }
 
@@ -228,10 +224,10 @@ export class EstimateChangeHelper extends ChangeHelper {
         fc.fieldDisplayName = fi.fieldDisplayName;
         fc.dataType = fi.dataType;
         fc.valueToTextMap = fi.valueToTextMap;
-        fc.emptyArrayHandler = (fc) => this.noneText;
-        if (typeId === TotalsPageItem.typeId &&  fc.fieldName === TotalsPageItem.nameof("applyToMarkupsAndTotals"))
-            fc.emptyArrayHandler = (fc) => this.defaultText;
-
+        fc.emptyArrayHandler = () => this.noneText;
+        if (typeId === TotalsPageItem.typeId &&  fc.fieldName === TotalsPageItem.nameof("applyToMarkupsAndTotals")) {
+          fc.emptyArrayHandler = () => this.defaultText;
+        }
         this.initHandlers(fc, typeId);
       }
     }
@@ -308,6 +304,21 @@ export class EstimateChangeHelper extends ChangeHelper {
       return cm;
     }
 
+    private isNeverShowFieldName(fieldName: string): boolean {
+      return (
+        fieldName === FieldPath.nameof<EstimatingEntity>('id') ||
+        fieldName.endsWith('Id') ||
+        fieldName === FieldPath.nameof<EstimatingEntity>('order')
+      );
+    }
+
+    private isDefaultEstimateItemValue(fieldName: string, value: any): boolean {
+      if (fieldName === EstimateItem.nameof('takeoffQuantityMultiplier'))
+        return value === 1;
+
+      return !value;
+    }
+
     private initAdded(typeId: string, addedRecord: object, cm: ChangeModel) {
       // For Add changes, we could store initial values for the record (non-zero non-blank non-false values) and those could be displayed.
       // Selected ones for now since some props are composite objects
@@ -317,12 +328,7 @@ export class EstimateChangeHelper extends ChangeHelper {
         Object.setPrototypeOf(estimateItem, EstimateItem.prototype);
         estimateItem.defaultObjectKeys().forEach(key => {
           const value = estimateItem.getFieldValue(key);
-          if (key === EstimateItem.nameof("id") || key.endsWith("Id") || key === EstimateItem.nameof("order")) {
-            //skip
-          } else if (false) {//key === EstimateItem.nameof("xxx") || key === EstimateItem.nameof("yyy")) {
-            // Don't keep clauses like this since they'll lower the UT coverage!
-            fieldNames.push(key);
-          } else if (value && !Array.isArray(value)) {
+          if (!this.isDefaultEstimateItemValue(key, value) && !this.isNeverShowFieldName(key) && !Array.isArray(value)) {
             fieldNames.push(key);
           }
         });
@@ -682,11 +688,8 @@ export class EstimateChangeHelper extends ChangeHelper {
           case 2:
             dto.changeType = ChangeType.Add;
             break;
-          case 3:
-            dto.changeType = ChangeType.Delete;
-            break;
           default:
-            dto.changeType = ChangeType.Unknown;
+            dto.changeType = ChangeType.Delete;
             break;
         }
       }
@@ -988,12 +991,10 @@ export class EstimateChangeHelper extends ChangeHelper {
 
         changeHistoryRow.expandedSections.push(expandedSection);
         remainder.forEach(fieldChange => {
-         if (!(fieldChange.fieldName === EstimateItem.nameof("takeoffQuantityMultiplier") && fieldChange.fromValue === 1)) {
-            const entryText = fieldChange.formatFromValue();
-            const entry = new ChangeHistoryRowEntry(fieldChange.fieldDisplayName, entryText);
-            entry.toText = this.toText;
-            expandedSection.entries.push(entry);
-         };
+          const entryText = fieldChange.formatFromValue();
+          const entry = new ChangeHistoryRowEntry(fieldChange.fieldDisplayName, entryText);
+          entry.toText = this.toText;
+          expandedSection.entries.push(entry);
         });
       }
     } else if (cm.changeType == ChangeType.Delete) {

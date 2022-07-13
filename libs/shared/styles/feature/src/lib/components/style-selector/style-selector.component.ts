@@ -18,6 +18,8 @@ export class StyleSelectorComponent {
     this._selectedStyleId = styleId || 'default';
   };
 
+  @Input() dropdownPosition: string = "auto";
+
   @Output() styleSelectionChanged = new EventEmitter<string>();
 
   constructor(public stylesFacade: StylesFacade, private router: Router) { }
