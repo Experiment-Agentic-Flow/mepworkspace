@@ -1,50 +1,160 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockModule } from 'ng-mocks';
+import { hot } from 'jasmine-marbles';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { EMPTY } from 'rxjs';
+import { AnnotationColorComponent } from '../annotation-color/annotation-color.component';
 
 import { AnnotationPropertiesComponent } from './annotation-properties.component';
 
 describe('AnnotationPropertiesComponent', () => {
   let component: AnnotationPropertiesComponent;
   let fixture: ComponentFixture<AnnotationPropertiesComponent>;
+  let annotationsFacade: AnnotationsFacade;
+
+  const { GROUP_TYPE } = AnnotationsConstants;
 
   beforeEach(async () => {
+    annotationsFacade = MockService(AnnotationsFacade);
+    spyOnAllFunctions(annotationsFacade);
+    annotationsFacade.annotationType$ = EMPTY;
+
     await TestBed.configureTestingModule({
-      imports: [
-        TranslocoLocaleModule,
-        TranslocoTestingModule,
-        MockModule(SharedUserInterfaceMepSliderPanelModule)
-      ],
-      declarations: [AnnotationPropertiesComponent]
-    })
-      .compileComponents();
+      imports: [TranslocoLocaleModule, TranslocoTestingModule, MockModule(SharedUserInterfaceMepSliderPanelModule)],
+      declarations: [AnnotationPropertiesComponent, MockComponent(AnnotationColorComponent)],
+      providers: [{ provide: AnnotationsFacade, useValue: annotationsFacade }],
+    }).compileComponents();
   });
 
-  beforeEach(() => {
+  function createComponent() {
     fixture = TestBed.createComponent(AnnotationPropertiesComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  }
+
+  beforeEach(() => {
+    createComponent();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('cancelForm', () => {
-    it('onPanelClosed() should call cancelForm()', () => {
-      const cancelFormSpy = spyOn(component, 'cancelForm').and.callThrough();
+  describe('onPanelClosed()', () => {
+    it('onPanelClosed() should emit annotationPropertiesCancelled', () => {
+      const annotationPropertiesCancelledSpy = spyOn(component.annotationPropertiesCancelled, 'emit');
       component.onPanelClosed();
       fixture.detectChanges();
-      expect(cancelFormSpy).toHaveBeenCalled();
-    });
-
-    it('cancelForm() should emit annotationPropertiesCancelled', () => {
-      const annotationPropertiesCancelledSpy = spyOn(component.annotationPropertiesCancelled, 'emit');      
-      component.cancelForm();
-      fixture.detectChanges();
       expect(annotationPropertiesCancelledSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('canApplyFillColor$', () => {
+    [
+      { groupType: GROUP_TYPE.rectangleWorkspace, expected: true },
+      { groupType: GROUP_TYPE.polygonWorkspace, expected: true },
+      { groupType: GROUP_TYPE.areaAnnotation, expected: true },
+      { groupType: GROUP_TYPE.connectedPolygon, expected: true },
+      { groupType: GROUP_TYPE.rectangle, expected: true },
+      { groupType: GROUP_TYPE.circle, expected: true },
+      { groupType: GROUP_TYPE.pointGroup, expected: true },
+      { groupType: GROUP_TYPE.connectedLine, expected: true },
+      { groupType: GROUP_TYPE.arrow, expected: true },
+      { groupType: GROUP_TYPE.calibrationLine, expected: false },
+      { groupType: GROUP_TYPE.polygonCircle, expected: false },
+      { groupType: GROUP_TYPE.highlighter, expected: false },
+      { groupType: GROUP_TYPE.highlighterLine, expected: false },
+      { groupType: GROUP_TYPE.linkedView, expected: false },
+      { groupType: GROUP_TYPE.searchBox, expected: false },
+      { groupType: GROUP_TYPE.stickyNote, expected: false },
+      { groupType: GROUP_TYPE.legend, expected: false },
+      { groupType: GROUP_TYPE.searchResults, expected: false },
+      { groupType: GROUP_TYPE.polygonWorkspaceCircle, expected: false },
+      { groupType: GROUP_TYPE.secondarySearchAreaRectangle, expected: false },
+      { groupType: GROUP_TYPE.drawReviewResult, expected: false },
+      { groupType: GROUP_TYPE.dimensionLine, expected: false },
+    ].forEach((testCase) => {
+      it(`canApplyFillColor$ should be ${testCase.expected} for groupType='${testCase.groupType}'`, () => {
+        annotationsFacade.annotationType$ = hot('a', { a: testCase.groupType });
+
+        createComponent();
+
+        expect(component.canApplyFillColor$).toBeObservable(hot('b', { b: testCase.expected }));
+      });
+    });
+  });
+
+  describe('canApplyOutlineColor$', () => {
+    [
+      { groupType: GROUP_TYPE.circle, expected: true },
+      { groupType: GROUP_TYPE.pointGroup, expected: true },
+      { groupType: GROUP_TYPE.connectedLine, expected: true },
+      { groupType: GROUP_TYPE.arrow, expected: true },
+      { groupType: GROUP_TYPE.rectangleWorkspace, expected: false },
+      { groupType: GROUP_TYPE.polygonWorkspace, expected: false },
+      { groupType: GROUP_TYPE.areaAnnotation, expected: false },
+      { groupType: GROUP_TYPE.connectedPolygon, expected: false },
+      { groupType: GROUP_TYPE.rectangle, expected: false },
+      { groupType: GROUP_TYPE.calibrationLine, expected: false },
+      { groupType: GROUP_TYPE.polygonCircle, expected: false },
+      { groupType: GROUP_TYPE.highlighter, expected: false },
+      { groupType: GROUP_TYPE.highlighterLine, expected: false },
+      { groupType: GROUP_TYPE.linkedView, expected: false },
+      { groupType: GROUP_TYPE.searchBox, expected: false },
+      { groupType: GROUP_TYPE.stickyNote, expected: false },
+      { groupType: GROUP_TYPE.legend, expected: false },
+      { groupType: GROUP_TYPE.searchResults, expected: false },
+      { groupType: GROUP_TYPE.polygonWorkspaceCircle, expected: false },
+      { groupType: GROUP_TYPE.secondarySearchAreaRectangle, expected: false },
+      { groupType: GROUP_TYPE.drawReviewResult, expected: false },
+      { groupType: GROUP_TYPE.dimensionLine, expected: false },
+    ].forEach((testCase) => {
+      it(`canApplyOutlineColor$ should be ${testCase.expected} for groupType='${testCase.groupType}'`, () => {
+        annotationsFacade.annotationType$ = hot('a', { a: testCase.groupType });
+
+        createComponent();
+
+        expect(component.canApplyOutlineColor$).toBeObservable(hot('b', { b: testCase.expected }));
+      });
+    });
+  });
+
+  describe('canApplyLineColor$', () => {
+    [
+      { groupType: GROUP_TYPE.rectangleWorkspace, expected: true },
+      { groupType: GROUP_TYPE.polygonWorkspace, expected: true },
+      { groupType: GROUP_TYPE.areaAnnotation, expected: true },
+      { groupType: GROUP_TYPE.connectedPolygon, expected: true },
+      { groupType: GROUP_TYPE.rectangle, expected: true },
+      { groupType: GROUP_TYPE.connectedLine, expected: true },
+      { groupType: GROUP_TYPE.arrow, expected: true },
+      { groupType: GROUP_TYPE.dimensionLine, expected: true },
+      { groupType: GROUP_TYPE.circle, expected: false },
+      { groupType: GROUP_TYPE.pointGroup, expected: false },
+      { groupType: GROUP_TYPE.calibrationLine, expected: false },
+      { groupType: GROUP_TYPE.polygonCircle, expected: false },
+      { groupType: GROUP_TYPE.highlighter, expected: false },
+      { groupType: GROUP_TYPE.highlighterLine, expected: false },
+      { groupType: GROUP_TYPE.linkedView, expected: false },
+      { groupType: GROUP_TYPE.searchBox, expected: false },
+      { groupType: GROUP_TYPE.stickyNote, expected: false },
+      { groupType: GROUP_TYPE.legend, expected: false },
+      { groupType: GROUP_TYPE.searchResults, expected: false },
+      { groupType: GROUP_TYPE.polygonWorkspaceCircle, expected: false },
+      { groupType: GROUP_TYPE.secondarySearchAreaRectangle, expected: false },
+      { groupType: GROUP_TYPE.drawReviewResult, expected: false },
+    ].forEach((testCase) => {
+      it(`canApplyLineColor$ should be ${testCase.expected} for groupType='${testCase.groupType}'`, () => {
+        annotationsFacade.annotationType$ = hot('a', { a: testCase.groupType });
+
+        createComponent();
+
+        expect(component.canApplyLineColor$).toBeObservable(hot('b', { b: testCase.expected }));
+      });
     });
   });
 });

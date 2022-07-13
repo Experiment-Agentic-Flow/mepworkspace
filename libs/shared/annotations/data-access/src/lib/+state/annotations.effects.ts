@@ -420,7 +420,7 @@ export class AnnotationsEffects {
     withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationIds$),
     concatMap(([action, selectedAnnotation, selectedAnnotationIds]) => {
       const commandArgs = {
-        groupId: selectedAnnotation?.id,
+        groupId: selectedAnnotation.id,
         color: action.color,
         annotationProperty: action.annotationProperty,
         selectedAnnotationIds,

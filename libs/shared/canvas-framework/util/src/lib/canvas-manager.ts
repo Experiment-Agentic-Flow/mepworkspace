@@ -1247,20 +1247,20 @@ export class CanvasManager {
     annotationProperty: string;
     selectedAnnotationIds: string[];
   }) {
-    if (!properties.groupId && !properties.selectedAnnotationIds) {
+    if (!properties.groupId) {
       return;
     }
 
     const objectGroup = Selector.getObjectGroup(properties.groupId);
 
     objectGroup.forEach((annotation: any) => {
-      if (properties.selectedAnnotationIds?.includes(annotation?.id)) {
+      if (properties.selectedAnnotationIds.includes(annotation.id)) {
         annotation[properties.annotationProperty] = properties.color;
         this.utilities.setObjectSpecialStyle(annotation);
         annotation.dirty = true;
 
         // selected more points for connected-line
-        if (properties.selectedAnnotationIds && properties.selectedAnnotationIds.length > 1) {
+        if (properties.selectedAnnotationIds.length > 1) {
           const previousLine = annotation.connections?.find((connection) => connection.attach === 'end')?.line;
 
           if (previousLine) {
