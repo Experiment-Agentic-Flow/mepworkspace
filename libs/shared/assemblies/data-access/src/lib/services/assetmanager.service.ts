@@ -41,7 +41,7 @@ export class AssetManagerService {
     return this.assetManager.initWeb3d();
   }
 
-  async showGrid() {
+  async fitGridToView() {
     await this.assetManager.showGrid();
   }
 }

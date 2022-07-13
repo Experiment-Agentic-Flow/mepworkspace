@@ -20,6 +20,7 @@ export class AssemblyBuilderComponent implements OnInit {
       // we take our trimbim file and load it into plugin
       this.viewerParent.nativeElement.appendChild(this.viewer);
     }
+    await this.assetManager.fitGridToView();
   }
 
   onValidateAssembly(e) {
