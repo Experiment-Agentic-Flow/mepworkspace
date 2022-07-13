@@ -47,7 +47,7 @@ describe('BreakpanelComponent', () => {
     it('estimate with version 1 should set the breakdowntype to an array of system and drawing', () => {
       const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
       spyOnProperty(closeoutStateService, 'hideSystems$').and.returnValue(of(false));
-      spyOnProperty(closeoutStateService, 'selectedEstimate$').and.returnValue(of({ version: 1 }));
+      spyOnProperty(closeoutStateService, 'selectedEstimate$').and.returnValue(of({ version: 1 } as any));
 
       const translocoServiceStub = TestBed.inject(TranslocoService);
       translocoServiceStub.translateObject = () => <any>{ system: 'System', drawing: 'Drawing' };
@@ -64,7 +64,7 @@ describe('BreakpanelComponent', () => {
     it('estimate with version 2 should set the breakdowntype to an array of system, drawing and Work Breakdown', () => {
       const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
       spyOnProperty(closeoutStateService, 'hideSystems$').and.returnValue(of(false));
-      spyOnProperty(closeoutStateService, 'selectedEstimate$').and.returnValue(of({ version: 2, workBreakdownTreeList: [{ name: 'Work Breakdown' }] }));
+      spyOnProperty(closeoutStateService, 'selectedEstimate$').and.returnValue(of({ version: 2, workBreakdownTreeList: [{ name: 'Work Breakdown' }]  } as any));
 
       const translocoServiceStub = TestBed.inject(TranslocoService);
       translocoServiceStub.translateObject = () =>

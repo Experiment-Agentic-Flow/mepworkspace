@@ -212,7 +212,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
         { type: 'insert', data: newAssemblyItem, index: 0 },
       ]);
 
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('measureType', 'allowEditing', false);
+      expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual(['measureType', 'allowEditing', false]);
     });
 
     it('should be disabled add assembly button in the toolbar when annotation has been started', () => {
@@ -771,7 +771,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
           { id: '2', measureType: ItemMeasureType.Length },
         ],
         currentAssemblyType: AssemblyType.LengthAndCount,
-        deletedItem: { id: '3', measureType: ItemMeasureType.Count },
+        deletedItem: { id: '3', measureType: ItemMeasureType.Count } as EstimateLineItem,
         expectedAssemblyType: AssemblyType.Length,
         resetAssemblyType: false,
       },
@@ -804,7 +804,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
         component.onRowRemoved({ data: testCase.deletedItem });
 
         expect(spyDeleteItemClicked).toHaveBeenCalledWith({
-          assemblyItem: testCase.deletedItem,
+          assemblyItem: testCase.deletedItem as EstimateLineItem,
           assemblyType: testCase.expectedAssemblyType,
         });
         expect(component.resetAssemblyType).toEqual(testCase.resetAssemblyType);
@@ -888,7 +888,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       component.onRowUpdated(event);
 
       expect(spyAssemblyItemChanged).toHaveBeenCalledWith({
-        assemblyItem: event.data,
+        assemblyItem: event.data as EstimateLineItem,
         assemblyType: component.assemblyType,
       });
       expect(spyAssemblyItemChanged).toHaveBeenCalledTimes(1);
@@ -907,7 +907,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
       component.onRowUpdated(event);
 
-      expect(spyAssemblyItemChanged).toHaveBeenCalledWith({ assemblyItem: event.data, assemblyType: null });
+      expect(spyAssemblyItemChanged).toHaveBeenCalledWith({ assemblyItem: event.data as EstimateLineItem, assemblyType: null });
       expect(spyAssemblyItemChanged).toHaveBeenCalledTimes(1);
     });
 

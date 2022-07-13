@@ -101,7 +101,7 @@ describe('CloseoutStateService', () => {
 
   it('should set currency$ to value of currency$ from the estimateFacade', () => {
     const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    spyOnProperty(estimatesFacade, 'currency$').and.returnValue(of('USD'));
+    spyOnProperty(estimatesFacade, 'currency$').and.returnValue(of('USD' as any));
 
     const emits = [];
     const subject = TestBed.inject(CloseoutStateApiService);

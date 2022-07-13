@@ -35,7 +35,7 @@ describe('TakeoffAuditTrailGridConfig', () => {
       translation: 'IGH',
     },
   ];
-  
+
   const stateServiceStub = {
     get selectedEstimate$() {
      return of();
@@ -86,7 +86,7 @@ describe('TakeoffAuditTrailGridConfig', () => {
             },
           }),
         },
-        { 
+        {
           provide: TRANSLOCO_CONFIG,
           useValue: { missingHandler: { logMissingKey: false } }
         },
@@ -219,7 +219,7 @@ describe('TakeoffAuditTrailGridConfig', () => {
       const estimate = {
         isModelBased: testCase.isModelBased,
       };
-      spyOnProperty(stateService, 'selectedEstimate$').and.returnValue(of(estimate));
+      spyOnProperty(stateService, 'selectedEstimate$').and.returnValue(of(estimate as any));
       spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(
         of(testCase.isAutomaticFittingsEnabled)
       );

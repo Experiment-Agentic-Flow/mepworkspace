@@ -75,7 +75,7 @@ describe('EstimatesComponent', () => {
 
   it('should display the estimates list view when user is authenticated', () => {
     const estimateFacadeStub = TestBed.inject(HcuiEstimatesFacade);
-    spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([{ id: 'estimate-id' }]));
+    spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([{ id: 'estimate-id' } as any]));
     spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
 
     const stateServiceStub = TestBed.inject(StateService);

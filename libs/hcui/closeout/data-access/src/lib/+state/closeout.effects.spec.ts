@@ -221,8 +221,7 @@ describe('CloseoutEffects', () => {
   describe('Load Closeout', () => {
     it('should load labour', () => {
       const closeoutService = TestBed.inject(CloseoutService) as jasmine.SpyObj<CloseoutService>;
-      spyOn(closeoutService, 'getLabor').and.returnValue(of({ id: 'mock' }));
-
+      spyOn(closeoutService, 'getLabor').and.returnValue(of({ id: 'mock' } as any));
       actions = hot('-a-|', { a: new CloseoutActions.LoadLabor() });
 
       expect(effects.loadLabor$).toBeObservable(
