@@ -15,7 +15,7 @@ export const environment = {
   clientIdQ: '&client_id=',
   consumerKey: '73598169-891b-4e69-96f8-db4562543abb',
   productId: '0c86d31b-6538-431b-9593-cf572b555f8d',
-  logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout?id_token_hint=',
+  logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   logoutRedirectUrl: '&post_logout_redirect_uri=',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   refreshAuthenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3/Authentication/refresh/',
@@ -46,7 +46,7 @@ export const environment = {
   //estimateItemURI: 'http://localhost:49791/constructestimateitem',
 
   aptrinsicKey: 'AP-KX74ADFFEOFX-2-3',
-  logRocketProjectId: undefined,
+  logRocketProjectId: 'nrtgow/estimationconstructloc',
   // To enable logrocket, uncomment the below line
   // logRocketProjectId: 'nrtgow/estimationconstructdev',
   coreFeature: 'FEA-SUB-EST-GC-BASE',

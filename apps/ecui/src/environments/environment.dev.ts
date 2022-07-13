@@ -29,7 +29,7 @@ export const environment = {
   estimateItemURI: 'https://dev-services.trimbleplatform.ninja/constructestimateitem',
 
   aptrinsicKey: 'AP-KX74ADFFEOFX-2-3',
-  logRocketProjectId: undefined,
+  logRocketProjectId: 'nrtgow/estimationconstructloc',
   // To enable logrocket in dev, uncomment the below line
   // logRocketProjectId: 'nrtgow/estimationconstructdev',
   coreFeature: 'FEA-SUB-EST-GC-BASE',
