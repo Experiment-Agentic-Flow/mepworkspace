@@ -325,8 +325,8 @@ export class EstimateLineItemService {
       estimateLineItemView: estimateLineItem,
       annotationDomain: annotationGroup
     }
-    // return this.httpClient.post<any>('https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator', request);
-    return this.httpClient.post<any>('http://localhost:57947/takeofforchestrators/takeofforchestrator', request);
+
+    return this.httpClient.post<any>(this.takeoffConfig.takeoffOrchestratorURI, request);
   }
 
   private isNewCustomItem(estimateLineItem: EstimateLineItem) {
