@@ -90,7 +90,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
         this.addImages(this.filteredMatches);
 
         this.allResultsSelected = true;
-        this.currentSearchConfidence = Math.trunc(this.searchResult.confidence * 100);
+        this.currentSearchConfidence = this.currentConfidence = Math.trunc(this.searchResult.confidence * 100);
         this.updateSelectedMatches(this.currentConfidence);
       }
     });
@@ -211,7 +211,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   onEditSearch(): void {
     this.editSearch.emit();
   }
-  
+
   private getActiveStyle(activeStyleId: string): Style {
     let selectedStyle: Style;
 

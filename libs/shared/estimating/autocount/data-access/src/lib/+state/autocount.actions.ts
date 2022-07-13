@@ -1,6 +1,7 @@
 import {
   Count,
   RepeatSearchOptions,
+  RepeatSearchSource,
   SearchResult,
   SearchTemplate,
   SelectedMatch,
@@ -68,8 +69,8 @@ export const repeatSearchesFailure = createAction(
 
 export const rerunSearch = createAction(
   '[Autocount] Rerun Search',
-  (searchId: string, fileUrl: string, options: RepeatSearchOptions) => ({
-    searchId,
+  (repeatSearchSource: RepeatSearchSource, fileUrl: string, options: RepeatSearchOptions) => ({
+    repeatSearchSource,
     fileUrl,
     options,
   })

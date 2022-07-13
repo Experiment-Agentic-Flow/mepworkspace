@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { RepeatSearchSource } from '@hcworkspace/shared/estimating/autocount/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -167,8 +168,11 @@ export class AutocountEffects {
       ofType(AutocountActions.repeatSearches),
       concatMap((action) => {
         const searchIds = action.searchIds;
+        const repeatSearchSources = searchIds.map((id) => {
+          return { searchId: id } as RepeatSearchSource;
+        });
         const targets = action.targets;
-        return this.autocountService.repeatSearches(searchIds, targets).pipe(
+        return this.autocountService.repeatSearches(repeatSearchSources, targets).pipe(
           map(() => {
             const message = this.translocoService.translate('autoCount.repeatSearch.repeatSearchesToaster');
             this.toastService.success(message);
@@ -187,7 +191,7 @@ export class AutocountEffects {
     this.actions$.pipe(
       ofType(AutocountActions.rerunSearch),
       concatMap((action) => {
-        const searchId = action.searchId;
+        const repeatSearchSource = action.repeatSearchSource;
         const fileUrl = action.fileUrl;
         const options = action.options;
         const targets: { fileUrl: string }[] = [fileUrl].map((url) => {
@@ -195,12 +199,12 @@ export class AutocountEffects {
             fileUrl: url,
           };
         });
-        return this.autocountService.repeatSearches([searchId], targets, options).pipe(
+        return this.autocountService.repeatSearches([repeatSearchSource], targets, options).pipe(
           map(() => {
             const message = this.translocoService.translate('autoCount.action.createSearchSuccess');
             this.toastService.success(message);
 
-            return AutocountActions.rerunSearchSuccess(searchId, fileUrl);
+            return AutocountActions.rerunSearchSuccess(repeatSearchSource.searchId, fileUrl);
           }),
           catchError((error) => {
             return of(AutocountActions.rerunSearchFailure({ error }));

@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import {
   Count,
   RepeatSearchOptions,
+  RepeatSearchSource,
   SearchResult,
   SearchTemplate,
 } from '@hcworkspace/shared/estimating/autocount/model';
@@ -183,16 +184,15 @@ describe('AutocountService', () => {
 
   describe('repeatSearches', () => {
     it('should repeat searches on the server side', (done) => {
-      const searchIds = ['searchId1', 'searchId2'];
+      const repeatSearchSources = [{searchId:'searchId1', name: '_rename_'}, 'searchId2'] as RepeatSearchSource[];
       const targets = [{ fileUrl: 'fileUrl1' }, { fileUrl: 'fileUrl2' }];
       const options: RepeatSearchOptions = {
         rotations: [0, 90],
         minimumConfidence: 20,
         useExistingSubRegion: true,
-        name: '_rename_',
       };
-
-      autocountService.repeatSearches(searchIds, targets, options).subscribe((result: any) => {
+      
+      autocountService.repeatSearches(repeatSearchSources, targets, options).subscribe((result: any) => {
         expect(result).toBeTruthy();
         expect(result.data).toBe(true);
         done();

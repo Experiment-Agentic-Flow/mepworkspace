@@ -3,6 +3,7 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import {
   PatternSearchArea,
   RepeatSearchOptions,
+  RepeatSearchSource,
   SearchResult,
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
@@ -11,7 +12,7 @@ import { Subject } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { CropImageService } from '../../application-services/crop-image.service';
 import { featureScopeName } from '../../transloco.scope';
-
+import isEqual from 'lodash/isEqual';
 @Component({
   selector: 'mep-autocount-search-popup',
   templateUrl: './autocount-search-popup.component.html',
@@ -129,9 +130,12 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
       minimumConfidence: this.selectedConfidence / 100,
       rotations: this.rotations,
       useExistingSubRegion: true,
+    };
+    const repeatSearchSource: RepeatSearchSource = {
+      searchId: this.searchId,
       name: this.searchName,
     };
-    this.autocountFacade.rerunSearch(this.searchId, this.url, options);
+    this.autocountFacade.rerunSearch(repeatSearchSource, this.url, options);
   }
 
   private createPatternSearch() {
@@ -193,9 +197,9 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
   }
 
   private setSelectedRotation(rotations: number[]): void {
-    if (this.isEqual(rotations, this.ORIGINAL_ROTATION_VALUES)) {
+    if (isEqual(rotations, this.ORIGINAL_ROTATION_VALUES)) {
       this.selectedRotation = this.rotationsList[0];
-    } else if (this.isEqual(rotations, this.CARDINAL_ROTATION_VALUES)) {
+    } else if (isEqual(rotations, this.CARDINAL_ROTATION_VALUES)) {
       this.selectedRotation = this.rotationsList[1];
     } else {
       this.selectedRotation = this.rotationsList[2];
@@ -204,10 +208,6 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
       this.customRotationInterval = this.rotations[1] - this.rotations[0];
     }
     this.customRotationResults = this.rotations.toString();
-  }
-
-  private isEqual(array1: number[], array2: number[]) {
-    return array1.length === array2.length && array1.every((value, index) => value === array2[index]);
   }
 
   onChangeRotation(): void {
