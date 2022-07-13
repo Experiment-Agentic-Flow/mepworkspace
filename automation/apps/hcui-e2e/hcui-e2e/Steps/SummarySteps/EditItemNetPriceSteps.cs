@@ -4,6 +4,7 @@ using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
+using hcui_e2e.TestData.Summary;
 using System.Collections;
 using System.IO;
 using System.Linq;
@@ -23,6 +24,8 @@ namespace hcui_e2e.Steps.SummarySteps
     private ContentSearchHelper _contentSearchHelper;
     private SummaryPage _summaryPage;
     private string _scenarioRegionIndustry;
+
+    var regionalData = data => data.RegionIndustry.Contains(_scenarioRegionIndustry);
 
     string contentSearchData = File.ReadAllText(@"TestData/ContentSearch.json");
     string summaryData = File.ReadAllText(@"TestData/Summary/SummaryGridData.json");
