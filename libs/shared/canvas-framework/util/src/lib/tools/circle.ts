@@ -96,9 +96,6 @@ export default class CircleTool extends AnnotationTool {
 
   protected resetToolState(): void {
     this.circle = null;
-    this.options.groupId = '';
-    this.options.detailScaleMultiplier = 0;
-    this.options.workspaceId = '';
     this.checkedDetailScale = false;
     this.runStarted = false;
     
