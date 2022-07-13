@@ -60,7 +60,7 @@ describe('ApplicationSettings Facade', () => {
 export class ApplicationSettingsFacadeStub {
   static facadeStub = <any>{
       get userAppData$() {
-          return of({value: {estimateTakeoffItemsPickWindow: undefined, settings: {}}});
+          return of({value: {addItemsToEstimateBrowser: undefined, settings: {}}});
       },
       saveUserAppSettings: () => { }
   };

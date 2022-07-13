@@ -493,7 +493,7 @@ describe(CostLibraryComponent.name, () => {
   it('should check userAppData$ call', () => {
     const userAppData = new UserAppDataViewModel();
     userAppData.value = {
-      estimateTakeoffItemsPickWindow: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsTypeId: '1' },
+      addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
       settings: {},
       itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
     };
