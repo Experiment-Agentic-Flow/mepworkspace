@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import {
   Count,
   RepeatSearchOptions,
+  RepeatSearchSource,
   SearchResult,
   SearchTemplate,
   SelectedMatch,
@@ -167,19 +168,20 @@ describe('AutocountFacade', () => {
   describe('rerunSearch', () => {
     it('should dispatch rerun searches action', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
-
-      const searchId = 'searchId1';
       const fileUrl = 'fileUrl1';
       const options: RepeatSearchOptions = {
         rotations: [0, 90],
         minimumConfidence: 20,
-        useExistingSubRegion: true,
-        name: '_rename_',
+        useExistingSubRegion: true,        
       };
+      const repeatSearchSource: RepeatSearchSource = {
+        searchId: 'searchId1',
+        name: '_rename_'
+      }
 
-      autocountFacade.rerunSearch(searchId, fileUrl, options);
+      autocountFacade.rerunSearch(repeatSearchSource, fileUrl, options);
 
-      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.rerunSearch(searchId, fileUrl, options));
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.rerunSearch(repeatSearchSource, fileUrl, options));
     });
   });
 });

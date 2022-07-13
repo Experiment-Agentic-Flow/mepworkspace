@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import {
   Count,
   RepeatSearchOptions,
+  RepeatSearchSource,
   SearchResult,
   SearchTemplate,
 } from '@hcworkspace/shared/estimating/autocount/model';
@@ -360,12 +361,15 @@ describe('AutocountEffects', () => {
       const options: RepeatSearchOptions = {
         rotations: [0, 90],
         minimumConfidence: 20,
-        useExistingSubRegion: true,
-        name: '_rename_',
+        useExistingSubRegion: true,        
       };
+      const repeatSearchSource: RepeatSearchSource = {
+        searchId: 'searchId1',
+        name: '_rename_'
+      }
 
       actions$ = hot('-a-|', {
-        a: AutocountActions.rerunSearch(searchId, fileUrl, options),
+        a: AutocountActions.rerunSearch(repeatSearchSource, fileUrl, options),
       });
 
       autocountEffects = TestBed.inject(AutocountEffects);
@@ -379,18 +383,20 @@ describe('AutocountEffects', () => {
     });
 
     it('should dispatch rerunSearchFailure on error', () => {
-      (autocountService.repeatSearches as jasmine.Spy).and.returnValue(cold('#', {}, 'error'));
-      const searchId = 'searchId1';
+      (autocountService.repeatSearches as jasmine.Spy).and.returnValue(cold('#', {}, 'error'));      
       const fileUrl = 'fileUrl1';
       const options: RepeatSearchOptions = {
         rotations: [0, 90],
         minimumConfidence: 20,
-        useExistingSubRegion: true,
-        name: '_rename_',
+        useExistingSubRegion: true,        
       };
+      const repeatSearchSource: RepeatSearchSource = {
+        searchId: 'searchId1',
+        name: '_rename_'
+      }
 
       actions$ = hot('-a', {
-        a: AutocountActions.rerunSearch(searchId, fileUrl, options),
+        a: AutocountActions.rerunSearch(repeatSearchSource, fileUrl, options),
       });
 
       autocountEffects = TestBed.inject(AutocountEffects);

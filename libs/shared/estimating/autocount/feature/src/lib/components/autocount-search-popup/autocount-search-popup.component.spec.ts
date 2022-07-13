@@ -6,7 +6,7 @@ import {
   DxSliderTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { PatternSearchArea, RepeatSearchOptions, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import { PatternSearchArea, RepeatSearchOptions, RepeatSearchSource, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -426,10 +426,14 @@ describe('AutocountSearchPopupComponent', () => {
       const options: RepeatSearchOptions = {
         minimumConfidence: 65 / 100,
         rotations: [0, 50, 100],
-        useExistingSubRegion: true,
-        name: '_newName_',
+        useExistingSubRegion: true,        
       };
-      expect(autocountFacade.rerunSearch).toHaveBeenCalledWith('_searchId_', '_url_', options);
+      const repeatSearchSource: RepeatSearchSource = {
+        searchId: '_searchId_',
+        name: '_newName_'
+      }
+
+      expect(autocountFacade.rerunSearch).toHaveBeenCalledWith(repeatSearchSource, '_url_', options);
     });
   });
 
