@@ -10,7 +10,7 @@
       class="save-view-form theme-input-label"
       id="saveViewForm"
       [formGroup]="saveViewForm"
-      (ngSubmit)="onSubmit($event)"
+      (ngSubmit)="formSubmitted$.next()"
       #submitViewForm="ngForm"
     >
       <div>
@@ -27,8 +27,8 @@
           autocomplete="off"
           trim="blur"
         />
-        <ng-container *ngIf="saveViewForm.controls['name']?.errors?.duplicate">
-          <label class="theme-input-error-message" *ngIf="saveViewForm.controls['name']?.errors?.duplicate">
+        <ng-container *ngIf="saveViewForm?.controls['name']?.errors?.duplicate">
+          <label class="theme-input-error-message" *ngIf="saveViewForm?.controls['name']?.errors?.duplicate">
             {{ t('invalidViewName') }}
           </label>
         </ng-container>
