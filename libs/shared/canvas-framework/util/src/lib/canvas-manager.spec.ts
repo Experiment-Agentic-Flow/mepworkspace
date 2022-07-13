@@ -215,7 +215,6 @@ describe('CanvasManager', () => {
 
     spyOn(CircleTool, 'bindToolCircle');
     spyOn(PaintBrushTool, 'bindToolBrush');
-    spyOn(SearchResultsTool, 'bindToolSearchResult');
     spyOn(StickyNoteTool, 'bindToolStickyNote');
 
     spyOn(Utilities, 'enableAll');
@@ -376,7 +375,7 @@ describe('CanvasManager', () => {
         jasmine.any(PatternSearchTool),
         jasmine.any(ArrowLineTool),
         jasmine.any(RectangleTool),
-        
+        jasmine.any(SearchResultsTool),
       ]);
     });
 
