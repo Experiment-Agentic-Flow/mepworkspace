@@ -268,8 +268,8 @@ describe('AddEstimateItemComponent', () => {
     expect(fixture.debugElement.query(By.css('#itemsSelectGuide')).nativeElement).toBeTruthy();
     expect((fixture.debugElement.query(By.css('#estimate-add-item-add-buttonButton')).nativeElement as HTMLButtonElement).disabled).toBeTruthy();
     expect((fixture.debugElement.query(By.css('#estimate-add-item-search-barButton')).nativeElement as HTMLButtonElement).disabled).toBeTruthy();
-    expect((fixture.debugElement.query(By.css('#estimate-add-item-search-barButton')).nativeElement as HTMLButtonElement).title).toEqual("en.search");
-    expect((fixture.debugElement.query(By.css('#estimate-add-item-add-buttonButton')).nativeElement as HTMLButtonElement).title).toEqual("en.add");
+    expect((fixture.debugElement.query(By.css('#estimate-add-item-search-barButton')).nativeElement as HTMLButtonElement).title).toEqual("en.searchButton");
+    expect((fixture.debugElement.query(By.css('#estimate-add-item-add-buttonButton')).nativeElement as HTMLButtonElement).title).toEqual("en.addButton");
   });
 
   it('should check keypress', () => {

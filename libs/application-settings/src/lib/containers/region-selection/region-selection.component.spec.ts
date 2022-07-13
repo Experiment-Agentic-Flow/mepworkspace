@@ -9,7 +9,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockDirective } from 'ng-mocks';
 import { ApplicationSettingsFacade } from '../../+state/application-settings.facade';
 import { AppSettingsStateService } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
@@ -72,7 +72,7 @@ describe('RegionSelectionComponent', () => {
         CommonModule,
         NgSelectModule,
       ],
-      declarations: [RegionSelectionComponent, MockComponent(BusyDirective)],
+      declarations: [RegionSelectionComponent, MockDirective(BusyDirective)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AppSettingsStateService, useValue: appSettingsStateServiceStub },
