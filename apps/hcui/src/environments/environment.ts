@@ -328,9 +328,9 @@ export const environment: IEnvironment = {
     return 'Trade Service';
   },
   get requestSupplierToAddress() {
-    return 'mike_warden@trimble.com';
+    return 'suppliertoaddress_local@mailinator.com';
   },
   get requestSupplierToName() {
-    return 'Mike Warden';
+    return 'Supplier To Name';
   },
 };

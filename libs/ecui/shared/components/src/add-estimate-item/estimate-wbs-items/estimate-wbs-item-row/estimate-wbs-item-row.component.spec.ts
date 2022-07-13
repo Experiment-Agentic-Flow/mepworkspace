@@ -1,7 +1,7 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EstimateWbsItemRowComponent } from './estimate-wbs-item-row.component';
-import { AddEstimateWbsItem } from '@hcworkspace/ecui/estimates/data-access';
+import { BrowserListWbsItem } from '@hcworkspace/ecui/estimates/data-access';
 import { KeyboardEventKey } from '../../../../../../ui-common/src/lib/components/common/keyboard';
 
 describe('EstimateWbsItemRowComponent', () => {
@@ -17,13 +17,13 @@ describe('EstimateWbsItemRowComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(EstimateWbsItemRowComponent);
     component = fixture.componentInstance;
-    component.wbs = new AddEstimateWbsItem();
+    component.wbs = new BrowserListWbsItem();
     component.wbs.code = "2000";
     component.wbs.name = "Concrete Materials";
     fixture.detectChanges();
     component.setWbs = undefined;
     fixture.detectChanges();
-    component.setWbs = new AddEstimateWbsItem();
+    component.setWbs = new BrowserListWbsItem();
   });
 
   it('should create', () => {
@@ -62,18 +62,18 @@ describe('EstimateWbsItemRowComponent', () => {
   });
 
   it('should validate onKeyUp Expand or collapse 1', () => {
-    component.wbs = new AddEstimateWbsItem();
+    component.wbs = new BrowserListWbsItem();
     component.wbs.workBreakDownTypeId = '12345';
     component.leafWbsHierarchyId = '1234';
     component.rowClicked();
     expect(component.wbs.workBreakDownTypeId).not.toEqual(component.leafWbsHierarchyId);
     fixture.detectChanges();
 
-    component.wbs = new AddEstimateWbsItem();
+    component.wbs = new BrowserListWbsItem();
     component.wbs.workBreakDownTypeId = '1234';
     component.leafWbsHierarchyId = '1234';
     component.rowClicked();
-    AddEstimateWbsItem.wbsItemClicked$.next(component.wbs);
+    BrowserListWbsItem.wbsItemClicked$.next(component.wbs);
     expect(component.wbs.workBreakDownTypeId).toEqual(component.leafWbsHierarchyId);
 
     const spy= spyOn(component, 'rowClicked');
@@ -90,27 +90,27 @@ describe('EstimateWbsItemRowComponent', () => {
   });
 
   it('should check background color', () => {
-    const wbs = new AddEstimateWbsItem();
+    const wbs = new BrowserListWbsItem();
     wbs.isSelected = true;
-    wbs.levelNo = 1;
+    wbs.levelNumber = 1;
     component.setWbs = wbs;
     expect(component.backgroundColor).toBe('#E0E0E0');
-    wbs.levelNo = 2;
+    wbs.levelNumber = 2;
     component.setWbs = wbs;
     expect(component.backgroundColor).toBe('#E5E5E5');
-    wbs.levelNo = 3;
+    wbs.levelNumber = 3;
     component.setWbs = wbs;
     expect(component.backgroundColor).toBe('#E8E8E8');
-    wbs.levelNo = 4;
+    wbs.levelNumber = 4;
     component.setWbs = wbs;
     expect(component.backgroundColor).toBe('#F0F0F0');
-    wbs.levelNo = 5;
+    wbs.levelNumber = 5;
     component.setWbs = wbs;
     expect(component.backgroundColor).toBe('#F5F5F5');
-    wbs.levelNo = 6;
+    wbs.levelNumber = 6;
     component.setWbs = wbs;
     expect(component.backgroundColor).toBe('#F8F8F8');
-    wbs.levelNo = 7;
+    wbs.levelNumber = 7;
     component.setWbs = wbs;
     expect(component.backgroundColor).toBe('#FBFAFA');
   });
@@ -121,9 +121,9 @@ describe('EstimateWbsItemRowComponent', () => {
     component.getRowBackroundColor();
     expect(component.focused).toBeTruthy()
 
-    component.wbs = new AddEstimateWbsItem();
+    component.wbs = new BrowserListWbsItem();
     component.wbs.isSelected = true;
-    component.wbs.levelNo = 1;
+    component.wbs.levelNumber = 1;
     component.focused = false;
     component.hovered = false;
     component.getRowBackroundColor();

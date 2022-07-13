@@ -10,6 +10,12 @@
   }
 }
 
+:host ::ng-deep {
+  .ng-dropdown-footer {
+    cursor: default
+  }
+}
+
 #manage-styles {
   padding: 2px 7px;
 }
