@@ -18,6 +18,10 @@ export class AssetManagerService {
     return of(this.assetManager.getAssembly('assemblyName', 'userName'));
   }
 
+  async init() {
+    await this.assetManager.init();
+  }
+
   addItem(
     topazItem: {
       binaryUrl: string;
