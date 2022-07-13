@@ -214,11 +214,7 @@ export class EstimateChangeHelper extends ChangeHelper {
     createCostTypeValuesToTextMap () {
         const costTypes: {code: string; name: string}[] = this.estimate.costTypes.getAll();
         const map: ValueToText[] = [];
-
-        costTypes.forEach(ct => {
-            map.push(new ValueToText(ct.code, ct.name));
-        });
-
+        costTypes.forEach(ct => map.push(new ValueToText(ct.code, ct.name)));
         return map;
     }
 
@@ -228,10 +224,10 @@ export class EstimateChangeHelper extends ChangeHelper {
         fc.fieldDisplayName = fi.fieldDisplayName;
         fc.dataType = fi.dataType;
         fc.valueToTextMap = fi.valueToTextMap;
-        fc.emptyArrayHandler = (fc) => this.noneText;
-        if (typeId === TotalsPageItem.typeId &&  fc.fieldName === TotalsPageItem.nameof("applyToMarkupsAndTotals"))
-            fc.emptyArrayHandler = (fc) => this.defaultText;
-
+        fc.emptyArrayHandler = () => this.noneText;
+        if (typeId === TotalsPageItem.typeId &&  fc.fieldName === TotalsPageItem.nameof("applyToMarkupsAndTotals")) {
+          fc.emptyArrayHandler = () => this.defaultText;
+        }
         this.initHandlers(fc, typeId);
       }
     }
@@ -692,11 +688,8 @@ export class EstimateChangeHelper extends ChangeHelper {
           case 2:
             dto.changeType = ChangeType.Add;
             break;
-          case 3:
-            dto.changeType = ChangeType.Delete;
-            break;
           default:
-            dto.changeType = ChangeType.Unknown;
+            dto.changeType = ChangeType.Delete;
             break;
         }
       }

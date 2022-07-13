@@ -45,10 +45,10 @@
       </div>
 
       <div id="buttons-{{id}}" class="modal-footer flex-row d-flex" style="margin-top: 50px">
-        <primary-button [text]="'cancel' | transloco" (onButton)="onCancel()" isButtonMedium="true" width="112px"
+        <primary-button text="{{tl('cancelButton')}}" title="{{tl('cancelButton')}}" (onButton)="onCancel()" isButtonMedium="true" width="112px"
           height="32px" borderRadius="2px" isColorChanged="true" [id]="'cancel-' + id"></primary-button>
 
-        <primary-button [text]="'apply' | transloco" (onButton)="onApply()" [disabled]="applyDisabled"
+        <primary-button text="{{tl('applyButton')}}" title="{{tl('applyButton')}}" (onButton)="onApply()" [disabled]="applyDisabled"
           isButtonMedium="true" width="112px" height="32px" borderRadius="2px" [id]="'ok-' + id"></primary-button>
       </div>
     </div>

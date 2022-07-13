@@ -33,7 +33,7 @@ export const environment: IEnvironment = {
   drawingConvertURI: '',
   trimbleConversionURI: 'https://services.trimbleplatform.com/conversion',
   trimbleNotificationsURI: 'https://services.trimbleplatform.com/signalr',
-  drawingScalesURI: '',
+  drawingScalesURI: 'https://services.trimbleplatform.com/canvasutilities',
   notificationsSettings: {
     notificationsURI: 'https://livecount.trimble.com/notifications',
     notificationsHubName: 'NotificationHub',

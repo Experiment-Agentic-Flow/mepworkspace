@@ -45,10 +45,10 @@
   </div>
 
   <div id="{{id}}-buttons" class="modal-footer flex-row d-flex justify-content-between" style="margin-top: 40px">
-    <primary-button [text]="cancelText | uppercase" (onButton)="onCancel()" isButtonMedium="true" width="112px"
+    <primary-button [text]="cancelText" (onButton)="onCancel()" isButtonMedium="true" width="112px"
       height="32px" borderRadius="2px" isColorChanged="true" [id]="id + '-cancel'"></primary-button>
 
-    <primary-button *ngIf="showOkButton" [text]="okText | uppercase" [disabled]="okDisabled" (onButton)="onOk()" isButtonMedium="true"
+    <primary-button *ngIf="showOkButton" [text]="okText" [disabled]="okDisabled" (onButton)="onOk()" isButtonMedium="true"
       width="112px" height="32px" borderRadius="2px" [id]="id + '-ok'"></primary-button>
     <!--Try to use 2 buttons but make their texts configurable
     <primary-button *ngIf="showYesButton" [text]="yesText | uppercase" [disabled]="yesDisabled" (onButton)="onYes()" isButtonMedium="true"

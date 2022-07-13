@@ -592,16 +592,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
     
     if (fieldName && (newSelection.isSingleCell || newSelection.isBlockSelection || newSelection.isRowSelection)) {
-      // when we support multi select 
-      //const rows = this.viewState.getSelectedCellRows().filter(row => ! ViewRow.isDummyRow(row));
-      //const selectedItems = rows.map(row => { return {id: row.dataItem.id, label: this.rowNumberPrefix.replace("[[value]]", (row.index + 1).toString()) + row.dataItem[fieldName]} });
-
-      this.changeHelper.selectItems([], typeId);      
-
-      const row = this.viewState.getActiveRow();
-      const selectedItems = (! row || ViewRow.isDummyRow(row)) ? [] : [ {id: row.dataItem.id, label: this.rowNumberPrefix.replace("[[value]]", (row.index + 1).toString()) + row.dataItem[fieldName]} ];
-      
-      this.changeHelper.selectItems(selectedItems, typeId);      
+      const rows = this.viewState.getSelectedCellRows().filter(row => ! ViewRow.isDummyRow(row));
+      const selectedItems = rows.length > 1? 
+        rows.map(row => { return {id: row.dataItem.id, label: this.rowNumberPrefix.replace("[[value]]", (row.index + 1).toString()) + row.dataItem[fieldName]} }):
+        rows.map(row => { return {id: row.dataItem.id, label: undefined}});
+      this.changeHelper.selectItems(selectedItems, typeId);
     } else {
       this.changeHelper.selectItems([], "");      
     }
