@@ -13,6 +13,8 @@ import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { Currency } from '@ngneat/transloco-locale';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{
@@ -41,6 +43,9 @@ describe('EstimateTakeoffStateService', () => {
     get featureCraftTableAssembly$() {
       return of(false);
     },
+    get featureDevAddTakeoffSaga$() {
+      return EMPTY;
+    },
   };
   const estimatesFacadeStub = <any>{
     get selectedEstimateRegion$() {
@@ -62,6 +67,11 @@ describe('EstimateTakeoffStateService', () => {
   };
   const mepAuthenticateFacadeStub = <any>{
     get userId$() {
+      return EMPTY;
+    },
+  };
+  const annotationsFacadeStub = <any>{
+    get currentAnnotation$() {
       return EMPTY;
     },
   };
@@ -115,6 +125,10 @@ describe('EstimateTakeoffStateService', () => {
         {
           provide: WbsFacade,
           useFactory: () => wbsFacadeStub,
+        },
+        {
+          provide: AnnotationsFacade,
+          useFactory: () => annotationsFacadeStub,
         },
       ],
     })
@@ -466,4 +480,33 @@ describe('EstimateTakeoffStateService', () => {
       })
     );
   });
+
+  [true, false].forEach((value) =>
+    it('should set isDevAddTakeoffSaga$ with the featureDevAddTakeoffSaga$ from LicenseFacade', () => {
+      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureDevAddTakeoffSaga$').and.returnValue(of(value));
+
+      const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+      const result = [];
+      service.isDevAddTakeoffSaga$.subscribe((res) => result.push(res));
+
+      expect(result[0]).toEqual(value);
+    })
+  );
+
+  it('should set currentAnnotation$ with the currentAnnotation$ from AnnotationsFacade', () => {
+    const annotation = {
+      drawingId: 'drawingId',
+      estimateId: 'estimateId',
+      annotations: [],
+    }
+    const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
+    spyOnProperty(annotationsFacade, 'currentAnnotation$').and.returnValue(of(annotation));
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    const result = [];
+    service.currentAnnotation$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(annotation);
+  })
 });
