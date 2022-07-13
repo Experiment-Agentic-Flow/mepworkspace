@@ -221,8 +221,8 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       this.useSagaFlow = isDevAddTakeoffSaga;
     });
     this.stateService.currentAnnotation$
-    .pipe(takeUntil(this.unsubscribe))
-    .subscribe((currentAnnotation) => (this.currentAnnotation = currentAnnotation));
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((currentAnnotation) => (this.currentAnnotation = currentAnnotation));
   }
 
   ngAfterViewInit() {
