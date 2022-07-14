@@ -62,8 +62,8 @@ describe(ProjectMemberComponent.name, () => {
                 {id: '1', email: 'someone@example.com', firstName: 'Jane', lastName: 'Doe', role: ConnectRoles.Admin},
                 {id: '2', email: 'another@example.com', firstName: 'John', lastName: 'Smith', role: ConnectRoles.User}
             ]
-        }));
-        const spy1 = spyOn(stub, 'changeRole').and.returnValue(of(component.members[1]));
+        }) as any);
+        const spy1 = spyOn(stub, 'changeRole').and.returnValue(of(component.members[1]) as any);
 
         component.projectId = '1';
         expect(spy).toHaveBeenCalled();
@@ -100,7 +100,7 @@ describe(ProjectMemberComponent.name, () => {
                 {id: '1', email: 'someone@example.com', firstName: 'Jane', lastName: 'Doe', role: ConnectRoles.Admin},
                 {id: '2', email: 'another@example.com', firstName: 'John', lastName: 'Smith', role: ConnectRoles.User}
             ]
-        }));
+        }) as any);
 
         component.projectId = '1';
         expect(component.inviteLogic.validateBlur()).toBeTruthy();

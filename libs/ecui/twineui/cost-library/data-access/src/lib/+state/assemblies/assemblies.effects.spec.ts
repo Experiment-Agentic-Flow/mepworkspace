@@ -68,7 +68,7 @@ describe('AssembliesEffects', () => {
 
   describe('loadAssemblies$', () => {
     it('should load all assemblies', () => {
-      spyOn(assemblyServiceStub, 'getAssemblies').and.returnValue(of([]));
+      spyOn(assemblyServiceStub, 'getAssemblies').and.returnValue(of([]) as any);
 
       actions = hot('-a-|', { a: AssembliesActions.loadAssemblies() });
       const expected = hot('-a-|', { a: AssembliesActions.loadAssembliesSuccess({ payload: [] }) });
@@ -78,7 +78,7 @@ describe('AssembliesEffects', () => {
 
     it('should emit an appropriate action error', () => {
       const response = cold('#', null, 'Expected error');
-      spyOn(assemblyServiceStub, 'getAssemblies').and.returnValue(response);
+      spyOn(assemblyServiceStub, 'getAssemblies').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: AssembliesActions.loadAssemblies() });
 
@@ -90,7 +90,7 @@ describe('AssembliesEffects', () => {
 
   describe('loadAssembliesByLibraryId$', () => {
     it('should load all assemblies by library Id', () => {
-      spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').and.returnValue(of([]));
+      spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').and.returnValue(of([]) as any);
 
       actions = hot('-a-|', { a: AssembliesActions.loadAssembliesByLibraryId({payload: '1'}) });
       const expected = hot('-a-|', { a: AssembliesActions.loadAssembliesByLibraryIdSuccess({ payload: [] }) });
@@ -100,7 +100,7 @@ describe('AssembliesEffects', () => {
 
     it('should emit an appropriate action error', () => {
       const response = cold('#', null, 'Expected error');
-      spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').and.returnValue(response);
+      spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: AssembliesActions.loadAssembliesByLibraryId({payload: '1'}) });
 
@@ -113,7 +113,7 @@ describe('AssembliesEffects', () => {
   describe('addAssembly$', () => {
     it('should add assembly', () => {
       const assembly = new AssemblyDto();
-      spyOn(assemblyServiceStub, 'add').and.returnValue(of(assembly));
+      spyOn(assemblyServiceStub, 'add').and.returnValue(of(assembly) as any);
 
       actions = hot('-a-|', { a: AssembliesActions.addAssembly({payload: assembly}) });
       expect(effects.addAssembly$).toBeObservable(hot('-a-|', { a: AssembliesActions.addAssemblySuccess({payload: assembly}) }));
@@ -122,7 +122,7 @@ describe('AssembliesEffects', () => {
     it('should emit an appropriate action error', () => {
       const assembly = new AssemblyDto();
       const response = cold('#', null, 'Error' );
-      spyOn(assemblyServiceStub, 'add').and.returnValue(response);
+      spyOn(assemblyServiceStub, 'add').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: AssembliesActions.addAssembly({payload: assembly}) });
       expect(effects.addAssembly$).toBeObservable(
@@ -136,7 +136,7 @@ describe('AssembliesEffects', () => {
       const assembly = new AssemblyDto();
       assembly.id = '1';
       const patch = new JsonPatch();
-      spyOn(assemblyServiceStub, 'update').and.returnValue(of(assembly));
+      spyOn(assemblyServiceStub, 'update').and.returnValue(of(assembly) as any);
 
       actions = hot('-a-|', { a: AssembliesActions.updateAssembly({id: '1', patch: patch}) });
       expect(effects.updateAssembly$).toBeObservable(hot('-a-|', { a: AssembliesActions.updateAssemblySuccess({payload: assembly}) }));
@@ -145,7 +145,7 @@ describe('AssembliesEffects', () => {
     it('should emit an appropriate action error', () => {
       const patch = new JsonPatch();
       const response = cold('#', null, 'Error' );
-      spyOn(assemblyServiceStub, 'update').and.returnValue(response);
+      spyOn(assemblyServiceStub, 'update').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: AssembliesActions.updateAssembly({id: '1', patch: patch}) });
       expect(effects.updateAssembly$).toBeObservable(
@@ -158,7 +158,7 @@ describe('AssembliesEffects', () => {
     it('should delete assembly', () => {
       const assembly = new AssemblyDto();
       assembly.id = '1';
-      spyOn(assemblyServiceStub, 'delete').and.returnValue(of(assembly));
+      spyOn(assemblyServiceStub, 'delete').and.returnValue(of(assembly) as any);
 
       actions = hot('-a-|', { a: AssembliesActions.deleteAssembly({payload: '1'}) });
       expect(effects.deleteAssembly$).toBeObservable(hot('-a-|', { a: AssembliesActions.deleteAssemblySuccess({payload: '1'}) }));
@@ -168,7 +168,7 @@ describe('AssembliesEffects', () => {
       const assembly = new AssemblyDto();
       assembly.id = '1';
       const response = cold('#', null, 'Error' );
-      spyOn(assemblyServiceStub, 'delete').and.returnValue(response);
+      spyOn(assemblyServiceStub, 'delete').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: AssembliesActions.deleteAssembly({payload: '1'}) });
       expect(effects.deleteAssembly$).toBeObservable(
@@ -180,7 +180,7 @@ describe('AssembliesEffects', () => {
   describe('uploadImage$', () => {
     it('should upload Image', () => {
      
-      spyOn(assemblyServiceStub, 'uploadImage').and.returnValue(of(""));
+      spyOn(assemblyServiceStub, 'uploadImage').and.returnValue(of("") as any);
 
       actions = hot('-a-|', { a: AssembliesActions.uploadImage({payload: new FormData()}) });
       expect(effects.uploadImage$).toBeObservable(hot('-a-|', { a: AssembliesActions.uploadImageSuccess({payload: ''}) }));
@@ -188,7 +188,7 @@ describe('AssembliesEffects', () => {
 
     it('should emit an appropriate action error', () => {
       const response = cold('#', null, 'Error' );
-      spyOn(assemblyServiceStub, 'uploadImage').and.returnValue(response);
+      spyOn(assemblyServiceStub, 'uploadImage').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: AssembliesActions.uploadImage({payload: new FormData()}) });
       expect(effects.uploadImage$).toBeObservable(
@@ -201,7 +201,7 @@ describe('AssembliesEffects', () => {
   describe('downloadImage$', () => {
     it('should download Image', () => {
      
-      spyOn(assemblyServiceStub, 'downloadImage').and.returnValue(of(new ArrayBuffer(1)));
+      spyOn(assemblyServiceStub, 'downloadImage').and.returnValue(of(new ArrayBuffer(1)) as any);
 
       actions = hot('-a-|', { a: AssembliesActions.downloadImage({payload: ""}) });
       expect(effects.downloadImage$).toBeObservable(hot('-a-|', { a: AssembliesActions.downloadImageSuccess({payload: new ArrayBuffer(1)}) }));
@@ -209,7 +209,7 @@ describe('AssembliesEffects', () => {
 
     it('should emit an appropriate action error', () => {
       const response = cold('#', null, 'Error' );
-      spyOn(assemblyServiceStub, 'downloadImage').and.returnValue(response);
+      spyOn(assemblyServiceStub, 'downloadImage').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: AssembliesActions.downloadImage({payload: ""}) });
       expect(effects.downloadImage$).toBeObservable(
@@ -222,7 +222,7 @@ describe('AssembliesEffects', () => {
   describe('deleteImage$', () => {
     it('should delete Image', () => {
      
-      spyOn(assemblyServiceStub, 'deleteImage').and.returnValue(of(true));
+      spyOn(assemblyServiceStub, 'deleteImage').and.returnValue(of(true) as any);
 
       actions = hot('-a-|', { a: AssembliesActions.deleteImage({payload: new FormData()}) });
       expect(effects.deleteImage$).toBeObservable(hot('-a-|', { a: AssembliesActions.deleteImageSuccess({payload: true}) }));
@@ -230,7 +230,7 @@ describe('AssembliesEffects', () => {
 
     it('should emit an appropriate action error', () => {
       const response = cold('#', null, 'Error' );
-      spyOn(assemblyServiceStub, 'deleteImage').and.returnValue(response);
+      spyOn(assemblyServiceStub, 'deleteImage').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: AssembliesActions.deleteImage({payload: new FormData()}) });
       expect(effects.deleteImage$).toBeObservable(
