@@ -12,7 +12,7 @@ import { ViewRow, ViewGroupRow, ViewGroupEndRow } from './view/view-row';
 import { ContextMenuCommand, TwineContextMenu } from './view/twine-context-menu';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
 //import { IsChoosable  } from '../../../../../twineui/estimates/feature/src/lib/components/estimate/choose-box/choose-box.component'
-import { FeatureFacade, Formula } from '@hcworkspace/ecui/twine-persist';
+import { /*FeatureFacade,*/ Formula } from '@hcworkspace/ecui/twine-persist';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UserAppDataViewModel } from 'libs/ecui/shared/components/src/models/user-app-data-model';
 import { ColumnInfo, DataEntryMode, FieldUtils, nameof, TranslationLanguageChanged, FocusHelper, FormatParse, DataType } from '@hcworkspace/ecui/utils-common';
@@ -84,7 +84,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
 
   // TODO: Strange thing is More may not show up after changing view
   hoveringColumnFieldName: string;
-  featureFlagData$ = this.featureFacade.featureFlagData$;
+  //featureFlagData$ = this.featureFacade.featureFlagData$;
   public focusHelper = new FocusHelper();
   private unsubscribe = new Subject<void>();
   gridWrapper: FlexGridUpdatableWrapper;
@@ -127,7 +127,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     private commandRouter: CommandRouter,
     private commandInfo: CommandInfo,
     private clipboard: SpreadsheetClipboard,
-    private featureFacade: FeatureFacade,
+   // private featureFacade: FeatureFacade,
     //private modalAdapters: ModalAdapter[],    
     private formulaRepository: FormulaRepository,
     private bannerService: BannerService,

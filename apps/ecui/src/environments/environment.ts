@@ -58,8 +58,9 @@ export const environment = {
   setIdleTimeoutMinutes: 240,
   licenseFeatures: [{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }],
   applicationHome: 'libraries',
-  regionLocales: { US: 'en-US',CA: '', UK: '', CH: '' }
-
+  regionLocales: { US: 'en-US',CA: '', UK: '', CH: '' },
+  termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
+  termsCommonTag: 'MEP-COMMON'
 };
 
 /*

@@ -15,17 +15,17 @@ export class RegionalSettingsService {
     switch (region) {
       case 'CH':
       case 'UK': {
-        const commonSettings$ = this.buildEUCommonSettings(region);
-        return commonSettings$.pipe(
-          map(([identifier, isLinked]) => {
-            this.validateSettings(identifier, isLinked);
-            const settings: UKSettings | CHSettings = {
-              luckinsIdentifier: identifier,
-              contractManagementEnabled: isLinked
-            };
-            return settings;
-          })
-        );
+      //  const commonSettings$ = this.buildEUCommonSettings(region);
+        // return commonSettings$.pipe(
+        //   map(([identifier, isLinked]) => {
+        //     this.validateSettings(identifier, isLinked);
+        //     const settings: UKSettings | CHSettings = {
+        //       luckinsIdentifier: identifier,
+        //       contractManagementEnabled: isLinked
+        //     };
+        //     return settings;
+        //   })
+        // );
       }
       case 'US': {
         return of(new USSettings());
@@ -48,15 +48,15 @@ export class RegionalSettingsService {
     }
   }
 
-  private buildEUCommonSettings(region: Region) {
-    return this.appSettingsStateService.selectedCustomer$.pipe(
-      filter(customer => customer != undefined),
-      switchMap(customer => {
-        return combineLatest([
-          this.appSettingsStateService.createLuckinsCustomer(customer.accountName),
-          region === 'UK' ? this.appSettingsStateService.createContractManagementDb() : of(false)
-        ]);
-      })
-    );
-  }
+  // private buildEUCommonSettings(region: Region) {
+  //   return this.appSettingsStateService.selectedCustomer$.pipe(
+  //     filter(customer => customer != undefined),
+  //     switchMap(customer => {
+  //       return combineLatest([
+  //         this.appSettingsStateService.createLuckinsCustomer(customer.accountName),
+  //         region === 'UK' ? this.appSettingsStateService.createContractManagementDb() : of(false)
+  //       ]);
+  //     })
+  //   );
+  // }
 }

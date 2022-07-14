@@ -11,15 +11,15 @@ import { AppRoutingModule } from './app-routing.module';
 import { reducers, metaReducers } from './+state/app.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { persistConfig } from './module-configs/persistConfig';
-import {
-  TwinePersistModule,
-  initialStateLicense,
-  licenseReducer,
-  initialStateCust,
-  customerReducer,
-  LicenseEffects,
-  CustomerEffects
-} from '@hcworkspace/ecui/twine-persist';
+// import {
+//   TwinePersistModule,
+//   initialStateLicense,
+//   licenseReducer,
+//   initialStateCust,
+//   customerReducer,
+//   LicenseEffects,
+//   CustomerEffects
+// } from '@hcworkspace/ecui/twine-persist';
 import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
 // TODO: Add app to paths in tsconfig
@@ -29,12 +29,12 @@ import { WizardSvgIconCollection } from '../assets/images/WizardSvgIconCollectio
 // TODO: Location and sharing w/ others
 import { TwineLocComponent } from './TwineLocComponent';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { /*MepauthenticateModule, MepAuthApi,*/ WindowToken, windowProvider } from '@hcworkspace/ecui/mepauthenticate';
+// import { /*MepauthenticateModule, MepAuthApi,*/ WindowToken, windowProvider } from '@hcworkspace/ecui/mepauthenticate';
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 import {  MepfeatureModule/*, MepFeatureAuthApi*/ } from '@hcworkspace/ecui/mepfeature';
 //import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
 //import { MepFeatureAuthService } from "./module-services/MepFeatureAuthService";
-import { featureReducer, featureInitialState } from '@hcworkspace/ecui/twine-persist';
+// import { /*featureReducer,*/ featureInitialState } from '@hcworkspace/ecui/twine-persist';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 //Translation
@@ -47,7 +47,7 @@ import {
   getBrowserCultureLang
 } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TwineHttpInterceptService } from './services/TwineHttpIntercept.Service';
+//import { TwineHttpInterceptService } from './services/TwineHttpIntercept.Service';
 
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 import { WjInputModule } from '@grapecity/wijmo.angular2.input';
@@ -58,12 +58,12 @@ import { environment } from '../environments/environment';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
 import { GainsightModule } from '@hcworkspace/ecui/gainsight';
 //import { gainsightConfig } from './module-configs/gainsight.config_old';
-import { ApplicationSettingsModule } from '@hcworkspace/ecui/application-settings';
+//import { ApplicationSettingsModule } from '@hcworkspace/ecui/application-settings';
 //import { applicationSettingsConfig } from './module-configs/settings-service-config';
-import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/ecui/application-settings';
-import { LicenseModule, LicenseApi } from '@hcworkspace/ecui/meplicense';
-import { licenseConfig } from './module-configs/licenseConfig';
-import { LicenseApiService } from './module-services/LicenseApi.service';
+//import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/ecui/application-settings';
+// import { LicenseModule, LicenseApi } from '@hcworkspace/ecui/meplicense';
+// import { licenseConfig } from './module-configs/licenseConfig';
+//import { LicenseApiService } from './module-services/LicenseApi.service';
 import { TwineuiUnitsDataAccessModule } from '@hcworkspace/ecui/units/data-access'
 import { TwineuiUnitsFeatureModule } from '@hcworkspace/ecui/units/feature';
 import { unitConfig } from './module-configs/unit.config';
@@ -144,16 +144,16 @@ const env = browserWindow['__environment'] || {};
   providers: [
    // { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
    // { provide: MepAuthApi, useExisting: MepAuthApiService },
-    { provide: LicenseApi, useExisting: LicenseApiService },
+    //{ provide: LicenseApi, useExisting: LicenseApiService },
     // For now, Twine doesn't need AppSettingsStateService calls.
     // Since it is abstract class, I'm providing it as service here and returning empty value.
-    { provide: AppSettingsStateServiceInterface, useExisting: '' },
+    //{ provide: AppSettingsStateServiceInterface, useExisting: '' },
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,
       multi: true
     },
-    { provide: WindowToken, useFactory: windowProvider },
+    // { provide: WindowToken, useFactory: windowProvider },
     {
       provide: TRANSLOCO_CONFIG,
       useValue: defaultsTranslocoConfig as TranslocoConfig
@@ -187,11 +187,11 @@ const env = browserWindow['__environment'] || {};
     UtilsCommonModule,
     TwineuiEstimatesFeatureModule,
     TwineuiEstimatesDataAccessModule.forRoot(estimatesConfig),
-    LicenseModule.forRoot(licenseConfig),
+    // LicenseModule.forRoot(licenseConfig),
     TwineuiUnitsFeatureModule,
     TwineuiUnitsDataAccessModule.forRoot(unitConfig),
     FormulasModule,
-    TwinePersistModule.forRoot(persistConfig),
+    //TwinePersistModule.forRoot(persistConfig),
     StoreModule.forRoot(
       reducers,
       {
@@ -204,11 +204,11 @@ const env = browserWindow['__environment'] || {};
         }
       }
     ),
-    StoreModule.forFeature('feature', featureReducer, { initialState: featureInitialState }),
-    StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),
-    EffectsModule.forFeature([LicenseEffects]),
-    StoreModule.forFeature('customer', customerReducer, { initialState: initialStateCust }),
-    EffectsModule.forFeature([CustomerEffects]),
+    // StoreModule.forFeature('feature', featureReducer, { initialState: featureInitialState }),
+    // StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),
+    // EffectsModule.forFeature([LicenseEffects]),
+    // StoreModule.forFeature('customer', customerReducer, { initialState: initialStateCust }),
+    // EffectsModule.forFeature([CustomerEffects]),
     StoreRouterConnectingModule.forRoot({ serializer: DefaultRouterStateSerializer }),
     // !env.production ? StoreDevtoolsModule.instrument() : [],
     StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
@@ -218,7 +218,7 @@ const env = browserWindow['__environment'] || {};
     FeatureToggleModule,
     //F.forRoot(mepAuthConfig),
     MepfeatureModule.forRoot(mepFeatureConfig),
-    ApplicationSettingsModule.forRoot(applicationSettingsConfig),
+    //ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     TwineuiProjectsFeatureModule,
     TwineuiWorkBreakdownStructuresFeatureModule,
     TwineSharedComponentsModule,

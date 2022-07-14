@@ -29,7 +29,7 @@ import {
   WbsDto,
   WbsHierarchy
 } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
-import { AppconfigFacade, JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { ItemsContainerComponent } from '../../components/items/ItemsContainer/ItemsContainerComponent';
 import { forkJoin, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
@@ -215,7 +215,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private assemblyService: CostLibraryAssemblyService,
     //private readonly formulaService: FormulaService
     public readonly formulaRepository: FormulaRepository,
-    private appConfigFacade: AppconfigFacade,
+    //private appConfigFacade: AppconfigFacade,
     private readonly _snackbarService: SnackbarService
   ) {
     this.library = new LibraryDataVM();
@@ -259,9 +259,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         }
       }
     });
-    this.appConfigFacade.navMenuExpand$.subscribe((isMenuExpand) => {
-      this.isLeftMenuExpand = isMenuExpand;
-    });
+    // this.appConfigFacade.navMenuExpand$.subscribe((isMenuExpand) => {
+    //   this.isLeftMenuExpand = isMenuExpand;
+    // });
   }
 
   private loadLibrary() {

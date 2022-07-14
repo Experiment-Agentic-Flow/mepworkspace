@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { AuthFacade } from '@hcworkspace/ecui/twine-persist';
+//import { AuthFacade } from '@hcworkspace/ecui/twine-persist';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { UnitRepository } from '@hcworkspace/ecui/units/data-access';
 import { Subject } from 'rxjs';
@@ -21,6 +21,7 @@ import { TextInputLogic, UnitSearchProvider, TextInputLogicMode, NameSearchProvi
 import { DateTimeFormats, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { WizardHelper } from './WizardHelper';
 import { TranslocoService } from '@ngneat/transloco';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Component({
   selector: 'twineworkspace-create-project',
@@ -113,7 +114,7 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
     public readonly dateTimeFormats: DateTimeFormats,
     private readonly architectClient: ProjectArchitectService,
     private readonly clientClient: ProjectClientService,
-    private authFacade: AuthFacade,
+    private authFacade: MepAuthenticateFacade,
     private readonly _snackbarService: SnackbarService,
     private translation: TranslocoService
   ) {

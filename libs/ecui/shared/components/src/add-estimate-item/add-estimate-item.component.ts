@@ -26,7 +26,7 @@ import {
   AddEstimateTakeoffItem,
   BrowserListWbsItem,
 } from '@hcworkspace/ecui/estimates/data-access';
-import { FeatureFacade } from '@hcworkspace/ecui/twine-persist';
+// import { FeatureFacade } from '@hcworkspace/ecui/twine-persist';
 import { ChangeType, FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import {
   TextInputLogic,
@@ -122,7 +122,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   //allWbsTypes$: Observable<WbsTypeDto[]>;
   //allWbsDtos$: Observable<WbsDto[]>;
   selectedTakeoffItemIndex = -1;
-  featureFlagData$ = this.featureFacade ? this.featureFacade.featureFlagData$ : undefined;
+  //featureFlagData$ = this.featureFacade ? this.featureFacade.featureFlagData$ : undefined;
   index = -1;
   readonly numberConfig = new NumberConfig();
   private duplicateItem: AddEstimateTakeoffItem;
@@ -166,7 +166,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     private wbsHierarchyNotifier: WbsHierarchyNotifier,
     private wbsItemNotifier: WbsItemNotifier,
     private applicationSettingsFacade: ApplicationSettingsFacade,
-    private featureFacade: FeatureFacade,
+   // private featureFacade: FeatureFacade,
     private translation: TranslocoService,
     private assembliesFacade: AssembliesFacade,
     private readonly _snackbarService: SnackbarService,

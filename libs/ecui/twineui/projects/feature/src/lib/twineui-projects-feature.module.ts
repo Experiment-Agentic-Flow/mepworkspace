@@ -1,9 +1,9 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
-import { MepAuthGuard } from '@hcworkspace/ecui/mepauthenticate';
-import { LicenseGuard, CustomerGuard } from '@hcworkspace/ecui/meplicense';
-import { TwineFeatureGuard } from '@hcworkspace/ecui/twine-persist';
+//import { MepAuthGuard } from '@hcworkspace/ecui/mepauthenticate';
+//import { LicenseGuard, CustomerGuard } from '@hcworkspace/ecui/meplicense';
+//import { TwineFeatureGuard } from '@hcworkspace/ecui/twine-persist';
 import { ProjectsComponent } from './containers/projects/projects.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -21,8 +21,9 @@ import { ProjectsAdminComponent } from './components/admin/projects-admin.compon
 
 import { UtilsCommonModule, ModalUrlService } from '@hcworkspace/ecui/utils-common';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 
-const authGuards: any[] = [MepAuthGuard, LicenseGuard, CustomerGuard, TwineFeatureGuard];
+const authGuards: any[] = [MepAuthenticateGuard/*, AccessGuard, TwineFeatureGuard*/];
 
 export const projectsRoutes: Route[] = [
   { path: '', component: ProjectsComponent, canActivate: [...authGuards] },

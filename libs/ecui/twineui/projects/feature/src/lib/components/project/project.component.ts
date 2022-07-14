@@ -21,7 +21,8 @@ import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 
 import { environment } from "apps/ecui/src/environments/environment";
 import { ConnectEmbed, destroyListeners } from '@twebcomponents/tc-emb-api';
-import { AuthFacade } from '@hcworkspace/ecui/twine-persist';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+//import { AuthFacade } from '@hcworkspace/ecui/twine-persist';
 
 @Component({
   selector: 'twineworkspace-project',
@@ -46,7 +47,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
   private readonly translationLanguageChanged: TranslationLanguageChanged;
 
   constructor(
-    authFacade: AuthFacade,
+    authFacade: MepAuthenticateFacade,
     private translation: TranslocoService,
     private projectsFacade: ProjectsFacade,
     private route: ActivatedRoute,

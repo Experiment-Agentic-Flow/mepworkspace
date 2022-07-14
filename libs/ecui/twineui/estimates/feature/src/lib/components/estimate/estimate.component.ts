@@ -12,8 +12,8 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
-  AppconfigFacade,
-  FeatureFacade,
+  //AppconfigFacade,
+ // FeatureFacade,
   Formula,
   FormulaResult,
   Variable,
@@ -336,7 +336,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   constructor(
     public router: Router,
     private route: ActivatedRoute,
-    private appconfigFacade: AppconfigFacade,
+   // private appconfigFacade: AppconfigFacade,
     public viewState: ViewState,
     public changeHelper: EstimateChangeHelper,
     public viewInfoLoader: ViewInfoLoader,
@@ -351,7 +351,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     public transition: Transition,
     private wbsHierarchyNotifier: WbsHierarchyNotifier,
     private wbsItemNotifier: WbsItemNotifier,
-    private featureFacade: FeatureFacade,
+    //private featureFacade: FeatureFacade,
     private sharedEstimateService: SharedEstimateService,
     private readonly formulaRepository: FormulaRepository,
     private readonly assemblyFormulaRepository: AssemblyFormulaRepository,
@@ -479,17 +479,17 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     });
     this._itemFieldChangedSubscription = this.viewState.itemFieldChanged$.subscribe(change => this.itemFieldChanged(change.id, change.fieldName, change.method));
 
-    this.featureFacade.featureFlagsAcquired$.pipe(takeUntil(this.unsubscribe)).subscribe(flag => {
-      this.featureFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
-        if (flag && data != undefined) {
-          this.customEditors[DataEntryMode.UnitComboBox] = unitEditor;
+    // this.featureFacade.featureFlagsAcquired$.pipe(takeUntil(this.unsubscribe)).subscribe(flag => {
+    //   this.featureFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
+    //     if (flag && data != undefined) {
+    //       this.customEditors[DataEntryMode.UnitComboBox] = unitEditor;
 
-          const autoComplete = new AutoCompleteComponent();
-          this.customEditors[DataEntryMode.AutoComplete] = autoComplete;
-          this.panelToolbarHelper.panelToolbarItemAlternate.visible = data.TWINE_Alternates;
-        }
-      });
-    });
+    //       const autoComplete = new AutoCompleteComponent();
+    //       this.customEditors[DataEntryMode.AutoComplete] = autoComplete;
+    //       this.panelToolbarHelper.panelToolbarItemAlternate.visible = data.TWINE_Alternates;
+    //     }
+    //   });
+    // });
     
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.wbsChooser = new WbsChooser(this.translation, this.transition?.estimateViewRecManager);
@@ -824,7 +824,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     });
     //removed the below call and added in a new function since the same code is called to refresh the grid on chenging language
     this.getEstimateData();
-    this.appconfigFacade.setNavMenuExpand(false);
+   // this.appconfigFacade.setNavMenuExpand(false);
 
     // Clear undo/redo stack
     // TODO: Revisit for navitation between EC and its WBS edit/create
