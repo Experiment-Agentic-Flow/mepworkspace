@@ -78,11 +78,11 @@ describe(ItemRowContainerComponent.name, () => {
         TabsComponent,
         InputLabelComponent,
         BsComboBoxComponent,
-
       ],
       imports: [FormsModule, HttpClientModule, MatIconModule, MatIconTestingModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
-      providers: [{ provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
-      { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+      providers: [
+        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     });
   }));

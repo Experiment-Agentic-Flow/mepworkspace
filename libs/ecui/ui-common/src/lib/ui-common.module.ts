@@ -90,6 +90,7 @@ import { ChangeHistoryRowComponent } from './components/change-history/change-hi
 import { ChangeFilterComponent } from './components/change-history/change-filter/change-filter.component';
 import { BannerComponent } from './components/banner/banner.component';
 import { CostCenterDialogueBoxComponent } from './components/spreadsheet/cost-center-dialogue-box/cost-center-dialogue-box.component'
+import { EmptyStateComponent } from './components/empty-state/empty-state.component';
 
 export const uiCommonRoutes: Route[] = [{ path: '', component: UiCommonComponent, canActivate: [MepAuthGuard] }];
 import {AutosizeModule} from 'ngx-autosize';
@@ -186,7 +187,8 @@ import {AutosizeModule} from 'ngx-autosize';
     ChangeHistoryRowComponent,
     ChangeFilterComponent,
     BannerComponent,
-    CostCenterDialogueBoxComponent
+    CostCenterDialogueBoxComponent,
+    EmptyStateComponent
   ],
   exports: [
     TrimbleButtonComponent,
@@ -264,7 +266,8 @@ import {AutosizeModule} from 'ngx-autosize';
     ChangeHistoryRowComponent,
     ChangeFilterComponent,
     BannerComponent,
-    CostCenterDialogueBoxComponent
+    CostCenterDialogueBoxComponent,
+    EmptyStateComponent
   ]
 })
 export class UiCommonModule {}

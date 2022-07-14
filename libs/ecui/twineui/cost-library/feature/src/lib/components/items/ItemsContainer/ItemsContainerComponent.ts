@@ -97,6 +97,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     trackableChangeUpdate: TrackableChangeUpdate;
   }>();
   @Output() itemDeleted = new EventEmitter<Item>();
+  get hasItems(): boolean { return this._library && this._library.items.length > 0; }
 
   public currentCostCentersSelected: CostCenter[] = [];
   public itemRows: ItemRow[] = [];

@@ -589,7 +589,10 @@
       "itemDeleted": "Item \"[[0]]\" is verwijderd",
       "itemDuplicated": "Item is gedupliceerd",
       "imageUpoaded": "nl - Image successfully added"
-    }
+    },
+    "noItems1": "nl - No Items To Display",
+    "noItems2": "nl - Click +Add to create a new Item, or utilize your existing database file with Import.",
+    "noItems3": "nl - Click +Add to create a new Assembly, or utilize your existing database file with Import."
   },
   "itemRowContainer": {
     "tabTitleCosts": "Kosten",

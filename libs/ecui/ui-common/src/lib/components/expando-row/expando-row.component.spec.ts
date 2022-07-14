@@ -1,16 +1,15 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { BsComboBoxComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
 import { ErrorMessagesComponent } from '@hcworkspace/ecui/utils-common';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { ExpandoRowComponent } from './expando-row.component';
 
 describe(ExpandoRowComponent.name, () => {
   let component: ExpandoRowComponent;
   let fixture: ComponentFixture<ExpandoRowComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, MatIconModule],
       declarations: [BsComboBoxComponent, TextInputErrorComponent, ErrorMessagesComponent]
