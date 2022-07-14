@@ -4,7 +4,7 @@
       <div class="col">
         <!-- <twine-header></twine-header> -->
         <div
-          *ngIf="featureFlagAcquired$ | async"
+          *ngIf="featureFlagLoaded$ | async"
           class="hamburger float-left"
           (click)="clickMenuExpandCollapse()"
           [title]="isMenuExpanded ? tl('collapseNav') : tl('expandNav')"
@@ -18,7 +18,7 @@
           title="Expand the Navigation panel">
           <i class="ticons ticons-menu" tabindex="0" (keyup)="OnKeyExpandCollapse($event)"></i>
         </div>
-       
+
         -->
         <div style="display: inline-block; padding-top:8px; width: 192px; height: 6px;" class="disableSelection">
           <img src="../assets/images/estimation-construct.svg" />
@@ -100,7 +100,7 @@
       <div
         id="menu"
         class="col-auto disableSelection"
-        *ngIf="!isModal && (featureFlagAcquired$ | async)"
+        *ngIf="!isModal && (featureFlagLoaded$ | async)"
         style="background-color: #0E416C"
         [style.width]="menuWidth"
       >
@@ -155,6 +155,6 @@
     !isSignOut &&
     (!(customerLoaded$ | async) || !(customerError$ | async)) &&
     !(authSessionAcquired$ | async) &&
-    !(featureFlagAcquired$ | async)
+    !(featureFlagLoaded$ | async)
   "
 ></twineworkspace-spinner>
