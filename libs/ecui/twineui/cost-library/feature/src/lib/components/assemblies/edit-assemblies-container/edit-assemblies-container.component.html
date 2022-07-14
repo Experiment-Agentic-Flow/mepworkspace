@@ -120,7 +120,7 @@
                 <ng-template #noWbs>
                   <twineworkspace-empty-state *ngIf="wbsTypes && wbsTypes.length; else noWbsTypes"
                     [id]="id + '-nowbs'"
-                    maxTextWidth="350px"
+                    [maxTextWidth]="'350px'"
                     [title]="translation.translate('costLibrary.createAssembly.emptyCard.noWbs1')"
                     [innerText]="translation.translate('costLibrary.createAssembly.emptyCard.noWbs2')">
                   </twineworkspace-empty-state>
@@ -128,7 +128,9 @@
                   <ng-template #noWbsTypes>
                     <twineworkspace-empty-state 
                       [id]="id + '-nowbstypes'"
-                      maxTextWidth="300px"
+                      [maxTextWidth]="'350px'"
+                      [iconWidth]="'135px'"
+                      [icon]="'common:emptystatewbs'"
                       [title]="translation.translate('costLibrary.createAssembly.emptyCard.noWbs1')"
                       [innerText]="translation.translate('costLibrary.createAssembly.emptyCard.noWbs2')">
                     </twineworkspace-empty-state>

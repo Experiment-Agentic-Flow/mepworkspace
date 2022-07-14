@@ -104,8 +104,8 @@
           <ng-template #noCost>
             <twineworkspace-empty-state
               [id]="id + '-nocost'"
-              [title]="translate(!allCostsCentersAreUnselected? 'noCost1' : 'noCost2')"
-              [innerText]="translate(!allCostsCentersAreUnselected? 'noCost1FilteredOut' : 'noCost2FilteredOut')">
+              [title]="translate(!allCostsCentersAreUnselected? 'noCost1' : 'noCost1FilteredOut')"
+              [innerText]="translate(!allCostsCentersAreUnselected? 'noCost2' : 'noCost2FilteredOut')">
             </twineworkspace-empty-state>
           </ng-template>
         </twn-tab>
@@ -152,7 +152,7 @@
             </twineworkspace-empty-state>
 
             <ng-template #noWbsTypes>
-              <twineworkspace-empty-state 
+              <twineworkspace-empty-state
                 [id]="id + '-nowbstypes'"
                 [title]="translate('noWbsTypes1')"
                 [innerText]="translate('noWbsTypes2')">

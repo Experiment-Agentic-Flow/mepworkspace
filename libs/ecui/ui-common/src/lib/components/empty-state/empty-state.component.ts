@@ -7,6 +7,7 @@ import { Component, Input } from "@angular/core"
 })
 export class EmptyStateComponent {
     @Input() id: string;
+    @Input() iconWidth: string = '120px'
     // For different icon (like emptystatevariableandmember)
     @Input() icon: string = 'common:emptystateitem';
     @Input() isHorizontal: boolean = true;

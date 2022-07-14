@@ -4,7 +4,8 @@
             <td [style.text-align]="isHorizontal ? '' : 'center'">
                 <mat-icon
                     [svgIcon]="icon"
-                    style="margin-right: 5px; width: 120px; height: 100px"
+                    style="margin-right: 5px; height: 100px"
+                    [style.width]="iconWidth"
                 ></mat-icon>
             </td>
             <td *ngIf="isHorizontal">
