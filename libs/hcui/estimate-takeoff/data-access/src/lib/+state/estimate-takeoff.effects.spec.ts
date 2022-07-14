@@ -358,7 +358,7 @@ describe('EstimateTakeoffEffects', () => {
           isAssembly: true,
           assemblyLength: 3,
           assemblyCount: 5,
-        }as EstimateLineItem,
+        } as EstimateLineItem,
         false,
         false
       );
