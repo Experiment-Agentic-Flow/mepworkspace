@@ -5,7 +5,7 @@
         </ng-container>
     </div>
     <div id="items-list" class="flex-grow-1 item-list">
-        <ng-container *ngIf="hasItems">
+        <ng-container *ngIf="library?.items?.length > 0; else noItems">
             <item-row-container
                 [class.d-none]="!expanded.isExpanded"
                 [library]="library"
@@ -61,9 +61,8 @@
                 <!-- TODO: Switch CheckBoxComboBoxComponent to BS4 so that it can drop UP -->
             </cdk-virtual-scroll-viewport>
         </ng-container>
-        <ng-container *ngIf="!hasItems">
+        <ng-template #noItems>
             <div class="nocost-table">
-                <!-- TODO: Finish -->
                 <twineworkspace-empty-state 
                     [id]="id + '-noitems'"
                     [isHorizontal]="false"
@@ -71,7 +70,7 @@
                     [text]="translate('noItems2')">
                 </twineworkspace-empty-state>
             </div>
-        </ng-container>
+        </ng-template>
     </div>
 </div>
 <twineworkspace-spinner [loading]="itemsLoaded"></twineworkspace-spinner>
