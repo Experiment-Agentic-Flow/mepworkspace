@@ -66,7 +66,7 @@ describe('TakeoffAddAssemblyComponent', () => {
     featureServerSideCalculations$: of(undefined),
     currencySymbol$: of(undefined),
     userId$: of(undefined),
-    isDevAddTakeoffSaga$: of(false),
+    isDevAddTakeoffSagaEnabled$: of(false),
     currentAnnotation$: of(),
     selectedEstimateMeasurementSystem$: of(MeasurementSystem.UsScale),
   });
@@ -734,7 +734,7 @@ describe('TakeoffAddAssemblyComponent', () => {
         estimateId: '992923',
       };
       component.annotationGroupId = '1234';
-      component.useSagaFlow = false;
+      component.isDevAddTakeoffSagaEnabled = false;
 
       const valueSubject = new Subject();
       const countControl = {
@@ -893,7 +893,7 @@ describe('TakeoffAddAssemblyComponent', () => {
       expect(spyOnSetWbsProperties).toHaveBeenCalledWith(component.estimateLineItem, []);
     });
 
-    it('should call saveTakeoff if useSagaFlow is true and the current line item has annotations', () => {
+    it('should call saveTakeoff if isDevAddTakeoffSagaEnabled is true and the current line item has annotations', () => {
       const estimateLineItem: EstimateLineItem = {
         id: null,
         catalog: Catalog.Luckins,
@@ -948,7 +948,7 @@ describe('TakeoffAddAssemblyComponent', () => {
       spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
       spyOnProperty(component.addAssemblyForm, 'invalid').and.returnValue(false);
 
-      component.useSagaFlow = true;
+      component.isDevAddTakeoffSagaEnabled = true;
       component.annotationGroupId = 'id';
       component.estimateLineItem = estimateLineItem;
       component.currentAnnotation = annotation;
@@ -962,18 +962,21 @@ describe('TakeoffAddAssemblyComponent', () => {
       expect(saveTakeoffSpy).toHaveBeenCalledWith(estimateLineItem, annotation);
     });
 
-    [{
-      useSagaFlow: true,
-      annotationGroupId: null
-    },
-    {
-      useSagaFlow: false,
-      annotationGroupId: 'id'
-    },{
-      useSagaFlow: false,
-      annotationGroupId: null
-    }].forEach((testCase)=> {
-      it(`should call createAssembly if useSagaFlow is ${testCase.useSagaFlow} and annotationGroupId is ${testCase.annotationGroupId}`, () => {
+    [
+      {
+        isDevAddTakeoffSagaEnabled: true,
+        annotationGroupId: null,
+      },
+      {
+        isDevAddTakeoffSagaEnabled: false,
+        annotationGroupId: 'id',
+      },
+      {
+        isDevAddTakeoffSagaEnabled: false,
+        annotationGroupId: null,
+      },
+    ].forEach((testCase) => {
+      it(`should call createAssembly if isDevAddTakeoffSagaEnabled is ${testCase.isDevAddTakeoffSagaEnabled} and annotationGroupId is ${testCase.annotationGroupId}`, () => {
         const estimateLineItem: EstimateLineItem = {
           id: null,
           catalog: Catalog.Luckins,
@@ -1023,7 +1026,7 @@ describe('TakeoffAddAssemblyComponent', () => {
         spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
         spyOnProperty(component.addAssemblyForm, 'invalid', 'get').and.returnValue(false);
 
-        component.useSagaFlow = testCase.useSagaFlow;
+        component.isDevAddTakeoffSagaEnabled = testCase.isDevAddTakeoffSagaEnabled;
         component.annotationGroupId = testCase.annotationGroupId;
         component.estimateLineItem = estimateLineItem;
 
@@ -1035,7 +1038,7 @@ describe('TakeoffAddAssemblyComponent', () => {
         expect(createAssemblySpy).toHaveBeenCalledTimes(1);
         expect(createAssemblySpy).toHaveBeenCalledWith(estimateLineItem);
       });
-    })
+    });
   });
 
   describe('onCountEdited', () => {
@@ -1295,15 +1298,15 @@ describe('TakeoffAddAssemblyComponent', () => {
   });
 
   [true, false].forEach((value) =>
-    it('should set isDevAddTakeoffSaga$ with the featureDevAddTakeoffSaga$ from StateService', () => {
+    it('should set isDevAddTakeoffSagaEnabled$ with the featureDevAddTakeoffSaga$ from StateService', () => {
       const stateService: StateService = TestBed.inject(StateService);
-      stateService.isDevAddTakeoffSaga$ = of(value);
+      stateService.isDevAddTakeoffSagaEnabled$ = of(value);
 
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(component.useSagaFlow).toEqual(value);
+      expect(component.isDevAddTakeoffSagaEnabled).toEqual(value);
     })
   );
 
