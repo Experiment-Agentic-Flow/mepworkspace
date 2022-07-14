@@ -65,7 +65,7 @@ export class ToolsService implements OnDestroy {
       this.enableLengthTool = enableLengthTool;
     });
     stateService.enableAutoCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAutoCountTool) => {
-      this.enableAutoCountTool = true;//enableAutoCountTool;
+      this.enableAutoCountTool = enableAutoCountTool;
     });
     stateService.enableAreaTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAreaTool) => {
       this.enableAreaTool = enableAreaTool;

@@ -140,7 +140,7 @@ export class ObjectFactory {
   }
 
   // standard rectangle
-  static buildRectangle(options: any, top: number, left: number, width: number, height: number, rotation?: any) {
+  static buildRectangle(options: any, top: number, left: number, width: number, height: number, orientation?: any) {
     const properties = this.buildProperties(options);
 
     properties.top = top;
@@ -149,7 +149,7 @@ export class ObjectFactory {
     properties.height = height;
     properties.stroke = properties.vertexStroke;
     properties.baseStroke = properties.vertexStroke;
-    properties.angle = rotation;
+    properties.angle = orientation;
 
     var rectangle = new fabric.Rect(properties);
     return rectangle;

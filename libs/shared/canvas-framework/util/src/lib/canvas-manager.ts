@@ -940,14 +940,14 @@ export class CanvasManager {
     const is90DegreesRotation = Calculate.is90DegreesRotation(img.angle);
     const width = is90DegreesRotation ? secondarySearchArea.height : secondarySearchArea.width;
     const height = is90DegreesRotation ? secondarySearchArea.width : secondarySearchArea.height;
-    const rotation = secondarySearchArea.rotation;
+    const orientation = secondarySearchArea.orientation;
     const rectangle = ObjectFactory.buildRectangle(
       options,
       coords.y,
       coords.x,
       width / (Config.PNG_IMAGE_DPI / Config.DRAWING_DPI),
       height / (Config.PNG_IMAGE_DPI / Config.DRAWING_DPI),
-      rotation
+      orientation
     );
     rectangle.strokeWidth = 2;
     rectangle.width += rectangle.strokeWidth;

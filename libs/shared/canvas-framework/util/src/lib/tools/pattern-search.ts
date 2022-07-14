@@ -23,7 +23,7 @@ export default class PatternSearchTool extends AnnotationTool {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil
+    private workspaceUtil: WorkspaceUtil,
   ) {
     super();
   }
@@ -97,7 +97,6 @@ export default class PatternSearchTool extends AnnotationTool {
 
     this.utilities.clearSelection();
     this.mouseState = 'up';
-    this.rectangle.angle = 90;
     const { patternHeight, patternWidth, patternX, patternY } = this.calculatePatternArea(this.rectangle);
    
     if (
@@ -107,25 +106,25 @@ export default class PatternSearchTool extends AnnotationTool {
       this.isValidCoordinate(patternY)
     ) {
       if (ActiveTool.tool.secondarySearchArea) {
-        const patternMinX = patternX - patternWidth / 2;
-        const patternMaxX = patternX + patternWidth / 2;
-        const patternMinY = patternY - patternHeight / 2;
-        const patternMaxY = patternY + patternHeight / 2;
+       const objects = ActiveCanvas.canvas.getObjects() as any;
 
-        const secondarySearchArea = ActiveTool.tool.secondarySearchArea;
-console.log(secondarySearchArea)
-        const searchAreaMinX = secondarySearchArea.centerX - secondarySearchArea.width / 2;
-        const searchAreaMaxX = secondarySearchArea.centerX + secondarySearchArea.width / 2;
-        const searchAreaMinY = secondarySearchArea.centerY - secondarySearchArea.height / 2;
-        const searchAreaMaxY = secondarySearchArea.centerY + secondarySearchArea.height / 2;
-        const rotation = secondarySearchArea.rotation;
-        const workspaces = this.workspaceUtil.getWorkspaces();
-        this.workspaceUtil.isPointInPolygon({x:this.rectangle.left, y: this.rectangle.top}, workspaces)
-        if (
-          !this.isInside(patternMinX, searchAreaMinX, searchAreaMaxX) ||
-          !this.isInside(patternMaxX, searchAreaMinX, searchAreaMaxX) ||
-          !this.isInside(patternMinY, searchAreaMinY, searchAreaMaxY) ||
-          !this.isInside(patternMaxY, searchAreaMinY, searchAreaMaxY)
+       const secondarySearchArea = objects.filter(
+         (obj) => obj.groupType === AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle
+       );
+       const aCoords = secondarySearchArea[0].aCoords;
+       const strokeWidth = secondarySearchArea[0].strokeWidth ?? 0;
+       const rectanglePoints = [
+         { x: aCoords.tl.x, y: aCoords.tl.y },
+         { x: aCoords.bl.x, y: aCoords.bl.y },
+         { x: aCoords.br.x, y: aCoords.br.y },
+         { x: aCoords.tr.x, y: aCoords.tr.y },
+       ];
+
+         if (
+          !this.workspaceUtil.isPointInPolygon( { x: this.rectangle.aCoords.tl.x - strokeWidth, y: this.rectangle.aCoords.tl.y - strokeWidth }, rectanglePoints) ||
+          !this.workspaceUtil.isPointInPolygon( { x: this.rectangle.aCoords.bl.x - strokeWidth, y: this.rectangle.aCoords.bl.y - strokeWidth }, rectanglePoints) ||
+          !this.workspaceUtil.isPointInPolygon( { x: this.rectangle.aCoords.br.x + strokeWidth, y: this.rectangle.aCoords.br.y + strokeWidth }, rectanglePoints) ||
+          !this.workspaceUtil.isPointInPolygon( { x: this.rectangle.aCoords.tr.x + strokeWidth, y: this.rectangle.aCoords.tr.y + strokeWidth }, rectanglePoints)
         ) {
           this.toastService.warning(this.translocoService.translate('autoCount.toast.secondarySearchAreaOutside'));
           this.canvas.clear();
@@ -174,9 +173,5 @@ console.log(secondarySearchArea)
     const patternHeight = height * vectorRasterDpiRatio;
 
     return { patternWidth, patternHeight, patternX: x, patternY: y };
-  }
-
-  private isInside(value: number, min: number, max: number) {
-    return min <= value && value <= max;
   }
 }

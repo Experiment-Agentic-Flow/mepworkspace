@@ -284,6 +284,7 @@ describe('AutocountSearchPopupComponent', () => {
             centerY: 9,
             height: 2,
             width: 3,
+            orientation: 0
           },
         },
         0
