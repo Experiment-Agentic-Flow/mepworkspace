@@ -7,6 +7,8 @@ import { of } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { By } from '@angular/platform-browser';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 
 describe('BreakpanelComponent', () => {
 
@@ -47,7 +49,7 @@ describe('BreakpanelComponent', () => {
     it('estimate with version 1 should set the breakdowntype to an array of system and drawing', () => {
       const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
       spyOnProperty(closeoutStateService, 'hideSystems$').and.returnValue(of(false));
-      spyOnProperty(closeoutStateService, 'selectedEstimate$').and.returnValue(of({ version: 1 }));
+      spyOnProperty(closeoutStateService, 'selectedEstimate$').and.returnValue(of({ version: 1 } as Estimate));
 
       const translocoServiceStub = TestBed.inject(TranslocoService);
       translocoServiceStub.translateObject = () => <any>{ system: 'System', drawing: 'Drawing' };
@@ -64,7 +66,7 @@ describe('BreakpanelComponent', () => {
     it('estimate with version 2 should set the breakdowntype to an array of system, drawing and Work Breakdown', () => {
       const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
       spyOnProperty(closeoutStateService, 'hideSystems$').and.returnValue(of(false));
-      spyOnProperty(closeoutStateService, 'selectedEstimate$').and.returnValue(of({ version: 2, workBreakdownTreeList: [{ name: 'Work Breakdown' }] }));
+      spyOnProperty(closeoutStateService, 'selectedEstimate$').and.returnValue(of({ version: 2, workBreakdownTreeList: [{ name: 'Work Breakdown' }]  } as HcuiEstimate));
 
       const translocoServiceStub = TestBed.inject(TranslocoService);
       translocoServiceStub.translateObject = () =>

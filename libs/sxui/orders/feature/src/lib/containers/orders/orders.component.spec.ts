@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
-import { ConfirmationDialog, NavigationBreadcrumbsComponent, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { NavigationBreadcrumbsComponent, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -21,6 +21,7 @@ import { OrderItemsComponent } from '../../components/order-items/order-items.co
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { Navigation, NavigationExtras, Router } from '@angular/router';
 import { featureScopeName } from '../../transloco.scope';
+import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
@@ -45,7 +46,7 @@ describe('OrdersComponent', () => {
         isTranslationLoaded$: of(true),
       });
 
-      const confirmationDialogStub = MockService(ConfirmationDialog, {
+      const confirmationDialogStub = MockService(MepConfirmationDialogService, {
         customOkConfirmation: () => ({
           afterClosed$: EMPTY,
         }),
@@ -70,7 +71,7 @@ describe('OrdersComponent', () => {
           { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
           { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
           { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
-          { provide: ConfirmationDialog, useFactory: () => confirmationDialogStub },
+          { provide: MepConfirmationDialogService, useFactory: () => confirmationDialogStub },
         ],
       }).compileComponents();
 
@@ -310,8 +311,8 @@ describe('OrdersComponent', () => {
       expect(ordersFacade.orderSelected).toHaveBeenCalledWith('1');
     });
 
-    it('should show unsaved changes dialog on another order selection while current order details has changes', () => {
-      const confirmationDialog = TestBed.inject(ConfirmationDialog);
+    it('should show unsaved changes dialog on another order selection while current order has changes', () => {
+      const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
       spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
       const orderDetailsComponent = fixture.debugElement
         .query(By.directive(OrderDetailsComponent))
@@ -330,7 +331,7 @@ describe('OrdersComponent', () => {
     });
 
     it('should show unsaved changes dialog on another order selection while current order items has changes', () => {
-      const confirmationDialog = TestBed.inject(ConfirmationDialog);
+      const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
       spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
       const orderDetailsComponent = fixture.debugElement
         .query(By.directive(OrderItemsComponent))
@@ -351,7 +352,7 @@ describe('OrdersComponent', () => {
     it('should select another order if you click continue to discard changes happened on the current order', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       spyOn(ordersFacade, 'orderSelected');
-      const confirmationDialog = TestBed.inject(ConfirmationDialog);
+      const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
       spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(true) });
       const orderDetailsComponent = fixture.debugElement
         .query(By.directive(OrderDetailsComponent))

@@ -46,7 +46,7 @@ describe(ItemFormCostRowComponent.name, () => {
       providers: [
         { provide: Store },
         { provide: ItemFormCostRowComponent, useFactory: () => createComponentStub },
-        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } }
+        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } }
       ]
     }).compileComponents();
   }));

@@ -286,7 +286,42 @@ describe('FavoriteItemsComponent', () => {
     });
   });
 
-  describe('ngOnInit', () =>{
+  describe('ngOnInit', () => {
+    describe('improveFavoritesFeatureEnabled$', () => { 
+      [true, false].forEach(isEnabled => {
+        it(`should set improveFavoritesFeatureEnabled to ${isEnabled} when stateService.improveFavoritesFeatureEnabled$ ${isEnabled}`, () => {
+          const stateService = TestBed.inject(StateService);
+          spyOnProperty(stateService, 'improveFavoritesFeatureEnabled$').and.returnValue(of(isEnabled));
+      
+          component.ngOnInit();
+  
+          expect(component.improveFavoritesFeatureEnabled).toBe(isEnabled);
+        });
+      });
+
+      it('should set the active toolbar item to "Library" if there is not an active toolbar item set', () => {
+        const stateService = TestBed.inject(StateService);
+        spyOnProperty(stateService, 'improveFavoritesFeatureEnabled$').and.returnValue(of(true));
+        component.activeToolbarOption = null;
+        const activeSpy = spyOn(component, 'onActiveToolbarItemChange');
+
+        component.ngOnInit();
+  
+        expect(activeSpy).toHaveBeenCalledWith(FavoriteToolbarOptions.Library);
+      });
+  
+      it('should NOT set the active toolbar item to "Library" if the toolbar has an active item', () => {
+        const stateService = TestBed.inject(StateService);
+        spyOnProperty(stateService, 'improveFavoritesFeatureEnabled$').and.returnValue(of(true));
+        component.activeToolbarOption = FavoriteToolbarOptions.Assemblies;
+        const activeSpy = spyOn(component, 'onActiveToolbarItemChange');
+  
+        component.ngOnInit();
+        
+        expect(activeSpy).not.toHaveBeenCalled();
+      });
+    });
+
     it('should call addFavoriteListItemFromContentSearch when a search item is added', () => {
       const favoritesService: FavoritesService = TestBed.inject(FavoritesService);
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
@@ -324,13 +359,13 @@ describe('FavoriteItemsComponent', () => {
     
   });
 
-  describe('ngOnDestroy', () =>{
-    it('should set isAlive to false', () => {
-     component.isAlive = true;
-     component.ngOnDestroy();
+  describe('ngOnDestroy', () => {
+    it('should unsubscribe', () => {
+      const unsubscribeSpy = spyOn(component.unsubscribe, 'next');
 
-      expect(component.isAlive).toEqual(false);
+      component.ngOnDestroy();
 
+      expect(unsubscribeSpy).toHaveBeenCalled();
     });
   });
 
@@ -606,20 +641,6 @@ describe('FavoriteItemsComponent', () => {
       fixture.detectChanges();
       expect(component.importFiles).toThrowError("Method not implemented.")
     });
-  });
-
-  it('should setimproveFavoritesFeatureEnabled$ with improveFavoritesFeatureEnabled$ from the State service', () => {
-    const stateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'improveFavoritesFeatureEnabled$').and.returnValue(of(true));
-
-    const fixture = TestBed.createComponent(FavoriteItemsComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const emits = [];
-    component.improveFavoritesFeatureEnabled$.subscribe((result) => emits.push(result));
-
-    expect(emits[0]).toEqual(true);
   });
 
   describe('onActiveToolbarItemChange', () => {

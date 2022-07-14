@@ -8,7 +8,7 @@ import { StateService } from '../application-services/state.service';
 import { SummaryNewComponent } from './summary-new.component';
 import { SummaryComponent } from './summary.component';
 import { PricedItemsComponent } from '../components/priced-items/priced-items.component';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 
 describe('SummaryComponent', () => {
   const stateServiceStub = {
@@ -29,7 +29,7 @@ describe('SummaryComponent', () => {
     langChanges$: of(),
   };
 
-  const confirmationDialogStub: ConfirmationDialog = <any>{
+  const confirmationDialogStub: MepConfirmationDialogService = <any>{
     deleteConfirmation() {},
     quitCreateConfirmation() {},
   };
@@ -42,7 +42,7 @@ describe('SummaryComponent', () => {
           { provide: StateService, useFactory: () => stateServiceStub },
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: TranslocoService, useFactory: () => translocoServiceStub },
-          { provide: ConfirmationDialog, useFactory: () => confirmationDialogStub },
+          { provide: MepConfirmationDialogService, useFactory: () => confirmationDialogStub },
         ],
         imports: [RouterTestingModule],
       }).compileComponents();
@@ -119,7 +119,7 @@ describe('SummaryComponent', () => {
 
     it('should return true if cannotDeactivate flag is true and discard changes confirmation button is pressed', fakeAsync(() => {
       const fixture = TestBed.createComponent(SummaryComponent);
-      const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
+      const confirmationDialogStub = TestBed.inject(MepConfirmationDialogService);
       const component = fixture.componentInstance;
       const cannotDeactivate = true;
       component.onCanDeactivateChanged(cannotDeactivate);
@@ -141,7 +141,7 @@ describe('SummaryComponent', () => {
 
     it('should return false if cannotDeactivate flag is true and cancel changes confirmation button is pressed', fakeAsync(() => {
       const fixture = TestBed.createComponent(SummaryComponent);
-      const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
+      const confirmationDialogStub = TestBed.inject(MepConfirmationDialogService);
       const component = fixture.componentInstance;
       const cannotDeactivate = true;
       component.onCanDeactivateChanged(cannotDeactivate);
