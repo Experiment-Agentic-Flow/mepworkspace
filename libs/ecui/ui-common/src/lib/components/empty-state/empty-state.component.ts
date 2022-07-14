@@ -7,8 +7,10 @@ import { Component, Input } from "@angular/core"
 })
 export class EmptyStateComponent {
     @Input() id: string;
+    // TODO: Input if icon isn't emptystateitem
     @Input() isHorizontal: boolean = true;
     @Input() title: string;
-    // TODO: Use innerHtml if needed; see change-history-row for example
-    @Input() text: string;
+    @Input() maxTextWidth: string;
+    @Input() innerText: string;
+    @Input() innerHtml: string;
 }

@@ -1,5 +1,19 @@
-.empty-state-text {
+.empty-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 180px;
+    background-color: white;
+}
+
+.empty-state-title, .empty-state-text {
     color: #9b9b9b;
     font-weight: 300;
+    font-size: 14px;
+}
+.empty-state-title {
+    font-size: 20px;
+}
+.empty-state-text {
     font-size: 14px;
 }

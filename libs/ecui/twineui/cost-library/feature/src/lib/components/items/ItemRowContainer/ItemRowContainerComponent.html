@@ -102,13 +102,11 @@
             </div>
           </div>
           <ng-template #noCost>
-            <div class="nocost-table">
-              <twineworkspace-empty-state 
-                [id]="id + '-nocost'"
-                [title]="translate(!allCostsCentersAreUnselected? 'noCost1' : 'noCost2')"
-                [text]="translate(!allCostsCentersAreUnselected? 'noCost1FilteredOut' : 'noCost2FilteredOut')">
-              </twineworkspace-empty-state>
-            </div>
+            <twineworkspace-empty-state 
+              [id]="id + '-nocost'"
+              [title]="translate(!allCostsCentersAreUnselected? 'noCost1' : 'noCost2')"
+              [innerText]="translate(!allCostsCentersAreUnselected? 'noCost1FilteredOut' : 'noCost2FilteredOut')">
+            </twineworkspace-empty-state>
           </ng-template>
         </twn-tab>
         <twn-tab
@@ -147,52 +145,18 @@
             </div>
           </div>
           <ng-template #noWbs>
-            <div *ngIf="wbsTypes && wbsTypes.length; else noWbsTypes" class="nocost-table">
-              <twineworkspace-empty-state 
-                  [id]="id + '-nowbs'"
-                  [title]="translate('noWbs1')"
-                  [text]="translate('noWbs2')">
-                </twineworkspace-empty-state>
-            </div>
-            <!--<table *ngIf="wbsTypes && wbsTypes.length; else noWbsTypes" id="{{id}}-nowbs" class="nocost-table">
-              <tr>
-                <td>
-                  <div style="margin-right: 5px; width: 120px; height: 100px">
-                    <mat-icon svgIcon="common:emptystateitem" inline="true"></mat-icon>
-                  </div>
-                </td>
-                <td>
-                  <div style="text-align: left">
-                    <div class="nocost-text" style="font-size: 20px">{{translate('noWbs1')}}</div>
-                    <div class="nocost-text" style="font-size: 14px">{{translate('noWbs2')}}</div>
-                  </div>
-                </td>
-              </tr>
-            </table>-->
+            <twineworkspace-empty-state *ngIf="wbsTypes && wbsTypes.length; else noWbsTypes" class="nocost-table"
+              [id]="id + '-nowbs'"
+              [title]="translate('noWbs1')"
+              [innerText]="translate('noWbs2')">
+            </twineworkspace-empty-state>
 
             <ng-template #noWbsTypes>
-              <div class="nocost-table">
-                <twineworkspace-empty-state 
-                  [id]="id + '-nowbstypes'"
-                  [title]="translate('noWbsTypes1')"
-                  [text]="translate('noWbsTypes2')">
-                </twineworkspace-empty-state>
-              </div>
-              <!--<table id="{{id}}-nowbstypes" class="nocost-table">
-                <tr>
-                  <td>
-                    <div style="margin-right: 5px; width: 120px; height: 100px">
-                      <mat-icon svgIcon="common:emptystateitem" inline="true"></mat-icon>
-                    </div>
-                  </td>
-                  <td>
-                    <div style="text-align: left">
-                      <div class="nocost-text" style="font-size: 20px">{{translate('noWbsTypes1')}}</div>
-                      <div class="nocost-text" style="font-size: 14px">{{translate('noWbsTypes2')}}</div>
-                    </div>
-                  </td>
-                </tr>
-              </table>-->
+              <twineworkspace-empty-state 
+                [id]="id + '-nowbstypes'"
+                [title]="translate('noWbsTypes1')"
+                [innerText]="translate('noWbsTypes2')">
+              </twineworkspace-empty-state>
             </ng-template>
           </ng-template>
         </twn-tab>

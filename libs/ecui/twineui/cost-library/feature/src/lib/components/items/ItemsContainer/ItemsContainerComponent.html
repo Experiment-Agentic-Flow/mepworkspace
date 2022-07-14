@@ -62,14 +62,13 @@
             </cdk-virtual-scroll-viewport>
         </ng-container>
         <ng-template #noItems>
-            <div class="nocost-table">
-                <twineworkspace-empty-state 
-                    [id]="id + '-noitems'"
-                    [isHorizontal]="false"
-                    [title]="translate('noItems1')"
-                    [text]="translate('noItems2')">
-                </twineworkspace-empty-state>
-            </div>
+            <twineworkspace-empty-state 
+                [id]="id + '-noitems'"
+                [isHorizontal]="false"
+                maxTextWidth="300px"
+                [title]="translate('noItems1')"
+                [innerHtml]="translate('noItems2') | safeHtml">
+            </twineworkspace-empty-state>
         </ng-template>
     </div>
 </div>

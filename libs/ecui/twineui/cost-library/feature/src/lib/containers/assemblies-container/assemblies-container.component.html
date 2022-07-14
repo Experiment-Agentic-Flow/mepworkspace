@@ -106,14 +106,13 @@
           </div>
         </ng-container>
         <ng-template #noAsm>
-          <div class="nocost-table" *ngIf="assemblies?.length == 0">
-            <twineworkspace-empty-state 
-                [id]="id + '-noassemblies'"
-                [isHorizontal]="false"
-                title="{{ 'itemsContainer.noItems1' | transloco }}"
-                text="{{ 'itemsContainer.noItems3' | transloco }}">
-            </twineworkspace-empty-state>
-          </div>
+          <twineworkspace-empty-state
+              [id]="id + '-noassemblies'"
+              [isHorizontal]="false"
+              maxTextWidth="300px"
+              title="{{ 'itemsContainer.noItems1' | transloco }}"
+              [innerHtml]="translation.translate('itemsContainer.noItems3') | safeHtml">
+          </twineworkspace-empty-state>
         </ng-template>
       </div>
     </div>
