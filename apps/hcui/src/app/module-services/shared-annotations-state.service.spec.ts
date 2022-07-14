@@ -9,7 +9,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { linePatternMap, LinePatternType, ScaleType, Style } from '@hcworkspace/data-models/estimate-models';
+import { linePatternMap, LinePatternType, Scale, ScaleType, Style } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
@@ -169,7 +169,7 @@ describe('SharedAnnotationStateService', () => {
 
       subject.setScaleOnDrawing({ id: 'ScaleId' }, { id: 'activeDrawId', scaleId: 'activeDrawScaleId' });
 
-      expect(editDrawingScaleSpy).toHaveBeenCalledWith('activeDrawId', { id: 'ScaleId' }  as any, 'activeDrawScaleId');
+      expect(editDrawingScaleSpy).toHaveBeenCalledWith('activeDrawId', { id: 'ScaleId' }  as Scale, 'activeDrawScaleId');
     });
 
     it('Should not call drawingsFacade.editDrawingScale if scale is falsy and activedrawing is Truthy', () => {
