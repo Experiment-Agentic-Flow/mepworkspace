@@ -7,7 +7,7 @@ import { AppPage } from '../support/app.po';
 import { test } from '../../playwright.base';
 import { ClassNames } from '../support/class-constants';
 
-test.describe('Element Selector advanced tests', () => {
+test.describe('Element Selector edit tests', () => {
   let pageObject: AppPage;
   let accessToken: string;
 
