@@ -4,5 +4,5 @@ export interface SecondarySearchArea {
   centerY: number;
   height: number;
   width: number;
-  rotation: any;
+  orientation: number;
 }

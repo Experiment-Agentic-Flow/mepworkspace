@@ -171,7 +171,6 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   }
 
   onDefineSecondarySearchArea(match: Match) {
-    console.log(match)
     this.onClose();
     this.defineSecondarySearchArea.emit({
       centerX: match.centerX,
@@ -179,7 +178,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
       height: match.height,
       searchId: this.searchResult.searchId,
       width: match.width,
-      rotation: match.orientation
+      orientation: match.orientation
     });
   }
 

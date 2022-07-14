@@ -193,7 +193,7 @@ export default class WorkspaceUtil {
     return annotations;
   }
 
-   getWorkspaces(): any[] {
+  private getWorkspaces(): any[] {
     // for workspaces the groupType is the same with type
     let workspaces = ActiveCanvas.canvas.getObjects(AnnotationsConstants.GROUP_TYPE.rectangleWorkspace) as any;
     workspaces = workspaces.concat(ActiveCanvas.canvas.getObjects(AnnotationsConstants.GROUP_TYPE.polygonWorkspace));

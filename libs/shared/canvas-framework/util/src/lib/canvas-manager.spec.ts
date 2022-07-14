@@ -909,6 +909,7 @@ describe('CanvasManager', () => {
               centerY: 2,
               height: 3,
               width: 4,
+              orientation: 0
             },
           },
           command: COMMAND.drawAnnotation,
@@ -919,10 +920,12 @@ describe('CanvasManager', () => {
           stroke: '#ffa500',
           vertexStroke: '#ffa500',
         };
+        const orientation = 0;
         const rectangle = AnnotationsHelper.generateAnnotationObject(options) as any;
         rectangle.height = 95;
         rectangle.width = 120;
         rectangle.strokeWidth = 4;
+        rectangle.orientation = 0;
         rectangle.aCoords = {
           tl: { x: 1, y: 1 },
           tr: { x: 2, y: 1 },
@@ -956,7 +959,7 @@ describe('CanvasManager', () => {
           ? command.tool.secondarySearchArea.width
           : command.tool.secondarySearchArea.height;
         expectedHeight = expectedHeight / (Config.PNG_IMAGE_DPI / Config.DRAWING_DPI);
-        expect(spyBuildRectangle).toHaveBeenCalledWith(options, coords.y, coords.x, expectedWidth, expectedHeight);
+        expect(spyBuildRectangle).toHaveBeenCalledWith(options, coords.y, coords.x, expectedWidth, expectedHeight, orientation);
       })
     );
 
