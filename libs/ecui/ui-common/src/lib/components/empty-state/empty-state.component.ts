@@ -7,7 +7,8 @@ import { Component, Input } from "@angular/core"
 })
 export class EmptyStateComponent {
     @Input() id: string;
-    // TODO: Input if icon isn't emptystateitem
+    // For different icon (like emptystatevariableandmember)
+    @Input() icon: string = 'common:emptystateitem';
     @Input() isHorizontal: boolean = true;
     @Input() title: string;
     @Input() maxTextWidth: string;
