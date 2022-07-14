@@ -1,0 +1,116 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { expect } from '@playwright/test';
+import { AppPage } from '../support/app.po';
+import { test } from '../../playwright.base';
+import { ClassNames } from '../support/class-constants';
+
+test.describe('Element Selector advanced tests', () => {
+  let pageObject: AppPage;
+  let accessToken: string;
+
+  const initialColor = 'rgba(0, 0, 0, 0)';
+  const fittingsOpenMode = 'forfittings';
+  const unavailableId = 'bdda433a-dda9-4f6c-b15b-b9e1263d462c';
+  const availableFittingId = 'f6824b8b-585a-4e6d-8623-9245bce6d42f'; // tee fitting
+  const availablePipeId = '54ebaeea-ac84-4301-9918-880625ac816e';
+  const wrongId = 'wrongId';
+
+  test.beforeAll(async ({ url, username, password }) => {
+    pageObject = new AppPage(url, username, password);
+    const requestResponse = await pageObject.getAccessToken();
+    accessToken = requestResponse.accessToken;
+  });
+
+  test.beforeEach(async ({ page }) => {
+    pageObject.page = page;
+    const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode, availableFittingId);
+    await page.goto(computedUrl);
+    page.on('response', async (response) => {
+      if (response.status() === 401) {
+        await page.goto(computedUrl);
+      }
+    });
+  });
+
+  [
+    { openMode: fittingsOpenMode, elementId: availableFittingId },
+    { openMode: '', elementId: availablePipeId },
+  ].forEach((testCase) =>
+    test(`Test if all the columns are selected and all the property inputs are populated ${testCase.elementId}`, async ({
+      page,
+    }) => {
+      const computedUrl = pageObject.computeUrl(accessToken, null, testCase.openMode, testCase.elementId);
+      await page.goto(computedUrl);
+
+      const noOfProperties = await pageObject.getNoOfProperties();
+
+      for (let i = 0; i < noOfProperties; i++) {
+        const selectedProperty = await pageObject.getSelectedProperty(i);
+        const selectedPropertyBackground = await pageObject.getCssProperty(selectedProperty, 'background-color');
+        const propertyInput = await pageObject.getPropertyTextboxInput(i);
+
+        expect(selectedProperty).toBeDefined();
+        expect(selectedPropertyBackground).not.toEqual(initialColor);
+        expect(await propertyInput.inputValue()).toEqual(await selectedProperty.textContent());
+      }
+    })
+  );
+
+  test('Test if selecting another product line resets the properties columns', async ({ page }) => {
+    const secondProductLine = await pageObject.getProductLine(1);
+    await secondProductLine.click();
+
+    const secondProductLineSubcategory = await pageObject.getProductLineSubcategory(1);
+    await secondProductLineSubcategory.click();
+
+    const noOfProperties = await pageObject.getNoOfProperties();
+
+    for (let i = 0; i < noOfProperties; i++) {
+      const propertyTextBoxInput = await pageObject.getPropertyTextboxInput(i);
+      expect(await propertyTextBoxInput.textContent()).toEqual('');
+    }
+  });
+
+  test('Test if fittings filter is set correctly', async () => {
+    const fittingFilterInput = await pageObject.getFittingFilterInput();
+
+    expect(await fittingFilterInput.inputValue()).toBe('Tee');
+  });
+
+  test('Test if place button has the correct text and is initially disabled', async () => {
+    const placeButton = await pageObject.getPlaceButton();
+
+    await expect(placeButton).toHaveClass(ClassNames.disabledClass);
+    expect(await placeButton.textContent()).toEqual('Edit');
+  });
+
+  test('Test if the button is enabled after other selection is made', async () => {
+    const noOfProperties = await pageObject.getNoOfProperties();
+    const placeButton = await pageObject.getPlaceButton();
+
+    await pageObject.selectFirstPropertyOfColumn(noOfProperties - 1);
+
+    await expect(placeButton).not.toHaveClass(ClassNames.disabledClass);
+  });
+
+  test('Test if a warning is shown for an unavailable id', async ({ page }) => {
+    const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode, unavailableId);
+    await page.goto(computedUrl);
+
+    const warning = await pageObject.getWarning();
+
+    expect(warning).toBeDefined();
+  });
+
+  test('Test if an error is shown for a wrong id', async ({ page }) => {
+    const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode, wrongId);
+    await page.goto(computedUrl);
+
+    const error = await pageObject.getError();
+
+    expect(error).toBeDefined();
+  });
+});
