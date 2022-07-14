@@ -52,10 +52,16 @@
     ::ng-deep.selector-buttons {
       flex: 0 1 auto;
       padding-bottom: 22px;
-      .qc-col-12 {
+      .qc-buttons {
         padding-left: 22px;
         width: 554px;
       }
     }
+  }
+
+  .insight-position{
+    position:fixed;
+    bottom: 0;
+    right:0
   }
   
