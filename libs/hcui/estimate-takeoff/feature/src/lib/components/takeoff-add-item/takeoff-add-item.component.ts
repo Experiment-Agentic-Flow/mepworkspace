@@ -61,7 +61,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   isLengthMeasureType$: Observable<boolean>;
   isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
   generateAutomaticFittings = false;
-  useSagaFlow: boolean;
+  isDevAddTakeoffSagaEnabled: boolean;
   currentAnnotation: AnnotationGroup;
 
   get quantityControl() {
@@ -217,8 +217,8 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       });
 
     this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
-    this.stateService.isDevAddTakeoffSaga$.pipe(take(1)).subscribe((isDevAddTakeoffSaga) => {
-      this.useSagaFlow = isDevAddTakeoffSaga;
+    this.stateService.isDevAddTakeoffSagaEnabled$.pipe(take(1)).subscribe((isDevAddTakeoffSaga) => {
+      this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSaga;
     });
     this.stateService.currentAnnotation$
       .pipe(takeUntil(this.unsubscribe))
@@ -254,8 +254,8 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     //set any wbs tags on estimate line item
     this.takeoffWbsService.setWbsPropertiesForLineItem(this.estimateLineItem, wbsNodes);
 
-    if (this.useSagaFlow && !this.generateAutomaticFittings && this.annotationGroupId != null) {
-      this.commitWithSagaRequest();
+    if (this.isDevAddTakeoffSagaEnabled && !this.generateAutomaticFittings && this.annotationGroupId != null) {
+      this.estimateTakeoffFacade.saveTakeoff(this.estimateLineItem, this.currentAnnotation);
     } else {
       this.commitWithDistinctRequests();
     }
@@ -271,10 +271,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     }
 
     this.takeoffCommitted.emit();
-  }
-
-  commitWithSagaRequest() {
-    this.estimateTakeoffFacade.saveTakeoff(this.estimateLineItem, this.currentAnnotation);
   }
 
   onCancelButtonClicked() {

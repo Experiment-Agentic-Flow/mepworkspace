@@ -58,7 +58,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   splitPriceAndLaborUnitEnabled$: Observable<boolean>;
   isAssembliesTakeoffEnabled$: Observable<boolean>;
-  isDevAddTakeoffSaga$: Observable<boolean>;
+  isDevAddTakeoffSagaEnabled$: Observable<boolean>;
   currentAnnotation$: Observable<AnnotationGroup>;
 
   constructor(
@@ -134,7 +134,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
         return hasCraftTableAssemblyFeature && isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
       }));
 
-    this.isDevAddTakeoffSaga$ = this.licenseFacade.featureDevAddTakeoffSaga$;
+    this.isDevAddTakeoffSagaEnabled$ = this.licenseFacade.featureDevAddTakeoffSaga$;
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
   }
 
