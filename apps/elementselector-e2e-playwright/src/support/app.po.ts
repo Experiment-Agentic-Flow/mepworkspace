@@ -55,18 +55,35 @@ export class AppPage {
     return this.page.locator(className);
   }
 
-  // getters
-  async getDisciplineFilterInput() {
-    return await this.waitForLocator('#discipline .dx-texteditor-container input');
+  async getCssProperty(locator: Locator, cssPropertyName: string) {
+    const cssProperty = await locator.evaluate((el, cssPropertyName) => {
+      return window.getComputedStyle(el).getPropertyValue(cssPropertyName);
+    }, cssPropertyName);
+    return cssProperty;
   }
+
+  async selectAndDeselect(locator: Locator) {
+    await locator.click();
+    await locator.click();
+  }
+
+  async clickAway() {
+    return (await this.waitForLocator('.filter-list')).click();
+  }
+
+  async pressKey(key: string) {
+    this.page.keyboard.press(key);
+  }
+
+  createExactMatch(name: string) {
+    return new RegExp(`^${name}$`);
+  }
+
+  // discipline, shape, fittings filters
 
   async getFilters() {
-    await this.getProductLineList();
+    await this.getProductLines();
     return await this.waitForLocator('.filter-list .dx-field');
-  }
-
-  async getFittingFilterInput() {
-    return await this.waitForLocator('#fiiting .dx-texteditor-container input');
   }
 
   async getShapeFilter() {
@@ -74,8 +91,39 @@ export class AppPage {
   }
 
   async getFittingFilter() {
-    return await this.waitForLocator('#fiiting ');
+    return await this.waitForLocator('#fiiting');
   }
+
+  async getDisciplineFilterInput() {
+    return await this.waitForLocator('#discipline .dx-texteditor-container input');
+  }
+
+  async getFittingFilterInput() {
+    return await this.waitForLocator('#fiiting .dx-texteditor-container input');
+  }
+
+  async getAllFilterItems() {
+    return await this.waitForLocator('.dx-popup-wrapper .dx-item.dx-list-item');
+  }
+
+  async getFittingsSelectBox() {
+    return await this.waitForLocator('dx-select-box#fiiting');
+  }
+
+  async clickFittingsClearButton() {
+    const clearButton = await this.waitForLocator('#fiiting .dx-clear-button-area');
+    await clearButton.click();
+  }
+
+  async selectFilterItemByName(name: any) {
+    await this.page
+      .locator('.dx-popup-wrapper .dx-item.dx-list-item', {
+        has: this.page.locator('.dx-item-content', { hasText: name }),
+      })
+      .click();
+  }
+
+  // buttons
 
   async getTooltip() {
     return (await this.waitForLocator('.tooltip-style')).first();
@@ -93,56 +141,106 @@ export class AppPage {
     return (await this.waitForLocator('.container-selector-buttons dx-button')).nth(1);
   }
 
-  async getProductLineList() {
-    return await this.waitForLocator('.dx-treeview-node');
+  // product lines and properties
+
+  async getSelectedProperty(index: number) {
+    const properties = await this.getPropertiesList(index);
+    return properties.locator('.dx-list-item-selected');
   }
 
-  async getProductLineListSubcategories() {
+  async getProductLines() {
+    return await this.waitForLocator('li.dx-treeview-node:not(.dx-treeview-node-is-leaf)');
+  }
+
+  async getProductLine(index: number) {
+    return (await this.getProductLines()).nth(index).locator('.dx-item').first();
+  }
+
+  async getProductLineSubcategories() {
     return await this.waitForLocator('.dx-treeview-node-container .dx-treeview-node-container-opened');
   }
 
-  async getTreeView() {
-    return await this.waitForLocator('dx-tree-view');
+  async getProductLineSubcategory(index: number) {
+    return (await this.getProductLineSubcategories()).nth(index);
   }
 
-  async getPropertyListElements(index: number) {
-    return await this.waitForLocator('#property-list' + index + ' .dx-item:not(.dx-state-disabled)');
+  getProductLineInput() {
+    return this.page
+      .locator('.tree-view', { has: this.page.locator('label', { hasText: 'Product line' }) })
+      .locator('input');
   }
 
-  async getPropertyList(index: number) {
+  async getProductLineInputValue() {
+    const input = this.getProductLineInput();
+    return await input.inputValue();
+  }
+
+  async getProductLineItems() {
+    return await this.waitForLocator('#tree-view-list .dx-treeview-node-is-leaf span');
+  }
+
+  async getNoOfProperties() {
+    const properties = await this.waitForLocator('.property-container');
+    return await properties.count();
+  }
+
+  async getPropertiesList(index: number) {
     return await this.waitForLocator('#property-list' + index);
+  }
+
+  async getAllPropertiesListElements(index: number) {
+    return await this.waitForLocator('#property-list' + index + ' .dx-item');
+  }
+
+  async getEnabledPropertiesListElements(index: number) {
+    return await this.waitForLocator('#property-list' + index + ' .dx-item:not(.dx-state-disabled) .dx-item-content');
+  }
+
+  async getDisabledPropertiesListElements(index: number) {
+    return await this.waitForLocator('#property-list' + index + ' .dx-item.dx-state-disabled');
+  }
+
+  async getFirstEnabledPropertyOfColumn(index: number) {
+    return (await this.getEnabledPropertiesListElements(index)).first();
+  }
+
+  async selectFirstPropertyOfColumn(index: number) {
+    const firstProperty = await this.getFirstEnabledPropertyOfColumn(index);
+    await firstProperty.click();
+  }
+
+  async selectProperties(noOfProperties: number) {
+    const firstProductLine = await this.getProductLine(0);
+    await firstProductLine.click();
+
+    const firstProductLineSubcategory = await this.getProductLineSubcategory(0);
+    await firstProductLineSubcategory.click();
+
+    for (let i = 0; i < noOfProperties; i++) {
+      await this.selectFirstPropertyOfColumn(i);
+    }
+  }
+
+  async getPropertyTextbox(index: number) {
+    return (await this.waitForLocator('hcworkspace-properties-table dx-text-box')).nth(index);
+  }
+
+  async getPropertyTextboxInput(index: number) {
+    const textbox = await this.getPropertyTextbox(index);
+    return textbox.locator('input');
   }
 
   async getSearchBox(index: number) {
     return (await this.waitForLocator('.dx-list-search')).nth(index);
   }
 
-  async clickAway() {
-    return (await this.waitForLocator('.filter-list')).click();
+  // warning and error
+
+  async getWarning() {
+    return await this.waitForLocator('.alert-dismissible.warning');
   }
 
-  async wait() {
-    return (await this.waitForLocator('.filter-lisst')).click();
-  }
-
-  async pressKey(key: string) {
-    this.page.keyboard.press(key);
-  }
-
-  async selectFirstElementFromEveryPickbox() {
-    const firstProductLine = (await this.getProductLineList()).first();
-    await firstProductLine.click();
-
-    const firstProductLineSubcategory = (await this.getProductLineListSubcategories()).first();
-    await firstProductLineSubcategory.click();
-
-    const firstType = (await this.getPropertyListElements(0)).first();
-    await firstType.click();
-
-    const firstEnabledIncomingProperty = (await this.getPropertyListElements(1)).first();
-    await firstEnabledIncomingProperty.click();
-
-    const firstEnabledOutgoingProperty = (await this.getPropertyListElements(2)).first();
-    await firstEnabledOutgoingProperty.click();
+  async getError() {
+    return await this.waitForLocator('.alert-dismissible.error');
   }
 }

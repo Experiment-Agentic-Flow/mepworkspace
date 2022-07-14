@@ -34,8 +34,8 @@ describe('CustomerFacade', () => {
     'addCustomerClaim',
     'activateLicense'
   ]);
-  mockTeklaLicenseService.addCustomerClaim.and.returnValue(of(new AddCustomerClaim(customer)));
-  mockTeklaLicenseService.getCustomer.and.returnValue(of(customer));
+  mockTeklaLicenseService.addCustomerClaim.and.returnValue(of(new AddCustomerClaim(customer)) as any);
+  mockTeklaLicenseService.getCustomer.and.returnValue(of(customer) as any);
 
   const router: Router = <any>{
     navigate() { }

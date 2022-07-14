@@ -138,7 +138,7 @@ describe('EstimateWbsComponent', () => {
 
     const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
     const spy = spyOnProperty(systemWbsesFacade, 'deletedWbsType$', 'get');
-    spy.and.returnValue(of(undefined));
+    spy.and.returnValue(of(undefined) as any);
     spyOn(component, 'showSnackbar');
     component.ngOnInit();
     expect(component.showSnackbar).not.toHaveBeenCalled();
@@ -149,7 +149,7 @@ describe('EstimateWbsComponent', () => {
     component.wbsHierarchyToDelete = new WbsHierarchy(estimate, "1", "Test", "test", [new WbsType(estimate, "2", "", "")]);
     const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
     const spy = spyOnProperty(systemWbsesFacade, 'deletedWbsType$', 'get');
-    spy.and.returnValue(of('123'));
+    spy.and.returnValue(of('123') as any);
     spyOn(component, 'showSnackbar');
     component.ngOnInit();
     expect(component.showSnackbar).toHaveBeenCalled();
