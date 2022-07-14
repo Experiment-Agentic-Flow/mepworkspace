@@ -1,7 +1,8 @@
 <div id="createSearchContainer" *transloco="let t; read: 'autoCount.search'">
   <div id="createSearchLeftSide">
     <h2>{{ t('autoCountLabel') }}</h2>
-    <h3 id="createSearchLabel">{{ t(isSecondary() ? 'secondarySearchLabel' : 'primarySearchLabel') }}</h3>
+    <h3 *ngIf="!isEditSearch" id="createSearchLabel">{{ t(isSecondary() ? 'secondarySearchLabel' : 'primarySearchLabel') }}</h3>
+    <h3 *ngIf="isEditSearch" id="editSearchLabel">{{ t('editPrimarySearchLabel') }}</h3>
 
     <div class="form-group">
       <label for="createSearchNameInput" class="theme-input-label"> {{ t('nameLabel') }} </label>
@@ -13,6 +14,29 @@
         [(ngModel)]="searchName"
         [placeholder]="t('namePlaceholder')"
       />
+    </div>
+
+    <div class="form-group" *ngIf="showSearchInWorkspace">
+      <div class="theme-radio-input-large">
+        <input
+          id="searchInWorkspaceRadioButton"
+          type="radio"
+          name="searchPlaceItem"
+          [checked]="searchInWorkspace"
+          (change)="searchInWorkspace = true"
+        />
+        <label class="theme-radio-label" for="searchInWorkspaceRadioButton"> {{ t('searchInWorkspaceLabel') }} </label>
+      </div>
+      <div class="theme-radio-input-large">
+        <input
+          id="searchOnDrawingRadioButton"
+          type="radio"
+          name="searchPlaceItem"
+          [checked]="!searchInWorkspace"
+          (change)="searchInWorkspace = false"
+        />
+        <label class="theme-radio-label" for="searchOnDrawingRadioButton"> {{ t('searchEntireDrawingLabel') }} </label>
+      </div>
     </div>
 
     <div class="form-group">
@@ -95,12 +119,13 @@
         {{ t('customRotationWarning') }}
       </div>
     </div>
+
     <div class="dialog-buttons">
       <button id="createSearchCancelButton" type="button" class="theme-button-secondary" (click)="cancel()">
         {{ t('cancelButton') }}
       </button>
       <button id="createSearchButton" type="submit" class="theme-button-primary" (click)="search()">
-        {{ t('searchButton') }}
+        {{ isEditSearch ? t('rerunButton') : t('searchButton') }}
       </button>
     </div>
   </div>
@@ -112,7 +137,7 @@
     <div id="createSearchGraphicalElement">
       <img id="createSearchGraphicalElementImage" [src]="imgDataURL" />
     </div>
-    <div class="dialog-buttons">
+    <div class="dialog-buttons" *ngIf="!isEditSearch">
       <button id="createSearchEditSelectionButton" type="button" class="theme-button-outline" (click)="editSelection()">
         {{ t('editSelection') }}
       </button>

@@ -6,7 +6,7 @@ import {
   DxSliderTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { PatternSearchArea, RepeatSearchOptions, RepeatSearchSource, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -126,6 +126,97 @@ describe('AutocountSearchPopupComponent', () => {
 
       expect(component.imgDataURL).toEqual(dataUrls[0]);
     });
+
+    it('should set searchInWorkspace = "true" if the search area has the points of workspace', () => {
+      component.init('', { points: [{ x: 1, y: 2 }] } as PatternSearchArea, 0);
+      expect(component.searchInWorkspace).toBeTruthy();
+    });
+
+    it('should set searchInWorkspace = "false" if the search area has not the points of workspace', () => {
+      component.init('', {} as PatternSearchArea, 0);
+      expect(component.searchInWorkspace).toBeFalsy();
+    });
+
+    describe('is not secondary search', () => {
+      it('should set showSearchInWorkspace = "true" if the search area has the points of workspace', () => {
+        component.init('', { points: [{ x: 1, y: 2 }] } as PatternSearchArea, 0);
+        expect(component.showSearchInWorkspace).toBeTruthy();
+      });
+
+      it('should set showSearchInWorkspace = "false" if the search area has not the points of workspace', () => {
+        component.init('', {} as PatternSearchArea, 0);
+        expect(component.showSearchInWorkspace).toBeFalsy();
+      });
+    });
+
+    describe('is secondary search', () => {
+      it('should set showSearchInWorkspace = "false"', () => {
+        component.init('', { secondarySearchArea: {} } as PatternSearchArea, 0);
+        expect(component.showSearchInWorkspace).toBeFalsy();
+      });
+    });
+
+    describe('edit search', () => {
+      const searchResult: SearchResult = {
+        searchId: '_searchId_',
+        userId: '_userId_',
+        url: '_url_',
+        name: '_name_',
+        workspaceName: '_workspaceName_',
+        isAbandoned: false,
+        isDone: true,
+        isRepeatable: true,
+        startDate: '11/02/2021 07:20',
+        confidence: 0.8,
+        delta: 1,
+        height: 1,
+        width: 1,
+        matches: [],
+        rotations: [0],
+        styleId: '_styleId_',
+        subSearches: [],
+        totalCounted: 0,
+      };
+
+      beforeEach(() => {
+        const autoCountFacadeStub = TestBed.inject(AutocountFacade);
+        autoCountFacadeStub.isTranslationLoaded$ = of(true);
+
+        fixture = TestBed.createComponent(AutoCountSearchPopupComponent);
+        component = fixture.componentInstance;
+      });
+
+      it('should set values from search result', () => {
+        searchResult.rotations = [0];
+        component.init('', {} as PatternSearchArea, 0, searchResult);
+
+        expect(component.isEditSearch).toEqual(true);
+        expect(component.searchId).toEqual(searchResult.searchId);
+        expect(component.searchName).toEqual(searchResult.name);
+        expect(component.rotations).toEqual(searchResult.rotations);
+        expect(component.selectedConfidence).toEqual(searchResult.confidence * 100);
+        expect(component.selectedRotation.value).toEqual('original');
+      });
+
+      it('should set selected rotation on 90', () => {
+        searchResult.rotations = [0, 90, 180, 270];
+        component.init('', {} as PatternSearchArea, 0, searchResult);
+
+        expect(component.isEditSearch).toEqual(true);
+        expect(component.selectedRotation.value).toEqual('90');
+      });
+
+      it('should set selected rotation on custom', () => {
+        searchResult.rotations = [0, 50, 150, 200];
+        component.init('', {} as PatternSearchArea, 0, searchResult);
+
+        expect(component.isEditSearch).toEqual(true);
+        expect(component.selectedRotation.value).toEqual('custom');
+        expect(component.customRotationStart).toEqual(0);
+        expect(component.customRotationEnd).toEqual(200);
+        expect(component.customRotationInterval).toEqual(50);
+      });
+    });
   });
 
   describe('isSecondary()', () => {
@@ -198,6 +289,43 @@ describe('AutocountSearchPopupComponent', () => {
         rotations: [0],
         url: 'test-url',
         name: 'My Fixture',
+        points: undefined,
+      });
+    });
+
+    it('should create primary pattern search including the points of workspace', () => {
+      component.searchName = 'My Fixture';
+      component.selectedConfidence = 65;
+
+      const workspacePoint = [
+        { x: 1, y: 2 },
+        { x: 3, y: 4 },
+        { x: 5, y: 6 },
+      ];
+      component.init(
+        'test-url',
+        {
+          patternHeight: 4,
+          patternWidth: 5,
+          patternX: 6,
+          patternY: 7,
+          points: workspacePoint,
+        },
+        0
+      );
+      component.search();
+
+      expect(autocountFacade.createPatternSearch).toHaveBeenCalledWith({
+        searchId: undefined,
+        x: 6,
+        y: 7,
+        width: 5,
+        height: 4,
+        confidence: 0.65,
+        rotations: [0],
+        url: 'test-url',
+        name: 'My Fixture',
+        points: workspacePoint,
       });
     });
 
@@ -234,6 +362,7 @@ describe('AutocountSearchPopupComponent', () => {
         rotations: [0],
         url: 'test-url',
         name: 'My Fixture',
+        points: undefined,
       });
     });
 
@@ -253,6 +382,58 @@ describe('AutocountSearchPopupComponent', () => {
       component.search();
 
       expect(component.searchName).toEqual('');
+    });
+
+    it('should call rerunSearch when edit a search result', () => {
+      const autoCountFacadeStub = TestBed.inject(AutocountFacade);
+      autoCountFacadeStub.isTranslationLoaded$ = of(true);
+
+      fixture = TestBed.createComponent(AutoCountSearchPopupComponent);
+      component = fixture.componentInstance;
+
+      const searchResult: SearchResult = {
+        searchId: '_searchId_',
+        userId: '_userId_',
+        url: '_url_',
+        name: '_name_',
+        workspaceName: '_workspaceName_',
+        isAbandoned: false,
+        isDone: true,
+        isRepeatable: true,
+        startDate: '11/02/2021 07:20',
+        confidence: 0.8,
+        delta: 1,
+        height: 1,
+        width: 1,
+        matches: [],
+        rotations: [0],
+        styleId: '_styleId_',
+        subSearches: [],
+        totalCounted: 0,
+      };
+
+      component.init(
+        '_url_',
+        { patternHeight: 4, patternWidth: 5, patternX: 6, patternY: 7 } as PatternSearchArea,
+        0,
+        searchResult
+      );
+      component.searchName = '_newName_';
+      component.selectedConfidence = 65;
+      component.rotations = [0, 50, 100];
+
+      component.search();
+      const options: RepeatSearchOptions = {
+        minimumConfidence: 65 / 100,
+        rotations: [0, 50, 100],
+        useExistingSubRegion: true,        
+      };
+      const repeatSearchSource: RepeatSearchSource = {
+        searchId: '_searchId_',
+        name: '_newName_'
+      }
+
+      expect(autocountFacade.rerunSearch).toHaveBeenCalledWith(repeatSearchSource, '_url_', options);
     });
   });
 

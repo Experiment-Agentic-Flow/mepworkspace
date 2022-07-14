@@ -1,15 +1,19 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { createToolbarItem, defaultAddToolbarItem, defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import {
+  createToolbarItem,
+  defaultAddToolbarItem,
+  defaultDeleteToolbarItem,
+  MEPToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { filter, map, takeUntil } from 'rxjs/operators';
+import { map, takeUntil } from 'rxjs/operators';
 
 export const ROOT_FOLDER = 'root';
 @Component({
@@ -18,7 +22,6 @@ export const ROOT_FOLDER = 'root';
   styleUrls: ['./folder-tree.component.scss'],
 })
 export class FolderTreeComponent implements OnInit, OnDestroy {
-
   @ViewChild(DxTreeListComponent) treeList: DxTreeListComponent;
   @ViewChild(DxPopupComponent, { static: true }) manageFolderPopUp: DxPopupComponent;
 
@@ -29,25 +32,31 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
   toolbarItems = [];
   isCreateFolderPopUpVisible: boolean;
   selectedFolder = new BehaviorSubject<AssemblyFolder>(undefined);
-
   isSpinnerVisible = false;
 
-  constructor(private translocoService: TranslocoService, private assembliesFacade: AssembliesFacade, private confirmationDialog: ConfirmationDialog) {
+  constructor(
+    private translocoService: TranslocoService,
+    private assembliesFacade: AssembliesFacade,
+    private confirmationDialog: ConfirmationDialog
+  ) {
     this.setToolbarItems();
   }
 
   ngOnInit() {
+    this.isSpinnerVisible = true;
     this.assembliesFacade.loadFolders('');
-    this.assembliesFacade.folders$.pipe(
-      takeUntil(this.unsubscribe$))
-      .subscribe((folders) => {
-        this.assembliesFoldersDataSource = new DataSource({
-          store: new ArrayStore({
-            key: 'id',
-            data: folders,
-          })
-        })
-      })
+    this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
+      this.assembliesFoldersDataSource = new DataSource({
+        store: new ArrayStore({
+          key: 'id',
+          data: folders,
+        }),
+      });
+    });
+  }
+
+  onContentReady(){
+    this.isSpinnerVisible = false;
   }
 
   isRowSelected(currentRowKey: string, tree: any) {
@@ -99,9 +108,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
     this.toolbarItems = [
       createToolbarItem({
         ...defaultDeleteToolbarItem,
-        disableItem$: this.selectedFolder.asObservable().pipe(
-          map((val) => !val)
-        ),
+        disableItem$: this.selectedFolder.asObservable().pipe(map((val) => !val)),
         tooltipText$: this.selectedFolder
           .asObservable()
           .pipe(
@@ -134,13 +141,15 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
     if (this.selectedFolder.value) {
       addToState = this.treeList.instance.isRowExpanded(this.selectedFolder.value.id);
     }
-    newFolderData.topLevelFolder ?
-      this.assembliesFacade.createFolder(newFolderData.folderName, '') :
-      this.assembliesFacade.createFolder(newFolderData.folderName, this.selectedFolder.value.id, addToState);
+    newFolderData.topLevelFolder
+      ? this.assembliesFacade.createFolder(newFolderData.folderName, '')
+      : this.assembliesFacade.createFolder(newFolderData.folderName, this.selectedFolder.value.id, addToState);
   }
 
   deleteSelectedFolder(assemblyFolderToDetele: AssemblyFolder) {
-    const deleteDialog = this.confirmationDialog.deleteConfirmation(this.translocoService.translate('assemblies.assembliesFoldersTree.permanentlyDeleteFolder'));
+    const deleteDialog = this.confirmationDialog.deleteConfirmation(
+      this.translocoService.translate('assemblies.assembliesFoldersTree.permanentlyDeleteFolder')
+    );
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
@@ -163,5 +172,4 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.unsubscribe$.next();
   }
-
 }

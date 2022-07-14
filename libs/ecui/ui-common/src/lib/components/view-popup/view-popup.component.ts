@@ -52,7 +52,7 @@ export class ViewPopupComponent {
   //showYesButton = false;
   //showNoButton = false;
   
-  okText = "OK";
+  okText = "Ok";
   cancelText = "Cancel";
   deleteText: string;
   para1: string;
@@ -186,7 +186,7 @@ export class ViewPopupComponent {
   get okDisabled(): boolean {
  
     if (this.operation === MoreKeys.Delete) {
-      return FieldUtils.toLocaleLowerCase(this.name.value.trim()) !== FieldUtils.toLocaleLowerCase(this.deleteText);
+      return ! FieldUtils.sameLocaleLowerCase(this.name.value.trim(), this.deleteText);
     }
     if (this.operation !== ViewInfoOperations.SaveAs) {
       return this.name.hasError || !this.name.hasValue || (this.operation === ViewInfoOperations.Rename && this.name.hasValue && this.name.value === this.view.name);

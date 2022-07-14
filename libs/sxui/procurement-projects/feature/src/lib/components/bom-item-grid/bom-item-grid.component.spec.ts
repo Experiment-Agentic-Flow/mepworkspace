@@ -19,7 +19,6 @@ import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
-import { using } from 'jasmine-test-cases';
 
 describe('BomGridComponent', () => {
   let component: BomItemGridComponent;
@@ -706,7 +705,7 @@ describe('BomGridComponent', () => {
 
       component.mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['supplier']);
 
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('componentId', 'groupIndex', 99);
+      expect(component.mepGrid.dxGrid.instance.columnOption as any).toHaveBeenCalledWith('componentId', 'groupIndex', 99);
     });
   });
 

@@ -14,6 +14,7 @@ import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/dat
 
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
+import { TestObservable } from 'jasmine-marbles/src/test-observables';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -57,7 +58,7 @@ describe('LoginOrchestrationEffects', () => {
 
       actions$ = hot('a', { a: LicenseActions.sameCustomerSelection() });
 
-      expect(subject.sameCustomerSelection$).toBeObservable(actions$);
+      expect(subject.sameCustomerSelection$).toBeObservable(actions$ as TestObservable);
       expect(routerSpy).toHaveBeenCalledWith(['projects']);
     });
   });
@@ -127,7 +128,7 @@ describe('LoginOrchestrationEffects', () => {
 
     actions$ = hot('a', { a: ApplicationSettingsActionTypes.selectRegionForApplicationSettings() });
 
-    expect(subject.selectRegion$).toBeObservable(actions$);
+    expect(subject.selectRegion$).toBeObservable(actions$ as TestObservable);
     expect(routerSpy).toHaveBeenCalledWith(['region']);
   });
 

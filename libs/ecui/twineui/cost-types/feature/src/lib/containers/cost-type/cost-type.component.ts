@@ -318,7 +318,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
 
   setUpCostTypes(costTypes: CostTypeDto[]) {
     if (costTypes && costTypes.length > 0) {
-      if (this.allCostTypes != null && this.allCostTypes.length > 0) {
+      if (this.allCostTypes != undefined && this.allCostTypes.length > 0) {
         const deletedCostTypes: EditingCostTypeRow[] = [];
         this.allCostTypes
           .filter((ec) => !ec.isNewCostType)

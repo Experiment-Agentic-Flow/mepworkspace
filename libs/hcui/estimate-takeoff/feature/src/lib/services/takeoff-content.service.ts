@@ -23,13 +23,12 @@ export class TakeoffContentService {
       this.stateService.selectedEstimateId$,
       this.stateService.selectedDrawing$,
       contentProvider$,
-      this.stateService.isLengthCountAssembliesEnabled$,
       this.stateService.splitPriceAndLaborUnitEnabled$
     ])
       .pipe(
         take(1),
-        switchMap(([selectedEstimateId, selectedDrawing, contentProvider, isLengthCountAssembliesEnabled, isPriceLaborSplitEnabled]) => {
-          return contentProvider.getContentDetails(contentItemId, isLengthCountAssembliesEnabled).pipe(
+        switchMap(([selectedEstimateId, selectedDrawing, contentProvider, isPriceLaborSplitEnabled]) => {
+          return contentProvider.getContentDetails(contentItemId).pipe(
             map((contentItem) => {
               const drawingId = selectedDrawing === undefined ? selectedEstimateId : selectedDrawing.id;
               const drawingName = selectedDrawing?.name;

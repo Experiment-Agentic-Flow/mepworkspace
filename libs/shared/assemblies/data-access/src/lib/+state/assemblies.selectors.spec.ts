@@ -1,4 +1,4 @@
-import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
+import { AssemblyFolder, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { assembliesQuery } from './assemblies.selectors';
 
 describe('Assemblies Selectors', () => {
@@ -32,5 +32,33 @@ describe('Assemblies Selectors', () => {
 
           expect(result).toEqual(expectedFolders);
       });
+  });
+
+  it("getAssemblyItems() should return the 'assemblyItems' array", () => {
+    const items: AssemblyItem[] = [
+      {
+        itemDescription: 'Item description 1',
+        size: '1/2',
+        base: 'Cnt',
+        quantity: 5,
+        price: 250,
+        labor: 12,
+        priceLaborUnit: 10,
+        id:'11'
+      },
+      {
+        itemDescription: 'Item description 2',
+        size: '3/4',
+        base: 'Length',
+        quantity: 22,
+        price: 1500,
+        labor: 225,
+        priceLaborUnit: 100,
+        id:'12'
+      }]
+      storeState.assemblies.assemblyItems = items;
+      const result = assembliesQuery.getAssemblyItems(storeState);
+
+      expect(result).toEqual(items);
   });
 });

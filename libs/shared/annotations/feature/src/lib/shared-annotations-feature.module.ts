@@ -39,7 +39,6 @@ import { AnnotationPointTextComponent } from './components/annotation-point-text
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AnnotationAdderElevationComponent } from './components/annotation-adder-elevation/annotation-adder-elevation.component';
-import { MultiPageRunToastComponent } from './components/multi-page-run-toast/multi-page-run-toast.component';
 import { CompareDrawingsBaseComponent } from './containers/compare-drawings-base/compare-drawings-base.component';
 import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
 import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
@@ -47,6 +46,7 @@ import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-t
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-viewer.component';
+import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
 
 @NgModule({
   imports: [
@@ -94,10 +94,10 @@ import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-view
     CompareDrawingsToolbarComponent,
     AnnotationAdderElevationComponent,
     CompareDrawingsBaseComponent,
-    MultiPageRunToastComponent,
     DebugToolsPanelComponent,
     ScaleChangeNotificationPopUpComponent,
     DrawingViewerComponent,
+    FiltersAndViewsPanelComponent
   ],
   exports: [
     DrawingsCanvasBaseComponent,
@@ -105,6 +105,7 @@ import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-view
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
     DrawingViewerComponent,
+    FiltersAndViewsPanelComponent
   ],
   providers: [
     {

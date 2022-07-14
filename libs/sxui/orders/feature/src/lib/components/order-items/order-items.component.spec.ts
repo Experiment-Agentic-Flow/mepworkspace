@@ -1,0 +1,308 @@
+import { ComponentFixture, fakeAsync, TestBed, waitForAsync } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { EMPTY, of, Subject } from 'rxjs';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockComponent, MockService } from 'ng-mocks';
+
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
+import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definitions';
+import { OrderItemsComponent } from './order-items.component';
+import { OrderLineViewModel } from '@hcworkspace/sxui/orders/model';
+import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+
+describe('OrderItemsComponent', () => {
+  let component: OrderItemsComponent;
+  let fixture: ComponentFixture<OrderItemsComponent>;
+
+  beforeEach(
+    waitForAsync(() => {
+      const mockGridOptions = () => ({
+        height: '500px',
+        editing: {},
+        columns: [{}] as any,
+        dataSource: [],
+      });
+
+      const gridConfigFactoryStub = MockService(OrderItemsGridConfig, {
+        getGridOptions: () => mockGridOptions(),
+      });
+
+      const gridColumndefinitionsStub = MockService(OrderItemsGridColumnDefinitions, {
+        id: {
+          dataField: 'id',
+        },
+        description: {
+          dataField: 'description',
+        },
+        totalPrice: {
+          dataField: 'totalPrice',
+        },
+        quantity: {
+          dataField: 'quantity',
+        },
+        size: {
+          dataField: 'size',
+        },
+      });
+
+      const ordersFacadeStub = MockService(OrdersFacade, {
+        orderLines$: EMPTY,
+        deleteOrderLine: () => {},
+      });
+
+      const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
+        isTranslationLoaded$: of(true),
+      });
+
+      const confirmationDialogStub = MockService(ConfirmationDialog, {
+        customOkConfirmation: () => ({ afterClosed$: EMPTY }),
+      });
+
+      TestBed.configureTestingModule({
+        imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+        declarations: [OrderItemsComponent, MockComponent(MEPGridComponent)],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: OrderItemsGridColumnDefinitions, useFactory: () => gridColumndefinitionsStub },
+          { provide: OrderItemsGridConfig, useFactory: () => gridConfigFactoryStub },
+          { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+          { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
+          { provide: ConfirmationDialog, useFactory: () => confirmationDialogStub },
+        ],
+      }).compileComponents();
+
+      fixture = TestBed.createComponent(OrderItemsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    })
+  );
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  describe('Grid Configuration', () => {
+    it('should set the height to 500px', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.height).toEqual('500px');
+    });
+
+    it('should set the width to 100%', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.width).toEqual('100%');
+    });
+
+    it('should set the editing mode to cell', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
+    });
+
+    it('should show the row selector', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
+    });
+
+    it('should set the scrolling accordingly', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
+      expect(mepGrid.gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
+      expect(mepGrid.gridOptions.scrolling.mode).toEqual('virtual');
+    });
+
+    it('should show warning notification if order item quantity value is zero', () => {
+      const columnDefinition = TestBed.inject(OrderItemsGridColumnDefinitions);
+      columnDefinition.quantity.dataField = 'quantity';
+
+      const fixture = TestBed.createComponent(OrderItemsComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: { [`${columnDefinition.quantity.dataField}`]: 0 },
+        column: { dataField: columnDefinition.quantity.dataField },
+      });
+
+      expect(result.visible).toEqual(true);
+    });
+
+    it('should hide warning notification if order item quantity value is greater than zero', () => {
+      const columnDefinition = TestBed.inject(OrderItemsGridColumnDefinitions);
+      columnDefinition.quantity.dataField = 'quantity';
+
+      const fixture = TestBed.createComponent(OrderItemsComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: { [`${columnDefinition.quantity.dataField}`]: 1 },
+        column: { dataField: columnDefinition.quantity.dataField },
+      });
+
+      expect(result.visible).toEqual(false);
+    });
+
+    it(
+      'should assign selected order item to selectedRow$ subject when a grid row is selected',
+      waitForAsync(() => {
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+
+        mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: ['test'] } as any);
+
+        component.selectedRows$.subscribe((value) => expect(value).toEqual(<any>['test']));
+      })
+    );
+  });
+
+  describe('Datasource', () => {
+    it('should show order lines', () => {
+      const orderLineViews: OrderLineViewModel[] = [
+        {
+          bomLineId: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          currency: 'USD',
+          description: 'description-1',
+          id: 'id-1',
+          manufacturer: 'manufacturer-1',
+          orderId: 'order-id-1',
+          quantity: 10,
+          size: 'size-1',
+          totalPrice: 100,
+          unitPrice: 10,
+          uom: 1,
+        },
+      ];
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.orderLines$ = of(orderLineViews);
+
+      fixture = TestBed.createComponent(OrderItemsComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.dataSource).toEqual(orderLineViews);
+    });
+  });
+
+  describe('Delete button', () => {
+    let deleteButton: MEPToolbarItem;
+
+    beforeEach(() => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      deleteButton = mepGrid.gridOptions.toolbarOptions.items.find((i) => i.id === 'order-items-delete-item');
+    });
+
+    it('should be created', () => {
+      expect(toolbar).toBeTruthy();
+    });
+
+    it('should be disabled if no row is selected', () => {
+      component.selectedRows$.next([]);
+      fixture.detectChanges();
+      deleteButton.disableItem$.subscribe((value) => expect(value).toBeTruthy());
+    });
+
+    it('should be enabled if a row is selected', () => {
+      component.selectedRows$.next([<OrderLineViewModel>{ id: '1' }]);
+      fixture.detectChanges();
+      deleteButton.disableItem$.subscribe((value) => expect(value).toBeFalsy());
+    });
+
+    it('should display disabled tooltip when button is disabled', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      spyOn(transloco, 'translate');
+
+      deleteButton.tooltipText$.subscribe();
+      component.selectedRows$.next([]);
+
+      expect(transloco.translate).toHaveBeenCalledWith('orders.orderItems.deleteIconTooltip.disabled');
+    });
+
+    it('it should display enabled tooltip when button is enabled', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      spyOn(transloco, 'translate');
+
+      deleteButton.tooltipText$.subscribe();
+      component.selectedRows$.next([<OrderLineViewModel>{ id: '1' }]);
+
+      expect(transloco.translate).toHaveBeenCalledWith('orders.orderItems.deleteIconTooltip.enabled');
+    });
+
+    describe('delete order line', () => {
+      let ordersFacade: OrdersFacade;
+      let toastService: ToastService;
+      let dialogConfirmation: Subject<boolean>;
+      let confirmationDialog: ConfirmationDialog;
+      beforeEach(() => {
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translateObject')
+          .withArgs('orders.orderItems.deleteSuccess' as any)
+          .and.returnValue(<any>'deleteSuccess');
+        toastService = TestBed.inject(ToastService);
+        spyOn(toastService, 'success');
+        ordersFacade = TestBed.inject(OrdersFacade);
+        spyOn(ordersFacade, 'deleteOrderLine');
+        dialogConfirmation = new Subject<boolean>();
+        confirmationDialog = TestBed.inject(ConfirmationDialog);
+        spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({
+          afterClosed$: dialogConfirmation.asObservable(),
+        });
+        spyOn(component.orderLineDeleted, 'emit');
+
+        component.selectedRows$.next([<OrderLineViewModel>{ id: '1' }]);
+        deleteButton.itemClicked({});
+      });
+
+      it('should display a delete confirmation dialog', () => {
+        expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
+          `${component.translationBaseSelector}.deleteConfirmation.title`,
+          `${component.translationBaseSelector}.deleteConfirmation.message`,
+          `${component.translationBaseSelector}.deleteConfirmation.continue`,
+          `${component.translationBaseSelector}.deleteConfirmation.cancel`
+        );
+      });
+
+      describe('delete confirmed', () => {
+        beforeEach(() => {
+          dialogConfirmation.next(true);
+        });
+
+        it('should delete the line', () => {
+          expect(ordersFacade.deleteOrderLine).toHaveBeenCalledWith('1');
+        });
+
+        it('should display a success toast message', () => {
+          expect(toastService.success).toHaveBeenCalledWith('deleteSuccess');
+        });
+
+        it('should notify a line has been deleted', () => {
+          expect(component.orderLineDeleted.emit).toHaveBeenCalledWith('1');
+        });
+      });
+
+      describe('delete cancelled', () => {
+        beforeEach(() => {
+          dialogConfirmation.next(false);
+        });
+
+        it('should not delete the line', () => {
+          expect(ordersFacade.deleteOrderLine).not.toHaveBeenCalled();
+        });
+
+        it('should not display toast message', () => {
+          expect(toastService.success).not.toHaveBeenCalled();
+        });
+
+        it('should not notify a line has been deleted', () => {
+          expect(component.orderLineDeleted.emit).not.toHaveBeenCalled();
+        });
+      });
+    });
+  });
+});

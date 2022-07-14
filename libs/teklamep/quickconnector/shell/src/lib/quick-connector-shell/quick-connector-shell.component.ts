@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, Inject, OnInit } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 
 import * as fromQCState from '../+state/quick-connector-shell.reducer';
@@ -44,6 +44,7 @@ export class QuickConnectorShellComponent implements OnInit {
   currentError: string;
   alreadyClosed = false;
   consent = undefined;
+  private gainsightKey: string;
 
   constructor(
     private readonly storeSolutions: Store<fromQCState.SolutionsState>,
@@ -52,8 +53,11 @@ export class QuickConnectorShellComponent implements OnInit {
     private readonly handlerService: ErrorHandlerService,
     private readonly aptrinsicService: AptrinsicService,
     private readonly identifyService: IdentifyService,
-    private readonly dataSharingService: DataSharingService
-  ) {}
+    private readonly dataSharingService: DataSharingService,
+    @Inject('gainsightKey') gainsightKey: string
+  ) {
+    this.gainsightKey = gainsightKey;
+  }
 
   ngOnInit() {
     const url = new URL(window.location.href);
@@ -66,7 +70,7 @@ export class QuickConnectorShellComponent implements OnInit {
       this.enablePrimaryButton = !!this.selectedSolution;
     });
 
-    //this.setupDataSharing();
+    this.setupDataSharing();
     // Check for errors
     this.setError();
   }
@@ -77,7 +81,7 @@ export class QuickConnectorShellComponent implements OnInit {
   private setupGainsight() {
     this.userInfoStore.dispatch(fromSharedState.getUserInfo());
     this.userInfoStore.pipe(select(fromSharedState.getUserDetails)).subscribe((user) => {
-      this.identifyService.setupAptrinsic(user, IdentifyService.defaultQCAccount);
+      this.identifyService.setupAptrinsic(user, IdentifyService.defaultQCAccount, this.gainsightKey);
     });
   }
 
@@ -85,14 +89,21 @@ export class QuickConnectorShellComponent implements OnInit {
    * Show the modal for collecting data and store the consent
    */
   private setupDataSharing() {
+    this.dataSharingService.consent.subscribe((userConsent) => {
+      this.consent = userConsent.toString();
+      if (this.consent && window[this.boundObjectName]) {
+        window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
+      }
+      if (userConsent) {
+        this.setupGainsight();
+        this.aptrinsicService.shouldTrackData(true);
+      } else {
+        this.aptrinsicService.shouldTrackData(false);
+      }
+    });
     if (UserConfig.Consent === '') {
-      this.dataSharingService.setUpDataSharingModal().subscribe((userConsent) => {
-        this.consent = userConsent.toString();
-        if (userConsent) {
-          this.setupGainsight();
-        }
-      });
-    } else if (UserConfig.Consent === 'true') {
+      this.dataSharingService.showModal();
+    } else if (UserConfig.Consent?.toLocaleLowerCase() === 'true') {
       this.setupGainsight();
     }
   }
@@ -128,9 +139,6 @@ export class QuickConnectorShellComponent implements OnInit {
    * Function called when the cancel buton is pressed
    */
   closeWindow(): void {
-    if (this.consent && window[this.boundObjectName]) {
-      window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
-    }
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByCloseButton, {});
     this.alreadyClosed = true;
   }
@@ -139,9 +147,6 @@ export class QuickConnectorShellComponent implements OnInit {
    * Function called when the connect button is pressed
    */
   pressConnect(): void {
-    if (this.consent && window[this.boundObjectName]) {
-      window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
-    }
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.pressedConnect, {});
     this.alreadyClosed = true;
   }
