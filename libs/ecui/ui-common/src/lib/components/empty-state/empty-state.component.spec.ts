@@ -17,7 +17,7 @@ describe(EmptyStateComponent.name, () => {
       component = fixture.componentInstance;
       component.id = 'es';
       component.title = 'Title';
-      component.text = 'Text';
+      component.innerText = 'Text';
       fixture.detectChanges();
     });
   
