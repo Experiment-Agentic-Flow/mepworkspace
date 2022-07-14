@@ -14,22 +14,18 @@ import {
   CostLibraryConfig
 } from '@hcworkspace/ecui/cost-library/data-access';
 import { Wbs, WbsHierarchy, WbsType as WbsTypeVM } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
-import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
+import { MatIconModule, MatIcon } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
-import { AddEstimateTakeoffItem, BrowserListItem } from '@hcworkspace/ecui/estimates/data-access';
+import { BrowserListItem } from '@hcworkspace/ecui/estimates/data-access';
 import { FormulaEngineManager } from '@hcworkspace/ecui/estimates/feature';
 import {
   BsConfirmModalComponent,
   TableComponent,
   FormulaDefinitionChanges,
   MoreKeys,
-  BsDropdownComponent,
-  SectionHeaderComponent,
-  SortingColumnHeaderComponent,
-  PrimaryButtonComponent,
-  TextInputErrorComponent
+  UiCommonModule
 } from '@hcworkspace/ecui/ui-common';
-import { FieldPath } from '@hcworkspace/ecui/utils-common';
+import { FieldPath, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { CompiledFormulaResult, FormulaEngineErrorReturn } from '@hcworkspace/ecui/formula-engine/data-access';
 import {
   AssemblyDto,
@@ -40,10 +36,8 @@ import {
 import { HttpClientModule } from '@angular/common/http';
 import { UnitRepository } from '@hcworkspace/ecui/units/data-access';
 import { Router } from '@angular/router';
-import { MockComponent } from 'ng-mocks';
 import { FormsModule } from '@angular/forms';
-import { DomSanitizer } from '@angular/platform-browser';
-import { MatIconTestingModule } from '@angular/material/icon/testing';
+import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 /* TODO: REvisit
 Commented out due to strange error below:
@@ -53,8 +47,6 @@ Chrome Headless 77.0.3844.0 (Windows 10): Executed 106 of 297 (1 FAILED) (skippe
 describe(EditAssembliesContainerComponent.name, () => {
   let component: EditAssembliesContainerComponent;
   let fixture: ComponentFixture<EditAssembliesContainerComponent>;
-  let iconRegistry;
-  let sanitizer;
   //   let units = new UnitOfMeasureAndMetadata();
   //   let unit = new UnitDto();
   //   unit.unit = 'sqft';
@@ -120,19 +112,13 @@ describe(EditAssembliesContainerComponent.name, () => {
         HttpClientModule,
         TranslocoLocaleModule.init(),
         MatIconModule,
-        MatIconTestingModule,
         RouterTestingModule,
-        FormsModule
+        FormsModule,
+        UiCommonModule,
+        UtilsCommonModule
       ],
       declarations: [
-        EditAssembliesContainerComponent,
-        MockComponent(TableComponent),
-        SortingColumnHeaderComponent,
-        MockComponent(BsDropdownComponent),
-        SectionHeaderComponent,
-        BsConfirmModalComponent,
-        PrimaryButtonComponent,
-        TextInputErrorComponent
+        EditAssembliesContainerComponent
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -143,14 +129,20 @@ describe(EditAssembliesContainerComponent.name, () => {
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: Router, useFactory: () => routerStub },
       ]
+    })
+    .overrideModule(MatIconModule, {
+      remove: {
+        declarations: [MatIcon],
+        exports: [MatIcon],
+      },
+      add: {
+        declarations: [MockMatIconComponent],
+        exports: [MockMatIconComponent],
+      },
     }).compileComponents();
   }));
 
   beforeEach(() => {
-    iconRegistry = TestBed.inject(MatIconRegistry);
-    sanitizer = TestBed.inject(DomSanitizer);
-    iconRegistry.addSvgIcon('common:emptystatedetailspanel', sanitizer.bypassSecurityTrustResourceUrl('apps\twineui\src\assets\images\common-empty-state-item.svg'));
-    
     fixture = TestBed.createComponent(EditAssembliesContainerComponent);
     component = fixture.componentInstance;
 

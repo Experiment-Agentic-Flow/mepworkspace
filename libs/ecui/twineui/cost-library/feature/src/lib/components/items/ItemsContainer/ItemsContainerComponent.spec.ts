@@ -1,7 +1,7 @@
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule, MatIcon } from '@angular/material/icon';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 
 import { Formula } from '@hcworkspace/ecui/twine-persist';
@@ -9,7 +9,6 @@ import { ItemsContainerComponent, Expanded, TestCollectionField } from './ItemsC
 import { ItemRowContainerComponent } from '../ItemRowContainer/ItemRowContainerComponent';
 import {
   LibraryData as LibraryDataVM,
-  CostCenter as CostCeterVM,
   CostLibraryConfig,
 } from '@hcworkspace/ecui/cost-library/data-access';
 import {
@@ -33,8 +32,9 @@ import {
   TrackableChangeUpdate
 } from '@hcworkspace/ecui/ui-common';
 import { ItemFormItemRowComponent, ItemFormGrandRowComponent, ItemFormCostRowComponent } from '@hcworkspace/ecui/shared/components';
-import { WbsRowComponent } from 'libs/ecui/ui-common/src/lib/components/wbs-row/wbs-row';
 import { Router } from '@angular/router';
+import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
+import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 describe(ItemsContainerComponent.name, () => {
   let comp: ItemsContainerComponent;
@@ -65,8 +65,7 @@ describe(ItemsContainerComponent.name, () => {
         ItemRowContainerComponent,
         ItemFormItemRowComponent,
         ItemFormGrandRowComponent,
-        ItemFormCostRowComponent,
-        WbsRowComponent
+        ItemFormCostRowComponent
       ],
       imports: [
         FormsModule,
@@ -74,6 +73,7 @@ describe(ItemsContainerComponent.name, () => {
         MatIconModule,
         ScrollingModule,
         UiCommonModule,
+        UtilsCommonModule,
         RouterTestingModule
       ],
       providers: [
@@ -81,7 +81,18 @@ describe(ItemsContainerComponent.name, () => {
         { provide: CostLibraryItemService, useFactory: () => costLibraryServiceStub },
         { provide: Router, useFactory: () => routerStub },
       ]
-    });
+    })
+    .overrideModule(MatIconModule, {
+      remove: {
+        declarations: [MatIcon],
+        exports: [MatIcon],
+      },
+      add: {
+        declarations: [MockMatIconComponent],
+        exports: [MockMatIconComponent],
+      },
+    })
+    .compileComponents();;
   }));
 
   beforeEach(() => {
