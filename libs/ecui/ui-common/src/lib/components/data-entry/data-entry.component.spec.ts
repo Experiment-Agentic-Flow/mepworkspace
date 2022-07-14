@@ -190,7 +190,7 @@ describe(DataEntryComponent.name, () => {
     textInput.validateTextInputOnKey();
     textInput.validateTextInputOnBlur();
     //let seachProvider = TestBed.inject(SearchProvider);
-    spyOn(textInput.autoCompleteProvider,'getEnteredValue').and.callThrough().and.returnValue('hi');
+    spyOn(textInput.autoCompleteProvider,'getEnteredValue').and.callThrough().and.returnValue('hi' as any);
     textInput.textInputLogic.value= '123';
     textInput.onSuggestionEntered('1');
 
