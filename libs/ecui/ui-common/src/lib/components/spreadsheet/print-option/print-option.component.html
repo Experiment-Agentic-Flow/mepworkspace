@@ -10,10 +10,10 @@
     </div>
 
     <div id="print-buttons" class="modal-footer flex-row d-flex justify-content-between" style="margin-top: 15px">
-        <primary-button [text]="'cancel' | transloco | uppercase" (onButton)="onCancel()" isButtonMedium="true" width="112px"
+        <primary-button text="{{tl('cancelButton')}}" title="{{tl('cancelButton')}}" (onButton)="onCancel()" isButtonMedium="true" width="112px"
           height="32px" borderRadius="2px" isColorChanged="true" [id]="'print-cancel'"></primary-button>
     
-        <primary-button [text]="'ok' | transloco | uppercase" [disabled]="okDisabled" (onButton)="onOk()" isButtonMedium="true"
+        <primary-button text="{{tl('okButton')}}" title="{{tl('okButton')}}" [disabled]="okDisabled" (onButton)="onOk()" isButtonMedium="true"
           width="112px" height="32px" borderRadius="2px" [id]="'print-ok'"></primary-button>
       </div>
 </div>

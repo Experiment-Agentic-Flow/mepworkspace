@@ -1,4 +1,4 @@
-<div id="choose-box" class="row h-100" (keyup)="dialogKeyUp($event)" style="outline: none">
+<div id="choose-box" class="row h-100" (keyup)="dialogKeyUp($event)" style="outline: none"  *transloco="let tl">
   <div class="col h-100" id="inner-choose-box" style="outline: none">
     <div class="row" style="font-size: 18px;">
       <div class="col p-4">
@@ -80,11 +80,11 @@
     <div class="d-flex m-3 align-items-end flex-column">
       <div class="row">
         <div class="col-auto p-2" style="height:48px;">
-          <secondary-button [id]="'chooseBoxCancel'" [text]="'cancel' | transloco | uppercase"
+          <secondary-button [id]="'chooseBoxCancel'" text="{{tl('cancelButton')}}" title="{{tl('cancelButton')}}"
             isButtonMedium="true" height="2.5em" (onButton)="onCancel()"></secondary-button>
         </div>
         <div class="col-auto p-2" style="height:48px;">
-          <primary-button [id]="'chooseBoxOk'" [text]="'confirm' | transloco | uppercase"
+          <primary-button [id]="'chooseBoxOk'" text="{{tl('confirmButton')}}" title="{{tl('confirmButton')}}"
             isButtonMedium="true" height="2.5em" (onButton)="onOk()"></primary-button>
         </div>
       </div>

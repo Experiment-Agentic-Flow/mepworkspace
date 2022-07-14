@@ -217,7 +217,7 @@ describe('BomComponent', () => {
     it('should show red toast when create orders got failure', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translateObject')
-        .withArgs('procurementProjects.projectDetails.bomGrid.createOrdersFailure')
+        .withArgs('procurementProjects.projectDetails.bomGrid.createOrdersFailure' as any)
         .and.returnValue(<any>'createOrdersFailure');
       const toastService = TestBed.inject(ToastService);
       spyOn(toastService, 'error');

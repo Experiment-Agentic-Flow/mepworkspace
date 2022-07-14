@@ -52,7 +52,7 @@ export class ViewPopupComponent {
   //showYesButton = false;
   //showNoButton = false;
   
-  okText = "OK";
+  okText = "Ok";
   cancelText = "Cancel";
   deleteText: string;
   para1: string;

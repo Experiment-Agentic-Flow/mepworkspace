@@ -2303,7 +2303,7 @@ describe('SummaryGridComponent', () => {
       expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
         'itemType',
         'cssClass',
-        'read-only-cell'
+        'read-only-cell',
       ]);
       expect(component.mepGrid.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
     });
