@@ -23,7 +23,7 @@ export default class PatternSearchTool extends AnnotationTool {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil,
+    private workspaceUtil: WorkspaceUtil
   ) {
     super();
   }
@@ -97,8 +97,9 @@ export default class PatternSearchTool extends AnnotationTool {
 
     this.utilities.clearSelection();
     this.mouseState = 'up';
+
     const { patternHeight, patternWidth, patternX, patternY } = this.calculatePatternArea(this.rectangle);
-   
+
     if (
       this.isValidCoordinate(patternWidth) &&
       this.isValidCoordinate(patternHeight) &&
