@@ -41,7 +41,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         get isAutomaticFittingsEnabled$() {
           return of(false);
         },
-        isDevAddTakeoffSaga$: of(false),
+        isDevAddTakeoffSagaEnabled$: of(false),
         currentAnnotation$: of(),
       });
       const estimateTakeoffFacadeStub = MockProvider(EstimateTakeoffFacade, {
@@ -982,15 +982,15 @@ describe('TakeoffCreateCustomItemComponent', () => {
   });
 
   [true, false].forEach((value) =>
-    it('should set isDevAddTakeoffSaga$ with the featureDevAddTakeoffSaga$ from StateService', () => {
+    it('should set isDevAddTakeoffSagaEnabled$ with the featureDevAddTakeoffSaga$ from StateService', () => {
       const stateService: StateService = TestBed.inject(StateService);
-      stateService.isDevAddTakeoffSaga$ = of(value);
+      stateService.isDevAddTakeoffSagaEnabled$ = of(value);
 
       const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(component.useSagaFlow).toEqual(value);
+      expect(component.isDevAddTakeoffSagaEnabled).toEqual(value);
     })
   );
 
@@ -1010,7 +1010,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
     expect(component.currentAnnotation).toEqual(annotation);
   });
 
-  it('should call saveTakeoff if useSagaFlow is true, generateAutomaticFittings is false and the current line item has annotations', () => {
+  it('should call saveTakeoff if isDevAddTakeoffSagaEnabled is true, generateAutomaticFittings is false and the current line item has annotations', () => {
     const facade = TestBed.inject(EstimateTakeoffFacade);
     facade.saveTakeoff = jasmine.createSpy('saveTakeoff');
 
@@ -1050,7 +1050,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       priceLaborUnitDisplayValue: '1',
     };
 
-    component.useSagaFlow = true;
+    component.isDevAddTakeoffSagaEnabled = true;
     component.generateAutomaticFittings = false;
     component.annotationGroupId = 'id';
     component.currentAnnotation = annotation;
@@ -1087,23 +1087,23 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
   [
     {
-      useSagaFlow: false,
+      isDevAddTakeoffSagaEnabled: false,
       annotationGroupId: null,
     },
     {
-      useSagaFlow: false,
+      isDevAddTakeoffSagaEnabled: false,
       annotationGroupId: 'id',
     },
     {
-      useSagaFlow: true,
+      isDevAddTakeoffSagaEnabled: true,
       annotationGroupId: null,
     },
     {
-      useSagaFlow: true,
+      isDevAddTakeoffSagaEnabled: true,
       annotationGroupId: 'id',
     },
   ].forEach((testCase) => {
-    it(`should call generateAutoFittingsWithLineItems if useSagaFlow is ${testCase.useSagaFlow}, generateAutomaticFittings is true and annotationGroupId is ${testCase.annotationGroupId}`, () => {
+    it(`should call generateAutoFittingsWithLineItems if isDevAddTakeoffSagaEnabled is ${testCase.isDevAddTakeoffSagaEnabled}, generateAutomaticFittings is true and annotationGroupId is ${testCase.annotationGroupId}`, () => {
       const facade = TestBed.inject(EstimateTakeoffFacade);
       facade.generateAutoFittingsWithLineItems = jasmine.createSpy('generateAutoFittingsWithLineItems');
 
@@ -1138,7 +1138,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       };
 
       component.annotationGroupId = testCase.annotationGroupId;
-      component.useSagaFlow = testCase.useSagaFlow;
+      component.isDevAddTakeoffSagaEnabled = testCase.isDevAddTakeoffSagaEnabled;
       component.generateAutomaticFittings = true;
 
       // Button click
@@ -1173,19 +1173,19 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
   [
     {
-      useSagaFlow: false,
+      isDevAddTakeoffSagaEnabled: false,
       annotationGroupId: null,
     },
     {
-      useSagaFlow: false,
+      isDevAddTakeoffSagaEnabled: false,
       annotationGroupId: 'id',
     },
     {
-      useSagaFlow: true,
+      isDevAddTakeoffSagaEnabled: true,
       annotationGroupId: null,
     },
   ].forEach((testCase) => {
-    it(`should call createLineItem if useSagaFlow is ${testCase.useSagaFlow}, generateAutomaticFittings is false and annotationGroupId is ${testCase.annotationGroupId}`, () => {
+    it(`should call createLineItem if isDevAddTakeoffSagaEnabled is ${testCase.isDevAddTakeoffSagaEnabled}, generateAutomaticFittings is false and annotationGroupId is ${testCase.annotationGroupId}`, () => {
       const facade = TestBed.inject(EstimateTakeoffFacade);
       facade.createLineItem = jasmine.createSpy('createLineItem');
 
@@ -1220,7 +1220,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       };
 
       component.annotationGroupId = testCase.annotationGroupId;
-      component.useSagaFlow = testCase.useSagaFlow;
+      component.isDevAddTakeoffSagaEnabled = testCase.isDevAddTakeoffSagaEnabled;
       component.generateAutomaticFittings = false;
 
       // Button click
