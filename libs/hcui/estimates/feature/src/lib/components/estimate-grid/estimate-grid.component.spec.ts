@@ -3,7 +3,7 @@ import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ApplicationType, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -18,17 +18,18 @@ import { EstimateGridComponent } from './estimate-grid.component';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 describe('EstimateGridComponent', () => {
-  const estimates = [
+  const estimates : HcuiEstimate[] = [
     {
       id: 'abc',
       name: 'ekp',
       isDeleted: false,
-      projectId: '',
       estimateid: 'id1',
+      projectId: '',
       estimatorName: 'string',
       dueDate: null,
       createdDate: null,
       firstDrawingThumbUri: 'string',
+      firstDrawingRotation:1,
       measurementSystem: null,
       laborUnits: null,
       priceUpdateAvailable: false,
@@ -40,17 +41,21 @@ describe('EstimateGridComponent', () => {
       industry: DiscriminatorIndustry.Mechanical,
       status: 'Draft',
       contentLanguage: 'en',
+      isModelBased: false,
+      subJobs:[],
+      version:1
     },
     {
       id: 'abcd',
       name: 'ekp1',
       isDeleted: false,
-      projectId: '',
       estimateid: 'id1',
+      projectId: '',
       estimatorName: 'string',
       dueDate: null,
       createdDate: null,
       firstDrawingThumbUri: 'string',
+      firstDrawingRotation:1,
       measurementSystem: null,
       laborUnits: null,
       priceUpdateAvailable: false,
@@ -62,7 +67,10 @@ describe('EstimateGridComponent', () => {
       industry: DiscriminatorIndustry.Mechanical,
       status: 'Draft',
       contentLanguage: 'en',
-    },
+      isModelBased: false,
+      subJobs:[]
+    }
+
   ];
 
   beforeEach(() => {
@@ -239,7 +247,7 @@ describe('EstimateGridComponent', () => {
     [{ selectedRowsData: [{ id: '123456' }] }, { selectedRowsData: undefined }].forEach((selectedRows) => {
       it('should call deleteSelectedEstimate when delete button is clicked', () => {
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as any));
+        spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as HcuiEstimate[]));
         spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
 
         const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
@@ -310,7 +318,7 @@ describe('EstimateGridComponent', () => {
 
     it('should call createEstimate when create button is clicked', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as any));
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as HcuiEstimate[]));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
 
       const fixture = TestBed.createComponent(EstimateGridComponent);
@@ -334,7 +342,7 @@ describe('EstimateGridComponent', () => {
     [{ selectedRowsData: [{ id: '123456' }] }, { selectedRowsData: undefined }].forEach((selectedRows) => {
       it('should call editEstimate when edit button is clicked', () => {
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as any));
+        spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as HcuiEstimate[]));
         spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
 
         const fixture = TestBed.createComponent(EstimateGridComponent);
@@ -372,7 +380,7 @@ describe('EstimateGridComponent', () => {
 
     it('editEstimate should set isCreateEstimatePopUpVisible to true, isNewEstimate to false and bind estimateViewModel to selected grid row', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as any));
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as HcuiEstimate[]));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
 
       const testFixture = TestBed.createComponent(EstimateGridComponent);
@@ -453,7 +461,7 @@ describe('EstimateGridComponent', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimates[0].projectId = 'test0';
       estimates[1].projectId = null;
-      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as any));
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as HcuiEstimate[]));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
       const stateService: StateService = TestBed.inject(StateService);
       stateService.selectedProjectId$ = of('noproject');
@@ -476,7 +484,7 @@ describe('EstimateGridComponent', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimates[0].projectId = 'test0';
       estimates[1].projectId = 'test1';
-      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as any));
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as HcuiEstimate[]));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
       const stateService: StateService = TestBed.inject(StateService);
       stateService.selectedProjectId$ = of('test1');
@@ -525,7 +533,7 @@ describe('EstimateGridComponent', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimates[0].projectId = 'test0';
       estimates[1].projectId = 'test1';
-      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as any));
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as HcuiEstimate[]));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
       const stateService: StateService = TestBed.inject(StateService);
       stateService.selectedProjectId$ = of('test2');
@@ -598,7 +606,7 @@ describe('EstimateGridComponent', () => {
   describe('onToolbarPreparing', () => {
     it('should add id for grid toolbar and set search panel position', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as any));
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as HcuiEstimate[]));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
 
       const fixture = TestBed.createComponent(EstimateGridComponent);
@@ -641,7 +649,7 @@ describe('EstimateGridComponent', () => {
 
     it('should set hasEstimates to true if allEstimates has a length greater than 0', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as any));
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as HcuiEstimate[]));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
 
       const testFixture = TestBed.createComponent(EstimateGridComponent);
@@ -736,7 +744,7 @@ describe('EstimateGridComponent', () => {
     it('should emit copyEstimate when copy icon is clicked with the selected estimate', () => {
       const selectedRows = { selectedRowsData: [{ id: '123456' }] }
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as any));
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as HcuiEstimate[]));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
       const stateService: StateService = TestBed.inject(StateService);
       stateService.applicationId$ = of(ApplicationType.LiveCount);
