@@ -20,8 +20,8 @@ CODEOWNERS.destination_branch_pattern develop
 CODEOWNERS               @@OwnersGroup
 *               			   @@OwnersGroup
 
+apps/analytics-portal/         @@Analytics
 apps/contentbrowser/		   @@DaVinci
-apps/analytics-portal      @@Analytics
 apps/contentbrowser-e2e/	   @@DaVinci
 apps/contentbrowser-e2e-playwright/	   @@DaVinci
 apps/elementselector/		   @@DaVinci
