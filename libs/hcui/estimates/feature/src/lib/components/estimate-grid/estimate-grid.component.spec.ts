@@ -16,6 +16,7 @@ import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.comp
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { EstimateGridComponent } from './estimate-grid.component';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 
 describe('EstimateGridComponent', () => {
   const estimates : HcuiEstimate[] = [
@@ -128,14 +129,14 @@ describe('EstimateGridComponent', () => {
         EstimateGridComponent,
         MockComponent(MEPGridComponent),
         MockComponent(ManageEstimateComponent),
-        MockComponent(MepToolbarComponent)
+        MockComponent(MepToolbarComponent),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: EstimateGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() {} }) },
+        { provide: MepConfirmationDialogService, useFactory: () => MockService(MepConfirmationDialogService, { deleteConfirmation() {} }) },
       ],
     }).compileComponents();
   });
@@ -203,7 +204,7 @@ describe('EstimateGridComponent', () => {
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
       const deleteEstimateSpy = spyOn(estimatesFacade, 'deleteEstimate').and.callFake(() => {});
 
-      const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
+      const confirmationDialog: MepConfirmationDialogService = TestBed.inject(MepConfirmationDialogService);
       spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
 
       const fixture = TestBed.createComponent(EstimateGridComponent);
@@ -223,7 +224,7 @@ describe('EstimateGridComponent', () => {
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
       const deleteEstimateSpy = spyOn(estimatesFacade, 'deleteEstimate').and.callFake(() => {});
 
-      const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
+      const confirmationDialog: MepConfirmationDialogService = TestBed.inject(MepConfirmationDialogService);
       spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
 
       const fixture = TestBed.createComponent(EstimateGridComponent);
@@ -250,7 +251,7 @@ describe('EstimateGridComponent', () => {
         spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as HcuiEstimate[]));
         spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
 
-        const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
+        const confirmationDialog: MepConfirmationDialogService = TestBed.inject(MepConfirmationDialogService);
         const deleteSpy = spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
 
         const fixture = TestBed.createComponent(EstimateGridComponent);
@@ -742,14 +743,14 @@ describe('EstimateGridComponent', () => {
     });
 
     it('should emit copyEstimate when copy icon is clicked with the selected estimate', () => {
-      const selectedRows = { selectedRowsData: [{ id: '123456' }] }
+      const selectedRows = { selectedRowsData: [{ id: '123456' }] };
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as HcuiEstimate[]));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
       const stateService: StateService = TestBed.inject(StateService);
       stateService.applicationId$ = of(ApplicationType.LiveCount);
       stateService.featureFlagData$ = of(<any>{
-        LC_DebugTools: of(true)
+        LC_DebugTools: of(true),
       });
 
       const fixture = TestBed.createComponent(EstimateGridComponent);
@@ -777,7 +778,7 @@ describe('EstimateGridComponent', () => {
       component.onSelectionChanged(selectedRows);
       fixture.detectChanges();
 
-      const copyButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "copyEstimate");
+      const copyButton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'copyEstimate');
       copyButton.itemClicked(undefined);
       fixture.detectChanges();
 
