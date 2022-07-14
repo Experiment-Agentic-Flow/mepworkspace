@@ -21,6 +21,7 @@ import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
 import { MockService } from 'ng-mocks';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
+import { View } from '@hcworkspace/shared/views/model';
 
 describe('SharedAnnotationStateService', () => {
   let viewsFacade: ViewsFacade;
@@ -671,7 +672,7 @@ describe('SharedAnnotationStateService', () => {
       const subject = TestBed.inject(SharedAnnotationStateService);
       subject.createLinkedView(<any>{ id: 'opening_link' }, <any>{ id: 'closing_link' });
 
-      expect(viewsFacade.createLinkedView).toHaveBeenCalledWith({id:"opening_link"}  as any, {id:"closing_link"}  as any);
+      expect(viewsFacade.createLinkedView).toHaveBeenCalledWith({id:"opening_link"}  as View, {id:"closing_link"}  as View);
     });
   });
 

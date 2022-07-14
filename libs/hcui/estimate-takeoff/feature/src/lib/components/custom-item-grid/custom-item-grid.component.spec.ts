@@ -10,6 +10,7 @@ import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
 import DataSource from 'devextreme/data/data_source';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 
 describe('CustomItemGridComponent', () => {
   beforeEach(() => {
@@ -384,7 +385,7 @@ describe('CustomItemGridComponent', () => {
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
       component.gridOptions.toolbarOptions.items[2].itemClicked(undefined);
 
-      expect(component.takeoffSelectedCustomItem.emit).toHaveBeenCalledWith({ id: '1' } as any);
+      expect(component.takeoffSelectedCustomItem.emit).toHaveBeenCalledWith({ id: '1' } as EstimateLineItem);
     });
   });
 
@@ -583,7 +584,7 @@ describe('CustomItemGridComponent', () => {
       item.itemClicked('test');
       fixture.detectChanges();
 
-      expect(component.replaceSelectedRowClicked.emit).toHaveBeenCalledWith({ id: '1', quantity: 10 } as any);
+      expect(component.replaceSelectedRowClicked.emit).toHaveBeenCalledWith({ id: '1', quantity: 10 } as EstimateLineItem);
     });
   });
 

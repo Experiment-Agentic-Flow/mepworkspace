@@ -68,7 +68,7 @@ describe('EstimateCloseoutSubContractorsComponent', () => {
     jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
 
     const closeoutFacade = TestBed.inject(CloseoutFacade);
-    spyOnProperty(closeoutFacade, 'subGroups$').and.returnValue(of({} as any));
+    spyOnProperty(closeoutFacade, 'subGroups$').and.returnValue(of([] as SubContractorGroup[]));
 
     const fixture = TestBed.createComponent(EstimateCloseoutSubContractorsComponent);
     const component = fixture.componentInstance;
@@ -76,7 +76,7 @@ describe('EstimateCloseoutSubContractorsComponent', () => {
 
     const emits = [];
     component.subGroups$.subscribe((group) => emits.push(group));
-    expect(emits[0]).toEqual({});
+    expect(emits[0]).toEqual([]);
   });
 
   it('should load subcontractors', () => {

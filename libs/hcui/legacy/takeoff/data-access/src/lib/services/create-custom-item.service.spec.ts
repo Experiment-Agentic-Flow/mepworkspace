@@ -3,10 +3,10 @@ import { CreateCustomItemService } from './create-custom-item.service';
 import { StateService } from '../application-services/state.service';
 import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { of } from 'rxjs';
-import { PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
-import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { CreateJobItemModel, PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
+import { TopazItemViewModel, TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/my-content/data-access';
+import { ItemLibrarySearchResultsViewModel, ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/my-content/data-access';
 
 describe('CreateCustomItemService', () => {
   beforeEach(() => {
@@ -54,13 +54,16 @@ describe('CreateCustomItemService', () => {
         manufacturer: "test manufacturer",
         description: "Test description",
         sizeString: "No Size",
-        quantityIs: 1,
+        quantityIs: '1',
         pricePer: "100",
         price: 123.89,
         labor: 1,
         itemType: "Test Type",
-        material: "copper"
-      } as any);
+        material: "copper",
+        parentId:'',
+        priceQuantity:10,
+        laborQuantity:10,
+      } as ItemLibrarySearchResultsViewModel);
       const subject = TestBed.inject(CreateCustomItemService) as CreateCustomItemService;
 
       // Act
@@ -80,7 +83,7 @@ describe('CreateCustomItemService', () => {
         product: "Test Type",
         pricePerUnit: "100",
         materialName: "copper"
-      } as any);
+      } as CreateJobItemModel);
     });
 
     it('should create a custom item with details from Luckins including additional product information when the item orignates from "luckins-uk" catalog', () => {
@@ -115,7 +118,7 @@ describe('CreateCustomItemService', () => {
         catalogueNumber: 'cat-number',
         materialName: undefined,
         product: { id: 'product-info' } as any
-      } as any);
+      } as CreateJobItemModel);
     });
 
     it('should create a custom item with details from Luckins when the item orignates from "luckins-uk" catalog', () => {
@@ -146,7 +149,7 @@ describe('CreateCustomItemService', () => {
         catalogueNumber: 'cat-number',
         materialName: undefined,
         product: undefined
-      } as any);
+      } as CreateJobItemModel);
     });
 
     it('should create a custom item with details from Luckins when the item orignates from "luckins-igh" catalog', () => {
@@ -197,7 +200,7 @@ describe('CreateCustomItemService', () => {
             measureType: 'Length',
             product: 'Test Type',
             pricePerUnit: '100'
-          } as any)
+          } as TopazItemViewModel)
         );
         const subject = TestBed.inject(CreateCustomItemService) as CreateCustomItemService;
 
@@ -217,7 +220,7 @@ describe('CreateCustomItemService', () => {
           catalog: Catalog.Topaz,
           product: 'Test Type',
           pricePerUnit: '100'
-        } as any);
+        } as CreateJobItemModel);
       });
     });
   });
@@ -232,14 +235,14 @@ describe('CreateCustomItemService', () => {
       subject.createNewCustomItem(<any>{ estimateId: 'estimate-id', itemName: 'custom-item', pricePerUnit: '100' });
 
       // Assert
-      subject.createNewCustomItem({ estimateId: 'estimate-id', itemName: 'custom-item', pricePerUnit: '100' } as any);
+      subject.createNewCustomItem({ estimateId: 'estimate-id', itemName: 'custom-item', pricePerUnit: '100' } as CreateJobItemModel);
 
       // Assert
       expect(picklistFacade.createNewJobItem).toHaveBeenCalledWith({
         estimateId: 'estimate-id',
         itemName: 'custom-item',
         pricePerUnit: '100'
-      } as any);
+      } as CreateJobItemModel);
     });
 
     it('should create the item with a priceUnit value of "1" when no value is specified', () => {
@@ -248,14 +251,14 @@ describe('CreateCustomItemService', () => {
       const subject = TestBed.inject(CreateCustomItemService) as CreateCustomItemService;
 
       // Act
-      subject.createNewCustomItem({ estimateId: 'estimate-id', itemName: 'custom-item' } as any);
+      subject.createNewCustomItem({ estimateId: 'estimate-id', itemName: 'custom-item' } as CreateJobItemModel);
 
       // Assert
       expect(picklistFacade.createNewJobItem).toHaveBeenCalledWith({
         estimateId: 'estimate-id',
         itemName: 'custom-item',
         pricePerUnit: '1'
-      } as any);
+      } as CreateJobItemModel);
     });
   });
 });

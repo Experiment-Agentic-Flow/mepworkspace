@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { Contact, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
@@ -433,7 +433,7 @@ describe('SummaryFeatureStateService', () => {
     const service = TestBed.inject(SummaryFeatureStateService);
     service.saveContact(<any>{ id: 'Contact Id 1' });
 
-    expect(contactsFacade.saveContact).toHaveBeenCalledWith({ id: 'Contact Id 1' }  as any);
+    expect(contactsFacade.saveContact).toHaveBeenCalledWith({ id: 'Contact Id 1' }  as Contact);
   });
 
   it('should get the currency$ from estimate facade and return the currency symbol', () => {

@@ -1,3 +1,4 @@
+
 import { Component, Input } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -12,6 +13,7 @@ import { Store, StoreModule } from 'node_modules/@ngrx/store';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EstimatesComponent } from './estimates.component';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 class MockRouter {
   public navigate() {}
@@ -75,7 +77,7 @@ describe('EstimatesComponent', () => {
 
   it('should display the estimates list view when user is authenticated', () => {
     const estimateFacadeStub = TestBed.inject(HcuiEstimatesFacade);
-    spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([{ id: 'estimate-id' } as any]));
+    spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([{ id: 'estimate-id' } as Estimate]));
     spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
 
     const stateServiceStub = TestBed.inject(StateService);

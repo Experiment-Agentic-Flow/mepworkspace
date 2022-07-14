@@ -42,6 +42,7 @@ import { SummaryNotification } from '../models/summary-notification-model';
 import { SummaryFacade } from './summary.facade';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 import { StateService } from '../application-services/state.service';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 describe('SummaryEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -178,7 +179,7 @@ describe('SummaryEffects', () => {
       actions$.next(new LoadSummary());
 
       // Assert
-      expect(getSummarySpy).toHaveBeenCalledWith([], { id: 'estimate-id' } as any);
+      expect(getSummarySpy).toHaveBeenCalledWith([], { id: 'estimate-id' } as Estimate);
     });
 
     it('should dispatch a SummaryLoaded action when summary was successfully retrieved', () => {

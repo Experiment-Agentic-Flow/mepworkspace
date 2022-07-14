@@ -19,6 +19,7 @@ import {
   FinalPricingAdjustmentResponse,
   FinalPricingPayloadModel,
   FinalPricingTOMmodel,
+  LaborPayloadModel,
   LaborPricingModel,
   MaterialPricingModel,
   RentalEquipmentPricingModel,
@@ -221,7 +222,7 @@ describe('CloseoutEffects', () => {
   describe('Load Closeout', () => {
     it('should load labour', () => {
       const closeoutService = TestBed.inject(CloseoutService) as jasmine.SpyObj<CloseoutService>;
-      spyOn(closeoutService, 'getLabor').and.returnValue(of({ id: 'mock' } as any));
+      spyOn(closeoutService, 'getLabor').and.returnValue(of({ id: 'mock' } as LaborPayloadModel));
       actions = hot('-a-|', { a: new CloseoutActions.LoadLabor() });
 
       expect(effects.loadLabor$).toBeObservable(

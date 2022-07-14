@@ -10,6 +10,7 @@ import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('CloseoutStateService', () => {
   beforeEach(() => {
@@ -101,7 +102,7 @@ describe('CloseoutStateService', () => {
 
   it('should set currency$ to value of currency$ from the estimateFacade', () => {
     const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    spyOnProperty(estimatesFacade, 'currency$').and.returnValue(of('USD' as any));
+    spyOnProperty(estimatesFacade, 'currency$').and.returnValue(of('USD' as Currency));
 
     const emits = [];
     const subject = TestBed.inject(CloseoutStateApiService);
