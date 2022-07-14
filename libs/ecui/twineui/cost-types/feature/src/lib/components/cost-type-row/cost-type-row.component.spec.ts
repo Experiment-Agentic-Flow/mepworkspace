@@ -327,7 +327,7 @@ describe('CostTypeRowComponent', () => {
     component.costType.nameLogic.value = 'Material';
 
     const costTypeFacade = TestBed.inject<CosttypesFacade>(CosttypesFacade);
-    const newService = spyOn(costTypeService, 'getExisitingCostTypeData').and.returnValue(of(undefined));
+    const newService = spyOn(costTypeService, 'getExisitingCostTypeData').and.returnValue(of(undefined) as any);
 
     const costTypeDto = component.costType.toCostTypeVM().toDto();
     CostTypeTemplates.copyTemplate(costTypeDto, component.costType.costTypeTemplate);
@@ -359,7 +359,7 @@ describe('CostTypeRowComponent', () => {
     component.costType.costType.id = '';
     component.costType.nameLogic.value = 'Labor';
 
-    const newService = spyOn(costTypeService, 'getExisitingCostTypeData').and.returnValue(of(template));
+    const newService = spyOn(costTypeService, 'getExisitingCostTypeData').and.returnValue(of(template) as any);
     component.saveOrUpdate();
     expect(newService).toHaveBeenCalled();
   });
@@ -380,7 +380,7 @@ describe('CostTypeRowComponent', () => {
     component.costType.nameLogic.value = 'Material';
 
     const costTypeFacade = TestBed.inject<CosttypesFacade>(CosttypesFacade);
-    const newService = spyOn(costTypeService, 'getExisitingCostTypeData').and.returnValue(of(undefined));
+    const newService = spyOn(costTypeService, 'getExisitingCostTypeData').and.returnValue(of(undefined) as any);
 
     const costTypeDto = component.costType.toCostTypeVM().toDto();
     CostTypeTemplates.copyTemplate(costTypeDto, component.costType.costTypeTemplate);
@@ -407,7 +407,7 @@ describe('CostTypeRowComponent', () => {
     component.costType.nameLogic.value = 'Material';
     fixture.detectChanges();
 
-    const newService1 = spyOn(costTypeService, 'getExisitingCostTypeData').and.returnValue(of(undefined));
+    const newService1 = spyOn(costTypeService, 'getExisitingCostTypeData').and.returnValue(of(undefined) as any);
     component.saveOrUpdate();
     expect(newService1).toHaveBeenCalled();
     fixture.detectChanges();
@@ -443,7 +443,7 @@ describe('CostTypeRowComponent', () => {
     component.costType.costType.id = undefined;
     component.costType.nameLogic.value = 'Labor';
     component.costType.costType.name = ''
-    const newService = spyOn(costTypeService, 'getExisitingCostTypeData').and.returnValue(of(template));
+    const newService = spyOn(costTypeService, 'getExisitingCostTypeData').and.returnValue(of(template) as any);
     component.saveOrUpdate();
     expect(newService).toHaveBeenCalled();
   });
@@ -517,7 +517,7 @@ describe('CostTypeRowComponent', () => {
     error.error = '424-error'
 
     const costTypesFacade = TestBed.inject(CosttypesFacade);
-    spyOnProperty(costTypesFacade, 'updateError$', 'get').and.returnValue(of(error));
+    spyOnProperty(costTypesFacade, 'updateError$', 'get').and.returnValue(of(error) as any);
     const spy = spyOn(costTypesFacade, 'clearCostTypeEditError');
 
     component.ngOnInit();
@@ -536,7 +536,7 @@ describe('CostTypeRowComponent', () => {
     error.error = '421'
 
     const costTypesFacade = TestBed.inject(CosttypesFacade);
-    spyOnProperty(costTypesFacade, 'updateError$', 'get').and.returnValue(of(error));
+    spyOnProperty(costTypesFacade, 'updateError$', 'get').and.returnValue(of(error) as any);
     const spy = spyOn(costTypesFacade, 'clearCostTypeEditError');
 
     component.ngOnInit();
