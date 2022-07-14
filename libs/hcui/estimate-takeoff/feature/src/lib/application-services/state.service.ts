@@ -44,7 +44,7 @@ export abstract class StateService {
   abstract selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   abstract splitPriceAndLaborUnitEnabled$: Observable<boolean>;
   abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
-  abstract isDevAddTakeoffSaga$: Observable<boolean>;
+  abstract isDevAddTakeoffSagaEnabled$: Observable<boolean>;
   abstract currentAnnotation$: Observable<AnnotationGroup>;
 
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;

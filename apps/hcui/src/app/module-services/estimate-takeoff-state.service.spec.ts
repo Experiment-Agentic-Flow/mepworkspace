@@ -488,7 +488,7 @@ describe('EstimateTakeoffStateService', () => {
 
       const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
       const result = [];
-      service.isDevAddTakeoffSaga$.subscribe((res) => result.push(res));
+      service.isDevAddTakeoffSagaEnabled$.subscribe((res) => result.push(res));
 
       expect(result[0]).toEqual(value);
     })

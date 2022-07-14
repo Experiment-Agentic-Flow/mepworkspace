@@ -83,7 +83,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   isAutoFittingsToggleVisible$: Observable<boolean>;
   isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
   generateAutomaticFittings = false;
-  useSagaFlow: boolean;
+  isDevAddTakeoffSagaEnabled: boolean;
   currentAnnotation: AnnotationGroup;
 
   //For graphical takeoff need to create id for annotation mapping
@@ -151,8 +151,8 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
         this.generateAutomaticFittings = isAutoFittingsToggleVisible === true && isAutoFittingsToggled === true;
       });
 
-    this.stateService.isDevAddTakeoffSaga$.pipe(take(1)).subscribe((isDevAddTakeoffSaga) => {
-      this.useSagaFlow = isDevAddTakeoffSaga;
+    this.stateService.isDevAddTakeoffSagaEnabled$.pipe(take(1)).subscribe((isDevAddTakeoffSaga) => {
+      this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSaga;
     });
     this.stateService.currentAnnotation$
       .pipe(takeUntil(this.unsubscribe))
@@ -221,8 +221,8 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
     //set any wbs tags on estimate line item
     this.takeoffWbsService.setWbsPropertiesForLineItem(customLineItem, wbsNodes);
 
-    if (this.useSagaFlow && !this.generateAutomaticFittings && this.annotationGroupId != null) {
-      this.commitWithSagaRequest(customLineItem);
+    if (this.isDevAddTakeoffSagaEnabled && !this.generateAutomaticFittings && this.annotationGroupId != null) {
+      this.estimateTakeoffFacade.saveTakeoff(customLineItem, this.currentAnnotation);
     } else {
       this.commitWithDistinctRequests(customLineItem);
     }
@@ -237,10 +237,6 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
     } else {
       this.estimateTakeoffFacade.createLineItem(customLineItem);
     }
-  }
-
-  commitWithSagaRequest(customLineItem: EstimateLineItem) {
-    this.estimateTakeoffFacade.saveTakeoff(customLineItem, this.currentAnnotation);
   }
 
   setAutoFittingsToggleValue(event: boolean) {

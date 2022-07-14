@@ -66,7 +66,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   private formReady$ = new BehaviorSubject(false);
   assemblyTypeChanges = new BehaviorSubject<AssemblyType>(AssemblyType.Count);
   assemblyType$ = this.assemblyTypeChanges.asObservable();
-  useSagaFlow: boolean;
+  isDevAddTakeoffSagaEnabled: boolean;
   currentAnnotation: AnnotationGroup;
 
   get assemblyDescriptionControl() {
@@ -179,8 +179,8 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
     this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
     this.isLineItemDescriptionUniqueError$ = this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$;
-    this.stateService.isDevAddTakeoffSaga$.pipe(take(1)).subscribe((isDevAddTakeoffSaga) => {
-      this.useSagaFlow = isDevAddTakeoffSaga;
+    this.stateService.isDevAddTakeoffSagaEnabled$.pipe(take(1)).subscribe((isDevAddTakeoffSaga) => {
+      this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSaga;
     });
     this.stateService.currentAnnotation$
     .pipe(takeUntil(this.unsubscribe))
@@ -261,8 +261,8 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       }
       this.takeoffWbsService.setWbsPropertiesForLineItem(this.estimateLineItem, wbsNodes);
 
-      if (this.useSagaFlow && this.annotationGroupId != null) {
-        this.commitWithSagaRequest();
+      if (this.isDevAddTakeoffSagaEnabled && this.annotationGroupId != null) {
+        this.estimateTakeoffFacade.saveTakeoff(this.estimateLineItem, this.currentAnnotation);
       } else {
         this.estimateTakeoffFacade.createAssembly(this.estimateLineItem);
       }
@@ -274,10 +274,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       this.showBusy = false;
       this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
     }
-  }
-
-  commitWithSagaRequest() {
-    this.estimateTakeoffFacade.saveTakeoff(this.estimateLineItem, this.currentAnnotation);
   }
 
   onCountEdited(count: number) {
