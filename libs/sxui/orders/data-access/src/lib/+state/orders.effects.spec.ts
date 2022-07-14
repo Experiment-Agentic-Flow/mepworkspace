@@ -11,6 +11,7 @@ import {
   OrderStatusEnum,
   OrderViewModel,
 } from '@hcworkspace/sxui/orders/model';
+import { TranslocoService } from '@ngneat/transloco';
 
 describe('OrdersEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -23,11 +24,22 @@ describe('OrdersEffects', () => {
       calculateOrderLineTotalPrice: () => EMPTY,
     });
 
+    const translocoServiceStub: TranslocoService = <any>{
+      translate() {},
+      config: {
+        availableLangs: ['en-GB', 'en-US'],
+        defaultLang: 'en-US',
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    };
+
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       providers: [
         OrdersEffects,
         { provide: OrderService, useFactory: () => orderServiceStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         provideMockActions(() => actions$),
       ],
     });
