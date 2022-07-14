@@ -10,11 +10,11 @@ import * as LogRocket from 'logrocket';
 import { watch } from 'rxjs-watcher';
 import {
   TwinePersistConfig,
-  AppconfigFacade,
+  //AppconfigFacade,
   TwinePersistConfigService,
  // CustomerFacade,
 } from '@hcworkspace/ecui/twine-persist';
-import { FeatureFacade } from '@hcworkspace/ecui/twine-persist';
+// import { FeatureFacade } from '@hcworkspace/ecui/twine-persist';
 import { TranslocoService } from '@ngneat/transloco';
 import { Location } from '@angular/common';
 import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
@@ -41,8 +41,8 @@ export class AppComponent implements OnInit {
   featureMenuItems: any[] = [];
   // TODO: Uncomment if used
   //showBusy$: Observable<boolean>;
-  featureFlagData$ = this.featureFacade.featureFlagData$;
-  featureFlagAcquired$ = this.featureFacade.featureFlagsAcquired$;
+  //featureFlagData$ = this.featureFacade.featureFlagData$;
+  //featureFlagAcquired$ = this.featureFacade.featureFlagsAcquired$;
   authSessionAcquired$ = this.mepAuthenticateFacade.sessionAcquired$;
   customerLoaded$ = this.customerFacade.loaded$;
   //customerError$ = this.customerFacade.error$;
@@ -67,9 +67,9 @@ export class AppComponent implements OnInit {
   estimateDtos: MEPEstimateDto[];
   idleTimeout: number = 0;
 
-  clickMenuExpandCollapse() {
-    this.appConfigFacade.setNavMenuExpand(!this.isMenuExpanded);
-  }
+  // clickMenuExpandCollapse() {
+  //   this.appConfigFacade.setNavMenuExpand(!this.isMenuExpanded);
+  // }
 
   //toggle menu width
   navMenuWidth() {
@@ -83,11 +83,11 @@ export class AppComponent implements OnInit {
     //private readonly credentialsService: CredentialService,
     private router: Router,
     private readonly store: Store<AppState>,
-    private featureFacade: FeatureFacade,
+   // private featureFacade: FeatureFacade,
     //@Inject(TwinePersistConfigService) private env: TwinePersistConfig,
     private translation: TranslocoService,
     private readonly modalUrlService: ModalUrlService,
-    private appConfigFacade: AppconfigFacade,
+    //private appConfigFacade: AppconfigFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private customerFacade: CustomerFacade,
     private location: Location,
@@ -193,60 +193,60 @@ export class AppComponent implements OnInit {
       });
 
     //TODO: Fix it once feature flag ready
-     this.mepAuthenticateFacade.validAuthentication$.pipe(takeUntil(this.unsubscribe)).subscribe((valid) => {
-      this.featureFacade.featureFlagsAcquired$.pipe(takeUntil(this.unsubscribe)).subscribe((flag) => {
-        this.featureFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
-          if (/*valid &&*/ flag && data != null) {
-            localStorage.setItem('allowedFeatures',JSON.stringify({data}));
-            if (data['Twine_Estimate'] && data['Twine_CostLib']) {
-              if (this.location.path().match(this.estimateURL) && !this.location.path().match(this.projectURL)) {
-                this.featureMenuItems.find((data) => {
-                  if (data.featureName === 'Twine_Estimate') data.selected = true;
-                });
-              } else if (this.location.path().match(this.projectURL)) {
-                this.featureMenuItems.find((data) => {
-                  if (data.featureName === 'Twine_Project') data.selected = true;
-                });
-              } else {
-                this.featureMenuItems.find((data) => {
-                  if (data.featureName === 'Twine_CostLib') data.selected = true;
-                });
-              }
-            } else if (
-              !data['Twine_Estimate'] &&
-              data['Twine_CostLib'] &&
-              (this.router.url.includes('login') || this.router.url.includes('estimates') || this.router.url === '/')
-            ) {
-              this.router.navigate(['libraries']);
-              this.featureMenuItems.find((data) => {
-                if (data.featureName === 'Twine_CostLib') data.selected = true;
-              });
-            } else if (
-              !data['Twine_CostLib'] &&
-              data['Twine_Estimate'] &&
-              (this.router.url.includes('login') || this.router.url.includes('libraries') || this.router.url === '/')
-            ) {
-              this.router.navigate(['estimates']);
-              this.featureMenuItems.find((data) => {
-                if (data.featureName === 'Twine_Estimate') data.selected = true;
-              });
-            } else if (!data['Twine_Estimate'] && !data['Twine_CostLib']) {
-              this.router.navigate(['AccessForbidden']);
-            }
-          }
-          if (this.featureMenuItems.firstOrDefault((mi) => mi.selected === true))
-            localStorage.setItem(
-              'selectedFeature',
-              this.featureMenuItems.firstOrDefault((mi) => mi.selected === true).link
-            );
-        });
-      });
-     });
+    //  this.mepAuthenticateFacade.validAuthentication$.pipe(takeUntil(this.unsubscribe)).subscribe((valid) => {
+    //   // this.featureFacade.featureFlagsAcquired$.pipe(takeUntil(this.unsubscribe)).subscribe((flag) => {
+    //   //   this.featureFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
+    //   //     if (/*valid &&*/ flag && data != null) {
+    //        // localStorage.setItem('allowedFeatures',JSON.stringify({data}));
+    //         if (data['Twine_Estimate'] && data['Twine_CostLib']) {
+    //           if (this.location.path().match(this.estimateURL) && !this.location.path().match(this.projectURL)) {
+    //             this.featureMenuItems.find((data) => {
+    //               if (data.featureName === 'Twine_Estimate') data.selected = true;
+    //             });
+    //           } else if (this.location.path().match(this.projectURL)) {
+    //             this.featureMenuItems.find((data) => {
+    //               if (data.featureName === 'Twine_Project') data.selected = true;
+    //             });
+    //           } else {
+    //             this.featureMenuItems.find((data) => {
+    //               if (data.featureName === 'Twine_CostLib') data.selected = true;
+    //             });
+    //           }
+    //         } else if (
+    //           !data['Twine_Estimate'] &&
+    //           data['Twine_CostLib'] &&
+    //           (this.router.url.includes('login') || this.router.url.includes('estimates') || this.router.url === '/')
+    //         ) {
+    //           this.router.navigate(['libraries']);
+    //           this.featureMenuItems.find((data) => {
+    //             if (data.featureName === 'Twine_CostLib') data.selected = true;
+    //           });
+    //         } else if (
+    //           !data['Twine_CostLib'] &&
+    //           data['Twine_Estimate'] &&
+    //           (this.router.url.includes('login') || this.router.url.includes('libraries') || this.router.url === '/')
+    //         ) {
+    //           this.router.navigate(['estimates']);
+    //           this.featureMenuItems.find((data) => {
+    //             if (data.featureName === 'Twine_Estimate') data.selected = true;
+    //           });
+    //         } else if (!data['Twine_Estimate'] && !data['Twine_CostLib']) {
+    //           this.router.navigate(['AccessForbidden']);
+    //         }
+    //       }
+    //       if (this.featureMenuItems.firstOrDefault((mi) => mi.selected === true))
+    //         localStorage.setItem(
+    //           'selectedFeature',
+    //           this.featureMenuItems.firstOrDefault((mi) => mi.selected === true).link
+    //         );
+    //   //   });
+    //   // });
+    //  });
 
-    this.appConfigFacade.navMenuExpand$.pipe(takeUntil(this.unsubscribe)).subscribe(isMenuExpand => {
-      this.isMenuExpanded = isMenuExpand;
-      this.navMenuWidth();
-    });
+    // this.appConfigFacade.navMenuExpand$.pipe(takeUntil(this.unsubscribe)).subscribe(isMenuExpand => {
+    //   this.isMenuExpanded = isMenuExpand;
+    //   this.navMenuWidth();
+    // });
 
     this.sharedEstimateService.sharedEstimate$.subscribe(estimate => {
       this.showEstimateHeader(estimate);
@@ -372,7 +372,7 @@ export class AppComponent implements OnInit {
 
   onKeyExpandCollapse(event: KeyboardEvent) {
     if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
-      this.clickMenuExpandCollapse();
+     // this.clickMenuExpandCollapse();
     }
   }
 

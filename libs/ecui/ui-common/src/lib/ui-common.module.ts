@@ -6,7 +6,7 @@ import { UiCommonComponent } from './containers/ui-common/ui-common.component';
 import { Route, RouterModule } from '@angular/router';
 import { TrimbleInfoBoxComponent } from './components/trimble-info-box/trimble-info-box.component';
 import { UiVersionBannerComponent } from './components/ui-version-banner/ui-version-banner.component';
-import { MepAuthGuard } from '@hcworkspace/ecui/mepauthenticate';
+// import { MepAuthGuard } from '@hcworkspace/ecui/mepauthenticate';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ToolBarDropdownComponent } from './components/toolbar-dropdown/toolbar-dropdown.component';
@@ -91,8 +91,9 @@ import { ChangeFilterComponent } from './components/change-history/change-filter
 import { BannerComponent } from './components/banner/banner.component';
 import { CostCenterDialogueBoxComponent } from './components/spreadsheet/cost-center-dialogue-box/cost-center-dialogue-box.component'
 
-export const uiCommonRoutes: Route[] = [{ path: '', component: UiCommonComponent, canActivate: [MepAuthGuard] }];
+export const uiCommonRoutes: Route[] = [{ path: '', component: UiCommonComponent, canActivate: [MepAuthenticateGuard] }];
 import {AutosizeModule} from 'ngx-autosize';
+import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @NgModule({
   imports: [

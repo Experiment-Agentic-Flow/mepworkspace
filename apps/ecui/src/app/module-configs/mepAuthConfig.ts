@@ -1,4 +1,4 @@
-import { MepAuthConfig } from "@hcworkspace/ecui/mepauthenticate";
+//import { MepAuthConfig } from "@hcworkspace/ecui/mepauthenticate";
 import { environment } from "../../environments/environment";
 import { MepAuthenticateDataAccessConfig } from '@hcworkspace/shared/mep-authenticate/data-access';
 

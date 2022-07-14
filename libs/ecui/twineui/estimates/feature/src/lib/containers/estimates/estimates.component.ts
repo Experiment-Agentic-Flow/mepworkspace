@@ -4,7 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { AuthFacade } from '@hcworkspace/ecui/twine-persist';
+// import { AuthFacade } from '@hcworkspace/ecui/twine-persist';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { SystemwbsesFacade, CostLibrariesFacade } from '@hcworkspace/ecui/cost-library/data-access';
 import {
@@ -51,6 +51,7 @@ import { BsComponentModalComponent } from 'libs/ecui/ui-common/src/lib/component
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { EstimateItemHelper } from '../../components/estimate/helpers/EstimateItemHelper';
 import { BreadcrumbItem, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 class DuplicatingEstimate {
   constructor(public sourceEstimate: MEPEstimateDto, public name: string, public isImport: boolean) {}
@@ -107,7 +108,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   alertMessage: string;
 
   constructor(
-    authFacade: AuthFacade,
+    authFacade: MepAuthenticateFacade,
     readonly router: Router,
     private readonly route: ActivatedRoute,
     private readonly snackbarService: SnackbarService,

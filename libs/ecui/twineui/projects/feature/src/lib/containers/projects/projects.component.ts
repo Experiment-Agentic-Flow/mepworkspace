@@ -6,7 +6,7 @@ import { takeUntil } from 'rxjs/operators';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ProjectDto, ProjectService } from '@hcworkspace/ecui/projects/data-access';
 import { ProjectEstimateService } from '@hcworkspace/ecui/estimates/data-access';
-import { AuthFacade } from '@hcworkspace/ecui/twine-persist';
+// import { AuthFacade } from '@hcworkspace/ecui/twine-persist';
 import {
   BsConfirmModalComponent,
   DropdownItem,
@@ -19,6 +19,7 @@ import {
   SortingColumnHeadersLogic
 } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged, FieldPath, DataType, FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Component({
   selector: 'twineworkspace-projects',
@@ -56,7 +57,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   projectIndex: number;
 
   constructor(
-    authFacade: AuthFacade,
+    authFacade: MepAuthenticateFacade,
     private readonly router: Router,
     private readonly snackbarService: SnackbarService,
     private readonly translation: TranslocoService,

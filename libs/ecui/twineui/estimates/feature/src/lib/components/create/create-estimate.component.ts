@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
-import { AuthFacade } from '@hcworkspace/ecui/twine-persist';
+// import { AuthFacade } from '@hcworkspace/ecui/twine-persist';
 import { MEPEstimateDto, CreateMEPEstimateDto, EstimatesFacade } from '@hcworkspace/ecui/estimates/data-access';
 import { Subject } from 'rxjs';
 import { UnitRepository } from '@hcworkspace/ecui/units/data-access';
@@ -20,6 +20,7 @@ import {
   ProjectService,
   ProjectDto
 } from '@hcworkspace/ecui/projects/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 export class EstimateValidator {
   static validateNameKey(name: TextInputLogic, maxLength: number): boolean {
@@ -91,7 +92,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
   private translationLanguageChanged: TranslationLanguageChanged;
 
   constructor(
-    authFacade: AuthFacade,
+    authFacade: MepAuthenticateFacade,
     readonly router: Router,
     private readonly route: ActivatedRoute,
     private readonly translation: TranslocoService,

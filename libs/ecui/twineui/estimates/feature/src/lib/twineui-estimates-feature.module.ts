@@ -37,9 +37,9 @@ import { EditSpacerComponent } from './components/estimate/manage-totalspageitem
 import { ChooseBoxComponent } from './components/estimate/choose-box/choose-box.component';
 //import { DefaultViewRecManager } from '../../../../../shared/views/DefaultViewRecManager';
 import { Route } from "@angular/router";
-import { MepAuthGuard } from "@hcworkspace/ecui/mepauthenticate";
-import { CustomerGuard, LicenseGuard } from "@hcworkspace/ecui/meplicense";
-import { TwineFeatureGuard } from "@hcworkspace/ecui/twine-persist";
+//import { MepAuthGuard } from "@hcworkspace/ecui/mepauthenticate";
+//import { CustomerGuard, LicenseGuard } from "@hcworkspace/ecui/meplicense";
+//import { TwineFeatureGuard } from "@hcworkspace/ecui/twine-persist";
 import { SystemWbsesResolverService } from "@hcworkspace/ecui/work-breakdown-structures/data-access";
 import { EstimateCanDeactivateGuard } from './components/estimate/services/estimate-can-deactivate-guard';
 import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
@@ -47,8 +47,11 @@ import { ItemExplorerComponent } from './components/item-explorer/item-explorer.
 import { RepriceComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/reprice.component';
 import { AlternateComponent } from './components/estimate/alternate/alternate.component';
 import { ChangeTableComponent } from './components/estimate/alternate/change-table.component';
+import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+//import { AccessGuard } from '@hcworkspace/shared/application-guard/data-access';
 
-const authGuards: any[] = [MepAuthGuard, LicenseGuard, CustomerGuard, TwineFeatureGuard];
+//const authGuards: any[] = [MepAuthGuard, LicenseGuard, CustomerGuard, TwineFeatureGuard];
+const authGuards: any[] = [MepAuthenticateGuard];
 
 export const estimatingRoutes: Route[] = [
     { path: '', component: EstimatesComponent, canActivate: [...authGuards] },
