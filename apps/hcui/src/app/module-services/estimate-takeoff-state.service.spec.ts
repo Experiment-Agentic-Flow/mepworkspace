@@ -141,7 +141,7 @@ describe('EstimateTakeoffStateService', () => {
       ];
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      spyOnProperty(wbsFacade, 'allWbsReferenceData$').and.returnValue(of(wbsReferenceData as any));
+      spyOnProperty(wbsFacade, 'allWbsReferenceData$').and.returnValue(of(wbsReferenceData as WbsReferenceData[]));
 
       const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
       const result = [];
@@ -192,7 +192,7 @@ describe('EstimateTakeoffStateService', () => {
   it('should set customerForest$ with the customerForestId$ from WbsFacade', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const expectedCustomerForest = 'testForest';
-    spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(expectedCustomerForest as any));
+    spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(expectedCustomerForest as string));
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
@@ -204,7 +204,7 @@ describe('EstimateTakeoffStateService', () => {
   it('should set nodesLoaded$ with the nodesLoaded$ from WbsFacade', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const expected = true;
-    spyOnProperty(wbsFacade, 'nodesLoaded$').and.returnValue(of(expected as any));
+    spyOnProperty(wbsFacade, 'nodesLoaded$').and.returnValue(of(expected as boolean));
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
@@ -216,7 +216,7 @@ describe('EstimateTakeoffStateService', () => {
   it('should set customerWbsNodes$ with the customerWbsNodes$ from WbsFacade', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const expected = 'testWbsNode';
-    spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of(expected as any));
+    spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of(expected as string));
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
@@ -240,7 +240,7 @@ describe('EstimateTakeoffStateService', () => {
   it('should set currencySymbol$ with the currency from HcuiEstimatesFacade', () => {
     const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     const expected: Currency = 'narrow';
-    spyOnProperty(estimatesFacade, 'currency$').and.returnValue(of(expected  as any));
+    spyOnProperty(estimatesFacade, 'currency$').and.returnValue(of(expected  as Currency));
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     service.alive = true;

@@ -77,7 +77,7 @@ describe('EstimatesStateService', () => {
     it('should set estimateWbsReferenceTrees$ with the object returned from getRegionalWbsReferenceDataByTierAndIndustry selector', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       spyOnProperty(appSettingsFacade, 'region$').and.returnValue(of('UK'));
-      spyOnProperty(appSettingsFacade, 'industry$').and.returnValue(of('Mechanical'  as any));
+      spyOnProperty(appSettingsFacade, 'industry$').and.returnValue(of('Mechanical' as DiscriminatorIndustry));
 
       const wbsFacade = TestBed.inject(WbsFacade);
       const expectedWbsTrees = <WbsReferenceData[]>[{ industry: 'Mechanical', region: 'UK', tier: 'Base', treeId: 'treeId' }];

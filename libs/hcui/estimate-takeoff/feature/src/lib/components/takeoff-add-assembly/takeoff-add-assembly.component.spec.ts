@@ -1,7 +1,7 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Catalog, AssemblyType, Origin, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, AssemblyType, Origin, ItemMeasureType, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { LengthCountAssemblyComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
@@ -849,7 +849,7 @@ describe('TakeoffAddAssemblyComponent', () => {
 
       component.onCommitButtonClicked();
 
-      expect(spyOnSetWbsProperties).toHaveBeenCalledWith(component.estimateLineItem, expectedWbsNodeList as any);
+      expect(spyOnSetWbsProperties).toHaveBeenCalledWith(component.estimateLineItem, expectedWbsNodeList as WbsNodeExtended[]);
     });
 
     it('should call setWbsPropertiesForLineItem with empty wbs node list when workBreakdowns group has no values', () => {

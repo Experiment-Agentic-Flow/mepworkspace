@@ -15,6 +15,7 @@ import { StateService } from '../../application-services/state.service';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { EstimateGridComponent } from './estimate-grid.component';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 describe('EstimateGridComponent', () => {
   const estimates = [

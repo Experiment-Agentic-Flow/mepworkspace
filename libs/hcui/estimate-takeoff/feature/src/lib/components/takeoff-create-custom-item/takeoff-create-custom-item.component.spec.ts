@@ -482,7 +482,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       const setupFixture = () => {
         fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
         component = fixture.componentInstance;
-        spyOnProperty(component, 'isSubmitDisabled', 'get').and.returnValue(false as any);
+        spyOnProperty(component, 'isSubmitDisabled', 'get').and.returnValue(false as boolean);
         fixture.detectChanges();
         spyOnProperty(component.itemForm, 'invalid', 'get').and.returnValue(false);
       };
@@ -597,7 +597,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
         const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
         const component = fixture.componentInstance;
-        spyOnProperty(component, 'isSubmitDisabled', 'get').and.returnValue(false as any);
+        spyOnProperty(component, 'isSubmitDisabled', 'get').and.returnValue(false as boolean);
         component.measureTypeValue$ = of(ItemMeasureType.Length);
         component.showAutomaticFittings = true;
         fixture.detectChanges();

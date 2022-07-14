@@ -347,7 +347,7 @@ describe('EstimateTakeoffEffects', () => {
       estimateItemService.calculateLengthCountAssemblyPriceLabor = jasmine
         .createSpy('calculateLengthCountAssemblyPriceLabor')
         .and.returnValue(of({}));
-      lineItemfacade.selectedLineItem$ = of({ isAssembly: true, assemblyLength: 3, assemblyCount: 5 } as any);
+      lineItemfacade.selectedLineItem$ = of({ isAssembly: true, assemblyLength: 3, assemblyCount: 5 } as EstimateLineItem);
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
       effect.calculateLengthCountAssemblyPriceLabor$.subscribe();
@@ -373,7 +373,7 @@ describe('EstimateTakeoffEffects', () => {
       estimateItemService.calculateLengthCountAssemblyPriceLabor = jasmine
         .createSpy('calculateLengthCountAssemblyPriceLabor')
         .and.returnValue(of({}));
-      lineItemfacade.selectedLineItem$ = of({ isAssembly: false } as any);
+      lineItemfacade.selectedLineItem$ = of({ isAssembly: false } as EstimateLineItem);
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
       effect.calculateLengthCountAssemblyPriceLabor$.subscribe();
@@ -393,7 +393,7 @@ describe('EstimateTakeoffEffects', () => {
       estimateItemService.calculateLengthCountAssemblyPriceLabor = jasmine
         .createSpy('calculateLengthCountAssemblyPriceLabor')
         .and.returnValue(of({}));
-      lineItemfacade.selectedLineItem$ = of({ isAssembly: true, assemblyLength: 5, assemblyCount: 7 } as any);
+      lineItemfacade.selectedLineItem$ = of({ isAssembly: true, assemblyLength: 5, assemblyCount: 7 } as EstimateLineItem);
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
       actions$.next(
@@ -416,7 +416,7 @@ describe('EstimateTakeoffEffects', () => {
       estimateItemService.calculateLengthCountAssemblyPriceLabor = jasmine
         .createSpy('calculateLengthCountAssemblyPriceLabor')
         .and.returnValue(throwError(errorMessage));
-      lineItemfacade.selectedLineItem$ = of({ isAssembly: true, assemblyLength: 5, assemblyCount: 7 } as any);
+      lineItemfacade.selectedLineItem$ = of({ isAssembly: true, assemblyLength: 5, assemblyCount: 7 } as EstimateLineItem);
 
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate')
