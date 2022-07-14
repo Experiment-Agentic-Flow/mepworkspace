@@ -111,6 +111,7 @@ libs/shared/layers/	                                              @@Panthers @@P
 libs/takeoff/	                                                    @@EstimationGroup
 libs/ui-common/	                                                  @@EstimationGroup
 libs/utils-common/	                                              @@EstimationGroup
+libs/shared/data-sharing/                                         @@Analytics
 
 apps/hangers/			  	   @@Pulsar
 apps/hangers-e2e/		       @@Pulsar
