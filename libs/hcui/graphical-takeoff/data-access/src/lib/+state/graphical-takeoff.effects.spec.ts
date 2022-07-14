@@ -48,6 +48,7 @@ describe('GraphicalTakeoffEffects', () => {
       isLineItemQuantityUpdated$: of(false),
       isLineItemQuantitiesUpdated$: of(false),
       resetIsAuditTrailLoaded() {},
+      deleteLineItemsByAnnotationGroup(itemIds: string[], fittingId: string ) {}
     };
 
     const annotationsFacadeStub = {
@@ -523,25 +524,25 @@ describe('GraphicalTakeoffEffects', () => {
   });
   //end describe updateScaleSuccess$
 
-  describe('deleteLineItems$', () => {
-    it('should call estimateTakeoffFacade.deleteLineItems method when there are no errors', () => {
+  describe('deleteLineItemsByAnnotationGroup$', () => {
+    it('should call estimateTakeoffFacade.deleteLineItemsByAnnotationGroup method when there are no errors', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const stateService = TestBed.inject(StateService);
 
-      spyOn(estimateTakeoffFacade, 'deleteLineItems');
+      spyOn(estimateTakeoffFacade, 'deleteLineItemsByAnnotationGroup');
       spyOnProperty(stateService, 'featureDevAutomaticFittings$').and.returnValue(of(true));
 
       actions$ = hot('a', {
-        a: GraphicalTakeoffActions.deleteLineItemsAndAnnotations({
+        a: GraphicalTakeoffActions.deleteLineItemsByAnnotationGroup({
           itemIds: ["id1", "id2"],
           fittingId: "id1"
         }),
       });
       const effects = TestBed.inject(GraphicalTakeoffEffects);
-      effects.deleteLineItems$.subscribe();
+      effects.deleteLineItemsByAnnotationGroup$.subscribe();
       getTestScheduler().flush();
 
-      expect(estimateTakeoffFacade.deleteLineItems).toHaveBeenCalledWith(["id1", "id2"], "id1");
+      expect(estimateTakeoffFacade.deleteLineItemsByAnnotationGroup).toHaveBeenCalledWith(["id1", "id2"], "id1");
     });
   });
 
@@ -1343,5 +1344,26 @@ describe('GraphicalTakeoffEffects', () => {
     annotation1.takeoffId = automaticFittings[0].id;
     annotation2.takeoffId = automaticFittings[1].id;
     expect(updateCurrentAnnotationSpy).toHaveBeenCalledWith(currentAnnotation);
+  });
+
+  describe('deleteLineItems$', () => {
+    it('should call estimateTakeoffFacade.deleteLineItems method', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const stateService = TestBed.inject(StateService);
+
+      spyOn(estimateTakeoffFacade, 'deleteLineItems');
+      spyOnProperty(stateService, 'featureDevAutomaticFittings$').and.returnValue(of(true));
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.deleteLineItems({
+          itemIds: ["id1", "id2"],
+        }),
+      });
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+      effects.deleteLineItems$.subscribe();
+      getTestScheduler().flush();
+
+      expect(estimateTakeoffFacade.deleteLineItems).toHaveBeenCalledWith(["id1", "id2"]);
+    });
   });
 });

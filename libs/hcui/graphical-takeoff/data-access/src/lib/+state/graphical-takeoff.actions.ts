@@ -83,7 +83,12 @@ export const generateAutomaticFittingsFailure = createAction(
   props<{ error: any }>()
 );
 
-export const deleteLineItemsAndAnnotations = createAction(
-  '[GraphicalTakeoff] Delete Line Items And Annotations',
+export const deleteLineItemsByAnnotationGroup = createAction(
+  '[GraphicalTakeoff] Delete Line Items By Annotation Group',
   props<{ itemIds: string[], fittingId: string }>()
+);
+
+export const deleteLineItems = createAction(
+  '[GraphicalTakeoff] Delete Line Items',
+  props<{ itemIds: string[] }>()
 );

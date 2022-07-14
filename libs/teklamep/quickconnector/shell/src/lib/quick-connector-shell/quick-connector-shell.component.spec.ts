@@ -15,11 +15,11 @@ import { DxDataGridModule, DxLoadPanelModule } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
-import { IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
+import { AptrinsicService, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { UserDetails } from '@hcworkspace/teklamep/shared/user-info';
 import { UserInfoState } from '@hcworkspace/teklamep/shared/state';
 import { UserConfig } from '../user-config/user-config';
-import { of } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 
 describe('QuickConnectorShellComponent', () => {
   let component: QuickConnectorShellComponent;
@@ -74,6 +74,17 @@ describe('QuickConnectorShellComponent', () => {
           useValue: '',
         },
         {
+          provide: AptrinsicService,
+          useValue: {
+            aptrinsicTrack: (param1, param2) => {},
+            shouldTrackData: (param) => {},
+          },
+        },
+        {
+          provide: 'gainsightKey',
+          useValue: 'gainsightTestKey',
+        },
+        {
           provide: TRANSLOCO_CONFIG,
           useValue: {
             prodMode: true,
@@ -115,18 +126,48 @@ describe('QuickConnectorShellComponent', () => {
   });
 
   using
-    .cases(['true', false, 1], ['false', false, 0], ['', false, 0], ['', true, 1])
-    .it('setupDataSharing', (consentValue, modalValue, gainsightCalls) => {
+    .cases(['true', 0, 1], ['false', 0, 0], ['', 1, 0])
+    .it('setupDataSharing', (consentValue, showModalCalls, gainsightCalls) => {
       spyOnProperty(UserConfig, 'Consent', 'get').and.returnValue(consentValue);
 
-      spyOn((component as any).dataSharingService, 'setUpDataSharingModal').and.returnValue(of(modalValue));
+      spyOn((component as any).dataSharingService, 'showModal');
 
       var spy = spyOn(component as any, 'setupGainsight');
 
       (component as any).setupDataSharing();
 
       expect(spy).toHaveBeenCalledTimes(gainsightCalls);
+      expect((component as any).dataSharingService.showModal).toHaveBeenCalledTimes(showModalCalls);
     });
+
+  using.cases([true, 1], [false, 0]).it('setupDataSharing consent subscribe', (consentValue, gainsightCalls) => {
+    spyOnProperty(UserConfig, 'Consent', 'get').and.returnValue('false');
+    (component as any).dataSharingService.consent = new BehaviorSubject(consentValue);
+
+    var setupSpy = spyOn(component as any, 'setupGainsight');
+    spyOn((component as any).aptrinsicService, 'shouldTrackData');
+
+    (component as any).setupDataSharing();
+
+    expect(setupSpy).toHaveBeenCalledTimes(gainsightCalls);
+    expect((component as any).aptrinsicService.shouldTrackData).toHaveBeenCalledWith(consentValue);
+  });
+
+  it('setupDataSharing consent call bound object method', () => {
+    component.boundObjectName = 'bndObjName';
+    window[component.boundObjectName] = {
+      setDataSharingConsent(param: string) {
+        return param;
+      },
+    };
+    spyOn(window[component.boundObjectName], 'setDataSharingConsent');
+    component.consent = false;
+    (component as any).dataSharingService.consent = new BehaviorSubject(false);
+
+    (component as any).setupDataSharing();
+
+    expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(1);
+  });
 
   using
     .cases(
@@ -191,53 +232,26 @@ describe('QuickConnectorShellComponent', () => {
 
     expect((component as any).identifyService.setupAptrinsic).toHaveBeenCalledWith(
       testUserDetials,
-      IdentifyService.defaultQCAccount
+      IdentifyService.defaultQCAccount,
+      'gainsightTestKey'
     );
     expect((component as any).userInfoStore.dispatch).toHaveBeenCalledTimes(1);
   });
 
-  using
-    .cases(['true', 1], ['true', 1], [undefined, 0])
-    .it('pressConnect dataSharing', (consentValue, expectedCallTimes) => {
-      component.boundObjectName = 'bndObjName';
-      window[component.boundObjectName] = {
-        setDataSharingConsent(param: string) {
-          return param;
-        },
-      };
-      spyOn(window[component.boundObjectName], 'setDataSharingConsent');
-      component.consent = consentValue;
+  it('setupDataSharing consent call bound object method', () => {
+    component.boundObjectName = 'bndObjName';
+    window[component.boundObjectName] = {
+      setDataSharingConsent(param: string) {
+        return param;
+      },
+    };
+    spyOn(window[component.boundObjectName], 'setDataSharingConsent');
+    component.consent = false;
+    (component as any).dataSharingService.consent = new BehaviorSubject(false);
 
-      component.pressConnect();
+    (component as any).setupDataSharing();
 
-      expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(expectedCallTimes);
-    });
-
-  using
-    .cases(['true', 1], ['true', 1], [undefined, 0])
-    .it('closeWindow dataSharing', (consentValue, expectedCallTimes) => {
-      component.boundObjectName = 'bndObjName';
-      window[component.boundObjectName] = {
-        setDataSharingConsent(param: string) {
-          return param;
-        },
-      };
-      spyOn(window[component.boundObjectName], 'setDataSharingConsent');
-      component.consent = consentValue;
-
-      component.closeWindow();
-
-      expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(expectedCallTimes);
-    });
-
-  it('close window', () => {
-    const spy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
-    component.alreadyClosed = false;
-
-    component.closeWindow();
-
-    expect(spy).toHaveBeenCalledTimes(1);
-    expect(component.alreadyClosed).toBeTruthy();
+    expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(1);
   });
 
   it('close window by place button', () => {

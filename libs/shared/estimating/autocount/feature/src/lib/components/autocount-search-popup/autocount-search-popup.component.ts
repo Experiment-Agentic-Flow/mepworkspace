@@ -1,12 +1,18 @@
 import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { PatternSearchArea, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  PatternSearchArea,
+  RepeatSearchOptions,
+  RepeatSearchSource,
+  SearchResult,
+  SecondarySearchArea,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { CropImageService } from '../../application-services/crop-image.service';
 import { featureScopeName } from '../../transloco.scope';
-
+import isEqual from 'lodash/isEqual';
 @Component({
   selector: 'mep-autocount-search-popup',
   templateUrl: './autocount-search-popup.component.html',
@@ -16,6 +22,8 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
   private readonly ORIGINAL_ROTATION = 'original';
   private readonly CUSTOM_ROTATION = 'custom';
   private readonly CARDINAL_ROTATION = '90';
+  private readonly ORIGINAL_ROTATION_VALUES = [0];
+  private readonly CARDINAL_ROTATION_VALUES = [0, 90, 180, 270];
 
   searchName = '';
   selectedConfidence = 80;
@@ -31,6 +39,10 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
   imgDataURL: string;
   private unsubscribe$ = new Subject();
   drawingRotation = 0;
+  searchInWorkspace = false;
+  showSearchInWorkspace = false;
+  isEditSearch = false;
+  searchId: string;
 
   @Output() editSearchArea = new EventEmitter<SecondarySearchArea>();
   /** May emit parent search id of cancelled secondary search. */
@@ -84,18 +96,46 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
     return Boolean(this.area?.secondarySearchArea);
   }
 
-  init(url: string, area: PatternSearchArea, rotation: number) {
+  init(url: string, area: PatternSearchArea, rotation: number, searchResult?: SearchResult) {
     this.url = url;
     this.area = area;
+    this.searchInWorkspace = this.area.points && this.area.points.length > 0;
+    this.showSearchInWorkspace = !this.isSecondary() && this.searchInWorkspace;
     this.drawingRotation = rotation;
+    this.isEditSearch = Boolean(searchResult);
+    this.searchId = searchResult?.searchId;
+    if (searchResult) {
+      this.searchName = searchResult.name;
+      this.rotations = searchResult.rotations;
+      this.setSelectedRotation(searchResult.rotations);
+      this.selectedConfidence = searchResult.confidence * 100;
+    }
     return this.cropImageService.getDataUrls([area], url, 0, rotation).then((item) => {
       this.imgDataURL = item[0];
     });
   }
 
   search() {
-    this.createPatternSearch();
+    if (this.isEditSearch) {
+      this.rerunSearch();
+    } else {
+      this.createPatternSearch();
+    }
+
     this.onClose();
+  }
+
+  private rerunSearch(): void {
+    const options: RepeatSearchOptions = {
+      minimumConfidence: this.selectedConfidence / 100,
+      rotations: this.rotations,
+      useExistingSubRegion: true,
+    };
+    const repeatSearchSource: RepeatSearchSource = {
+      searchId: this.searchId,
+      name: this.searchName,
+    };
+    this.autocountFacade.rerunSearch(repeatSearchSource, this.url, options);
   }
 
   private createPatternSearch() {
@@ -110,11 +150,12 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
       rotations: this.rotations,
       url: this.url,
       name: this.searchName,
+      points: this.searchInWorkspace && this.showSearchInWorkspace ? this.area.points : undefined,
     });
   }
 
   cancel() {
-    this.onClose(this.area?.secondarySearchArea?.searchId);
+    this.onClose(this.searchId || this.area?.secondarySearchArea?.searchId);
   }
 
   editSelection() {
@@ -155,11 +196,25 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
     });
   }
 
+  private setSelectedRotation(rotations: number[]): void {
+    if (isEqual(rotations, this.ORIGINAL_ROTATION_VALUES)) {
+      this.selectedRotation = this.rotationsList[0];
+    } else if (isEqual(rotations, this.CARDINAL_ROTATION_VALUES)) {
+      this.selectedRotation = this.rotationsList[1];
+    } else {
+      this.selectedRotation = this.rotationsList[2];
+      this.customRotationStart = this.rotations[0];
+      this.customRotationEnd = this.rotations[this.rotations.length - 1];
+      this.customRotationInterval = this.rotations[1] - this.rotations[0];
+    }
+    this.customRotationResults = this.rotations.toString();
+  }
+
   onChangeRotation(): void {
     if (this.selectedRotation.value === this.ORIGINAL_ROTATION) {
-      this.rotations = [0];
+      this.rotations = this.ORIGINAL_ROTATION_VALUES;
     } else if (this.selectedRotation.value === this.CARDINAL_ROTATION) {
-      this.rotations = [0, 90, 180, 270];
+      this.rotations = this.CARDINAL_ROTATION_VALUES;
     } else {
       this.onChangedInterval();
     }

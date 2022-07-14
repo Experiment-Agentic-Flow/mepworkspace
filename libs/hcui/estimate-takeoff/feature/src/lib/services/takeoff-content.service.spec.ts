@@ -19,7 +19,6 @@ describe('TakeoffContentService', () => {
     const stateServiceStub: StateService = MockService(StateService, {
       selectedEstimateId$: of(undefined),
       selectedDrawing$: of(undefined),
-      isLengthCountAssembliesEnabled$: of(false),
       splitPriceAndLaborUnitEnabled$: splitPriceAndLaborUnitEnabledSubject.asObservable(),
     });
     const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade);
@@ -52,7 +51,7 @@ describe('TakeoffContentService', () => {
       const subject = TestBed.inject(TakeoffContentService);
       subject.prepareContentForTakeoff('item-id', 'provider-a');
 
-      expect(expectedProvider.getContentDetails).toHaveBeenCalledWith('item-id', false);
+      expect(expectedProvider.getContentDetails).toHaveBeenCalledWith('item-id');
     });
 
     describe('Drawing details', () => {

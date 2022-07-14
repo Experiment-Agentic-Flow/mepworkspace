@@ -47,21 +47,22 @@ export class EstimateValidator {
   }
 
   //Assumption of project size field validation because its pretty similar to the project fields
-  static validateProjectSizeKey(size: TextInputLogic, maxLength?: number): boolean {
-    if (size && size.hasChanges && size.value && size.value.length > 0) {
-      if (!TextInputValidator.isNumber(size.value)) {
-        size.errorCode = 'fieldMustBeNumeric';
-        return false;
-      }
-      if (size.value.length > maxLength) {
-        size.errorCode = 'fieldMustBeFewerChars';
-        size.errorArgs = { maxLength: maxLength };
-        return false;
-      }
-    }
-    size.errorCode = '';
-    return TextInputValidator.clearErrorCode(size);
-  }
+  // DVR: numeric validation is built into TextInputLogic now when you use correct TextInputLogicMode
+  // static validateProjectSizeKey(size: TextInputLogic, maxLength?: number): boolean {
+  //   if (size && size.hasChanges && size.value && size.value.length > 0) {
+  //     if (!TextInputValidator.isNumber(size.value)) {
+  //       size.errorCode = 'fieldMustBeNumeric';
+  //       return false;
+  //     }
+  //     if (size.value.length > maxLength) {
+  //       size.errorCode = 'fieldMustBeFewerChars';
+  //       size.errorArgs = { maxLength: maxLength };
+  //       return false;
+  //     }
+  //   }
+  //   size.errorCode = '';
+  //   return TextInputValidator.clearErrorCode(size);
+  // }
 }
 
 @Component({
@@ -75,7 +76,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
       minLength: MEPEstimateDto.constraints.name.minLength,
       maxLength: MEPEstimateDto.constraints.name.maxLength
     },
-    projectSize: { maxLength: MEPEstimateDto.constraints.size.maxLength }
+    //projectSize: { maxLength: MEPEstimateDto.constraints.size.maxLength }
   };
 
   name: TextInputLogic = new TextInputLogic();
@@ -100,7 +101,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
   ) {
     this.name.validatorKey = () => this.validateNameKey();
     this.name.validatorBlur = () => this.validateNameBlur();
-    this.sizeLogic.validatorKey = () => this.validateProjectSizeKey();
+    //this.sizeLogic.validatorKey = () => this.validateProjectSizeKey();
 
     this.unitEscapeKeyReverts = true;
     this.unitLogic = new TextInputLogic();
@@ -226,10 +227,9 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
     const createDto = new CreateMEPEstimateDto(
       this.userName,
       this.name.value,
-      this.sizeLogic.floatingPointValue,
-      unit,
       this.router.url.includes('projects') ? this.projectId : undefined
     );
+    createDto.initPayload(this.sizeLogic.floatingPointValue, unit);
     this.estimatesFacade.createEstimate(createDto);
   }
 
@@ -256,7 +256,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
     return EstimateValidator.validateNameBlur(this.name, this.estimates);
   }
 
-  validateProjectSizeKey(): boolean {
-    return EstimateValidator.validateProjectSizeKey(this.sizeLogic, this.consts.projectSize.maxLength);
-  }
+  // validateProjectSizeKey(): boolean {
+  //   return EstimateValidator.validateProjectSizeKey(this.sizeLogic, this.consts.projectSize.maxLength);
+  // }
 }

@@ -4,7 +4,7 @@ import { FormatParse } from "@hcworkspace/ecui/utils-common";
 export class MEPEstimateDto {
   static constraints = {
     name: { minLength: 1, maxLength: 256 },
-    size: { maxLength: 18 }
+    //size: { maxLength: 18 }
   };
 
   id: string;
@@ -70,14 +70,10 @@ export class MEPEstimateCustomPayload {
 export class CreateMEPEstimateDto {
   customPayload: string;
 
-  constructor(
-    public estimatorName: string,
-    public name: string,
-    size: number,
-    // It's DTO's unit
-    unit: string,
-    public projectId?: string
-  ) {
+  constructor(public estimatorName: string, public name: string, public projectId?: string) {}
+
+  // It's DTO's unit
+  initPayload(size: number, unit: string) {
     const payload = new MEPEstimateCustomPayload(size, unit);
     this.customPayload = payload.toString();
   }

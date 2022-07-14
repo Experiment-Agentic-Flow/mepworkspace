@@ -33,7 +33,7 @@ export const environment: IEnvironment = {
   drawingConvertURI: '',
   trimbleConversionURI: 'https://euservices.trimbleplatform.com/conversion',
   trimbleNotificationsURI: 'https://euservices.trimbleplatform.com/signalr',
-  drawingScalesURI: '',
+  drawingScalesURI: 'https://euservices.trimbleplatform.com/canvasutilities',
   notificationsSettings: {
     notificationsURI: 'https://livecount.trimble.co.uk/notifications',
     notificationsHubName: 'NotificationHub',
@@ -46,6 +46,7 @@ export const environment: IEnvironment = {
   licenseFeatures: [
     <Feature>{ coreFeature: 'FEA-LC-CORE-NAME', licenseType: LicenseType.EmsNamed },
     <Feature>{ coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },
+    <Feature>{ coreFeature: 'FEA-MEP-ANYW-CORE-POOL', licenseType: LicenseType.EmsPooled },
   ],
   lmpURI: 'https://meplicensing.trimble.com',
   features: {

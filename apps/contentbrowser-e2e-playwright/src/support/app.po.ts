@@ -60,6 +60,10 @@ export class AppPage {
     return await this.waitForLocator('.navigation-breadcrumbs .breadcrumb');
   }
 
+  async getNavbar() {
+    return (await this.waitForLocator('mep-navbar-selector'));
+  }
+
   async getGridSelectionButtons() {
     return await this.waitForLocator('.grid-selection-container .selection-button');
   }

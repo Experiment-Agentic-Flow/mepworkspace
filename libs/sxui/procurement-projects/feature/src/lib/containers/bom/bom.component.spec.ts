@@ -165,15 +165,51 @@ describe('BomComponent', () => {
 
   describe('Create Orders Success', () => {
     it('should navigate to the orders page when create orders got success', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translateObject').and.callFake((key) => {
+        if (key === 'procurementProjects.projects') {
+          return 'projects';
+        } else if (key === 'procurementProjects.bomList') {
+          return 'bom-list';
+        }
+
+        return <any>'';
+      });
+      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      projectsFacade.selectedProject$ = of({ name: 'test-project', id: '1' } as ProjectResponse);
+      projectsFacade.selectedBom$ = of({ name: 'selected-bom', id: '1' } as BomModel);
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
+      fixture = TestBed.createComponent(BomComponent);
+      fixture.detectChanges();
       const bomItemGridComponent = fixture.debugElement
         .query(By.directive(BomItemGridComponent))
         .injector.get(BomItemGridComponent);
 
       bomItemGridComponent.createOrdersSuccess.emit();
 
-      expect(router.navigate).toHaveBeenCalledWith(['/orders']);
+      expect(router.navigate).toHaveBeenCalledWith(['/orders'], {
+        state: {
+          breadCrumbs: [
+            {
+              name: 'projects',
+              path: '/projects',
+            },
+            {
+              name: 'test-project',
+              path: '/projects/1',
+            },
+            {
+              name: 'bom-list',
+              path: '/bomlist',
+            },
+            {
+              name: 'selected-bom',
+              path: '/bom',
+            },
+          ],
+        },
+      });
     });
   });
 
@@ -181,7 +217,7 @@ describe('BomComponent', () => {
     it('should show red toast when create orders got failure', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translateObject')
-        .withArgs('procurementProjects.projectDetails.bomGrid.createOrdersFailure')
+        .withArgs('procurementProjects.projectDetails.bomGrid.createOrdersFailure' as any)
         .and.returnValue(<any>'createOrdersFailure');
       const toastService = TestBed.inject(ToastService);
       spyOn(toastService, 'error');

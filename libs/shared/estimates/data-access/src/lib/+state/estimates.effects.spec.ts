@@ -17,6 +17,8 @@ import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
 import { EstimateDataService } from './../services/estimate-data.service';
 import { HttpErrorResponse } from '@angular/common/http';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { StateService } from '../application-services/state.service';
 
 describe('EstimatesEffects', () => {
   let actions$: Observable<any>;
@@ -45,6 +47,10 @@ describe('EstimatesEffects', () => {
       langChanges$: of(),
     };
 
+    const stateServiceStub: StateService = <any> {
+      featureBetaTesting$: of(false)
+    }
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, TranslocoTestingModule],
       providers: [
@@ -53,6 +59,7 @@ describe('EstimatesEffects', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
+        { provide: StateService, useFactory: () => stateServiceStub},
         provideMockActions(() => actions$),
         provideMockStore({ initialState }),
         {
@@ -132,6 +139,34 @@ describe('EstimatesEffects', () => {
       const estimateResponse = of([
         <any>{
           id: 'estimate-1',
+          industry: DiscriminatorIndustry.Mechanical,
+          region: 'UK',
+          workBreakdownTreeList: [],
+        },
+      ]);
+
+      const createdEstimateResponse = cold('a', { a: estimateResponse });
+
+      const serviceStub = TestBed.inject(EstimateDataService);
+      const serviceSpy = spyOn(serviceStub, 'getEstimates').and.returnValue(createdEstimateResponse);
+
+      actions$ = hot('-a', { a: EstimateActions.loadEstimates() });
+
+      expect(subject.loadEstimates$).toBeObservable(
+        hot('-a', { a: EstimateActions.loadEstimatesSuccess({ estimates: <any>estimateResponse }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should emit an EstimatesLoaded action after success retrieving estimates when LC_BetaTesting flag is true', () => {
+      const subject = TestBed.inject(EstimatesEffects);
+      const stateService = TestBed.inject(StateService);
+      stateService.featureBetaTesting$ = of(true);
+
+      const estimateResponse = of([
+        <any>{
+          id: 'estimate-1',
+          name: 'LiveCount Beta test',
           industry: DiscriminatorIndustry.Mechanical,
           region: 'UK',
           workBreakdownTreeList: [],

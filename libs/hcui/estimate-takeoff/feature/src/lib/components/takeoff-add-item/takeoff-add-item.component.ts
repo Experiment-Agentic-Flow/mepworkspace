@@ -1,18 +1,16 @@
 import { Component, Input, Output, EventEmitter, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import {
-  Catalog,
   EstimateLineItem,
   ItemMeasureType,
   Origin,
-  WbsNode,
   WbsNodeExtended,
 } from '@hcworkspace/data-models/estimate-models';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from 'rxjs';
 import { ContentViewType, ItemQuantityComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { StateService } from '../../application-services/state.service';
-import { catchError, filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
+import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
 import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
@@ -53,7 +51,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   isFormSubmitted = false;
   priceLaborQuantity: PriceLaborQuantity;
   addTakeoffForm: FormGroup;
-  isAssemblyItemSearchVisible = false;
   isFormInvalid$;
   private unsubscribe = new Subject();
   private formReady$ = new BehaviorSubject(false);
@@ -64,10 +61,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
   generateAutomaticFittings = false;
 
-  get assemblyDescriptionControl() {
-    return this.addTakeoffForm?.get('assemblyDescriptionFormControl');
-  }
-
   get quantityControl() {
     return this.itemQuantity?.quantityForm?.get('quantity');
   }
@@ -75,7 +68,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   get sizeString(): string {
     if (
       this.viewType === ContentViewType.Swiss ||
-      this.estimateLineItem?.isAssembly ||
       !this.estimateLineItem?.sizeString?.trim() ||
       this.estimateLineItem.sizeString.trim().toLocaleLowerCase() === 'no size'
     ) {
@@ -86,7 +78,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   }
 
   get catalogNumber(): string {
-    if (this.estimateLineItem?.isAssembly || !this.estimateLineItem?.catalogNumber?.trim()) {
+    if (!this.estimateLineItem?.catalogNumber?.trim()) {
       return '--';
     }
 
@@ -97,7 +89,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     private formBuilder: FormBuilder,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private stateService: StateService,
-    private estimateLineItemService: EstimateLineItemService,
     private takeoffWbsService: TakeoffWbsBuilderService
   ) {}
 
@@ -126,15 +117,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       this.sizes = sizes;
     });
 
-    this.addTakeoffForm.addControl(
-      'assemblyDescriptionFormControl',
-      new FormControl(
-        { value: undefined, disabled: true },
-        [Validators.required, Validators.maxLength(100)],
-        this.uniqueAssemblyDescriptionValidatorFn.bind(this)
-      )
-    );
-
     this.estimateTakeoffFacade.selectedLineItem$
       .pipe(
         filter((selectedItem) => this.isOpen && this.estimateLineItem && !selectedItem),
@@ -154,11 +136,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       .subscribe((lineItem) => {
         this.showBusy = false;
         this.estimateLineItem = lineItem;
-        if (lineItem.isAssembly) {
-          this.assemblyDescriptionControl.enable();
-          this.assemblyDescriptionControl.setValue(lineItem.itemDescription);
-          this.showAutomaticFittings = false;
-        }
         this.updateLaborAndPriceModel();
       });
 
@@ -237,23 +214,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
   }
 
-  uniqueAssemblyDescriptionValidatorFn(control: AbstractControl) {
-    if (
-      !control.value ||
-      !this.estimateLineItem.estimateId ||
-      !(this.estimateLineItem.isAssembly && this.estimateLineItem.catalog === Catalog.Custom)
-    ) {
-      return of(null);
-    }
-
-    return this.estimateLineItemService.assemblyItemExists(this.estimateLineItem.estimateId, control.value).pipe(
-      map((doesExist: boolean) => {
-        return doesExist ? { duplicatedDescription: true } : null;
-      }),
-      catchError(() => of(null))
-    );
-  }
-
   ngAfterViewInit() {
     this.formReady$.next(true);
     this.itemQuantity.setFocus();
@@ -264,23 +224,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     this.unsubscribe.next();
   }
 
-  onAddAssemblyItemClicked() {
-    this.isAssemblyItemSearchVisible = true;
-  }
 
-  onAssemblyDescriptionEndEdit() {
-    const trimmedDescription = this.assemblyDescriptionControl.value.trim();
-    this.assemblyDescriptionControl.setValue(trimmedDescription);
-    this.estimateTakeoffFacade.updateSelectedLineItemDescription(trimmedDescription);
-  }
-
-  onAssemblyItemChanged(assemblyItem: EstimateLineItem) {
-    this.estimateTakeoffFacade.updateAssemblyItem(assemblyItem);
-  }
-
-  onAssemblyItemSearchClosed() {
-    this.isAssemblyItemSearchVisible = false;
-  }
 
   onCommitButtonClicked() {
     this.isFormSubmitted = true;
@@ -334,10 +278,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
 
   onSizeChanged(size: string) {
     this.estimateTakeoffFacade.setSelectedLineItemSize(size);
-  }
-
-  onDeleteAssemblyItemClicked(assemblyItem: EstimateLineItem) {
-    this.estimateTakeoffFacade.deleteAssemblyItem(assemblyItem);
   }
 
   cancelForm() {

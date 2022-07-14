@@ -1,10 +1,13 @@
 import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 
 import { CostLibraryItemService } from './costlibraryitem.service';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { MockCostLibraryItemService } from './mock.costlibrary.service';
 import { CostLibraryConfig } from '../../../../../../twineui/cost-library/data-access/src/lib/config/cost-library.config';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService.spec';
+import { DuplicateImage } from '@hcworkspace/ecui/cost-library/data-access';
 
 const config: CostLibraryConfig = <any>{ costLibraryURI: 'https://dev-costlibraryTest' };
 
@@ -205,5 +208,11 @@ describe(CostLibraryItemService.name, () => {
     expect(results).toBeDefined();
     expect(results.length).toBe(1);
   });
-
 });
+
+export class CostLibraryItemServiceStub extends CrudServiceStub {
+  static provide() { return { provide: CostLibraryItemService, useFactory: () => new CostLibraryItemServiceStub() } }
+
+  duplicateImage(items: DuplicateImage) { return of({ items: undefined }) }
+  // TODO: Finish
+}

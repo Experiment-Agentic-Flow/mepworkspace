@@ -6,7 +6,7 @@ import {
 import { of, throwError } from 'rxjs';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Formula, TwinePersistConfigService, JsonPatch } from '@hcworkspace/ecui/twine-persist';
-import { SystemwbsesFacade, CostLibraryConfig } from '@hcworkspace/ecui/cost-library/data-access';
+import { /*SystemwbsesFacade, */CostLibraryConfig } from '@hcworkspace/ecui/cost-library/data-access';
 import { UnitsFacade, UnitOfMeasureAndMetadata, UnitRepository } from '@hcworkspace/ecui/units/data-access';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
@@ -14,17 +14,13 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import {
   EstimateService,
-  SharedEstimateService,
   EstimateItemService,
   EstimateTotalsService
 } from '@hcworkspace/ecui/estimates/data-access';
-import { RepositoryById } from '@hcworkspace/ecui/utils-common';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { ItemFormCostRowComponent, ItemFormItemRowComponent, ItemFormGrandRowComponent } from '@hcworkspace/ecui/shared/components';
 import { UiCommonModule, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { WbsRowComponent } from 'libs/ecui/ui-common/src/lib/components/wbs-row/wbs-row';
-import { WbsItem } from '../../data/WbsItem';
-import { WbsHierarchy } from '../../data/WbsHierarchy';
 import { WbsType } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/models/viewmodel/wbstype';
 import { WbsTypeClients, WbsTypeDto } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/models/dto/wbstype';
 import { Estimate } from '../../data/Estimate';
@@ -32,7 +28,7 @@ import { EstimateDataSource } from '../../data/EstimateDataSource';
 import { EstimateItem } from '../../data/EstimateItem';
 import { Item, CostCenter, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
-import { CostType } from '@hcworkspace/ecui/estimates/feature';
+import { CostType, WbsHierarchy } from '@hcworkspace/ecui/estimates/feature';
 import { CostType as MockCostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CostItem } from '../../data/CostItem'; //estimate view model
 import { Cost } from '@hcworkspace/ecui/shared/cost-library/data-access'; //cost library viewmodel
@@ -80,16 +76,6 @@ describe('ItemExplorerComponent', () => {
         return of(item);
       }
     };
-    const sharedEstimateServiceStub = <any>{
-      setEstimate(estimate) {},
-      setMepEstimate(mepEstimate) {},
-      get sharedEstimate$() {
-        return of([]);
-      },
-      get mepEstimate$() {
-        return of([]);
-      }
-    };
     // const systemWbsesFacadeStub = <any>{
     //   get allSystemWbses$() {
     //     return of([]);
@@ -127,7 +113,7 @@ describe('ItemExplorerComponent', () => {
         { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
         { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        { provide: SharedEstimateService, useFactory: () => sharedEstimateServiceStub },
+        //{ provide: SharedEstimateService, useFactory: () => sharedEstimateServiceStub },
         // { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         // {
         //   provide: SystemwbsesFacade,
@@ -152,7 +138,7 @@ describe('ItemExplorerComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(ItemExplorerComponent);
     component = fixture.componentInstance;
-    estimate = new Estimate('@test', 'test estimate'); //TranslocoHelper.setup();
+    estimate = new Estimate('@test', 'test estimate');
     EstimateDataSource.buildMockEstimate(estimate);
     const item = new Item();
     const wbsTypes = [];
@@ -327,16 +313,10 @@ describe('ItemExplorerComponent', () => {
     });
   });
 
-  it('else part with ngOnInit', () => {
+  xit('else part with ngOnInit', () => {
     // tslint:disable-next-line: deprecation
     //const systemWbsesFacade = TestBed.get(SystemwbsesFacade);
     //spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(undefined));
-
-    // tslint:disable-next-line: deprecation
-    const sharedEstimateService = TestBed.get(SharedEstimateService);
-    spyOnProperty(sharedEstimateService, 'sharedEstimate$', 'get').and.returnValue(of(undefined));
-    spyOnProperty(sharedEstimateService, 'mepEstimate$', 'get').and.returnValue(of(undefined));
-    component.ngOnInit();
 
     // tslint:disable-next-line: deprecation
     // const unitsFacade = TestBed.get(UnitsFacade);
@@ -538,6 +518,14 @@ describe('ItemExplorerComponent', () => {
     const file1: FileList = { [0]: new File(new Array('hi'), 'NewFile.doc'), length: 1, item: null };
     component.setImageFile({ target: { files: file1 } });
     expect(component.file).toEqual(file1[0]);
+  });
+
+  it('updateMemoOrNote', () => {
+    component.memo = 'a';
+    component.note = 'a';
+
+    component.updateMemoOrNote();
+    expect(component.disableApply).toBeFalsy();
   });
 
   afterAll(() => {

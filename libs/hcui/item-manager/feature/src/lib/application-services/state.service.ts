@@ -9,4 +9,5 @@ export abstract class StateService {
   abstract priceAndLaborUnitFeatureEnabled$: Observable<boolean>;
   abstract clearSelectedEstimate();
   abstract improveFavoritesFeatureEnabled$: Observable<boolean>;
+  abstract assembliesContentProviders$: Observable<ContentProvider[]>;
 }

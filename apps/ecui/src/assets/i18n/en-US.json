@@ -4,12 +4,16 @@
   "lastModifiedBy": "Last Modified By",
   "createdOn": "Created",
   "createNew": "Create New",
+  "createNewButton": "Create New",
   "delete": "Delete",
   "edit": "Edit",
   "owner": "Owner",
   "confirm": "confirm",
-  "create": "CREATE",
+  "confirmButton": "Confirm",
+  "create": "Create",
+  "createButton": "Create",
   "cancel": "Cancel",
+  "cancelButton": "Cancel",
   "online": "Active",
   "offline": "Inactive",
   "ok": "OK",
@@ -24,21 +28,23 @@
   "filterIcon": "Filter",
   "moreButtonTooltip": "More Options",
   "somethingWentWrong": "Something Went Wrong",
-  "import": "Import",
+  "importButton": "Import",
   "add": "Add",
-  "subtract": "Subtract",
-  "search": "SEARCH",
+  "addButton": "Add",
+  "subtractButton": "Subtract",
+  "search": "Search",
+  "searchButton": "Search",
   "apply": "APPLY",
   "selectAll":"Select All",
   "clearAll":"Clear All",
-  "next": "Next",
-  "previous": "Previous",
+  "nextButton": "Next",
+  "previousButton": "Previous",
   "true": "True",
   "false": "False",
   "emptyArray": "(None)", 
   "loadingProgressText": "Loading...",
   "app": {
-    "signOut": "Sign Out",
+    "signOutButton": "Sign Out",
     "help": "Help",
     "collapseNav": "Collapse the Navigation panel",
     "expandNav": "Expand the Navigation panel"
@@ -62,16 +68,18 @@
   "wbs": {
     "title": "WBS System-Level Table",
     "title-est": "Estimate WBS Table",
-    "addButton": "ADD LEVEL {{value}}",
+    "addButton": "Add Level {{value}}",
     "numberOfLevelsInHierarchyTitle": "Number of levels in Hierarchy",
     "breadcrumbTitle": "WORK BREAKDOWN STRUCTURES",
     "breadcrumbEstWbs": "WBS",
     "modalPopup": {
-      "deleteConfirmationTitle": "Confirm Delete WBS Hierarchy",
-      "deleteConfirmationDescription": "Deleting the selected WBS hierarchy will also result in the deletion of any child hierarchy levels.This operation cannot be undone.",
-      "cantDeleteTitle": "WBS Hierarchy Cannot be Deleted",
-      "cantDeleteDescription": "The selected WBS Hierarchy (and/or it's child hierarchy levels) are currently being referenced by a Cost Library and cannot be deleted.",
-      "deleteError": "Error occured while deleting wbs item.",
+      "deleteConfirmationTitle": "Confirm delete of WBS Item",
+      "deleteConfirmationDescription": "This operation cannot be undone.",
+      "deleteAndChildrenConfirmationTitle": "Confirm delete of WBS Item and its children",
+      "deleteAndChildrenConfirmationDescription": "Deleting the selected WBS Item will also result in the deletion of all its children (and their children and so on).  This operation cannot be undone.",
+      "cantDeleteTitle": "WBS Item cannot be Deleted",
+      "cantDeleteDescription": "The selected WBS Item (and/or it's children) are currently being referenced by a Cost Library and cannot be deleted.",
+      "deleteError": "Error occured while deleting WBS item.",
       "cantTakeOfflineTitle": "Cannot deactivate WBS System-Level Table",
       "cantTakeOfflineDescription": "The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be deactivated."
     },
@@ -112,7 +120,7 @@
     "titleClWizard": "CREATE NEW COST LIBRARY",
     "labelName": "Cost Library Name",
     "escText": "Esc",
-    "createButton": "CREATE",
+    "createButton": "Create",
     "clLabel": "Cost Library Name",
     "clPlaceholder": "Cost Library Name",
     "clChipWbs": "Choose Work Breakdown Structures (WBS)",
@@ -131,7 +139,10 @@
     "alternateTable": "Alternate table hierarchy",
     "wbsCreateInfo": "To create your own {{level}}{{type}}, we need to collect some information about the hierarchy you would like to define.",
     "wbsSpinnerLabel": "Hierarchy Levels",
-    "createButtonWbs": "CREATE",
+    "createButtonWbs": "Create",
+    "cancelButton": "Previous",
+    "previousButton": "Cancel",
+    "nextButton": "Next",
     "defaultHierarchyName": "Work Breakdown Structure [{{value}}]",
     "defaultAlternateName": "Alternate [{{value}}]",
     "defaultWbsTypeName": "Level {{value}}",
@@ -141,7 +152,7 @@
     "title": "COST LIBRARIES AND SYSTEM-LEVEL TABLES",
     "costLibraries": {
       "title": "Cost Libraries",
-      "addButton": "ADD COST LIBRARY",
+      "addButton": "Add Cost Library",
       "view": {
         "costLibraryName": "",
         "moreButton": {
@@ -164,7 +175,7 @@
       "title": "SYSTEM-LEVEL TABLES",
       "name": "Name",
       "status": "Status",
-      "newTable": "NEW TABLE",
+      "newTable": "New Table",
       "tableName": {
         "costTypeTable": "Cost Type Table",
         "wbsTable": "Work Breakdown Structures (WBS)",
@@ -190,9 +201,9 @@
         "disableSharing": "Deactivate WBS Table"
       },
       "snackBar": {
-        "successfullyDeleted": "WBS successfully deleted",
-        "successfullySetToOnline": "WBS successfully activated",
-        "successfullySetToOffline": "WBS successfully deactivated"
+        "successfullyDeleted": "WBS Hierarchy successfully deleted",
+        "successfullySetToOnline": "WBS Hierarchy successfully activated",
+        "successfullySetToOffline": "WBS Hierarchy successfully deactivated"
       }
     }
   },
@@ -200,7 +211,7 @@
     "title": "Cost Types System-Level Table",
     "breadcrumbTitle": "COST TYPES",
     "breadcrumbTableName": "COST TYPE TABLE",
-    "addButton": "ADD",
+    "addButton": "Add",
     "addSuccess": "Cost Type successfully added.",
     "deleteSuccess": "Cost Type successfully deleted",
     "reorderError": "An error occured while changing the order of cost types.",
@@ -230,7 +241,7 @@
     "title": "Units System-Level Table",
     "breadcrumbTitle": "UNITS",
     "breadcrumbTableName": "UNITS TABLE",
-    "addButton": "ADD",
+    "addButton": "Add",
     "addSuccess": "Unit successfully added",
     "deleteSuccess": "Unit successfully deleted",
     "codePlaceHolder": "Enter a unit code",
@@ -285,7 +296,7 @@
     "title": "Formulas System-Level Table",
     "breadcrumbTitle": "FORMULAS",
     "breadcrumbTableName": "FORMULAS TABLE",
-    "addButton": "ADD",
+    "addButton": "Add",
     "addSuccess": "Formula successfully added",
     "deleteSuccess": "Formula successfully deleted",
     "formulaPlaceHolder": "Enter an expression or procedure. You can enter $ followed by a row number to auto-fill variable names.",
@@ -349,7 +360,7 @@
     "invalidEmailAddress": "Invalid email address",
     "emailAddressInProject": "The user is part of the project",
     "maximumSupportedLevelsReached": "Maximum supported levels 7 reached",
-    "wbsAlreadyExists": "Duplicate WBS hierarchy names not permitted",
+    "wbsAlreadyExists": "Duplicate WBS Hierarchy names not permitted",
     "wbsHierarchyLevelAlreadyExists": "Duplicate WBS level names not permitted",
     "mustBeginWithNonNumber": "Cannot begin with a number",
     "unitMustBeginWithNonNumber": "Unit must begin with a non-number",
@@ -388,7 +399,7 @@
   },
   "costLibrary": {
     "title": "Cost Libraries",
-    "addButton": "ADD ITEM",
+    "addButton": "Add Item",
     "noMatchesFound": "No Matches Found",
     "noWbsFound": "No more WBS available",
     "panelTitleWbs": "WORK BREAKDOWN STRUCTURES",
@@ -592,7 +603,7 @@
     "noWbs1": "No WBS Information Available",
     "noWbs2": "Try enabling a WBS filter to view information.",
     "noWbsTypes1": "No WBS Information Available",
-    "noWbsTypes2": "Try adding one or more WBS for this cost library."
+    "noWbsTypes2": "Try adding one or more WBS Hierarchy for this cost library."
   },
   "itemFormGrandRow": {
     "grand": "Grand",
@@ -601,15 +612,15 @@
   },
   "wbsRow": {
     "Unassigned_Wbs": "(Unassigned)",
-    "incompleteHierarchyWarning": "The WBS hierarchy is incomplete.",
+    "incompleteHierarchyWarning": "The WBS Hierarchy is incomplete.",
     "wbsAssignmentUpdateError": "There was an error saving the WBS assignment."
   },
   "filterComboBox": {
     "filterByValues": "Filter by Values",
     "selectAll": "Select All",
     "clear": "Clear",
-    "ok": "OK",
-    "cancel": "Cancel",
+    "okButton": "Ok",
+    "cancelButton": "Cancel",
     "filterByConditions": "Filter by Conditions"
   },
   "filter": {
@@ -722,7 +733,8 @@
         "formulaNotFound": "Failed to find the formula for the selected item '[[0]]'.",
         "memberItemDeleted": "Selected Member Item '[[0]]' is deleted",
         "memberItemDeletedOnHeader": "Member Item(s) '[[0]]' of the Selected Assembly is deleted",
-        "quantityResult": "Quantity Result"
+        "quantityResult": "Quantity Result",
+        "okButton": "Ok"
       },
       "addEstimateItem": {
         "addItemToEstimate": "Add to Estimate",
@@ -743,7 +755,7 @@
         "noWbsAvailable": "No WBS available",
         "none": "None"
       },
-      "addItems": "Add",
+      "addItemsButton": "Add",
       "manageTotalsPage": {
         "defaultNetCostsName": "Net Costs",
         "defaultGrandTotalName": "Grand Total",
@@ -830,7 +842,10 @@
         "title": "Select Fields to Insert",
         "repriceEstimateItemTitle": "Update Estimate Item Fields",
         "repriceCostLibraryItemTitle": "Update Cost Library Item Fields",
-        "searchTextPlaceholder": "Search or explore available fields"
+        "searchTextPlaceholder": "Search or explore available fields",
+        "applyButton": "Apply",
+        "selectAllButton": "Select All",
+        "clearAllButton": "Clear All"
       },
       "groupSort": {
         "manageGroup": "Manage Group/Sort",
@@ -854,7 +869,9 @@
         "notes": "Notes",
         "memoOrNotes": "Memo / Notes",
         "image": "Image",
-        "taxable": "Taxable"
+        "taxable": "Taxable",
+        "applyButton": "Apply",
+        "cancelButton": "Cancel"
       },
       "chooseBox": {
         "choose": "Choose"
@@ -908,7 +925,9 @@
       "endAssembly": "End Assembly",
       "printOption": {
         "title": "Print Options",
-        "showGridlines": "Show gridlines on print:"
+        "showGridlines": "Show gridlines on print:",
+        "okButton": "Ok",
+        "cancelButton": "Cancel"
       },
       "alternate": {
         "chooseWbs": "Choose an existing WBS Hierarchy that you would like to use as your Alternates, or click Create New.",
@@ -920,15 +939,25 @@
         "estimateLevel": "Estimate Level",
         "systemLevel": "System Level",
         "createPanelTitle": "Define Alternates WBS Hierarchy",
-        "changeTable": "Change Table",
+        "changeTableButton": "Change Table",
         "changeTableTitle": "Change Alternate Table",
         "changeWbs": "Choose a new WBS table you would like to use for alternates.",
-        "change": "Change",
-        "editTable": "Edit Table"
+        "changeButton": "Change",
+        "cancelButton": "Cancel",
+        "editTableButton": "Edit Table"
+      },
+      "chooseCostCenterPopup":{
+        "chooseCostCenterTitle": "Update Estimate Item Fields",
+        "chooseCostCenterDescription": "This item's cost center was not found in {{costLibrary}}. Please choose a cost center to be used for the update.",
+        "rememberCheckBoxDescription": "Remember this choice for all items in this update",
+        "costCenter": "Cost Center",
+        "applyButton":"Apply",
+        "cancelButton":"Cancel",
+        "close":"Close"
       }
     },
     "title": "Estimates",
-    "createButton": "+ CREATE ESTIMATE",
+    "createButton": "+ Create Estimate",
     "addEstimate": {
       "text": "ADD ESTIMATE",
       "item1": "Create New",
@@ -948,7 +977,9 @@
       "namePlaceholder": "Give your imported estimate a new name",
       "titleMove": "Move Estimate to Project",
       "projectMovePlaceholder": "Choose the project you wish to move to",
-      "noProjects":"No Projects to choose from"
+      "noProjects":"No Projects to choose from",
+      "okButton": "Ok",
+      "cancelButton": "Cancel"
     },
     "deleteEstimate": {
       "title": "Confirm Delete Estimate",
@@ -1077,7 +1108,7 @@
       "order": "Takeoff Order",
       "createdOn": "Created",
       "createdBy": "Created By",
-      "lastModifiedOn": "Last Modified On",
+      "lastModifiedOn": "Last Modified",
       "lastModifiedBy": "Last Modified By",
       "takeoffQuantity": "Takeoff Quantity",
       "takeoffQuantityAdjusted": "Takeoff Quantity - Adjusted",
@@ -1205,7 +1236,7 @@
   },
   "projects": {
     "title": "Projects",
-    "createButton": "+ CREATE PROJECT",
+    "createButton": "+ Create Project",
     "projectDate": "Project Date",
     "location": "Location",
     "locationPlaceholder": "Optional",
@@ -1406,8 +1437,8 @@
       "line7": "7) Also change dom.events.asyncClipboard setting to true",
       "line8": "8) Refresh the Estimation Construct browser window",
       "line9": "9) Firefox will remember your setting change.  You won't need to do this again.",
-      "dontAsk": "Don't ask me about this again",
-      "close": "Close"
+      "dontAskButton": "Don't ask me about this again",
+      "closeButton": "Close"
     }
   },
 
