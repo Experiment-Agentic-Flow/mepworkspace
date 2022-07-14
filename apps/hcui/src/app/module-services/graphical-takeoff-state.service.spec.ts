@@ -13,6 +13,7 @@ import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcu
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 describe('GraphicalTakeoffStateService', () => {
   const mockDrawingConfig = <any>{
@@ -200,5 +201,30 @@ describe('GraphicalTakeoffStateService', () => {
     service.ngOnDestroy();
 
     expect(service.alive).toEqual(false);
+  });
+
+  it('should set annotationGroups$ with the annotationGroups$ from AnnotationsFacade', () => {
+    const annotationFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
+    const expectedAnnotationGroups = [
+      {
+        id: 'test-group-id',
+        estimateLineItemId: 'test-takeoff-id',
+        annotations: [
+          {
+            id: 'annotation-1',
+            multiDrawingLink: {
+              linkGroupId: 'PENDING',
+            },
+          },
+        ],
+      } as AnnotationGroup,
+    ];
+    spyOnProperty(annotationFacade, 'annotationGroups$').and.returnValue(of(expectedAnnotationGroups));
+
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    const result = [];
+    service.annotationGroups$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expectedAnnotationGroups);
   });
 });
