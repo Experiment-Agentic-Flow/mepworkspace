@@ -31,7 +31,6 @@ import { TwineLocComponent } from './TwineLocComponent';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 // import { /*MepauthenticateModule, MepAuthApi,*/ WindowToken, windowProvider } from '@hcworkspace/ecui/mepauthenticate';
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
-import {  MepfeatureModule/*, MepFeatureAuthApi*/ } from '@hcworkspace/ecui/mepfeature';
 //import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
 //import { MepFeatureAuthService } from "./module-services/MepFeatureAuthService";
 // import { /*featureReducer,*/ featureInitialState } from '@hcworkspace/ecui/twine-persist';
@@ -217,7 +216,7 @@ const env = browserWindow['__environment'] || {};
     UiCommonModule,
     FeatureToggleModule,
     //F.forRoot(mepAuthConfig),
-    MepfeatureModule.forRoot(mepFeatureConfig),
+    SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     //ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     TwineuiProjectsFeatureModule,
     TwineuiWorkBreakdownStructuresFeatureModule,
