@@ -9,5 +9,6 @@ export class EmptyStateComponent {
     @Input() id: string;
     @Input() isHorizontal: boolean = true;
     @Input() title: string;
+    // TODO: Use innerHtml if needed; see change-history-row for example
     @Input() text: string;
 }
