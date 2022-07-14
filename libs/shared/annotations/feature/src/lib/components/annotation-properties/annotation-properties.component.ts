@@ -38,6 +38,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
         GROUP_TYPE.pointGroup,
         GROUP_TYPE.connectedLine,
         GROUP_TYPE.arrow,
+        GROUP_TYPE.searchResults,
       ].includes(groupType);
     })
   );
@@ -45,7 +46,13 @@ export class AnnotationPropertiesComponent implements OnDestroy {
   canApplyOutlineColor$ = this.annotationsFacade.annotationType$.pipe(
     takeUntil(this.unsubscribe$),
     map((groupType) => {
-      return [GROUP_TYPE.circle, GROUP_TYPE.pointGroup, GROUP_TYPE.connectedLine, GROUP_TYPE.arrow].includes(groupType);
+      return [
+        GROUP_TYPE.circle,
+        GROUP_TYPE.pointGroup,
+        GROUP_TYPE.searchResults,
+        GROUP_TYPE.connectedLine,
+        GROUP_TYPE.arrow,
+      ].includes(groupType);
     })
   );
 
