@@ -3,7 +3,7 @@
       <label>{{ t(selectedSolutionLabel) }}</label>
     </div>
   
-    <div class="row solution-container">
+    <div class="solution-container">
       <div *ngIf="selectedSolution" class="selected-solution-div">
         <div class="container-width">
           <div class="img-div">
@@ -15,9 +15,9 @@
           </div>
         </div>
   
-        <div class="row no-margin properties-div">
+        <div class="no-margin properties-div">
           <div
-            class="row flex-row"
+            class="flex-row"
             *ngFor="let element of selectedSolution.uniqueArticleData"
           >
             <div
