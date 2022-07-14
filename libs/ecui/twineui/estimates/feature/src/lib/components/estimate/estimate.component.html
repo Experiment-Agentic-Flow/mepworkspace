@@ -47,7 +47,8 @@
         </div>
         <div *ngIf="viewTypeIsEstimateItem" id="estimate-add-item-button" class="col-auto pl-3 pr-4">
             <primary-button
-            text="+ {{ tl('addItems') | uppercase }}"
+            text="+ {{ tl('addItemsButton') }}"
+            title="{{ tl('addItemsButton') }}"
             [rightIcon]="false"
             isButtonMedium="true"
             height="2.5em"
@@ -57,7 +58,8 @@
         </div>
         <div *ngIf="viewTypeIsTotalsPageItem" id="totalspage-manage-button" class="col-auto pl-3 pr-4">
             <primary-button
-            text="{{ tl('manageTotalsPage.manageButton') | uppercase }}"
+            text="{{ tl('manageTotalsPage.manageButton')}}"
+            title="{{ tl('manageTotalsPage.manageButton')}}"
             [rightIcon]="false"
             isButtonMedium="true"
             height="2.5em"
@@ -347,7 +349,8 @@
       <div class="modal-line flex-column" style="padding: 15px 0 0 0">{{ tl('deletedEstimate.para') }}</div>
       <div class="modal-footer flex-row d-flex align-self-end" style="padding-top: 15px">
         <primary-button
-          [text]="translation.translate('ok') | uppercase"
+          text="{{tl('okButton')}}"
+          title="{{tl('okButton')}}"
           (onButton)="router.navigate([estimatesUrl])"
           isButtonMedium="true"
           width="112px"

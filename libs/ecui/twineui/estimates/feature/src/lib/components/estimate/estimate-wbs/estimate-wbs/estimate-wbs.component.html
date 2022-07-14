@@ -1,4 +1,4 @@
-<div class="row mt-4">
+<div class="row mt-4" *transloco="let tl">
   <div class="col">
     <div>
       <div
@@ -13,7 +13,7 @@
           tabindex="0"
         >
           {{ wbsHierarchy.name }}
-        </div>
+      </div>
         <div id="wbs-more-menu" class="col-auto pr-2">
           <more-menu id="wbs-more-menu" [items]="moreItems" (onItem)="moreClicked($event, wbsHierarchy)"></more-menu>
         </div>
@@ -23,8 +23,8 @@
       <div class="col">
         <primary-button
           id="estimate-create-wbs-button"
-          [text]="'createNew' | transloco | uppercase"
-          [title]="'createNew' | transloco | uppercase"
+          text="{{tl('createNewButton')}}"
+          title="{{tl('createNewButton')}}"
           [rightIcon]="false"
           isButtonMedium="true"
           height="2.5em"
