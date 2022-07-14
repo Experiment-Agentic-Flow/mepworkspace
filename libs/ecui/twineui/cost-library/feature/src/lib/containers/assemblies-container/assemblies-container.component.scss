@@ -85,3 +85,12 @@
   overflow-y: auto;
   overflow-x: hidden;
 }
+
+/* TODO: Reduce copy/paste */
+.nocost-table {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 180px;
+  background-color: white;
+}
