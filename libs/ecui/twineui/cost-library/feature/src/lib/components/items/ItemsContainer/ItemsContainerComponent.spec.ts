@@ -1,6 +1,6 @@
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { ComponentFixture, TestBed, async } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { MatIconModule } from '@angular/material/icon';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 
@@ -40,7 +40,7 @@ describe(ItemsContainerComponent.name, () => {
   let comp: ItemsContainerComponent;
   let fixture: ComponentFixture<ItemsContainerComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const costLibraryServiceStub = <any>{
       delete: () => {},
       update(id, patch) {

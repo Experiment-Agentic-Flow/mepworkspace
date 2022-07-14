@@ -70,3 +70,11 @@
 /* :host ::ng-deep cdk-virtual-scroll-viewport .cdk-virtual-scroll-content-wrapper {
   height: 100%;
 } */
+
+.nocost-table {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 180px;
+    background-color: white;
+  }
