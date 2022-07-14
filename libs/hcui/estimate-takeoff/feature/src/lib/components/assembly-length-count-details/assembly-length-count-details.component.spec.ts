@@ -9,10 +9,9 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AccordionComponent } from '@hcworkspace/hcui/shared/ui';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
-import { defaultAddToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AssemblyCalculationService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
+import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 
 describe('AssemblyLengthCountDetailsComponent', () => {
   let component: AssemblyLengthCountDetailsComponent;
@@ -47,7 +46,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
           useFactory: () => assemblyLengthCountItemsGridDefinitionStub,
         },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() {} }) },
+        { provide: MepConfirmationDialogService, useFactory: () => MockService(MepConfirmationDialogService, { deleteConfirmation() {} }) },
         { provide: AssemblyCalculationService, useValue: assemblyCalculationServiceStub },
       ],
     }).compileComponents();
@@ -677,7 +676,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       const component = fixture.componentInstance;
       component.assemblyItems = ([{ id: '1' }, { id: '2' }]) as any;
 
-      const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
+      const confirmationDialog: MepConfirmationDialogService = TestBed.inject(MepConfirmationDialogService);
       spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
 
       component.mepGrid = ({
@@ -703,7 +702,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       const component = fixture.componentInstance;
       component.assemblyItems = ([{ id: '1' }, { id: '2' }]) as any;
 
-      const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
+      const confirmationDialog: MepConfirmationDialogService = TestBed.inject(MepConfirmationDialogService);
       spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
       component.mepGrid = ({
         dxGrid: ({
@@ -784,7 +783,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
         const spyDeleteItemClicked = spyOn(component.deleteItemClicked, 'emit');
 
-        const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
+        const confirmationDialog: MepConfirmationDialogService = TestBed.inject(MepConfirmationDialogService);
         spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
 
         component.mepGrid = ({
