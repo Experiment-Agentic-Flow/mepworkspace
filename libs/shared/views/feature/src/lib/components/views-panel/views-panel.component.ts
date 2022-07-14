@@ -97,7 +97,7 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
       ),
       filter(status => status === 'VALID')
     )
-    .subscribe(validationSuccessful => this.onSubmit());
+    .subscribe(() => this.onSubmit());
   }
 
   resetForm() {
