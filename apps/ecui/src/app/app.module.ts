@@ -231,6 +231,7 @@ const env = browserWindow['__environment'] || {};
     SharedCostTypesDataAccessModule,
     SharedUnitsDataAccessModule,
     SharedFormulasDataAccessModule,
+    SharedNavigationDataAccessModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
     WjGridModule,
@@ -245,7 +246,7 @@ const env = browserWindow['__environment'] || {};
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedLoginOrchestrationDataAccessModule,
     SharedGainsightDataAccessModule,
-   
+
     //GainsightModule.forRoot(gainsightConfig)
   ],
   bootstrap: [AppComponent]
