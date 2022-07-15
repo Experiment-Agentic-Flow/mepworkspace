@@ -37,6 +37,7 @@ import { SpreadsheetComponent } from 'libs/ecui/ui-common/src/lib/components/spr
 import { Transition } from './view/transition';
 import { TranslocoService } from '@ngneat/transloco';
 import { Menu } from '@grapecity/wijmo.input';
+import { CellType } from '@grapecity/wijmo.grid';
 import {
   WbsDto,
   WbsTypeClients,
@@ -110,6 +111,7 @@ import {
   ViewPopupComponent,
   WbsItemNotifier,
   WbsHierarchyNotifier,
+  TextInputComponent,
 } from '@hcworkspace/ecui/ui-common';
 import { TakeoffCalculatorStatus } from './takeoff-calculator/takeoff-calculator.component';
 import { FormulaTools } from '@hcworkspace/ecui/twine-persist';
@@ -126,7 +128,7 @@ import { TotalsPageItem } from '../../data/totalspageitem';
 import { ViewColumnInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
 import { ViewInfoLoader } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader';
 import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totalspagerowitem';
-import { ViewSelection } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection';
+import { SelectionCellRange, ViewSelection } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection';
 import { EstimateFieldsLoader } from '../../data/EstimateFieldsLoader';
 import { TotalsPageItemDto } from '../../data/totalspageitemdto';
 import { EstimateDataAccess } from '../../services/EstimateDataAccess';
@@ -165,6 +167,8 @@ import { WbsType } from "../../data/WbsType";
 import { WbsHierarchy } from "../../data/WbsHierarchy";
 import { CostCenterDialogueBoxComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/cost-center-dialogue-box/cost-center-dialogue-box.component';
 import { CostCenterSelectionInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/cost-center-dialogue-box/cost-center-selection-model';
+
+import { CellRange } from '@grapecity/wijmo.grid';
 
 // = Old TWINE's PageComponent
 @Component({
@@ -258,6 +262,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   @ViewChild('estimateWbsTypesComponent') estimateWbsTypesComponent: EstimateWbsComponent;
   @ViewChild('costCenterModal') costCenterModal: BsComponentModalComponent;
   @ViewChild('costCenterDialog') costCenterDialogueComponent : CostCenterDialogueBoxComponent;
+  @ViewChild('findTextInput') findTextInput: TextInputComponent;
 
   private destroying = false;
   //private entryOnBrowser: string;
@@ -708,6 +713,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       case "export":
         this.spreadsheet.helper.export(this.estimate.name, this.printExportFunctors);
         break;
+      case "find":
+        this.toggleFind();
+        break;
     }
   }
 
@@ -997,6 +1005,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
     this.changeHelper.estimate = this.estimate;
     this.wbsHierarchiesChanged();
+
+    const sel = {row: 0, col: 0};
+    this.getSpreadSelection(sel);
+    this.setFocusOnCell(sel.row, sel.col);
   }
 
   private get estimateDataAccess(): EstimateDataAccess {
@@ -3085,7 +3097,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   gridCommandKeyPressed(event: KeyboardEvent) {
-    if (event.key.length === 1) {
+    if (event.key.length === 1) 
+    {
       const keyCharacter = event.key.toUpperCase();
       switch (keyCharacter) {
         case 'C':
@@ -3117,11 +3130,25 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           event.preventDefault();
           this.executeRedo();
           break;
+
+        case 'F':
+          event.preventDefault();
+          this.openFind();
+          break;
       }
     } else {
       switch (event.key) {
         case KeyboardEventKey.Delete:
           this.executeDelete();
+          break;
+        case KeyboardEventKey.F3:
+          event.preventDefault();
+          if (event.shiftKey) {
+            this.findPrevious();
+          }
+          else {
+            this.findNext();
+          }
           break;
         case KeyboardEventKey.F2:
           const selection = this.viewState.getSelection();
@@ -3295,6 +3322,255 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.spreadSheetSelectionChanged();
     return executed;
+  }
+
+  toggleFind() {
+    this.toolbarHelper.findIsExpanded = !this.toolbarHelper.findIsExpanded;
+    if (this.toolbarHelper.findIsExpanded) {
+      this.openFind();
+    }
+  }
+
+  openFind() {
+    this.toolbarHelper.findIsExpanded = true;
+    if (this.toolbarHelper.findIsExpanded) {
+      setTimeout(() => {
+        const input = this.findTextInput?.input?.nativeElement;
+        if (input)
+          input.focus();
+      }, 1);
+    }
+  }
+
+  closeFind() {
+    this.toolbarHelper.findIsExpanded = false;
+    this.setFocusOnCell(0, 0);
+  }
+
+  getSpreadSelection(sel: {row: number, col: number}): boolean {
+    const range = this.spreadsheet?.flexGrid?.selection;
+
+    if (range) {
+      sel.row = range.row;
+      sel.col = range.col;
+      return true;
+    }
+
+    return false;
+  }
+
+  selectCell(row: number, col: number) {
+    const range = new CellRange(row, col);
+    const cell = this.spreadsheet?.flexGrid?.select(range, true);
+  }
+
+  setFocusOnCell(row: number, col: number) {
+    const cell = this.spreadsheet?.flexGrid?.cells?.getCellElement(row, col);
+    if (cell) {
+      cell.focus();
+    }
+  }
+
+  setFocusOnSelectedCell() {
+    const sel = {row: 0, col: 0};
+    this.getSpreadSelection(sel);
+    this.setFocusOnCell(sel.row, sel.col);
+  }
+
+  findTextIn(findIn: string, textToFind: string) : boolean {
+    if (!this.toolbarHelper.findMatchCase) {
+      findIn = findIn.toLowerCase();
+    }
+
+    // for case-insensitive, textToFind must already have been converted to lower case when passed in (for efficiency)
+    const ix = findIn.indexOf(textToFind);
+
+    if (!this.toolbarHelper.findMatchWholeWord)
+      return ix >= 0;
+    
+    if (ix < 0)
+      return false;
+
+    //whole word
+    const lengthOfFind = textToFind.length;
+    const lengthOfFindIn = findIn.length;
+    const before = ix === 0 || !findIn[ix-1].isAlphaNumeric();
+    const after = ix + lengthOfFind === lengthOfFindIn || !findIn[ix+lengthOfFind].isAlphaNumeric();
+    return before && after;
+  }
+
+  getCellText(row: number, col: number) : string {
+    let text = "";
+    const flex = this.spreadsheet.flexGrid;
+    const panel = flex.cells;
+    const column = panel.columns[col];
+    if (column.renderSize <= 0 || panel.cellType !== CellType.Cell)
+      return text;
+
+    const gridrow = panel.rows[row];
+    const ci = this.spreadsheet.gridColumns[col];
+
+    text = this.spreadsheet.viewState.getFormattedGridText(gridrow, ci);
+
+    return text;
+  }
+
+  findPrevious() {
+    this.toolbarHelper.findIsExpanded = true;
+
+    let textToFind = this.toolbarHelper.findLogic.value;
+    if (!textToFind)
+      return;
+
+    if (!this.toolbarHelper.findMatchCase)
+      textToFind = textToFind.toLowerCase();
+
+    const sel = {row: 0, col: 0};
+    this.getSpreadSelection(sel);
+    const nRows = this.spreadsheet.flexGrid.rows.length;
+    const nCols = this.spreadsheet.flexGrid.columns.length;
+    let r = sel.row;
+    let c = sel.col - 1;
+    let found = false;
+
+    // search from selection to top left cell
+    while (r >= 0) {
+      while (c >= 0) {
+        //let value = this.spreadsheet?.flexGrid?.getCellData(r, c, true);  //this doesn't work at all
+        //const cell = this.spreadsheet?.flexGrid?.cells?.getCellElement(r, c);  //this doesn't work for cells that are scrolled off the screen
+        // if (cell) {
+        //   const value = cell.innerText;
+        const text = this.getCellText(r, c);
+        if (text) {
+          if (this.findTextIn(text, textToFind)) {
+            found = true;
+            break;
+          }
+        }
+        --c;
+      }
+
+      if (found) {
+        break;
+      }
+
+      --r;
+      c = nCols - 1;
+    }
+
+    if (! found) {
+      //search from bottom up to selection
+      r = nRows - 1;
+      c = nCols - 1;
+      let done = false;
+
+      while (r >= sel.row) {
+        while (c >= 0) {
+          const text = this.getCellText(r, c);
+          if (text) {
+            if (this.findTextIn(text, textToFind)) {
+              found = true;
+              break;
+            }
+          }
+
+          if (r == sel.row && c == sel.col) {
+            done = true;
+            break;
+          }
+          --c;
+        }
+  
+        if (found || done) {
+          break;
+        }
+  
+        --r;
+        c = nCols - 1;
+      }
+    }
+
+    if (found) {
+      this.selectCell(r, c);
+      //this.setFocusOnCell(r, c);
+    }
+  }
+
+  findNext() {
+    this.toolbarHelper.findIsExpanded = true;
+    
+    let textToFind = this.toolbarHelper.findLogic.value;
+    if (!textToFind)
+      return;
+
+    if (!this.toolbarHelper.findMatchCase)
+      textToFind = textToFind.toLowerCase();
+
+    const sel = {row: 0, col: 0};
+    this.getSpreadSelection(sel);
+    const nRows = this.spreadsheet.flexGrid.rows.length;
+    const nCols = this.spreadsheet.flexGrid.columns.length;
+    let r = sel.row;
+    let c = sel.col + 1;
+    let found = false;
+
+    // search from selection to bottom right cell
+    while (r < nRows) {
+      while (c < nCols) {
+        const text = this.getCellText(r, c);
+        if (text) {
+          if (this.findTextIn(text, textToFind)) {
+            found = true;
+            break;
+          }
+        }
+        ++c;
+      }
+
+      if (found) {
+        break;
+      }
+
+      ++r;
+      c = 0;
+    }
+
+    if (! found) {
+      //search from top down to selection
+      r = 0;
+      c = 0;
+      let done = false;
+
+      while (r <= sel.row) {
+        while (c < nCols) {
+          const text = this.getCellText(r, c);
+          if (text) {
+            if (this.findTextIn(text, textToFind)) {
+              found = true;
+              break;
+            }
+          }
+  
+          if (r == sel.row && c == sel.col) {
+            done = true;
+            break;
+          }
+          ++c;
+        }
+  
+        if (found || done) {
+          break;
+        }
+  
+        ++r;
+        c = 0;
+      }
+    }
+
+    if (found) {
+      this.selectCell(r, c);
+      //this.setFocusOnCell(r, c);
+    }
   }
 
   checkForDeletedMemberItemFormula(formulas: Formula[], values: VariableValue[]) {

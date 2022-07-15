@@ -1068,6 +1068,10 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
           this.commandKeyPressed.emit(event);
           break;
 
+        case KeyboardEventKey.F3:
+          this.commandKeyPressed.emit(event);
+          break;
+  
         case KeyboardEventKey.Tab:
           if (this.textEditorIsActive) {
             this.updateRegularCell();
