@@ -476,7 +476,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
     it('should enable the commit button when the quantity has a value', () => {
       const commitButton = fixture.debugElement.query(By.css('#submitButton')).nativeElement as HTMLButtonElement;
-      spyOnProperty(component, 'quantityControl', 'get').and.returnValue({ value: 1 });
+      spyOnProperty(component, 'quantityControl', 'get').and.returnValue({ value: 1 } as any);
       fixture.detectChanges();
 
       expect(commitButton.disabled).toBeFalsy();
@@ -486,7 +486,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       const setupFixture = () => {
         fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
         component = fixture.componentInstance;
-        spyOnProperty(component, 'isSubmitDisabled', 'get').and.returnValue(false);
+        spyOnProperty(component, 'isSubmitDisabled', 'get').and.returnValue(false as boolean);
         fixture.detectChanges();
         spyOnProperty(component.itemForm, 'invalid', 'get').and.returnValue(false);
       };
@@ -601,7 +601,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
         const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
         const component = fixture.componentInstance;
-        spyOnProperty(component, 'isSubmitDisabled', 'get').and.returnValue(false);
+        spyOnProperty(component, 'isSubmitDisabled', 'get').and.returnValue(false as boolean);
         component.measureTypeValue$ = of(ItemMeasureType.Length);
         component.showAutomaticFittings = true;
         fixture.detectChanges();

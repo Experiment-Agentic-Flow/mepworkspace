@@ -1,7 +1,7 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Catalog, AssemblyType, Origin, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, AssemblyType, Origin, ItemMeasureType, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { LengthCountAssemblyComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
@@ -421,11 +421,11 @@ describe('TakeoffAddAssemblyComponent', () => {
       spyOnProperty(component, 'countControl').and.returnValue({
         invalid: false,
         valueChanges: valueSubject.asObservable(), // initial value on load.
-      });
+      } as any);
       spyOnProperty(component, 'lengthControl').and.returnValue({
         invalid: false,
         valueChanges: valueSubject.asObservable(), // initial value on load.
-      });
+      } as any);
       fixture.detectChanges();
 
       valueSubject.next(undefined);
@@ -445,7 +445,7 @@ describe('TakeoffAddAssemblyComponent', () => {
         invalid: true,
         valueChanges: valueSubject,
       };
-      spyOnProperty(component, 'countControl').and.returnValue(countControl);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
       fixture.detectChanges();
 
       countControl.invalid = true;
@@ -467,7 +467,7 @@ describe('TakeoffAddAssemblyComponent', () => {
         invalid: true,
         valueChanges: valueSubject,
       };
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
       fixture.detectChanges();
 
       lengthControl.invalid = true;
@@ -496,8 +496,8 @@ describe('TakeoffAddAssemblyComponent', () => {
       };
 
       fixture.detectChanges();
-      spyOnProperty(component, 'countControl').and.returnValue(countControl);
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
       component.addAssemblyForm.controls['assemblyDescriptionFormControl'].setValue('description');
       countControl.valueChanges.next(2);
       lengthControl.valueChanges.next(2);
@@ -676,8 +676,8 @@ describe('TakeoffAddAssemblyComponent', () => {
         valueChanges: valueSubject,
       };
 
-      spyOnProperty(component, 'countControl').and.returnValue(countControl);
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
       component.addAssemblyForm.controls['assemblyDescriptionFormControl'].setValue('description');
 
       component.onCommitButtonClicked();
@@ -695,7 +695,7 @@ describe('TakeoffAddAssemblyComponent', () => {
       fixture.detectChanges();
       spyOnProperty(component, 'countControl').and.returnValue({
         invalid: true,
-      });
+      } as any);
 
       component.onCommitButtonClicked();
 
@@ -712,7 +712,7 @@ describe('TakeoffAddAssemblyComponent', () => {
       fixture.detectChanges();
       spyOnProperty(component, 'lengthControl').and.returnValue({
         invalid: true,
-      });
+      } as any);
 
       component.onCommitButtonClicked();
 
@@ -748,8 +748,8 @@ describe('TakeoffAddAssemblyComponent', () => {
         valueChanges: valueSubject,
       };
 
-      spyOnProperty(component, 'countControl').and.returnValue(countControl);
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
       spyOn(component.takeoffCommitted, 'emit');
       component.addAssemblyForm.controls['assemblyDescriptionFormControl'].setValue('description');
       countControl.valueChanges.next(2);
@@ -792,8 +792,8 @@ describe('TakeoffAddAssemblyComponent', () => {
         valueChanges: valueSubject,
       };
 
-      spyOnProperty(component, 'countControl').and.returnValue(countControl);
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
       component.addAssemblyForm.controls['assemblyDescriptionFormControl'].setValue('description');
 
       component.onCommitButtonClicked();
@@ -829,8 +829,8 @@ describe('TakeoffAddAssemblyComponent', () => {
         valueChanges: valueSubject,
       };
 
-      spyOnProperty(component, 'countControl').and.returnValue(countControl);
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
 
       const expectedWbsNodeList = [
         {
@@ -854,7 +854,7 @@ describe('TakeoffAddAssemblyComponent', () => {
 
       component.onCommitButtonClicked();
 
-      expect(spyOnSetWbsProperties).toHaveBeenCalledWith(component.estimateLineItem, expectedWbsNodeList);
+      expect(spyOnSetWbsProperties).toHaveBeenCalledWith(component.estimateLineItem, expectedWbsNodeList as WbsNodeExtended[]);
     });
 
     it('should call setWbsPropertiesForLineItem with empty wbs node list when workBreakdowns group has no values', () => {
@@ -880,8 +880,8 @@ describe('TakeoffAddAssemblyComponent', () => {
         invalid: false,
         valueChanges: valueSubject,
       };
-      spyOnProperty(component, 'countControl').and.returnValue(countControl);
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
       component.addAssemblyForm = new FormBuilder().group({
         ...component.estimateLineItem,
         workBreakdowns: null,
