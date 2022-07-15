@@ -79,11 +79,11 @@ it("should be cancel", () => {
   component.returnUrl = returnedUrl;
     fixture.detectChanges();
     const router = TestBed.inject(Router);
-    spyOnProperty(router, 'url', 'get').and.returnValue(calledUrl)
+    spyOnProperty(router, 'url', 'get').and.returnValue(calledUrl as any)
 
     const spy=spyOn(router , 'navigate');
     component.cancel();
-    expect(spy).toHaveBeenCalledWith([returnedUrl]);
+    expect(spy).toHaveBeenCalledWith([returnedUrl] as any);
 });
 
 afterAll(() => {

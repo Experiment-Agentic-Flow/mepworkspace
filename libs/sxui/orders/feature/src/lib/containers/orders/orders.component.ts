@@ -3,7 +3,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Observable, of, Subject } from 'rxjs';
 import { filter, takeUntil, map, take } from 'rxjs/operators';
 
-import { Breadcrumb, CanComponentDeactivate, ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { Breadcrumb, CanComponentDeactivate } from '@hcworkspace/shared/legacy/ui';
 import {
   defaultCustomHtmlToolbarItem,
   defaultSecondaryButtonToolbarItem,
@@ -13,6 +13,7 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { Router } from '@angular/router';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { featureScopeName } from '../../transloco.scope';
+import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 
 @Component({
   selector: 'mep-orders',
@@ -34,7 +35,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     private ordersFacade: OrdersFacade,
     private router: Router,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
-    private confirmationDialog: ConfirmationDialog
+    private confirmationDialog: MepConfirmationDialogService
   ) {
     const breadCrumbs = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
 

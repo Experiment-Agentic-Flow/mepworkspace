@@ -456,13 +456,13 @@ describe(CostLibraryComponent.name, () => {
     libraryDto.items = [];
     libraryDto.items.push(itemDto);
 
-    const spy = spyOn(TestBed.inject(CostLibraryService), 'getLibraryForSpreadsheet').and.returnValue(of(libraryDto));
-    const wtSvcSpy = spyOn(TestBed.inject(WbsTypeService), 'get').and.returnValue(of(systemWbsTypeDtos));
-    const wSvcSpy = spyOn(TestBed.inject(WbsService), 'get').and.returnValue(of(systemWbsDtos));
-    const ctSvcSpy = spyOn(TestBed.inject(CosttypeService), 'getAllCostTypes').and.returnValue(of(systemCostTypes));
-    const asmSpy = spyOn(TestBed.inject(CostLibraryService), 'getCostLibraryAssemblies').and.returnValue(of([]));
-    const urSpy = spyOn(component.unitRepository, 'getUnits').and.returnValue(of([]));
-    const frSpy = spyOn(component.formulaRepository, 'getFormulas').and.returnValue(of([]));
+    const spy = spyOn(TestBed.inject(CostLibraryService), 'getLibraryForSpreadsheet').and.returnValue(of(libraryDto) as any);
+    const wtSvcSpy = spyOn(TestBed.inject(WbsTypeService), 'get').and.returnValue(of(systemWbsTypeDtos) as any);
+    const wSvcSpy = spyOn(TestBed.inject(WbsService), 'get').and.returnValue(of(systemWbsDtos) as any);
+    const ctSvcSpy = spyOn(TestBed.inject(CosttypeService), 'getAllCostTypes').and.returnValue(of(systemCostTypes) as any);
+    const asmSpy = spyOn(TestBed.inject(CostLibraryService), 'getCostLibraryAssemblies').and.returnValue(of([]) as any);
+    const urSpy = spyOn(component.unitRepository, 'getUnits').and.returnValue(of([]) as any);
+    const frSpy = spyOn(component.formulaRepository, 'getFormulas').and.returnValue(of([]) as any);
     const spyOnUnitsReset = spyOn(component.unitRepository, 'reset');
     const spyOnFormulasReset = spyOn(component.formulaRepository, 'reset');
 
@@ -485,7 +485,7 @@ describe(CostLibraryComponent.name, () => {
 
   it('else part of userAppData$', () => {
     const settingsFacade = TestBed.inject(ApplicationSettingsFacade);
-    const spy = spyOnProperty(settingsFacade, 'userAppData$').and.returnValue(of(undefined));
+    const spy = spyOnProperty(settingsFacade, 'userAppData$').and.returnValue(of(undefined) as any);
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
@@ -498,7 +498,7 @@ describe(CostLibraryComponent.name, () => {
       itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
     };
     const settingsFacade = TestBed.inject(ApplicationSettingsFacade);
-    const spy = spyOnProperty(settingsFacade, 'userAppData$').and.returnValue(of(userAppData));
+    const spy = spyOnProperty(settingsFacade, 'userAppData$').and.returnValue(of(userAppData) as any);
     
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
@@ -641,7 +641,7 @@ describe(CostLibraryComponent.name, () => {
     });
 
     const addItemSpy = spyOn(component.itemsContainerComponent, 'addItemRow');
-    addItemSpy.and.returnValue(true);
+    addItemSpy.and.returnValue(true as any);
 
     // component.itemsContainerComponent.currentCostCentersSelected = [...costCenter];
     // component.itemsContainerComponent.library = new LibraryDataVM();
@@ -652,7 +652,7 @@ describe(CostLibraryComponent.name, () => {
 
     // Else part
     component.itemSelected = false;
-    addItemSpy.and.returnValue(false);
+    addItemSpy.and.returnValue(false as any);
     component.addItem();
     expect(component.library.items.length).toBe(1);
   });
@@ -662,7 +662,7 @@ describe(CostLibraryComponent.name, () => {
     component.fileBrowse();
 
     const stub = TestBed.inject(CostLibraryService);
-    const spy = spyOn(stub, 'importItems').and.returnValue(of(new LibraryDataDto()));
+    const spy = spyOn(stub, 'importItems').and.returnValue(of(new LibraryDataDto()) as any);
 
     const file: FileList = { [0]: new File(new Array('none'), 'test.csv'), length: 1, item: null };
     component.setFile({ target: { files: file } });
@@ -673,7 +673,7 @@ describe(CostLibraryComponent.name, () => {
     component.fileBrowse();
 
     const stub = TestBed.inject(CostLibraryService);
-    let spy = spyOn(stub, 'importItems').and.returnValue(of(null));
+    let spy = spyOn(stub, 'importItems').and.returnValue(of(null) as any);
 
     const file: FileList = { [0]: new File(new Array('none'), 'test.csv'), length: 1, item: null };
     component.setFile({ target: { files: file } });
@@ -684,7 +684,7 @@ describe(CostLibraryComponent.name, () => {
     component.fileBrowse();
     const error = 'Invalid File';
     const stub = TestBed.inject(CostLibraryService);
-    let spy = spyOn(stub, 'importItems').and.returnValue(throwError(error));
+    let spy = spyOn(stub, 'importItems').and.returnValue(throwError(error) as any);
 
     const file: FileList = { [0]: new File(new Array('none'), 'test.csv'), length: 1, item: null };
     component.setFile({ target: { files: file } });
@@ -772,7 +772,7 @@ describe(CostLibraryComponent.name, () => {
     component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
     component.costCenterInput.value = 'New cost center';
     const costCenterService = TestBed.inject(CostCenterService);
-    const svc = spyOn(costCenterService, 'add').and.returnValue(of(libraryDto));
+    const svc = spyOn(costCenterService, 'add').and.returnValue(of(libraryDto) as any);
     component.addCostCenter();
     expect(svc).toHaveBeenCalled();
     component.costCenterInput.errorCode = CostCenterErrorCodes.costCenterAlreadyExists;
@@ -822,7 +822,7 @@ describe(CostLibraryComponent.name, () => {
     component.library.wbsHierarchies = [];
 
     const Service = TestBed.inject(CostLibraryService);
-    const svc = spyOn(Service, 'update').and.returnValue(of(libraryDto));
+    const svc = spyOn(Service, 'update').and.returnValue(of(libraryDto) as any);
     //component.library.wbsHierarchies = [];
 
     component.onWbsHierarchyAdd(wbsHierarchy);
@@ -836,7 +836,7 @@ describe(CostLibraryComponent.name, () => {
     const wbsHierarchy = new WbsHierarchy();
     wbsHierarchy.id = '1';
     const Service = TestBed.inject(CostLibraryService);
-    const svc = spyOn(Service, 'update').and.returnValue(of(libraryDto));
+    const svc = spyOn(Service, 'update').and.returnValue(of(libraryDto) as any);
     component.onWbsHierarchyAdd(wbsHierarchy);
     expect(svc).not.toHaveBeenCalled();
   });
@@ -851,7 +851,7 @@ describe(CostLibraryComponent.name, () => {
     component.selectedChipWbsHierarchies = wbsHierarchies;
 
     const Service = TestBed.inject(CostLibraryService);
-    spyOn(Service, 'update').and.returnValue(of(libraryDto));
+    spyOn(Service, 'update').and.returnValue(of(libraryDto) as any);
     component.onRemoveWbsHierarchy('2');
     expect(component.library.wbsHierarchies.length).toBe(2);
 
@@ -971,7 +971,7 @@ describe(CostLibraryComponent.name, () => {
     });
 
     const costCenterService = TestBed.inject(CostCenterService);
-    const svc = spyOn(costCenterService, 'delete').and.returnValue(of(true));
+    const svc = spyOn(costCenterService, 'delete').and.returnValue(of(true) as any);
     component.removeCostCenter('1');
     fixture.detectChanges();
     expect(component.library.costCenters.length).toBe(0);
@@ -1004,7 +1004,7 @@ describe(CostLibraryComponent.name, () => {
     component.setBreadcrumbs(library.name);
 
     const costCenterService = TestBed.inject(CostCenterService);
-    const svc = spyOn(costCenterService, 'add').and.returnValue(of(library));
+    const svc = spyOn(costCenterService, 'add').and.returnValue(of(library) as any);
 
     const value = { library, fieldName: 'name', extra: '' };
     component.onLibraryUpdated(value);
@@ -1090,7 +1090,7 @@ describe(CostLibraryComponent.name, () => {
     let event = { item: item1, trackableChangeUpdate: trackableChangeUpdate };
 
     const costCenterService = TestBed.inject(CostLibraryService);
-    const svc = spyOn(costCenterService, 'getById').and.returnValue(of(libraryDto));
+    const svc = spyOn(costCenterService, 'getById').and.returnValue(of(libraryDto) as any);
     component.setBreadcrumbs('');
     component.onItemFieldChanged(event);
     expect(svc).toHaveBeenCalled();
@@ -1114,7 +1114,7 @@ describe(CostLibraryComponent.name, () => {
 
     component.costCenterInput.value = 'New cost center';
     const costCenterService = TestBed.inject(CostCenterService);
-    const svc = spyOn(costCenterService, 'add').and.returnValue(of(libraryDto));
+    const svc = spyOn(costCenterService, 'add').and.returnValue(of(libraryDto) as any);
     component.addCostCenter();
     expect(svc).toHaveBeenCalled();
   });
@@ -1175,8 +1175,8 @@ describe(CostLibraryComponent.name, () => {
   xit('should catchError when an error happens - ngOnInit()', () => {
     const error = 'Error getting library';
     const Service = TestBed.inject(CostLibraryService);
-    spyOn(Service, 'getLibraryForSpreadsheet').and.returnValue(throwError(error));
-    spyOn(window.console, 'log').and.returnValue(<any>{ log: error });
+    spyOn(Service, 'getLibraryForSpreadsheet').and.returnValue(throwError(error) as any);
+    spyOn(window.console, 'log').and.returnValue(<any>{ log: error } as any);
     component.ngOnInit();
     //expect(() => component.ngOnInit()).toThrow(error);
     expect(window.console.log).toHaveBeenCalledWith(error, error);
@@ -1203,8 +1203,8 @@ describe(CostLibraryComponent.name, () => {
 
     const costCenterService = TestBed.inject(CostCenterService);
     const response = cold('#', null, { error: 'Error' });
-    const spy = spyOn(costCenterService, 'add').and.returnValue(response);
-    spyOn(window.console, 'log').and.returnValue(<any>{ log: error });
+    const spy = spyOn(costCenterService, 'add').and.returnValue(response as any);
+    spyOn(window.console, 'log').and.returnValue(<any>{ log: error } as any);
     component.library = new LibraryDataVM();
     component.library.items = [];
     component.library.costCenters = [];
@@ -1256,8 +1256,8 @@ describe(CostLibraryComponent.name, () => {
     component.costCenterInput.value = 'New cost center';
     const costCenterService = TestBed.inject(CostCenterService);
     const response = cold('#', null, { error: 'Error' });
-    const spy = spyOn(costCenterService, 'add').and.returnValue(response);
-    spyOn(window.console, 'log').and.returnValue(<any>{ log: error });
+    const spy = spyOn(costCenterService, 'add').and.returnValue(response as any);
+    spyOn(window.console, 'log').and.returnValue(<any>{ log: error } as any);
 
     component.addCostCenter();
     expect(spy).toHaveBeenCalled();
@@ -1269,8 +1269,8 @@ describe(CostLibraryComponent.name, () => {
     component.library.costCenters = costCenters;
     const costCenterService = TestBed.inject(CostCenterService);
     const response = cold('#', null, { error: 'Error' });
-    const spy = spyOn(costCenterService, 'delete').and.returnValue(response);
-    spyOn(window.console, 'log').and.returnValue(<any>{ log: error });
+    const spy = spyOn(costCenterService, 'delete').and.returnValue(response as any);
+    spyOn(window.console, 'log').and.returnValue(<any>{ log: error } as any);
 
     component.removeCostCenter('1');
 

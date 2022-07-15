@@ -3,6 +3,7 @@ import { MepAuthGuard } from './mep-auth.guard';
 import { hot, readFirst } from '@nrwl/angular/testing';
 import { MepAuthApi } from '../publicapi/MepAuthApi';
 import { RouterTestingModule } from '@angular/router/testing';
+import { Observable } from 'rxjs';
 
 describe('MepAuthGuard', () => {
   let gguard: MepAuthGuard;
@@ -37,7 +38,7 @@ describe('MepAuthGuard', () => {
     const validAuthMarbles = hot('a', { a: true });
     const expected$ = hot('d', { d: true });
 
-    spyOnProperty(testFacade, 'validAuthentication$').and.returnValue(validAuthMarbles);
+    spyOnProperty(testFacade, 'validAuthentication$').and.returnValue(validAuthMarbles as Observable<boolean>);
     const authenticatedLoginSpy = spyOn(testFacade, 'authenticatedLogin');
 
     expect(gguard.canActivate()).toBeObservable(expected$);
@@ -48,7 +49,7 @@ describe('MepAuthGuard', () => {
     const testFacade = TestBed.get(MepAuthApi);
     const validAuthMarbles = hot('a', { a: false });
 
-    spyOnProperty(testFacade, 'validAuthentication$').and.returnValue(validAuthMarbles);
+    spyOnProperty(testFacade, 'validAuthentication$').and.returnValue(validAuthMarbles as Observable<boolean>);
     expect(readFirst(gguard.canActivate())).toBeTruthy();
   });
 });

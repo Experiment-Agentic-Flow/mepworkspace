@@ -764,8 +764,8 @@ describe('FolderTreeComponent', () => {
     expect(deleteSpy).toHaveBeenCalledWith('123');
   });
 
-  describe('onCellsPrepared', () => {
-    it('should remove loading spinner when cells are prepared', () => {
+  describe('onContentReady', () => {
+    it('should remove loading spinner when content is ready', () => {
       const fixture = TestBed.createComponent(FolderTreeComponent);
       const component = fixture.componentInstance;
       component.isSpinnerVisible = true;
@@ -790,7 +790,7 @@ describe('FolderTreeComponent', () => {
         },
       };
 
-      component.onCellsPrepared();
+      component.onContentReady();
 
       expect(component.isSpinnerVisible).toBeFalsy();
     });

@@ -245,7 +245,7 @@ describe('EstimateTakeoffEffects', () => {
         expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       });
     });
-  }); 
+  });
 
   describe('deleteEstimateLineItem$', () => {
     it('should call deleteEstimateLineItem() service method and dispatch deleteLineItemSuccess() action when service result is valid', () => {
@@ -347,7 +347,7 @@ describe('EstimateTakeoffEffects', () => {
       estimateItemService.calculateLengthCountAssemblyPriceLabor = jasmine
         .createSpy('calculateLengthCountAssemblyPriceLabor')
         .and.returnValue(of({}));
-      lineItemfacade.selectedLineItem$ = of(<any>{ isAssembly: true, assemblyLength: 3, assemblyCount: 5 });
+      lineItemfacade.selectedLineItem$ = of({ isAssembly: true, assemblyLength: 3, assemblyCount: 5 } as EstimateLineItem);
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
       effect.calculateLengthCountAssemblyPriceLabor$.subscribe();
@@ -358,7 +358,7 @@ describe('EstimateTakeoffEffects', () => {
           isAssembly: true,
           assemblyLength: 3,
           assemblyCount: 5,
-        },
+        } as EstimateLineItem,
         false,
         false
       );
@@ -373,7 +373,7 @@ describe('EstimateTakeoffEffects', () => {
       estimateItemService.calculateLengthCountAssemblyPriceLabor = jasmine
         .createSpy('calculateLengthCountAssemblyPriceLabor')
         .and.returnValue(of({}));
-      lineItemfacade.selectedLineItem$ = of(<any>{ isAssembly: false });
+      lineItemfacade.selectedLineItem$ = of({ isAssembly: false } as EstimateLineItem);
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
       effect.calculateLengthCountAssemblyPriceLabor$.subscribe();
@@ -393,7 +393,7 @@ describe('EstimateTakeoffEffects', () => {
       estimateItemService.calculateLengthCountAssemblyPriceLabor = jasmine
         .createSpy('calculateLengthCountAssemblyPriceLabor')
         .and.returnValue(of({}));
-      lineItemfacade.selectedLineItem$ = of(<any>{ isAssembly: true, assemblyLength: 5, assemblyCount: 7 });
+      lineItemfacade.selectedLineItem$ = of({ isAssembly: true, assemblyLength: 5, assemblyCount: 7 } as EstimateLineItem);
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
       actions$.next(
@@ -416,7 +416,7 @@ describe('EstimateTakeoffEffects', () => {
       estimateItemService.calculateLengthCountAssemblyPriceLabor = jasmine
         .createSpy('calculateLengthCountAssemblyPriceLabor')
         .and.returnValue(throwError(errorMessage));
-      lineItemfacade.selectedLineItem$ = of(<any>{ isAssembly: true, assemblyLength: 5, assemblyCount: 7 });
+      lineItemfacade.selectedLineItem$ = of({ isAssembly: true, assemblyLength: 5, assemblyCount: 7 } as EstimateLineItem);
 
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate')
@@ -449,7 +449,7 @@ describe('EstimateTakeoffEffects', () => {
       estimateItemService.calculateLengthCountAssemblyPriceLabor = jasmine
         .createSpy('calculateLengthCountAssemblyPriceLabor')
         .and.returnValue(of({}));
-      lineItemfacade.selectedLineItem$ = of(<any>{
+      lineItemfacade.selectedLineItem$ = of({
         isAssembly: true,
         assemblyLength: 10,
         assemblyCount: 2,
@@ -457,7 +457,7 @@ describe('EstimateTakeoffEffects', () => {
           { id: '123', quantity: 3 },
           { id: '1234', quantity: 5 },
         ],
-      });
+      } as EstimateLineItem);
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
       effect.calculateLengthCountAssemblyPriceLabor$.subscribe(
@@ -467,7 +467,7 @@ describe('EstimateTakeoffEffects', () => {
       actions$.next(
         EstimateTakeoffActions.updateAssemblyComponentItem({
           updates: {
-            assemblyItem: <EstimateLineItem>{ id: '123', assemblyLength: 10, assemblyCount: 3 },
+            assemblyItem:{ id: '123', assemblyLength: 10, assemblyCount: 3 } as EstimateLineItem,
             assemblyType: AssemblyType.LengthAndCount,
           },
         })
@@ -482,7 +482,7 @@ describe('EstimateTakeoffEffects', () => {
             { id: '123', quantity: 3 },
             { id: '1234', quantity: 5 },
           ],
-        },
+        } as EstimateLineItem,
         false,
         true
       );
@@ -507,8 +507,8 @@ describe('EstimateTakeoffEffects', () => {
           { id: '123', quantity: 3 },
           { id: '1234', quantity: 5 },
         ],
-      };
-      lineItemfacade.selectedLineItem$ = of(<any>selectedLineItem);
+      } as EstimateLineItem;
+      lineItemfacade.selectedLineItem$ = of(selectedLineItem as EstimateLineItem);
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
       effect.calculateLengthCountAssemblyPriceLabor$.subscribe(
@@ -517,7 +517,7 @@ describe('EstimateTakeoffEffects', () => {
       );
       actions$.next(
         EstimateTakeoffActions.deleteAssemblyComponentItem({
-          updates: { assemblyItem: <EstimateLineItem>{ id: '12345' }, assemblyType: AssemblyType.Count },
+          updates: { assemblyItem: { id: '12345' }as EstimateLineItem, assemblyType: AssemblyType.Count } ,
         })
       );
 
@@ -548,8 +548,8 @@ describe('EstimateTakeoffEffects', () => {
           { id: '1234', quantity: 5 },
           { id: '12345', quantity: 10 },
         ],
-      };
-      lineItemfacade.selectedLineItem$ = of(<any>selectedLineItem);
+      } as EstimateLineItem;
+      lineItemfacade.selectedLineItem$ = of(selectedLineItem as EstimateLineItem);
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
       effect.calculateLengthCountAssemblyPriceLabor$.subscribe(
@@ -558,7 +558,7 @@ describe('EstimateTakeoffEffects', () => {
       );
       actions$.next(
         EstimateTakeoffActions.addAssemblyComponentItem({
-          updates: { assemblyItem: <EstimateLineItem>{ id: '12' }, assemblyType: AssemblyType.Length },
+          updates: { assemblyItem:{ id: '12' } as EstimateLineItem, assemblyType: AssemblyType.Length },
         })
       );
 

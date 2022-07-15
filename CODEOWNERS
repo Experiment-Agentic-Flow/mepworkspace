@@ -20,8 +20,8 @@ CODEOWNERS.destination_branch_pattern develop
 CODEOWNERS               @@OwnersGroup
 *               			   @@OwnersGroup
 
+apps/analytics-portal/         @@Analytics
 apps/contentbrowser/		   @@DaVinci
-apps/analytics-portal      @@Analytics
 apps/contentbrowser-e2e/	   @@DaVinci
 apps/contentbrowser-e2e-playwright/	   @@DaVinci
 apps/elementselector/		   @@DaVinci
@@ -111,6 +111,7 @@ libs/shared/layers/	                                              @@Panthers @@P
 libs/takeoff/	                                                    @@EstimationGroup
 libs/ui-common/	                                                  @@EstimationGroup
 libs/utils-common/	                                              @@EstimationGroup
+libs/shared/data-sharing/                                         @@Analytics
 
 apps/hangers/			  	   @@Pulsar
 apps/hangers-e2e/		       @@Pulsar

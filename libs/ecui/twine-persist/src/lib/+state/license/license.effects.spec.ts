@@ -19,7 +19,7 @@ describe('LicenseEffects', () => {
 
   beforeEach(() => {
     const mockLicenseService = jasmine.createSpyObj('LicenseService', ['activateLicense']);
-    mockLicenseService.activateLicense.and.returnValue(of({ id: '', organizationId: '', email: '', uuid: '', productSku: '' }));
+    mockLicenseService.activateLicense.and.returnValue(of({ id: '', organizationId: '', email: '', uuid: '', productSku: '' }) as any);
 
     TestBed.configureTestingModule({
       imports: [

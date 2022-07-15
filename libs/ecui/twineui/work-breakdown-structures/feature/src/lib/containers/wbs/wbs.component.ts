@@ -283,7 +283,7 @@ export class WbsComponent implements OnInit, OnDestroy {
   }
 
   get importText() {
-    return this.translation.translate('import');
+    return this.translation.translate('importButton');
   }
 
   fileBrowse() {
