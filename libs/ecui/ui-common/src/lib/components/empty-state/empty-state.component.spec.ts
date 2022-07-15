@@ -1,16 +1,9 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatIconModule } from '@angular/material/icon';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EmptyStateComponent } from './empty-state.component';
 
 describe(EmptyStateComponent.name, () => {
     let component: EmptyStateComponent;
     let fixture: ComponentFixture<EmptyStateComponent>;
-  
-    beforeEach(waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [MatIconModule]
-      });
-    }));
   
     beforeEach(() => {
       fixture = TestBed.createComponent(EmptyStateComponent);

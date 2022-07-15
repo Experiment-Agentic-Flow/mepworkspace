@@ -1,11 +1,12 @@
 <div class="empty-state" id="{{id}}">
     <table>
         <tr>
-            <td [style.text-align]="isHorizontal ? '' : 'center'">
-                <mat-icon [svgIcon]="icon" style="margin-right: 5px; height: 100px" [style.width]="iconWidth"></mat-icon>
-                <!-- Another way to show SVG w/o the annoying warning of common:emptystateitem not found during UT
-                    Can be turned into Angular component; some SVGs have English titles. An issue is img isn't centered.
-                <img src="../assets/images/common-empty-state-item.svg" style="margin-right: 5px; height: 100px" [style.width]="iconWidth" />-->
+            <!-- centerVertical is required to center img -->
+            <td style="justify-content: center" class="centerVertical">
+                <!--<mat-icon [svgIcon]="icon" style="margin-right: 5px; height: 100px" [style.width]="iconWidth"></mat-icon>
+                Another way to show SVG w/o the annoying warning of common:emptystateitem not found during UT
+                Can turn into SvgImgComponent; some SVGs have English titles -->
+                <img src="{{'../assets/images/' + icon}}" style="margin-top: 8px; margin-right: 5px; height: 100px;" [style.width]="iconWidth" />
             </td>
             <td *ngIf="isHorizontal">
                 <div class="col">
@@ -16,7 +17,7 @@
             </td>
         </tr>
         <tr *ngIf="!isHorizontal">
-            <td style="text-align: center;">
+            <td style="text-align: center; padding-bottom: 16px;">
                 <div class="empty-state-title">{{title}}</div>
                 <div class="empty-state-text" *ngIf="innerText" [style.max-width]="maxTextWidth">{{innerText}}</div>
                 <div class="empty-state-text" *ngIf="innerHtml" [style.max-width]="maxTextWidth" [innerHtml]="innerHtml"></div>

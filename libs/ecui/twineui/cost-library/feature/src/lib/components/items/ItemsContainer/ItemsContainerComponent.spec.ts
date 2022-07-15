@@ -1,7 +1,7 @@
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { MatIconModule, MatIcon } from '@angular/material/icon';
+import { MatIconModule } from '@angular/material/icon';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 
 import { Formula } from '@hcworkspace/ecui/twine-persist';
@@ -34,7 +34,6 @@ import {
 import { ItemFormItemRowComponent, ItemFormGrandRowComponent, ItemFormCostRowComponent } from '@hcworkspace/ecui/shared/components';
 import { Router } from '@angular/router';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
-import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 describe(ItemsContainerComponent.name, () => {
   let comp: ItemsContainerComponent;
@@ -81,16 +80,6 @@ describe(ItemsContainerComponent.name, () => {
         { provide: CostLibraryItemService, useFactory: () => costLibraryServiceStub },
         { provide: Router, useFactory: () => routerStub },
       ]
-    })
-    .overrideModule(MatIconModule, {
-      remove: {
-        declarations: [MatIcon],
-        exports: [MatIcon],
-      },
-      add: {
-        declarations: [MockMatIconComponent],
-        exports: [MockMatIconComponent],
-      },
     })
     .compileComponents();;
   }));
