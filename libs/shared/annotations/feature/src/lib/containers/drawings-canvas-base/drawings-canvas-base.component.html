@@ -123,8 +123,9 @@
       (close)="onCloseAutoCountSearchResult()"
       (reviewOnDrawing)="onReviewOnDrawing($event)"
       (drawAutoCountResults)="onDrawAutoCountResults($event)"
-      (defineSecondarySearchArea)="activateAutoCountTool($event)">
-    </mep-autocount-search-result>
+      (defineSecondarySearchArea)="activateAutoCountTool($event)"
+      (editSearch) ="onEditPrimarySearch()">
+    </mep-autocount-search-result>    
   </dx-popup>
   <dx-popup
     id="{{ autoCountRepeatSearchPopupId }}"

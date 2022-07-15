@@ -43,7 +43,7 @@ describe('HttpinterceptService', () => {
 
     let translation: TranslocoService = TestBed.get(TranslocoService);
     let activeLangSpyOn = spyOn(translation, 'getActiveLang');
-    activeLangSpyOn.and.returnValue('fr-CH');
+    activeLangSpyOn.and.returnValue('fr-CH' as any);
 
     const subject = TestBed.get(HttpinterceptService);
     subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(()=>{}, ()=> {});
@@ -62,7 +62,7 @@ describe('HttpinterceptService', () => {
 
     let translation: TranslocoService = TestBed.get(TranslocoService);
     let activeLangSpyOn = spyOn(translation, 'getActiveLang');
-    activeLangSpyOn.and.returnValue('de-CH');
+    activeLangSpyOn.and.returnValue('de-CH' as any);
 
     const subject = TestBed.get(HttpinterceptService);
     subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(()=>{}, ()=> {});

@@ -71,7 +71,7 @@ describe('GroupSortPanelComponent', () => {
     sortInfo.fieldComboBox = new FieldListDropdownComponent();
     sortInfo.fieldComboBox.fieldListButton = { input: { nativeElement: document.createElement('div') } } as TextInputComponent;
     const fromViewSortInfo = spyOn(EditingViewSortInfo, 'fromViewSortInfo');
-    fromViewSortInfo.and.returnValue(sortInfo);
+    fromViewSortInfo.and.returnValue(sortInfo as any);
     component.addNewSortRow();
     expect(component.allEditingViewSortInfo.length).toBe(1);
   });
@@ -83,7 +83,7 @@ describe('GroupSortPanelComponent', () => {
     newSort.id = undefined;
     newSort.divSortGroupRow = document.createElement('div');
     const fromSortVM = spyOn(EditingViewSortInfo, 'fromViewSortInfo');
-    fromSortVM.and.returnValue(newSort)
+    fromSortVM.and.returnValue(newSort as any);
     component.addNewSortRow();
     expect(component.allEditingViewSortInfo.length).toBe(1);
   });

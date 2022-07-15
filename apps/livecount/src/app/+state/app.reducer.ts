@@ -17,6 +17,8 @@ import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/layers/data-access';
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
 import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/application-settings';
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import * as LogRocket from 'logrocket';
+import createNgrxMiddleware from 'logrocket-ngrx';
 
 export interface AppState {}
 
@@ -75,4 +77,7 @@ export function clearState(reducer) {
   };
 }
 
-export const metaReducers: Array<MetaReducer<any, any>> = [localStorageSyncReducer, clearState];
+//devnote: this allows logging of our ngrx to LogRocket: https://docs.logrocket.com/docs/ngrx-middleware
+const logrocketMiddleware = createNgrxMiddleware(LogRocket);
+
+export const metaReducers: Array<MetaReducer<any, any>> = [localStorageSyncReducer, clearState, logrocketMiddleware];
