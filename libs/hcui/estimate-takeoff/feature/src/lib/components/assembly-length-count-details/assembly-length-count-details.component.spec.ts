@@ -211,11 +211,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
         { type: 'insert', data: newAssemblyItem, index: 0 },
       ]);
 
-      expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
-        'measureType',
-        'allowEditing',
-        false,
-      ]);
+      expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual(['measureType', 'allowEditing', false]);
     });
 
     it('should be disabled add assembly button in the toolbar when annotation has been started', () => {
@@ -910,10 +906,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
       component.onRowUpdated(event);
 
-      expect(spyAssemblyItemChanged).toHaveBeenCalledWith({
-        assemblyItem: event.data as EstimateLineItem,
-        assemblyType: null,
-      });
+      expect(spyAssemblyItemChanged).toHaveBeenCalledWith({ assemblyItem: event.data as EstimateLineItem, assemblyType: null });
       expect(spyAssemblyItemChanged).toHaveBeenCalledTimes(1);
     });
 

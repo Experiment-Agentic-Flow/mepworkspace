@@ -41,8 +41,9 @@ export class WindowWrapper {
      * @param features
      * @param replace
      */
-    open(url?: string, target?: string, features?: string, replace?: boolean): WindowWrapper {
-        return new WindowWrapper(Object.undefinedIfNull(this.window.open(url, target, features, replace)));
+    open(url?: string, target?: string, features?: string): WindowWrapper {
+        //window.open only accepts 3 parameters, replace option is not available
+        return new WindowWrapper(Object.undefinedIfNull(this.window.open(url, target, features)));
     }
 
     /**

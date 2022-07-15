@@ -54,7 +54,7 @@ describe('TeklaCustomerGuard', () => {
 
   it('should build return true when loaded', async () => {
     const testFacade = TestBed.get(LicenseApi);
-    spyOnProperty(testFacade, 'customerLoaded$').and.returnValue(hot('-ek', { e: false, k: true }));
+    spyOnProperty(testFacade, 'customerLoaded$').and.returnValue(hot('-ek', { e: false, k: true }) as Observable<boolean>);
     const expected$ = hot('--(d|))', { d: true });
 
     expect(gguard.waitforCustomersToLoad()).toBeObservable(expected$);
@@ -62,9 +62,9 @@ describe('TeklaCustomerGuard', () => {
 
   it('canActivate should call wait for claim', async () => {
     const testFacade = TestBed.get(LicenseApi);
-    spyOnProperty(testFacade, 'validAuthentication$').and.returnValue(hot('b', { b: true }));
-    spyOnProperty(testFacade, 'customerLoaded$').and.returnValue(hot('k', { k: true }));
-    spyOn(gguard, 'isCustomerValid').and.returnValue(hot('c', { c: true }));
+    spyOnProperty(testFacade, 'validAuthentication$').and.returnValue(hot('b', { b: true }) as Observable<boolean>);
+    spyOnProperty(testFacade, 'customerLoaded$').and.returnValue(hot('k', { k: true }) as Observable<boolean>);
+    spyOn(gguard, 'isCustomerValid').and.returnValue(hot('c', { c: true }) as Observable<boolean>);
 
     const expected$ = hot('d', { d: true });
     expect(gguard.canActivate()).toBeObservable(expected$);

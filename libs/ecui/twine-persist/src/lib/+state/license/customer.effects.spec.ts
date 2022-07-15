@@ -52,7 +52,7 @@ describe('CustomerEffects', () => {
 
   describe('loadCustomer$', () => {
     it('should work', () => {
-      mockLicenseService.getCustomer.and.returnValue(of(customer));
+      mockLicenseService.getCustomer.and.returnValue(of(customer) as any);
 
       actions$ = hot('-a-|', { a: new LoadCustomer() });
       expect(subject.loadCustomer$).toBeObservable(hot('-a-|', { a: new CustomerLoaded(customer) }));
@@ -60,7 +60,7 @@ describe('CustomerEffects', () => {
 
     it('should emit an appropriate action error', () => {
       const response = cold("#", null, { error: 500 })
-      mockLicenseService.getCustomer.and.returnValue(response);
+      mockLicenseService.getCustomer.and.returnValue(response as any);
 
       actions$ = hot('-a-|', { a: new LoadCustomer() });
       expect(subject.loadCustomer$).toBeObservable(hot('-a-|', { a: new CustomerLoadError({ error: 500 }) }));
