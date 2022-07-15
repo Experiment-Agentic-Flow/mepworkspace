@@ -1,8 +1,5 @@
 import { Observable } from 'rxjs';
-// import { Customer } from '../models/customer';
-
 export abstract class AppSettingsStateService {
- // abstract selectedCustomer$: Observable<Customer>;
   abstract featureAppSettings$: Observable<boolean>;
   abstract featureFlagsLoaded$: Observable<boolean>;
   abstract showSwissRegion$: Observable<boolean>;

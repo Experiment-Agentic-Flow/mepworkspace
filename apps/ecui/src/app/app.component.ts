@@ -1,29 +1,20 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { AppState, ClearToken } from './+state/app.reducer';
+import { AppState } from './+state/app.reducer';
 import { filter, takeWhile, withLatestFrom, takeUntil } from 'rxjs/operators';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
-//import { CredentialService, AuthFacade } from '@hcworkspace/ecui/twine-persist';
 import * as LogRocket from 'logrocket';
 import { watch } from 'rxjs-watcher';
-import {
-  TwinePersistConfig,
-  //AppconfigFacade,
-  TwinePersistConfigService,
- // CustomerFacade,
-} from '@hcworkspace/ecui/twine-persist';
 import { TranslocoService } from '@ngneat/transloco';
 import { Location } from '@angular/common';
 import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
-//import { MepAuthApi } from '@hcworkspace/ecui/mepauthenticate';
 import { MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/estimates/feature';
 import { ModalUrlService } from '@hcworkspace/ecui/utils-common';
 import { FormatParse } from '@hcworkspace/ecui/utils-common';
 import { BnNgIdleService } from 'bn-ng-idle';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { UtilityService } from './services/Utility.Service';
 import { MepAuthenticateFacade, LogRocketService } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
@@ -78,23 +69,17 @@ export class AppComponent implements OnInit {
   }
 
   constructor(
-    //private authFacade: AuthFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    //private readonly credentialsService: CredentialService,
     private router: Router,
     private readonly store: Store<AppState>,
    private licenseFacade: LicenseFacade,
-    //@Inject(TwinePersistConfigService) private env: TwinePersistConfig,
     private translation: TranslocoService,
     private readonly modalUrlService: ModalUrlService,
-    //private appConfigFacade: AppconfigFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private customerFacade: CustomerFacade,
     private location: Location,
-   // private appApi: MepAuthApi,
     private sharedEstimateService: SharedEstimateService,
     private bnIdle: BnNgIdleService,
-    private aptrinsicService: AptrinsicService,
     private utilityService: UtilityService,
     private logRocketService: LogRocketService,
     private navigationFacade: NavigationFacade
@@ -139,7 +124,7 @@ export class AppComponent implements OnInit {
         localStorage.setItem('userId', x.uuid);
 
         if (lr) {
-          this.aptrinsicService.initializeGainsight();
+          //this.aptrinsicService.initializeGainsight();
           // if (this.env.logRocketProjectId) {
           //   LogRocket.init(this.env.logRocketProjectId);
           //   LogRocket.startNewSession();
@@ -150,20 +135,20 @@ export class AppComponent implements OnInit {
           // }
         }
         //register logged in user's name and email with gainsight
-        if (window['aptrinsic']) {
-          window['aptrinsic'](
-            'identify',
-            {
-              id: this.userEmail, // Required for logged in app users
-              email: this.userEmail,
-              signupDate: 1516234662215, //UTC in milliseconds
-            },
-            {
-              id: 'Trimble - TWINE', //Required
-              name: 'Trimble - TWINE',
-            }
-          );
-        }
+        // if (window['aptrinsic']) {
+        //   window['aptrinsic'](
+        //     'identify',
+        //     {
+        //       id: this.userEmail, // Required for logged in app users
+        //       email: this.userEmail,
+        //       signupDate: 1516234662215, //UTC in milliseconds
+        //     },
+        //     {
+        //       id: 'Trimble - TWINE', //Required
+        //       name: 'Trimble - TWINE',
+        //     }
+        //   );
+        // }
 
         // Check expired token
         if (new Date(x.expires) > new Date()) {

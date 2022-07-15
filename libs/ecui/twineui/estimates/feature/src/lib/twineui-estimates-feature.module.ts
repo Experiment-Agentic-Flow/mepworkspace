@@ -16,9 +16,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 import { WjInputModule } from '@grapecity/wijmo.angular2.input';
-// import { MepAuthGuard } from '@hcworkspace/ecui/mepauthenticate';
-// import { SystemWbsesResolverService } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
-// import { TwineFeatureGuard } from '@hcworkspace/ecui/twine-persist';
 //import { EstimateCanDeactivateGuard } from './components/estimate/services/estimate-can-deactivate-guard';
 import { EstimateInfoComponent } from './components/estimate/estimate-info/estimate-info.component';
 import { EstimateWbsComponent } from './components/estimate/estimate-wbs/estimate-wbs/estimate-wbs.component';
@@ -48,9 +45,8 @@ import { RepriceComponent } from 'libs/ecui/ui-common/src/lib/components/spreads
 import { AlternateComponent } from './components/estimate/alternate/alternate.component';
 import { ChangeTableComponent } from './components/estimate/alternate/change-table.component';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
-//import { AccessGuard } from '@hcworkspace/shared/application-guard/data-access';
+import { SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
 
-//const authGuards: any[] = [MepAuthGuard, LicenseGuard, CustomerGuard, TwineFeatureGuard];
 const authGuards: any[] = [MepAuthenticateGuard];
 
 export const estimatingRoutes: Route[] = [
@@ -102,7 +98,8 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     WjInputModule,
     TwineSpreadsheetModule,
     TwineuiWorkBreakdownStructuresFeatureModule,
-    TwineSharedComponentsModule
+    TwineSharedComponentsModule,
+    SharedNavigationFeatureModule,
     ],
   declarations: [
     EstimatesComponent,
@@ -127,8 +124,8 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
   // TwineuiProjectsFeatureModule references estimatingRoutes directly, hence the latter doesn't need export
   // But AddEstimateItemComponent is also used by CL lib's EditMemberComponent, hence further refactoring is required (possibly move it to shared lib)
   //exports: [estimatingRoutes, AddEstimateItemComponent]
-  providers: [ 
-   {provide: TRANSLOCO_MISSING_HANDLER, useClass: TwineTranslocoMissingHandler} 
+  providers: [
+   {provide: TRANSLOCO_MISSING_HANDLER, useClass: TwineTranslocoMissingHandler}
   ]
 })
 export class TwineuiEstimatesFeatureModule {

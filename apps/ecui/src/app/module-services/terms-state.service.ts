@@ -5,16 +5,13 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class TermsStateService extends StateService {
   sku$: Observable<string>;
   validAuthentication$: Observable<boolean>;
 
-  constructor(
-    private mepAuthenticateFacade: MepAuthenticateFacade,
-    private customerFacade: CustomerFacade
-  ) {
+  constructor(private mepAuthenticateFacade: MepAuthenticateFacade, private customerFacade: CustomerFacade) {
     super();
     this.sku$ = this.customerFacade.sku$;
     this.validAuthentication$ = this.mepAuthenticateFacade.validAuthentication$;

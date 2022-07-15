@@ -4,7 +4,7 @@ import { FeatureFlagsAuthService } from './feature-flags-auth.service';
 
 describe('FeatureFlagsAuthService', () => {
   const mepAuthenticateFacadeStub = {
-    logout: () => { },
+    logout: () => {},
   } as any;
 
   beforeEach(() => {
