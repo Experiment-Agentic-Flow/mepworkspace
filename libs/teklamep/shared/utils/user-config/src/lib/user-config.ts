@@ -44,6 +44,8 @@ export class UserConfig {
   private static isDisciplineGiven: boolean = false;
   private static isEditMode: boolean = false;
   private static consent = UserConfig.stringEmpty;
+  private static systemPropertiesJson = UserConfig.stringEmpty;
+  private static preselectedDiscipline = UserConfig.stringEmpty;
   private static possibleCommonProperties = [
     'productType',
     'type',
@@ -101,6 +103,22 @@ export class UserConfig {
 
   static set Consent(consent: string) {
     UserConfig.consent = consent;
+  }
+
+  static get SystemPropertiesJson(): string {
+    return UserConfig.systemPropertiesJson;
+  }
+
+  static set SystemPropertiesJson(systemProperties: string) {
+    UserConfig.systemPropertiesJson = systemProperties;
+  }
+
+  static get PreselectedDiscipline(): string {
+    return UserConfig.systemPropertiesJson;
+  }
+
+  static set PreselectedDiscipline(discipline: string) {
+    UserConfig.PreselectedDiscipline = discipline;
   }
 
   static get AccessToken(): string {
@@ -204,6 +222,8 @@ export class UserConfig {
 
     this.consent = 'false';
 
+    //this.preselectedDiscipline = 
+
     if (params.searchParams.get(showbendablepipes)) {
       this.featureFlags[UserConfig.showBendablePipes] = params.searchParams.get(showbendablepipes) === 'true';
     }
@@ -239,6 +259,7 @@ export class UserConfig {
     const preselectedProductType = 'preselectedProductType';
     const preselectedComponentGroup = 'preselectedComponentGroup';
     const wpfDataCollectionConsent = 'consent';
+    const wpfSystemPropertiesJson = 'systemPropertiesJson'
 
     this.openMode =
       window[this.inputObjectName][wpfOpenModeUrlParam] && window[this.inputObjectName][wpfOpenModeUrlParam].toString()
@@ -285,6 +306,10 @@ export class UserConfig {
 
     this.consent = window[this.inputObjectName][wpfDataCollectionConsent]
       ? window[this.inputObjectName][wpfDataCollectionConsent]
+      : this.stringEmpty;
+
+    this.systemPropertiesJson = window[this.InputObjectName][wpfSystemPropertiesJson]
+      ? window[this.InputObjectName][wpfSystemPropertiesJson]
       : this.stringEmpty;
   }
 

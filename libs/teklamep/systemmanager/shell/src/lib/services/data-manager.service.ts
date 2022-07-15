@@ -8,9 +8,7 @@ import { SystemProperties, SystemManagerItem } from '@hcworkspace/teklamep/syste
 import { __core_private_testing_placeholder__ } from '@angular/core/testing';
 import '@hcworkspace/teklamep/shared/content-service';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
-import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { SystemManagerRequestController } from '../system-manager-controllers/system-manager-request.controller';
-import { SystemManagerReceiveController } from '../system-manager-controllers/system-manager-receive.controller';
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 @Injectable({
   providedIn: 'root',
@@ -22,11 +20,7 @@ export class DataManagerService {
 
   constructor(
     private readonly errorHandlerService: ErrorHandlerService,
-    private readonly controller: SystemManagerRequestController,
-    receiveMessageService: ReceiveMessageHandler
   ) {
-    const recieveController = new SystemManagerReceiveController(this);
-    receiveMessageService.registerController(recieveController);
   }
 
   /**
@@ -35,8 +29,11 @@ export class DataManagerService {
    */
   public getData(): Array<SystemManagerItem> {
     try {
-      const dataString = this.controller.getSystemProperties() ?? JSON.stringify(List);
+      const dataString = UserConfig.SystemPropertiesJson ?? JSON.stringify(List);
+      console.log(UserConfig.SystemPropertiesJson);
+      console.log(dataString);
       this.systemProperties = JSON.parse(dataString).default ?? JSON.parse(dataString);
+      console.log(this.systemProperties);
       for (let prop of this.systemProperties) {
         prop.systemCode = prop.systemCode && prop.systemCode.trim() !== '' ? prop.systemCode : undefined;
         prop.systemName = prop.systemName && prop.systemName.trim() !== '' ? prop.systemName : prop.systemType;
@@ -56,7 +53,7 @@ export class DataManagerService {
    */
   public getAccessToken(): string {
     try {
-      return this.controller.getAccessToken();
+      return UserConfig.AccessToken;
     } catch (ex) {
       return undefined;
     }
@@ -68,7 +65,7 @@ export class DataManagerService {
    */
   public getConsent(): string {
     try {
-      return this.controller.getConsent();
+      return UserConfig.Consent;
     } catch (ex) {
       return undefined;
     }
@@ -80,7 +77,7 @@ export class DataManagerService {
    */
   public getSelectedDiscipline(): string {
     try {
-      return this.controller.getSelectedDicipline();
+      return UserConfig.PreselectedDiscipline;
     } catch (ex) {
       return undefined;
     }
