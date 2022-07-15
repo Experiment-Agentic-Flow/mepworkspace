@@ -110,10 +110,10 @@ describe('RepriceCostLibraryItem', () => {
     ];
     const clItemSvc = TestBed.inject(CostLibraryItemService);
     const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
-    const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results));
+    const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
 
     const ctSvc = TestBed.inject(CosttypeService);
-    const spy2 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(costTypes));
+    const spy2 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(costTypes) as any);
     const adapter = new ModalAdapter('costCenterModal', new BsComponentModalComponent(), new CostCenterDialogueBoxComponent(null));
     subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [adapter]);
     subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
@@ -160,10 +160,10 @@ describe('RepriceCostLibraryItem', () => {
     ];
     const clItemSvc = TestBed.inject(CostLibraryItemService);
     const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
-    const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results));
-    const updateItemsByIds = spyOn(clItemSvc, 'updateItemsByIds').and.returnValue(of([]));
+    const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
+    const updateItemsByIds = spyOn(clItemSvc, 'updateItemsByIds').and.returnValue(of([]) as any);
     const ctSvc = TestBed.inject(CosttypeService);
-    const spy2 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(costTypes));
+    const spy2 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(costTypes) as any);
     const adapter = new ModalAdapter('costCenterModal', new BsComponentModalComponent(), new CostCenterDialogueBoxComponent(null));
     subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [adapter]);
     adapter.confirmClicked(new CostCenterSelectionInfo());
@@ -227,11 +227,11 @@ describe('RepriceCostLibraryItem', () => {
       } as CostLibraryDto,
       { id: '2@4', isOnline: true, name: 'CL 1', workBreakdownTypeIds: [] } as CostLibraryDto
     ];
-    spyOnProperty(costLibraryFacade, 'allCostlibraries$').and.returnValue(of([costLibraries]));
-    const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results));
-    const updateItemsByIds = spyOn(clItemSvc, 'updateItemsByIds').and.returnValue(of([]));
+    spyOnProperty(costLibraryFacade, 'allCostlibraries$').and.returnValue(of([costLibraries]) as any);
+    const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
+    const updateItemsByIds = spyOn(clItemSvc, 'updateItemsByIds').and.returnValue(of([]) as any);
     const ctSvc = TestBed.inject(CosttypeService);
-    const spy2 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(costTypes));
+    const spy2 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(costTypes) as any);
     const adapter = new ModalAdapter('costCenterModal', new BsComponentModalComponent(), new CostCenterDialogueBoxComponent(null));
     subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [adapter]);
     subject.costCenterId = 'CostcenterID';
@@ -269,10 +269,10 @@ describe('RepriceCostLibraryItem', () => {
     ];
     const clItemSvc = TestBed.inject(CostLibraryItemService);
     const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
-    const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results));
+    const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
 
     const ctSvc = TestBed.inject(CosttypeService);
-    const spy2 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(costTypes));
+    const spy2 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(costTypes) as any);
     subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, []);
     subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
     subject.repriceCostLibraryItem(data);

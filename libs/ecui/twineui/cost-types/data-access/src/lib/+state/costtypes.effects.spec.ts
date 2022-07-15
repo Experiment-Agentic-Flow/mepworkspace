@@ -69,7 +69,7 @@ describe(CosttypesEffects.name, () => {
   describe('loadCosttypes$', () => {
     it('should work', () => {
       const serviceStub = TestBed.inject(CosttypeService);
-      spyOn(serviceStub, 'getAllCostTypes').and.returnValue(of([]));
+      spyOn(serviceStub, 'getAllCostTypes').and.returnValue(of([]) as any);
       actions = hot('-a-|', { a: new LoadCosttypes() });
       expect(effects.loadCosttypes$).toBeObservable(hot('-a-|', { a: new CosttypesLoaded([]) }));
     });
@@ -78,7 +78,7 @@ describe(CosttypesEffects.name, () => {
       const serviceStub = TestBed.inject(CosttypeService);
 
       const response = cold('#', null, 'Expected error');
-      spyOn(serviceStub, 'getAllCostTypes').and.returnValue(response);
+      spyOn(serviceStub, 'getAllCostTypes').and.returnValue(response as any);
 
       actions = hot('-a', { a: new LoadCosttypes() });
       expect(effects.loadCosttypes$).toBeObservable(hot('-a', { a: new CosttypesLoadError('Expected error') }));
@@ -89,7 +89,7 @@ describe(CosttypesEffects.name, () => {
     it('should work', () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const costtype = new CostTypeDto();
-      spyOn(serviceStub, 'add').and.returnValue(of(costtype));
+      spyOn(serviceStub, 'add').and.returnValue(of(costtype) as any);
 
       actions = hot('-a-|', { a: new CreateCostType(costtype) });
       expect(effects.createCostType$).toBeObservable(hot('-a-|', { a: new CostTypeCreated(costtype) }));
@@ -99,7 +99,7 @@ describe(CosttypesEffects.name, () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const costtype = new CostTypeDto();
       const response = cold('#', null, 'Error');
-      spyOn(serviceStub, 'add').and.returnValue(response);
+      spyOn(serviceStub, 'add').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: new CreateCostType(costtype) });
       expect(effects.createCostType$).toBeObservable(
@@ -113,7 +113,7 @@ describe(CosttypesEffects.name, () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const costtype = new CostTypeDto();
       const patch = new JsonPatch();
-      spyOn(serviceStub, 'update').and.returnValue(of(costtype));
+      spyOn(serviceStub, 'update').and.returnValue(of(costtype) as any);
 
       actions = hot('-a-|', { a: new CostTypeEdit(costtype, patch) });
       expect(effects.editCostType$).toBeObservable(hot('-a-|', { a: new CostTypeEdited(costtype) }));
@@ -124,7 +124,7 @@ describe(CosttypesEffects.name, () => {
       const costtype = new CostTypeDto();
       const patch = new JsonPatch();
       const response = cold('#', null, { error: 'Error' } as HttpErrorResponse);
-      spyOn(serviceStub, 'update').and.returnValue(response);
+      spyOn(serviceStub, 'update').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: new CostTypeEdit(costtype,patch) });
       expect(effects.editCostType$).toBeObservable(
@@ -137,7 +137,7 @@ describe(CosttypesEffects.name, () => {
     it('should work', () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const id = 'Product-AAA';
-      spyOn(serviceStub, 'delete').and.returnValue(of(true));
+      spyOn(serviceStub, 'delete').and.returnValue(of(true) as any);
 
       actions = hot('-a-|', { a: new CostTypeDelete(id) });
       expect(effects.deleteCostType$).toBeObservable(hot('-a-|', { a: new CostTypeDeleted(id) }));
@@ -147,7 +147,7 @@ describe(CosttypesEffects.name, () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const id = 'Product-AAA';
       const response = cold('#', null, 'Error' );
-      spyOn(serviceStub, 'delete').and.returnValue(response);
+      spyOn(serviceStub, 'delete').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: new CostTypeDelete(id) });
       expect(effects.deleteCostType$).toBeObservable(
@@ -162,7 +162,7 @@ describe(CosttypesEffects.name, () => {
       const id = 'Product-AAA';
       const costtype = new CostTypeDto();
       costtype.id = 'Product-AAA';
-      spyOn(serviceStub, 'hardDeleteCostType').and.returnValue(of(costtype));
+      spyOn(serviceStub, 'hardDeleteCostType').and.returnValue(of(costtype) as any);
 
       actions = hot('-a-|', { a: new CostTypeHardDelete(id) });
       expect(effects.hardDeleteCostType$).toBeObservable(hot('-a-|', { a: new CostTypeHardDeleted(id) }));
@@ -172,7 +172,7 @@ describe(CosttypesEffects.name, () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const id = 'Product-AAA';
       const response = cold('#', null, 'Error' );
-      spyOn(serviceStub, 'hardDeleteCostType').and.returnValue(response);
+      spyOn(serviceStub, 'hardDeleteCostType').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: new CostTypeHardDelete(id) });
       expect(effects.hardDeleteCostType$).toBeObservable(
@@ -186,7 +186,7 @@ describe(CosttypesEffects.name, () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const id = 'Product-AAA';
       const costtype = new CostTypeDto();
-      spyOn(serviceStub, 'restore').and.returnValue(of(costtype));
+      spyOn(serviceStub, 'restore').and.returnValue(of(costtype) as any);
 
       actions = hot('-a-|', { a: new RestoreCostType(id) });
       expect(effects.restoreCostType$).toBeObservable(hot('-a-|', { a: new CostTypeRestored(costtype) }));
@@ -196,7 +196,7 @@ describe(CosttypesEffects.name, () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const id = 'Product-AAA';
       const response = cold('#', null, 'Error' );
-      spyOn(serviceStub, 'restore').and.returnValue(response);
+      spyOn(serviceStub, 'restore').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: new RestoreCostType(id) });
       expect(effects.restoreCostType$).toBeObservable(
@@ -209,7 +209,7 @@ describe(CosttypesEffects.name, () => {
     it('should work', () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const costtype = new CostTypeDto();
-      spyOn(serviceStub, 'duplicateCostType').and.returnValue(of(costtype));
+      spyOn(serviceStub, 'duplicateCostType').and.returnValue(of(costtype) as any);
 
       actions = hot('-a-|', { a: new DuplicateCostType('1') });
       expect(effects.duplicateCostType$).toBeObservable(hot('-a-|', { a: new CostTypeDuplicated(costtype) }));
@@ -219,7 +219,7 @@ describe(CosttypesEffects.name, () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const costtype = new CostTypeDto();
       const response = cold('#', null, 'Error' );
-      spyOn(serviceStub, 'duplicateCostType').and.returnValue(response);
+      spyOn(serviceStub, 'duplicateCostType').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: new DuplicateCostType('1') });
       expect(effects.duplicateCostType$).toBeObservable(
