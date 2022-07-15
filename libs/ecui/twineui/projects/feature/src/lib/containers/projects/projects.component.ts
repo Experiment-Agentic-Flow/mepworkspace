@@ -6,7 +6,6 @@ import { takeUntil } from 'rxjs/operators';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ProjectDto, ProjectService } from '@hcworkspace/ecui/projects/data-access';
 import { ProjectEstimateService } from '@hcworkspace/ecui/estimates/data-access';
-// import { AuthFacade } from '@hcworkspace/ecui/twine-persist';
 import {
   BsConfirmModalComponent,
   DropdownItem,
@@ -42,7 +41,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   busy = false;
   menuItems: DropdownItem[] = [];
   columnHeadersLogic: SortingColumnHeadersLogic<ProjectDto>;
-  
+
   private ngUnSubscribe = new Subject();
   private userId: string;
   // Delete Project Stuffs
@@ -70,7 +69,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     this.columnHeadersLogic = new SortingColumnHeadersLogic<ProjectDto>();
     this.columnHeadersLogic.addSort(FieldPath.nameof<ProjectDto>('lastModified'), DataType.String, true);
     this.notFound = this.translation.translate('costLibrary.costLibraryNotFound');
-    
+
     authFacade.sessionToken$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(data => {
       this.userId = data.uuid;
     });
@@ -108,7 +107,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     this.columnHeadersLogic.rows = this.projects;
     this.columnHeadersLogic.sortRows();
   }
-  
+
   private getThumbnailUrl(project: ProjectDto) {
     this.projectService.getThumbnail(project.id).subscribe(
         blob => {

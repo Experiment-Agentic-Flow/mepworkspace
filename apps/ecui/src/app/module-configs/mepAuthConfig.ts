@@ -1,5 +1,4 @@
-//import { MepAuthConfig } from "@hcworkspace/ecui/mepauthenticate";
-import { environment } from "../../environments/environment";
+import { environment } from '../../environments/environment';
 import { MepAuthenticateDataAccessConfig } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 export const mepAuthConfig: MepAuthenticateDataAccessConfig = {
@@ -11,5 +10,5 @@ export const mepAuthConfig: MepAuthenticateDataAccessConfig = {
   authorizationURI: environment.authorizationURI,
   productId: environment.productId,
   logoutUrl: environment.logoutUrl,
-  logRocketKey: environment.logRocketProjectId
-}
+  logRocketKey: environment.logRocketProjectId,
+};

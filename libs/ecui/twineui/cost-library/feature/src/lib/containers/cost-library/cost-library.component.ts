@@ -32,7 +32,7 @@ import {
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { ItemsContainerComponent } from '../../components/items/ItemsContainer/ItemsContainerComponent';
 import { forkJoin, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, takeUntil } from 'rxjs/operators';
 import { UnitRepository } from '@hcworkspace/ecui/units/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
@@ -70,6 +70,7 @@ import {
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
 import { AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryItemsOrAssemblies, UserAppDataViewModel } from '@hcworkspace/ecui/shared/components';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 
 @Component({
   selector: 'twineworkspace-cost-library',
@@ -215,7 +216,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private assemblyService: CostLibraryAssemblyService,
     //private readonly formulaService: FormulaService
     public readonly formulaRepository: FormulaRepository,
-    //private appConfigFacade: AppconfigFacade,
+    private navigationFacade: NavigationFacade,
     private readonly _snackbarService: SnackbarService
   ) {
     this.library = new LibraryDataVM();
@@ -259,9 +260,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         }
       }
     });
-    // this.appConfigFacade.navMenuExpand$.subscribe((isMenuExpand) => {
-    //   this.isLeftMenuExpand = isMenuExpand;
-    // });
+
+    this.navigationFacade.isSidebarExpanded$.pipe(takeUntil(this.sub)).subscribe(isMenuExpand => {
+      this.isLeftMenuExpand = isMenuExpand;
+    });
   }
 
   private loadLibrary() {
@@ -328,6 +330,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     if (this.sub) {
       this.sub.unsubscribe();
       this.sub = undefined;
+      this.sub.next();
+      this.sub.complete();
     }
   }
 
@@ -537,7 +541,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             SnackbarEntryMessageType.Success,
             isItemsImport
           );
-        } else  { 
+        } else  {
           this.showSnackbar(
            this.translate('modalPopup.importErrorMessage'),
             SnackbarEntryActionType.None,
@@ -653,7 +657,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         this.chipPanelService.doneAdding.emit('panelWbsTypes');
         console.log(err); // TODO: Handle error correctly.
         this.pendingAddWbsHierarchyIds.remove(addMe.id);
-        this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.updatingLibrary'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);     
+        this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.updatingLibrary'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
       }
     );
     this.tabResize = false;
@@ -679,9 +683,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       }
     });
 
-    if (ids.length == 0) 
+    if (ids.length == 0)
         ids.push(id);
-    
+
     this.library.wbsHierarchies = wbsHierarchies;
     this.library.wbsTypes = wbsTypes;
 
@@ -691,7 +695,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.busy = true;
 
     // TODO: API removes WBS items of id; may use different end point
-    //this.costLibraryService.update(this.library.id, patch).subscribe(     
+    //this.costLibraryService.update(this.library.id, patch).subscribe(
 
     this.removeWbsHierarchyIds.push(ids[0]);
     this.costLibraryService.removeWbs(this.library.id, ids).subscribe(

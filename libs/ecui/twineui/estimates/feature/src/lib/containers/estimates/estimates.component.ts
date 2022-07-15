@@ -4,7 +4,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-// import { AuthFacade } from '@hcworkspace/ecui/twine-persist';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { SystemwbsesFacade, CostLibrariesFacade } from '@hcworkspace/ecui/cost-library/data-access';
 import {
@@ -183,13 +182,13 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       if (error) {
         this.loadingProjects = false;
         this.showSnackbar(
-          this.translation.translate('errorMessageForServiceFailures.loadingData'),         
+          this.translation.translate('errorMessageForServiceFailures.loadingData'),
           SnackbarEntryActionType.None, SnackbarEntryMessageType.Error, undefined
         );
         if (this.costLibraryFacade.clearCostLibraryError)
             this.costLibraryFacade.clearCostLibraryError();
       }
-    }); 
+    });
 
     this.estimatesFacade.error$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(error => {
       if (error) {
@@ -277,7 +276,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     },error => {
       this.loadingProjects = false;
       this.showSnackbar(
-        this.translation.translate('errorMessageForServiceFailures.projectDetatils'),         
+        this.translation.translate('errorMessageForServiceFailures.projectDetatils'),
         SnackbarEntryActionType.None, SnackbarEntryMessageType.Error, undefined
       );
     });
@@ -327,7 +326,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     // TODO: Support My Project in future
     if (this.router.url.includes('projects')) {
       this.estimates = this.estimates.filter(item => item.projectId === this.projectId);
-    }    
+    }
     this.columnHeadersLogic.rows = this.estimates;
     this.estimatesLoaded = true;
     // Sort them first

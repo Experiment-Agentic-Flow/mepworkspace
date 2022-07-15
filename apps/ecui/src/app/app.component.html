@@ -153,7 +153,7 @@
 <twineworkspace-spinner
   [loading]="
     !isSignOut &&
-    (!(customerLoaded$ | async) || !(customerError$ | async)) &&
+    (!(customerLoaded$ | async)) &&
     !(authSessionAcquired$ | async) &&
     !(featureFlagLoaded$ | async)
   "

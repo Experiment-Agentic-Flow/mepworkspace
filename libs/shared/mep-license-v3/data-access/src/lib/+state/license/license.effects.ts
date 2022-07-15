@@ -21,7 +21,7 @@ export class LicenseEffects {
       ofType(LicenseActions.loadLicense),
       withLatestFrom(this.customerFacade.customer$),
       concatMap(([action, customer]) => {
-        const selectedCustomerCoreFeature = customer.feature
+        const selectedCustomerCoreFeature = customer.feature;
         const type = LicenseType[action.licenseType as unknown as keyof LicenseType]
         const license: License = {
           licenseType: type,

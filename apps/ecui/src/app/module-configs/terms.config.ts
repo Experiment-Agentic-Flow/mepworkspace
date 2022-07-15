@@ -3,5 +3,5 @@ import { TermsConfig } from '@hcworkspace/shared/platform/terms-of-service/data-
 
 export const termsConfig: TermsConfig = {
   termsURI: environment.termsURI,
-  termsCommonTag: environment.termsCommonTag
+  termsCommonTag: environment.termsCommonTag,
 };

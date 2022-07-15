@@ -6,7 +6,6 @@ import { UiCommonComponent } from './containers/ui-common/ui-common.component';
 import { Route, RouterModule } from '@angular/router';
 import { TrimbleInfoBoxComponent } from './components/trimble-info-box/trimble-info-box.component';
 import { UiVersionBannerComponent } from './components/ui-version-banner/ui-version-banner.component';
-// import { MepAuthGuard } from '@hcworkspace/ecui/mepauthenticate';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ToolBarDropdownComponent } from './components/toolbar-dropdown/toolbar-dropdown.component';
