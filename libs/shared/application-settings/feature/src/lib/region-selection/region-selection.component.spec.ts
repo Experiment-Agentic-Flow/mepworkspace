@@ -1,4 +1,4 @@
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockService, MockDirective } from 'ng-mocks';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -50,7 +50,7 @@ describe('RegionSelectionComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, TranslocoTestingModule, FormsModule, CommonModule, NgSelectModule],
-      declarations: [RegionSelectionComponent, MockComponent(SpinnerDirective), MockComponent(NgSelectComponent)],
+      declarations: [RegionSelectionComponent, MockDirective(SpinnerDirective), MockComponent(NgSelectComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
