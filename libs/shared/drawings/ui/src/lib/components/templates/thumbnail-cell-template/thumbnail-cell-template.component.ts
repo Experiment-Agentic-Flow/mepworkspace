@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Drawing } from '@hcworkspace/shared/drawings/model'
+
 @Component({
   selector: 'mep-thumbnail-cell-template',
   templateUrl: './thumbnail-cell-template.component.html',

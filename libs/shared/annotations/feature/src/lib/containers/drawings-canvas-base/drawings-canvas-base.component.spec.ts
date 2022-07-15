@@ -852,18 +852,61 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
+
+  describe('setCanRotate', () => {
+    [
+      { hasVisibleAnnotations: false, annotationFiltersInUse: false, isActiveTakeoff: false, activeDrawingMatrix: null, expectedResult: true },
+      { hasVisibleAnnotations: true, annotationFiltersInUse: false, isActiveTakeoff: false, activeDrawingMatrix: null, expectedResult: false },
+      { hasVisibleAnnotations: true, annotationFiltersInUse: true, isActiveTakeoff: false, activeDrawingMatrix: null, expectedResult: false },
+      { hasVisibleAnnotations: true, annotationFiltersInUse: true, isActiveTakeoff: true, activeDrawingMatrix: null, expectedResult: false },   
+      { hasVisibleAnnotations: true, annotationFiltersInUse: false, isActiveTakeoff: false, activeDrawingMatrix: {}, expectedResult: false },
+      { hasVisibleAnnotations: true, annotationFiltersInUse: true, isActiveTakeoff: false, activeDrawingMatrix: {}, expectedResult: false },
+      { hasVisibleAnnotations: true, annotationFiltersInUse: false, isActiveTakeoff: true, activeDrawingMatrix: {}, expectedResult: false },
+      { hasVisibleAnnotations: true, annotationFiltersInUse: true, isActiveTakeoff: true, activeDrawingMatrix: {}, expectedResult: false },
+
+      { hasVisibleAnnotations: false, annotationFiltersInUse: true, isActiveTakeoff: false, activeDrawingMatrix: null, expectedResult: false },
+      { hasVisibleAnnotations: false, annotationFiltersInUse: true, isActiveTakeoff: true, activeDrawingMatrix: null, expectedResult: false },
+      { hasVisibleAnnotations: false, annotationFiltersInUse: true, isActiveTakeoff: false, activeDrawingMatrix: {}, expectedResult: false },
+      { hasVisibleAnnotations: false, annotationFiltersInUse: true, isActiveTakeoff: true, activeDrawingMatrix: {}, expectedResult: false },
+
+      { hasVisibleAnnotations: false, annotationFiltersInUse: false, isActiveTakeoff: true, activeDrawingMatrix: null, expectedResult: false },
+      { hasVisibleAnnotations: false, annotationFiltersInUse: false, isActiveTakeoff: true, activeDrawingMatrix: {}, expectedResult: false },
+      { hasVisibleAnnotations: false, annotationFiltersInUse: false, isActiveTakeoff: false, activeDrawingMatrix: {}, expectedResult: false },
+      { hasVisibleAnnotations: true, annotationFiltersInUse: false, isActiveTakeoff: true, activeDrawingMatrix: null, expectedResult: false },
+    ].forEach((testCase) => {
+      it(`should set canRotate to ${testCase.expectedResult} if hasVisibleAnnotations is ${testCase.hasVisibleAnnotations} 
+          and annotationFiltersInUse is ${testCase.annotationFiltersInUse} 
+          and isActiveTakeoff is ${testCase.isActiveTakeoff} 
+          and the active Drawing ${testCase.activeDrawingMatrix ? "has " : "doesnt have" } a transform matrix`, () => {
+        
+          component.canRotate = !testCase.expectedResult;
+          spyOnProperty(component, 'hasVisibleAnnotations', 'get').and.returnValue(testCase.hasVisibleAnnotations);
+          component.annotationFiltersInUse = testCase.annotationFiltersInUse;
+          component.isActiveTakeoff = testCase.isActiveTakeoff;
+          component.activeDrawing = <any>{transformMatrix: testCase.activeDrawingMatrix};
+
+          component.setCanRotate();
+
+          expect(component.canRotate).toBe(testCase.expectedResult);
+
+      });
+    });
+  });
+
   describe('isActiveTakeoff$', () => {
-    it('should set isActiveTakeoff to true if takeoffActive$ emits true', fakeAsync(() => {
+    it('should set isActiveTakeoff to true if takeoffActive$ emits true and call setCanRotate', fakeAsync(() => {
       annotationsFacade.takeoffActive$ = of(true);
 
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
       component.isActiveTakeoff = false;
+      const setCanRotateSpy = spyOn(component, "setCanRotate");
 
       fixture.detectChanges();
       flush();
 
       expect(component.isActiveTakeoff).toBe(true);
+      expect(setCanRotateSpy).toHaveBeenCalled();
     }));
 
     it('should set isActiveTakeoff to false if takeoffActive$ emits false', fakeAsync(() => {
