@@ -9,7 +9,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { linePatternMap, LinePatternType, ScaleType, Style } from '@hcworkspace/data-models/estimate-models';
+import { linePatternMap, LinePatternType, Scale, ScaleType, Style } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
@@ -21,6 +21,7 @@ import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
 import { MockService } from 'ng-mocks';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
+import { View } from '@hcworkspace/shared/views/model';
 
 describe('SharedAnnotationStateService', () => {
   let viewsFacade: ViewsFacade;
@@ -168,7 +169,7 @@ describe('SharedAnnotationStateService', () => {
 
       subject.setScaleOnDrawing({ id: 'ScaleId' }, { id: 'activeDrawId', scaleId: 'activeDrawScaleId' });
 
-      expect(editDrawingScaleSpy).toHaveBeenCalledWith('activeDrawId', { id: 'ScaleId' }, 'activeDrawScaleId');
+      expect(editDrawingScaleSpy).toHaveBeenCalledWith('activeDrawId', { id: 'ScaleId' }  as Scale, 'activeDrawScaleId');
     });
 
     it('Should not call drawingsFacade.editDrawingScale if scale is falsy and activedrawing is Truthy', () => {
@@ -669,10 +670,9 @@ describe('SharedAnnotationStateService', () => {
       const viewsFacade = TestBed.inject(ViewsFacade) as ViewsFacade;
       spyOn(viewsFacade, 'createLinkedView');
       const subject = TestBed.inject(SharedAnnotationStateService);
-
       subject.createLinkedView(<any>{ id: 'opening_link' }, <any>{ id: 'closing_link' });
 
-      expect(viewsFacade.createLinkedView).toHaveBeenCalledWith({ id: 'opening_link' }, { id: 'closing_link' });
+      expect(viewsFacade.createLinkedView).toHaveBeenCalledWith({id:"opening_link"}  as View, {id:"closing_link"}  as View);
     });
   });
 
