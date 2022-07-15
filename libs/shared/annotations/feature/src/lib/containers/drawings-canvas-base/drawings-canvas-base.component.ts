@@ -122,7 +122,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   showFilters = false;
   isAutoCountPanelOpen = false;
   isDebugToolsPanelOpen = false;
-  annotationFilterState: AnnotationFilterState;
+  //annotationFilterState: AnnotationFilterState;
   isInAdderMode = false;
   isAddersAndElevationsEnabled = false;
   annotationFiltersInUse = false;
@@ -167,10 +167,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data: any }>();
   @Output() canvasLineItemAnnotationsUpdated = new EventEmitter<{
-      annotationGroup: AnnotationGroup;
-      countedCount: number;
-      countedLength: number;
-      idsToDelete?: string[];
+    annotationGroup: AnnotationGroup;
+    countedCount: number;
+    countedLength: number;
+    idsToDelete?: string[];
   }>();
   @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
@@ -377,7 +377,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.stateService.allLayers$.pipe(takeWhile(() => this.alive)).subscribe((layers) => {
       this.layers = layers;
-      this.updateAnnotationFilterCategories();
+      this.drawingFiltersService.updateAnnotationFilterCategories(this.annotationGroups, this.layers);
+      //this.updateAnnotationFilterCategories();
     });
 
     this.stateService.selectedDrawing$
@@ -443,12 +444,23 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         //remove annotation groups from a different drawing this is needed to handle linked views created across drawings
         this.annotationGroups = this.annotationGroups.filter((group) => group.drawingId === this.activeDrawing.id);
 
-        this.updateAnnotationFilterCategories();
+        this.drawingFiltersService.updateAnnotationFilterCategories(this.annotationGroups, this.layers);
+        //this.updateAnnotationFilterCategories();
 
         if (this.drawingChanged) {
           this.setDefaultAnnotationFilterState();
         }
-        this.onAnnotationFilterChange({ state: this.annotationFilterState });
+        //this.onAnnotationFilterChange({ state: this.drawingFiltersService.baseFilters.annotationFilterState }); //this.annotationFilterState
+      });
+
+    this.drawingFiltersService.filtersChanged$
+      .pipe(
+        takeUntil(this.unsubscribe),
+        filter((filtersChanged) => filtersChanged)
+      )
+      .subscribe(() => {
+        this.onAnnotationFilterChange({ state: this.drawingFiltersService.baseFilters.annotationFilterState }); //this.annotationFilterState
+        // this.drawingFiltersService.filterAnnotationGroups(this.annotationGroups);
       });
 
     this.annotationsFacade.isCanvasRefreshEnabled$
@@ -1075,7 +1087,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds: {
         this.drawingFiltersService.setOrClearFilterTakeoffIds(event.data.filterTakeoffIds);
-        this.onAnnotationFilterChange({ state: this.annotationFilterState });
+        this.onAnnotationFilterChange({ state: this.drawingFiltersService.baseFilters.annotationFilterState });
         break;
       }
       case CANVAS_CALLBACK_NAME.drawingChangedCallBack:
@@ -1333,12 +1345,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     const countedCount = groupCount.countedCount;
     const countedLength = groupCount.countedLength;
     if (takeoffIdsToDelete && takeoffIdsToDelete.length > 0) {
-      const idsToDelete = takeoffIdsToDelete?.filter(takeoffId =>
-        takeoffId !== annotationGroup.estimateLineItemId
-      );
+      const idsToDelete = takeoffIdsToDelete?.filter((takeoffId) => takeoffId !== annotationGroup.estimateLineItemId);
       this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength, idsToDelete });
-    }
-    else {
+    } else {
       this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength });
     }
   }
@@ -1507,41 +1516,41 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.processCommand(command);
   }
 
-  updateAnnotationFilterCategories() {
-    if (this.annotationGroups) {
-      const foundUsers: AnnotationUser[] = [];
-      const foundLayers: LayerNode[] = [];
-      const newStateUsers = {};
-      const newStateLayers = {};
-      this.annotationGroups.forEach((group) => {
-        if (group.annotations.some((annotation) => annotation.hidden !== true)) {
-          // if unknown user, i18n value for name will be set in filter panel component
-          const tempUser = group.user ?? { id: UNKNOWN_USER, name: '' };
-          const seenUser = foundUsers.some((user) => user.id === tempUser.id);
-          if (!seenUser) {
-            foundUsers.push(tempUser);
-            newStateUsers[tempUser.id] = true;
-          }
+  // updateAnnotationFilterCategories() {
+  //   if (this.annotationGroups) {
+  //     const foundUsers: AnnotationUser[] = [];
+  //     const foundLayers: LayerNode[] = [];
+  //     const newStateUsers = {};
+  //     const newStateLayers = {};
+  //     this.annotationGroups.forEach((group) => {
+  //       if (group.annotations.some((annotation) => annotation.hidden !== true)) {
+  //         // if unknown user, i18n value for name will be set in filter panel component
+  //         const tempUser = group.user ?? { id: UNKNOWN_USER, name: '' };
+  //         const seenUser = foundUsers.some((user) => user.id === tempUser.id);
+  //         if (!seenUser) {
+  //           foundUsers.push(tempUser);
+  //           newStateUsers[tempUser.id] = true;
+  //         }
 
-          const tempLayer = group?.annotations?.[0]?.layerId ?? DEFAULT_LAYER;
-          const seenLayer = foundLayers.some((layer) => layer?.id === tempLayer);
-          if (!seenLayer && tempLayer && this.layers) {
-            foundLayers.push(this.layers.find((l) => l?.id === tempLayer));
-            newStateLayers[tempLayer] = true;
-          }
-        }
-      });
-      this.annotationFilterState.users = { ...newStateUsers, ...this.annotationFilterState.users };
-      this.annotationUsers = foundUsers;
+  //         const tempLayer = group?.annotations?.[0]?.layerId ?? DEFAULT_LAYER;
+  //         const seenLayer = foundLayers.some((layer) => layer?.id === tempLayer);
+  //         if (!seenLayer && tempLayer && this.layers) {
+  //           foundLayers.push(this.layers.find((l) => l?.id === tempLayer));
+  //           newStateLayers[tempLayer] = true;
+  //         }
+  //       }
+  //     });
+  //     this.annotationFilterState.users = { ...newStateUsers, ...this.annotationFilterState.users };
+  //     this.annotationUsers = foundUsers;
 
-      this.annotationFilterState.layers = { ...newStateLayers, ...this.annotationFilterState.layers };
-      this.annotationLayers = foundLayers;
-    }
-  }
+  //     this.annotationFilterState.layers = { ...newStateLayers, ...this.annotationFilterState.layers };
+  //     this.annotationLayers = foundLayers;
+  //   }
+  // }
 
   checkFiltersInUse() {
     if (this.hasVisibleAnnotations) {
-      const state = this.annotationFilterState;
+      const state = this.drawingFiltersService.baseFilters.annotationFilterState;
       const usersFiltered = Object.values(state.users).some((val) => !val);
       const layersFiltered = Object.values(state.layers).some((val) => !val);
       const othersFiltered = Object.values(state).some((val) => typeof val === 'boolean' && !val);
@@ -1552,19 +1561,20 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   setDefaultAnnotationFilterState() {
-    this.annotationFilterState = new AnnotationFilterState();
-    if (this.annotationUsers?.length > 0) {
-      this.annotationUsers.forEach((user) => {
-        this.annotationFilterState.users[user.id] = true;
-      });
-    }
-    if (this.annotationLayers?.length > 0) {
-      this.annotationLayers.forEach((layer) => {
-        if (layer) {
-          this.annotationFilterState.layers[layer.id] = true;
-        }
-      });
-    }
+    // this.annotationFilterState = new AnnotationFilterState();
+    // if (this.annotationUsers?.length > 0) {
+    //   this.annotationUsers.forEach((user) => {
+    //     this.annotationFilterState.users[user.id] = true;
+    //   });
+    // }
+    // if (this.annotationLayers?.length > 0) {
+    //   this.annotationLayers.forEach((layer) => {
+    //     if (layer) {
+    //       this.annotationFilterState.layers[layer.id] = true;
+    //     }
+    //   });
+    // }
+    this.drawingFiltersService.setDefaultAnnotationFilterState();
     this.annotationFiltersInUse = false;
   }
 
@@ -1572,16 +1582,20 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.cancelMerge();
     this.cancelSplit();
 
-    let filteredAnnotationGroups: AnnotationGroup[];
-    const filterTakeoffIds = this.drawingFiltersService.getFilterTakeoffIds();
+    const filteredAnnotationGroups = this.drawingFiltersService.filterAnnotationGroups(
+      this.annotationGroups,
+      this.linkedViewService.getTemporaryLinksForDrawing(this.activeDrawing.id)
+    );
+    // let filteredAnnotationGroups: AnnotationGroup[];
+    // const filterTakeoffIds = this.drawingFiltersService.getFilterTakeoffIds();
 
-    if (filterTakeoffIds) {
-      filteredAnnotationGroups = this.annotationGroups.filter((group) => {
-        return !Boolean(group.estimateLineItemId) || filterTakeoffIds.includes(group.estimateLineItemId);
-      });
-    } else {
-      filteredAnnotationGroups = this.doAnnotationFiltering(changeEvent);
-    }
+    // if (filterTakeoffIds) {
+    //   filteredAnnotationGroups = this.annotationGroups.filter((group) => {
+    //     return !Boolean(group.estimateLineItemId) || filterTakeoffIds.includes(group.estimateLineItemId);
+    //   });
+    // } else {
+    //   filteredAnnotationGroups = this.doAnnotationFiltering(changeEvent);
+    // }
 
     const objects = filteredAnnotationGroups
       .map((group) => this.annotationSerializer.ungroup(group))
@@ -1595,68 +1609,69 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.annotationFiltersInUse = this.checkFiltersInUse();
   }
 
-  doAnnotationFiltering(filterChangeEvent: AnnotationFilterChangeEvent): AnnotationGroup[] {
-    const filteredGroups = this.annotationGroups.filter((group) => {
-      let shouldInclude = true;
+  // doAnnotationFiltering(filterChangeEvent: AnnotationFilterChangeEvent): AnnotationGroup[] {
+  //   const filteredGroups = this.annotationGroups.filter((group) => {
+  //     let shouldInclude = true;
 
-      //Users
-      // Check if this annotation group user matches a selected user or selected 'Unknown' user in the list of filter state users
-      const matchesSelectedUser = !!group.user && !!filterChangeEvent.state.users[group.user.id];
-      const matchesUnknownUser = !group.user && !!filterChangeEvent.state.users[UNKNOWN_USER];
+  //     //Users
+  //     // Check if this annotation group user matches a selected user or selected 'Unknown' user in the list of filter state users
+  //     const matchesSelectedUser = !!group.user && !!filterChangeEvent.state.users[group.user.id];
+  //     const matchesUnknownUser = !group.user && !!filterChangeEvent.state.users[UNKNOWN_USER];
 
-      if (!matchesSelectedUser && !matchesUnknownUser) {
-        shouldInclude = false;
-      }
+  //     if (!matchesSelectedUser && !matchesUnknownUser) {
+  //       shouldInclude = false;
+  //     }
 
-      //Layers
-      const matchesSelectedLayer =
-        !!group.annotations[0].layerId && !!filterChangeEvent.state.layers[group.annotations[0].layerId];
-      const matchesDefaultLayer = !group.annotations[0].layerId && !!filterChangeEvent.state.layers[DEFAULT_LAYER];
+  //     //Layers
+  //     const matchesSelectedLayer =
+  //       !!group.annotations[0].layerId && !!filterChangeEvent.state.layers[group.annotations[0].layerId];
+  //     const matchesDefaultLayer = !group.annotations[0].layerId && !!filterChangeEvent.state.layers[DEFAULT_LAYER];
 
-      if (!matchesSelectedLayer && !matchesDefaultLayer) {
-        shouldInclude = false;
-      }
+  //     if (!matchesSelectedLayer && !matchesDefaultLayer) {
+  //       shouldInclude = false;
+  //     }
 
-      // Annotation Type
-      const matchesNonTakeoff =
-        (this.isNonTakeoff(group) || this.isWorkspace(group)) && !!filterChangeEvent.state.showNonTakeoff;
-      const matchesLinkedTakeoff = this.isLinked(group) && !!filterChangeEvent.state.showLinked;
-      const matchesUnlinkedTakeoff = this.isUnlinked(group) && !!filterChangeEvent.state.showUnlinked;
+  //     // Annotation Type
+  //     const matchesNonTakeoff =
+  //       (this.isNonTakeoff(group) || this.isWorkspace(group)) && !!filterChangeEvent.state.showNonTakeoff;
+  //     const matchesLinkedTakeoff = this.isLinked(group) && !!filterChangeEvent.state.showLinked;
+  //     const matchesUnlinkedTakeoff = this.isUnlinked(group) && !!filterChangeEvent.state.showUnlinked;
 
-      if (!matchesNonTakeoff && !matchesLinkedTakeoff && !matchesUnlinkedTakeoff) {
-        shouldInclude = false;
-      }
+  //     if (!matchesNonTakeoff && !matchesLinkedTakeoff && !matchesUnlinkedTakeoff) {
+  //       shouldInclude = false;
+  //     }
 
-      return shouldInclude;
-    });
+  //     return shouldInclude;
+  //   });
 
-    filteredGroups.push(...this.linkedViewService.getTemporaryLinksForDrawing(this.activeDrawing.id));
+  //   filteredGroups.push(...this.linkedViewService.getTemporaryLinksForDrawing(this.activeDrawing.id));
 
-    return filteredGroups;
-  }
+  //   return filteredGroups;
+  // }
 
+  //TODO: check util for annotation
   private isLinked(group: AnnotationGroup) {
     return group.annotations?.some(
       (annotation) => AnnotationObjectInfo.prototype.isTakeoffType(annotation) && !!annotation.takeoffId
     );
   }
 
-  private isUnlinked(group: AnnotationGroup) {
-    return group.annotations?.some(
-      (annotation) => AnnotationObjectInfo.prototype.isTakeoffType(annotation) && !annotation.takeoffId
-    );
-  }
+  // private isUnlinked(group: AnnotationGroup) {
+  //   return group.annotations?.some(
+  //     (annotation) => AnnotationObjectInfo.prototype.isTakeoffType(annotation) && !annotation.takeoffId
+  //   );
+  // }
 
-  private isNonTakeoff(group: AnnotationGroup) {
-    return group.annotations?.some(
-      (annotation) =>
-        !AnnotationObjectInfo.isWorkspace(annotation) && !AnnotationObjectInfo.prototype.isTakeoffType(annotation)
-    );
-  }
+  // private isNonTakeoff(group: AnnotationGroup) {
+  //   return group.annotations?.some(
+  //     (annotation) =>
+  //       !AnnotationObjectInfo.isWorkspace(annotation) && !AnnotationObjectInfo.prototype.isTakeoffType(annotation)
+  //   );
+  // }
 
-  private isWorkspace(group: AnnotationGroup) {
-    return group.annotations?.some((annotation) => AnnotationObjectInfo.isWorkspace(annotation));
-  }
+  // private isWorkspace(group: AnnotationGroup) {
+  //   return group.annotations?.some((annotation) => AnnotationObjectInfo.isWorkspace(annotation));
+  // }
 
   //called when the dx-popup is shown
   onContentReady(e) {

@@ -168,9 +168,6 @@
     </ng-template>
     <ng-template #panelContent >
       <mep-annotation-filters-panel *ngIf="showFilters"
-        [users]="annotationUsers"
-        [filterState]="annotationFilterState"
-        [layers]="annotationLayers"
         (annotationFilterChange)="onAnnotationFilterChange($event)"
       >
       </mep-annotation-filters-panel>
