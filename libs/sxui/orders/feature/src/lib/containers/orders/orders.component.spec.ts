@@ -350,7 +350,7 @@ describe('OrdersComponent', () => {
     });
 
     it('should show unsaved changes dialog on another order selection while current order items has changes due to item edit', () => {
-      const confirmationDialog = TestBed.inject(ConfirmationDialog);
+      const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
       spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
       const orderDetailsComponent = fixture.debugElement
         .query(By.directive(OrderItemsComponent))
