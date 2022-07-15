@@ -260,6 +260,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       this.commitWithDistinctRequests();
     }
 
+    this.takeoffCommitted.emit();
     this.isFormSubmitted = false;
   }
 
@@ -269,8 +270,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     } else {
       this.estimateTakeoffFacade.createLineItem(this.estimateLineItem);
     }
-
-    this.takeoffCommitted.emit();
   }
 
   onCancelButtonClicked() {
