@@ -14,5 +14,6 @@ export class EmptyStateComponent {
     @Input() title: string;
     @Input() maxTextWidth: string;
     @Input() innerText: string;
+    // Can have style but not class
     @Input() innerHtml: string;
 }
