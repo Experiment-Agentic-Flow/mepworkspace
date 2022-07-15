@@ -1,5 +1,10 @@
 import { Component, OnInit } from '@angular/core';
+import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
+import { take } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+
+export const ASSEMBLIES_HIDDEN_ROOT_FOLDER = 'assemblies'
 
 @Component({
   selector: 'mep-assembly-builder',
@@ -9,10 +14,15 @@ import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
 export class AssemblyBuilderComponent implements OnInit {
   isAssemblyValid = true;
   breadCrumbs: Breadcrumb[];
+  selectedFolderPath: string;
+  currentCustomerId: string;
 
-  constructor() { }
+  constructor(private assembliesFacade: AssembliesFacade, private stateService: StateService) { }
 
   ngOnInit() {
+    this.assembliesFacade.selectedFolder$.subscribe(folder => this.selectedFolderPath = folder.path);
+    this.stateService.selectedCustomerId$.pipe(take(1)).subscribe(customerId => this.currentCustomerId = customerId);
+
     this.breadCrumbs = this.setupBreadCrumb();
   }
 
@@ -21,17 +31,23 @@ export class AssemblyBuilderComponent implements OnInit {
   }
 
   private setupBreadCrumb() {
-    return [
-      {
-        name: "breadcrumbTest"
-        //this.translocoService.translateObject('procurementProjects.projects'),
-      },
-      {
-        name: "breadcrumbTest subfolder"//this.selectedProject.name,
-      },
-      {
-        name: "123"//this.translocoService.translateObject('procurementProjects.bomList'),
+    let foldersList: string[] = this.selectedFolderPath.split('/');
+    this.filterFoldersFromRoot(foldersList);
+
+    let breadcrumbFolders = [];
+    foldersList.forEach(folder => {
+      breadcrumbFolders.push({ name: folder, path: null })
+    });
+
+    return breadcrumbFolders;
+  }
+
+  filterFoldersFromRoot(foldersList: string[]) {
+    for (let i = 0; i < foldersList.length; i++) {
+      if (foldersList[i] === this.currentCustomerId && foldersList[i + 1] === ASSEMBLIES_HIDDEN_ROOT_FOLDER) {
+        foldersList.splice(0, i + 2); //remove all folders from the begining of the list, including 'assemblies' folder which is on next position
+        break;
       }
-    ];
+    }
   }
 }
