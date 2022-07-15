@@ -592,8 +592,8 @@
       "imageUpoaded": "Image successfully added"
     },
     "noItems1": "No Items To Display",
-    "noItems2": "Click <span style='color: #007bff'>+Add</span> to create a new Item, or utilize your existing database file with <span style='color: #007bff'>Import</span>.",
-    "noItems3": "Click <span style='color: #007bff'>+Add</span> to create a new Assembly, or utilize your existing database file with <span style='color: #007bff'>Import</span>."
+    "noItems2": "Click <span style='color: #007bff; font-weight: 600'>+Add</span> to create a new Item, or utilize your existing database file with <span style='color: #007bff; font-weight: 600'>Import</span>.",
+    "noItems3": "Click <span style='color: #007bff; font-weight: 600'>+Add</span> to create a new Assembly, or utilize your existing database file with <span style='color: #007bff; font-weight: 600'>Import</span>."
   },
   "itemRowContainer": {
     "tabTitleCosts": "Costs",
