@@ -13,8 +13,8 @@ import { OrderItemsGridColumnDefinitions } from './configuration/order-items-gri
 import { OrderItemsComponent } from './order-items.component';
 import { OrderLineViewModel } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
 describe('OrderItemsComponent', () => {
   let component: OrderItemsComponent;
@@ -237,7 +237,7 @@ describe('OrderItemsComponent', () => {
 
     describe('delete order line', () => {
       let ordersFacade: OrdersFacade;
-      let toastService: ToastService;
+      let toastService: MepToastService;
       let dialogConfirmation: Subject<boolean>;
       let confirmationDialog: MepConfirmationDialogService;
       beforeEach(() => {
@@ -245,7 +245,7 @@ describe('OrderItemsComponent', () => {
         spyOn(translocoService, 'translateObject')
           .withArgs('orders.orderItems.deleteSuccess' as any)
           .and.returnValue(<any>'deleteSuccess');
-        toastService = TestBed.inject(ToastService);
+        toastService = TestBed.inject(MepToastService);
         spyOn(toastService, 'success');
         ordersFacade = TestBed.inject(OrdersFacade);
         spyOn(ordersFacade, 'deleteOrderLine');

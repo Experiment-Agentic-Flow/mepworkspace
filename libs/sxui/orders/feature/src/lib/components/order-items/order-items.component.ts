@@ -16,8 +16,8 @@ import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { OrderLineViewModel } from '@hcworkspace/sxui/orders/model';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui'
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
 @Component({
   selector: 'mep-sxui-order-items',
@@ -42,7 +42,7 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
     private ordersFacade: OrdersFacade,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private confirmationDialogService: MepConfirmationDialogService,
-    private toastService: ToastService
+    private toastService: MepToastService
   ) {}
 
   ngOnInit(): void {
