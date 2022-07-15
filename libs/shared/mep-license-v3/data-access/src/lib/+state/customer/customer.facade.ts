@@ -19,11 +19,12 @@ export class CustomerFacade {
   customer$ = this.store.select(customerQuery.getCustomer);
   showCustomerSelection$ = this.store.select(customerQuery.getShowCustomerSelection);
   sku$ = this.store.select(customerQuery.getSku);
-  
+  selectedCustomerId$ = this.store.select(customerQuery.getSelectedId);
+
   constructor(
     private store: Store<fromCustomer.CustomerPartialState>,
     @Inject(MepLicenseConfig) private config: MepLicenseConfig
-  ) {}
+  ) { }
 
   loadAll() {
     this.store.dispatch(
@@ -32,6 +33,6 @@ export class CustomerFacade {
   }
 
   selectCustomer(customerId: string, licenseType: LicenseType) {
-    this.store.dispatch(LicenseActions.loadLicense({ customerId: customerId ,licenseType}));
+    this.store.dispatch(LicenseActions.loadLicense({ customerId: customerId, licenseType }));
   }
 }

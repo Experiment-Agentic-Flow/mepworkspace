@@ -6,7 +6,7 @@ import {
   createToolbarItem,
   defaultAddToolbarItem,
   defaultDeleteToolbarItem,
-  MEPToolbarItem,
+  MEPToolbarItem
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
@@ -55,7 +55,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
     });
   }
 
-  onContentReady(){
+  onContentReady() {
     this.isSpinnerVisible = false;
   }
 
@@ -67,6 +67,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
     const item = e.selectedRowsData || [];
     this.selectedFolder.next(item[0]);
     this.selectedFolderChanged.emit(this.selectedFolder.value);
+    this.assembliesFacade.selectedFolderChanged(this.selectedFolder.value);
   }
 
   onRowCollapsed(e) {
