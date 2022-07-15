@@ -1,29 +1,30 @@
 import { TestBed } from '@angular/core/testing';
+import { LinePatternType, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { Count, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
+import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { Count, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { linePatternMap, LinePatternType, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
+import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
+import { View } from '@hcworkspace/shared/views/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { NotificationsHandler } from '../+state/notifications/notifications.handler';
+import { environment } from '../../environments/environment';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
-import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
-import { environment } from '../../environments/environment';
-import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('SharedAnnotationStateService', () => {
   const estimatesFacadeStub = {
@@ -167,7 +168,7 @@ describe('SharedAnnotationStateService', () => {
 
       subject.setScaleOnDrawing({ id: 'ScaleId' }, { id: 'activeDrawId', scaleId: 'activeDrawScaleId' });
 
-      expect(editDrawingScaleSpy).toHaveBeenCalledWith('activeDrawId', { id: 'ScaleId' }, 'activeDrawScaleId');
+      expect(editDrawingScaleSpy).toHaveBeenCalledWith('activeDrawId', { id: 'ScaleId' } as Scale, 'activeDrawScaleId');
     });
 
     it('Should not call drawingsFacade.editDrawingScale if scale is falsy and activedrawing is Truthy', () => {
@@ -660,9 +661,12 @@ describe('SharedAnnotationStateService', () => {
       spyOn(viewsFacade, 'createLinkedView');
       const subject = TestBed.inject(SharedAnnotationStateService);
 
-      subject.createLinkedView(<any>{ id: 'opening_link' }, <any>{ id: 'closing_link' });
+      subject.createLinkedView({ id: 'opening_link' } as View, { id: 'closing_link' } as View);
 
-      expect(viewsFacade.createLinkedView).toHaveBeenCalledWith({ id: 'opening_link' }, { id: 'closing_link' });
+      expect(viewsFacade.createLinkedView).toHaveBeenCalledWith(
+        { id: 'opening_link' } as View,
+        { id: 'closing_link' } as View
+      );
     });
   });
 

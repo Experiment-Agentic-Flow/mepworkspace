@@ -12,6 +12,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Item, WbsHierarchy, WbsType, WbsItem } from './wbs-row-interfaces';
 import { take, takeUntil } from 'rxjs/operators';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { KeyboardEventKey } from '../common/keyboard';
 
 @Component({
   // tslint:disable-next-line: component-selector
@@ -152,6 +153,16 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     const wbsTypeId = id.substr(3); //id is 'wbs' + wbstypeid
     const level = this._wbstypes.findIndex(wt => wt.id === wbsTypeId);
     const key: string = e.key.toLowerCase();
+    if(e.key === KeyboardEventKey.Escape) {
+      const input = document.getElementById('wbs' + wbsTypeId) as HTMLInputElement;
+      if(this.isItemExplorer && this._wbses[level].code === '') {
+        input.value = this.unassignText;
+      }
+      else {
+        input.value = this._wbses[level].id === '' ? this.unassignText : this._wbses[level].code + ' ' + this._wbses[level].name;
+      }
+      
+    }
 
     if (key.indexOf('tab') >= 0) return;
 
