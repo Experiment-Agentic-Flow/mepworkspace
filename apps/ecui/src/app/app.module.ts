@@ -55,8 +55,6 @@ import * as wijmo from '@grapecity/wijmo';
 import { environment } from '../environments/environment';
 //import { MepAuthApiService } from './module-services/MepAuthApi.service';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
-import { GainsightModule } from '@hcworkspace/ecui/gainsight';
-//import { gainsightConfig } from './module-configs/gainsight.config_old';
 //import { ApplicationSettingsModule } from '@hcworkspace/ecui/application-settings';
 //import { applicationSettingsConfig } from './module-configs/settings-service-config';
 //import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/ecui/application-settings';
@@ -245,8 +243,6 @@ const env = browserWindow['__environment'] || {};
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedLoginOrchestrationDataAccessModule,
     SharedGainsightDataAccessModule,
-
-    //GainsightModule.forRoot(gainsightConfig)
   ],
   bootstrap: [AppComponent]
 })
