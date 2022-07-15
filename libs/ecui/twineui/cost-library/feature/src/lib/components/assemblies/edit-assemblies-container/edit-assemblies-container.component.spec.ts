@@ -14,7 +14,7 @@ import {
   CostLibraryConfig
 } from '@hcworkspace/ecui/cost-library/data-access';
 import { Wbs, WbsHierarchy, WbsType as WbsTypeVM } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
-import { MatIconModule, MatIcon } from '@angular/material/icon';
+import { MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { BrowserListItem } from '@hcworkspace/ecui/estimates/data-access';
 import { FormulaEngineManager } from '@hcworkspace/ecui/estimates/feature';
@@ -37,7 +37,6 @@ import { HttpClientModule } from '@angular/common/http';
 import { UnitRepository } from '@hcworkspace/ecui/units/data-access';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 /* TODO: REvisit
 Commented out due to strange error below:
@@ -130,16 +129,7 @@ describe(EditAssembliesContainerComponent.name, () => {
         { provide: Router, useFactory: () => routerStub },
       ]
     })
-    .overrideModule(MatIconModule, {
-      remove: {
-        declarations: [MatIcon],
-        exports: [MatIcon],
-      },
-      add: {
-        declarations: [MockMatIconComponent],
-        exports: [MockMatIconComponent],
-      },
-    }).compileComponents();
+    .compileComponents();
   }));
 
   beforeEach(() => {
