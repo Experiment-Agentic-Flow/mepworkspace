@@ -78,7 +78,7 @@ describe('LoginComponent', () => {
 
   it('should create with a valid token', () => {
     const apiFake = TestBed.inject(MepAuthApi);
-    spyOnProperty(apiFake, 'validAuthentication$').and.returnValue( of(true));
+    spyOnProperty(apiFake, 'validAuthentication$').and.returnValue( of(true) as any);
     fixture = TestBed.createComponent(LoginComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -89,7 +89,7 @@ describe('LoginComponent', () => {
   // below hangs the test.  redirects window
   it('should create without a token and without a code', () => {
     const apiFake = TestBed.inject(MepAuthApi);
-    spyOnProperty(apiFake, 'validAuthentication$').and.returnValue( of(false));
+    spyOnProperty(apiFake, 'validAuthentication$').and.returnValue( of(false) as any);
 
     const routeFake = TestBed.get(ActivatedRoute);
     routeFake.useUndefined = true;

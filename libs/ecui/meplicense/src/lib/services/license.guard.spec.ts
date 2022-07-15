@@ -52,7 +52,7 @@ describe('LicenseGuard', () => {
   it('should wait for session', async () => {
     const testFacade = TestBed.get(LicenseApi);
 
-    spyOnProperty(testFacade, 'sessionAcquired$').and.returnValue(hot('ek', { e: false, k: true }));
+    spyOnProperty(testFacade, 'sessionAcquired$').and.returnValue(hot('ek', { e: false, k: true }) as any);
 
     const expected$ = hot('-d', { d: true });
 
@@ -67,12 +67,12 @@ describe('LicenseGuard', () => {
   it('should wait for activation', async () => {
     const testFacade = TestBed.get(LicenseApi);
 
-    spyOnProperty(testFacade, 'activationComplete$').and.returnValue(hot('ek', { e: false, k: true }));
-    spyOnProperty(testFacade, 'licenseActive$').and.returnValue(hot('kk', { e: false, k: true }));
-    spyOnProperty(testFacade, 'customer$').and.returnValue(hot('kk', { e: null, k: customer }));
-    spyOnProperty(testFacade, 'sessionAcquired$').and.returnValue(hot('kk', { k: false }));
+    spyOnProperty(testFacade, 'activationComplete$').and.returnValue(hot('ek', { e: false, k: true }) as any);
+    spyOnProperty(testFacade, 'licenseActive$').and.returnValue(hot('kk', { e: false, k: true }) as any);
+    spyOnProperty(testFacade, 'customer$').and.returnValue(hot('kk', { e: null, k: customer }) as any);
+    spyOnProperty(testFacade, 'sessionAcquired$').and.returnValue(hot('kk', { k: false }) as any);
     spyOn(testFacade, 'getSession').and.callFake(() => { });
-    spyOn(gguard, 'waitForSession').and.returnValue(hot('dd', { d: true }))
+    spyOn(gguard, 'waitForSession').and.returnValue(hot('dd', { d: true }) as any)
 
     const expected$ = hot('-d', { d: true });
     expect(gguard.waitForActivation()).toBeObservable(expected$);
@@ -81,12 +81,12 @@ describe('LicenseGuard', () => {
   it('should allow to get session if license is not active', async () => {
     const testFacade = TestBed.get(LicenseApi);
 
-    spyOnProperty(testFacade, 'activationComplete$').and.returnValue(hot('ek', { e: false, k: true }));
-    spyOnProperty(testFacade, 'licenseActive$').and.returnValue(hot('kk', { e: false, k: true }));
-    spyOnProperty(testFacade, 'customer$').and.returnValue(hot('kk', { e: null, k: customer }));
-    spyOnProperty(testFacade, 'sessionAcquired$').and.returnValue(hot('kk', { k: true }));
+    spyOnProperty(testFacade, 'activationComplete$').and.returnValue(hot('ek', { e: false, k: true }) as any);
+    spyOnProperty(testFacade, 'licenseActive$').and.returnValue(hot('kk', { e: false, k: true }) as any);
+    spyOnProperty(testFacade, 'customer$').and.returnValue(hot('kk', { e: null, k: customer }) as any);
+    spyOnProperty(testFacade, 'sessionAcquired$').and.returnValue(hot('kk', { k: true }) as any);
     spyOn(testFacade, 'getSession').and.callFake(() => { });
-    spyOn(gguard, 'waitForSession').and.returnValue(hot('dd', { d: true }))
+    spyOn(gguard, 'waitForSession').and.returnValue(hot('dd', { d: true }) as any)
 
     const expected$ = hot('-d', { d: true });
     expect(gguard.waitForActivation()).toBeObservable(expected$);
@@ -97,7 +97,7 @@ describe('LicenseGuard', () => {
     spyOn(testFacade, 'clearSession').and.callFake(() => { });
 
     const expected$ = hot('d', { d: true });
-    spyOn(gguard, 'waitForLicenseActivation').and.returnValue(expected$);
+    spyOn(gguard, 'waitForLicenseActivation').and.returnValue(expected$ as any);
 
     expect(gguard.canActivate()).toBeObservable(expected$);
   })
