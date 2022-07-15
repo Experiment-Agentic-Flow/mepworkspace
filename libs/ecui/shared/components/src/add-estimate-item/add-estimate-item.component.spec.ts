@@ -524,7 +524,7 @@ describe('AddEstimateItemComponent', () => {
       { id: '2@4', isOnline: true, name: 'CL 1', workBreakdownTypeIds: [] } as CostLibraryDto
     ];
 
-    spyOnProperty(costLibraryFacade, 'allCostlibraries$', 'get').and.returnValue(of(costLibraries));
+    spyOnProperty(costLibraryFacade, 'allCostlibraries$', 'get').and.returnValue(of(costLibraries) as any);
     //spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
 
     component.selectedCostLibraryId = costLibraries[0].id;
@@ -542,8 +542,8 @@ describe('AddEstimateItemComponent', () => {
 
     const wbsTypeService = TestBed.inject(WbsTypeService);
     const costTypeService = TestBed.inject(CosttypeService)
-    spyOn(wbsTypeService, 'getWbsTypes').and.returnValue(of([wbsType]));
-    spyOn(costTypeService, 'getAllCostTypes').and.returnValue(of([costType]));
+    spyOn(wbsTypeService, 'getWbsTypes').and.returnValue(of([wbsType]) as any);
+    spyOn(costTypeService, 'getAllCostTypes').and.returnValue(of([costType]) as any);
     component.singleSelectFromItemsOnly = true;
     component.libraryId = costLibraries[1].id;
     component.ngOnInit();
@@ -861,7 +861,7 @@ describe('AddEstimateItemComponent', () => {
     // library.items.push(item);
     let items = [item];
 
-    spyOn(costLibraryServiceStub, 'getCostLibraryItems').and.returnValue(of(items));
+    spyOn(costLibraryServiceStub, 'getCostLibraryItems').and.returnValue(of(items) as any);
     expect(items.length).toBeGreaterThan(0);
     expect(component.costTypeIconsInUse.length).toBe(0);
   });

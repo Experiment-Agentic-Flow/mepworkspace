@@ -11,7 +11,7 @@ import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { IdentifierSource } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { BomService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
@@ -19,11 +19,12 @@ import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 
 describe('BomGridComponent', () => {
   let component: BomItemGridComponent;
   let fixture: ComponentFixture<BomItemGridComponent>;
-  let mockConfirmationDialog: ConfirmationDialog;
+  let mockConfirmationDialog: MepConfirmationDialogService;
 
   beforeEach(
     waitForAsync(() => {
@@ -54,7 +55,7 @@ describe('BomGridComponent', () => {
         publishItemsForDistributorPricing: () => {},
       });
 
-      mockConfirmationDialog = MockService(ConfirmationDialog, {
+      mockConfirmationDialog = MockService(MepConfirmationDialogService, {
         customOkConfirmation: () => ({
           afterClosed$: EMPTY,
         }),
@@ -102,7 +103,7 @@ describe('BomGridComponent', () => {
           { provide: BomGridColumnDefinition, useFactory: () => bomGridColumnDefinitionStub },
           { provide: BomItemGridConfig, useFactory: () => gridConfigFactoryStub },
           { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
-          { provide: ConfirmationDialog, useFactory: () => mockConfirmationDialog },
+          { provide: MepConfirmationDialogService, useFactory: () => mockConfirmationDialog },
         ],
       }).compileComponents();
     })

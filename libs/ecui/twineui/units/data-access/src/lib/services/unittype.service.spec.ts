@@ -21,7 +21,7 @@ describe(UnitTypeService.name, () => {
   it('should check getUnitTypes', () => {
     const service: UnitTypeService = TestBed.inject(UnitTypeService);
     const unitTypes = [new UnitTypeDto('1', 'Count')];
-    spyOn(service, 'get').and.returnValue(of(unitTypes));
+    spyOn(service, 'get').and.returnValue(of(unitTypes) as any);
     // tslint:disable-next-line: deprecation
     service.getUnitTypes().subscribe(result => {
       expect(result).toBe(unitTypes);
