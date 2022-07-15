@@ -104,11 +104,11 @@ describe('ProjectsComponent', () => {
   it('ngOnInit', () => {
     spyOnProperty(TestBed.inject(ActivatedRoute), 'snapshot').and.returnValue({queryParamMap: {
       get: (name: string) => 'true'
-    }});
+    }} as any);
 
     const projectServiceStub = TestBed.inject(ProjectService);
     const config = spyOn(projectServiceStub, 'getConfigAndProjects');
-    config.and.returnValue(throwError('error'));
+    config.and.returnValue(throwError('error') as any);
     component.ngOnInit();
 
     let project = new ProjectDto();
@@ -119,9 +119,9 @@ describe('ProjectsComponent', () => {
 
     // TODO: Factor out for reuse?
     const ou = `blob:http://localhost:4200/${project.id}`
-    spyOn(URL, 'createObjectURL').and.returnValue(ou);
+    spyOn(URL, 'createObjectURL').and.returnValue(ou as any);
     spyOn(component.sanitizer, 'bypassSecurityTrustUrl').and.returnValue({changingThisBreaksApplicationSecurity: ou});
-    config.and.returnValue(of({item1: { isDisabled: false }, item2: [project]}));
+    config.and.returnValue(of({item1: { isDisabled: false }, item2: [project]}) as any);
 
     component.ngOnInit();
     expect(component.projects.length).toBe(1);

@@ -65,7 +65,7 @@ describe('ApplicationSettings Effects', () => {
 
       const userSettingsService = TestBed.inject(UserSettingsService);
       const toReturnData: UserData = <any>{ value: 'mock user data' };
-      const serviceSpy = spyOn(userSettingsService, 'getUserAppData').and.returnValue(of(toReturnData));
+      const serviceSpy = spyOn(userSettingsService, 'getUserAppData').and.returnValue(of(toReturnData) as any);
 
       let resultData: any = null;
       subject.loadUserAppSettings$.subscribe(d => (resultData = d));
@@ -92,7 +92,7 @@ describe('ApplicationSettings Effects', () => {
 
     it('should return a SaveUserAppSettings action with a SaveUserAppSettings payload', () => {
       const userSettingsService = TestBed.inject(UserSettingsService);
-      const serviceSpy = spyOn(userSettingsService, 'saveUserAppData').and.returnValue(of(userAppData));
+      const serviceSpy = spyOn(userSettingsService, 'saveUserAppData').and.returnValue(of(userAppData) as any);
 
       actions$ = of(new SaveUserAppSettings(userAppData));
 

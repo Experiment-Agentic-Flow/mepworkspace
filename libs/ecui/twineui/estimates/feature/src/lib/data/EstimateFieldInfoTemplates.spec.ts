@@ -17,7 +17,7 @@ describe('EstimateFieldInfoTemplates', () => {
         const trans = TestBed.inject(TranslocoService);
         expect(trans).toBeDefined();
         // Translate wbsItemsByCode.{{code}}.total to '[[wbsTypeName]] Total'
-        spyOn(trans, 'translate').and.returnValue('[[wbsTypeName]] Total');
+        spyOn(trans, 'translate').and.returnValue('[[wbsTypeName]] Total' as any);
         // Further to '{{name}} Total'
         expect(EstimateFieldInfoTemplates.translateDisplayNames(TypeId.EstimateItem, trans, 'wbsItemsByCode.{{code}}.total')).toBe('{{name}} Total');
         

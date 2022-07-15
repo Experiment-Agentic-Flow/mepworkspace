@@ -153,6 +153,22 @@ describe('QuickConnectorShellComponent', () => {
     expect((component as any).aptrinsicService.shouldTrackData).toHaveBeenCalledWith(consentValue);
   });
 
+  it('setupDataSharing consent call bound object method', () => {
+    component.boundObjectName = 'bndObjName';
+    window[component.boundObjectName] = {
+      setDataSharingConsent(param: string) {
+        return param;
+      },
+    };
+    spyOn(window[component.boundObjectName], 'setDataSharingConsent');
+    component.consent = false;
+    (component as any).dataSharingService.consent = new BehaviorSubject(false);
+
+    (component as any).setupDataSharing();
+
+    expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(1);
+  });
+
   using
     .cases(
       [null, undefined, 0, 1],
@@ -222,48 +238,20 @@ describe('QuickConnectorShellComponent', () => {
     expect((component as any).userInfoStore.dispatch).toHaveBeenCalledTimes(1);
   });
 
-  using
-    .cases(['true', 1], ['true', 1], [undefined, 0])
-    .it('pressConnect dataSharing', (consentValue, expectedCallTimes) => {
-      component.boundObjectName = 'bndObjName';
-      window[component.boundObjectName] = {
-        setDataSharingConsent(param: string) {
-          return param;
-        },
-      };
-      spyOn(window[component.boundObjectName], 'setDataSharingConsent');
-      component.consent = consentValue;
+  it('setupDataSharing consent call bound object method', () => {
+    component.boundObjectName = 'bndObjName';
+    window[component.boundObjectName] = {
+      setDataSharingConsent(param: string) {
+        return param;
+      },
+    };
+    spyOn(window[component.boundObjectName], 'setDataSharingConsent');
+    component.consent = false;
+    (component as any).dataSharingService.consent = new BehaviorSubject(false);
 
-      component.pressConnect();
+    (component as any).setupDataSharing();
 
-      expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(expectedCallTimes);
-    });
-
-  using
-    .cases(['true', 1], ['true', 1], [undefined, 0])
-    .it('closeWindow dataSharing', (consentValue, expectedCallTimes) => {
-      component.boundObjectName = 'bndObjName';
-      window[component.boundObjectName] = {
-        setDataSharingConsent(param: string) {
-          return param;
-        },
-      };
-      spyOn(window[component.boundObjectName], 'setDataSharingConsent');
-      component.consent = consentValue;
-
-      component.closeWindow();
-
-      expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(expectedCallTimes);
-    });
-
-  it('close window', () => {
-    const spy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
-    component.alreadyClosed = false;
-
-    component.closeWindow();
-
-    expect(spy).toHaveBeenCalledTimes(1);
-    expect(component.alreadyClosed).toBeTruthy();
+    expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(1);
   });
 
   it('close window by place button', () => {

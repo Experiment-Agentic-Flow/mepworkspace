@@ -66,7 +66,7 @@ describe(ItemFormItemRowComponent.name, () => {
       providers: [
         { provide: Store },
         { provide: ItemFormItemRowComponent, useFactory: () => createComponentStub },
-        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } }
+        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } }
       ]
     }).compileComponents();
   }));
@@ -131,8 +131,8 @@ describe(ItemFormItemRowComponent.name, () => {
     // simulate angular reporting changes to inputs
 
     const itemService = TestBed.inject(CostLibraryItemService);
-    addSpy = spyOn(itemService,"add").and.returnValue(of({idFieldName: 'fname', imageFieldName:"image"}));
-    updateSpy = spyOn(itemService,"update").and.returnValue(of({}));
+    addSpy = spyOn(itemService,"add").and.returnValue(of({idFieldName: 'fname', imageFieldName:"image"}) as any);
+    updateSpy = spyOn(itemService,"update").and.returnValue(of({}) as any);
 
     component.ngOnChanges({
       itemRow: new SimpleChange(undefined, undefined, true)
@@ -593,7 +593,7 @@ describe(ItemFormItemRowComponent.name, () => {
     costType.name = 'labor';
     costType.code = '111';
 
-    updateSpy.and.returnValue(throwError("error"));
+    updateSpy.and.returnValue(throwError("error") as any);
     component.costItemAdd(costType);
 
     component.itemRow.item = new EstimateItem('1','111');
