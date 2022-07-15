@@ -71,7 +71,8 @@ describe('GraphicalTakeoffStateService', () => {
       featureFlagData$: of(),
       isNALicenseFlag: of(false),
       featureDevAutomaticFittings$: of(),
-      featureAutomaticFittings$: of()
+      featureAutomaticFittings$: of(),
+      featureDevAddTakeoffSaga$: of()
     };
 
     const wbsFacadeStub = <any>{
@@ -158,7 +159,7 @@ describe('GraphicalTakeoffStateService', () => {
       const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       licenseFacade.isNALicenseFlag$ = of(true);
       licenseFacade.featureCraftTableAssembly$ = of(true);
-      estimatesFacade.selectedEstimateIndustry$ = of(DiscriminatorIndustry.Electrical);     
+      estimatesFacade.selectedEstimateIndustry$ = of(DiscriminatorIndustry.Electrical);
 
       const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
       const result = [];
@@ -182,7 +183,7 @@ describe('GraphicalTakeoffStateService', () => {
         const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
         licenseFacade.isNALicenseFlag$ = of(value.isNaLicense);
         licenseFacade.featureCraftTableAssembly$ = of(value.isFeatureCraftTable);
-        estimatesFacade.selectedEstimateIndustry$ = of(value.estimateIndustry);     
+        estimatesFacade.selectedEstimateIndustry$ = of(value.estimateIndustry);
 
         const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
         const result = [];
@@ -227,4 +228,17 @@ describe('GraphicalTakeoffStateService', () => {
 
     expect(result[0]).toEqual(expectedAnnotationGroups);
   });
+
+  [true, false].forEach((value) =>
+  it('should set isDevAddTakeoffSaga$ with the featureDevAddTakeoffSaga$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureDevAddTakeoffSaga$ = of(value);
+
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    const result = [];
+    service.isDevAddTakeoffSagaEnabled$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(value);
+  })
+);
 });
