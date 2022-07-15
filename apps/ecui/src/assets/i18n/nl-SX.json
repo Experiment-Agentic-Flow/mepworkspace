@@ -1351,7 +1351,11 @@
       "spreadsheetRowCell.Redo": "nl - Redo" ,
       "spreadsheetRowCell.EstimateItemExplorer": "nl - Estimate Item Explorer",      
       "spreadsheetRowCell.RepriceEstimateItem": "nl - Reprice Estimate Items from Cost Library",
-      "spreadsheetRowCell.RepriceCostLibraryItem": "nl - Update Cost Library Items from Estimate"
+      "spreadsheetRowCell.RepriceCostLibraryItem": "nl - Update Cost Library Items from Estimate",
+      "spreadsheetRowCell.Find": "nl - Find",
+      "spreadsheetRowCell.FindPrevious": "nl - Find Previous",
+      "spreadsheetRowCell.FindNext": "nl - Find Next",
+      "placeholderFind": "nl - Find"
       },
     "tooltips": {
       "spreadsheetRowCell.Delete": "nl - Delete selected cells or rows",
