@@ -3,7 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { ApplicationType } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   createToolbarItem,
@@ -50,7 +50,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   isCreateEstimatePopUpVisible: boolean;
   hasEstimates: boolean;
 
-  @Output() copyEstimate = new EventEmitter<HcuiEstimateViewModel>();  
+  @Output() copyEstimate = new EventEmitter<HcuiEstimateViewModel>();
 
   constructor(
     private gridConfig: EstimateGridConfig,
@@ -58,9 +58,9 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private route: ActivatedRoute,
     private stateService: StateService,
-    private confirmationDialog: ConfirmationDialog
+    private confirmationDialogService: MepConfirmationDialogService
   ) {
-    this.stateService.applicationId$.pipe(takeUntil(this.unsubscribe$)).subscribe(applicationId => {
+    this.stateService.applicationId$.pipe(takeUntil(this.unsubscribe$)).subscribe((applicationId) => {
       this.applicationId = applicationId;
     });
 
@@ -86,7 +86,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       .subscribe(([allEstimates, loaded, projectId, ffData]) => {
         this.projectId = projectId;
         if (loaded) {
-          if (this.applicationId === ApplicationType.Mep  && this.projectId) {
+          if (this.applicationId === ApplicationType.Mep && this.projectId) {
             if (this.projectId === NO_PROJECT) {
               allEstimates = allEstimates.filter((e: HcuiEstimate) => !e.projectId);
               this.hideCreateEstimateButton$.next(true);
@@ -101,14 +101,12 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
             } else {
               this.hideCreateEstimateButton$.next(true);
             }
-            if(ffData.LC_DebugTools) {
+            if (ffData.LC_DebugTools) {
               this.hideCopyEstimateButton$.next(false);
-            }
-            else {
+            } else {
               this.hideCopyEstimateButton$.next(true);
             }
-          }
-          else {
+          } else {
             this.hideCopyEstimateButton$.next(true);
           }
 
@@ -154,14 +152,14 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
         itemClicked: (action: MEPToolbarItem) => {
           this.editEstimate();
-        }
+        },
       },
       {
         ...defaultCustomButtonToolbarItem,
         hideItem$: this.hideCopyEstimateButton$,
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
         id: 'copyEstimate',
-        tooltipText: "Copy Job",
+        tooltipText: 'Copy Job',
         templateCssClass: 't-input-icon t-input-icon-new ticons ticons-file_copy action-icon icon-small',
         iconOnly: true,
         itemClicked: (action: MEPToolbarItem) => {
@@ -218,7 +216,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   }
 
   deleteSelectedEstimate(estimate: HcuiEstimateViewModel) {
-    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+    const deleteDialog = this.confirmationDialogService.deleteConfirmation();
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {

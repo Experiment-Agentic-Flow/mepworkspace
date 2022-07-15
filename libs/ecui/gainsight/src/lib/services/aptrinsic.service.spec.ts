@@ -103,9 +103,9 @@ describe('GlobalObjectService', () => {
       aptrinsicService.apiUri = 'http://aptrinsic-uri';
 
       // tslint:disable-next-line: deprecation
-      spyOn(document, 'createElement').and.returnValue(<any>{ src: '', type: '', async: false });
+      spyOn(document, 'createElement').and.returnValue(<any>{ src: '', type: '', async: false } as any);
       const pageElement = { appendChild: jasmine.createSpy('appendChild') };
-      spyOn(document, 'getElementsByTagName').and.returnValue(<any>[pageElement]);
+      spyOn(document, 'getElementsByTagName').and.returnValue(<any>[pageElement] as any);
 
       // Act
       aptrinsicService.initializeGainsight();
