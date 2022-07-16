@@ -36,4 +36,12 @@ describe('Orders Actions', () => {
   it('should return delete orderline action', () => {
     expect(OrdersActions.deleteOrderLine.type).toEqual('[Orders] Delete Order Line');
   });
+
+  it('should return order line recalculation success action', () => {
+    expect(OrdersActions.orderLineRecalculateSuccess.type).toEqual('[Orders] Order Line Recalculated');
+  });
+
+  it('should return order line recalculation failure action', () => {
+    expect(OrdersActions.orderLineRecalculateFailure.type).toEqual('[Orders] Order Line Recalculation Failure');
+  });
 });

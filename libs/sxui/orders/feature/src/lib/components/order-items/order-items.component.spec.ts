@@ -308,10 +308,9 @@ describe('OrderItemsComponent', () => {
   });
 
   describe('Quantity Changed', () => {
-    it('should emit the orderLineChanged event when the quantity cell is edited', () => {
+    it('should call orderQuantityUpdated when the quantity cell is edited', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       spyOn(ordersFacade, 'orderLineQuantityUpdated');
-      spyOn(component.orderLineChanged, 'emit');
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const rowUpdateArgs = <any>{
         newData: { quantity: 2 },
@@ -325,6 +324,22 @@ describe('OrderItemsComponent', () => {
       mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
 
       expect(ordersFacade.orderLineQuantityUpdated).toHaveBeenCalled();
+    });
+
+    it('should emit the orderLineChanged event when the quantity cell is edited', () => {
+      spyOn(component.orderLineChanged, 'emit');
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const rowUpdateArgs = <any>{
+        newData: { quantity: 2 },
+        oldData: {
+          id: 'test-id',
+          unitPrice: 100,
+          uom: 1,
+          quantity: 1,
+        },
+      };
+      mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
+
       expect(component.orderLineChanged.emit).toHaveBeenCalledWith('test-id');
     });
   });
