@@ -1,5 +1,7 @@
+import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
 import { Observable } from 'rxjs';
 export abstract class AppSettingsStateService {
+  abstract selectedCustomer$: Observable<Customer>;
   abstract featureAppSettings$: Observable<boolean>;
   abstract featureFlagsLoaded$: Observable<boolean>;
   abstract showSwissRegion$: Observable<boolean>;

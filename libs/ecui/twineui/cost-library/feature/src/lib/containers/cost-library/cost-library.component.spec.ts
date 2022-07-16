@@ -44,7 +44,7 @@ import {
   WbsHierarchy
 } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 import { of, throwError } from 'rxjs';
-import { AppconfigFacade, JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
@@ -96,7 +96,8 @@ import {
   UserAppDataViewModel,
 } from '@hcworkspace/ecui/shared/components';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 
 describe(CostLibraryComponent.name, () => {
   let component: CostLibraryComponent;
@@ -290,9 +291,9 @@ describe(CostLibraryComponent.name, () => {
       getWbsEstimateIntersects: (estimateId: string, wbsTypeId: string) => of({}),
       addWbsEstimateIntersects: (items: object[]) => of([]),
       updateWbsEstimateIntersect: (items: object[]) => of([]),
-      deleteWbsEstimateIntersect: (items: object[]) => of(true),    
+      deleteWbsEstimateIntersect: (items: object[]) => of(true),
       deleteIntersectsByEstimate: (estimateId: string) => of(true),
-      restoreIntersectsByEstimate: (estimateId: string) => of([])  
+      restoreIntersectsByEstimate: (estimateId: string) => of([])
     };
     const costtypeServiceStub = <any>{
       getAllCostTypes() {
@@ -328,8 +329,8 @@ describe(CostLibraryComponent.name, () => {
       clearDeletedAssembly() {},
     };
 
-    const appConfigFacadeStub = {
-      get navMenuExpand$() {
+    const navigationFacadeStub = {
+      get isSidebarExpanded$() {
         return of(true);
       },
     };
@@ -402,7 +403,7 @@ describe(CostLibraryComponent.name, () => {
         { provide: UnitService, useFactory: () => unitServiceStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
-        { provide: AppconfigFacade, useFactory: () => appConfigFacadeStub },
+        { provide: NavigationFacade, useFactory: () =>  navigationFacadeStub }, //MockService(NavigationFacade, navigationFacadeStub)
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub }
       ],
     }).compileComponents();
@@ -499,7 +500,7 @@ describe(CostLibraryComponent.name, () => {
     };
     const settingsFacade = TestBed.inject(ApplicationSettingsFacade);
     const spy = spyOnProperty(settingsFacade, 'userAppData$').and.returnValue(of(userAppData));
-    
+
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
@@ -1303,7 +1304,7 @@ describe(CostLibraryComponent.name, () => {
     itemDtoWithOutCostAndWbs.id = '3';
     itemDtoWithOutCostAndWbs.libraryId = 'L12';
     itemDtoWithOutCostAndWbs.code = 'Labor';
-    
+
     let wbsTypes: WbsTypeVM[] = [];
     wbsHierarchies.forEach(wh => wbsTypes = [...wbsTypes, ...wh.wbsTypes]);
 

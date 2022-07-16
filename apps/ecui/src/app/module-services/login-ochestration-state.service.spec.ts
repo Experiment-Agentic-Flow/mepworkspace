@@ -2,12 +2,13 @@ import { LoginOrchestrationStateService } from './login-ochestration-state.servi
 import { TestBed } from '@angular/core/testing';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { of } from 'rxjs';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+// import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 
 describe('LoginOrchestrationStateService', () => {
   beforeEach(() => {
     const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
-      applicationSettings$: of(<any>{ region: 'region', industry: 'industry' }),
+      userAppData$: of(<any>{ region: 'region', industry: 'industry' }),
     };
 
     const customerFacadeStub = {
