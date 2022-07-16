@@ -28,7 +28,7 @@ import {
   WbsTypeService,
   WbsDto
 } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
-import { AuthFacade } from '@hcworkspace/ecui/twine-persist';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SystemwbsesFacade, CostLibraryConfig, CostLibrariesFacade } from '@hcworkspace/ecui/cost-library/data-access';
 import { ImportEstimateComponent } from '../../components/import-estimate/import-estimate.component';
 import { UiCommonModule, MoreKeys, SnackbarEntryActionType, TextInputErrorCodes, KeyboardEventKey, SnackbarEntryMessageType } from '@hcworkspace/ecui/ui-common';
@@ -105,7 +105,7 @@ describe('EstimatesComponent', () => {
       declarations: [EstimatesComponent, ImportEstimateComponent, FormatDatePipe],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: AuthFacade, useFactory: () => authFacadeStub },
+        { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
         //{ provide: EstimateService, useFactory: () => estimateServiceStub },
         EstimatesFacadeStub.provide(),
         { provide: ProjectService, useFactory: () => projectServiceStub },
@@ -157,7 +157,7 @@ describe('EstimatesComponent', () => {
     component.init([{ id: '1', createdDate: new Date(2019, 7, 21), modifiedDate: null } as MEPEstimateDto]);
     expect(component.estimatesLoaded).toBeTruthy();
     expect(component.estimates[0].modifiedDate).toBeTruthy();
-    
+
     routeSpy.and.returnValue('/projects/1213');
     component.projectId = '1';
 
@@ -603,7 +603,7 @@ describe('EstimatesComponent', () => {
 
   it('can move estimate', () => {
     createEstimates();
-    
+
     component.moreClicked(component.estimates[0].id, EstimatesComponent.moveKey);
     fixture.detectChanges();
     expect(component.importData.isImport).toBeFalsy();
@@ -629,7 +629,7 @@ describe('EstimatesComponent', () => {
     project.id = dto.projectId;
     project.name = 'Test Project';
     component.projects = [project];
-    
+
     component.estimateUpdated(dto);
     expect(dto.projectName).toBe(project.name);
   });
@@ -680,7 +680,7 @@ describe('EstimatesComponent', () => {
     component.closeImportModal(false);
   });
 
-  it('should handle projectconfig error', () => {    
+  it('should handle projectconfig error', () => {
     const projectSvc = TestBed.inject(ProjectService);
     const spy1 = spyOn(projectSvc, 'getConfigAndProjects').and.returnValue(throwError({status: 500}));
 

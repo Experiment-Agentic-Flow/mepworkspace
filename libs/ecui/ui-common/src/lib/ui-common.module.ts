@@ -89,10 +89,10 @@ import { ChangeHistoryRowComponent } from './components/change-history/change-hi
 import { ChangeFilterComponent } from './components/change-history/change-filter/change-filter.component';
 import { BannerComponent } from './components/banner/banner.component';
 import { CostCenterDialogueBoxComponent } from './components/spreadsheet/cost-center-dialogue-box/cost-center-dialogue-box.component'
+import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 export const uiCommonRoutes: Route[] = [{ path: '', component: UiCommonComponent, canActivate: [MepAuthenticateGuard] }];
 import {AutosizeModule} from 'ngx-autosize';
-import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @NgModule({
   imports: [

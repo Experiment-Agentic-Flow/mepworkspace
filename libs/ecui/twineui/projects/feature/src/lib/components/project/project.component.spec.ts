@@ -21,7 +21,7 @@ import { WjInputDate } from '@grapecity/wijmo.angular2.input';
 import { MockComponent } from 'ng-mocks';
 import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { AuthFacade } from '@hcworkspace/ecui/twine-persist';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 //import { environment } from "apps/ecui/src/environments/environment";
 
 describe('ProjectComponent', () => {
@@ -85,7 +85,7 @@ describe('ProjectComponent', () => {
           }
         },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
-        { provide: AuthFacade, useFactory: () => authFacadeStub }
+        { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub }
       ]
     }).compileComponents();
   }));
@@ -139,7 +139,7 @@ describe('ProjectComponent', () => {
     //environment.env = 'prod';
     component.ngOnInit();
     expect(component.breadcrumbItems.length).toBeGreaterThan(1);
-    
+
     component.showSettings = true;
     const showSettingsPanelSpy = spyOn(component, 'showSettingsPanel');
 
@@ -174,7 +174,7 @@ describe('ProjectComponent', () => {
     tick(250);
 
     expect(navigateSpy).toHaveBeenCalledWith([`/projects/1/estimates`]);
-    
+
     me.data['data'] = {items: [{id: projectDetails.items[1].id}]};
     component.onTcEmbed(<any>me);
     tick(250);

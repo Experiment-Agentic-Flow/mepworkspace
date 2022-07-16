@@ -16,7 +16,7 @@ import { TestSpreadsheetCommandExecuter } from './spreadsheet-command/spreadshee
 //import { TestViewState } from './SpreadsheetViewState.spec';
 import { ViewState } from './view/view-state';
 import { DataEntryMode } from '@hcworkspace/ecui/utils-common';
-import { FeatureFacade, FormulaDto, Formula } from '@hcworkspace/ecui/twine-persist';
+import { FormulaDto, Formula } from '@hcworkspace/ecui/twine-persist';
 import { HttpClientModule } from '@angular/common/http';
 import {
   //UiCommonModule, ItemFormCostRowComponent, WbsRowComponent, ItemFormGrandRowComponent, ItemFormItemRowComponent, KeyboardEventKey,
@@ -51,6 +51,7 @@ import { createKeyboardEvent } from "libs/ecui/utils-common/src/lib/test/test-he
 import { SpreadsheetClipboard } from './spreadsheet-clipboard/spreadsheet-clipboard';
 import { ColumnPopupComponent } from './column-popup.component';
 import { ClipboardInstructionComponent } from './clipboard-instruction/clipboard-instruction.component';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 
 class TestItem {
   typeId: string;
@@ -71,7 +72,7 @@ describe(SpreadsheetComponent.name, () => {
   let viewColumns: ViewColumnInfo[];
   const rectTypeId = 'typeId';
 
-  const featureFacadeStub = <any>{
+  const licenseFacadeStub = <any>{
     get featureFlagData$() {
       return of({});
     }
@@ -134,7 +135,7 @@ describe(SpreadsheetComponent.name, () => {
         { provide: Store },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
-        { provide: FeatureFacade, useFactory: () => featureFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: FormulaService, useFactory: () => formulaServiceStub },
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub }
       ]
@@ -174,7 +175,7 @@ describe(SpreadsheetComponent.name, () => {
   it('should edit column', () => {
     setupViewColumns();
     setupRows(3);
-    
+
     component.editColumnFormat(1);
     expect(component.columnPopup.columnInfo).toBeDefined();
 

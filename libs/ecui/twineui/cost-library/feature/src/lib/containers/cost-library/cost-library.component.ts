@@ -261,7 +261,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.navigationFacade.isSidebarExpanded$.pipe(takeUntil(this.sub)).subscribe(isMenuExpand => {
+    this.navigationFacade.isSidebarExpanded$.subscribe(isMenuExpand => {
       this.isLeftMenuExpand = isMenuExpand;
     });
   }
@@ -330,8 +330,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     if (this.sub) {
       this.sub.unsubscribe();
       this.sub = undefined;
-      this.sub.next();
-      this.sub.complete();
     }
   }
 

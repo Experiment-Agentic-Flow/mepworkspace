@@ -11,7 +11,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { WizardHelper } from './WizardHelper';
 import { UnitOfMeasureAndMetadata, UnitRepository } from '@hcworkspace/ecui/units/data-access';
-import { AuthFacade } from '@hcworkspace/ecui/twine-persist';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { of, throwError } from 'rxjs';
 import { WjInputModule } from '@grapecity/wijmo.angular2.input';
 import { Router } from '@angular/router';
@@ -27,9 +27,9 @@ import {
   ProjectConfig
 } from '@hcworkspace/ecui/projects/data-access';
 import { MockComponent } from 'ng-mocks';
-import { 
-  TextInputComponent, BsComboBoxComponent, PrimaryButtonComponent, SpinnerComponent, CreationWizardComponent, InputLabelComponent, 
-  SuggestionSelection, UnitSearchType, NameSearchType, PlaceSearchType, TextInputLogic, SnackbarService, 
+import {
+  TextInputComponent, BsComboBoxComponent, PrimaryButtonComponent, SpinnerComponent, CreationWizardComponent, InputLabelComponent,
+  SuggestionSelection, UnitSearchType, NameSearchType, PlaceSearchType, TextInputLogic, SnackbarService,
 } from '@hcworkspace/ecui/ui-common';
 import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
@@ -120,7 +120,7 @@ describe('CreateProjectComponent', () => {
       ],
       providers: [
         { provide: Router, useFactory: () => routerStub },
-        { provide: AuthFacade, useFactory: () => authFacadeStub },
+        { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
@@ -546,7 +546,7 @@ describe('CreateProjectComponent', () => {
     const projectsFacadeStub = TestBed.inject(ProjectsFacade);
     spyOnProperty(projectsFacadeStub, 'connectLicenses$').and.returnValue(of([l1, l2]));
     component.ngOnInit();
-    
+
     expect(component.selectedLicense.id).toBe(l2.id);
     component.licenseChanged('2');
     expect(component.selectedLicense.id).toBe(l1.id);
