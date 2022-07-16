@@ -1,6 +1,7 @@
 import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
 import { OrderLineViewModel, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { createReducer, on, Action } from '@ngrx/store';
+import cloneDeep from 'lodash/cloneDeep';
 
 import * as OrdersActions from './orders.actions';
 
@@ -39,20 +40,22 @@ const ordersReducer = createReducer(
     orderLines: orderLineViews,
   })),
   on(OrdersActions.orderLineRecalculateSuccess, (state, { lineId, newQuantity, newTotalPrice }) => {
-    const orderLine = { ...state.orderLines.find((orderLine) => orderLine.id === lineId) };
+    let orderLines = cloneDeep(state.orderLines);
+    const orderLine =  orderLines.find((orderLine) => orderLine.id === lineId);
     orderLine.quantity = newQuantity;
     orderLine.totalPrice = newTotalPrice;
     return {
       ...state,
-      orderLines: [...state.orderLines.filter((orderLine) => orderLine.id !== lineId), orderLine],
+      orderLines:  orderLines,
     };
   }),
   on(OrdersActions.orderLineRecalculateFailure, (state, { lineId, oldQuantity }) => {
-    const orderLine = { ...state.orderLines.find((orderLine) => orderLine.id === lineId) };
+    let orderLines = cloneDeep(state.orderLines);
+    const orderLine = orderLines.find((orderLine) => orderLine.id === lineId);
     orderLine.quantity = oldQuantity;
     return {
       ...state,
-      orderLines: [...state.orderLines.filter((orderLine) => orderLine.id !== lineId), orderLine],
+      orderLines: orderLines,
     };
   }),
   on(OrdersActions.setOrdersBreadcrumbs, (state, { ordersBreadcrumbs }) => ({
