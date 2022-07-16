@@ -202,11 +202,11 @@ export function setupGrid(component: EstimateComponent) {
   estimate.name = 'test';
 
   const esSvc = TestBed.inject(EstimateService);
-  spyOn(esSvc, 'getById').and.returnValue(of(estimate));
+  spyOn(esSvc, 'getById').and.returnValue(of(estimate) as any);
   let result: EstimateItem[] = [];
   result = new Array<EstimateItem>();
   const eiSvc = TestBed.inject(EstimateItemService);
-  spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result));
+  spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result) as any);
 
   // Haven't figured out the right way. Now deleting an EI will give you strange "addNewItem Result"!
   const adds = [];
@@ -257,7 +257,7 @@ describe('EstimateComponent', () => {
     const estimateItem = new EstimateItem(estimate, '1');
     estimateItem.estimate.units = repositoryByKeyForUnits;
     const viewState = TestBed.inject(ViewState);
-    spyOn(viewState, 'getActiveViewRec').and.returnValue(estimateItem);
+    spyOn(viewState, 'getActiveViewRec').and.returnValue(estimateItem as any);
 
     // But not this, which is required
     fixture.detectChanges();
@@ -285,7 +285,7 @@ describe('EstimateComponent', () => {
     component.initialize();
     expect(component.estimate).toBeDefined();
 
-    spyOn(component.viewInfoLoader.projectViewService, 'getForProject').and.returnValue(throwError('error'));
+    spyOn(component.viewInfoLoader.projectViewService, 'getForProject').and.returnValue(throwError('error') as any);
     component.initialize();
 
     expect(component.changeHelper.groups).toBeDefined();
@@ -298,13 +298,13 @@ describe('EstimateComponent', () => {
     ctMat.id = '1';
 
     const ctSvc = TestBed.inject(CosttypeService);
-    const spy1 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of([ctMat]));
+    const spy1 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of([ctMat]) as any);
 
     const wtSrv = TestBed.inject(WbsTypeService);
-    const spy2 = spyOn(wtSrv, 'get').and.returnValue(of([]));
+    const spy2 = spyOn(wtSrv, 'get').and.returnValue(of([]) as any);
 
     const wiSvc = TestBed.inject(WbsService);
-    const spy3 = spyOn(wiSvc, 'get').and.returnValue(of([]));
+    const spy3 = spyOn(wiSvc, 'get').and.returnValue(of([]) as any);
 
     const estimate = new MEPEstimateDto();
     estimate.id = '1';
@@ -314,7 +314,7 @@ describe('EstimateComponent', () => {
     estimate.customPayload = '{"projectSize":"3000","unitId":"m2"}';
 
     const esSvc = TestBed.inject(EstimateService);
-    const spy4 = spyOn(esSvc, 'getById').and.returnValue(of(estimate));
+    const spy4 = spyOn(esSvc, 'getById').and.returnValue(of(estimate) as any);
 
     const ci1 = new CostItem(estimate.id, '1');
 
@@ -329,7 +329,7 @@ describe('EstimateComponent', () => {
     result.push(item);
 
     const eiSvc = TestBed.inject(EstimateItemService);
-    const spy5 = spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result));
+    const spy5 = spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result) as any);
 
     component.gotEstimate(estimate.id);
 
@@ -356,12 +356,12 @@ describe('EstimateComponent', () => {
     meDto.name = 'test';
     meDto.projectId = '1';
     const esSvc = TestBed.inject(EstimateService);
-    spyOn(esSvc, 'getById').and.returnValue(of(meDto));
+    spyOn(esSvc, 'getById').and.returnValue(of(meDto) as any);
 
     const result: any = {};
     const eiSvc = TestBed.inject(EstimateItemService);
-    spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result));
-    const spy = spyOn(eiSvc, 'batchadd').and.returnValue(of());
+    spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result) as any);
+    const spy = spyOn(eiSvc, 'batchadd').and.returnValue(of() as any);
 
     component.gotEstimate('1');
 
@@ -376,7 +376,7 @@ describe('EstimateComponent', () => {
     estimateItems[0].childItems.push(new EstimateItem(component.estimate, 'test'));
     const itemService = TestBed.inject(CostLibraryItemService);
     const itemServiceSpy = spyOn(itemService, 'duplicateImage');
-    const itemSpy = itemServiceSpy.and.returnValue(of([{id:estimateItems[0].id, exisitingImageId:estimateItems[0].imageId, imageName: estimateItems[0].imageName, newImageId: "456"}]))
+    const itemSpy = itemServiceSpy.and.returnValue(of([{id:estimateItems[0].id, exisitingImageId:estimateItems[0].imageId, imageName: estimateItems[0].imageName, newImageId: "456"}]) as any)
     component.doProcessAddedEstimateItems(estimateItems);
     expect(itemSpy).not.toHaveBeenCalled();
 
@@ -387,7 +387,7 @@ describe('EstimateComponent', () => {
     component.doProcessAddedEstimateItems(estimateItems);
     expect(itemSpy).toHaveBeenCalled();
 
-    const errorSpy = itemServiceSpy.and.returnValue(throwError('error'));
+    const errorSpy = itemServiceSpy.and.returnValue(throwError('error') as any);
     component.doProcessAddedEstimateItems(estimateItems);
     expect(errorSpy).toHaveBeenCalled();
 
@@ -399,7 +399,7 @@ describe('EstimateComponent', () => {
 
   it('Can parse estimate ID from project router', () => {
     const router = TestBed.inject(Router);
-    spyOnProperty(router, 'url').and.returnValue('/projects/1/estimates/2/wbs');
+    spyOnProperty(router, 'url').and.returnValue('/projects/1/estimates/2/wbs' as any);
 
     const eid = component.parseEstimateIdFromRouter();
     expect(eid).toBe('2');
@@ -523,7 +523,7 @@ describe('EstimateComponent', () => {
     expect(values.length).toBe(2);
     expect(values[1].value).toBe(10);
 
-    spyOn(component, 'updateCalculatorValueChange').and.returnValue(true);
+    spyOn(component, 'updateCalculatorValueChange').and.returnValue(true as any);
     component.onTakeoffCalculatorValueChange({name: 'Wall height', value: 10, otherFieldsHasError: false});
   });
 
@@ -535,10 +535,10 @@ describe('EstimateComponent', () => {
     wbsType.wbsHierarchyId = wbsHierarchy.id;
     wbsHierarchy.wbsTypes = [wbsType];
     estimate.wbsTypes.add(wbsType);
-
-    const stub = TestBed.inject(SystemwbsesFacade);
-    component.estimate = estimate;
-    const spy = spyOnProperty(stub, 'deletedWbsType$', 'get').and.returnValue(of('1'));
+        
+    const stub = TestBed.inject(SystemwbsesFacade); 
+    component.estimate = estimate;    
+    const spy = spyOnProperty(stub, 'deletedWbsType$', 'get').and.returnValue(of('1') as any);
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
     fixture.detectChanges();
@@ -676,7 +676,7 @@ describe('EstimateComponent', () => {
     estimate.name = 'test';
 
     const esSvc = TestBed.inject(EstimateService);
-    spyOn(esSvc, 'getById').and.returnValue(of(estimate));
+    spyOn(esSvc, 'getById').and.returnValue(of(estimate) as any);
 
     // Create a hierarchy w/ 2 levels
     const estWt = new WbsTypeDto();
@@ -713,7 +713,7 @@ describe('EstimateComponent', () => {
     lvl3.parentWorkBreakDownTypeId = lvl2.id;
 
     const wtSvc = TestBed.inject(WbsTypeService);
-    spyOn(wtSvc, 'get').and.returnValue(of([estWt, lvl1, lvl2, lvl3]));
+    spyOn(wtSvc, 'get').and.returnValue(of([estWt, lvl1, lvl2, lvl3]) as any);
 
     const wbs1 = new WbsDto();
     wbs1.name = 'D1';
@@ -743,7 +743,7 @@ describe('EstimateComponent', () => {
     wbs3b.parentWorkBreakDownId = wbs2.id;
 
     const wbsSvc = TestBed.inject(WbsService);
-    spyOn(wbsSvc, 'get').and.returnValue(of([wbs1, wbs2, wbs3a, wbs3b]));
+    spyOn(wbsSvc, 'get').and.returnValue(of([wbs1, wbs2, wbs3a, wbs3b]) as any);
 
     const item = new EstimateItem( eid,'1');
     const workBreakDownIds: { [wbsTypeCode: string]: string } = {};
@@ -754,7 +754,7 @@ describe('EstimateComponent', () => {
     const result: EstimateItem[] = [];
     result.push(item);
     const eiSvc = TestBed.inject(EstimateItemService);
-    spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result));
+    spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result) as any);
   }
 
   it('can chooseBox', () => {
@@ -923,7 +923,7 @@ describe('EstimateComponent', () => {
     component.estimate = new Estimate('1', 'Test');
     component.estimate.projectId = estimate.projectId;
 
-    const allEstimates = spyOnProperty(TestBed.inject(EstimatesFacade), 'allEstimates$', 'get').and.returnValue(of([estimate]));
+    const allEstimates = spyOnProperty(TestBed.inject(EstimatesFacade), 'allEstimates$', 'get').and.returnValue(of([estimate]) as any);
     component.ngOnInit();
     expect(allEstimates).toHaveBeenCalled();
 
@@ -933,13 +933,13 @@ describe('EstimateComponent', () => {
     expect(allEstimates).toHaveBeenCalled();
 
     component.onOpenSidePanel();
-    const sharedEstSpy = spyOnProperty(TestBed.inject(SharedEstimateService), 'selectedEstimateId$', 'get').and.returnValue(of('1'));
+    const sharedEstSpy = spyOnProperty(TestBed.inject(SharedEstimateService), 'selectedEstimateId$', 'get').and.returnValue(of('1') as any);
     component.ngOnInit();
     expect(sharedEstSpy).toHaveBeenCalled();
 
     const clSpy = spyOnProperty(TestBed.inject(CostLibrariesFacade), 'allCostlibraries$', 'get').and.returnValue(of([
       {name: 'CL1', isOnline: true}, {name: 'CL2', isOnline: true}
-    ]));
+    ]) as any);
     component.ngOnInit();
     expect(clSpy).toHaveBeenCalled();
   });
@@ -1002,7 +1002,7 @@ describe('EstimateComponent', () => {
       formula.variables = [new Variable()];
       formula.variables[0].initialValue = 0;
 
-      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(formula));
+      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(formula) as any);
       component.setupTakeoffCalculatorOnEstmateItem(estItem);
 
       // Header
@@ -1015,18 +1015,18 @@ describe('EstimateComponent', () => {
       child.assemblyHeaderId = undefined;
       child.assemblyMemberId = '1';
 
-      spyOn(TestBed.inject(AssemblyFormulaRepository), 'getAssemblyFormulaById').and.returnValue(of(formula));
+      spyOn(TestBed.inject(AssemblyFormulaRepository), 'getAssemblyFormulaById').and.returnValue(of(formula) as any);
       component.setupTakeoffCalculatorOnEstmateItem(header);
 
-      spyOn(TestBed.inject(AssemblyFormulaRepository), 'getAssemblyMemberFormulaById').and.returnValue(of(formula));
+      spyOn(TestBed.inject(AssemblyFormulaRepository), 'getAssemblyMemberFormulaById').and.returnValue(of(formula) as any);
       component.setupTakeoffCalculatorOnEstmateItem(child);
     })
 
     it('formula not found for assembly header', () => {
       const header = new EstimateItem(eid, '1');
       header.assemblyHeaderId = '1';
-      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(undefined));
-      spyOn(TestBed.inject(AssemblyFormulaRepository), 'getAssemblyFormulaById').and.returnValue(of(undefined));
+      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(undefined) as any);
+      spyOn(TestBed.inject(AssemblyFormulaRepository), 'getAssemblyFormulaById').and.returnValue(of(undefined) as any);
 
       component.setupTakeoffCalculatorOnEstmateItem(header);
       expect(component.takeoffCalculatorEstimateItem).toBeDefined();
@@ -1035,7 +1035,7 @@ describe('EstimateComponent', () => {
     it('formula not found for est item', () => {
       const estItem = new EstimateItem(eid, '0');
       estItem.formulaId = '1';
-      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(undefined));
+      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(undefined) as any);
       component.setupTakeoffCalculatorOnEstmateItem(estItem);
       expect(component.takeoffCalculatorEstimateItem).toBeDefined();
     })
@@ -1043,7 +1043,7 @@ describe('EstimateComponent', () => {
     it('catch error from getAssemblyFormulaById', () => {
       const estItem = new EstimateItem(eid, '0');
       estItem.formulaId = '1';
-      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(undefined));
+      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(undefined) as any);
       spyOn(component, 'createAutoFormulaFromEstItem').and.throwError('error');
       component.setupTakeoffCalculatorOnEstmateItem(estItem);
       expect(component.takeoffCalculatorEstimateItem).toBeDefined();
@@ -1054,7 +1054,7 @@ describe('EstimateComponent', () => {
       estItem.formulaId = '1';
       estItem.assemblyHeaderId = undefined;
       estItem.assemblyMemberId = '1';
-      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(throwError('error'));
+      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(throwError('error') as any);
       component.setupTakeoffCalculatorOnEstmateItem(estItem);
       expect(component.takeoffCalculatorEstimateItem).toBeDefined();
     })
@@ -1094,10 +1094,10 @@ describe('EstimateComponent', () => {
     perimeter.formulaDefinition = "2 * (Length + Width)";
 
     component.doCalculateQuantityResult([formula, perimeter], [new VariableValue('Length', 1, 'ft'), new VariableValue('Width', 1, 'ft')]);
-
-    spyOn(component.formulaEngineManager, 'evaluateFormula').and.returnValue(throwError('error'));
+    
+    spyOn(component.formulaEngineManager, 'evaluateFormula').and.returnValue(throwError('error') as any);
     component.doCalculateQuantityResult([formula], [new VariableValue('Length', 1, 'ft'), new VariableValue('Width', 1, 'ft')]);
-    spyOn(component.formulaEngineManager, 'evaluateFormulas').and.returnValue(throwError('error'));
+    spyOn(component.formulaEngineManager, 'evaluateFormulas').and.returnValue(throwError('error') as any);
     component.doCalculateQuantityResult([formula, perimeter], [new VariableValue('Length', 1, 'ft'), new VariableValue('Width', 1, 'ft')]);
 
     component.takeoffCalculatorEstimateItem = new EstimateItem(eid, '1');
@@ -1109,7 +1109,7 @@ describe('EstimateComponent', () => {
 
     component.takeoffCalculatorEstimateItem = new EstimateItem(eid, '1');
     component.takeoffCalculatorEstimateItem.formulaId = '1';
-    spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(throwError('error'));
+    spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(throwError('error') as any);
     component.calculateQuantityResult([]);
   });
 
@@ -1130,7 +1130,7 @@ describe('EstimateComponent', () => {
     wt2.code = "Level_1_1";
     wt2.parentWorkBreakDownTypeId = wt1.id;
 
-    spyOn(TestBed.inject(WbsTypeService), 'getWbsTypesByRootWorkBreakDownTypeId').and.returnValue(of([wt1, wt2]));
+    spyOn(TestBed.inject(WbsTypeService), 'getWbsTypesByRootWorkBreakDownTypeId').and.returnValue(of([wt1, wt2]) as any);
 
     const data = {wbsTypeId: wt1.rootWorkBreakDownTypeId, caller: 'alternate'};
     component.onWBSCreate(data);

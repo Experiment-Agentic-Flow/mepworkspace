@@ -134,7 +134,7 @@ describe('ProjectComponent', () => {
     expect(component.breadcrumbItems.length).toBeGreaterThan(1);
 
     const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-    spyOnProperty(projectsFacadeStub, 'projectUpdated$').and.returnValue(of(projectDetails.project));
+    spyOnProperty(projectsFacadeStub, 'projectUpdated$').and.returnValue(of(projectDetails.project) as any);
 
     //environment.env = 'prod';
     component.ngOnInit();
@@ -149,7 +149,7 @@ describe('ProjectComponent', () => {
 
   it('getProjectDetails error', fakeAsync(() => {
     const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-    spyOnProperty(projectsFacadeStub, 'getProjectDetailsError$').and.returnValue(of({message: 'error'}));
+    spyOnProperty(projectsFacadeStub, 'getProjectDetailsError$').and.returnValue(of({message: 'error'}) as any);
 
     const routerStub = TestBed.inject(Router);
     const navigateSpy = spyOn(routerStub, 'navigate');
@@ -165,7 +165,7 @@ describe('ProjectComponent', () => {
     component.ngOnInit();
 
     const router = TestBed.inject(Router);
-    spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1');
+    spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1' as any);
     const navigateSpy = spyOn(router, 'navigate');
 
     const me = {data: {action: "TC_FOLDER_ITEM_CLICKED"}};

@@ -18,8 +18,9 @@ import { FavoriteItemsGridConfig } from './configuration/favorite-items-grid.con
 import { ActivatedRoute } from '@angular/router';
 import { DiscriminatorIndustry, FavoriteItemViewModel, FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { FavoriteToolbarOptions } from '../../models/FavoriteToolbarOptions';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-favorite-items',
@@ -32,7 +33,6 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
   itemSelected: EventEmitter<any>;
   @Output() close = new EventEmitter<boolean>();
 
-  isAlive = true;
   hasFavoriteItems = false;
   isDataLoaded;
   isAddItemPanelVisible;
@@ -44,9 +44,11 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
   menuItemDisabled$ = new BehaviorSubject(true);
   addItemsDisabled$ = new BehaviorSubject(true);
   activeArea: ActiveArea;
-  improveFavoritesFeatureEnabled$: Observable<boolean>;
+
+  improveFavoritesFeatureEnabled: boolean;
   showAssemblies$ = new BehaviorSubject(false);
-  activeToolbarOption: FavoriteToolbarOptions = null;
+  activeToolbarOption: FavoriteToolbarOptions;
+  unsubscribe = new Subject();
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -65,7 +67,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
       this.itemManagerFacade.loadFavorite(favoriteId);
     });
 
-    this.itemManagerFacade.selectedFavorite$.pipe(takeWhile(() => this.isAlive)).subscribe((favorite) => {
+    this.itemManagerFacade.selectedFavorite$.pipe(takeUntil(this.unsubscribe)).subscribe((favorite) => {
       this.selectedFavorite = favorite;
       this.gridOptions.dataSource = favorite?.items;
       this.hasFavoriteItems = favorite?.items?.length > 0;
@@ -92,7 +94,13 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });
 
-    this.improveFavoritesFeatureEnabled$ = this.stateService.improveFavoritesFeatureEnabled$;
+    this.stateService.improveFavoritesFeatureEnabled$.pipe(takeUntil(this.unsubscribe))
+      .subscribe(isEnabled => {
+        this.improveFavoritesFeatureEnabled = isEnabled;
+        if (!this.activeToolbarOption) {
+          this.onActiveToolbarItemChange(FavoriteToolbarOptions.Library);
+        }
+      });
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
@@ -180,9 +188,8 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
     this.menuItemDisabled$.next(true);
   }
 
-
   ngOnDestroy(): void {
-    this.isAlive = false;
+    this.unsubscribe.next();
   }
 
   onFavoriteItemSelected(selection){

@@ -124,19 +124,19 @@ describe('ViewInfoLoader', () => {
         expect(subject.getById(tv.id, tv.type)).toBeDefined();
 
         const stub = TestBed.inject(ProjectViewService);
-        spyOn(stub, 'add').and.returnValue(throwError('error'));
+        spyOn(stub, 'add').and.returnValue(throwError('error') as any);
         subject.addViewInfo(tv);
 
         tv.name = "PV1";
         subject.updateViewInfo(tv);
 
-        spyOn(stub, 'update').and.returnValue(throwError('error'));
+        spyOn(stub, 'update').and.returnValue(throwError('error') as any);
         subject.updateViewInfo(tv);
         
         subject.deleteViewInfo(tv);
         expect(subject.getById(tv.id, tv.type)).toBeUndefined();
 
-        spyOn(stub, 'delete').and.returnValue(throwError('error'));
+        spyOn(stub, 'delete').and.returnValue(throwError('error') as any);
         subject.deleteViewInfo(tv);
     });
     // Other tests are covered elsewhere

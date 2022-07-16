@@ -167,7 +167,7 @@ describe('PricingLaborComponent', () => {
     expect(component.priceLaborQuantity.price.price).toEqual(newPrice);
     expect(component.priceDataSource[0].price).toEqual(newPrice);
     expect(closeEditCellSpy).toHaveBeenCalled();
-    expect(setSpy).toHaveBeenCalledWith(newPrice);
+    expect(setSpy as jasmine.Spy).toHaveBeenCalledWith(newPrice);
   });
 
   it('onPriceChanged()  should not set the value of price if new value is less than 0', async () => {
@@ -200,7 +200,7 @@ describe('PricingLaborComponent', () => {
 
     expect(component.priceLaborQuantity.price.price).toEqual(30);
     expect(component.priceDataSource[0].price).toEqual(30);
-    expect(setSpy).toHaveBeenCalledWith(newPrice);
+    expect(setSpy as jasmine.Spy).toHaveBeenCalledWith(newPrice);
   });
 
   [undefined, -1].forEach((newPriceUnit) =>
@@ -236,7 +236,7 @@ describe('PricingLaborComponent', () => {
 
       expect(component.priceLaborQuantity.priceUnit).toEqual(1);
       expect(component.priceDataSource[0].priceUnit).toEqual(1);
-      expect(setSpy).toHaveBeenCalledWith(newPriceUnit);
+      expect(setSpy as jasmine.Spy).toHaveBeenCalledWith(newPriceUnit);
     })
   );
 
@@ -275,7 +275,7 @@ describe('PricingLaborComponent', () => {
     expect(component.priceLaborQuantity.priceUnit).toEqual(newPriceUnit);
     expect(component.priceDataSource[0].priceUnit).toEqual(newPriceUnit);
     expect(closeEditCellSpy).toHaveBeenCalled();
-    expect(setSpy).toHaveBeenCalledWith(newPriceUnit);
+    expect(setSpy  as jasmine.Spy).toHaveBeenCalledWith(newPriceUnit);
   });
 
   it('onLaborChanged() should update the priceLaborQuantity, laborDatasource and close the edited cell', async () => {
@@ -311,7 +311,7 @@ describe('PricingLaborComponent', () => {
     expect(component.priceLaborQuantity.labor.labor).toEqual(newLabor);
     expect(component.laborDataSource[0].labor).toEqual(newLabor);
     expect(closeEditCellSpy).toHaveBeenCalled();
-    expect(setSpy).toHaveBeenCalledWith(newLabor);
+    expect(setSpy as jasmine.Spy).toHaveBeenCalledWith(newLabor);
   });
 
   it('onLaborChanged() should not set the value of labor if new value is less than 0', async () => {
@@ -346,7 +346,7 @@ describe('PricingLaborComponent', () => {
 
     expect(component.priceLaborQuantity.labor.labor).toEqual(40);
     expect(component.laborDataSource[0].labor).toEqual(40);
-    expect(setSpy).toHaveBeenCalledWith(newLabor);
+    expect(setSpy as jasmine.Spy).toHaveBeenCalledWith(newLabor);
   });
 
   it('onLaborUnitChanged() should update the priceLaborQuantity, laborDatasource and close the edited cell', async () => {
@@ -385,7 +385,7 @@ describe('PricingLaborComponent', () => {
     expect(component.priceLaborQuantity.laborUnit).toEqual(newLaborUnit);
     expect(component.laborDataSource[0].laborUnit).toEqual(newLaborUnit);
     expect(closeEditCellSpy).toHaveBeenCalled();
-    expect(setSpy).toHaveBeenCalledWith(newLaborUnit);
+    expect(setSpy as jasmine.Spy).toHaveBeenCalledWith(newLaborUnit);
   });
 
   [undefined, -1].forEach(newLaborUnit =>
@@ -422,7 +422,7 @@ describe('PricingLaborComponent', () => {
 
       expect(component.priceLaborQuantity.laborUnit).toEqual(1);
       expect(component.laborDataSource[0].laborUnit).toEqual(1);
-      expect(setSpy).toHaveBeenCalledWith(newLaborUnit);
+      expect(setSpy as jasmine.Spy).toHaveBeenCalledWith(newLaborUnit);
     })
   );
 
@@ -447,7 +447,7 @@ describe('PricingLaborComponent', () => {
 
       component.onPricePerLaborUnitChanged(data, newValue, 'takeoffPricingGrid');
 
-      expect(setSpy).toHaveBeenCalledWith(newValue);
+      expect(setSpy as jasmine.Spy).toHaveBeenCalledWith(newValue);
 
       expect(component.laborDataSource[0].priceLaborUnit).toEqual(1);
       expect(component.priceDataSource[0].priceLaborUnit).toEqual(newValue);
@@ -473,7 +473,7 @@ describe('PricingLaborComponent', () => {
 
       component.onPricePerLaborUnitChanged(data, newValue, 'takeoffLaborGrid');
 
-      expect(setSpy).toHaveBeenCalledWith(newValue);
+      expect(setSpy as jasmine.Spy).toHaveBeenCalledWith(newValue);
 
       expect(component.laborDataSource[0].priceLaborUnit).toEqual(newValue);
       expect(component.priceDataSource[0].priceLaborUnit).toEqual(1);
@@ -499,7 +499,7 @@ describe('PricingLaborComponent', () => {
 
       component.onPricePerLaborUnitChanged(data, newValue, 'takeoffLaborGrid');
 
-      expect(setSpy).toHaveBeenCalledWith(newValue);
+      expect(setSpy as jasmine.Spy).toHaveBeenCalledWith(newValue);
 
       expect(component.laborDataSource[0].priceLaborUnit).toEqual(1);
       expect(component.priceDataSource[0].priceLaborUnit).toEqual(1);
@@ -525,7 +525,7 @@ describe('PricingLaborComponent', () => {
 
       component.onPricePerLaborUnitChanged(data, newValue, 'takeoffLaborGrid');
 
-      expect(setSpy).toHaveBeenCalledWith(newValue);
+      expect(setSpy as jasmine.Spy).toHaveBeenCalledWith(newValue);
 
       expect(component.laborDataSource[0].priceLaborUnit).toEqual(1);
       expect(component.priceDataSource[0].priceLaborUnit).toEqual(1);

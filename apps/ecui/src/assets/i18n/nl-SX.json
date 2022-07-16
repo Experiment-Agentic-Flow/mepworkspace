@@ -4,12 +4,16 @@
   "lastModifiedBy": "Laatst gewijzigd door",
   "createdOn": "Aanmaakdatum",
   "createNew": "nl - Create New",
+  "createNewButton": "nl - Create New",
   "delete": "Wis",
   "edit": "nl - Edit",
   "owner": "Eigenaar",
   "confirm": "nl - confirm",
-  "create": "nl - CREATE",
+  "confirmButton": "nl - Confirm",
+  "create": "nl - Create",
+  "createButton": "nl - Create",
   "cancel": "Annuleren",
+  "cancelButton": "Annuleren",
   "online": "nl - Active",
   "offline": "nl - Inactive",
   "ok": "OK",
@@ -24,21 +28,23 @@
   "filterIcon": "Filter",
   "moreButtonTooltip": "nl - More Options",
   "somethingWentWrong": "nl - Something Went Wrong",
-  "import": "nl - Import",
+  "importButton": "nl - Import",
   "add": "nl - ADD",
-  "subtract": "nl - SUBTRACT",
-  "search": "nl -SEARCH",
+  "addButton": "nl - Add",
+  "subtractButton": "nl - Subtract",
+  "search": "nl -Search",
+  "searchButton": "nl - Search",
   "apply": "nl - APPLY",
   "selectAll":"nl - Select All",
   "clearAll":"nl - Clear All",
-  "next": "nl - Next",
-  "previous": "nl - Previous",
+  "nextButton": "nl - Next",
+  "previousButton": "nl - Previous",
   "true": "nl - True",
   "false": "nl - False",
   "emptyArray": "nl - (None)", 
   "loadingProgressText": "nl - Loading...",
   "app": {
-    "signOut": "Afmelden",
+    "signOutButton": "Afmelden",
     "help": "nl - Help",
     "collapseNav": "Het deelvenster Navigatie samenvouwen",
     "expandNav": "Het deelvenster Navigatie uitvouwen"
@@ -62,7 +68,7 @@
   "wbs": {
     "title": "WBS-systeemniveautabel",
     "title-est": "nl - Estimate Wbs Table",
-    "addButton": "NIVEAU TOEVOEGEN {{value}}",
+    "addButton": "Niveau Toevogen {{value}}",
     "numberOfLevelsInHierarchyTitle": "Aantal niveaus in hiërarchie",
     "breadcrumbTitle": "WERKVERDELINGSSTRUCTUREN (WBS)",
     "breadcrumbEstWbs": "WBS",
@@ -116,7 +122,7 @@
     "clPlaceholder": "Naam kostenbibliotheek",
     "costCenterPlaceholder": "Voer kostenplaats- of locatienamen in en druk op Enter, of klik op Nieuwe kostenplaats/locatie toevoegen",
     "clChipWbs": "Werkverdelingsstructuren (WBS) kiezen",
-    "createButton": "AANMAKEN",
+    "createButton": "Aanmaken",
     "enableMultiDimension": "Multidimensionale prijzen voor artikelen inschakelen",
     "costCenterLabelName": "Voer kostenplaats- of locatienamen in en druk op Enter, of klik op Nieuwe kostenplaats/locatie toevoegen",
     "multiPricingOn": "Door dit in te schakelen, bieden artikelen de mogelijkheid om meerdere prijzen voor een bepaald artikel te definiëren, om verschillende kostenplaatsen of regionale prijsverschillen te ondersteunen",
@@ -131,7 +137,10 @@
     "alternateTable": "nl - Alternate table hierarchy",
     "wbsCreateInfo": "Als u een eigen {{level}}{{type}} wilt maken, moeten we wat gegevens verzamelen over de hiërarchie die u wilt definiëren.",
     "wbsSpinnerLabel": "Hiërarchieniveaus",
-    "createButtonWbs": "AANMAKEN",
+    "createButtonWbs": "Aanmaken",
+    "cancelButton": "nl - Previous",
+    "previousButton": "nl - Cancel",
+    "nextButton": "nl - Next",
     "defaultHierarchyName": "Werkverdelingsstructuur [{{value}}]",
     "defaultAlternateName": "nl - Alternate [{{value}}]",
     "defaultWbsTypeName": "Niveau {{value}}",
@@ -141,7 +150,7 @@
     "title": "KOSTENBIBLIOTHEKEN EN TABELLEN OP SYSTEEMNIVEAU",
     "costLibraries": {
       "title": "Kostenbibliotheken",
-      "addButton": "KOSTENBIBLIOTHEEK TOEVOEGEN",
+      "addButton": "Kostenbibliotheek Toevoegen",
       "view": {
         "costLibraryName": "",
         "moreButton": {
@@ -164,7 +173,7 @@
       "title": "TABELLEN OP SYSTEEMNIVEAU",
       "name": "Naam",
       "status": "Status",
-      "newTable": "NIEUWE TABEL",
+      "newTable": "Nieuwe Tabel",
       "tableName": {
         "costTypeTable": "Kostentype tabel",
         "wbsTable": "Werkverdelingsstructuren (WBS)",
@@ -200,7 +209,7 @@
     "title": "Kostentypen systeemniveautabel",
     "breadcrumbTitle": "KOSTENTYPEN",
     "breadcrumbTableName": "KOSTENTYPENTABEL",
-    "addButton": "TOEVOEGEN\t",
+    "addButton": "Toevoegen\t",
     "addSuccess": "Kostentype is toegevoegd.",
     "deleteSuccess": "Kostentype is verwijderd.",
     "reorderError": "nl - An error occured while changing the order of cost types.",
@@ -230,7 +239,7 @@
     "title": "Eenheden systeemniveautabel",
     "breadcrumbTitle": "EENHEDEN",
     "breadcrumbTableName": "EENHEDENTABEL",
-    "addButton": "TOEVOEGEN",
+    "addButton": "Toevoegen",
     "addSuccess": "Eenheid is toegevoegd",
     "deleteSuccess": "Eenheid is verwijderd",
     "codePlaceHolder": "nl - Enter a unit code",
@@ -286,7 +295,7 @@
     "title": "nl - Formulas System-Level Table",
     "breadcrumbTitle": "nl - FORMULAS",
     "breadcrumbTableName": "nl - FORMULAS TABLE",
-    "addButton": "nl - ADD",
+    "addButton": "nl - Add",
     "addSuccess": "nl - Formula successfully added",
     "deleteSuccess": "nl - Formula successfully deleted",
     "formulaPlaceHolder": "nl - Enter an expression or procedure",
@@ -389,7 +398,7 @@
   },
   "costLibrary": {
     "title": "Kostenbibliotheken",
-    "addButton": "ITEM TOEVOEGEN",
+    "addButton": "Item Toevoegen",
     "noMatchesFound": "Geen overeenkomsten gevonden",
     "panelTitleWbs": "WERKVERDELINGSSTRUCTUREN (WBS)",
     "noWbsFound": "nl - No more WBS available",
@@ -609,8 +618,8 @@
     "filterByValues": "Filter op waarden",
     "selectAll": "Alles selecteren",
     "clear": "Wissen",
-    "ok": "OK",
-    "cancel": "Annuleren",
+    "okButton": "Ok",
+    "cancelButton": "Annuleren",
     "filterByConditions": "Filter op voorwaarden"
   },
   "filter": {
@@ -722,7 +731,8 @@
         "formulaNotFound": "nl - Failed to find the formula for the selected item '[[0]]'.",
         "memberItemDeleted": "nl - Selected Member Item '[[0]]' is deleted",
         "memberItemDeletedOnHeader": "nl - Member Item(s) '[[0]]' of the Selected Assembly is deleted",
-        "quantityResult": "nl - Quantity Result"
+        "quantityResult": "nl - Quantity Result",
+        "okButton": "nl - Ok"
       },
       "addEstimateItem": {
         "addItemToEstimate": "nl - Add to Estimate",
@@ -743,7 +753,7 @@
         "noWbsAvailable": "nl - No WBS available",
         "none": "nl - None"
       },
-      "addItems": "nl - Add",
+      "addItemsButton": "nl - Add",
       "manageTotalsPage": {
         "defaultNetCostsName": "nl - Net Costs",
         "defaultGrandTotalName": "nl - Grand Total",
@@ -830,7 +840,10 @@
         "title": "nl - Select Fields to Insert",
         "repriceEstimateItemTitle": "nl - Update Estimate Item Fields",
         "repriceCostLibraryItemTitle": "nl - Update Cost Library Item Fields",
-        "searchTextPlaceholder": "nl - Search or explore available fields"
+        "searchTextPlaceholder": "nl - Search or explore available fields",
+        "applyButton": "nl - Apply",
+        "selectAllButton": "nl - Select All",
+        "clearAllButton": "nl - Clear All"
       },
       "groupSort": {
         "manageGroup": "nl - Manage Group/Sort",
@@ -854,7 +867,9 @@
         "notes": "nl - Notes",
         "memoOrNotes": "nl - Memo / Notes",
         "image": "nl - Image",
-        "taxable": "nl - Taxable"
+        "taxable": "nl - Taxable",
+        "applyButton": "nl - Apply",
+        "cancelButton": "nl - Cancel"
       },
       "chooseBox": {
         "choose": "nl - Choose"
@@ -908,7 +923,9 @@
       "endAssembly": "nl - End Assembly",
       "printOption": {
         "title": "nl - Print Options",
-        "showGridlines": "nl - Show gridlines on print:"
+        "showGridlines": "nl - Show gridlines on print:",
+        "okButton": "nl - Ok",
+        "cancelButton": "nl - Cancel"
       },
       "alternate": {
         "chooseWbs": "nl - Choose an existing WBS Hierarchy that you would like to use as your Alternates, or click Create New.",
@@ -920,24 +937,25 @@
         "estimateLevel": "nl - Estimate Level",
         "systemLevel": "nl - System Level",
         "createPanelTitle": "nl - Define Alternate WBS Hierarchy",
-        "changeTable": "nl - Change Table",
+        "changeTableButton": "nl - Change Table",
         "changeTableTitle": "nl - Change Alternate Table",
         "changeWbs": "nl - Choose a new WBS table you would like to use for alternates.",
-        "change": "nl - Change",
-        "editTable": "nl - Edit Table"
+        "changeButton": "nl - Change",
+        "cancelButton": "nl - Cancel",
+        "editTableButton": "nl - Edit Table"
       },
       "chooseCostCenterPopup":{
         "chooseCostCenterTitle": "nl - Update Estimate Item Fields",
         "chooseCostCenterDescription": "nl - This item's cost center was not found in {{costLibrary}}. Please choose a cost center to be used for the update.",
         "rememberCheckBoxDescription": "nl - Remember this choice for all items in this update",
         "costcenter": "nl - Cost Center",
-        "apply":"nl - Apply",
-        "cancel":"nl - Cancel",
+        "applyButton":"nl - Apply",
+        "cancelButton":"nl - Cancel",
         "close":"nl - Close"
       }
     },
     "title": "nl - Estimates",
-    "createButton": "nl - + CREATE ESTIMATE",
+    "createButton": "nl - + Create Estimate",
     "addEstimate": {
       "text": "nl - ADD ESTIMATE",
       "item1": "nl - Create New",
@@ -957,7 +975,9 @@
       "namePlaceholder": "nl - Give your imported estimate a new name",
       "titleMove": "nl - Move Estimate to Project",
       "projectMovePlaceholder": "nl - Choose the project you wish to move to",
-      "noProjects":"nl - No Projects to choose from"
+      "noProjects":"nl - No Projects to choose from",
+      "okButton": "nl - Ok",
+      "cancelButton": "nl - Cancel"
     },
     "deleteEstimate": {
       "title": "nl - Confirm Delete Estimate",
@@ -1198,7 +1218,7 @@
   },
   "projects": {
     "title": "nl - Projects",
-    "createButton": "nl - + CREATE PROJECT",
+    "createButton": "nl - + Create Project",
     "projectDate": "nl - Project Date",
     "location": "nl - Location",
     "locationPlaceholder": "nl - Optional",
@@ -1331,7 +1351,11 @@
       "spreadsheetRowCell.Redo": "nl - Redo" ,
       "spreadsheetRowCell.EstimateItemExplorer": "nl - Estimate Item Explorer",      
       "spreadsheetRowCell.RepriceEstimateItem": "nl - Reprice Estimate Items from Cost Library",
-      "spreadsheetRowCell.RepriceCostLibraryItem": "nl - Update Cost Library Items from Estimate"
+      "spreadsheetRowCell.RepriceCostLibraryItem": "nl - Update Cost Library Items from Estimate",
+      "spreadsheetRowCell.Find": "nl - Find",
+      "spreadsheetRowCell.FindPrevious": "nl - Find Previous",
+      "spreadsheetRowCell.FindNext": "nl - Find Next",
+      "placeholderFind": "nl - Find"
       },
     "tooltips": {
       "spreadsheetRowCell.Delete": "nl - Delete selected cells or rows",
@@ -1397,8 +1421,8 @@
       "line7": "nl - 7) Also change dom.events.asyncClipboard setting to true",
       "line8": "nl - 8) Refresh the Estimation Construct browser window",
       "line9": "nl - 9) Firefox will remember your setting change.  You won't need to do this again.",
-      "dontAsk": "nl - Don't ask me about this again",
-      "close": "nl - Close"
+      "dontAskButton": "nl - Don't ask me about this again",
+      "closeButton": "nl - Close"
     }
   },
   "view": {
