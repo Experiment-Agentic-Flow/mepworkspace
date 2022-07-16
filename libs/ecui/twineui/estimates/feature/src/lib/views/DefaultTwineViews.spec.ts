@@ -70,7 +70,7 @@ describe('DefaultTwineViews', () => {
         costTypes = estimate.costTypes.getAll();
         costTypes.sort((a,b) => a.order-b.order);        
         keyWbsType = estimate.wbsTypes.getAll()[0];
-        spyOn(FieldUtils, 'resolveFieldNameCurlyKeys').and.returnValue("");
+        spyOn(FieldUtils, 'resolveFieldNameCurlyKeys').and.returnValue("" as any);
 
         const translation = TestBed.inject(TranslocoService);
         allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(), costTypes, wbsTypes);

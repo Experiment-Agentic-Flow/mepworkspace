@@ -60,7 +60,7 @@
               aria-haspopup="true"
               aria-expanded="false"
             >
-              <i class="ticons ticons-account_circle" title="{{ tl('signOut') }}"></i>
+              <i class="ticons ticons-account_circle" title="{{ tl('signOutButton') }}"></i>
             </button>
             <div class="dropdown-menu user-dropdown" aria-labelledby="userDropDownButton">
               <!--<i class="ticons ticons-account_circle float-right" title="Sign out"></i>
@@ -77,7 +77,8 @@
                   id="sign-out"
                   width="160px"
                   height="40px"
-                  text="{{ tl('signOut') | uppercase }}"
+                  text="{{ tl('signOutButton') }}"
+                  title="{{ tl('signOutButton') }}"
                   [rightIcon]="false"
                   (onButton)="signOut()"
                 ></primary-button>

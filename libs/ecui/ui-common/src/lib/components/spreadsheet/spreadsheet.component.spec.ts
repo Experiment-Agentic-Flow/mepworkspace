@@ -286,7 +286,7 @@ describe(SpreadsheetComponent.name, () => {
 
     component.menu.onContextMenu(new PointerEvent('contextmenu', { clientX: 10, clientY: 10 }));
 
-    spyOnProperty(sender, 'selectedItem').and.returnValue(component.menu.items[0]);
+    spyOnProperty(sender, 'selectedItem').and.returnValue(component.menu.items[0] as any);
     component.menuItemClicked(sender);
     // component.menu.onKeyDownMenu({ key: KeyboardEventKey.Space } as KeyboardEvent);
     component.hideContextMenu();
@@ -300,7 +300,7 @@ describe(SpreadsheetComponent.name, () => {
     subject.addRow(entry);
 
     const mockSelection = <any>{ isSingleCell: true, isSingleRowSelection: false, isRowSelection: false };
-    const mockClipboard = <any>{ containsRowData: true, rowEntries: [1], containsCellData: false, getRows:()=>{ return subject.rowEntries }};
+    const mockClipboard = <any>{ containsRowData: true, rowEntries: [1], containsCellData: false, getRows:()=>{ return subject.rowEntries as any}};
     component.updateMenuForSelection(mockSelection, mockClipboard);
 
     mockSelection.isSingleCell = false;
@@ -760,7 +760,7 @@ describe(SpreadsheetComponent.name, () => {
   it('unhideColumnRight', () => {
     expect(component.unhideColumnRight(1)).toEqual(-1);
     // Cover for contextMenu
-    spyOn(component.flexGrid, 'hitTest').and.returnValue(<any>{panel: {}});
+    spyOn(component.flexGrid, 'hitTest').and.returnValue(<any>{panel: {}} as any);
     component.contextMenu(new PointerEvent('contextmenu', { clientX: 10, clientY: 10 }));
   });
 
@@ -774,7 +774,7 @@ describe(SpreadsheetComponent.name, () => {
     component.getFormattedGridFooterText(component.flexGrid.rows[0], column1);
 
     // Cover for contextMenu
-    spyOn(component.flexGrid, 'hitTest').and.returnValue(<any>{});
+    spyOn(component.flexGrid, 'hitTest').and.returnValue(<any>{} as any);
     component.contextMenu(new PointerEvent('contextmenu', { clientX: 10, clientY: 10 }));
   });
 
@@ -782,7 +782,7 @@ describe(SpreadsheetComponent.name, () => {
     const formulas = [new Formula(), new Formula()];
     formulas[0].name = 'F2'
     formulas[1].name = 'F1';
-    spyOn(TestBed.inject(FormulaRepository), 'getFormulas').and.returnValue(of(formulas));
+    spyOn(TestBed.inject(FormulaRepository), 'getFormulas').and.returnValue(of(formulas) as any);
     component.ngOnInit();
 
     setupViewColumns();
@@ -989,7 +989,7 @@ describe(SpreadsheetComponent.name, () => {
     component.onCustomDroplistChanged('f1');
     component.initCustomEditor(document.createElement('input'), false);
 
-    spyOn(component, 'isAssemblyRow').and.returnValue(true);
+    spyOn(component, 'isAssemblyRow').and.returnValue(true as any);
     component.autoCompleteCellTextColor(0, 1);
 
     // taxable

@@ -7,10 +7,10 @@ export const environment = {
   isUnitTestEnvironment: false,
   tpassUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=twineui_stg_v4:all+openid&response_type=code&redirect_uri=',
-  redirectUrl: 'https://stg-twine.trimbleplatform.ninja/login',
+  redirectUrl: 'https://stg-ecui.trimbleplatform.ninja/login',
   clientIdQ: '&client_id=',
-  consumerKey: '13022919-2d70-4113-a57c-8b68ae6aa991',
-  productId: '7155bc2d-caf4-4032-80ae-033c2d502983',
+  consumerKey: '82651a5a-a733-4047-a889-afe79f58a72e',
+  productId: 'd78c884b-4f40-421a-a542-6b36d7e13ba8',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout?id_token_hint=',
   logoutRedirectUrl: '&post_logout_redirect_uri=',
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
