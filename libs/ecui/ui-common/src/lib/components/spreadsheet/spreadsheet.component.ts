@@ -12,7 +12,7 @@ import { ViewRow, ViewGroupRow, ViewGroupEndRow } from './view/view-row';
 import { ContextMenuCommand, TwineContextMenu } from './view/twine-context-menu';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
 //import { IsChoosable  } from '../../../../../twineui/estimates/feature/src/lib/components/estimate/choose-box/choose-box.component'
-import { FeatureFacade, Formula } from '@hcworkspace/ecui/twine-persist';
+import { Formula } from '@hcworkspace/ecui/twine-persist';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UserAppDataViewModel } from 'libs/ecui/shared/components/src/models/user-app-data-model';
 import { ColumnInfo, DataEntryMode, FieldUtils, nameof, TranslationLanguageChanged, FocusHelper, FormatParse, DataType } from '@hcworkspace/ecui/utils-common';
@@ -41,6 +41,7 @@ import { ToolbarHelper } from 'libs/ecui/twineui/estimates/feature/src/lib/compo
 import { BannerService } from '../banner/banner-service';
 import { ApplicationSettingsFacade } from "@hcworkspace/ecui/application-settings";
 import { CostCenterDto, CostLibraryDto, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 
 // = Old TWINE's SpreadsheetComponent
 @Component({
@@ -84,7 +85,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
 
   // TODO: Strange thing is More may not show up after changing view
   hoveringColumnFieldName: string;
-  featureFlagData$ = this.featureFacade.featureFlagData$;
+  featureFlagData$ = this.licenseFacade.featureFlagData$;
   public focusHelper = new FocusHelper();
   private unsubscribe = new Subject<void>();
   gridWrapper: FlexGridUpdatableWrapper;
@@ -127,8 +128,8 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     private commandRouter: CommandRouter,
     private commandInfo: CommandInfo,
     private clipboard: SpreadsheetClipboard,
-    private featureFacade: FeatureFacade,
-    //private modalAdapters: ModalAdapter[],    
+    private licenseFacade: LicenseFacade,
+    //private modalAdapters: ModalAdapter[],
     private formulaRepository: FormulaRepository,
     private bannerService: BannerService,
     private appSettingsFacade: ApplicationSettingsFacade
@@ -500,14 +501,14 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   isHovering(fieldName: string): boolean {
     return fieldName === this.hoveringColumnFieldName;
   }
-  
+
   menuDropStateChanged(event: Event) {
     this.menuDropStateChange.emit(this.viewState.getSelection());
     this.updateMenuForSelection();
   }
-  
+
   // Context menu
-  menuInit(sender: Menu) {    
+  menuInit(sender: Menu) {
     this.menu.initialize(sender);
     sender.addEventListener(sender.listBox.hostElement, 'keydown', (e: KeyboardEvent) => {
       if (e.key === KeyboardEventKey.Space) {
@@ -534,7 +535,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
 /*
   updateMenuForTypes(cmdName: string, key: string, append: boolean = false) {
     const tooltip = this.translation.translate(key);
-    const types = [CellType.RowHeader, CellType.Cell]; 
+    const types = [CellType.RowHeader, CellType.Cell];
     types.forEach(type => {
       let item = this.menuItems.firstOrDefault(mi => mi.cellType === type && mi.name === cmdName);
       if (item) {
@@ -545,7 +546,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
       }
     });
   }
-  */  
+  */
 
   updateMenuForSelection(selection?: ViewSelection, clipboard?: SpreadsheetClipboard) {//}, entryOnBrowser: string) {
     let cmdName: string;
@@ -570,11 +571,11 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
       if (selection.isSingleCell || selection.isBlockSelection) {
         const label = ToolbarHelper.commandToLabel(this.translation, cmdName, (selection.isSingleCell ? "Cell" : "Cells"));
         this.updateMenuLabel(cmdName, label);
-      } 
+      }
       else if (selection.isRowSelection) {
         const label = ToolbarHelper.commandToLabel(this.translation, cmdName, (selection.isSingleRowSelection ? "Row" : "Rows"));
         this.updateMenuLabel(cmdName, label);
-      } 
+      }
     });
 
     cmdName = 'spreadsheetRowCell.ClipboardPaste';
@@ -727,7 +728,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
           menuLabel: this.translation.translate("commands.labels." + SpreadsheetColumnCommandNames.ClearFrozenColumn),
           buttonLabel: "",//this.translation.translate('commands.labels.ClearFrozenColumn'),
           tooltip: ""//this.translation.translate('commands.labels.ClearFrozenColumn')
-        },        
+        },
         {
             commandName: SpreadsheetRowCellCommandNames.ClipboardCopy,
             menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.ClipboardCopy),
@@ -939,11 +940,11 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
       }
     }
   }
-  
+
   onTextInputContextMenu(event: MouseEvent): void {
     // TODO: some day implement our own context menu with cut/copy/paste/delete, but it must integrate with the TWINE clipboard
     // At the moment, the spreadsheet context menu is overriding this and the input element loses focus.
-    // Would be nice to fix this. 
+    // Would be nice to fix this.
     event.preventDefault();
   }
 
@@ -1540,7 +1541,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     if(!this.notCustomEditing(e.row, e.col)) {
       e.cell.style.padding = "0px";
     }
-    
+
     if (this.unitComboEnabled && e.panel.cellType === CellType.Cell) {
       const twCol = this.viewState.getColumnAtIndex(e.col);
 
