@@ -690,7 +690,7 @@ describe('EstimateComponent', () => {
 
     const lvl1 = new WbsTypeDto();
     lvl1.name = 'Level 1';
-    lvl1.code = lvl1.name.toIdentifier();
+    lvl1.code = estWt.code + "#1";
     lvl1.clientId = eid;
     lvl1.wbsTypeClient = WbsTypeClients.estimate;
     lvl1.id = '2';
@@ -698,7 +698,7 @@ describe('EstimateComponent', () => {
 
     const lvl2 = new WbsTypeDto();
     lvl2.name = 'Level 2';
-    lvl2.code = lvl2.name.toIdentifier();
+    lvl2.code = estWt.code + "#2";
     lvl2.clientId = eid;
     lvl2.wbsTypeClient = WbsTypeClients.estimate;
     lvl2.id = '3';
@@ -706,7 +706,7 @@ describe('EstimateComponent', () => {
 
     const lvl3 = new WbsTypeDto();
     lvl3.name = 'Level 3';
-    lvl3.code = lvl3.name.toIdentifier();
+    lvl3.code = estWt.code + "#3";
     lvl3.clientId = eid;
     lvl3.wbsTypeClient = WbsTypeClients.estimate;
     lvl3.id = '4';
@@ -807,7 +807,7 @@ describe('EstimateComponent', () => {
 
     // For calling estimateDataAccess.updateItem
     const wbsTypes = component.estimate.wbsTypes.getAll();
-    const wbsType = wbsTypes.find(wt => wt.code === 'Level_1#Est_WBS');
+    const wbsType = wbsTypes.find(wt => wt.code === 'Est_WBS#1');
     const hier = wbsType.wbsHierarchy.wbsTypes;
     const last = hier.length - 1;
     const bottomWbsType = hier[last];
