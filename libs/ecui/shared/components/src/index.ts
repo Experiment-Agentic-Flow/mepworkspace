@@ -11,3 +11,4 @@ export * from './add-estimate-item/estimate-cl-items/estimate-cl-item-row/estima
 export * from './add-estimate-item/attributes/attribute/attribute.component';
 export * from './models/user-app-data-model';
 export * from './content-tree/content-tree-item';
+export * from './user-appsettings/user-appsettings-manager';
