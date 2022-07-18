@@ -139,7 +139,7 @@ describe('AddAssembliesHeaderComponent', () => {
     const assembly = new AssemblyDto();
     assembly.id = '12';
 
-    spyOnProperty(assembliesFacadeStub, 'createdAssembly$').and.returnValue(of(assembly));
+    spyOnProperty(assembliesFacadeStub, 'createdAssembly$').and.returnValue(of(assembly) as any);
     component.ngOnInit();
     expect(component.assembly.id).toBe('12');
   });
@@ -152,7 +152,7 @@ describe('AddAssembliesHeaderComponent', () => {
     const assemblies:AssemblyDto[] = [];
     assemblies.push(assembly);
 
-    const spy = spyOnProperty(assembliesFacadeStub, 'assembliesByLibraryId$', 'get').and.returnValue(of(assemblies));
+    const spy = spyOnProperty(assembliesFacadeStub, 'assembliesByLibraryId$', 'get').and.returnValue(of(assemblies) as any);
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
@@ -165,7 +165,7 @@ describe('AddAssembliesHeaderComponent', () => {
 
     const router = TestBed.inject(Router);
     const route = spyOn(router, 'navigate');
-    spyOnProperty(assembliesFacadeStub, 'error$').and.returnValue(of('error'));
+    spyOnProperty(assembliesFacadeStub, 'error$').and.returnValue(of('error') as any);
     component.ngOnInit();
     expect(route).toHaveBeenCalled();
   })
@@ -178,7 +178,7 @@ describe('AddAssembliesHeaderComponent', () => {
 
     const router = TestBed.inject(Router);
     const route = spyOn(router, 'navigate');
-    spyOnProperty(assembliesFacadeStub, 'loadAssembliesError$').and.returnValue(of('error'));
+    spyOnProperty(assembliesFacadeStub, 'loadAssembliesError$').and.returnValue(of('error') as any);
     component.ngOnInit();
     expect(route).toHaveBeenCalled();
   })
@@ -396,7 +396,7 @@ describe('AddAssembliesHeaderComponent', () => {
     component.setFile({ target: { files: file } });
     expect(component.file).toBeDefined();
 
-    spyOnProperty(assembliesFacadeStub, 'uploadedImage$').and.returnValue(of("1234"));
+    spyOnProperty(assembliesFacadeStub, 'uploadedImage$').and.returnValue(of("1234") as any);
     const spy = spyOn(component.itemsLoaded, 'emit').and.callThrough();
     component.ngOnInit();
     expect(component.file).toBeDefined();
@@ -417,46 +417,46 @@ describe('AddAssembliesHeaderComponent', () => {
     expect(component.file).toBeNull();
 
     spyOn(component.itemsLoaded, 'emit').and.callThrough();
-    spyOn(TestBed.inject(CostLibraryAssemblyService), 'deleteImage').and.returnValue(throwError('error'));
+    spyOn(TestBed.inject(CostLibraryAssemblyService), 'deleteImage').and.returnValue(throwError('error') as any);
     component.fileRemove(event);  // else path
     expect(component.fileRemoved).toBeTruthy();
     expect(component.showSnackbar).toBeTruthy();
   });
   
   it('else part of ngOnInit()', () => {
-    spyOnProperty(assembliesFacadeStub, 'uploadedImage$').and.returnValue(of(undefined));
+    spyOnProperty(assembliesFacadeStub, 'uploadedImage$').and.returnValue(of(undefined) as any);
     component.ngOnInit();
     expect(component.assembly.imageId).toBeNull();
 
-    spyOnProperty(assembliesFacadeStub, 'deletedImage$').and.returnValue(of(undefined));
+    spyOnProperty(assembliesFacadeStub, 'deletedImage$').and.returnValue(of(undefined) as any);
     component.ngOnInit();
 
     component.assembly.imageId = "1234";
-    spyOnProperty(assembliesFacadeStub, 'downloadedImage$').and.returnValue(of(undefined));
+    spyOnProperty(assembliesFacadeStub, 'downloadedImage$').and.returnValue(of(undefined) as any);
     component.ngOnInit();
     expect(component.assembly.imageId).toBeDefined();
   });
 
   //TODO: fix it
   xit('should validate error', () => {
-    spyOnProperty(TestBed.inject(AssembliesFacade), 'createAssemblyError$').and.returnValue(throwError('error'));
+    spyOnProperty(TestBed.inject(AssembliesFacade), 'createAssemblyError$').and.returnValue(throwError('error') as any);
     const snackbarService = TestBed.inject(SnackbarService);
     const spy = spyOn(snackbarService, 'show');
     component.ngOnInit();
     expect(component.showSnackbar).toBeTruthy();
     expect(spy).toHaveBeenCalled();
 
-    spyOnProperty(TestBed.inject(AssembliesFacade), 'uploadedImageError$').and.returnValue(throwError('error'));
+    spyOnProperty(TestBed.inject(AssembliesFacade), 'uploadedImageError$').and.returnValue(throwError('error') as any);
     component.ngOnInit();
     expect(component.showSnackbar).toBeTruthy();
     expect(spy).toHaveBeenCalled();
 
-    spyOnProperty(TestBed.inject(AssembliesFacade), 'deletedImageError$').and.returnValue(throwError('error'));
+    spyOnProperty(TestBed.inject(AssembliesFacade), 'deletedImageError$').and.returnValue(throwError('error') as any);
     component.ngOnInit();
     expect(component.showSnackbar).toBeTruthy();
     expect(spy).toHaveBeenCalled();
 
-    spyOnProperty(TestBed.inject(AssembliesFacade), 'downloadedImageError$').and.returnValue(throwError('error'));
+    spyOnProperty(TestBed.inject(AssembliesFacade), 'downloadedImageError$').and.returnValue(throwError('error') as any);
     component.ngOnInit();
     expect(component.showSnackbar).toBeTruthy();
     expect(spy).toHaveBeenCalled();

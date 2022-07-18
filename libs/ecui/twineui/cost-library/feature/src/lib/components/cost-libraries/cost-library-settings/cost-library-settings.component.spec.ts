@@ -88,7 +88,7 @@ describe(CostLibrarySettingsComponent.name, () => {
   it('Should check ngOnInit', () => {
     const costLibraryService = TestBed.inject(CostLibraryService);
     const spy = spyOn(costLibraryService, 'get');
-    spy.and.returnValue(of(new Error('error')));
+    spy.and.returnValue(of(new Error('error')) as any);
 
     component.ngOnInit();
 
@@ -97,7 +97,7 @@ describe(CostLibrarySettingsComponent.name, () => {
       const List = { id: '' + i, name: 'name' + i };
       list.push(List);
     }
-    spy.and.returnValue(of(list));
+    spy.and.returnValue(of(list) as any);
 
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
@@ -174,7 +174,7 @@ describe(CostLibrarySettingsComponent.name, () => {
     expect(component.name.hasError).toBeFalsy();
 
     const error: any = { status: 409 };
-    spyOn(costLibraryServiceStub, 'update').and.returnValue(throwError(error));
+    spyOn(costLibraryServiceStub, 'update').and.returnValue(throwError(error) as any);
     component.name.value = 'value';
     component.name.setInitialValue('valuenew');
     component.changeName();
@@ -206,7 +206,7 @@ describe(CostLibrarySettingsComponent.name, () => {
     const costLibraryService = TestBed.inject(CostLibraryService);
     const patch = new JsonPatch();
     const libraryServiceSpy = spyOn(costLibraryService, 'update');
-    libraryServiceSpy.and.returnValue(of(data));
+    libraryServiceSpy.and.returnValue(of(data) as any);
 
     event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     const spy = spyOn(component.libraryUpdated, 'emit');
@@ -216,14 +216,14 @@ describe(CostLibrarySettingsComponent.name, () => {
 
     component.library.isOnline = true;
     data.isOnline = true;
-    libraryServiceSpy.and.returnValue(of(data));
+    libraryServiceSpy.and.returnValue(of(data) as any);
     event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     component.onKeyUpOnline(event);
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
     expect(component.library.isOnline).toBeTruthy();
 
-    libraryServiceSpy.and.returnValue(throwError('error'));
+    libraryServiceSpy.and.returnValue(throwError('error') as any);
     component.onKeyUpOnline(event);
     fixture.detectChanges();
     expect(component.showSnackbar).toBeTruthy();
@@ -433,9 +433,9 @@ describe(CostLibrarySettingsComponent.name, () => {
 
     const costCenterService = TestBed.inject(CostCenterService);
     const spy = spyOn(costCenterService, 'update');
-    spy.and.returnValue(of(costcenter));
+    spy.and.returnValue(of(costcenter) as any);
     const dummyElement = document.createElement('panel');
-    document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(dummyElement);
+    document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(dummyElement as any);
 
     component.centerName.setValueDirect('test');
     component.centerName.setInitialValue('test');
@@ -451,7 +451,7 @@ describe(CostLibrarySettingsComponent.name, () => {
     expect(spyEmit).toHaveBeenCalled();
     expect(component.editingCenterId).toBe(undefined);
 
-    spy.and.returnValue(of(new HttpErrorResponse({ status: 409 })));
+    spy.and.returnValue(of(new HttpErrorResponse({ status: 409 })) as any);
     component.applyChanges();
   });
 });

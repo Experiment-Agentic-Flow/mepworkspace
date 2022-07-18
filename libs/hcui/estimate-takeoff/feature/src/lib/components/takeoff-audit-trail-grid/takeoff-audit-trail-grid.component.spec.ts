@@ -722,11 +722,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     fixture.detectChanges();
 
-    expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
-      'attachments',
-      'visible',
-      false,
-    ]);
+    expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual(['attachments', 'visible', false]);
   });
 
   it('should provide a storage key for saving grid state that is unique for the user and the audit trail grid', () => {
@@ -1253,7 +1249,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         fullName: 'filterValue',
         component: {
           getSelectedRowKeys: () => ['1'],
-          deselectRows: (param) => {},
+          deselectRows: (param) => { },
         },
       };
       spyOn(optionChangeArgs.component, 'deselectRows');
@@ -1440,9 +1436,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       item.itemClicked('test');
       fixture.detectChanges();
 
-      expect((component.replaceSelectedRowClicked.emit as jasmine.Spy).calls.argsFor(0)).toEqual([
-        { id: '1', quantity: 10 },
-      ]);
+      expect(component.replaceSelectedRowClicked.emit).toHaveBeenCalledWith({ id: '1', quantity: 10 } as any);
     });
   });
 
