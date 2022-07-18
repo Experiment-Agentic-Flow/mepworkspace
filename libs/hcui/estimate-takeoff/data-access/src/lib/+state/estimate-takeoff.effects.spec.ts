@@ -10,6 +10,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 import { MockService } from 'ng-mocks';
 import { StateService } from '../application-services/state.service';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 describe('EstimateTakeoffEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -700,7 +701,7 @@ describe('EstimateTakeoffEffects', () => {
     });
   });
 
-  describe("deleteEstimateLineItems$", () => {
+  describe("deleteLineItemsByAnnotations$", () => {
     it('should call deleteEstimateLineItems() method and dispatch deleteLineItemsSuccess when the service result is valid', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.selectedEstimateId$ = of("id3");
@@ -708,16 +709,28 @@ describe('EstimateTakeoffEffects', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'deleteEstimateLineItems').and.returnValue(of(true));
 
-      actions$.next(EstimateTakeoffActions.deleteLineItems({ itemIds: ["id1", "id2"]}));
+      const annotationGroup ={
+        id: 'test-group-id',
+        estimateLineItemId: 'test-takeoff-id',
+        annotations: [],
+      } as AnnotationGroup;
+
+      const annotationDetails = {
+        annotationGroup: annotationGroup,
+        countedCount: 5,
+        countedLength: 2
+      };
+
+      actions$.next(EstimateTakeoffActions.deleteLineItemsByAnnotations({ itemIds: ["id1", "id2"], annotationDetails: annotationDetails }));
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
       const emits = [];
-      effect.deleteEstimateLineItems$.subscribe(
+      effect.deleteLineItemsByAnnotations$.subscribe(
         (action) => emits.push(action),
         () => {}
       );
 
-      expect(emits[0]).toEqual(EstimateTakeoffActions.deleteLineItemsSuccess());
+      expect(emits[0]).toEqual(EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess({annotationDetails: annotationDetails}));
       expect(serviceSpy).toHaveBeenCalledWith(["id1", "id2"], 'id3');
     });
 
@@ -730,11 +743,18 @@ describe('EstimateTakeoffEffects', () => {
 
       const errorMessage = { message: 'Server error' };
       spyOn(estimateItemService, 'deleteEstimateLineItems').and.returnValue(throwError(errorMessage));
+
+      const annotationDetails = {
+        annotationGroup: <any>{},
+        countedCount: 5,
+        countedLength: 2
+      };
+
       const effect = TestBed.inject(EstimateTakeoffEffects);
-      actions$.next(EstimateTakeoffActions.deleteLineItems({ itemIds: ['id1', 'id2'] }));
+      actions$.next(EstimateTakeoffActions.deleteLineItemsByAnnotations({ itemIds: ['id1', 'id2'], annotationDetails: annotationDetails}));
 
       const emits = [];
-      effect.deleteEstimateLineItems$.subscribe(
+      effect.deleteLineItemsByAnnotations$.subscribe(
         (action) => emits.push(action),
         () => { }
       );
