@@ -72,12 +72,16 @@
     "multipleValues": "Multiple values",
     "includeInLength": "Include in Length",
     "linked": "Linked",
-    "unlinked": "Unlinked"
+    "unlinked": "Unlinked",
+    "stylePresetLabel": "Style Preset"
   },
   "sidebar": {
-    "annotation": "Annotation",
+    "annotationDetails": "Annotation Details",
     "apply": "Apply",
-    "close": "Close"
+    "close": "Close",
+    "fill-label": "Fill",
+    "outline-label": "Outline",
+    "line-label": "Line"
   },
   "canvas": {
     "calibratedScaleName": "Calibrated"

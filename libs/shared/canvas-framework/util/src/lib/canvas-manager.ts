@@ -1105,36 +1105,35 @@ export class CanvasManager {
   }
 
   updateObjectStyle(properties: any) {
-    var objectGroup;
-    var objectsToSave = [];
+    let objectGroup: any[];
+    const objectsToSave = [];
+
     if (properties.groupId) {
       objectGroup = Selector.getObjectGroup(properties.groupId);
     }
-    for (var obj in objectGroup) {
-      if (objectGroup.hasOwnProperty(obj)) {
-        objectGroup[obj as any].set({
-          baseStroke: objectGroup[obj].groupType === 'stickyNote' ? objectGroup[obj].baseStroke : properties.baseStroke,
-          baseVertexStroke: properties.baseVertexStroke,
-          baseFill: properties.baseFill,
-          strokeDashArray: properties.baseStrokeDashArray,
-          baseStrokeDashArray: properties.baseStrokeDashArray,
-          strokeWidth:
-            objectGroup[obj].groupType === 'stickyNote' ? objectGroup[obj].strokeWidth : properties.strokeWidth,
-          styleId: properties.styleId,
-          pointText: properties.pointText,
-          circleStyle: objectGroup[obj].groupType !== 'circle' ? properties.circleStyle : objectGroup[obj].circleStyle,
-          radius: objectGroup[obj].groupType !== 'circle' ? properties.radius : objectGroup[obj].radius,
-          opacity: properties.opacity,
-          symbolPointId: properties.symbolPointId,
-        });
 
-        this.utilities.setObjectSpecialStyle(objectGroup[obj]);
+    objectGroup.forEach((annotation) => {
+      annotation.set({
+        baseStroke: annotation.groupType === 'stickyNote' ? annotation.baseStroke : properties.baseStroke,
+        baseVertexStroke: properties.baseVertexStroke,
+        baseFill: properties.baseFill,
+        strokeDashArray: properties.baseStrokeDashArray,
+        baseStrokeDashArray: properties.baseStrokeDashArray,
+        strokeWidth: annotation.groupType === 'stickyNote' ? annotation.strokeWidth : properties.strokeWidth,
+        styleId: properties.styleId,
+        pointText: properties.pointText,
+        circleStyle: annotation.groupType !== 'circle' ? properties.circleStyle : annotation.circleStyle,
+        radius: annotation.groupType !== 'circle' ? properties.radius : annotation.radius,
+        opacity: properties.opacity,
+        symbolPointId: properties.symbolPointId,
+      });
 
-        objectGroup[obj as any].dirty = true;
+      this.utilities.setObjectSpecialStyle(annotation);
 
-        objectsToSave.push(objectGroup[obj as any]);
-      }
-    }
+      annotation.dirty = true;
+
+      objectsToSave.push(annotation);
+    });
 
     ActiveCanvas.canvas.requestRenderAll();
     this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
@@ -1217,6 +1216,7 @@ export class CanvasManager {
     this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
   }
+
   updateObjectPointText(properties: any) {
     let objectGroup: any[];
     let objectsToSave = [];
@@ -1229,15 +1229,54 @@ export class CanvasManager {
 
     objectGroup.forEach((obj: any) => {
       if (properties.selectedAnnotationIds?.includes(obj?.id)) {
-        (obj.pointText = properties.pointText), this.utilities.setObjectSpecialStyle(obj);
+        obj.pointText = properties.pointText;
+        this.utilities.setObjectSpecialStyle(obj);
         obj.dirty = true;
       }
     });
+
     objectsToSave = objectGroup;
     ActiveCanvas.canvas.requestRenderAll();
     this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
   }
+
+  updateObjectColor(properties: {
+    groupId: string;
+    color: string;
+    annotationProperty: string;
+    selectedAnnotationIds: string[];
+  }) {
+    if (!properties.groupId) {
+      return;
+    }
+
+    const objectGroup = Selector.getObjectGroup(properties.groupId);
+
+    objectGroup.forEach((annotation: any) => {
+      if (properties.selectedAnnotationIds.includes(annotation.id)) {
+        annotation[properties.annotationProperty] = properties.color;
+        this.utilities.setObjectSpecialStyle(annotation);
+        annotation.dirty = true;
+
+        // selected more points for connected-line
+        if (properties.selectedAnnotationIds.length > 1) {
+          const previousLine = annotation.connections?.find((connection) => connection.attach === 'end')?.line;
+
+          if (previousLine) {
+            previousLine[properties.annotationProperty] = properties.color;
+            this.utilities.setObjectSpecialStyle(previousLine);
+            previousLine.dirty = true;
+          }
+        }
+      }
+    });
+
+    ActiveCanvas.canvas.requestRenderAll();
+    this.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null });
+    this.bindObjectDecorations();
+  }
+
   updateObjectTakeoff(properties: any) {
     var object;
     var objectsToSave = [];
@@ -1435,15 +1474,14 @@ export class CanvasManager {
 
         obj.dirty = true;
 
-        const workspace: SaveWorkspaceCallbackData = {
-          workspace: obj,
-          saveCallback: () => {
-            this.objectDetailScaleToSaveAfterCallback(obj, objectGroup, objectsToSave);
-          },
-          cancelCallback: () => {},
-        };
-
         if (properties.detailScale?.id === SCALE_TO_BE_CALIBRATED_ID) {
+          const workspace: SaveWorkspaceCallbackData = {
+            workspace: obj,
+            saveCallback: () => {
+              this.objectDetailScaleToSaveAfterCallback(obj, objectGroup, objectsToSave);
+            },
+            cancelCallback: () => {},
+          };
           CallbackHandler.invokeCalibrateWorkspaceCallback(workspace);
         } else {
           canSave = true;
