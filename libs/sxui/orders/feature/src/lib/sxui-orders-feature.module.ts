@@ -44,7 +44,7 @@ export const ordersFeatureRoutes: Route[] = [
     SharedUserInterfaceMepToolbarModule,
     SharedLegacyUiModule,
     SharedContactsUiModule,
-    SharedLegacyUtilsCommonModule,
+    SharedLegacyUtilsCommonModule
   ],
   declarations: [
     OrdersComponent,

@@ -1,32 +1,25 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { AppState, ClearToken } from './+state/app.reducer';
+import { AppState } from './+state/app.reducer';
 import { filter, takeWhile, withLatestFrom, takeUntil } from 'rxjs/operators';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
-import { CredentialService, AuthFacade } from '@hcworkspace/ecui/twine-persist';
 import * as LogRocket from 'logrocket';
 import { watch } from 'rxjs-watcher';
-import {
-  TwinePersistConfig,
-  AppconfigFacade,
-  TwinePersistConfigService,
-  CustomerFacade,
-} from '@hcworkspace/ecui/twine-persist';
-import { FeatureFacade } from '@hcworkspace/ecui/twine-persist';
 import { TranslocoService } from '@ngneat/transloco';
 import { Location } from '@angular/common';
 import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
-import { MepAuthApi } from '@hcworkspace/ecui/mepauthenticate';
 import { MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/estimates/feature';
 import { ModalUrlService } from '@hcworkspace/ecui/utils-common';
 import { FormatParse } from '@hcworkspace/ecui/utils-common';
 import { BnNgIdleService } from 'bn-ng-idle';
-import { AptrinsicService } from '@hcworkspace/ecui/gainsight';
 import { UtilityService } from './services/Utility.Service';
-
+import { MepAuthenticateFacade, LogRocketService } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 @Component({
   selector: 'twine-root',
   templateUrl: './app.component.html',
@@ -40,11 +33,11 @@ export class AppComponent implements OnInit {
   featureMenuItems: any[] = [];
   // TODO: Uncomment if used
   //showBusy$: Observable<boolean>;
-  featureFlagData$ = this.featureFacade.featureFlagData$;
-  featureFlagAcquired$ = this.featureFacade.featureFlagsAcquired$;
-  authSessionAcquired$ = this.authFacade.sessionAcquired$;
+  featureFlagData$ = this.licenseFacade.featureFlagData$;
+  featureFlagLoaded$ = this.licenseFacade.flagsLoaded$;
+  authSessionAcquired$ = this.mepAuthenticateFacade.sessionAcquired$;
   customerLoaded$ = this.customerFacade.loaded$;
-  customerError$ = this.customerFacade.error$;
+  //customerError$ = this.customerFacade.error$;
   isSignOut = false;
 
   estimateURL: string;
@@ -67,7 +60,7 @@ export class AppComponent implements OnInit {
   idleTimeout: number = 0;
 
   clickMenuExpandCollapse() {
-    this.appConfigFacade.setNavMenuExpand(!this.isMenuExpanded);
+    this.navigationFacade.setIsSidebarExpanded(!this.isMenuExpanded);
   }
 
   //toggle menu width
@@ -77,23 +70,22 @@ export class AppComponent implements OnInit {
   }
 
   constructor(
-    private authFacade: AuthFacade,
-    private readonly credentialsService: CredentialService,
+    private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
     private readonly store: Store<AppState>,
-    private featureFacade: FeatureFacade,
-    @Inject(TwinePersistConfigService) private env: TwinePersistConfig,
+   private licenseFacade: LicenseFacade,
     private translation: TranslocoService,
     private readonly modalUrlService: ModalUrlService,
-    private appConfigFacade: AppconfigFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private customerFacade: CustomerFacade,
     private location: Location,
-    private appApi: MepAuthApi,
     private sharedEstimateService: SharedEstimateService,
     private bnIdle: BnNgIdleService,
     private aptrinsicService: AptrinsicService,
-    private utilityService: UtilityService
+    private utilityService: UtilityService,
+    private logRocketService: LogRocketService,
+    private navigationFacade: NavigationFacade
+
   ) {
     this.estimateURL = '/estimates';
     this.projectURL = '/projects';
@@ -103,21 +95,21 @@ export class AppComponent implements OnInit {
       this.isModal = this.modalUrlService.isModal(event.url);
       this.showEstimateHeader(undefined);
     });
-    this.idleTimeout = this.credentialsService.setIdleTimeoutMinutes;
+    //this.idleTimeout = this.credentialsService.setIdleTimeoutMinutes;
   }
 
   ngOnInit() {
     if (this.idleTimeout > 0) {
-      this.bnIdle.startWatching(this.credentialsService.setIdleTimeoutMinutes * 60).subscribe((isTimedOut: boolean) => {
-        if (isTimedOut) this.signOut();
-      });
+     // this.bnIdle.startWatching(this.credentialsService.setIdleTimeoutMinutes * 60).subscribe((isTimedOut: boolean) => {
+      //  if (isTimedOut) this.signOut();
+     // });
     }
     this.removeApstrinic();
-    this.authFacade.sessionToken$
+    this.mepAuthenticateFacade.sessionToken$
       .pipe(
         takeWhile(() => this.alive),
         filter((token) => token != null && token.accessToken != null && token.accessToken.trim() != ''),
-        withLatestFrom(this.authFacade.isLogRocketEnabled$),
+        withLatestFrom(this.mepAuthenticateFacade.isLogRocketEnabled$),
         watch('LR setup')
       )
       .subscribe(([x, lr]) => {
@@ -135,29 +127,14 @@ export class AppComponent implements OnInit {
 
         if (lr) {
           this.aptrinsicService.initializeGainsight();
-          if (this.env.logRocketProjectId) {
-            LogRocket.init(this.env.logRocketProjectId);
-            LogRocket.startNewSession();
-            LogRocket.identify(this.userName, {
-              name: this.userName,
-              email: this.userEmail,
-            });
-          }
-        }
-        //register logged in user's name and email with gainsight
-        if (window['aptrinsic']) {
-          window['aptrinsic'](
-            'identify',
-            {
-              id: this.userEmail, // Required for logged in app users
-              email: this.userEmail,
-              signupDate: 1516234662215, //UTC in milliseconds
-            },
-            {
-              id: 'Trimble - TWINE', //Required
-              name: 'Trimble - TWINE',
-            }
-          );
+          // if (this.env.logRocketProjectId) {
+          //   LogRocket.init(this.env.logRocketProjectId);
+          //   LogRocket.startNewSession();
+          //   LogRocket.identify(this.userName, {
+          //     name: this.userName,
+          //     email: this.userEmail,
+          //   });
+          // }
         }
 
         // Check expired token
@@ -165,6 +142,7 @@ export class AppComponent implements OnInit {
           this.applicationSettingsFacade.loadUserAppSettings();
         }
       });
+      this.logRocketService.initLogRocket();
 
     //this.showBusy$ = this.store.select(state => state.isBusy);
 
@@ -188,11 +166,11 @@ export class AppComponent implements OnInit {
       });
 
     //TODO: Fix it once feature flag ready
-    this.appApi.validAuthentication$.pipe(takeUntil(this.unsubscribe)).subscribe((valid) => {
-      this.featureFacade.featureFlagsAcquired$.pipe(takeUntil(this.unsubscribe)).subscribe((flag) => {
-        this.featureFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
-          if (valid && flag && data != null) {
-            localStorage.setItem('allowedFeatures',JSON.stringify({data}));
+     this.mepAuthenticateFacade.validAuthentication$.pipe(takeUntil(this.unsubscribe)).subscribe((valid) => {
+      this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagsLoaded) => {
+        this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
+          if (/*valid &&*/ flagsLoaded && data != null) {
+           localStorage.setItem('allowedFeatures',JSON.stringify({data}));
             if (data['Twine_Estimate'] && data['Twine_CostLib']) {
               if (this.location.path().match(this.estimateURL) && !this.location.path().match(this.projectURL)) {
                 this.featureMenuItems.find((data) => {
@@ -236,9 +214,9 @@ export class AppComponent implements OnInit {
             );
         });
       });
-    });
+     });
 
-    this.appConfigFacade.navMenuExpand$.pipe(takeUntil(this.unsubscribe)).subscribe(isMenuExpand => {
+    this.navigationFacade.isSidebarExpanded$.pipe(takeUntil(this.unsubscribe)).subscribe(isMenuExpand => {
       this.isMenuExpanded = isMenuExpand;
       this.navMenuWidth();
     });
@@ -288,13 +266,13 @@ export class AppComponent implements OnInit {
   }
 
   private removeApstrinic() {
-    if (!this.env.showAptrinsic) {
-      let element = document.getElementById('apt-widget');
+    // if (!this.env.showAptrinsic) {
+    //   let element = document.getElementById('apt-widget');
 
-      if (element) {
-        element.remove();
-      }
-    }
+    //   if (element) {
+    //     element.remove();
+    //   }
+    // }
   }
 
   ngOnDestroy() {
@@ -367,7 +345,7 @@ export class AppComponent implements OnInit {
 
   onKeyExpandCollapse(event: KeyboardEvent) {
     if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
-      this.clickMenuExpandCollapse();
+     this.clickMenuExpandCollapse();
     }
   }
 
@@ -381,21 +359,22 @@ export class AppComponent implements OnInit {
   isModal = false;
 
   signOut() {
-    const auth = JSON.parse(localStorage.getItem('auth'));
-    const id_token_hint = auth?.token?.idToken ?? '';
-    localStorage.clear();
-    this.store.dispatch(new ClearToken());
-    this.isSignOut = true;
-    this.router.navigate([
-      'externalRedirect',
-      {
-        externalUrl:
-          this.credentialsService.logoutUrl +
-          id_token_hint +
-          this.credentialsService.logoutRedirectUrl +
-          this.credentialsService.redirectUrl,
-      },
-    ]);
+    this.mepAuthenticateFacade.logout();
+    // const auth = JSON.parse(localStorage.getItem('auth'));
+    // const id_token_hint = auth?.token?.idToken ?? '';
+    // localStorage.clear();
+    // this.store.dispatch(new ClearToken());
+    // this.isSignOut = true;
+    // this.router.navigate([
+    //   'externalRedirect',
+    //   {
+    //     externalUrl:
+    //      // this.credentialsService.logoutUrl +
+    //       id_token_hint// +
+    //       //this.credentialsService.logoutRedirectUrl +
+    //       //this.credentialsService.redirectUrl,
+    //   },
+    // ]);
   }
 
   setLanguage(lang: string) {

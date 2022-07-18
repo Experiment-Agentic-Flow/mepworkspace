@@ -47,7 +47,8 @@
         </div>
         <div *ngIf="viewTypeIsEstimateItem" id="estimate-add-item-button" class="col-auto pl-3 pr-4">
             <primary-button
-            text="+ {{ tl('addItems') | uppercase }}"
+            text="+ {{ tl('addItemsButton') }}"
+            title="{{ tl('addItemsButton') }}"
             [rightIcon]="false"
             isButtonMedium="true"
             height="2.5em"
@@ -57,7 +58,8 @@
         </div>
         <div *ngIf="viewTypeIsTotalsPageItem" id="totalspage-manage-button" class="col-auto pl-3 pr-4">
             <primary-button
-            text="{{ tl('manageTotalsPage.manageButton') | uppercase }}"
+            text="{{ tl('manageTotalsPage.manageButton')}}"
+            title="{{ tl('manageTotalsPage.manageButton')}}"
             [rightIcon]="false"
             isButtonMedium="true"
             height="2.5em"
@@ -66,13 +68,49 @@
             ></primary-button>
         </div>
         <icon-button *ngFor="let item of toolbarHelper.items" 
-            fontIcon="true" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled"
+            [fontIcon]="true" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled"
             (onButton)="onToolbarButton(item.id)">
         </icon-button>
-        </div>
+        <text-input
+          *ngIf="toolbarHelper.findIsExpanded"
+          #findTextInput
+          [id]="'find-text-input'"
+          [textInput]="toolbarHelper.findLogic"
+          [placeHolder]="toolbarHelper.findPlaceHolder"
+          [isCssMedium]="true"
+          [inheritBackground]="false"
+          [isCssNoBorder]="false"
+          [dontCompleteWhenLoseFocus]="true"
+          (editingComplete)="findNext()"
+          (escape)="closeFind()"
+          [isBubbleErrorToolTip]="true"
+          [maxLength]="undefined"
+          [restoreFocusOnError]="false"
+          [simulateNextInputControlOnEnter]="false"
+          [escapeKeyReverts]="false"
+          [backgroundColor]="'white'"
+          [divWidth]="'300px'"
+        ></text-input>
+        <icon-button *ngIf="toolbarHelper.findIsExpanded"
+          [fontIcon]="true" [icon]="'chevron_up'" [id]="find-prev" [title]="toolbarHelper.findPrevious" [disabled]="!toolbarHelper.canFindPrevious"
+          (onButton)="findPrevious()">
+        </icon-button>
+        <icon-button *ngIf="toolbarHelper.findIsExpanded"
+          [fontIcon]="true" [icon]="'chevron_down'" [id]="find-next" [title]="toolbarHelper.findNext" [disabled]="!toolbarHelper.canFindNext"
+          (onButton)="findNext()">
+        </icon-button>
+        <icon-button *ngIf="toolbarHelper.findIsExpanded"
+          [fontIcon]="false" [icon]="'common:matchcase'" [id]="match-case" [title]="toolbarHelper.matchCase" [disabled]="false"
+          (onButton)="toolbarHelper.toggleMatchCase()" [pressed]="toolbarHelper.findMatchCase" [pressedColor]="'#444444'">
+        </icon-button>
+        <icon-button *ngIf="toolbarHelper.findIsExpanded"
+          [fontIcon]="false" [icon]="'common:matchwholeword'" [id]="match-whole-word" [title]="toolbarHelper.matchWholeWord" [disabled]="false"
+          (onButton)="toolbarHelper.toggleMatchWholeWord()" [pressed]="toolbarHelper.findMatchWholeWord" [pressedColor]="'#444444'">
+        </icon-button>
+    </div>
 
         <!-- Chip Lists like CL's chip panels. If needed, make it a component -->
-        <div class="row bg-white" style="padding: 8px;" #chipListRow id="chipListRow" *ngIf="chipHelper.isChipRow">
+    <div class="row bg-white" style="padding: 8px;" #chipListRow id="chipListRow" *ngIf="chipHelper.isChipRow">
         <div class="col-6 pr-3">
             <ng-container *ngIf="chipHelper.chipItems.length > 0">
             <div id="group-title" class="chip-panel-title">{{ tl('groupSort.chipPanelTitle') }}</div>
@@ -87,7 +125,7 @@
                 <chip-lite-delete
                     *ngFor="let chip of chipHelper.chipItems"
                     [id]="chip.id + '-sortItems'"
-                    fontIcon="true"
+                    [fontIcon]="true"
                     [customized]="true"
                     class="m-1 drop-box"
                     [label]="chip.name"
@@ -122,10 +160,10 @@
             </div>
             </expando-row>
         </div>
-        </div>
+    </div>
 
         <!-- calculateHeight sets grid height -->
-        <div #estimateGrid id="estimateGrid" class="row">
+    <div #estimateGrid id="estimateGrid" class="row">
         <div class="col h-100" style="overflow-x: auto; overflow-y: hidden;">
             <!-- [commandExecuter]="commandExecuter" -->
             <twine-spreadsheet
@@ -286,47 +324,48 @@
             Loading WBS...
           </twineworkspace-wbs>
         </div> -->
-        </div>
-        <statusbar [columnInfos]="statusbarEntries" [entryTextGetter]="statusbarEntryTextGetter"></statusbar>
+    </div>
+
+    <statusbar [columnInfos]="statusbarEntries" [entryTextGetter]="statusbarEntryTextGetter"></statusbar>
         
-        <twineworkspace-bs-component-modal
-          [id]="'add-item-estimate-modal'"
-          [backgroundColor]="'#F3F3F7'"
-          [class]="['h-100', 'p-4']"
-          #estimateAddItemPopup
-          >
-          <twineworkspace-add-estimate-item
-              *ngIf="showAddItemScreen"
-              [id]="'add-item-estimate'"
-              [attributeWbsTypeIds]="attributeWbsTypeIds"
-              [estimateId]="mepEst?.id"
-              [projectId]="mepEst?.projectId"
-              (okClicked)="hideEstimateAddItemPopup($event, 'ok')"
-              (cancelClicked)="hideEstimateAddItemPopup($event, 'cancel')"
-              #estimateAddItem
-          ></twineworkspace-add-estimate-item>
-        </twineworkspace-bs-component-modal>
+    <twineworkspace-bs-component-modal
+      [id]="'add-item-estimate-modal'"
+      [backgroundColor]="'#F3F3F7'"
+      [class]="['h-100', 'p-4']"
+      #estimateAddItemPopup
+      >
+      <twineworkspace-add-estimate-item
+          *ngIf="showAddItemScreen"
+          [id]="'add-item-estimate'"
+          [attributeWbsTypeIds]="attributeWbsTypeIds"
+          [estimateId]="mepEst?.id"
+          [projectId]="mepEst?.projectId"
+          (okClicked)="hideEstimateAddItemPopup($event, 'ok')"
+          (cancelClicked)="hideEstimateAddItemPopup($event, 'cancel')"
+          #estimateAddItem
+      ></twineworkspace-add-estimate-item>
+    </twineworkspace-bs-component-modal>
 
-        <twineworkspace-bs-component-modal [id]="'choose-modal'" [class]="['h-100', 'p-4']" [backgroundColor]="'#EAEAEF'"
-          [style]="chooseModalStyle" #chooseModal>
-          <twineworkspace-choose-box
-              #chooseBox
-              [id]="'choose-box'"
-              [chooseBoxSelection] = "wbsChooser.chooseBoxSelection"
-              [chooseBoxAccept] = "wbsChooser.chooseBoxAccept"
-              (close)="chooserClose($event)">
-          </twineworkspace-choose-box>
-        </twineworkspace-bs-component-modal>
+    <twineworkspace-bs-component-modal [id]="'choose-modal'" [class]="['h-100', 'p-4']" [backgroundColor]="'#EAEAEF'"
+      [style]="chooseModalStyle" #chooseModal>
+      <twineworkspace-choose-box
+          #chooseBox
+          [id]="'choose-box'"
+          [chooseBoxSelection] = "wbsChooser.chooseBoxSelection"
+          [chooseBoxAccept] = "wbsChooser.chooseBoxAccept"
+          (close)="chooserClose($event)">
+      </twineworkspace-choose-box>
+    </twineworkspace-bs-component-modal>
 
-        <twineworkspace-bs-component-modal [id]="'item-explorer-dialog'" [backgroundColor]="'#F3F3F7'"
-          [style]="editEstimateDialogStyle" #itemExplorerDialog>
-          <twineworkspace-item-explorer #itemExplorer [id]="'item-explorer-dialog'" (close)="hideItemExplorer($event)"
-          ></twineworkspace-item-explorer>
-          <!-- [estimateItem]="estimateItemForItemExplorer"></twineworkspace-item-explorer> -->
-      </twineworkspace-bs-component-modal>
+    <twineworkspace-bs-component-modal [id]="'item-explorer-dialog'" [backgroundColor]="'#F3F3F7'"
+      [style]="editEstimateDialogStyle" #itemExplorerDialog>
+      <twineworkspace-item-explorer #itemExplorer [id]="'item-explorer-dialog'" (close)="hideItemExplorer($event)"
+      ></twineworkspace-item-explorer>
+      <!-- [estimateItem]="estimateItemForItemExplorer"></twineworkspace-item-explorer> -->
+    </twineworkspace-bs-component-modal>
   </div>
 
-   <div *ngIf="displayingEditWbsPanel" class="col h-100 wbs-popup">
+  <div *ngIf="displayingEditWbsPanel" class="col h-100 wbs-popup">
     <twineworkspace-wbs
       [wbsTypeId]="editingWbsInEstimateWbsTypeId"
       [wbsCreateCaller]="wbsCreateCaller"
@@ -347,7 +386,8 @@
       <div class="modal-line flex-column" style="padding: 15px 0 0 0">{{ tl('deletedEstimate.para') }}</div>
       <div class="modal-footer flex-row d-flex align-self-end" style="padding-top: 15px">
         <primary-button
-          [text]="translation.translate('ok') | uppercase"
+          text="{{tl('okButton')}}"
+          title="{{tl('okButton')}}"
           (onButton)="router.navigate([estimatesUrl])"
           isButtonMedium="true"
           width="112px"

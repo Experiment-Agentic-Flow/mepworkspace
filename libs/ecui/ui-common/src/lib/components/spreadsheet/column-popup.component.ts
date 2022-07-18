@@ -111,7 +111,7 @@ export class ColumnPopupComponent implements OnDestroy {
   //showYesButton = false;
   //showNoButton = false;
   
-  okText = "OK";
+  okText = "Ok";
   cancelText = "Cancel";
   delete: string;
   para1: string;
