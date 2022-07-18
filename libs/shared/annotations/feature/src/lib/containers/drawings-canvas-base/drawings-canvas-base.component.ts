@@ -272,7 +272,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.isAddersAndElevationsEnabled = enableAddersElevation;
     });
 
-    this.setDefaultAnnotationFilterState();
+    //this.setDefaultAnnotationFilterState();
 
     this.startSubscriptions();
     this.defineObservables();
@@ -377,7 +377,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.stateService.allLayers$.pipe(takeWhile(() => this.alive)).subscribe((layers) => {
       this.layers = layers;
-      this.drawingFiltersService.updateAnnotationFilterCategories(this.annotationGroups, this.layers);
+      this.drawingFiltersService.updateAnnotationFilterCategories(this.annotationGroups, this.layers, this.drawingChanged);
       //this.updateAnnotationFilterCategories();
     });
 
@@ -444,12 +444,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         //remove annotation groups from a different drawing this is needed to handle linked views created across drawings
         this.annotationGroups = this.annotationGroups.filter((group) => group.drawingId === this.activeDrawing.id);
 
-        this.drawingFiltersService.updateAnnotationFilterCategories(this.annotationGroups, this.layers);
+        this.drawingFiltersService.updateAnnotationFilterCategories(this.annotationGroups, this.layers, this.drawingChanged);
         //this.updateAnnotationFilterCategories();
 
-        if (this.drawingChanged) {
-          this.setDefaultAnnotationFilterState();
-        }
+        // if (this.drawingChanged) {
+        //   this.setDefaultAnnotationFilterState();
+        // } 
         //this.onAnnotationFilterChange({ state: this.drawingFiltersService.baseFilters.annotationFilterState }); //this.annotationFilterState
       });
 
@@ -459,8 +459,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         filter((filtersChanged) => filtersChanged)
       )
       .subscribe(() => {
-        this.onAnnotationFilterChange({ state: this.drawingFiltersService.baseFilters.annotationFilterState }); //this.annotationFilterState
-        // this.drawingFiltersService.filterAnnotationGroups(this.annotationGroups);
+        this.onAnnotationFilterChange(); //this.annotationFilterState
       });
 
     this.annotationsFacade.isCanvasRefreshEnabled$
@@ -1087,7 +1086,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds: {
         this.drawingFiltersService.setOrClearFilterTakeoffIds(event.data.filterTakeoffIds);
-        this.onAnnotationFilterChange({ state: this.drawingFiltersService.baseFilters.annotationFilterState });
+        //    this.onAnnotationFilterChange();
         break;
       }
       case CANVAS_CALLBACK_NAME.drawingChangedCallBack:
@@ -1574,11 +1573,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     //     }
     //   });
     // }
-    this.drawingFiltersService.setDefaultAnnotationFilterState();
+
+  //  this.drawingFiltersService.setDefaultAnnotationFilterState();
+    //TODO: subjectBeahvoir for annotationFiltersInUse
     this.annotationFiltersInUse = false;
   }
 
-  onAnnotationFilterChange(changeEvent: AnnotationFilterChangeEvent) {
+  onAnnotationFilterChange() {
     this.cancelMerge();
     this.cancelSplit();
 
