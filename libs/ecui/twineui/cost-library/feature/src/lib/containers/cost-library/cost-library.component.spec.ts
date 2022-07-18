@@ -94,6 +94,7 @@ import {
   ItemFormCostRowComponent,
   ItemFormGrandRowComponent,
   UserAppDataViewModel,
+  UserDataModelValue,
 } from '@hcworkspace/ecui/shared/components';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -495,9 +496,9 @@ describe(CostLibraryComponent.name, () => {
     const userAppData = new UserAppDataViewModel();
     userAppData.value = {
       addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
-      settings: {},
+      settings: { dontAskClipboardFF: false, Views: {}},
       itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
-    };
+    } as UserDataModelValue;
     const settingsFacade = TestBed.inject(ApplicationSettingsFacade);
     const spy = spyOnProperty(settingsFacade, 'userAppData$').and.returnValue(of(userAppData) as any);
     
