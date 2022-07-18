@@ -79,9 +79,11 @@ describe('EstimatesComponent', () => {
       getDetails: () => of(undefined)
     };
     const wbsTypeServiceStub = <any>{
-      getWbsTypesByRootWorkBreakDownTypeId: () => of([]),
+      getWbsTypes: () => of([]),
       // For some reason, UT may not call it
-      addHierarchy: (types: WbsTypeDto[]) => of(types)
+      addHierarchy: (types: WbsTypeDto[]) => of(types),
+      delete: (id: string) => of(),      
+      update: (id: string, patch: any) => of()      
     };
     const activatedRouteStub = <any>{
       get params() { return of({ projectId: undefined }) },
@@ -225,10 +227,10 @@ describe('EstimatesComponent', () => {
     component.estimates = [createEstimate('1', 'Estimate 1')];
 
     // Click Delete
-    component.allRootWbsTypes = [new WbsTypeDto()];
-    component.allRootWbsTypes[0].clientId = component.estimates[0].id;
-    component.allRootWbsTypes[0].wbsTypeClient = WbsTypeClients.estimate;
-    const wbsFacadeStub = TestBed.inject(SystemwbsesFacade);
+    component.wbsCache.allHierarchyWbsTypes = [new WbsTypeDto()];
+    component.wbsCache.allHierarchyWbsTypes[0].clientId = component.estimates[0].id;
+    component.wbsCache.allHierarchyWbsTypes[0].wbsTypeClient = WbsTypeClients.estimate;
+    //const wbsFacadeStub = TestBed.inject(SystemwbsesFacade);
 
     component.moreClicked(component.estimates[0].id, MoreKeys.Delete);
     fixture.detectChanges();
@@ -241,10 +243,10 @@ describe('EstimatesComponent', () => {
     //OK delete
     const facadeStub = TestBed.inject(EstimatesFacade);
     const svc = spyOn(facadeStub, 'deleteEstimate');
-    const spy1 = spyOn(wbsFacadeStub, 'deleteWbsType');
+    //const spy1 = spyOn(wbsFacadeStub, 'deleteWbsType');
     component.confirmOk(eventArg);
     expect(svc).toHaveBeenCalled();
-    expect(spy1).toHaveBeenCalled();
+    //expect(spy1).toHaveBeenCalled();
 
     // Undo delete
     const wbsType = new WbsTypeDto();
@@ -501,7 +503,7 @@ describe('EstimatesComponent', () => {
     estWt.wbsTypeClient = WbsTypeClients.estimate;
     estWt.id = '1';
     estWt.rootWorkBreakDownTypeId = '0';
-    component.allRootWbsTypes = [estWt];
+    component.wbsCache.allHierarchyWbsTypes = [estWt];
 
     const lvl1 = new WbsTypeDto();
     lvl1.name = 'Level 1';
@@ -530,7 +532,7 @@ describe('EstimatesComponent', () => {
     wbs2.workBreakDownTypeId = lvl2.id;
     wbs2.parentWorkBreakDownId = wbs1.id;
 
-    component.allWbses = [wbs1, wbs2];
+    component.wbsCache.allWbses = [wbs1, wbs2];
 
     // Click Duplicate
     component.moreClicked(component.estimates[0].id, MoreKeys.Duplicate);
@@ -560,7 +562,7 @@ describe('EstimatesComponent', () => {
 
     const wtSvc = TestBed.inject(WbsTypeService);
     // How do I mock returned for 2nd WT/Hier?
-    const wtSvcSpy1 = spyOn(wtSvc, 'getWbsTypesByRootWorkBreakDownTypeId').and.returnValue(of([estWt, lvl1, lvl2]) as any);
+    //const wtSvcSpy1 = spyOn(wtSvc, 'getWbsTypesByRootWorkBreakDownTypeId').and.returnValue(of([estWt, lvl1, lvl2]) as any);
     /* For some reason, UT may not call addHierarchy, so no need for these
     const wtSvcSpy2 = spyOn(wtSvc, 'addHierarchy');
     const wbsSvc = TestBed.inject(WbsService);

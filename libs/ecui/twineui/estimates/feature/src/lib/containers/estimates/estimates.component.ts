@@ -85,10 +85,10 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
   // these two will get loaded on demand if the user does something that needs them (e.g delete/duplicate estimate).
   // do not reference these directly, use getAllHierarchyWbsTypes() and getAllWbses();
-  private wbsCache: {
+  public wbsCache: {
     allHierarchyWbsTypes: WbsTypeDto[];
     allWbses: WbsDto[]; 
-  }
+  } = { allHierarchyWbsTypes: undefined, allWbses: undefined };
   
   focused = false;
   columnHeadersLogic: SortingColumnHeadersLogic<MEPEstimateDto>;
