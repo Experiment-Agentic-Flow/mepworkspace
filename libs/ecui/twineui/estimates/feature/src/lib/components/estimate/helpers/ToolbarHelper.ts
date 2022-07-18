@@ -5,6 +5,7 @@ import { SpreadsheetRowCellCommandNames } from "libs/ecui/ui-common/src/lib/comp
 import { ViewSelection } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection";
 import { CommandRouter, CommandState } from "libs/ecui/ui-common/src/lib/components/ui-commands/services/command-router";
 import { Subscription } from "rxjs";
+import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
 
 export class ToolbarItem {
   visible: boolean = true;
@@ -15,6 +16,7 @@ export class ToolbarItem {
 }
 
 export class ToolbarHelper {
+
   get items() { return this._items.filter(it => it.visible) }
 
   constructor(public translation: TranslocoService) {
@@ -28,8 +30,30 @@ export class ToolbarHelper {
       new ToolbarItem('paste', 'content_paste', SpreadsheetRowCellCommandNames.ClipboardPaste),
       new ToolbarItem('reprice', 'reprice', SpreadsheetRowCellCommandNames.RepriceEstimateItem),
       new ToolbarItem('print', 'print', SpreadsheetRowCellCommandNames.PrintView),
-      new ToolbarItem('export', 'content_export', SpreadsheetRowCellCommandNames.ExportView)
+      new ToolbarItem('export', 'content_export', SpreadsheetRowCellCommandNames.ExportView),
+      new ToolbarItem('find', 'search', SpreadsheetRowCellCommandNames.Find)
     ];
+  }
+
+  findIsExpanded = false;
+  findMatchCase = false;
+  findMatchWholeWord = false;
+  canFindNext = true;
+  canFindPrevious = true;
+  findLogic: TextInputLogic = new TextInputLogic();
+  findPlaceHolder: string;
+  //button texts:
+  findPrevious: string = "x Find Previous";
+  findNext: string = "x Find Next";
+  matchCase: string = "x Match Case";
+  matchWholeWord: string = "x Match Whole Word";
+
+  toggleMatchCase() {
+    this.findMatchCase = !this.findMatchCase;
+  }
+
+  toggleMatchWholeWord() {
+    this.findMatchWholeWord = !this.findMatchWholeWord;
   }
 
   changeView(viewSupportsClipboard: boolean) {
@@ -37,6 +61,12 @@ export class ToolbarHelper {
   }
 
   updateTooltips(selection: ViewSelection, clipboard: SpreadsheetClipboard, undoRedoStack: UndoRedoStack) {
+      this.findPlaceHolder = this.translation.translate("commands.labels.PlaceholderFind");
+      this.findPrevious = this.translation.translate("commands.labels.FindPrevious");
+      this.findNext = this.translation.translate("commands.labels.FindNext");
+      this.matchCase = this.translation.translate("commands.labels.MatchCase");
+      this.matchWholeWord = this.translation.translate("commands.labels.MatchWholeWord");
+
       this._items.forEach(item => item.toolTip = ToolbarHelper.commandToToolTip(this.translation, item.cmdName));
       this.tooltips['addEstimateItems'] = this.translation.translate("commands.tooltips.estimate.AddEstimateItems");
       this.tooltips['manageTotalsPageItems'] = this.translation.translate("commands.tooltips.estimate.ManageTotalsPageItems");
@@ -161,6 +191,14 @@ export class ToolbarHelper {
     state.toolTipOverride = ToolbarHelper.commandToToolTip(translation, state.cmdName, extra);
     state.menuLabelOverride = ToolbarHelper.commandToLabel(translation, state.cmdName, extra);
   }
+
+  // onToolbarButton(buttonId: string) {
+  //   switch (buttonId) {
+  //     case "find":
+  //       this.findIsExpanded = !this.findIsExpanded;
+  //       break;
+  //   }
+  // }
 }
 
 export class UndoRedoToolbarHelper extends ToolbarHelper {
@@ -234,5 +272,13 @@ export class UndoRedoToolbarHelper extends ToolbarHelper {
 
   updateToolbarButtonTooltips() {
     this.updateTooltips(undefined, undefined, this.undoRedoStack);
-  }  
+  }
+
+  onFindPrevious() {
+    
+  }
+
+  onFindNext() {
+
+  }
 }

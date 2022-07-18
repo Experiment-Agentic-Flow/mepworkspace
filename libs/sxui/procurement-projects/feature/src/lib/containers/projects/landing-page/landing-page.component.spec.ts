@@ -3,8 +3,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { BomService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { ProcurementProject } from '@hcworkspace/sxui/procurement-projects/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
-import { MockComponent } from 'ng-mocks/dist/lib/mock-component/mock-component';
+import { MockService, MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 

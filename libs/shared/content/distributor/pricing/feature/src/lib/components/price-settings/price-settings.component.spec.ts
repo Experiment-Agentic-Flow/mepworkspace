@@ -50,7 +50,7 @@ describe('PriceSettingsComponent', () => {
           PriceSettingsComponent,
           MockComponent(DistributorsSelectComponent),
           MockDirective(BusyDirective),
-          MockComponent(SpinnerDirective),
+          MockDirective(SpinnerDirective),
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
