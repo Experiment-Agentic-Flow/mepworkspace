@@ -371,6 +371,6 @@ export class CrudServiceStub {
   add(item: any) { return of(item) }
   update(id: string, patch: JsonPatch) { return of(undefined) }
   patch(id: string, ids: string[]) { return of(undefined) }
-  delete(id: string) { return true }
+  delete(id: string) { return of(true) }
   restore(id: string) { return of(undefined) }
 }
