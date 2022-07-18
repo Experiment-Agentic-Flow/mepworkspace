@@ -92,6 +92,7 @@ Scenario: Delete Favorites List - Cancel
 		| USElec         |
 		| USMech         |
 
+ @ignore
 Scenario: Edit Favorites List - name not unique
 	Given the estimator for <regionIndustry> has logged in
 	When the estimator edits a favorites list
@@ -109,6 +110,7 @@ Scenario: Edit Favorites List - name not unique
 		| USElec         |
 		| USMech         |
 
+ @ignore
 Scenario: Add items to Favorites List - Assemblies
   Given the user for <regionIndustry> has logged in
   When the user adds Assembly items to a Favorites List
@@ -125,6 +127,7 @@ Scenario: Add items to Favorites List - Assemblies
 		| USElec         |
 		| USMech         |
 
+@ignore
 Scenario: Add items to Favorites List - Item Library
   Given the user for <regionIndustry> has logged in
   When the user adds Item Library items to a Favorites List
