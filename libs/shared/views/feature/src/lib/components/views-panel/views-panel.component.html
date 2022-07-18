@@ -10,7 +10,7 @@
       class="save-view-form theme-input-label"
       id="saveViewForm"
       [formGroup]="saveViewForm"
-      (ngSubmit)="formSubmitted$.next()"
+      (ngSubmit)="formSubmitted$.next(true)"
       #submitViewForm="ngForm"
     >
       <div>
