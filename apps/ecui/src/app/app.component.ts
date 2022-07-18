@@ -19,6 +19,7 @@ import { UtilityService } from './services/Utility.Service';
 import { MepAuthenticateFacade, LogRocketService } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 @Component({
   selector: 'twine-root',
   templateUrl: './app.component.html',
@@ -80,6 +81,7 @@ export class AppComponent implements OnInit {
     private location: Location,
     private sharedEstimateService: SharedEstimateService,
     private bnIdle: BnNgIdleService,
+    private aptrinsicService: AptrinsicService,
     private utilityService: UtilityService,
     private logRocketService: LogRocketService,
     private navigationFacade: NavigationFacade
@@ -124,7 +126,7 @@ export class AppComponent implements OnInit {
         localStorage.setItem('userId', x.uuid);
 
         if (lr) {
-          //this.aptrinsicService.initializeGainsight();
+          this.aptrinsicService.initializeGainsight();
           // if (this.env.logRocketProjectId) {
           //   LogRocket.init(this.env.logRocketProjectId);
           //   LogRocket.startNewSession();
@@ -134,21 +136,6 @@ export class AppComponent implements OnInit {
           //   });
           // }
         }
-        //register logged in user's name and email with gainsight
-        // if (window['aptrinsic']) {
-        //   window['aptrinsic'](
-        //     'identify',
-        //     {
-        //       id: this.userEmail, // Required for logged in app users
-        //       email: this.userEmail,
-        //       signupDate: 1516234662215, //UTC in milliseconds
-        //     },
-        //     {
-        //       id: 'Trimble - TWINE', //Required
-        //       name: 'Trimble - TWINE',
-        //     }
-        //   );
-        // }
 
         // Check expired token
         if (new Date(x.expires) > new Date()) {
