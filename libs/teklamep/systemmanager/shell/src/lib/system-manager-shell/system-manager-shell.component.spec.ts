@@ -502,7 +502,7 @@ describe('SystemManagerShellComponent', () => {
       };
       component.boundObjectName = 'bndObjName';
       window[component.boundObjectName] = {
-        setSystemProperties(param: string) {
+        setContent(param: string) {
           return param;
         },
       };
@@ -511,7 +511,7 @@ describe('SystemManagerShellComponent', () => {
       spyOn(component as any, 'setDisabledStateOnDeleteButtons');
       spyOn((component as any).dataManager, 'updateSystemProperty');
       spyOn((component as any).dataManager, 'filterSystemNameCodes').and.returnValue(expectedSystemNameCodeList);
-      spyOn(window[component.boundObjectName], 'setSystemProperties');
+      spyOn(window[component.boundObjectName], 'setContent');
       spyOn((component as any).dataManager, 'getJSONDataAsString').and.returnValue("test");
 
       component.systemNameAndCodeList = expectedSystemNameCodeList;
@@ -535,7 +535,7 @@ describe('SystemManagerShellComponent', () => {
       );
       expect((component as any).dataManager.filterSystemNameCodes).toHaveBeenCalledTimes(1);
       expect(component.deleteButtonOnEditDisabled).toEqual(expectedDeleteButtonOnEditValue);
-      expect(window[component.boundObjectName].setSystemProperties).toHaveBeenCalledTimes(1);
+      expect(window[component.boundObjectName].setContent).toHaveBeenCalledTimes(1);
     });
 
   it('saveUserChanges - undefined listProperty', () => {
