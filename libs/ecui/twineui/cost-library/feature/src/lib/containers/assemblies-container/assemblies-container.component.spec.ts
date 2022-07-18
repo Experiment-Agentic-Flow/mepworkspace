@@ -103,10 +103,10 @@ describe('AssembliesContainerComponent', () => {
   });
 
   it('should check ngOnInit and ngDestroy calls - deletedAssemblyId$', () => {
-    spyOnProperty(assembliesFacadeStub, 'createdAssembly$', 'get').and.returnValue(of(undefined));
-    spyOnProperty(assembliesFacadeStub, 'createAssemblyError$', 'get').and.returnValue(of(undefined));
+    spyOnProperty(assembliesFacadeStub, 'createdAssembly$', 'get').and.returnValue(of(undefined) as any);
+    spyOnProperty(assembliesFacadeStub, 'createAssemblyError$', 'get').and.returnValue(of(undefined) as any);
     const deletedAssemblyId = spyOnProperty(assembliesFacadeStub, 'deletedAssemblyId$', 'get');
-    deletedAssemblyId.and.returnValue(of('102'));
+    deletedAssemblyId.and.returnValue(of('102') as any);
     component.ngOnInit();
 
     spyOn(assembliesFacadeStub, 'clearDeletedAssembly');
@@ -188,7 +188,7 @@ describe('AssembliesContainerComponent', () => {
     assembly.libraryId = '12';
     const assemblies = [assembly];
 
-    spyOnProperty(assembliesFacadeStub, 'assembliesByLibraryId$').and.returnValue(of(assemblies));
+    spyOnProperty(assembliesFacadeStub, 'assembliesByLibraryId$').and.returnValue(of(assemblies) as any);
     component.ngOnInit();
     expect(component.assemblies.length).toBeGreaterThan(0);
     expect(component.columnHeadersLogic.rows.length).toBeGreaterThan(0);

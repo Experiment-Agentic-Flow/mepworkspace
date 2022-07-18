@@ -18,6 +18,7 @@ export class GraphicalTakeoffStateService extends StateService {
   isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
   currentLineItemQuantity$ = this.annotationsFacade.currentLineItemQuantity$;
   currentAnnotationQuantities$ = this.annotationsFacade.currentAnnotationQuantities$;
+  annotationGroups$ = this.annotationsFacade.annotationGroups$;
   selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
   featureDevAutomaticFittings$: Observable<boolean>;

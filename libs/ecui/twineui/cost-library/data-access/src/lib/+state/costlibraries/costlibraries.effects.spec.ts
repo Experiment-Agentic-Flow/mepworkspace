@@ -30,11 +30,12 @@ import {
   CostLibraryDeleteError,
   LoadCostLibrariesWithCostCenters
 } from './costlibraries.actions';
-import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryCreateDto, CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 
 import { CostLibraryDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { LibraryDataDto } from '../../models/dto/costlibraries/librarydata';
 
 describe(CostLibrariesEffects.name, () => {
   let actions: Observable<any>;
@@ -69,7 +70,7 @@ describe(CostLibrariesEffects.name, () => {
       const serviceStub = TestBed.inject(CostLibraryService);
 
       const response = cold('#', null, 'Expected error');
-      spyOn(serviceStub, 'getCostLibraries').and.returnValue(response);
+      spyOn(serviceStub, 'getCostLibraries').and.returnValue(response as Observable<CostLibraryDto[]>);
 
       actions = hot('-a', { a: new LoadCostLibraries() });
       expect(effects.loadCostlibraries$).toBeObservable(hot('-a', { a: new CostLibrariesLoadError('Expected error') }));
@@ -79,7 +80,7 @@ describe(CostLibrariesEffects.name, () => {
   describe('loadCostlibraries$', () => {
     beforeEach(() => {
       const serviceStub = jasmine.createSpyObj('CostLibraryService', ['getCostLibraries']);
-      serviceStub.getCostLibraries.and.returnValue(of([]));
+      serviceStub.getCostLibraries.and.returnValue(of([]) as Observable<CostLibraryDto[]>);
 
       TestBed.configureTestingModule({
         imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
@@ -130,7 +131,7 @@ describe(CostLibrariesEffects.name, () => {
 
       const createdCostLibraryResponse = cold('a', { a: <any>{ id: 'costLibrary-id' } });
       spyOn(serviceStub, 'createCostLibrary').and.callFake(costLibrary => {
-        if (costLibrary.id === 'costLibrary-id') return createdCostLibraryResponse;
+        if (costLibrary.id === 'costLibrary-id') return createdCostLibraryResponse as Observable<CostLibraryCreateDto>;
       });
 
       actions = hot('-a', { a: new CreateCostLibrary(<any>{ id: 'costLibrary-id' }) });
@@ -144,7 +145,7 @@ describe(CostLibrariesEffects.name, () => {
       const serviceStub = TestBed.inject(CostLibraryService);
 
       const createCostLibraryResponse = cold('#', null, 'error');
-      spyOn(serviceStub, 'createCostLibrary').and.returnValue(createCostLibraryResponse);
+      spyOn(serviceStub, 'createCostLibrary').and.returnValue(createCostLibraryResponse  as Observable<CostLibraryCreateDto>);
 
       actions = hot('-a', { a: new CreateCostLibrary(<any>{ id: 'costLibrary-id' }) });
 
@@ -183,7 +184,7 @@ describe(CostLibrariesEffects.name, () => {
 
       const gotCostLibraryForSpreadSheetResponse = cold('a', { a: <any>{ id: 'costLibrary-id', items: [] } });
       spyOn(serviceStub, 'getLibraryForSpreadsheet').and.callFake(costLibrary => {
-        if (costLibrary.id === 'costLibrary-id') return gotCostLibraryForSpreadSheetResponse;
+        if (costLibrary.id === 'costLibrary-id') return gotCostLibraryForSpreadSheetResponse as Observable<LibraryDataDto>;
       });
 
       actions = hot('-a', { a: new GetLibraryForSpreadsheet(<any>{ id: 'costLibrary-id' }) });
@@ -197,7 +198,7 @@ describe(CostLibrariesEffects.name, () => {
       const serviceStub = TestBed.inject(CostLibraryService);
 
       const getCostLibraryForSpreadSheetResponse = cold('#', null, 'error');
-      spyOn(serviceStub, 'getLibraryForSpreadsheet').and.returnValue(getCostLibraryForSpreadSheetResponse);
+      spyOn(serviceStub, 'getLibraryForSpreadsheet').and.returnValue(getCostLibraryForSpreadSheetResponse as Observable<LibraryDataDto>);
 
       actions = hot('-a', { a: new GetLibraryForSpreadsheet(<any>{ id: 'costLibrary-id' }) });
 
@@ -236,7 +237,7 @@ describe(CostLibrariesEffects.name, () => {
       const serviceStub = TestBed.inject(CostLibraryService);
       const patch = new JsonPatch();
       const id = '2';
-      spyOn(serviceStub, 'update').and.returnValue(of(id));
+      spyOn(serviceStub, 'update').and.returnValue(of(id) as Observable<unknown>);
 
       actions = hot('-a-|', { a: new UpdateCostLibrary(id, patch) });
       expect(effects.updateCostLibrary$).toBeObservable(hot('-a-|', { a: new CostLibraryUpdated(id) }));
@@ -247,7 +248,7 @@ describe(CostLibrariesEffects.name, () => {
       const patch = new JsonPatch();
       const id = '2';
       const response = cold('#', null, 'Error');
-      spyOn(serviceStub, 'update').and.returnValue(response);
+      spyOn(serviceStub, 'update').and.returnValue(response as Observable<unknown>);
 
       actions = hot('-a-|', { a: new UpdateCostLibrary(id, patch) });
       expect(effects.updateCostLibrary$).toBeObservable(hot('-a-|', { a: new CostLibraryUpdateError('Error') }));
@@ -283,7 +284,7 @@ describe(CostLibrariesEffects.name, () => {
       // tslint:disable-next-line: deprecation
       const serviceStub = TestBed.get(CostLibraryService);
       const id = '2';
-      spyOn(serviceStub, 'delete').and.returnValue(of(id));
+      spyOn(serviceStub, 'delete').and.returnValue(of(id) as Observable<unknown>);
 
       actions = hot('-a-|', { a: new DeleteCostLibrary(id) });
       expect(effects.deleteCostLibrary$).toBeObservable(hot('-a-|', { a: new CostLibraryDeleted(id) }));
@@ -293,7 +294,7 @@ describe(CostLibrariesEffects.name, () => {
       const serviceStub = TestBed.inject(CostLibraryService);
       const id = '2';
       const response = cold('#', null, 'Error');
-      spyOn(serviceStub, 'delete').and.returnValue(response);
+      spyOn(serviceStub, 'delete').and.returnValue(response as Observable<boolean>);
 
       actions = hot('-a-|', { a: new DeleteCostLibrary(id) });
       expect(effects.deleteCostLibrary$).toBeObservable(hot('-a-|', { a: new CostLibraryDeleteError('Error') }));
@@ -332,7 +333,7 @@ describe(CostLibrariesEffects.name, () => {
 
       const data = [{ id: 1 }];
 
-      spyOn(serviceStub, 'getCostLibrariesWithCostCenters').and.returnValue(of(data));
+      spyOn(serviceStub, 'getCostLibrariesWithCostCenters').and.returnValue(of(data) as any);
 
       actions = hot('-a', { a: new LoadCostLibrariesWithCostCenters() });
 
@@ -345,7 +346,7 @@ describe(CostLibrariesEffects.name, () => {
       const serviceStub = TestBed.inject(CostLibraryService);
 
       const costLibraryResponse = cold('#', null, 'error');
-      spyOn(serviceStub, 'getCostLibrariesWithCostCenters').and.returnValue(costLibraryResponse);
+      spyOn(serviceStub, 'getCostLibrariesWithCostCenters').and.returnValue(costLibraryResponse as any);
 
       actions = hot('-a', { a: new LoadCostLibrariesWithCostCenters() });
 

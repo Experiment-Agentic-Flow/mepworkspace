@@ -6,7 +6,7 @@ CODEOWNERS.destination_branch_pattern develop
 @@@QAGroup                ajitkartik_mohanraja@trimble.com hemalatha_rengaramanujam@trimble.com dave_johnson@trimble.com edmund_chua@trimble.com rich_olson@trimble.com himanshu_singhal@trimble.com janine_roberts@trimble.com shubhada_bhalerao@trimble.com loredana_iosub@trimble.com
 @@@QAPanthersGroup        rich_olson@trimble.com ryan_kamp@trimble.com daniel_boariu@trimble.com
 @@@Pulsar                 dan_lovin@trimble.com sergiu_solomon@trimble.com
-@@@Raptor                 cristian_secheli@trimble.com dana_scanteie@trimble.com imola_csiki@trimble.com ionutalexandru_alesandrescu@trimble.com jozsef_kurta@trimble.com victor_vladu@trimble.com
+@@@Raptor                 cristian_secheli@trimble.com dana_scanteie@trimble.com imola_csiki@trimble.com ionutalexandru_alesandrescu@trimble.com jozsef_kurta@trimble.com victor_vladu@trimble.com george_folea@trimble.com
 
 @@@Bizet                  raluca_lapusneanu@trimble.com danut_iarca@trimble.com nicolae_tipeiu@trimble.com luminita_bobu@trimble.com mugurel_cinjauionut@trimble.com dragosmihai_stancioi@trimble.com cosmin_rotariu@trimble.com matthew_dexter@trimble.com
 @@@Beethoven              marian_stefan@trimble.com alin_popescu@trimble.com cosmin_rotariu@trimble.com matthew_dexter@trimble.com monika_tutunea@trimble.com
@@ -20,8 +20,8 @@ CODEOWNERS.destination_branch_pattern develop
 CODEOWNERS               @@OwnersGroup
 *               			   @@OwnersGroup
 
+apps/analytics-portal/         @@Analytics
 apps/contentbrowser/		   @@DaVinci
-apps/analytics-portal      @@Analytics
 apps/contentbrowser-e2e/	   @@DaVinci
 apps/contentbrowser-e2e-playwright/	   @@DaVinci
 apps/elementselector/		   @@DaVinci
@@ -111,6 +111,7 @@ libs/shared/layers/	                                              @@Panthers @@P
 libs/takeoff/	                                                    @@EstimationGroup
 libs/ui-common/	                                                  @@EstimationGroup
 libs/utils-common/	                                              @@EstimationGroup
+libs/shared/data-sharing/                                         @@Analytics
 
 apps/hangers/			  	   @@Pulsar
 apps/hangers-e2e/		       @@Pulsar

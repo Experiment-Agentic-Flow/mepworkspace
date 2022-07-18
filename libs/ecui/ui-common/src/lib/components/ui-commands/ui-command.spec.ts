@@ -12,8 +12,8 @@ describe(UiCommand.name, () => {
     expect(subject.query()).toBeFalsy();
     expect(subject.execute()).toBeFalsy();
 
-    spyOn(subject.commandRouter,'execute').and.returnValue(true);
-    spyOn(subject.commandRouter,'query').and.returnValue(true);
+    spyOn(subject.commandRouter,'execute').and.returnValue(true as any);
+    spyOn(subject.commandRouter,'query').and.returnValue(true as any);
 
     expect(subject.query('')).toBeTruthy();
     expect(subject.execute('')).toBeTruthy();

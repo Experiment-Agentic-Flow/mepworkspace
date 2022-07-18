@@ -11,8 +11,8 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { WizardHelper } from './WizardHelper';
 import { UnitOfMeasureAndMetadata, UnitRepository } from '@hcworkspace/ecui/units/data-access';
-import { AuthFacade } from '@hcworkspace/ecui/twine-persist';
-import { of, throwError } from 'rxjs';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { Observable, of, throwError } from 'rxjs';
 import { WjInputModule } from '@grapecity/wijmo.angular2.input';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -27,9 +27,9 @@ import {
   ProjectConfig
 } from '@hcworkspace/ecui/projects/data-access';
 import { MockComponent } from 'ng-mocks';
-import { 
-  TextInputComponent, BsComboBoxComponent, PrimaryButtonComponent, SpinnerComponent, CreationWizardComponent, InputLabelComponent, 
-  SuggestionSelection, UnitSearchType, NameSearchType, PlaceSearchType, TextInputLogic, SnackbarService, 
+import {
+  TextInputComponent, BsComboBoxComponent, PrimaryButtonComponent, SpinnerComponent, CreationWizardComponent, InputLabelComponent,
+  SuggestionSelection, UnitSearchType, NameSearchType, PlaceSearchType, TextInputLogic, SnackbarService,
 } from '@hcworkspace/ecui/ui-common';
 import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
@@ -120,7 +120,7 @@ describe('CreateProjectComponent', () => {
       ],
       providers: [
         { provide: Router, useFactory: () => routerStub },
-        { provide: AuthFacade, useFactory: () => authFacadeStub },
+        { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
@@ -166,26 +166,26 @@ describe('CreateProjectComponent', () => {
     const projectTypesArray = [];
     projectTypesArray.push(projectTypes);
     const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-    spyOnProperty(projectsFacadeStub, 'allProjectTypes$').and.returnValue(of([projectTypes]));
-    spyOnProperty(projectsFacadeStub, 'connectLicenses$').and.returnValue(of([]));
+    spyOnProperty(projectsFacadeStub, 'allProjectTypes$').and.returnValue(of([projectTypes]) as Observable<ProjectTypeDto[]>);
+    spyOnProperty(projectsFacadeStub, 'connectLicenses$').and.returnValue(of([]) as any);
 
     const project = new ProjectDto();
     project.id = '1';
     const createProj = spyOnProperty(projectsFacadeStub, 'createdProject$');
-    createProj.and.returnValue(of(project));
+    createProj.and.returnValue(of(project) as Observable<ProjectDto>);
 
     const architect = new ProjectArchitectDto();
     architect.id = '1';
     architect.name = 'new';
     const projectArchitectStub = TestBed.inject(ProjectArchitectService);
     const architecture = spyOn(projectArchitectStub, 'get');
-    architecture.and.returnValue(of([architect]));
+    architecture.and.returnValue(of([architect]) as Observable<ProjectArchitectDto[]>);
     const client = new ProjectClientDto();
     client.id = '1';
     client.name = 'client';
     const projectClientStub = TestBed.inject(ProjectClientService);
     const clientSpy = spyOn(projectClientStub, 'get');
-    clientSpy.and.returnValue(of([client]));
+    clientSpy.and.returnValue(of([client]) as Observable<ProjectClientDto[]>);
 
     const routerStub = TestBed.inject(Router);
     spyOn(routerStub, 'navigate');
@@ -200,8 +200,8 @@ describe('CreateProjectComponent', () => {
     expect(component.connectLicenses).toBeDefined();
     //expect(component.unitSearchProvider.hasItems).toBeTruthy();
 
-    architecture.and.returnValue(throwError('error'));
-    clientSpy.and.returnValue(throwError('error'));
+    architecture.and.returnValue(throwError('error') as any);
+    clientSpy.and.returnValue(throwError('error') as any);
 
     component.ngOnInit();
     expect(component.architectSearchProvider.hasItems).toBeTruthy();
@@ -226,7 +226,7 @@ describe('CreateProjectComponent', () => {
     dto1.name = component.architectLogic.value;
 
     const stub1 = TestBed.inject(ProjectArchitectService);
-    spyOn(stub1, 'add').and.returnValue(of(dto1));
+    spyOn(stub1, 'add').and.returnValue(of(dto1) as Observable<ProjectArchitectDto>);
 
     component.onSuggestionEntered(component.autoCompleteIds.architect);
     expect(component.architect).toBeDefined();
@@ -237,7 +237,7 @@ describe('CreateProjectComponent', () => {
     dto2.id = '1';
 
     const stub2 = TestBed.inject(ProjectClientService);
-    spyOn(stub2, 'add').and.returnValue(of(dto2));
+    spyOn(stub2, 'add').and.returnValue(of(dto2) as Observable<ProjectClientDto>);
 
     component.onSuggestionEntered(component.autoCompleteIds.clientName);
     expect(component.client).toBeDefined();
@@ -254,19 +254,19 @@ describe('CreateProjectComponent', () => {
   it('on Suggestion Entered - Errors', () => {
     component.architectLogic.value = 'arch1';
     const stub1 = TestBed.inject(ProjectArchitectService);
-    spyOn(stub1, 'add').and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
+    spyOn(stub1, 'add').and.returnValue(throwError(new HttpErrorResponse({ status: 401 }))as any);
 
     component.onSuggestionEntered(component.autoCompleteIds.architect);
     expect(component.architect).toBeDefined();
 
     component.clientNameLogic.value = 'client1';
     const stub2 = TestBed.inject(ProjectClientService);
-    spyOn(stub2, 'add').and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
+    spyOn(stub2, 'add').and.returnValue(throwError(new HttpErrorResponse({ status: 401 }))as any);
 
     component.onSuggestionEntered(component.autoCompleteIds.clientName);
     expect(component.client).toBeDefined();
 
-    spyOn(stub2, 'update').and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
+    spyOn(stub2, 'update').and.returnValue(throwError(new HttpErrorResponse({ status: 401 }))as any);
     component.clientAddressLogic.value = 'address1';
     component.client = new ProjectClientDto();
     component.client.id = '1';
@@ -285,17 +285,17 @@ describe('CreateProjectComponent', () => {
     architect.id = '1';
     const projectArchitectStub = TestBed.inject(ProjectArchitectService);
     const architectspy = spyOn(projectArchitectStub, 'add');
-    architectspy.and.returnValue(of(architect));
+    architectspy.and.returnValue(of(architect) as Observable<ProjectArchitectDto>);
     const architectUpdate = spyOn(projectArchitectStub, 'update');
-    architectUpdate.and.returnValue(of(architect));
+    architectUpdate.and.returnValue(of(architect) as Observable<ProjectArchitectDto>);
 
     const client = new ProjectClientDto();
     client.id = '1';
     const projectClientStub = TestBed.inject(ProjectClientService);
     const clientadd = spyOn(projectClientStub, 'add');
-    clientadd.and.returnValue(of(client));
+    clientadd.and.returnValue(of(client) as Observable<ProjectClientDto>);
     const clientUpdate = spyOn(projectClientStub, 'update');
-    clientUpdate.and.returnValue(of(client));
+    clientUpdate.and.returnValue(of(client) as Observable<ProjectClientDto>);
 
     const clientData = new ProjectClientDto();
     clientData.id = '1';
@@ -309,23 +309,23 @@ describe('CreateProjectComponent', () => {
     component.architect.id = '1';
     component.architect.name = 'name';
     component.architectSearchProvider.addItem(architectData);
-    architectspy.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
+    architectspy.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
 
     component.architectLogic.value = 'architect1';
     component.architectSearchProvider.addItem(architectData);
-    architectUpdate.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
+    architectUpdate.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
     component.onSuggestionEntered(component.autoCompleteIds.architect);
 
     component.client = new ProjectClientDto();
     component.client.id = '1';
     component.client.name = 'clientname1';
-    clientadd.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
+    clientadd.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
     component.clientNameLogic.value = 'client1';
     component.clientSearchProvider.addItem(clientData);
     component.onSuggestionEntered(component.autoCompleteIds.clientName);
 
     component.clientNameLogic.value = 'client';
-    clientUpdate.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
+    clientUpdate.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
     component.clientSearchProvider.addItem(clientData);
     component.onSuggestionEntered(component.autoCompleteIds.clientName);
 
@@ -544,9 +544,9 @@ describe('CreateProjectComponent', () => {
     const l2 = new ConnectLicense('1', 'Trimble', 9999);
 
     const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-    spyOnProperty(projectsFacadeStub, 'connectLicenses$').and.returnValue(of([l1, l2]));
+    spyOnProperty(projectsFacadeStub, 'connectLicenses$').and.returnValue(of([l1, l2]) as any);
     component.ngOnInit();
-    
+
     expect(component.selectedLicense.id).toBe(l2.id);
     component.licenseChanged('2');
     expect(component.selectedLicense.id).toBe(l1.id);
@@ -677,7 +677,7 @@ describe('CreateProjectComponent', () => {
     const dummyElement = document.createElement('id');
     expect(component.getInnerHtmlById('id')).toBe('???');
 
-    document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(dummyElement);
+    document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(dummyElement as any);
     expect(component.getInnerHtmlById('id')).toBe('');
   });
 
@@ -718,7 +718,7 @@ describe('CreateProjectComponent', () => {
 
   it('should show the error snackbar when project creation failed', fakeAsync(() => {
     const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-    spyOnProperty(projectsFacadeStub, 'getCreateProjectError$').and.returnValue(of({message: 'error'}));
+    spyOnProperty(projectsFacadeStub, 'getCreateProjectError$').and.returnValue(of({message: 'error'}) as any);
 
     const routerStub = TestBed.inject(Router);
     const navigateSpy = spyOn(routerStub, 'navigate');
