@@ -120,7 +120,6 @@ export class CrudService {
   }
 
   private handleError(requestTarget: string, error: { status: number }): Observable<any> {
-    console.error(error);
     return throwError(error);
   }
   // Helpers
