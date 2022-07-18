@@ -31,8 +31,7 @@ export class LicenseEffects {
         };
         return this.licenseService.checkoutLicense(license).pipe(
           map((license) => {
-            const newLicense = this.mapLicenseToTrimbleLicenseV3(license);
-            return LicenseActions.loadLicenseSuccess({ license: newLicense });
+            return LicenseActions.loadLicenseSuccess({ license: license });
           }),
           catchError((error) => of(LicenseActions.loadLicenseFailure(error)))
         );
@@ -128,18 +127,6 @@ export class LicenseEffects {
       )
     )
   );
-
-  mapLicenseToTrimbleLicenseV3(license):TrimbleLicense {
-    return {
-      id: license.id,
-      productSku: '',
-      features: license.features,
-      accountId: license.accountId,
-      uuid: license.Uuid,
-      expires: license.mepLicenseExpiry,
-      accountName: license.accountName
-    }
-  }
 
   constructor(
     @Inject(MepLicenseConfig) private config: MepLicenseConfig,
