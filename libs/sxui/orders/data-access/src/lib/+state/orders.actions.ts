@@ -11,10 +11,13 @@ export const createOrdersSuccess = createAction('[Orders] Create Orders Success'
 
 export const createOrdersFailure = createAction('[Orders] Create Orders Failure');
 
-export const deleteOrderLine = createAction(
-  '[Orders] Delete Order Line',
-  props<{ orderLineId: string }>()
-);
+export const deleteOrder = createAction('[Orders] Delete Order', props<{ id: string }>());
+
+export const deleteOrderSuccess = createAction('[Orders] Delete Order Success', props<{ id: string }>());
+
+export const deleteOrderFailure = createAction('[Orders] Delete Order Failure');
+
+export const deleteOrderLine = createAction('[Orders] Delete Order Line', props<{ id: string }>());
 
 export const loadOrder = createAction('[Orders] Load Order', props<{ id: string }>());
 
