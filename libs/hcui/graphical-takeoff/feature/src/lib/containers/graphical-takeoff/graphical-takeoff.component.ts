@@ -46,7 +46,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isTakeoffPanelOpen$ = new BehaviorSubject(false);
   isQuantityReadOnly = false;
   selectedEstimateLineItem: EstimateLineItem;
-  featureLengthCountAssemblies: boolean;
   private takeoffAddItemPanelApi;
   drawingCompareConfig: DrawingCompareConfig;
   isSpinnerVisible: boolean;
@@ -54,6 +53,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isDevAutomaticFittings: boolean;
   isAutomaticFittings: boolean;
   selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
+  annotationGroups: AnnotationGroup[];
 
   constructor(
     private stateService: StateService,
@@ -105,10 +105,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(takeWhile(() => this.alive))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
 
-    this.stateService.featureLengthCountAssemblies$
-      .pipe(take(1))
-      .subscribe((featureLengthCountAssemblies) => (this.featureLengthCountAssemblies = featureLengthCountAssemblies));
-
     this.showAssembliesTakeoff$ = this.stateService.isAssembliesTakeoffEnabled$;
 
     this.stateService.featureDevAutomaticFittings$.pipe(take(1)).subscribe((featureDevAutomaticFittings) => {
@@ -119,11 +115,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.isAutomaticFittings = featureAutomaticFittings;
     });
 
-    this.setupSaveAnnotations();
-  }
+    this.stateService.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
+      this.annotationGroups = annotationGroups;
+    })
 
-  updateAnnotationGroup({ annotationGroup, quantity }) {
-    this.graphicalTakeoffFacade.updateAnnotationGroup(annotationGroup, quantity);
+    this.setupSaveAnnotations();
   }
 
   updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete }) {
@@ -134,8 +130,30 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   deleteTakeoff(estimateLineItemId, estimateLineItemDescription) {
-    if (estimateLineItemId) {
-      this.graphicalTakeoffFacade.deleteTakeoff(estimateLineItemId, estimateLineItemDescription);
+    if (this.isAutomaticFittings && this.isDevAutomaticFittings) {
+
+      const annotationGroup = this.annotationGroups?.find((annotationGroup) => {
+        return annotationGroup.estimateLineItemId === estimateLineItemId
+      });
+
+      //call deleteLineItemsByAnnotationGroup method only if the selected item is a main item (not a sub item) 
+      if (annotationGroup != null) {
+        const annotationsList = annotationGroup?.annotations;
+
+        //get all the takeoff ids from an annotation, including fittings and line item ids
+        let takeoffIdsToDelete = [...new Set(annotationsList?.map((annotation) => annotation.takeoffId))] as string[];
+
+        this.graphicalTakeoffFacade.deleteLineItemsByAnnotationGroup(takeoffIdsToDelete, estimateLineItemId);
+      }
+      else
+        if (estimateLineItemId) {
+          this.graphicalTakeoffFacade.deleteTakeoff(estimateLineItemId, estimateLineItemDescription);
+        }
+    }
+    else {
+      if (estimateLineItemId) {
+        this.graphicalTakeoffFacade.deleteTakeoff(estimateLineItemId, estimateLineItemDescription);
+      }
     }
   }
 
@@ -311,7 +329,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.createAnnotationGroup(e.estimateLineItem.id, e.estimateLineItem.measureType);
 
-    if (e.estimateLineItem.isAssembly && this.featureLengthCountAssemblies) {
+    if (e.estimateLineItem.isAssembly) {
       this.stateService.currentAnnotationQuantities$
         .pipe(
           takeUntil(this.isTakeoffPanelOpen$.pipe(filter((isOpen) => !isOpen))),

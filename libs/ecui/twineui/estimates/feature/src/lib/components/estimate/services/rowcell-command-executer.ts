@@ -161,4 +161,23 @@ export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandEx
     queryExportView(state: CommandState, arg?: any): boolean { return true; }
     executePrintView() {}
     executeExportView() {}
+
+    queryFind(state: CommandState, arg?: any): boolean {
+        const allow = true;
+        if (state)
+          state.isDisabled = ! allow;
+  
+        return allow;
+    }
+   
+    executeFind(arg?: any): boolean {
+        if (! this.queryFind(undefined)) {
+            return false;
+        }
+
+        // TODO
+
+        return true;
+    }
+
 }

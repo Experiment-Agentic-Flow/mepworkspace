@@ -1,13 +1,15 @@
 import { Injectable } from '@angular/core';
-import { linePatternMap, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
+import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimates/model';
-import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
@@ -43,14 +45,13 @@ export class SharedAnnotationStateService extends StateService {
   activeStyleId$: Observable<string>;
   canvasSettings$: Observable<CanvasSettings>;
   activeLayerId$: Observable<string>;
-  selectedOrDefaultStyle$: Observable<any>;
+  selectedOrDefaultStyle$: Observable<CanvasStyle>;
   enableLayers$: Observable<boolean>;
   isometricScale$: Observable<boolean>;
   isMetric$: Observable<boolean>;
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
   keyboardShortcuts$: Observable<KeyboardShortcuts>;
   isDrawingsLoaded$: Observable<boolean>;
-  featureLengthCountAssemblies$: Observable<boolean>;
   selectedSubJob$: Observable<SubJob>;
   enableDetachedWindows$: Observable<boolean>;
 
@@ -86,7 +87,8 @@ export class SharedAnnotationStateService extends StateService {
     private layersFacade: LayersFacade,
     private autocountFacade: AutocountFacade,
     private viewsFacade: ViewsFacade,
-    private drawingService: DrawingsService
+    private drawingService: DrawingsService,
+    private canvasStyleMapper: CanvasStyleMapper
   ) {
     super();
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
@@ -94,11 +96,14 @@ export class SharedAnnotationStateService extends StateService {
     this.allScales$ = this.drawingsFacade.allScales$;
     this.allLayers$ = this.layersFacade.layers$;
     this.allCalibratedScales$ = this.drawingsFacade.allCalibratedDrawingScales$;
-    this.allNewScales$ = combineLatest([this.scalesFacade.scales$, this.estimatesFacade.selectedEstimateMeasurementSystem$]).pipe(
+    this.allNewScales$ = combineLatest([
+      this.scalesFacade.scales$,
+      this.estimatesFacade.selectedEstimateMeasurementSystem$,
+    ]).pipe(
       map(([scales, measurementSystem]) => {
         return measurementSystem === MeasurementSystem.UsScale
-          ? scales.filter(scale => scale.scaleType !== ScaleType.Metric)
-          : scales.filter(scale => scale.scaleType !== ScaleType.Imperial)
+          ? scales.filter((scale) => scale.scaleType !== ScaleType.Metric)
+          : scales.filter((scale) => scale.scaleType !== ScaleType.Imperial);
       })
     );
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
@@ -107,12 +112,27 @@ export class SharedAnnotationStateService extends StateService {
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
 
     const environmentFeatures = environment.features;
-    this.enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
-    this.enableUnlinkedFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data => (data.TruEst_LC_ManualCountAnnotation || environmentFeatures.manualCountTool)
-      || (data.TruEst_LC_LengthAnnotation || environmentFeatures.lengthTool))));
-    this.featureAnnotationProperties$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AnnotationProperties || environmentFeatures.annotationProperties));
-    this.featureLayers$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Layers || environmentFeatures.layers));
-    this.featureStyles$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Styles || environmentFeatures.styles));
+    this.enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
+    );
+    this.enableUnlinkedFeature$ = this.licenseFacade.featureFlagData$.pipe(
+      map(
+        (data) =>
+          data.TruEst_LC_ManualCountAnnotation ||
+          environmentFeatures.manualCountTool ||
+          data.TruEst_LC_LengthAnnotation ||
+          environmentFeatures.lengthTool
+      )
+    );
+    this.featureAnnotationProperties$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_AnnotationProperties || environmentFeatures.annotationProperties)
+    );
+    this.featureLayers$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_Layers || environmentFeatures.layers)
+    );
+    this.featureStyles$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_Styles || environmentFeatures.styles)
+    );
     this.activeStyleId$ = combineLatest([this.layersFacade.activeLayer$, this.stylesFacade.activeStyleId$]).pipe(
       map(([layer, styleId]) => {
         if (layer?.metadata?.styleReferenceId) {
@@ -124,43 +144,33 @@ export class SharedAnnotationStateService extends StateService {
     );
     this.canvasSettings$ = this.userSettingsFacade.canvasSettings$;
     this.activeLayerId$ = this.layersFacade.activeLayerId$;
-    this.enableLayers$ = this.featureFlagData$.pipe(
-        map((data) => data.TruEst_LC_Layers || environmentFeatures.layers)
-    );
+    this.enableLayers$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_Layers || environmentFeatures.layers));
 
-    this.selectedOrDefaultStyle$ = combineLatest([this.enableLayers$, this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
-        map(([layersEnabled, style, layerId]) => {
-              return {
-                fill: style.fillColor,
-                stroke: style.lineColor,
-                strokeWidth: style.strokeWidth,
-                vertexStroke: style.pointColor,
-                highlighterColor: style.highlighterColor,
-                highlighterWidth: style.highlighterWidth,
-                linePattern: linePatternMap[style.linePattern],
-                styleId: style.id,
-                circleStyle: style.pointStyle,
-                radius: style.pointSize,
-                layerId: layersEnabled ? layerId : 'default',
-                transparency: style.transparency,
-                pointText: style.pointText,
-                opacity: style.opacity,
-                symbolPointId: style.symbolPointId
-              };
-            }
-        ));
-  this.selectedSearchId$ = this.autocountFacade.selectedSearchId$;
-  this.activeDrawingSearches$ = this.autocountFacade.activeDrawingSearches$;
-  this.isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
+    this.selectedOrDefaultStyle$ = combineLatest([
+      this.enableLayers$,
+      this.stylesFacade.activeStyle$,
+      this.layersFacade.activeLayerId$,
+    ]).pipe(
+      map(([layersEnabled, style, layerId]) => {
+        const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);
+        return {
+          ...canvasStyle,
+          layerId: layersEnabled ? layerId : 'default',
+        };
+      })
+    );
+    this.selectedSearchId$ = this.autocountFacade.selectedSearchId$;
+    this.activeDrawingSearches$ = this.autocountFacade.activeDrawingSearches$;
+    this.isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
     this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
     this.isMetric$ = this.estimatesFacade.isMetric$;
     this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(
-        map(scale => scale?.scaleType === ScaleType.NoScale));
+      map((scale) => scale?.scaleType === ScaleType.NoScale)
+    );
     this.keyboardShortcuts$ = this.userSettingsFacade.keyboardShortcuts$;
     this.isDrawingsLoaded$ = this.drawingsFacade.loaded$;
     this.selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
 
-    this.featureLengthCountAssemblies$ = this.licenseFacade.featureLengthCountAssemblies$;
     this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows));
     //end of constructor
   }
@@ -175,16 +185,16 @@ export class SharedAnnotationStateService extends StateService {
     return true;
   }
 
-  public swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix){
-    this.drawingsFacade.swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName,revisedDrawingMatrix);
+  public swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix) {
+    this.drawingsFacade.swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
   }
 
   handleDebugMessage(message: { action: string; actionParams: { [key: string]: any } }): void {
     console.warn('debug message handler not implemented', message);
   }
 
-  createLinkedView(openingLink: View, closingLink: View){
-    this.viewsFacade.createLinkedView(openingLink,closingLink)
+  createLinkedView(openingLink: View, closingLink: View) {
+    this.viewsFacade.createLinkedView(openingLink, closingLink);
   }
 
   public loadViewsForEstimate(estimateId: any) {

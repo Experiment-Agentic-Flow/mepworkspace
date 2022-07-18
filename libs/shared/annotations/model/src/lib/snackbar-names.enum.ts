@@ -10,5 +10,8 @@ export enum SnackbarNames {
   AutoCountDrawSecondary = 'autoCountDrawSecondary',
   AutoCountReview = 'autoCountReview',
   LinkExistingTakeoff = 'linkExistingTakeoff',
-  LinkToEstimating = 'linkToEstimating'
+  LinkToEstimating = 'linkToEstimating',
+  MultiPageRunSelect = 'multiPageRunSelect',
+  MultiPageRunInProgress = 'multiPageRunInProgress',
+  MultiPageRunNoScale = 'multiPageRunNoScale'
 }

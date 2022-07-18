@@ -187,6 +187,10 @@ export const annotationPointTextChanged = createAction(
   '[Annotations] Point text Changed',
   (pointText: string) => ({ pointText })
 );
+export const annotationColorChanged = createAction(
+  '[Annotations] Color Changed',
+  (annotationProperty: string, color: string) => ({ annotationProperty, color })
+);
 
 export const saveAnnotationGroups = createAction(
   '[Annotations] Save Annotation Groups',
@@ -346,6 +350,11 @@ export const cloneAndUnlinkAnnotationsError = createAction(
   '[Annotations] Clone And Unlink Annotations Error'
 );
 
+export const linkAnnotationGroup = createAction(
+  '[Annotations] Link Annotation Group',
+  (payload: { groupId: string; takeoffId: string }) => payload
+);
+
 export const unlinkTakeoffs = createAction(
   '[Annotations] Unlink Takeoffs',
   (payload: { unlinkTakeoffIds: UnlinkTakeoffId[] }) => payload
@@ -437,6 +446,7 @@ const allAnnotationActions = union({
   cloneAndUnlinkAnnotations,
   cloneAndUnlinkAnnotationsSuccess,
   cloneAndUnlinkAnnotationsError,
+  linkAnnotationGroup,
   unlinkTakeoffs,
   unlinkTakeoffsSuccess,
   unlinkTakeoffsError,

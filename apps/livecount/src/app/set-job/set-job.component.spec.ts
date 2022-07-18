@@ -5,7 +5,7 @@ import { EstimateWithCustomerId } from '@hcworkspace/shared/estimates/model';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockDirective, MockService } from 'ng-mocks';
 import { NEVER, of, ReplaySubject } from 'rxjs';
 import { ROUTE_PATHS } from '../app.constants';
 import { SetJobComponent } from './set-job.component';
@@ -48,7 +48,7 @@ describe('SetJobComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [],
-      declarations: [SetJobComponent, MockComponent(SpinnerDirective)],
+      declarations: [SetJobComponent, MockDirective(SpinnerDirective)],
       providers: [
         {
           provide: ActivatedRoute,
@@ -121,7 +121,7 @@ describe('SetJobComponent', () => {
         expect(estimatesFacade.setNextEstimate).toHaveBeenCalledWith({
           id: 'test-job-id',
           customerId: 'test-customer-id',
-        });
+        } as EstimateWithCustomerId);
       });
 
       describe('if it is the same customer that is already selected', () => {
@@ -193,7 +193,7 @@ describe('SetJobComponent', () => {
         initComponent();
         expect(estimatesFacade.setNextEstimate).toHaveBeenCalledWith({
           id: 'test-job-id',
-        });
+        } as EstimateWithCustomerId);
       });
 
       it('should navigate to customer selection', () => {

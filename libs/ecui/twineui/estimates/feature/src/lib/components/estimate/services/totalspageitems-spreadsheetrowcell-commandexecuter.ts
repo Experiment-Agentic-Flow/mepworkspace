@@ -583,8 +583,7 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
                         totalsPageItems.forEach(tpItem => {
                           vrm.estimateDataAccess.addItem(tpItem.typeId, tpItem, ChangeMethod.RowPaste);
                           const trackableChangeAdd = new TrackableChangeAddRecord(tpItem, ChangeMethod.RowPaste);
-                          if (vrm.trackableChangeHappenedSubject) 
-                              vrm.trackableChangeHappenedSubject.next(trackableChangeAdd);
+                          vrm.trackableChangeHappened(trackableChangeAdd);
 
                           this.undoRedoStack.addChange(trackableChangeAdd, vrm.uiContext);                                         
                           itemsWereAdded = true;

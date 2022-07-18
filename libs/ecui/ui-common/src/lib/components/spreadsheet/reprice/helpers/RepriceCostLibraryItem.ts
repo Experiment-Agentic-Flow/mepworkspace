@@ -38,6 +38,7 @@ export class RepriceCostLibraryItem {
   estimateItemIndex = 0;
   wbsOrOtherItemsRepriced = false;
   costItemsRepriced = false;
+  isItemCostCenterDeleted = false;
 
   constructor(public itemService: CostLibraryItemService, public costTypeService: CosttypeService,
     public costLibraryFacade: CostLibrariesFacade, modalAdapters: ModalAdapter[]) {
@@ -148,6 +149,7 @@ export class RepriceCostLibraryItem {
 
     const fields: string[] = costItemFieldNames[0].split('.');
     this.costTypesPatches = new JsonPatch();
+    this.isItemCostCenterDeleted = false;
     const clItemUpdateCostType: { costTypeCode: string; costItem: CostDto } = this.getCLItemCostsDetail(
       clItemToUpdate,
       fields[1],
@@ -186,9 +188,14 @@ export class RepriceCostLibraryItem {
         this.costCenterSelectionInfoList.push(selectionInfo);
         costItemFieldNames.forEach(fieldName => {
           const fields: string[] = fieldName.split('.');
-          const updatedEstimateItem = this.updateEstimateItemCostCenter(estimateItem, fields[1], selectionInfo?.selectedCostCenterId);
-          estimateItem = updatedEstimateItem;
-          this.costsUpdate(clItemToUpdate, updatedEstimateItem, fieldName);
+          if(this.isItemCostCenterDeleted){
+            const updatedEstimateItem = this.updateEstimateItemCostCenter(estimateItem, fields[1], selectionInfo?.selectedCostCenterId);
+            estimateItem = updatedEstimateItem;
+            this.costsUpdate(clItemToUpdate, updatedEstimateItem, fieldName);
+          } else {
+            FieldPath.setValueFromPropertyPath(estimateItem, "costItemsByCode." + fields[1] + ".costCenterId", selectionInfo?.selectedCostCenterId);
+            this.costsUpdate(clItemToUpdate, estimateItem, fieldName);
+          }
           modalAdapter.hide();
         });
         this.repricedCLItems(this.itemRepriced, estimateItem);
@@ -216,7 +223,7 @@ export class RepriceCostLibraryItem {
   }
 
   updateEstimateItemCostCenter(estimateItem: EstimateItem, field: string, selectedCostCenterId: string): EstimateItem {
-    let updatedEstimateItem = new EstimateItem(estimateItem.estimate, estimateItem.id);
+    const updatedEstimateItem = new EstimateItem(estimateItem.estimate, estimateItem.id);
     estimateItem.clone(updatedEstimateItem);
     FieldPath.setValueFromPropertyPath(updatedEstimateItem, "costItemsByCode." + field + ".costCenterId", selectedCostCenterId);
     estimateItem = updatedEstimateItem;
@@ -338,7 +345,6 @@ export class RepriceCostLibraryItem {
     estimateItemCostTypeCode: string,
     estimateItem: EstimateItem
   ): { costTypeCode: string; costItem: CostDto } {
-    
     const estimateItemCostCenterId: string = this.getEstimateItemCostCenter(estimateItem, estimateItemCostTypeCode);
     const costLibrary = this.costLibraries.find(cl => cl.id === item.libraryId);
     /// TO check if cost type exists in item.
@@ -348,7 +354,7 @@ export class RepriceCostLibraryItem {
 
     let costTypeCodes: string[] = [];
     let result: { costTypeCode: string; costItem: CostDto; };
-    let estimateItemCostType = estimateItem.costItemsByCode[estimateItemCostTypeCode];
+    const estimateItemCostType = estimateItem.costItemsByCode[estimateItemCostTypeCode];
     if (isCostCenterValid) {
       //// To fetch only the required cost center types
       costTypeCodes = Object.entries(item.costs)
@@ -360,8 +366,11 @@ export class RepriceCostLibraryItem {
     const costCenterId: string = estimateItemCostCenterId !== null ? estimateItemCostCenterId : Object.values(estimateItem.costItemsByCode).firstOrDefault(costDetails => costDetails?.costCenterId !== null)?.costCenterId;
     let costCenterAvailble: CostCenterDto;
     if (costCenterId) costCenterAvailble = costLibrary?.costCenters.find(cc => cc.id === costCenterId);
+    if(costCenterId && !costCenterAvailble){
+      this.isItemCostCenterDeleted = true;
+    }
 
-    if (costTypeCodes.length > 0 || Object.keys(item.costs).length == 0 || costCenterAvailble) {
+    if (costTypeCodes.length > 0 || Object.keys(item.costs).length === 0 || costCenterAvailble) {
       //// To fetch only the required cost type
       const costTypeCodeToUpdate = costTypeCodes.firstOrDefault(
         (costTypeCode) => costTypeCode.split('@')[0] === estimateItemCostTypeCode
@@ -371,7 +380,6 @@ export class RepriceCostLibraryItem {
       if (costTypeToUpdate && costTypeToUpdate.costTypeId) {
         ////update existing cost type
         result = { costTypeCode: estimateItemCostTypeCode, costItem: item.costs[estimateItemCostTypeCode] };
-      } else if (estimateItemCostType) {
       } else if ((estimateItemCostType && costCenterAvailble) || (costTypeToUpdate && costTypeToUpdate?.costTypeId.trim().length === 0)) {
         //// Add new cost Type
         this.addCostType(estimateItemCostType?.costTypeId, costLibrary?.costCenters);

@@ -1713,8 +1713,12 @@ describe('MEPGridComponent', () => {
 
         // Assert
         expect(component.dxGrid.instance.beginUpdate).toHaveBeenCalledTimes(1);
-        expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('columnA', 'visible', true);
-        expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('columnB', 'visible', true);
+        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)[0]).toEqual('columnA');
+        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)[1]).toEqual('visible');
+        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)[2]).toEqual(true);
+        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(1)[0]).toEqual('columnB');
+        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(1)[1]).toEqual('visible');
+        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(1)[2]).toEqual(true);
         expect(component.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
       });
     });
@@ -1736,8 +1740,12 @@ describe('MEPGridComponent', () => {
 
         // Assert
         expect(component.dxGrid.instance.beginUpdate).toHaveBeenCalledTimes(1);
-        expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('columnA', 'visible', false);
-        expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('columnB', 'visible', false);
+        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)[0]).toEqual('columnA');
+        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)[1]).toEqual('visible');
+        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)[2]).toEqual(false);
+        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(1)[0]).toEqual('columnB');
+        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(1)[1]).toEqual('visible');
+        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(1)[2]).toEqual(false);
         expect(component.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
       });
     });
@@ -1903,9 +1911,16 @@ describe('MEPGridComponent', () => {
           component.onGroupingChanged();
 
           expect(component.dxGrid.instance.beginUpdate).toHaveBeenCalledTimes(1);
-          expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('itemType', 'groupIndex', 0);
-          expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('supplier', 'groupIndex', 1);
-          expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('area', 'groupIndex', undefined);
+          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)[0]).toEqual('itemType');
+          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)[1]).toEqual('groupIndex');
+          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)[2]).toEqual(0);
+          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(1)[0]).toEqual('supplier');
+          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(1)[1]).toEqual('groupIndex');
+          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(1)[2]).toEqual(1);
+          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(2)[0]).toEqual('area');
+          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(2)[1]).toEqual('groupIndex');
+          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(2)[2]).toEqual(undefined);
+
           expect(component.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
         });
 

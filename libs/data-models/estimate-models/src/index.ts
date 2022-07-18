@@ -22,7 +22,6 @@ export * from './lib/models/discriminator.model';
 
 export * from './lib/models/canvas/canvasCommand';
 export * from './lib/models/canvas/canvasObjects';
-export * from './lib/models/canvas/CanvasStyleProperties';
 export * from './lib/models/canvas/LinePatternMap';
 
 

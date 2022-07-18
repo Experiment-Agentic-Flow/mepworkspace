@@ -15,7 +15,6 @@ import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
-  useTrimbleConversionService$: Observable<boolean>;
   enableMultiSelection$: Observable<boolean> = of(false);
   enableReordering$: Observable<boolean> = of(false);
   userId$: Observable<string>;
@@ -59,9 +58,6 @@ export class SharedDrawingsStateService extends StateService {
     this.featureServerlessConversion$ = licenseFacade.featureServerlessConversion$;
     this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
     this.isMetric$ = this.estimatesFacade.isMetric$;
-    this.useTrimbleConversionService$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_TrimbleConversionService)
-    );
     this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows)
     );

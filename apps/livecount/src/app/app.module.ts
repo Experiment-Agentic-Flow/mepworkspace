@@ -154,9 +154,9 @@ import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { SharedEstimatesDataAccessStateService } from './module-services/shared-estimates-data-access-state.service';
 import { StateService as SharedEstimatesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimates/data-access';
-
+import { NothingComponent } from './nothing/nothing.component';
 @NgModule({
-  declarations: [AppComponent, SetJobComponent, ApierrorComponent],
+  declarations: [AppComponent, SetJobComponent, ApierrorComponent, NothingComponent],
   imports: [
     CommonModule,
     NgSelectModule,

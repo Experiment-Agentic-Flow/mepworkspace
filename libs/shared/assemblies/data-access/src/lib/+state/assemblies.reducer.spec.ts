@@ -1,4 +1,4 @@
-import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
+import { AssemblyFolder, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, reducer } from './assemblies.reducer';
 
@@ -8,7 +8,8 @@ describe('Assemblies Reducer', () => {
 
   beforeEach(() => {
     initialState = {
-      folders: []
+      folders: [],
+      assemblyItems: []
     };
   });
 
@@ -134,5 +135,60 @@ describe('Assemblies Reducer', () => {
 
     const newState = reducer(initialState, deleteFolderAction);
     expect(newState).toEqual({ ...initialState, folders: expectedFolders });
+  });
+
+
+  it('addAssemblyItemSuccess - should set assemblyItems', () => {
+    const expectedItem: AssemblyItem =
+      {
+        itemDescription: 'Item description 1',
+        size: '1/2',
+        base: 'Cnt',
+        quantity: 5,
+        price: 250,
+        labor: 12,
+        priceLaborUnit: 10,
+        id:'11'
+      };
+
+    const addAssemblyItemAction = AssembliesActions.addAssemblyItemSuccess(
+      {
+        item: expectedItem
+      }
+    );
+
+    const newState = reducer(initialState, addAssemblyItemAction);
+    expect(newState).toEqual({ ...initialState, assemblyItems: [expectedItem] });
+  });
+
+  it('loadAssemblyItemsSuccess - should set assemblyItems', () => {
+    const expectedItems: AssemblyItem []=
+      [{
+        itemDescription: 'Item description 1',
+        size: '1/2',
+        base: 'Cnt',
+        quantity: 5,
+        price: 250,
+        labor: 12,
+        priceLaborUnit: 10,
+        id:'11'
+      }];
+
+    const loadAssemblyItemsAction = AssembliesActions.loadAssemblyItemsSuccess(
+      {
+        items: expectedItems
+      }
+    );
+
+    const newState = reducer(initialState, loadAssemblyItemsAction);
+    expect(newState).toEqual({ ...initialState, assemblyItems: expectedItems });
+  });
+
+  it('loadAssemblyItems - should set assemblyItems []', () => {
+
+    const loadAssemblyItemsAction = AssembliesActions.loadAssemblyItems();
+
+    const newState = reducer(initialState, loadAssemblyItemsAction);
+    expect(newState).toEqual({ ...initialState, assemblyItems: [] });
   });
 });
