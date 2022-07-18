@@ -29,7 +29,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoService } from '@ngneat/transloco';
 
 describe('WbsEffects', () => {
-  let actions$: Observable<any>;
+  let actions$;
   let effects: WbsEffects;
   let organizerServiceStub: WbsOrganizerService = <any>{
     createCustomerForest() {},

@@ -1,11 +1,10 @@
-import { Injectable } from "@angular/core";
+import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { MepAuthApi } from "@hcworkspace/ecui/mepauthenticate";
-import { AuthFacade, SessionToken } from "@hcworkspace/ecui/twine-persist";
+import { MepAuthApi } from '@hcworkspace/ecui/mepauthenticate';
+import { AuthFacade, SessionToken } from '@hcworkspace/ecui/twine-persist';
 
 @Injectable({ providedIn: 'root' })
 export class MepAuthApiService extends MepAuthApi {
-
   validAuthentication$: Observable<boolean>;
   token$: Observable<string>;
 
@@ -23,7 +22,7 @@ export class MepAuthApiService extends MepAuthApi {
     this.authFacade.logout();
   }
 
-  authenticatedLogin(){
+  authenticatedLogin() {
     this.authFacade.authenticatedLogin();
   }
 }

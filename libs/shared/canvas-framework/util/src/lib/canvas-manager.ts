@@ -359,7 +359,6 @@ export class CanvasManager {
 
     //tools
     CalibrateScaleTool.bindToolCalibrateScale(this.connection);
-    CircleTool.bindToolCircle(this.utilities, this.workspaceUtil);
     StickyNoteTool.bindToolStickyNote();
     SearchResultsTool.bindToolSearchResult(this.dataSerializer, this.utilities);
     PaintBrushTool.bindToolBrush(this.dataSerializer);
@@ -386,6 +385,7 @@ export class CanvasManager {
       new PatternSearchTool(this.toastService, this.translocoService, this.utilities, this.workspaceUtil),
       new ArrowLineTool(this.connection, this.dataSerializer),
       new RectangleTool(this.utilities, this.workspaceUtil),
+      new CircleTool(this.utilities, this.workspaceUtil),
     ]);
 
     Utilities.resetCursorForActiveMode();
