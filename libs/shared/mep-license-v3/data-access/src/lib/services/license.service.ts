@@ -27,7 +27,12 @@ export class LicenseService {
   }
 
   checkoutLicense(license: License): Observable<TrimbleLicense> {
-    return this.httpClient.post<TrimbleLicense>(this.env.licenseURI + '/license', license);
+    return this.httpClient.post<TrimbleLicense>(this.env.licenseURI + '/license', license).pipe(
+      map((license) => {
+        const newLicense = this.mapLicenseToTrimbleLicenseV3(license);
+        return newLicense;
+      })
+    );
   }
 
   renewLicense(licenseId: string): Observable<TrimbleLicense> {
@@ -63,6 +68,18 @@ export class LicenseService {
       feature: feature.coreFeature,
       expiration: null,
       uuid: null
+    }
+  }
+
+  mapLicenseToTrimbleLicenseV3(license):TrimbleLicense {
+    return {
+      id: license.id,
+      productSku: '',
+      features: license.features,
+      accountId: license.accountId,
+      uuid: license.Uuid,
+      expires: license.mepLicenseExpiry,
+      accountName: license.accountName
     }
   }
 }
