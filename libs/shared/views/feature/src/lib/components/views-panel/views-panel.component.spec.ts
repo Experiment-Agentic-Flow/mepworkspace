@@ -192,231 +192,137 @@ describe('ViewsPanelComponent', () => {
     });
   });
 
-  describe('saveViewForm', () => {
-    it('should be invalid and have view name required errors when input is null', () => {
-      const viewName = component.saveViewForm.get('name');
-
-      expect(viewName.value).toBeNull();
-      expect(viewName.errors).toEqual({required: true});
-      expect(component.saveViewForm.status).toEqual('INVALID');
+  fdescribe('initForm()', () => {
+    it('should create the form', () => {
+      component.initForm();
+      expect(component.saveViewForm).toBeTruthy();
+      expect(component.saveViewForm.get('name')).toBeTruthy();
+      expect(component.saveViewForm.value).toEqual({name: null})
     });
 
-    fit('should be invalid have view name duplicate errors when async validator errors exists', fakeAsync(() => {
-      // const viewNameElement: HTMLInputElement = fixture.debugElement.nativeElement.querySelector('#view-name');
-      // viewNameElement.value = 'test';
+    describe('form status', () => {
+      it('should be invalid and have view name required error when input is null', () => {
+        const viewName = component.saveViewForm.get('name');
+  
+        expect(viewName.value).toBeNull();
+        expect(viewName.errors).toEqual({required: true});
+        expect(component.saveViewForm.status).toEqual('INVALID');
+      });
+  
+      it('should be invalid and have view name duplicate error when async validator errors exists', fakeAsync(() => {
+        const nameControl = component.saveViewForm.get('name');
+        spyOn((nameControl as any), '_composedAsyncValidatorFn').and.returnValue(<Observable<ValidationErrors>>of({ duplicate: true }));
+        component.saveViewForm.get('name').setValue('test123');
+  
+        const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
+        buttonElement.nativeElement.click();
+        flush();
+  
+        expect(nameControl.errors).toEqual({duplicate: true});
+        expect(component.saveViewForm.status).toEqual('INVALID');
+      }));
+  
+      it('should be valid have no errors when input is given and unique', fakeAsync(() => {
+        const nameControl = component.saveViewForm.get('name');
+        spyOn((nameControl as any), '_composedAsyncValidatorFn').and.returnValue(of(null));
+        component.saveViewForm.get('name').setValue('test123');
+  
+        const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
+        buttonElement.nativeElement.click();
+        flush();
+  
+        expect(nameControl.errors).toEqual(null);
+        expect(component.saveViewForm.status).toEqual('VALID');
+      }));
+    });
 
-      // viewNameElement.dispatchEvent(new Event('input'));
-      // component.saveViewForm.markAsDirty();
-      // component.ngOnInit()
+    it('formSubmitted$.next() should be called with true when save button is clicked', fakeAsync(() => {
+      const formSubmitSpy = spyOn(component.formSubmitted$, 'next');
+      const viewNameElement: HTMLInputElement = fixture.debugElement.nativeElement.querySelector('#view-name');
+      viewNameElement.value = 'test';
 
-      spyOn(component, 'isViewNameUnique').and.returnValue(<Observable<ValidationErrors>>of({ duplicate: true }));
-      // component.saveViewForm.get('name').setValue('test')
-
-      // fixture.detectChanges();
-
-      // spyOn(component, 'isViewNameUnique').and.returnValue(<Observable<ValidationErrors>>of({ duplicate: true }));
       const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
       buttonElement.nativeElement.click();
 
-      // spyOn(component, 'isViewNameUnique').and.returnValue(<Observable<ValidationErrors>>of({ duplicate: true }));
       flush();
-      fixture.detectChanges();
 
-      // flush();
-      // fixture.whenStable().then(() => {
-      //   tick(5000);
-        const viewName = component.saveViewForm.get('name');
-        // expect(viewName.value).not.toBeNull();
-        expect(viewName.errors).toEqual({duplicate: true});
-        expect(viewName.status).toEqual('INVALID');
-      // });
+      expect(formSubmitSpy).toHaveBeenCalledWith(true);
     }));
 
-    it('should be valid have no errors when input is given and unique', () => {
-      const viewNameElement: HTMLInputElement = fixture.debugElement.nativeElement.querySelector('#view-name');
-      viewNameElement.value = 'test';
-      viewNameElement.dispatchEvent(new Event('input'));
-      // component.saveViewForm.markAsDirty();
+    fdescribe('onSubmit', () => {
+      it('should not be called if form is invalid', fakeAsync(() => {
+        const onSubmitSpy = spyOn(component, 'onSubmit');
+        const nameControl = component.saveViewForm.get('name');
 
-      fixture.detectChanges();
+        component.saveViewForm.patchValue({
+          status: 'INVALID',
+        });
 
-      const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
-      buttonElement.nativeElement.click();
+        const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
+        buttonElement.nativeElement.click();
+        flush();
 
-      spyOn(component, 'isViewNameUnique').and.returnValue(<Observable<null>>of(null));
-      fixture.detectChanges();
+        expect(onSubmitSpy).not.toHaveBeenCalled();
+      }));
 
-      fixture.whenStable().then(() => {
-        tick(5000);
-        const viewName = component.saveViewForm.get('name');
-        expect(viewName.value).not.toBeNull()
-        expect(viewName.errors).toEqual(null)
-        expect(component.saveViewForm.status).toEqual('VALID');
+      it('should not be called if form is pending', fakeAsync(() => {
+        const onSubmitSpy = spyOn(component, 'onSubmit');
+        const nameControl = component.saveViewForm.get('name');
+        spyOn((nameControl as any), '_composedAsyncValidatorFn').and.returnValue(of(null));
+        spyOn((nameControl as any), '_composedValidatorFn').and.returnValue(of(null));
+
+        component.saveViewForm.patchValue({
+          status: 'PENDING',
+        });
+
+        const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
+        buttonElement.nativeElement.click();
+        flush();
+
+        expect(onSubmitSpy).not.toHaveBeenCalled();
+      }));
+
+      ///////////
+      it('should be called if form is valid', fakeAsync(() => {
+        const onSubmitSpy = spyOn(component, 'onSubmit');
+        // const formSubmitSpy = spyOn(component.formSubmitted$, 'subscribe');
+        const nameControl = component.saveViewForm.get('name');
+        spyOn((nameControl as any), '_composedAsyncValidatorFn').and.returnValue(of(null));
+        spyOn((nameControl as any), '_composedValidatorFn').and.returnValue(of(null));
+
+        component.saveViewForm.patchValue({
+          status: 'VALID',
+        });
+
+        // const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
+        // buttonElement.nativeElement.click();
+        flush();
+
+        expect(onSubmitSpy).toHaveBeenCalled();
+      }));
+
+      it('should get the current viewport from canvasManager and populate the submitted model', () => {
+        const viewsFacade = TestBed.inject(ViewsFacade);
+        spyOn(viewsFacade, 'createPinnedView');
+        component.drawingId = 'drawing-id';
+        component.estimateJobId = 'estimate-job-id';
+        spyOn(component, 'isViewNameUnique').and.returnValue(of(null));
+        component.onSubmit();
+
+        expect(viewsFacade.createPinnedView).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            viewport: {
+              a: 11,
+              b: 22,
+              c: 33,
+              d: 44,
+              tx: 55,
+              ty: 66,
+            },
+          })
+        );
       });
     });
-
-    afterAll(() => {TestBed.resetTestingModule()});
-  });
-
-  describe('formSubmitted', () => {
-    it('should be called when save button is clicked', () => {
-      const formSubmitSpy = spyOn(component.formSubmitted$, 'subscribe').and.callThrough();
-      const viewNameElement: HTMLInputElement = fixture.debugElement.nativeElement.querySelector('#view-name');
-      viewNameElement.value = 'test';
-      let statusVal;
-      let someError;
-
-      fixture.detectChanges();
-
-      const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
-      buttonElement.nativeElement.click();
-
-      // const formSubmitObservable = component.formSubmitted$.subscribe(
-      //   (value) => {
-      //     statusVal = value;
-      //   },
-      //   (err) => {
-      //     someError = err;
-      //   }
-      // )
-      fixture.detectChanges();
-
-      component.formSubmitted$ = new Subject<boolean>();
-      component.formSubmitted$.next()
-      fixture.whenStable().then(() => {
-        tick(5000);
-        expect(formSubmitSpy).toHaveBeenCalled();
-      });
-
-      // fixture.detectChanges();
-
-      // expect(statusVal).toBeDefined;
-      // expect(someError).toBeUndefined;
-    });
-
-    // it('should be called when "Enter" key is pressed', fakeAsync(() => {
-    //   // const onSubmitSpy = spyOn(component, 'onSubmit');
-    //   // component.saveViewForm.controls['name'].errors = null;
-    //   const debugForm = fixture.debugElement.query(By.css('#submitViewForm'));
-    //   const nativeForm = debugForm.nativeElement;
-
-    //   nativeForm.dispatchEvent(new KeyboardEvent('submit', { key: 'Enter', code: '13' }));
-
-    //   flush();
-    //   // expect(onSubmitSpy).toHaveBeenCalled();
-    // }));
-
-    // const viewName: HTMLInputElement = fixture.debugElement.nativeElement.querySelector('#view-name')//////////
-
-    
-
-
-    afterAll(() => {TestBed.resetTestingModule()});
-  });
-
-  describe('onSubmit', () => {
-    // it('should not be called if form is invalid', fakeAsync(() => {
-    //   const onSubmitSpy = spyOn(component, 'onSubmit');
-    //   component.saveViewForm = <any>{
-    //     status: 'INVALID',
-    //   };
-    //   // component.saveViewForm.markAsDirty();
-    //   // fixture.detectChanges();
-    //   component.formSubmitted$.next();
-    //   fixture.detectChanges();
-      
-    //   // tick(5000);
-    //   fixture.whenStable().then(() => {
-    //     tick(5000);
-    //     expect(onSubmitSpy).not.toHaveBeenCalled();
-    //   });
-    // }));
-
-    // it('should not be called if form is pending', fakeAsync(() => {
-    //   const onSubmitSpy = spyOn(component, 'onSubmit');
-    //   component.saveViewForm = <any>{
-    //     status: 'PENDING',
-    //   };
-    //   // component.saveViewForm.markAsDirty();
-    //   // fixture.detectChanges();
-    //   component.formSubmitted$.next();
-    //   fixture.detectChanges();
-      
-    //   // tick(5000);
-    //   expect(onSubmitSpy).not.toHaveBeenCalled();
-    // }));
-
-    // it('should be called if form is valid', () => {
-    //   const onSubmitSpy = spyOn(component, 'onSubmit');
-    //   // component.saveViewForm = <any>{
-    //   //   status: 'VALID',
-    //   //   dirty: true,
-    //   //   value: {name: 'test'}
-    //   // };
-
-    //   const viewNameElement: HTMLInputElement = fixture.debugElement.nativeElement.querySelector('#view-name');
-    //   viewNameElement.value = 'test';
-    //   viewNameElement.dispatchEvent(new Event('input'));
-
-    //   fixture.detectChanges();
-
-    //   // component.saveViewForm = <any>{
-    //   //   status: 'VALID',
-    //   //   dirty: true,
-    //   //   // value: {name: 'test'}
-    //   // };
-
-    //   // const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
-    //   // buttonElement.nativeElement.click();
-
-    //   component.formSubmitted$.next();
-    //   fixture.detectChanges();
-      
-    //   fixture.whenStable().then(() => {
-    //     // expect(onSubmitSpy).toHaveBeenCalled();
-    //     tick(5000);
-    //     const viewName = component.saveViewForm.get('name');
-    //     expect(viewName.status).toEqual('PENDING')
-    //   });
-    // });
-
-      //   it('SPY', () => {
-  //     let statusVal;
-  //     let someError;
-
-  //     const formSubmitObservable = component.formSubmitted$.subscribe(
-  //       (value) => {
-  //         statusVal = value;
-  //       },
-  //       (err) => {
-  //         someError = err;
-  //       }
-  //     )
-  //     expect(someError).toBeDefined;
-  // });
-
-    it('should get the current viewport from canvasManager and populate the submitted model', () => {
-      const viewsFacade = TestBed.inject(ViewsFacade);
-      spyOn(viewsFacade, 'createPinnedView');
-      component.drawingId = 'drawing-id';
-      component.estimateJobId = 'estimate-job-id';
-      spyOn(component, 'isViewNameUnique').and.returnValue(<Observable<null>>of(null));
-      component.onSubmit();
-
-      expect(viewsFacade.createPinnedView).toHaveBeenCalledWith(
-        jasmine.objectContaining({
-          viewport: {
-            a: 11,
-            b: 22,
-            c: 33,
-            d: 44,
-            tx: 55,
-            ty: 66,
-          },
-        })
-      );
-    });
-    afterAll(() => {TestBed.resetTestingModule()});
   });
 
   describe('ngAfterViewChecked', () => {
@@ -504,7 +410,7 @@ describe('ViewsPanelComponent', () => {
     });
   });
 
-  describe('isViewNameUnique', () => {
+  fdescribe('isViewNameUnique', () => {
     // it('should be called when form is submitted', () => {
     //   const viewNameUniqueSpy = spyOn(component, 'isViewNameUnique');
     //   const viewNameElement: HTMLInputElement = fixture.debugElement.nativeElement.querySelector('#view-name');
@@ -582,23 +488,23 @@ describe('ViewsPanelComponent', () => {
     //   expect(returnValue).toEqual(errors: {duplicate: true});
     // });
 
-    // it('should return a async validator error is the form is not valid', fakeAsync(() => {
-    //   spyOn(component, 'isViewNameUnique').and.returnValue(null);
-    //   const error = 'Error';
-    //   fixture.detectChanges();
-    //   let drawingID
-    //   let viewName
+    it('should return a async validator error is the form is not valid', fakeAsync(() => {
+      spyOn(component, 'isViewNameUnique').and.returnValue(null);
+      const error = 'Error';
+      fixture.detectChanges();
+      let drawingID
+      let viewName
 
-    //   const viewsService = TestBed.inject(ViewsService);
-    //   // spyOn(viewsService, 'getViewNameExists').and.returnValue(<Observable<Boolean>>of(true));
+      const viewsService = TestBed.inject(ViewsService);
+      spyOn(viewsService, 'getViewNameExists').and.returnValue(of(true));
 
 
-    //   // fixture.whenStable().then(() => {
-    //   //   const viewName = component.saveViewForm.get('name');
-    //   //   expect(viewName.errors).toEqual({required: true})
+      // fixture.whenStable().then(() => {
+      //   const viewName = component.saveViewForm.get('name');
+      //   expect(viewName.errors).toEqual({required: true})
         
-    //   // });
-    // }));
+      // });
+    }));
 
     it('should call viewsService api call getViewNameExists', () => {
       const viewsService = TestBed.inject(ViewsService);
@@ -619,7 +525,7 @@ describe('ViewsPanelComponent', () => {
       });
     });
 
-    afterAll(() => {TestBed.resetTestingModule()});
+    // afterAll(() => {TestBed.resetTestingModule()});
   });
 
   describe('deletePinnedView', () => {
