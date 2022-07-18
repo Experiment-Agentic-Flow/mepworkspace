@@ -1,5 +1,5 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { linePatternMap, LinePatternType, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import {
   ActionType,
   CalibrationKnownLength,
@@ -16,14 +16,15 @@ import {
   AnnotationsConstants,
   ObjectUtils,
 } from '@hcworkspace/shared/annotations/util';
-import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import {
   CanvasCommand,
+  CanvasTool,
   CANVAS_CALLBACK_NAME,
   COMMAND,
   ISO_METRIC_SCALE_ID,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -35,7 +36,7 @@ import FabricCanvasMock from '../../test/mocks/fabric-canvas-mock.spec';
 import ActiveCanvas from './+state/active-canvas';
 import ActiveMode from './+state/active-mode';
 import ActiveRun from './+state/active-run';
-import ActiveTool, { CanvasTool } from './+state/active-tool';
+import ActiveTool from './+state/active-tool';
 import { ActiveCanvasService, NextTakeoff } from './+state/active.canvas.service';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
@@ -82,6 +83,7 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
+import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -92,6 +94,7 @@ describe('CanvasManager', () => {
   let annotationSplitProcessor: AnnotationSplitProcessor;
   let annotationToolsHandler: AnnotationToolsHandler;
   let canvasManager: CanvasManager;
+  let canvasStyleMapper: CanvasStyleMapper;
   let confirmationDialog: ConfirmationDialog;
   let connection: Connection;
   let cursorEventsHandler: CursorEventsHandler;
@@ -173,6 +176,8 @@ describe('CanvasManager', () => {
     translocoService = MockService(TranslocoService);
     spyOnAllFunctions(translocoService);
 
+    canvasStyleMapper = MockService(CanvasStyleMapper);
+
     const confirmationDialog: ConfirmationDialog = {
       okConfirmation() {},
     } as any;
@@ -208,9 +213,7 @@ describe('CanvasManager', () => {
     spyOn(CallbackHandler, 'invokeToggleForegroundCanvasCallback');
     spyOn(CallbackHandler, 'invokeNotify');
 
-    spyOn(CircleTool, 'bindToolCircle');
     spyOn(PaintBrushTool, 'bindToolBrush');
-    spyOn(PolygonTool, 'bindTool');
     spyOn(SearchResultsTool, 'bindToolSearchResult');
     spyOn(StickyNoteTool, 'bindToolStickyNote');
 
@@ -278,6 +281,7 @@ describe('CanvasManager', () => {
         { provide: TranslocoService, useValue: translocoService },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
       ],
     }).inject(CanvasManager);
   });
@@ -323,6 +327,7 @@ describe('CanvasManager', () => {
         annotationQuantityProcessor,
         annotationSplitProcessor,
         annotationToolsHandler,
+        canvasStyleMapper,
         confirmationDialog,
         connection,
         cursorEventsHandler,
@@ -364,11 +369,13 @@ describe('CanvasManager', () => {
         jasmine.any(PointGroupTool),
         jasmine.any(PointGroupDrawingCompareTool),
         jasmine.any(ConnectedLineTool),
+        jasmine.any(PolygonTool),
         jasmine.any(PolygonWorkspaceTool),
         jasmine.any(HighlighterTool),
         jasmine.any(PatternSearchTool),
         jasmine.any(ArrowLineTool),
         jasmine.any(RectangleTool),
+        jasmine.any(CircleTool),
       ]);
     });
 
@@ -541,6 +548,53 @@ describe('CanvasManager', () => {
     );
   });
 
+  describe('cancelLinkToEstimatingStep', () => {
+    it('should do nothing, if next takeoff is not set', () => {
+      spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue(null);
+      spyOn(canvasManager, 'setTakeoffTool');
+
+      canvasManager.cancelLinkToEstimatingStep();
+
+      expect(canvasManager.setTakeoffTool).not.toHaveBeenCalled();
+    });
+
+    it('should do nothing, if next takeoff step is NOT link to estimating', () => {
+      const command = {
+        tool: {
+          name: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        },
+      } as CanvasCommand;
+      spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+        isLinkToEstimatingStep: false,
+        takeoffId: 'test-takeoff-id',
+        command,
+      });
+      spyOn(canvasManager, 'setTakeoffTool');
+
+      canvasManager.cancelLinkToEstimatingStep();
+
+      expect(canvasManager.setTakeoffTool).not.toHaveBeenCalled();
+    });
+
+    it('should set takeoff tool from next takeoff command, if next takeoff step is link to estimating', () => {
+      const command = {
+        tool: {
+          name: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        },
+      } as CanvasCommand;
+      spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+        isLinkToEstimatingStep: true,
+        takeoffId: 'test-takeoff-id',
+        command,
+      });
+      spyOn(canvasManager, 'setTakeoffTool');
+
+      canvasManager.cancelLinkToEstimatingStep();
+
+      expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(command, 'test-takeoff-id');
+    });
+  });
+
   describe('setTakeoffTool', () => {
     beforeEach(() => {
       spyOn(canvasManager, 'cancelRun');
@@ -560,7 +614,11 @@ describe('CanvasManager', () => {
       expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledBefore(canvasManager.changeTool as jasmine.Spy);
       expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledWith({
         takeoffId: 'test-takeoff-id',
-        toolName: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        command: {
+          tool: {
+            name: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          },
+        },
         isLinkToEstimatingStep: false,
       } as NextTakeoff);
       expect(canvasManager.changeTool).toHaveBeenCalledWith(command);
@@ -646,7 +704,11 @@ describe('CanvasManager', () => {
     it('if the tool is next takeoff tool, should set tool takeoffId to nextTakeoffId', () => {
       spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
         takeoffId: 'test-takeoff-id',
-        toolName: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        command: {
+          tool: {
+            name: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          },
+        },
       } as NextTakeoff);
 
       const command = {
@@ -2773,6 +2835,23 @@ describe('CanvasManager', () => {
       resultsToDraw = {
         matches,
         searchId: 'searchId',
+        style: {
+          id: '1',
+          name: 'style1',
+          pointStyle: 'arrow',
+          strokeWidth: 1,
+          highlighterWidth: 2,
+          linePattern: LinePatternType.DashDot,
+          pointSize: 3,
+          lineColor: 'blue',
+          highlighterColor: 'yellow',
+          pointText: 'text1',
+          transparency: 0.5,
+          pointColor: 'green',
+          fillColor: 'red',
+          opacity: 1,
+          symbolPointId: 'id1',
+        },
       };
     });
 
@@ -2780,6 +2859,23 @@ describe('CanvasManager', () => {
       beforeEach(() => {
         fabricCircle = AnnotationsHelper.generateAnnotationObjects_circles(1)[0];
         spyOn(ObjectFactory, 'buildCircle').and.returnValue(fabricCircle);
+
+        spyOn(canvasStyleMapper, 'mapToCanvasProperties').and.returnValue({
+          fill: 'red',
+          stroke: 'blue',
+          strokeWidth: 1,
+          vertexStroke: 'green',
+          highlighterColor: 'yellow',
+          highlighterWidth: 2,
+          linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
+          styleId: '1',
+          circleStyle: 'arrow',
+          radius: 3,
+          transparency: 0.5,
+          pointText: 'text1',
+          opacity: 1,
+          symbolPointId: 'id1',
+        });
       });
       afterEach(() => {
         ActiveTool.properties.pointText = null;
@@ -2788,8 +2884,24 @@ describe('CanvasManager', () => {
       it('drawSearchResults: should draw search results for the given matches', () => {
         canvasManager.drawSearchResults(resultsToDraw);
 
+        expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(resultsToDraw.style);
+
         resultsToDraw.matches.forEach((result) => {
           const options = {
+            fill: 'red',
+            stroke: 'blue',
+            strokeWidth: 1,
+            vertexStroke: 'green',
+            highlighterColor: 'yellow',
+            highlighterWidth: 2,
+            linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
+            styleId: '1',
+            circleStyle: 'arrow',
+            radius: 3,
+            transparency: 0.5,
+            pointText: 'text1',
+            opacity: 1,
+            symbolPointId: 'id1',
             searchId: resultsToDraw.searchId,
             groupId: resultsToDraw.searchId,
             groupType: AnnotationsConstants.GROUP_TYPE.searchResults,
@@ -2813,8 +2925,24 @@ describe('CanvasManager', () => {
 
         canvasManager.drawSearchResults(resultsToDraw);
 
+        expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(resultsToDraw.style);
+
         resultsToDraw.matches.forEach(() => {
           const options = {
+            fill: 'red',
+            stroke: 'blue',
+            strokeWidth: 1,
+            vertexStroke: 'green',
+            highlighterColor: 'yellow',
+            highlighterWidth: 2,
+            linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
+            styleId: '1',
+            circleStyle: 'arrow',
+            radius: 3,
+            transparency: 0.5,
+            pointText: 'text1',
+            opacity: 1,
+            symbolPointId: 'id1',
             searchId: resultsToDraw.searchId,
             groupId: resultsToDraw.searchId,
             groupType: AnnotationsConstants.GROUP_TYPE.searchResults,
@@ -3727,8 +3855,181 @@ describe('CanvasManager', () => {
     expect(undoInRunSpy).toHaveBeenCalled();
   });
 
-  it(`getViewportTransform should return ActiveCanvas.canvas.viewportTransform`, () => {
+  it('getViewportTransform should return ActiveCanvas.canvas.viewportTransform', () => {
     ActiveCanvas.canvas.viewportTransform = [1, 2, 4, 5];
     expect(canvasManager.getViewportTransform()).toEqual([1, 2, 4, 5]);
+  });
+
+  describe('updateObjectColor()', () => {
+    it('should do nothing if groupId is not set', () => {
+      canvasManager.updateObjectColor({
+        groupId: undefined,
+        color: 'test',
+        annotationProperty: 'baseFill',
+        selectedAnnotationIds: ['test-Id1'],
+      });
+
+      expect(Selector.getObjectGroup).not.toHaveBeenCalled();
+      expect(utilities.setObjectSpecialStyle).not.toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
+      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+    });
+
+    it('should update color on selected annotations', () => {
+      const annotations = [
+        {
+          groupId: 'groupId1',
+          id: 'test-Id1',
+          type: 'circle',
+          baseFill: 'unknown',
+        },
+        {
+          groupId: 'groupId1',
+          id: 'test-Id2',
+          type: 'circle',
+          baseFill: 'unknown',
+        },
+      ];
+      spyResults.Selector.getObjectGroup = annotations;
+
+      const properties = {
+        groupId: 'groupId',
+        color: 'test-color',
+        annotationProperty: 'baseFill',
+        selectedAnnotationIds: ['test-Id1', 'test-Id2'],
+      };
+
+      canvasManager.updateObjectColor(properties);
+
+      annotations.forEach((annotation) => {
+        expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(annotation);
+        expect(annotation.baseFill).toEqual('test-color');
+      });
+
+      expect(Selector.getObjectGroup).toHaveBeenCalledWith('groupId');
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(annotations, {
+        isNew: false,
+        unCount: false,
+        notify: true,
+        context: null,
+      });
+    });
+
+    it('should update color for line between selected circles', () => {
+      const firstCircle = {
+        groupId: 'groupId1',
+        id: 'test-Id1',
+        type: 'circle',
+        baseFill: 'unknown',
+      };
+      const line = {
+        groupId: 'groupId1',
+        id: 'test-Id2',
+        type: 'line',
+        baseFill: 'unknown',
+      };
+      const secondCircle = {
+        groupId: 'groupId1',
+        id: 'test-Id3',
+        type: 'circle',
+        baseFill: 'unknown',
+        connections: [
+          {
+            attach: 'end',
+            line: line,
+          },
+        ],
+      };
+
+      const annotations = [firstCircle, line, secondCircle];
+      spyResults.Selector.getObjectGroup = annotations;
+
+      const properties = {
+        groupId: 'groupId',
+        color: 'test-color',
+        annotationProperty: 'baseFill',
+        selectedAnnotationIds: ['test-Id1', 'test-Id3'],
+      };
+
+      canvasManager.updateObjectColor(properties);
+
+      expect(Selector.getObjectGroup).toHaveBeenCalledWith('groupId');
+
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(firstCircle);
+      expect(firstCircle.baseFill).toEqual('test-color');
+
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(line);
+      expect(line.baseFill).toEqual('test-color');
+
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(secondCircle);
+      expect(secondCircle.baseFill).toEqual('test-color');
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(annotations, {
+        isNew: false,
+        unCount: false,
+        notify: true,
+        context: null,
+      });
+    });
+
+    it('should not update color for line if is selected only a circle', () => {
+      const firstCircle = {
+        groupId: 'groupId1',
+        id: 'test-Id1',
+        type: 'circle',
+        baseFill: 'unknown',
+      };
+      const line = {
+        groupId: 'groupId1',
+        id: 'test-Id2',
+        type: 'line',
+        baseFill: 'unknown',
+      };
+      const secondCircle = {
+        groupId: 'groupId1',
+        id: 'test-Id3',
+        type: 'circle',
+        baseFill: 'unknown',
+        connections: [
+          {
+            attach: 'end',
+            line: line,
+          },
+        ],
+      };
+
+      const annotations = [firstCircle, line, secondCircle];
+      spyResults.Selector.getObjectGroup = annotations;
+
+      const properties = {
+        groupId: 'groupId',
+        color: 'test-color',
+        annotationProperty: 'baseFill',
+        selectedAnnotationIds: ['test-Id3'],
+      };
+
+      canvasManager.updateObjectColor(properties);
+
+      expect(Selector.getObjectGroup).toHaveBeenCalledWith('groupId');
+
+      expect(utilities.setObjectSpecialStyle).not.toHaveBeenCalledWith(firstCircle);
+      expect(firstCircle.baseFill).toEqual('unknown');
+
+      expect(utilities.setObjectSpecialStyle).not.toHaveBeenCalledWith(line);
+      expect(line.baseFill).toEqual('unknown');
+
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(secondCircle);
+      expect(secondCircle.baseFill).toEqual('test-color');
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(annotations, {
+        isNew: false,
+        unCount: false,
+        notify: true,
+        context: null,
+      });
+    });
   });
 });

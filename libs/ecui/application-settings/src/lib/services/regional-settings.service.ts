@@ -15,7 +15,7 @@ export class RegionalSettingsService {
     switch (region) {
       case 'CH':
       case 'UK': {
-        const commonSettings$ = this.buildEUCommonSettings(region);
+       const commonSettings$ = this.buildEUCommonSettings(region);
         return commonSettings$.pipe(
           map(([identifier, isLinked]) => {
             this.validateSettings(identifier, isLinked);
@@ -53,7 +53,7 @@ export class RegionalSettingsService {
       filter(customer => customer != undefined),
       switchMap(customer => {
         return combineLatest([
-          this.appSettingsStateService.createLuckinsCustomer(customer.accountName),
+          this.appSettingsStateService.createLuckinsCustomer(customer.name),
           region === 'UK' ? this.appSettingsStateService.createContractManagementDb() : of(false)
         ]);
       })

@@ -19,7 +19,6 @@ import { ITEMMANAGER_FEATURE_KEY } from '@hcworkspace/hcui/item-manager/data-acc
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { WBS_FEATURE_KEY } from '@hcworkspace/hcui/wbs/data-access';
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/mep-license/data-access';
-import { ANNOTATIONS_FEATURE_KEY } from '@hcworkspace/shared/annotations/data-access';
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
 import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';
 import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/styles/data-access';
@@ -63,7 +62,6 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       TERMS_FEATURE_KEY,
       ITEMMANAGER_FEATURE_KEY,
       WBS_FEATURE_KEY,
-      ANNOTATIONS_FEATURE_KEY,
       ORCHESTRATION_FEATURE_KEY,
       ESTIMATETAKEOFF_FEATURE_KEY,
       SCALES_FEATURE_KEY,

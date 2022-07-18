@@ -287,9 +287,6 @@ export const environment: IEnvironment = {
   get toolsURI() {
     return '';
   },
-  get topazAssemblyURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/topaz/assembly/v3';
-  },
   get topazAssembliesURI() {
     return 'https://stg-topaz.mepdevelopment.net/assembly';
   },
@@ -327,9 +324,9 @@ export const environment: IEnvironment = {
     return 'Trade Service';
   },
   get requestSupplierToAddress() {
-    return 'mike_warden@trimble.com';
+    return 'suppliertoaddress_local@mailinator.com';
   },
   get requestSupplierToName() {
-    return 'Mike Warden';
+    return 'Supplier To Name';
   },
 };

@@ -7,7 +7,6 @@ import { MockService } from 'ng-mocks';
 
 describe('EstimateTakeoffDataAccessStateService', () => {
   const licenseFacadeStub = MockService(LicenseFacade, {
-    featureLengthCountAssemblies$: EMPTY,
     featureDevPriceLabourUnit$: EMPTY,
   });
 
@@ -33,18 +32,7 @@ describe('EstimateTakeoffDataAccessStateService', () => {
     })
   );
 
-  it('should set isLengthCountAssembliesEnabled$ with the featureLengthCountAssemblies$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureLengthCountAssemblies$ = of(true);
-
-    const service: EstimateTakeoffDataAccessStateService = TestBed.inject(EstimateTakeoffDataAccessStateService);
-    let result = false;
-    service.isLengthCountAssembliesEnabled$.subscribe((res) => (result = res));
-
-    expect(result).toEqual(true);
-  });
-
-  it('should set isLengthCountAssembliesEnabled$ with the featureLengthCountAssemblies$ from LicenseFacade', () => {
+  it('should set isPriceLaborSplitEnabled$ with the featureDevPriceLabourUnit$ from LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureDevPriceLabourUnit$ = of(true);
 

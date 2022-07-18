@@ -38,7 +38,7 @@ describe('PolarUtils', () => {
       const result = PolarUtils.getPointerOrPolarCoords(mouseEvent, 321, 654);
 
       expect(result).toEqual({ x: 12, y: 34 });
-      expect(ActiveCanvas.foregroundCanvas.getPointer).toHaveBeenCalledWith(mouseEvent);
+      expect((ActiveCanvas.foregroundCanvas.getPointer as jasmine.Spy).calls.argsFor(0)).toEqual([mouseEvent]);
       expect(Calculate.calculatePolarAngle).toHaveBeenCalledWith(321, 654, 56, 78);
     });
 
@@ -50,7 +50,7 @@ describe('PolarUtils', () => {
       const result = PolarUtils.getPointerOrPolarCoords(mouseEvent, 321, 654);
 
       expect(result).toEqual({ x: 56, y: 78 });
-      expect(ActiveCanvas.foregroundCanvas.getPointer).toHaveBeenCalledWith(mouseEvent);
+      expect((ActiveCanvas.foregroundCanvas.getPointer as jasmine.Spy).calls.argsFor(0)).toEqual([mouseEvent]);
       expect(Calculate.calculatePolarAngle).not.toHaveBeenCalled();
     });
   });

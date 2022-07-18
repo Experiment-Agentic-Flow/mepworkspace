@@ -16,7 +16,7 @@ import {
 import { Wbs, WbsHierarchy, WbsType as WbsTypeVM } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
-import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/estimates/data-access';
+import { AddEstimateTakeoffItem, BrowserListItem } from '@hcworkspace/ecui/estimates/data-access';
 import { FormulaEngineManager } from '@hcworkspace/ecui/estimates/feature';
 import {
   BsConfirmModalComponent,
@@ -340,13 +340,13 @@ describe(EditAssembliesContainerComponent.name, () => {
   });
 
   it('on Item Add', () => {
-    const assemblyMemberData = new AddEstimateTakeoffItem();
-    assemblyMemberData.itemDto = new ItemDto();
-    assemblyMemberData.itemDto.id = '1';
-    assemblyMemberData.code = 'code'; //takeoffCode = 'code';
-    assemblyMemberData.description = 'desc';
-    // TODO: Fix it: Property 'takeoffUnit' does not exist on type 'AddEstimateTakeoffItem'
-    //assemblyMemberData.takeoffUnit = 'unit'
+    const itemDto = new ItemDto();
+    itemDto.id = '1';
+    itemDto.code = 'code'; //takeoffCode = 'code';
+    itemDto.description = 'desc';
+
+    const assemblyMemberData = BrowserListItem.createFromItemDto(itemDto, "").toAddEstimateTakeoffItem();
+
     component.assembly.wbses = {};
 
     component.assemblyMember = new AssemblyMember();
@@ -356,7 +356,7 @@ describe(EditAssembliesContainerComponent.name, () => {
 
     const assembly = new AssemblyDto();
     assembly.id = '123';
-    spyOnProperty(assembliesFacadeStub, 'updatedAssembly$').and.returnValue(of(assembly));
+    spyOnProperty(assembliesFacadeStub, 'updatedAssembly$').and.returnValue(of(assembly) as any);
     component.onSetMemberItem(assemblyMemberData);
     expect(component.assemblyMember.description).toBe('desc');
     expect(component.assemblyMember.code).toBe('code');
@@ -409,7 +409,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     result.itemPropertiesUpdated = {};
 
     const spy = TestBed.inject(FormulaEngineManager);
-    spyOn(spy, 'validateFormula').and.returnValue(of(result));
+    spyOn(spy, 'validateFormula').and.returnValue(of(result) as any);
 
     component.setAssembly = assembly;
     expect(component.assembly).toBeDefined();
@@ -774,7 +774,7 @@ describe(EditAssembliesContainerComponent.name, () => {
 
   //TODO: fix it
   xit('should validate error', () => {
-    spyOnProperty(assembliesFacadeStub, 'createAssemblyError$').and.returnValue(throwError('error'));    
+    spyOnProperty(assembliesFacadeStub, 'createAssemblyError$').and.returnValue(throwError('error') as any);    
     component.ngOnInit();
     expect(component.showSnackbar).toBeTruthy();
   })

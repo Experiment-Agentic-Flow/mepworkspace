@@ -5,7 +5,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Directive, Input } from '@angular/core';
 import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockDirective } from 'ng-mocks';
 import { NewLayerComponent } from '../new-layer/new-layer.component';
 import { of } from 'rxjs';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
@@ -77,7 +77,7 @@ describe('ManageAnnotationLayerComponent', () => {
       declarations: [
         ManageAnnotationLayerComponent,
         SliderPanelComponent,
-        MockComponent(SpinnerDirective),
+        MockDirective(SpinnerDirective),
         MockComponent(NewLayerComponent),
         MockComponent(MEPGridComponent),
         MockComponent(MepToolbarComponent),
