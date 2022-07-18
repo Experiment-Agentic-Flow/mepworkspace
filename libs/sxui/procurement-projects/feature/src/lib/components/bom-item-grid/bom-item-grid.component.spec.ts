@@ -3,7 +3,7 @@ import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { MEPGridComponent, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BomItemGridComponent } from './bom-item-grid.component';
 import { StateService } from '../../application-services/state.service';
 import { EMPTY, of, Subject } from 'rxjs';
@@ -92,7 +92,7 @@ describe('BomGridComponent', () => {
         declarations: [
           BomItemGridComponent,
           MockComponent(MEPGridComponent),
-          MockComponent(SpinnerDirective),
+          MockDirective(SpinnerDirective),
           MockComponent(PricingStatusComponent),
         ],
         providers: [

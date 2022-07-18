@@ -1369,7 +1369,15 @@
       "spreadsheetRowCell.Redo": "Redo",
       "spreadsheetRowCell.EstimateItemExplorer": "Estimate Item Explorer",
       "spreadsheetRowCell.RepriceEstimateItem": "Reprice Estimate Items from Cost Library",
-      "spreadsheetRowCell.RepriceCostLibraryItem": "Update Cost Library Items from Estimate"
+      "spreadsheetRowCell.RepriceCostLibraryItem": "Update Cost Library Items from Estimate",
+      "spreadsheetRowCell.Find": "Find",
+      "spreadsheetRowCell.FindPrevious": "Find Previous",
+      "spreadsheetRowCell.FindNext": "Find Next",
+      "PlaceholderFind": "Find",
+      "FindPrevious": "Find Previous",
+      "FindNext": "Find Next",
+      "MatchCase": "Match Case",
+      "MatchWholeWord": "Match Whole Word"
       },
     "tooltips": {
       "spreadsheetRowCell.Delete": "Delete selected cells or rows",
