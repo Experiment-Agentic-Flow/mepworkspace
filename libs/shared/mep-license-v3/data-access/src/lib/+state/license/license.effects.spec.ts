@@ -90,15 +90,6 @@ describe('LicenseEffects', () => {
           uuid: 'test'
         },
         ]);
-      const responseLicense: any = {
-        id: 'test',
-        accountName: 'test',
-        features: [],
-        accountId: 'test',
-        Uuid: 'test',
-        mepLicenseExpiry: new Date(),
-        productSku: ''
-      };
       const testLicense: TrimbleLicense = {
         id: 'test',
         accountName: 'test',
@@ -109,7 +100,7 @@ describe('LicenseEffects', () => {
         productSku: ''
       };
       const licenseService = TestBed.inject(LicenseService);
-      spyOn(licenseService, 'checkoutLicense').and.returnValue(of(responseLicense));
+      spyOn(licenseService, 'checkoutLicense').and.returnValue(of(testLicense));
 
       actions$ = hot('a', { a: LicenseActions.loadLicense(<any>{ customerId: 'test',licenseType:"EmsNamed" }) });
 
