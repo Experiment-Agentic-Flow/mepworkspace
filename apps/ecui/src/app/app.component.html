@@ -4,7 +4,7 @@
       <div class="col">
         <!-- <twine-header></twine-header> -->
         <div
-          *ngIf="featureFlagAcquired$ | async"
+          *ngIf="featureFlagLoaded$ | async"
           class="hamburger float-left"
           (click)="clickMenuExpandCollapse()"
           [title]="isMenuExpanded ? tl('collapseNav') : tl('expandNav')"
@@ -18,7 +18,7 @@
           title="Expand the Navigation panel">
           <i class="ticons ticons-menu" tabindex="0" (keyup)="OnKeyExpandCollapse($event)"></i>
         </div>
-       
+
         -->
         <div style="display: inline-block; padding-top:8px; width: 192px; height: 6px;" class="disableSelection">
           <img src="../assets/images/estimation-construct.svg" />
@@ -60,7 +60,7 @@
               aria-haspopup="true"
               aria-expanded="false"
             >
-              <i class="ticons ticons-account_circle" title="{{ tl('signOut') }}"></i>
+              <i class="ticons ticons-account_circle" title="{{ tl('signOutButton') }}"></i>
             </button>
             <div class="dropdown-menu user-dropdown" aria-labelledby="userDropDownButton">
               <!--<i class="ticons ticons-account_circle float-right" title="Sign out"></i>
@@ -77,7 +77,8 @@
                   id="sign-out"
                   width="160px"
                   height="40px"
-                  text="{{ tl('signOut') | uppercase }}"
+                  text="{{ tl('signOutButton') }}"
+                  title="{{ tl('signOutButton') }}"
                   [rightIcon]="false"
                   (onButton)="signOut()"
                 ></primary-button>
@@ -100,7 +101,7 @@
       <div
         id="menu"
         class="col-auto disableSelection"
-        *ngIf="!isModal && (featureFlagAcquired$ | async)"
+        *ngIf="!isModal && (featureFlagLoaded$ | async)"
         style="background-color: #0E416C"
         [style.width]="menuWidth"
       >
@@ -153,8 +154,8 @@
 <twineworkspace-spinner
   [loading]="
     !isSignOut &&
-    (!(customerLoaded$ | async) || !(customerError$ | async)) &&
+    (!(customerLoaded$ | async)) &&
     !(authSessionAcquired$ | async) &&
-    !(featureFlagAcquired$ | async)
+    !(featureFlagLoaded$ | async)
   "
 ></twineworkspace-spinner>

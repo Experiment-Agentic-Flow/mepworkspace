@@ -15,8 +15,17 @@ import {
   UNKNOWN_USER,
 } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
-import { AutoCountSearchPopupComponent, AutoCountSearchResultComponent } from '@hcworkspace/shared/estimating/autocount/feature';
-import { ResultsToDraw, SearchResult, SecondarySearchArea, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  AutoCountSearchPopupComponent,
+  AutoCountSearchResultComponent,
+} from '@hcworkspace/shared/estimating/autocount/feature';
+import {
+  PatternSearchArea,
+  ResultsToDraw,
+  SearchResult,
+  SecondarySearchArea,
+  SelectedMatch,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { CanvasComponent, ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCallback,
@@ -157,8 +166,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
 
   @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data: any }>();
-  @Output() canvasAnnotationsUpdated: EventEmitter<any> = new EventEmitter<any>();
-  @Output() canvasLineItemAnnotationsUpdated: EventEmitter<any> = new EventEmitter<any>();
+  @Output() canvasLineItemAnnotationsUpdated = new EventEmitter<{
+      annotationGroup: AnnotationGroup;
+      countedCount: number;
+      countedLength: number;
+      idsToDelete?: string[];
+  }>();
   @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
   @Input() hasBottomPanel: boolean;
@@ -560,6 +573,22 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([selectedDrawing, previousRunInfo]) => {
         this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId;
+
+        this.snackbarService.toggleMultiPageRunSelect(false);
+        this.snackbarService.toggleMultiPageRunInProgress(false);
+        this.snackbarService.toggleMultiPageRunNoScale(false);
+
+        if (!!previousRunInfo) {
+          if (this.isMultiPageRunDrawingChanged) {
+            if (this.isScaleSet) {
+              this.snackbarService.toggleMultiPageRunInProgress(true);
+            } else {
+              this.snackbarService.toggleMultiPageRunNoScale(true);
+            }
+          } else {
+            this.snackbarService.toggleMultiPageRunSelect(true);
+          }
+        }
       });
 
     this.activeCanvasService.nextTakeoff$.pipe(takeUntil(this.unsubscribe)).subscribe((nextTakeoff) => {
@@ -575,7 +604,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe)).subscribe(showSnackbar => {
+    this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe)).subscribe((showSnackbar) => {
       this.snackbarService.toggleLinkedViewNext(showSnackbar);
     });
   }
@@ -606,11 +635,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     isReviewOnDrawingInProgress: boolean,
     isSecondarySearchAreaInProgress: boolean
   ) {
-
     if (isReviewOnDrawingInProgress) {
       this.snackbarService.toggleAutoCountReview(true);
     } else if (isAutoCountTool) {
-
       if (isSecondarySearchAreaInProgress) {
         this.snackbarService.toggleAutoCountDrawSecondary(true);
       } else {
@@ -1170,11 +1197,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         } else if (annotationGroupSaveObjects.length > 0) {
           if (event?.data?.options?.actionType === ActionType.split) {
             this.annotationsFacade.splitSaveAnnotationGroups(annotationGroupSaveObjects);
-          }
-          else if (event?.data?.options?.actionType === ActionType.merge) {
+          } else if (event?.data?.options?.actionType === ActionType.merge) {
             this.annotationsFacade.mergeSaveAnnotationGroups(annotationGroupSaveObjects);
-          }
-          else {
+          } else {
             this.annotationsFacade.saveAnnotationGroups(annotationGroupSaveObjects);
           }
         }
@@ -1298,7 +1323,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private updateLinkedAnnotationObjects(
     objects: (Annotation & { rawShape: string })[],
     groupCount: { countedLength: number; countedCount: number },
-    takeoffIdsToDelete?: []
+    takeoffIdsToDelete?: string[]
   ) {
     const annotationGroup = this.getAnnotationObjectsAsAnnotationGroup(objects);
     if (!annotationGroup) {
@@ -1355,7 +1380,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   deleteTakeoff() {
     const deleteTakeoff = <any>{
       itemId: this.takeoffIdToDelete,
-      itemDescription: null
+      itemDescription: null,
     };
 
     if (this.takeoffIdsToDelete != null && this.takeoffIdsToDelete.length > 0) {
@@ -1668,11 +1693,33 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAutoCountSearchResultVisibleSubject.next(false);
   }
 
-  onCloseAutoCountSearchPattern(parentSearchId: string): void {
+  onCloseAutoCountSearchPattern(searchId: string): void {
     this.isAutoCountSearchPatternVisibleSubject.next(false);
-    if (parentSearchId) {
-      this.showAutoCountSearchResultPopup(parentSearchId);
+
+    if (searchId) {
+      this.showAutoCountSearchResultPopup(searchId);
     }
+  }
+
+  onEditPrimarySearch(): void {
+    this.isAutoCountSearchResultVisibleSubject.next(false);
+    const searchIdex = this.activeDrawingSearches.findIndex((item) => item.searchId === this.selectedSearchId);
+    const searchResult = this.activeDrawingSearches[searchIdex];
+    const matches = searchResult.matches.map((match) => ({ ...match }));
+    const match = matches.sort((a, b) => (a.confidence < b.confidence ? 1 : a.confidence > b.confidence ? -1 : 0))[0];
+    const area: PatternSearchArea = {
+      patternHeight: match.height,
+      patternWidth: match.width,
+      patternX: match.centerX,
+      patternY: match.centerY,
+    };
+    this.autoCountSearchPopupComponent.init(
+      this.activeDrawing?.pngPath,
+      area,
+      this.activeDrawing?.rotation,
+      searchResult
+    );
+    this.isAutoCountSearchPatternVisibleSubject.next(true);
   }
 
   private setDefaultAddersValue(): void {

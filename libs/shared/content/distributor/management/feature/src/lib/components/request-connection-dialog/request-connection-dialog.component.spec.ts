@@ -155,7 +155,7 @@ describe('RequestConnectionDialogComponent', () => {
       component.onSubmitForm();
       fixture.detectChanges();
 
-      expect(dialogRefSpy).toHaveBeenCalledWith(true);
+      expect((dialogRefSpy as jasmine.Spy).calls.argsFor(0)).toEqual([true]);
     });
   });
 
