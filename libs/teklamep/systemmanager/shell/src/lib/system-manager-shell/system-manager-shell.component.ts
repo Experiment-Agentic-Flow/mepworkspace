@@ -30,7 +30,7 @@ export class SystemManagerShellComponent implements OnInit {
   private readonly startIndex = 2;
   readonly emptyItemPlaceholder = '-';
   readonly boundMethodDataSharingConsent = 'setDataSharingConsent';
-  readonly boundMethodDataSystemProperties = 'setSystemProperties';
+  readonly boundMethodSetContent = 'setContent';
 
   boundObjectName: string;
   boundMethodCloseButton = 'closeWindow';
@@ -315,7 +315,7 @@ export class SystemManagerShellComponent implements OnInit {
 
     var properties = this.dataManager.getJSONDataAsString();
     if (properties && window[this.boundObjectName]) {
-      window[this.boundObjectName][this.boundMethodDataSystemProperties](properties);
+      window[this.boundObjectName][this.boundMethodSetContent](properties);
     }
   }
 
