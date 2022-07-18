@@ -73,7 +73,7 @@ export class AppPage {
   }
 
   getConnectionDetailContainer() {
-    return element(by.className('solution-details')).element(by.className('solution-container'));
+    return element(by.className('qc-solution-details')).element(by.className('solution-container'));
   }
 
   getPropertyValuesFromDetailArea(index: any) {
@@ -92,7 +92,7 @@ export class AppPage {
   }
 
   getImageFromDetailArea() {
-    return element(by.className('solution-details')).element(by.tagName('img'));
+    return element(by.className('qc-solution-details')).element(by.tagName('img'));
   }
 
   getLoadingPanel(){

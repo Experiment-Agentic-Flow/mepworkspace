@@ -13,7 +13,7 @@ describe('Quick connector App - advanced tests', async () => {
   const browserWaitHelper = new BrowserWaitHelper();
   const backgroundColor = 'background-color';
   const clickColor = 'rgba(0, 95, 158, 1)'; // dark blue
-  const hoverColor = 'rgba(0, 154, 217, 1)'; // light blue
+  const hoverColor = 'rgba(33, 124, 187, 1)'; // light blue
   const availableConnections = 'Available connections';
   const EC = browser.ExpectedConditions;
 
