@@ -6,7 +6,6 @@ import { ChangeDetectorRef, Component, HostListener, Inject, OnInit } from '@ang
 import { DataManagerService } from '../services/data-manager.service';
 import { SystemManagerItem } from '@hcworkspace/teklamep/systemmanager/util';
 import { SortingCriteria } from '@hcworkspace/teklamep/shared/single-option-list';
-import { WindowHandlerService } from '../services/window-handler.service';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 import { AptrinsicService, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
@@ -30,10 +29,10 @@ export class SystemManagerShellComponent implements OnInit {
   private readonly unselectIndex = -1;
   private readonly startIndex = 2;
   readonly emptyItemPlaceholder = '-';
+  readonly boundMethodDataSharingConsent = 'setDataSharingConsent';
+  readonly boundMethodDataSystemProperties = 'setSystemProperties';
 
   boundObjectName: string;
-  boundMethodDataSharingConsent = 'setDataSharingConsent';
-  boundMethodDataSystemProperties = 'setSystemProperties';
   boundMethodCloseButton = 'closeWindow';
   itemToDelete: string;
   isDeleteWarningVisible = false;
@@ -65,7 +64,6 @@ export class SystemManagerShellComponent implements OnInit {
 
   constructor(
     private readonly dataManager: DataManagerService,
-    private readonly windowHandler: WindowHandlerService,
     private readonly cdr: ChangeDetectorRef,
     private readonly aptrinsicService: AptrinsicService,
     private readonly userInfoStore: Store<fromSharedState.UserInfoState>,
@@ -315,8 +313,6 @@ export class SystemManagerShellComponent implements OnInit {
       this.deleteButtonOnEditDisabled = this.systemNameAndCodeList.length === 1;
     }
 
-    console.log(properties);
-    console.log(window[this.boundObjectName]);
     var properties = this.dataManager.getJSONDataAsString();
     if (properties && window[this.boundObjectName]) {
       window[this.boundObjectName][this.boundMethodDataSystemProperties](properties);
