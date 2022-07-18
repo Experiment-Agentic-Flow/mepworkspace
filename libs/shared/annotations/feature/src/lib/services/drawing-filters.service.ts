@@ -32,6 +32,8 @@ export class DrawingFiltersService {
   private filtersChangedSubject = new BehaviorSubject<boolean>(false);
   public filtersChanged$ = this.filtersChangedSubject.asObservable();
 
+//public annotationFiltersInUse
+
   appendTakeoffIdsToFilter(takeoffIds: string[]): void {
     const filterTakeoffIds = this.getFilterTakeoffIds() || [];
 
@@ -68,7 +70,7 @@ export class DrawingFiltersService {
     this.filtersChangedSubject.next(true);
   }
 
-  updateAnnotationFilterCategories(annotationGroups: AnnotationGroup[], layers: LayerNode[]) {
+  updateAnnotationFilterCategories(annotationGroups: AnnotationGroup[], layers: LayerNode[], drawingChanged: boolean) {
     if (annotationGroups) {
       const foundUsers: AnnotationUser[] = [];
       const foundLayers: LayerNode[] = [];
@@ -93,7 +95,9 @@ export class DrawingFiltersService {
         }
       });
 
-      const annotationFilterState = this.baseFilters.annotationFilterState;
+      const annotationFilterState = drawingChanged
+        ? new AnnotationFilterState()
+        : this.baseFilters.annotationFilterState;
       annotationFilterState.users = {
         ...newStateUsers,
         ...annotationFilterState.users,
@@ -107,45 +111,34 @@ export class DrawingFiltersService {
       };
 
       this.baseFiltersSubject.next(annotationBaseFilters);
+      this.filtersChangedSubject.next(true);
     }
   }
 
-  setDefaultAnnotationFilterState() {
-    const annotationFilterState = new AnnotationFilterState();
-    if (this.baseFilters.annotationUsers?.length > 0) {
-      this.baseFilters.annotationUsers.forEach((user) => {
-        annotationFilterState.users[user.id] = true;
-      });
-    }
-    if (this.baseFilters.annotationLayers?.length > 0) {
-      this.baseFilters.annotationLayers.forEach((layer) => {
-        if (layer) {
-          annotationFilterState.layers[layer.id] = true;
-        }
-      });
-    }
+  // setDefaultAnnotationFilterState() {
+  //   const annotationFilterState = new AnnotationFilterState();
+  //   if (this.baseFilters.annotationUsers?.length > 0) {
+  //     this.baseFilters.annotationUsers.forEach((user) => {
+  //       annotationFilterState.users[user.id] = true;
+  //     });
+  //   }
+  //   if (this.baseFilters.annotationLayers?.length > 0) {
+  //     this.baseFilters.annotationLayers.forEach((layer) => {
+  //       if (layer) {
+  //         annotationFilterState.layers[layer.id] = true;
+  //       }
+  //     });
+  //   }
 
-    const annotationBaseFilters = this.baseFilters;
-    annotationBaseFilters.annotationFilterState = annotationFilterState;
-    // const annotationBaseFilters: AnnotationBaseFilters = {
-    //   annotationFilterState,
-    //   annotationUsers: this.annotationBaseFilters.annotationUsers,
-    //   annotationLayers: this.annotationBaseFilters.annotationLayers,
-    // };
+  //   this.baseFilters.annotationFilterState = annotationFilterState;
 
-    this.baseFiltersSubject.next(annotationBaseFilters);
-    this.filtersChangedSubject.next(true);
-  }
+  //   this.baseFiltersSubject.next(this.baseFilters);
+  //   this.filtersChangedSubject.next(true);
+  // }
 
   updateAnnotationBaseFilters(state: AnnotationFilterState) {
     const annotationBaseFilters = this.baseFilters;
     annotationBaseFilters.annotationFilterState = state;
-
-    // const annotationBaseFilters: AnnotationBaseFilters = {
-    //   annotationFilterState: state,
-    //   annotationUsers: this.annotationBaseFilters.annotationUsers,
-    //   annotationLayers: this.annotationBaseFilters.annotationLayers,
-    // };
 
     this.baseFiltersSubject.next(annotationBaseFilters);
     this.filtersChangedSubject.next(true);
