@@ -17,7 +17,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
-import { MockComponent } from 'ng-mocks';
+import { MockDirective } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { NO_PROJECT } from '../../models/estimate-constants';
@@ -81,7 +81,7 @@ describe('ManageEstimateComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        declarations: [ManageEstimateComponent, MockComponent(SpinnerDirective)],
+        declarations: [ManageEstimateComponent, MockDirective(SpinnerDirective)],
         imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule, NgSelectModule],
         providers: [
           {
@@ -718,14 +718,14 @@ describe('ManageEstimateComponent', () => {
       it('should set form fileds based on estimateViewModel fields', () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translateObject')
-          .withArgs('mepEstimates.status')
-          .and.returnValue(<any>{ won: 'Won' })
-          .withArgs('mepEstimates.estimates.contentLanguageTypes')
-          .and.returnValue(<any>{ DECH: 'German (Switzerland)' })
-          .withArgs('mepEstimates.selectProject')
-          .and.returnValue(<any>'Select project')
-          .withArgs('mepEstimates.createNewProject')
-          .and.returnValue(<any>'Create project');
+          .withArgs('mepEstimates.status' as any)
+          .and.returnValue({ won: 'Won' }  as any)
+          .withArgs('mepEstimates.estimates.contentLanguageTypes'  as any)
+          .and.returnValue({ DECH: 'German (Switzerland)' }  as any)
+          .withArgs('mepEstimates.selectProject'  as any)
+          .and.returnValue('Select project'  as any)
+          .withArgs('mepEstimates.createNewProject'  as any)
+          .and.returnValue('Create project'  as any);
 
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
@@ -773,15 +773,15 @@ describe('ManageEstimateComponent', () => {
 
       it('should set form fileds based on estimateViewModel fields - no projectId set', () => {
         const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = spyOn(translateService, 'translateObject')
-          .withArgs('mepEstimates.status')
-          .and.returnValue(<any>{ won: 'Won' })
-          .withArgs('mepEstimates.estimates.contentLanguageTypes')
-          .and.returnValue(<any>{ DECH: 'German (Switzerland)' })
-          .withArgs('mepEstimates.selectProject')
-          .and.returnValue(<any>'Select project')
-          .withArgs('mepEstimates.createNewProject')
-          .and.returnValue(<any>'Create project');
+         const translateSpy = spyOn(translateService, 'translateObject')
+          .withArgs('mepEstimates.status' as any)
+          .and.returnValue({ won: 'Won' } as any)
+          .withArgs('mepEstimates.estimates.contentLanguageTypes' as any)
+          .and.returnValue({ DECH: 'German (Switzerland)' } as any)
+          .withArgs('mepEstimates.selectProject' as any)
+          .and.returnValue('Select project' as any)
+          .withArgs('mepEstimates.createNewProject' as any)
+          .and.returnValue('Create project' as any);
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -842,14 +842,14 @@ describe('ManageEstimateComponent', () => {
           stateServiceStub.isCHLicense$ = of(true);
           const translateService = TestBed.inject(TranslocoService);
           const translateObjectSpy = spyOn(translateService, 'translateObject')
-            .withArgs('mepEstimates.status')
-            .and.returnValue(<any>{ won: 'Won' })
-            .withArgs('mepEstimates.estimates.contentLanguageTypes')
-            .and.returnValue(<any>{ DECH: 'German (Switzerland)', FRCH: 'Français (Suisse)' })
-            .withArgs('mepEstimates.selectProject')
-            .and.returnValue(<any>'Select project')
-            .withArgs('mepEstimates.createNewProject')
-            .and.returnValue(<any>'Create project');
+            .withArgs('mepEstimates.status' as any)
+            .and.returnValue({ won: 'Won' } as any)
+            .withArgs('mepEstimates.estimates.contentLanguageTypes' as any)
+            .and.returnValue({ DECH: 'German (Switzerland)', FRCH: 'Français (Suisse)' } as any)
+            .withArgs('mepEstimates.selectProject' as any)
+            .and.returnValue('Select project' as any)
+            .withArgs('mepEstimates.createNewProject' as any)
+            .and.returnValue('Create project' as any);
           const translateSpy = spyOn(translateService, 'translate').and.returnValue(
             <any>testData.expectedContentLanguage.name
           );
@@ -879,18 +879,18 @@ describe('ManageEstimateComponent', () => {
           stateServiceStub.isCHLicense$ = of(false);
           const translateService = TestBed.inject(TranslocoService);
           const translateSpy = spyOn(translateService, 'translateObject')
-            .withArgs('mepEstimates.status')
-            .and.returnValue(<any>{ won: 'Won' })
-            .withArgs('mepEstimates.estimates.contentLanguageTypes')
-            .and.returnValue(<any>{ DECH: 'German (Switzerland)', FRCH: 'Français (Suisse)' })
-            .withArgs('en.mepEstimates.estimates.contentLanguageTypes.FRCH')
-            .and.returnValue(<any>'Français (Suisse)')
-            .withArgs('en.mepEstimates.estimates.contentLanguageTypes.DECH')
-            .and.returnValue(<any>'German (Switzerland)')
-            .withArgs('mepEstimates.selectProject')
-            .and.returnValue(<any>'Select project')
-            .withArgs('mepEstimates.createNewProject')
-            .and.returnValue(<any>'Create project');
+            .withArgs('mepEstimates.status' as any)
+            .and.returnValue({ won: 'Won' } as any)
+            .withArgs('mepEstimates.estimates.contentLanguageTypes' as any)
+            .and.returnValue({ DECH: 'German (Switzerland)', FRCH: 'Français (Suisse)' } as any)
+            .withArgs('en.mepEstimates.estimates.contentLanguageTypes.FRCH' as any)
+            .and.returnValue('Français (Suisse)' as any)
+            .withArgs('en.mepEstimates.estimates.contentLanguageTypes.DECH' as any)
+            .and.returnValue('German (Switzerland)' as any)
+            .withArgs('mepEstimates.selectProject' as any)
+            .and.returnValue('Select project' as any)
+            .withArgs('mepEstimates.createNewProject' as any)
+            .and.returnValue('Create project' as any);
           const fixture = TestBed.createComponent(ManageEstimateComponent);
           const component = fixture.componentInstance;
           fixture.detectChanges();
@@ -2247,8 +2247,8 @@ describe('ManageEstimateComponent', () => {
       const testLaborUnit = LaborUnits.MCAALabor;
       const translateService = TestBed.inject(TranslocoService);
       spyOn(translateService, 'translateObject')
-        .withArgs('mepEstimates.createNewProject')
-        .and.returnValue(<any>{ createProject: 'CreateProject' });
+      .withArgs('mepEstimates.createNewProject' as any)
+      .and.returnValue({ createProject: 'CreateProject' } as any);
       const translateSpy = spyOn(translateService, 'translate')
         .withArgs('mepEstimates.estimates.mcaaLaborTranslationKey')
         .and.returnValue(expectedTranslation);
@@ -2266,8 +2266,8 @@ describe('ManageEstimateComponent', () => {
       const testLaborUnit = LaborUnits.TrimbleLabor;
       const translateService = TestBed.inject(TranslocoService);
       spyOn(translateService, 'translateObject')
-        .withArgs('mepEstimates.createNewProject')
-        .and.returnValue(<any>{ createProject: 'CreateProject' });
+        .withArgs('mepEstimates.createNewProject' as any)
+        .and.returnValue({ createProject: 'CreateProject' } as any);
       const translateSpy = spyOn(translateService, 'translate')
         .withArgs('mepEstimates.estimates.trimbleLaborTranslationKey')
         .and.returnValue(expectedTranslation);

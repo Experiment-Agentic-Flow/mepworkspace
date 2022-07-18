@@ -54,7 +54,7 @@ describe('RepriceEstimateItem', () => {
     item.costs = { Labor: new CostDto() };
     results.push(item);
 
-    spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results));
+    spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
     expect(subject.applyRepicing).toHaveBeenCalled;
   });
 
@@ -79,7 +79,7 @@ describe('RepriceEstimateItem', () => {
     item.id = 'CLItemId';
     item.costs = { Labor: new CostDto() };
     results.push(item);
-    spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results));
+    spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
     expect(subject.applyRepicing).toHaveBeenCalled;
   });
 
@@ -102,7 +102,7 @@ describe('RepriceEstimateItem', () => {
     item.id = 'CLItemId';
     item.costs = { Labor: new CostDto() };
     results.push(item);
-    spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of([]));
+    spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of([]) as any);
   });
 
   it('should apply repricing for wbs fields else part', () => {
@@ -124,7 +124,7 @@ describe('RepriceEstimateItem', () => {
     item.costs = { Labor: new CostDto() };
     item.code = 'a'
     results.push(item);
-    spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of([]));
+    spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of([]) as any);
     expect(subject.applyRepicing).toHaveBeenCalled;
     expect(subject.itemRepriced).toBeTruthy();
   });
@@ -147,7 +147,7 @@ describe('RepriceEstimateItem', () => {
     item.id = 'CLItemId';
     item.costs = { Labor: new CostDto() };
     results.push(item);
-    spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of([]));
+    spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of([]) as any);
     expect(subject.applyRepicing).toHaveBeenCalled;
   });
 
