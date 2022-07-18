@@ -456,12 +456,12 @@ export class ViewState {//extends SpreadsheetViewState {
             
             if (this._grid)
                 this.refreshGrid(reason ?? ViewTableRowsChangedReason.view);    
-            else {
-                // For FF, _grid may not be ready yet and, if yes, delay calling refreshGrid
-                this.waitforGrid(250, () => {
-                    this.refreshGrid(reason ?? ViewTableRowsChangedReason.view);
-                });
-            }
+            // else {
+            //     // For FF, _grid may not be ready yet and, if yes, delay calling refreshGrid
+            //     this.waitforGrid(250, () => {
+            //         this.refreshGrid(reason ?? ViewTableRowsChangedReason.view);
+            //     });
+            // }
         } /* TODO: Uncomment when false
         else {
             this.invalidateGrid();

@@ -55,6 +55,12 @@ export interface IFeatureToggle {
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
   LC_BetaTesting: boolean;
+  Twine_Estimate: boolean;
+  Twine_CostLib: boolean;
+  Twine_Project: boolean;
+  Twine_WIP: boolean;
+  TWINE_Alternates: boolean;
+  Twine_2DTO: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -106,7 +112,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_CanvasRendering: boolean;
   TruEst_LC_InsertPoint: boolean;
   LC_CreateJobs: boolean;
-  TruEst_LC_TrimbleConversionService: boolean;
   TruEst_LC_DrawingCompare: boolean;
   TruEst_LC_KeyboardShortcuts: boolean;
   TruEst_LC_MultiPageRuns: boolean;
@@ -123,6 +128,12 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
   LC_BetaTesting: boolean;
+  Twine_Estimate: boolean;
+  Twine_CostLib: boolean;
+  Twine_Project: boolean;
+  Twine_WIP: boolean;
+  TWINE_Alternates: boolean;
+  Twine_2DTO: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -174,7 +185,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_CanvasRendering: false,
   TruEst_LC_InsertPoint: false,
   LC_CreateJobs: false,
-  TruEst_LC_TrimbleConversionService: false,
   TruEst_LC_DrawingCompare: false,
   TruEst_LC_KeyboardShortcuts: false,
   TruEst_LC_MultiPageRuns: false,
@@ -190,5 +200,11 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_AutomaticFittings: false,
   TruEst_Dev_AddTakeoff_Saga: false,
   TruEst_ImproveFavorites: false,
-  LC_BetaTesting: false
+  LC_BetaTesting: false,
+  Twine_Estimate: false,
+  Twine_CostLib: false,
+  Twine_Project: false,
+  Twine_WIP: false,
+  TWINE_Alternates: false,
+  Twine_2DTO: false,
 };

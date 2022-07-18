@@ -1,5 +1,15 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
+#autoCountSearchResultHeader {
+  display: flex;
+  align-items: center;
+}
+
+#autoCountSearchResultHeaderDetails {
+  justify-content: flex-start;
+  flex-grow: 1;
+}
+
 #autoCountSearchResultButtons {
   margin-top: $spacing-05;
   gap: $spacing-02;
@@ -27,6 +37,24 @@
   .uncounted-results {
     justify-content: flex-start;
     flex-grow: 1;
+  }
+}
+
+#searchConfidenceSlider {
+  margin: 7px;
+}
+
+#autoCountOptions {
+  font-size: 14px;
+}
+
+#styleLabel {
+  padding-left: 7px;
+}
+
+:host ::ng-deep #autoCountStyle {
+  #style-selector {
+    margin: 7px;
   }
 }
 

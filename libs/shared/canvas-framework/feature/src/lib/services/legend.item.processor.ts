@@ -77,10 +77,11 @@ export class LegendItemProcessor {
       this.setDescription(annotation, legendItem);
     });
 
+  
     if (legendItem.type.key === GROUP_TYPE.connectedLine) {
-      legendItem.quantity = this.annotationQuantity.getQuantities(annotations).totalLength;
+      legendItem.quantity = this.annotationQuantity.getQuantities(annotations).countedLength;
     } else if (legendItem.type.key === GROUP_TYPE.pointGroup) {
-      legendItem.quantity = this.annotationQuantity.getQuantities(annotations).totalCount;
+      legendItem.quantity = this.annotationQuantity.getQuantities(annotations).countedCount;
     }
 
     if (legendItem.quantity === 0) {

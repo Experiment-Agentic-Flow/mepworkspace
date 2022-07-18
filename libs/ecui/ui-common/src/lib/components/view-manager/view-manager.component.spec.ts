@@ -9,7 +9,7 @@ import { ViewManagerComponent, ViewSection } from './view-manager.component';
 import { UiCommonModule, MoreKeys, BsBaseItem, KeyboardEventKey, ViewInfo, ViewInfoKeys, ViewInfoOperations, ViewInfoType, ViewOperationData } from '@hcworkspace/ecui/ui-common';
 import { MockMatIconComponent, TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { of } from 'rxjs';
-import { FeatureFacade/*, FormulaDto*/ } from '@hcworkspace/ecui/twine-persist';
+// import { FeatureFacade/*, FormulaDto*/ } from '@hcworkspace/ecui/twine-persist';
 // TODO: Uncomment if really used
 //import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
 //import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
@@ -32,14 +32,14 @@ describe(ViewManagerComponent.name, () => {
     getById(id: string) { return of(new FormulaDto()); }
   };*/
 
-  const featureFacadeStub = {
-    get featureFlagData$() {
-      return of(featureToggleData);
-    },
-    get featureFlagsAcquired$() {
-      return of(true);
-    }
-  };
+  // const featureFacadeStub = {
+  //   get featureFlagData$() {
+  //     return of(featureToggleData);
+  //   },
+  //   get featureFlagsAcquired$() {
+  //     return of(true);
+  //   }
+  // };
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -57,7 +57,7 @@ describe(ViewManagerComponent.name, () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         //{ provide: FormulaService, useFactory: () => formulaServiceStub },
         //{ provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
-        { provide: FeatureFacade, useFactory: () => featureFacadeStub }
+        // { provide: FeatureFacade, useFactory: () => featureFacadeStub }
       ]
     })
       .overrideModule(MatIconModule, {

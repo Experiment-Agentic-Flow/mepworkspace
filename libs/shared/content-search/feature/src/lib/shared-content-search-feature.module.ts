@@ -1,4 +1,4 @@
-import { DxButtonModule } from 'devextreme-angular';
+import { DxButtonModule, DxTooltipModule } from 'devextreme-angular';
 import { CommonModule } from '@angular/common';
 import { SharedContentSearchDataAccessModule } from '@hcworkspace/shared/content-search/data-access';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
@@ -23,6 +23,7 @@ import { NgModule } from '@angular/core';
     SharedContentSearchUiModule,
     SharedLegacyUtilsCommonModule,
     SharedLegacyUiModule,
+    DxTooltipModule
   ],
   exports: [ContentSearchComponent, ContentHostDirective],
   declarations: [

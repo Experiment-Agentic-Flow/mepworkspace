@@ -171,7 +171,7 @@ describe('formulaEngineManager', () => {
         // else paths
         FormulaEngineManager.evaluateFormulaLocally(formula, undefined, variableValues, (code: string) => units.firstOrDefault(unit => unit.code === code));
 
-        spyOn(FormulaEngineManager, 'evaluateWithFunction').and.returnValue({ result: 0, error: "error" });
+        spyOn(FormulaEngineManager, 'evaluateWithFunction').and.returnValue({ result: 0, error: "error" } as any);
         FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.firstOrDefault(unit => unit.code === code));
 
         formula.formulaDefinition = ' ';

@@ -25,7 +25,6 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DrawingViewToolbarComponent } from './components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { AnnotationPropertiesComponent } from './components/annotation-properties/annotation-properties.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { SharedUserInterfaceMepToastModule } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SharedLayersFeatureModule } from '@hcworkspace/shared/layers/feature';
 import { AnnotationFiltersPanelComponent } from './components/annotation-filters-panel/annotation-filters-panel.component';
@@ -39,7 +38,6 @@ import { AnnotationPointTextComponent } from './components/annotation-point-text
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AnnotationAdderElevationComponent } from './components/annotation-adder-elevation/annotation-adder-elevation.component';
-import { MultiPageRunToastComponent } from './components/multi-page-run-toast/multi-page-run-toast.component';
 import { CompareDrawingsBaseComponent } from './containers/compare-drawings-base/compare-drawings-base.component';
 import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
 import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
@@ -47,10 +45,14 @@ import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-t
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-viewer.component';
+import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
+import { AnnotationColorComponent } from './components/annotation-color/annotation-color.component';
+import { ColorPickerModule } from 'ngx-color-picker';
 
 @NgModule({
   imports: [
     CommonModule,
+    ColorPickerModule,
     FormsModule,
     ReactiveFormsModule,
     NgSelectModule,
@@ -62,7 +64,6 @@ import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-view
     DxScrollViewModule,
     NgbTooltipModule,
     SharedUserInterfaceMepSliderPanelModule,
-    SharedUserInterfaceMepToastModule,
     SharedUserInterfaceMepSnackbarModule,
     SharedUserInterfaceMepGridModule,
     SharedViewsFeatureModule,
@@ -94,10 +95,11 @@ import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-view
     CompareDrawingsToolbarComponent,
     AnnotationAdderElevationComponent,
     CompareDrawingsBaseComponent,
-    MultiPageRunToastComponent,
     DebugToolsPanelComponent,
     ScaleChangeNotificationPopUpComponent,
     DrawingViewerComponent,
+    AnnotationColorComponent,
+    FiltersAndViewsPanelComponent,
   ],
   exports: [
     DrawingsCanvasBaseComponent,
@@ -105,6 +107,7 @@ import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-view
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
     DrawingViewerComponent,
+    FiltersAndViewsPanelComponent
   ],
   providers: [
     {

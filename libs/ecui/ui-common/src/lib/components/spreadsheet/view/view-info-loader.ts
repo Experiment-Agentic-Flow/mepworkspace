@@ -49,7 +49,7 @@ export class ViewInfoLoader {
     userAppDataLoaded(userAppData: UserAppDataViewModel) {
         if (!userAppData.value || !userAppData.value.settings)
         {
-            userAppData.value = { estimateTakeoffItemsPickWindow: undefined, settings: { "Views": new ViewSettingsDto() } };
+            userAppData.value = { addItemsToEstimateBrowser: undefined, settings: { "Views": new ViewSettingsDto() } };
             this.applicationSettingsFacade.saveUserAppSettings(userAppData);
         }
         else if (!userAppData.value.settings[this.settingsSection])
