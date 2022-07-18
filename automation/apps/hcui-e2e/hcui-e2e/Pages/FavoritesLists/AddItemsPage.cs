@@ -43,11 +43,11 @@ namespace hcui_e2e.Pages.Takeoff
     public void ClickAddToListButton() => ActionsHelper.Click(_addToListButton);
     public void ClickContentSourcesDropdownArrow() => ActionsHelper.Click(_contentSourcesDropdownArrow);
     public void clickCloseIcon() => ActionsHelper.Click(_closeIcon);
-    public void ClickListAt(int elementNo) => ActionsHelper.DblClick(_allItemsReturned.ElementAt(elementNo));
-    public void ClickCAListAt(int elementNo) => ActionsHelper.DblClick(_allCAItemsReturned.ElementAt(elementNo));
+    public void ClickListAt(int elementNo) => ActionsHelper.DoubleClick(_allItemsReturned.ElementAt(elementNo), _byCatalogueNumber); 
+    public void ClickCAListAt(int elementNo) => ActionsHelper.DoubleClick(_allCAItemsReturned.ElementAt(elementNo), _byCanCatalogNumber);
     public void ClickSearchButton() => ActionsHelper.Click(_searchButton);
     public void ClickSearchTextBox() => ActionsHelper.Click(_searchTextBox);
-    public void ClickUSListAt(int elementNo) => ActionsHelper.DblClick(_allUSItemsReturned.ElementAt(elementNo));
+    public void ClickUSListAt(int elementNo) => ActionsHelper.DoubleClick(_allUSItemsReturned.ElementAt(elementNo), _byUSCatalogNumber);
     public void EnterItemSearchText(string item) => ActionsHelper.SendKeys(_searchTextBox, item);
     public void AddSearchItemIsClickable() => WaitHelper.WaitUntilElementToBeClickable(_addToListButton);
     public void SelectContentSource(string provider) => _contentSourceToSelect.First(x => x.Text == provider).Click();

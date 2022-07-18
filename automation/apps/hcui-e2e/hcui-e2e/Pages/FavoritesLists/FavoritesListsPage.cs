@@ -4,6 +4,8 @@ using MEP.automation.core.Pages;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
+using OpenQA.Selenium.Support.UI;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using TechTalk.SpecFlow;
@@ -80,6 +82,7 @@ namespace hcui_e2e.Pages.FavoritesLists
     }
 
     WebDriverManager _webDriverManager;
+
     public string CatalogNumberDisplayed(int elementNo) => ActionsHelper.ReturnText(_allCatalogNumbers.ElementAt(elementNo), By.CssSelector("[data-test-field=\"catalogNumber\"]"));
     public void ClickAddItemsButton() => ActionsHelper.Click(_addItemsButton);
     public void ClickCancelButton() => ActionsHelper.Click(_cancelButton);
@@ -88,9 +91,12 @@ namespace hcui_e2e.Pages.FavoritesLists
     public void ClickCreateListButton() => ActionsHelper.Click(_createListButton);
     public void ClickDeleteButton() => ActionsHelper.Click(_deleteButton);    
     public void ClickEditButton() => ActionsHelper.Click(_editButton);
-    public void ClickFavoriteItemAt(int elementNo) => ActionsHelper.DblClick(_allCatalogNumbers.ElementAt(elementNo));
+    public void ClickFavoriteItemAt(int elementNo) => ActionsHelper.DoubleClick(_allCatalogNumbers.ElementAt(elementNo), _byCatalogNumber);
+
     public void ClickFavoritesListsLink() 
     {
+      WaitHelper.WaitUntilElementExists(_byFavoritesLists);
+      ActionsHelper.MoveToElement(_favoritesLists, _byFavoritesLists);
       NavigationHelper.ClickOnNavigationLink(_favoritesListsLink);
       WaitHelper.WaitUntilUrlContains("favorites", Times.MINUTE);
     }
@@ -102,12 +108,9 @@ namespace hcui_e2e.Pages.FavoritesLists
     public void ClickItemLibraryLink() => ActionsHelper.Click(_itemLibraryLink);
     public void ClickLanguageSelect() => ActionsHelper.Click(_languageSelect);
     public void ClickLastList() => ActionsHelper.Click(_allFavoritesListsNames.ElementAt(CountOfAllListsDisplayed()));
-    public void ClickListAt(int elementNo) => ActionsHelper.DblClick(_allFavoritesListsNames.ElementAt(elementNo));
+    public void ClickListAt(int elementNo) => ActionsHelper.DoubleClick(_allFavoritesListsNames.ElementAt(elementNo), _byName);
     public void ClickMenuMyContent() =>  ActionsHelper.Click(_menuMyContent);
-   
-
     public void ClickMenuProjects() => ActionsHelper.Click(_menuProjects);
-   
     public void ClickModalSubmit() => ActionsHelper.Click(_modalSubmit);
     public void ClickNameDisplayed(int i)
     {
@@ -121,11 +124,10 @@ namespace hcui_e2e.Pages.FavoritesLists
     public int CountOfAllListsDisplayed() => _allFavoritesListsNames.Count;
     public int CountNameDisplayed() => ActionsHelper.ReturnCount(_allNameDisplayed, _byName, 300);
     public string DescriptionDisplayed(int elementNo) => ActionsHelper.ReturnText(_allDescriptions.ElementAt(elementNo), _byDescription);
-  //  public void DoubleClickListAt(int elementNo) => ActionsHelper.DblClick(_allFavoritesListsNames.ElementAt(elementNo));
-    public void DoubleClickListAt(int elementNo) => ActionsHelper.DoubleClick(_allFavoritesListsNames.ElementAt(elementNo), By.CssSelector("[data-test-field=\"name\"]"));
+    public void DoubleClickListAt(int elementNo) => ActionsHelper.DoubleClick(_allFavoritesListsNames.ElementAt(elementNo), _byName);
     public void ClearName()
     {  
-      ActionsHelper.DblClick(_nameTextbox);
+      ActionsHelper.DoubleClick(_nameTextbox, _byFavouriteNameInput);
       _nameTextbox.SendKeys(Keys.Delete);    
     }
     public void EnterName(string listName) => ActionsHelper.SendKeys(_nameTextbox, listName);    
@@ -162,8 +164,13 @@ namespace hcui_e2e.Pages.FavoritesLists
     public void WaitForModalSubmitToBeInvisible() => ActionsHelper.IsElementInvisible(_byModalSubmit);
 
     public void WaitForNameToBeVisible(int elementNo) => ActionsHelper.IsElementDisplayed(_allFavoritesListsNames.ElementAt(elementNo));
-    public void WaitForNameToBeClickable(int elementNo) => WaitHelper.WaitUntilElementToBeClickable(_allNameDisplayed.ElementAt(elementNo));
-     public void WaitNameVisible(int elementNo) => ActionsHelper.IsElementDisplayed(_allCatalogNumbers.ElementAt(elementNo),6000);
-
+    public void WaitForNameToBeClickable(int elementNo)
+    {
+      WaitHelper.WaitUntilElementToBeClickable(_allNameDisplayed.ElementAt(elementNo));
+    }
+    public void WaitForNameToExist() => ActionsHelper.DoesElementExist(_byName);
+    public void WaitNameVisible(int elementNo) => ActionsHelper.DoesElementExist((By)_allCatalogNumbers.ElementAt(1));
+    public void WaitCatalogNumberExists() => ActionsHelper.DoesElementExist(_byCatalogNumber);
+    public void WaitForFavoritesListToExist() => ActionsHelper.DoesElementExist(_byFavoritesLists);
   }
 }
