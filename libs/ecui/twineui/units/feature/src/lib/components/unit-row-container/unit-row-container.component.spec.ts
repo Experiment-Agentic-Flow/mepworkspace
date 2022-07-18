@@ -534,13 +534,13 @@ describe('UnitsRowContainerComponent', () => {
     component.unitRow.unit.id = undefined;
     component.unitRow.isCreateSave = true;
     const unitRowContainer = spyOn(component.unitRowContainer.nativeElement, 'contains');
-    unitRowContainer.and.returnValue(true);
+    unitRowContainer.and.returnValue(true as boolean);
     component.onUnitRowFocusOut({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent);
     expect(component.unitRow.isRowSelected).toBeTruthy();
 
     component.unitRow.unit.id = '1';
     component.unitRow.codeLogic.errorCode = 'errorCode';
-    unitRowContainer.and.returnValue(false);
+    unitRowContainer.and.returnValue(false as boolean);
     component.onUnitRowFocusOut({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent);
     expect(component.unitRow.isRowSelected).toBeTruthy();
   });

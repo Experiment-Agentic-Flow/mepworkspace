@@ -1,8 +1,7 @@
 using MEP.automation.core;
 using MEP.automation.core.Pages;
-using MEP.automation.core.Values;
 using OpenQA.Selenium;
-using System.Threading;
+using MEP.automation.core.Values;
 
 namespace hcui_e2e.Pages.NavigationMenu
 {
@@ -17,18 +16,17 @@ namespace hcui_e2e.Pages.NavigationMenu
     }
     public void ClickSummaryLink()
     {
-      Thread.Sleep(2000);
+      WaitHelper.WaitUntilElementIsVisible(By.CssSelector("#menuSummary > div > span.menu-text"), Times.MINUTE);
       ActionsHelper.Click(_summaryLink);
+      WaitHelper.WaitUntilElementIsVisible(By.Id("summary-download-bom"), Times.MINUTE);
     }
     public void ClickCloseoutLink()
     {
-      Thread.Sleep(5000);
+      WaitHelper.WaitUntilElementIsVisible(By.CssSelector("#menuCloseout > span.expanded-container > span"), Times.MINUTE);
       ActionsHelper.Click(_closeoutLink);
     }
-    public void ClickLabourLink()
-    {
-      ActionsHelper.Click(_labourLink);
-      WaitHelper.WaitUntilElementIsVisible(By.Id("crewRateBtn"), Times.MINUTE);
-    }
+
+     public void ClickLabourLink() => ActionsHelper.Click(_labourLink);
+
   }
 }

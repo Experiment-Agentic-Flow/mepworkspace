@@ -356,7 +356,7 @@ describe(EditAssembliesContainerComponent.name, () => {
 
     const assembly = new AssemblyDto();
     assembly.id = '123';
-    spyOnProperty(assembliesFacadeStub, 'updatedAssembly$').and.returnValue(of(assembly));
+    spyOnProperty(assembliesFacadeStub, 'updatedAssembly$').and.returnValue(of(assembly) as any);
     component.onSetMemberItem(assemblyMemberData);
     expect(component.assemblyMember.description).toBe('desc');
     expect(component.assemblyMember.code).toBe('code');
@@ -409,7 +409,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     result.itemPropertiesUpdated = {};
 
     const spy = TestBed.inject(FormulaEngineManager);
-    spyOn(spy, 'validateFormula').and.returnValue(of(result));
+    spyOn(spy, 'validateFormula').and.returnValue(of(result) as any);
 
     component.setAssembly = assembly;
     expect(component.assembly).toBeDefined();
@@ -774,7 +774,7 @@ describe(EditAssembliesContainerComponent.name, () => {
 
   //TODO: fix it
   xit('should validate error', () => {
-    spyOnProperty(assembliesFacadeStub, 'createAssemblyError$').and.returnValue(throwError('error'));    
+    spyOnProperty(assembliesFacadeStub, 'createAssemblyError$').and.returnValue(throwError('error') as any);    
     component.ngOnInit();
     expect(component.showSnackbar).toBeTruthy();
   })

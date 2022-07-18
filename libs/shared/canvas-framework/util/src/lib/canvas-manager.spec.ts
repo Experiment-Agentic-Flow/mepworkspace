@@ -213,7 +213,6 @@ describe('CanvasManager', () => {
     spyOn(CallbackHandler, 'invokeToggleForegroundCanvasCallback');
     spyOn(CallbackHandler, 'invokeNotify');
 
-    spyOn(CircleTool, 'bindToolCircle');
     spyOn(PaintBrushTool, 'bindToolBrush');
     spyOn(SearchResultsTool, 'bindToolSearchResult');
     spyOn(StickyNoteTool, 'bindToolStickyNote');
@@ -376,6 +375,7 @@ describe('CanvasManager', () => {
         jasmine.any(PatternSearchTool),
         jasmine.any(ArrowLineTool),
         jasmine.any(RectangleTool),
+        jasmine.any(CircleTool),
         
       ]);
     });
