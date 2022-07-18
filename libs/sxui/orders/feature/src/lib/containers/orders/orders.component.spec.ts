@@ -5,7 +5,7 @@ import { NavigationBreadcrumbsComponent, SpinnerDirective } from '@hcworkspace/s
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
 import { EMPTY, of, Subject } from 'rxjs';
 import { OrdersComponent } from './orders.component';
@@ -62,7 +62,7 @@ describe('OrdersComponent', () => {
           MockComponent(OrderItemsComponent),
           MockComponent(NavigationBreadcrumbsComponent),
           MockComponent(MepToolbarComponent),
-          MockComponent(SpinnerDirective),
+          MockDirective(SpinnerDirective),
           MockComponent(OrderSelectionComponent),
         ],
         providers: [
