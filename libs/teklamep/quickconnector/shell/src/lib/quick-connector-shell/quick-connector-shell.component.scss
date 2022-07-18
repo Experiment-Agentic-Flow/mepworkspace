@@ -21,14 +21,14 @@
   
     .qc-list-detail-height {
       min-width: 718px;
-      height: inherit;
+      height: 93%;
       display: flex;
   
       .qc-col-flex-list {
         min-width: 384px;
         min-height: 630px;
         flex: 1 1 54%;
-        height: inherit;
+        height: 100%;
         .qc-solution-list {
           flex: 1 1 auto;
           display: flex;
@@ -40,7 +40,7 @@
         min-width: 334px;
         min-height: 630px;
         flex: 1 1 46%;
-        height: inherit;
+        height: 100%;
         .qc-solution-details {
           flex: 1 1 auto;
           display: flex;
