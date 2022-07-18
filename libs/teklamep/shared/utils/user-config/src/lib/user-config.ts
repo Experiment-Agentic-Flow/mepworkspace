@@ -221,9 +221,7 @@ export class UserConfig {
     this.isEditMode = params.searchParams.get(e2eTrimbleId) ? true : false;
 
     this.consent = 'false';
-
-    //this.preselectedDiscipline = 
-
+    
     if (params.searchParams.get(showbendablepipes)) {
       this.featureFlags[UserConfig.showBendablePipes] = params.searchParams.get(showbendablepipes) === 'true';
     }
