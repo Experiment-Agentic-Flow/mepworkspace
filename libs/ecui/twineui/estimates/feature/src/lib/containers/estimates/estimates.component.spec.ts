@@ -36,6 +36,7 @@ import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 import { WbsServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbs.service.spec';
+import { WbsTypeServiceStub } from "libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec";
 import { EstimatesFacadeStub } from 'libs/ecui/twineui/estimates/data-access/src/lib/+state/estimates.facade.spec';
 import { EstimateItem } from '../../data/EstimateItem';
 
@@ -78,13 +79,6 @@ describe('EstimatesComponent', () => {
       getConfigAndProjects: () => of(undefined),
       getDetails: () => of(undefined)
     };
-    const wbsTypeServiceStub = <any>{
-      getWbsTypes: () => of([]),
-      // For some reason, UT may not call it
-      addHierarchy: (types: WbsTypeDto[]) => of(types),
-      delete: (id: string) => of(),      
-      update: (id: string, patch: any) => of()      
-    };
     const activatedRouteStub = <any>{
       get params() { return of({ projectId: undefined }) },
       get snapshot() {
@@ -112,7 +106,7 @@ describe('EstimatesComponent', () => {
         EstimatesFacadeStub.provide(),
         { provide: ProjectService, useFactory: () => projectServiceStub },
         { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
-        { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
+        WbsTypeServiceStub.provide(),
         WbsServiceStub.provide(),
         { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
@@ -502,7 +496,7 @@ describe('EstimatesComponent', () => {
     estWt.clientId = component.estimates[0].id;
     estWt.wbsTypeClient = WbsTypeClients.estimate;
     estWt.id = '1';
-    estWt.rootWorkBreakDownTypeId = '0';
+    estWt.rootWorkBreakDownTypeId = estWt.id;
     component.wbsCache.allHierarchyWbsTypes = [estWt];
 
     const lvl1 = new WbsTypeDto();
@@ -511,6 +505,7 @@ describe('EstimatesComponent', () => {
     lvl1.clientId = component.estimates[0].id;
     lvl1.wbsTypeClient = WbsTypeClients.estimate;
     lvl1.id = '2';
+    lvl1.rootWorkBreakDownTypeId = estWt.id;
 
     const lvl2 = new WbsTypeDto();
     lvl2.name = 'Level 2';
@@ -518,12 +513,14 @@ describe('EstimatesComponent', () => {
     lvl2.clientId = component.estimates[0].id;
     lvl2.wbsTypeClient = WbsTypeClients.estimate;
     lvl2.id = '3';
+    lvl2.rootWorkBreakDownTypeId = estWt.id;
 
     const wbs1 = new WbsDto();
     wbs1.name = 'name1';
     wbs1.code = 'code1';
     wbs1.id = '1';
     wbs1.workBreakDownTypeId = lvl1.id;
+    wbs1.rootWorkBreakDownTypeId = estWt.id;
 
     const wbs2 = new WbsDto();
     wbs2.name = 'name2';
@@ -531,6 +528,7 @@ describe('EstimatesComponent', () => {
     wbs2.id = '2';
     wbs2.workBreakDownTypeId = lvl2.id;
     wbs2.parentWorkBreakDownId = wbs1.id;
+    wbs2.rootWorkBreakDownTypeId = estWt.id;
 
     component.wbsCache.allWbses = [wbs1, wbs2];
 
