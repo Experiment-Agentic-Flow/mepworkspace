@@ -76,7 +76,7 @@ describe(EstimateItemService.name, () => {
   it('should check add', () => {
     const service: EstimateItemService = TestBed.inject(EstimateItemService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl-SX')
+    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl-SX' as any)
 
     const results = [];
     const estimateItems = [estimateItem('1'), estimateItem('2', 1, '1')];
@@ -103,7 +103,7 @@ describe(EstimateItemService.name, () => {
   it('can delete', () => {
     const service: EstimateItemService = TestBed.inject(EstimateItemService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl-SX')
+    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl-SX' as any)
 
     const results = [];
     const request: EstimateItemDeleteRequest = {
@@ -142,7 +142,7 @@ describe(EstimateItemService.name, () => {
   it('should check batchadd', () => {
     const service: EstimateItemService = TestBed.inject(EstimateItemService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl-SX')
+    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl-SX' as any)
 
     const results = [];
     const estimateItems = [estimateItem('1'), estimateItem('2', 1, '1')];
@@ -169,7 +169,7 @@ describe(EstimateItemService.name, () => {
   it('can batchdelete', () => {
     const service: EstimateItemService = TestBed.inject(EstimateItemService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl-SX')
+    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl-SX' as any)
 
     const results = [];
     const request: EstimateItemBatchDeleteRequest = {
@@ -219,8 +219,8 @@ export class EstimateItemServiceStub extends CurdServiceStub {
   }
 
   // add is also for update
-  static spyAdd(stub: EstimateItemService, returnValue: any = {auditList: {}}) { return spyOn(stub, 'add').and.returnValue(of(returnValue)) }
-  static spyDelete(stub: EstimateItemService, returnValue: boolean) { return spyOn(stub, 'delete').and.returnValue(of(returnValue)) }
+  static spyAdd(stub: EstimateItemService, returnValue: any = {auditList: {}}) { return spyOn(stub, 'add').and.returnValue(of(returnValue) as any) }
+  static spyDelete(stub: EstimateItemService, returnValue: boolean) { return spyOn(stub, 'delete').and.returnValue(of(returnValue) as any) }
   
   batchadd(values: MEPAuditViewEstimateItemDto[]) { return of() }
   batchdelete(request: EstimateItemBatchDeleteRequest) { return of(true) }

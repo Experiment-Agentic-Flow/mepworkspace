@@ -25,8 +25,8 @@ export const environment: IEnvironment = {
   estimateURI: 'https://services.trimbleplatform.com/estimates/estimate',
   drawingsURI: 'https://services.trimbleplatform.com/drawings',
   drawingCompareSettings: {
-    drawingCompareAutoURI: '',
-    drawingCompareManualURI: '',
+    drawingCompareAutoURI: 'https://cloud.api.trimble.com/manta/drawing-compare-auto/v1.0',
+    drawingCompareManualURI: 'https://cloud.api.trimble.com/manta/drawing-compare-manual/v1.0',
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40
   },
