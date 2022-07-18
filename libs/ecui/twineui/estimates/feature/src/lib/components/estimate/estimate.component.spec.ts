@@ -15,9 +15,7 @@ import { MockComponent } from 'ng-mocks';
 import { EstimateComponent } from './estimate.component';
 // Long path
 import {
-  AppconfigFacade,
   TwinePersistConfigService,
-  FeatureFacade,
   Variable,
   VariableValue,
   Formula,
@@ -63,8 +61,8 @@ import { Estimate, EstimateItem, CostItem, EstimateItemParentHeader, EstimateIte
 import { TotalsPageItem, TotalsPageItemType, MarkupCalcType } from '../../data/totalspageitem';
 import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totalspagerowitem';
 import { EstimateFieldsLoader } from '../../data/EstimateFieldsLoader';
-import { 
-  UiCommonModule, ViewInfoKeys, ViewInfoType, ViewRow, ViewSettingsDto, ViewSortInfo, ViewState, 
+import {
+  UiCommonModule, ViewInfoKeys, ViewInfoType, ViewRow, ViewSettingsDto, ViewSortInfo, ViewState,
   TwineSpreadsheetModule, EditingViewSortInfo, WbsItemNotifier, WbsHierarchyNotifier
 } from '@hcworkspace/ecui/ui-common';
 import { ItemFormItemRowComponent, ItemFormCostRowComponent, ItemFormGrandRowComponent, AddEstimateItemComponent } from '@hcworkspace/ecui/shared/components';
@@ -91,6 +89,8 @@ import { SystemWbsesFacadeStub } from 'libs/ecui/twineui/cost-library/data-acces
 import { UnitServiceStub } from 'libs/ecui/twineui/units/data-access/src/lib/services/units.service.spec';
 import { WbsServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbs.service.spec';
 import { WbsTypeServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
@@ -107,9 +107,9 @@ const repositoryByKeyForUnits = UnitRepository.loadFromUnitsAndTypes(
 );
 
 export function estCompBeforeEachAsync() {
-  const featureFacadeStub = {
+  const licenseFacadeStub = {
     get featureFlagData$() { return of({ Twine_Estimate: true, Twine_CostLib: true, Twine_WIP: true }) },
-    get featureFlagsAcquired$() { return of(true) }
+    get flagsLoaded$() { return of(true) }
   };
   const estimateServiceStub = <any>{
     getById(id: string) { return of({ id: id }) },
@@ -125,14 +125,14 @@ export function estCompBeforeEachAsync() {
     getRepositoryByKey: () => { return repositoryByKeyForUnits },
     getUnits: () => { return of([]) }
   };
-  const appConfigFacadeStub = {
-    setNavMenuExpand() {}
+  const navigationFacadeStub = {
+    setIsSidebarExpanded() {}
   };
   const appSettingsFacadeStub = <any>{
     get userAppData$() { return of({ value: { settings: { Views: new ViewSettingsDto() } } }) },
     saveUserAppSettings: () => {}
   };
-  
+
   TestBed.configureTestingModule({
     imports: [
       RouterTestingModule,
@@ -169,11 +169,11 @@ export function estCompBeforeEachAsync() {
       { provide: TwinePersistConfigService, useValue: {} },
       { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       { provide: ActivatedRoute, useValue: { params: of({ projectId: '1' }) } },
-      { provide: AppconfigFacade, useFactory: () => appConfigFacadeStub },
+      { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
       // TODO: Use ApplicationSettingsFacadeStub when complete
       { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
       { provide: EstimateService, useFactory: () => estimateServiceStub },
-      { provide: FeatureFacade, useFactory: () => featureFacadeStub },
+      { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       { provide: ProjectViewService, useFactory: () => projectViewServiceStub },
       { provide: UnitRepository, useFactory: () => unitRepositoryStub },
       AssemblyFormulaRepositoryStub.provide(),
@@ -390,7 +390,7 @@ describe('EstimateComponent', () => {
     const errorSpy = itemServiceSpy.and.returnValue(throwError('error') as any);
     component.doProcessAddedEstimateItems(estimateItems);
     expect(errorSpy).toHaveBeenCalled();
-    
+
     // Coverage for undo/redo
     component.onToolbarButton('undo');
     fixture.detectChanges();
@@ -429,8 +429,8 @@ describe('EstimateComponent', () => {
     fixture.detectChanges();
 
     const addEstimateComponent = fixture.debugElement.query(By.directive(AddEstimateItemComponent));
-    const addEstimateSelector = fixture.debugElement.query(By.css('twineworkspace-add-estimate-item')); 
-    
+    const addEstimateSelector = fixture.debugElement.query(By.css('twineworkspace-add-estimate-item'));
+
     expect(addEstimateComponent).toBeTruthy();
     expect(addEstimateSelector).toBeTruthy();
     expect(spy1).toHaveBeenCalled();
@@ -452,7 +452,7 @@ describe('EstimateComponent', () => {
 
     // Requires ids
     const item1 = BrowserListItem.createFromItemDto(itemDto, "").toAddEstimateTakeoffItem();
-    
+
     // Hide it
     component.estimate = new Estimate('test', 'test');
     const spy2 = spyOn(component.estimateAddItemPopup, 'hide');
@@ -512,7 +512,7 @@ describe('EstimateComponent', () => {
     expect(result).toBe(true);
     expect(values.length).toBe(1);
     expect(values[0].value).toBe(40);
-    
+
     result = component.updateCalculatorValueChange(values, variables, 'Pizza length', 50);
     expect(result).toBe(false);
     expect(values.length).toBe(1);
@@ -542,7 +542,7 @@ describe('EstimateComponent', () => {
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
     fixture.detectChanges();
-  }); 
+  });
 
   /*it('ngOnInit', () => {
   //   let estimate = new EstimateDto()
@@ -771,7 +771,7 @@ describe('EstimateComponent', () => {
     const wbsKeys = Object.keys(estimateItems[0].wbsItemsByCode);
     expect(wbsKeys.length).toBe(3);
     // Should have 1 estimate item
-    expect(component.estimate.estimateItems.length).toBe(1);   
+    expect(component.estimate.estimateItems.length).toBe(1);
 
     // value is 301; see above
     const fieldName = 'wbsItemsByCode.' + wbsKeys[2] + '.code';
@@ -842,13 +842,13 @@ describe('EstimateComponent', () => {
       component.totalsPageConfirmOk();
       component.totalsPageConfirmCancel();
     });
-  
+
     it('on navigating back to estimate grid', () => {
       //const value = {showTotalsPageItems: false }
       component.setManageTotalsPagePanelVisibilty(false);
       expect(component.showManageTotalsPage).toBeFalsy();
     });
-  
+
     it('restoreTotalsPageItem', () => {
       const totalsPageItem = new TotalsPageItem('', '1', 'item1', TotalsPageItemType.Markup, MarkupCalcType.Percent);
       // Don't spy or it'll be stubbed
@@ -897,7 +897,7 @@ describe('EstimateComponent', () => {
     const setManageTotalsPagePanelVisibiltySpy = spyOn(component, 'setManageTotalsPagePanelVisibilty');
     component.gridRowHeaderDblClicked({event: undefined, rowIndex: 0});
     expect(setManageTotalsPagePanelVisibiltySpy).not.toHaveBeenCalled();
-    
+
     component.hideItemExplorer(undefined);
     component.itemExplorerDialog = undefined;
     component.hideItemExplorer(undefined);
@@ -936,7 +936,7 @@ describe('EstimateComponent', () => {
     const sharedEstSpy = spyOnProperty(TestBed.inject(SharedEstimateService), 'selectedEstimateId$', 'get').and.returnValue(of('1') as any);
     component.ngOnInit();
     expect(sharedEstSpy).toHaveBeenCalled();
-    
+
     const clSpy = spyOnProperty(TestBed.inject(CostLibrariesFacade), 'allCostlibraries$', 'get').and.returnValue(of([
       {name: 'CL1', isOnline: true}, {name: 'CL2', isOnline: true}
     ]) as any);
@@ -1185,7 +1185,7 @@ describe('EstimateComponent', () => {
   //   component.clipboardDelete();
 
   //   spyOn(component, 'queryFilldown').and.returnValue(true);
-  //   component.filldown();    
+  //   component.filldown();
   // });
 
   // This file was TOO long (2400+ lines), and below is just one way to break it apart

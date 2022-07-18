@@ -1,33 +1,30 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-
-import { LoginComponent, MepAuthGuard } from '@hcworkspace/ecui/mepauthenticate';
-
 import { RedirectGuard } from './services/redirect.guard';
 import { librariesRoutes } from '@hcworkspace/ecui/cost-library/feature';
 import { estimatingRoutes } from '@hcworkspace/ecui/estimates/feature';
 import { WbsCreateComponent, WbsComponent } from '@hcworkspace/ecui/work-breakdown-structures/feature';
-
 // For development experimentation.
 import { SandBoxModule } from '@hcworkspace/ecui/utils-common';
-import { TwineFeatureGuard } from '@hcworkspace/ecui/twine-persist';
-import { LicenseGuard, CustomerGuard, LicenseErrorsComponent } from '@hcworkspace/ecui/meplicense';
 import { UnitComponent } from '@hcworkspace/ecui/units/feature';
 import { FormulasComponent } from '@hcworkspace/ecui/shared/formulas/feature';
 import { EditFormulaComponent } from '@hcworkspace/ecui/shared/formulas/feature';
 import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
 import { projectsRoutes } from '@hcworkspace/ecui/projects/feature';
-import { CostTypeTableComponent } from '@hcworkspace/ecui/cost-types/feature'
+import { CostTypeTableComponent } from '@hcworkspace/ecui/cost-types/feature';
+import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { AccessGuard } from './services/guards/access.guard';
+import { TopBarElements } from '@hcworkspace/shared/navigation/model';
+import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
 
-const authGuards: any[] = [MepAuthGuard, LicenseGuard, CustomerGuard, TwineFeatureGuard];
+const authGuards: any[] = [MepAuthenticateGuard, AccessGuard];
 
 const appRoutes: Routes = [
-
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: 'AccessForbidden', component: AccessForbiddenComponent },
-  { path: '',  redirectTo: "libraries", pathMatch: "full" },
-  { path: 'login', component: LoginComponent },
-  { path: 'login/:code', component: LoginComponent },
+  { path: '', redirectTo: 'libraries', pathMatch: 'full' },
+  { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
+  { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'libraries', children: [...librariesRoutes], canActivate: [...authGuards] },
   { path: 'wbs/create', component: WbsCreateComponent, canActivate: [...authGuards] },
   { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [...authGuards] },
@@ -35,10 +32,39 @@ const appRoutes: Routes = [
   { path: 'units/unitstable', component: UnitComponent, canActivate: [...authGuards] },
   { path: 'formulas/formulastable', component: FormulasComponent, canActivate: [...authGuards] },
   { path: 'formulas/formulastable/:formulaId', component: EditFormulaComponent, canActivate: [...authGuards] },
-  { path: 'error', component: LicenseErrorsComponent },
+  //{ path: 'error', component: LicenseErrorsComponent },
   { path: 'projects', children: [...projectsRoutes], canActivate: [...authGuards] },
   { path: 'projects/estimates', children: [...estimatingRoutes], canActivate: [...authGuards] },
-  { path: 'libraries/cost/costtypetable', component: CostTypeTableComponent, canActivate:  [...authGuards] },
+  { path: 'libraries/cost/costtypetable', component: CostTypeTableComponent, canActivate: [...authGuards] },
+  {
+    path: 'apiError',
+    loadChildren: () =>
+      import('@hcworkspace/shared/application-error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: 'customers',
+    canActivate: [MepAuthenticateGuard],
+    component: MepCustomerComponent,
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+    resolve: { CustomerResolverService },
+  },
   // TODO: Probably should redirect to dashboard, but since we don't have that yet... libraries it is.
   // { path: '**', redirectTo: 'libraries' },
 ];
@@ -46,10 +72,7 @@ const appRoutes: Routes = [
 @NgModule({
   providers: [RedirectGuard],
   declarations: [RedirectGuard],
-  imports: [
-    RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' }),
-    SandBoxModule
-  ],
-  exports: [RouterModule]
+  imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' }), SandBoxModule],
+  exports: [RouterModule],
 })
-export class AppRoutingModule { }
+export class AppRoutingModule {}
