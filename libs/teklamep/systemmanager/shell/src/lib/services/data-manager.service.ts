@@ -29,11 +29,8 @@ export class DataManagerService {
    */
   public getData(): Array<SystemManagerItem> {
     try {
-      const dataString = UserConfig.SystemPropertiesJson ?? JSON.stringify(List);
-      console.log(UserConfig.SystemPropertiesJson);
-      console.log(dataString);
+      const dataString = UserConfig.Content ?? JSON.stringify(List);
       this.systemProperties = JSON.parse(dataString).default ?? JSON.parse(dataString);
-      console.log(this.systemProperties);
       for (let prop of this.systemProperties) {
         prop.systemCode = prop.systemCode && prop.systemCode.trim() !== '' ? prop.systemCode : undefined;
         prop.systemName = prop.systemName && prop.systemName.trim() !== '' ? prop.systemName : prop.systemType;
