@@ -327,13 +327,13 @@ export class GraphicalTakeoffEffects {
     ), { dispatch: false }
   );
 
-  deleteLineItems$ = createEffect(() =>
+  deleteLineItemsByAnnotations$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(GraphicalTakeoffActions.deleteLineItems),
+      ofType(GraphicalTakeoffActions.deleteLineItemsByAnnotations),
       withLatestFrom(this.stateService.featureDevAutomaticFittings$),
       filter(([_, isDevAutomaticFittings]) => isDevAutomaticFittings === true),
       tap(([action, _]) => {
-        this.estimateTakeoffFacade.deleteLineItems(action.itemIds);
+        this.estimateTakeoffFacade.deleteLineItemsByAnnotations(action.itemIds, action.annotationDetails);
       })
     ), { dispatch: false }
   );
