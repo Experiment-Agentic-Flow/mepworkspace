@@ -118,7 +118,7 @@ export class UserConfig {
   }
 
   static set PreselectedDiscipline(discipline: string) {
-    UserConfig.PreselectedDiscipline = discipline;
+    UserConfig.preselectedDiscipline = discipline;
   }
 
   static get AccessToken(): string {
@@ -221,6 +221,10 @@ export class UserConfig {
     this.isEditMode = params.searchParams.get(e2eTrimbleId) ? true : false;
 
     this.consent = 'false';
+
+    this.content = undefined;
+
+    this.preselectedDiscipline = undefined;
     
     if (params.searchParams.get(showbendablepipes)) {
       this.featureFlags[UserConfig.showBendablePipes] = params.searchParams.get(showbendablepipes) === 'true';
@@ -305,15 +309,15 @@ export class UserConfig {
 
     this.consent = window[this.inputObjectName][wpfDataCollectionConsent]
       ? window[this.inputObjectName][wpfDataCollectionConsent]
-      : this.stringEmpty;
+      : undefined;
 
     this.content = window[this.InputObjectName][wpfContentJson]
       ? window[this.InputObjectName][wpfContentJson]
-      : this.stringEmpty;
+      : undefined;
 
     this.preselectedDiscipline = window[this.InputObjectName][wpfPreselectedDiscipline]
      ? window[this.InputObjectName][wpfPreselectedDiscipline]
-     : this.stringEmpty;
+     : undefined;
   }
 
   /**
