@@ -86,26 +86,6 @@ describe('CursorEventsProcessor', () => {
       expect((ActiveCanvas.canvas.getPointer as jasmine.Spy).calls.argsFor(0)).toEqual([mouseEvent]);
       expect(result.canvasClickPoint).toEqual(ActiveCanvas.canvas.getPointer(mouseEvent));
     });
-
-    it('should cancel pan if returning context info', fakeAsync(() => {
-      (contextProcessor.buildContextInfo as jasmine.Spy).and.returnValue({});
-
-      subject.onContextMenu(mouseEvent);
-
-      expect(ActiveCanvas.canvas.fire).not.toHaveBeenCalledWith('pan:cancelled');
-      tick();
-      expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith('pan:cancelled');
-    }));
-
-    it('should NOT cancel pan if NOT returning context info', fakeAsync(() => {
-      (contextProcessor.buildContextInfo as jasmine.Spy).and.returnValue(null);
-
-      subject.onContextMenu(mouseEvent);
-      tick();
-
-      expect(ActiveCanvas.canvas.fire).not.toHaveBeenCalledWith('pan:cancelled');
-    }));
-
   });
 
   describe('onMouseDown', () => {

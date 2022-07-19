@@ -2,6 +2,7 @@ import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
+import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
@@ -28,6 +29,7 @@ describe('HighlighterTool', () => {
 
     ActiveTool.setDefaultTool();
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.highlighter;
+    ActiveMode.isPanning = false;
 
     CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'invoke');

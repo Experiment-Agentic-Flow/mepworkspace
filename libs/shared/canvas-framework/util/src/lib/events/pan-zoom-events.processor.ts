@@ -91,11 +91,6 @@ export default class PanZoomEventsProcessor {
     ActiveMode.isPanning = false;
   }
 
-  onPanCancelled() {
-    this.mouseDown = false;
-    Utilities.resetCursorForActiveMode();
-  }
-
   onMouseWheel(e: WheelEvent) {
     const delta = e['wheelDelta'] ? e['wheelDelta'] / 10 : e.detail ? -e.detail : 0;
     if (!delta) {
