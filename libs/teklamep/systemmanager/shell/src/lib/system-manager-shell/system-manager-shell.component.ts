@@ -221,6 +221,10 @@ export class SystemManagerShellComponent implements OnInit {
       this.onSelectSystemNameCode(this.unselectIndex);
       this.deleteButtonOnEditDisabled = this.systemNameAndCodeList.length === 1;
     }
+    var properties = this.dataManager.getJSONDataAsString();
+    if (properties && window[this.boundObjectName]) {
+      window[this.boundObjectName][this.boundMethodSetContent](properties);
+    }
   }
 
   /**
