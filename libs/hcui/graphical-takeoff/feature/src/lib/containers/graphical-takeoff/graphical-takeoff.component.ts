@@ -53,6 +53,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isDevAutomaticFittings: boolean;
   isAutomaticFittings: boolean;
   selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
+  annotationGroups: AnnotationGroup[];
+  isDevAddTakeoffSagaEnabled: boolean;
 
   constructor(
     private stateService: StateService,
@@ -114,7 +116,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.isAutomaticFittings = featureAutomaticFittings;
     });
 
+    this.stateService.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
+      this.annotationGroups = annotationGroups;
+    })
+
     this.setupSaveAnnotations();
+    this.stateService.isDevAddTakeoffSagaEnabled$.pipe(take(1)).subscribe((isDevAddTakeoffSaga) => {
+      this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSaga;
+    });
   }
 
   updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete }) {
@@ -125,8 +134,30 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   deleteTakeoff(estimateLineItemId, estimateLineItemDescription) {
-    if (estimateLineItemId) {
-      this.graphicalTakeoffFacade.deleteTakeoff(estimateLineItemId, estimateLineItemDescription);
+    if (this.isAutomaticFittings && this.isDevAutomaticFittings) {
+
+      const annotationGroup = this.annotationGroups?.find((annotationGroup) => {
+        return annotationGroup.estimateLineItemId === estimateLineItemId
+      });
+
+      //call deleteLineItemsByAnnotationGroup method only if the selected item is a main item (not a sub item)
+      if (annotationGroup != null) {
+        const annotationsList = annotationGroup?.annotations;
+
+        //get all the takeoff ids from an annotation, including fittings and line item ids
+        let takeoffIdsToDelete = [...new Set(annotationsList?.map((annotation) => annotation.takeoffId))] as string[];
+
+        this.graphicalTakeoffFacade.deleteLineItemsByAnnotationGroup(takeoffIdsToDelete, estimateLineItemId);
+      }
+      else
+        if (estimateLineItemId) {
+          this.graphicalTakeoffFacade.deleteTakeoff(estimateLineItemId, estimateLineItemDescription);
+        }
+    }
+    else {
+      if (estimateLineItemId) {
+        this.graphicalTakeoffFacade.deleteTakeoff(estimateLineItemId, estimateLineItemDescription);
+      }
     }
   }
 
@@ -273,7 +304,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onTakeoffCommitted() {
-    this.graphicalTakeoffFacade.saveAnnotations();
+    if (!this.isDevAddTakeoffSagaEnabled) {
+      this.graphicalTakeoffFacade.saveAnnotations();
+    }
     this.setQuantityFieldAsReadOnly(false);
   }
 

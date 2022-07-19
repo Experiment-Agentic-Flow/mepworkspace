@@ -135,7 +135,7 @@ describe('WbsSettingsComponent', () => {
     wbsType.isOnline = true;
 
     const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-    const spy = spyOnProperty(systemWbsesFacade, 'getUpdated$', 'get').and.returnValue(of(wbsType));
+    const spy = spyOnProperty(systemWbsesFacade, 'getUpdated$', 'get').and.returnValue(of(wbsType) as any);
 
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
@@ -155,7 +155,7 @@ describe('WbsSettingsComponent', () => {
   it('Should test call on ngOnInit - updateError$', () => {
     const error: any = { status: 409 };
     const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-    spyOnProperty(systemWbsesFacade, 'updateError$', 'get').and.returnValue(of(error));
+    spyOnProperty(systemWbsesFacade, 'updateError$', 'get').and.returnValue(of(error) as any);
     // let wbsItemsFacade=TestBed.get(WbsItemsFacade);
     const spy = spyOn(systemWbsesFacade, 'clearWbsTypeUpdateError');
 
@@ -170,7 +170,7 @@ describe('WbsSettingsComponent', () => {
       names.push(row);
     }
     const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-    const spy = spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(names));
+    const spy = spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(names) as any);
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
@@ -189,7 +189,7 @@ describe('WbsSettingsComponent', () => {
       rootWorkBreakDownTypeId: '1'
     };
     const wbsItemsFacade = TestBed.inject(WbsItemsFacade);
-    spyOnProperty(wbsItemsFacade, 'getUpdated$', 'get').and.returnValue(of(wbsItem));
+    spyOnProperty(wbsItemsFacade, 'getUpdated$', 'get').and.returnValue(of(wbsItem) as any);
     const spy = spyOn(wbsItemsFacade, 'clearUpdatedWbsItem');
 
     component.ngOnInit();
@@ -220,7 +220,7 @@ describe('WbsSettingsComponent', () => {
       names.push(row);
     }
     const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-    const spy = spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(names));
+    const spy = spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(names) as any);
     component.ngOnInit();
 
     component.name.value = '';
@@ -275,7 +275,7 @@ describe('WbsSettingsComponent', () => {
 
     const service = TestBed.inject(CostLibraryService);
     const spy = spyOn(service, 'checkWbsTypeIsInUseAndOnline');
-    spy.and.returnValue(of(true));
+    spy.and.returnValue(of(true) as any);
     // spyOn(component.wbsTypeCantChangeOnlineModal,'show');
     // checkWbsTypeIsInUseAndOnline.and.returnValue(of(true));
 
@@ -284,7 +284,7 @@ describe('WbsSettingsComponent', () => {
     // expect(component.wbsTypeCantChangeOnlineModal.show).toHaveBeenCalled();
     expect(spy).toHaveBeenCalled();
 
-    spy.and.returnValue(of(false));
+    spy.and.returnValue(of(false) as any);
     component.name.value = '';
     component.name.errorCode = 'error';
     component.toggleOnline(false);
@@ -293,7 +293,7 @@ describe('WbsSettingsComponent', () => {
     component.toggleOnline(true);
     expect(spy).toHaveBeenCalled();
 
-    spy.and.returnValue(throwError('error'));
+    spy.and.returnValue(throwError('error') as any);
     component.toggleOnline(false);
     expect(spy).toHaveBeenCalled();
     expect(component.showSnackbar).toBeTruthy();
@@ -382,13 +382,13 @@ describe('WbsSettingsComponent', () => {
   it('Should call Deleted WBS Item on ngOnInit- deletedWbsItem', () => {
     const wbsItemsFacade = TestBed.inject(WbsItemsFacade);
     const deletedWbsItemSpy = spyOnProperty(wbsItemsFacade, 'deletedWbsItem$', 'get');
-    deletedWbsItemSpy.and.returnValue(of('1'));
+    deletedWbsItemSpy.and.returnValue(of('1') as any);
     component.ngOnInit();
     expect(component.lastModified).toBeDefined();
 
     // reset last Modified to make another call for else part (branch coverage)
     component.lastModified = undefined;
-    deletedWbsItemSpy.and.returnValue(of(undefined)).and.returnValue(of(undefined));
+    deletedWbsItemSpy.and.returnValue(of(undefined)).and.returnValue(of(undefined) as any);
     component.ngOnInit();
     expect(component.lastModified).toBeUndefined();
   });
