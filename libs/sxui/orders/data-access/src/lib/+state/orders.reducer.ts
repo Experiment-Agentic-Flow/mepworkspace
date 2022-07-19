@@ -46,7 +46,7 @@ const ordersReducer = createReducer(
     orderLines: orderLineViews,
   })),
   on(OrdersActions.orderLineRecalculateSuccess, (state, { lineId, newQuantity, newTotalPrice }) => {
-    let orderLines = cloneDeep(state.orderLines);
+    const orderLines = cloneDeep(state.orderLines);
     const orderLine =  orderLines.find((orderLine) => orderLine.id === lineId);
     orderLine.quantity = newQuantity;
     orderLine.totalPrice = newTotalPrice;
