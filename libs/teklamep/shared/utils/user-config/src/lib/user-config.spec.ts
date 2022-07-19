@@ -89,7 +89,7 @@ describe('UserConfig', () => {
         'inputObject',
         false,
         false,
-        undefined,
+        '',
         undefined,
         undefined
       ],
@@ -107,7 +107,7 @@ describe('UserConfig', () => {
         'wrongInputObjectName',
         false,
         false,
-        undefined,
+        '',
         undefined,
         undefined
       ]
