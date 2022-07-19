@@ -64,7 +64,7 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
       withLatestFrom(this.customerFacade.customer$),
-      map(([_, customer]) => LicenseActions.loadLicense({ customerId: customer.id, licenseType: customer.licenseType }))
+      map(([_, customer]) => LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType }))
     )
   );
   getAcceptanceTermsStatus$ = createEffect(() =>
@@ -72,7 +72,7 @@ export class LoginOrchestrationEffects {
       ofType(CustomerActions.CustomerSelected),
       withLatestFrom(this.customerFacade.customer$),
       // map(([_, customer]) => TermsActions.getAcceptanceTermsStatus(customer.sku, true))
-      map(([_, customer]) => LicenseActions.loadLicense({ customerId: customer.id, licenseType: customer.licenseType }))
+      map(([_, customer]) => LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType }))
     )
   );
 }
