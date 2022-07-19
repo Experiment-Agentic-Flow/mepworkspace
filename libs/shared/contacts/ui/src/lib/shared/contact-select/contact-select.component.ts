@@ -12,7 +12,6 @@ import cloneDeep from 'lodash/cloneDeep';
   styleUrls: ['./contact-select.component.scss'],
 })
 export class ContactSelectComponent implements OnInit {
-  sortedContacts$: Observable<Contact[]>;
   @Input() contacts$: Observable<Contact[]>;
   @Input() allowMultipleSelection = false;
   @Input() addTag = false;
@@ -23,8 +22,12 @@ export class ContactSelectComponent implements OnInit {
       this.contactSelectForm?.get('selectedContactsFormControl')?.setValue([contact]);
     }
   }
+  @Input() hideDropdown = false;
+
   @Output() selectedContactsChange = new EventEmitter<Contact[]>();
   @Output() createNewContact = new EventEmitter<any>();
+
+  sortedContacts$: Observable<Contact[]>;
   contactSelectForm: FormGroup;
   showRequiredValidatorError = false;
   isMouseOnContactSelectorFooter = false;
@@ -78,14 +81,14 @@ export class ContactSelectComponent implements OnInit {
   }
 
   compareContacts(first: Contact, second: Contact) {
-    const firstContactKey = [first.firstName, first.lastName, first.company].join(' ').trim();
-    const secondContactKey = [second.firstName, second.lastName, second.company].join(' ').trim();
+    const firstContactKey = [first.firstName, first.lastName, first.company].join(' ').trim().toLocaleLowerCase();
+    const secondContactKey = [second.firstName, second.lastName, second.company].join(' ').trim().toLocaleLowerCase();
 
-    if (firstContactKey.toLocaleLowerCase() < secondContactKey.toLocaleLowerCase()) {
+    if (firstContactKey < secondContactKey) {
       return -1;
     }
 
-    if (firstContactKey.toLocaleLowerCase() > secondContactKey.toLocaleLowerCase()) {
+    if (firstContactKey > secondContactKey) {
       return 1;
     }
 
@@ -108,7 +111,7 @@ export class ContactSelectComponent implements OnInit {
   onSelectionChanged(event) {
     //for single selection the change event will be emited onAdd.
     //check allowMultipleSelection to avoid emit twice the same event
-    //check event lenght to emit empty when clearing selection
+    //check event length to emit empty when clearing selection
     if (this.allowMultipleSelection || !event.length) {
       this.selectedContactsChange.emit(event);
     }

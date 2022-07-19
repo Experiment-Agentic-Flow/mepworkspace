@@ -21,7 +21,8 @@ export class OrderDetailsComponent implements OnInit {
 
   @Output() orderDetailsChanged = new EventEmitter();
 
-  contacts$: Observable<Contact[]> = of([<any>{ firstName: 'John', lastName: 'Doe', email: 'johndoe@yahooo.com' }]);
+  contacts$ = of([]);
+
   orderStatuses: { key: OrderStatusEnum; translation: any }[];
   orderForm: FormGroup;
   order = <OrderViewModel>{};
@@ -61,6 +62,24 @@ export class OrderDetailsComponent implements OnInit {
         this.resetForm();
       });
   }
+
+  addCustomEmailOnlyContactTag = (customEmail: string) => {
+    const contactWithCustomEmail: Contact = {
+      id: customEmail,
+      email: customEmail,
+      phoneNumber: '',
+      firstName: '',
+      lastName: '',
+      company: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+    return contactWithCustomEmail;
+  };
 
   onSelectedContactsChange(event) {
     const contactEmails = event.map((contact) => contact.email);
