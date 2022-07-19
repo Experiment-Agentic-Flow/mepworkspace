@@ -20,6 +20,7 @@ describe('OrdersEffects', () => {
       createOrders: () => EMPTY,
       getOrderById: () => EMPTY,
       getOrderLinesByOrderId: () => EMPTY,
+      deleteOrder: () => EMPTY,
     });
 
     actions$ = new ReplaySubject(1);
@@ -122,6 +123,56 @@ describe('OrdersEffects', () => {
       actions$.next(OrdersActions.createOrdersSuccess({ orderIds: ['1', '2'] }));
 
       expect(emits[0]).toEqual(OrdersActions.loadOrder({ id: '1' }));
+    });
+  });
+
+  describe('deleteOrder$', () => {
+    it('should return an action when delete order got success', () => {
+      const orderService = TestBed.inject(OrderService);
+      spyOn(orderService, 'deleteOrder').withArgs('1').and.returnValue(of(true));
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.deleteOrder$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        OrdersActions.deleteOrder({
+          id: '1',
+        })
+      );
+
+      expect(emits[0]).toEqual(OrdersActions.deleteOrderSuccess({ id: '1' }));
+    });
+
+    it('should return an action when delete order got failed', () => {
+      const orderService = TestBed.inject(OrderService);
+      spyOn(orderService, 'deleteOrder').withArgs('1').and.returnValue(of(false));
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.deleteOrder$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        OrdersActions.deleteOrder({
+          id: '1',
+        })
+      );
+
+      expect(emits[0]).toEqual(OrdersActions.deleteOrderFailure());
+    });
+
+    it('should return an action when delete order throws error', () => {
+      const orderService = TestBed.inject(OrderService);
+      spyOn(orderService, 'deleteOrder').withArgs('1').and.returnValue(throwError('error'));
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.deleteOrder$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        OrdersActions.deleteOrder({
+          id: '1',
+        })
+      );
+
+      expect(emits[0]).toEqual(OrdersActions.deleteOrderFailure());
     });
   });
 

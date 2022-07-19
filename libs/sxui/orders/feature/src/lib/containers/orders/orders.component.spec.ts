@@ -15,13 +15,14 @@ import {
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
+import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { OrderSelectionComponent } from '../../components/order-selection/order-selection.component';
 import { OrderItemsComponent } from '../../components/order-items/order-items.component';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { Navigation, NavigationExtras, Router } from '@angular/router';
 import { featureScopeName } from '../../transloco.scope';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
@@ -40,6 +41,9 @@ describe('OrdersComponent', () => {
         orderIds$: EMPTY,
         ordersBreadcrumbs$: EMPTY,
         orderSelected: () => {},
+        deleteOrder: () => {},
+        isDeleteOrderSuccess$: EMPTY,
+        isDeleteOrderFailure$: EMPTY,
       });
 
       const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
@@ -52,7 +56,10 @@ describe('OrdersComponent', () => {
         }),
       });
 
-      const routerStub = MockService(Router);
+      const toastServiceStub = MockService(MepToastService, {
+        success: () => {},
+        error: () => {},
+      });
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule],
@@ -67,10 +74,10 @@ describe('OrdersComponent', () => {
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: Router, useFactory: () => routerStub },
           { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
           { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
           { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
+          { provide: MepToastService, useFactory: () => toastServiceStub },
           { provide: MepConfirmationDialogService, useFactory: () => confirmationDialogStub },
         ],
       }).compileComponents();
@@ -88,22 +95,44 @@ describe('OrdersComponent', () => {
   describe('Toolbar', () => {
     let ordersToolbarItems: MEPToolbarItem[];
     let orderIdsSubject: Subject<string[]>;
+    let orderSubject: Subject<OrderViewModel>;
+    let router: Router;
     beforeEach(() => {
       orderIdsSubject = new Subject();
+      orderSubject = new Subject();
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.orderIds$ = orderIdsSubject.asObservable();
+      ordersFacade.order$ = orderSubject.asObservable();
+      ordersFacade.ordersBreadcrumbs$ = of([
+        {
+          name: 'orders',
+          path: '/orders',
+        },
+      ]);
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translateObject').and.callFake((key) => {
         if (key === 'orders.returnToBOM') {
-          return <any>'returnToBOM';
+          return 'returnToBOM';
         }
         if (key === 'orders.save') {
-          return <any>'save';
+          return 'save';
+        }
+        if (key === 'orders.deleteOrderTooltip') {
+          return 'Delete Order';
+        }
+        if (key === 'orders.deleteOrderSuccess') {
+          return 'Delete Order Success';
+        }
+        if (key === 'orders.deleteOrderFailure') {
+          return 'Delete Order Failure';
         }
 
         return <any>'';
       });
+      router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
       fixture = TestBed.createComponent(OrdersComponent);
+      component = fixture.componentInstance;
       fixture.detectChanges();
       const mepToolbarComponent = fixture.debugElement
         .query(By.directive(MepToolbarComponent))
@@ -119,26 +148,9 @@ describe('OrdersComponent', () => {
       });
 
       it('should navigate to BOM when clicked', () => {
-        const router = TestBed.inject(Router);
-        spyOn(router, 'navigate');
-
         component.performReturnToBom();
 
-        expect(router.navigate).toHaveBeenCalledWith(['/bom']);
-      });
-    });
-
-    describe('Save Button', () => {
-      it('should use default secondary toolbar button', () => {
-        const saveButton = ordersToolbarItems[1];
-
-        expect(saveButton).toEqual(jasmine.objectContaining({ ...defaultSecondaryButtonToolbarItem }));
-      });
-
-      it('should have translated text', () => {
-        const saveButton = ordersToolbarItems[1];
-
-        expect(saveButton.text).toEqual('save');
+        expect(router.navigate).toHaveBeenCalledWith(['/orders']);
       });
     });
 
@@ -146,7 +158,7 @@ describe('OrdersComponent', () => {
       let orderSelectionToolbarItem: MEPToolbarItem;
 
       beforeEach(() => {
-        orderSelectionToolbarItem = ordersToolbarItems[2];
+        orderSelectionToolbarItem = ordersToolbarItems[1];
       });
 
       it('should assign id for order selection', () => {
@@ -168,6 +180,165 @@ describe('OrdersComponent', () => {
         orderIdsSubject.next(['1']);
 
         expect(emit).toBeTruthy();
+      });
+    });
+
+    describe('Delete Order', () => {
+      let deleteOrderToolbarItem: MEPToolbarItem;
+
+      beforeEach(() => {
+        deleteOrderToolbarItem = ordersToolbarItems[2];
+      });
+
+      it('should provide id to identify delete order toolbar item', () => {
+        expect(deleteOrderToolbarItem.id).toEqual('delete-order');
+      });
+
+      it('should show tooltip when hover on the delete order toolbar item', () => {
+        expect(deleteOrderToolbarItem.tooltipText).toEqual('Delete Order');
+      });
+
+      describe('Delete Order Click', () => {
+        let deleteOrderConfirmationSubject: Subject<boolean>;
+        let confirmationDialog: MepConfirmationDialogService;
+        let ordersFacade: OrdersFacade;
+        beforeEach(() => {
+          deleteOrderConfirmationSubject = new Subject();
+          confirmationDialog = TestBed.inject(MepConfirmationDialogService);
+          spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({
+            afterClosed$: deleteOrderConfirmationSubject.asObservable(),
+          });
+          ordersFacade = TestBed.inject(OrdersFacade);
+          spyOn(ordersFacade, 'deleteOrder');
+          deleteOrderToolbarItem.itemClicked({});
+        });
+
+        it('should show the delete confirmation dialog', () => {
+          expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
+            'orders.deleteOrderConfirmation.title',
+            'orders.deleteOrderConfirmation.message',
+            'orders.deleteOrderConfirmation.continue',
+            'orders.deleteOrderConfirmation.cancel'
+          );
+        });
+
+        describe('Delete Order Confirmed', () => {
+          let isDeleteOrderSuccessSubject;
+          let isDeleteOrderFailureSubject;
+          let toastService: MepToastService;
+
+          beforeEach(() => {
+            isDeleteOrderSuccessSubject = new Subject();
+            ordersFacade.isDeleteOrderSuccess$ = isDeleteOrderSuccessSubject.asObservable();
+            isDeleteOrderFailureSubject = new Subject();
+            ordersFacade.isDeleteOrderFailure$ = isDeleteOrderFailureSubject.asObservable();
+            orderIdsSubject.next(['1', '2']);
+            orderSubject.next(<OrderViewModel>{ id: '1' });
+            toastService = TestBed.inject(MepToastService);
+            spyOn(toastService, 'success');
+            spyOn(toastService, 'error');
+
+            deleteOrderConfirmationSubject.next(true);
+            fixture.detectChanges();
+          });
+
+          it('should show spinner when delete order in progress', () => {
+            const busySpinner = fixture.debugElement
+              .query(By.directive(SpinnerDirective))
+              .injector.get(SpinnerDirective);
+            expect(busySpinner.mepSpinner).toBeTruthy();
+          });
+
+          it('should delete the order when delete order is confirmed', () => {
+            expect(ordersFacade.deleteOrder).toHaveBeenCalledWith('1');
+          });
+
+          describe('Delete Order Success', () => {
+            beforeEach(() => {
+              isDeleteOrderSuccessSubject.next();
+              fixture.detectChanges();
+            });
+
+            it('should stop the busy spinner when order is successfully deleted', () => {
+              const busySpinner = fixture.debugElement
+                .query(By.directive(SpinnerDirective))
+                .injector.get(SpinnerDirective);
+              expect(busySpinner.mepSpinner).toBeFalsy();
+            });
+
+            it('should show toast message when order is successfully deleted', () => {
+              expect(toastService.success).toHaveBeenCalledWith('Delete Order Success');
+            });
+          });
+
+          describe('Delete Order Failure', () => {
+            beforeEach(() => {
+              isDeleteOrderFailureSubject.next();
+              fixture.detectChanges();
+            });
+
+            it('should stop the busy spinner when order deletion failed', () => {
+              const busySpinner = fixture.debugElement
+                .query(By.directive(SpinnerDirective))
+                .injector.get(SpinnerDirective);
+              expect(busySpinner.mepSpinner).toBeFalsy();
+            });
+
+            it('should show toast message when order deletion failed', () => {
+              expect(toastService.error).toHaveBeenCalledWith('Delete Order Failure');
+            });
+          });
+        });
+
+        describe('Select Next Order/Return to previous page After Delete Success', () => {
+          [
+            { orderId: '1', nextSelectionOrderId: '2' },
+            { orderId: '2', nextSelectionOrderId: '3' },
+            { orderId: '3', nextSelectionOrderId: '2' },
+          ].forEach(({ orderId, nextSelectionOrderId }) => {
+            it(`should select order with id: "${nextSelectionOrderId}" after successfully deleted order with id:"${orderId}"`, () => {
+              orderIdsSubject.next(['1', '2', '3']);
+              orderSubject.next(<OrderViewModel>{ id: orderId });
+              ordersFacade.isDeleteOrderSuccess$ = of(<any>{});
+              spyOn(ordersFacade, 'orderSelected');
+
+              deleteOrderConfirmationSubject.next(true);
+
+              expect(ordersFacade.orderSelected).toHaveBeenCalledWith(nextSelectionOrderId);
+            });
+          });
+
+          it('should return previous page when all orders have been deleted', () => {
+            orderIdsSubject.next(['1']);
+            orderSubject.next(<OrderViewModel>{ id: '1' });
+            ordersFacade.isDeleteOrderSuccess$ = of(<any>{});
+
+            deleteOrderConfirmationSubject.next(true);
+
+            expect(router.navigate).toHaveBeenCalledWith(['/orders']);
+          });
+        });
+
+        describe('Delete Order Cancelled', () => {
+          it('should not delete the order when delete order confirmation is cancelled', () => {
+            deleteOrderConfirmationSubject.next(false);
+            expect(ordersFacade.deleteOrder).not.toHaveBeenCalled();
+          });
+        });
+      });
+    });
+
+    describe('Save Button', () => {
+      it('should use default secondary toolbar button', () => {
+        const saveButton = ordersToolbarItems[3];
+
+        expect(saveButton).toEqual(jasmine.objectContaining({ ...defaultSecondaryButtonToolbarItem }));
+      });
+
+      it('should have translated text', () => {
+        const saveButton = ordersToolbarItems[3];
+
+        expect(saveButton.text).toEqual('save');
       });
     });
   });

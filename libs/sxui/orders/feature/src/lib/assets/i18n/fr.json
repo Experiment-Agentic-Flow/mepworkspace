@@ -18,6 +18,15 @@
   "save": "Enregistrer",
   "returnToBOM": "Retour à Nomenclature",
   "ordering": "Ordering",
+  "deleteOrderTooltip": "Supprimer la commande",
+  "deleteOrderSuccess": "La commande a bien été supprimée.",
+  "deleteOrderFailure": "Erreur lors de la suppression de l'ordre",
+  "deleteOrderConfirmation": {
+    "title": "Supprimer la commande ?",
+    "message": "Cette action supprimera définitivement cette commande",
+    "continue": "Oui, supprimer",
+    "cancel": "Annuler"
+  },
   "orderStatuses": {
     "draft": "En traitement",
     "submitted": "Soumis(e)",
