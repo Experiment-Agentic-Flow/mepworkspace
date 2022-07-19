@@ -91,8 +91,6 @@ describe('ThumbnailCellTemplateComponent', () => {
 
     const cellTemplate = fixture.debugElement.nativeElement.querySelector('.thumbnail-path') as HTMLImageElement;
 
-    console.log(cellTemplate.style);
-
     expect(cellTemplate.style.transform).toEqual("matrix(1.4522, -0.0381792, 0.0381792, 1.4522, 0, 0)");
   }));
 
@@ -119,8 +117,6 @@ describe('ThumbnailCellTemplateComponent', () => {
     tick(100);
 
     const cellTemplate = fixture.debugElement.nativeElement.querySelector('.thumbnail-path') as HTMLImageElement;
-
-    console.log(cellTemplate.style);
 
     expect(cellTemplate.style.transform).toEqual("rotate(90deg)");
   }));
