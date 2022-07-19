@@ -127,9 +127,17 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete }) {
-    this.graphicalTakeoffFacade.updateLineItemAnnotationGroup(annotationGroup, countedCount, countedLength);
     if(this.isDevAutomaticFittings && this.isAutomaticFittings && idsToDelete && idsToDelete.length > 0) {
-      this.graphicalTakeoffFacade.deleteLineItems(idsToDelete);
+      const annotationDetails = {
+        annotationGroup: annotationGroup,
+        countedCount: countedCount,
+        countedLength: countedLength
+      };
+
+      this.graphicalTakeoffFacade.deleteLineItemsByAnnotations(idsToDelete, annotationDetails);
+    }
+    else {
+      this.graphicalTakeoffFacade.updateLineItemAnnotationGroup(annotationGroup, countedCount, countedLength);
     }
   }
 
