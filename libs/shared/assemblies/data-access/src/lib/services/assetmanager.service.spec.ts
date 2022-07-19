@@ -10,7 +10,7 @@ import { Web3DViewer } from '@technology/web3d';
 describe('AssetManagerService', () => {
   beforeEach(() => {
     const config: AssembliesConfig = {} as any;
-    const assetManager: any = {
+    const assetManager: IAssetManager  = {
       addItem() {
         return '';
       },
@@ -120,7 +120,6 @@ describe('AssetManagerService', () => {
     expect(result[0]).toEqual(assembly);
   });
 
-
   it('should get the viewer', () => {
     const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
     const assetManagerConfig = TestBed.inject(AssetManagerConfig);
@@ -131,7 +130,6 @@ describe('AssetManagerService', () => {
     result = assembliesService.getViewer();
     expect(result).toEqual(web3DViewer);
   });
-
 
   it('should fit grid to view',fakeAsync(function (){
     const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
