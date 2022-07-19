@@ -589,7 +589,11 @@
       "itemDeleted": "Item \"[[0]]\" is verwijderd",
       "itemDuplicated": "Item is gedupliceerd",
       "imageUpoaded": "nl - Image successfully added"
-    }
+    },
+    "noItemsTitle": "nl - No Items To Display",
+    "noItemsText": "nl - Click <span style='color: #007bff; font-weight: 600'>+Add</span> to create a new Item, or utilize your existing database file with <span style='color: #007bff; font-weight: 600'>Import</span>.",
+    "noAssembliesTitle": "nl - No Assemblies To Display",
+    "noAssembliesText": "nl - Click <span style='color: #007bff; font-weight: 600'>+Add</span> to create a new Assembly, or utilize your existing database file with <span style='color: #007bff; font-weight: 600'>Import</span>."
   },
   "itemRowContainer": {
     "tabTitleCosts": "Kosten",
@@ -1351,7 +1355,13 @@
       "spreadsheetRowCell.Redo": "nl - Redo" ,
       "spreadsheetRowCell.EstimateItemExplorer": "nl - Estimate Item Explorer",      
       "spreadsheetRowCell.RepriceEstimateItem": "nl - Reprice Estimate Items from Cost Library",
-      "spreadsheetRowCell.RepriceCostLibraryItem": "nl - Update Cost Library Items from Estimate"
+      "spreadsheetRowCell.RepriceCostLibraryItem": "nl - Update Cost Library Items from Estimate",
+      "Find": "nl - Find",
+      "PlaceholderFind": "nl - Find",
+      "FindPrevious": "nl - Find Previous",
+      "FindNext": "nl - Find Next",
+      "MatchCase": "nl - Match Case",
+      "MatchWholeWord": "nl - Match Whole Word"
       },
     "tooltips": {
       "spreadsheetRowCell.Delete": "nl - Delete selected cells or rows",

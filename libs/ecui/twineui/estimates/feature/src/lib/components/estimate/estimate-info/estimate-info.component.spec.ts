@@ -179,12 +179,12 @@ describe(EstimateInfoComponent.name, () => {
     estimate.createdDate = new Date();
     estimateList.push(estimate);
 
-    spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([estimateList]));
+    spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([estimateList]) as any);
     component.ngOnInit();
     expect(component.estimates.length).toBe(1);
 
     const loadError = new EstimateError('load', 'error');
-    const loadErrorSpy = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(loadError));
+    const loadErrorSpy = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(loadError) as any);
     component.ngOnInit();
     expect(loadErrorSpy).toHaveBeenCalled();
 
