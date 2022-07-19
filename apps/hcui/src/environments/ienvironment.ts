@@ -75,6 +75,7 @@ export interface IEnvironment {
   readonly symbolPointsURI: string;
   readonly summaryV2_URI: string;
   readonly systemURI: string;
+  readonly takeoffOrchestratorURI: string;
   readonly takeoffV2_URI: string;
   readonly termsCommonTag: string;
   readonly termsURI: string;
@@ -199,6 +200,7 @@ export class IEnvironmentTest implements IEnvironment {
   symbolPointsURI = null;
   summaryV2_URI = null;
   systemURI = null;
+  takeoffOrchestratorURI = null;
   takeoffV2_URI = null;
   termsCommonTag = null;
   termsURI = null;
