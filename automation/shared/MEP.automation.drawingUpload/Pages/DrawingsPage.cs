@@ -5,6 +5,7 @@ using OpenQA.Selenium;
 using System.Collections.Generic;
 using System.Linq;
 using MEP.automation.core.Values;
+using System;
 using System.IO;
 using System.Reflection;
 using System.Text.RegularExpressions;
@@ -63,7 +64,7 @@ namespace MEP.automation.drawingUpload.Pages
     public void WaitForAllDrawingToBeVisible(int index) => ActionsHelper.IsElementVisible(By.CssSelector("[data-test-row=\"" + index + "\"]"));
     public int ReturnCountOfAllDrawingsDisplayed() => ActionsHelper.ReturnCount(DrawingName, _byDrawingName);
     public string ReturnTextDrawingName(int index) => ActionsHelper.ReturnText(DrawingName.ElementAt(index), _byDrawingName);
-    public void WaitForUploadedDateTextToBePresent(string text, int index) => ActionsHelper.IsElementTextPresent(UploadedDate.ElementAt(index), text);
+    public void WaitForUploadedDateTextToBePresent(string text, int pages) => ActionsHelper.IsElementTextPresent(UploadedDate.ElementAt(0), text);
     public string ReturnTextUploadedDate(int index) => ActionsHelper.ReturnText(UploadedDate.ElementAt(index), _byUploadedDate);
     public void ClickDrawingScaleDropdownByIndex(int index) => ActionsHelper.Click(ScaleDropdown.ElementAt(index));
     public int ReturnCountOfAllDrawingScaleOptions() => ActionsHelper.ReturnCount(ScaleOptions, _byScaleOptions);

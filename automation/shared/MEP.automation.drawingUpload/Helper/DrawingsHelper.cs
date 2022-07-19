@@ -28,8 +28,8 @@ namespace MEP.automation.drawingUpload.Helper
     {
       DateTime date = DateTime.Now;
       string uploadedDate = date.ToString("MM/dd/yyyy");
-      _drawingsPage.WaitForAllDrawingToBeVisible(1 - 1);
-      _drawingsPage.WaitForUploadedDateTextToBePresent(uploadedDate, 1 - 1);
+      _drawingsPage.WaitForAllDrawingToBeVisible(pages - 1);
+      _drawingsPage.WaitForUploadedDateTextToBePresent(uploadedDate, pages - 1);
     }
 
     public string[] ReturnTextActualDrawingNames()
