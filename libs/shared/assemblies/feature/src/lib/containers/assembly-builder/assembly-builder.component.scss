@@ -5,6 +5,10 @@
   background: $col_white;
 }
 
+#assembly-builder-container-areas {
+  height: calc(100% - 49px);
+}
+
 .action-items {
   background: $col_white;
   border-bottom: 1px solid $col_gray_2;
