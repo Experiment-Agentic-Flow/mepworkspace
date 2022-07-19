@@ -77,14 +77,12 @@ export default class SearchResultsTool extends AnnotationTool {
       }
 
       this.additionStarted = true;
-
     }
     const pointer = this.canvas.getPointer(event.e);
 
     this.options.ordinal = this.options.ordinal + 1;
 
     const point = ObjectFactory.buildCircle(this.options, pointer.x, pointer.y) as any;
-
 
     this.utilities.setObjectSpecialStyle(point);
     this.canvas.add(point);
@@ -128,13 +126,13 @@ export default class SearchResultsTool extends AnnotationTool {
   }
 
   cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
-    this.objectsToSave.forEach((obj, index) =>{
-      if(ActiveTool.tool.isAddition && index < this.additionStarts) {
+    this.objectsToSave.forEach((obj, index) => {
+      if (ActiveTool.tool.isAddition && index < this.additionStarts) {
         //if addition dont erase the last vertex
       } else {
         ObjectUtils.destroy(obj);
       }
-    })
+    });
     this.canvas.requestRenderAll();
 
     const data = {
@@ -173,7 +171,6 @@ export default class SearchResultsTool extends AnnotationTool {
     this.objectsToSave.length = 0;
     this.additionStarts = 0;
     this.additionStarted = false;
-
 
     super.resetToolState();
   }
