@@ -18,8 +18,6 @@ export class AnnotationFiltersService {
   private filterTakeoffIds: string[] = null;
   public annotationFiltersInUse = false;
 
-  constructor() {}
-
   private baseFiltersSubject = new BehaviorSubject<AnnotationBaseFilters>({
     annotationFilterState: new AnnotationFilterState(),
     annotationUsers: [],
@@ -109,9 +107,9 @@ export class AnnotationFiltersService {
         annotationLayers: foundLayers,
       };
 
-      this.annotationFiltersInUse = drawingChanged ? false : this.checkFiltersInUse();
       this.baseFiltersSubject.next(annotationBaseFilters);
       this.filtersChangedSubject.next(true);
+      this.annotationFiltersInUse = drawingChanged ? false : this.checkFiltersInUse();
     }
   }
 
@@ -125,10 +123,7 @@ export class AnnotationFiltersService {
   }
 
   updateAnnotationBaseFilters(state: AnnotationFilterState) {
-    const annotationBaseFilters = this.baseFilters;
-    annotationBaseFilters.annotationFilterState = state;
-
-    this.baseFiltersSubject.next(annotationBaseFilters);
+    this.baseFilters.annotationFilterState = state;
     this.filtersChangedSubject.next(true);
   }
 
@@ -137,7 +132,7 @@ export class AnnotationFiltersService {
     temporaryLinksForDrawing: AnnotationGroup[]
   ): AnnotationGroup[] {
     let filteredAnnotationGroups: AnnotationGroup[];
-    
+
     if (this.filterTakeoffIds) {
       filteredAnnotationGroups = annotationGroups.filter((group) => {
         return !Boolean(group.estimateLineItemId) || this.filterTakeoffIds.includes(group.estimateLineItemId);
