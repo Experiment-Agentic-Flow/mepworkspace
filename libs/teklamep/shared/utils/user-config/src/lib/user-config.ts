@@ -309,7 +309,7 @@ export class UserConfig {
 
     this.consent = window[this.inputObjectName][wpfDataCollectionConsent]
       ? window[this.inputObjectName][wpfDataCollectionConsent]
-      : undefined;
+      : this.stringEmpty;
 
     this.content = window[this.InputObjectName][wpfContentJson]
       ? window[this.InputObjectName][wpfContentJson]
