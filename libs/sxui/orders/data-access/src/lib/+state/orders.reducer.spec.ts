@@ -26,6 +26,75 @@ describe('Orders Reducer', () => {
     });
   });
 
+  describe('Delete order', () => {
+    it('should delete order', () => {
+      const action = OrdersActions.deleteOrderSuccess({ id: '1' });
+
+      const result = reducer(
+        <OrdersState>{
+          orderIds: ['1', '2'],
+        },
+        action
+      );
+
+      expect(result.orderIds).toEqual(['2']);
+    });
+
+    it('should clear selected order when delete got success', () => {
+      const action = OrdersActions.deleteOrderSuccess({ id: '1' });
+
+      const result = reducer(
+        <OrdersState>{
+          orderIds: ['1', '2'],
+          order: <OrderViewModel>{
+            id: '1',
+          },
+        },
+        action
+      );
+
+      expect(result.order).toBeUndefined();
+    });
+
+    it('should clear selected order lines when delete got success', () => {
+      const action = OrdersActions.deleteOrderSuccess({ id: '1' });
+
+      const result = reducer(
+        <OrdersState>{
+          orderIds: ['1', '2'],
+          orderLines: [
+            <OrderLineViewModel>{
+              orderId: '1',
+            },
+          ],
+        },
+        action
+      );
+
+      expect(result.orderLines).toEqual([]);
+    });
+  });
+
+  describe('Delete order line', () => {
+    it('should delete order line by order line id', () => {
+      const action = OrdersActions.deleteOrderLine({ id: '1' });
+
+      const result = reducer(
+        <OrdersState>{
+          orderLines: [
+            <OrderLineViewModel>{
+              id: '1',
+            },
+            <OrderLineViewModel>{ id: '2' },
+          ],
+        },
+        action
+      );
+
+      expect(result.orderLines).toEqual([<OrderLineViewModel>{ id: '2' }]);
+    });
+  });
+
   describe('Load Order', () => {
     it('should clear order and order lines when load an order', () => {
       const action = OrdersActions.loadOrder({ id: '1' });
@@ -130,7 +199,7 @@ describe('Orders Reducer', () => {
 
   describe('Delete order line', () => {
     it('should delect order line by order line id', () => {
-      const action = OrdersActions.deleteOrderLine({ orderLineId: '1' });
+      const action = OrdersActions.deleteOrderLine({ id: '1' });
 
       const result = reducer(
         <OrdersState>{

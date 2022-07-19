@@ -35,6 +35,26 @@ export class OrdersEffects {
     )
   );
 
+  deleteOrder$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.deleteOrder),
+      switchMap((action) => {
+        return this.orderService.deleteOrder(action.id).pipe(
+          map((isDeleted) => {
+            if (isDeleted) {
+              return OrdersActions.deleteOrderSuccess({ id: action.id });
+            } else {
+              return OrdersActions.deleteOrderFailure();
+            }
+          }),
+          catchError(() => {
+            return of(OrdersActions.deleteOrderFailure());
+          })
+        );
+      })
+    )
+  );
+
   loadOrder$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrdersActions.loadOrder),

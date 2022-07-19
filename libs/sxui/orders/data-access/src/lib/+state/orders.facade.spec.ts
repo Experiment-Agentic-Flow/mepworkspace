@@ -47,30 +47,6 @@ describe('OrdersFacade', () => {
     });
   });
 
-  describe('isCreateOrdersSuccess$', () => {
-    it('should capture create orders success action', () => {
-      const subject = TestBed.inject(OrdersFacade);
-      const emits = [];
-      subject.isCreateOrdersSuccess$.subscribe((success) => emits.push(success));
-
-      actions$.next(OrdersActions.createOrdersSuccess({ orderIds: ['1', '2'] }));
-
-      expect(emits[0]).toEqual(OrdersActions.createOrdersSuccess({ orderIds: ['1', '2'] }));
-    });
-  });
-
-  describe('isCreateOrdersFailure$', () => {
-    it('should capture create orders failure action', () => {
-      const subject = TestBed.inject(OrdersFacade);
-      const emits = [];
-      subject.isCreateOrdersFailure$.subscribe((failure) => emits.push(failure));
-
-      actions$.next(OrdersActions.createOrdersFailure());
-
-      expect(emits[0]).toEqual(OrdersActions.createOrdersFailure());
-    });
-  });
-
   describe('order$', () => {
     it('should return order', () => {
       const orderView: OrderViewModel = {
@@ -182,6 +158,90 @@ describe('OrdersFacade', () => {
     });
   });
 
+  describe('deleteOrder', () => {
+    it('should dispatch an action to delete order', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.deleteOrder('1');
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.deleteOrder({ id: '1' }));
+    });
+  });
+
+  describe('isCreateOrdersSuccess$', () => {
+    it('should capture create orders success action', () => {
+      const subject = TestBed.inject(OrdersFacade);
+      const emits = [];
+      subject.isCreateOrdersSuccess$.subscribe((success) => emits.push(success));
+
+      actions$.next(OrdersActions.createOrdersSuccess({ orderIds: ['1', '2'] }));
+
+      expect(emits[0]).toEqual(OrdersActions.createOrdersSuccess({ orderIds: ['1', '2'] }));
+    });
+  });
+
+  describe('isCreateOrdersFailure$', () => {
+    it('should capture create orders failure action', () => {
+      const subject = TestBed.inject(OrdersFacade);
+      const emits = [];
+      subject.isCreateOrdersFailure$.subscribe((failure) => emits.push(failure));
+
+      actions$.next(OrdersActions.createOrdersFailure());
+
+      expect(emits[0]).toEqual(OrdersActions.createOrdersFailure());
+    });
+  });
+
+  describe('isDeleteOrderSuccess$', () => {
+    it('should capture delete order success action', () => {
+      const subject = TestBed.inject(OrdersFacade);
+      const emits = [];
+      subject.isDeleteOrderSuccess$.subscribe((success) => emits.push(success));
+
+      actions$.next(OrdersActions.deleteOrderSuccess({ id: '1' }));
+
+      expect(emits[0]).toEqual(OrdersActions.deleteOrderSuccess({ id: '1' }));
+    });
+  });
+
+  describe('isDeleteOrderFailure$', () => {
+    it('should capture delete order failure action', () => {
+      const subject = TestBed.inject(OrdersFacade);
+      const emits = [];
+      subject.isDeleteOrderFailure$.subscribe((failure) => emits.push(failure));
+
+      actions$.next(OrdersActions.deleteOrderFailure());
+
+      expect(emits[0]).toEqual(OrdersActions.deleteOrderFailure());
+    });
+  });
+
+  describe('isLoadOrder$', () => {
+    it('should capture load order action', () => {
+      const subject = TestBed.inject(OrdersFacade);
+      const emits = [];
+      subject.isLoadOrder$.subscribe((action) => emits.push(action));
+
+      actions$.next(OrdersActions.loadOrder({id: '1'}));
+
+      expect(emits[0]).toEqual(OrdersActions.loadOrder({id: '1'}));
+    });
+  });
+
+  describe('deleteOrderLine', () => {
+    it('should dispatch an action to delete order line', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.deleteOrderLine('1');
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.deleteOrderLine({ id: '1' }));
+    });
+  });
+
   describe('orderSelected', () => {
     it('should dispatch an action to selected order', () => {
       const storeMock = TestBed.inject(Store);
@@ -216,7 +276,7 @@ describe('OrdersFacade', () => {
       const subject = TestBed.inject(OrdersFacade);
       subject.deleteOrderLine('1');
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.deleteOrderLine({ orderLineId: '1' }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.deleteOrderLine({ id: '1' }));
     });
   });
 

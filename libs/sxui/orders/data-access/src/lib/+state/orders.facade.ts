@@ -11,12 +11,15 @@ import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
 @Injectable()
 export class OrdersFacade {
   orderIds$ = this.store.select(OrdersSelectors.getOrderIds);
-  isCreateOrdersSuccess$ = this.actions$.pipe(ofType(OrdersActions.createOrdersSuccess));
-  isCreateOrdersFailure$ = this.actions$.pipe(ofType(OrdersActions.createOrdersFailure));
-  isLoadOrder$ = this.actions$.pipe(ofType(OrdersActions.loadOrder));
   order$ = this.store.select(OrdersSelectors.getOrder);
   orderLines$ = this.store.select(OrdersSelectors.getOrderLines);
   ordersBreadcrumbs$ = this.store.select(OrdersSelectors.getOrdersBreadcrumbs);
+
+  isCreateOrdersSuccess$ = this.actions$.pipe(ofType(OrdersActions.createOrdersSuccess));
+  isCreateOrdersFailure$ = this.actions$.pipe(ofType(OrdersActions.createOrdersFailure));
+  isDeleteOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderSuccess));
+  isDeleteOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderFailure));
+  isLoadOrder$ = this.actions$.pipe(ofType(OrdersActions.loadOrder));
 
   constructor(private store: Store, private actions$: Actions) {}
 
@@ -24,8 +27,12 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.createOrders({ createOrdersRequest }));
   }
 
-  deleteOrderLine(orderLineId: string) {
-    this.store.dispatch(OrdersActions.deleteOrderLine({ orderLineId }));
+  deleteOrder(id: string) {
+    this.store.dispatch(OrdersActions.deleteOrder({ id }));
+  }
+
+  deleteOrderLine(id: string) {
+    this.store.dispatch(OrdersActions.deleteOrderLine({ id }));
   }
 
   orderSelected(id: string) {
