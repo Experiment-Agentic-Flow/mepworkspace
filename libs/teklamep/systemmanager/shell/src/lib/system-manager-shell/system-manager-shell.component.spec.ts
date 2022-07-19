@@ -391,9 +391,17 @@ describe('SystemManagerShellComponent', () => {
   using
     .cases([[], false], [systemNameCodeMock, false], [[{ name: 'testSystemName1', code: 'testSystemCode1' }], true])
     .it('deleteWarningConfirmation - confirmation is true', (expectedSystemNameCodeList, expectedDeleteButonOnEdit) => {
+      component.boundObjectName = 'bndObjName';
+      window[component.boundObjectName] = {
+        setContent(param: string) {
+          return param;
+        },
+      };
+
       spyOn((component as any).dataManager, 'deleteSystemProperty');
       spyOn((component as any).dataManager, 'filterSystemNameCodes').and.returnValue(expectedSystemNameCodeList);
       spyOn(component as any, 'onSelectSystemNameCode');
+      spyOn(window[component.boundObjectName], 'setContent');
       const aptrinsicSpy = spyOn((component as any)?.aptrinsicService, 'aptrinsicTrack');
 
       component.systemNameAndCodeList = systemNameCodeMock;
@@ -412,6 +420,31 @@ describe('SystemManagerShellComponent', () => {
       expect((component as any).dataManager.filterSystemNameCodes).toHaveBeenCalledTimes(1);
       expect((component as any).onSelectSystemNameCode).toHaveBeenCalledWith(unselectIndex);
       expect(component.deleteButtonOnEditDisabled).toEqual(expectedDeleteButonOnEdit);
+      expect(window[component.boundObjectName].setContent).toHaveBeenCalledTimes(1);
+    });
+
+    it('deleteWarningConfirmation - confirmation is true without bound object', () => {
+
+      spyOn((component as any).dataManager, 'deleteSystemProperty');
+      spyOn((component as any).dataManager, 'filterSystemNameCodes').and.returnValue([{ name: 'testSystemName1', code: 'testSystemCode1' }]);
+      spyOn(component as any, 'onSelectSystemNameCode');
+      const aptrinsicSpy = spyOn((component as any)?.aptrinsicService, 'aptrinsicTrack');
+
+      component.systemNameAndCodeList = systemNameCodeMock;
+      component.systemTypeList = systemTypeListMock;
+      component.disciplineList = disciplineListMock;
+      component.selectedSystemTypeIndex = 0;
+      component.selectedSystemNameCodeIndex = 0;
+      component.selectedDisciplineIndex = 0;
+      component.isDeleteWarningVisible = true;
+
+      component.deleteWarningConfirmation(true);
+
+      expect(aptrinsicSpy).toHaveBeenCalledTimes(1);
+      expect(component.isDeleteWarningVisible).toEqual(false);
+      expect((component as any).dataManager.deleteSystemProperty).toHaveBeenCalledTimes(1);
+      expect((component as any).dataManager.filterSystemNameCodes).toHaveBeenCalledTimes(1);
+      expect((component as any).onSelectSystemNameCode).toHaveBeenCalledWith(unselectIndex);
     });
 
   using
