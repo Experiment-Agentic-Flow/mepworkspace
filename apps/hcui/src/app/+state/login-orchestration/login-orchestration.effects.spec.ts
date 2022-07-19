@@ -61,7 +61,7 @@ import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
 
 describe('LoginOrchestrationEffects', () => {
-  let actions$: Observable<any>;
+  let actions$;
 
   beforeEach(() => {
     const router: Router = <any>{

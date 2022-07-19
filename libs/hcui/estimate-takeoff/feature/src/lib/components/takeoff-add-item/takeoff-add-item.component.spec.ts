@@ -528,7 +528,7 @@ describe('TakeoffAddItemComponent', () => {
 
       component.onCommitButtonClicked();
 
-      expect(spyOnSetWbsProperties).toHaveBeenCalledWith(component.estimateLineItem, expectedWbsNodeList);
+      expect(spyOnSetWbsProperties).toHaveBeenCalledWith(component.estimateLineItem, expectedWbsNodeList as any);
     });
 
     it('should call setWbsPropertiesForLineItem with empty wbs node list when workBreakdowns group has no values', () => {
@@ -794,7 +794,7 @@ describe('TakeoffAddItemComponent', () => {
       spyOnProperty(component, 'quantityControl').and.returnValue({
         invalid: false,
         valueChanges: valueSubject.asObservable(), // inital value on load.
-      });
+      } as any);
       fixture.detectChanges();
 
       valueSubject.next(undefined);
@@ -814,7 +814,7 @@ describe('TakeoffAddItemComponent', () => {
         invalid: true,
         valueChanges: valueSubject,
       };
-      spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm);
+      spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm as any);
       fixture.detectChanges();
 
       quantityForm.invalid = true;
@@ -837,7 +837,7 @@ describe('TakeoffAddItemComponent', () => {
         invalid: false,
         valueChanges: valueSubject,
       };
-      spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm);
+      spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm as any);
       fixture.detectChanges();
       quantityForm.valueChanges.next(2);
 
@@ -857,7 +857,7 @@ describe('TakeoffAddItemComponent', () => {
         invalid: false,
         valueChanges: valueSubject,
       };
-      spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm);
+      spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm as any);
       fixture.detectChanges();
       quantityForm.valueChanges.next(2);
 

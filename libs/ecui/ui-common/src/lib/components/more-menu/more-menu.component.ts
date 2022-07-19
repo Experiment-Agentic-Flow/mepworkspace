@@ -5,6 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { BsDropdownComponent } from "../bs-dropdown/bs-dropdown.component";
+import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 
 @Component({
     // tslint:disable-next-line: component-selector
@@ -17,27 +18,15 @@ import { BsDropdownComponent } from "../bs-dropdown/bs-dropdown.component";
 })
 export class MoreMenuComponent extends BsDropdownComponent implements OnDestroy {
     private unsubscribe = new Subject<void>();
+    private translationLanguageChanged: TranslationLanguageChanged;
 
     constructor(router: Router, private translation: TranslocoService) {
         super(router);
 
-        this.icon = "common:moreicon";
+        this.fontIcon = true;
+        this.icon = "more_vert";
         this.buttonClass = "more-button";
-
-        // Received when languange changes, data is just the language like en-US
-        // tslint:disable-next-line: deprecation
-        this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-            this.gotLanguage();
-        });
-
-        // Received after language changes, # of languages, e.g. nl-SX then en-US after switching to nl from en (in AppComp)
-        this.translation.events$
-            .pipe(filter(e => e.type === 'translationLoadSuccess'))
-            .pipe(takeUntil(this.unsubscribe))
-            // tslint:disable-next-line: deprecation
-            .subscribe(() => {
-            this.gotLanguage();
-            });
+        this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.gotLanguage());
     }
 
     get iconClass() {
@@ -45,6 +34,7 @@ export class MoreMenuComponent extends BsDropdownComponent implements OnDestroy 
     }
 
     ngOnDestroy() {
+        this.translationLanguageChanged.destroy();
         this.unsubscribe.next();
         this.unsubscribe.complete();
     }
@@ -52,7 +42,6 @@ export class MoreMenuComponent extends BsDropdownComponent implements OnDestroy 
     private gotLanguage() {
         this.toolTipTextForButton = this.translation.translate('moreButtonTooltip');
     }
-
 }
 
 // Must be common to most apps, or define specific ones at component level
@@ -63,4 +52,3 @@ export enum MoreKeys {
     TurnOn = "turnon",
     TurnOff = "turnoff"
 }
-

@@ -254,12 +254,12 @@ describe('Priced items component', () => {
     const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemVendor').and.callThrough();
     const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
     const model = new PricedItemViewModel();
-    model.addItem(<any>{ id: 1 });
-    model.addItem(<any>{ id: 2 });
+    model.addItem(<any>{ id: '1' });
+    model.addItem(<any>{ id: '2' });
 
-    subject.dataSourceUpdating({ vendor: 'Sears' }, model);
+    subject.dataSourceUpdating({ vendor: "Sears" }, model);
 
-    expect(summaryFacadeSpy).toHaveBeenCalledWith([1, 2], 'Sears');
+    expect(summaryFacadeSpy).toHaveBeenCalledWith(['1', '2'], "Sears");
   });
 
   it('should apply the modified discount multiplier to all items that have been rolled up when the discount multiplier is changed', () => {
@@ -267,13 +267,13 @@ describe('Priced items component', () => {
     const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemDiscountMultiplier').and.callThrough();
     const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
     const model = new PricedItemViewModel();
-    model.addItem(<any>{ id: 1 });
-    model.addItem(<any>{ id: 2 });
+    model.addItem(<any>{ id: '1' });
+    model.addItem(<any>{ id: '2' });
 
     const update = { discountMultiplier: 0.75 };
     subject.dataSourceUpdating(update, model);
 
-    expect(summaryFacadeSpy).toHaveBeenCalledWith([1, 2], 0.75);
+    expect(summaryFacadeSpy).toHaveBeenCalledWith(['1', '2'], 0.75);
   });
 
   it('should apply the modified net price to all items that have been rolled up when the net price is changed', () => {
@@ -281,12 +281,12 @@ describe('Priced items component', () => {
     const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemNetPrice').and.callThrough();
     const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
     const model = new PricedItemViewModel();
-    model.addItem(<any>{ id: 1 });
-    model.addItem(<any>{ id: 2 });
+    model.addItem(<any>{ id: '1' });
+    model.addItem(<any>{ id: '2' });
 
     subject.dataSourceUpdating({ netPrice: 0.75 }, model);
 
-    expect(summaryFacadeSpy).toHaveBeenCalledWith([1, 2], 0.75);
+    expect(summaryFacadeSpy).toHaveBeenCalledWith(['1', '2'], 0.75);
   });
 
   it('should apply the update labor hours to all items that have been rolled up when the total labor hours is changed', () => {
@@ -294,11 +294,11 @@ describe('Priced items component', () => {
     const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
     const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
     const model = new PricedItemViewModel();
-    model.addItem(<any>{ id: 1 });
-    model.addItem(<any>{ id: 2 });
+    model.addItem(<any>{ id: '1' });
+    model.addItem(<any>{ id: '2' });
 
     subject.dataSourceUpdating({ laborHours: 5.0 }, model);
-    expect(summaryFacadeSpy).toHaveBeenCalledWith([1, 2], 5.0);
+    expect(summaryFacadeSpy).toHaveBeenCalledWith(['1', '2'], 5.0);
   });
 
   it('should emit deactivate flag when call onCanDeactivateChanged()', () => {
@@ -413,7 +413,7 @@ describe('Priced items component', () => {
       const eventData = {
         component: {
           beginUpdate() {},
-          columnOption() {},
+          columnOption(param1, param2, param3) { },
         },
       };
       const optionsSpy = spyOn(eventData.component, 'columnOption');
@@ -430,7 +430,7 @@ describe('Priced items component', () => {
       const eventData = {
         component: {
           beginUpdate() {},
-          columnOption() {},
+          columnOption(param1, param2, param3) { },
         },
       };
       const optionsSpy = spyOn(eventData.component, 'columnOption');
@@ -448,7 +448,7 @@ describe('Priced items component', () => {
       const eventData = {
         component: {
           endUpdate() {},
-          columnOption() {},
+          columnOption(param1, param2, param3) { },
         },
       };
       const optionsSpy = spyOn(eventData.component, 'columnOption');
@@ -465,7 +465,7 @@ describe('Priced items component', () => {
       const eventData = {
         component: {
           endUpdate() {},
-          columnOption() {},
+          columnOption(param1, param2, param3) { },
         },
       };
       const optionsSpy = spyOn(eventData.component, 'columnOption');
@@ -546,7 +546,7 @@ describe('Priced items component', () => {
       const eventData = {
         component: {
           beginUpdate() {},
-          columnOption() {},
+          columnOption(param1, param2, param3) { },
         },
       };
       const optionsSpy = spyOn(eventData.component, 'columnOption');
@@ -564,7 +564,7 @@ describe('Priced items component', () => {
       const eventData = {
         component: {
           endUpdate() {},
-          columnOption() {},
+          columnOption(param1, param2, param3) { },
         },
       };
       const optionsSpy = spyOn(eventData.component, 'columnOption');
@@ -582,7 +582,7 @@ describe('Priced items component', () => {
       const eventData = {
         component: {
           endUpdate() {},
-          columnOption() {},
+          columnOption(param1, param2, param3) { },
         },
       };
       const optionsSpy = spyOn(eventData.component, 'columnOption');

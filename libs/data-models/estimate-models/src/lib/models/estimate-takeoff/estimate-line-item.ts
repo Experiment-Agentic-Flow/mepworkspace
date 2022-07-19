@@ -7,6 +7,7 @@ import { PriceOrigin } from '@hcworkspace/hcui/summary/data-access';
 
 export interface EstimateLineItem {
   annotationGroupId?: string;
+  //this property is used to determine whether the item is a main or sub item
   annotationId?: string;
   assemblyItemFrequency?: number;
   assemblyItemQuantity?: number;
