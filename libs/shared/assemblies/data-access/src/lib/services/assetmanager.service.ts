@@ -15,7 +15,7 @@ export class AssetManagerService {
   }
 
   getAssembly(name: string) {
-    return of(this.assetManager.getAssembly('assemblyName', 'userName'));
+    return of(this.assetManager.getAssembly(name, 'userName'));
   }
 
   async init() {
