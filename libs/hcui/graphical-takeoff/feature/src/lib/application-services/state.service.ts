@@ -13,6 +13,7 @@ export abstract class StateService {
   abstract featureDevAutomaticFittings$: Observable<boolean>;
   abstract featureAutomaticFittings$: Observable<boolean>;
   abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
+  abstract isDevAddTakeoffSagaEnabled$: Observable<boolean>;
   abstract cancelCurrentTakeoff();
   abstract createAnnotationGroup(payload: any);
   abstract clearSelectedLineItem();

@@ -41,6 +41,7 @@ describe('GraphicalTakeoffComponent', () => {
         isAssembliesTakeoffEnabled$: EMPTY,
         currentAnnotationQuantities$: EMPTY,
         annotationGroups$: EMPTY,
+        isDevAddTakeoffSagaEnabled$: EMPTY,
         cancelCurrentTakeoff: () => {},
         clearSelectedLineItem: () => {},
         createAnnotationGroup: () => {},
@@ -776,9 +777,11 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     describe('Takeoff AddItem Committed', () => {
-      it('should save annotations after add takeoff item is committed', () => {
+      it('should save annotations after add takeoff item is committed and isDevAddTakeoffSagaEnabled is false', () => {
         const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
         spyOn(graphicalTakeoffFacade, 'saveAnnotations');
+        const stateService = TestBed.inject(StateService);
+        stateService.isDevAddTakeoffSagaEnabled$ = of(false);
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
@@ -790,6 +793,24 @@ describe('GraphicalTakeoffComponent', () => {
 
         expect(graphicalTakeoffFacade.saveAnnotations).toHaveBeenCalled();
       });
+
+      it('should NOT call saveAnnotations after add takeoff item is committed and isDevAddTakeoffSagaEnabled is true', () => {
+        const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+        spyOn(graphicalTakeoffFacade, 'saveAnnotations');
+        const stateService = TestBed.inject(StateService);
+        stateService.isDevAddTakeoffSagaEnabled$ = of(true);
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const takeoffBottomPanelComponent = fixture.debugElement
+          .query(By.directive(TakeoffBottomPanelComponent))
+          .injector.get(TakeoffBottomPanelComponent);
+        takeoffBottomPanelComponent.takeoffCommitted.emit();
+
+        expect(graphicalTakeoffFacade.saveAnnotations).not.toHaveBeenCalled();
+      });
+
     });
 
     describe('Takeoff AddItem Cancelled', () => {

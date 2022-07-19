@@ -5,7 +5,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 // ActivatedRoute needs it
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule, MatIcon } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { UnitService } from '@hcworkspace/ecui/units/data-access';
 import { CostLibraryComponent } from './cost-library.component';
@@ -54,41 +54,21 @@ import { EditAssembliesContainerComponent } from '../../components/assemblies/ed
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
-  ChipPanelComponent,
-  ChipComponent,
   NoneCondition,
   StartWithCondition,
   ChipPanelService,
   ChipSelection,
   CostCenterErrorCodes,
   KeyboardEventKey,
-  TextInputComponent,
   FilterSource,
-  FilterItem,
-  SimpleTextInputWithAutoSuggestOptionsComponent,
   TrackableChangeUpdate,
-  BsSimpleModalComponent,
-  ComboTitleComponent,
-  sidePanelConsts,
-  SidePanelComponent,
-  BsConfirmModalComponent,
-  BreadcrumbComponent,
-  IconButtonComponent,
-  PrimaryButtonComponent,
-  SpinnerComponent,
-  AttributeListPanelComponent,
-  TextInputErrorComponent,
-  ChipLiteDeleteComponent,
-  FilterComponent,
-  FilterComboBoxComponent,
-  InnerFilterComponent,
-  SecondaryButtonComponent,
-  CustomCheckBoxComponent,
+  TextInputComponent,
+  SimpleTextInputWithAutoSuggestOptionsComponent,
+  UiCommonModule
 } from '@hcworkspace/ecui/ui-common';
-import { RowHelper } from '@hcworkspace/ecui/utils-common';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { RowHelper, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
+import { TestHelper, MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { WbsRowComponent } from 'libs/ecui/ui-common/src/lib/components/wbs-row/wbs-row';
 import {
   ItemFormItemRowComponent,
   ItemFormCostRowComponent,
@@ -347,38 +327,20 @@ describe(CostLibraryComponent.name, () => {
         FormsModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.init(),
+        UiCommonModule,
+        UtilsCommonModule
       ],
       // Don't declare UiCommonModule's components here
       declarations: [
         FormatDatePipe,
         CostLibraryComponent,
-        MockComponent(ChipPanelComponent),
-        MockComponent(ChipComponent),
-        WbsRowComponent,
         ItemsContainerComponent,
         ItemRowContainerComponent,
         ItemFormItemRowComponent,
         ItemFormCostRowComponent,
         ItemFormGrandRowComponent,
         MockComponent(CostLibrarySettingsComponent),
-        EditAssembliesContainerComponent,
-        BsSimpleModalComponent,
-        ComboTitleComponent,
-        SidePanelComponent,
-        BsConfirmModalComponent,
-        BreadcrumbComponent,
-        IconButtonComponent,
-        PrimaryButtonComponent,
-        SpinnerComponent,
-        TextInputComponent,
-        MockComponent(AttributeListPanelComponent),
-        TextInputErrorComponent,
-        ChipLiteDeleteComponent,
-        FilterComponent,
-        FilterComboBoxComponent,
-        InnerFilterComponent,
-        SecondaryButtonComponent,
-        CustomCheckBoxComponent
+        EditAssembliesContainerComponent
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -406,7 +368,18 @@ describe(CostLibraryComponent.name, () => {
         { provide: NavigationFacade, useFactory: () =>  navigationFacadeStub }, //MockService(NavigationFacade, navigationFacadeStub)
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub }
       ],
-    }).compileComponents();
+    })
+    .overrideModule(MatIconModule, {
+      remove: {
+        declarations: [MatIcon],
+        exports: [MatIcon],
+      },
+      add: {
+        declarations: [MockMatIconComponent],
+        exports: [MockMatIconComponent],
+      },
+    })
+    .compileComponents();
   }));
 
   beforeEach(() => {
