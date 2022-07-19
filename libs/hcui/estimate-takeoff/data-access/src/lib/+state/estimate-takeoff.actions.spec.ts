@@ -152,4 +152,13 @@ describe('EstimateTakeoff Actions', () => {
       EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess({ annotationDetails: annotationDetails }).type
     ).toBe('[EstimateTakeoff] Delete Line Items By Annotations Success');
   });
+
+  it('should return deleteLineItemsSuccess action', () => {
+    expect(
+      EstimateTakeoffActions.saveTakeoff({
+        annotationGroup: {} as any,
+        estimateLineItem: {} as any,
+      }).type
+    ).toBe('[EstimateTakeoff] Save Takeoff');
+  });
 });

@@ -133,6 +133,7 @@ export const environment: IEnvironment = {
   symbolPointsURI: 'https://services.trimbleplatform.com/symbolpoint',
   summaryV2_URI: 'https://services.trimbleplatform.com/takeoffs/V2/summary',
   systemURI: 'https://services.trimbleplatform.com/estimates/system',
+  takeoffOrchestratorURI: 'https://services.trimbleplatform.com/takeofforchestrators/takeofforchestrator',
   takeoffV2_URI: 'https://services.trimbleplatform.com/takeoffs/V2',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   toolsURI: '',

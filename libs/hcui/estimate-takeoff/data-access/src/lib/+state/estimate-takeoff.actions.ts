@@ -158,6 +158,11 @@ export const updateAssemblyComponentItem = createAction(
   props<{ updates: {assemblyItem: EstimateLineItem, assemblyType: AssemblyType} }>()
 );
 
+export const saveTakeoff = createAction(
+  '[EstimateTakeoff] Save Takeoff',
+  props<{ estimateLineItem: EstimateLineItem, annotationGroup: AnnotationGroup }>()
+);
+
 const estimateTakeoffActions = union({
   calculateAssemblyPriceLaborSuccess,
   calculateAssemblyPriceLaborFailed,
@@ -196,7 +201,8 @@ const estimateTakeoffActions = union({
   createLineItemsSuccess,
   addAssemblyComponentItem,
   deleteAssemblyComponentItem,
-  updateAssemblyComponentItem
+  updateAssemblyComponentItem,
+  saveTakeoff,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;
