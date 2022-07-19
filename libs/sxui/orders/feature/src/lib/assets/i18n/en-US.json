@@ -18,6 +18,15 @@
   "save": "Save",
   "returnToBOM": "Return to BOM",
   "ordering": "Ordering",
+  "deleteOrderTooltip": "Delete Order",
+  "deleteOrderSuccess": "The order was successfully deleted",
+  "deleteOrderFailure": "Failed to delete the order",
+  "deleteOrderConfirmation": {
+    "title": "Delete Order?",
+    "message": "This will permanently delete this order",
+    "continue": "Yes, Delete",
+    "cancel": "Cancel"
+  },
   "orderStatuses": {
     "draft": "Draft",
     "submitted": "Submitted",

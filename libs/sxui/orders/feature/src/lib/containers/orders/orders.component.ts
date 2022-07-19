@@ -1,11 +1,12 @@
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable, of, Subject } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { filter, takeUntil, map, take } from 'rxjs/operators';
 
 import { Breadcrumb, CanComponentDeactivate } from '@hcworkspace/shared/legacy/ui';
 import {
   defaultCustomHtmlToolbarItem,
+  defaultDeleteToolbarItem,
   defaultSecondaryButtonToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -13,7 +14,9 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { Router } from '@angular/router';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { featureScopeName } from '../../transloco.scope';
+import { OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
 @Component({
   selector: 'mep-orders',
@@ -22,7 +25,10 @@ import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface
 })
 export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private readonly unsubscribe$ = new Subject<void>();
-  breadCrumbs$: Observable<Breadcrumb[]>;
+  private orderIds: string[];
+  private order: OrderViewModel;
+
+  breadCrumbs: Breadcrumb[];
   ordersToolbarItems: MEPToolbarItem[];
   isBusy = true;
   hasUnsavedChanges = false;
@@ -35,6 +41,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     private ordersFacade: OrdersFacade,
     private router: Router,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
+    private toastService: MepToastService,
     private confirmationDialog: MepConfirmationDialogService
   ) {
     const breadCrumbs = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
@@ -49,13 +56,19 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       this.isBusy = true;
     });
 
+    this.ordersFacade.orderIds$.pipe(takeUntil(this.unsubscribe$)).subscribe((orderIds) => {
+      this.orderIds = orderIds;
+    });
+
     this.ordersFacade.order$
       .pipe(
         filter((order) => !!order),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(() => {
+      .subscribe((order) => {
+        this.order = order;
         this.isBusy = false;
+        this.hasUnsavedChanges = false;
       });
 
     this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
@@ -65,7 +78,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   performReturnToBom() {
-    this.router.navigate(['/bom']);
+    this.router.navigate([this.breadCrumbs[this.breadCrumbs.length - 2].path]);
   }
 
   onOrderDetailsChanged() {
@@ -107,12 +120,14 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   private setupBreadCrumbs() {
-    this.breadCrumbs$ = this.ordersFacade.ordersBreadcrumbs$.pipe(
-      map((breadCrumbs) => [
-        ...breadCrumbs,
-        { name: this.translocoService.translateObject('orders.ordering'), path: null },
-      ])
-    );
+    this.ordersFacade.ordersBreadcrumbs$
+      .pipe(
+        map((breadCrumbs) => [
+          ...breadCrumbs,
+          { name: this.translocoService.translateObject('orders.ordering'), path: null },
+        ])
+      )
+      .subscribe((breadCrumbs) => (this.breadCrumbs = breadCrumbs));
   }
 
   private setupToolbar() {
@@ -124,17 +139,83 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         htmlTemplateRef: this.returnToBom,
       },
       {
-        ...defaultSecondaryButtonToolbarItem,
-        text: this.translocoService.translateObject('orders.save'),
-      },
-      {
         ...defaultCustomHtmlToolbarItem,
         htmlTemplateRef: this.orderSelectionComponent,
         id: 'order-selection',
         location: 'center',
         hideItem$: this.ordersFacade.orderIds$.pipe(map((orderIds) => orderIds.length <= 1)),
       },
+      {
+        ...defaultDeleteToolbarItem,
+        id: 'delete-order',
+        tooltipText: this.translocoService.translateObject('orders.deleteOrderTooltip'),
+        itemClicked: () => {
+          this.confirmDeleteOrder();
+        },
+      },
+      {
+        ...defaultSecondaryButtonToolbarItem,
+        text: this.translocoService.translateObject('orders.save'),
+      },
     ] as MEPToolbarItem[];
+  }
+
+  private confirmDeleteOrder() {
+    const deleteOrderConfirmationKey = 'orders.deleteOrderConfirmation';
+    const confirmationDialogTitle = `${deleteOrderConfirmationKey}.title`;
+    const confirmationDialogMessage = `${deleteOrderConfirmationKey}.message`;
+    const confirmationDialogContinue = `${deleteOrderConfirmationKey}.continue`;
+    const confirmationDialogCancel = `${deleteOrderConfirmationKey}.cancel`;
+
+    const result = this.confirmationDialog.customOkConfirmation(
+      confirmationDialogTitle,
+      confirmationDialogMessage,
+      confirmationDialogContinue,
+      confirmationDialogCancel
+    );
+
+    result.afterClosed$
+      .pipe(
+        filter((isSuccess) => !!isSuccess),
+        take(1),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        let nextSelectionOrderId: string;
+        const orderIds = [...this.orderIds];
+        const selectedOrderIndex = orderIds.indexOf(this.order.id);
+        orderIds.splice(selectedOrderIndex, 1);
+
+        if (selectedOrderIndex < orderIds.length) {
+          nextSelectionOrderId = orderIds[selectedOrderIndex];
+        } else {
+          if (selectedOrderIndex - 1 > -1) {
+            nextSelectionOrderId = orderIds[selectedOrderIndex - 1];
+          }
+        }
+
+        this.deleteOrder(this.order.id, nextSelectionOrderId);
+      });
+  }
+
+  private deleteOrder(selectedOrderId: string, nextSelectionOrderId: string) {
+    this.isBusy = true;
+    this.ordersFacade.deleteOrder(selectedOrderId);
+
+    this.ordersFacade.isDeleteOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.isBusy = false;
+      this.toastService.success(this.translocoService.translateObject('orders.deleteOrderSuccess'));
+      if (!!nextSelectionOrderId) {
+        this.ordersFacade.orderSelected(nextSelectionOrderId);
+      } else {
+        this.performReturnToBom();
+      }
+    });
+
+    this.ordersFacade.isDeleteOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.isBusy = false;
+      this.toastService.error(this.translocoService.translateObject('orders.deleteOrderFailure'));
+    });
   }
 
   ngOnDestroy(): void {

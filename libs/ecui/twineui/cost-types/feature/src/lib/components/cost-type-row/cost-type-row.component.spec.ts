@@ -6,7 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { CosttypesFacade } from '@hcworkspace/ecui/cost-types/data-access';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { Store, StoreModule } from '@ngrx/store';
 import { CostTypeTableComponent } from '../../containers/cost-type/cost-type.component';
 import { CosttypeService, CostTypeDto, CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
@@ -362,6 +362,25 @@ describe('CostTypeRowComponent', () => {
     const newService = spyOn(costTypeService, 'getExisitingCostTypeData').and.returnValue(of(template) as any);
     component.saveOrUpdate();
     expect(newService).toHaveBeenCalled();
+
+    newService.and.returnValue(throwError('error') as any);
+    component.saveOrUpdate();
+    expect(newService).toHaveBeenCalled();
+  });
+
+  it('else part for error', () => {
+    component.costType = new EditingCostTypeRow();
+    component.costType.costType = new CostTypeVM();
+    const template = allCostTypeDtos.find(x => x.id === '1');
+
+    component.costType.costTypeTemplate = template;
+    component.costType.costType.id = '';
+    component.costType.nameLogic.value = 'Labor';
+
+    const newService = spyOn(costTypeService, 'getExisitingCostTypeData').and.returnValue(of(template) as any);
+    newService.and.returnValue(throwError('') as any);
+    component.saveOrUpdate();
+    expect(newService).toHaveBeenCalled();
   });
 
   it('should change the cost type field', () => {
@@ -429,6 +448,16 @@ describe('CostTypeRowComponent', () => {
     expect(component.costType.costTypeTemplate).toBeDefined();
     expect(component.costType.originalCostTypeTemplate).toBeDefined();
   });
+  it('else part for saveOrUpdate', () => {
+    const template = allCostTypeDtos.find(x => x.id === '1');
+    component.costType.costTypeTemplate = template;
+    component.costType.costTypeTemplate.id = '1';
+    component.costType.originalCostTypeTemplate = template;
+    component.costType.originalCostTypeTemplate.id = '1';
+    component.saveOrUpdate();
+    expect(component.costType.costTypeTemplate).toBeDefined();
+    expect(component.costType.originalCostTypeTemplate).toBeDefined();
+  })
 
   //not reverting anymore
   
@@ -547,13 +576,31 @@ describe('CostTypeRowComponent', () => {
   it('on focusing text input with error',()=>{
     const event = new TextInputComponent(null);
     event.textInput = new TextInputLogic();
-    component.onFocus(event);
 
     event.textInput.errorCode = "fieldMustBeFewerChars";
-    component.costTypeRowItem = undefined;
 
     component.costTypeRowItem = { nativeElement: jasmine.createSpyObj('nativeElement', ['scrollIntoView']) } as ElementRef;
     component.onFocus(event);
     expect(component.costTypeRowItem.nativeElement.scrollIntoView).toBeDefined();
+  })
+  it('on focusing text input with/without error',()=>{
+    const event = new TextInputComponent(null);
+    event.textInput = new TextInputLogic();
+    event.textInput.errorCode = "fieldMustBeFewerChars";
+    component.costTypeRowItem = undefined;
+    component.onFocus(event);
+
+    event.textInput.errorCode = "";
+    component.onFocus(event);
+    expect(component.costTypeRowItem).toBeUndefined();
+  })
+  it('else part for costtype row item',()=>{
+    const event = new TextInputComponent(null);
+    event.textInput = new TextInputLogic();
+
+    event.textInput.errorCode = "fieldMustBeFewerChars";
+    component.costTypeRowItem = { nativeElement: undefined } as ElementRef;
+    component.onFocus(event);
+    expect(component.costTypeRowItem.nativeElement).toBeUndefined();
   })
 });

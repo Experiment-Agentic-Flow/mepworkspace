@@ -13,6 +13,18 @@ describe('Orders Actions', () => {
     expect(OrdersActions.createOrdersFailure.type).toEqual('[Orders] Create Orders Failure');
   });
 
+  it('should return delete order action', () => {
+    expect(OrdersActions.deleteOrder.type).toEqual('[Orders] Delete Order');
+  });
+
+  it('should return delete order success action', () => {
+    expect(OrdersActions.deleteOrderSuccess.type).toEqual('[Orders] Delete Order Success');
+  });
+
+  it('should return delete orders failure action', () => {
+    expect(OrdersActions.deleteOrderFailure.type).toEqual('[Orders] Delete Order Failure');
+  });
+
   it('should return load order action', () => {
     expect(OrdersActions.loadOrder.type).toEqual('[Orders] Load Order');
   });

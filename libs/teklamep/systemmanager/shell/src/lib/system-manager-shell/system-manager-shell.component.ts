@@ -6,7 +6,6 @@ import { ChangeDetectorRef, Component, HostListener, Inject, OnInit } from '@ang
 import { DataManagerService } from '../services/data-manager.service';
 import { SystemManagerItem } from '@hcworkspace/teklamep/systemmanager/util';
 import { SortingCriteria } from '@hcworkspace/teklamep/shared/single-option-list';
-import { WindowHandlerService } from '../services/window-handler.service';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 import { AptrinsicService, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
@@ -30,7 +29,11 @@ export class SystemManagerShellComponent implements OnInit {
   private readonly unselectIndex = -1;
   private readonly startIndex = 2;
   readonly emptyItemPlaceholder = '-';
+  readonly boundMethodDataSharingConsent = 'setDataSharingConsent';
+  readonly boundMethodSetContent = 'setContent';
 
+  boundObjectName: string;
+  boundMethodCloseButton = 'closeWindow';
   itemToDelete: string;
   isDeleteWarningVisible = false;
   isCancelWarningVisible = false;
@@ -61,7 +64,6 @@ export class SystemManagerShellComponent implements OnInit {
 
   constructor(
     private readonly dataManager: DataManagerService,
-    private readonly windowHandler: WindowHandlerService,
     private readonly cdr: ChangeDetectorRef,
     private readonly aptrinsicService: AptrinsicService,
     private readonly userInfoStore: Store<fromSharedState.UserInfoState>,
@@ -73,6 +75,9 @@ export class SystemManagerShellComponent implements OnInit {
   }
 
   ngOnInit() {
+    const url = new URL(window.location.href);
+    this.boundObjectName = UserConfig.setBoundObject(url);
+
     this.populateLists();
     UserConfig.AccessToken = this.dataManager.getAccessToken();
     UserConfig.Consent = this.dataManager.getConsent();
@@ -94,6 +99,9 @@ export class SystemManagerShellComponent implements OnInit {
   private setupDataSharing() {
     this.dataSharingService.consent.subscribe((userConsent) => {
       this.consent = userConsent.toString();
+      if (this.consent && window[this.boundObjectName]) {
+        window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
+      }
       if (userConsent) {
         this.setupGainsight();
         this.aptrinsicService.shouldTrackData(true);
@@ -304,6 +312,11 @@ export class SystemManagerShellComponent implements OnInit {
 
       this.deleteButtonOnEditDisabled = this.systemNameAndCodeList.length === 1;
     }
+
+    var properties = this.dataManager.getJSONDataAsString();
+    if (properties && window[this.boundObjectName]) {
+      window[this.boundObjectName][this.boundMethodSetContent](properties);
+    }
   }
 
   /**
@@ -323,7 +336,7 @@ export class SystemManagerShellComponent implements OnInit {
   closeWindow() {
     this.isWindowClosed = true;
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.closeButton, {});
-    this.windowHandler.closeWindow(this.dataManager.getJSONDataAsString());
+    window[this.boundObjectName][this.boundMethodCloseButton]();
   }
 
   /**
