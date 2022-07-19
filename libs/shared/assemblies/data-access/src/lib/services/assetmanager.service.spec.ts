@@ -1,15 +1,16 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed } from '@angular/core/testing';
 import { IAssetManager } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
 import { AssembliesConfig } from '../config/assemblies.config';
 import { AssetManagerService } from './assetmanager.service';
 import { of } from 'rxjs';
+import { Web3DViewer } from '@technology/web3d';
 
 describe('AssetManagerService', () => {
   beforeEach(() => {
     const config: AssembliesConfig = {} as any;
-    const assetManager: IAssetManager = {
+    const assetManager: any = {
       addItem() {
         return '';
       },
@@ -27,7 +28,17 @@ describe('AssetManagerService', () => {
       createAssembly() {
         return of(true);
       },
-    } as IAssetManager;
+      getViewer(){
+        return null;
+      },
+      fitGridToView(){
+
+      },
+       initWeb3d(){
+        return  null;
+      },
+       init(){}
+    } as any;
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -108,4 +119,40 @@ describe('AssetManagerService', () => {
     assembliesService.getAssembly('name').subscribe((res) => result.push(res));
     expect(result[0]).toEqual(assembly);
   });
+
+
+  it('should get the viewer', () => {
+    const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
+    const assetManagerConfig = TestBed.inject(AssetManagerConfig);
+    let web3DViewer:any ={};
+    spyOn(assetManagerConfig, 'initWeb3d').and.returnValue(web3DViewer as any);
+
+    let result;
+    result = assembliesService.getViewer();
+    expect(result).toEqual(web3DViewer);
+  });
+
+
+  it('should fit grid to view',fakeAsync(function (){
+    const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
+    const assetManagerConfig = TestBed.inject(AssetManagerConfig);
+
+   const fitGridToViewSpy= spyOn(assetManagerConfig, 'fitGridToView').and.returnValue(Promise.resolve());
+
+    let result;
+    result = assembliesService.fitGridToView();
+    expect(fitGridToViewSpy).toHaveBeenCalled();
+  }));
+
+  it('should init the service',fakeAsync(function (){
+    const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
+    const assetManagerConfig = TestBed.inject(AssetManagerConfig);
+
+   const initSpy = spyOn(assetManagerConfig, 'init').and.returnValue(Promise.resolve());
+
+    let result;
+    result = assembliesService.init();
+    expect(initSpy).toHaveBeenCalled();
+  }))
+
 });

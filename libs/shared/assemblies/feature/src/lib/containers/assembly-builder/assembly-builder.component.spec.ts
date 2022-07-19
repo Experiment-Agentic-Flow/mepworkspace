@@ -1,17 +1,56 @@
 /* tslint:disable:no-unused-variable */
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { AssembliesConfig, AssembliesService, AssetManagerConfig } from '@hcworkspace/shared/assemblies/data-access';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 
 import { AssemblyBuilderComponent } from './assembly-builder.component';
 
 describe('AssemblyBuilderComponent', () => {
   let component: AssemblyBuilderComponent;
   let fixture: ComponentFixture<AssemblyBuilderComponent>;
+  const assembliesConfig: AssembliesConfig = <any>{
+    connectURI: 'https://assemblies.service',
+  };
+  const assetManager: any = {
+    addItem() {
+      return '';
+    },
+    getAssembly() {},
+    getItems() {
+      return [];
+    },
+    updateAssemblyName() {},
+    updateItem() {},
+    getItem() {
+      return null;
+    },
+    deleteItem() {},
+    clearInMemoryDatabase() {},
+    createAssembly() {
+      return of(true);
+    },
+    getViewer(){
+      return null;
+    },
+    fitGridToView(){
+
+    },
+     initWeb3d(){
+      return  null;
+    },
+     init(){}
+  } as any;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [AssemblyBuilderComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        { provide: AssembliesService, useFactory: () => MockService(AssembliesService) },
+        { provide: AssetManagerConfig, useFactory: () => assetManager },
+      ]
     }).compileComponents();
   }));
 
