@@ -2,6 +2,7 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { AssembliesConfig, AssembliesService, AssetManagerConfig } from '@hcworkspace/shared/assemblies/data-access';
+import { IAssetManager } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 
@@ -10,10 +11,8 @@ import { AssemblyBuilderComponent } from './assembly-builder.component';
 describe('AssemblyBuilderComponent', () => {
   let component: AssemblyBuilderComponent;
   let fixture: ComponentFixture<AssemblyBuilderComponent>;
-  const assembliesConfig: AssembliesConfig = <any>{
-    connectURI: 'https://assemblies.service',
-  };
-  const assetManager: any = {
+
+  const assetManager: IAssetManager = {
     addItem() {
       return '';
     },
