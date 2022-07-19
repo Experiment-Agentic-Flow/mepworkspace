@@ -1,0 +1,20 @@
+import { Component, Input } from "@angular/core"
+
+@Component({
+    selector: "twineworkspace-empty-state",
+    templateUrl: "./empty-state.component.html",
+    styleUrls: [ "./empty-state.component.css" ]
+})
+export class EmptyStateComponent {
+    @Input() id: string;
+    @Input() iconWidth: string = '120px'
+    // For different icon (like empty-wbs.svg)
+    @Input() icon: string = 'common-empty-state-item.svg';
+        //'common:emptystateitem';
+    @Input() isHorizontal: boolean = true;
+    @Input() title: string;
+    @Input() maxTextWidth: string;
+    @Input() innerText: string;
+    // Can have style but not class
+    @Input() innerHtml: string;
+}
