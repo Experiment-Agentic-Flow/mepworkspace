@@ -4,10 +4,10 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 /* tslint:disable:no-unused-variable */
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AssembliesConfig, AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -26,10 +26,11 @@ describe('FolderTreeComponent', () => {
       get folders$() {
         return of();
       },
-      loadFolders() {},
-      createFolder() {},
-      unloadFolders() {},
-      deleteFolder() {},
+      loadFolders() { },
+      createFolder() { },
+      unloadFolders() { },
+      deleteFolder() { },
+      selectedFolderChanged() { }
     };
 
     TestBed.configureTestingModule({
@@ -42,7 +43,7 @@ describe('FolderTreeComponent', () => {
           provide: TRANSLOCO_CONFIG,
           useValue: { missingHandler: { logMissingKey: false } },
         },
-        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() {} }) },
+        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() { } }) },
       ],
     }).compileComponents();
   });
@@ -50,15 +51,18 @@ describe('FolderTreeComponent', () => {
 
   describe('onSelectionChanged', () => {
     it('should emit the row selection event when call onSelectionChanged', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
       const fixture = TestBed.createComponent(FolderTreeComponent);
       component = fixture.componentInstance;
       const spyOnSelectedFolderChanged = spyOn(component.selectedFolderChanged, 'emit');
+      const spyOnselectedFolderChanged = spyOn(assembliesFacade, 'selectedFolderChanged');
 
       const assembliesFolders: AssemblyFolder = <any>{ folderName: 'Folder 1' };
 
       component.onSelectionChanged(<any>{ selectedRowKeys: [assembliesFolders] });
       fixture.detectChanges();
       expect(spyOnSelectedFolderChanged).toHaveBeenCalledTimes(1);
+      expect(spyOnselectedFolderChanged).toHaveBeenCalledTimes(1);
     });
   });
 

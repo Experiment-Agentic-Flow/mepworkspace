@@ -9,7 +9,8 @@ describe('Assemblies Reducer', () => {
   beforeEach(() => {
     initialState = {
       folders: [],
-      assemblyItems: []
+      assemblyItems: [],
+      selectedFolder: {} as AssemblyFolder
     };
   });
 
@@ -140,16 +141,16 @@ describe('Assemblies Reducer', () => {
 
   it('addAssemblyItemSuccess - should set assemblyItems', () => {
     const expectedItem: AssemblyItem =
-      {
-        itemDescription: 'Item description 1',
-        size: '1/2',
-        base: 'Cnt',
-        quantity: 5,
-        price: 250,
-        labor: 12,
-        priceLaborUnit: 10,
-        id:'11'
-      };
+    {
+      itemDescription: 'Item description 1',
+      size: '1/2',
+      base: 'Cnt',
+      quantity: 5,
+      price: 250,
+      labor: 12,
+      priceLaborUnit: 10,
+      id: '11'
+    };
 
     const addAssemblyItemAction = AssembliesActions.addAssemblyItemSuccess(
       {
@@ -162,7 +163,7 @@ describe('Assemblies Reducer', () => {
   });
 
   it('loadAssemblyItemsSuccess - should set assemblyItems', () => {
-    const expectedItems: AssemblyItem []=
+    const expectedItems: AssemblyItem[] =
       [{
         itemDescription: 'Item description 1',
         size: '1/2',
@@ -171,7 +172,7 @@ describe('Assemblies Reducer', () => {
         price: 250,
         labor: 12,
         priceLaborUnit: 10,
-        id:'11'
+        id: '11'
       }];
 
     const loadAssemblyItemsAction = AssembliesActions.loadAssemblyItemsSuccess(
@@ -190,5 +191,13 @@ describe('Assemblies Reducer', () => {
 
     const newState = reducer(initialState, loadAssemblyItemsAction);
     expect(newState).toEqual({ ...initialState, assemblyItems: [] });
+  });
+
+  it('selectFolder - should set selectedFolder', () => {
+    const expectedItem = { id: '123456', path: 'Folder1' } as AssemblyFolder;
+    const selectFolderItemsAction = AssembliesActions.selectFolder({ folder: expectedItem });
+
+    const newState = reducer(initialState, selectFolderItemsAction);
+    expect(newState).toEqual({ ...initialState, selectedFolder: expectedItem });
   });
 });
