@@ -56,7 +56,7 @@ const ordersReducer = createReducer(
     };
   }),
   on(OrdersActions.orderLineRecalculateFailure, (state, { lineId, oldQuantity }) => {
-    let orderLines = cloneDeep(state.orderLines);
+    const orderLines = cloneDeep(state.orderLines);
     const orderLine = orderLines.find((orderLine) => orderLine.id === lineId);
     orderLine.quantity = oldQuantity;
     return {
