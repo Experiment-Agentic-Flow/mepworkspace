@@ -71,6 +71,10 @@
             [fontIcon]="true" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled"
             (onButton)="onToolbarButton(item.id)">
         </icon-button>
+        <icon-button 
+            [fontIcon]="true" [icon]="'search'" [id]="find" [title]="toolbarHelper.findToolTip" [disabled]="false"
+            (onButton)="onToolbarButton('find')" [pressed]="toolbarHelper.findIsExpanded" [pressedCircle]="'true'" [pressedColor]="'#444444'">
+        </icon-button>
         <text-input
           *ngIf="toolbarHelper.findIsExpanded"
           #findTextInput
@@ -101,11 +105,11 @@
         </icon-button>
         <icon-button *ngIf="toolbarHelper.findIsExpanded"
           [fontIcon]="false" [icon]="'common:matchcase'" [id]="match-case" [title]="toolbarHelper.matchCase" [disabled]="false"
-          (onButton)="toolbarHelper.toggleMatchCase()" [pressed]="toolbarHelper.findMatchCase" [pressedColor]="'#444444'">
+          (onButton)="toolbarHelper.toggleMatchCase()" [pressed]="toolbarHelper.findMatchCase" [pressedCircle]="'true'" [pressedColor]="'#444444'">
         </icon-button>
         <icon-button *ngIf="toolbarHelper.findIsExpanded"
           [fontIcon]="false" [icon]="'common:matchwholeword'" [id]="match-whole-word" [title]="toolbarHelper.matchWholeWord" [disabled]="false"
-          (onButton)="toolbarHelper.toggleMatchWholeWord()" [pressed]="toolbarHelper.findMatchWholeWord" [pressedColor]="'#444444'">
+          (onButton)="toolbarHelper.toggleMatchWholeWord()" [pressed]="toolbarHelper.findMatchWholeWord" [pressedCircle]="'true'" [pressedColor]="'#444444'">
         </icon-button>
     </div>
 
