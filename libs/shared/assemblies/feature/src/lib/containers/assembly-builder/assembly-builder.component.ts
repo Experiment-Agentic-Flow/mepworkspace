@@ -30,7 +30,9 @@ export class AssemblyBuilderComponent implements OnInit {
     this.isAssemblyValid = e;
   }
 
-  private setupBreadCrumb() {
+  setupBreadCrumb() {
+    if (!this.selectedFolderPath) return null;
+
     let foldersList: string[] = this.selectedFolderPath.split('/');
     this.filterFoldersFromRoot(foldersList);
 
