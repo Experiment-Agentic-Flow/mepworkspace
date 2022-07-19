@@ -95,9 +95,6 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
   private onRowUpdating = (event) => {
     this.ordersFacade.orderLineQuantityUpdated(
       event.oldData.id,
-      event.oldData.unitPrice,
-      event.oldData.uom,
-      event.oldData.quantity,
       event.newData.quantity
     );
 

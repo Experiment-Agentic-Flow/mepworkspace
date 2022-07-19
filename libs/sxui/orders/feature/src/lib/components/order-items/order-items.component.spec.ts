@@ -333,9 +333,6 @@ describe('OrderItemsComponent', () => {
         newData: { quantity: 2 },
         oldData: {
           id: 'test-id',
-          unitPrice: 100,
-          uom: 1,
-          quantity: 1,
         },
       };
       mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);

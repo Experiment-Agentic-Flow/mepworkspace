@@ -32,12 +32,12 @@ export const orderSelected = createAction('[Orders] Order Selected', props<{ id:
 
 export const orderLineQuantityUpdated = createAction(
   '[Orders] Order Line Qty Updated',
-  props<{ lineId: string; unitPrice: number; uom: number; oldQuantity: number; newQuantity: number }>()
+  props<{ lineId: string; newQuantity: number }>()
 );
 
 export const orderLineRecalculateSuccess = createAction(
   '[Orders] Order Line Recalculated',
-  props<{ lineId: string; newQuantity: number, newTotalPrice: number }>()
+  props<{ lineId: string; newQuantity: number; newTotalPrice: number }>()
 );
 
 export const orderLineRecalculateFailure = createAction(

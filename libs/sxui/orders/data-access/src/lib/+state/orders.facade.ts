@@ -8,6 +8,7 @@ import * as OrdersSelectors from './orders.selectors';
 import { CreateOrdersRequest } from '@hcworkspace/sxui/orders/model';
 import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
 
+
 @Injectable()
 export class OrdersFacade {
   orderIds$ = this.store.select(OrdersSelectors.getOrderIds);
@@ -39,8 +40,8 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.orderSelected({ id }));
   }
 
-  orderLineQuantityUpdated(lineId: string, unitPrice: number, uom: number, oldQuantity: number, newQuantity: number) {
-    this.store.dispatch(OrdersActions.orderLineQuantityUpdated({ lineId, unitPrice, uom, oldQuantity, newQuantity }));
+  orderLineQuantityUpdated(lineId: string, newQuantity: number) {
+    this.store.dispatch(OrdersActions.orderLineQuantityUpdated({ lineId, newQuantity }));
   }
 
   setOrdersBreadcrumbs(ordersBreadcrumbs: Breadcrumb[]) {
