@@ -1,3 +1,4 @@
+using MEP.automation.core.Helper;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.drawingUpload.Pages;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
@@ -12,12 +13,13 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     private DrawingsPage _drawingsPage;
     private DrawingsHelper _drawingsHelper;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-
+    private WaitHelper _waitHelper;
     public DrawingsPageSetScaleFeatureSteps
       (
       DrawingsPage drawingsPage,
       DrawingsHelper drawingsHelper,
-      LeftHandNavigationPanelPage leftHandNavigationPanelPage
+      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
+      WaitHelper waitHelper
       )
     {
       _drawingsPage = drawingsPage;
@@ -81,7 +83,6 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     public void ThenAssignedIsRetainedForAllDrawings(string scale)
     {
       string[] AssignedScale = { scale, scale, scale, scale };
-
       _drawingsHelper.ReturnScaleTextAllDrawings().ShouldBe(AssignedScale);
     }
 
