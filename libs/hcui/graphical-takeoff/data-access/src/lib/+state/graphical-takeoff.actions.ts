@@ -88,7 +88,9 @@ export const deleteLineItemsByAnnotationGroup = createAction(
   props<{ itemIds: string[], fittingId: string }>()
 );
 
-export const deleteLineItems = createAction(
-  '[GraphicalTakeoff] Delete Line Items',
-  props<{ itemIds: string[] }>()
+export const deleteLineItemsByAnnotations = createAction(
+  '[GraphicalTakeoff] Delete Line Items By Annotations',
+  props<{ itemIds: string[], annotationDetails: { annotationGroup: AnnotationGroup,
+    countedCount: number,
+    countedLength: number} }>()
 );
