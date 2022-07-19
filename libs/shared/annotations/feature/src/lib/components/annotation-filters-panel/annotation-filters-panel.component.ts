@@ -9,7 +9,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { take, withLatestFrom, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { DrawingFiltersService } from '../../services/drawing-filters.service';
+import { AnnotationFiltersService } from '../../services/annotation-filters.service';
 
 @Component({
   selector: 'mep-annotation-filters-panel',
@@ -28,7 +28,7 @@ export class AnnotationFiltersPanelComponent implements OnInit, OnDestroy {
   readonly unsubscribe = new Subject();
 
   constructor(
-    private drawingFiltersService: DrawingFiltersService,
+    private annotationFiltersService: AnnotationFiltersService,
     private translocoService: TranslocoService,
     private stateService: StateService
   ) {
@@ -56,19 +56,14 @@ export class AnnotationFiltersPanelComponent implements OnInit, OnDestroy {
       });
     }
 
-    this.drawingFiltersService.baseFilters$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationBaseFilters) => {
+    this.annotationFiltersService.baseFilters$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationBaseFilters) => {
       this.filterState = annotationBaseFilters.annotationFilterState;
       this.users = annotationBaseFilters.annotationUsers;
       this.layers = annotationBaseFilters.annotationLayers;
     });
   }
 
-  onCheckboxChange(e, category) {
-    // const filterChangeEvent: AnnotationFilterChangeEvent = {
-    //   state: this.filterState,
-    //   category: category,
-    // };
-    this.drawingFiltersService.updateAnnotationBaseFilters(this.filterState);
-    //this.annotationFilterChange.emit(filterChangeEvent);
+  onCheckboxChange(e) {
+    this.annotationFiltersService.updateAnnotationBaseFilters(this.filterState);
   }
 }

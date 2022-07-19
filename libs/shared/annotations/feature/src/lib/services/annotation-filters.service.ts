@@ -14,7 +14,7 @@ import { BehaviorSubject } from 'rxjs';
 @Injectable({
   providedIn: 'root',
 })
-export class DrawingFiltersService {
+export class AnnotationFiltersService {
   private filterTakeoffIds: string[] = null;
   public annotationFiltersInUse = false;
 
@@ -123,27 +123,6 @@ export class DrawingFiltersService {
 
     return usersFiltered || layersFiltered || othersFiltered;
   }
-
-  // setDefaultAnnotationFilterState() {
-  //   const annotationFilterState = new AnnotationFilterState();
-  //   if (this.baseFilters.annotationUsers?.length > 0) {
-  //     this.baseFilters.annotationUsers.forEach((user) => {
-  //       annotationFilterState.users[user.id] = true;
-  //     });
-  //   }
-  //   if (this.baseFilters.annotationLayers?.length > 0) {
-  //     this.baseFilters.annotationLayers.forEach((layer) => {
-  //       if (layer) {
-  //         annotationFilterState.layers[layer.id] = true;
-  //       }
-  //     });
-  //   }
-
-  //   this.baseFilters.annotationFilterState = annotationFilterState;
-
-  //   this.baseFiltersSubject.next(this.baseFilters);
-  //   this.filtersChangedSubject.next(true);
-  // }
 
   updateAnnotationBaseFilters(state: AnnotationFilterState) {
     const annotationBaseFilters = this.baseFilters;
