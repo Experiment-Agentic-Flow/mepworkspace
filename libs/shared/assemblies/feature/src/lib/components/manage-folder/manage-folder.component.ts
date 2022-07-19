@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
+import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 
 @Component({
@@ -9,18 +10,21 @@ import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 })
 export class ManageFolderComponent implements OnInit {
   @Input() isPopUpVisible: boolean;
-  @Input() parentFolder: AssemblyFolder;
   @Output() closeManageFolderPopUp: EventEmitter<boolean> = new EventEmitter();
   @Output() folderAdded: EventEmitter<any> = new EventEmitter();
 
   manageFolderForm: FormGroup;
   isOnSubmit = false;
+  parentFolder: AssemblyFolder;
 
   constructor(
-    private formBuilder: FormBuilder
+    private formBuilder: FormBuilder,
+    private assembliesFacade: AssembliesFacade
   ) { }
 
   ngOnInit(): void {
+    this.assembliesFacade.selectedFolder$.subscribe(folder => this.parentFolder = folder);
+
     this.manageFolderForm = this.formBuilder.group({
       folderName: ['', [this.whitespaceValidator]],
       addTopLevelFolder: [''],
