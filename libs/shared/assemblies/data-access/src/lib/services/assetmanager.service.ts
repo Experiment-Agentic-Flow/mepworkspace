@@ -15,7 +15,11 @@ export class AssetManagerService {
   }
 
   getAssembly(name: string) {
-    return of(this.assetManager.getAssembly(name));
+    return of(this.assetManager.getAssembly('assemblyName', 'userName'));
+  }
+
+  async init() {
+    await this.assetManager.init();
   }
 
   addItem(
@@ -33,4 +37,11 @@ export class AssetManagerService {
     return of(item);
   }
 
+  getViewer() {
+    return this.assetManager.initWeb3d();
+  }
+
+  async fitGridToView() {
+    await this.assetManager.fitGridToView();
+  }
 }
