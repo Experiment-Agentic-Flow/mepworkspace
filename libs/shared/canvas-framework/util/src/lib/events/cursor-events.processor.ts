@@ -26,10 +26,6 @@ export class CursorEventsProcessor {
 
     if (contextInfo) {
       contextInfo.canvasClickPoint = ActiveCanvas.canvas.getPointer(e);
-      setTimeout(() => {
-        // launching context menu via right click, so cancel pan toggle that may be also be initiated via right click
-        ActiveCanvas.canvas.fire('pan:cancelled');
-      });
     }
 
     return contextInfo;

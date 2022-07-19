@@ -28,6 +28,7 @@ export default class SearchResultsTool {
       return (
         ActiveTool.tool &&
         AnnotationsConstants.GROUP_TYPE.searchResults === ActiveTool.tool.name &&
+        !ActiveMode.isPanning &&
         ActiveMode.mode.name !== MODES.pan
       );
     };

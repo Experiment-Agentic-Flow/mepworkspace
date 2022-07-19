@@ -976,8 +976,6 @@ export class CanvasManager {
   }
 
   changeMode(mode: CanvasMode) {
-    ActiveCanvas.canvas.fire('pan:cancelled');
-
     if (ActiveMode.mode.name === mode.name) {
       ActiveMode.mode.name = MODES.select;
     } else {

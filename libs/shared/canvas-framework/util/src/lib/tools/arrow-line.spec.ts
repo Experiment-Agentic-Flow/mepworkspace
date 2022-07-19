@@ -87,6 +87,8 @@ describe('ArrowLineTool', () => {
 
     ActiveMode.mode.name = MODES.select;
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.arrow;
+    ActiveMode.isPanning = false;
+
   });
 
   describe('isActive', () => {
@@ -110,6 +112,13 @@ describe('ArrowLineTool', () => {
       const result = arrowLineTool.isActive();
 
       expect(result).toEqual(true);
+    });
+
+    it('should return false if ActiveMode.IsPanning is true', () => {
+      ActiveMode.isPanning = true;
+      const result = arrowLineTool.isActive();
+
+      expect(result).toEqual(false);
     });
   });
 

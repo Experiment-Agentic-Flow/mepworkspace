@@ -57,6 +57,7 @@ describe('Circle Tool', () => {
 
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.circle;
     ActiveMode.mode.name = MODES.select;
+    ActiveMode.isPanning = false;
   });
 
   describe('isActive', () => {
@@ -74,7 +75,7 @@ describe('Circle Tool', () => {
       expect(result).toBe(false);
     });
 
-    it('should return true if tool name is rectangle and mode is not pan', () => {
+    it('should return true if tool name is circle and mode is not pan', () => {
       ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.circle;
       ActiveMode.mode.name = MODES.select;
       const result = circleTool.isActive();
