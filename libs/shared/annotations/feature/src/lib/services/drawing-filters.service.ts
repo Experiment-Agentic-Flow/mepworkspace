@@ -16,6 +16,7 @@ import { BehaviorSubject } from 'rxjs';
 })
 export class DrawingFiltersService {
   private filterTakeoffIds: string[] = null;
+  public annotationFiltersInUse = false;
 
   constructor() {}
 
@@ -25,14 +26,12 @@ export class DrawingFiltersService {
     annotationLayers: [],
   });
   public baseFilters$ = this.baseFiltersSubject.asObservable();
-  public get baseFilters() {
+  private get baseFilters() {
     return this.baseFiltersSubject.getValue();
   }
 
   private filtersChangedSubject = new BehaviorSubject<boolean>(false);
   public filtersChanged$ = this.filtersChangedSubject.asObservable();
-
-//public annotationFiltersInUse
 
   appendTakeoffIdsToFilter(takeoffIds: string[]): void {
     const filterTakeoffIds = this.getFilterTakeoffIds() || [];
@@ -110,9 +109,19 @@ export class DrawingFiltersService {
         annotationLayers: foundLayers,
       };
 
+      this.annotationFiltersInUse = drawingChanged ? false : this.checkFiltersInUse();
       this.baseFiltersSubject.next(annotationBaseFilters);
       this.filtersChangedSubject.next(true);
     }
+  }
+
+  private checkFiltersInUse(): boolean {
+    const state = this.baseFilters.annotationFilterState;
+    const usersFiltered = Object.values(state.users).some((val) => !val);
+    const layersFiltered = Object.values(state.layers).some((val) => !val);
+    const othersFiltered = Object.values(state).some((val) => typeof val === 'boolean' && !val);
+
+    return usersFiltered || layersFiltered || othersFiltered;
   }
 
   // setDefaultAnnotationFilterState() {
@@ -149,8 +158,7 @@ export class DrawingFiltersService {
     temporaryLinksForDrawing: AnnotationGroup[]
   ): AnnotationGroup[] {
     let filteredAnnotationGroups: AnnotationGroup[];
-    ///const filterTakeoffIds = this.getFilterTakeoffIds();
-
+    
     if (this.filterTakeoffIds) {
       filteredAnnotationGroups = annotationGroups.filter((group) => {
         return !Boolean(group.estimateLineItemId) || this.filterTakeoffIds.includes(group.estimateLineItemId);
