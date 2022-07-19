@@ -4,4 +4,5 @@ import { Injectable } from '@angular/core';
 export class EstimateTakeoffConfig {
   estimateLineItemURI: string;
   estimateLineItemURIV2: string;
+  takeoffOrchestratorURI: string;
 }
