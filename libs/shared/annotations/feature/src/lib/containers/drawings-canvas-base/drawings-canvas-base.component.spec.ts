@@ -3899,7 +3899,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('onAnnotationFilterChange', () => {
-      it('should call to filter annotations and set active annotations based on the filtered annotation groups and cancel and merges in progress', () => {
+      it('should call to filter annotations and set active annotations based on the filtered annotation groups and cancel and merges in progress and set if the rotate tools are enabled', () => {
         const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId: 'abc123' };
         const mockObject2 = { ...mockObject, id: 'foo43' };
         const mockCanvasObjects = [mockObject, mockObject2];
@@ -3913,6 +3913,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         annotationSerializer.ungroup = jasmine.createSpy('ungroup').and.returnValues([mockObject], [mockObject2]);
         const filterSpy = spyOn(component, 'doAnnotationFiltering').and.returnValue(mockAnnotationGroups);
         const checkSpy = spyOn(component, 'checkFiltersInUse').and.returnValue(false);
+        const canRotateSpy = spyOn(component, 'setCanRotate').and.returnValue();
         spyOn(component, 'cancelMerge');
         spyOn(component, 'cancelSplit');
         component.drawingChanged = true;
@@ -3926,6 +3927,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.annotationFiltersInUse).toBe(false);
         expect(component.cancelMerge).toHaveBeenCalled();
         expect(component.cancelSplit).toHaveBeenCalled();
+        expect(canRotateSpy).toHaveBeenCalled();
       });
 
       it('should set activeAnnotations with data from drawingAnnotations$ on onAnnotationFilterChange', () => {
