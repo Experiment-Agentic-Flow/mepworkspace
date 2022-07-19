@@ -17,6 +17,7 @@ import {
   TakeoffAddItemQuantityClearedEventArgs,
 } from './takeoff-add-item-event-args.model';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
+import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
   selector: 'mep-takeoff-item',
@@ -134,7 +135,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       )
       .subscribe((lineItem) => {
         this.showBusy = false;
-        this.estimateLineItem = lineItem;
+        this.estimateLineItem = cloneDeep(lineItem);
         this.updateLaborAndPriceModel();
       });
 
@@ -222,8 +223,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     this.estimateTakeoffFacade.clearSelectedLineItem();
     this.unsubscribe.next();
   }
-
-
 
   onCommitButtonClicked() {
     this.isFormSubmitted = true;
