@@ -1,16 +1,15 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
+import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
 import { Assembly, AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
-  defaultCreateToolbarItem,
+  createToolbarItem, defaultCreateToolbarItem,
   defaultDeleteToolbarItem,
-  MEPToolbarItem,
-  createToolbarItem,
+  MEPToolbarItem
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
@@ -32,17 +31,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   selectedRow = new BehaviorSubject<Assembly>(undefined);
   toolbarItems = [];
 
-  @Input() set selectedFolder(value: AssemblyFolder) {
-    if (value) {
-      this.selectedFolderValue = value;
-      this.isSpinnerVisible = true;
-      this.setupDataSource(this.selectedFolderValue.id);
-    } else {
-      this.selectedFolderValue = null;
-      this.clearDataSource();
-    }
-  }
-
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   constructor(
     private gridConfig: AssembliesGridConfig,
@@ -50,12 +38,24 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     private router: Router,
     private translocoService: TranslocoService,
     private confirmationDialog: ConfirmationDialog,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private assembliesFacade: AssembliesFacade
   ) {
     this.setToolbarItems();
   }
 
   ngOnInit(): void {
+    this.assembliesFacade.selectedFolder$.subscribe(folder => {
+      if (folder) {
+        this.selectedFolderValue = folder;
+        this.isSpinnerVisible = true;
+        this.setupDataSource(this.selectedFolderValue.id);
+      } else {
+        this.selectedFolderValue = null;
+        this.clearDataSource();
+      }
+    });
+
     this.setupGridOptions();
   }
 
@@ -92,9 +92,9 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       .getAssembliesGridDataSource(folderId)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((data) => {
-        this.isSpinnerVisible = false;
         this.hasAssemblies = data?.length > 0;
         this.gridOptions.dataSource = data;
+        this.isSpinnerVisible = false;
       });
   }
 
