@@ -72,7 +72,8 @@ describe('ThumbnailCellTemplateComponent', () => {
         ty: 27.891807674424484,
       },
       imagePath: "test",
-      thumbnailPath: "test thumbnail"
+      thumbnailPath: "test thumbnail",
+      rotation: 90
     };
    
     const component = fixture.componentInstance;
