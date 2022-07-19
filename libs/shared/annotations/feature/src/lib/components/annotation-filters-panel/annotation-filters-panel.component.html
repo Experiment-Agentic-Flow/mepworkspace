@@ -8,7 +8,7 @@
         <input
           type="checkbox"
           [(ngModel)]="filterState.users[data.id]"
-          (change)="onCheckboxChange($event, 'User')"
+          (change)="onCheckboxChange($event)"
         />
         <span>{{ data.name ? data.name : t('unknown') }}</span>
       </label>
@@ -20,7 +20,7 @@
     </div>
     <div *ngFor="let data of annotationTypes; let i = index" class="filter-item">
       <label>
-        <input type="checkbox" [(ngModel)]="filterState[data.key]" (change)="onCheckboxChange($event, 'AnnotationType')" />
+        <input type="checkbox" [(ngModel)]="filterState[data.key]" (change)="onCheckboxChange($event)" />
         <span>{{ data.name }}</span>
       </label>
     </div>
@@ -34,7 +34,7 @@
         <input
           type="checkbox"
           [(ngModel)]="filterState.layers[data?.id]"
-          (change)="onCheckboxChange($event, 'Layer')"
+          (change)="onCheckboxChange($event)"
         />
         <span>{{ data?.nodeName && data?.id !== 'default' ? data?.nodeName : t('layerDefault')}}</span>
       </label>
