@@ -30,5 +30,8 @@
   "cancelButton": "Cancel",
   "calendar": {
     "today": "Today"
+  },
+  "contacts": {
+    "oneOrMoreContactsHasInvalidEmail": "One or more email addresses are invalid"
   }
 }

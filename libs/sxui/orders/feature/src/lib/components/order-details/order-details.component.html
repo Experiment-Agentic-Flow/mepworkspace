@@ -1,3 +1,5 @@
+<form id="send-quote-content" (keydown.enter)="$event.preventDefault()">
+
 <div id="details-container" class="details-container" [formGroup]="orderForm" *transloco="let t; read: 'orders'">
   <div class="order-details">
     <div fxLayout="row" fxLayoutAlign="space-between center" class="order-details-header-container">
@@ -69,9 +71,11 @@
           class="contact-select"
           [contacts$]="contacts$"
           [allowMultipleSelection]="true"
-          placeholder="{{ t('contactEmail') }}"
+          placeholder="{{ t('contactEmailPlaceholder') }}"
           (selectedContactsChange)="onSelectedContactsChange($event)"
-        ></mep-contact-select>
+          [addTag]="addCustomEmailOnlyContactTag"
+          [hideDropdown]="true"
+          ></mep-contact-select>
       </div>
     </div>
   </div>
@@ -124,3 +128,5 @@
     </div>
   </div>
 </div>
+
+</form>
