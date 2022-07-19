@@ -203,6 +203,7 @@ describe('NotificationEffects', () => {
           },
         })
       );
+
       expect(ngrxSignalr.findHub as jasmine.Spy).toHaveBeenCalledWith('test-hub-name', 'test-notifications-url');
     });
 
@@ -225,6 +226,7 @@ describe('NotificationEffects', () => {
           }),
         })
       );
+
       expect(ngrxSignalr.findHub as jasmine.Spy).toHaveBeenCalledWith('test-hub-name', 'test-notifications-url');
     });
   });

@@ -66,6 +66,9 @@ export class NotificationsSender implements OnDestroy {
   }
 
   private getTakeoffData(groupIds: string[]) {
+    const newMultiPageId = this.activeCanvasService.currentMultiPageRunInfo?.isNew
+      ? this.activeCanvasService.currentMultiPageRunInfo?.multiPageId
+      : null;
     return combineLatest([this.annotationsFacade.annotationGroups$, this.drawingsFacade.activeDrawingScale$]).pipe(
       take(1),
       map(([annotationGroups, activeDrawingScale]) => {
@@ -74,7 +77,7 @@ export class NotificationsSender implements OnDestroy {
             (group) =>
               groupIds.includes(group.id) &&
               group.estimateLineItemId &&
-              group.annotations.every((obj) => obj.multiDrawingLink?.linkGroupId !== 'PENDING')
+              (!group.multiPageId || group.multiPageId !== newMultiPageId)
           )
           .map((group) => group.estimateLineItemId);
         if (takeoffIds.length < 1) {

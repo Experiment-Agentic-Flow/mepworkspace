@@ -271,7 +271,7 @@ describe('ContentBrowserShellComponent', () => {
   });
 
   using
-    .cases(['true', 0, 1], ['false', 0, 0], ['', 1, 0])
+    .cases(['true', 0, 1], ['false', 0, 0], ['', 1, 0], [undefined, 0, 0])
     .it('setupDataSharing', (consentValue, showModalCalls, gainsightCalls) => {
       spyOnProperty(UserConfig, 'Consent', 'get').and.returnValue(consentValue);
 
@@ -296,6 +296,22 @@ describe('ContentBrowserShellComponent', () => {
 
     expect(setupSpy).toHaveBeenCalledTimes(gainsightCalls);
     expect((component as any).aptrinsicService.shouldTrackData).toHaveBeenCalledWith(consentValue);
+  });
+
+  it('setupDataSharing consent call bound object method', () => {
+    component.boundObjectName = 'bndObjName';
+    window[component.boundObjectName] = {
+      setDataSharingConsent(param: string) {
+        return param;
+      },
+    };
+    spyOn(window[component.boundObjectName], 'setDataSharingConsent');
+    component.consent = false;
+    (component as any).dataSharingService.consent = new BehaviorSubject(false);
+
+    (component as any).setupDataSharing();
+
+    expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(1);
   });
 
   using
@@ -486,23 +502,6 @@ describe('ContentBrowserShellComponent', () => {
     expect(component.alreadyClosed).toBeTruthy();
   });
 
-  it('close window with consent set', () => {
-    component.boundObjectName = 'bndObjName';
-    window[component.boundObjectName] = {
-      setDataSharingConsent(param: string) {
-        return param;
-      },
-    };
-    spyOn(window[component.boundObjectName], 'setDataSharingConsent');
-    component.consent = 'true';
-    component.alreadyClosed = false;
-
-    component.closeWindow();
-
-    expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(1);
-    expect(component.alreadyClosed).toBeTruthy();
-  });
-
   it('close window by place button', () => {
     const spy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
     component.alreadyClosed = false;
@@ -511,23 +510,6 @@ describe('ContentBrowserShellComponent', () => {
     component.closeWindowByPlacing();
 
     expect(spy).toHaveBeenCalledTimes(1);
-    expect(component.alreadyClosed).toBeTruthy();
-  });
-
-  it('close window by placing with consent set', () => {
-    component.boundObjectName = 'bndObjName';
-    window[component.boundObjectName] = {
-      setDataSharingConsent(param: string) {
-        return param;
-      },
-    };
-    spyOn(window[component.boundObjectName], 'setDataSharingConsent');
-    component.alreadyClosed = false;
-    component.consent = 'true';
-
-    component.closeWindowByPlacing();
-
-    expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(1);
     expect(component.alreadyClosed).toBeTruthy();
   });
 
