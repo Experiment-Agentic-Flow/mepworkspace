@@ -7,8 +7,8 @@ import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationUser,
-  defaultKnownLength,  
-  DrawingCompareConfig,  
+  defaultKnownLength,
+  DrawingCompareConfig,
 } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import {
@@ -118,7 +118,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   showFilters = false;
   isAutoCountPanelOpen = false;
   isDebugToolsPanelOpen = false;
-  //annotationFilterState: AnnotationFilterState;
   isInAdderMode = false;
   isAddersAndElevationsEnabled = false;
   annotationFiltersInUse = false;
@@ -220,7 +219,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   constructor(
     private annotationSerializer: AnnotationSerializer,
-    private drawingFiltersService: AnnotationFiltersService,
+    private annotationFiltersService: AnnotationFiltersService,
     public stateService: StateService,
     public annotationsFacade: AnnotationsFacade,
     private toolsService: ToolsService,
@@ -373,12 +372,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.stateService.allLayers$.pipe(takeWhile(() => this.alive)).subscribe((layers) => {
       this.layers = layers;
-      this.drawingFiltersService.updateAnnotationFilterCategories(
+      this.annotationFiltersService.updateAnnotationFilterCategories(
         this.annotationGroups,
         this.layers,
         this.drawingChanged
       );
-      //this.updateAnnotationFilterCategories();
     });
 
     this.stateService.selectedDrawing$
@@ -444,26 +442,20 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         //remove annotation groups from a different drawing this is needed to handle linked views created across drawings
         this.annotationGroups = this.annotationGroups.filter((group) => group.drawingId === this.activeDrawing.id);
 
-        this.drawingFiltersService.updateAnnotationFilterCategories(
+        this.annotationFiltersService.updateAnnotationFilterCategories(
           this.annotationGroups,
           this.layers,
           this.drawingChanged
         );
-        //this.updateAnnotationFilterCategories();
-
-        // if (this.drawingChanged) {
-        //   this.setDefaultAnnotationFilterState();
-        // }
-        //this.onAnnotationFilterChange({ state: this.drawingFiltersService.baseFilters.annotationFilterState }); //this.annotationFilterState
       });
 
-    this.drawingFiltersService.filtersChanged$
+    this.annotationFiltersService.filtersChanged$
       .pipe(
         takeUntil(this.unsubscribe),
         filter((filtersChanged) => filtersChanged)
       )
       .subscribe(() => {
-        this.onAnnotationFilterChange(); //this.annotationFilterState
+        this.onAnnotationFilterChange();
       });
 
     this.annotationsFacade.isCanvasRefreshEnabled$
@@ -1089,8 +1081,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         });
         break;
       case CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds: {
-        this.drawingFiltersService.setOrClearFilterTakeoffIds(event.data.filterTakeoffIds);
-        //    this.onAnnotationFilterChange();
+        this.annotationFiltersService.setOrClearFilterTakeoffIds(event.data.filterTakeoffIds);        
         break;
       }
       case CANVAS_CALLBACK_NAME.drawingChangedCallBack:
@@ -1208,7 +1199,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
             .filter((g) => Boolean(g.annotationGroup.estimateLineItemId))
             .map((a) => a.annotationGroup.estimateLineItemId);
 
-          this.drawingFiltersService.appendTakeoffIdsToFilter(takeoffIds);
+          this.annotationFiltersService.appendTakeoffIdsToFilter(takeoffIds);
         } else if (annotationGroupSaveObjects.length > 0) {
           if (event?.data?.options?.actionType === ActionType.split) {
             this.annotationsFacade.splitSaveAnnotationGroups(annotationGroupSaveObjects);
@@ -1273,7 +1264,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           data: annotationGroup,
         });
 
-        this.drawingFiltersService.appendTakeoffIdsToFilter([annotationGroup.estimateLineItemId]);
+        this.annotationFiltersService.appendTakeoffIdsToFilter([annotationGroup.estimateLineItemId]);
         return;
       }
       this.updateLinkedAnnotationObjects(objects, groupCount, takeoffIdsToDelete);
@@ -1519,39 +1510,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.processCommand(command);
   }
 
-
   checkFiltersInUse() {
-    if (this.hasVisibleAnnotations) {
-      return this.drawingFiltersService.annotationFiltersInUse;
-    }
-    return false;
+    return this.hasVisibleAnnotations ? this.annotationFiltersService.annotationFiltersInUse : false;
   }
-
-  //setDefaultAnnotationFilterState() {
-  // this.annotationFilterState = new AnnotationFilterState();
-  // if (this.annotationUsers?.length > 0) {
-  //   this.annotationUsers.forEach((user) => {
-  //     this.annotationFilterState.users[user.id] = true;
-  //   });
-  // }
-  // if (this.annotationLayers?.length > 0) {
-  //   this.annotationLayers.forEach((layer) => {
-  //     if (layer) {
-  //       this.annotationFilterState.layers[layer.id] = true;
-  //     }
-  //   });
-  // }
-
-  //  this.drawingFiltersService.setDefaultAnnotationFilterState();
-  //TODO: subjectBeahvoir for annotationFiltersInUse
-  //this.annotationFiltersInUse = false;
-  //}
 
   onAnnotationFilterChange() {
     this.cancelMerge();
     this.cancelSplit();
 
-    const filteredAnnotationGroups = this.drawingFiltersService.filterAnnotationGroups(
+    const filteredAnnotationGroups = this.annotationFiltersService.filterAnnotationGroups(
       this.annotationGroups,
       this.linkedViewService.getTemporaryLinksForDrawing(this.activeDrawing.id)
     );
