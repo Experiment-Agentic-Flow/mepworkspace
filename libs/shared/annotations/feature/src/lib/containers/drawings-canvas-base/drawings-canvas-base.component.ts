@@ -1549,17 +1549,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   checkFiltersInUse() {
     if (this.hasVisibleAnnotations) {
-      const state = this.drawingFiltersService.baseFilters.annotationFilterState;
-      const usersFiltered = Object.values(state.users).some((val) => !val);
-      const layersFiltered = Object.values(state.layers).some((val) => !val);
-      const othersFiltered = Object.values(state).some((val) => typeof val === 'boolean' && !val);
-
-      return usersFiltered || layersFiltered || othersFiltered;
+      return this.drawingFiltersService.annotationFiltersInUse;
     }
     return false;
   }
 
-  setDefaultAnnotationFilterState() {
+  //setDefaultAnnotationFilterState() {
     // this.annotationFilterState = new AnnotationFilterState();
     // if (this.annotationUsers?.length > 0) {
     //   this.annotationUsers.forEach((user) => {
@@ -1576,8 +1571,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   //  this.drawingFiltersService.setDefaultAnnotationFilterState();
     //TODO: subjectBeahvoir for annotationFiltersInUse
-    this.annotationFiltersInUse = false;
-  }
+    //this.annotationFiltersInUse = false;
+  //}
 
   onAnnotationFilterChange() {
     this.cancelMerge();
@@ -1610,69 +1605,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.annotationFiltersInUse = this.checkFiltersInUse();
   }
 
-  // doAnnotationFiltering(filterChangeEvent: AnnotationFilterChangeEvent): AnnotationGroup[] {
-  //   const filteredGroups = this.annotationGroups.filter((group) => {
-  //     let shouldInclude = true;
-
-  //     //Users
-  //     // Check if this annotation group user matches a selected user or selected 'Unknown' user in the list of filter state users
-  //     const matchesSelectedUser = !!group.user && !!filterChangeEvent.state.users[group.user.id];
-  //     const matchesUnknownUser = !group.user && !!filterChangeEvent.state.users[UNKNOWN_USER];
-
-  //     if (!matchesSelectedUser && !matchesUnknownUser) {
-  //       shouldInclude = false;
-  //     }
-
-  //     //Layers
-  //     const matchesSelectedLayer =
-  //       !!group.annotations[0].layerId && !!filterChangeEvent.state.layers[group.annotations[0].layerId];
-  //     const matchesDefaultLayer = !group.annotations[0].layerId && !!filterChangeEvent.state.layers[DEFAULT_LAYER];
-
-  //     if (!matchesSelectedLayer && !matchesDefaultLayer) {
-  //       shouldInclude = false;
-  //     }
-
-  //     // Annotation Type
-  //     const matchesNonTakeoff =
-  //       (this.isNonTakeoff(group) || this.isWorkspace(group)) && !!filterChangeEvent.state.showNonTakeoff;
-  //     const matchesLinkedTakeoff = this.isLinked(group) && !!filterChangeEvent.state.showLinked;
-  //     const matchesUnlinkedTakeoff = this.isUnlinked(group) && !!filterChangeEvent.state.showUnlinked;
-
-  //     if (!matchesNonTakeoff && !matchesLinkedTakeoff && !matchesUnlinkedTakeoff) {
-  //       shouldInclude = false;
-  //     }
-
-  //     return shouldInclude;
-  //   });
-
-  //   filteredGroups.push(...this.linkedViewService.getTemporaryLinksForDrawing(this.activeDrawing.id));
-
-  //   return filteredGroups;
-  // }
-
   //TODO: check util for annotation
   private isLinked(group: AnnotationGroup) {
     return group.annotations?.some(
       (annotation) => AnnotationObjectInfo.prototype.isTakeoffType(annotation) && !!annotation.takeoffId
     );
   }
-
-  // private isUnlinked(group: AnnotationGroup) {
-  //   return group.annotations?.some(
-  //     (annotation) => AnnotationObjectInfo.prototype.isTakeoffType(annotation) && !annotation.takeoffId
-  //   );
-  // }
-
-  // private isNonTakeoff(group: AnnotationGroup) {
-  //   return group.annotations?.some(
-  //     (annotation) =>
-  //       !AnnotationObjectInfo.isWorkspace(annotation) && !AnnotationObjectInfo.prototype.isTakeoffType(annotation)
-  //   );
-  // }
-
-  // private isWorkspace(group: AnnotationGroup) {
-  //   return group.annotations?.some((annotation) => AnnotationObjectInfo.isWorkspace(annotation));
-  // }
 
   //called when the dx-popup is shown
   onContentReady(e) {
