@@ -54,6 +54,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isAutomaticFittings: boolean;
   selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
   annotationGroups: AnnotationGroup[];
+  isDevAddTakeoffSagaEnabled: boolean;
 
   constructor(
     private stateService: StateService,
@@ -120,6 +121,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     })
 
     this.setupSaveAnnotations();
+    this.stateService.isDevAddTakeoffSagaEnabled$.pipe(take(1)).subscribe((isDevAddTakeoffSaga) => {
+      this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSaga;
+    });
   }
 
   updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete }) {
@@ -136,7 +140,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         return annotationGroup.estimateLineItemId === estimateLineItemId
       });
 
-      //call deleteLineItemsByAnnotationGroup method only if the selected item is a main item (not a sub item) 
+      //call deleteLineItemsByAnnotationGroup method only if the selected item is a main item (not a sub item)
       if (annotationGroup != null) {
         const annotationsList = annotationGroup?.annotations;
 
@@ -300,7 +304,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onTakeoffCommitted() {
-    this.graphicalTakeoffFacade.saveAnnotations();
+    if (!this.isDevAddTakeoffSagaEnabled) {
+      this.graphicalTakeoffFacade.saveAnnotations();
+    }
     this.setQuantityFieldAsReadOnly(false);
   }
 
