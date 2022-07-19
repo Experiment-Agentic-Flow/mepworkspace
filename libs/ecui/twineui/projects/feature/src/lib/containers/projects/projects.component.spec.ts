@@ -15,11 +15,11 @@ import {
   ProjectConfig
 } from '@hcworkspace/ecui/projects/data-access';
 import { MockComponent } from 'ng-mocks';
-import { AuthFacade } from '@hcworkspace/ecui/twine-persist';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { ProjectEstimateService } from '@hcworkspace/ecui/estimates/data-access';
 import { NonDeletedPipe } from '@hcworkspace/ecui/utils-common';
-import { 
-  ComboTitleComponent, PrimaryButtonComponent, IconButtonComponent, MoreMenuComponent, SpinnerComponent, 
+import {
+  ComboTitleComponent, PrimaryButtonComponent, IconButtonComponent, MoreMenuComponent, SpinnerComponent,
   BsConfirmModalComponent, KeyboardEventKey, SortingColumnHeaderComponent, SnackbarService
 } from '@hcworkspace/ecui/ui-common';
 import { ProjectServiceStub } from '../../twineui-projects-feature.module.spec';
@@ -70,7 +70,7 @@ describe('ProjectsComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: AuthFacade, useFactory: () => authFacadeStub },
+        { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
         {
           provide: ProjectConfig,

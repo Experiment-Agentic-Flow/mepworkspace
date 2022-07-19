@@ -34,6 +34,7 @@ export * from './lib/components/common/keyboard';
 export * from './lib/components/creation-wizard/creation-wizard.component';
 export * from './lib/components/data-entry/data-entry.component';
 export * from './lib/components/data-entry/data-entry-logic';
+export * from './lib/components/empty-state/empty-state.component';
 export * from './lib/components/expando-row/expando-row.component';
 export * from './lib/components/field-list/field-list.component';
 export * from './lib/components/field-list/field-list.model';
