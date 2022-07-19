@@ -31,7 +31,7 @@
     "cancel": "Cancel",
     "linkExistingTakeoffAnnotation": "Link Existing Takeoff Annotation",
     "linkToEstimating": "Link to Estimating",
-    "linkExistingTakeoffAnnotationToast":  "Place new annotations or click Link Existing Takeoff Annotation to link an existing annotation to your item.",
+    "linkExistingTakeoffAnnotationToast": "Place new annotations or click Link Existing Takeoff Annotation to link an existing annotation to your item.",
     "linkToEstimatingToast": "Select an existing takeoff annotation, then click Link to Estimating."
   },
   "annotationDetails": {
@@ -72,12 +72,16 @@
     "multipleValues": "Multiple values",
     "includeInLength": "Include in Length",
     "linked": "Linked",
-    "unlinked": "Unlinked"
+    "unlinked": "Unlinked",
+    "stylePresetLabel": "Style Preset"
   },
   "sidebar": {
-    "annotation": "Annotation",
-    "apply":"Apply",
-    "close":"Close"
+    "annotationDetails": "Annotation Details",
+    "apply": "Apply",
+    "close": "Close",
+    "fill-label": "Fill",
+    "outline-label": "Outline",
+    "line-label": "Line"
   },
   "canvas": {
     "calibratedScaleName": "Calibrated"
@@ -114,7 +118,7 @@
     "cancelButton": "Cancel",
     "deleteMessage": "Are you sure you want to delete all of the annotations associated with this takeoff?"
   },
-  "drawingCompare" : {
+  "drawingCompare": {
     "title": "Drawing Compare",
     "compareButton": "Compare",
     "cancelButton": "Cancel",
@@ -155,7 +159,7 @@
   "multiPageRun": {
     "toast": {
       "toastContent": "Select the next drawing for the continued measurement",
-      "multiPageRunInprogress" : "Multi-page run in progress",
+      "multiPageRunInprogress": "Multi-page run in progress",
       "cancelButton": "Cancel",
       "noScale": "The scale has not been set for this drawing. Please select a scale",
       "deleteWarning": "You cannot delete a linked point to a run on another drawing"

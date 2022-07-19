@@ -24,7 +24,7 @@ import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 import { Column } from 'devextreme/ui/data_grid';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 import { CreateOrderLineViewModel } from '@hcworkspace/sxui/orders/model';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 
 @Component({
   selector: 'mep-sxui-bom-item-grid',
@@ -69,7 +69,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private bomService: BomService,
     private projectsFacade: SxuiProjectsFacade,
-    private confirmationDialog: ConfirmationDialog
+    private confrimationDialog: MepConfirmationDialogService
   ) {
     this.projectsFacade.selectedBom$
       .pipe(takeUntil(this.unsubscribe$))
@@ -343,7 +343,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     const orderDialogContinueButtonText = `${this.bomGridTranslationKey}.orderDialog.continue`;
     const orderDialogCancelButtonText = `${this.bomGridTranslationKey}.orderDialog.cancel`;
 
-    const result = this.confirmationDialog.customOkConfirmation(
+    const result = this.confrimationDialog.customOkConfirmation(
       orderDialogTitle,
       orderDialogMessage,
       orderDialogContinueButtonText,

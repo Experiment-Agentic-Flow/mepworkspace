@@ -376,7 +376,7 @@ describe(WbsRowComponent.name, () => {
 
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '4');
     const itemService = TestBed.inject(CostLibraryItemService);
-    spyOn(itemService, 'update').and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
+    spyOn(itemService, 'update').and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
     fixture.detectChanges();
     comp.selectWbs('4', '222 Min 222');
     let wbs = comp.item.getWbsItemByWbsTypeCode('min');
