@@ -21,7 +21,7 @@ import { WjInputDate } from '@grapecity/wijmo.angular2.input';
 import { MockComponent } from 'ng-mocks';
 import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { AuthFacade } from '@hcworkspace/ecui/twine-persist';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 //import { environment } from "apps/ecui/src/environments/environment";
 
 describe('ProjectComponent', () => {
@@ -85,7 +85,7 @@ describe('ProjectComponent', () => {
           }
         },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
-        { provide: AuthFacade, useFactory: () => authFacadeStub }
+        { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub }
       ]
     }).compileComponents();
   }));
@@ -134,12 +134,12 @@ describe('ProjectComponent', () => {
     expect(component.breadcrumbItems.length).toBeGreaterThan(1);
 
     const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-    spyOnProperty(projectsFacadeStub, 'projectUpdated$').and.returnValue(of(projectDetails.project));
+    spyOnProperty(projectsFacadeStub, 'projectUpdated$').and.returnValue(of(projectDetails.project) as any);
 
     //environment.env = 'prod';
     component.ngOnInit();
     expect(component.breadcrumbItems.length).toBeGreaterThan(1);
-    
+
     component.showSettings = true;
     const showSettingsPanelSpy = spyOn(component, 'showSettingsPanel');
 
@@ -149,7 +149,7 @@ describe('ProjectComponent', () => {
 
   it('getProjectDetails error', fakeAsync(() => {
     const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-    spyOnProperty(projectsFacadeStub, 'getProjectDetailsError$').and.returnValue(of({message: 'error'}));
+    spyOnProperty(projectsFacadeStub, 'getProjectDetailsError$').and.returnValue(of({message: 'error'}) as any);
 
     const routerStub = TestBed.inject(Router);
     const navigateSpy = spyOn(routerStub, 'navigate');
@@ -165,7 +165,7 @@ describe('ProjectComponent', () => {
     component.ngOnInit();
 
     const router = TestBed.inject(Router);
-    spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1');
+    spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1' as any);
     const navigateSpy = spyOn(router, 'navigate');
 
     const me = {data: {action: "TC_FOLDER_ITEM_CLICKED"}};
@@ -174,7 +174,7 @@ describe('ProjectComponent', () => {
     tick(250);
 
     expect(navigateSpy).toHaveBeenCalledWith([`/projects/1/estimates`]);
-    
+
     me.data['data'] = {items: [{id: projectDetails.items[1].id}]};
     component.onTcEmbed(<any>me);
     tick(250);

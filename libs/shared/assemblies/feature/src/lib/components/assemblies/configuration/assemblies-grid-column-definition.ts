@@ -16,7 +16,7 @@ export class AssembliesGridColumnDefinition {
   });
 
   creationDate = createColumnOptions({
-    dataField: 'creationDate',
+    dataField: 'createdDate',
     caption: this.translocoService.translate('assemblies.assembliesGrid.creationDate'),
     cssClass: 'read-only-cell',
     dataType: 'date',
@@ -38,7 +38,7 @@ export class AssembliesGridColumnDefinition {
   });
 
   modificationDate = createColumnOptions({
-    dataField: 'modificationDate',
+    dataField: 'modifiedDate',
     caption: this.translocoService.translate('assemblies.assembliesGrid.modificationDate'),
     cssClass: 'read-only-cell',
     dataType: 'date',

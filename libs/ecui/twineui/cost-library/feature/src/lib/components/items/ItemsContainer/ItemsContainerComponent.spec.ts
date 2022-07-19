@@ -1,6 +1,6 @@
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { ComponentFixture, TestBed, async } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { MatIconModule } from '@angular/material/icon';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 
@@ -9,7 +9,6 @@ import { ItemsContainerComponent, Expanded, TestCollectionField } from './ItemsC
 import { ItemRowContainerComponent } from '../ItemRowContainer/ItemRowContainerComponent';
 import {
   LibraryData as LibraryDataVM,
-  CostCenter as CostCeterVM,
   CostLibraryConfig,
 } from '@hcworkspace/ecui/cost-library/data-access';
 import {
@@ -33,14 +32,14 @@ import {
   TrackableChangeUpdate
 } from '@hcworkspace/ecui/ui-common';
 import { ItemFormItemRowComponent, ItemFormGrandRowComponent, ItemFormCostRowComponent } from '@hcworkspace/ecui/shared/components';
-import { WbsRowComponent } from 'libs/ecui/ui-common/src/lib/components/wbs-row/wbs-row';
 import { Router } from '@angular/router';
+import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 
 describe(ItemsContainerComponent.name, () => {
   let comp: ItemsContainerComponent;
   let fixture: ComponentFixture<ItemsContainerComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const costLibraryServiceStub = <any>{
       delete: () => {},
       update(id, patch) {
@@ -65,8 +64,7 @@ describe(ItemsContainerComponent.name, () => {
         ItemRowContainerComponent,
         ItemFormItemRowComponent,
         ItemFormGrandRowComponent,
-        ItemFormCostRowComponent,
-        WbsRowComponent
+        ItemFormCostRowComponent
       ],
       imports: [
         FormsModule,
@@ -74,14 +72,16 @@ describe(ItemsContainerComponent.name, () => {
         MatIconModule,
         ScrollingModule,
         UiCommonModule,
+        UtilsCommonModule,
         RouterTestingModule
       ],
       providers: [
-        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
+        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },
         { provide: CostLibraryItemService, useFactory: () => costLibraryServiceStub },
         { provide: Router, useFactory: () => routerStub },
       ]
-    });
+    })
+    .compileComponents();;
   }));
 
   beforeEach(() => {
@@ -272,7 +272,7 @@ describe(ItemsContainerComponent.name, () => {
 
     const deleteItem = { itemRow: itemRows, item: item };
     const service = TestBed.inject(CostLibraryItemService);
-    spyOn(service, 'delete').and.returnValue(of(true));
+    spyOn(service, 'delete').and.returnValue(of(true) as any);
     comp.onItemDeleted(deleteItem);
     expect(comp.itemRows.length).toBe(3);
 
@@ -304,7 +304,7 @@ describe(ItemsContainerComponent.name, () => {
     i.code = 'code';
     let item = new ItemRow(i, undefined, undefined);
     const service = TestBed.inject(CostLibraryItemService);
-    spyOn(service, 'delete').and.returnValue(throwError('error'));
+    spyOn(service, 'delete').and.returnValue(throwError('error') as any);
     comp.deleteItemRow(item);
     fixture.detectChanges();
     expect(comp.showSnackbar).toBeTruthy();
@@ -599,7 +599,7 @@ describe(ItemsContainerComponent.name, () => {
 
     const oldName = 'cc2';
     const service = TestBed.inject(CostLibraryItemService);
-    spyOn(service, 'update').and.returnValue(of(true));
+    spyOn(service, 'update').and.returnValue(of(true) as any);
 
     comp.costCenterRenamed(costCenter, oldName);
     expect(item.costs).toBeDefined();
@@ -748,7 +748,7 @@ describe(ItemsContainerComponent.name, () => {
     item.code = '001';
     item.libraryId = 'L1';
     const service = TestBed.inject(CostLibraryItemService);
-    const itemServiceRestoreSpy = spyOn(service, 'restore').and.returnValue(of(true));
+    const itemServiceRestoreSpy = spyOn(service, 'restore').and.returnValue(of(true) as any);
     comp.showSnackbar('show', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: item });
     expect(spy).toHaveBeenCalled();
 
@@ -773,7 +773,7 @@ describe(ItemsContainerComponent.name, () => {
     item.code = '001';
     item.libraryId = 'L1';
     const service = TestBed.inject(CostLibraryItemService);
-    const itemServiceRestoreSpy = spyOn(service, 'restore').and.returnValue(throwError('error'));
+    const itemServiceRestoreSpy = spyOn(service, 'restore').and.returnValue(throwError('error') as any);
 
     comp.onSnackbarUndo({ action: MoreKeys.Delete, item: item });
     expect(itemServiceRestoreSpy).toHaveBeenCalled();
@@ -877,7 +877,7 @@ describe(ItemsContainerComponent.name, () => {
     expect(comp.imgSrc).toEqual('data:image/png;base64,');
 
     const service = TestBed.inject(CostLibraryItemService);
-    spyOn(service, 'downloadImage').and.returnValue(throwError('error'));
+    spyOn(service, 'downloadImage').and.returnValue(throwError('error') as any);
     comp.onImageTabClick({ itemRow: itemRow, isExpanded: true });
     expect(comp.showSnackbar).toBeTruthy();
   });

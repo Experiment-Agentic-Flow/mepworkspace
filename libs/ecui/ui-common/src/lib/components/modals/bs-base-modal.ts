@@ -35,7 +35,7 @@ export class BsBaseModal {
   title = "Title";
   paragraphs: string[] = ["Paragraph1"];
 
-  okText = "OK";
+  okText = "Ok";
   eventArgs: any;
 
   @Output() okClicked = new EventEmitter<any>();
