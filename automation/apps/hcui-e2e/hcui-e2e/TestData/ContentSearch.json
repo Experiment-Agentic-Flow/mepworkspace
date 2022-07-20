@@ -22,6 +22,7 @@
   {
     // USElec Trade Service
     // CAElec Trade Service
+    "SearchString":  "SG38",
     "CatalogNumber": "2IH7S2-1",
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
@@ -82,7 +83,9 @@
   {
     // USElec assemblies
     // CAElec assemblies
-    "CatalogNumber": "",
+    "AssemblyDescription": "30A 600V Fusible Safety Switch NEMA 1",
+    "Count": "5",
+    "Length":  "3.33",
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
     "ItemDescription": "Steel Strut 4 x Beam Clamp + Bolt + Washer",
@@ -94,7 +97,7 @@
     "PriceLaborUnit": "1",
     "Quantity": "10.00",
     "Size": "",
-    "Source": "Assemblies",
+    "Source": "Trimble Assemblies",
     "TotalLaborHrs": "13.600",
     "TotalPrice": "772.87",
     "WorkBreakdown": ""

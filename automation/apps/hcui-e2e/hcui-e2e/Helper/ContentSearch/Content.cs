@@ -22,5 +22,8 @@ namespace hcui_e2e.Helper.Content
     public string TotalLaborHrs { get; set; }
     public string TotalPrice { get; set; }
     public string WorkBreakdown { get; set; }
+    public string AssemblyDescription { get; set; }
+    public string Count { get; set; }
+    public string SearchString { get; set; }
   }
 }
