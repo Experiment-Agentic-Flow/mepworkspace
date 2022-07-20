@@ -15,6 +15,7 @@ import { ErrorMessagesComponent } from './components/errormessages/error-message
 import { TwineCommonDirectivesModule } from './components/directives/twine-common-directives.module';
 import { TwineDataSourcesModule } from './components/data-sources/twine-data-sources.module';
 import { NonDeletedPipe } from './components/pipes/pipe';
+import { SafeHtmlPipe } from './components/pipes/safehtml.pipe';
 
 @NgModule({
   imports: [
@@ -24,7 +25,7 @@ import { NonDeletedPipe } from './components/pipes/pipe';
     TranslocoModule,
     TranslocoLocaleModule.init()
   ],
-  declarations: [BusyDirective, ErrorMessagesComponent, SearchPipe, FormatDatePipe, NonDeletedPipe],
+  declarations: [BusyDirective, ErrorMessagesComponent, SearchPipe, FormatDatePipe, NonDeletedPipe, SafeHtmlPipe],
   exports: [
     BusyDirective,
     TwineCommonDirectivesModule,
@@ -32,7 +33,8 @@ import { NonDeletedPipe } from './components/pipes/pipe';
     ErrorMessagesComponent,
     FormatDatePipe,
     SearchPipe,
-    NonDeletedPipe
+    NonDeletedPipe,
+    SafeHtmlPipe
   ],
   providers: [ToastService, CookieService]
 })

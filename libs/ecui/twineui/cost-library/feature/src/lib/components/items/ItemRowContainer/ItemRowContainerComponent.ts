@@ -776,8 +776,8 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
         },
         (error) => {
           // TODO: show error state
-          console.log('itemService patch failed: ', error);
-          console.log('     Patch data: ' + JSON.stringify(patch));
+          // console.log('itemService patch failed: ', error);
+          // console.log('     Patch data: ' + JSON.stringify(patch));
           if (error) {
             this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.updatingItem'), SnackbarEntryMessageType.Error, SnackbarEntryActionType.None);
           }

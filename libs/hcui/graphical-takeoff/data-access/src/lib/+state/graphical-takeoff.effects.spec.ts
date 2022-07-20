@@ -39,7 +39,7 @@ describe('GraphicalTakeoffEffects', () => {
     const estimateTakeoffFacadeStub = {
       createLineItem(item) {},
       deleteLineItem(itemId: string) {},
-      deleteLineItems(itemIds: string[]) {},
+      deleteLineItemsByAnnotations(itemIds: string[], annotationDetails: any) {},
       selectedLineItem$: of(),
       isLineItemCreated$: of(false),
       isLineItemError$: of(false),
@@ -1346,24 +1346,37 @@ describe('GraphicalTakeoffEffects', () => {
     expect(updateCurrentAnnotationSpy).toHaveBeenCalledWith(currentAnnotation);
   });
 
-  describe('deleteLineItems$', () => {
-    it('should call estimateTakeoffFacade.deleteLineItems method', () => {
+  describe('deleteLineItemsByAnnotations$', () => {
+    it('should call estimateTakeoffFacade.deleteLineItemsByAnnotations method', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const stateService = TestBed.inject(StateService);
 
-      spyOn(estimateTakeoffFacade, 'deleteLineItems');
+      spyOn(estimateTakeoffFacade, 'deleteLineItemsByAnnotations');
       spyOnProperty(stateService, 'featureDevAutomaticFittings$').and.returnValue(of(true));
 
+      const annotationGroup ={
+        id: 'test-group-id',
+        estimateLineItemId: 'test-takeoff-id',
+        annotations: [],
+      } as AnnotationGroup;
+  
+      const annotationDetails = {
+        annotationGroup: annotationGroup,
+        countedCount: 5,
+        countedLength: 2
+      };
+
       actions$ = hot('a', {
-        a: GraphicalTakeoffActions.deleteLineItems({
+        a: GraphicalTakeoffActions.deleteLineItemsByAnnotations({
           itemIds: ["id1", "id2"],
+          annotationDetails
         }),
       });
       const effects = TestBed.inject(GraphicalTakeoffEffects);
-      effects.deleteLineItems$.subscribe();
+      effects.deleteLineItemsByAnnotations$.subscribe();
       getTestScheduler().flush();
 
-      expect(estimateTakeoffFacade.deleteLineItems).toHaveBeenCalledWith(["id1", "id2"]);
+      expect(estimateTakeoffFacade.deleteLineItemsByAnnotations).toHaveBeenCalledWith(["id1", "id2"], annotationDetails);
     });
   });
 });

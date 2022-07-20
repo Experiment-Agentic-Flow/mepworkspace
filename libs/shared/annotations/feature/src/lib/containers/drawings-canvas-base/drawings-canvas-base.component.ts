@@ -15,8 +15,17 @@ import {
   UNKNOWN_USER,
 } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
-import { AutoCountSearchPopupComponent, AutoCountSearchResultComponent } from '@hcworkspace/shared/estimating/autocount/feature';
-import { ResultsToDraw, SearchResult, SecondarySearchArea, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  AutoCountSearchPopupComponent,
+  AutoCountSearchResultComponent,
+} from '@hcworkspace/shared/estimating/autocount/feature';
+import {
+  PatternSearchArea,
+  ResultsToDraw,
+  SearchResult,
+  SecondarySearchArea,
+  SelectedMatch,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { CanvasComponent, ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCallback,
@@ -129,6 +138,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isIsoQuantityHandled = true;
   isIsometric = false;
   quantityEventData;
+  canRotate = true;
 
   filterAndViewsPanelTitleText: string;
 
@@ -413,8 +423,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.annotationsFacade.takeoffActive$
       ?.pipe(takeWhile(() => this.alive))
-      // setTimeout is to prevent "Expression has changed after it was checked" error
-      .subscribe((isActive) => setTimeout(() => (this.isActiveTakeoff = isActive)));
+      .subscribe((isActive) => {
+        setTimeout(() => {
+          this.isActiveTakeoff = isActive;
+          this.setCanRotate();
+        });
+      });
 
     //scale may be null for the first time.
     this.stateService.currentDrawingScale$
@@ -595,7 +609,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe)).subscribe(showSnackbar => {
+    this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe)).subscribe((showSnackbar) => {
       this.snackbarService.toggleLinkedViewNext(showSnackbar);
     });
   }
@@ -626,11 +640,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     isReviewOnDrawingInProgress: boolean,
     isSecondarySearchAreaInProgress: boolean
   ) {
-
     if (isReviewOnDrawingInProgress) {
       this.snackbarService.toggleAutoCountReview(true);
     } else if (isAutoCountTool) {
-
       if (isSecondarySearchAreaInProgress) {
         this.snackbarService.toggleAutoCountDrawSecondary(true);
       } else {
@@ -1190,11 +1202,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         } else if (annotationGroupSaveObjects.length > 0) {
           if (event?.data?.options?.actionType === ActionType.split) {
             this.annotationsFacade.splitSaveAnnotationGroups(annotationGroupSaveObjects);
-          }
-          else if (event?.data?.options?.actionType === ActionType.merge) {
+          } else if (event?.data?.options?.actionType === ActionType.merge) {
             this.annotationsFacade.mergeSaveAnnotationGroups(annotationGroupSaveObjects);
-          }
-          else {
+          } else {
             this.annotationsFacade.saveAnnotationGroups(annotationGroupSaveObjects);
           }
         }
@@ -1375,7 +1385,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   deleteTakeoff() {
     const deleteTakeoff = <any>{
       itemId: this.takeoffIdToDelete,
-      itemDescription: null
+      itemDescription: null,
     };
 
     if (this.takeoffIdsToDelete != null && this.takeoffIdsToDelete.length > 0) {
@@ -1588,6 +1598,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.activeAnnotations = { objects };
     this.drawingChanged = false;
     this.annotationFiltersInUse = this.checkFiltersInUse();
+    this.setCanRotate();
+  }
+
+  setCanRotate(){
+    this.canRotate = !this.hasVisibleAnnotations && !this.annotationFiltersInUse && !this.isActiveTakeoff && !this.activeDrawing.transformMatrix;
   }
 
   doAnnotationFiltering(filterChangeEvent: AnnotationFilterChangeEvent): AnnotationGroup[] {
@@ -1688,11 +1703,33 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAutoCountSearchResultVisibleSubject.next(false);
   }
 
-  onCloseAutoCountSearchPattern(parentSearchId: string): void {
+  onCloseAutoCountSearchPattern(searchId: string): void {
     this.isAutoCountSearchPatternVisibleSubject.next(false);
-    if (parentSearchId) {
-      this.showAutoCountSearchResultPopup(parentSearchId);
+
+    if (searchId) {
+      this.showAutoCountSearchResultPopup(searchId);
     }
+  }
+
+  onEditPrimarySearch(): void {
+    this.isAutoCountSearchResultVisibleSubject.next(false);
+    const searchIdex = this.activeDrawingSearches.findIndex((item) => item.searchId === this.selectedSearchId);
+    const searchResult = this.activeDrawingSearches[searchIdex];
+    const matches = searchResult.matches.map((match) => ({ ...match }));
+    const match = matches.sort((a, b) => (a.confidence < b.confidence ? 1 : a.confidence > b.confidence ? -1 : 0))[0];
+    const area: PatternSearchArea = {
+      patternHeight: match.height,
+      patternWidth: match.width,
+      patternX: match.centerX,
+      patternY: match.centerY,
+    };
+    this.autoCountSearchPopupComponent.init(
+      this.activeDrawing?.pngPath,
+      area,
+      this.activeDrawing?.rotation,
+      searchResult
+    );
+    this.isAutoCountSearchPatternVisibleSubject.next(true);
   }
 
   private setDefaultAddersValue(): void {

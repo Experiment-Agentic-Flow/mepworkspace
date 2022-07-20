@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
 // Router needs it
@@ -31,7 +31,7 @@ describe(CostLibrariesComponent.name, () => {
   let component: CostLibrariesComponent;
   let fixture: ComponentFixture<CostLibrariesComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [
         CostLibrariesComponent,
