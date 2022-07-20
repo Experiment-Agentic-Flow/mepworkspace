@@ -21,12 +21,7 @@ test.describe('Element Selector advanced tests', () => {
   test.beforeEach(async ({ page }) => {
     pageObject.page = page;
     const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode);
-    await page.goto(computedUrl);
-    page.on('response', async (response) => {
-      if (response.status() === 401) {
-        await page.goto(computedUrl);
-      }
-    });
+    await pageObject.navigateToUrl(computedUrl);
   });
 
   test('Test if selection of another filter is working', async () => {

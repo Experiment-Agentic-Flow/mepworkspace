@@ -501,13 +501,32 @@ describe('OrdersComponent', () => {
       );
     });
 
-    it('should show unsaved changes dialog on another order selection while current order items has changes', () => {
+    it('should show unsaved changes dialog on another order selection while current order items have changes due to item deletion', () => {
       const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
       spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
       const orderDetailsComponent = fixture.debugElement
         .query(By.directive(OrderItemsComponent))
         .injector.get(OrderItemsComponent);
       orderDetailsComponent.orderLineDeleted.emit();
+
+      component.onOrderSelected('1');
+
+      const translationKey = `${featureScopeName}.unsavedChangesWarningDialog.`;
+      expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
+        translationKey + 'title',
+        translationKey + 'message',
+        translationKey + 'continue',
+        translationKey + 'cancel'
+      );
+    });
+
+    it('should show unsaved changes dialog on another order selection while current order items have changes due to item edit', () => {
+      const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
+      spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
+      const orderDetailsComponent = fixture.debugElement
+        .query(By.directive(OrderItemsComponent))
+        .injector.get(OrderItemsComponent);
+      orderDetailsComponent.orderLineChanged.emit();
 
       component.onOrderSelected('1');
 
