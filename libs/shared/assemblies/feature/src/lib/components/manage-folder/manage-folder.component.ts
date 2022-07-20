@@ -1,14 +1,18 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-manage-folder',
   templateUrl: './manage-folder.component.html',
   styleUrls: ['./manage-folder.component.scss'],
 })
-export class ManageFolderComponent implements OnInit {
+export class ManageFolderComponent implements OnInit, OnDestroy {
+  private readonly unsubscribe$ = new Subject<void>();
+
   @Input() isPopUpVisible: boolean;
   @Output() closeManageFolderPopUp: EventEmitter<boolean> = new EventEmitter();
   @Output() folderAdded: EventEmitter<any> = new EventEmitter();
@@ -23,7 +27,9 @@ export class ManageFolderComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.assembliesFacade.selectedFolder$.subscribe(folder => this.parentFolder = folder);
+    this.assembliesFacade.selectedFolder$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(folder => this.parentFolder = folder);
 
     this.manageFolderForm = this.formBuilder.group({
       folderName: ['', [this.whitespaceValidator]],
@@ -61,5 +67,9 @@ export class ManageFolderComponent implements OnInit {
     this.manageFolderForm.reset();
     this.isOnSubmit = false;
     this.manageFolderForm.get('addTopLevelFolder').setValue(false);
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }

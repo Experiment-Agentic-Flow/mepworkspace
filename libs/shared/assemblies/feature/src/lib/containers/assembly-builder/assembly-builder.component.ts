@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
-import { take } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 export const ASSEMBLIES_HIDDEN_ROOT_FOLDER = 'assemblies'
@@ -11,7 +12,9 @@ export const ASSEMBLIES_HIDDEN_ROOT_FOLDER = 'assemblies'
   templateUrl: './assembly-builder.component.html',
   styleUrls: ['./assembly-builder.component.scss'],
 })
-export class AssemblyBuilderComponent implements OnInit {
+export class AssemblyBuilderComponent implements OnInit, OnDestroy {
+  private readonly unsubscribe$ = new Subject<void>();
+
   isAssemblyValid = true;
   breadCrumbs: Breadcrumb[];
   selectedFolderPath: string;
@@ -20,9 +23,11 @@ export class AssemblyBuilderComponent implements OnInit {
   constructor(private assembliesFacade: AssembliesFacade, private stateService: StateService) { }
 
   ngOnInit() {
-    this.assembliesFacade.selectedFolder$.subscribe(folder =>
-      this.selectedFolderPath = folder.path
-    );
+    this.assembliesFacade.selectedFolder$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(folder =>
+        this.selectedFolderPath = folder?.path
+      );
     this.stateService.selectedCustomerId$.pipe(take(1)).subscribe(customerId => this.currentCustomerId = customerId);
 
     this.breadCrumbs = this.setupBreadCrumb();
@@ -53,5 +58,9 @@ export class AssemblyBuilderComponent implements OnInit {
         break;
       }
     }
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }
