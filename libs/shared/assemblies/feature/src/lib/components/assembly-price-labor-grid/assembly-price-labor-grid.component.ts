@@ -1,10 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { takeUntil } from 'rxjs/operators';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, ParamMap } from '@angular/router';
-import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
+import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { createScrollOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { filter } from 'rxjs/operators';
 import { AssemblyPriceLaborGridColumnDefinition } from './configuration/assembly-price-labor-grid-column-definition';
 import { AssemblyPriceLaborGridConfig } from './configuration/assembly-price-labor-grid-config';
+import { Subject } from 'rxjs';
 
 
 @Component({
@@ -13,12 +16,13 @@ import { AssemblyPriceLaborGridConfig } from './configuration/assembly-price-lab
   styleUrls: ['./assembly-price-labor-grid.component.scss'],
   providers: [AssemblyPriceLaborGridConfig, AssemblyPriceLaborGridColumnDefinition],
 })
-export class AssemblyPriceLaborGridComponent implements OnInit {
+export class AssemblyPriceLaborGridComponent implements OnInit, OnDestroy {
 
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
+  unsubscribe$ = new Subject();
 
-  constructor(private gridConfig: AssemblyPriceLaborGridConfig, private service: AssembliesService, private route: ActivatedRoute) {
+  constructor(private gridConfig: AssemblyPriceLaborGridConfig, private route: ActivatedRoute,private assembliesFacade :AssembliesFacade) {
   }
 
   ngOnInit(): void {
@@ -42,7 +46,12 @@ export class AssemblyPriceLaborGridComponent implements OnInit {
       rowRenderingMode: 'virtual',
     });
 
-    this.gridOptions.dataSource = this.selectedAssemblyId ? this.calculatePriceAndLabor(this.service.getAssemblyItems()) : [];
+    this.assembliesFacade.assemblyItems$.pipe(
+      filter((assemblyItems) => assemblyItems.length !== 0),
+      takeUntil(this.unsubscribe$))
+      .subscribe((assemblyItems) => {
+        this.gridOptions.dataSource = this.calculatePriceAndLabor(assemblyItems);;
+      })
   }
 
   // there does not appear to be a reason to save the total price/labor for each item at this point
@@ -68,4 +77,8 @@ export class AssemblyPriceLaborGridComponent implements OnInit {
   onSelectionChanged = (e) => {
     e.component.deselectAll();
   };
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
+  }
 }

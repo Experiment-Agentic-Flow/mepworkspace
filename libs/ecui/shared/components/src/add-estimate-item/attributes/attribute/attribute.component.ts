@@ -26,7 +26,8 @@ export class AttributeComponent implements OnInit {
   @Output() collapseAttributeEvent = new EventEmitter();
 
   private _selectedTakeoffItem: AddEstimateTakeoffItem[] = [];
-
+  
+  @Input() isTextFieldFocus : boolean = false;
   @Input() set selectedTakeoffItems(items: AddEstimateTakeoffItem[]) {
     this._selectedTakeoffItem = [];
     if (items) {
@@ -46,16 +47,16 @@ export class AttributeComponent implements OnInit {
     this.reset();
 
     if (this._selectedTakeoffItem) {
-      for (let i = 0; i < this._selectedTakeoffItem.length; i++) {
-        const bottomWbsType = this.attribute.wbsTypeHierarchy.last();
+      for (let ix = 0; ix < this._selectedTakeoffItem.length; ix++) {
+        const bottomWbsType = this.attribute.wbsHierarchy.wbsTypes.last();
         let assignedWbsId: string;
 
         // If assembly become Takeoff item
-        if (this._selectedTakeoffItem[i].hasOwnProperty('wbses')) {
-          this.convertWbsesToworkBreakDownIds(i);
+        if (this._selectedTakeoffItem[ix].hasOwnProperty('wbses')) {
+          this.convertWbsesToworkBreakDownIds(ix);
         }
 
-        assignedWbsId = this._selectedTakeoffItem[i].workBreakDownIds[bottomWbsType.code];
+        assignedWbsId = this._selectedTakeoffItem[ix].workBreakDownIds[bottomWbsType.code];
 
         if (assignedWbsId) {
           this.dropdownVisible = false;
@@ -64,7 +65,7 @@ export class AttributeComponent implements OnInit {
             let wbs = assignedWbs;
             // display the selected item's assigned bottom level wbs in the text input box
             this.filterText = wbs.code + ' ' + wbs.name;
-            let level = this.attribute.wbsTypeHierarchy.length;
+            let level = this.attribute.wbsHierarchy.wbsTypes.length;
 
             if (level > 1) {
               // if more than one level, load the bottom level list with siblings
@@ -78,11 +79,13 @@ export class AttributeComponent implements OnInit {
               --level;
               this.attribute.drilledWbsItems[level] = wbs;
 
-              if (level < this.attribute.wbsTypeHierarchy.length - 1) {
+              if (level < this.attribute.wbsHierarchy.wbsTypes.length - 1) {
                 const breadcrumb = new Breadcrumb();
                 breadcrumb.wbsItem = wbs;
                 breadcrumb.text = '';
-                if (level) breadcrumb.text += ' > ';
+                if (level) 
+                  breadcrumb.text += ' > ';
+                  
                 breadcrumb.text += wbs.code + ' ' + wbs.name;
                 this.breadcrumbs[level] = breadcrumb;
               }
@@ -122,12 +125,14 @@ export class AttributeComponent implements OnInit {
   ngOnInit() {}
 
   get title(): string {
-    let title = this.attribute.wbsType.name;
+    let title = this.attribute.wbsHierarchy.name;
 
     //display the assigned wbs
-    if (!this.attribute.expanded && this.attribute.drilledWbsItems.length === this.attribute.wbsTypeHierarchy.length) {
+    if (!this.attribute.expanded && this.attribute.drilledWbsItems.length === this.attribute.wbsHierarchy.wbsTypes.length) {
       title += ': ';
-      if (this.attribute.wbsTypeHierarchy.length > 1) title += '> ';
+      if (this.attribute.wbsHierarchy.wbsTypes.length > 1) 
+        title += '> ';
+
       title += this.attribute.drilledWbsItems.last().code + ' ' + this.attribute.drilledWbsItems.last().name;
     }
 
@@ -138,13 +143,13 @@ export class AttributeComponent implements OnInit {
     this.attribute.expanded = !this.attribute.expanded;
     if (this.attribute.expanded) {
       //in case parent needs to know
-      this.expandAttributeEvent.emit(this.attribute.wbsType.id);
+      this.expandAttributeEvent.emit(this.attribute.wbsHierarchy.id);
 
       window.setTimeout(() => {
         //scroll it to the top of the container
         const container = document.getElementById('attribute-container');
         if (container) {
-          const att = document.getElementById('attribute' + this.attribute.wbsType.id);
+          const att = document.getElementById('attribute' + this.attribute.wbsHierarchy.id);
           if (att) {
             const top = att.offsetTop;
             container.scrollTop = top;
@@ -157,7 +162,7 @@ export class AttributeComponent implements OnInit {
   }
 
   removeAttribute(event: MouseEvent) {
-    this.removeAttributeEvent.emit(this.attribute.wbsType.id);
+    this.removeAttributeEvent.emit(this.attribute.wbsHierarchy.id);
     if (event) {
       event.preventDefault();
       event.stopPropagation();
@@ -175,8 +180,9 @@ export class AttributeComponent implements OnInit {
       this.attribute.expanded = !this.attribute.expanded;
       if (this.attribute.expanded) {
         window.setTimeout(() => {
-          const filterTextInput = document.getElementById(this.attribute.wbsType.name + 'FilterText');
-          if (filterTextInput) filterTextInput.focus();
+          const filterTextInput = document.getElementById(this.attribute.wbsHierarchy.name + 'FilterText');
+          if (filterTextInput) 
+            filterTextInput.focus();
         }, 5);
       }
     }
@@ -207,11 +213,11 @@ export class AttributeComponent implements OnInit {
 
   doFilterList(searchText: string) {
     searchText = searchText.toLowerCase();
-    const indexOfType = Math.min(this.attribute.drilledWbsItems.length, this.attribute.wbsTypeHierarchy.length - 1);
-    const wbsType = this.attribute.wbsTypeHierarchy[indexOfType];
+    const indexOfType = Math.min(this.attribute.drilledWbsItems.length, this.attribute.wbsHierarchy.wbsTypes.length - 1);
+    const wbsType = this.attribute.wbsHierarchy.wbsTypes[indexOfType];
     let indexOfParent = this.attribute.drilledWbsItems.length ? this.attribute.drilledWbsItems.length - 1 : -1;
-    if (indexOfParent === this.attribute.wbsTypeHierarchy.length - 1)
-      indexOfParent = this.attribute.wbsTypeHierarchy.length - 2;
+    if (indexOfParent === this.attribute.wbsHierarchy.wbsTypes.length - 1)
+      indexOfParent = this.attribute.wbsHierarchy.wbsTypes.length - 2;
     const parentWbs = indexOfParent >= 0 ? this.attribute.drilledWbsItems[indexOfParent] : null;
 
     this.attribute.wbsItemsList = this.allWbsDtos
@@ -264,16 +270,16 @@ export class AttributeComponent implements OnInit {
       }
 
       if (index === 0) {
-        const topTypeId = this.attribute.wbsTypeHierarchy[0].id;
+        const topTypeId = this.attribute.wbsHierarchy.wbsTypes[0].id;
         this.attribute.wbsItemsList = this.allWbsDtos
-          .filter(w => w.workBreakDownTypeId === topTypeId && this.wbsHasCompletePath(w))
+          .filter(w => topTypeId === w.workBreakDownTypeId && this.wbsHasCompletePath(w))
           .sort(FieldUtils.compareCodeAndName);
 
         this.filterText = '';
         this.breadcrumbs = [];
         this.attribute.drilledWbsItems = [];
         this.dropdownVisible = true;
-      } else if (index < this.attribute.wbsTypeHierarchy.length) {
+      } else if (index < this.attribute.wbsHierarchy.wbsTypes.length) {
         const wbs = this.breadcrumbs[index - 1].wbsItem;
         this.attribute.wbsItemsList = this.allWbsDtos
           .filter(w => w.parentWorkBreakDownId === wbs.id && this.wbsHasCompletePath(w))
@@ -298,7 +304,7 @@ export class AttributeComponent implements OnInit {
     } else if (event.key === KeyboardEventKey.ArrowDown) {
       event.preventDefault();
       event.stopPropagation();
-      const list = document.getElementById(this.attribute.wbsType.name + 'WbsList');
+      const list = document.getElementById(this.attribute.wbsHierarchy.name + 'WbsList');
       if (list) {
         const items = list.children;
 
@@ -312,13 +318,13 @@ export class AttributeComponent implements OnInit {
     } else if (event.key === KeyboardEventKey.ArrowUp) {
       if (index === 0) {
         window.setTimeout(() => {
-          const filterTextInput = document.getElementById(this.attribute.wbsType.name + 'FilterText');
+          const filterTextInput = document.getElementById(this.attribute.wbsHierarchy.name + 'FilterText');
           if (filterTextInput) filterTextInput.focus();
         }, 200);
       } else if (index > 0) {
         event.preventDefault();
         event.stopPropagation();
-        const list = document.getElementById(this.attribute.wbsType.name + 'WbsList');
+        const list = document.getElementById(this.attribute.wbsHierarchy.name + 'WbsList');
         if (list) {
           const items = list.children;
           const prev = items[index - 1] as HTMLElement;
@@ -335,9 +341,9 @@ export class AttributeComponent implements OnInit {
     this.attribute.drilledWbsItems = [];
     this.dropdownVisible = true;
 
-    const topTypeId = this.attribute.wbsTypeHierarchy[0].id;
+    const topTypeId = this.attribute.wbsHierarchy.wbsTypes[0].id;
     this.attribute.wbsItemsList = this.allWbsDtos
-      .filter(w => w.workBreakDownTypeId === topTypeId && this.wbsHasCompletePath(w))
+      .filter(w => topTypeId === w.workBreakDownTypeId && this.wbsHasCompletePath(w))
       .sort(FieldUtils.compareCodeAndName);
 
     this.filterText = '';
@@ -350,7 +356,7 @@ export class AttributeComponent implements OnInit {
   }
 
   clickWbs(index: number) {
-    const filterTextInput = document.getElementById(this.attribute.wbsType.name + 'FilterText');
+    const filterTextInput = document.getElementById(this.attribute.wbsHierarchy.name + 'FilterText');
     if (filterTextInput) filterTextInput.focus();
 
     if (index === 0) {
@@ -362,8 +368,9 @@ export class AttributeComponent implements OnInit {
             this.convertWbsesToworkBreakDownIds(i);
           }
 
-          if (this._selectedTakeoffItem[i].workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code]) {
-            delete this._selectedTakeoffItem[i].workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code];
+          const lowestLevelCode = this.attribute.wbsHierarchy.wbsTypes.last().code;
+          if (this._selectedTakeoffItem[i].workBreakDownIds[lowestLevelCode]) {
+            delete this._selectedTakeoffItem[i].workBreakDownIds[lowestLevelCode];
             //console.log("unassign wbs", this.attribute.wbsTypeHierarchy.last().code);
           }
 
@@ -382,7 +389,7 @@ export class AttributeComponent implements OnInit {
     --index;
 
     //if we are already at the bottom level, reassign
-    if (this.attribute.drilledWbsItems.length === this.attribute.wbsTypeHierarchy.length) {
+    if (this.attribute.drilledWbsItems.length === this.attribute.wbsHierarchy.wbsTypes.length) {
       const wbs = this.attribute.wbsItemsList[index]; //the one they clicked
       this.attribute.drilledWbsItems[this.attribute.drilledWbsItems.length - 1] = wbs;
 
@@ -405,15 +412,15 @@ export class AttributeComponent implements OnInit {
             this.convertWbsesToworkBreakDownIds(i);
           }
 
-          this._selectedTakeoffItem[i].workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code] = wbs.id;
+          this._selectedTakeoffItem[i].workBreakDownIds[this.attribute.wbsHierarchy.wbsTypes.last().code] = wbs.id;
 
           if( this._selectedTakeoffItem[i].isAssembly) {
             this._selectedTakeoffItem[i].assemblyMembersResolved.forEach( member =>{
-              member.workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code] = wbs.id;
+              member.workBreakDownIds[this.attribute.wbsHierarchy.wbsTypes.last().code] = wbs.id;
             })
           }
 
-          // console.log("reassign wbs", this.attribute.wbsTypeHierarchy.last().code, wbs.code + " " + wbs.name);
+          // console.log("reassign wbs", this.attribute.wbsHierarchy.wbsTypes.last().code, wbs.code + " " + wbs.name);
         }
       }
       //collapse again
@@ -427,7 +434,7 @@ export class AttributeComponent implements OnInit {
       this.attribute.drilledWbsItems.push(wbs);
 
       //if this is the bottom level
-      if (this.attribute.drilledWbsItems.length === this.attribute.wbsTypeHierarchy.length) {
+      if (this.attribute.drilledWbsItems.length === this.attribute.wbsHierarchy.wbsTypes.length) {
         this.dropdownVisible = false;
         this.filterText = wbs.code + ' ' + wbs.name;
         this.attribute.expanded = false;
@@ -449,17 +456,17 @@ export class AttributeComponent implements OnInit {
               this.convertWbsesToworkBreakDownIds(i);
             }
 
-            this._selectedTakeoffItem[i].workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code] = wbs.id;
+            this._selectedTakeoffItem[i].workBreakDownIds[this.attribute.wbsHierarchy.wbsTypes.last().code] = wbs.id;
             // MEPTW-3129 - Attribute wbs to the member
             if( this._selectedTakeoffItem[i].isAssembly) {
               this._selectedTakeoffItem[i].assemblyMembersResolved.forEach( member =>{
-                member.workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code] = wbs.id;
+                member.workBreakDownIds[this.attribute.wbsHierarchy.wbsTypes.last().code] = wbs.id;
               })
             }
 
             console.log(
               'assign wbs',
-              this.attribute.wbsTypeHierarchy.last().code,
+              this.attribute.wbsHierarchy.wbsTypes.last().code,
               wbs.code + ' ' + wbs.name,
               this._selectedTakeoffItem[i].workBreakDownIds
             );
@@ -472,7 +479,9 @@ export class AttributeComponent implements OnInit {
         const breadcrumb = new Breadcrumb();
         breadcrumb.wbsItem = wbs;
         breadcrumb.text = '';
-        if (this.breadcrumbs.length) breadcrumb.text += ' > ';
+        if (this.breadcrumbs.length) 
+          breadcrumb.text += ' > ';
+        
         breadcrumb.text += wbs.code + ' ' + wbs.name;
         this.breadcrumbs.push(breadcrumb);
 
@@ -499,23 +508,23 @@ export class AttributeComponent implements OnInit {
   }
 
   private findFirstLower(wbs: WbsDto, results: WbsDto[]): boolean {
-    let wbsType = this.attribute.wbsTypeHierarchy.find(wt => wt.id === wbs.workBreakDownTypeId);
-    const index = this.attribute.wbsTypeHierarchy.indexOf(wbsType);
+    let wbsType = this.attribute.wbsHierarchy.wbsTypes.find(wt => wt.id === wbs.workBreakDownTypeId);
+    const index = this.attribute.wbsHierarchy.wbsTypes.indexOf(wbsType);
 
     // is this the bottom?
-    if (index === this.attribute.wbsTypeHierarchy.length - 1) {
+    if (index === this.attribute.wbsHierarchy.wbsTypes.length - 1) {
       results.push(wbs);
       return true;
     }
 
     // find children
-    wbsType = this.attribute.wbsTypeHierarchy[index + 1];
+    wbsType = this.attribute.wbsHierarchy.wbsTypes[index + 1];
     const wbses = this.allWbsDtos
-      .filter(
-        w => w.workBreakDownTypeId === wbsType.id && w.parentWorkBreakDownId === wbs.id && this.wbsHasCompletePath(w)
-      )
+      .filter(w => w.workBreakDownTypeId === wbsType.id && w.parentWorkBreakDownId === wbs.id && this.wbsHasCompletePath(w))
       .sort(FieldUtils.compareCodeAndName);
-    if (wbses.length === 0) return false;
+
+    if (wbses.length === 0) 
+      return false;
 
     for (let ix = 0; ix < wbses.length; ++ix) {
       const found = this.findFirstLower(wbses[ix], results);

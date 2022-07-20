@@ -2,7 +2,7 @@ using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Pages;
 using OpenQA.Selenium;
-using System.Threading;
+using MEP.automation.core.Values;
 
 namespace hcui_e2e.Pages.NavigationMenu
 {
@@ -19,15 +19,21 @@ namespace hcui_e2e.Pages.NavigationMenu
     }
     public void ClickSummaryLink()
     {
-      Thread.Sleep(2000);                                   ////HON-16961
-      ActionsHelper.Click(_bySummaryLink, _summaryLink);
-      var env = ConfigurationHelper.EnvironmentConfiguration;
-      WaitHelper.WaitUntilUrlContains(env.BaseUrl + "/summary");
+      WaitHelper.WaitUntilElementIsVisible(By.CssSelector("#menuSummary > div > span.menu-text"), Times.MINUTE);
+      ActionsHelper.Click(_summaryLink);
+      WaitHelper.WaitUntilElementIsVisible(By.Id("summary-download-bom"), Times.MINUTE);
     }
     public void ClickCloseoutLink()
     {
-      ActionsHelper.Click(_byCloseoutLink,_closeoutLink);
+      WaitHelper.WaitUntilElementIsVisible(By.CssSelector("#menuCloseout > span.expanded-container > span"), Times.MINUTE);
+      ActionsHelper.Click(_closeoutLink);
     }
-    public void ClickLabourLink() => ActionsHelper.Click(_labourLink);
+
+    public void ClickLabourLink()
+    {
+      ActionsHelper.Click(_labourLink);
+      WaitHelper.WaitUntilElementIsVisible(By.Id("crewRateBtn"), Times.MINUTE);
+    }
+
   }
 }

@@ -5,6 +5,7 @@ import { SpreadsheetRowCellCommandNames } from "libs/ecui/ui-common/src/lib/comp
 import { ViewSelection } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection";
 import { CommandRouter, CommandState } from "libs/ecui/ui-common/src/lib/components/ui-commands/services/command-router";
 import { Subscription } from "rxjs";
+import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
 
 export class ToolbarItem {
   visible: boolean = true;
@@ -15,6 +16,7 @@ export class ToolbarItem {
 }
 
 export class ToolbarHelper {
+
   get items() { return this._items.filter(it => it.visible) }
 
   constructor(public translation: TranslocoService) {
@@ -32,11 +34,40 @@ export class ToolbarHelper {
     ];
   }
 
+  findIsExpanded = false;
+  findMatchCase = false;
+  findMatchWholeWord = false;
+  canFindNext = true;
+  canFindPrevious = true;
+  findLogic: TextInputLogic = new TextInputLogic();
+  findPlaceHolder: string;
+  //button texts:
+  findToolTip: string = "Find";
+  findPrevious: string = "Find Previous";
+  findNext: string = "Find Next";
+  matchCase: string = "Match Case";
+  matchWholeWord: string = "Match Whole Word";
+
+  toggleMatchCase() {
+    this.findMatchCase = !this.findMatchCase;
+  }
+
+  toggleMatchWholeWord() {
+    this.findMatchWholeWord = !this.findMatchWholeWord;
+  }
+
   changeView(viewSupportsClipboard: boolean) {
     ['delete', 'cut', 'copy', 'paste'].forEach(id => this.getItem(id).visible = viewSupportsClipboard);
   }
 
   updateTooltips(selection: ViewSelection, clipboard: SpreadsheetClipboard, undoRedoStack: UndoRedoStack) {
+      this.findToolTip = this.translation.translate("commands.labels.Find");
+      this.findPlaceHolder = this.translation.translate("commands.labels.PlaceholderFind");
+      this.findPrevious = this.translation.translate("commands.labels.FindPrevious");
+      this.findNext = this.translation.translate("commands.labels.FindNext");
+      this.matchCase = this.translation.translate("commands.labels.MatchCase");
+      this.matchWholeWord = this.translation.translate("commands.labels.MatchWholeWord");
+
       this._items.forEach(item => item.toolTip = ToolbarHelper.commandToToolTip(this.translation, item.cmdName));
       this.tooltips['addEstimateItems'] = this.translation.translate("commands.tooltips.estimate.AddEstimateItems");
       this.tooltips['manageTotalsPageItems'] = this.translation.translate("commands.tooltips.estimate.ManageTotalsPageItems");
@@ -161,6 +192,14 @@ export class ToolbarHelper {
     state.toolTipOverride = ToolbarHelper.commandToToolTip(translation, state.cmdName, extra);
     state.menuLabelOverride = ToolbarHelper.commandToLabel(translation, state.cmdName, extra);
   }
+
+  // onToolbarButton(buttonId: string) {
+  //   switch (buttonId) {
+  //     case "find":
+  //       this.findIsExpanded = !this.findIsExpanded;
+  //       break;
+  //   }
+  // }
 }
 
 export class UndoRedoToolbarHelper extends ToolbarHelper {
@@ -234,5 +273,13 @@ export class UndoRedoToolbarHelper extends ToolbarHelper {
 
   updateToolbarButtonTooltips() {
     this.updateTooltips(undefined, undefined, this.undoRedoStack);
-  }  
+  }
+
+  onFindPrevious() {
+    
+  }
+
+  onFindNext() {
+
+  }
 }

@@ -13,6 +13,7 @@ import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcu
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 describe('GraphicalTakeoffStateService', () => {
   const mockDrawingConfig = <any>{
@@ -70,7 +71,8 @@ describe('GraphicalTakeoffStateService', () => {
       featureFlagData$: of(),
       isNALicenseFlag: of(false),
       featureDevAutomaticFittings$: of(),
-      featureAutomaticFittings$: of()
+      featureAutomaticFittings$: of(),
+      featureDevAddTakeoffSaga$: of()
     };
 
     const wbsFacadeStub = <any>{
@@ -157,7 +159,7 @@ describe('GraphicalTakeoffStateService', () => {
       const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       licenseFacade.isNALicenseFlag$ = of(true);
       licenseFacade.featureCraftTableAssembly$ = of(true);
-      estimatesFacade.selectedEstimateIndustry$ = of(DiscriminatorIndustry.Electrical);     
+      estimatesFacade.selectedEstimateIndustry$ = of(DiscriminatorIndustry.Electrical);
 
       const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
       const result = [];
@@ -181,7 +183,7 @@ describe('GraphicalTakeoffStateService', () => {
         const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
         licenseFacade.isNALicenseFlag$ = of(value.isNaLicense);
         licenseFacade.featureCraftTableAssembly$ = of(value.isFeatureCraftTable);
-        estimatesFacade.selectedEstimateIndustry$ = of(value.estimateIndustry);     
+        estimatesFacade.selectedEstimateIndustry$ = of(value.estimateIndustry);
 
         const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
         const result = [];
@@ -201,4 +203,42 @@ describe('GraphicalTakeoffStateService', () => {
 
     expect(service.alive).toEqual(false);
   });
+
+  it('should set annotationGroups$ with the annotationGroups$ from AnnotationsFacade', () => {
+    const annotationFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
+    const expectedAnnotationGroups = [
+      {
+        id: 'test-group-id',
+        estimateLineItemId: 'test-takeoff-id',
+        annotations: [
+          {
+            id: 'annotation-1',
+            multiDrawingLink: {
+              linkGroupId: 'PENDING',
+            },
+          },
+        ],
+      } as AnnotationGroup,
+    ];
+    spyOnProperty(annotationFacade, 'annotationGroups$').and.returnValue(of(expectedAnnotationGroups));
+
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    const result = [];
+    service.annotationGroups$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expectedAnnotationGroups);
+  });
+
+  [true, false].forEach((value) =>
+  it('should set isDevAddTakeoffSaga$ with the featureDevAddTakeoffSaga$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureDevAddTakeoffSaga$ = of(value);
+
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    const result = [];
+    service.isDevAddTakeoffSagaEnabled$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(value);
+  })
+);
 });

@@ -60,6 +60,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   @Input() isEstimateItem = false; //to format estimate dialog styles
   @Output() fieldChanged = new EventEmitter<{ itemRow: ItemRow, item: Item, trackableChangeUpdate: TrackableChangeUpdate }>();
   @Output() textFieldChanged = new EventEmitter<{ newValue: string, fieldName: string}>();
+  @Output() itemRowFieldChanged = new EventEmitter<boolean>()
   //@Output() costItemAdded = new EventEmitter<CostType>();
   //@Output() costItemRemoved = new EventEmitter<CostType>();
   @Output() focusChanged = new EventEmitter<boolean>();
@@ -442,6 +443,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
       if (selectedIds !== undefined) {
         this.changeSetOfCostsForItem(selectedIds);
       }
+      this.itemRowFieldChanged.emit();
     // } else if (fieldName === ItemFieldNames.wbsTypes) {
     //   let selectedIds: string[]; // = newValue;
     //   if (Array.isArray(newValue)) selectedIds = newValue;
@@ -480,6 +482,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
       const applyChange = oldValue !== newValue;
 
       if (applyChange) {
+        this.itemRowFieldChanged.emit();
         if (this.item instanceof CLItem) {
           // if we have an undefined key for the item and we enter the key field, we create the record
           if (fieldName === this.itemKeyFieldName && this.item[this.itemKeyFieldName] === undefined) {
@@ -665,8 +668,8 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         },
         error => {
           // TODO: show error state
-          console.log('itemService patch failed: ', error);
-          console.log('     Patch data: ' + JSON.stringify(patch));
+          // console.log('itemService patch failed: ', error);
+          // console.log('     Patch data: ' + JSON.stringify(patch));
           if (error) {
             this.showSnackbar(
               this.translation.translate('errorMessageForServiceFailures.updatingItem'),
@@ -1029,8 +1032,8 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         },
         error => {
           // TODO: show error state
-          console.log('itemService patch failed: ' + error);
-          console.log('     Patch data: ' + JSON.stringify(patch));
+          // console.log('itemService patch failed: ' + error);
+          // console.log('     Patch data: ' + JSON.stringify(patch));
           if (error) {
             this.router.navigate([localStorage.getItem('selectedFeature')], { queryParams: { isNotFound: true } });
             this.showSnackbar(
@@ -1108,8 +1111,8 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         },
         error => {
           // TODO: show error state
-          console.log('itemService patch failed: ' + error);
-          console.log('     Patch data: ' + JSON.stringify(patch));
+          // console.log('itemService patch failed: ' + error);
+          // console.log('     Patch data: ' + JSON.stringify(patch));
           if (error) {
             this.showSnackbar(
               this.translation.translate('errorMessageForServiceFailures.updatingItem'),

@@ -10,46 +10,45 @@ import { WbsDto } from '@hcworkspace/ecui/work-breakdown-structures/data-access'
 import {
   AddEstimateItemUserAppData,
   AddEstimateTakeoffItem,
-  AddEstimateWbsItem,
-  EstimateWbsItem
+  BrowserListItem,
+  BrowserListWbsItem,
 } from './estimate-model';
 import { FormulaDto, Variable } from '@hcworkspace/ecui/twine-persist';
 import { EstimateItem, EstimateDataSource, Estimate } from '@hcworkspace/ecui/estimates/feature';
 
-describe('EsimateModel', () => {
-  it('AddEstimateWbsItem ', () => {
-    let addEstimateWbsItem = new AddEstimateWbsItem();
-    addEstimateWbsItem.isExpanded = true;
-    addEstimateWbsItem.isSelected = false;
+describe('EstimateModel', () => {
+  it('BrowserListWbsItem ', () => {
+    let browserListWbsItem = new BrowserListWbsItem();
+    browserListWbsItem.isExpanded = true;
+    browserListWbsItem.isSelected = false;
 
-    let title = addEstimateWbsItem.title;
+    let title = browserListWbsItem.title;
     expect(title).toEqual('');
 
-    const estimateWbsItem = new EstimateWbsItem(new EstimateWbsItem());
-    estimateWbsItem.id = '1';
-    estimateWbsItem.code = 'code';
-    estimateWbsItem.name = 'name';
+    const wbsDto = new WbsDto();
+    wbsDto.id = '1';
+    wbsDto.code = 'code';
+    wbsDto.name = 'name';
 
-    addEstimateWbsItem = new AddEstimateWbsItem(estimateWbsItem);
-    addEstimateWbsItem.isExpanded = true;
-    addEstimateWbsItem.isSelected = false;
+    browserListWbsItem = new BrowserListWbsItem(wbsDto);
+    browserListWbsItem.isExpanded = true;
+    browserListWbsItem.isSelected = false;
 
-    addEstimateWbsItem.name = 'name';
-    title = addEstimateWbsItem.title;
+    title = browserListWbsItem.title;
     expect(title).toEqual('code - name');
 
-    addEstimateWbsItem.code = '101';
-    title = addEstimateWbsItem.title;
+    browserListWbsItem.code = '101';
+    title = browserListWbsItem.title;
     expect(title).toEqual('101 - name');
 
     //    addEstimateWbsItem.name = 'name';
     //    title = addEstimateWbsItem.title;
     //    expect(title).toEqual('101 - name');
 
-    const wbsDto = new WbsDto();
-    wbsDto.code = 'code';
-    wbsDto.name = 'name';
-    expect(EstimateWbsItem.compare(wbsDto, wbsDto)).toBe(0);
+    const wbsDto2 = new WbsDto();
+    wbsDto2.code = '101';
+    wbsDto2.name = 'name';
+    expect(BrowserListWbsItem.compare(wbsDto, wbsDto2)).toBe(0);
   });
 
   function testGetProps(item: AddEstimateTakeoffItem, isItem: boolean) {
@@ -89,8 +88,8 @@ describe('EsimateModel', () => {
     itemDto.takeoffUnit = 'sqft';
     itemDto.workBreakDownIds = {};
 
-    addEstimateTakeoffItem = AddEstimateTakeoffItem.createFromItemDto(itemDto, 'center');
-
+    let bli = BrowserListItem.createFromItemDto(itemDto, 'center');
+    addEstimateTakeoffItem = bli.toAddEstimateTakeoffItem();
 
     expect(addEstimateTakeoffItem).toBeDefined();
     expect(addEstimateTakeoffItem.keyFieldDisplayValue).toBe(itemDto.code);
@@ -127,7 +126,8 @@ describe('EsimateModel', () => {
     assemblyDto.variables = [];
     assemblyDto.variables.push(variable);
 
-    addEstimateTakeoffItem = AddEstimateTakeoffItem.createFromAssemblyDto(assemblyDto, 'center');
+    bli = BrowserListItem.createFromAssemblyDto(assemblyDto, 'center');
+    addEstimateTakeoffItem = bli.toAddEstimateTakeoffItem();
     testGetProps(addEstimateTakeoffItem, false);
     setProps(addEstimateTakeoffItem);
     addEstimateTakeoffItem.assemblyMembersResolved.push(new ItemDto());
@@ -138,11 +138,11 @@ describe('EsimateModel', () => {
     let dup = AddEstimateTakeoffItem.duplicate(addEstimateTakeoffItem);
     expect(dup).toBeDefined();
 
-    dup = AddEstimateTakeoffItem.duplicateForAddList(addEstimateTakeoffItem, '', (id: string) => itemDto);
+    dup = AddEstimateTakeoffItem.createFromBrowserListItem(addEstimateTakeoffItem, '', (id: string) => itemDto);
     expect(dup).toBeDefined();
     member.items.clear();
 
-    dup = AddEstimateTakeoffItem.duplicateForAddList(addEstimateTakeoffItem, '', (id: string) => itemDto);
+    dup = AddEstimateTakeoffItem.createFromBrowserListItem(addEstimateTakeoffItem, '', (id: string) => itemDto);
   });
 
   it('AddEstimateItemUserAppData', () => {
@@ -186,8 +186,7 @@ describe('EsimateModel', () => {
     itemDto.takeoffUnit = 'sqft';
     itemDto.workBreakDownIds = {};
 
-    let addEstimateTakeoffItem = new AddEstimateTakeoffItem();
-    addEstimateTakeoffItem.assemblyDto = assemblyDto;
+    let addEstimateTakeoffItem = BrowserListItem.createFromAssemblyDto(assemblyDto, "").toAddEstimateTakeoffItem();
     addEstimateTakeoffItem.assemblyMembersResolved = [itemDto];
     expect(addEstimateTakeoffItem.keyFieldDisplayValue).toBeDefined();
     expect(addEstimateTakeoffItem.descValue).toBeDefined();
@@ -200,33 +199,33 @@ describe('EsimateModel', () => {
     //MEPTW-2914 bug- the assembly member item in estimate should contain updated description
     expect(estItem.childItems[0].description).toEqual(assemblyMember.description);
 
-    addEstimateTakeoffItem.assemblyDto = undefined;
+    addEstimateTakeoffItem = BrowserListItem.createFromAssemblyDto(undefined, "").toAddEstimateTakeoffItem();    
     expect(addEstimateTakeoffItem.id).toEqual('');
     expect(addEstimateTakeoffItem.code).toEqual('');
     expect(addEstimateTakeoffItem.unit).toEqual('');
     expect(addEstimateTakeoffItem.description).toEqual('');
     expect(addEstimateTakeoffItem.workBreakDownIds).toEqual({});
 
-    // else path
-    addEstimateTakeoffItem.itemDto = new ItemDto();
-    addEstimateTakeoffItem.toEstimateItem(estimate);
-    expect(addEstimateTakeoffItem.code).toEqual('');
-    addEstimateTakeoffItem.code = undefined;
-    expect(addEstimateTakeoffItem.keyFieldDisplayValue).toEqual('');
-    expect(addEstimateTakeoffItem.descValue).toEqual('');
+    // // else path
+    // addEstimateTakeoffItem.itemDto = new ItemDto();
+    // addEstimateTakeoffItem.toEstimateItem(estimate);
+    // expect(addEstimateTakeoffItem.code).toEqual('');
+    // addEstimateTakeoffItem.code = undefined;
+    // expect(addEstimateTakeoffItem.keyFieldDisplayValue).toEqual('');
+    // expect(addEstimateTakeoffItem.descValue).toEqual('');
 
-    assemblyDto.code = undefined;
-    addEstimateTakeoffItem.assemblyDto = assemblyDto;
-    expect(addEstimateTakeoffItem.code).toEqual('');
-    expect(addEstimateTakeoffItem.keyFieldDisplayValue).toEqual('');
-    expect(addEstimateTakeoffItem.descValue).toEqual('assembly');
-    addEstimateTakeoffItem.code = undefined;
+    // assemblyDto.code = undefined;
+    // addEstimateTakeoffItem.assemblyDto = assemblyDto;
+    // expect(addEstimateTakeoffItem.code).toEqual('');
+    // expect(addEstimateTakeoffItem.keyFieldDisplayValue).toEqual('');
+    // expect(addEstimateTakeoffItem.descValue).toEqual('assembly');
+    // addEstimateTakeoffItem.code = undefined;
 
     addEstimateTakeoffItem = new AddEstimateTakeoffItem();
     addEstimateTakeoffItem.id = '1';
     addEstimateTakeoffItem.description = 'desc';
     addEstimateTakeoffItem.code = 'code';
-    expect(addEstimateTakeoffItem.keyFieldDisplayValue).toEqual('');
-    expect(addEstimateTakeoffItem.descValue).toEqual('');
+    expect(addEstimateTakeoffItem.keyFieldDisplayValue).toEqual('code');
+    expect(addEstimateTakeoffItem.descValue).toEqual('desc');
   });
 });

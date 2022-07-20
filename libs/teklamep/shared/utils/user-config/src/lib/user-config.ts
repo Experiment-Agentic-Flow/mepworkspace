@@ -44,6 +44,8 @@ export class UserConfig {
   private static isDisciplineGiven: boolean = false;
   private static isEditMode: boolean = false;
   private static consent = UserConfig.stringEmpty;
+  private static content = UserConfig.stringEmpty;
+  private static preselectedDiscipline = UserConfig.stringEmpty;
   private static possibleCommonProperties = [
     'productType',
     'type',
@@ -103,6 +105,22 @@ export class UserConfig {
     UserConfig.consent = consent;
   }
 
+  static get Content(): string {
+    return UserConfig.content;
+  }
+
+  static set Content(content: string) {
+    UserConfig.content = content;
+  }
+
+  static get PreselectedDiscipline(): string {
+    return UserConfig.preselectedDiscipline;
+  }
+
+  static set PreselectedDiscipline(discipline: string) {
+    UserConfig.preselectedDiscipline = discipline;
+  }
+
   static get AccessToken(): string {
     return UserConfig.accessToken;
   }
@@ -142,6 +160,8 @@ export class UserConfig {
     } else {
       this.initializeParameters();
     }
+    this.mapCommonPropertiesProductType();
+
     return this.resultBoundObjectName;
   }
 
@@ -202,8 +222,28 @@ export class UserConfig {
 
     this.consent = 'false';
 
+    this.content = undefined;
+
+    this.preselectedDiscipline = undefined;
+    
     if (params.searchParams.get(showbendablepipes)) {
       this.featureFlags[UserConfig.showBendablePipes] = params.searchParams.get(showbendablepipes) === 'true';
+    }
+  }
+
+  /**
+   * maps common properties product type
+   */
+  private static mapCommonPropertiesProductType() {
+    for (const [key, _] of Object.entries(this.commonProperties)) {
+      const property = this.commonProperties[key].toLowerCase();
+      if (key === 'productType') {
+        if (property.includes('elbow')) {
+          this.commonProperties[key] = 'elbow';
+        } else if (property.includes('reducer')) {
+          this.commonProperties[key] = 'reducer';
+        }
+      }
     }
   }
 
@@ -221,6 +261,8 @@ export class UserConfig {
     const preselectedProductType = 'preselectedProductType';
     const preselectedComponentGroup = 'preselectedComponentGroup';
     const wpfDataCollectionConsent = 'consent';
+    const wpfContentJson = 'contentJson'
+    const wpfPreselectedDiscipline = 'preselectedDiscipline'
 
     this.openMode =
       window[this.inputObjectName][wpfOpenModeUrlParam] && window[this.inputObjectName][wpfOpenModeUrlParam].toString()
@@ -268,6 +310,14 @@ export class UserConfig {
     this.consent = window[this.inputObjectName][wpfDataCollectionConsent]
       ? window[this.inputObjectName][wpfDataCollectionConsent]
       : this.stringEmpty;
+
+    this.content = window[this.InputObjectName][wpfContentJson]
+      ? window[this.InputObjectName][wpfContentJson]
+      : undefined;
+
+    this.preselectedDiscipline = window[this.InputObjectName][wpfPreselectedDiscipline]
+     ? window[this.InputObjectName][wpfPreselectedDiscipline]
+     : undefined;
   }
 
   /**

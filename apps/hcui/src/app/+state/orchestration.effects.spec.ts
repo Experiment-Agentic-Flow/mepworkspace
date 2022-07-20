@@ -47,6 +47,7 @@ import * as GraphicalTakeoffActions from '@hcworkspace/hcui/graphical-takeoff/da
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -973,5 +974,35 @@ describe('Orchestration effects', () => {
     expect(effect.createLineItemsSuccess$).toBeObservable(
       hot('a', { a: WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: estimateLineItem }) })
     );
+  });
+
+  describe('updateLineItemAnnotationGroup$', () => {
+    it('should dispatch updateLineItemAnnotationGroup action with the annotation details', () => {
+      const annotationGroup ={
+        id: 'test-group-id',
+        estimateLineItemId: 'test-takeoff-id',
+        annotations: [],
+      } as AnnotationGroup;
+
+      const annotationDetails = {
+        annotationGroup: annotationGroup,
+        countedCount: 5,
+        countedLength: 2
+      };
+
+      actions$ = hot('a', {
+        a: EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess({
+          annotationDetails
+        }),
+      });
+
+      const effect = TestBed.inject(OrchestrationEffects);
+
+      expect(effect.updateLineItemAnnotationGroup$).toBeObservable(
+        cold('b', {
+          b: GraphicalTakeoffActions.updateLineItemAnnotationGroup({ annotationGroup: annotationDetails.annotationGroup, count: annotationDetails.countedCount, length: annotationDetails.countedLength }),
+        })
+      );
+    });
   });
 });

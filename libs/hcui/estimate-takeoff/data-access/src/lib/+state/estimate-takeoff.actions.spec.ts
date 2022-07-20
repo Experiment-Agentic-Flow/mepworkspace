@@ -46,27 +46,9 @@ describe('EstimateTakeoff Actions', () => {
     );
   });
 
-  it('should return updateSelectedLineItemAssemblyDetails action', () => {
-    expect(EstimateTakeoffActions.updateAssemblyItem({ assemblyItem: <EstimateLineItem>{} }).type).toBe(
-      '[EstimateTakeoff]  Updating an Assembly Item'
-    );
-  });
-
   it('should return setLineItemDescriptionUniqueError action', () => {
     expect(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }).type).toBe(
       '[EstimateTakeoff] Set Line Item Description Unique Error'
-    );
-  });
-
-  it('should return deleteAssemblyItem action', () => {
-    expect(EstimateTakeoffActions.deleteAssemblyItem({ assemblyItem: <EstimateLineItem>{} }).type).toBe(
-      '[EstimateTakeoff] Deleting an Assembly Item'
-    );
-  });
-
-  it('should return addAssemblyItem action', () => {
-    expect(EstimateTakeoffActions.addAssemblyItem({ assemblyItem: <EstimateLineItem>{} }).type).toBe(
-      '[EstimateTakeoff]  Add an Assembly Item'
     );
   });
 
@@ -145,17 +127,38 @@ describe('EstimateTakeoff Actions', () => {
     ).toBe('[EstimateTakeoff] Update Line Item Quantities Success');
   });
 
-  it('should return deleteLineItems action', () => {
+  it('should return deleteLineItemsByAnnotations action', () => {
+    const annotationDetails = {
+      annotationGroup: <any>{},
+      countedCount: 5,
+      countedLength: 2
+    };
+
     expect(
-      EstimateTakeoffActions.deleteLineItems({
-        itemIds: ['id1', 'id2']
+      EstimateTakeoffActions.deleteLineItemsByAnnotations({
+        itemIds: ['id1', 'id2'],
+        annotationDetails: annotationDetails
       }).type
-    ).toBe('[EstimateTakeoff] Delete Line Items');
+    ).toBe('[EstimateTakeoff] Delete Line Items By Annotations');
+  });
+
+  it('should return deleteLineItemsByAnnotationsSuccess action', () => {
+    const annotationDetails = {
+      annotationGroup: <any>{},
+      countedCount: 5,
+      countedLength: 2
+    };
+    expect(
+      EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess({ annotationDetails: annotationDetails }).type
+    ).toBe('[EstimateTakeoff] Delete Line Items By Annotations Success');
   });
 
   it('should return deleteLineItemsSuccess action', () => {
     expect(
-      EstimateTakeoffActions.deleteLineItemsSuccess().type
-    ).toBe('[EstimateTakeoff] Delete Line Items Success');
+      EstimateTakeoffActions.saveTakeoff({
+        annotationGroup: {} as any,
+        estimateLineItem: {} as any,
+      }).type
+    ).toBe('[EstimateTakeoff] Save Takeoff');
   });
 });

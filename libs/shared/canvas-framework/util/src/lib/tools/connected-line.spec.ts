@@ -487,7 +487,7 @@ describe('ConnectedLineTool', () => {
         );
 
         expect(ObjectUtils.generateGuid).toHaveBeenCalled();
-        expect(canvas.getPointer).toHaveBeenCalledWith(event);
+        expect((canvas.getPointer as jasmine.Spy).calls.argsFor(0)).toEqual([event]);
         expect(PolarUtils.isPolarActive).toHaveBeenCalled();
         expect(ObjectFactory.buildLine).toHaveBeenCalledWith(circleOptions, [2, 3, 2, 3]);
         expect(Decoration.drawLengthText).toHaveBeenCalledWith('', {

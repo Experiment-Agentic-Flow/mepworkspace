@@ -1,4 +1,4 @@
-import { CanvasStyleProperties } from '@hcworkspace/data-models/estimate-models';
+import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 import { Drawing, Legend } from '@hcworkspace/shared/drawings/model';
 import { CanvasSettings, KeyboardShortcuts, PolarSettings } from '@hcworkspace/shared/user-settings/model';
 import { Observable } from 'rxjs';
@@ -38,7 +38,7 @@ export abstract class StateService {
 
   abstract enablePolarModeTool$: Observable<boolean>;
 
-  abstract selectedOrDefaultStyle$: Observable<CanvasStyleProperties>;
+  abstract selectedOrDefaultStyle$: Observable<CanvasStyle>;
 
   abstract enableAddersElevation$: Observable<boolean>;
 
@@ -63,4 +63,5 @@ export abstract class StateService {
   abstract selectPreviousDrawing(): void;
   abstract selectPreviouslySelectedDrawing(): void;
   abstract selectNextSelectedDrawing(): void;
+  abstract linkAnnotationGroup(groupId: string, takeoffId: string): void;
 }

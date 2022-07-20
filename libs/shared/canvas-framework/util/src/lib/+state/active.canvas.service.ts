@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand, MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { MODES } from '../config/constants';
@@ -7,7 +7,7 @@ import CallbackHandler from '../core/callback-handler';
 
 export interface NextTakeoff {
   takeoffId: string;
-  toolName: string;
+  command: CanvasCommand;
   isLinkToEstimatingStep: boolean;
 }
 

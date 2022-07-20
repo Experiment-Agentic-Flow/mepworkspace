@@ -4,6 +4,7 @@ import { Store } from '@ngrx/store';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 @Injectable({
   providedIn: 'root',
@@ -23,10 +24,6 @@ export class EstimateTakeoffFacade {
   isAutoFittingsToggled$ = this.store.select(estimateTakeoffQuery.getIsAutoFittingsToggled);
 
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) {}
-
-  addAssemblyItem(assemblyItem: EstimateLineItem) {
-    this.store.dispatch(EstimateTakeoffActions.addAssemblyItem({ assemblyItem }));
-  }
 
   createAssembly(assembly: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.createAssembly({ assembly }));
@@ -52,8 +49,8 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.deleteLineItemsByAnnotationGroup({ itemIds, fittingId }));
   }
 
-  deleteLineItems(itemIds: string[]) {
-    this.store.dispatch(EstimateTakeoffActions.deleteLineItems({ itemIds }));
+  deleteLineItemsByAnnotations(itemIds: string[], annotationDetails: any) {
+    this.store.dispatch(EstimateTakeoffActions.deleteLineItemsByAnnotations({ itemIds, annotationDetails }));
   }
 
   duplicateAssembly(assembly: EstimateLineItem) {
@@ -100,14 +97,6 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError }));
   }
 
-  updateAssemblyItem(assemblyItem: EstimateLineItem) {
-    this.store.dispatch(EstimateTakeoffActions.updateAssemblyItem({ assemblyItem }));
-  }
-
-  deleteAssemblyItem(assemblyItem: EstimateLineItem) {
-    this.store.dispatch(EstimateTakeoffActions.deleteAssemblyItem({ assemblyItem }));
-  }
-
   generateAutoFittingsWithLineItems(estimateLineItem: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.generateAutoFittingsWithLineItems({ estimateLineItem }));
   }
@@ -130,5 +119,11 @@ export class EstimateTakeoffFacade {
 
   updateAssemblyComponentItem(updates: {assemblyItem: EstimateLineItem, assemblyType: AssemblyType}){
     this.store.dispatch(EstimateTakeoffActions.updateAssemblyComponentItem({ updates }));
+  }
+
+  saveTakeoff(estimateLineItem: EstimateLineItem, annotationGroup: AnnotationGroup) {
+    this.store.dispatch(
+      EstimateTakeoffActions.saveTakeoff({ estimateLineItem: estimateLineItem, annotationGroup: annotationGroup })
+    );
   }
 }

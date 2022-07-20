@@ -3,7 +3,7 @@ import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
 import { FavoritesService } from '@hcworkspace/hcui/item-manager/data-access';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { StateService } from '../../application-services/state.service';
-import { take, takeWhile } from 'rxjs/operators';
+import { take } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { FavoriteToolbarOptions } from '../../models/FavoriteToolbarOptions';
 
@@ -14,6 +14,10 @@ import { FavoriteToolbarOptions } from '../../models/FavoriteToolbarOptions';
 })
 export class AddFavoriteItemsPanelComponent implements OnInit {
 
+  contentSearchOptions = new ContentSearchOptions();
+  showLibrarySearch = false;
+  showAssembliesSearch = false;
+
   @Input() selectedFavorite: FavoriteViewModel;
 
   _activeFavoriteToolbarOption: FavoriteToolbarOptions;
@@ -22,9 +26,6 @@ export class AddFavoriteItemsPanelComponent implements OnInit {
     this.onActiveToolbarOptionChanged(value);
   }
 
-  contentSearchOptions = new ContentSearchOptions();
-
-    
   constructor(
     private favoritesService: FavoritesService,
     private stateService: StateService,
@@ -42,11 +43,13 @@ export class AddFavoriteItemsPanelComponent implements OnInit {
       case FavoriteToolbarOptions.Library:
         this.stateService.favoriteItemsContentProviders$.pipe(take(1)).subscribe((providers) => {
           this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
+          this.showLibrarySearch = providers.length > 0;
         });
         break;
       case FavoriteToolbarOptions.Assemblies:
         this.stateService.assembliesContentProviders$.pipe(take(1)).subscribe((providers) => {
           this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
+          this.showAssembliesSearch = providers.length > 0;
         });
         break;
     }
@@ -65,4 +68,5 @@ export class AddFavoriteItemsPanelComponent implements OnInit {
   get favoriteToolbarOptionsType() {
     return FavoriteToolbarOptions;
   }
+
 }

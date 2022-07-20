@@ -140,10 +140,10 @@ export const environment: IEnvironment = {
   symbolPointsURI: 'https://stg-services.trimbleplatform.ninja/symbolpoint',
   summaryV2_URI: 'https://stg-services.trimbleplatform.ninja/takeoffs/V2/summary',
   systemURI: 'https://stg-services.trimbleplatform.ninja/estimates/system',
+  takeoffOrchestratorURI: 'https://stg-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator',
   takeoffV2_URI: 'https://stg-services.trimbleplatform.ninja/takeoffs/V2',
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
   toolsURI: '',
-  topazAssemblyURI: 'https://cloud.stage.api.trimblecloud.com/topaz/assembly/v3',
   topazAssembliesURI: 'https://stg-topaz.mepdevelopment.net/assembly',
   topazDiscoveryURI: 'https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3',
   topazURI: 'https://stg-topaz.mepdevelopment.net/consumer/v3',
@@ -157,6 +157,6 @@ export const environment: IEnvironment = {
 
   requestSupplierFromAddress: 'noreply@trimble.com',
   requestSupplierFromName: 'Trade Service',
-  requestSupplierToAddress: 'mike_warden@trimble.com',
-  requestSupplierToName: 'Mike Warden',
+  requestSupplierToAddress: 'suppliertoaddress_stg@mailinator.com',
+  requestSupplierToName: 'Supplier To Name',
 };

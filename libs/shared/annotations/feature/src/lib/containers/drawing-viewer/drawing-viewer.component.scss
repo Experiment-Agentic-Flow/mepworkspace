@@ -35,3 +35,7 @@
   position: relative;
   top: 23%;
 }
+
+:host ::ng-deep .filter-panel-open .side-bar {
+  left: 225px;
+}

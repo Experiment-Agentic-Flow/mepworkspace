@@ -54,7 +54,6 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       const stateServiceStub = MockService(StateService, {
         currencySymbol$: of(undefined),
         customerWbsNodes$: of([]),
-        isLengthCountAssembliesEnabled$: of(false),
         splitPriceAndLaborUnitEnabled$: splitPriceAndLaborUnitEnabledSubject.asObservable(),
       });
       const estimateItemServiceStub = MockService(EstimateLineItemService, {
@@ -650,7 +649,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         invalid: true,
         valueChanges: valueSubject,
       };
-      spyOnProperty(component, 'countControl').and.returnValue(countControl);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
       fixture.detectChanges();
 
       countControl.invalid = true;
@@ -674,7 +673,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         invalid: true,
         valueChanges: valueSubject,
       };
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
       fixture.detectChanges();
 
       lengthControl.invalid = true;
@@ -703,8 +702,8 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         invalid: true,
         valueChanges: valueSubject,
       };
-      spyOnProperty(component, 'countControl').and.returnValue(countControl);
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
       fixture.detectChanges();
 
       lengthControl.invalid = true;
@@ -734,8 +733,8 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         valueChanges: valueSubject,
       };
 
-      spyOnProperty(component, 'countControl').and.returnValue(countControl);
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
       countControl.valueChanges.next(2);
       lengthControl.valueChanges.next(2);
 
@@ -763,8 +762,8 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         invalid: false,
       };
 
-      spyOnProperty(component, 'countControl').and.returnValue(countControl);
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
       fixture.detectChanges();
 
       component.onDuplicateButtonClicked();
@@ -807,8 +806,8 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       };
 
       const sliderOpenSpy = spyOn(component.isOpenChange, 'emit');
-      spyOnProperty(component, 'countControl').and.returnValue(countControl);
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
       spyOn(component.duplicationSuccess, 'emit');
 
       const workBreakdownsGroup = {
@@ -876,8 +875,8 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       };
 
       const sliderOpenSpy = spyOn(component.isOpenChange, 'emit');
-      spyOnProperty(component, 'countControl').and.returnValue(countControl);
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
 
       component.onDuplicateButtonClicked();
       fixture.detectChanges();
@@ -1017,8 +1016,8 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         valueChanges: valueSubject,
       };
 
-      spyOnProperty(component, 'countControl').and.returnValue(countControl);
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
 
       component.onDuplicateButtonClicked();
       fixture.detectChanges();
@@ -1067,8 +1066,8 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         workBreakdowns: <any>{},
       });
 
-      spyOnProperty(component, 'countControl').and.returnValue(countControl);
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
 
       component.onDuplicateButtonClicked();
       fixture.detectChanges();
@@ -1592,8 +1591,8 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         valueChanges: valueSubject,
       };
 
-      spyOnProperty(component, 'countControl').and.returnValue(countControl);
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
       fixture.detectChanges();
 
       //initially the original line item has only one tag set
@@ -1713,8 +1712,8 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         valueChanges: valueSubject,
       };
 
-      spyOnProperty(component, 'countControl').and.returnValue(countControl);
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
       fixture.detectChanges();
 
       //initially the original line item has only one tag set
