@@ -3670,6 +3670,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           searchId: 'searchId',
           width: 100,
           height: 200,
+          orientation: 0
         };
 
         component.activateAutoCountTool(secondarySearchArea);

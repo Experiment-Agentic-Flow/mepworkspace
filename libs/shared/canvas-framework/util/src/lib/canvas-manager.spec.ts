@@ -54,6 +54,7 @@ import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
 import { DisconnectUtils } from './core/utilities.disconnect';
+import { PatternUtils } from './core/utilities.pattern';
 import { PolarUtils } from './core/utilities.polar';
 import { UncountUtils } from './core/utilities.uncount';
 import WorkspaceUtil from './core/utilities.workspace';
@@ -110,6 +111,7 @@ describe('CanvasManager', () => {
   let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
+  let patternUtils: PatternUtils
 
   let spyResults;
   let spies;
@@ -166,6 +168,9 @@ describe('CanvasManager', () => {
 
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
+
+    patternUtils = MockService(PatternUtils);
+    spyOnAllFunctions(patternUtils);
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
@@ -859,6 +864,9 @@ describe('CanvasManager', () => {
         stroke: '#ffa500',
         vertexStroke: '#ffa500',
       };
+      (patternUtils.createSecondarySearchAreaRectangle as jasmine.Spy).and.returnValue(
+        command.tool.secondarySearchArea
+      );
       let rectangle = AnnotationsHelper.generateAnnotationObject(options) as any;
       rectangle.height = 95;
       rectangle.width = 120;
@@ -897,71 +905,6 @@ describe('CanvasManager', () => {
       });
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
-
-    [true, false].forEach((is90DegreesRotation) =>
-      it(`should call BuildRectangle for secondary search match: is90DegreesRotation is ${is90DegreesRotation}`, () => {
-        const command = {
-          tool: {
-            name: 'autocount',
-            secondarySearchArea: {
-              searchId: 'searchId',
-              centerX: 1,
-              centerY: 2,
-              height: 3,
-              width: 4,
-              orientation: 0
-            },
-          },
-          command: COMMAND.drawAnnotation,
-        };
-        const options = {
-          groupId: 'searchId',
-          groupType: AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
-          stroke: '#ffa500',
-          vertexStroke: '#ffa500',
-        };
-        const orientation = 0;
-        const rectangle = AnnotationsHelper.generateAnnotationObject(options) as any;
-        rectangle.height = 95;
-        rectangle.width = 120;
-        rectangle.strokeWidth = 4;
-        rectangle.orientation = 0;
-        rectangle.aCoords = {
-          tl: { x: 1, y: 1 },
-          tr: { x: 2, y: 1 },
-          bl: { x: 1, y: 2 },
-          br: { x: 2, y: 2 },
-        };
-        const spyBuildRectangle = spyOn(ObjectFactory, 'buildRectangle').and.returnValue({ ...rectangle });
-
-        const backgroundImage = {
-          left: 150,
-          top: 75,
-          width: 4032,
-          height: 2880,
-          originX: 'center',
-          originY: 'center',
-        } as fabric.Image;
-        ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-        (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
-        (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
-        const coords = { x: 10, y: 20 };
-        spyOn(Calculate, 'getCanvasCoordsFromPatternCoords').and.returnValue(coords);
-        spyOn(Calculate, 'is90DegreesRotation').and.returnValue(is90DegreesRotation);
-
-        canvasManager.changeTool(command as CanvasCommand);
-
-        let expectedWidth = is90DegreesRotation
-          ? command.tool.secondarySearchArea.height
-          : command.tool.secondarySearchArea.width;
-        expectedWidth = expectedWidth / (Config.PNG_IMAGE_DPI / Config.DRAWING_DPI);
-        let expectedHeight = is90DegreesRotation
-          ? command.tool.secondarySearchArea.width
-          : command.tool.secondarySearchArea.height;
-        expectedHeight = expectedHeight / (Config.PNG_IMAGE_DPI / Config.DRAWING_DPI);
-        expect(spyBuildRectangle).toHaveBeenCalledWith(options, coords.y, coords.x, expectedWidth, expectedHeight, orientation);
-      })
-    );
 
     it('should set secondary search are in progress on active canvas service if the tool has defined secondarySearchArea', () => {
       const backgroundImage = {

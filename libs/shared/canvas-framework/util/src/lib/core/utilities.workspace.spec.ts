@@ -94,8 +94,24 @@ describe('WorkspaceUtil', () => {
       });
 
       const areInside = workspaceUtil.areAnnotationsInWorkspace(annotations, workspace);
+      expect(areInside).toBe(true);
+    });
+
+    it('should return true if points are inside of polygon', function () {
+      const annotations = AnnotationsHelper.generateAnnotationObjects_connectedLine(2);
+      annotations.forEach(function (ann, index) {
+        ann.left = index + 550;
+        ann.top = 450;
+      });
+
+      (annotationObjectInfo.getAbsoluteCoords as jasmine.Spy).and.callFake((annotation) => {
+        return { left: annotation.left, top: annotation.top };
+      });
+      const isPointInPolygonSpy = spyOn(Calculate, 'isPointInPolygon').and.returnValue(true);
+      const areInside = workspaceUtil.areAnnotationsInWorkspace(annotations, workspace);
 
       expect(areInside).toBe(true);
+      expect(isPointInPolygonSpy).toHaveBeenCalled();
     });
 
     it('should return true if groupType="connectedLine" and first and last point are in polygon', function () {

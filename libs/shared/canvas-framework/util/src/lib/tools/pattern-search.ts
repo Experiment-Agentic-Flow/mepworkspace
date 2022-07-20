@@ -10,6 +10,7 @@ import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
+import { PatternUtils } from '../core/utilities.pattern';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { AnnotationTool } from './tool.annotation';
 const { GROUP_TYPE } = AnnotationsConstants;
@@ -107,26 +108,31 @@ export default class PatternSearchTool extends AnnotationTool {
       this.isValidCoordinate(patternY)
     ) {
       if (ActiveTool.tool.secondarySearchArea) {
-       const objects = ActiveCanvas.canvas.getObjects() as any;
+        const objects = ActiveCanvas.canvas.getObjects();
+        const secondarySearchAreaRect = objects.find(
+          (obj: any) => obj.groupType === AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle
+        ) as fabric.Rect;
 
-       const secondarySearchArea = objects.filter(
-         (obj) => obj.groupType === AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle
-       );
-       const aCoords = secondarySearchArea[0].aCoords;
-       const strokeWidth = secondarySearchArea[0].strokeWidth ?? 0;
-       const rectanglePoints = [
-         { x: aCoords.tl.x, y: aCoords.tl.y },
-         { x: aCoords.bl.x, y: aCoords.bl.y },
-         { x: aCoords.br.x, y: aCoords.br.y },
-         { x: aCoords.tr.x, y: aCoords.tr.y },
-       ];
+        const searchableAreaACoords = secondarySearchAreaRect.aCoords;
+        const searchableAreaPoints = [
+          { x: searchableAreaACoords.tl.x, y: searchableAreaACoords.tl.y },
+          { x: searchableAreaACoords.bl.x, y: searchableAreaACoords.bl.y },
+          { x: searchableAreaACoords.br.x, y: searchableAreaACoords.br.y },
+          { x: searchableAreaACoords.tr.x, y: searchableAreaACoords.tr.y },
+        ];
 
-         if (
-          !this.workspaceUtil.isPointInPolygon( { x: this.rectangle.aCoords.tl.x - strokeWidth, y: this.rectangle.aCoords.tl.y - strokeWidth }, rectanglePoints) ||
-          !this.workspaceUtil.isPointInPolygon( { x: this.rectangle.aCoords.bl.x - strokeWidth, y: this.rectangle.aCoords.bl.y - strokeWidth }, rectanglePoints) ||
-          !this.workspaceUtil.isPointInPolygon( { x: this.rectangle.aCoords.br.x + strokeWidth, y: this.rectangle.aCoords.br.y + strokeWidth }, rectanglePoints) ||
-          !this.workspaceUtil.isPointInPolygon( { x: this.rectangle.aCoords.tr.x + strokeWidth, y: this.rectangle.aCoords.tr.y + strokeWidth }, rectanglePoints)
-        ) {
+        const aCoords = this.rectangle.aCoords;
+        const rectangleaCoords = [
+          { x: aCoords.tl.x, y: aCoords.tl.y },
+          { x: aCoords.bl.x, y: aCoords.bl.y },
+          { x: aCoords.br.x, y: aCoords.br.y },
+          { x: aCoords.tr.x, y: aCoords.tr.y },
+        ];
+
+        const isInside = rectangleaCoords.every((point: { x: number; y: number }): boolean => {
+          return Calculate.isPointInPolygon(point, searchableAreaPoints);
+        });
+        if (!isInside) {
           this.toastService.warning(this.translocoService.translate('autoCount.toast.secondarySearchAreaOutside'));
           this.canvas.clear();
           return;
