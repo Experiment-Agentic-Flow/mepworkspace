@@ -1,0 +1,22 @@
+public enum SummaryGridColumns
+{
+  itemtype,
+  catalogNumber,
+  itemDescription,
+  sizeString,
+  manufacturer,
+  supplier,
+  quotes,
+  quantity,
+  unitPrice,
+  discountMultiplier,
+  netPrice,
+  labor,
+  priceQuantity,
+  laborQuantity,
+  priceTotal,
+  laborTotal,
+  UpdatedDM,
+  UpdatedTotalPrice,
+  UpdatedTotalPriceOnFooter
+}
