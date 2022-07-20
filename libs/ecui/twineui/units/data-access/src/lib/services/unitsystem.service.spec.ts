@@ -22,7 +22,7 @@ describe(UnitSystemService.name, () => {
   it('should check getUnitSystems', () => {
     const service: UnitSystemService = TestBed.inject(UnitSystemService);
     const unitSystems = [new UnitSystemDto('1', 'US Customary')];
-    spyOn(service, 'getUnitSystems').and.returnValue(of(unitSystems));
+    spyOn(service, 'getUnitSystems').and.returnValue(of(unitSystems) as any);
     service.getUnitSystems().subscribe(result => {
       expect(result).toBe(unitSystems);
     });

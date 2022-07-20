@@ -14,6 +14,12 @@ namespace MEP.automation.core.Helper
       _webDriverManager = webDriverManager;
       _wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromMilliseconds(Times.MINUTE));
     }
+
+    public void WaitUntilElementExists(By locator, double maxWaitMS = Times.MINUTE)
+    {
+      _wait.Timeout = TimeSpan.FromMilliseconds(Times.MINUTE);
+      _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.ElementExists(locator));
+    }
     public void WaitUntilUrlContains(string urlText, double maxWaitMs = Times.MINUTE)
     {
       _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
