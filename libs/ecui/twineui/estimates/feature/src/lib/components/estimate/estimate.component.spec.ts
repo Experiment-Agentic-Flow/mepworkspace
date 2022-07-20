@@ -231,6 +231,7 @@ export function setupRows(numRows: number, component: EstimateComponent) {
 
   for (let i = 1; i <= numRows; i++) {
     const ei = new EstimateItem(component.estimate, 'ei' + i);
+    ei.description = "Item " + i;
     estimateItems.push(ei);
   }
 
@@ -756,6 +757,77 @@ describe('EstimateComponent', () => {
     const eiSvc = TestBed.inject(EstimateItemService);
     spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result) as any);
   }
+
+  it('should Find items', () => {
+    setupGrid(component);
+    setupRows(20, component);
+    const descColIndex = component.spreadsheet.viewState.columns.findIndex(col => col.fieldName === "description");
+
+    component.selectCell(0, 0);
+    component.setFocusOnSelectedCell(); //code coverage
+    component.toolbarHelper.findLogic.setValueDirect("item 2"); //should find "Item 2" and "Item 20"
+    const sel = {row: 0, col: 0};
+
+    component.findNext();
+    component.getSpreadSelection(sel);
+    expect(sel.row).toBe(1); //the 2nd row: "Item 2"
+    expect(sel.col).toBe(descColIndex); //the 3rd column is Description in the default "Takeoff" view
+
+    component.findNext();
+    component.getSpreadSelection(sel);
+    expect(sel.row).toBe(19); //the 20th row: "Item 20"
+    expect(sel.col).toBe(descColIndex);
+
+    component.findNext();
+    component.getSpreadSelection(sel);
+    expect(sel.row).toBe(1); //should wrap around and find the 2nd row again: "Item 2"
+    expect(sel.col).toBe(descColIndex);
+
+    component.findPrevious();
+    component.getSpreadSelection(sel);
+    expect(sel.row).toBe(19); //should wrap around backwards and find the 20th row again: "Item 20"
+    expect(sel.col).toBe(descColIndex);
+
+    component.findPrevious();
+    component.getSpreadSelection(sel);
+    expect(sel.row).toBe(1); //should find the 2nd row: "Item 2"
+    expect(sel.col).toBe(descColIndex);
+
+    component.selectCell(0, 0);
+    component.toolbarHelper.findLogic.setValueDirect("item"); //should find every item
+    component.findNext();
+    component.getSpreadSelection(sel);
+    expect(sel.row).toBe(0); //should stay on the 1st row: "Item 1"
+    expect(sel.col).toBe(descColIndex);
+
+    component.toolbarHelper.findMatchCase = true;
+    component.findNext();
+    component.getSpreadSelection(sel);
+    expect(sel.row).toBe(0); //should not find anything and so stay on same cell selection: "Item 1"
+    expect(sel.col).toBe(descColIndex);
+
+    component.toolbarHelper.findMatchCase = false;
+    component.toolbarHelper.findMatchWholeWord = true;
+    component.selectCell(2, 0); //start past Item 2
+    component.toolbarHelper.findLogic.setValueDirect("item 2"); //should find Item 2 above, not Item 20 below
+    component.findNext();
+    component.getSpreadSelection(sel);
+    expect(sel.row).toBe(1);
+    expect(sel.col).toBe(descColIndex);
+
+    component.toolbarHelper.findLogic.setValueDirect("20"); //should find Item 20 below
+    component.findNext();
+    component.getSpreadSelection(sel);
+    expect(sel.row).toBe(19);
+    expect(sel.col).toBe(descColIndex);
+
+    component.toolbarHelper.findIsExpanded = false;
+    component.toggleFind();
+    expect(component.toolbarHelper.findIsExpanded).toBe(true);
+
+    component.closeFind();
+    expect(component.toolbarHelper.findIsExpanded).toBe(false);
+  });
 
   it('can chooseBox', () => {
     const eid = '1';
