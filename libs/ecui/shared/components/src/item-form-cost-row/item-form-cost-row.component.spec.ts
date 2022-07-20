@@ -427,7 +427,6 @@ describe(ItemFormCostRowComponent.name, () => {
     component.dataEntryLogics[0].textInputLogic = new TextInputLogic();
     component.dataEntryLogics[0].textInputLogic.errorCode === 'fieldMustBeNumeric';
 
-    console.log("spec");
     component.clearFieldErrors([component.dataEntryLogics[0].dataEntryInfo.fieldName]);
 
     component.fieldChanged = undefined;
