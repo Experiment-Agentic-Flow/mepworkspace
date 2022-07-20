@@ -203,7 +203,7 @@ describe('ViewsPanelComponent', () => {
   
       it('should be invalid and have view name duplicate error when async validator errors exists', fakeAsync(() => {
         const nameControl = component.saveViewForm.get('name');
-        spyOn((nameControl as any), '_composedAsyncValidatorFn').and.returnValue(<Observable<ValidationErrors>>of({ duplicate: true }));
+        spyOn((nameControl as any), '_composedAsyncValidatorFn').and.returnValue(of({duplicate: true}));
         component.saveViewForm.get('name').setValue('test123');
   
         const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
@@ -244,7 +244,7 @@ describe('ViewsPanelComponent', () => {
       it('should not be called if form is invalid', fakeAsync(() => {
         const onSubmitSpy = spyOn(component, 'onSubmit');
         const nameControl = component.saveViewForm.get('name');
-        spyOn((nameControl as any), '_composedAsyncValidatorFn').and.returnValue(of({ duplicate: true }));
+        spyOn((nameControl as any), '_composedAsyncValidatorFn').and.returnValue(of({duplicate: true}));
         component.saveViewForm.get('name').setValue('test123');
 
         const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
@@ -258,23 +258,13 @@ describe('ViewsPanelComponent', () => {
         const onSubmitSpy = spyOn(component, 'onSubmit');
         const nameControl = component.saveViewForm.get('name');
         spyOn((nameControl as any), '_composedAsyncValidatorFn').and.returnValue(of(null));
-
-        component.saveViewForm = <any>{
-          name: {
-            errors: null,
-            status: 'PENDING',
-            value: 'test'
-          },
-          errors: null,
-          status: 'PENDING',
-          value: {name: 'test'}
-        };
-
+        nameControl.setValue('test');
+      
+        component.saveViewForm.markAsPending();
         component.formSubmitted$.next(true);
-
+      
         expect(component.saveViewForm.status).toEqual('PENDING');
         expect(onSubmitSpy).not.toHaveBeenCalled();
-        fixture.destroy();
       });
 
       it('should be called if form is valid', fakeAsync(() => {
@@ -443,7 +433,7 @@ describe('ViewsPanelComponent', () => {
 
       try {
         spyOn(viewsService, 'getViewNameExists').and.returnValue(throwError('test error'));
-        component.saveViewForm.get('name').setValue(' ');
+        component.saveViewForm.get('name').setValue('test123');
 
         const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
         buttonElement.nativeElement.click();
@@ -508,5 +498,4 @@ describe('ViewsPanelComponent', () => {
       expect(subSpy).toHaveBeenCalled();
     });
   });
-
 });
