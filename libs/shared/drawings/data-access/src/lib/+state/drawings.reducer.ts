@@ -647,6 +647,9 @@ function getTotalTimeSeconds(uploaded: Date, finished: Date) {
 that the user can go through using the keyboard shortcuts <-Left and Right-> keys
 */
 function getUpdatedSelectedIds(currentSelectedId: string, idToSelect: string,  previousSelectedIds: string[], nextSelectedIds: string[]) {
+  // if (!previousSelectedIds) {
+  //   previousSelectedIds =[];
+  // }
   if (currentSelectedId === idToSelect || !idToSelect) {
     return { previousSelectedIds, nextSelectedIds };
   }
