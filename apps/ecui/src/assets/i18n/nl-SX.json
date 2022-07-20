@@ -1022,7 +1022,7 @@
     "estimateGrid": {},
 
     "viewManager": {
-      "twineViews": "nl - Estimation Construct Views",
+      "twineViews": "nl - Default Views",
       "userDefinedViews": "nl - User-Defined Views",
       "numberOfEstimates": "nl - # of estimates in project:",
       "returnToEstimate": "nl - Return To Project Estimates Page",
