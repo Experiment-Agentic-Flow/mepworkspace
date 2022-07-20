@@ -26,7 +26,11 @@ namespace hcui_e2e.Pages.NavigationMenu
       ActionsHelper.Click(_closeoutLink);
     }
 
-     public void ClickLabourLink() => ActionsHelper.Click(_labourLink);
+    public void ClickLabourLink()
+    {
+      ActionsHelper.Click(_labourLink);
+      WaitHelper.WaitUntilElementIsVisible(By.Id("crewRateBtn"), Times.MINUTE);
+    }
 
   }
 }
