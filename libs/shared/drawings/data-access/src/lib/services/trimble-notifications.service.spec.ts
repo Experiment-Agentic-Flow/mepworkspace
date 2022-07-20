@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { HubConnection, HubConnectionBuilder, HubConnectionState, LogLevel } from '@microsoft/signalr';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
@@ -90,6 +90,22 @@ describe('TrimbleNotificationsService', () => {
       trimbleNotificationsService.startConnection();
 
       expect(signalR.HubConnectionBuilder as any as jasmine.Spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not build a new connection until current user id and auth token are defined', () => {
+      stateService.currentUserId$ = new BehaviorSubject<string>(undefined);
+      stateService.authToken$ = new BehaviorSubject<string>(undefined);
+
+      trimbleNotificationsService.startConnection();
+      expect(hubConnectionBuilder.withUrl as jasmine.Spy).not.toHaveBeenCalled();
+
+      (stateService.currentUserId$ as BehaviorSubject<string>).next('valid-user-id');
+      expect(hubConnectionBuilder.withUrl as jasmine.Spy).not.toHaveBeenCalled();
+
+      (stateService.authToken$ as BehaviorSubject<string>).next('valid-auth-token');
+      expect(hubConnectionBuilder.withUrl as jasmine.Spy).toHaveBeenCalledWith(
+        'trimble-notifications-uri/notification?userId=valid-user-id&authToken=valid-auth-token'
+      );
     });
 
     it('should build a new connection if disconnected', () => {

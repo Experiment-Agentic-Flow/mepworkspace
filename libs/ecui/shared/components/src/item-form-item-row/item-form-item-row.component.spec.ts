@@ -588,19 +588,20 @@ describe(ItemFormItemRowComponent.name, () => {
     component.item.code = undefined;
     component['valueChanged']('1', FieldPath.nameof<Item>("code"), DataType.String, 'abc');
 
-    component.itemRow.item = {
-      id: '1',
-      code: 'abc',
-      formulaId: '123',
-      description: 'Hello there',
-      takeoffUnit: 'each',
-      memo: 'memo',
-      imageName: 'testUrl',
-      imageId: '1',
-      isTaxable: true,
-      costItemsByCode: {},
-      wbsItemsByCode: {}
-    };
+    // Use right type, but not object, or type info wil be lost!
+    const item = new Item();
+    component.itemRow.item = item;
+    item.id = '1';
+    item.code = 'abc',
+    item.formulaId = '123',
+    item.description = 'Hello there',
+    item.takeoffUnit = 'each',
+    item.memo = 'memo',
+    item.imageName = 'testUrl',
+    item.imageId = '1',
+    item.isTaxable = true,
+    item.costs = {},
+    item.wbses = {}
     component.itemRow.item['wbses'] = {'101': new WbsItem('1','2')};
     component['valueChanged']('1', 'description', DataType.String, 'Something completely different');
     expect(textFieldChangedSpy).toHaveBeenCalled();

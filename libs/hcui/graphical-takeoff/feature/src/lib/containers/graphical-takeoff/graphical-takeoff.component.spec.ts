@@ -41,6 +41,7 @@ describe('GraphicalTakeoffComponent', () => {
         isAssembliesTakeoffEnabled$: EMPTY,
         currentAnnotationQuantities$: EMPTY,
         annotationGroups$: EMPTY,
+        isDevAddTakeoffSagaEnabled$: EMPTY,
         cancelCurrentTakeoff: () => {},
         clearSelectedLineItem: () => {},
         createAnnotationGroup: () => {},
@@ -57,7 +58,7 @@ describe('GraphicalTakeoffComponent', () => {
         updateAnnotationGroup: () => {},
         updateScale: () => {},
         updateLineItemAnnotationGroup: () => {},
-        deleteLineItems: () => {}
+        deleteLineItemsByAnnotations: () => {}
       });
 
       TestBed.configureTestingModule({
@@ -776,9 +777,11 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     describe('Takeoff AddItem Committed', () => {
-      it('should save annotations after add takeoff item is committed', () => {
+      it('should save annotations after add takeoff item is committed and isDevAddTakeoffSagaEnabled is false', () => {
         const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
         spyOn(graphicalTakeoffFacade, 'saveAnnotations');
+        const stateService = TestBed.inject(StateService);
+        stateService.isDevAddTakeoffSagaEnabled$ = of(false);
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
@@ -790,6 +793,24 @@ describe('GraphicalTakeoffComponent', () => {
 
         expect(graphicalTakeoffFacade.saveAnnotations).toHaveBeenCalled();
       });
+
+      it('should NOT call saveAnnotations after add takeoff item is committed and isDevAddTakeoffSagaEnabled is true', () => {
+        const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+        spyOn(graphicalTakeoffFacade, 'saveAnnotations');
+        const stateService = TestBed.inject(StateService);
+        stateService.isDevAddTakeoffSagaEnabled$ = of(true);
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const takeoffBottomPanelComponent = fixture.debugElement
+          .query(By.directive(TakeoffBottomPanelComponent))
+          .injector.get(TakeoffBottomPanelComponent);
+        takeoffBottomPanelComponent.takeoffCommitted.emit();
+
+        expect(graphicalTakeoffFacade.saveAnnotations).not.toHaveBeenCalled();
+      });
+
     });
 
     describe('Takeoff AddItem Cancelled', () => {
@@ -1363,12 +1384,12 @@ describe('GraphicalTakeoffComponent', () => {
     expect(results[0]).toBe(eventMock);
   });
 
-  it('updateLineItemAnnotationGroup should call deleteLineItems on the graphicalTakeoffFacade when isDevAutomaticFittings and there are objects to delete', () => {
+  it('updateLineItemAnnotationGroup should call deleteLineItemsByAnnotations on the graphicalTakeoffFacade when isDevAutomaticFittings and there are objects to delete', () => {
     const stateService = TestBed.inject(StateService);
     stateService.featureAutomaticFittings$ = of(true);
     stateService.featureDevAutomaticFittings$ = of(true);
     const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-    const deleteLineItemsSpy = spyOn(graphicalTakeoffFacade, 'deleteLineItems');
+    const deleteLineItemsByAnnotationsSpy = spyOn(graphicalTakeoffFacade, 'deleteLineItemsByAnnotations');
 
     fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     component = fixture.componentInstance;
@@ -1380,8 +1401,15 @@ describe('GraphicalTakeoffComponent', () => {
       .injector.get(DrawingsCanvasBaseComponent);
     mepDrawingsCanvasBase.canvasLineItemAnnotationsUpdated.emit(mockEventData);
 
-    expect(deleteLineItemsSpy).toHaveBeenCalledWith(
-      mockEventData.idsToDelete
+    const annotationDetails = {
+      annotationGroup: {} as AnnotationGroup,
+      countedCount: 3, 
+      countedLength: 5
+    };
+
+    expect(deleteLineItemsByAnnotationsSpy).toHaveBeenCalledWith(
+      mockEventData.idsToDelete,
+      annotationDetails
     );
   });
 
