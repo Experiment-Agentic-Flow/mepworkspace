@@ -65,8 +65,9 @@ import { ChangeType } from "@hcworkspace/ecui/utils-common";
 import { ComponentCreatorService } from "libs/shared/content-search/feature/src/lib/services/component-creator.service";
 import { DomSanitizer } from '@angular/platform-browser';
 import { WbsHierarchyNotifier, WbsItemNotifier } from '@hcworkspace/ecui/ui-common';
+import { EstimateComponent } from '@hcworkspace/ecui/estimates/feature';
 
-fdescribe('AddEstimateItemComponent', () => {
+describe('AddEstimateItemComponent', () => {
   let component: AddEstimateItemComponent;
   let fixture: ComponentFixture<AddEstimateItemComponent>;
   let iconRegistry;
@@ -211,13 +212,15 @@ fdescribe('AddEstimateItemComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [
-        RouterTestingModule,
         MatIconModule,
         FormsModule,
         HttpClientModule,
         UiCommonModule,
         StoreModule.forRoot({}),
-        TranslocoTestingModule
+        TranslocoTestingModule,
+        RouterTestingModule.withRoutes([
+          { path: 'estimates', component: EstimateComponent }
+        ])
       ],
       declarations: [
         AddEstimateItemComponent,
@@ -258,6 +261,14 @@ fdescribe('AddEstimateItemComponent', () => {
 
     fixture = TestBed.createComponent(AddEstimateItemComponent);
     component = fixture.componentInstance;
+    const elem = document.getElementById("searchList");
+    if(!elem){
+      const element = document.createElement('div');
+      element.id = "searchList";
+      element.className = "show";
+      spyOn(element.classList,'contains').and.returnValue(true);
+      document.body.append(element);
+    }
     fixture.detectChanges();
     localStorage.setItem('selectedFeature',"estimates");
   });
@@ -1304,12 +1315,6 @@ fdescribe('AddEstimateItemComponent', () => {
     expect(component.isSearchFieldOnFocus).toBeFalsy();
 
     component.searchPanel = { nativeElement: document.createElement('div') } as ElementRef;
-    const element = document.createElement('div');
-    element.id = "searchList";
-    element.className = "show";
-    document.body.append(element);
-    fixture.detectChanges();
-
     component.closeSearchDropdown({relatedTarget: document.createElement('button') as EventTarget} as FocusEvent);
     expect(document.getElementById("searchList").classList.contains("show")).toBeFalsy();
   });
@@ -1349,6 +1354,8 @@ fdescribe('AddEstimateItemComponent', () => {
 
   it('handleAttributeKeydown', () => {
     const someElement = fixture.nativeElement as HTMLElement;
+    spyOn(someElement,'focus').and.callThrough();
+    
     const event = new KeyboardEvent("1");
     event.cancelBubble = false;
     component.handleAttributeKeydown(event, someElement);
@@ -1377,15 +1384,16 @@ fdescribe('AddEstimateItemComponent', () => {
     const index = 0;
     component.attributes.push(new WbsAttribute());
     component.attributes[0].included = true;
+    const elem = document.createElement('div');
+    elem.id = 'attribute-choice-'+(index+1);
+    document.body.append(elem);
+    fixture.detectChanges();
+
     component.onKeyDownAttribute(
       { key: 'ArrowDown', preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
       index
     );
 
-    const elem = document.createElement('div');
-    elem.id = 'attribute-choice-'+(index+1);
-    document.body.append(elem);
-    fixture.detectChanges();
     component.onKeyDownAttribute(
       { key: 'ArrowDown', preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
       index
@@ -1399,6 +1407,7 @@ fdescribe('AddEstimateItemComponent', () => {
     const elem = document.createElement('div');
     elem.id = 'attribute-choice-'+(index-1);
     document.body.append(elem);
+    fixture.detectChanges();
 
     component.attributes.push(new WbsAttribute());
     component.onKeyDownAttribute(

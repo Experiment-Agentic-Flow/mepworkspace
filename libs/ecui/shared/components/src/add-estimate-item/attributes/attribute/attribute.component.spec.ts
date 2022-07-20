@@ -7,7 +7,7 @@ import { AddEstimateTakeoffItem } from "@hcworkspace/ecui/estimates/data-access"
 import { KeyboardEventKey } from '../../../../../../ui-common/src/lib/components/common/keyboard';
 import { ElementRef } from "@angular/core";
 
-fdescribe('AttributeComponent', () => {
+describe('AttributeComponent', () => {
   let component: AttributeComponent;
   let fixture: ComponentFixture<AttributeComponent>;
   //let spy;
@@ -207,6 +207,24 @@ fdescribe('AttributeComponent', () => {
   component = fixture.componentInstance;
 
   setupComponent();
+  let elem = document.getElementById(component.attribute.wbsHierarchy.name + 'WbsList');
+  if(!elem){
+    let element = document.createElement("div");
+    element.id = component.attribute.wbsHierarchy.name + 'WbsList';
+    document.body.append(element);
+    element.appendChild(document.createElement('div'));
+    spyOn(element,'focus').and.callThrough();
+
+  }
+
+  elem = document.getElementById(component.attribute.wbsHierarchy.name + 'FilterText');
+  if(!elem){
+    let element = document.createElement("div");
+    element.id = component.attribute.wbsHierarchy.name + 'FilterText';
+    document.body.append(element);
+    spyOn(element,'focus').and.callThrough();
+
+  }
 
   fixture.detectChanges();
 });
@@ -301,11 +319,6 @@ it('should display selected takeoff item\'s wbs assignment', () => {
   takeoffItems[0].workBreakDownIds = { ["3"]: "1" }
 
   component.clickWbs(0);
-  const elem = document.createElement('div');
-  elem.id = component.attribute.wbsHierarchy.name + 'FilterText';
-  document.body.append(elem);
-  document.body.append('<div id="test1FilterText"></div> <div id="test2FilterText"></div> <div id="test3FilterText"></div>')
-  fixture.detectChanges();
   component.clickWbs(0);
   component.clickWbs(1);
 
@@ -362,11 +375,7 @@ it('should stay at bottom level when click again', () => {
 });
 
 it('should click breadcrumb', () => {
-  const elem = document.createElement('div');
-  elem.id = component.attribute.wbsHierarchy.name + 'FilterText';
-  document.body.append(elem);
-  fixture.detectChanges();
-  
+   
   component.clickWbs(1);
   component.clickWbs(1);
   expect(component.breadcrumbs.length).toBe(1);
@@ -390,8 +399,12 @@ it('should expand and collapse', () => {
   component.clickTitle();
 
   component.attribute.expanded = false;
-  document.body.append('<div id="attribute-container"></div> <div id="attribute1">');
+  const elem = document.createElement('div');
+  elem.id = 'attribute-container';
+  document.body.append(elem);
+  document.body.append('<div id="attribute-container"> <div id="attribute1"> </div></div>');
   fixture.detectChanges();
+
   component.clickTitle();
   expect(component.attribute.expanded).toBeTruthy();
   component.clickTitle();
@@ -412,11 +425,6 @@ it('should keyboard expand collapse', () => {
   component.keyUpAttribute(event);
   expect(component.attribute.expanded).toBeTruthy();
 
-  const elem = document.createElement('div');
-  elem.id = component.attribute.wbsHierarchy.name + 'FilterText';
-  document.body.append(elem);
-  document.body.append('<div id="test1FilterText"></div> <div id="test2FilterText"></div> <div id="test3FilterText"></div>')
-  fixture.detectChanges();
   event = { key: KeyboardEventKey.ArrowDown, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
   component.keyUpAttribute(event);
 
@@ -458,6 +466,16 @@ it('should click second level breadcrumb in three level wbs', () => {
   component.wbsAttributeDropdown = { nativeElement: document.createElement('input') } as ElementRef;
   component.clickBreadcrumb(1);
   expect(component.breadcrumbs.length).toBe(1);
+
+  const takeoffItems: AddEstimateTakeoffItem[] = [];
+  const takeoffItem = new AddEstimateTakeoffItem();
+  takeoffItem['wbses'] = { '1': 'wbs' };
+
+  takeoffItem.isRowSelected = true;
+  takeoffItem.id = '1';
+  takeoffItems.push(takeoffItem);
+  component.selectedTakeoffItems = takeoffItems;
+
   component.clickBreadcrumb(0);
   expect(component.breadcrumbs.length).toBe(0);
 });
@@ -483,8 +501,6 @@ it('should handle keys in wbs list', () => {
 
   component.keyDownWbsList({ key: KeyboardEventKey.Delete } as KeyboardEvent, 0);
 
-  document.body.append('<div id="test1WbsList"></div> <div id="test2WbsList"></div> <div id="test3WbsList"></div>')
-  document.body.append('<div id="test1FilterText"></div> <div id="test2FilterText"></div> <div id="test3FilterText"></div>')
   fixture.detectChanges();
   component.keyDownWbsList({ key: KeyboardEventKey.Delete } as KeyboardEvent, 0);
   component.keyDownWbsList(eventDown, 0); //focus on the first wbs of the first level

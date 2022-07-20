@@ -35,14 +35,14 @@ import {
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Observable, of, throwError } from 'rxjs';
-import { WbsType as WbsTypeEst, Estimate, EstimateItem } from '@hcworkspace/ecui/estimates/feature';
+import { WbsType as WbsTypeEst, Estimate, EstimateItem, EstimateComponent } from '@hcworkspace/ecui/estimates/feature';
 import { WbsItem } from '@hcworkspace/ecui/estimates/feature';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { DataEntryMode, DataType, FieldPath, TextInputRules } from '@hcworkspace/ecui/utils-common';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { TextInputLogic, TextInputLogicMode, UiCommonModule, TrackableChangeUpdate, SnackbarEntryMessageType, SnackbarEntryActionType, SnackbarService  } from '@hcworkspace/ecui/ui-common';
 
-fdescribe(ItemFormItemRowComponent.name, () => {
+describe(ItemFormItemRowComponent.name, () => {
   let component: ItemFormItemRowComponent;
   let fixture: ComponentFixture<ItemFormItemRowComponent>;
   const descriptionText = 'Concrete Slab';
@@ -55,18 +55,20 @@ fdescribe(ItemFormItemRowComponent.name, () => {
     TestBed.configureTestingModule({
       declarations: [ItemFormItemRowComponent],
       imports: [
-        RouterTestingModule,
         MatIconModule,
         FormsModule,
         UiCommonModule,
         HttpClientTestingModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init()
+        TranslocoLocaleModule.init(),
+        RouterTestingModule.withRoutes([
+          { path: 'estimates', component: EstimateComponent }
+        ])
       ],
       providers: [
         { provide: Store },
         { provide: ItemFormItemRowComponent, useFactory: () => createComponentStub },
-        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } }
+        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },
       ]
     }).compileComponents();
   }));
@@ -74,7 +76,7 @@ fdescribe(ItemFormItemRowComponent.name, () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(ItemFormItemRowComponent);
     component = fixture.componentInstance;
-
+    localStorage.setItem('selectedFeature',"estimates");
     const item = new Item();
     const mockCostTypes = CostTypeTemplates.getMockCostTypes();
 
@@ -133,7 +135,7 @@ fdescribe(ItemFormItemRowComponent.name, () => {
     const itemService = TestBed.inject(CostLibraryItemService);
     addSpy = spyOn(itemService,"add").and.returnValue(of({idFieldName: 'fname', imageFieldName:"image"}) as any);
     updateSpy = spyOn(itemService,"update");
-    updateSpy.and.returnValue(of({}) as any);
+    updateSpy.and.returnValue(throwError({status: 404}));
 
     component.ngOnChanges({
       itemRow: new SimpleChange(undefined, undefined, true)
@@ -405,6 +407,7 @@ fdescribe(ItemFormItemRowComponent.name, () => {
     component.initFromUpdated();
 
     updatedItem.item = new Item();
+    updatedItem.fieldName =  FieldPath.nameof<Item>('code');
     // updatedItem.item = component.itemRow.item;
 
     component.updated$ = of(updatedItem);
@@ -575,6 +578,13 @@ fdescribe(ItemFormItemRowComponent.name, () => {
     component['valueChanged']('1', FieldPath.nameof<Item>("takeoffUnit"), DataType.String, 'sqft');
     component['valueChanged']('1', FieldPath.nameof<Item>("formulaId"), DataType.String, '123');
 
+    const formula = new Formula();
+    formula.id = '1';
+    formula.name = '123';
+    component.itemRow.collections.formulas = [formula];
+    component['valueChanged']('1', FieldPath.nameof<Item>("formulaId"), DataType.String, '123');
+    component['valueChanged']('1', FieldPath.nameof<Item>("imageId"), DataType.String, '12');
+
     component.item.code = undefined;
     component['valueChanged']('1', FieldPath.nameof<Item>("code"), DataType.String, 'abc');
 
@@ -591,8 +601,18 @@ fdescribe(ItemFormItemRowComponent.name, () => {
       costItemsByCode: {},
       wbsItemsByCode: {}
     };
+    component.itemRow.item['wbses'] = {'101': new WbsItem('1','2')};
     component['valueChanged']('1', 'description', DataType.String, 'Something completely different');
     expect(textFieldChangedSpy).toHaveBeenCalled();
+
+    component.itemRow.item = new EstimateItem(new Estimate('1','estimate'),'1');
+    const costItem = new CostItem();
+    costItem.unit = 'sqft';
+    costItem.costType = new CostType();
+
+    component.itemRow.item.costItemsByCode = {"labor": costItem}
+    component['valueChanged']('1', 'costItemsByCode.labor.unit', DataType.String, 'cm');
+
   });
 
   it("show snakcbar",()=>{
@@ -615,6 +635,7 @@ fdescribe(ItemFormItemRowComponent.name, () => {
     updateSpy.and.returnValue(throwError("error") as any);
     component.costItemAdd(costType);
 
+    const mockCostTypes = CostTypeTemplates.getMockCostTypes();
     component.itemRow.item = new EstimateItem('1','111');
     component.itemRow.item.code = '101';
     component.itemRow.item.description = 'estimate 1';
@@ -623,19 +644,19 @@ fdescribe(ItemFormItemRowComponent.name, () => {
     component.ngOnChanges({
       itemColumnInfos: new SimpleChange(undefined, itemColumnInfos, true),
       itemRow: new SimpleChange(undefined, component.itemRow, true),
+      updated$: new SimpleChange(undefined, mockCostTypes, true)
     })
     component.costItemAdd(costType);
     component.initFromInputs();
 
-    const mockCostTypes = CostTypeTemplates.getMockCostTypes();
     component.itemRow.item = new Item();
     component.itemRow.item.code = '101';
     component.itemRow.item.description = 'item 1';
-    component.ngOnChanges({
-      itemColumnInfos: new SimpleChange(undefined, itemColumnInfos, true),
-      itemRow: new SimpleChange(undefined, component.itemRow, true),
-      updated$: new SimpleChange(undefined, mockCostTypes, true)
-    })
+    // component.ngOnChanges({
+    //   itemColumnInfos: new SimpleChange(undefined, itemColumnInfos, true),
+    //   itemRow: new SimpleChange(undefined, component.itemRow, true),
+    //   updated$: new SimpleChange(undefined, mockCostTypes, true)
+    // })
   });
 
   it("should get wbsType Selected Ids",()=>{
@@ -661,7 +682,6 @@ fdescribe(ItemFormItemRowComponent.name, () => {
   it('should show snack bar on costItem Remove failure',()=>{
     const snackbarService = TestBed.inject(SnackbarService);
 
-    updateSpy.and.returnValue(throwError('error'));
     const snackBarSpy = spyOn(snackbarService,'show');
 
     component.itemRow.item = new EstimateItem('1','111');
@@ -670,7 +690,11 @@ fdescribe(ItemFormItemRowComponent.name, () => {
     component.itemRow.item["estimate"] = new Estimate('1');
 
     component.costItemRemove(new CostType());
-    expect(snackBarSpy).toHaveBeenCalled();
+    updateSpy.and.returnValue(of({}) as any);
+
+    component.costItemRemove(new CostType());
+    expect(snackBarSpy).not.toHaveBeenCalled();
+
   })
 });
 
