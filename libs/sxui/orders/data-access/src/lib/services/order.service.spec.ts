@@ -1,6 +1,11 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { CreateOrdersRequest, OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import {
+  CreateOrdersRequest,
+  OrderLineViewModel,
+  OrderStatusEnum,
+  OrderViewModel,
+} from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 import { OrderService } from './order.service';
 
@@ -103,9 +108,7 @@ describe('OrderService', () => {
       const subject = TestBed.inject(OrderService);
 
       const results = [];
-      subject
-        .getOrderById('1')
-        .subscribe((result) => results.push(result));
+      subject.getOrderById('1').subscribe((result) => results.push(result));
 
       const request = httpTestingController.expectOne('http://procurementorderuri/order/1');
       request.flush(orderView);
@@ -142,9 +145,7 @@ describe('OrderService', () => {
       const subject = TestBed.inject(OrderService);
 
       const results = [];
-      subject
-        .getOrderLinesByOrderId('1')
-        .subscribe((result) => results.push(result));
+      subject.getOrderLinesByOrderId('1').subscribe((result) => results.push(result));
 
       const request = httpTestingController.expectOne('http://procurementorderuri/orderline/getorderlinesbyorderid/1');
       request.flush(orderLineViews);
@@ -152,6 +153,28 @@ describe('OrderService', () => {
       expect(results[0]).toEqual(orderLineViews);
       expect(request.request.method).toEqual('GET');
       expect(request.request.url).toEqual('http://procurementorderuri/orderline/getorderlinesbyorderid/1');
+    });
+  });
+
+  describe('calculateOrderLineTotalPrice', () => {
+    it('should recalculate total price', () => {
+      const config = TestBed.inject(OrdersDataAccessConfig);
+      config.procurementOrderURI = 'http://procurementorderuri';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(OrderService);
+
+      const results = [];
+      subject.calculateOrderLineTotalPrice(100, 1, 2).subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne('http://procurementorderuri/orderline/calculateTotalPrice');
+      request.flush(123);
+
+      expect(results[0]).toEqual(123);
+
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.url).toEqual('http://procurementorderuri/orderline/calculateTotalPrice');
+      expect(request.request.body).toEqual({ unitPrice: 100, uom: 1, quantity: 2 });
     });
   });
 });
