@@ -109,7 +109,7 @@ describe('Assemblies Reducer', () => {
     expect(newState).toEqual({ ...initialState, folders: expectedFolders });
   });
 
-  it('deleteFolderSuccess - should unload deleted folder and all children from state', () => {
+  it('deleteFolderSuccess - should unload deleted folder and all children from state and set selectedFolder to null', () => {
     const initialFolders = [
       { id: '123', path: 'ParentFolder1', parentId: '0' },
       { id: '1234', path: 'ParentFolder2', parentId: '0' },
@@ -127,6 +127,7 @@ describe('Assemblies Reducer', () => {
       { id: '456', path: 'ChildFolder1', parentId: '12345' },
     ] as AssemblyFolder[];
     initialState.folders = initialFolders;
+    initialState.selectedFolder = { id: 'id123', path: "123/testpath" } as AssemblyFolder;
 
     const deleteFolderAction = AssembliesActions.deleteFolderSuccess(
       {
@@ -135,7 +136,7 @@ describe('Assemblies Reducer', () => {
     );
 
     const newState = reducer(initialState, deleteFolderAction);
-    expect(newState).toEqual({ ...initialState, folders: expectedFolders });
+    expect(newState).toEqual({ ...initialState, folders: expectedFolders, selectedFolder: null });
   });
 
 

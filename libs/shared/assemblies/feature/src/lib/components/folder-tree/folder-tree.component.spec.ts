@@ -1,8 +1,4 @@
-/* eslint-disable arrow-body-style */
-/* eslint-disable prefer-arrow/prefer-arrow-functions */
-/* eslint-disable @typescript-eslint/consistent-type-assertions */
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-/* tslint:disable:no-unused-variable */
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { AssembliesConfig, AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
@@ -30,7 +26,7 @@ describe('FolderTreeComponent', () => {
       createFolder() { },
       unloadFolders() { },
       deleteFolder() { },
-      selectedFolderChanged() { }
+      selectedFolderChanged() {}
     };
 
     TestBed.configureTestingModule({
@@ -47,21 +43,19 @@ describe('FolderTreeComponent', () => {
       ],
     }).compileComponents();
   });
-  //expect(component).toBeTruthy();
 
   describe('onSelectionChanged', () => {
     it('should emit the row selection event when call onSelectionChanged', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       const fixture = TestBed.createComponent(FolderTreeComponent);
       component = fixture.componentInstance;
-      const spyOnSelectedFolderChanged = spyOn(component.selectedFolderChanged, 'emit');
       const spyOnselectedFolderChanged = spyOn(assembliesFacade, 'selectedFolderChanged');
 
       const assembliesFolders: AssemblyFolder = <any>{ folderName: 'Folder 1' };
 
       component.onSelectionChanged(<any>{ selectedRowKeys: [assembliesFolders] });
       fixture.detectChanges();
-      expect(spyOnSelectedFolderChanged).toHaveBeenCalledTimes(1);
+
       expect(spyOnselectedFolderChanged).toHaveBeenCalledTimes(1);
     });
   });
@@ -120,7 +114,6 @@ describe('FolderTreeComponent', () => {
         instance: <any>{
           selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
           deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
-          // eslint-disable-next-line prefer-arrow/prefer-arrow-functions
           getSelectedRowsData() {
             return [{ id: '123456' }];
           },
@@ -159,7 +152,6 @@ describe('FolderTreeComponent', () => {
         instance: <any>{
           selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
           deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
-          // eslint-disable-next-line prefer-arrow/prefer-arrow-functions
           getSelectedRowsData() {
             return [{ id: '11' }];
           },
@@ -198,7 +190,6 @@ describe('FolderTreeComponent', () => {
         instance: <any>{
           selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
           deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
-          // eslint-disable-next-line prefer-arrow/prefer-arrow-functions
           getSelectedRowsData() {
             return [{ id: '11' }];
           },
@@ -278,7 +269,6 @@ describe('FolderTreeComponent', () => {
         instance: <any>{
           selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
           deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
-          // eslint-disable-next-line prefer-arrow/prefer-arrow-functions
           getNodeByKey() {
             return { data: { id: '123456789', parentId: '2' } };
           },
@@ -306,7 +296,6 @@ describe('FolderTreeComponent', () => {
         instance: <any>{
           selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
           deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
-          // eslint-disable-next-line prefer-arrow/prefer-arrow-functions
           getNodeByKey() {
             return { data: { id: 'a111', parentId: null } };
           },
@@ -338,7 +327,6 @@ describe('FolderTreeComponent', () => {
         instance: <any>{
           selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
           deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
-          // eslint-disable-next-line prefer-arrow/prefer-arrow-functions
           getSelectedRowsData() {
             return [{ id: '123456' }];
           },
