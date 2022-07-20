@@ -1,8 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AnnotationFilterState } from '@hcworkspace/shared/annotations/model';
-import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
-import { take, withLatestFrom, takeUntil } from 'rxjs/operators';
+import { take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationFiltersService } from '../../services/annotation-filters.service';
 
@@ -12,41 +11,20 @@ import { AnnotationFiltersService } from '../../services/annotation-filters.serv
   styleUrls: ['./annotation-filters-panel.component.scss'],
 })
 export class AnnotationFiltersPanelComponent implements OnInit, OnDestroy {
-  filterState: AnnotationFilterState;  
-  annotationTypes: { name: any; key: string }[];
-  isUnlinkedEnabled: boolean;
+  filterState: AnnotationFilterState;
   isLayersEnabled: boolean;
   readonly unsubscribe = new Subject();
 
-  constructor(
-    private annotationFiltersService: AnnotationFiltersService,
-    private translocoService: TranslocoService,
-    private stateService: StateService
-  ) {
-    this.stateService.enableUnlinkedFeature$
-      .pipe(take(1), withLatestFrom(this.stateService.featureLayers$))
-      .subscribe(([enableUnlinkedFeature, enableLayersFeature]) => {
-        this.isUnlinkedEnabled = enableUnlinkedFeature;
-        this.isLayersEnabled = enableLayersFeature;
-      });
+  constructor(private annotationFiltersService: AnnotationFiltersService, private stateService: StateService) {
+    this.stateService.featureLayers$.pipe(take(1)).subscribe((enableLayersFeature) => {
+      this.isLayersEnabled = enableLayersFeature;
+    });
   }
   ngOnDestroy(): void {
     this.unsubscribe.next();
   }
 
   ngOnInit(): void {
-    this.annotationTypes = [
-      { name: this.translocoService.translate('sharedAnnotations.filters.nonTakeoff'), key: 'showNonTakeoff' },
-      { name: this.translocoService.translate('sharedAnnotations.filters.linked'), key: 'showLinked' },
-    ];
-
-    if (this.isUnlinkedEnabled) {
-      this.annotationTypes.push({
-        name: this.translocoService.translate('sharedAnnotations.filters.unlinked'),
-        key: 'showUnlinked',
-      });
-    }
-
     this.annotationFiltersService.baseFilters$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationBaseFilters) => {
       this.filterState = annotationBaseFilters;
     });

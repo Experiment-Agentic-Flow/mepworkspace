@@ -3,9 +3,7 @@ import { AnnotationBaseFilter } from './annotation-base-filter.model';
 export class AnnotationFilterState {
   users: AnnotationBaseFilter[] = [];
   layers: AnnotationBaseFilter[] = [];
-  showNonTakeoff = true;
-  showUnlinked = true;
-  showLinked = true;
+  annotationTypes: AnnotationBaseFilter[] = [];
 }
 
 export enum AnnotationFilterCategory {

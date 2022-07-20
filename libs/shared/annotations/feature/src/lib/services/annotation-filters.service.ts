@@ -9,16 +9,31 @@ import {
 } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
+import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject } from 'rxjs';
+import { filter, take } from 'rxjs/operators';
+import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AnnotationFiltersService {
   private filterTakeoffIds: string[] = null;
-  public annotationFiltersInUse = false;
+  public annotationFiltersInUse;
+  private isTranslationLoaded;
+  private isUnlinkedEnabled;
 
-  private baseFiltersSubject = new BehaviorSubject<AnnotationFilterState>(new AnnotationFilterState());
+  constructor(
+    private translocoService: TranslocoService,
+    private stateService: StateService,
+    private annotationObjectInfo: AnnotationObjectInfo
+  ) {
+    this.stateService.enableUnlinkedFeature$.pipe(take(1)).subscribe((enableUnlinkedFeature) => {
+      this.isUnlinkedEnabled = enableUnlinkedFeature;
+    });
+  }
+
+  private baseFiltersSubject = new BehaviorSubject<AnnotationFilterState>(this.defaultAnnotationFilterState());
   public baseFilters$ = this.baseFiltersSubject.asObservable();
   private get baseFilters() {
     return this.baseFiltersSubject.getValue();
@@ -60,12 +75,59 @@ export class AnnotationFiltersService {
     this.baseFiltersSubject.next(this.baseFilters);
   }
 
+  private defaultAnnotationFilterState(): AnnotationFilterState {
+    const result = new AnnotationFilterState();
+    if (this.isTranslationLoaded) {
+      result.annotationTypes.push(...this.annotationTypesFilters());
+    } else {
+      this.translocoService.events$
+        .pipe(
+          filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === 'sharedAnnotations'),
+          take(1)
+        )
+        .subscribe(() => {
+          this.isTranslationLoaded = true;
+          result.annotationTypes.push(...this.annotationTypesFilters());
+        });
+    }
+
+    return result;
+  }
+
+  private annotationTypesFilters(): AnnotationBaseFilter[] {
+    const annotationTypes: AnnotationBaseFilter[] = [];
+    const showNonTakeoff: AnnotationBaseFilter = {
+      id: 'showNonTakeoff',
+      name: this.translocoService.translate('sharedAnnotations.filters.nonTakeoff'),
+      isChecked: true,
+    };
+    annotationTypes.push(showNonTakeoff);
+
+    if (this.isUnlinkedEnabled) {
+      const showUnlinked: AnnotationBaseFilter = {
+        id: 'showUnlinked',
+        name: this.translocoService.translate('sharedAnnotations.filters.unlinked'),
+        isChecked: true,
+      };
+      annotationTypes.push(showUnlinked);
+    }
+
+    const showLinked: AnnotationBaseFilter = {
+      id: 'showLinked',
+      name: this.translocoService.translate('sharedAnnotations.filters.linked'),
+      isChecked: true,
+    };
+    annotationTypes.push(showLinked);
+    return annotationTypes;
+  }
+
   updateAnnotationFilterCategories(annotationGroups: AnnotationGroup[], layers: LayerNode[], drawingChanged: boolean) {
     if (annotationGroups) {
       const foundUsers: AnnotationUser[] = [];
       const foundLayers: LayerNode[] = [];
       const newStateUsers: AnnotationBaseFilter[] = [];
       const newStateLayers: AnnotationBaseFilter[] = [];
+      const annotationFilterState = drawingChanged ? this.defaultAnnotationFilterState() : this.baseFilters;
       annotationGroups.forEach((group) => {
         if (group.annotations.some((annotation) => annotation.hidden !== true)) {
           // if unknown user, i18n value for name will be set in filter panel component
@@ -73,7 +135,12 @@ export class AnnotationFiltersService {
           const seenUser = foundUsers.some((user) => user.id === tempUser.id);
           if (!seenUser) {
             foundUsers.push(tempUser);
-            const userFilter: AnnotationBaseFilter = { id: tempUser.id, name: tempUser.name, isChecked: true };
+            const index = annotationFilterState.users.findIndex((item) => item.id === tempUser.id);
+            const userFilter: AnnotationBaseFilter = {
+              id: tempUser.id,
+              name: tempUser.name,
+              isChecked: index > -1 ? annotationFilterState.users[index].isChecked : true,
+            };
             newStateUsers.push(userFilter);
           }
 
@@ -81,16 +148,22 @@ export class AnnotationFiltersService {
           const seenLayer = foundLayers.some((layer) => layer?.id === tempLayer);
           if (!seenLayer && tempLayer && layers) {
             const layer = layers.find((l) => l?.id === tempLayer);
-            foundLayers.push(layer);
-            const layerFilter: AnnotationBaseFilter = { id: layer.id, name: layer.nodeName, isChecked: true };
-            newStateLayers.push(layerFilter);
+            if (layer) {
+              foundLayers.push(layer);
+              const index = annotationFilterState.layers.findIndex((item) => item.id === layer.id);
+              const layerFilter: AnnotationBaseFilter = {
+                id: layer.id,
+                name: layer.nodeName,
+                isChecked: index > -1 ? annotationFilterState.layers[index].isChecked : true,
+              };
+              newStateLayers.push(layerFilter);
+            }
           }
         }
       });
 
-      const annotationFilterState = drawingChanged ? new AnnotationFilterState() : this.baseFilters;
-      annotationFilterState.users = [...newStateUsers, ...annotationFilterState.users];
-      annotationFilterState.layers = [...newStateLayers, ...annotationFilterState.layers];
+      annotationFilterState.users = newStateUsers;
+      annotationFilterState.layers = newStateLayers;
 
       this.baseFiltersSubject.next(annotationFilterState);
       this.annotationFiltersInUse = drawingChanged ? false : this.checkFiltersInUse();
@@ -158,10 +231,16 @@ export class AnnotationFiltersService {
       }
 
       // Annotation Type
+      //it is possible to not have transloco loaded and in this case annotation types are not created.
+      //Because this can happened only on start, if annotation type is not found the value is considered checked
+      //the same for showUnlink which is under FF
+      let annotationType = this.baseFilters.annotationTypes.find((item) => item.id === 'showNonTakeoff');
       const matchesNonTakeoff =
-        (this.isNonTakeoff(group) || this.isWorkspace(group)) && !!this.baseFilters.showNonTakeoff;
-      const matchesLinkedTakeoff = this.isLinked(group) && !!this.baseFilters.showLinked;
-      const matchesUnlinkedTakeoff = this.isUnlinked(group) && !!this.baseFilters.showUnlinked;
+        (this.isNonTakeoff(group) || this.isWorkspace(group)) && (annotationType ? annotationType.isChecked : true);
+      annotationType = this.baseFilters.annotationTypes.find((item) => item.id === 'showLinked');
+      const matchesLinkedTakeoff = this.isLinked(group) && (annotationType ? annotationType.isChecked : true);
+      annotationType = this.baseFilters.annotationTypes.find((item) => item.id === 'showUnlinked');
+      const matchesUnlinkedTakeoff = this.isUnlinked(group) && (annotationType ? annotationType.isChecked : true);
 
       if (!matchesNonTakeoff && !matchesLinkedTakeoff && !matchesUnlinkedTakeoff) {
         shouldInclude = false;
@@ -178,7 +257,7 @@ export class AnnotationFiltersService {
   private isNonTakeoff(group: AnnotationGroup) {
     return group.annotations?.some(
       (annotation) =>
-        !AnnotationObjectInfo.isWorkspace(annotation) && !AnnotationObjectInfo.prototype.isTakeoffType(annotation)
+        !AnnotationObjectInfo.isWorkspace(annotation) && !this.annotationObjectInfo.isTakeoffType(annotation)
     );
   }
 
@@ -188,13 +267,13 @@ export class AnnotationFiltersService {
 
   private isLinked(group: AnnotationGroup) {
     return group.annotations?.some(
-      (annotation) => AnnotationObjectInfo.prototype.isTakeoffType(annotation) && !!annotation.takeoffId
+      (annotation) => this.annotationObjectInfo.isLinked(annotation)
     );
   }
 
   private isUnlinked(group: AnnotationGroup) {
     return group.annotations?.some(
-      (annotation) => AnnotationObjectInfo.prototype.isTakeoffType(annotation) && !annotation.takeoffId
+      (annotation) => this.annotationObjectInfo.isTakeoffType(annotation) && !annotation.takeoffId
     );
   }
 }

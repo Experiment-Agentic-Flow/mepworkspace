@@ -266,9 +266,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.enableAddersElevation$.pipe(take(1)).subscribe((enableAddersElevation) => {
       this.isAddersAndElevationsEnabled = enableAddersElevation;
     });
-
-    //this.setDefaultAnnotationFilterState();
-
+    
     this.startSubscriptions();
     this.defineObservables();
 
@@ -1530,10 +1528,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.annotationFiltersInUse = this.checkFiltersInUse();
   }
 
-  //TODO: check util for annotation
   private isLinked(group: AnnotationGroup) {
     return group.annotations?.some(
-      (annotation) => AnnotationObjectInfo.prototype.isTakeoffType(annotation) && !!annotation.takeoffId
+      (annotation) => this.annotationObjectInfo.isLinked(annotation)
     );
   }
 
