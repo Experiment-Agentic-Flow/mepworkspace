@@ -1035,7 +1035,7 @@
     "estimateGrid": {},
 
     "viewManager": {
-      "twineViews": "Estimation Construct Views",
+      "twineViews": "Default Views",
       "userDefinedViews": "User-Defined Views",
       "manageCurrentView": "Manage Current View",
       "numberOfEstimates": "# of estimates in project:",
