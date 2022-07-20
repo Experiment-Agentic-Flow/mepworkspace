@@ -19,34 +19,34 @@ class MockFormulaEngineManager {
 
         switch (this.mode) {
             case MockEngineModes.noResult:
-                return of(undefined);
+                return of(undefined) as any;
             case MockEngineModes.FirstIsUndef:
-                return of([undefined]);
+                return of([undefined]) as any;
             case MockEngineModes.FirstHasError:
                 results = [new EvaluatedFormulaResult(), new EvaluatedFormulaResult()];
                 const er = new FormulaEngineErrorReturn();
                 er.message = 'error';
                 results[0].errors = results[1].errors = [er];
-                return of(results);
+                return of(results) as any;
             case MockEngineModes.Ok:
                 results = [new EvaluatedFormulaResult(), new EvaluatedFormulaResult()];
                 results[0].resultVariableValue = results[1].resultVariableValue = new FormulaEngineVariableValue('name', 1, 'sqft')
-                return of(results);
+                return of(results) as any;
             default:
-                return throwError('error');
+                return throwError('error') as any;
         }
     }
 
     evaluateFormula(): Observable<EvaluatedFormulaResult> {
         switch (this.mode) {
             case MockEngineModes.noResult:
-                return of(undefined);
+                return of(undefined) as any;
             default: //case MockEngineModes.FirstHasError:
                 const result = new EvaluatedFormulaResult();
                 const er = new FormulaEngineErrorReturn();
                 er.message = 'error';
                 result.errors  = [er];
-                return of(result);
+                return of(result) as any;
         }
     }
 }

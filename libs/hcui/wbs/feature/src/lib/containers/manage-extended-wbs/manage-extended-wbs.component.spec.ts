@@ -689,7 +689,7 @@ describe('ManageExtendedWbsComponent', () => {
     const validateExistingWbsSpy = spyOn(component, 'validateExistingWbs');
     customRule.validationCallback(<any>{ value: 'nodeName' });
 
-    expect(validateExistingWbsSpy).toHaveBeenCalledWith({ value: 'nodeName' });
+    expect(validateExistingWbsSpy).toHaveBeenCalledWith({ value: 'nodeName' } as any);
   });
 
   it('should set toolbar items properly', () => {
