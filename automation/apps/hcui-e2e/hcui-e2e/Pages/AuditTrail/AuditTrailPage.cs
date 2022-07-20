@@ -12,13 +12,13 @@ namespace hcui_e2e.Pages.AuditTrail
   public class AuditTrailPage : BasePageModel
   {
     private WaitHelper _waitHelper;
-    private IWebElement _customItemsLink => WebDriver.FindElement(By.Id("estimateTakeoffCustomItem"));
     public AuditTrailPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
       _waitHelper = new WaitHelper(webDriverManager);
     }
 
     // By elements
+    private By _byCusomItemLink = By.Id("estimateTakeoffCustomItem");
     private By _byCatalogNumber = By.CssSelector("[data-test-field=\"catalogNumber\"]");
     private By _byDiscountMultiplier = By.CssSelector("[data-test-field=\"discountMultiplier\"]");
     private By _byDrawing = By.CssSelector("[data-test-field=\"drawingId\"]");
@@ -54,12 +54,13 @@ namespace hcui_e2e.Pages.AuditTrail
     private IReadOnlyCollection<IWebElement> _allWorkBreakdowns => WebDriver.FindElements(_byWorkBreakdown);
 
     // IWebElement elements
+    private IWebElement _customItemsLink => WebDriver.FindElement(_byCusomItemLink);
     private IWebElement _noDataText => WebDriver.FindElement(_byNoData);
     // methods    
     public void ClickCustomItemsLink()
     {
       WaitHelper.WaitUntilUrlContains("/estimate-takeoff/audit-trail", Times.MINUTE);
-      ActionsHelper.Click(_customItemsLink);
+      ActionsHelper.Click(_byCusomItemLink,_customItemsLink);
     }
     
     public string ReturnTextForCatalogNumber(int index) => ActionsHelper.ReturnText(_allCatalogNumbers.ElementAt(index), _byCatalogNumber);

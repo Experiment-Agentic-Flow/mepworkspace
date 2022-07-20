@@ -201,6 +201,10 @@ describe('CustomItemGridColumnDefinition', () => {
     it('should not display the priceLaborUnit column', () => {
       expect(columnDefinition.priceLaborUnit.visible).toBeFalsy();
     });
+
+    it('should disable priceLaborUnit column validation', () => {
+      expect(columnDefinition.priceLaborUnit.validationRules).toEqual([]);
+    });
   });
 
   describe('Price and labor unit feature flag is disabled', () => {

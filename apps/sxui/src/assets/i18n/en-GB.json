@@ -33,5 +33,8 @@
   },
   "contacts": {
     "oneOrMoreContactsHasInvalidEmail": "One or more email addresses are invalid"
+  },
+  "ordersGrid": {
+    "saveOrderQuantityUpdateFailed": "[Failed to update order quantity]"
   }
 }
