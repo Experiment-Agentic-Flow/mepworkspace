@@ -3,17 +3,15 @@ Feature: Column Picker in Summary
 
 @ignore
 Scenario: Verify column picker dropdown menu displays with columns checked
-Given the estimator for <regionIndustry> has logged in
+	Given the estimator for <regionIndustry> has logged in
 	And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
 	And the estimator navigates to Summary
-When the estimator clicks on the Show/Hide column icon
-Then a dropdown menu displays with all the column names listed in alphabetical order
-  And the list of columns will display checked by default 
+	When the estimator clicks on the Show/Hide column icon
+	Then a pop-up menu displays with all the column names listed in alphabetical order
+	And all the columns are selected by default
 
-| Catalogue Number | Discount Multiplier | Item Description | Item Type | Labour (hrs) | Manufacturer | Net Price | Price | Price / Labour Unit | Quantity | Quote Request | Size | Supplier | Total Labour (Hrs) | Total Price |
-
-  Examples:
+	Examples:
 		| regionIndustry |
 		| CAElec         |
 		| CAMech         |
@@ -24,17 +22,15 @@ Then a dropdown menu displays with all the column names listed in alphabetical o
 		| USElec         |
 		| USMech         |
 
-    
 @ignore
 Scenario: Unselecting a checkbox removes the column
-Given the estimator for <regionIndustry> has logged in
+	Given the estimator for <regionIndustry> has logged in
 	And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
 	And the estimator navigates to Summary
-  And the estimator clicks on the Show/Hide column icon
-When the estimator unselects a checkbox
-Then Correct column is removed from Summary grid
-		
+	And the estimator clicks on the Show/Hide column icon
+	When the estimator hides a column
+	Then the column is not displayed in the summary grid
 
 	Examples:
 		| regionIndustry |
@@ -49,16 +45,16 @@ Then Correct column is removed from Summary grid
 
 @ignore
 Scenario: Selecting a unchecked checkbox reinstates the column
-Given the estimator for <regionIndustry> has logged in
+	Given the estimator for <regionIndustry> has logged in
 	And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
 	And the estimator navigates to Summary
-  And the estimator clicks on the Show/Hide column icon
-  And the estimator unselects a checkbox
-When the estimator selects an unchecked checkbox
-Then Correct column is displayed in the Summary grid
+	And the estimator clicks on the Show/Hide column icon
+	And the estimator hides a column
+	When the estimator unhides the same column 
+	Then the column is displayed in the summary grid
 
-Examples:
+	Examples:
 		| regionIndustry |
 		| CAElec         |
 		| CAMech         |
@@ -68,17 +64,20 @@ Examples:
 		| UKMech         |
 		| USElec         |
 		| USMech         |
-    
+
 @Ignore
 Scenario: Persisting the column state across sessions
-Given the estimator for <regionIndustry> has logged in
+	Given the estimator for <regionIndustry> has logged in
 	And the estimator has created an estimate in a project
-  And the estimator unselects a checkbox
-When the estimator selects opens another estimate
-  And navigates to Summary
-Then the Summary grid does not contain the unselected column
+  And the estimator has selected to continue without drawing
+	And the estimator navigates to Summary
+	And the estimator clicks on the Show/Hide column icon
+	And the estimator hides a column
+	When the estimator navigates away from and back to the estimate
+	And navigates to Summary
+	Then the column is not displayed in the summary grid
 
-Examples:
+	Examples:
 		| regionIndustry |
 		| CAElec         |
 		| CAMech         |
