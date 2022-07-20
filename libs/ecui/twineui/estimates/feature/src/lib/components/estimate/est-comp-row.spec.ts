@@ -287,7 +287,7 @@ describe('Row management', () => {
       // Wrong view
       expect(eice.queryClipboardPasteInsert(undefined, undefined)).toBeFalsy();
 
-      spyOn(component.viewState, 'getViewInfo').and.returnValue(<any>{key: 'Takeoff'});
+      spyOn(component.viewState, 'getViewInfo').and.returnValue(<any>{key: 'Takeoff'} as any);
       // No selection
       expect(eice.queryClipboardPasteInsert(undefined, undefined)).toBeFalsy();
 

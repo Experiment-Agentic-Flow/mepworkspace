@@ -22,7 +22,7 @@ describe(ProjectTypeService.name, () => {
   it('getAllProjectTypes', () => {
     const service: ProjectTypeService = TestBed.inject(ProjectTypeService);
     const projectTypes = [{ id: '1', name: 'commercial' } as ProjectTypeDto];
-    spyOn(service, 'get').and.returnValue(of(projectTypes));
+    spyOn(service, 'get').and.returnValue(of(projectTypes) as any);
     service.getAllProjectTypes().subscribe(result => {
       expect(result).toBe(projectTypes);
     });

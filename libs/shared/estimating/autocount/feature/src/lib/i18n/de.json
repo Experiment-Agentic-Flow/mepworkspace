@@ -40,7 +40,9 @@
     "editSelection": "Auswahl bearbeiten",
     "graphicalElement": "Grafisches Element, das für diese automatische Zählung verwendet wird:",
     "searchInWorkspaceLabel": "Suche im Arbeitsbereich",
-    "searchEntireDrawingLabel": "Gesamte Zeichnung durchsuchen"
+    "searchEntireDrawingLabel": "Gesamte Zeichnung durchsuchen",
+    "rerunButton": "Wiederholen",
+    "editPrimarySearchLabel": "Primärsuche bearbeiten"
   },
   "searchResult": {
     "autoCountLabel": "Automatische Zählung",
@@ -52,6 +54,7 @@
     "uncountedResults": "ungezählte Suchergebnisse",
     "reviewOnDrawingButton": "Überprüfung auf Zeichnung",
     "selectAllResults": "Alle Ergebnisse auswählen",
+    "editSearchButton": "Suche bearbeiten",
     "styleLabel": "Stil"
   },
   "repeatSearch": {

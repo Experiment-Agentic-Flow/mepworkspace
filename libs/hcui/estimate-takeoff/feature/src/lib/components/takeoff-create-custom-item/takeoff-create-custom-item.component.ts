@@ -10,6 +10,7 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ItemQuantityComponent, PriceLaborQuantity, sizeValidator } from '@hcworkspace/hcui/shared/ui';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
@@ -82,6 +83,8 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   isAutoFittingsToggleVisible$: Observable<boolean>;
   isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
   generateAutomaticFittings = false;
+  isDevAddTakeoffSagaEnabled: boolean;
+  currentAnnotation: AnnotationGroup;
 
   //For graphical takeoff need to create id for annotation mapping
   private estimateLineItemId = Guid.create().toString();
@@ -147,6 +150,13 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
       .subscribe(([isAutoFittingsToggleVisible, isAutoFittingsToggled]) => {
         this.generateAutomaticFittings = isAutoFittingsToggleVisible === true && isAutoFittingsToggled === true;
       });
+
+    this.stateService.isDevAddTakeoffSagaEnabled$.pipe(take(1)).subscribe((isDevAddTakeoffSaga) => {
+      this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSaga;
+    });
+    this.stateService.currentAnnotation$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((currentAnnotation) => (this.currentAnnotation = currentAnnotation));
   }
 
   ngAfterViewInit() {
@@ -211,14 +221,22 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
     //set any wbs tags on estimate line item
     this.takeoffWbsService.setWbsPropertiesForLineItem(customLineItem, wbsNodes);
 
+    if (this.isDevAddTakeoffSagaEnabled && !this.generateAutomaticFittings && this.annotationGroupId != null) {
+      this.estimateTakeoffFacade.saveTakeoff(customLineItem, this.currentAnnotation);
+    } else {
+      this.commitWithDistinctRequests(customLineItem);
+    }
+
+    this.startTakeoffCommitSuccessStream();
+    this.startTakeoffCommitFailureStream();
+  }
+
+  commitWithDistinctRequests(customLineItem: EstimateLineItem) {
     if (this.generateAutomaticFittings) {
       this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(customLineItem);
     } else {
       this.estimateTakeoffFacade.createLineItem(customLineItem);
     }
-
-    this.startTakeoffCommitSuccessStream();
-    this.startTakeoffCommitFailureStream();
   }
 
   setAutoFittingsToggleValue(event: boolean) {
