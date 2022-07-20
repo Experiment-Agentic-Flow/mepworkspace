@@ -7,7 +7,7 @@ import { test } from '../../playwright.base';
 import { AppPage } from '../support/app.po';
 import { ClassNames } from '../support/class-constants';
 
-test.describe('Content Browser basic tests', () => {
+test.describe('Element Selector basic tests', () => {
   let pageObject: AppPage;
   let accessToken: string;
   const fittingsOpenMode = 'forfittings';
@@ -22,12 +22,7 @@ test.describe('Content Browser basic tests', () => {
   test.beforeEach(async ({ page }) => {
     pageObject.page = page;
     const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode);
-    await page.goto(computedUrl);
-    page.on('response', async (response) => {
-      if (response.status() === 401) {
-        await page.goto(computedUrl);
-      }
-    });
+    await pageObject.navigateToUrl(computedUrl);
   });
 
   test('Test should check if the page is running', async ({ page }) => {

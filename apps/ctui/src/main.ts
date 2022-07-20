@@ -1,4 +1,3 @@
-import { AssetManager } from '@trimble-creator/creator-craft-table';
 import { enableProdMode } from '@angular/core';
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 
@@ -9,11 +8,6 @@ if (environment.production) {
   enableProdMode();
 }
 
-AssetManager.build().then(assetManager => {
-  window["assetManager"] = assetManager;
-  console.log(assetManager);
-
-  platformBrowserDynamic()
+platformBrowserDynamic()
   .bootstrapModule(AppModule)
   .catch((err) => console.error(err));
-});

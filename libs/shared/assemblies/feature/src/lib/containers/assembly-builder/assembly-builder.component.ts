@@ -1,5 +1,5 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/assemblies/data-access';
 import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
 import { Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
@@ -14,15 +14,15 @@ export const ASSEMBLIES_HIDDEN_ROOT_FOLDER = 'assemblies'
 })
 export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
+  viewer: any;
+  @ViewChild('viewerParent') viewerParent: ElementRef;
 
   isAssemblyValid = true;
   breadCrumbs: Breadcrumb[];
   selectedFolderPath: string;
   currentCustomerId: string;
 
-  constructor(private assembliesFacade: AssembliesFacade, private stateService: StateService) { }
-
-  ngOnInit() {
+  constructor(private assetManager: AssetManagerService, private assembliesFacade: AssembliesFacade, private stateService: StateService) {
     this.assembliesFacade.selectedFolder$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(folder =>
@@ -31,6 +31,15 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
     this.stateService.selectedCustomerId$.pipe(take(1)).subscribe(customerId => this.currentCustomerId = customerId);
 
     this.breadCrumbs = this.setupBreadCrumb();
+  }
+
+  async ngOnInit() {
+    await this.assetManager.init();
+    this.viewer = this.assetManager.getViewer();
+    await this.assetManager.fitGridToView();
+    if (this.viewerParent && this.viewerParent.nativeElement) {
+      this.viewerParent.nativeElement.appendChild(this.viewer);
+    }
   }
 
   onValidateAssembly(e) {

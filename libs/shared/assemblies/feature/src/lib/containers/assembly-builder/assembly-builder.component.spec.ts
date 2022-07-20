@@ -1,10 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
+import { AssembliesFacade, AssembliesService, AssetManagerConfig } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/legacy/ui';
-import { MockComponent } from 'ng-mocks';
+import { IAssetManager } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
+import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+
 import { AssemblyBuilderComponent } from './assembly-builder.component';
 
 describe('AssemblyBuilderComponent', () => {
@@ -17,12 +19,44 @@ describe('AssemblyBuilderComponent', () => {
       selectedCustomerId$: of("")
     } as StateService;
 
+    const assetManager: IAssetManager = {
+      addItem() {
+        return '';
+      },
+      getAssembly() { },
+      getItems() {
+        return [];
+      },
+      updateAssemblyName() { },
+      updateItem() { },
+      getItem() {
+        return null;
+      },
+      deleteItem() { },
+      clearInMemoryDatabase() { },
+      createAssembly() {
+        return of(true);
+      },
+      getViewer() {
+        return null;
+      },
+      fitGridToView() {
+
+      },
+      initWeb3d() {
+        return null;
+      },
+      init() { }
+    } as any;
+
     TestBed.configureTestingModule({
       declarations: [AssemblyBuilderComponent, MockComponent(NavigationBreadcrumbsComponent)],
       providers: [
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-      ],
+        { provide: AssembliesService, useFactory: () => MockService(AssembliesService) },
+        { provide: AssetManagerConfig, useFactory: () => assetManager },
+      ]
     }).compileComponents();
   });
 
