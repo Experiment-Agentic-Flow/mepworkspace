@@ -83,7 +83,7 @@ describe('ProjectsEffects', () => {
     it('should emit an appropriate action error', () => {
       const serviceStub = TestBed.inject(ProjectService);
       const response = cold('#', null, { error: 'Error' });
-      spyOn(serviceStub, 'getAllProjects').and.returnValue(response);
+      spyOn(serviceStub, 'getAllProjects').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: new LoadProjects() });
       expect(effects.loadProjects$).toBeObservable(
@@ -101,7 +101,7 @@ describe('ProjectsEffects', () => {
     it('should emit an appropriate action error', () => {
       const serviceStub = TestBed.inject(ProjectTypeService);
       const response = cold('#', null, { error: 'Error' });
-      spyOn(serviceStub, 'getAllProjectTypes').and.returnValue(response);
+      spyOn(serviceStub, 'getAllProjectTypes').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: new LoadProjectTypes() });
       expect(effects.loadProjectTypes$).toBeObservable(
@@ -126,7 +126,7 @@ describe('ProjectsEffects', () => {
     it('should emit an appropriate action error', () => {
       const serviceStub = TestBed.inject(ProjectService);
       const response = cold('#', null, { error: 'Error' });
-      spyOn(serviceStub, 'getDetails').and.returnValue(response);
+      spyOn(serviceStub, 'getDetails').and.returnValue(response as any);
       
       actions = hot('-a-|', { a: new GetProjectDetails('1') });
       expect(effects.getProjectDetails$).toBeObservable(
@@ -153,7 +153,7 @@ describe('ProjectsEffects', () => {
     it('should emit an appropriate action error', () => {
       const serviceStub = TestBed.inject(ProjectService);
       const response = cold('#', null, { error: 'Error' });
-      spyOn(serviceStub, 'updateItemDesc').and.returnValue(response);
+      spyOn(serviceStub, 'updateItemDesc').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: new UpdateItemDescription(new UpdateItemDesc()) });
       expect(effects.getUpdatedItem$).toBeObservable(
@@ -172,14 +172,14 @@ describe('ProjectsEffects', () => {
 
       actions = hot('-a-|', { a: new CreateProject(payload) });
       const serviceStub = TestBed.inject(ProjectService);
-      spyOn(serviceStub, 'create').and.returnValue(of(new ProjectDto()));
+      spyOn(serviceStub, 'create').and.returnValue(of(new ProjectDto()) as any);
       expect(effects.createProject$).toBeObservable(hot('-a-|', { a: new ProjectCreated(new ProjectDto()) }));
     });
 
     it('should emit an appropriate action error', () => {
       const serviceStub = TestBed.inject(ProjectService);
       const response = cold('#', null, { error: 'Error' });
-      spyOn(serviceStub, 'create').and.returnValue(response);
+      spyOn(serviceStub, 'create').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: new CreateProject(new FormData()) });
       expect(effects.createProject$).toBeObservable(
@@ -192,7 +192,7 @@ describe('ProjectsEffects', () => {
     it('should work', () => {
       actions = hot('-a-|', { a: new UpdateProject('1',new JsonPatch()) });
       const serviceStub = TestBed.inject(ProjectService);
-      spyOn(serviceStub, 'update').and.returnValue(of(new ProjectDto()));
+      spyOn(serviceStub, 'update').and.returnValue(of(new ProjectDto()) as any);
 
       expect(effects.updateProject$).toBeObservable(hot('-a-|', { a: new ProjectUpdated(new ProjectDto()) }));
     });
@@ -200,7 +200,7 @@ describe('ProjectsEffects', () => {
     it('should emit an appropriate action error', () => {
       const serviceStub = TestBed.inject(ProjectService);
       const response = cold('#', null, { error: 'Error' });
-      spyOn(serviceStub, 'update').and.returnValue(response);
+      spyOn(serviceStub, 'update').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: new UpdateProject('1',new JsonPatch()) });
       expect(effects.updateProject$).toBeObservable(

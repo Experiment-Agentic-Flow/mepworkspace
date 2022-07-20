@@ -116,7 +116,7 @@ describe(ViewCostLibrariesComponent.name, () => {
         { id: '1', isOnline: true, name: 'cost1' },
         { id: '2', isOnline: true, name: 'cost2' },
       ];
-      spyOnProperty(costlibrariesFacadeStub, 'allCostlibraries$').and.returnValue(of(costLibrary));
+      spyOnProperty(costlibrariesFacadeStub, 'allCostlibraries$').and.returnValue(of(costLibrary) as any);
 
       const testFixture = TestBed.createComponent(ViewCostLibrariesComponent);
       const subject = testFixture.componentInstance;
@@ -142,7 +142,7 @@ describe(ViewCostLibrariesComponent.name, () => {
     patch.replace('isOnline', cdto.IsOnline);
     library.isOnline = true;
     const editCostTypeSpy = spyOn(costLibrariesFacadeStub, 'updateCostLibrary').and.callThrough();
-    const updatedLibrarySpy = spyOnProperty(costLibrariesFacadeStub, 'updatedLibrary$').and.returnValue(of(library));
+    const updatedLibrarySpy = spyOnProperty(costLibrariesFacadeStub, 'updatedLibrary$').and.returnValue(of(library) as any);
 
     component.moreClicked('Enable Library Sharing', library);
     fixture.detectChanges();
@@ -223,7 +223,7 @@ describe(ViewCostLibrariesComponent.name, () => {
   it('verify else part with ngOnInit', () => {
     spyOn(component.loaderStatus, 'emit');
     const facadeStub = TestBed.inject(SystemwbsesFacade);
-    const spy = spyOnProperty(facadeStub, 'isSystemWbsesLoaded$').and.returnValue(of(undefined));
+    const spy = spyOnProperty(facadeStub, 'isSystemWbsesLoaded$').and.returnValue(of(undefined) as any);
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
     expect(component.loaderStatus.emit).toHaveBeenCalled();
@@ -231,19 +231,19 @@ describe(ViewCostLibrariesComponent.name, () => {
 
   //TODO: fix it
   xit('should validate errors', () => {
-    spyOnProperty(TestBed.inject(CostLibrariesFacade), 'error$').and.returnValue(throwError('error'));
+    spyOnProperty(TestBed.inject(CostLibrariesFacade), 'error$').and.returnValue(throwError('error') as any);
     const snackbarService = TestBed.inject(SnackbarService);
     const spy = spyOn(snackbarService, 'show');
     component.ngOnInit();
     expect(component.showSnackbar).toBeTruthy();
     expect(spy).toHaveBeenCalled();
 
-    spyOnProperty(TestBed.inject(CostLibrariesFacade), 'deleteError$').and.returnValue(throwError('error'));
+    spyOnProperty(TestBed.inject(CostLibrariesFacade), 'deleteError$').and.returnValue(throwError('error') as any);
     component.ngOnInit();
     expect(component.showSnackbar).toBeTruthy();
     expect(spy).toHaveBeenCalled();
 
-    spyOnProperty(TestBed.inject(CostLibrariesFacade), 'updateError$').and.returnValue(throwError('error'));
+    spyOnProperty(TestBed.inject(CostLibrariesFacade), 'updateError$').and.returnValue(throwError('error') as any);
     component.ngOnInit();
     expect(component.showSnackbar).toBeTruthy();
     expect(spy).toHaveBeenCalled();

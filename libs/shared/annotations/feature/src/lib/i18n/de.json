@@ -72,12 +72,16 @@
     "multipleValues": "Mehrere Werte",
     "includeInLength": "In die Länge einbeziehen",
     "linked": "Verknüpft",
-    "unlinked": "Unverknüpft"
+    "unlinked": "Unverknüpft",
+    "stylePresetLabel": "Voreingestellter Stil"
   },
   "sidebar": {
-    "annotation": "Anmerkung",
+    "annotationDetails": "Details zur Kommentierung",
     "apply": "Anwenden",
-    "close": "Schliessen"
+    "close": "Schliessen",
+    "fill-label": "Füllung",
+    "outline-label": "Umriss",
+    "line-label": "Linie"
   },
   "canvas": {
     "calibratedScaleName": "Kalibriert"

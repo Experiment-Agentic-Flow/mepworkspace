@@ -1,10 +1,8 @@
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { ComponentFixture, inject, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { DomSanitizer } from '@angular/platform-browser';
-import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
-import { MatIconTestingModule } from '@angular/material/icon/testing';
+import { MatIconModule } from '@angular/material/icon';
 
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter as CostCenterVM, Item as CLItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -28,27 +26,17 @@ import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { of, throwError } from 'rxjs';
 import { WbsType as WbsTypeVM, Wbs as WbsVM, WbsHierarchy } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 import {
-  AutoCompleteComponent,
-  BsCheckBoxComboBoxComponent,
-  CustomCheckBoxComponent,
-  DataEntryComponent,
   MoreKeys,
-  MoreMenuComponent,
   TabComponent,
-  TrackableChangeUpdate,
   TabsComponent,
-  TextInputComponent,
-  TextInputErrorComponent,
-  InputLabelComponent,
-  BsComboBoxComponent,
+  TrackableChangeUpdate,
+  UiCommonModule
 } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-import { RowHelperColors } from '@hcworkspace/ecui/utils-common';
+import { RowHelperColors, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { EventEmitter } from '@angular/core';
 import { ItemFormItemRowComponent, ItemFormGrandRowComponent, ItemFormCostRowComponent } from '@hcworkspace/ecui/shared/components';
-import { WbsRowComponent } from 'libs/ecui/ui-common/src/lib/components/wbs-row/wbs-row';
-import { MockComponent } from 'ng-mocks';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService, TRANSLOCO_TRANSPILER } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TypeId } from '@hcworkspace/ecui/estimates/feature';
 
@@ -56,8 +44,6 @@ describe(ItemRowContainerComponent.name, () => {
   let comp: ItemRowContainerComponent;
   let fixture: ComponentFixture<ItemRowContainerComponent>;
   const descriptionText = 'Concrete Slab';
-  let iconRegistry;
-  let sanitizer;
   
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -65,26 +51,18 @@ describe(ItemRowContainerComponent.name, () => {
         ItemRowContainerComponent,
         ItemFormItemRowComponent,
         ItemFormGrandRowComponent,
-        ItemFormCostRowComponent,
-        WbsRowComponent,
-        MockComponent(MoreMenuComponent),
-        MockComponent(TabComponent),
-        DataEntryComponent,
-        TextInputComponent,
-        AutoCompleteComponent,
-        CustomCheckBoxComponent,
-        BsCheckBoxComboBoxComponent,
-        TextInputErrorComponent,
-        TabsComponent,
-        InputLabelComponent,
-        BsComboBoxComponent,
-
+        ItemFormCostRowComponent
       ],
-      imports: [FormsModule, HttpClientModule, MatIconModule, MatIconTestingModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
-      providers: [{ provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
-      { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+      imports: [
+        FormsModule, HttpClientModule, MatIconModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init(), 
+        UtilsCommonModule, UiCommonModule
+      ],
+      providers: [
+        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
-    });
+    })
+    .compileComponents();
   }));
 
   beforeEach(() => {
@@ -96,9 +74,9 @@ describe(ItemRowContainerComponent.name, () => {
     //   TestBed.inject(MatIconRegistry) as MatIconRegistry,
     //   TestBed.inject(DomSanitizer) as DomSanitizer
     // );
-    iconRegistry = TestBed.get(MatIconRegistry);
+    /*iconRegistry = TestBed.get(MatIconRegistry);
     sanitizer = TestBed.get(DomSanitizer);
-    iconRegistry.addSvgIcon('common:emptystateitem', sanitizer.bypassSecurityTrustResourceUrl('apps\twineui\src\assets\images\common-empty-state-item.svg'));
+    iconRegistry.addSvgIcon('common:emptystateitem', sanitizer.bypassSecurityTrustResourceUrl('apps\twineui\src\assets\images\common-empty-state-item.svg'));*/
 
     fixture = TestBed.createComponent(ItemRowContainerComponent);
     comp = fixture.componentInstance;
@@ -281,7 +259,7 @@ describe(ItemRowContainerComponent.name, () => {
     spyOn(comp.fieldChanged, 'emit');
     comp.itemService = (new MockCostLibraryItemService() as unknown) as CostLibraryItemService;
     const itemservice = TestBed.inject(CostLibraryItemService);
-    const spy = spyOn(itemservice, 'update').and.returnValue(throwError('error'));
+    const spy = spyOn(itemservice, 'update').and.returnValue(throwError('error') as any);
     comp.memoFieldChange();
     expect(comp.fieldChanged.emit).toHaveBeenCalled();
     expect(comp.showSnackbar).toBeTruthy();
@@ -906,7 +884,7 @@ describe(ItemRowContainerComponent.name, () => {
 
     //document.createElement('');
     const dummyElement = document.createElement('input');
-    document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(dummyElement);
+    document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(dummyElement as any);
     comp.file = 'file';
 
     comp.onAddImageDivClick(event);
@@ -921,7 +899,7 @@ describe(ItemRowContainerComponent.name, () => {
 
     comp.file = 'file';
     const itemservice = TestBed.inject(CostLibraryItemService);
-    const spy = spyOn(itemservice, 'uploadImageAndUpdateDomain').and.returnValue(of('1'));
+    const spy = spyOn(itemservice, 'uploadImageAndUpdateDomain').and.returnValue(of('1') as any);
     const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
     comp.setFile({ target: { files: file } });
     expect(comp.file).toBeDefined();
@@ -935,8 +913,8 @@ describe(ItemRowContainerComponent.name, () => {
     comp.library.items = [itemVM];
     comp.file = 'file';
     const itemservice = TestBed.inject(CostLibraryItemService);
-    const spy = spyOn(itemservice, 'uploadImageAndUpdateDomain').and.returnValue(of('1'));
-    const spy1 = spyOn(itemservice, 'deleteImage').and.returnValue(of(true));
+    const spy = spyOn(itemservice, 'uploadImageAndUpdateDomain').and.returnValue(of('1') as any);
+    const spy1 = spyOn(itemservice, 'deleteImage').and.returnValue(of(true) as any);
 
     // const fileInput = spyOn(comp.myFileInput.nativeElement, 'contains');
     // fileInput.and.returnValue(true);
@@ -953,7 +931,7 @@ describe(ItemRowContainerComponent.name, () => {
     expect(comp.file).toBe(null);
     expect(comp.showSnackbar).toBeTruthy();
 
-    spy1.and.returnValue(throwError('error'));
+    spy1.and.returnValue(throwError('error') as any);
     comp.fileRemove(event);
     expect(comp.showSnackbar).toBeTruthy();
 
@@ -967,7 +945,7 @@ describe(ItemRowContainerComponent.name, () => {
     comp.library.items = [itemVM];
     comp.file = 'file';
     const itemservice = TestBed.inject(CostLibraryItemService);
-    spyOn(itemservice, 'uploadImageAndUpdateDomain').and.returnValue(throwError('error'));
+    spyOn(itemservice, 'uploadImageAndUpdateDomain').and.returnValue(throwError('error') as any);
     comp.setFile({ target: {} });
     expect(comp.showSnackbar).toBeTruthy();
   });

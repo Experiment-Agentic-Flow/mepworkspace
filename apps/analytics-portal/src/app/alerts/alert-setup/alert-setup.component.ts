@@ -101,9 +101,11 @@ export class AlertSetupComponent implements OnInit {
   }
 
   submit(){
+    this.stateService.showModalProgress('Submitting Alert...');
     const alert =this.processNewAlert();
     this.alertsService.createAlert(alert).subscribe((response: ResponseModel<string>)  => {
       alert.alertDefinitionId = response.data;
+      this.stateService.hideModalProgress();
       this.returnEvent.emit(alert);
     },
     (err) => this.errorService.navigateToErrorPage());
