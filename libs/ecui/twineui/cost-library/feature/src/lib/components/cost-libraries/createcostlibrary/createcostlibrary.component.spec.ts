@@ -113,7 +113,7 @@ describe(CreateCostlibraryComponent.name, () => {
         of([
           { isOnline: true, wbsTypeClient: WbsTypeClients.system, name: 'name1' },
           { isOnline: true, wbsTypeClient: WbsTypeClients.system, name: 'name2' }
-        ])
+        ]) as any
       );
 
       const testFixture = TestBed.createComponent(CreateCostlibraryComponent);
@@ -125,7 +125,7 @@ describe(CreateCostlibraryComponent.name, () => {
 
     it('should assign costlibraries observables.', () => {
       const costLibrariesFacadestub = TestBed.inject(CostLibrariesFacade);
-      spyOnProperty(costLibrariesFacadestub, 'allCostlibraries$').and.returnValue(of([]));
+      spyOnProperty(costLibrariesFacadestub, 'allCostlibraries$').and.returnValue(of([]) as any);
 
       const testFixture = TestBed.createComponent(CreateCostlibraryComponent);
       const subject = testFixture.componentInstance;
@@ -208,7 +208,7 @@ describe(CreateCostlibraryComponent.name, () => {
 
     costLibraryService = TestBed.inject(CostLibraryService);
     const newService = spyOn(costLibraryService, 'createCostLibrary').and.returnValue(
-      of({ id: '1', name: 'name', isOnline: true })
+      of({ id: '1', name: 'name', isOnline: true }) as any
     );
     component.createCostLibrary();
     fixture.detectChanges();
@@ -229,7 +229,7 @@ describe(CreateCostlibraryComponent.name, () => {
 
     costLibraryService = TestBed.inject(CostLibraryService);
     const spy = spyOn(costLibraryService, 'createCostLibrary').and.returnValue(
-      of({ id: undefined, name: 'name', isOnline: true })
+      of({ id: undefined, name: 'name', isOnline: true }) as any
     );
     component.createCostLibrary();
     fixture.detectChanges();
@@ -346,7 +346,7 @@ describe(CreateCostlibraryComponent.name, () => {
     component.cancel();
 
     const router = TestBed.inject(Router);
-    const routeSpy = spyOnProperty(router, 'url', 'get').and.returnValue('/libraries/costs/create');
+    const routeSpy = spyOnProperty(router, 'url', 'get').and.returnValue('/libraries/costs/create' as any);
     const spy = spyOn(router, 'navigate');
 
     component.createCostLibraryURL = '/libraries/costs/create';

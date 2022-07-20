@@ -359,7 +359,7 @@ describe('Estimate', () => {
     expect(estimate.estimateItemTotalsFieldNames).toBeDefined();
 
     estimate.fromDto(undefined);
-    spyOn(estimate, 'getKeyWbsType').and.returnValue(undefined);
+    spyOn(estimate, 'getKeyWbsType').and.returnValue(undefined as any);
     expect(estimate.keyWbsTypeFieldName).toBe('');
 
     estimate.connectCostItemToEstimateItem(undefined, undefined);

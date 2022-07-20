@@ -2254,8 +2254,9 @@ describe('SummaryGridComponent', () => {
     });
     it('should set group keys on datasource request options', () => {
       spyOn(component.mepGrid.dxGrid.instance, 'option')
-        .withArgs('editing' as any)
-        .and.returnValue({ allowUpdating: false } as any);
+      .withArgs('editing' as any)
+      .and.returnValue({ allowUpdating: false } as any);
+
       spyOn(component.mepGrid.dxGrid.instance, 'getVisibleColumns').and.returnValue(<any>[]);
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
@@ -2281,7 +2282,7 @@ describe('SummaryGridComponent', () => {
       expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
         'itemType',
         'cssClass',
-        'read-only-cell',
+        'read-only-cell'
       ]);
     });
 
