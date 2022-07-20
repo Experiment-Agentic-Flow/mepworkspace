@@ -72,12 +72,16 @@
     "multipleValues": "Mehrere Werte",
     "includeInLength": "In die Länge einbeziehen",
     "linked": "Verknüpft",
-    "unlinked": "Unverknüpft"
+    "unlinked": "Unverknüpft",
+    "stylePresetLabel": "Voreingestellter Stil"
   },
   "sidebar": {
-    "annotation": "Anmerkung",
+    "annotationDetails": "Details zur Kommentierung",
     "apply": "Anwenden",
-    "close": "Schliessen"
+    "close": "Schliessen",
+    "fill-label": "Füllung",
+    "outline-label": "Umriss",
+    "line-label": "Linie"
   },
   "canvas": {
     "calibratedScaleName": "Kalibriert"
@@ -128,9 +132,9 @@
     "noDrawings": "Keine Zeichnungen",
     "noScaleSet": "Kein Massstab gesetzt",
     "autoAlignSuccessToastMsg": "Ergebnisse der automatischen Ausrichtung werden oben angezeigt, Anmerkungen können nun in die neue Zeichnung kopiert werden.\nManuelles Ausrichten kann verwendet werden, um die Zeichnungsausrichtung anzupassen.",
-    "manualAlignSuccessToastMsg": "Zeichnungen anhand der gewählten Bezugspunkte ausgerichtet, bereit zum Kopieren der Mengenermittlung",
-    "firstManualAlignToastMsg": "Zeichnung 1: Platzieren Sie zwei Punkte auf der Zeichnung, die als Bezugspunkte für zum Ausrichten der Zeichnung dienen",
-    "secondManualAlignToastMsg": "Zeichnung 2: Wählen Sie die gleichen 2 Punkte auf der Zeichnung, um sie als Bezugspunkte für das Ausrichten zu verwenden",
+    "manualAlignSuccessToastMsg": "Die Zeichnungen werden anhand der gewählten Ausrichtungspunkte ausgerichtet. Kopieren Sie Ihre Anmerkungen in die neue Zeichnung oder klicken Sie auf Erneut manuell ausrichten, um die Ausrichtung der Zeichnung zu verfeinern.",
+    "firstManualAlignToastMsg": "Zeichnung 1: Setzen Sie zwei Ausrichtungspunkte auf die erste Zeichnung. Es ist wichtig, auf jeder Zeichnung die gleichen zwei Punkte zu wählen.",
+    "secondManualAlignToastMsg": "Zeichnung 2: Wählen Sie auf der zweiten Zeichnung die gleichen zwei Punkte in der gleichen Reihenfolge. Es ist wichtig, die gleichen zwei Punkte zu wählen, die in der ersten Zeichnung verwendet wurden.",
     "next": "Weiter",
     "old": "ALT",
     "completeMsg": "Zeichnungsvergleich erfolgreich, Anmerkungen wurden auf der überarbeiteten Zeichnung platziert",

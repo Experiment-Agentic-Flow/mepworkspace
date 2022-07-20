@@ -7,7 +7,7 @@ import { test } from '../../playwright.base';
 import { AppPage } from '../support/app.po';
 import { ClassNames } from '../support/class-constants';
 
-test.describe('Content Browser basic tests', () => {
+test.describe('Element Selector basic tests', () => {
   let pageObject: AppPage;
   let accessToken: string;
   const fittingsOpenMode = 'forfittings';
@@ -22,12 +22,7 @@ test.describe('Content Browser basic tests', () => {
   test.beforeEach(async ({ page }) => {
     pageObject.page = page;
     const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode);
-    await page.goto(computedUrl);
-    page.on('response', async (response) => {
-      if (response.status() === 401) {
-        await page.goto(computedUrl);
-      }
-    });
+    await pageObject.navigateToUrl(computedUrl);
   });
 
   test('Test should check if the page is running', async ({ page }) => {
@@ -55,11 +50,12 @@ test.describe('Content Browser basic tests', () => {
   test('Test should check if the buttons are correctly displayed', async () => {
     const placeButton = await pageObject.getPlaceButton();
     const cancelButton = await pageObject.getCloseButton();
+    const noOfProperties = await pageObject.getNoOfProperties();
 
     await expect(cancelButton).not.toHaveClass(ClassNames.disabledClass);
     await expect(placeButton).toHaveClass(ClassNames.disabledClass);
 
-    await pageObject.selectFirstElementFromEveryPickbox();
+    await pageObject.selectProperties(noOfProperties);
 
     await expect(placeButton).not.toHaveClass(ClassNames.disabledClass);
   });
@@ -67,8 +63,9 @@ test.describe('Content Browser basic tests', () => {
   test('Test if the TAB elements order is correct', async () => {
     const producLineSearchBox = await pageObject.getSearchBox(0);
     const fittingFilter = await pageObject.getFittingFilter();
+    const noOfProperties = await pageObject.getNoOfProperties();
 
-    await pageObject.selectFirstElementFromEveryPickbox();
+    await pageObject.selectProperties(noOfProperties);
 
     await pageObject.clickAway();
     await pageObject.pressKey('Tab');
@@ -88,5 +85,11 @@ test.describe('Content Browser basic tests', () => {
     const tooltip = await pageObject.getTooltip();
 
     await expect(tooltip).not.toHaveClass(ClassNames.invisibleClass);
+  });
+
+  test('Test if the properties text box is disabled before selecting a product line', async () => {
+    const propertyTextbox = await pageObject.getPropertyTextbox(0);
+
+    await expect(propertyTextbox).toHaveClass(ClassNames.disabledClass);
   });
 });

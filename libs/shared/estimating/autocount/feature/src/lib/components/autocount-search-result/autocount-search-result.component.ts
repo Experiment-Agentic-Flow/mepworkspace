@@ -27,6 +27,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   @Output() reviewOnDrawing: EventEmitter<ResultsToDraw> = new EventEmitter<ResultsToDraw>();
   @Output() drawAutoCountResults: EventEmitter<ResultsToDraw> = new EventEmitter<ResultsToDraw>();
   @Output() defineSecondarySearchArea: EventEmitter<SecondarySearchArea> = new EventEmitter<SecondarySearchArea>();
+  @Output() editSearch = new EventEmitter();
   searchResult$: Observable<SearchResult>;
   filteredMatches: MatchExtended[] = [];
   searchId: string;
@@ -89,7 +90,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
         this.addImages(this.filteredMatches);
 
         this.allResultsSelected = true;
-        this.currentSearchConfidence = Math.trunc(this.searchResult.confidence * 100);
+        this.currentSearchConfidence = this.currentConfidence = Math.trunc(this.searchResult.confidence * 100);
         this.updateSelectedMatches(this.currentConfidence);
       }
     });
@@ -206,6 +207,10 @@ export class AutoCountSearchResultComponent implements OnDestroy {
       });
     });
     return selectedMatches;
+  }
+
+  onEditSearch(): void {
+    this.editSearch.emit();
   }
 
   private getActiveStyle(activeStyleId: string): Style {

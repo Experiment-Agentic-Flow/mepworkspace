@@ -1,7 +1,10 @@
 import { Component, ElementRef, HostBinding, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Router } from '@angular/router';
 import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
+import { CustomerRole } from 'apps/analytics-portal/src/app/models/customer-role';
 import { ResponseModel } from 'apps/analytics-portal/src/app/models/response-model';
 import { AlertsService } from 'apps/analytics-portal/src/app/services/alerts.service';
+import { CustomerService } from 'apps/analytics-portal/src/app/services/customer.service';
 import { LifeCycleService } from 'apps/analytics-portal/src/app/services/life-cycle.service';
 import { StateService } from 'apps/analytics-portal/src/app/services/state.service';
 import { Observable, Subscription } from 'rxjs';
@@ -23,17 +26,26 @@ export class AlertsComponent implements OnInit, OnDestroy {
   public isCreating = false;
   public subscriptions: Subscription[] = [];
 
-  constructor(public stateService: StateService, public alertsService: AlertsService, public lifeCycleService: LifeCycleService,
-     public toastService: ToastService) { }
+  constructor(public stateService: StateService,
+    public alertsService: AlertsService,
+    public lifeCycleService: LifeCycleService,
+     public toastService: ToastService,
+     public customerService: CustomerService,
+     public router: Router) { }
 
   public get showSelectedItem(): boolean {
     return this.selectedItem !== null;
   }
 
   ngOnInit(): void {
+    if(this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole) !== CustomerRole.manufacturer){
+      this.router.navigateByUrl('/home');
+    }
+    this.stateService.showModalProgress('Getting Alerts...');
     this.subscriptions.push(this.alertsService.getAlerts().subscribe((response: ResponseModel<AlertViewModel[]>) => {
       const alerts = response.data;
       this.stateService.setAlerts(alerts? alerts: []);
+      this.stateService.hideModalProgress();
     }));
     this.items = this.stateService.alerts$;
     this.items.subscribe((items) => this.hasItems = items.length > 0);
@@ -49,8 +61,10 @@ export class AlertsComponent implements OnInit, OnDestroy {
   }
 
   public deleteAlert() {
+    this.stateService.showModalProgress('Deleting Alert...');
     this.stateService.deleteAlert(this.selectedItem);
     this.subscriptions.push(this.alertsService.deleteAlert(this.selectedItem.alertDefinitionId).subscribe(() => {
+      this.stateService.hideModalProgress();
       this.toastService.success('Alert deleted.');
     }));
     this.selectedItem = null;
