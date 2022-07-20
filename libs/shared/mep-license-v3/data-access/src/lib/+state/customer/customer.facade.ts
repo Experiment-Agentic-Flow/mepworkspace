@@ -1,13 +1,11 @@
 import { Inject, Injectable } from '@angular/core';
-
-import { Store } from '@ngrx/store';
-
-import * as fromCustomer from './customer.reducer';
-import * as CustomerActions from './customer.actions';
-import { customerQuery } from './customer.selectors';
-import * as LicenseActions from './../license/license.actions';
-import { MepLicenseConfig } from '../../config/mep-license.config';
 import { LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { Store } from '@ngrx/store';
+import { MepLicenseConfig } from '../../config/mep-license.config';
+import * as LicenseActions from './../license/license.actions';
+import * as CustomerActions from './customer.actions';
+import * as fromCustomer from './customer.reducer';
+import { customerQuery } from './customer.selectors';
 
 @Injectable()
 export class CustomerFacade {
