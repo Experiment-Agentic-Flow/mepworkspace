@@ -241,4 +241,17 @@ describe('GraphicalTakeoffStateService', () => {
     expect(result[0]).toEqual(value);
   })
 );
+
+  [true, false].forEach((value) =>
+    it('should set isAutoFittingsToggled$ with the isAutoFittingsToggled$ from estimateTakeoffFacade', () => {
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isAutoFittingsToggled$ = of(value);
+
+      const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+      const result = [];
+      service.isAutoFittingsToggled$.subscribe((res) => result.push(res));
+
+      expect(result[0]).toEqual(value);
+    })
+  );
 });
