@@ -359,4 +359,87 @@ describe('TakeoffContentService', () => {
       })
     });
   });
+
+  describe('prepareContentForTakeoff', () => {
+    [
+      {
+        firstChildMeasureType: ItemMeasureType.Count,
+        secondChildMeasureType: ItemMeasureType.Count,
+        expectedAssemblyType: AssemblyType.Count,
+      },
+      {
+        firstChildMeasureType: ItemMeasureType.Length,
+        secondChildMeasureType: ItemMeasureType.Length,
+        expectedAssemblyType: AssemblyType.Length,
+      },
+      {
+        firstChildMeasureType: ItemMeasureType.Count,
+        secondChildMeasureType: ItemMeasureType.Length,
+        expectedAssemblyType: AssemblyType.LengthAndCount,
+      },
+    ].forEach((testcase) => {
+      it('should set the assemblyType based on children measureType', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.contentProviders$ = of(<any>[
+          {
+            providerKey: 'provider-key',
+            getContentDetails() {
+              return of({
+                children: [
+                  {
+                    measureType: testcase.firstChildMeasureType,
+                  },
+                  {
+                    measureType: testcase.secondChildMeasureType,
+                  },
+                ],
+              });
+            },
+          },
+        ]);
+        stateService.selectedDrawing$ = of(<any>{ id: 'active-drawing-id' });
+
+        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+
+        const subject = TestBed.inject(TakeoffContentService);
+        subject.prepareContentForTakeoff('item-id', 'provider-key');
+
+        expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            drawingId: 'active-drawing-id',
+            assemblyType: testcase.expectedAssemblyType,
+          })
+        );
+      });
+    });
+
+    it('should set the assemblyType to null when estimateLineItem.children is null', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.contentProviders$ = of(<any>[
+        {
+          providerKey: 'provider-key',
+          getContentDetails() {
+            return of({
+              children: null,
+            });
+          },
+        },
+      ]);
+      stateService.selectedDrawing$ = of(<any>{ id: 'active-drawing-id' });
+
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+
+      const subject = TestBed.inject(TakeoffContentService);
+      subject.prepareContentForTakeoff('item-id', 'provider-key');
+
+      expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          drawingId: 'active-drawing-id',
+          assemblyType: null,
+        })
+      );
+    });
+  });
 });
