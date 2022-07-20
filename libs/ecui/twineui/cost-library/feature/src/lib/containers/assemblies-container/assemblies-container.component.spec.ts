@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -10,12 +10,10 @@ import { of, throwError } from 'rxjs';
 import { Variable } from '@hcworkspace/ecui/twine-persist'
 import { AssembliesContainerComponent } from './assemblies-container.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { retry } from 'rxjs/operators';
 import { Wbs as WbsVM } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
-import { UiCommonModule, MoreKeys, SnackbarEntryActionType, SnackbarEntryMessageType, KeyboardEventKey, MoreMenuComponent, TextInputComponent, AutoCompleteComponent, CustomCheckBoxComponent, BsCheckBoxComboBoxComponent, BsConfirmModalComponent, SortingColumnHeaderComponent, PrimaryButtonComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
+import { UiCommonModule, MoreKeys, SnackbarEntryActionType, SnackbarEntryMessageType, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { AssemblyDto, AssemblyMember } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Router } from '@angular/router';
-import { MockComponent } from 'ng-mocks';
 
 describe('AssembliesContainerComponent', () => {
   let component: AssembliesContainerComponent;
@@ -61,7 +59,7 @@ describe('AssembliesContainerComponent', () => {
     queryParams: { id: "isNotFound" }
   };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
@@ -70,25 +68,18 @@ describe('AssembliesContainerComponent', () => {
         MatIconModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.init(),
+        UiCommonModule
       ],
       declarations: [
-        AssembliesContainerComponent,
-        MockComponent(MoreMenuComponent),
-        TextInputComponent,
-        AutoCompleteComponent,
-        CustomCheckBoxComponent,
-        BsCheckBoxComboBoxComponent,
-        BsConfirmModalComponent,
-        SortingColumnHeaderComponent,
-        PrimaryButtonComponent,
-        TextInputErrorComponent
+        AssembliesContainerComponent
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
         { provide: Router, useFactory: () => routerStub },
       ]
-    }).compileComponents();
+    })
+    .compileComponents();
   }));
 
   beforeEach(() => {

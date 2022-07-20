@@ -261,14 +261,21 @@ describe('CostTypeTableComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('else part for saveCostTypeOrder', () => {
+    component.saveCostTypeOrder = undefined
+    component.dropRow({currentIndex: 1, previousIndex: 0} as CdkDragDrop<any[]>);
+    expect(component.allCostTypes.length).toBe(0);
+  });
+
   it('should reorder', () => {
     let saveall = component.allCostTypes;
     component.allCostTypes = allCostTypesOverride;
 
     let savesave = component.saveCostTypeOrder;
-    component.saveCostTypeOrder = null;
+    
 
     let nonDeleted = allCostTypes.filter(row => !row.costType.isDeleted);
+    component.saveCostTypeOrder(nonDeleted[0],1) ;
     expect(component.allCostTypes.length).toBe(3);
     expect(nonDeleted.length).toBe(3);
 
@@ -313,6 +320,9 @@ describe('CostTypeTableComponent', () => {
 
     component.allCostTypes = saveall;
     component.saveCostTypeOrder = savesave;
+    component.dropRow({currentIndex: 1, previousIndex: 1} as CdkDragDrop<any[]>);
+    expect(component.allCostTypes.length).toBe(0);
+    
   });
 
   it('should show the snackbar', () => {
@@ -576,5 +586,9 @@ describe('CostTypeTableComponent', () => {
     component.allCostTypes[component.allCostTypes.length - 1].divCostTypeRow = {} as HTMLElement;
     component.showSpaceOnNewRowError(true);
     expect(component.showSpace).toBeTruthy();
+  })
+  it('should cover else part for showSpaceOnNewRowError',()=>{
+    component.showSpaceOnNewRowError(false);
+    expect(component.showSpace).toBeFalsy();
   })
 });

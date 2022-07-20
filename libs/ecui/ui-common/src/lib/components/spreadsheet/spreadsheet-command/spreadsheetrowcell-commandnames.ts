@@ -17,4 +17,6 @@ export class SpreadsheetRowCellCommandNames {
 
   static get RepriceEstimateItem(): string { return "spreadsheetRowCell.RepriceEstimateItem"; }
   static get RepriceCostLibraryItem(): string { return "spreadsheetRowCell.RepriceCostLibraryItem"; }
+
+  static get Find(): string { return "spreadsheetRowCell.Find"; }
 }
