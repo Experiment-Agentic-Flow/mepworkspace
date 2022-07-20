@@ -1129,7 +1129,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         component.onToolSelected(toolsProvider['autoCount']);
 
-        expect(component.onAnnotationFilterChange).not.toHaveBeenCalled();
+        expect(component.annotationFilterChange).not.toHaveBeenCalled();
         expect(linkedViewService.resetTemporaryLinkedViews).not.toHaveBeenCalled();
       });
 
@@ -3874,7 +3874,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         spyOn(component, 'cancelSplit');
         component.drawingChanged = true;
 
-        component.onAnnotationFilterChange(filterChangeEvent);
+        component.annotationFilterChange(filterChangeEvent);
 
         expect(filterSpy).toHaveBeenCalledWith(filterChangeEvent);
         expect(checkSpy).toHaveBeenCalled();
@@ -3887,7 +3887,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should set activeAnnotations with data from drawingAnnotations$ on onAnnotationFilterChange', () => {
         const group = [{ id: 'gid0' }, { id: 'gid1' }] as AnnotationGroup[];
-        spyOn(component, 'doAnnotationFiltering').and.returnValue(group);
+        spyOn(component, 'annotationFilterChange').and.returnValue(group);
 
         let i = 0;
         (annotationSerializer.ungroup as jasmine.Spy).and.callFake((group) => {
@@ -3898,7 +3898,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           ];
         });
 
-        component.onAnnotationFilterChange(null);
+        component.annotationFilterChange(null);
         fixture.detectChanges();
 
         expect(component.activeAnnotations).toEqual({
@@ -3928,7 +3928,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           { takeoffId: 'takeoffId2' },
         ] as Annotation[];
 
-        component.onAnnotationFilterChange({} as AnnotationFilterChangeEvent);
+        component.annotationFilterChange({} as AnnotationFilterChangeEvent);
         expect(component.activeAnnotations).toEqual({ objects: expected });
       });
     });

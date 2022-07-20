@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import {
-  AnnotationBaseFilters,
+  AnnotationBaseFilter,
   AnnotationFilterState,
   AnnotationGroup,
   AnnotationUser,
@@ -18,18 +18,11 @@ export class AnnotationFiltersService {
   private filterTakeoffIds: string[] = null;
   public annotationFiltersInUse = false;
 
-  private baseFiltersSubject = new BehaviorSubject<AnnotationBaseFilters>({
-    annotationFilterState: new AnnotationFilterState(),
-    annotationUsers: [],
-    annotationLayers: [],
-  });
+  private baseFiltersSubject = new BehaviorSubject<AnnotationFilterState>(new AnnotationFilterState());
   public baseFilters$ = this.baseFiltersSubject.asObservable();
   private get baseFilters() {
     return this.baseFiltersSubject.getValue();
   }
-
-  private filtersChangedSubject = new BehaviorSubject<boolean>(false);
-  public filtersChanged$ = this.filtersChangedSubject.asObservable();
 
   appendTakeoffIdsToFilter(takeoffIds: string[]): void {
     const filterTakeoffIds = this.getFilterTakeoffIds() || [];
@@ -64,15 +57,15 @@ export class AnnotationFiltersService {
     } else {
       this.setFilterTakeoffIds(takeoffIds);
     }
-    this.filtersChangedSubject.next(true);
+    this.baseFiltersSubject.next(this.baseFilters);
   }
 
   updateAnnotationFilterCategories(annotationGroups: AnnotationGroup[], layers: LayerNode[], drawingChanged: boolean) {
     if (annotationGroups) {
       const foundUsers: AnnotationUser[] = [];
       const foundLayers: LayerNode[] = [];
-      const newStateUsers = {};
-      const newStateLayers = {};
+      const newStateUsers: AnnotationBaseFilter[] = [];
+      const newStateLayers: AnnotationBaseFilter[] = [];
       annotationGroups.forEach((group) => {
         if (group.annotations.some((annotation) => annotation.hidden !== true)) {
           // if unknown user, i18n value for name will be set in filter panel component
@@ -80,41 +73,32 @@ export class AnnotationFiltersService {
           const seenUser = foundUsers.some((user) => user.id === tempUser.id);
           if (!seenUser) {
             foundUsers.push(tempUser);
-            newStateUsers[tempUser.id] = true;
+            const userFilter: AnnotationBaseFilter = { id: tempUser.id, name: tempUser.name, isChecked: true };
+            newStateUsers.push(userFilter);
           }
 
           const tempLayer = group?.annotations?.[0]?.layerId ?? DEFAULT_LAYER;
           const seenLayer = foundLayers.some((layer) => layer?.id === tempLayer);
           if (!seenLayer && tempLayer && layers) {
-            foundLayers.push(layers.find((l) => l?.id === tempLayer));
-            newStateLayers[tempLayer] = true;
+            const layer = layers.find((l) => l?.id === tempLayer);
+            foundLayers.push(layer);
+            const layerFilter: AnnotationBaseFilter = { id: layer.id, name: layer.nodeName, isChecked: true };
+            newStateLayers.push(layerFilter);
           }
         }
       });
 
-      const annotationFilterState = drawingChanged
-        ? new AnnotationFilterState()
-        : this.baseFilters.annotationFilterState;
-      annotationFilterState.users = {
-        ...newStateUsers,
-        ...annotationFilterState.users,
-      };
-      annotationFilterState.layers = { ...newStateLayers, ...annotationFilterState.layers };
+      const annotationFilterState = drawingChanged ? new AnnotationFilterState() : this.baseFilters;
+      annotationFilterState.users = [...newStateUsers, ...annotationFilterState.users];
+      annotationFilterState.layers = [...newStateLayers, ...annotationFilterState.layers];
 
-      const annotationBaseFilters: AnnotationBaseFilters = {
-        annotationFilterState,
-        annotationUsers: foundUsers,
-        annotationLayers: foundLayers,
-      };
-
-      this.baseFiltersSubject.next(annotationBaseFilters);
-      this.filtersChangedSubject.next(true);
+      this.baseFiltersSubject.next(annotationFilterState);
       this.annotationFiltersInUse = drawingChanged ? false : this.checkFiltersInUse();
     }
   }
 
   private checkFiltersInUse(): boolean {
-    const state = this.baseFilters.annotationFilterState;
+    const state = this.baseFilters;
     const usersFiltered = Object.values(state.users).some((val) => !val);
     const layersFiltered = Object.values(state.layers).some((val) => !val);
     const othersFiltered = Object.values(state).some((val) => typeof val === 'boolean' && !val);
@@ -123,8 +107,7 @@ export class AnnotationFiltersService {
   }
 
   updateAnnotationBaseFilters(state: AnnotationFilterState) {
-    this.baseFilters.annotationFilterState = state;
-    this.filtersChangedSubject.next(true);
+    this.baseFiltersSubject.next(state);
   }
 
   filterAnnotationGroups(
@@ -153,18 +136,22 @@ export class AnnotationFiltersService {
 
       //Users
       // Check if this annotation group user matches a selected user or selected 'Unknown' user in the list of filter state users
-      const matchesSelectedUser = !!group.user && !!this.baseFilters.annotationFilterState.users[group.user.id];
-      const matchesUnknownUser = !group.user && !!this.baseFilters.annotationFilterState.users[UNKNOWN_USER];
+      let foundIndex = this.baseFilters.users.findIndex((item) => item.id === group.user?.id);
+      const matchesSelectedUser = !!group.user && foundIndex > -1 && this.baseFilters.users[foundIndex].isChecked;
+      foundIndex = this.baseFilters.users.findIndex((item) => item.id === UNKNOWN_USER);
+      const matchesUnknownUser = !group.user && foundIndex > -1 && this.baseFilters.users[foundIndex].isChecked;
 
       if (!matchesSelectedUser && !matchesUnknownUser) {
         shouldInclude = false;
       }
 
       //Layers
+      foundIndex = this.baseFilters.layers.findIndex((item) => item.id === group.annotations[0]?.layerId);
       const matchesSelectedLayer =
-        !!group.annotations[0].layerId && !!this.baseFilters.annotationFilterState.layers[group.annotations[0].layerId];
+        !!group.annotations[0].layerId && foundIndex > -1 && this.baseFilters.layers[foundIndex].isChecked;
+      foundIndex = this.baseFilters.layers.findIndex((item) => item.id === DEFAULT_LAYER);
       const matchesDefaultLayer =
-        !group.annotations[0].layerId && !!this.baseFilters.annotationFilterState.layers[DEFAULT_LAYER];
+        !group.annotations[0].layerId && foundIndex > -1 && this.baseFilters.layers[foundIndex].isChecked;
 
       if (!matchesSelectedLayer && !matchesDefaultLayer) {
         shouldInclude = false;
@@ -172,10 +159,9 @@ export class AnnotationFiltersService {
 
       // Annotation Type
       const matchesNonTakeoff =
-        (this.isNonTakeoff(group) || this.isWorkspace(group)) &&
-        !!this.baseFilters.annotationFilterState.showNonTakeoff;
-      const matchesLinkedTakeoff = this.isLinked(group) && !!this.baseFilters.annotationFilterState.showLinked;
-      const matchesUnlinkedTakeoff = this.isUnlinked(group) && !!this.baseFilters.annotationFilterState.showUnlinked;
+        (this.isNonTakeoff(group) || this.isWorkspace(group)) && !!this.baseFilters.showNonTakeoff;
+      const matchesLinkedTakeoff = this.isLinked(group) && !!this.baseFilters.showLinked;
+      const matchesUnlinkedTakeoff = this.isUnlinked(group) && !!this.baseFilters.showUnlinked;
 
       if (!matchesNonTakeoff && !matchesLinkedTakeoff && !matchesUnlinkedTakeoff) {
         shouldInclude = false;

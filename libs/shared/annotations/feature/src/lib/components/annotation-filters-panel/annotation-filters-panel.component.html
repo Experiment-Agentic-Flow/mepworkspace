@@ -3,13 +3,9 @@
     <div class="filter-header">
       {{ t('users') }}
     </div>
-    <div *ngFor="let data of users; let i = index" class="filter-item">
+    <div *ngFor="let data of filterState.users; let i = index" class="filter-item">
       <label>
-        <input
-          type="checkbox"
-          [(ngModel)]="filterState.users[data.id]"
-          (change)="onCheckboxChange($event)"
-        />
+        <input type="checkbox" [(ngModel)]="data.isChecked" (change)="onCheckboxChange($event)" />
         <span>{{ data.name ? data.name : t('unknown') }}</span>
       </label>
     </div>
@@ -29,14 +25,10 @@
     <div class="filter-header">
       {{ t('layers') }}
     </div>
-    <div *ngFor="let data of layers; let i = index" class="filter-item">
+    <div *ngFor="let data of filterState.layers; let i = index" class="filter-item">
       <label>
-        <input
-          type="checkbox"
-          [(ngModel)]="filterState.layers[data?.id]"
-          (change)="onCheckboxChange($event)"
-        />
-        <span>{{ data?.nodeName && data?.id !== 'default' ? data?.nodeName : t('layerDefault')}}</span>
+        <input type="checkbox" [(ngModel)]="data.isChecked" (change)="onCheckboxChange($event)" />
+        <span>{{ data?.name && data?.id !== 'default' ? data?.name : t('layerDefault') }}</span>
       </label>
     </div>
   </div>
