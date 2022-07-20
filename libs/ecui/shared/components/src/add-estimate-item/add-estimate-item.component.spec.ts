@@ -17,11 +17,6 @@ import { EstimateWbsItemRowComponent } from './estimate-wbs-items/estimate-wbs-i
 import { TakeoffItemsComponent } from './takeoff-items/takeoff-items.component';
 
 import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
-import { CostLibrariesFacade, SystemwbsesFacade, AssembliesFacade } from '@hcworkspace/ecui/cost-library/data-access';
-import {
-  TwinePersistConfigService,
-  FeatureFacade
-} from '@hcworkspace/ecui/twine-persist';
 import {
   CostLibrariesFacade,
   SystemwbsesFacade,
@@ -237,7 +232,6 @@ describe('AddEstimateItemComponent', () => {
         { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
         { provide: CosttypeService, useFactory: () => costTypeServiceStub },
         { provide: WbsService, useFactory: () => wbsServiceStub },
-        { provide: FeatureFacade, useFactory: () => featureFacadeStub },
         { provide: EstimateService, useFactory: () => estimateServiceStub },
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
         { provide: FormulaService, useFactory: () => formulaServiceStub },
@@ -693,10 +687,6 @@ describe('AddEstimateItemComponent', () => {
     assemblyDto.workBreakDownIds = { ['wbs']: '' };
     assemblyDto.members = [new AssemblyMember()];
     component.allAssemblies = [assemblyDto, new AssemblyDto()];
-  });
-
-  it('should check ngOnInit - AddEstimateItem.wbsItem', () => {
-    
   });
 
   it('should Add Item to takeoff on cost library Double click', () => {
@@ -1891,7 +1881,7 @@ describe('AddEstimateItemComponent', () => {
   });
 
   it("should write AppData Settings",()=>{
-    let comp = new AddEstimateItemComponent(null, null, null, null, null, undefined, undefined, null, null, undefined, null, null, null);
+    let comp = new AddEstimateItemComponent(null, null, null, null, null, undefined, undefined, null, null, undefined, null, null);
     component.loadAppDataSettingsFromDto(new UserData());
     component.writeAppDataSettings();
     expect(component.selectedCostLibraryId).toBeFalsy();
