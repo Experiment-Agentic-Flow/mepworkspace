@@ -80,7 +80,7 @@ describe(ToolBarDropdownComponent.name, () => {
     dropdownList.classList.add('show');
     spyOn(document, 'getElementById')
       .withArgs(component.id + 'List')
-      .and.returnValue(dropdownList);
+      .and.returnValue(dropdownList as any);
 
     component.isHeader = true;
     component.onFocusOut(undefined);
@@ -130,7 +130,7 @@ describe(ToolBarDropdownComponent.name, () => {
     dropdownList.classList.add('show');
     spyOn(document, 'getElementById')
       .withArgs(component.id + 'List')
-      .and.returnValue(dropdownList);
+      .and.returnValue(dropdownList as any);
 
     component.toggleHeaderDropdown();
     expect(dropdownList.classList.contains('show')).toBeFalsy();
@@ -145,7 +145,7 @@ describe(ToolBarDropdownComponent.name, () => {
 
   it('on laguage change, do translation', () => {
     const translation = TestBed.inject(TranslocoService);
-    spyOn(translation, 'translate').and.returnValue('test');
+    spyOn(translation, 'translate').and.returnValue('test' as any);
 
     expect(component.translate('')).toEqual('test');
   });
@@ -156,7 +156,7 @@ describe(ToolBarDropdownComponent.name, () => {
     divElem.id = 'toolbar';
     spyOn(document, 'getElementById')
       .withArgs(component.id)
-      .and.returnValue(divElem);
+      .and.returnValue(divElem as any);
 
     component.onFocusOut({
       preventDefault: () => {},

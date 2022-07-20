@@ -3,10 +3,10 @@ import { CreateCustomItemService } from './create-custom-item.service';
 import { StateService } from '../application-services/state.service';
 import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { of } from 'rxjs';
-import { PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
-import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { CreateJobItemModel, PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
+import { TopazItemViewModel, TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/my-content/data-access';
+import { ItemLibrarySearchResultsViewModel, ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/my-content/data-access';
 
 describe('CreateCustomItemService', () => {
   beforeEach(() => {
@@ -48,20 +48,22 @@ describe('CreateCustomItemService', () => {
       picklistFacade.createNewJobItem = jasmine.createSpy('createNewJobItem');
 
       const itemLibrarySearchService = TestBed.inject(ItemLibrarySearchService);
-      itemLibrarySearchService.getItemDetails = () =>
-        of(<any>{
-          id: '12344567',
-          catalogNumber: 'asdf1234',
-          manufacturer: 'test manufacturer',
-          description: 'Test description',
-          sizeString: 'No Size',
-          quantityIs: 1,
-          pricePer: '100',
-          price: '123.89',
-          labor: 'test labor',
-          itemType: 'Test Type',
-          material: 'copper',
-        });
+      itemLibrarySearchService.getItemDetails = () => of({
+        id: '12344567',
+        catalogNumber: "asdf1234",
+        manufacturer: "test manufacturer",
+        description: "Test description",
+        sizeString: "No Size",
+        quantityIs: '1',
+        pricePer: "100",
+        price: 123.89,
+        labor: 1,
+        itemType: "Test Type",
+        material: "copper",
+        parentId:'',
+        priceQuantity:10,
+        laborQuantity:10,
+      } as ItemLibrarySearchResultsViewModel);
       const subject = TestBed.inject(CreateCustomItemService) as CreateCustomItemService;
 
       // Act
@@ -69,19 +71,19 @@ describe('CreateCustomItemService', () => {
 
       // Assert
       expect(picklistFacade.createNewJobItem).toHaveBeenCalledWith({
-        itemName: 'Test description',
-        size: 'No Size',
-        catalogueNumber: 'asdf1234',
+        itemName: "Test description",
+        size: "No Size",
+        catalogueNumber: "asdf1234",
         shortDescription: 'Length',
-        laborHours: 'test labor',
-        unitPrice: '123.89',
+        laborHours: 1,
+        unitPrice: 123.89,
         fittingEntryId: '12344567',
         luckinsManufacturerName: 'test manufacturer',
         catalog: Catalog.Custom,
-        product: 'Test Type',
-        pricePerUnit: '100',
-        materialName: 'copper',
-      });
+        product: "Test Type",
+        pricePerUnit: "100",
+        materialName: "copper"
+      } as CreateJobItemModel);
     });
 
     it('should create a custom item with details from Luckins including additional product information when the item orignates from "luckins-uk" catalog', () => {
@@ -115,8 +117,8 @@ describe('CreateCustomItemService', () => {
         luckinsManufacturerName: 'manufacturer',
         catalogueNumber: 'cat-number',
         materialName: undefined,
-        product: { id: 'product-info' },
-      });
+        product: { id: 'product-info' } as any
+      } as CreateJobItemModel);
     });
 
     it('should create a custom item with details from Luckins when the item orignates from "luckins-uk" catalog', () => {
@@ -146,8 +148,8 @@ describe('CreateCustomItemService', () => {
         luckinsManufacturerName: 'manufacturer',
         catalogueNumber: 'cat-number',
         materialName: undefined,
-        product: undefined,
-      });
+        product: undefined
+      } as CreateJobItemModel);
     });
 
     it('should create a custom item with details from Luckins when the item orignates from "luckins-igh" catalog', () => {
@@ -176,8 +178,8 @@ describe('CreateCustomItemService', () => {
         fittingEntryId: 'item-code',
         luckinsManufacturerName: 'manufacturer',
         catalogueNumber: 'cat-number',
-        materialName: undefined,
-      });
+        materialName: undefined
+      } as any);
     });
 
     [{ catalogKey: 'topaz-electrical-us' }, { catalogKey: 'topaz-electrical-ca' }].forEach((testCase) => {
@@ -187,18 +189,18 @@ describe('CreateCustomItemService', () => {
 
         const topazSearchService = TestBed.inject(TopazSearchService);
         topazSearchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
-          of(<any>{
+          of({
             fittingEntryID: '12344567',
             manufacturerName: 'test manufacturer',
             longDescription: 'Test description',
             size: 'No Size',
             usCatalogueNumber: '123446556',
-            usPrice: '123.89',
-            trimbleLabor: 'test labor',
+            usPrice: 123.89,
+            trimbleLabor: 1,
             measureType: 'Length',
             product: 'Test Type',
-            pricePerUnit: '100',
-          })
+            pricePerUnit: '100'
+          } as TopazItemViewModel)
         );
         const subject = TestBed.inject(CreateCustomItemService) as CreateCustomItemService;
 
@@ -210,15 +212,15 @@ describe('CreateCustomItemService', () => {
           itemName: 'Test description',
           size: 'No Size',
           shortDescription: 'Length',
-          laborHours: 'test labor',
-          unitPrice: '123.89',
+          laborHours:1,
+          unitPrice: 123.89,
           fittingEntryId: '12344567',
           luckinsManufacturerName: 'test manufacturer',
           catalogueNumber: '123446556',
           catalog: Catalog.Topaz,
           product: 'Test Type',
-          pricePerUnit: '100',
-        });
+          pricePerUnit: '100'
+        } as CreateJobItemModel);
       });
     });
   });
@@ -233,11 +235,14 @@ describe('CreateCustomItemService', () => {
       subject.createNewCustomItem(<any>{ estimateId: 'estimate-id', itemName: 'custom-item', pricePerUnit: '100' });
 
       // Assert
-      expect(picklistFacade.createNewJobItem).toHaveBeenCalledWith(<any>{
+      subject.createNewCustomItem({ estimateId: 'estimate-id', itemName: 'custom-item', pricePerUnit: '100' } as CreateJobItemModel);
+
+      // Assert
+      expect(picklistFacade.createNewJobItem).toHaveBeenCalledWith({
         estimateId: 'estimate-id',
         itemName: 'custom-item',
-        pricePerUnit: '100',
-      });
+        pricePerUnit: '100'
+      } as CreateJobItemModel);
     });
 
     it('should create the item with a priceUnit value of "1" when no value is specified', () => {
@@ -246,14 +251,14 @@ describe('CreateCustomItemService', () => {
       const subject = TestBed.inject(CreateCustomItemService) as CreateCustomItemService;
 
       // Act
-      subject.createNewCustomItem(<any>{ estimateId: 'estimate-id', itemName: 'custom-item' });
+      subject.createNewCustomItem({ estimateId: 'estimate-id', itemName: 'custom-item' } as CreateJobItemModel);
 
       // Assert
-      expect(picklistFacade.createNewJobItem).toHaveBeenCalledWith(<any>{
+      expect(picklistFacade.createNewJobItem).toHaveBeenCalledWith({
         estimateId: 'estimate-id',
         itemName: 'custom-item',
-        pricePerUnit: '1',
-      });
+        pricePerUnit: '1'
+      } as CreateJobItemModel);
     });
   });
 });
