@@ -595,8 +595,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       fieldName = EstimateItem.nameof("description");
       typeId = EstimateItem.typeId;
     }
-
-    if (fieldName && (newSelection.isSingleCell || newSelection.isBlockSelection || newSelection.isRowSelection)) {
+    
+    // if (fieldName && (newSelection.isSingleCell || newSelection.isBlockSelection || newSelection.isRowSelection)) {
+    if (fieldName) {
       const rows = this.viewState.getSelectedCellRows().filter(row => ! ViewRow.isDummyRow(row));
       const selectedItems = rows.length > 1? 
         rows.map(row => { return {id: row.dataItem.id, label: this.rowNumberPrefix.replace("[[value]]", (row.index + 1).toString()) + row.dataItem[fieldName]} }):
