@@ -10,26 +10,26 @@ import { drawingsQuery } from './drawings.selectors';
 describe('Drawings Selectors', () => {
   const ERROR_MSG = 'No Error Available';
   const createDrawings = (id: string, name = '', scaleId = ''): Drawing =>
-    <any>{
+    ({
       id: id,
       name: name,
       scaleId: scaleId,
-    };
+    } as any);
 
   const createScales = (id: string, length: number = 0): Scale =>
-    <any>{
+    ({
       id: id,
       drawingLength: length,
       drawingUoM: { isMetric: true },
-    };
+    } as any);
 
   const createUoMs = (id: string): UnitOfMeasure =>
-    <any>{
+    ({
       id: id,
       name: 'name',
       abbreviation: 'abbr',
       isMetric: true,
-    };
+    } as any);
 
   let storeState;
 
@@ -91,7 +91,7 @@ describe('Drawings Selectors', () => {
 
         const results = drawingsQuery.getAllDrawings(storeState);
         expect(results.length).toBe(3);
-        expect(results).toEqual(<any>[{ scale: 'drawing-3' }, { scale: 'drawing-2' }, { scale: 'drawing-1' }]);
+        expect(results).toEqual([{ scale: 'drawing-3' }, { scale: 'drawing-2' }, { scale: 'drawing-1' }] as any);
       });
 
       it('should return list of drawings as asc order when  sortOrder is asc', () => {
@@ -106,7 +106,7 @@ describe('Drawings Selectors', () => {
 
         const results = drawingsQuery.getAllDrawings(storeState);
         expect(results.length).toBe(3);
-        expect(results).toEqual(<any>[{ scale: 'drawing-1' }, { scale: 'drawing-2' }, { scale: 'drawing-3' }]);
+        expect(results).toEqual([{ scale: 'drawing-1' }, { scale: 'drawing-2' }, { scale: 'drawing-3' }] as any);
       });
 
       it('should return list of drawings as desc order when  sortOrder is desc and values are equal in list', () => {
@@ -121,7 +121,11 @@ describe('Drawings Selectors', () => {
 
         const results = drawingsQuery.getAllDrawings(storeState);
         expect(results.length).toBe(3);
-        expect(results).toEqual(<any>[{ scale: 'drawing-2', name: 'zac' }, { scale: 'drawing-1', name: 'bca' }, { scale: 'drawing-1', name: 'abc' }]);
+        expect(results).toEqual([
+          { scale: 'drawing-2', name: 'zac' },
+          { scale: 'drawing-1', name: 'bca' },
+          { scale: 'drawing-1', name: 'abc' },
+        ] as any);
       });
     });
 

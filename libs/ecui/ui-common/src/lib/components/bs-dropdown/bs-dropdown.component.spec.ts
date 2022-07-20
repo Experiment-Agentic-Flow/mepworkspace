@@ -89,8 +89,9 @@ describe(BsDropdownComponent.name, () => {
     component.itemClicked({text:'item', key:'1', url: 'item', action: () => {}} as DropdownItem);
     fixture.detectChanges();
     expect(routerSpy).toHaveBeenCalled();
-
+    component.itemClicked({text:'item', key:'1', url: undefined, action: () => {}} as DropdownItem);
   });
+
   it('ngOnChanges', () => {
     component.textPath = "name";
     component.keyPath = "id";
@@ -98,6 +99,6 @@ describe(BsDropdownComponent.name, () => {
     component.itemsSource = available;
     component.ngOnChanges({ itemsSource: <any>{ currentValue: available } });
     expect(component.itemsSource.length).toBe(3);
+    component.ngOnChanges({ itemsSource: undefined });
   });
-
 });

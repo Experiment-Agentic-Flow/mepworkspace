@@ -146,18 +146,18 @@ describe('WbsItemsRowComponent', () => {
       }
     } as ElementRef;
 
-    spyOnProperty(wbsItemsFacade, 'getCreated$', 'get').and.returnValue(of(wbs));
+    spyOnProperty(wbsItemsFacade, 'getCreated$', 'get').and.returnValue(of(wbs) as any);
     const spy = spyOn(wbsItemsFacade, 'clearCreatedWbsItem');
 
     wbs.id = '01';
     wbs.lastModified = new Date();
     wbs.lastModifiedBy = 'user 1';
 
-    spyOnProperty(wbsItemsFacade, 'getUpdated$', 'get').and.returnValue(of(wbs));
+    spyOnProperty(wbsItemsFacade, 'getUpdated$', 'get').and.returnValue(of(wbs) as any);
 
     const sharedEstimateService = TestBed.inject(SharedEstimateService);
     const estimate = new Estimate('1', 'Test Est');
-    spyOnProperty(sharedEstimateService, 'sharedEstimate$', 'get').and.returnValue(of(estimate));
+    spyOnProperty(sharedEstimateService, 'sharedEstimate$', 'get').and.returnValue(of(estimate) as any);
 
     // const mepEstimate = new MEPEstimateDto();
     // spyOnProperty(sharedEstimateService, 'mepEstimate$', 'get').and.returnValue(of(mepEstimate));
@@ -326,12 +326,12 @@ describe('WbsItemsRowComponent', () => {
     const service = TestBed.inject(CostLibraryService);
     const checkWbsIsInUse = spyOn(service, 'checkWbsIsInUse').withArgs([component.wbsRow].map(wbs => wbs.wbs.id));
     spyOn(component.wbsItemsCantDeleteModal, 'show');
-    checkWbsIsInUse.and.returnValue(of(true));
+    checkWbsIsInUse.and.returnValue(of(true) as any);
 
     component.moreClicked(MoreKeys.Delete);
     expect(component.wbsItemsCantDeleteModal.show).toHaveBeenCalled();
 
-    checkWbsIsInUse.and.returnValue(of(false));
+    checkWbsIsInUse.and.returnValue(of(false) as any);
     spyOn(component.wbsItemsDeleteConfirmModal, 'show');
 
     component.moreClicked(MoreKeys.Delete);
@@ -758,7 +758,7 @@ describe('WbsItemsRowComponent', () => {
     component.allWbses =[];
     component.allWbses.push(wbs);
     const wbsService = TestBed.inject(WbsService);
-    spyOn(wbsService, 'delete').and.returnValue(of(true));
+    spyOn(wbsService, 'delete').and.returnValue(of(true) as any);
 
     component.confirmDeleteOk();
     const spy = spyOn(component, 'wbsServiceDelete');

@@ -70,6 +70,32 @@ describe('AlertsReportComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should call initReportsExternal from ngOnChanges', () => {
+    const spy = spyOn(component, 'initReportsExternal');
+    component.ngOnChanges({
+      alert: {
+        currentValue: component.alert,
+        isFirstChange: () => true,
+        firstChange: true,
+        previousValue: null
+      }
+    });
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should reset powerBI embed from ngOnChanges after first change', () => {
+    const spy = spyOn(component.reportService, 'resetHtmlElement');
+    component.ngOnChanges({
+      alert: {
+        currentValue: component.alert,
+        isFirstChange: () => false,
+        firstChange: false,
+        previousValue: null
+      }
+    });
+    expect(spy).toHaveBeenCalled();
+  });
+
   it('should return frequency from triggerType when they trigger is daily', () => {
     component.alert.trigger = AlertTrigger.Daily;
     expect(component.triggerType).toEqual('frequency');
@@ -178,7 +204,7 @@ describe('AlertsReportComponent', () => {
       token: 'token',
       expiration: (new Date()).toString()
     };
-    component.setTokenExpirationListener(token, 'id', null, 10);
+    component.setTokenExpirationListener(token, null, 10);
     expect(spy).toHaveBeenCalled();
   });
 

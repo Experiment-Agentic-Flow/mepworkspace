@@ -151,7 +151,7 @@ describe('TakeoffContentService', () => {
         const subject = TestBed.inject(TakeoffContentService);
         subject.prepareContentForTakeoff('item-id', 'provider-key');
 
-        expect(estimateTakeoffFacade.setAvailableLineItemSizes).toHaveBeenCalledWith(['size-a', 'size-b']);
+        expect(estimateTakeoffFacade.setAvailableLineItemSizes).toHaveBeenCalledWith(['size-a' as string, 'size-b' as string]);
       });
 
       it('should initalize the available sizes to be empty when the content item has no size information', () => {
