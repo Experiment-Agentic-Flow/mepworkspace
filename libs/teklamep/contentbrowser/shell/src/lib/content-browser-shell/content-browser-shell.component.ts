@@ -75,7 +75,7 @@ export class ContentBrowserShellComponent implements OnInit {
     this.setupDataSharing();
     this.setError();
     this.setSelectedItem();
-    if (UserConfig.PreselectedProductType && !UserConfig.CommonProperties) {
+    if (UserConfig.PreselectedProductType && !UserConfig.IsEditMode) {
       this.navbarDisabled = true;
     }
     if (UserConfig.IsEditMode) {
@@ -103,6 +103,9 @@ export class ContentBrowserShellComponent implements OnInit {
   private setupDataSharing() {
     this.dataSharingService.consent.subscribe((userConsent) => {
       this.consent = userConsent.toString();
+      if (this.consent && window[this.boundObjectName]) {
+        window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
+      }
       if (userConsent) {
         this.setupGainsight();
         this.aptrinsicService.shouldTrackData(true);
@@ -194,17 +197,11 @@ export class ContentBrowserShellComponent implements OnInit {
   }
 
   closeWindow(): void {
-    if (this.consent && window[this.boundObjectName]) {
-      window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
-    }
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByCloseButton, {});
     this.alreadyClosed = true;
   }
 
   closeWindowByPlacing(): void {
-    if (this.consent && window[this.boundObjectName]) {
-      window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
-    }
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByPlaceButton, {});
     this.alreadyClosed = true;
   }

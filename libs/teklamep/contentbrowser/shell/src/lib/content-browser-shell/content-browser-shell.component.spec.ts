@@ -192,40 +192,12 @@ describe('ContentBrowserShellComponent', () => {
     expect(component.selectedFilterIds).toEqual([filtersMock[1].id, filtersMock[1].children[0].id]);
   });
 
-  it('ngOnInit', () => {
+  it('ngOnInit - edit mode', () => {
     const trimbleIdMock = 'testId';
     expect(component.primaryButtonTextName).toEqual('place');
     spyOn(component as any, 'setError');
     spyOn(component as any, 'setSelectedItem');
     spyOn(component as any, 'setupDataSharing');
-    spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue(trimbleIdMock);
-    spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue(true);
-    spyOnProperty(UserConfig, 'CommonProperties', 'get').and.returnValue(false);
-    spyOnProperty(UserConfig, 'IsEditMode', 'get').and.returnValue(true);
-    component.boundObjectName = 'bndObjName';
-    window[component.boundObjectName] = {
-      setErrorCode(param: string) {
-        return param;
-      },
-    };
-
-    component.ngOnInit();
-
-    expect((component as any).setError).toHaveBeenCalledTimes(1);
-    expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
-    expect((component as any).setupDataSharing).toHaveBeenCalledTimes(1);
-    expect(component.primaryButtonTextName).toEqual('edit');
-    expect(component.trimbleIdForEdit).toEqual(trimbleIdMock);
-    expect(component.navbarDisabled).toEqual(true);
-  });
-
-  it('ngOnInit - disabled navbar on given productType', () => {
-    component.navbarDisabled = false;
-    const trimbleIdMock = 'testId';
-    expect(component.primaryButtonTextName).toEqual('place');
-    spyOn(component as any, 'setError');
-    spyOn(component as any, 'setSelectedItem');
-    //spyOn(component as any, 'setupDataSharing');
     spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue(trimbleIdMock);
     spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue(true);
     spyOnProperty(UserConfig, 'CommonProperties', 'get').and.returnValue(true);
@@ -241,10 +213,35 @@ describe('ContentBrowserShellComponent', () => {
 
     expect((component as any).setError).toHaveBeenCalledTimes(1);
     expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
-    //expect((component as any).setupDataSharing).toHaveBeenCalledTimes(1);
+    expect((component as any).setupDataSharing).toHaveBeenCalledTimes(1);
     expect(component.primaryButtonTextName).toEqual('edit');
     expect(component.trimbleIdForEdit).toEqual(trimbleIdMock);
     expect(component.navbarDisabled).toEqual(false);
+  });
+
+  it('ngOnInit - disabled navbar on given productType and is not on edit mode', () => {
+    component.navbarDisabled = false;
+    expect(component.primaryButtonTextName).toEqual('place');
+    spyOn(component as any, 'setError');
+    spyOn(component as any, 'setSelectedItem');
+    //spyOn(component as any, 'setupDataSharing');
+    spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue(true);
+    spyOnProperty(UserConfig, 'CommonProperties', 'get').and.returnValue(false);
+    spyOnProperty(UserConfig, 'IsEditMode', 'get').and.returnValue(false);
+    component.boundObjectName = 'bndObjName';
+    window[component.boundObjectName] = {
+      setErrorCode(param: string) {
+        return param;
+      },
+    };
+
+    component.ngOnInit();
+
+    expect((component as any).setError).toHaveBeenCalledTimes(1);
+    expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
+    //expect((component as any).setupDataSharing).toHaveBeenCalledTimes(1);
+    expect(component.primaryButtonTextName).toEqual('place');
+    expect(component.navbarDisabled).toEqual(true);
   });
 
   it('SetupGainsight', () => {
@@ -274,7 +271,7 @@ describe('ContentBrowserShellComponent', () => {
   });
 
   using
-    .cases(['true', 0, 1], ['false', 0, 0], ['', 1, 0])
+    .cases(['true', 0, 1], ['false', 0, 0], ['', 1, 0], [undefined, 0, 0])
     .it('setupDataSharing', (consentValue, showModalCalls, gainsightCalls) => {
       spyOnProperty(UserConfig, 'Consent', 'get').and.returnValue(consentValue);
 
@@ -299,6 +296,22 @@ describe('ContentBrowserShellComponent', () => {
 
     expect(setupSpy).toHaveBeenCalledTimes(gainsightCalls);
     expect((component as any).aptrinsicService.shouldTrackData).toHaveBeenCalledWith(consentValue);
+  });
+
+  it('setupDataSharing consent call bound object method', () => {
+    component.boundObjectName = 'bndObjName';
+    window[component.boundObjectName] = {
+      setDataSharingConsent(param: string) {
+        return param;
+      },
+    };
+    spyOn(window[component.boundObjectName], 'setDataSharingConsent');
+    component.consent = false;
+    (component as any).dataSharingService.consent = new BehaviorSubject(false);
+
+    (component as any).setupDataSharing();
+
+    expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(1);
   });
 
   using
@@ -489,23 +502,6 @@ describe('ContentBrowserShellComponent', () => {
     expect(component.alreadyClosed).toBeTruthy();
   });
 
-  it('close window with consent set', () => {
-    component.boundObjectName = 'bndObjName';
-    window[component.boundObjectName] = {
-      setDataSharingConsent(param: string) {
-        return param;
-      },
-    };
-    spyOn(window[component.boundObjectName], 'setDataSharingConsent');
-    component.consent = 'true';
-    component.alreadyClosed = false;
-
-    component.closeWindow();
-
-    expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(1);
-    expect(component.alreadyClosed).toBeTruthy();
-  });
-
   it('close window by place button', () => {
     const spy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
     component.alreadyClosed = false;
@@ -514,23 +510,6 @@ describe('ContentBrowserShellComponent', () => {
     component.closeWindowByPlacing();
 
     expect(spy).toHaveBeenCalledTimes(1);
-    expect(component.alreadyClosed).toBeTruthy();
-  });
-
-  it('close window by placing with consent set', () => {
-    component.boundObjectName = 'bndObjName';
-    window[component.boundObjectName] = {
-      setDataSharingConsent(param: string) {
-        return param;
-      },
-    };
-    spyOn(window[component.boundObjectName], 'setDataSharingConsent');
-    component.alreadyClosed = false;
-    component.consent = 'true';
-
-    component.closeWindowByPlacing();
-
-    expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(1);
     expect(component.alreadyClosed).toBeTruthy();
   });
 

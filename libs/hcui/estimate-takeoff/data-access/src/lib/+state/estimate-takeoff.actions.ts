@@ -2,19 +2,15 @@ import { createAction, props, union } from '@ngrx/store';
 import { AssemblyType, ContentItemSize, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
-
-export const addAssemblyItem = createAction(
-  '[EstimateTakeoff]  Add an Assembly Item',
-  props<{ assemblyItem: EstimateLineItem }>()
-);
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 export const calculateAssemblyPriceLaborSuccess = createAction(
-  '[EstimateTakeoff] Assembly Quantity Changed Calculation Success',
+  '[EstimateTakeoff] Assembly Price Labor Calculation Success',
   props<{ calculated: AssemblyPriceLabor }>()
 );
 
 export const calculateAssemblyPriceLaborFailed = createAction(
-  '[EstimateTakeoff] Assembly Quantity Changed Calculation Failed'
+  '[EstimateTakeoff] Assembly Price Labor Calculation Failed'
 );
 
 export const clearSelectedLineItem = createAction('[EstimateTakeoff] Clear Selected Line Item');
@@ -32,16 +28,23 @@ export const createAssemblySuccess = createAction(
   props<{ assembly: EstimateLineItem }>()
 );
 
-export const deleteAssemblyItem = createAction(
-  '[EstimateTakeoff] Deleting an Assembly Item',
-  props<{ assemblyItem: EstimateLineItem }>()
-);
-
 export const deleteLineItem = createAction('[EstimateTakeoff] Delete Line Item', props<{ itemId: string }>());
 
-export const deleteLineItems = createAction('[EstimateTakeoff] Delete Line Items', props<{ itemIds: string[] }>());
+export const deleteLineItemsByAnnotations = createAction('[EstimateTakeoff] Delete Line Items By Annotations', props<{
+  itemIds: string[], annotationDetails: {
+    annotationGroup: AnnotationGroup,
+    countedCount: number,
+    countedLength: number
+  }
+}>());
 
-export const deleteLineItemsSuccess = createAction('[EstimateTakeoff] Delete Line Items Success');
+export const deleteLineItemsByAnnotationsSuccess = createAction('[EstimateTakeoff] Delete Line Items By Annotations Success', props<{
+  annotationDetails: {
+    annotationGroup: AnnotationGroup,
+    countedCount: number,
+    countedLength: number
+  }
+}>());
 
 export const deleteLineItemsByAnnotationGroup = createAction('[EstimateTakeoff] Delete Line Items By Annotation Group', props<{ itemIds: string[], fittingId: string }>());
 
@@ -116,11 +119,6 @@ export const setIsLineItemDescriptionUniqueError = createAction(
   props<{ isError: boolean }>()
 );
 
-export const updateAssemblyItem = createAction(
-  '[EstimateTakeoff]  Updating an Assembly Item',
-  props<{ assemblyItem: EstimateLineItem }>()
-);
-
 export const resetIsAuditTrailLoaded = createAction('[EstimateTakeoff] Reset Is Audit Trail Loaded');
 
 export const auditTrailLoadedSuccess = createAction('[EstimateTakeoff] Audit Trail Loaded Success');
@@ -160,8 +158,12 @@ export const updateAssemblyComponentItem = createAction(
   props<{ updates: {assemblyItem: EstimateLineItem, assemblyType: AssemblyType} }>()
 );
 
+export const saveTakeoff = createAction(
+  '[EstimateTakeoff] Save Takeoff',
+  props<{ estimateLineItem: EstimateLineItem, annotationGroup: AnnotationGroup }>()
+);
+
 const estimateTakeoffActions = union({
-  addAssemblyItem,
   calculateAssemblyPriceLaborSuccess,
   calculateAssemblyPriceLaborFailed,
   clearSelectedLineItem,
@@ -169,11 +171,10 @@ const estimateTakeoffActions = union({
   createLineItemSuccess,
   createAssembly,
   createAssemblySuccess,
-  deleteAssemblyItem,
   deleteLineItem,
   deleteLineItemSuccess,
-  deleteLineItems,
-  deleteLineItemsSuccess,
+  deleteLineItemsByAnnotations,
+  deleteLineItemsByAnnotationsSuccess,
   deleteLineItemsByAnnotationGroup,
   deleteLineItemsByAnnotationGroupSuccess,
   duplicateAssembly,
@@ -192,7 +193,6 @@ const estimateTakeoffActions = union({
   setAvailableLineItemSizes,
   setSelectedLineItemSize,
   setIsLineItemDescriptionUniqueError,
-  updateAssemblyItem,
   resetIsAuditTrailLoaded,
   auditTrailLoadedSuccess,
   setIsAutoFittingsToggled,
@@ -201,7 +201,8 @@ const estimateTakeoffActions = union({
   createLineItemsSuccess,
   addAssemblyComponentItem,
   deleteAssemblyComponentItem,
-  updateAssemblyComponentItem
+  updateAssemblyComponentItem,
+  saveTakeoff,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

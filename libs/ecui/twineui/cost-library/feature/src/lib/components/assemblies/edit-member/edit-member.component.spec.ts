@@ -254,7 +254,7 @@ describe('EditMemberComponent', () => {
     component.hideAddItemPopup([[item1], []], 'ok');
     expect(spy2).toHaveBeenCalled();
     expect(component.itemLogic.focused).toBeFalsy();
-    expect(component.addItemFromDialog).toBeFalsy();
+    //expect(component.addItemFromDialog).toBeFalsy();
   });
 
   it('else part with ngOnInit', () => {

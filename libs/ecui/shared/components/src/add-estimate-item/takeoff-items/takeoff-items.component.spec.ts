@@ -147,7 +147,7 @@ describe('TakeoffItemsComponent', () => {
     component.item.onEditDesc = true;
     component.item.descriptionLogic.errorCode= 'fieldMustBeFewerChars';
     const dummyElement = document.createElement("estimate-Takeoff-items-card");
-    document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(dummyElement);
+    document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(dummyElement as any);
 
     component.onFocusDescription();
     expect(component.descriptionInput).toBeDefined();

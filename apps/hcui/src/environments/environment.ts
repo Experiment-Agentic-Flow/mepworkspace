@@ -276,6 +276,10 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/estimates/system';
     //return 'http://localhost:50012/estimates/system';
   },
+  get takeoffOrchestratorURI() {
+    return 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator';
+    // return 'http://localhost:57947/takeofforchestrators/takeofforchestrator';
+  },
   get takeoffV2_URI() {
     return 'https://dev-services.trimbleplatform.ninja/takeoffs/V2';
     //return 'http://localhost:49792/takeoffs/v2';
@@ -286,9 +290,6 @@ export const environment: IEnvironment = {
   },
   get toolsURI() {
     return '';
-  },
-  get topazAssemblyURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/topaz/assembly/v3';
   },
   get topazAssembliesURI() {
     return 'https://stg-topaz.mepdevelopment.net/assembly';
@@ -327,9 +328,9 @@ export const environment: IEnvironment = {
     return 'Trade Service';
   },
   get requestSupplierToAddress() {
-    return 'mike_warden@trimble.com';
+    return 'suppliertoaddress_local@mailinator.com';
   },
   get requestSupplierToName() {
-    return 'Mike Warden';
+    return 'Supplier To Name';
   },
 };

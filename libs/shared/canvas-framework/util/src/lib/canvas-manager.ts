@@ -15,15 +15,16 @@ import {
   AnnotationsConstants,
   ObjectUtils,
 } from '@hcworkspace/shared/annotations/util';
-import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import {
   CanvasCommand,
+  CanvasTool,
   CANVAS_CALLBACK_NAME,
   COMMAND,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/drawings/model';
+import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -37,7 +38,7 @@ import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
 import ActiveMode, { CanvasMode } from './+state/active-mode';
 import ActiveRun from './+state/active-run';
-import ActiveTool, { CanvasTool } from './+state/active-tool';
+import ActiveTool from './+state/active-tool';
 import ActiveUser from './+state/active-user';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import Config from './config/config';
@@ -85,6 +86,7 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
+import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 
 @Injectable({
   providedIn: 'root',
@@ -105,6 +107,7 @@ export class CanvasManager {
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationSplitProcessor: AnnotationSplitProcessor,
     private annotationToolsHandler: AnnotationToolsHandler,
+    private canvasStyleMapper: CanvasStyleMapper,
     private confirmationDialog: ConfirmationDialog,
     private connection: Connection,
     private cursorEventsHandler: CursorEventsHandler,
@@ -355,9 +358,7 @@ export class CanvasManager {
     this.panZoomEventsHandler.bindPanZoomEvents();
 
     //tools
-    PolygonTool.bindTool(this.dataSerializer, this.utilities, this.workspaceUtil);
     CalibrateScaleTool.bindToolCalibrateScale(this.connection);
-    CircleTool.bindToolCircle(this.utilities, this.workspaceUtil);
     StickyNoteTool.bindToolStickyNote();
     SearchResultsTool.bindToolSearchResult(this.dataSerializer, this.utilities);
     PaintBrushTool.bindToolBrush(this.dataSerializer);
@@ -378,11 +379,13 @@ export class CanvasManager {
         this.utilities,
         this.workspaceUtil
       ),
+      new PolygonTool(this.dataSerializer, this.utilities, this.workspaceUtil),
       new PolygonWorkspaceTool(this.utilities, this.workspaceUtil),
       new HighlighterTool(this.dataSerializer),
       new PatternSearchTool(this.toastService, this.translocoService, this.utilities, this.workspaceUtil),
       new ArrowLineTool(this.connection, this.dataSerializer),
       new RectangleTool(this.utilities, this.workspaceUtil),
+      new CircleTool(this.utilities, this.workspaceUtil),
     ]);
 
     Utilities.resetCursorForActiveMode();
@@ -814,11 +817,20 @@ export class CanvasManager {
     CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.unloadAnnotationsCallback);
   }
 
+  cancelLinkToEstimatingStep() {
+    const nextTakeoff = this.activeCanvasService.nextTakeoff;
+    if (!nextTakeoff?.isLinkToEstimatingStep) {
+      return;
+    }
+
+    this.setTakeoffTool(nextTakeoff.command, nextTakeoff.takeoffId);
+  }
+
   setTakeoffTool(command: CanvasCommand, takeoffId: string) {
     this.cancelRun(true);
     this.activeCanvasService.setNextTakeoff({
       takeoffId,
-      toolName: command.tool.name,
+      command: { ...command },
       isLinkToEstimatingStep: false,
     });
     this.changeTool(command);
@@ -826,7 +838,7 @@ export class CanvasManager {
 
   private setNextTakeoffOnTool(tool: CanvasTool) {
     const nextTakeoff = this.activeCanvasService.nextTakeoff;
-    if (nextTakeoff && tool.name === nextTakeoff.toolName) {
+    if (nextTakeoff && tool.name === nextTakeoff.command.tool.name) {
       tool.takeoffId = nextTakeoff.takeoffId;
     }
   }
@@ -1093,36 +1105,35 @@ export class CanvasManager {
   }
 
   updateObjectStyle(properties: any) {
-    var objectGroup;
-    var objectsToSave = [];
+    let objectGroup: any[];
+    const objectsToSave = [];
+
     if (properties.groupId) {
       objectGroup = Selector.getObjectGroup(properties.groupId);
     }
-    for (var obj in objectGroup) {
-      if (objectGroup.hasOwnProperty(obj)) {
-        objectGroup[obj as any].set({
-          baseStroke: objectGroup[obj].groupType === 'stickyNote' ? objectGroup[obj].baseStroke : properties.baseStroke,
-          baseVertexStroke: properties.baseVertexStroke,
-          baseFill: properties.baseFill,
-          strokeDashArray: properties.baseStrokeDashArray,
-          baseStrokeDashArray: properties.baseStrokeDashArray,
-          strokeWidth:
-            objectGroup[obj].groupType === 'stickyNote' ? objectGroup[obj].strokeWidth : properties.strokeWidth,
-          styleId: properties.styleId,
-          pointText: properties.pointText,
-          circleStyle: objectGroup[obj].groupType !== 'circle' ? properties.circleStyle : objectGroup[obj].circleStyle,
-          radius: objectGroup[obj].groupType !== 'circle' ? properties.radius : objectGroup[obj].radius,
-          opacity: properties.opacity,
-          symbolPointId: properties.symbolPointId,
-        });
 
-        this.utilities.setObjectSpecialStyle(objectGroup[obj]);
+    objectGroup.forEach((annotation) => {
+      annotation.set({
+        baseStroke: annotation.groupType === 'stickyNote' ? annotation.baseStroke : properties.baseStroke,
+        baseVertexStroke: properties.baseVertexStroke,
+        baseFill: properties.baseFill,
+        strokeDashArray: properties.baseStrokeDashArray,
+        baseStrokeDashArray: properties.baseStrokeDashArray,
+        strokeWidth: annotation.groupType === 'stickyNote' ? annotation.strokeWidth : properties.strokeWidth,
+        styleId: properties.styleId,
+        pointText: properties.pointText,
+        circleStyle: annotation.groupType !== 'circle' ? properties.circleStyle : annotation.circleStyle,
+        radius: annotation.groupType !== 'circle' ? properties.radius : annotation.radius,
+        opacity: properties.opacity,
+        symbolPointId: properties.symbolPointId,
+      });
 
-        objectGroup[obj as any].dirty = true;
+      this.utilities.setObjectSpecialStyle(annotation);
 
-        objectsToSave.push(objectGroup[obj as any]);
-      }
-    }
+      annotation.dirty = true;
+
+      objectsToSave.push(annotation);
+    });
 
     ActiveCanvas.canvas.requestRenderAll();
     this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
@@ -1205,6 +1216,7 @@ export class CanvasManager {
     this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
   }
+
   updateObjectPointText(properties: any) {
     let objectGroup: any[];
     let objectsToSave = [];
@@ -1217,15 +1229,54 @@ export class CanvasManager {
 
     objectGroup.forEach((obj: any) => {
       if (properties.selectedAnnotationIds?.includes(obj?.id)) {
-        (obj.pointText = properties.pointText), this.utilities.setObjectSpecialStyle(obj);
+        obj.pointText = properties.pointText;
+        this.utilities.setObjectSpecialStyle(obj);
         obj.dirty = true;
       }
     });
+
     objectsToSave = objectGroup;
     ActiveCanvas.canvas.requestRenderAll();
     this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
   }
+
+  updateObjectColor(properties: {
+    groupId: string;
+    color: string;
+    annotationProperty: string;
+    selectedAnnotationIds: string[];
+  }) {
+    if (!properties.groupId) {
+      return;
+    }
+
+    const objectGroup = Selector.getObjectGroup(properties.groupId);
+
+    objectGroup.forEach((annotation: any) => {
+      if (properties.selectedAnnotationIds.includes(annotation.id)) {
+        annotation[properties.annotationProperty] = properties.color;
+        this.utilities.setObjectSpecialStyle(annotation);
+        annotation.dirty = true;
+
+        // selected more points for connected-line
+        if (properties.selectedAnnotationIds.length > 1) {
+          const previousLine = annotation.connections?.find((connection) => connection.attach === 'end')?.line;
+
+          if (previousLine) {
+            previousLine[properties.annotationProperty] = properties.color;
+            this.utilities.setObjectSpecialStyle(previousLine);
+            previousLine.dirty = true;
+          }
+        }
+      }
+    });
+
+    ActiveCanvas.canvas.requestRenderAll();
+    this.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null });
+    this.bindObjectDecorations();
+  }
+
   updateObjectTakeoff(properties: any) {
     var object;
     var objectsToSave = [];
@@ -1423,15 +1474,14 @@ export class CanvasManager {
 
         obj.dirty = true;
 
-        const workspace: SaveWorkspaceCallbackData = {
-          workspace: obj,
-          saveCallback: () => {
-            this.objectDetailScaleToSaveAfterCallback(obj, objectGroup, objectsToSave);
-          },
-          cancelCallback: () => {},
-        };
-
         if (properties.detailScale?.id === SCALE_TO_BE_CALIBRATED_ID) {
+          const workspace: SaveWorkspaceCallbackData = {
+            workspace: obj,
+            saveCallback: () => {
+              this.objectDetailScaleToSaveAfterCallback(obj, objectGroup, objectsToSave);
+            },
+            cancelCallback: () => {},
+          };
           CallbackHandler.invokeCalibrateWorkspaceCallback(workspace);
         } else {
           canSave = true;
@@ -1952,7 +2002,7 @@ export class CanvasManager {
   drawSearchResults(results: ResultsToDraw) {
     const matches = results.matches;
 
-    const options: any = {};
+    const options: any = this.canvasStyleMapper.mapToCanvasProperties(results.style);
     options.searchId = results.searchId;
     options.groupId = ObjectUtils.generateGuid();
     options.groupType = 'searchResults';

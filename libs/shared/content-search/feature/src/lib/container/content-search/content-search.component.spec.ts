@@ -211,7 +211,7 @@ describe('ContentSearchComponent', () => {
 
     it('should provide the actions panel with the configured action options', () => {
       const configuredOptions = new ContentSearchOptions();
-      configuredOptions.actions.addSearchItem = { text: 'add', isVisible: true };
+      configuredOptions.actions.addSearchItem = { text: 'add', isVisible: true, isTooltipVisible:false, tooltipEnabledText:'',  tooltipDisabledText:'' };
 
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;

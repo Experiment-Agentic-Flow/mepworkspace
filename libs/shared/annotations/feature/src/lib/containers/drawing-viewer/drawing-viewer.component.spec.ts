@@ -413,4 +413,40 @@ describe('DrawingViewerComponent', () => {
       expect(drawingViewerStore.updateSelectedDrawing).toHaveBeenCalled();
     });
   });
+
+  describe('onViewsSelected', () => {
+    it(`should set isFilterAndViewsPanelOpen to the value of the event arg
+    and set the panel title to views and set showViews to true`, () => {
+      component.showViews = false;
+      component.isFilterAndViewsPanelOpen = false;
+      component.filterAndViewsPanelTitleText = '';
+
+      component.onViewsSelected(true);
+
+      expect(component.isFilterAndViewsPanelOpen).toBe(true);
+      expect(component.showViews).toBe(true);
+      expect(component.filterAndViewsPanelTitleText).toBe('en.sharedAnnotations.views.views');
+    });
+  });
+
+  describe('onCancelCurrentTakeoff', () => {
+    it('should cancel the current takeoff', () => {
+      spyOn(component.cancelCurrentTakeoff, 'emit');
+      component.onCancelCurrentTakeoff('test');
+      expect(component.cancelCurrentTakeoff.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('onFilterAndViewsPanelClose', () => {
+    it(`should set isFilterAndViewsPanelOpen to false and
+    deselect the view on the drawing toolbar when close it pressed on the slider panel`, () => {
+      const deselectSpy = spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
+      component.isFilterAndViewsPanelOpen = true;
+
+      component.onFilterAndViewsPanelClosed();
+
+      expect(deselectSpy).toHaveBeenCalled();
+      expect(component.isFilterAndViewsPanelOpen).toBe(false);
+    });
+  });
 });

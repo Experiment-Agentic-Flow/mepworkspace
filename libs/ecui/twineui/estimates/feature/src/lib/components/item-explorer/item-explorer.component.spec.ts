@@ -263,7 +263,7 @@ describe('ItemExplorerComponent', () => {
     costItem.costType = new CostType('1', '3', 'name', 'code');
     costItem.costType.code = 'code';
 
-    spyOnProperty(component.itemRow, 'costItems').and.returnValue([costItem]);
+    spyOnProperty(component.itemRow, 'costItems').and.returnValue([costItem] as any);
 
     component.grandCostItemFieldChanged(component.itemRow, { costItemsByCode: { code: 'code', name: 'name' } });
     expect(component.itemHasChanged).toBeTruthy();
@@ -328,7 +328,7 @@ describe('ItemExplorerComponent', () => {
   });
 
   it('should set estimate item', () => {
-    spyOn(TestBed.inject(CostLibraryItemService), 'downloadImage').and.returnValue(of(<any>{byteLength: 0}));
+    spyOn(TestBed.inject(CostLibraryItemService), 'downloadImage').and.returnValue(of(<any>{byteLength: 0}) as any);
     const estItem = new EstimateItem(estimate, '1');
     estItem.imageId = '2';
     const check1 = estItem.getWbsItemsAsArray();//.getAll();
@@ -339,7 +339,7 @@ describe('ItemExplorerComponent', () => {
     expect(component.imageUploaded).toBeFalsy();
   });  
   it('should handle downloadImage error', () => {
-    spyOn(TestBed.inject(CostLibraryItemService), 'downloadImage').and.returnValue(throwError('error'));
+    spyOn(TestBed.inject(CostLibraryItemService), 'downloadImage').and.returnValue(throwError('error') as any);
     const estItem = new EstimateItem(estimate, '1');
     estItem.imageId = '2';
     component.setEstimateItem = estItem;
@@ -481,7 +481,7 @@ describe('ItemExplorerComponent', () => {
   it('on set File', () => {
     component.setFile({ target: {} });
 
-    spyOn(TestBed.inject(CostLibraryItemService), 'uploadImage').and.returnValue(of("1234"));
+    spyOn(TestBed.inject(CostLibraryItemService), 'uploadImage').and.returnValue(of("1234") as any);
     component.file = 'file';
     const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
 
@@ -498,7 +498,7 @@ describe('ItemExplorerComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
   it('on set File - error', () => {
-    spyOn(TestBed.inject(CostLibraryItemService), 'uploadImage').and.returnValue(throwError('error'));
+    spyOn(TestBed.inject(CostLibraryItemService), 'uploadImage').and.returnValue(throwError('error') as any);
     component.file = 'file';
     const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
 
@@ -518,6 +518,14 @@ describe('ItemExplorerComponent', () => {
     const file1: FileList = { [0]: new File(new Array('hi'), 'NewFile.doc'), length: 1, item: null };
     component.setImageFile({ target: { files: file1 } });
     expect(component.file).toEqual(file1[0]);
+  });
+
+  it('updateMemoOrNote', () => {
+    component.memo = 'a';
+    component.note = 'a';
+
+    component.updateMemoOrNote();
+    expect(component.disableApply).toBeFalsy();
   });
 
   afterAll(() => {

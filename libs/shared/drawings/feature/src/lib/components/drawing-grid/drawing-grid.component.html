@@ -1,22 +1,5 @@
 <div id="drawings-container" [mepSpinner]="isBusy$ | async" mepSpinnerSize="large">
   <dx-file-uploader
-    *ngIf="useTrimbleConversionService === false"
-    id="upload-drawing"
-    dialogTrigger="{{ '#' + uploadButtonId }}"
-    [uploadUrl]="uploadUrl"
-    multiple="true"
-    accept="*"
-    uploadMode="instantly"
-    uploadMethod="PUT"
-    [allowedFileExtensions]="['.pdf','.png','.tif']"
-    [uploadHeaders]="uploadHeaders$ | async"
-    maxFileSize="524288000"
-    (onUploaded)="onUploaded($event)"
-    (onUploadError)="onUploadError($event)"
-  >
-  </dx-file-uploader>
-  <dx-file-uploader
-    *ngIf="useTrimbleConversionService === true"
     id="upload-drawing"
     dialogTrigger="{{ '#' + uploadButtonId }}"
     multiple="true"

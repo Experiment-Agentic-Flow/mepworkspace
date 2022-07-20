@@ -1,7 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
-import { AssemblyDetailsComponent } from './components/assembly-details/assembly-details.component';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
 import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
@@ -32,13 +31,11 @@ import { AssemblyItemFrequencyCellTemplateComponent } from './components/assembl
     SharedUserInterfaceMepSliderPanelModule
   ],
   declarations: [
-    AssemblyDetailsComponent,
     TakeoffAuditTrailAttachmentsComponent,
     AssemblyQuantityCellTemplateComponent,
     AssemblyItemFrequencyCellTemplateComponent,
   ],
   exports: [
-    AssemblyDetailsComponent,
     TakeoffAuditTrailAttachmentsComponent,
     AssemblyQuantityCellTemplateComponent,
     AssemblyItemFrequencyCellTemplateComponent,
