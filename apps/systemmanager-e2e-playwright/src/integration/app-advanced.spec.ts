@@ -9,7 +9,7 @@ import { AppPage } from '../support/app.po';
 test.describe('System Manager advanced tests', () => {
   let pageObject: AppPage;
   let accessToken: string;
-  
+
   const disabledButtonClass = 'ng-reflect-is-disabled';
 
   test.beforeAll(async ({ url, username, password }) => {
@@ -21,12 +21,7 @@ test.describe('System Manager advanced tests', () => {
   test.beforeEach(async ({ page }) => {
     pageObject.page = page;
     const computedUrl = pageObject.computeUrl(accessToken);
-    await page.goto(computedUrl);
-    page.on('response', async (response) => {
-      if (response.status() === 401) {
-        await page.goto(computedUrl);
-      }
-    });
+    await pageObject.navigateToUrl(computedUrl);
     await pageObject.selectAllColumns();
   });
 
