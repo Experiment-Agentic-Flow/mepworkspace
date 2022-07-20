@@ -38,6 +38,8 @@ describe('UserConfig', () => {
           featureFlags: '{"test":true}',
           commonProperties: '{"productLine":"SANHA Therm"}',
           consent: 'true',
+          contentJson: 'testContent',
+          preselectedDiscipline: 'testDiscipline',
         },
         'testToken',
         'testBoundObject',
@@ -52,6 +54,8 @@ describe('UserConfig', () => {
         true,
         true,
         'true',
+        'testContent',
+        'testDiscipline',
       ],
       [
         null,
@@ -68,6 +72,8 @@ describe('UserConfig', () => {
         false,
         false,
         'false',
+        undefined,
+        undefined,
       ],
       [
         {},
@@ -84,6 +90,8 @@ describe('UserConfig', () => {
         false,
         false,
         '',
+        undefined,
+        undefined,
       ],
       [
         {},
@@ -100,6 +108,8 @@ describe('UserConfig', () => {
         false,
         false,
         '',
+        undefined,
+        undefined,
       ]
     )
     .it(
@@ -118,7 +128,9 @@ describe('UserConfig', () => {
         inputObjectName,
         isDisciplineGiven,
         isEditMode,
-        consent
+        consent,
+        content,
+        preselectedDiscipline
       ) => {
         const params = new URL('http://test.com/');
         window[inputObjectName] = inputObject;
@@ -143,6 +155,8 @@ describe('UserConfig', () => {
         expect(UserConfig.StringEmpty).toEqual('');
         expect(UserConfig.IsEditMode).toEqual(isEditMode);
         expect(UserConfig.Consent).toEqual(consent);
+        expect(UserConfig.Content).toEqual(content);
+        expect(UserConfig.PreselectedDiscipline).toEqual(preselectedDiscipline);
       }
     );
 
@@ -247,6 +261,14 @@ describe('UserConfig', () => {
       expect(UserConfig.CommonProperties).toEqual(expectedCommonProperties);
     });
 
+  using
+    .cases(['true', true], ['false', false], ['', false])
+    .it('Set edit mode from URL', (editMode, expectedEditMode) => {
+      const params = new URL(`http://test.com/?editmode=${editMode}`);
+      UserConfig.setBoundObject(params);
+      expect(UserConfig.IsEditMode).toEqual(expectedEditMode);
+    });
+
   it('resetEditTrimbleId', () => {
     const tirmbleId = 'someTrimbleId';
     (UserConfig as any).editTrimbleId = tirmbleId;
@@ -287,5 +309,20 @@ describe('UserConfig', () => {
     const consent = 'false';
     (UserConfig as any).Consent = consent;
     expect(UserConfig.Consent).toEqual(consent);
+    (UserConfig as any).Consent = UserConfig.StringEmpty;
+  });
+
+  it('set the content', () => {
+    const content = 'mock';
+    (UserConfig as any).Content = content;
+    expect(UserConfig.Content).toEqual(content);
+    (UserConfig as any).Content = UserConfig.StringEmpty;
+  });
+
+  it('set the preselectedDiscipline', () => {
+    const preselectedDiscipline = 'heating';
+    (UserConfig as any).PreselectedDiscipline = preselectedDiscipline;
+    expect(UserConfig.PreselectedDiscipline).toEqual(preselectedDiscipline);
+    (UserConfig as any).Content = UserConfig.StringEmpty;
   });
 });

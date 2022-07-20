@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HubConnection, HubConnectionBuilder, HubConnectionState, LogLevel } from '@microsoft/signalr';
 import { combineLatest, Subject } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { filter, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 
@@ -32,7 +32,10 @@ export class TrimbleNotificationsService {
 
   startConnection() {
     combineLatest([this.stateService.currentUserId$, this.stateService.authToken$])
-      .pipe(take(1))
+      .pipe(
+        filter(([userId, authToken]) => Boolean(userId && authToken)),
+        take(1)
+      )
       .subscribe(([userId, authToken]) => {
         this._startConnection(userId, authToken);
       });

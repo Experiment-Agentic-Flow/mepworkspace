@@ -229,7 +229,7 @@ describe('UnitComponent', () => {
     };
     const unitsFacade = TestBed.inject(UnitsFacade);
     const allUnits = spyOnProperty(unitsFacade, 'allUnitOfMeasureAndMetadata$', 'get');
-    allUnits.and.returnValue(of(unitOfMeasureAndMetadata));
+    allUnits.and.returnValue(of(unitOfMeasureAndMetadata) as any);
     component.ngOnInit();
     expect(component.allUnits.length).toBe(allUnitDtos.length);
     expect(component.allUnitsDto.length).toBe(allUnitDtos.length);
@@ -242,7 +242,7 @@ describe('UnitComponent', () => {
     const snackbarService = TestBed.inject(SnackbarService);
     const deletedUnit = spyOnProperty(unitsFacade, 'deletedUnit$', 'get');
     component.allUnits[1].pendingDelete = true;
-    deletedUnit.and.returnValue(of('2'));
+    deletedUnit.and.returnValue(of('2') as any);
     component.ngOnInit();
     expect(component.allUnits[1].pendingDelete).toBeFalsy();
     expect(component.snackBarIsOpen).toBeTruthy();
@@ -256,7 +256,7 @@ describe('UnitComponent', () => {
   it('should check ngOnInit calls - deletedUnit 2', () => {
     const unitsFacade = TestBed.inject(UnitsFacade);
     const deletedUnit = spyOnProperty(unitsFacade, 'deletedUnit$', 'get');
-    deletedUnit.and.returnValue(of('102'));
+    deletedUnit.and.returnValue(of('102') as any);
     spyOn(unitsFacade, 'clearDeletedUnit');
     component.ngOnInit();
     expect(unitsFacade.clearDeletedUnit).toHaveBeenCalled();
@@ -265,7 +265,7 @@ describe('UnitComponent', () => {
   it('should check ngOnInit calls - errorUnit 1', () => {
     const unitsFacade = TestBed.inject(UnitsFacade);
     const unitsError = spyOnProperty(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
-    unitsError.and.returnValue(of({ id: '2', message: '424-UnitDeleteError', type: 'restore' }));
+    unitsError.and.returnValue(of({ id: '2', message: '424-UnitDeleteError', type: 'restore' }) as any);
     spyOn(component.unitCantDeleteModal, 'show');
     component.ngOnInit();
     expect(component.unitCantDeleteModal.show).not.toHaveBeenCalled();
@@ -274,7 +274,7 @@ describe('UnitComponent', () => {
   it('should check ngOnInit calls - errorUnit 2', () => {
     const unitsFacade = TestBed.inject(UnitsFacade);
     const unitsError = spyOnProperty(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
-    unitsError.and.returnValue(of({ id: '2', message: '424-UnitDeleteError', type: 'delete' }));
+    unitsError.and.returnValue(of({ id: '2', message: '424-UnitDeleteError', type: 'delete' }) as any);
     spyOn(component.unitCantDeleteModal, 'show');
     component.ngOnInit();
     expect(component.unitCantDeleteModal.show).toHaveBeenCalled();
@@ -283,7 +283,7 @@ describe('UnitComponent', () => {
   it('should check ngOnInit calls - errorUnit 3', () => {
     const unitsFacade = TestBed.inject(UnitsFacade);
     const unitsError = spyOnProperty(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
-    unitsError.and.returnValue(of({ id: '2', message: '424-UnitDeleteError', type: 'delete' }));
+    unitsError.and.returnValue(of({ id: '2', message: '424-UnitDeleteError', type: 'delete' }) as any);
     component.unitCantDeleteModal = undefined;
     component.ngOnInit();
     expect(component.allUnits[1].pendingDelete).toBeFalsy();
@@ -292,7 +292,7 @@ describe('UnitComponent', () => {
   it('should check ngOnInit calls - errorUnit 4', () => {
     const unitsFacade = TestBed.inject(UnitsFacade);
     const unitsError = spyOnProperty(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
-    unitsError.and.returnValue(of({ id: '2', message: 'UnitDeleteError', type: 'delete' }));
+    unitsError.and.returnValue(of({ id: '2', message: 'UnitDeleteError', type: 'delete' }) as any);
     component.allUnits[1].pendingDelete = true;
     component.ngOnInit();
     expect(component.allUnits[1].pendingDelete).toBeFalsy();
@@ -301,7 +301,7 @@ describe('UnitComponent', () => {
   it('should check ngOnInit calls - errorUnit 5', () => {
     const unitsFacade = TestBed.inject(UnitsFacade);
     const unitsError = spyOnProperty(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
-    unitsError.and.returnValue(of({ id: '2', message: 'UnitRestoreError', type: 'restore' }));
+    unitsError.and.returnValue(of({ id: '2', message: 'UnitRestoreError', type: 'restore' }) as any);
     component.allUnits[1].pendingRestore = true;
     component.ngOnInit();
     expect(component.allUnits[1].pendingRestore).toBeFalsy();
@@ -311,7 +311,7 @@ describe('UnitComponent', () => {
   it('should check ngOnInit calls - errorUnit 6', () => {
     const unitsFacade = TestBed.inject(UnitsFacade);
     const unitsError = spyOnProperty(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
-    unitsError.and.returnValue(of({ id: '2', message: 'UnitRestoreError', type: 'restore' }));
+    unitsError.and.returnValue(of({ id: '2', message: 'UnitRestoreError', type: 'restore' }) as any);
     spyOn(unitsFacade, 'clearUnitsError');
     component.ngOnInit();
     expect(unitsFacade.clearUnitsError).toHaveBeenCalled();
@@ -320,7 +320,7 @@ describe('UnitComponent', () => {
   it('should check ngOnInit calls - errorUnit 7', () => {
     const unitsFacade = TestBed.inject(UnitsFacade);
     const unitsError = spyOnProperty(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
-    unitsError.and.returnValue(of({ id: '102', message: 'UnitRestoreError', type: 'restore' }));
+    unitsError.and.returnValue(of({ id: '102', message: 'UnitRestoreError', type: 'restore' }) as any);
     spyOn(unitsFacade, 'clearUnitsError');
     component.ngOnInit();
     expect(unitsFacade.clearUnitsError).toHaveBeenCalled();
@@ -329,7 +329,7 @@ describe('UnitComponent', () => {
   it('should check ngOnInit calls - errorUnit 8', () => {
     const unitsFacade = TestBed.inject(UnitsFacade);
     const unitsError = spyOnProperty(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
-    unitsError.and.returnValue(of({ id: '2', message: 'UnitRestoreError', type: 'create' }));
+    unitsError.and.returnValue(of({ id: '2', message: 'UnitRestoreError', type: 'create' }) as any);
     spyOn(unitsFacade, 'clearUnitsError');
     component.ngOnInit();
     expect(unitsFacade.clearUnitsError).toHaveBeenCalled();
@@ -338,7 +338,7 @@ describe('UnitComponent', () => {
   it('should check ngOnInit calls - errorUnit 9', () => {
     const unitsFacade = TestBed.inject(UnitsFacade);
     const unitsError = spyOnProperty(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
-    unitsError.and.returnValue(of({ id: '2', message: undefined, type: 'create' }));
+    unitsError.and.returnValue(of({ id: '2', message: undefined, type: 'create' }) as any);
     spyOn(unitsFacade, 'clearUnitsError');
     component.ngOnInit();
     expect(unitsFacade.clearUnitsError).toHaveBeenCalled();
@@ -359,7 +359,7 @@ describe('UnitComponent', () => {
   it('should check ngOnInit calls - createUnit 2', () => {
     const unitsFacade = TestBed.inject(UnitsFacade);
     const createdUnit = spyOnProperty(unitsFacade, 'createdId$', 'get');
-    createdUnit.and.returnValue(of('102'));
+    createdUnit.and.returnValue(of('102') as any);
     spyOn(unitsFacade, 'clearCreatedUnit');
     component.ngOnInit();
     expect(unitsFacade.clearCreatedUnit).toHaveBeenCalled();
@@ -369,7 +369,7 @@ describe('UnitComponent', () => {
     const unitsFacade = TestBed.inject(UnitsFacade);
     const restoredUnit = spyOnProperty(unitsFacade, 'restoredUnit$', 'get');
     component.allUnits[1].pendingRestore = true;
-    restoredUnit.and.returnValue(of('2'));
+    restoredUnit.and.returnValue(of('2') as any);
     component.ngOnInit();
     expect(component.allUnits[1].pendingRestore).toBeFalsy();
   });
@@ -377,7 +377,7 @@ describe('UnitComponent', () => {
   it('should check ngOnInit calls - restoreUnit 2', () => {
     const unitsFacade = TestBed.inject(UnitsFacade);
     const restoredUnit = spyOnProperty(unitsFacade, 'restoredUnit$', 'get');
-    restoredUnit.and.returnValue(of('102'));
+    restoredUnit.and.returnValue(of('102') as any);
     spyOn(unitsFacade, 'clearRestoredUnit');
     component.ngOnInit();
     expect(unitsFacade.clearRestoredUnit).toHaveBeenCalled();
@@ -387,7 +387,7 @@ describe('UnitComponent', () => {
     const unitsFacade = TestBed.inject(UnitsFacade);
     const unitOfMeasureAndMetadataLoaded = spyOnProperty(unitsFacade, 'unitOfMeasureAndMetadataLoaded$', 'get');
     component.unitsLoaded = false;
-    unitOfMeasureAndMetadataLoaded.and.returnValue(of(false));
+    unitOfMeasureAndMetadataLoaded.and.returnValue(of(false) as any);
     component.ngOnInit();
     expect(component.unitsLoaded).toBeFalsy();
   });
@@ -441,7 +441,7 @@ describe('UnitComponent', () => {
     newUnit.unit.id = undefined;
     newUnit.unitInput = new TextInputComponent({ detectChanges: () => {} } as ChangeDetectorRef);
     const fromUnitVM = spyOn(EditingUnitRow, 'fromUnitVM');
-    fromUnitVM.and.returnValue(newUnit);
+    fromUnitVM.and.returnValue(newUnit as any);
     component.addUnit();
     expect(component.allUnits.length).toBe(1);
   });
@@ -453,7 +453,7 @@ describe('UnitComponent', () => {
     newUnit.unit.id = undefined;
     newUnit.divUnitRow = document.createElement('div');
     const fromUnitVM = spyOn(EditingUnitRow, 'fromUnitVM');
-    fromUnitVM.and.returnValue(newUnit);
+    fromUnitVM.and.returnValue(newUnit as any);
     component.addUnit();
     expect(component.allUnits.length).toBe(1);
   });

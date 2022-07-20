@@ -21,12 +21,7 @@ test.describe('Content Browser basic tests', () => {
   test.beforeEach(async ({ page }) => {
     pageObject.page = page;
     const computedUrl = pageObject.computeUrl(accessToken);
-    await page.goto(computedUrl);
-    page.on('response', async (response) => {
-      if (response.status() === 401) {
-        await page.goto(computedUrl);
-      }
-    });
+    await pageObject.navigateToUrl(computedUrl);
   });
 
   test('Test should check if the page is running', async ({ page }) => {

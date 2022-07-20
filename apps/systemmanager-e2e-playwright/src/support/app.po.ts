@@ -31,6 +31,15 @@ export class AppPage {
     return url;
   }
 
+  async navigateToUrl(url: string) {
+    await this.page.goto(url);
+    this.page.on('response', async (response) => {
+      if (response.status() === 401) {
+        await this.page.goto(url);
+      }
+    });
+  }
+
   delay(time: number) {
     return new Promise(function (resolve) {
       setTimeout(resolve, time);
@@ -92,7 +101,7 @@ export class AppPage {
     await this.page.keyboard.press(key);
   }
 
-  async moveMouse(x:number, y:number){
+  async moveMouse(x: number, y: number) {
     await this.page.mouse.move(x, y);
   }
 

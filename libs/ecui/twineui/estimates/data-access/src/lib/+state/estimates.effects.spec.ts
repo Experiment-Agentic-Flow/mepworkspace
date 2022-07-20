@@ -38,7 +38,7 @@ describe('EstimatesEffects', () => {
   describe('loadEstimates$', () => {
     it('should work', () => {
       const serviceStub = TestBed.inject(EstimateService);
-      spyOn(serviceStub, 'get').and.returnValue(of([]));
+      spyOn(serviceStub, 'get').and.returnValue(of([]) as any);
       actions = hot('-a-|', { a: new LoadEstimates() });
       expect(effects.loadEstimates$).toBeObservable(hot('-a-|', { a: new EstimatesLoaded([]) }));
     });
@@ -46,7 +46,7 @@ describe('EstimatesEffects', () => {
     it('should emit an appropriate action error', () => {
       const serviceStub = TestBed.inject(EstimateService);
       const response = cold("#", null, { error: 'Error' })
-      spyOn(serviceStub, 'get').and.returnValue(response);
+      spyOn(serviceStub, 'get').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: new LoadEstimates() });
       expect(effects.loadEstimates$).toBeObservable(hot('-a-|', { a: new EstimatesLoadError({ error: 'Error' }) }));
@@ -59,7 +59,7 @@ describe('EstimatesEffects', () => {
       const data = new MEPEstimateDto();
       spyOn(serviceStub, 'getById').and.callFake(id =>{
         if(id === '1'){
-          return of(data);
+          return of(data) as any;
         }
       })
       actions = hot('-a-|', { a: new SelectEstimate('1') });
@@ -69,7 +69,7 @@ describe('EstimatesEffects', () => {
     it('should emit an appropriate action error', () => {
       const serviceStub = TestBed.inject(EstimateService);
       const response = cold("#", null, { error: 'Error' })
-      spyOn(serviceStub, 'getById').and.returnValue(response);
+      spyOn(serviceStub, 'getById').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: new SelectEstimate('1') });
       expect(effects.selectEstimate$).toBeObservable(hot('-a-|', { a: new SelectEstimateError({ error: 'Error' }) }));
@@ -84,7 +84,7 @@ describe('EstimatesEffects', () => {
       const data = new MEPEstimateDto();
       spyOn(serviceStub, 'add').and.callFake(createMEPEstimateDto =>{
         if(createMEPEstimateDto === input){
-          return of(data);
+          return of(data as any);
         }
       })
       actions = hot('-a-|', { a: new CreateEstimate(input) });
@@ -94,7 +94,7 @@ describe('EstimatesEffects', () => {
     it('should emit an appropriate action error', () => {
       const serviceStub = TestBed.inject(EstimateService);
       const response = cold("#", null, { error: 'Error' })
-      spyOn(serviceStub, 'add').and.returnValue(response);
+      spyOn(serviceStub, 'add').and.returnValue(response as any);
 
       const dto = new CreateMEPEstimateDto('', '');
       dto.initPayload(0, '');
@@ -110,7 +110,7 @@ describe('EstimatesEffects', () => {
       data.id = '1'
       spyOn(serviceStub, 'update').and.callFake(estimateDto =>{
         if(estimateDto.id === '1'){
-          return of(data);
+          return of(data as any);
         }
       })
       actions = hot('-a-|', { a: new UpdateEstimate(data) });
@@ -120,7 +120,7 @@ describe('EstimatesEffects', () => {
     it('should emit an appropriate action error', () => {
       const serviceStub = TestBed.inject(EstimateService);
       const response = cold("#", null, { error: 'Error' })
-      spyOn(serviceStub, 'update').and.returnValue(response);
+      spyOn(serviceStub, 'update').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: new UpdateEstimate(new MEPEstimateDto()) });
       expect(effects.updateEstimate$).toBeObservable(hot('-a-|', { a: new UpdateEstimateError({ error: 'Error' }) }));
@@ -130,7 +130,7 @@ describe('EstimatesEffects', () => {
   describe('deleteEstimate$', () => {
     it('should work', () => {
       const serviceStub = TestBed.inject(EstimateService);
-      spyOn(serviceStub, 'delete').and.returnValue(of(true));
+      spyOn(serviceStub, 'delete').and.returnValue(of(true) as any);
       actions = hot('-a-|', { a: new DeleteEstimate('2') });
       expect(effects.deleteEstimate$).toBeObservable(hot('-a-|', { a: new EstimateDeleted('2') }));
     });
@@ -138,7 +138,7 @@ describe('EstimatesEffects', () => {
     it('should emit an appropriate action error', () => {
       const serviceStub = TestBed.inject(EstimateService);
       const response = cold("#", null, { error: 'Error' })
-      spyOn(serviceStub, 'delete').and.returnValue(response);
+      spyOn(serviceStub, 'delete').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: new DeleteEstimate('2') });
       expect(effects.deleteEstimate$).toBeObservable(hot('-a-|', { a: new DeleteEstimateError({ error: 'Error' }) }));

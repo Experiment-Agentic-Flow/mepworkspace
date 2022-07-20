@@ -7,7 +7,7 @@ import { ContentHostDirective } from '../../../directives/content-host.directive
 import { EventEmitter } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search/ui';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
 describe('ResultsPanelComponent', () => {
@@ -51,7 +51,7 @@ describe('ResultsPanelComponent', () => {
       });
 
       TestBed.configureTestingModule({
-        declarations: [ResultsPanelComponent, ContentHostDirective, MockComponent(SpinnerDirective)],
+        declarations: [ResultsPanelComponent, ContentHostDirective, MockDirective(SpinnerDirective)],
         providers: [
           { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
           { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },

@@ -15,7 +15,7 @@ import {
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { NEVER, Observable, of } from 'rxjs';
+import { NEVER, of } from 'rxjs';
 import { AutocountResultMatchesComponent } from '../autocount-result-matches/autocount-result-matches.component';
 import { AutoCountSearchResultComponent } from './autocount-search-result.component';
 import { SearchResultService } from '../../application-services/search-result.service';
@@ -95,6 +95,16 @@ describe('AutoCountSearchResultComponent', () => {
       component.onClose();
 
       expect(closedSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onEditSearch', () => {
+    it('should emit editSearch', () => {
+      const editSearchSpy = spyOn(component.editSearch, 'emit');
+
+      component.onEditSearch();
+
+      expect(editSearchSpy).toHaveBeenCalled();
     });
   });
 
