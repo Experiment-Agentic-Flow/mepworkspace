@@ -190,7 +190,7 @@
     id="sidePanelToolbar"
     [ngClass]="{ 'filter-panel-open': isFilterAndViewsPanelOpen || isDebugToolsPanelOpen }"
     [activeDrawing]="activeDrawing"
-    [canRotate]="!hasVisibleAnnotations && !annotationFiltersInUse && !isActiveTakeoff"
+    [canRotate]="canRotate"
     [disabled]="isNoDrawing || (isCanvasDisabled$ | async)"
     (rotationChangedEvent)="onRotationChangedEvent($event)"
     (toolSelected)="onToolSelected($event)"
