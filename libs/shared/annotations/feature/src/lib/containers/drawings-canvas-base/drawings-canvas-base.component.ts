@@ -449,14 +449,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         );
       });
 
-    this.annotationFiltersService.filtersChanged$
-      .pipe(
-        takeUntil(this.unsubscribe),
-        filter((filtersChanged) => filtersChanged)
-      )
-      .subscribe(() => {
-        this.onAnnotationFilterChange();
-      });
+    this.annotationFiltersService.baseFilters$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      this.annotationFilterChange();
+    });
 
     this.annotationsFacade.isCanvasRefreshEnabled$
       .pipe(takeWhile(() => this.alive))
@@ -1081,7 +1076,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         });
         break;
       case CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds: {
-        this.annotationFiltersService.setOrClearFilterTakeoffIds(event.data.filterTakeoffIds);        
+        this.annotationFiltersService.setOrClearFilterTakeoffIds(event.data.filterTakeoffIds);
         break;
       }
       case CANVAS_CALLBACK_NAME.drawingChangedCallBack:
@@ -1514,7 +1509,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     return this.hasVisibleAnnotations ? this.annotationFiltersService.annotationFiltersInUse : false;
   }
 
-  onAnnotationFilterChange() {
+  annotationFilterChange() {
     this.cancelMerge();
     this.cancelSplit();
 

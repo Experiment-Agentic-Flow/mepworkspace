@@ -1,10 +1,5 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
-import {
-  AnnotationFilterChangeEvent,
-  AnnotationFilterState,
-  AnnotationUser,
-} from '@hcworkspace/shared/annotations/model';
-import { LayerNode } from '@hcworkspace/shared/layers/data-access';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { AnnotationFilterState } from '@hcworkspace/shared/annotations/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { take, withLatestFrom, takeUntil } from 'rxjs/operators';
@@ -17,11 +12,7 @@ import { AnnotationFiltersService } from '../../services/annotation-filters.serv
   styleUrls: ['./annotation-filters-panel.component.scss'],
 })
 export class AnnotationFiltersPanelComponent implements OnInit, OnDestroy {
-  @Output() annotationFilterChange: EventEmitter<AnnotationFilterChangeEvent> = new EventEmitter();
-
-  filterState: AnnotationFilterState;
-  users: AnnotationUser[] = [];
-  layers: LayerNode[] = [];
+  filterState: AnnotationFilterState;  
   annotationTypes: { name: any; key: string }[];
   isUnlinkedEnabled: boolean;
   isLayersEnabled: boolean;
@@ -57,9 +48,7 @@ export class AnnotationFiltersPanelComponent implements OnInit, OnDestroy {
     }
 
     this.annotationFiltersService.baseFilters$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationBaseFilters) => {
-      this.filterState = annotationBaseFilters.annotationFilterState;
-      this.users = annotationBaseFilters.annotationUsers;
-      this.layers = annotationBaseFilters.annotationLayers;
+      this.filterState = annotationBaseFilters;
     });
   }
 
