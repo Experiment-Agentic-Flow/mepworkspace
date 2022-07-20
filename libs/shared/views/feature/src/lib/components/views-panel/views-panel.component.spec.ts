@@ -1,18 +1,15 @@
-import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { ViewsPanelComponent } from './views-panel.component';
 import { MockDirectives, MockService } from 'ng-mocks';
 import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
 import { ViewsService } from '@hcworkspace/shared/views/data-access';
 import { ReactiveFormsModule, ValidationErrors } from '@angular/forms';
-import { NEVER, Observable, of, Subject, throwError } from 'rxjs';
-import { cold, hot } from 'jasmine-marbles';
+import { Observable, of, throwError } from 'rxjs';
+import { hot } from 'jasmine-marbles';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { By } from '@angular/platform-browser';
-import { filter, multicast, startWith, switchMap, take, tap } from 'rxjs/operators';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { map } from 'jquery';
 
 describe('ViewsPanelComponent', () => {
   let component: ViewsPanelComponent;
@@ -187,9 +184,10 @@ describe('ViewsPanelComponent', () => {
   describe('initForm()', () => {
     it('should create the form', () => {
       component.initForm();
+
       expect(component.saveViewForm).toBeTruthy();
       expect(component.saveViewForm.get('name')).toBeTruthy();
-      expect(component.saveViewForm.value).toEqual({name: null})
+      expect(component.saveViewForm.value).toEqual({name: null});
     });
 
     describe('form status', () => {
@@ -256,22 +254,28 @@ describe('ViewsPanelComponent', () => {
         expect(onSubmitSpy).not.toHaveBeenCalled();
       }));
 
-      fit('should not be called if form is pending', fakeAsync(() => {
+      it('should not be called if form is pending', () => {
         const onSubmitSpy = spyOn(component, 'onSubmit');
-        const viewsService = TestBed.inject(ViewsService);
+        const nameControl = component.saveViewForm.get('name');
+        spyOn((nameControl as any), '_composedAsyncValidatorFn').and.returnValue(of(null));
 
-        //try to call once
         component.saveViewForm = <any>{
+          name: {
+            errors: null,
+            status: 'PENDING',
+            value: 'test'
+          },
           errors: null,
           status: 'PENDING',
-          value: {name: 'test'},
+          value: {name: 'test'}
         };
 
         component.formSubmitted$.next(true);
 
-        expect(component.saveViewForm.status).toEqual('sPENDING');
+        expect(component.saveViewForm.status).toEqual('PENDING');
         expect(onSubmitSpy).not.toHaveBeenCalled();
-      }));
+        fixture.destroy();
+      });
 
       it('should be called if form is valid', fakeAsync(() => {
         const onSubmitSpy = spyOn(component, 'onSubmit');
