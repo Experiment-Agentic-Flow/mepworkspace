@@ -111,12 +111,14 @@ export class ContentBrowserShellComponent implements OnInit {
         this.aptrinsicService.shouldTrackData(true);
       } else {
         this.aptrinsicService.shouldTrackData(false);
+        this.consent = false;
       }
     });
     if (UserConfig.Consent === '') {
       this.dataSharingService.showModal();
     } else if (UserConfig.Consent?.toLocaleLowerCase() === 'true') {
       this.setupGainsight();
+      this.consent = true;
     }
   }
 
