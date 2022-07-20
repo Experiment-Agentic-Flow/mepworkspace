@@ -207,7 +207,7 @@ export class ElementSelectorShellComponent implements OnInit {
       // if a warning occurs, the selector will emit the warning, which will be handled by error handling service
       if (!!warning) {
         if (window['newrelic']) {
-          window['newrelic'].noticeError(warning);
+          window['newrelic'].noticeError(warning, { errorType: 'warning' });
         }
         this.handlerService.toggleWarning(warning);
         this.sendErrorHandlingInfo(warning.name, AptrinsicConstants.tagWarning);
