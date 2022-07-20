@@ -390,7 +390,6 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
 
     private errorStateChanged = (elementId: string, inErrorState: boolean) => {
       const alreadyThere = this.itemRow.errorIds.any(id => id === elementId);
-
       if (alreadyThere && inErrorState)
           return;
 
