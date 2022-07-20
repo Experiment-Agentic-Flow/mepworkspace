@@ -18,7 +18,7 @@ export interface AssembliesPartialState {
 export const initialState: AssembliesState = {
   folders: [],
   assemblyItems: [],
-  selectedFolder: undefined
+  selectedFolder: null
 };
 
 const assembliesReducer = createReducer(

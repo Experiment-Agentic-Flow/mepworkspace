@@ -47,16 +47,18 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   ngOnInit(): void {
     this.setupGridOptions();
 
-    this.assembliesFacade.selectedFolder$.subscribe(folder => {
-      if (folder) {
-        this.selectedFolderValue = folder;
-        this.isSpinnerVisible = true;
-        this.setupDataSource(this.selectedFolderValue.id);
-      } else {
-        this.selectedFolderValue = null;
-        this.clearDataSource();
-      }
-    });
+    this.assembliesFacade.selectedFolder$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(folder => {
+        if (folder) {
+          this.selectedFolderValue = folder;
+          this.isSpinnerVisible = true;
+          this.setupDataSource(this.selectedFolderValue.id);
+        } else {
+          this.selectedFolderValue = null;
+          this.clearDataSource();
+        }
+      });
   }
 
   deleteSelectedAssembly(assemblyToDetele: Assembly) {

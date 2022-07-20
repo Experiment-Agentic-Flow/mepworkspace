@@ -44,7 +44,6 @@ describe('AssemblyBuilderComponent', () => {
     expect(component.isAssemblyValid).toBeTruthy();
   });
 
-
   it('ngOnInit selectedCustomerId$ subscription', () => {
     const stateService = TestBed.inject(StateService);
     stateService.selectedCustomerId$ = of("12345");

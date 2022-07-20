@@ -141,7 +141,7 @@ describe('AssembliesGridComponent', () => {
       const translateSpy = spyOn(translateService, 'translate');
 
       fixture.detectChanges();
-      component.gridOptions.dataSource = [{}, {}] as any;
+      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as any;
 
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
@@ -184,7 +184,7 @@ describe('AssembliesGridComponent', () => {
       const fixture = TestBed.createComponent(AssembliesGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.gridOptions.dataSource = [{}, {}] as any;
+      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as any;
 
       let expected: boolean;
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
@@ -609,7 +609,7 @@ describe('AssembliesGridComponent', () => {
 
       expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.createAssemblyButton');
     });
-    
+
     it('should call createAssembly when item clicked', () => {
       const fixture = TestBed.createComponent(AssembliesGridComponent);
       const component = fixture.componentInstance;
