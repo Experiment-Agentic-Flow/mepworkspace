@@ -17,7 +17,7 @@ import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Cost as CostItem, CostLibraryItemService, MockCostLibraryItemService, Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Wbs as WbsItem } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
-import { Observable, of } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { CostLibraryConfig } from '@hcworkspace/ecui/cost-library/data-access';
 import { Estimate, EstimateDataSource } from '@hcworkspace/ecui/estimates/feature';
 import { ItemRow, ItemRowCollections, ItemUpdate } from '@hcworkspace/ecui/shared/cost-library/feature';
@@ -25,8 +25,8 @@ import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { UiCommonModule } from '../../../../ui-common/src/lib/ui-common.module';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { DataEntryMode, DataType, FieldPath, FormatParse } from '@hcworkspace/ecui/utils-common';
-import { DataEntryInfo, DataEntryLogic, SnackbarService, TrackableChangeUpdate } from '@hcworkspace/ecui/ui-common';
-import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { DataEntryInfo, DataEntryLogic, SnackbarService, TextInputLogic, TrackableChangeUpdate } from '@hcworkspace/ecui/ui-common';
+import { UnitBase, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 
 describe(ItemFormCostRowComponent.name, () => {
   let component: ItemFormCostRowComponent;
@@ -92,6 +92,8 @@ describe(ItemFormCostRowComponent.name, () => {
     costItem.rate = testRate;
     costItem.conversion = testProd;
     costItem.unitCost = testUnitCost;
+    costItem.unit = '11';
+    costItem.jobCostCategory = new WbsItem();
 
     const key = CostType.composeCostKey(costType, costCenter);
     item.costs[key] = costItem;
@@ -106,7 +108,7 @@ describe(ItemFormCostRowComponent.name, () => {
       costCenters: [],
       systemCostTypes: [costType],
       formulas: [],
-      units: []
+      units: [new UnitWithCode('1',new UnitBase('unit','type','unit type',1,1))]
     };
     component.itemRow = new ItemRow(item, collections, []);
 
@@ -243,6 +245,7 @@ describe(ItemFormCostRowComponent.name, () => {
 
   it('should handle no costcenter in label', () => {
     component.costItem.costCenter = undefined;
+    component.costItem.unit = undefined;
     component.initFromInputs();
     const foundCC = component.label.indexOf(costCenterName) >= 0;
     expect(foundCC).toBeFalsy();
@@ -324,6 +327,7 @@ describe(ItemFormCostRowComponent.name, () => {
     const costItem = item.costItemsByCode[Object.keys(item.costItemsByCode)[0]];
     component.item = item;
     component.costItem = (costItem as any) as CostItem;
+    component.costItem.unit = '1';
 
     //console.log('est cost item : ' + JSON.stringify(component.costItem.toDto()));
 
@@ -332,13 +336,15 @@ describe(ItemFormCostRowComponent.name, () => {
       costCenters: [],
       systemCostTypes: [component.costItem.costType],
       formulas: [],
-      units: []
+      units: [new UnitWithCode('1',new UnitBase('unit','type','unit type',1,1))]
     };
     component.itemRow = new ItemRow(item, collections, []);
 
     component.initFromInputs();
     component.languageChanged();
 
+    component.costItem.costType.conversionFlags = 1;
+    component.initFromInputs();
     const oldValue = component.costItem.unitCost;
     const logicUC = component.dataEntryLogics.firstOrDefault(del => del.dataEntryInfo.fieldName === 'unitCost');
     const idUC = component.generateElementId(FieldPath.nameof<CostItem>('unitCost'));
@@ -365,8 +371,14 @@ describe(ItemFormCostRowComponent.name, () => {
     updatedItem.fieldName = 'conversion';
     component.updated$ = of(updatedItem);
     component.ngOnChanges({ updated$: new SimpleChange(undefined, undefined, true) });
-
     expect(updatedItem.item).toBe(component.costItem);
+
+    costItem.costType = new CostType();
+    costItem.costType.costCategory = "labor";
+    updatedItem.fieldName = 'conversionAdjusted';
+    component.updated$ = of(updatedItem);
+    component.ngOnChanges({ updated$: new SimpleChange(undefined, undefined, true) });
+
     const ci = new CostItem();
     component.costItem = ci;
     fixture.detectChanges();
@@ -389,14 +401,20 @@ describe(ItemFormCostRowComponent.name, () => {
 
     const data = new DataEntryLogic('1','new',new DataEntryInfo(DataEntryMode.ComboBox,'',DataType.String, ''),undefined);
     component.setupJobCostCategory(data);
+    expect(data.comboBoxSelectedId).toBeUndefined();
+
+    component.costItem.jobCostCategory = undefined;
+    component.setupJobCostCategory(data);
     expect(data.comboBoxSelectedId).toEqual('');
   });
 
   it('init From Updated',()=>{
     component.updated$ = new Observable();
-    //spyOn(component.updated$,"subscribe").and.throwError("error");
     component.initFromUpdated();
 
+    component.updated$ = throwError("error");
+    component.initFromUpdated();
+    
     component.updated$ = undefined;
     component.itemRow = new ItemRow(new Item(), undefined, undefined);
     component.itemRow.costItemUpdated$ = undefined;
@@ -405,7 +423,20 @@ describe(ItemFormCostRowComponent.name, () => {
   });
 
   it("should clear Field Errors",()=>{
-    
+    component.itemRow.errorIds = [];
+    component.dataEntryLogics[0].textInputLogic = new TextInputLogic();
+    component.dataEntryLogics[0].textInputLogic.errorCode === 'fieldMustBeNumeric';
 
-  })
+    console.log("spec");
+    component.clearFieldErrors([component.dataEntryLogics[0].dataEntryInfo.fieldName]);
+
+    component.fieldChanged = undefined;
+    component.itemServiceUpdateSuccess('',1, new TrackableChangeUpdate('','',''), null);
+
+    const costItem = new CostItem();
+    costItem.conversionByUnitIsInverted = true;
+    expect(component.getProdUnitId(costItem)).toEqual(component.prodUnits[1].id);
+
+  });
+
 });

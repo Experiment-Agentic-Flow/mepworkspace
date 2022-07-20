@@ -87,6 +87,7 @@ export class TakeoffItemsComponent implements OnInit {
       }
       if (this.items.findIndex(item => item === this.item) >= (this.items.length - 2) && this.item.descriptionLogic.errorCode) {
         const divTakeoffList = document.getElementById("estimate-Takeoff-items-card")
+        console.log("onFocusDescription", divTakeoffList, Object.keys(divTakeoffList));
         if (divTakeoffList && Object.keys(divTakeoffList).length > 0) {
           divTakeoffList.scrollTop = divTakeoffList.scrollHeight;
         }
@@ -106,6 +107,7 @@ export class TakeoffItemsComponent implements OnInit {
         this.showSpace = true;
         setTimeout(() => {
           const divTakeoffList = document.getElementById("estimate-Takeoff-items-card")
+          console.log("onFocusDescription", divTakeoffList, Object.keys(divTakeoffList));
           if (divTakeoffList && Object.keys(divTakeoffList).length > 0) {
             divTakeoffList.scrollTop = divTakeoffList.scrollHeight;
           }
