@@ -7,7 +7,7 @@ import { test } from '../../playwright.base';
 import { AppPage } from '../support/app.po';
 import { ClassNames } from '../support/class-constants';
 
-test.describe('Content Browser basic tests', () => {
+test.describe('Content Browser edit tests', () => {
   let pageObject: AppPage;
   let accessToken: string;
   const ballValveId = '5e68045a-91da-45a7-b420-e5da092532bd';
@@ -21,13 +21,8 @@ test.describe('Content Browser basic tests', () => {
 
   test.beforeEach(async ({ page }) => {
     pageObject.page = page;
-    const computedUrl = pageObject.computeUrl(accessToken, null, null, ballValveId);
-    await page.goto(computedUrl);
-    page.on('response', async (response) => {
-      if (response.status() === 401) {
-        await page.goto(computedUrl);
-      }
-    });
+    const computedUrl = pageObject.computeUrl(accessToken, null, null, ballValveId, 'true');
+    await pageObject.navigateToUrl(computedUrl);
   });
 
   test('Test should check if the category is added to the breadcrumb when navigate', async () => {
