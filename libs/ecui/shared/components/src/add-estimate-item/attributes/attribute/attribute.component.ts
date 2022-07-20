@@ -357,6 +357,7 @@ export class AttributeComponent implements OnInit {
 
   clickWbs(index: number) {
     const filterTextInput = document.getElementById(this.attribute.wbsHierarchy.name + 'FilterText');
+    console.log("clickwbs",this.attribute.wbsHierarchy.name + 'FilterText', filterTextInput);
     if (filterTextInput) filterTextInput.focus();
 
     if (index === 0) {

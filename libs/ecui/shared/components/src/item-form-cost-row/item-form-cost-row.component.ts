@@ -355,7 +355,6 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
         // clear any errors
         keys.forEach(key => {
           const logic = this.dataEntryLogics.firstOrDefault(del => del.dataEntryInfo.fieldName === key);
-          console.log("clearFieldErrors", logic)
           if (logic && logic.textInputLogic?.errorCode === 'fieldMustBeNumeric') {
             if (this.errorStateChanged) {
                 this.errorStateChanged(logic.id, false);
@@ -391,7 +390,6 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
 
     private errorStateChanged = (elementId: string, inErrorState: boolean) => {
       const alreadyThere = this.itemRow.errorIds.any(id => id === elementId);
-      console.log("errorStateChanged",elementId, this.itemRow, alreadyThere);
 
       if (alreadyThere && inErrorState)
           return;
