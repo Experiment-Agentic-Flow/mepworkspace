@@ -26,7 +26,7 @@ describe('FolderTreeComponent', () => {
       createFolder() { },
       unloadFolders() { },
       deleteFolder() { },
-      selectedFolderChanged() {}
+      selectedFolderChanged() { }
     };
 
     TestBed.configureTestingModule({
