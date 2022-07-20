@@ -308,6 +308,15 @@ export class OrchestrationEffects {
     )
   );
 
+  updateLineItemAnnotationGroup$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess),
+      map((action) => {
+        return GraphicalTakeoffActions.updateLineItemAnnotationGroup({ annotationGroup: action.annotationDetails.annotationGroup, count: action.annotationDetails.countedCount, length: action.annotationDetails.countedLength });
+      })
+    )
+  );
+
   createLineItemsWithAutomaticFittings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.generateAutomaticFittingsSuccess),
