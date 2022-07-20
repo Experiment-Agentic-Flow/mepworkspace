@@ -57,6 +57,7 @@ import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
 import { DisconnectUtils } from './core/utilities.disconnect';
+import { PatternUtils } from './core/utilities.pattern';
 import { PolarUtils } from './core/utilities.polar';
 import { UncountUtils } from './core/utilities.uncount';
 import WorkspaceUtil from './core/utilities.workspace';
@@ -927,35 +928,7 @@ export class CanvasManager {
   }
 
   private drawSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
-    const options = {
-      groupId: secondarySearchArea.searchId,
-      groupType: AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
-      stroke: '#ffa500',
-      vertexStroke: '#ffa500',
-    };
-
-    const coords = Calculate.getCanvasCoordsFromPatternCoords(secondarySearchArea.centerX, secondarySearchArea.centerY);
-
-    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    const is90DegreesRotation = Calculate.is90DegreesRotation(img.angle);
-    const width = is90DegreesRotation ? secondarySearchArea.height : secondarySearchArea.width;
-    const height = is90DegreesRotation ? secondarySearchArea.width : secondarySearchArea.height;
-    const orientation = secondarySearchArea.orientation;
-    const rectangle = ObjectFactory.buildRectangle(
-      options,
-      coords.y,
-      coords.x,
-      width / (Config.PNG_IMAGE_DPI / Config.DRAWING_DPI),
-      height / (Config.PNG_IMAGE_DPI / Config.DRAWING_DPI),
-      orientation
-    );
-    rectangle.strokeWidth = 2;
-    rectangle.width += rectangle.strokeWidth;
-    rectangle.height += rectangle.strokeWidth;
-
-    this.utilities.setObjectSpecialStyle(rectangle);
-    rectangle.setCoords();
-
+    const rectangle = new PatternUtils(this.utilities).createSecondarySearchAreaRectangle({...secondarySearchArea});
     ActiveCanvas.canvas.add(rectangle);
     ActiveCanvas.canvas.requestRenderAll();
 

@@ -14,6 +14,7 @@ import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
+import { PatternUtils } from '../core/utilities.pattern';
 import WorkspaceUtil from '../core/utilities.workspace';
 import PatternSearchTool from './pattern-search';
 
@@ -24,6 +25,7 @@ describe('PatternSearchTool', () => {
   let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
+  let patternUtils: PatternUtils;
 
   let canvas: AnnotationCanvas;
   let rectangle: fabric.Rect;
@@ -40,12 +42,16 @@ describe('PatternSearchTool', () => {
     spyOn(Calculate, 'setRectangleDimensions');
     spyOn(Calculate, 'getPatternCoordsFromCanvasCoords');
     spyOn(Calculate, 'is90DegreesRotation');
+    spyOn(Calculate, 'isPointInPolygon');
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
+
+    patternUtils=  MockService(PatternUtils);
+    spyOnAllFunctions(patternUtils);
 
     toastService = MockService(ToastService);
     spyOnAllFunctions(toastService);
@@ -64,6 +70,8 @@ describe('PatternSearchTool', () => {
       groupType: AnnotationsConstants.GROUP_TYPE.rectangle,
       width: 28.249553259265213,
       height: 52.58332685882988,
+      left: 20,
+      top: 20
     }) as any;
 
     spyOn(ObjectFactory, 'buildRectangle').and.returnValue(rectangle);
@@ -77,12 +85,20 @@ describe('PatternSearchTool', () => {
       ActiveTool.tool.secondarySearchArea = undefined;
 
       const backgroundImage = {
+        calcCoords: jasmine.createSpy('backgroundImage.calcCoords').and.returnValue({
+          bl:  {x: -411.5, y: 868.5},
+          br:  {x: 711.5, y: 868.5},
+          tl:  {x: -411.5, y: -718.5},
+          tr:  {x: 711.5, y: -718.5}
+        }) as any,
+        
         left: 150,
         top: 75,
         width: 4032,
         height: 2880,
         originX: 'center',
         originY: 'center',
+        angle: 90,
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
@@ -134,42 +150,91 @@ describe('PatternSearchTool', () => {
       expect(actualArea.patternY).toBeCloseTo(expectedArea.patternY);
     });
 
-    it('should include secondary area in callback pattern area', () => {
+    it('should include secondary area in callback pattern area for 90 degrees rotation', () => {
       const canvasObjects = [
         {
           id: 'someObjectId',
           groupType: 'secondarySearchAreaRectangle',
           aCoords: {
-            tl: { x: 1206.4, y: -1010.2000000000002 },
-            bl: { x: 1180.6399999999999, y: -1010.2000000000002 },
-            br: { x: 1180.6399999999999, y: -957.5600000000001 },
-            tr: { x: 1206.4, y: -957.5600000000001 },
+            bl: { x: -225.33999999999997, y: -348.37999999999994 },
+            br: { x: -150.29999999999998, y: -348.37999999999994 },
+            tl: { x: -225.34, y: -390.7799999999999 },
+            tr: { x: -150.3, y: -390.7799999999999 },
           },
         },
       ];
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(canvasObjects);
       (workspaceUtil.getWorkspaceForAnnotation as jasmine.Spy).and.returnValue(undefined);
       const workspacePoints = [
-        { x: 1, y: 2 },
-        { x: 3, y: 4 },
-        { x: 5, y: 6 },
-        { x: 7, y: 8 },
+        { x: -224.04, y: -349.67999999999995 },
+        { x: -151.6, y: -349.67999999999995 },
+        { x: -224.04, y: -389.4799999999999 },
+        { x: -151.6, y: -389.4799999999999 },
       ];
       (utilities.buildSubRegionPoints as jasmine.Spy).and.returnValue(workspacePoints);
-      (workspaceUtil.isPointInPolygon as jasmine.Spy).and.returnValue(true);
-
-      const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
-      (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
-      const spyResetToolState = spyOn<any>(patternSearchTool, 'resetToolState');
-
       const secondarySearchArea = {
         centerX: 906.89,
         centerY: 4027.37,
         height: 149.16,
         searchId: 'sid',
         width: 54.14,
-        orientation: 0
+        orientation: 90,
       };
+
+      (patternUtils.createSecondarySearchAreaRectangle as jasmine.Spy).and.returnValue(secondarySearchArea);
+      (Calculate.isPointInPolygon as jasmine.Spy).and.returnValue(true);
+
+      const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
+      (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
+      const spyResetToolState = spyOn<any>(patternSearchTool, 'resetToolState');
+      ActiveTool.tool.secondarySearchArea = secondarySearchArea;
+
+      patternSearchTool.onMouseUp({ button: 1 });
+
+      expect(CallbackHandler.invokePatternSearchArea).toHaveBeenCalled();
+      const actualArea: PatternSearchArea = (CallbackHandler.invokePatternSearchArea as jasmine.Spy).calls.mostRecent()
+        .args[0];
+      expect(actualArea.secondarySearchArea).toEqual(secondarySearchArea);
+      expect(spyResetToolState).toHaveBeenCalled();
+    });
+
+    it('should include secondary area in callback pattern area for 45 degrees rotation', () => {
+      const canvasObjects = [
+        {
+          id: 'someObjectId',
+          groupType: 'secondarySearchAreaRectangle',
+          aCoords: {
+            bl: { x: 210.8800173310355, y: -543.7386898087259 },
+            br: { x: 263.94131019127406, y: -596.7999826689645 },
+            tl: { x: 180.8986898087259, y: -573.7200173310355 },
+            tr: { x: 233.95998266896441, y: -626.7813101912741 },
+          },
+        },
+      ];
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(canvasObjects);
+      (workspaceUtil.getWorkspaceForAnnotation as jasmine.Spy).and.returnValue(undefined);
+      const workspacePoints = [
+        { x: 210.8800173310355, y: -545.577167439811 },
+        { x: 262.102832560189, y: -596.7999826689645 },
+        { x: 182.73716743981092, y: -573.7200173310355 },
+        { x: 233.95998266896441, y: -624.942832560189 },
+      ];
+      (utilities.buildSubRegionPoints as jasmine.Spy).and.returnValue(workspacePoints);
+      const secondarySearchArea = {
+        centerX: 990.5,
+        centerY: 2271.5,
+        height: 60,
+        orientation: 45,
+        searchId: 'sid',
+        width: 111,
+      };
+
+      (patternUtils.createSecondarySearchAreaRectangle as jasmine.Spy).and.returnValue(secondarySearchArea);
+      (Calculate.isPointInPolygon as jasmine.Spy).and.returnValue(true);
+
+      const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
+      (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
+      const spyResetToolState = spyOn<any>(patternSearchTool, 'resetToolState');
       ActiveTool.tool.secondarySearchArea = secondarySearchArea;
 
       patternSearchTool.onMouseUp({ button: 1 });
@@ -198,16 +263,34 @@ describe('PatternSearchTool', () => {
         },
       ];
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(canvasObjects);
-      (workspaceUtil.isPointInPolygon as jasmine.Spy).and.returnValue(false);
-      
+      const backgroundImage = {
+        calcCoords: jasmine.createSpy('backgroundImage.calcCoords').and.returnValue({
+          bl: { x: -411.5, y: 868.5 },
+          br: { x: 711.5, y: 868.5 },
+          tl: { x: -411.5, y: -718.5 },
+          tr: { x: 711.5, y: -718.5 },
+        }) as any,
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'center',
+        originY: 'center',
+        angle: 90,
+      } as any as fabric.Image;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+
       const secondarySearchArea = {
         centerX: 1,
         centerY: 2,
         height: 3,
         searchId: 'sid',
         width: 4,
-        orientation: 90
+        orientation: 90,
       };
+      (patternUtils.createSecondarySearchAreaRectangle as jasmine.Spy).and.returnValue(secondarySearchArea);
+      (Calculate.isPointInPolygon as jasmine.Spy).and.returnValue(false);
+
       ActiveTool.tool.secondarySearchArea = secondarySearchArea;
 
       patternSearchTool.onMouseUp({ button: 1 });
