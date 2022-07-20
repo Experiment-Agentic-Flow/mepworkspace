@@ -98,6 +98,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.initalizeLaborAndPriceModel();
+
     this.addTakeoffForm = this.formBuilder.group({
       selectedSizeFormControl: new FormControl(null, [this.sizeRequiredValidator.bind(this)]),
     });
@@ -328,6 +329,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   }
 
   private updateLaborAndPriceModel() {
+
     this.priceLaborQuantity = {
       price: {
         price: this.estimateLineItem.unitPrice,
