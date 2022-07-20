@@ -51,7 +51,7 @@ describe('AssembliesGridComponent', () => {
     } as any;
 
     const assembliesFacadeStub = {
-      selectedFolder$: of({id: 'testFolder', path: ''} as AssemblyFolder)
+      selectedFolder$: of({ id: 'testFolder', path: '' } as AssemblyFolder)
     } as AssembliesFacade;
 
     TestBed.configureTestingModule({
@@ -239,7 +239,6 @@ describe('AssembliesGridComponent', () => {
     const fixture = TestBed.createComponent(AssembliesGridComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
-    //component.selectedFolderValue = { id: 'testFolder' } as any;
 
     component.ngOnInit();
 
@@ -253,8 +252,6 @@ describe('AssembliesGridComponent', () => {
     const fixture = TestBed.createComponent(AssembliesGridComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
-
-    //component.selectedFolderValue = { id: 'testFolder' } as any;
 
     component.ngOnInit();
 
@@ -274,9 +271,7 @@ describe('AssembliesGridComponent', () => {
 
     const fixture = TestBed.createComponent(AssembliesGridComponent);
     const component = fixture.componentInstance;
-//    fixture.detectChanges();
 
-    //component.selectedFolderValue = item;
     component.ngOnInit();
 
     expect(component.selectedFolderValue).toEqual(item);
@@ -288,11 +283,9 @@ describe('AssembliesGridComponent', () => {
 
     const fixture = TestBed.createComponent(AssembliesGridComponent);
     const component = fixture.componentInstance;
-    //fixture.detectChanges();
 
     component.ngOnInit();
 
-     //component.selectedFolderValue = undefined;
     expect(component.selectedFolderValue).toEqual(null);
   });
 
@@ -302,11 +295,9 @@ describe('AssembliesGridComponent', () => {
 
     const fixture = TestBed.createComponent(AssembliesGridComponent);
     const component = fixture.componentInstance;
-    //fixture.detectChanges();
 
     component.ngOnInit();
 
-    // component.selectedFolder = undefined;
     expect(component.hasAssemblies).toBeFalsy();
   });
 
@@ -316,7 +307,7 @@ describe('AssembliesGridComponent', () => {
 
     const fixture = TestBed.createComponent(AssembliesGridComponent);
     const component = fixture.componentInstance;
-    //   component.selectedFolder = undefined;
+
     expect(component.hasAssemblies).toBeFalsy();
   });
 
@@ -607,6 +598,7 @@ describe('AssembliesGridComponent', () => {
         })
       );
     });
+
     it('should call translate for create tooltip text', () => {
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
@@ -617,6 +609,7 @@ describe('AssembliesGridComponent', () => {
 
       expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.createAssemblyButton');
     });
+    
     it('should call createAssembly when item clicked', () => {
       const fixture = TestBed.createComponent(AssembliesGridComponent);
       const component = fixture.componentInstance;
