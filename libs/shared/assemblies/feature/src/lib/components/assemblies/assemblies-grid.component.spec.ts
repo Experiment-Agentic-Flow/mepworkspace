@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
-import { Assembly } from '@hcworkspace/shared/assemblies/model';
+import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
+import { Assembly, AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -35,11 +35,11 @@ describe('AssembliesGridComponent', () => {
     });
 
     const routerStub: Router = {
-      navigate: () => {},
+      navigate: () => { },
     } as any;
 
     const translocoServiceStub: TranslocoService = {
-      translateObject: () => {},
+      translateObject: () => { },
       translate: (item) => item,
       getActiveLang: () => '',
       config: {
@@ -49,6 +49,10 @@ describe('AssembliesGridComponent', () => {
       },
       langChanges$: of(),
     } as any;
+
+    const assembliesFacadeStub = {
+      selectedFolder$: of({id: 'testFolder', path: ''} as AssemblyFolder)
+    } as AssembliesFacade;
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -61,9 +65,10 @@ describe('AssembliesGridComponent', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         {
           provide: ConfirmationDialog,
-          useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation: () => {} }),
+          useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation: () => { } }),
         },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
+        { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
       ],
     }).compileComponents();
   });
@@ -97,7 +102,7 @@ describe('AssembliesGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.selectedFolder = { id: 'testFolder' } as any;
+      component.selectedFolderValue = { id: 'testFolder' } as AssemblyFolder;
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
@@ -234,9 +239,9 @@ describe('AssembliesGridComponent', () => {
     const fixture = TestBed.createComponent(AssembliesGridComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
-    component.selectedFolder = { id: 'testFolder' } as any;
+    //component.selectedFolderValue = { id: 'testFolder' } as any;
 
-    fixture.detectChanges();
+    component.ngOnInit();
 
     expect(component.isSpinnerVisible).toBeFalsy();
   });
@@ -249,17 +254,15 @@ describe('AssembliesGridComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    component.selectedFolder = { id: 'testFolder' } as any;
+    //component.selectedFolderValue = { id: 'testFolder' } as any;
 
-    fixture.detectChanges();
+    component.ngOnInit();
 
     expect(component.hasAssemblies).toBeFalsy();
   });
 
   it('should set selectedFolderValue when you change the selectedFolder', () => {
-    const fixture = TestBed.createComponent(AssembliesGridComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
     const item = {
       id: '2',
       parentId: '1',
@@ -267,30 +270,53 @@ describe('AssembliesGridComponent', () => {
       path: 'path',
       hasItems: false,
     };
-    component.selectedFolder = item;
+    assembliesFacade.selectedFolder$ = of(item);
+
+    const fixture = TestBed.createComponent(AssembliesGridComponent);
+    const component = fixture.componentInstance;
+//    fixture.detectChanges();
+
+    //component.selectedFolderValue = item;
+    component.ngOnInit();
+
     expect(component.selectedFolderValue).toEqual(item);
   });
 
   it('should set selectedFolderValue to null when selectedFolder is undefined ', () => {
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
+    assembliesFacade.selectedFolder$ = of(null);
+
     const fixture = TestBed.createComponent(AssembliesGridComponent);
     const component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.selectedFolder = undefined;
+    //fixture.detectChanges();
+
+    component.ngOnInit();
+
+     //component.selectedFolderValue = undefined;
     expect(component.selectedFolderValue).toEqual(null);
   });
 
   it('should set hasAssemblies to false when selectedFolderValue is null', () => {
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
+    assembliesFacade.selectedFolder$ = of(null);
+
     const fixture = TestBed.createComponent(AssembliesGridComponent);
     const component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.selectedFolder = undefined;
+    //fixture.detectChanges();
+
+    component.ngOnInit();
+
+    // component.selectedFolder = undefined;
     expect(component.hasAssemblies).toBeFalsy();
   });
 
   it('should not set dataSource when gridOptions is not initialized', () => {
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
+    assembliesFacade.selectedFolder$ = of(null);
+
     const fixture = TestBed.createComponent(AssembliesGridComponent);
     const component = fixture.componentInstance;
-    component.selectedFolder = undefined;
+    //   component.selectedFolder = undefined;
     expect(component.hasAssemblies).toBeFalsy();
   });
 
@@ -318,9 +344,9 @@ describe('AssembliesGridComponent', () => {
       fixture.detectChanges();
 
       component.mepGrid = {
-        dxGrid: { instance: { getRowIndexByKey: () => {}, deleteRow: () => {}, getDataSource: () => {} } },
+        dxGrid: { instance: { getRowIndexByKey: () => { }, deleteRow: () => { }, getDataSource: () => { } } },
       } as any;
-      const dataSource = { items: () => {} };
+      const dataSource = { items: () => { } };
       dataSource.items = jasmine.createSpy().and.returnValue({ length: 3 });
       component.mepGrid.dxGrid.instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
 
@@ -341,15 +367,15 @@ describe('AssembliesGridComponent', () => {
       component.mepGrid = {
         dxGrid: {
           instance: {
-            getRowIndexByKey: () => {},
-            deleteRow: () => {},
+            getRowIndexByKey: () => { },
+            deleteRow: () => { },
             getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
-              items: () => {},
+              items: () => { },
             }),
           } as any,
         } as any,
       } as any;
-      const dataSource = { items: () => {} };
+      const dataSource = { items: () => { } };
       dataSource.items = jasmine.createSpy().and.returnValue({ length: 3 });
       component.mepGrid.dxGrid.instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
 
@@ -373,15 +399,15 @@ describe('AssembliesGridComponent', () => {
       component.mepGrid = {
         dxGrid: {
           instance: {
-            getRowIndexByKey: () => {},
-            deleteRow: () => {},
+            getRowIndexByKey: () => { },
+            deleteRow: () => { },
             getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
-              items: () => {},
+              items: () => { },
             }),
           } as any,
         } as any,
       } as any;
-      const dataSource = { items: () => {} };
+      const dataSource = { items: () => { } };
       dataSource.items = jasmine.createSpy().and.returnValue({ length: 1 });
       component.mepGrid.dxGrid.instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
 
@@ -409,7 +435,7 @@ describe('AssembliesGridComponent', () => {
         fixture.detectChanges();
 
         component.mepGrid = {
-          dxGrid: { instance: { getSelectedRowsData: () => {}, getSelectedRowKeys: () => {} } },
+          dxGrid: { instance: { getSelectedRowsData: () => { }, getSelectedRowKeys: () => { } } },
         } as any;
         spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowsData');
         spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowKeys');
@@ -432,7 +458,7 @@ describe('AssembliesGridComponent', () => {
       fixture.detectChanges();
 
       component.mepGrid = {
-        dxGrid: { instance: { getSelectedRowsData: () => {}, getSelectedRowKeys: () => {} } },
+        dxGrid: { instance: { getSelectedRowsData: () => { }, getSelectedRowKeys: () => { } } },
       } as any;
       spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowsData');
       spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowKeys');
@@ -457,7 +483,7 @@ describe('AssembliesGridComponent', () => {
       fixture.detectChanges();
 
       component.mepGrid = {
-        dxGrid: { instance: { getSelectedRowsData: () => {}, getSelectedRowKeys: () => {} } },
+        dxGrid: { instance: { getSelectedRowsData: () => { }, getSelectedRowKeys: () => { } } },
       } as any;
       spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowsData');
       spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowKeys').and.returnValue([] as any);
@@ -483,7 +509,7 @@ describe('AssembliesGridComponent', () => {
       fixture.detectChanges();
 
       component.mepGrid = {
-        dxGrid: { instance: { getSelectedRowsData: () => {}, getSelectedRowKeys: () => {} } },
+        dxGrid: { instance: { getSelectedRowsData: () => { }, getSelectedRowKeys: () => { } } },
       } as any;
       spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowsData');
       const getSelectedRowKeysSpy = spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowKeys').and.returnValue(

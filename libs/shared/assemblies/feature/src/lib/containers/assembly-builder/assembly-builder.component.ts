@@ -20,7 +20,9 @@ export class AssemblyBuilderComponent implements OnInit {
   constructor(private assembliesFacade: AssembliesFacade, private stateService: StateService) { }
 
   ngOnInit() {
-    this.assembliesFacade.selectedFolder$.subscribe(folder => this.selectedFolderPath = folder.path);
+    this.assembliesFacade.selectedFolder$.subscribe(folder =>
+      this.selectedFolderPath = folder.path
+    );
     this.stateService.selectedCustomerId$.pipe(take(1)).subscribe(customerId => this.currentCustomerId = customerId);
 
     this.breadCrumbs = this.setupBreadCrumb();
