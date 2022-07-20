@@ -1,10 +1,11 @@
 import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Validators } from '@angular/forms';
-import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
+
+import { Contact } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-contact-select',
@@ -14,7 +15,22 @@ import cloneDeep from 'lodash/cloneDeep';
 export class ContactSelectComponent implements OnInit {
   @Input() contacts$: Observable<Contact[]>;
   @Input() allowMultipleSelection = false;
-  @Input() addTag = false;
+  @Input() addTag = (customEmail: string) => {
+    return {
+      id: customEmail,
+      email: customEmail,
+      phoneNumber: '',
+      firstName: '',
+      lastName: '',
+      company: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+  };
   @Input() placeholder = '';
   @Input() set selectedContact(contact: Contact) {
     this.contactSelectForm?.reset();
