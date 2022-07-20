@@ -3399,6 +3399,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return before && after;
   }
 
+  isRowVisible(row: number) : boolean {
+    return this.spreadsheet.flexGrid.rows[row].isVisible;
+  }
+
   getCellText(row: number, col: number) : string {
     let text = "";
     const flex = this.spreadsheet.flexGrid;
@@ -3435,6 +3439,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     // search from selection to top left cell
     while (r >= 0) {
+      if (!this.isRowVisible(r)) {
+        --r;
+        c = nCols - 1;
+        continue;
+      }
+
       while (c >= 0) {
         //let value = this.spreadsheet?.flexGrid?.getCellData(r, c, true);  //this doesn't work at all
         //const cell = this.spreadsheet?.flexGrid?.cells?.getCellElement(r, c);  //this doesn't work for cells that are scrolled off the screen
@@ -3465,6 +3475,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       let done = false;
 
       while (r >= sel.row) {
+        if (!this.isRowVisible(r)) {
+          --r;
+          c = nCols - 1;
+          continue;
+        }
+
         while (c >= 0) {
           const text = this.getCellText(r, c);
           if (text) {
@@ -3516,6 +3532,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     // search from selection to bottom right cell
     while (r < nRows) {
+      if (!this.isRowVisible(r)) {
+        ++r;
+        c = 0;
+        continue;
+      }
+
       while (c < nCols) {
         const text = this.getCellText(r, c);
         if (text) {
@@ -3542,6 +3564,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       let done = false;
 
       while (r <= sel.row) {
+        if (!this.isRowVisible(r)) {
+          ++r;
+          c = 0;
+          continue;
+        }
+  
         while (c < nCols) {
           const text = this.getCellText(r, c);
           if (text) {
