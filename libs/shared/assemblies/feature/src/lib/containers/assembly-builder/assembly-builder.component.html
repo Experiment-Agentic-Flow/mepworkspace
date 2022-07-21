@@ -2,7 +2,7 @@
   <div class="action-items" fxLayoutAlign="end center">
     <button id="saveAssemblyButton" class="theme-button-primary action-item" [disabled]="!isAssemblyValid">Save</button>
   </div>
-  <div fxFlex>
+  <div id="assemblyBuilderContainerAreas" fxFlex>
     <as-split direction="horizontal">
       <as-split-area [size]="25" minSize="25">
         <as-split direction="vertical">
@@ -12,8 +12,15 @@
         </as-split>
       </as-split-area>
 
-      <as-split-area [size]="75" minSize="25">
-        <mep-assembly-content-search></mep-assembly-content-search>
+      <as-split-area [size]="75" minSize="25">        
+        <as-split direction="vertical">
+          <as-split-area [size]="50" minSize="25">
+            <div id="webgl-viewer" #viewerParent></div>
+          </as-split-area>
+          <as-split-area [size]="50" minSize="25">
+            <mep-assembly-content-search></mep-assembly-content-search>
+          </as-split-area>
+        </as-split>
       </as-split-area>
     </as-split>
   </div>

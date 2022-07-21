@@ -964,8 +964,8 @@
     "createButton": "+ Create Estimate",
     "addEstimate": {
       "text": "ADD ESTIMATE",
-      "item1": "Create New",
-      "item2": "Import from Project"
+      "menuItemCreateNew": "Create New",
+      "menuItemImportFrom": "Import from Project"
     },
     "importEstimate": {
       "title": "Import Estimate",
@@ -1035,7 +1035,7 @@
     "estimateGrid": {},
 
     "viewManager": {
-      "twineViews": "Estimation Construct Views",
+      "twineViews": "Default Views",
       "userDefinedViews": "User-Defined Views",
       "manageCurrentView": "Manage Current View",
       "numberOfEstimates": "# of estimates in project:",

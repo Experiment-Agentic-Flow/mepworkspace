@@ -1,13 +1,14 @@
 import { Injectable } from '@angular/core';
-import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, createRangeRule, createRequiredRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { OrderItemsCellTemplateComponent } from '../templates/order-items-cell-template.component';
 
 @Injectable()
 export class OrderItemsGridColumnDefinitions {
   private readonly translationBaseSelector = 'orders.orderItems';
 
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
 
   get id() {
     return createColumnOptions({
@@ -53,6 +54,27 @@ export class OrderItemsGridColumnDefinitions {
         templateName: 'orderItemsNotificationCellTemplate',
         component: OrderItemsCellTemplateComponent,
       },
+      customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
+      allowEditing: true,
+      editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+      validationRules: [
+        createRequiredRule({
+          type: 'required',
+          message: this.translocoService.translate(`${this.translationBaseSelector}.quantityRangeWarning`),
+        }),
+        createRangeRule({
+          min: 0.01,
+          message: this.translocoService.translate(`${this.translationBaseSelector}.quantityRangeWarning`),
+        }),
+      ],
+      allowFiltering: true,
+      minWidth: 80,
     });
   }
+
+  localizeNumber = (value: number, minimumFractionDigits: number, maximumFractionDigits: number) =>
+    this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
+      minimumFractionDigits,
+      maximumFractionDigits,
+    });
 }

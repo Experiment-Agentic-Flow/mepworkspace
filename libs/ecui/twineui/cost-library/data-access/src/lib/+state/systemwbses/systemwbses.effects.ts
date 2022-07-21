@@ -32,7 +32,7 @@ export class SystemwbsesEffects {
     run: (action: LoadSystemwbses, state: SystemwbsesPartialState) => {
       return this.wbsTypesService.getWbsTypes().pipe(
         map(data => {
-          return new SystemwbsesLoaded(action.payload === 'parent' ? data.filter(d => d.parentWorkBreakDownTypeId == null) : data);
+          return new SystemwbsesLoaded(action.payload === 'parent' ? data.filter(d => WbsTypeDto.isHierarchyWbsType(d)) : data);
         })
       );
     },
