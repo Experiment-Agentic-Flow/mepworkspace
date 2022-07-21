@@ -1,12 +1,12 @@
 {
-  "root": "apps/contentbrowser-e2e-playwright",
-  "sourceRoot": "apps/contentbrowser-e2e-playwright/src",
+  "root": "apps/contentbrowser-e2e",
+  "sourceRoot": "apps/contentbrowser-e2e/src",
   "projectType": "application",
   "tags": [],
   "lint": {
     "executor": "@angular-eslint/builder:lint",
     "options": {
-      "lintFilePatterns": ["apps/contentbrowser-e2e-playwright/**/*.ts", "apps/contentbrowser-e2e-playwright/**/*.html"]
+      "lintFilePatterns": ["apps/contentbrowser-e2e/**/*.ts", "apps/contentbrowser-e2e/**/*.html"]
     }
   }
 }
