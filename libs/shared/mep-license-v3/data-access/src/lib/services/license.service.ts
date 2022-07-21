@@ -27,7 +27,12 @@ export class LicenseService {
   }
 
   checkoutLicense(license: License): Observable<TrimbleLicense> {
-    return this.httpClient.post<TrimbleLicense>(this.env.licenseURI + '/license', license);
+    return this.httpClient.post<TrimbleLicense>(this.env.licenseURI + '/license', license).pipe(
+      map((license) => {
+        const newLicense = this.mapLicenseToTrimbleLicenseV3(license);
+        return newLicense;
+      })
+    );
   }
 
   renewLicense(licenseId: string): Observable<TrimbleLicense> {
@@ -45,11 +50,36 @@ export class LicenseService {
       .pipe(
         map((customers) => {
           if (customers) {
-            customers.map((customer) => (customer.feature = feature.coreFeature));
-            return customers;
+            const newCustomers = customers.map((customer) => this.mapCustomerResponseToCustomerModel(customer, feature));
+            return newCustomers;
           }
         }),
         retry(3)
       );
+  }
+
+  mapCustomerResponseToCustomerModel(customer, feature): Customer {
+    return {
+      accountId: customer.id,
+      accountName: customer.name,
+      ebsAccountNumber: customer.ebsAccountNumber,
+      licenseType: customer.licenseType,
+      sku: customer.sku,
+      feature: feature.coreFeature,
+      expiration: null,
+      uuid: null
+    }
+  }
+
+  mapLicenseToTrimbleLicenseV3(license):TrimbleLicense {
+    return {
+      id: license.id,
+      productSku: '',
+      features: license.features,
+      accountId: license.accountId,
+      uuid: license.Uuid,
+      expires: license.mepLicenseExpiry,
+      accountName: license.accountName
+    }
   }
 }

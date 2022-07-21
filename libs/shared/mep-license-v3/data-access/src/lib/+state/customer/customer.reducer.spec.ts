@@ -3,11 +3,11 @@ import * as CustomerActions from './customer.actions';
 import { CustomerState, initialCustomerState, customerReducer } from './customer.reducer';
 
 describe('Customer Reducer', () => {
-  const getCustomerId = (it) => it['id'];
+  const getCustomerId = (it) => it['accountId'];
   const createCustomer = (id: string, licenseType: LicenseType, name = '') =>
     ({
-      id,
-      name: name || `name-${id}`,
+      accountId: id,
+      accountName: name || `name-${id}`,
       licenseType: licenseType,
     } as Customer);
 

@@ -964,8 +964,8 @@
     "createButton": "+ Create Estimate",
     "addEstimate": {
       "text": "ADD ESTIMATE",
-      "item1": "Create New",
-      "item2": "Import from Project"
+      "menuItemCreateNew": "Create New",
+      "menuItemImportFrom": "Import from Project"
     },
     "importEstimate": {
       "title": "Import Estimate",
@@ -1035,7 +1035,7 @@
     "estimateGrid": {},
 
     "viewManager": {
-      "twineViews": "Estimation Construct Views",
+      "twineViews": "Default Views",
       "userDefinedViews": "User-Defined Views",
       "manageCurrentView": "Manage Current View",
       "numberOfEstimates": "# of estimates in project:",
@@ -1515,5 +1515,13 @@
     "manipulateData": "Failed to manipulate assembly data",
     "fileNameMax": " Filename must be no more than 165 characters long",
     "projectDetatils":"Failed to get the project details"
+  },
+  "customer": {
+    "customerSelected": "Customer Selected",
+    "changeSelectedCustomer": "Change Selected Customer",
+    "customerRequired": "Customer is required",
+    "chooseYourCompany": "Choose Your Company",
+    "company": "Company",
+    "continue": "Continue"
   }
 }

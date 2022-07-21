@@ -64,8 +64,8 @@ describe('LicenseFacade', () => {
     const store = TestBed.inject(Store);
     spyOn(store, 'dispatch');
     const customer: Customer = <any>{
-      id: '123',
-      name: 'foo',
+      accountId: '123',
+      accountName: 'foo',
       ebsAccountNumber: '',
       licenseType: LicenseType.EmsPooled,
     };
