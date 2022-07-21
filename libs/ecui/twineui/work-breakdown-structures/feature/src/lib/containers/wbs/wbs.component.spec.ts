@@ -343,9 +343,9 @@ describe('WbsComponent', () => {
     component = fixture.componentInstance;
     allWbses = allWbsTypeDtos.map(wbsTypeDto => WbsTypeVM.fromDto(wbsTypeDto));
     component.wbsTypes = allWbsTypeDtos
-      .filter(f => f.parentWorkBreakDownTypeId != undefined)
+      .filter(dto => ! WbsTypeDto.isHierarchyWbsType(dto))
       .map(dto => WbsType.fromDto(dto));
-    component.wbsHierarchy = WbsType.fromDto(allWbsTypeDtos.find(f => f.parentWorkBreakDownTypeId == undefined));
+    component.wbsHierarchy = WbsType.fromDto(allWbsTypeDtos.find(dto => WbsTypeDto.isHierarchyWbsType(dto)));
     allWbseVM = newWbs.map(wbsvm => EditingWbsRow.fromWbsVM(wbsvm));
     component.allWbsRows = [...allWbseVM];
     fixture.detectChanges();
@@ -366,7 +366,7 @@ describe('WbsComponent', () => {
 
     const systemwbsesFacade = TestBed.inject(SystemwbsesFacade);
     const selectedWbsTypes = spyOnProperty(systemwbsesFacade, 'getSelectedWbsTypes$', 'get');
-    selectedWbsTypes.and.returnValue(of([...allWbsTypeDtos]));
+    selectedWbsTypes.and.returnValue(of([...allWbsTypeDtos]) as any);
     component.ngOnInit();
     expect(component.wbsTypes.length).toBe(2);
     //expect(spy).toHaveBeenCalled();
@@ -386,10 +386,10 @@ describe('WbsComponent', () => {
           lastModified: new Date(),
           lastModifiedBy: 'user 2'
         } as WbsTypeDto
-      ])
+      ]) as any
     );
 
-    spyOnProperty(TestBed.inject(ActivatedRoute), 'params').and.returnValue(of({wbsId: '1'}));
+    spyOnProperty(TestBed.inject(ActivatedRoute), 'params').and.returnValue(of({wbsId: '1'}) as any);
     component.ngOnInit();
     expect(component.wbsTypes.length).toBe(1);
     expect(component.wbsRows.length).toBe(1);
@@ -398,7 +398,7 @@ describe('WbsComponent', () => {
     component.ngOnInit();
 
     component.wbsHierarchy = undefined;
-    selectedWbsTypes.and.returnValue(of([]));
+    selectedWbsTypes.and.returnValue(of([]) as any);
     component.ngOnInit();
     expect(component.wbsTypes.length).toBe(1);
     expect(component.wbsRows.length).toBe(1);
@@ -414,7 +414,7 @@ describe('WbsComponent', () => {
     const wbsVM = EditingWbsRow.fromWbsVM(wbs);
     wbsVM.codeInput = new TextInputComponent({ detectChanges: () => {} } as ChangeDetectorRef);
     wbsVM.codeInput.input = { nativeElement: document.createElement('div') } as ElementRef;
-    spyOn(EditingWbsRow, 'fromWbsVM').and.returnValue(wbsVM);
+    spyOn(EditingWbsRow, 'fromWbsVM').and.returnValue(wbsVM as any);
 
     const systemwbsesFacade = TestBed.inject(SystemwbsesFacade);
     const selectedWbsTypes = spyOnProperty(systemwbsesFacade, 'getSelectedWbsTypes$', 'get');
@@ -434,7 +434,7 @@ describe('WbsComponent', () => {
           lastModified: new Date(),
           lastModifiedBy: 'user 2'
         } as WbsTypeDto
-      ])
+      ]) as any
     );
 
     component.ngOnInit();
@@ -451,7 +451,7 @@ describe('WbsComponent', () => {
     const wbsVM = EditingWbsRow.fromWbsVM(wbs);
     wbsVM.codeInput = new TextInputComponent({ detectChanges: () => {} } as ChangeDetectorRef);
     wbsVM.codeInput.input = { nativeElement: document.createElement('div') } as ElementRef;
-    spyOn(EditingWbsRow, 'fromWbsVM').and.returnValue(wbsVM);
+    spyOn(EditingWbsRow, 'fromWbsVM').and.returnValue(wbsVM as any);
 
     component.selectWbsTypes(
       [
@@ -484,7 +484,7 @@ describe('WbsComponent', () => {
 
     const systemwbsesFacade = TestBed.inject(SystemwbsesFacade);
     const selectedWbsTypes = spyOnProperty(systemwbsesFacade, 'getUpdated$', 'get');
-    selectedWbsTypes.and.returnValue(of(wbs));
+    selectedWbsTypes.and.returnValue(of(wbs) as any);
     component.ngOnInit();
     expect(component.wbsHierarchy.id).toBe(wbs.id);
     expect(component.wbsHierarchy.name).toBe(wbs.name);
@@ -557,7 +557,7 @@ describe('WbsComponent', () => {
 
     const systemwbsesFacade = TestBed.inject(SystemwbsesFacade);
     const selectedWbsTypes = spyOnProperty(systemwbsesFacade, 'getUpdated$', 'get');
-    selectedWbsTypes.and.returnValue(of(wbs));
+    selectedWbsTypes.and.returnValue(of(wbs) as any);
     component.ngOnInit();
     expect(component.wbsHierarchy.id).not.toBe(wbs.id);
   });
@@ -702,7 +702,7 @@ describe('WbsComponent', () => {
   it('Should call Deleted WBS Item on ngOnInit- deletedWbsItem', () => {
     const wbsItemsFacade = TestBed.inject(WbsItemsFacade);
     const deletedWbsItemSpy = spyOnProperty(wbsItemsFacade, 'deletedWbsItem$', 'get');
-    deletedWbsItemSpy.and.returnValue(of('1'));
+    deletedWbsItemSpy.and.returnValue(of('1') as any);
     const snackBarSpy = spyOn(component, 'showSnackbar');
     const clearWbsItemsStateSpy = spyOn(wbsItemsFacade, 'clearWbsItemsState');
 
@@ -714,7 +714,7 @@ describe('WbsComponent', () => {
   it('Else part - Should call Deleted WBS Item on ngOnInit- deletedWbsItem', () => {
     const wbsItemsFacade = TestBed.inject(WbsItemsFacade);
     const deletedWbsItemSpy = spyOnProperty(wbsItemsFacade, 'deletedWbsItem$', 'get');
-    deletedWbsItemSpy.and.returnValue(of(undefined));
+    deletedWbsItemSpy.and.returnValue(of(undefined) as any);
     spyOn(component, 'showSnackbar');
     const clearWbsItemsStateSpy = spyOn(wbsItemsFacade, 'clearWbsItemsState');
 

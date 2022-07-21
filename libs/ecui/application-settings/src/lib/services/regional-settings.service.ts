@@ -15,7 +15,7 @@ export class RegionalSettingsService {
     switch (region) {
       case 'CH':
       case 'UK': {
-        const commonSettings$ = this.buildEUCommonSettings(region);
+       const commonSettings$ = this.buildEUCommonSettings(region);
         return commonSettings$.pipe(
           map(([identifier, isLinked]) => {
             this.validateSettings(identifier, isLinked);

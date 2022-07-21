@@ -1,5 +1,5 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { Validators } from '@angular/forms';
 import { AdsService } from 'apps/analytics-portal/src/app/services/ads.service';
 import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
@@ -131,6 +131,22 @@ describe('AlertSetupComponent', () => {
     expect(component.alertForm.value.triggerSelection).not.toEqual('');
   });
 
+  it('should set isNotifiedByEmail in control to alert value ', () => {
+    component.alert.isNotifiedByEmail = true;
+
+    component.ngOnInit();
+
+    expect(component.alertForm.value.sendEmail).toEqual(true);
+  });
+
+  it('should set selectedAds in control to alert value ', () => {
+    component.alert.ads = [];
+
+    component.ngOnInit();
+
+    expect(component.alertForm.value.selectedAds).toEqual([]);
+  });
+
   it('should fill out the form on init', () => {
 
     component.validateDateRange([new Date(moment().add(1, 'days').format('YYYY-MM-DD')),
@@ -150,5 +166,14 @@ describe('AlertSetupComponent', () => {
 
 
     expect(createSpy).toHaveBeenCalled();
+  });
+
+  it('should call navigateToErrorPage', () => {
+    const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(throwError('error'));
+    const errorSpy = spyOn(component.errorService, 'navigateToErrorPage');
+
+    component.submit();
+
+    expect(errorSpy).toHaveBeenCalled();
   });
 });

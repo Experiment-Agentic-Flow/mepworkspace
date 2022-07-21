@@ -20,6 +20,7 @@ import {
 } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -53,7 +54,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isDevAutomaticFittings: boolean;
   isAutomaticFittings: boolean;
   selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
-
+  annotationGroups: AnnotationGroup[];
+  isDevAddTakeoffSagaEnabled: boolean;
+  isAutoFittingsToggled: boolean;
+  estimateLineItem: EstimateLineItem;
+  
   constructor(
     private stateService: StateService,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
@@ -114,19 +119,71 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.isAutomaticFittings = featureAutomaticFittings;
     });
 
+    this.stateService.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
+      this.annotationGroups = annotationGroups;
+    })
+
     this.setupSaveAnnotations();
+    this.stateService.isDevAddTakeoffSagaEnabled$.pipe(take(1)).subscribe((isDevAddTakeoffSaga) => {
+      this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSaga;
+    });
+
+  this.stateService.isAutoFittingsToggled$
+    .pipe(takeWhile(() => this.alive))
+    .subscribe((isAutoFittingsToggled) => {
+      this.isAutoFittingsToggled = isAutoFittingsToggled;
+    });
+
+    this.stateService.selectedLineItem$
+      .pipe(
+        filter((item) => !!item),
+        takeWhile(() => this.alive)
+      )
+      .subscribe((lineItem) => {
+        this.estimateLineItem = cloneDeep(lineItem);
+      });
   }
 
   updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete }) {
-    this.graphicalTakeoffFacade.updateLineItemAnnotationGroup(annotationGroup, countedCount, countedLength);
     if(this.isDevAutomaticFittings && this.isAutomaticFittings && idsToDelete && idsToDelete.length > 0) {
-      this.graphicalTakeoffFacade.deleteLineItems(idsToDelete);
+      const annotationDetails = {
+        annotationGroup: annotationGroup,
+        countedCount: countedCount,
+        countedLength: countedLength
+      };
+
+      this.graphicalTakeoffFacade.deleteLineItemsByAnnotations(idsToDelete, annotationDetails);
+    }
+    else {
+      this.graphicalTakeoffFacade.updateLineItemAnnotationGroup(annotationGroup, countedCount, countedLength);
     }
   }
 
   deleteTakeoff(estimateLineItemId, estimateLineItemDescription) {
-    if (estimateLineItemId) {
-      this.graphicalTakeoffFacade.deleteTakeoff(estimateLineItemId, estimateLineItemDescription);
+    if (this.isAutomaticFittings && this.isDevAutomaticFittings) {
+
+      const annotationGroup = this.annotationGroups?.find((annotationGroup) => {
+        return annotationGroup.estimateLineItemId === estimateLineItemId
+      });
+
+      //call deleteLineItemsByAnnotationGroup method only if the selected item is a main item (not a sub item)
+      if (annotationGroup != null) {
+        const annotationsList = annotationGroup?.annotations;
+
+        //get all the takeoff ids from an annotation, including fittings and line item ids
+        let takeoffIdsToDelete = [...new Set(annotationsList?.map((annotation) => annotation.takeoffId))] as string[];
+
+        this.graphicalTakeoffFacade.deleteLineItemsByAnnotationGroup(takeoffIdsToDelete, estimateLineItemId);
+      }
+      else
+        if (estimateLineItemId) {
+          this.graphicalTakeoffFacade.deleteTakeoff(estimateLineItemId, estimateLineItemDescription);
+        }
+    }
+    else {
+      if (estimateLineItemId) {
+        this.graphicalTakeoffFacade.deleteTakeoff(estimateLineItemId, estimateLineItemDescription);
+      }
     }
   }
 
@@ -273,7 +330,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onTakeoffCommitted() {
-    this.graphicalTakeoffFacade.saveAnnotations();
+    if (!this.isDevAddTakeoffSagaEnabled || (this.isAutoFittingsToggled && this.estimateLineItem.measureType === ItemMeasureType.Length)) {
+      this.graphicalTakeoffFacade.saveAnnotations();
+    }
     this.setQuantityFieldAsReadOnly(false);
   }
 

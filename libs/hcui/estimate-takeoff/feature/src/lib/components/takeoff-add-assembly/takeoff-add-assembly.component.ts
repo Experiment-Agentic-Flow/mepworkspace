@@ -22,6 +22,7 @@ import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.ser
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import cloneDeep from 'lodash/cloneDeep';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 @Component({
   selector: 'mep-takeoff-add-assembly',
@@ -65,6 +66,8 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   private formReady$ = new BehaviorSubject(false);
   assemblyTypeChanges = new BehaviorSubject<AssemblyType>(AssemblyType.Count);
   assemblyType$ = this.assemblyTypeChanges.asObservable();
+  isDevAddTakeoffSagaEnabled: boolean;
+  currentAnnotation: AnnotationGroup;
 
   get assemblyDescriptionControl() {
     return this.addAssemblyForm?.get('assemblyDescriptionFormControl');
@@ -176,7 +179,13 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
     this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
     this.isLineItemDescriptionUniqueError$ = this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$;
-  }
+    this.stateService.isDevAddTakeoffSagaEnabled$.pipe(take(1)).subscribe((isDevAddTakeoffSaga) => {
+      this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSaga;
+    });
+    this.stateService.currentAnnotation$
+    .pipe(takeUntil(this.unsubscribe))
+    .subscribe((currentAnnotation) => (this.currentAnnotation = currentAnnotation));
+}
 
   ngAfterViewInit() {
     this.formReady$.next(true);
@@ -252,7 +261,12 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       }
       this.takeoffWbsService.setWbsPropertiesForLineItem(this.estimateLineItem, wbsNodes);
 
-      this.estimateTakeoffFacade.createAssembly(this.estimateLineItem);
+      if (this.isDevAddTakeoffSagaEnabled && this.annotationGroupId != null) {
+        this.estimateTakeoffFacade.saveTakeoff(this.estimateLineItem, this.currentAnnotation);
+      } else {
+        this.estimateTakeoffFacade.createAssembly(this.estimateLineItem);
+      }
+
       this.takeoffCommitted.emit();
       this.startAssemblyCommitSuccessStream();
       this.startAssemblyCommitFailureStream();

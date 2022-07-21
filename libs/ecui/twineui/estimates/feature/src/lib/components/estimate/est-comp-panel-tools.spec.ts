@@ -74,7 +74,7 @@ describe('EstimateComponent tests for side panel, panel toolbar, and toolbar', (
         dto.deletedRecord = null;
 
         const eihSvc = TestBed.inject(EstimateItemHistoryService);
-        const spy5 = spyOn(eihSvc, 'getForEstimate').and.returnValue(of([dto]));
+        const spy5 = spyOn(eihSvc, 'getForEstimate').and.returnValue(of([dto]) as any);
 
         component.selectedPanelToolbarName = PtbItemNames.changeHistory;
         component.onOpenSidePanel();
@@ -82,7 +82,7 @@ describe('EstimateComponent tests for side panel, panel toolbar, and toolbar', (
         expect(spy5).toHaveBeenCalled();
 
         component.doLoadHistoryFromService(component.estimate);
-        spy5.and.returnValue(throwError('error'));
+        spy5.and.returnValue(throwError('error') as any);
         component.doLoadHistoryFromService(component.estimate);
     });
 
@@ -196,7 +196,7 @@ describe('EstimateComponent tests for side panel, panel toolbar, and toolbar', (
 
     it('Can set WBS panel toolbar item', () => {
         const router = TestBed.inject(Router);
-        spyOnProperty(router, 'url').and.returnValue('/estimates/1/wbs');
+        spyOnProperty(router, 'url').and.returnValue('/estimates/1/wbs' as any);
         
         setupGrid(component);
         const item = component.panelToolbarHelper.items.firstOrDefault(it => it.selected);
@@ -235,7 +235,7 @@ describe('EstimateComponent tests for side panel, panel toolbar, and toolbar', (
         expect(component.panelToolbarHelper.items[0].selected).toBeTruthy();
     
         const router = TestBed.inject(Router);
-        spyOnProperty(router, 'url').and.returnValue('/estimates/1/wbs');
+        spyOnProperty(router, 'url').and.returnValue('/estimates/1/wbs' as any);
         component.panelToolbarHelper.items[1].selected = true;
         component.panelToolbarHelper.items[1].disabled = true;
     

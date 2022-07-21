@@ -5,7 +5,7 @@ import { catchError, concatMap, delay, filter, map, mergeMap, retryWhen, switchM
 
 import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
-import { License, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { License, LicenseType, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 
 import { MepLicenseConfig } from '../../config/mep-license.config';
 import { LicenseService } from './../../services/license.service';
@@ -23,14 +23,16 @@ export class LicenseEffects {
       concatMap(([action, customer]) => {
         const selectedCustomerCoreFeature = customer.feature;
         const type = LicenseType[action.licenseType as unknown as keyof LicenseType]
-        const license: License = {
+        const license: any = {
           licenseType: type,
           deviceId: '0',
           accountId: action.customerId,
           coreFeature: selectedCustomerCoreFeature
         };
         return this.licenseService.checkoutLicense(license).pipe(
-          map((license) => LicenseActions.loadLicenseSuccess({ license })),
+          map((license) => {
+            return LicenseActions.loadLicenseSuccess({ license: license });
+          }),
           catchError((error) => of(LicenseActions.loadLicenseFailure(error)))
         );
       })
@@ -81,14 +83,14 @@ export class LicenseEffects {
     map(action => action.license),
     filter(license => {
       const now = new Date();
-      return license.mepLicenseExpiry && license.mepLicenseExpiry > now;
+      return license.expires && license.expires > now;
     }),
     switchMap((license) => {
       // Schedule a token refresh to occur 5 minutes before the token would expire
       // or immediately if there are fewer than 5 minutes remaining at this point
       const expiryThresholdMins = 5;
       const expiryThresholdMs = expiryThresholdMins * 60 * 1000;
-      const tokenExpiryTimeMs = new Date(license.mepLicenseExpiry).getTime() - new Date().getTime();
+      const tokenExpiryTimeMs = new Date(license.expires).getTime() - new Date().getTime();
       const refreshLicenseDelayMs = Math.max(0, tokenExpiryTimeMs - expiryThresholdMs);
       return of(license.id).pipe(delay(refreshLicenseDelayMs));
     }),

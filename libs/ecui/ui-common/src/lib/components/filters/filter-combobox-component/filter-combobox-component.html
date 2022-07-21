@@ -13,12 +13,12 @@
             </inner-filter>
             <div class="d-flex flex-row" style="margin: 16px;">
                 <div id="ok-button" style="padding-left: 8px; padding-right: 8px;">
-                    <secondary-button [isButtonMedium]="true" text="{{tl('cancel') | uppercase}}" (onButton)="cancelFilter()" width="9em" height="2.5em">
+                    <secondary-button [isButtonMedium]="true" text="{{tl('cancelButton')}}" title="{{tl('cancelButton')}}" (onButton)="cancelFilter()" width="9em" height="2.5em">
                     </secondary-button>
                 </div>
                 <div class="flex-fill"></div>
                 <div id="cancel-button">
-                    <primary-button text="{{tl('ok') | uppercase}}" (onButton)="filterData()" isButtonMedium="true" width="7em" height="2.5em"
+                    <primary-button text="{{tl('okButton')}}" title="{{tl('okButton')}}" (onButton)="filterData()" isButtonMedium="true" width="7em" height="2.5em"
                         [disabled]="false">
                     </primary-button>
                 </div>

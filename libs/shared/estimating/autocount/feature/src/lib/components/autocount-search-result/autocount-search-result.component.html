@@ -1,13 +1,20 @@
 <div id="autoCountSearchResult" *transloco="let t; read: 'autoCount.searchResult'">
-  <div>
-    <h2 id="autoCountSearchResultTitle">{{ t('autoCountLabel') }}</h2>
-    <h3 id="autoCountSearchResultName">
-      {{ subSearchId ? t('secondarySearchLabel') : t('primarySearchLabel') }}
-      {{ getSearchTitle(searchResult) }}
-    </h3>
-    <h5 id="autoCountSearchResultDate" *ngIf="isValidDate(searchResult?.startDate)">
-      <strong>{{ searchResult?.startDate + 'Z' | date: dateTimeFormat }}</strong>
-    </h5>
+  <div id="autoCountSearchResultHeader">
+    <div id="autoCountSearchResultHeaderDetails">
+      <h2 id="autoCountSearchResultTitle">{{ t('autoCountLabel') }}</h2>
+      <h3 id="autoCountSearchResultName">
+        {{ subSearchId ? t('secondarySearchLabel') : t('primarySearchLabel') }}
+        {{ getSearchTitle(searchResult) }}
+      </h3>
+      <h5 id="autoCountSearchResultDate" *ngIf="isValidDate(searchResult?.startDate)">
+        <strong>{{ searchResult?.startDate + 'Z' | date: dateTimeFormat }}</strong>
+      </h5>
+    </div>
+    <div *ngIf="!subSearchId" id="autoCountSearchResultEditSearch">
+      <button class="theme-button-outline" (click)="onEditSearch()">
+        {{ t('editSearchButton') }}
+      </button>    
+    </div>
   </div>
   <div id="autoCountSearchResults">
     <mep-autocount-result-matches
@@ -35,7 +42,7 @@
     <label for="autoCountSelectAllResultsInput" class="theme-checkbox-label">{{ t('selectAllResults') }}</label>
   </div>
 
-  <div class="row form-group">
+  <div id="autoCountOptions" class="row form-group">
     <div id="searchConfidence" class="col-4">
       <label id="confidenceLabel" class="theme-input-label">
         {{ t('confidenceLabel') }}
@@ -53,10 +60,11 @@
     </div>
 
     <div id="autoCountStyle" class="col-3">
-      <label id="confidenceLabel" class="theme-input-label">{{ t('styleLabel') }}</label>
+      <label id="styleLabel" class="theme-input-label">{{ t('styleLabel') }}</label>
       <mep-style-selector
         [selectedStyle]="selectedAutoCountStyleId"
         (styleSelectionChanged)="onSelectedAutoCountStyleChanged($event)"
+        [dropdownPosition]="'top'"
       ></mep-style-selector>
     </div>
   </div>

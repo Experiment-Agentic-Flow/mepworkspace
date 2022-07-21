@@ -55,7 +55,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
     });
   }
 
-  onCellsPrepared() {
+  onContentReady(){
     this.isSpinnerVisible = false;
   }
 

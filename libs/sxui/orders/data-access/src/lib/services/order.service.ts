@@ -14,11 +14,26 @@ export class OrderService {
     return this.httpClient.post<string[]>(`${this.config.procurementOrderURI}/order/createorders`, createOrdersRequest);
   }
 
+  deleteOrder(id: string): Observable<boolean> {
+    return this.httpClient.delete<boolean>(`${this.config.procurementOrderURI}/order/${id}`);
+  }
+
   getOrderById(id: string): Observable<OrderViewModel> {
     return this.httpClient.get<OrderViewModel>(`${this.config.procurementOrderURI}/order/${id}`);
   }
 
   getOrderLinesByOrderId(orderId: string): Observable<OrderLineViewModel[]> {
-    return this.httpClient.get<OrderLineViewModel[]>(`${this.config.procurementOrderURI}/orderline/getorderlinesbyheaderid/${orderId}`);
+    return this.httpClient.get<OrderLineViewModel[]>(  
+      `${this.config.procurementOrderURI}/orderline/getorderlinesbyorderid/${orderId}`
+    );
+  }
+
+  calculateOrderLineTotalPrice(unitPrice: number, uom: number, newQuantity: number): Observable<number> {
+    const request = {
+      unitPrice: unitPrice,
+      uom: uom,
+      quantity: newQuantity,
+    };
+    return this.httpClient.post<number>(`${this.config.procurementOrderURI}/orderline/calculateTotalPrice`, request);
   }
 }

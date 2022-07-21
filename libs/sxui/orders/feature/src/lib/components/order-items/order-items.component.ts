@@ -11,13 +11,13 @@ import {
   redCellNotificationOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
-import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definitions';
+import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definition';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { OrderLineViewModel } from '@hcworkspace/sxui/orders/model';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui'
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
 @Component({
   selector: 'mep-sxui-order-items',
@@ -27,6 +27,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 })
 export class OrderItemsComponent implements OnInit, OnDestroy {
   @Output() orderLineDeleted = new EventEmitter<string>();
+  @Output() orderLineChanged = new EventEmitter<string>();
 
   readonly translationBaseSelector = 'orders.orderItems';
   gridOptions: MEPGridOptions;
@@ -40,8 +41,8 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private ordersFacade: OrdersFacade,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
-    private confirmationDialog: ConfirmationDialog,
-    private toastService: ToastService
+    private confirmationDialogService: MepConfirmationDialogService,
+    private toastService: MepToastService
   ) {}
 
   ngOnInit(): void {
@@ -70,6 +71,7 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
     this.gridOptions.extensionMethods = createExtensionMethods({
       showCellNotification: this.showCellNotification,
     });
+    this.gridOptions.onRowUpdating = this.onRowUpdating;
   }
 
   onSelectionChanged = (event) => {
@@ -88,6 +90,15 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
     notification.tooltip = this.translocoService.translate(`${this.translationBaseSelector}.quantityTooltip`);
     notification.visible = !(cell.data[cell.column.dataField] > 0);
     return notification;
+  };
+
+  private onRowUpdating = (event) => {
+    this.ordersFacade.orderLineQuantityUpdated(
+      event.oldData.id,
+      event.newData.quantity
+    );
+
+    this.orderLineChanged.emit(event.oldData.id);
   };
 
   private setupToolbar() {
@@ -119,7 +130,7 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
     const confirmationDialogContinue = `${this.translationBaseSelector}.deleteConfirmation.continue`;
     const confirmationDialogCancel = `${this.translationBaseSelector}.deleteConfirmation.cancel`;
 
-    const result = this.confirmationDialog.customOkConfirmation(
+    const result = this.confirmationDialogService.customOkConfirmation(
       confirmationDialogTitle,
       confirmationDialogMessage,
       confirmationDialogContinue,
