@@ -137,7 +137,7 @@ describe('ViewsService', () => {
       request.flush('true');
 
       httpTestingController.verify();
-      expect(emits).toBeTruthy();
+      expect(emits).toEqual('true');
     });
 
     it('should be a GET call to views uri', () => {
