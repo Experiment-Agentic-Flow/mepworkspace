@@ -16,7 +16,7 @@ import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { OrderLineViewModel } from '@hcworkspace/sxui/orders/model';
-import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui'
+import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
 @Component({
@@ -27,14 +27,13 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/ut
 })
 export class OrderItemsComponent implements OnInit, OnDestroy {
   @Output() orderLineDeleted = new EventEmitter<string>();
-  @Output() orderLinesZeroQuantityCountChange = new EventEmitter();
+  @Output() orderLinesZeroQuantityCountChange = new EventEmitter<number>();
   @Output() orderLineChanged = new EventEmitter<string>();
 
   readonly translationBaseSelector = 'orders.orderItems';
   gridOptions: MEPGridOptions;
   selectedRows$ = new BehaviorSubject<OrderLineViewModel[]>([]);
   private unsubscribe$ = new Subject();
-  zeroQuantity;
 
   constructor(
     private gridConfig: OrderItemsGridConfig,
@@ -53,9 +52,10 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
 
       this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedOrderLines) => {
         this.gridOptions.dataSource = cloneDeep(selectedOrderLines);
+        const zeroQtyOrderLinesCount = selectedOrderLines.filter((orderLine) => orderLine.quantity === 0).length;
+        this.orderLinesZeroQuantityCountChange.emit(zeroQtyOrderLinesCount);
       });
     });
-
   }
 
   setupGridOptions(): void {
@@ -91,17 +91,11 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
     const notification = redCellNotificationOptions;
     notification.tooltip = this.translocoService.translate(`${this.translationBaseSelector}.quantityTooltip`);
     notification.visible = !(cell.data[cell.column.dataField] > 0);
-    if(cell.data[cell.column.dataField] > 0){
-    this.orderLinesZeroQuantityCountChange.emit(true);
-    }
     return notification;
   };
 
   private onRowUpdating = (event) => {
-    this.ordersFacade.orderLineQuantityUpdated(
-      event.oldData.id,
-      event.newData.quantity
-    );
+    this.ordersFacade.orderLineQuantityUpdated(event.oldData.id, event.newData.quantity);
 
     this.orderLineChanged.emit(event.oldData.id);
   };
