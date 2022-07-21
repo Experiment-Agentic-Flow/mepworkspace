@@ -5,7 +5,8 @@ Feature: ContentSearch
 Scenario: Content search in Trade Service, Luckins and IGH
 	Given the user for <regionIndustry> has logged in
 	And the user has created an estimate in a project 
-	When the user clicks on Continue without drawing button
+#	When the user clicks on Continue without drawing button
+  When the user selects an option to continue without drawing
 	And the user searches for content
 	And the user takes off the content
 	Then the content is displayed in the audit trail
