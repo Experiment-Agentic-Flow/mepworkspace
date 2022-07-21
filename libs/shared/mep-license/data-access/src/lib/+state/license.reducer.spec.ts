@@ -13,18 +13,17 @@ import {
 } from './license.actions';
 import { LicenseState, initialStateLicense, licenseReducer } from './license.reducer';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { License } from '../models/license.model';
+import { License } from '@hcworkspace/shared/mep-license/model';
 
 describe('License Reducer', () => {
   let createLicense;
 
   beforeEach(() => {
     createLicense = (id: string, uid: string, email: string, cid: string, sku: string): License => ({
-      licenseId: id,
       userId: uid,
       email: email,
       customerId: cid,
-      sku: sku,
+      feature: sku,
     });
   });
 

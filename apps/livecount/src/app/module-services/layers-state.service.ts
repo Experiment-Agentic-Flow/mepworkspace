@@ -19,7 +19,7 @@ export class LayersStateApiService extends LayersStateService {
   ) {
     super();
     this.accessToken$ = this.mepAuthenticateFacade.token$;
-    this.customerId$ = this.customerFacade.customer$.pipe(map((customer) => customer?.id));
+    this.customerId$ = this.customerFacade.customer$.pipe(map((customer) => customer?.accountId));
     this.estimateId$ = this.estimatesFacade.selectedEstimateId$;
   }
 }
