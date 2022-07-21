@@ -41,7 +41,7 @@ describe('ApplicationSettingsApiService', () => {
 
   it('should set companyName to the name of the selected customer', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.selectedCustomer$ = cold('a', { a: { name: 'test' } });
+    customerFacade.selectedCustomer$ = cold('a', { a: { accountName: 'test' } });
 
     const subject = TestBed.inject(ApplicationSettingsApiService);
 
@@ -50,7 +50,7 @@ describe('ApplicationSettingsApiService', () => {
 
   it('should set customerId to the name of the selected customer', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.selectedCustomer$ = cold('a', { a: { id: 'test' } });
+    customerFacade.selectedCustomer$ = cold('a', { a: { accountId: 'test' } });
 
     const subject = TestBed.inject(ApplicationSettingsApiService);
 
