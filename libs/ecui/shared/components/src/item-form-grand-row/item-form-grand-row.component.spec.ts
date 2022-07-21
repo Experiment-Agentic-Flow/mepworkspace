@@ -210,7 +210,7 @@ describe(ItemFormGrandRowComponent.name, () => {
 
   it('mock translate service',()=>{
     const translocoService = TestBed.inject(TranslocoService);
-    spyOn(translocoService, 'translate').and.returnValue(undefined);
+    spyOn(translocoService, 'translate').and.returnValue(undefined as any);
 
     const grandCostItem = new GrandCostItem();
     component.grandCostItem = grandCostItem;

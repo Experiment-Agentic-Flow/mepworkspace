@@ -253,8 +253,8 @@ describe('AddEstimateItemComponent', () => {
       const element = document.createElement('div');
       element.id = "searchList";
       element.className = "show";
-      spyOn(element.classList,'contains').and.returnValue(true);
-      document.body.append(element);
+      spyOn(element.classList,'contains').and.returnValue(true as boolean);
+      document.body.append(element as HTMLElement);
     }
     fixture.detectChanges();
     localStorage.setItem('selectedFeature', 'estimates');
@@ -390,7 +390,7 @@ describe('AddEstimateItemComponent', () => {
     component.onKeyAddAttributes({ key: KeyboardEventKey.Space } as KeyboardEvent);
     const element = document.createElement('div');
     element.id = "attribute-choice-0";
-    document.body.append(element);
+    document.body.append(element as HTMLElement);
     fixture.detectChanges();
 
     component.onAddAttributes();
@@ -495,7 +495,7 @@ describe('AddEstimateItemComponent', () => {
 
     const element = document.createElement('button');
     element.id = "addEstimateItemCostLibrariesButton";
-    document.body.append(element);
+    document.body.append(element as HTMLElement);
     fixture.detectChanges();
     component.initialize();
     // spyOn(document, 'getElementById').and.callFake(arg =>{
@@ -1008,7 +1008,7 @@ describe('AddEstimateItemComponent', () => {
     expect(component.loading).toBe(false);
 
     component.loading = true;
-    spyOn(costLibraryServiceStub, 'getCostLibraryItems').and.returnValue(throwError("error"));
+    spyOn(costLibraryServiceStub, 'getCostLibraryItems').and.returnValue(throwError("error") as any);
     component.loadCostLibraryItemsFromService();
     expect(component.loading).toBe(false);
 
@@ -1062,7 +1062,7 @@ describe('AddEstimateItemComponent', () => {
 
     const element = document.createElement('div');
     element.id = 'attribute' + component.attributes[0].wbsHierarchy.id;
-    document.body.append(element);
+    document.body.append(element as HTMLElement);
     fixture.detectChanges();
     //click on the first choice
     component.handleClickAttribute(0);
@@ -1172,7 +1172,12 @@ describe('AddEstimateItemComponent', () => {
 
     component.onKeyUpSearch({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent);
 
-    document.body.append('<a class="dropdown-item useEllipses centerVertical item-height"> <div class="field-disabled"></div></a>')
+    const element = document.createElement('a');
+    element.className = "dropdown-item useEllipses centerVertical item-height";
+    const elem = document.createElement("div");
+    elem.className = "field-disabled";
+    element.appendChild(elem);
+    document.body.append(element as HTMLElement);
     fixture.detectChanges();
 
     //document.getElementsByClassName = jasmine.createSpy('list').and.returnValue(divElement);
@@ -1296,7 +1301,7 @@ describe('AddEstimateItemComponent', () => {
   });
 
   it('should clear search text', () => {
-    component.closeSearchDropdown({} as FocusEvent);
+    component.closeSearchDropdown({relatedTarget: null} as FocusEvent);
     component.searchBox.searchTextLogic = new TextInputLogic();
     component.searchBox.searchTextLogic.value = 'test';
     component.searchTextClear();
@@ -1388,7 +1393,7 @@ describe('AddEstimateItemComponent', () => {
     component.attributes[0].included = true;
     const elem = document.createElement('div');
     elem.id = 'attribute-choice-'+(index+1);
-    document.body.append(elem);
+    document.body.append(elem as HTMLElement);
     fixture.detectChanges();
 
     component.onKeyDownAttribute(
@@ -1408,7 +1413,7 @@ describe('AddEstimateItemComponent', () => {
     const index = 1;
     const elem = document.createElement('div');
     elem.id = 'attribute-choice-'+(index-1);
-    document.body.append(elem);
+    document.body.append(elem as HTMLElement);
     fixture.detectChanges();
 
     component.attributes.push(new WbsAttribute());
@@ -2033,9 +2038,9 @@ describe('AddEstimateItemComponent', () => {
   });
 
   it('ngOnInit- else part',()=>{
-    const cSpy = spyOnProperty(costLibrariesFacadeStub,'loadError$').and.returnValue(of(undefined));
-    const aSpy = spyOnProperty(assembliesFacadeStub,'allAssemblies$').and.returnValue(of(undefined));
-    const Spy = spyOnProperty(assembliesFacadeStub,'error$').and.returnValue(of(undefined));
+    const cSpy = spyOnProperty(costLibrariesFacadeStub,'loadError$').and.returnValue(of(undefined) as any);
+    const aSpy = spyOnProperty(assembliesFacadeStub,'allAssemblies$').and.returnValue(of(undefined) as any);
+    const Spy = spyOnProperty(assembliesFacadeStub,'error$').and.returnValue(of(undefined) as any);
 
     component.allAssemblies = [];
     component.ngOnInit();

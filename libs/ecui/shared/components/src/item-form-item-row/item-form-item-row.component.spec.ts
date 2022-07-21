@@ -135,7 +135,7 @@ describe(ItemFormItemRowComponent.name, () => {
     const itemService = TestBed.inject(CostLibraryItemService);
     addSpy = spyOn(itemService,"add").and.returnValue(of({idFieldName: 'fname', imageFieldName:"image"}) as any);
     updateSpy = spyOn(itemService,"update");
-    updateSpy.and.returnValue(throwError({status: 404}));
+    updateSpy.and.returnValue(throwError({status: 404}) as any);
 
     component.ngOnChanges({
       itemRow: new SimpleChange(undefined, undefined, true)
