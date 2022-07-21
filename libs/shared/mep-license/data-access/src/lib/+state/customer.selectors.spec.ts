@@ -1,4 +1,4 @@
-import { Customer } from '../models/customer.model';
+import { Customer } from '@hcworkspace/shared/mep-license/model';
 import { customerQuery } from './customer.selectors';
 
 describe('Customer Selectors', () => {
@@ -13,7 +13,6 @@ describe('Customer Selectors', () => {
       accountId,
       accountName: accountName || `name-${accountId}`,
       expiration: '',
-      licenseState: 1,
       sku: `SUB-TRUEST-12M-${accountId}`,
       uuid: ''
     });
@@ -25,7 +24,7 @@ describe('Customer Selectors', () => {
         error: ERROR_MSG,
         loaded: true,
         showCustomerSelection: false,
-        customer:  createCustomer('156646', 'test customer')  
+        customer:  createCustomer('156646', 'test customer')
       }
     };
 
@@ -41,7 +40,7 @@ describe('Customer Selectors', () => {
 
   describe('getAllCustomer()', () => {
     it('getAllCustomer() should return the list of Customer', () => {
-      
+
       const results = customerQuery.getAllCustomer(storeState);
       const selId = getCustomerId(results[1]);
 
@@ -51,7 +50,7 @@ describe('Customer Selectors', () => {
 
     it('getAllCustomer() should return an empty array if isloaded is false', () => {
       storeState.customer.loaded = false;
-      const results = customerQuery.getAllCustomer(storeState);      
+      const results = customerQuery.getAllCustomer(storeState);
 
       expect(results).toEqual([]);
     });
@@ -67,7 +66,7 @@ describe('Customer Selectors', () => {
 
     it('should return undefined if the selected customer id is not in the customer list', () => {
       storeState.customer.selectedId = "not correct"
-      
+
       const result = customerQuery.getSelectedCustomer(storeState);
       expect(result).toEqual(undefined);
     });
@@ -101,7 +100,7 @@ describe('Customer Selectors', () => {
       const selId = getCustomerId(result);
 
       expect(selId).toBe('156646');
-     
+
     });
   });
 
@@ -114,7 +113,7 @@ describe('Customer Selectors', () => {
 
     it('should return null if the current customer is not found', () => {
       storeState.customer.selectedId = "incorrect";
-      
+
       const result = customerQuery.getSku(storeState);
       expect(result).toEqual(null);
     });

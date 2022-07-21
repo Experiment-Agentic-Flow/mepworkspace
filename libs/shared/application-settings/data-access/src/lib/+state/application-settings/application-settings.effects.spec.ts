@@ -58,8 +58,8 @@ describe('ApplicationSettingsEffects', () => {
     const initialState = <any>{
       customer: <any>{
         customer: <Customer>{
-          id: '1234',
-          name: 'customerName',
+          accountId: '1234',
+          accountName: 'customerName',
         },
       },
     };
