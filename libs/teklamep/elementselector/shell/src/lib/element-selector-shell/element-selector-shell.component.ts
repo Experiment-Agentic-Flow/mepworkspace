@@ -113,16 +113,15 @@ export class ElementSelectorShellComponent implements OnInit {
    */
   private setupDataSharing() {
     this.dataSharingService.consent.subscribe((userConsent) => {
-      this.consent = userConsent.toString();
-      if (this.consent && window[this.boundObjectName]) {
-        window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
+      this.consent = userConsent;
+      if (window[this.boundObjectName]) {
+        window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent.toString());
       }
       if (userConsent) {
         this.setupGainsight();
         this.aptrinsicService.shouldTrackData(true);
       } else {
         this.aptrinsicService.shouldTrackData(false);
-        this.consent = false;
       }
     });
     if (UserConfig.Consent === '') {
