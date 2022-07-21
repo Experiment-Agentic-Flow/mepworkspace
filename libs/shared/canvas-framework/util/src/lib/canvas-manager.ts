@@ -122,7 +122,8 @@ export class CanvasManager {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil
+    private workspaceUtil: WorkspaceUtil,
+    private patternUtils: PatternUtils 
   ) {
     fabricExtensionsService.initialize();
 
@@ -928,7 +929,7 @@ export class CanvasManager {
   }
 
   private drawSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
-    const rectangle = new PatternUtils(this.utilities).createSecondarySearchAreaRectangle({...secondarySearchArea});
+    const rectangle = this.patternUtils.createSecondarySearchAreaRectangle({...secondarySearchArea});
     ActiveCanvas.canvas.add(rectangle);
     ActiveCanvas.canvas.requestRenderAll();
 

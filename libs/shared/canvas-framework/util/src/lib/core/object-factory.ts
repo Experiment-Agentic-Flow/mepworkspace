@@ -149,7 +149,6 @@ export class ObjectFactory {
     properties.height = height;
     properties.stroke = properties.vertexStroke;
     properties.baseStroke = properties.vertexStroke;
-    properties.angle = options.angle;
 
     var rectangle = new fabric.Rect(properties);
     return rectangle;

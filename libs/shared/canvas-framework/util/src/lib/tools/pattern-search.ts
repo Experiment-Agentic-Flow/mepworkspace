@@ -112,24 +112,13 @@ export default class PatternSearchTool extends AnnotationTool {
         const secondarySearchAreaRect = objects.find(
           (obj: any) => obj.groupType === AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle
         ) as fabric.Rect;
-
         const searchableAreaACoords = secondarySearchAreaRect.aCoords;
-        const searchableAreaPoints = [
-          { x: searchableAreaACoords.tl.x, y: searchableAreaACoords.tl.y },
-          { x: searchableAreaACoords.bl.x, y: searchableAreaACoords.bl.y },
-          { x: searchableAreaACoords.br.x, y: searchableAreaACoords.br.y },
-          { x: searchableAreaACoords.tr.x, y: searchableAreaACoords.tr.y },
-        ];
+        const searchableAreaPoints = this.getACoordsPoints(searchableAreaACoords);
 
         const aCoords = this.rectangle.aCoords;
-        const rectangleaCoords = [
-          { x: aCoords.tl.x, y: aCoords.tl.y },
-          { x: aCoords.bl.x, y: aCoords.bl.y },
-          { x: aCoords.br.x, y: aCoords.br.y },
-          { x: aCoords.tr.x, y: aCoords.tr.y },
-        ];
+        const rectanglePoints = this.getACoordsPoints(aCoords);
 
-        const isInside = rectangleaCoords.every((point: { x: number; y: number }): boolean => {
+        const isInside = rectanglePoints.every((point: { x: number; y: number }): boolean => {
           return Calculate.isPointInPolygon(point, searchableAreaPoints);
         });
         if (!isInside) {
@@ -164,6 +153,15 @@ export default class PatternSearchTool extends AnnotationTool {
 
   private isValidCoordinate(coordinate: number): boolean {
     return !isNaN(coordinate) && coordinate !== 0;
+  }
+
+  private getACoordsPoints(aCoords) {
+    return [
+      { x: aCoords.tl.x, y: aCoords.tl.y },
+      { x: aCoords.bl.x, y: aCoords.bl.y },
+      { x: aCoords.br.x, y: aCoords.br.y },
+      { x: aCoords.tr.x, y: aCoords.tr.y },
+    ];
   }
 
   private calculatePatternArea(object: fabric.Rect) {

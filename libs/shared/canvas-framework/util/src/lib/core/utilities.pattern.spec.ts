@@ -80,12 +80,43 @@ describe('PatternUtils', () => {
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
     });
 
+    it('should return rectangle for secondary search match to draw on canvas for 30 degrees rotation', () => {
+      let rectangle = AnnotationsHelper.generateAnnotationObject(options) as any;
+      rectangle.height = 95;
+      rectangle.width = 120;
+      rectangle.strokeWidth = 5;
+      rectangle.angle = 330;
+      rectangle.aCoords = {
+        tl: { x: 1, y: 1 },
+        tr: { x: 2, y: 1 },
+        bl: { x: 1, y: 2 },
+        br: { x: 2, y: 2 },
+      };
+      spyOn(ObjectFactory, 'buildRectangle').and.returnValue({ ...rectangle });
+      const coords = { x: 10, y: 20 };
+      const getCanvasSpy = spyOn(Calculate, 'getCanvasCoordsFromPatternCoords').and.returnValue(coords);
+      spyOn(Calculate, 'is90DegreesRotation').and.returnValue(true);
+
+      const result = patternUtils.createSecondarySearchAreaRectangle({
+        ...command.tool.secondarySearchArea,
+        orientation: 30,
+      });
+
+      expect(result).toEqual({
+        ...rectangle,
+        strokeWidth: 2,
+        height: rectangle.height + 2,
+        width: rectangle.width + 2,
+      });
+      expect(getCanvasSpy).toHaveBeenCalled();
+    });
+
     it('should return rectangle for secondary search match to draw on canvas', () => {
       let rectangle = AnnotationsHelper.generateAnnotationObject(options) as any;
       rectangle.height = 95;
       rectangle.width = 120;
       rectangle.strokeWidth = 5;
-      rectangle.angle = 0;
+      rectangle.angle = 330;
       rectangle.aCoords = {
         tl: { x: 1, y: 1 },
         tr: { x: 2, y: 1 },
