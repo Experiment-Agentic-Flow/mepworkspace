@@ -20,6 +20,7 @@ import {
 } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -55,7 +56,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
   annotationGroups: AnnotationGroup[];
   isDevAddTakeoffSagaEnabled: boolean;
-
+  isAutoFittingsToggled: boolean;
+  estimateLineItem: EstimateLineItem;
+  
   constructor(
     private stateService: StateService,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
@@ -124,6 +127,21 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.isDevAddTakeoffSagaEnabled$.pipe(take(1)).subscribe((isDevAddTakeoffSaga) => {
       this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSaga;
     });
+
+  this.stateService.isAutoFittingsToggled$
+    .pipe(takeWhile(() => this.alive))
+    .subscribe((isAutoFittingsToggled) => {
+      this.isAutoFittingsToggled = isAutoFittingsToggled;
+    });
+
+    this.stateService.selectedLineItem$
+      .pipe(
+        filter((item) => !!item),
+        takeWhile(() => this.alive)
+      )
+      .subscribe((lineItem) => {
+        this.estimateLineItem = cloneDeep(lineItem);
+      });
   }
 
   updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete }) {
@@ -312,7 +330,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onTakeoffCommitted() {
-    if (!this.isDevAddTakeoffSagaEnabled) {
+    if (!this.isDevAddTakeoffSagaEnabled || (this.isAutoFittingsToggled && this.estimateLineItem.measureType === ItemMeasureType.Length)) {
       this.graphicalTakeoffFacade.saveAnnotations();
     }
     this.setQuantityFieldAsReadOnly(false);
