@@ -87,9 +87,9 @@ describe('LoginOrchestrationEffects', () => {
 
     actions$ = hot('a', { a: LicenseActions.newCustomerSelection({ customer }) });
 
-    // expect(subject.customerSelection$).toBeObservable(
-    //   hot('a', { a: CustomerActions.CustomerSelected({ customer }) })
-    // );
+    expect(subject.customerSelection$).toBeObservable(
+      hot('a', { a: CustomerActions.CustomerSelected({ customer }) })
+    );
   });
 
   // it('should dispatch clearApplicationSettings on loadLicenseSuccess action', () => {
