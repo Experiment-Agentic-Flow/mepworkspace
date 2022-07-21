@@ -2,40 +2,11 @@
   "root": "apps/contentbrowser-e2e",
   "sourceRoot": "apps/contentbrowser-e2e/src",
   "projectType": "application",
-  "targets": {
-    "e2e": {
-      "executor": "@angular-devkit/build-angular:protractor",
-      "options": {
-        "protractorConfig": "apps/contentbrowser-e2e/protractor-local.conf.js",
-        "devServerTarget": "contentbrowser:serve"
-      },
-      "configurations": {
-        "production": {
-          "protractorConfig": "apps/contentbrowser-e2e/protractor-prod.conf.js",
-          "devServerTarget": "contentbrowser:serve:production-e2e"
-        },
-        "dev": {
-          "protractorConfig": "apps/contentbrowser-e2e/protractor-dev.conf.js",
-          "devServerTarget": "contentbrowser:serve:dev-e2e"
-        },
-        "stg": {
-          "protractorConfig": "apps/contentbrowser-e2e/protractor-stg.conf.js",
-          "devServerTarget": "contentbrowser:serve:stg-e2e"
-        }
-      }
-    },
-    "lint": {
-      "executor": "@angular-eslint/builder:lint",
-      "options": {
-        "lintFilePatterns": [
-          "apps/contentbrowser-e2e/**/*.ts",
-          "apps/contentbrowser-e2e/**/*.html"
-        ]
-      }
-    }
-  },
   "tags": [],
-  "implicitDependencies": [
-    "contentbrowser"
-  ]
+  "lint": {
+    "executor": "@angular-eslint/builder:lint",
+    "options": {
+      "lintFilePatterns": ["apps/contentbrowser-e2e/**/*.ts", "apps/contentbrowser-e2e/**/*.html"]
+    }
+  }
 }

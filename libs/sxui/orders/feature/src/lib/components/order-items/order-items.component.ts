@@ -1,6 +1,6 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { count, filter, map, take, takeUntil } from 'rxjs/operators';
+import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { Column } from 'devextreme/ui/data_grid';
 import { TranslocoService } from '@ngneat/transloco';
 import cloneDeep from 'lodash/cloneDeep';
@@ -11,14 +11,13 @@ import {
   redCellNotificationOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
-import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definitions';
+import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definition';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { getOrderLines, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { OrderLineViewModel } from '@hcworkspace/sxui/orders/model';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
-import { USER_RUNTIME_CHECKS } from '@ngrx/store';
+import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui'
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
 @Component({
   selector: 'mep-sxui-order-items',
@@ -29,6 +28,8 @@ import { USER_RUNTIME_CHECKS } from '@ngrx/store';
 export class OrderItemsComponent implements OnInit, OnDestroy {
   @Output() orderLineDeleted = new EventEmitter<string>();
   @Output() orderLinesZeroQuantityCountChange = new EventEmitter();
+  @Output() orderLineChanged = new EventEmitter<string>();
+
   readonly translationBaseSelector = 'orders.orderItems';
   gridOptions: MEPGridOptions;
   selectedRows$ = new BehaviorSubject<OrderLineViewModel[]>([]);
@@ -42,7 +43,7 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
     private ordersFacade: OrdersFacade,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private confirmationDialogService: MepConfirmationDialogService,
-    private toastService: ToastService
+    private toastService: MepToastService
   ) {}
 
   ngOnInit(): void {
@@ -54,7 +55,7 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
         this.gridOptions.dataSource = cloneDeep(selectedOrderLines);
       });
     });
-    
+
   }
 
   setupGridOptions(): void {
@@ -72,6 +73,7 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
     this.gridOptions.extensionMethods = createExtensionMethods({
       showCellNotification: this.showCellNotification,
     });
+    this.gridOptions.onRowUpdating = this.onRowUpdating;
   }
 
   onSelectionChanged = (event) => {
@@ -93,6 +95,15 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
     this.orderLinesZeroQuantityCountChange.emit(true);
     }
     return notification;
+  };
+
+  private onRowUpdating = (event) => {
+    this.ordersFacade.orderLineQuantityUpdated(
+      event.oldData.id,
+      event.newData.quantity
+    );
+
+    this.orderLineChanged.emit(event.oldData.id);
   };
 
   private setupToolbar() {

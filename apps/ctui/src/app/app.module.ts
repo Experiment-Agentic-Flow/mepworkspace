@@ -73,13 +73,6 @@ import { ContentProvidersStateService } from './module-services/content-provider
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 
-export function getAssetManagerFactory() {
-  from(AssetManager.build()).subscribe((assetManager) => {
-    console.log(assetManager);
-    return assetManager;
-  });
-}
-
 @NgModule({
   declarations: [AppComponent],
   imports: [
@@ -144,12 +137,11 @@ export function getAssetManagerFactory() {
     },
     {
       provide: AssetManagerConfig,
-      useFactory: () => window["assetManager"],
+      useFactory: () => new AssetManager('stg'),
     },
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
     { provide: ContentProvidersStateServiceInterface, useExisting: ContentProvidersStateService },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
-
   ],
   bootstrap: [AppComponent],
 })

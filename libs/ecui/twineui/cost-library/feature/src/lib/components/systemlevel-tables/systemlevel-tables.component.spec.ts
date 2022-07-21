@@ -25,6 +25,9 @@ export const systemWbsesFacadeStub = <any>{
   get allSystemWbses$() {
     return of([]);
   },
+  get error$() {
+    return of(undefined);
+  },
   get deletedWbsType$() {
     return of([]);
   },

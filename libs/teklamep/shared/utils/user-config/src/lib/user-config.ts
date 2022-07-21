@@ -44,6 +44,8 @@ export class UserConfig {
   private static isDisciplineGiven: boolean = false;
   private static isEditMode: boolean = false;
   private static consent = UserConfig.stringEmpty;
+  private static content = UserConfig.stringEmpty;
+  private static preselectedDiscipline = UserConfig.stringEmpty;
   private static possibleCommonProperties = [
     'productType',
     'type',
@@ -103,6 +105,22 @@ export class UserConfig {
     UserConfig.consent = consent;
   }
 
+  static get Content(): string {
+    return UserConfig.content;
+  }
+
+  static set Content(content: string) {
+    UserConfig.content = content;
+  }
+
+  static get PreselectedDiscipline(): string {
+    return UserConfig.preselectedDiscipline;
+  }
+
+  static set PreselectedDiscipline(discipline: string) {
+    UserConfig.preselectedDiscipline = discipline;
+  }
+
   static get AccessToken(): string {
     return UserConfig.accessToken;
   }
@@ -159,6 +177,7 @@ export class UserConfig {
     const openMode = 'openmode';
     const preselectedProductType = 'producttype';
     const preselectedComponentGroup = 'componentgroup';
+    const editmode = 'editmode';
 
     this.inputObjectName = params.searchParams.get(inputObjectParameter)
       ? params.searchParams.get(inputObjectParameter)
@@ -200,9 +219,13 @@ export class UserConfig {
 
     this.featureFlags = {};
 
-    this.isEditMode = params.searchParams.get(e2eTrimbleId) ? true : false;
+    this.isEditMode = params.searchParams.get(editmode) === 'true';
 
     this.consent = 'false';
+
+    this.content = undefined;
+
+    this.preselectedDiscipline = undefined;
 
     if (params.searchParams.get(showbendablepipes)) {
       this.featureFlags[UserConfig.showBendablePipes] = params.searchParams.get(showbendablepipes) === 'true';
@@ -239,6 +262,8 @@ export class UserConfig {
     const preselectedProductType = 'preselectedProductType';
     const preselectedComponentGroup = 'preselectedComponentGroup';
     const wpfDataCollectionConsent = 'consent';
+    const wpfContentJson = 'contentJson';
+    const wpfPreselectedDiscipline = 'preselectedDiscipline';
 
     this.openMode =
       window[this.inputObjectName][wpfOpenModeUrlParam] && window[this.inputObjectName][wpfOpenModeUrlParam].toString()
@@ -286,6 +311,14 @@ export class UserConfig {
     this.consent = window[this.inputObjectName][wpfDataCollectionConsent]
       ? window[this.inputObjectName][wpfDataCollectionConsent]
       : this.stringEmpty;
+
+    this.content = window[this.InputObjectName][wpfContentJson]
+      ? window[this.InputObjectName][wpfContentJson]
+      : undefined;
+
+    this.preselectedDiscipline = window[this.InputObjectName][wpfPreselectedDiscipline]
+      ? window[this.InputObjectName][wpfPreselectedDiscipline]
+      : undefined;
   }
 
   /**

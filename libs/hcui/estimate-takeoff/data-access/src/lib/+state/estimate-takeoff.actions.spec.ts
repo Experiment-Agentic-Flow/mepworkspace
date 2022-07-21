@@ -127,17 +127,38 @@ describe('EstimateTakeoff Actions', () => {
     ).toBe('[EstimateTakeoff] Update Line Item Quantities Success');
   });
 
-  it('should return deleteLineItems action', () => {
+  it('should return deleteLineItemsByAnnotations action', () => {
+    const annotationDetails = {
+      annotationGroup: <any>{},
+      countedCount: 5,
+      countedLength: 2
+    };
+
     expect(
-      EstimateTakeoffActions.deleteLineItems({
-        itemIds: ['id1', 'id2']
+      EstimateTakeoffActions.deleteLineItemsByAnnotations({
+        itemIds: ['id1', 'id2'],
+        annotationDetails: annotationDetails
       }).type
-    ).toBe('[EstimateTakeoff] Delete Line Items');
+    ).toBe('[EstimateTakeoff] Delete Line Items By Annotations');
+  });
+
+  it('should return deleteLineItemsByAnnotationsSuccess action', () => {
+    const annotationDetails = {
+      annotationGroup: <any>{},
+      countedCount: 5,
+      countedLength: 2
+    };
+    expect(
+      EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess({ annotationDetails: annotationDetails }).type
+    ).toBe('[EstimateTakeoff] Delete Line Items By Annotations Success');
   });
 
   it('should return deleteLineItemsSuccess action', () => {
     expect(
-      EstimateTakeoffActions.deleteLineItemsSuccess().type
-    ).toBe('[EstimateTakeoff] Delete Line Items Success');
+      EstimateTakeoffActions.saveTakeoff({
+        annotationGroup: {} as any,
+        estimateLineItem: {} as any,
+      }).type
+    ).toBe('[EstimateTakeoff] Save Takeoff');
   });
 });
