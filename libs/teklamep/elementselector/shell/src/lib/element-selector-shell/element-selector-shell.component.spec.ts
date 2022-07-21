@@ -534,13 +534,6 @@ describe('ElementSelectorShellComponent', () => {
   using
     .cases(['place', AptrinsicConstants.placeButton], ['edit', AptrinsicConstants.editButton])
     .it('primaryButtonMethod', (primaryButtonName, aptrinsicTag) => {
-      component.boundObjectName = 'bndObjName';
-      window[component.boundObjectName] = {
-        setDataSharingConsent(param: string) {
-          return param;
-        },
-      };
-      spyOn(window[component.boundObjectName], 'setDataSharingConsent');
       component.consent = 'true';
       spyOn(component as any, 'sendSelectedItemDataToGainsight').and.callFake(() => {});
       spyOn((component as any).aptrinsicService, 'aptrinsicTrack').and.callFake(() => {});
@@ -550,7 +543,6 @@ describe('ElementSelectorShellComponent', () => {
 
       expect((component as any).aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(aptrinsicTag, {});
       expect((component as any).sendSelectedItemDataToGainsight).toHaveBeenCalledTimes(1);
-      expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(1);
     });
 
   it('sendErrorHandlingInfo', () => {
@@ -569,13 +561,6 @@ describe('ElementSelectorShellComponent', () => {
 
   using.cases([true, 1], [false, 0]).it('secondaryButtonMethod', (enableButtonValue, expectedCallTimes) => {
     component.enablePrimaryButton = enableButtonValue;
-    component.boundObjectName = 'bndObjName';
-    window[component.boundObjectName] = {
-      setDataSharingConsent(param: string) {
-        return param;
-      },
-    };
-    spyOn(window[component.boundObjectName], 'setDataSharingConsent');
     component.consent = 'true';
     spyOn(component as any, 'sendSelectedItemDataToGainsight').and.callFake(() => {});
     spyOn((component as any).aptrinsicService, 'aptrinsicTrack').and.callFake(() => {});
@@ -587,7 +572,6 @@ describe('ElementSelectorShellComponent', () => {
       {}
     );
     expect((component as any).sendSelectedItemDataToGainsight).toHaveBeenCalledTimes(expectedCallTimes);
-    expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(1);
   });
 
   it('sendSelectedItemDataToGainsight', () => {
@@ -643,7 +627,7 @@ describe('ElementSelectorShellComponent', () => {
   });
 
   using
-    .cases(['true', 0, 1], ['false', 0, 0], ['', 1, 0])
+    .cases(['true', 0, 1], ['false', 0, 0], ['', 1, 0], [undefined, 0, 0])
     .it('setupDataSharing', (consentValue, showModalCalls, gainsightCalls) => {
       spyOnProperty(UserConfig, 'Consent', 'get').and.returnValue(consentValue);
 
@@ -668,5 +652,21 @@ describe('ElementSelectorShellComponent', () => {
 
     expect(setupSpy).toHaveBeenCalledTimes(gainsightCalls);
     expect((component as any).aptrinsicService.shouldTrackData).toHaveBeenCalledWith(consentValue);
+  });
+
+  it('setupDataSharing consent call bound object method', () => {
+    component.boundObjectName = 'bndObjName';
+    window[component.boundObjectName] = {
+      setDataSharingConsent(param: string) {
+        return param;
+      },
+    };
+    spyOn(window[component.boundObjectName], 'setDataSharingConsent');
+    component.consent = false;
+    (component as any).dataSharingService.consent = new BehaviorSubject(false);
+
+    (component as any).setupDataSharing();
+
+    expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(1);
   });
 });

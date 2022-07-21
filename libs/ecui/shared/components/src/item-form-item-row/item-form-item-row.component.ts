@@ -668,8 +668,8 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         },
         error => {
           // TODO: show error state
-          console.log('itemService patch failed: ', error);
-          console.log('     Patch data: ' + JSON.stringify(patch));
+          // console.log('itemService patch failed: ', error);
+          // console.log('     Patch data: ' + JSON.stringify(patch));
           if (error) {
             this.showSnackbar(
               this.translation.translate('errorMessageForServiceFailures.updatingItem'),
@@ -1032,8 +1032,8 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         },
         error => {
           // TODO: show error state
-          console.log('itemService patch failed: ' + error);
-          console.log('     Patch data: ' + JSON.stringify(patch));
+          // console.log('itemService patch failed: ' + error);
+          // console.log('     Patch data: ' + JSON.stringify(patch));
           if (error) {
             this.router.navigate([localStorage.getItem('selectedFeature')], { queryParams: { isNotFound: true } });
             this.showSnackbar(
@@ -1111,8 +1111,8 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         },
         error => {
           // TODO: show error state
-          console.log('itemService patch failed: ' + error);
-          console.log('     Patch data: ' + JSON.stringify(patch));
+          // console.log('itemService patch failed: ' + error);
+          // console.log('     Patch data: ' + JSON.stringify(patch));
           if (error) {
             this.showSnackbar(
               this.translation.translate('errorMessageForServiceFailures.updatingItem'),

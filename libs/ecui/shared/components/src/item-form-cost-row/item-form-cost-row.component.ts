@@ -345,10 +345,10 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
     }
 
     itemServiceUpdateError(error: any, patch: JsonPatch, fieldName: string, newValue: any, changes: object){
-        console.log("itemServiceUpdateError");
-        // TODO: show error state
-        console.log('itemService patch failed: ' + JSON.stringify(error));
-        console.log('     Patch data: ' + JSON.stringify(patch));
+        // console.log("itemServiceUpdateError");
+        // // TODO: show error state
+        // console.log('itemService patch failed: ' + JSON.stringify(error));
+        // console.log('     Patch data: ' + JSON.stringify(patch));
     }
 
     clearFieldErrors(keys: string[]) {

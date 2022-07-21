@@ -371,8 +371,8 @@
       <div class="col d-flex justify-content-end align-items-center">
         <secondary-button
           id="item-exploree-cancel-button"
-          [text]="'cancel' | transloco | uppercase"
-          [title]="'cancel' | transloco | uppercase"
+          text="{{tl('cancelButton')}}"
+          title="{{tl('cancelButton')}}"
           height="2.5em"
           isButtonMedium="true"
           (onButton)="onCancel()"
@@ -380,8 +380,8 @@
         ></secondary-button>
         <primary-button
           id="item-explorer-apply-button"
-          [text]="'apply' | transloco"
-          [title]="'apply' | transloco"
+          text="{{tl('applyButton')}}"
+          title="{{tl('applyButton')}}"
           [rightIcon]="false"
           isButtonMedium="true"
           height="2.5em"

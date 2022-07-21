@@ -20,31 +20,33 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { WbsTypeService, WorkBreakdownStructuresConfig } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { WbsTypeDto } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
+import { WbsTypeServiceStub } from "libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec";
 
-describe('  ', () => {
+describe('systemWbses.effects', () => {
   let actions: Observable<any>;
   let effects: SystemwbsesEffects;
 
   beforeEach(() => {
-    const serviceStub: WbsTypeService = <any>{
-      getWbsTypes() {
-      },
-      addHierarchy() {
-        return of([]);
-      },
-      getWbsTypesByRootWorkBreakDownTypeId(id: string) {
-      },
-      delete: () => { },
-      update: () => { },
-      importItems: (rootWorkBreakDownTypeId : string ,formData: FormData) => true
-    }
+    // const serviceStub: WbsTypeService = <any>{
+    //   getWbsTypes() {
+    //   },
+    //   addHierarchy() {
+    //     return of([]);
+    //   },
+    //   getWbsTypesByRootWorkBreakDownTypeId(id: string) {
+    //   },
+    //   delete(id: string) { return of({});
+    //   },
+    //   update(id: string, patch: any) { return of({});},
+    //   importItems: (rootWorkBreakDownTypeId : string ,formData: FormData) => true
+    // }
 
     TestBed.configureTestingModule({
       imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
       providers: [
         SystemwbsesEffects,
         DataPersistence,
-        { provide: WbsTypeService, useFactory: () => serviceStub },
+        WbsTypeServiceStub.provide(),
         { provide: WorkBreakdownStructuresConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
         provideMockActions(() => actions)
       ]
@@ -57,8 +59,13 @@ describe('  ', () => {
     const serviceStub = TestBed.inject(WbsTypeService);
     const wbsType = new WbsTypeDto();
     wbsType.parentWorkBreakDownTypeId = '1';
+    wbsType.rootWorkBreakDownTypeId = 'xyz';
+    
     const wbsType1 = new WbsTypeDto();
-    spyOn(serviceStub, 'getWbsTypes').and.returnValue(of([wbsType, wbsType1]));
+    wbsType1.id = '2';
+    wbsType1.rootWorkBreakDownTypeId = '2';
+
+    spyOn(serviceStub, 'getWbsTypes').and.returnValue(of([wbsType, wbsType1]) as any);
     actions = hot('-a-|', { a: new LoadSystemwbses() });
     expect(effects.loadSystemwbses$).toBeObservable(hot('-a-|', { a: new SystemwbsesLoaded([wbsType1]) }));
   });
@@ -67,7 +74,7 @@ describe('  ', () => {
     const serviceStub = TestBed.inject(WbsTypeService);
     const systemWbses = new WbsTypeDto();
     const patch = new JsonPatch();
-    spyOn(serviceStub, 'update').and.returnValue(of(systemWbses));
+    spyOn(serviceStub, 'update').and.returnValue(of(systemWbses) as any);
 
     actions = hot('-a-|', { a: new UpdateWbsType(systemWbses.id, patch) });
     expect(effects.updateWbsType$).toBeObservable(hot('-a-|', { a: new WbsTypeUpdated(systemWbses) }));
@@ -76,7 +83,7 @@ describe('  ', () => {
   it('should emit an error action when there has been error loading system wbses', () => {
     const serviceStub = TestBed.inject(WbsTypeService);
     const loadedSystemWbsesResponse = cold('#', null, 'error');
-    spyOn(serviceStub, 'getWbsTypes').and.returnValue(loadedSystemWbsesResponse);
+    spyOn(serviceStub, 'getWbsTypes').and.returnValue(loadedSystemWbsesResponse as any);
     actions = hot('-a', { a: new LoadSystemwbses() });
     expect(effects.loadSystemwbses$).toBeObservable(hot('-a', { a: new SystemwbsesLoadError('error') }));
   });
@@ -105,7 +112,7 @@ describe('  ', () => {
   it('should emit an error action when there has been error while loading created system wbses', () => {
     const serviceStub = TestBed.inject(WbsTypeService);
     const createWbsTypeResponse = cold('#', null, 'error');
-    spyOn(serviceStub, 'addHierarchy').and.returnValue(createWbsTypeResponse);
+    spyOn(serviceStub, 'addHierarchy').and.returnValue(createWbsTypeResponse as any);
     actions = hot('-a', { a: new CreateWbsType(<any>{ id: 'wbsType-id' }) });
     expect(effects.createWbsTypes$).toBeObservable(hot('-a', { a: new WbsTypeCreateError('error') }));
   });
@@ -113,7 +120,7 @@ describe('  ', () => {
   it('should emit an error action when there has been error while loading selected system wbses', () => {
     const serviceStub = TestBed.inject(WbsTypeService);
     const selectedWbsTypeResponse = cold('#', null, 'error');
-    spyOn(serviceStub, 'getWbsTypesByRootWorkBreakDownTypeId').and.returnValue(selectedWbsTypeResponse);
+    spyOn(serviceStub, 'getWbsTypesByRootWorkBreakDownTypeId').and.returnValue(selectedWbsTypeResponse as any);
     actions = hot('-a', { a: new SelectWbsTypes(<any>{ id: 'wbsType-id' }) });
     expect(effects.selectWbsTypes$).toBeObservable(hot('-a', { a: new WbsTypeCreateError('error') }));
   });
@@ -121,7 +128,7 @@ describe('  ', () => {
   it('should emit an error action when there has been error while deleting system wbses', () => {
     const serviceStub = TestBed.inject(WbsTypeService);
     const deletedWbsTypeResponse = cold('#', null, 'error');
-    spyOn(serviceStub, 'delete').and.returnValue(deletedWbsTypeResponse);
+    spyOn(serviceStub, 'delete').and.returnValue(deletedWbsTypeResponse as any);
     actions = hot('-a', { a: new DeleteWbsType(<any>{ id: 'wbsType-id' }) });
     expect(effects.deleteWbsType$).toBeObservable(hot('-a', { a: new WbsTypeDeleteError('error') }));
   });
@@ -130,7 +137,7 @@ describe('  ', () => {
     const serviceStub = TestBed.inject(WbsTypeService);
     const patch = new JsonPatch();
     const editedSystemWbsesResponse = cold('#', null, 'error');
-    spyOn(serviceStub, 'update').and.returnValue(editedSystemWbsesResponse);
+    spyOn(serviceStub, 'update').and.returnValue(editedSystemWbsesResponse as any);
     actions = hot('-a', { a: new UpdateWbsType(<any>{ id: 'wbsType-id' }, patch) });
     expect(effects.updateWbsType$).toBeObservable(hot('-a', { a: new WbsTypeUpdateError('error') }));
   });
@@ -139,7 +146,7 @@ describe('  ', () => {
     const serviceStub = TestBed.inject(WbsTypeService);
     const systemWbses = new WbsTypeDto();
 
-    spyOn(serviceStub, 'importItems').and.returnValue(of(true));
+    spyOn(serviceStub, 'importItems').and.returnValue(of(true) as any);
 
     actions = hot('-a-|', { a: new ImportItems(systemWbses.id,new FormData()) });
     expect(effects.importItems$).toBeObservable(hot('-a-|', { a: new ItemsImported(true) }));
@@ -149,7 +156,7 @@ describe('  ', () => {
     const serviceStub = TestBed.inject(WbsTypeService);
     const response = cold('#', null, 'error');
     const systemWbses = new WbsTypeDto();
-    spyOn(serviceStub, 'importItems').and.returnValue(response);
+    spyOn(serviceStub, 'importItems').and.returnValue(response as any);
     actions = hot('-a', { a: new ImportItems(systemWbses.id,new FormData()) });
     expect(effects.importItems$).toBeObservable(hot('-a', { a: new ItemsImportError('error') }));
   });

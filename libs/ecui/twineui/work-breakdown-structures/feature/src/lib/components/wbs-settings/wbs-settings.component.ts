@@ -43,7 +43,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
   estimateWbs = false;
   showSpace = false;
 
-  public name = new TextInputLogic();
+  public nameLogic = new TextInputLogic();
   public numberOfLevelsLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.Integer);
   public levels: HierarchyLevel[] = [];
   private allWbsTypes: WbsTypeDto[];
@@ -80,7 +80,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
     }
 
     if (this.wbsType && this.wbsType.name) {
-      this.name.setInitialValue(this.wbsType.name);
+      this.nameLogic.setInitialValue(this.wbsType.name);
     }
 
     if (this.wbsTypes && this.wbsTypes.length > 0) {
@@ -140,15 +140,15 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
               );
             }
           }
-          if (this.name.hasError) {
+          if (this.nameLogic.hasError) {
             this.wbsType.isOnline = updatedWbsType.isOnline;
             this.wbsTypeIsOnline = updatedWbsType.isOnline;
-            this.name.setInitialValue(this.name.value);
+            this.nameLogic.setInitialValue(this.nameLogic.value);
           } else {
             this.wbsType.name = updatedWbsType.name;
             this.wbsType.isOnline = updatedWbsType.isOnline;
             this.wbsTypeIsOnline = updatedWbsType.isOnline;
-            this.name.setInitialValue(this.wbsType.name);
+            this.nameLogic.setInitialValue(this.wbsType.name);
           }
         } else {
           const index = this.wbsTypes.findIndex((wh) => wh.id === updatedWbsType.id);
@@ -174,9 +174,9 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
 
     this.systemWbsesFacade.updateError$.subscribe((error) => {
       if (error != undefined && error.status === 409) {
-        this.duplicatedName = this.name.value;
-        this.name.errorCode = 'wbsAlreadyExists';
-        this.name.focused = true;
+        this.duplicatedName = this.nameLogic.value;
+        this.nameLogic.errorCode = 'wbsAlreadyExists';
+        this.nameLogic.focused = true;
         this.systemWbsesFacade.clearWbsTypeUpdateError();
       }
     });
@@ -187,8 +187,8 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.name.validateKey = () => this.validateNameKey();
-    this.name.validateBlur = () => this.validateNameBlur();
+    this.nameLogic.validateKey = () => this.validateNameKey();
+    this.nameLogic.validateBlur = () => this.validateNameBlur();
   }
 
   languageChanged() {
@@ -206,7 +206,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
   }
 
   get toolTipWbsName() {
-    return this.name.hasValue ? this.name.value : '';
+    return this.nameLogic.hasValue ? this.nameLogic.value : '';
   }
 
   beginEdit() {
@@ -228,34 +228,34 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
   }
 
   validateNameKey(): boolean {
-    if (this.name.value.length > this.consts.maxLengths.wbsHierarchyName) {
-      this.name.errorCode = 'fieldMustBeFewerChars';
-      this.name.errorArgs = { maxLength: this.consts.maxLengths.wbsHierarchyName };
+    if (this.nameLogic.value.length > this.consts.maxLengths.wbsHierarchyName) {
+      this.nameLogic.errorCode = 'fieldMustBeFewerChars';
+      this.nameLogic.errorArgs = { maxLength: this.consts.maxLengths.wbsHierarchyName };
       return false;
     }
 
-    this.name.errorCode = '';
+    this.nameLogic.errorCode = '';
     return true;
   }
 
   validateNameBlur(): boolean {
-    if (!this.name.hasValue) {
-      this.name.setValueDirect(this.name.value != undefined ? this.name.value.trim() : '');
-      this.name.errorCode = 'fieldIsRequired';
+    if (!this.nameLogic.hasValue) {
+      this.nameLogic.setValueDirect(this.nameLogic.value != undefined ? this.nameLogic.value.trim() : '');
+      this.nameLogic.errorCode = 'fieldIsRequired';
       return false;
     }
 
-    this.name.setValueDirect(this.name.value.trim());
+    this.nameLogic.setValueDirect(this.nameLogic.value.trim());
 
-    if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.wbsHierarchyName) {
-      this.name.errorCode = 'fieldMustBeMoreChars';
-      this.name.errorArgs = { minLength: this.consts.minLengths.wbsHierarchyName };
+    if (this.nameLogic.value.length > 0 && this.nameLogic.value.length < this.consts.minLengths.wbsHierarchyName) {
+      this.nameLogic.errorCode = 'fieldMustBeMoreChars';
+      this.nameLogic.errorArgs = { minLength: this.consts.minLengths.wbsHierarchyName };
       return false;
     }
 
-    if (this.name.value.length > this.consts.maxLengths.wbsHierarchyName) {
-      this.name.errorCode = 'fieldMustBeFewerChars';
-      this.name.errorArgs = { maxLength: this.consts.maxLengths.wbsHierarchyName };
+    if (this.nameLogic.value.length > this.consts.maxLengths.wbsHierarchyName) {
+      this.nameLogic.errorCode = 'fieldMustBeFewerChars';
+      this.nameLogic.errorArgs = { maxLength: this.consts.maxLengths.wbsHierarchyName };
       return false;
     }
 
@@ -268,30 +268,30 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
           (wbsType.clientId === this.wbsType.clientId || // both are system, or both in same estimate
            !wbsType.clientId && this.wbsType.clientId || // this estimate has same as in system
            wbsType.clientId && !this.wbsType.clientId) && // this system same as in an estimate
-          wbsType.name.trim().toLowerCase() === this.name.value.trim().toLowerCase()
+          wbsType.name.trim().toLowerCase() === this.nameLogic.value.trim().toLowerCase()
         ) {
           nameInUse1 = true;
           break;
         }
       }
-      this.name.errorCode = nameInUse1 ? 'wbsAlreadyExists' : '';
+      this.nameLogic.errorCode = nameInUse1 ? 'wbsAlreadyExists' : '';
     }
 
     //Added for MEPTW-2987
-    if (!nameInUse1 && this.name.value === this.duplicatedName) {
-      this.name.errorCode = 'wbsAlreadyExists';
+    if (!nameInUse1 && this.nameLogic.value === this.duplicatedName) {
+      this.nameLogic.errorCode = 'wbsAlreadyExists';
       return false;
     }
 
     if (!nameInUse1) {
       //Set it Back
-      this.name.value = this.name.value.trim();
+      this.nameLogic.value = this.nameLogic.value.trim();
     }
     return !nameInUse1;
   }
 
   changeName() {
-    if (!this.name.hasError && this.wbsType.name !== this.name.value) {
+    if (!this.nameLogic.hasError && this.wbsType.name !== this.nameLogic.value) {
       this.saveSettings();
     }
   }
@@ -360,9 +360,9 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
 
   saveSettings() {
     const patch = new JsonPatch();
-    if (this.wbsType.name !== this.name.value && !this.name.hasError) {
-      patch.replace('/name', this.name.value.trim());
-      this.wbsType.name = this.name.value.trim();
+    if (this.wbsType.name !== this.nameLogic.value && !this.nameLogic.hasError) {
+      patch.replace('/name', this.nameLogic.value.trim());
+      this.wbsType.name = this.nameLogic.value.trim();
     }
     patch.replace('/isOnline', this.wbsType.isOnline);
     this.systemWbsesFacade.updateWbsType(this.wbsType.id, patch);
