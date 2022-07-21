@@ -7,7 +7,7 @@
   ></mep-content-search>
 
   <mep-takeoff-item
-    *ngIf="(showAddTakeoffPanel$ | async) && (this.selectedLineItem$ | async) != null && !((this.selectedLineItem$ | async)?.isAssembly)"
+    *ngIf="(showAddTakeoffPanel$ | async) && !((this.selectedLineItem$ | async)?.isAssembly)"
     id="takeoffItem"
     [alwaysShowClearButtonOnQuantity]="alwaysShowClearButtonOnQuantity"
     [annotationGroupId]="annotationGroupId"

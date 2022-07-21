@@ -5,6 +5,7 @@ import { CostCenter as CostCenterVM } from './costcenter';
 import { Wbs as WbsVM, WbsType as WbsTypeVM } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { Cost as CostVM } from './cost';
+import { FlagField, RepositoryById } from '@hcworkspace/ecui/utils-common';
 
 export class Item {
   static readonly KeyCostCenterId = 'costs.costCenterId';
@@ -35,8 +36,8 @@ export class Item {
 
   static fromDto(
     dto: ItemDto,
-    systemWbsTypes: WbsTypeVM[],
-    systemWbses: WbsVM[],
+    systemWbsTypes: WbsTypeVM[] | RepositoryById<WbsTypeVM>,
+    systemWbses: WbsVM[] | RepositoryById<WbsVM>,
     systemCostTypes: CostTypeVM[],
     costCenters: CostCenterVM[]
   ): Item {
@@ -64,7 +65,7 @@ export class Item {
         const costDto = dto.costs[costTypeCode];
         //if (costDto) {
         if (costDto && costDto.costTypeId) {
-          // ideally there would just be no record here but for now we have a hack where we store a record with "' as the costTypeId,pending fix to patch/remove
+          // ideally there would just be no record here but for now we have a hack where we store a record with """ as the costTypeId,pending fix to patch/remove
           const cost = CostVM.fromDto(costDto, systemWbsTypes, systemCostTypes, costCenters);
 
           // Absense of a costType on a costItem is very bad, so we will only add the cost Item to this item if it has a cost type.
@@ -86,17 +87,52 @@ export class Item {
       });
     }
 
-    //map the item's wbs assignments
+    //map the item's wbs assignments.  Clean up any old style keys first, then do new keys.  This will ensure we overwrite new data if there is some stray old data 
     vm.wbses = {};
     if (dto.workBreakDownIds) {
-      Object.keys(dto.workBreakDownIds).forEach(key => {
+      const allKeys = Object.keys(dto.workBreakDownIds);
+      const oldKeys = [];
+      const newKeys = [];
+      allKeys.forEach(key => { 
+        if ( ! key.includes("#")) 
+          oldKeys.push(key); 
+        else 
+          newKeys.push(key);
+      });
+
+      const deleteKeys = [];      
+      oldKeys.forEach(key => {
         const wbsid = dto.workBreakDownIds[key];
         if (wbsid) {
-          // ideally wbsid only be undefined and never "" but until we are able to patch/remove, we are stuck with this test.
-          const wbsvm = systemWbses.find(w => w.id === wbsid);
+          const wbsvm = Array.isArray(systemWbses) ? systemWbses.firstOrDefault(w => w.id === wbsid) : systemWbses.getById(wbsid);
+          if (wbsvm && wbsvm.workBreakDownTypeId) {
+            const wbsType = Array.isArray(systemWbsTypes) ? systemWbsTypes.firstOrDefault(wt => wt.id === wbsvm.workBreakDownTypeId) : systemWbsTypes.getById(wbsvm.workBreakDownTypeId);
+            if (wbsType) {
+              if (key != wbsType.code) {
+                deleteKeys.push(key);
+              }
+
+              key = wbsType.code;
+            }
+          }
+
           vm.wbses[key] = wbsvm;
         }
       });
+
+      newKeys.forEach(key => {
+        const wbsid = dto.workBreakDownIds[key];
+        if (wbsid) {
+          const wbsvm = Array.isArray(systemWbses) ? systemWbses.firstOrDefault(w => w.id === wbsid) : systemWbses.getById(wbsid);
+          if (wbsvm && wbsvm.workBreakDownTypeId) {
+            vm.wbses[key] = wbsvm;
+          }
+        }
+      });
+
+      deleteKeys.forEach(key => {
+        delete dto.workBreakDownIds[key];
+      });      
     }
 
     return vm;

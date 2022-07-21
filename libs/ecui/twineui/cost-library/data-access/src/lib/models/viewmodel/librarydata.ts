@@ -9,6 +9,7 @@ import { CostType as CostTypeVM, CostTypeDto } from '@hcworkspace/ecui/shared/co
 import { LibraryDataDto } from '../dto/costlibraries/librarydata';
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 import { Formula } from '@hcworkspace/ecui/twine-persist';
+import { FlagField, RepositoryById } from '@hcworkspace/ecui/utils-common';
 
 export class LibraryData {
   id: string;
@@ -74,7 +75,8 @@ export class LibraryData {
     vm.created = dto.created;
     vm.createdBy = dto.createdBy;
 
-    if (!dto.costCenters) dto.costCenters = [];
+    if (!dto.costCenters) 
+      dto.costCenters = [];
 
     /* Remove test cost centers
     // temp code
@@ -101,10 +103,17 @@ export class LibraryData {
     }
     vm.resetCostCenterOrders();
 
+    const wbsRepository = new RepositoryById<WbsVM>();
+    if (systemWbses)
+      systemWbses.forEach(wi => wbsRepository.add(wi));
+    const wbsTypeRepository = new RepositoryById<WbsTypeVM>();
+    if (systemWbsTypes)
+      systemWbsTypes.forEach(wt => wbsTypeRepository.add(wt));
+
     vm.items = [];
     if (dto.items) {
       dto.items.forEach(itemdto => {
-        const item = ItemVM.fromDto(itemdto, systemWbsTypes, systemWbses, systemCostTypes, vm.costCenters);
+        const item = ItemVM.fromDto(itemdto, wbsTypeRepository, wbsRepository, systemCostTypes, vm.costCenters);
         //item.library = vm;
         vm.items.push(item);
       });
@@ -128,7 +137,8 @@ export class LibraryData {
   
     vm.wbsHierarchies = WbsHierarchy.getHierarchiesFromWbsTypes(systemWbsTypes, dto.workBreakdownTypeIds);
     vm.jobCostCategoryWbsHierarchies = vm.wbsHierarchies.filter(wh => wh.isJobCostCategory);
-    vm.wbsHierarchies = vm.wbsHierarchies.filter(wh => ! wh.isJobCostCategory);
+    if (vm.jobCostCategoryWbsHierarchies.length)
+        vm.wbsHierarchies = vm.wbsHierarchies.filter(wh => ! wh.isJobCostCategory);
 
     vm.allSelectableWbsHierarchies = WbsHierarchy.getHierarchiesFromWbsTypes(systemWbsTypes).filter(wh => ! wh.isJobCostCategory);
 

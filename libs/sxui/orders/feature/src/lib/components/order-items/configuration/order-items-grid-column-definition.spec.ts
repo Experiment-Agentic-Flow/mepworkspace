@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { OrderItemsGridColumnDefinitions } from './order-items-grid-column-definitions';
+import { OrderItemsGridColumnDefinitions } from './order-items-grid-column-definition';
 
 describe('OrderItemsGridColumnDefinitions', () => {
   beforeEach(() => {
@@ -69,5 +69,11 @@ describe('OrderItemsGridColumnDefinitions', () => {
         });
       });
     });
+  });
+
+  it('should have two decimal places for quantity column value', () => {
+    const assemblyGridDefinition = TestBed.inject(OrderItemsGridColumnDefinitions);
+
+    expect(assemblyGridDefinition.quantity.customizeText({ value: 1.1234 })).toEqual('1.12');
   });
 });

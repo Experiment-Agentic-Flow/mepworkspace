@@ -23,14 +23,33 @@ export class AppPage {
     this.page = page;
   }
 
-  computeUrl(accessToken: string, page?: string, productType?: string, trimbleId?: string) {
+  computeUrl(
+    accessToken: string,
+    page?: string,
+    productType?: string,
+    trimbleId?: string,
+    editMode?: string,
+    batchChangeProperties?: any,
+  ) {
     let url = page ? config.use.baseURL + page : config.use.baseURL;
     url += '?';
     url += accessToken ? 'e2etoken=' + accessToken + '&' : this.stringEmpty;
     url += productType ? 'openmode=' + productType + '&' : this.stringEmpty;
-    url += trimbleId ? 'e2etrimbleid=' + trimbleId : this.stringEmpty;
-
+    url += trimbleId ? 'e2etrimbleid=' + trimbleId + '&' : this.stringEmpty;
+    url += editMode ? 'editmode=' + editMode + '&' : this.stringEmpty;
+    for (const [key, value] of Object?.entries(batchChangeProperties ?? {})) {
+      url += key + '=' + value + '&';
+    }
     return url;
+  }
+
+  async navigateToUrl(url: string) {
+    await this.page.goto(url);
+    this.page.on('response', async (response) => {
+      if (response.status() === 401) {
+        await this.page.goto(url);
+      }
+    });
   }
 
   async getAccessToken() {
@@ -143,6 +162,10 @@ export class AppPage {
 
   // product lines and properties
 
+  async getAllSelectedProperties() {
+    return await this.waitForLocator('.dx-list-item-selected');
+  }
+
   async getSelectedProperty(index: number) {
     const properties = await this.getPropertiesList(index);
     return properties.locator('.dx-list-item-selected');
@@ -154,6 +177,10 @@ export class AppPage {
 
   async getProductLine(index: number) {
     return (await this.getProductLines()).nth(index).locator('.dx-item').first();
+  }
+
+  async getSelectedProductLine() {
+    return await this.waitForLocator('.selected-tree-item');
   }
 
   async getProductLineSubcategories() {
