@@ -95,7 +95,7 @@ describe(EstimateService.name, () => {
   it('should check add', () => {
     const service: EstimateService = TestBed.inject(EstimateService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl-SX')
+    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl-SX' as any)
 
     const results = [];
     const est = new CreateMEPEstimateDto('user', 'test');
@@ -118,7 +118,7 @@ describe(EstimateService.name, () => {
   it('should check delete', () => {
     const service: EstimateService = TestBed.inject(EstimateService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl-SX')
+    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl-SX' as any)
 
     const results = [];
     service.delete('1').subscribe(result => {
@@ -139,7 +139,7 @@ describe(EstimateService.name, () => {
   it('should check updated', () => {
     const service: EstimateService = TestBed.inject(EstimateService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl-SX')
+    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl-SX' as any)
 
     const results = [];
     const est = estimate('1', 'code', 'ABC', undefined, undefined, 'customPayload', false, '1');

@@ -92,7 +92,7 @@ describe('ProjectsComponent', () => {
       const clickEvent = { projectId: 'test' };
       component.onEditClick(clickEvent);
 
-      expect(getProjectSpy).toHaveBeenCalledWith(clickEvent);
+      expect(getProjectSpy).toHaveBeenCalledWith(clickEvent as any);
       expect(getProjectSpy).toHaveBeenCalled();
     });
   });

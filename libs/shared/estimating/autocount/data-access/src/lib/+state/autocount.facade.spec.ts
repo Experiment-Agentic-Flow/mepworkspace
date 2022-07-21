@@ -1,5 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { Count, SearchResult, SearchTemplate, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  Count,
+  RepeatSearchOptions,
+  RepeatSearchSource,
+  SearchResult,
+  SearchTemplate,
+  SelectedMatch,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
@@ -155,6 +162,26 @@ describe('AutocountFacade', () => {
       autocountFacade.repeatSearches(searchIds, targets);
 
       expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.repeatSearches(searchIds, targets));
+    });
+  });
+
+  describe('rerunSearch', () => {
+    it('should dispatch rerun searches action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+      const fileUrl = 'fileUrl1';
+      const options: RepeatSearchOptions = {
+        rotations: [0, 90],
+        minimumConfidence: 20,
+        useExistingSubRegion: true,        
+      };
+      const repeatSearchSource: RepeatSearchSource = {
+        searchId: 'searchId1',
+        name: '_rename_'
+      }
+
+      autocountFacade.rerunSearch(repeatSearchSource, fileUrl, options);
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.rerunSearch(repeatSearchSource, fileUrl, options));
     });
   });
 });

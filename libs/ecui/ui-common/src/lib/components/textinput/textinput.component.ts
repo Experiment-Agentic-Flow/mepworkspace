@@ -67,6 +67,8 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   @Input() isBubbleErrorToolTip = false;
   @Input() cursor: string;
 
+  @Input() dontCompleteWhenLoseFocus: boolean; //for Find command: only commit when press Enter
+
   // Size
   get divHeight(): string {
     if (this._divHeight !== undefined) {
@@ -107,6 +109,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   @Output() editingComplete = new EventEmitter<boolean>();
   @Output() rightIconClick = new EventEmitter<any>();
   @Output() initialized = new EventEmitter();
+  @Output() escape = new EventEmitter();
 
   private _fieldChangeTimer: number | undefined;
   private changeDetectionRef: ChangeDetectorRef;
@@ -234,7 +237,8 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
 
       if (!this.textInput.hasError || this.isEditingComplete) {
         if (this.textInput.hasChanges  || this.isEditingComplete) {
-          this.editCompleted();
+          if (!this.dontCompleteWhenLoseFocus)
+            this.editCompleted();
           //if (this.escapeKeyReverts) {
             this.textInput.commitChanges();
           //}
@@ -367,6 +371,8 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
     } else if (isEscape) {
       if (this.escapeKeyReverts) {
         this.textInput.revertToOriginal();
+      } else {
+        this.escape.emit();
       }
     } else if (event.ctrlKey) {
       if (event.key === 'x' || event.key === 'c') {

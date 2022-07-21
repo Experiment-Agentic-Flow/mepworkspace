@@ -10,7 +10,7 @@ import {
   WbsDto,
 } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { takeUntil, filter } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { ChangeMethod,WbsItemNotifier } from '@hcworkspace/ecui/ui-common';
@@ -30,7 +30,7 @@ import {
   SnackbarService,
   TextInputComponent,
 } from '@hcworkspace/ecui/ui-common';
-import { ChangeType, FieldPath, FocusHelper, TrackableChange, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { ChangeType, FocusHelper, TrackableChange, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { EstimateDataAccess } from '@hcworkspace/ecui/estimates/feature';
 import { Estimate } from '@hcworkspace/ecui/estimates/feature';
 import { WbsItem } from 'libs/ecui/twineui/estimates/feature/src/lib/data/WbsItem';
@@ -181,17 +181,6 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
         this.wbsItemsFacade.clearUpdatedWbsItem();
       }
     });
-
-    this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.loadMoreMenu();
-    });
-
-    this.translation.events$
-      .pipe(filter((e) => e.type === 'translationLoadSuccess'))
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(() => {
-        this.loadMoreMenu();
-      });
 
     this.sharedEstimateService.sharedEstimate$.subscribe((estimate) => {
       if (estimate) {

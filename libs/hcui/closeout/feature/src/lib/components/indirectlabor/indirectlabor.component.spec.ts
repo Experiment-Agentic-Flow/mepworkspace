@@ -70,9 +70,7 @@ describe('IndirectlaborComponent', () => {
     fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
 
     // Assert
-    expect((gridServiceStub.initialize as jasmine.Spy<InferableFunction>).calls.first().args[0]).toEqual(
-      subject.dataGrid
-    );
+    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[0]).toEqual(subject.dataGrid);
   });
 
   it('should configure the grid service to add new rows to the top of the grid.', async () => {
@@ -87,9 +85,7 @@ describe('IndirectlaborComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect((gridServiceStub.initialize as jasmine.Spy<InferableFunction>).calls.first().args[1]).toEqual(
-      jasmine.objectContaining({ newRowPosition: 'top' })
-    );
+    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[1]).toEqual(jasmine.objectContaining({ newRowPosition: 'top' }));
   });
 
   it('should provide the grid service with the default data that is to be populated for a new row.', async () => {
@@ -104,8 +100,7 @@ describe('IndirectlaborComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect((gridServiceStub.initialize as jasmine.Spy<InferableFunction>).calls.first().args[1]).toEqual(
-      jasmine.objectContaining({
+    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[1]).toEqual(jasmine.objectContaining({
         newRowData: {
           description: null,
           hours: 0,
@@ -133,7 +128,7 @@ describe('IndirectlaborComponent', () => {
     fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
 
     // Assert
-    expect((gridServiceStub.initialize as jasmine.Spy<InferableFunction>).calls.first().args[2]).toEqual([{ id: '1' }]);
+    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[2]).toEqual([{ id: '1' }]);
   });
 
   it('should emit a new payload that contains all items including the deleted items flagged as such when an item has been deleted', async () => {
@@ -224,7 +219,7 @@ describe('IndirectlaborComponent', () => {
     subject.payloadModel = { indirectLaborCrewItemList: [{ id: '1', total: 10 }] }; // server value
 
     // Assert
-    expect((gridServiceStub.applyHotUpdate as jasmine.Spy<InferableFunction>).calls.first().args[0]).toEqual('1');
+    expect((gridServiceStub.applyHotUpdate as jasmine.Spy).calls.first().args[0]).toEqual('1');
     expect(localItemForTest.total).toEqual(10);
   });
 
@@ -245,7 +240,7 @@ describe('IndirectlaborComponent', () => {
     subject.payloadModel = { indirectLaborCrewItemList: [{ id: '1', hourlyCost: 10 }] }; // server value
 
     // Assert
-    expect((gridServiceStub.applyHotUpdate as jasmine.Spy<InferableFunction>).calls.first().args[0]).toEqual('1');
+    expect((gridServiceStub.applyHotUpdate as jasmine.Spy).calls.first().args[0]).toEqual('1');
     expect(localItemForTest.hourlyCost).toEqual(10);
   });
 
@@ -309,7 +304,7 @@ describe('IndirectlaborComponent', () => {
       fixture.detectChanges();
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
-      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith('burden', 'visible', false);
+      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith("burden", "visible", false);
     });
 
     it('should hide "Fringe" column for UK license', () => {
@@ -324,7 +319,7 @@ describe('IndirectlaborComponent', () => {
       fixture.detectChanges();
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
-      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith('fringe', 'visible', false);
+      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith("fringe", "visible", false);
     });
 
     it('should hide "Hourly Cost" column for UK license', () => {
@@ -341,7 +336,7 @@ describe('IndirectlaborComponent', () => {
       fixture.detectChanges();
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
-      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith('hourlyCost', 'visible', false);
+      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith("hourlyCost", "visible", false);
     });
 
     it('should display "Burden", "Fringe" and "Hourly Cost" columns for US license ', () => {
@@ -370,7 +365,7 @@ describe('IndirectlaborComponent', () => {
       fixture.detectChanges();
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(1);
-      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith('fringe', 'visible', false);
+      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith("fringe", "visible", false);
     });
   });
 

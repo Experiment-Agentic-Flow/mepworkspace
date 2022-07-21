@@ -114,6 +114,9 @@ export class ElementSelectorShellComponent implements OnInit {
   private setupDataSharing() {
     this.dataSharingService.consent.subscribe((userConsent) => {
       this.consent = userConsent.toString();
+      if (this.consent && window[this.boundObjectName]) {
+        window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
+      }
       if (userConsent) {
         this.setupGainsight();
         this.aptrinsicService.shouldTrackData(true);
@@ -203,6 +206,9 @@ export class ElementSelectorShellComponent implements OnInit {
     this.storeError.pipe(select(fromSharedState.getWarning)).subscribe((warning) => {
       // if a warning occurs, the selector will emit the warning, which will be handled by error handling service
       if (!!warning) {
+        if (window['newrelic'] && UserConfig.TrimbleIdForEdit) {
+          window['newrelic'].noticeError(warning, { errorType: 'warning', issuedId: UserConfig.TrimbleIdForEdit });
+        }
         this.handlerService.toggleWarning(warning);
         this.sendErrorHandlingInfo(warning.name, AptrinsicConstants.tagWarning);
       }
@@ -239,9 +245,6 @@ export class ElementSelectorShellComponent implements OnInit {
    * Method called on place/edit button
    */
   primaryButtonMethod() {
-    if (this.consent && window[this.boundObjectName]) {
-      window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
-    }
     this.aptrinsicService.aptrinsicTrack(
       this.primaryButtonTextName === 'place' ? AptrinsicConstants.placeButton : AptrinsicConstants.editButton,
       {}
@@ -253,9 +256,6 @@ export class ElementSelectorShellComponent implements OnInit {
    * Method called on cancel button
    */
   secondaryButtonMethod() {
-    if (this.consent && window[this.boundObjectName]) {
-      window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
-    }
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.cancelButton, {});
     if (this.enablePrimaryButton) {
       this.sendSelectedItemDataToGainsight();

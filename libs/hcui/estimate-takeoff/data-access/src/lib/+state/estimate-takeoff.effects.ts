@@ -121,17 +121,15 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.updateLineItemQuantities),
       concatMap((action) =>
-        this.estimateItemService
-          .updateLineItemQuantities(action.itemId, action.count, action.length)
-          .pipe(
-            map(() => {
-              return EstimateTakeoffActions.updateLineItemQuantitiesSuccess();
-            }),
-            catchError(() => {
-              this.toastService.error(this.translocoService.translate('estimateTakeoff.updateItem.failedUpdate'));
-              return of(EstimateTakeoffActions.estimateTakeoffError());
-            })
-          )
+        this.estimateItemService.updateLineItemQuantities(action.itemId, action.count, action.length).pipe(
+          map(() => {
+            return EstimateTakeoffActions.updateLineItemQuantitiesSuccess();
+          }),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('estimateTakeoff.updateItem.failedUpdate'));
+            return of(EstimateTakeoffActions.estimateTakeoffError());
+          })
+        )
       )
     )
   );
@@ -153,23 +151,23 @@ export class EstimateTakeoffEffects {
     )
   );
 
-  deleteEstimateLineItems$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(EstimateTakeoffActions.deleteLineItems),
-    withLatestFrom(this.stateService.selectedEstimateId$),
-    concatMap(([action, estimateId]) =>
-      this.estimateItemService.deleteEstimateLineItems(action.itemIds, estimateId).pipe(
-        map(() => {
-          return EstimateTakeoffActions.deleteLineItemsSuccess();
-        }),
-        catchError(() => {
-          this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'));
-          return of(EstimateTakeoffActions.estimateTakeoffError());
-        })
+  deleteLineItemsByAnnotations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.deleteLineItemsByAnnotations),
+      withLatestFrom(this.stateService.selectedEstimateId$),
+      concatMap(([action, estimateId]) =>
+        this.estimateItemService.deleteEstimateLineItems(action.itemIds, estimateId).pipe(
+          map(() => {
+            return EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess({ annotationDetails: action.annotationDetails });
+          }),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'));
+            return of(EstimateTakeoffActions.estimateTakeoffError());
+          })
+        )
       )
     )
-  )
-);
+  );
 
   deleteLineItemsByAnnotationGroup$ = createEffect(() =>
     this.actions$.pipe(
@@ -178,7 +176,9 @@ export class EstimateTakeoffEffects {
       concatMap(([action, estimateId]) =>
         this.estimateItemService.deleteEstimateLineItems(action.itemIds, estimateId).pipe(
           map(() => {
-            this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric'));
+            this.toastService.success(
+              this.translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric')
+            );
             return EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess({ fittingId: action.fittingId });
           }),
           catchError(() => {
@@ -189,7 +189,7 @@ export class EstimateTakeoffEffects {
       )
     )
   );
-  
+
   calculateLengthCountAssemblyPriceLabor$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
@@ -198,14 +198,8 @@ export class EstimateTakeoffEffects {
         EstimateTakeoffActions.deleteAssemblyComponentItem,
         EstimateTakeoffActions.addAssemblyComponentItem
       ),
-      withLatestFrom(
-        this.estimateTakeoffFacade.selectedLineItem$,
-        this.stateService.isPriceLaborSplitEnabled$
-      ),
-      filter(
-        ([_, selectedEstimateLineItem]) =>
-          selectedEstimateLineItem.isAssembly
-      ),
+      withLatestFrom(this.estimateTakeoffFacade.selectedLineItem$, this.stateService.isPriceLaborSplitEnabled$),
+      filter(([_, selectedEstimateLineItem]) => selectedEstimateLineItem.isAssembly),
       switchMap(([_, selectedEstimateLineItem, isPriceLaborSplitEnabled]) => {
         return this.estimateItemService
           .calculateLengthCountAssemblyPriceLabor(selectedEstimateLineItem, false, isPriceLaborSplitEnabled)
@@ -243,6 +237,25 @@ export class EstimateTakeoffEffects {
           catchError(() => {
             this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
             return of(EstimateTakeoffActions.estimateTakeoffError());
+          })
+        )
+      )
+    )
+  );
+
+  saveTakeoff$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.saveTakeoff),
+      switchMap((action) =>
+        this.estimateItemService.saveTakeoff(action.estimateLineItem, action.annotationGroup).pipe(
+          map(() => {
+            return EstimateTakeoffActions.createLineItemSuccess({ item: action.estimateLineItem });
+          }),
+          catchError((err) => {
+            this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
+            return err.status === 409
+              ? of(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }))
+              : of(EstimateTakeoffActions.estimateTakeoffError());
           })
         )
       )

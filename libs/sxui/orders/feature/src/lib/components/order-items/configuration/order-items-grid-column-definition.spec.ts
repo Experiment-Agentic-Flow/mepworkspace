@@ -1,0 +1,79 @@
+import { TestBed } from '@angular/core/testing';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { OrderItemsGridColumnDefinitions } from './order-items-grid-column-definition';
+
+describe('OrderItemsGridColumnDefinitions', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      providers: [
+        OrderItemsGridColumnDefinitions,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
+    });
+  });
+
+  describe('order grid columns', () => {
+    const cases = [
+      {
+        propertyName: 'id',
+        expect: {
+          dataField: 'id',
+          name: 'id',
+          visible: false,
+          showInColumnChooser: false,
+        },
+      },
+      {
+        propertyName: 'description',
+        expect: {
+          dataField: 'description',
+          name: 'description',
+        },
+      },
+      {
+        propertyName: 'size',
+        expect: {
+          dataField: 'size',
+          name: 'size',
+        },
+      },
+      {
+        propertyName: 'totalPrice',
+        expect: {
+          dataField: 'totalPrice',
+          name: 'totalPrice',
+        },
+      },
+      {
+        propertyName: 'quantity',
+        expect: {
+          dataField: 'quantity',
+          alignment: 'right',
+          name: 'quantity',
+          dataType: 'number',
+        },
+      },
+    ];
+
+    cases.forEach((testData) => {
+      it(`should provide the ${testData.propertyName} column`, () => {
+        const transloco = TestBed.inject(TranslocoService);
+        transloco.translate = () => 'caption' as any;
+
+        const definitions = TestBed.inject(OrderItemsGridColumnDefinitions);
+
+        Object.keys(testData.expect).forEach((key) => {
+          expect(definitions[testData.propertyName][key]).toEqual(testData.expect[key]);
+        });
+      });
+    });
+  });
+
+  it('should have two decimal places for quantity column value', () => {
+    const assemblyGridDefinition = TestBed.inject(OrderItemsGridColumnDefinitions);
+
+    expect(assemblyGridDefinition.quantity.customizeText({ value: 1.1234 })).toEqual('1.12');
+  });
+});

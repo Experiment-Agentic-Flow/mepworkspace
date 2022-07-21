@@ -11,6 +11,8 @@ import {
   OrderStatusEnum,
   OrderViewModel,
 } from '@hcworkspace/sxui/orders/model';
+import { TranslocoService } from '@ngneat/transloco';
+import { OrdersFacade } from './orders.facade';
 
 describe('OrdersEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -20,13 +22,30 @@ describe('OrdersEffects', () => {
       createOrders: () => EMPTY,
       getOrderById: () => EMPTY,
       getOrderLinesByOrderId: () => EMPTY,
+      calculateOrderLineTotalPrice: () => EMPTY,
+      deleteOrder: () => EMPTY,
     });
+
+    const translocoServiceStub: TranslocoService = <any>{
+      translate() {},
+      config: {
+        availableLangs: ['en-GB', 'en-US'],
+        defaultLang: 'en-US',
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    };
+    const ordersFacade = {
+      orderLines$: EMPTY,
+    };
 
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       providers: [
         OrdersEffects,
         { provide: OrderService, useFactory: () => orderServiceStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: OrdersFacade, useFactory: () => ordersFacade },
         provideMockActions(() => actions$),
       ],
     });
@@ -122,6 +141,56 @@ describe('OrdersEffects', () => {
       actions$.next(OrdersActions.createOrdersSuccess({ orderIds: ['1', '2'] }));
 
       expect(emits[0]).toEqual(OrdersActions.loadOrder({ id: '1' }));
+    });
+  });
+
+  describe('deleteOrder$', () => {
+    it('should return an action when delete order got success', () => {
+      const orderService = TestBed.inject(OrderService);
+      spyOn(orderService, 'deleteOrder').withArgs('1').and.returnValue(of(true));
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.deleteOrder$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        OrdersActions.deleteOrder({
+          id: '1',
+        })
+      );
+
+      expect(emits[0]).toEqual(OrdersActions.deleteOrderSuccess({ id: '1' }));
+    });
+
+    it('should return an action when delete order got failed', () => {
+      const orderService = TestBed.inject(OrderService);
+      spyOn(orderService, 'deleteOrder').withArgs('1').and.returnValue(of(false));
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.deleteOrder$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        OrdersActions.deleteOrder({
+          id: '1',
+        })
+      );
+
+      expect(emits[0]).toEqual(OrdersActions.deleteOrderFailure());
+    });
+
+    it('should return an action when delete order throws error', () => {
+      const orderService = TestBed.inject(OrderService);
+      spyOn(orderService, 'deleteOrder').withArgs('1').and.returnValue(throwError('error'));
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.deleteOrder$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        OrdersActions.deleteOrder({
+          id: '1',
+        })
+      );
+
+      expect(emits[0]).toEqual(OrdersActions.deleteOrderFailure());
     });
   });
 
@@ -260,6 +329,113 @@ describe('OrdersEffects', () => {
       actions$.next(OrdersActions.orderSelected({ id: '1' }));
 
       expect(emits[0]).toEqual(OrdersActions.loadOrder({ id: '1' }));
+    });
+  });
+
+  describe('orderLineRecalculated$', () => {
+    it('should return an action when order line quantity update was successful', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const orderLines: OrderLineViewModel[] = [
+        {
+          bomLineId: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          currency: 'USD',
+          description: 'description-1',
+          id: 'item-id-1',
+          manufacturer: 'manufacturer-1',
+          orderId: 'order-id-1',
+          quantity: 10,
+          size: 'size-1',
+          totalPrice: 100,
+          unitPrice: 10,
+          uom: 1,
+        },
+        {
+          bomLineId: 'bom-line-id-2',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          currency: 'USD',
+          description: 'description-1',
+          id: 'item-id-2',
+          manufacturer: 'manufacturer-1',
+          orderId: 'order-id-1',
+          quantity: 10,
+          size: 'size-1',
+          totalPrice: 100,
+          unitPrice: 10,
+          uom: 1,
+        },
+      ];
+      ordersFacade.orderLines$ = of(<any>orderLines);
+
+      const orderService = TestBed.inject(OrderService);
+      spyOn(orderService, 'calculateOrderLineTotalPrice').and.returnValue(of(20));
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.orderLineRecalculated$.subscribe((result) => emits.push(result));      
+
+      const orderLineQtyUpdatedParams = {
+        lineId: 'item-id-1',
+        newQuantity: 2,
+      };
+      actions$.next(OrdersActions.orderLineQuantityUpdated(orderLineQtyUpdatedParams));
+
+      expect(emits[0]).toEqual(
+        OrdersActions.orderLineRecalculateSuccess({ lineId: 'item-id-1', newQuantity: 2, newTotalPrice: 20 })
+      );
+      expect(orderService.calculateOrderLineTotalPrice).toHaveBeenCalledWith(10, 1, 2);
+    });
+
+    it('should return an action when order line quantity update failed', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const orderLines: OrderLineViewModel[] = [
+        {
+          bomLineId: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          currency: 'USD',
+          description: 'description-1',
+          id: 'item-id-1',
+          manufacturer: 'manufacturer-1',
+          orderId: 'order-id-1',
+          quantity: 10,
+          size: 'size-1',
+          totalPrice: 100,
+          unitPrice: 10,
+          uom: 1,
+        },
+        {
+          bomLineId: 'bom-line-id-2',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          currency: 'USD',
+          description: 'description-1',
+          id: 'item-id-2',
+          manufacturer: 'manufacturer-1',
+          orderId: 'order-id-1',
+          quantity: 10,
+          size: 'size-1',
+          totalPrice: 100,
+          unitPrice: 10,
+          uom: 1,
+        },
+      ];
+      ordersFacade.orderLines$ = of(<any>orderLines);
+
+      const orderService = TestBed.inject(OrderService);
+      spyOn(orderService, 'calculateOrderLineTotalPrice').and.returnValue(throwError('error'));
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.orderLineRecalculated$.subscribe((result) => emits.push(result));
+
+      const orderLineQtyUpdatedParams = {
+        lineId: 'item-id-2',
+        newQuantity: 2,
+      };
+      actions$.next(OrdersActions.orderLineQuantityUpdated(orderLineQtyUpdatedParams));
+
+      expect(emits[0]).toEqual(OrdersActions.orderLineRecalculateFailure({ lineId: 'item-id-2', oldQuantity: 10 }));
     });
   });
 });

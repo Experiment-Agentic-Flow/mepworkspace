@@ -1,3 +1,4 @@
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { Observable } from 'rxjs';
 
@@ -9,9 +10,13 @@ export abstract class StateService {
   abstract currentAnnotationQuantities$;
   abstract selectedDrawing$: any;
   abstract selectedEstimateId$: Observable<string>;
+  abstract annotationGroups$: Observable<AnnotationGroup[]>;
   abstract featureDevAutomaticFittings$: Observable<boolean>;
   abstract featureAutomaticFittings$: Observable<boolean>;
   abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
+  abstract isDevAddTakeoffSagaEnabled$: Observable<boolean>;
+  abstract isAutoFittingsToggled$: Observable<boolean>;
+  abstract selectedLineItem$: Observable<EstimateLineItem>;
   abstract cancelCurrentTakeoff();
   abstract createAnnotationGroup(payload: any);
   abstract clearSelectedLineItem();
