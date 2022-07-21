@@ -1,8 +1,19 @@
+.empty-state-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: transparent;
+    height: 100%;
+}
+
 .empty-state {
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: white;
+    background-color: #EEF3F6;
+    padding: 16px;
+    border-radius: 16px;
+    width:fit-content;
 }
 
 .empty-state-title {
