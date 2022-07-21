@@ -20,7 +20,13 @@ export class LoginOrchestrationEffects {
       ),
     { dispatch: false }
   );
-
+  
+  customerSelection$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LicenseActions.newCustomerSelection),
+      map((action) => CustomerActions.CustomerSelected({ customer: action.customer }))
+    )
+  );
   // clearApplicationSettings$ = createEffect(() =>
   //   this.actions$.pipe(
   //     ofType(LicenseActions.loadLicenseSuccess),
