@@ -104,7 +104,7 @@ export class RepriceEstimateItem {
       if (wbsType) {
         const bottomWbsType = wbsType.wbsHierarchy.wbsTypes.last();
         if (bottomWbsType) {
-          let wbsItemId = item.workBreakDownIds[bottomWbsType.code.split('#')[0]];
+          let wbsItemId = item.workBreakDownIds[bottomWbsType.code];
           let oldValue = estimateItem.getFieldValue(fieldName);
           if (oldValue.code === '') {
             oldValue = undefined;

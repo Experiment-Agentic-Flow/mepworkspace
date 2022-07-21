@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { Customer } from '../models/customer.model';
+import { Customer } from '@hcworkspace/shared/mep-license/model';
 
 export enum CustomerActionTypes {
   LoadCustomer = '[Customer] Load Customer',

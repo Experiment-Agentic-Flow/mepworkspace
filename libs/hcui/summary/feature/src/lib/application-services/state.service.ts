@@ -3,7 +3,7 @@ import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { Contact, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { Customer } from '@hcworkspace/shared/mep-license/data-access';
+import { Customer } from '@hcworkspace/shared/mep-license/model';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';

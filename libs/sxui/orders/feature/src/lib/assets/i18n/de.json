@@ -18,6 +18,15 @@
   "save": "Speichern",
   "returnToBOM": "Zurück zur Stückliste",
   "ordering": "Ordering",
+  "deleteOrderTooltip": "Bestellung löschen",
+  "deleteOrderSuccess": "Die Bestellung wurde erfolgreich gelöscht",
+  "deleteOrderFailure": "Bestellung konnte nicht gelöscht werden",
+  "deleteOrderConfirmation": {
+    "title": "Bestellung löschen?",
+    "message": "Dadurch wird diese Bestellung endgültig gelöscht",
+    "continue": "Ja, löschen",
+    "cancel": "Abbrechen"
+  },
   "orderStatuses": {
     "draft": "In Bearbeitung",
     "submitted": "Abschicken",
@@ -33,6 +42,7 @@
     "totalCost": "Gesamtkosten der Bestellung",
     "totalQuantity": "Gesamtmenge der Bestellung",
     "quantityTooltip": "Die Menge muss grösser als 0 sein oder der Artikel muss entfernt werden",
+    "quantityRangeWarning": "Die Menge muss grösser als 0 sein",
     "deleteIconTooltip": {
       "enabled": "Artikel aus der Bestellung entfernen",
       "disabled": "Wählen Sie einen Artikel aus, um ihn aus der Bestellung zu entfernen"

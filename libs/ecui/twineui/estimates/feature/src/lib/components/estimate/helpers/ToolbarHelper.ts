@@ -30,8 +30,7 @@ export class ToolbarHelper {
       new ToolbarItem('paste', 'content_paste', SpreadsheetRowCellCommandNames.ClipboardPaste),
       new ToolbarItem('reprice', 'reprice', SpreadsheetRowCellCommandNames.RepriceEstimateItem),
       new ToolbarItem('print', 'print', SpreadsheetRowCellCommandNames.PrintView),
-      new ToolbarItem('export', 'content_export', SpreadsheetRowCellCommandNames.ExportView),
-      new ToolbarItem('find', 'search', SpreadsheetRowCellCommandNames.Find)
+      new ToolbarItem('export', 'content_export', SpreadsheetRowCellCommandNames.ExportView)
     ];
   }
 
@@ -43,10 +42,11 @@ export class ToolbarHelper {
   findLogic: TextInputLogic = new TextInputLogic();
   findPlaceHolder: string;
   //button texts:
-  findPrevious: string = "x Find Previous";
-  findNext: string = "x Find Next";
-  matchCase: string = "x Match Case";
-  matchWholeWord: string = "x Match Whole Word";
+  findToolTip: string = "Find";
+  findPrevious: string = "Find Previous";
+  findNext: string = "Find Next";
+  matchCase: string = "Match Case";
+  matchWholeWord: string = "Match Whole Word";
 
   toggleMatchCase() {
     this.findMatchCase = !this.findMatchCase;
@@ -61,6 +61,7 @@ export class ToolbarHelper {
   }
 
   updateTooltips(selection: ViewSelection, clipboard: SpreadsheetClipboard, undoRedoStack: UndoRedoStack) {
+      this.findToolTip = this.translation.translate("commands.labels.Find");
       this.findPlaceHolder = this.translation.translate("commands.labels.PlaceholderFind");
       this.findPrevious = this.translation.translate("commands.labels.FindPrevious");
       this.findNext = this.translation.translate("commands.labels.FindNext");

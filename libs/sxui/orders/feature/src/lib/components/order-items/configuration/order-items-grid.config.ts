@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { OrderItemsGridColumnDefinitions } from './order-items-grid-column-definitions';
+import { OrderItemsGridColumnDefinitions } from './order-items-grid-column-definition';
 
 @Injectable()
 export class OrderItemsGridConfig {
