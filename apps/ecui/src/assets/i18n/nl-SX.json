@@ -1493,5 +1493,13 @@
     "manipulateData": "nl - Failed to manipulate assembly data",
     "fileNameMax": " nl- Filename must be no more than 165 characters long",
     "projectDetatils":"nl - Failed to get the project details"
+  },
+  "customer": {
+    "customerSelected": "nl - Customer Selected",
+    "changeSelectedCustomer": "nl - Change Selected Customer",
+    "customerRequired": "nl - Customer is required",
+    "chooseYourCompany": "nl - Choose Your Company",
+    "company": "nl - Company",
+    "continue": "nl - Continue"
   }
 }
