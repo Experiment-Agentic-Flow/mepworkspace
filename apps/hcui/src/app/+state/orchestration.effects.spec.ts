@@ -24,7 +24,6 @@ import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared/
 import {
   Catalog,
   DiscriminatorIndustry,
-  EstimateLineItem,
   LaborUnits,
   Tier,
   WorkBreakdownTree,
@@ -48,6 +47,7 @@ import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hc
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -261,20 +261,20 @@ describe('Orchestration effects', () => {
     });
   });
 
-  describe("deleteLineItemsByAnnotationGroupSuccess$", () => {
-    it("should call annotationsFacade.deleteAnnotationGroupByEstimateLineItemId with the fittingId from the deleteLineItemsByAnnotationGroupSuccess action", () => {
+  describe('deleteLineItemsByAnnotationGroupSuccess$', () => {
+    it('should call annotationsFacade.deleteAnnotationGroupByEstimateLineItemId with the fittingId from the deleteLineItemsByAnnotationGroupSuccess action', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
       const licenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureDevAutomaticFittings$').and.returnValue(of(true));
 
-      actions$ = hot('a', { a: EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess({ fittingId: "id" }) });
+      actions$ = hot('a', { a: EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess({ fittingId: 'id' }) });
       const subject = TestBed.inject(OrchestrationEffects);
       subject.deleteLineItemsByAnnotationGroupSuccess$.subscribe();
       getTestScheduler().flush();
 
-      expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalledWith("id");
-    })
+      expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalledWith('id');
+    });
   });
 
   describe('navigateToDrawings$', () => {
@@ -978,7 +978,7 @@ describe('Orchestration effects', () => {
 
   describe('updateLineItemAnnotationGroup$', () => {
     it('should dispatch updateLineItemAnnotationGroup action with the annotation details', () => {
-      const annotationGroup ={
+      const annotationGroup = {
         id: 'test-group-id',
         estimateLineItemId: 'test-takeoff-id',
         annotations: [],
@@ -987,12 +987,12 @@ describe('Orchestration effects', () => {
       const annotationDetails = {
         annotationGroup: annotationGroup,
         countedCount: 5,
-        countedLength: 2
+        countedLength: 2,
       };
 
       actions$ = hot('a', {
         a: EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess({
-          annotationDetails
+          annotationDetails,
         }),
       });
 
@@ -1000,7 +1000,11 @@ describe('Orchestration effects', () => {
 
       expect(effect.updateLineItemAnnotationGroup$).toBeObservable(
         cold('b', {
-          b: GraphicalTakeoffActions.updateLineItemAnnotationGroup({ annotationGroup: annotationDetails.annotationGroup, count: annotationDetails.countedCount, length: annotationDetails.countedLength }),
+          b: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
+            annotationGroup: annotationDetails.annotationGroup,
+            count: annotationDetails.countedCount,
+            length: annotationDetails.countedLength,
+          }),
         })
       );
     });

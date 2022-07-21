@@ -1,6 +1,6 @@
 import { take } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
-import { Catalog, EstimateLineItem, ItemMeasureType, Origin } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ItemMeasureType, Origin } from '@hcworkspace/data-models/estimate-models';
 import { Vector } from '@hcworkspace/hcui/graphical-takeoff/model';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -8,6 +8,7 @@ import { Guid } from 'guid-typescript';
 import { Observable, of } from 'rxjs';
 import { NodeSolverService } from './nodesolver.service';
 import { jsonNode45, jsonNode90 } from './nodesolver-template-nodes';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Injectable({ providedIn: 'root' })
 export class AutomaticFittingsSolverService {
