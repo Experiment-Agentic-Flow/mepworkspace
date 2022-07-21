@@ -6,6 +6,7 @@ import { LicenseType } from "@hcworkspace/shared/mep-license-v3/model";
 
 export const environment = {
   env: 'dev',
+  applicationId: 'EstimationConstruct',
   isUnitTestEnvironment: false,
   production: false,
   showToasts: false,
@@ -33,7 +34,54 @@ export const environment = {
   estimateTotalsURI: 'https://dev-services.trimbleplatform.ninja/estimatetotals',
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   estimateItemURI: 'https://dev-services.trimbleplatform.ninja/constructestimateitem',
-
+  get drawingsURI() {
+    return 'https://dev-services.trimbleplatform.ninja/drawings';
+    //return "http://localhost:29791/drawings";
+  },
+  get drawingConvertServerlessURI() {
+    return 'https://dev-mepplatform.azure-api.net/conversionserverless';
+  },
+  get drawingConvertURI() {
+    return 'https://dev-services.trimbleplatform.ninja/conversions';
+  },
+  get drawingScalesURI() {
+    return 'https://dev-services.trimbleplatform.ninja/canvasutilities';
+    //return "http://localhost:49795/canvasutilities";
+  },
+  get azureSignalRConnectionInfoURI() {
+    return 'https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection';
+  },
+  get annotationsURI() {
+    return 'https://dev-services.trimbleplatform.ninja/annotations';
+    //return "http://localhost:12485/annotations";
+  },
+  get trimbleConversionURI() {
+    // return 'http://localhost:47162';
+    return 'https://dev-portal.mepdevelopment.com/conversion';
+  },
+  get trimbleNotificationsURI() {
+    // return 'http://localhost:57009/signalr';
+    return 'https://dev-portal.mepdevelopment.com/signalr';
+  },
+  get drawingCompareSettings() {
+    return {
+      drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
+      drawingCompareManualURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-manual/v1.0',
+      drawingCompareFeatureCount: 5000,
+      drawingCompareFeaturePercent: 40,
+    };
+  },
+  get estimateDataURI() {
+    return 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate';
+    // return 'http://localhost:50013/estimatedata/estimate';
+  },
+  annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
+  organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
+  connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
+  scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
+  viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
+  symbolPointsURI: 'https://dev-portal.mepdevelopment.com/symbolpoint',
+  systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
   // local URIs
   //projectURI: "http://localhost:2016/projects",
   // costLibraryURI: 'http://localhost:38035/costlibraries',
@@ -60,7 +108,43 @@ export const environment = {
   applicationHome: 'libraries',
   regionLocales: { US: 'en-US',CA: '', UK: '', CH: '' },
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
-  termsCommonTag: 'MEP-COMMON'
+  termsCommonTag: 'MEP-COMMON',
+  features: {
+    copyPasteAnnotations: false,
+    addersElevation: false,
+    settings: true,
+    dimensionTool: false,
+    arrowTool: false,
+    highlighterTool: false,
+    rectangularWorkspaceTool: false,
+    showOnDrawing: false,
+    drawingLegend: false,
+    polarModeSettings: false,
+    symbolPoints: false,
+    polygonWorkspaceTool: false,
+    manualCountTool: false,
+    lengthTool: false,
+    styles: false,
+    annotationProperties: false,
+    drawingExport: false,
+    layers: false,
+    autoCountTool: false,
+    createJobs: false,
+    areaTool: false,
+    filters: false,
+    mergeSplit: false,
+    canvasRendering: false,
+    insertPoint: false,
+    drawingCompare: false,
+    keyboardShortcuts: false,
+    multiPageRuns: false,
+    detachedWindows: false,
+    debugTools: false,
+    selectionOutline: false,
+    pinnedViews: false,
+    linkedViews: false,
+    craftTableAssemblyTakeoff: false,
+  },
 };
 
 /*
