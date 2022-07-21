@@ -152,8 +152,11 @@ import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
 import { SetJobComponent } from './set-job/set-job.component';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
+import { SharedEstimatesDataAccessStateService } from './module-services/shared-estimates-data-access-state.service';
+import { StateService as SharedEstimatesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimates/data-access';
+import { NothingComponent } from './nothing/nothing.component';
 @NgModule({
-  declarations: [AppComponent, SetJobComponent, ApierrorComponent],
+  declarations: [AppComponent, SetJobComponent, ApierrorComponent, NothingComponent],
   imports: [
     CommonModule,
     NgSelectModule,
@@ -249,6 +252,7 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
     { provide: SharedAutocountFeatureStateServiceInterface, useExisting: SharedAutocountFeatureStateService },
     { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
     { provide: SharedAnnotationsUtilStateServiceInterface, useExisting: SharedAnnotationsUtilStateService },
+    { provide: SharedEstimatesDataAccessStateServiceInterface, useExisting: SharedEstimatesDataAccessStateService },
     {
       provide: SharedCanvasFrameworkFeatureStateServiceInterface,
       useExisting: SharedCanvasFrameworkFeatureStateService,

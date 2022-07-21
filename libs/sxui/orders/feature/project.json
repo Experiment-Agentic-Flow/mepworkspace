@@ -1,0 +1,29 @@
+{
+  "projectType": "library",
+  "root": "libs/sxui/orders/feature",
+  "sourceRoot": "libs/sxui/orders/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/sxui/orders/feature/**/*.ts", "libs/sxui/orders/feature/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/sxui/orders/feature/src/test.ts",
+        "tsConfig": "libs/sxui/orders/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/sxui/orders/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/sxui-orders-feature"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:sxui", "type:feature"]
+}

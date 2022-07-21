@@ -12,6 +12,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Item, WbsHierarchy, WbsType, WbsItem } from './wbs-row-interfaces';
 import { take, takeUntil } from 'rxjs/operators';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { KeyboardEventKey } from '../common/keyboard';
 
 @Component({
   // tslint:disable-next-line: component-selector
@@ -25,6 +26,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
   @Input() item: Item;
   @Output() collapseLists = new EventEmitter<any>();
   @Output() select = new EventEmitter();
+  @Output() selectedWbs = new EventEmitter();
   @Input() collapseChildWbsLists: Subject<any>;
   @Input() isItemExplorer = false;
   private _wbses: WbsItem[];
@@ -151,6 +153,16 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     const wbsTypeId = id.substr(3); //id is 'wbs' + wbstypeid
     const level = this._wbstypes.findIndex(wt => wt.id === wbsTypeId);
     const key: string = e.key.toLowerCase();
+    if(e.key === KeyboardEventKey.Escape) {
+      const input = document.getElementById('wbs' + wbsTypeId) as HTMLInputElement;
+      if(this.isItemExplorer && this._wbses[level].code === '') {
+        input.value = this.unassignText;
+      }
+      else {
+        input.value = this._wbses[level].id === '' ? this.unassignText : this._wbses[level].code + ' ' + this._wbses[level].name;
+      }
+      
+    }
 
     if (key.indexOf('tab') >= 0) return;
 
@@ -219,10 +231,6 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     }
   }
 
-  compareWbs(wbs1: WbsItem, wbs2: WbsItem) {
-    return Wbs.compareWbsItems(wbs1, wbs2);
-  }
-
   //cancel bubble so the parent can know it was an outside click
   clickWbsCell(evt: MouseEvent) {
     if (evt) {
@@ -276,7 +284,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
 
     //sort the wbs by code, then by name
     if (this.list) 
-      this.list.sort(Wbs.compareWbsItems);
+      this.list.sort(FieldUtils.compareCodeAndName);
 
     //display the list
     this.droplistselectedindex = 0;
@@ -357,7 +365,12 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     let removing = false;
     //unassigned or assigned wbs
     if (codeandname === this.unassignText) {
-      wbs = wbsType['unassignedWbsItem'];
+      if(this.isItemExplorer){
+        wbs = wbsType['unassignedWbsItem'];
+      }
+      else{
+        wbs = this.createPlaceHolder(wbsType);
+      }
       // Commented out because createPlaceHolder casts {} as WbsItem hence no toDto(), causing problem for change history in ECH
       //this.createPlaceHolder(wbsType);
       removing = true;
@@ -367,6 +380,9 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
 
     //if no change, we're done
     if (wbs.id === this.wbses[level].id) return;
+    else {
+      this.selectedWbs.emit();
+    }
 
     tempWbses[level] = wbs;
 
@@ -404,7 +420,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
           //find the first child (as sorted by code and name)
           //let wbses = this.library.systemWbses.filter( w => w.parent && w.parent.id == popwbs.id ).sort(this.compareWbs);
           let wbses: WbsItem[] = [];
-          if (wt && wt.wbses) wbses = wt.wbses.filter(w => w.parent && w.parent.id === popwbs.id).sort(this.compareWbs);
+          if (wt && wt.wbses) wbses = wt.wbses.filter(w => w.parent && w.parent.id === popwbs.id).sort(FieldUtils.compareCodeAndName);
 
           //if no child wbses exist
           if (wbses.length === 0) popwbs = this.createPlaceHolder(wt);
@@ -433,6 +449,9 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
 
     //if no change, we're done
     if (bottomwbs.id === this.wbses[this.wbses.length - 1].id) return;
+    else {
+      this.selectedWbs.emit();
+    }
 
     //prevent tests and mock data from updating to service
     if (this.updateToService) {
@@ -483,7 +502,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
         },
         error => {
           //let user know
-          if (error !== null) {
+          if (error != undefined) {
             this.showSnackbarError(this.translate('wbsAssignmentUpdateError'));
             console.log('error updating item wbs assignment' + error);
           }
@@ -712,7 +731,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
       return true;
     }
 
-    const wbses = this._wbstypes[index + 1].wbses.filter(w => w.parent && w.parent.id === wbs.id).sort(this.compareWbs);
+    const wbses = this._wbstypes[index + 1].wbses.filter(w => w.parent && w.parent.id === wbs.id).sort(FieldUtils.compareCodeAndName);
     if (wbses.length === 0) return false;
 
     for (let ix = 0; ix < wbses.length; ++ix) {

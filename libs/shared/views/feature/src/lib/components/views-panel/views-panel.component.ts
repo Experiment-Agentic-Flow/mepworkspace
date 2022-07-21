@@ -160,7 +160,7 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
     this.selectedPinnedView = view;
     this.canvasManager.setDrawingView(this.selectedPinnedView.drawingId, this.selectedPinnedView.viewport);
     if (this.drawingId !== this.selectedPinnedView.drawingId) {      
-      this.cancelCurrentTakeoff.emit();
+      this.cancelCurrentTakeoff.emit(this.selectedPinnedView.drawingId);
     }
   }
 }

@@ -14,8 +14,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { WbsCreateHierarchyLevel, WbsCreationComponentConsts, WbsTypeClients, WbsTypeDto, WbsTypeService  } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 //import { SystemwbsesFacade } from '@hcworkspace/ecui/cost-library/data-access';
-import { KeyboardEventKey, PlusMinusTextInputComponent, TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
-import { FieldUtils, FocusHelper, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { KeyboardEventKey, PlusMinusTextInputComponent, TextInputLogic, TextInputLogicMode, WbsHierarchyNotifier } from '@hcworkspace/ecui/ui-common';
+import { ChangeType, FieldUtils, FocusHelper, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 
 export class WbsClientInfo { 
   constructor(public clientType: WbsTypeClients, public clientId: string, public caller: string) {}
@@ -78,6 +78,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   constructor(
     private router: Router,
     //private systemWbsesFacade: SystemwbsesFacade,
+    private wbsHierarchyNotifier: WbsHierarchyNotifier,    
     private wbsTypeService: WbsTypeService,
     private translation: TranslocoService
   ) {
@@ -93,6 +94,9 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     this.wbsCreateURL = '/wbs/create';
     this.numberOfLevelsLogic = new TextInputLogic(TextInputLogicMode.Integer);
     this.numberOfLevelsLogic.setInitialValue(1);
+    this.numberOfLevelsLogic.numberMinimumValue = 1;
+    this.numberOfLevelsLogic.numberMaximumValue = this.consts.maxLengths.numberOfHierarchyLevels;
+
     this.name.validateKey = () => this.validateNameKey();
     this.name.validateBlur = () => this.validateNameBlur();
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -144,7 +148,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
 /*
     this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedWbsTypes => {
       if (selectedWbsTypes != null && selectedWbsTypes.length > 0) {
-        const parentWbsType = selectedWbsTypes.find(swt => swt.parentWorkBreakDownTypeId == null);
+        const parentWbsType = selectedWbsTypes.find(swt => swt.parentWorkBreakDownTypeId == undefined);
         const caller = this.wbsClientInfo?.caller ?? "";
 
         if (parentWbsType != null) {
@@ -174,18 +178,23 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   wbsTypesWereCreated(selectedWbsTypes: WbsTypeDto[]) {
-    if (selectedWbsTypes != null && selectedWbsTypes.length > 0) {
-      const parentWbsType = selectedWbsTypes.find(swt => swt.parentWorkBreakDownTypeId == null);
+    if (selectedWbsTypes != undefined && selectedWbsTypes.length > 0) {
+      const parentWbsType = selectedWbsTypes.find(swt => swt.parentWorkBreakDownTypeId == undefined);
       const caller = this.wbsClientInfo?.caller ?? "";
 
-      if (parentWbsType != null) {
+      if (parentWbsType != undefined) {
         let delay = 0;
         //this.systemWbsesFacade.clearSelectedWbsTypes();
         if (this.isAutoGenerateName(parentWbsType.name)) 
           delay = 10000;
 
-        if (this.createClicked)
+        // this is how other can listen in on creation
+        this.wbsHierarchyNotifier.itemsUpdated.emit({wbsHierarchyId: parentWbsType.id, changeType: ChangeType.Add});
+
+        if (this.createClicked) {
+          // emit to parent component 
           this.createClicked.emit({wbsTypeId: parentWbsType.rootWorkBreakDownTypeId, caller: caller});
+        }
 
         if ( ! this.noRouting) {
           const url = `/wbs/${parentWbsType.rootWorkBreakDownTypeId}`;
@@ -334,7 +343,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   wbsTypesCreationError(error) {
-    if (error != null && error.status === 409) {
+    if (error != undefined && error.status === 409) {
       this.name.errorCode = 'wbsAlreadyExists';
       this.name.focused = true;
     }
@@ -542,8 +551,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     if (this.hierarchyLevels.length > 1) {
       const hierarchyLevel = this.hierarchyLevels.pop();
       const hierarchyLevels = this.hierarchyLevels.filter(
-        hl =>
-        FieldUtils.toLocaleLowerCase(hl.name.value).trim() === FieldUtils.toLocaleLowerCase(hierarchyLevel.name.value).trim() &&
+        hl => FieldUtils.sameLocaleLowerCase(hl.name.value.trim(), hierarchyLevel.name.value.trim()) &&
           (!hl.name.hasError || hl.name.errorCode === 'wbsHierarchyLevelAlreadyExists')
       );
 

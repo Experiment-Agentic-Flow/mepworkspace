@@ -44,7 +44,7 @@ import { emptyString } from '@hcworkspace/teklamep/elementselector/util';
 import { By } from '@angular/platform-browser';
 import { ErrorState } from '@hcworkspace/teklamep/shared/state';
 import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
-import { of } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 
 describe('ElementSelectorShellComponent', () => {
@@ -205,6 +205,17 @@ describe('ElementSelectorShellComponent', () => {
             prodMode: true,
             missingHandler: { logMissingKey: false },
           },
+        },
+        {
+          provide: AptrinsicService,
+          useValue: {
+            aptrinsicTrack: (param1, param2) => {},
+            shouldTrackData: (param) => {},
+          },
+        },
+        {
+          provide: 'gainsightKey',
+          useValue: 'gainsightTestKey',
         },
         IdentifyService,
       ],
@@ -625,22 +636,37 @@ describe('ElementSelectorShellComponent', () => {
 
     expect((component as any).identifyService.setupAptrinsic).toHaveBeenCalledWith(
       testUserDetials,
-      IdentifyService.defaultESAccount
+      IdentifyService.defaultESAccount,
+      'gainsightTestKey'
     );
     expect((component as any).userInfoStore.dispatch).toHaveBeenCalledTimes(1);
   });
 
   using
-    .cases(['true', false, 1], ['false', false, 0], ['', false, 0], ['', true, 1])
-    .it('setupDataSharing', (consentValue, modalValue, gainsightCalls) => {
+    .cases(['true', 0, 1], ['false', 0, 0], ['', 1, 0])
+    .it('setupDataSharing', (consentValue, showModalCalls, gainsightCalls) => {
       spyOnProperty(UserConfig, 'Consent', 'get').and.returnValue(consentValue);
 
-      spyOn((component as any).dataSharingService, 'setUpDataSharingModal').and.returnValue(of(modalValue));
+      spyOn((component as any).dataSharingService, 'showModal');
 
       var spy = spyOn(component as any, 'setupGainsight');
 
       (component as any).setupDataSharing();
 
       expect(spy).toHaveBeenCalledTimes(gainsightCalls);
+      expect((component as any).dataSharingService.showModal).toHaveBeenCalledTimes(showModalCalls);
     });
+
+  using.cases([true, 1], [false, 0]).it('setupDataSharing consent subscribe', (consentValue, gainsightCalls) => {
+    spyOnProperty(UserConfig, 'Consent', 'get').and.returnValue('false');
+    (component as any).dataSharingService.consent = new BehaviorSubject(consentValue);
+
+    var setupSpy = spyOn(component as any, 'setupGainsight');
+    spyOn((component as any).aptrinsicService, 'shouldTrackData');
+
+    (component as any).setupDataSharing();
+
+    expect(setupSpy).toHaveBeenCalledTimes(gainsightCalls);
+    expect((component as any).aptrinsicService.shouldTrackData).toHaveBeenCalledWith(consentValue);
+  });
 });

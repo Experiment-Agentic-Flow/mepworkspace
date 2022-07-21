@@ -1,8 +1,10 @@
-import { Component, ElementRef, HostBinding, OnDestroy, OnInit, Pipe, PipeTransform, ViewChild } from '@angular/core';
-import { AlertTrigger } from 'apps/analytics-portal/src/app/models/alert-trigger';
+import { Component, ElementRef, HostBinding, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Router } from '@angular/router';
 import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
-import { AlertWrapperModel } from 'apps/analytics-portal/src/app/models/alert-wrapper-model';
+import { CustomerRole } from 'apps/analytics-portal/src/app/models/customer-role';
+import { ResponseModel } from 'apps/analytics-portal/src/app/models/response-model';
 import { AlertsService } from 'apps/analytics-portal/src/app/services/alerts.service';
+import { CustomerService } from 'apps/analytics-portal/src/app/services/customer.service';
 import { LifeCycleService } from 'apps/analytics-portal/src/app/services/life-cycle.service';
 import { StateService } from 'apps/analytics-portal/src/app/services/state.service';
 import { Observable, Subscription } from 'rxjs';
@@ -25,14 +27,17 @@ export class AlertsComponent implements OnInit, OnDestroy {
   public subscriptions: Subscription[] = [];
 
   constructor(public stateService: StateService, public alertsService: AlertsService, public lifeCycleService: LifeCycleService,
-     public toastService: ToastService) { }
+     public toastService: ToastService, public customerService: CustomerService, public router: Router) { }
 
   public get showSelectedItem(): boolean {
     return this.selectedItem !== null;
   }
 
   ngOnInit(): void {
-    this.subscriptions.push(this.alertsService.getAlerts().subscribe((response: AlertWrapperModel) => {
+    if(this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole) !== CustomerRole.manufacturer){
+      this.router.navigateByUrl('/home');
+    }
+    this.subscriptions.push(this.alertsService.getAlerts().subscribe((response: ResponseModel<AlertViewModel[]>) => {
       const alerts = response.data;
       this.stateService.setAlerts(alerts? alerts: []);
     }));
@@ -51,8 +56,10 @@ export class AlertsComponent implements OnInit, OnDestroy {
 
   public deleteAlert() {
     this.stateService.deleteAlert(this.selectedItem);
+    this.subscriptions.push(this.alertsService.deleteAlert(this.selectedItem.alertDefinitionId).subscribe(() => {
+      this.toastService.success('Alert deleted.');
+    }));
     this.selectedItem = null;
-    this.toastService.success('Alert deleted.');
   }
 
   public editAlert() {
@@ -72,8 +79,9 @@ export class AlertsComponent implements OnInit, OnDestroy {
     this.isCreating = false;
     this.selectedItem = alert;
     if (alert !== null){
-      console.log('alert is not null');
-      console.log(alert);
+      const alerts = this.stateService.alerts;
+      alerts.push(alert);
+      this.stateService.setAlerts(alerts);
       this.toastService.success('Alert successfully created!');
     }
   }

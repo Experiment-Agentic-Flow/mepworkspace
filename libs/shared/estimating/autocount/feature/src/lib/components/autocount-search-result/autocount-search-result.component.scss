@@ -30,6 +30,24 @@
   }
 }
 
+#searchConfidenceSlider {
+  margin: 7px;
+}
+
+#autoCountOptions {
+  font-size: 14px;
+}
+
+#styleLabel {
+  padding-left: 7px;
+}
+
+:host ::ng-deep #autoCountStyle {
+  #style-selector {
+    margin: 7px;
+  }
+}
+
 :host ::ng-deep #searchConfidence {
   .dx-field .dx-slider {
     flex: 1;
