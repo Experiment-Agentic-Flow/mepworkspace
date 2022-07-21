@@ -3,7 +3,7 @@
   "files": [],
   "include": ["**\\*.ts"],
   "compilerOptions": {
-    "outDir": "../../dist/out-tsc/apps/elementselector-e2e-playwright",
+    "outDir": "../../dist/out-tsc/apps/elementselector-e2e",
     "module": "commonjs",
     "target": "es5",
   },

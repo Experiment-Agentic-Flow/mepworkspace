@@ -1,12 +1,12 @@
 {
-  "root": "apps/elementselector-e2e-playwright",
-  "sourceRoot": "apps/elementselector-e2e-playwright/src",
+  "root": "apps/elementselector-e2e",
+  "sourceRoot": "apps/elementselector-e2e/src",
   "projectType": "application",
   "tags": [],
   "lint": {
     "executor": "@angular-eslint/builder:lint",
     "options": {
-      "lintFilePatterns": ["apps/elementselector-e2e-playwright/**/*.ts", "apps/elementselector-e2e-playwright/**/*.html"]
+      "lintFilePatterns": ["apps/elementselector-e2e/**/*.ts", "apps/elementselector-e2e/**/*.html"]
     }
   }
 }

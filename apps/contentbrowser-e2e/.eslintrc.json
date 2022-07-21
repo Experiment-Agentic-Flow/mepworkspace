@@ -10,7 +10,7 @@
       ],
       "parserOptions": {
         "project": [
-          "apps/contentbrowser-e2e-playwright/tsconfig.*?.json"
+          "apps/contentbrowser-e2e/tsconfig.*?.json"
         ]
       },
       "extends": [

@@ -3,7 +3,7 @@
   "files": [],
   "include": ["**\\*.ts"],
   "compilerOptions": {
-    "outDir": "../../dist/out-tsc/apps/contentbrowser-playwright-e2e",
+    "outDir": "../../dist/out-tsc/apps/contentbrowser-e2e",
     "module": "commonjs",
     "target": "es5",
   },
