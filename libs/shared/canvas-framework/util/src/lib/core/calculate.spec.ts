@@ -2,7 +2,6 @@ import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { ImageName } from '@hcworkspace/shared/annotations/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
-import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
 import Calculate from './calculate';

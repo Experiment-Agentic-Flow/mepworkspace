@@ -170,7 +170,6 @@ describe('CanvasManager', () => {
     spyOnAllFunctions(workspaceUtil);
 
     patternUtils = MockService(PatternUtils);
-    spyOnAllFunctions(patternUtils);
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
@@ -287,6 +286,7 @@ describe('CanvasManager', () => {
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
         { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
+        { provide: PatternUtils, useValue: patternUtils }
       ],
     }).inject(CanvasManager);
   });
@@ -346,7 +346,8 @@ describe('CanvasManager', () => {
         toastService,
         translocoService,
         utilities,
-        workspaceUtil
+        workspaceUtil,
+        patternUtils
       );
 
       expect(ActiveTool.setToolCallback).toBeDefined();
@@ -811,10 +812,6 @@ describe('CanvasManager', () => {
         br: { x: 2, y: 2 },
       };
 
-      spyOn(ObjectFactory, 'buildRectangle').and.returnValue({ ...rectangle });
-
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([]);
-
       const backgroundImage = {
         left: 150,
         top: 75,
@@ -829,18 +826,17 @@ describe('CanvasManager', () => {
       const coords = { x: 10, y: 20 };
       spyOn(Calculate, 'getCanvasCoordsFromPatternCoords').and.returnValue(coords);
 
+      const crateSecondarySearchAreaSpy = spyOn(patternUtils, 'createSecondarySearchAreaRectangle').and.returnValue(rectangle);
       canvasManager.changeTool(command as CanvasCommand);
 
       expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith({
         ...rectangle,
-        strokeWidth: 2,
-        height: rectangle.height + 2,
-        width: rectangle.width + 2,
       });
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
 
       const expectedSettings = { x: 878, y: 441, scale: 5 };
       expect(ActiveCanvas.setPosition).toHaveBeenCalledWith(expectedSettings);
+      expect(crateSecondarySearchAreaSpy).toHaveBeenCalled();
     });
 
     it('should draw on canvas a rectangle for secondary search match', () => {
@@ -863,9 +859,6 @@ describe('CanvasManager', () => {
         stroke: '#ffa500',
         vertexStroke: '#ffa500',
       };
-      (patternUtils.createSecondarySearchAreaRectangle as jasmine.Spy).and.returnValue(
-        command.tool.secondarySearchArea
-      );
       let rectangle = AnnotationsHelper.generateAnnotationObject(options) as any;
       rectangle.height = 95;
       rectangle.width = 120;
@@ -876,10 +869,6 @@ describe('CanvasManager', () => {
         bl: { x: 1, y: 2 },
         br: { x: 2, y: 2 },
       };
-      spyOn(ObjectFactory, 'buildRectangle').and.returnValue({ ...rectangle });
-
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([]);
-
       const backgroundImage = {
         left: 150,
         top: 75,
@@ -891,18 +880,15 @@ describe('CanvasManager', () => {
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
       (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
       (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
-      const coords = { x: 10, y: 20 };
-      spyOn(Calculate, 'getCanvasCoordsFromPatternCoords').and.returnValue(coords);
+
+      const crateSecondarySearchAreaSpy = spyOn(patternUtils, 'createSecondarySearchAreaRectangle').and.returnValue(rectangle);
 
       canvasManager.changeTool(command as CanvasCommand);
-
       expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith({
         ...rectangle,
-        strokeWidth: 2,
-        height: rectangle.height + 2,
-        width: rectangle.width + 2,
       });
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(crateSecondarySearchAreaSpy).toHaveBeenCalled();
     });
 
     it('should set secondary search are in progress on active canvas service if the tool has defined secondarySearchArea', () => {
@@ -915,14 +901,33 @@ describe('CanvasManager', () => {
         originY: 'center',
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-      const coords = { x: 10, y: 20 };
-      spyOn(Calculate, 'getCanvasCoordsFromPatternCoords').and.returnValue(coords);
+
+      const options = {
+        groupId: 'searchId',
+        groupType: AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
+        stroke: '#ffa500',
+        vertexStroke: '#ffa500',
+      };
+      let rectangle = AnnotationsHelper.generateAnnotationObject(options) as any;
+      rectangle.height = 95;
+      rectangle.width = 120;
+      rectangle.strokeWidth = 5;
+      rectangle.aCoords = {
+        tl: { x: 1, y: 1 },
+        tr: { x: 2, y: 1 },
+        bl: { x: 1, y: 2 },
+        br: { x: 2, y: 2 },
+      };
+      const crateSecondarySearchAreaSpy = spyOn(patternUtils, 'createSecondarySearchAreaRectangle').and.returnValue(
+        rectangle
+      );
 
       canvasManager.changeTool({ tool: {} } as CanvasCommand);
       expect(activeCanvasService.setSecondarySearchAreaInProgress).toHaveBeenCalledWith(false);
 
       canvasManager.changeTool({ tool: { secondarySearchArea: {} } } as CanvasCommand);
       expect(activeCanvasService.setSecondarySearchAreaInProgress).toHaveBeenCalledWith(true);
+      expect(crateSecondarySearchAreaSpy).toHaveBeenCalled();
     });
 
     it('should hide annotations on canvas (except workspaces) if the current tool is AutoCount', () => {

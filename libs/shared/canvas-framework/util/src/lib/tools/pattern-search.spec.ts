@@ -246,6 +246,54 @@ describe('PatternSearchTool', () => {
       expect(spyResetToolState).toHaveBeenCalled();
     });
 
+    it('should include secondary area in callback pattern area for 30 degrees rotation', () => {
+      const canvasObjects = [
+        {
+          id: 'someObjectId',
+          groupType: 'secondarySearchAreaRectangle',
+          aCoords: {
+            bl: { x: 317.45, y: -113.51000000000002 },
+            br: { x: 326.55, y: -113.51000000000002 },
+            tl: { x: 317.45, y: -128.41000000000003 },
+            tr: { x: 326.55, y: -128.41000000000003 },
+          },
+        },
+      ];
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(canvasObjects);
+      (workspaceUtil.getWorkspaceForAnnotation as jasmine.Spy).and.returnValue(undefined);
+      const workspacePoints = [
+        { x: 304.29247059158587, y: -76.31174892292583 },
+        { x: 370.3875294084142, y: -114.47174892292585 },
+        { x: 281.81247059158585, y: -115.24825107707417 },
+        { x: 347.9075294084142, y: -153.4082510770742 },
+      ];
+      (utilities.buildSubRegionPoints as jasmine.Spy).and.returnValue(workspacePoints);
+      const secondarySearchArea = {
+        centerX: 1152.5,
+        centerY: 1536.5,
+        height: 64,
+        orientation: 30,
+        searchId: 'sid',
+        width: 113,
+      };
+
+      (patternUtils.createSecondarySearchAreaRectangle as jasmine.Spy).and.returnValue(secondarySearchArea);
+      (Calculate.isPointInPolygon as jasmine.Spy).and.returnValue(true);
+
+      const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
+      (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
+      const spyResetToolState = spyOn<any>(patternSearchTool, 'resetToolState');
+      ActiveTool.tool.secondarySearchArea = secondarySearchArea;
+
+      patternSearchTool.onMouseUp({ button: 1 });
+
+      expect(CallbackHandler.invokePatternSearchArea).toHaveBeenCalled();
+      const actualArea: PatternSearchArea = (CallbackHandler.invokePatternSearchArea as jasmine.Spy).calls.mostRecent()
+        .args[0];
+      expect(actualArea.secondarySearchArea).toEqual(secondarySearchArea);
+      expect(spyResetToolState).toHaveBeenCalled();
+    });
+
     it('should inform user when pattern search area is outside of primary search area', () => {
       const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
       (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
