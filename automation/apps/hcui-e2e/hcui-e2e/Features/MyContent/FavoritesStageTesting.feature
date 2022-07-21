@@ -1,5 +1,5 @@
 @ignore
-Feature: FavoritesLists
+Feature: FavoritesStageTesting
 	Expanded tests for Favorites
 
 @ignore
