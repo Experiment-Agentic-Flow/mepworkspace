@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
-import { AssemblyType, ContentItem, EstimateLineItem, Origin } from '@hcworkspace/data-models/estimate-models';
+import { ContentItem, Origin } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { Guid } from 'guid-typescript';
 import { combineLatest } from 'rxjs';
 import { map, switchMap, take } from 'rxjs/operators';
@@ -23,7 +24,7 @@ export class TakeoffContentService {
       this.stateService.selectedEstimateId$,
       this.stateService.selectedDrawing$,
       contentProvider$,
-      this.stateService.splitPriceAndLaborUnitEnabled$
+      this.stateService.splitPriceAndLaborUnitEnabled$,
     ])
       .pipe(
         take(1),
@@ -32,7 +33,13 @@ export class TakeoffContentService {
             map((contentItem) => {
               const drawingId = selectedDrawing === undefined ? selectedEstimateId : selectedDrawing.id;
               const drawingName = selectedDrawing?.name;
-              const estimateLineItem = this.mapToEstimateLine(contentItem, selectedEstimateId, drawingId, drawingName, isPriceLaborSplitEnabled);
+              const estimateLineItem = this.mapToEstimateLine(
+                contentItem,
+                selectedEstimateId,
+                drawingId,
+                drawingName,
+                isPriceLaborSplitEnabled
+              );
               estimateLineItem.children = contentItem.children?.map((component) =>
                 this.mapToEstimateLine(component, selectedEstimateId, drawingId, drawingName, isPriceLaborSplitEnabled)
               );
@@ -47,7 +54,13 @@ export class TakeoffContentService {
       });
   }
 
-  private mapToEstimateLine(contentItem: ContentItem, estimateId, drawingId = null, drawingName = null, isPriceLaborSplitEnabled) {
+  private mapToEstimateLine(
+    contentItem: ContentItem,
+    estimateId,
+    drawingId = null,
+    drawingName = null,
+    isPriceLaborSplitEnabled
+  ) {
     const estimateLineItem: EstimateLineItem = {
       assemblyType: contentItem.assemblyType,
       id: Guid.create().toString(),
@@ -65,13 +78,16 @@ export class TakeoffContentService {
       material: contentItem.materialName,
       measureType: contentItem.measureType,
       origin: Origin.Manual,
-      priceQuantity: isPriceLaborSplitEnabled ? (contentItem.priceQuantity || 1) : 0,
-      laborQuantity: isPriceLaborSplitEnabled ? (contentItem.laborQuantity || 1) : 0,
-      priceLaborUnit: !isPriceLaborSplitEnabled ? (contentItem.priceLaborUnit || 1) : 0,
+      priceQuantity: isPriceLaborSplitEnabled ? contentItem.priceQuantity || 1 : 0,
+      laborQuantity: isPriceLaborSplitEnabled ? contentItem.laborQuantity || 1 : 0,
+      priceLaborUnit: !isPriceLaborSplitEnabled ? contentItem.priceLaborUnit || 1 : 0,
       priceLaborUnitDisplayValue: this.generatePriceLaborUnitDisplayValue(contentItem, isPriceLaborSplitEnabled),
       quantity: contentItem.quantity ?? 0,
       sizeString: contentItem.size,
-      sizes: contentItem.availableSizes != null ? contentItem.availableSizes.map((availableSizes) => availableSizes.size) : [],
+      sizes:
+        contentItem.availableSizes != null
+          ? contentItem.availableSizes.map((availableSizes) => availableSizes.size)
+          : [],
       unitPrice: contentItem.unitPrice,
       wbsMetadata: undefined,
       isAssembly: contentItem.children?.length > 0,
@@ -91,8 +107,8 @@ export class TakeoffContentService {
   }
 
   private generatePriceLaborUnitDisplayValue(contentItem: ContentItem, isPriceLaborSplitEnabled) {
-    if(!isPriceLaborSplitEnabled && contentItem.priceLaborUnit > 0) {
-      return `${contentItem.priceLaborUnit} ${contentItem.priceLaborUnitMeasure}`
+    if (!isPriceLaborSplitEnabled && contentItem.priceLaborUnit > 0) {
+      return `${contentItem.priceLaborUnit} ${contentItem.priceLaborUnitMeasure}`;
     }
     return '';
   }

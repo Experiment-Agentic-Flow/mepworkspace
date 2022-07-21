@@ -1,12 +1,6 @@
 import { Observable } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
-import {
-  EstimateLineItem,
-  ContentItem,
-  EstimateLineItemCreationConfig,
-  Catalog,
-  Origin,
-} from '@hcworkspace/data-models/estimate-models';
+import { ContentItem, EstimateLineItemCreationConfig, Catalog, Origin } from '@hcworkspace/data-models/estimate-models';
 import { FilterOptions } from '../models/filter-options';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
@@ -26,6 +20,7 @@ import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { EstimateTakeoffPartialState } from '../+state/estimate-takeoff.reducer';
 import { AssemblyCalculationService } from './assembly-calculation.service';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Injectable({
   providedIn: 'root',
@@ -313,18 +308,15 @@ export class EstimateLineItemService {
       body: request,
     };
 
-    return this.httpClient.delete(
-      `${this.takeoffConfig.estimateLineItemURI}/v2/estimatelineitem/records`,
-      httpOptions
-    );
+    return this.httpClient.delete(`${this.takeoffConfig.estimateLineItemURI}/v2/estimatelineitem/records`, httpOptions);
   }
 
   saveTakeoff(estimateLineItem: EstimateLineItem, annotationGroup: AnnotationGroup) {
     const request = {
       correlationId: Guid.create().toString(),
       estimateLineItemView: estimateLineItem,
-      annotationDomain: annotationGroup
-    }
+      annotationDomain: annotationGroup,
+    };
 
     return this.httpClient.post<any>(this.takeoffConfig.takeoffOrchestratorURI, request);
   }

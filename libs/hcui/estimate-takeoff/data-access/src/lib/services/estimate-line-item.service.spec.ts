@@ -8,7 +8,6 @@ import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
 import {
   Catalog,
   ContentItem,
-  EstimateLineItem,
   ItemMeasureType,
   EstimateLineItemCreationConfig,
   Origin,
@@ -27,6 +26,7 @@ import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { using } from 'jasmine-test-cases';
 import { AssemblyCalculationService } from './assembly-calculation.service';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 describe('EstimateLineItemService', () => {
   beforeEach(() => {
@@ -564,7 +564,7 @@ describe('EstimateLineItemService', () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
-    subject.deleteEstimateLineItems(["id1", "id2"], "id3").subscribe();
+    subject.deleteEstimateLineItems(['id1', 'id2'], 'id3').subscribe();
 
     const request = httpTestingController.expectOne('http://estimatelineitem.service/v2/estimatelineitem/records');
     expect(request.request.method).toEqual('DELETE');
