@@ -25,6 +25,8 @@ export class GraphicalTakeoffStateService extends StateService {
   featureAutomaticFittings$: Observable<boolean>;
   isAssembliesTakeoffEnabled$: Observable<boolean>;
   isDevAddTakeoffSagaEnabled$: Observable<boolean>;
+  isAutoFittingsToggled$: Observable<boolean>;
+  selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
 
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
@@ -53,6 +55,7 @@ export class GraphicalTakeoffStateService extends StateService {
       }));
     this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
     this.isDevAddTakeoffSagaEnabled$ = this.licenseFacade.featureDevAddTakeoffSaga$;
+    this.isAutoFittingsToggled$ = this.estimateTakeoffFacade.isAutoFittingsToggled$;
   }
 
   updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number) {
