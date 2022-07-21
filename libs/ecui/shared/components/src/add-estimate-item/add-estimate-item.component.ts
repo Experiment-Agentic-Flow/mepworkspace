@@ -1,11 +1,10 @@
 import { Component, OnInit, EventEmitter, Input, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { HashMap, TranslateParams, TranslocoService } from '@ngneat/transloco';
-import { Guid } from 'guid-typescript';
 import { Subject, combineLatest, Observable, Subscription } from 'rxjs';
 import { takeUntil, take } from 'rxjs/operators';
 import * as cloneDeep from 'lodash/cloneDeep';
+//import { ApplicationSettingsFacade, UserAppSettingsSaved } from '@hcworkspace/ecui/application-settings';
 
-import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 import {
   CostLibrariesFacade,
   AssembliesFacade,
@@ -26,7 +25,7 @@ import {
   AddEstimateTakeoffItem,
   BrowserListWbsItem,
 } from '@hcworkspace/ecui/estimates/data-access';
-import { ChangeType, FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { ChangeType, FieldPath, FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import {
   TextInputLogic,
   TextInputLogicMode,
@@ -42,11 +41,11 @@ import { FileHelper } from 'libs/ecui/utils-common/src/lib/components/file-helpe
 import { KeyboardEventKey } from '../../../../ui-common/src/lib/components/common/keyboard';
 import { AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostTypeDto, CosttypeService, CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { UserAppDataViewModel } from '../models/user-app-data-model';
 import { SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, WbsHierarchyNotifier, WbsItemNotifier } from '@hcworkspace/ecui/ui-common';
 import { Router } from '@angular/router';
 import { CostLibrary } from "libs/ecui/twineui/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.reducer";
-import { UserData } from "@hcworkspace/data-models/estimate-models";
+import { UserAppSettingManager } from "../user-appsettings/user-appsettings-manager";
+import { UserDataModelValue } from "../models/user-app-data-model";
 
 @Component({
   selector: 'twineworkspace-add-estimate-item',
@@ -163,7 +162,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     private wbsService: WbsService,
     private wbsHierarchyNotifier: WbsHierarchyNotifier,
     private wbsItemNotifier: WbsItemNotifier,
-    private applicationSettingsFacade: ApplicationSettingsFacade,
+    //private applicationSettingsFacade: ApplicationSettingsFacade,
+    private userAppSettingManager: UserAppSettingManager,
     private translation: TranslocoService,
     private assembliesFacade: AssembliesFacade,
     private readonly _snackbarService: SnackbarService,
@@ -273,9 +273,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.wbsHierarchies = wbsHierarchies.filter(wh => (wh.wbsTypeClient == WbsTypeClients.system && wh.isOnline) || (wh.wbsTypeClient == WbsTypeClients.estimate && wh.clientId == this.estimateId));
   }
 
-  // I would prefer to not have to keep this around, but will need to do some cleanup on the userData stuff befpre we can get rid of this
-  private userAppDataLoaded: UserAppDataViewModel;
-
   ngOnInit() {
     // Need to use the service directly to get all the wbs types.
     // The facade/persist doesn't seem to support getting multiple wbs type hierarchies separately.
@@ -291,11 +288,11 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       allWbsTypes$,
       allWbsDtos$,
       allCostTypes$,
-      this.applicationSettingsFacade.userAppData$
+      this.userAppSettingManager.getSettings()//this.applicationSettingsFacade.userAppData$
     ])
       .pipe(take(1))
-      .subscribe(([costLibraries, /*wbsTypes, */allWbsTypeDtos, allWbsDtos, allCostTypeDtos, userAppDataDto]) => {
-        this.initializeFromDtos(costLibraries, allWbsTypeDtos, allWbsDtos, allCostTypeDtos, userAppDataDto)
+      .subscribe(([costLibraries, /*wbsTypes, */allWbsTypeDtos, allWbsDtos, allCostTypeDtos, userDataModelValue]) => {
+        this.initializeFromDtos(costLibraries, allWbsTypeDtos, allWbsDtos, allCostTypeDtos, userDataModelValue)
       });
 
     this.costLibraryFacade.loadError$.pipe(takeUntil(this.unsubscribe)).subscribe((error) => {
@@ -389,7 +386,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
   }
 
-  initializeFromDtos(costLibraries: CostLibrary[], allWbsTypeDtos: WbsTypeDto[], allWbsDtos: WbsDto[], allCostTypeDtos: CostTypeDto[], userAppDataDto: UserData) {
+  initializeFromDtos(costLibraries: CostLibrary[], allWbsTypeDtos: WbsTypeDto[], allWbsDtos: WbsDto[], allCostTypeDtos: CostTypeDto[], userDataModelValue: UserDataModelValue) {
     this.costLibraries = this.singleSelectFromItemsOnly
       ? costLibraries
           .filter((oc) => oc.id === this.libraryId)
@@ -407,8 +404,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.allCostTypeDtos = allCostTypeDtos;
     this.initializeCostTypeCodeToIcons(this.allCostTypeDtos);
 
-    if (userAppDataDto) {
-      this.loadAppDataSettingsFromDto(userAppDataDto);
+    if (userDataModelValue) {
+      this.loadAppDataSettings(userDataModelValue);
       this.applyUserAppData();
     }
     this.selectedCostLibraryChanged();
@@ -420,33 +417,21 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.updateSelectedAttributesCount();
   }
 
-  loadAppDataSettingsFromDto(userAppDataDto: UserData) {
-    this.userAppDataLoaded = new UserAppDataViewModel();
+  loadAppDataSettings(userDataModelValue: UserDataModelValue) {
+      const componentAppData = userDataModelValue?.addItemsToEstimateBrowser;
 
-    this.userAppDataLoaded.loadFromDto(userAppDataDto);
-    if (this.userAppDataLoaded.value && this.userAppDataLoaded.value.addItemsToEstimateBrowser) {
-      this.selectedCostCenterId = this.userAppDataLoaded.value.addItemsToEstimateBrowser.selectedCostCenterId;
-      this.selectedCostLibraryId = this.userAppDataLoaded.value.addItemsToEstimateBrowser.selectedCostLibraryId;
-      this.selectedWbsHierarchyId = this.userAppDataLoaded.value.addItemsToEstimateBrowser.selectedWbsHierarchyId;
-    }
+      this.selectedCostCenterId = componentAppData?.selectedCostCenterId;
+      this.selectedCostLibraryId = componentAppData?.selectedCostLibraryId;
+      this.selectedWbsHierarchyId = componentAppData?.selectedWbsHierarchyId;
   }
 
   writeAppDataSettings() {
-    let userAppDataLoaded = this.userAppDataLoaded ?? new UserAppDataViewModel();
+    const userDataModelValue = {} as UserDataModelValue; // this variable is here for convenience, to access the properties. 
 
-    if ( ! userAppDataLoaded.value)
-      userAppDataLoaded.value = {addItemsToEstimateBrowser: undefined, settings: undefined };
+    userDataModelValue.addItemsToEstimateBrowser = { selectedCostLibraryId: this.selectedCostLibraryId, selectedCostCenterId: this.selectedCostCenterId, selectedWbsHierarchyId: this.selectedWbsHierarchyId};
 
-    if ( ! userAppDataLoaded.value.addItemsToEstimateBrowser)
-      userAppDataLoaded.value.addItemsToEstimateBrowser = { selectedCostLibraryId: this.selectedCostLibraryId, selectedCostCenterId: this.selectedCostCenterId, selectedWbsHierarchyId: this.selectedWbsHierarchyId};
-    else {
-      userAppDataLoaded.value.addItemsToEstimateBrowser.selectedCostLibraryId = this.selectedCostLibraryId;
-      userAppDataLoaded.value.addItemsToEstimateBrowser.selectedCostCenterId = this.selectedCostCenterId;
-      userAppDataLoaded.value.addItemsToEstimateBrowser.selectedWbsHierarchyId = this.selectedWbsHierarchyId;
-    }
-
-    if (this.applicationSettingsFacade && this.userAppDataLoaded)
-        this.applicationSettingsFacade.saveUserAppSettings(this.userAppDataLoaded.toDto());
+    // we are sending only the addItemsToEstimateBrowser part for updating. 
+    this.userAppSettingManager.setSettingByKeys(userDataModelValue.addItemsToEstimateBrowser, FieldPath.nameof<UserDataModelValue>("addItemsToEstimateBrowser"));    
   }
 
   refreshAttributesList() {
@@ -643,7 +628,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         }
 
         if ( ! wbsHierarchy)
-          wbsHierarchy = this.wbsHierarchiesAndNone.find(wh => wh.id === this.noneWbsId);
+          wbsHierarchy = this.wbsHierarchiesAndNone[0]; // if user's pref setting is invalid, pick the first entry
 
         this.organizeByWbsChanged(wbsHierarchy.id, true);
       }
@@ -1360,7 +1345,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.previouslySelectedBrowserListItem = undefined;
       //this.removeFocusOfTakeoff();
       const dropDown = document.getElementById('searchList');
-      if (dropDown.classList.contains('show')) dropDown.classList.remove('show');
+      if (dropDown.classList.contains('show')) 
+        dropDown.classList.remove('show');
     }
     if (this.singleSelectFromItemsOnly) {
       this.takeoffList = undefined;
@@ -1748,6 +1734,15 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     return noneWbsHierarchy;
   }
 
+  deselectSelectedItem() {
+    this.selectedBrowserListItems = [];
+    this.selectedTakeoffItems = [];
+
+    if (this.singleSelectFromItemsOnly) {
+      this.takeoffList = [];
+    }
+  }
+
   deselectSelectedSearchItem() {
     this.isSearchFieldOnFocus = true;
     this.selectedBrowserListItems = [];
@@ -1775,7 +1770,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       (this.searchPanel && !this.searchPanel.nativeElement.contains(event.relatedTarget as HTMLElement))
     ) {
       const dropDown = document.getElementById('searchList');
-      if (dropDown.classList.contains('show')) dropDown.classList.remove('show');
+      if (dropDown.classList.contains('show')) 
+        dropDown.classList.remove('show');
     }
     this.isSearchFieldOnFocus = false;
   }

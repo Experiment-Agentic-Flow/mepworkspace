@@ -1,0 +1,195 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { expect } from '@playwright/test';
+import { AppPage } from '../support/app.po';
+import { test } from '../../playwright.base';
+import { ClassNames } from '../support/class-constants';
+
+test.describe('Element Selector advanced tests', () => {
+  let pageObject: AppPage;
+  let accessToken: string;
+  const fittingsOpenMode = 'forfittings';
+
+  test.beforeAll(async ({ url, username, password }) => {
+    pageObject = new AppPage(url, username, password);
+    const requestResponse = await pageObject.getAccessToken();
+    accessToken = requestResponse.accessToken;
+  });
+
+  test.beforeEach(async ({ page }) => {
+    pageObject.page = page;
+    const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode);
+    await pageObject.navigateToUrl(computedUrl);
+  });
+
+  test('Test if selection of another filter is working', async () => {
+    const noOfPropertiesBeforeFiltering = await pageObject.getNoOfProperties();
+
+    const fittingsFilter = await pageObject.getFittingFilter();
+    await fittingsFilter.click();
+
+    await pageObject.selectFilterItemByName(pageObject.createExactMatch('Tee'));
+
+    const noOfPropertiesAfterFiltering = await pageObject.getNoOfProperties();
+
+    expect(noOfPropertiesAfterFiltering).toBeGreaterThan(noOfPropertiesBeforeFiltering);
+  });
+
+  test('Test if searching for an existing fitting is working', async () => {
+    const noOfPropertiesBeforeFiltering = await pageObject.getNoOfProperties();
+
+    const fittingsFilter = await pageObject.getFittingFilter();
+    await fittingsFilter.click();
+
+    const filterInput = await pageObject.getFittingFilterInput();
+    await filterInput.fill('tee');
+
+    const filterItems = await pageObject.getAllFilterItems();
+
+    for (let i = 0; i < (await filterItems.count()); i++) {
+      const currentFilterItem = filterItems.nth(i);
+      expect((await currentFilterItem.textContent()).toLowerCase()).toContain('tee');
+    }
+
+    await pageObject.pressKey('Enter');
+    const noOfPropertiesAfterFiltering = await pageObject.getNoOfProperties();
+
+    expect((await filterInput.inputValue()).toLowerCase()).toContain('tee');
+    expect(noOfPropertiesAfterFiltering).toBeGreaterThan(noOfPropertiesBeforeFiltering);
+  });
+
+  test('Test if searching for a wrong fitting gives no result and x button delets input', async () => {
+    const fittingsFilter = await pageObject.getFittingFilter();
+    await fittingsFilter.click();
+
+    const filterInput = await pageObject.getFittingFilterInput();
+    await filterInput.fill('wrong');
+
+    const selectBox = await pageObject.getFittingsSelectBox();
+
+    await expect(selectBox).toHaveClass(ClassNames.redMarginsClass);
+
+    await pageObject.clickFittingsClearButton();
+    const filterItems = await pageObject.getAllFilterItems();
+
+    await expect(selectBox).not.toHaveClass(ClassNames.redMarginsClass);
+    expect(await filterInput.textContent()).toEqual('');
+    expect(await filterItems.count()).toBeGreaterThan(0);
+  });
+
+  test('Test if searching for a product line is working', async () => {
+    const productLineInput = pageObject.getProductLineInput();
+    await productLineInput.fill('copper');
+    await pageObject.pressKey('Enter');
+
+    const productLineItems = await pageObject.getProductLineItems();
+
+    for (let i = 0; i < (await productLineItems.count()); i++) {
+      const productLine = productLineItems.nth(i);
+      expect((await productLine.textContent()).toLowerCase()).toContain('copper');
+    }
+  });
+
+  test('Test if searching for a property is working', async () => {
+    const firstProductLine = await pageObject.getProductLine(0);
+    await firstProductLine.click();
+
+    const firstProductLineSubcategory = await pageObject.getProductLineSubcategory(0);
+    await firstProductLineSubcategory.click();
+
+    const propertyInput = await pageObject.getPropertyTextboxInput(0);
+    await propertyInput.fill('bend');
+    await pageObject.pressKey('Enter');
+
+    const properties = await pageObject.getAllPropertiesListElements(0);
+
+    for (let i = 0; i < (await properties.count()); i++) {
+      const property = properties.nth(i);
+      expect((await property.textContent()).toLowerCase()).toContain('bend');
+    }
+  });
+
+  test('Test if selecting a product line sets the product line input', async () => {
+    const firstProductLine = await pageObject.getProductLine(0);
+    await firstProductLine.click();
+
+    const firstProductLineSubcategory = await pageObject.getProductLineSubcategory(0);
+    await firstProductLineSubcategory.click();
+
+    const productLineInput = pageObject.getProductLineInput();
+    expect(await productLineInput.inputValue()).toEqual(await firstProductLineSubcategory.textContent());
+  });
+
+  test('Test if deselecting a product line subcategory resets other lists and empties input', async () => {
+    const firstProductLine = await pageObject.getProductLine(0);
+    await firstProductLine.click();
+
+    const firstProductLineSubcategory = await pageObject.getProductLineSubcategory(0);
+    await pageObject.selectAndDeselect(firstProductLineSubcategory);
+
+    const firstPropertyList = await pageObject.getPropertiesList(0);
+
+    await expect(firstPropertyList).toHaveClass(ClassNames.emptyListClass);
+    expect((await pageObject.getProductLineInputValue()).toLowerCase()).toEqual('');
+  });
+
+  test('Test if selecting and deselecting a product line keeps the properties columns populated', async () => {
+    const firstProductLine = await pageObject.getProductLine(0);
+    await firstProductLine.click();
+
+    const firstProductLineSubcategory = await pageObject.getProductLineSubcategory(0);
+    await firstProductLineSubcategory.click();
+
+    await firstProductLine.click();
+
+    const properties = await pageObject.getAllPropertiesListElements(0);
+
+    expect(await properties.count()).toBeGreaterThan(0);
+  });
+
+  test('Test if enabled/disabled properties filtering is working for the columns', async () => {
+    const firstProductLine = await pageObject.getProductLine(0);
+    await firstProductLine.click();
+
+    const firstProductLineSubcategory = await pageObject.getProductLineSubcategory(0);
+    await firstProductLineSubcategory.click();
+
+    await pageObject.selectFirstPropertyOfColumn(1);
+
+    const disabledProperties = await pageObject.getDisabledPropertiesListElements(0);
+    const enabledProperties = await pageObject.getEnabledPropertiesListElements(0);
+
+    expect(await enabledProperties.count()).toBeGreaterThan(0);
+    expect(await disabledProperties.count()).toBeGreaterThan(0);
+
+    await pageObject.selectFirstPropertyOfColumn(1);
+
+    expect(await enabledProperties.count()).toBeGreaterThan(0);
+    expect(await disabledProperties.count()).toBe(0);
+  });
+
+  test('Test if the soft selection is working', async () => {
+    const noOfProperties = await pageObject.getNoOfProperties();
+    await pageObject.selectProperties(noOfProperties - 1);
+
+    const finalProperty = await pageObject.getFirstEnabledPropertyOfColumn(noOfProperties - 1);
+
+    await expect(finalProperty).toHaveClass(ClassNames.softSelectionClass);
+  });
+
+  test('Test if TAB is working for buttons', async () => {
+    const noOfProperties = await pageObject.getNoOfProperties();
+    await pageObject.selectProperties(noOfProperties);
+
+    const placeButton = await pageObject.getPlaceButton();
+    const closeButton = await pageObject.getCloseButton();
+
+    await pageObject.pressKey('Tab');
+    await expect(placeButton).toHaveClass(ClassNames.focusedClass);
+
+    await pageObject.pressKey('Tab');
+    await expect(closeButton).toHaveClass(ClassNames.focusedClass);
+  });
+});

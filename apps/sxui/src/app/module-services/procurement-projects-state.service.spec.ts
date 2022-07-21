@@ -18,7 +18,7 @@ describe('Service: ProjectsSharedStateService', () => {
       license$: of({
         accountId: '123456',
         sku: 'TEST_SKU',
-        Uuid: '111',
+        uuid: '111',
       }),
     };
     const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
@@ -66,7 +66,7 @@ describe('Service: ProjectsSharedStateService', () => {
       expect(emits[0]).toEqual({
         accountId: '123456',
         sku: 'TEST_SKU',
-        Uuid: '111',
+        uuid: '111',
       });
     });
   });

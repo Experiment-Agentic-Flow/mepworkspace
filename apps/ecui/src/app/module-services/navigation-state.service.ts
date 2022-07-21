@@ -21,7 +21,7 @@ export class NavigationStateService implements StateService {
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.canSignOut$ = of(true);
     this.userName$ = this.mepAuthenticationFacade.userName$;
-    this.companyName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer?.name));
+    this.companyName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer?.accountName));
     this.headerText$ = of();
   }
 

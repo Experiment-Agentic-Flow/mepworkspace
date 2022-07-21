@@ -590,7 +590,11 @@
       "itemDeleted": "Item \"[[0]]\" successfully deleted",
       "itemDuplicated": "Item successfully duplicated",
       "imageUpoaded": "Image successfully added"
-    }
+    },
+    "noItemsTitle": "No Items To Display",
+    "noItemsText": "Click <span style='color: #007bff; font-weight: 600'>+Add</span> to create a new Item, or utilize your existing database file with <span style='color: #007bff; font-weight: 600'>Import</span>.",
+    "noAssembliesTitle": "No Assemblies To Display",
+    "noAssembliesText": "Click <span style='color: #007bff; font-weight: 600'>+Add</span> to create a new Assembly, or utilize your existing database file with <span style='color: #007bff; font-weight: 600'>Import</span>."
   },
   "itemRowContainer": {
     "tabTitleCosts": "Costs",
@@ -960,8 +964,8 @@
     "createButton": "+ Create Estimate",
     "addEstimate": {
       "text": "ADD ESTIMATE",
-      "item1": "Create New",
-      "item2": "Import from Project"
+      "menuItemCreateNew": "Create New",
+      "menuItemImportFrom": "Import from Project"
     },
     "importEstimate": {
       "title": "Import Estimate",
@@ -1031,7 +1035,7 @@
     "estimateGrid": {},
 
     "viewManager": {
-      "twineViews": "Estimation Construct Views",
+      "twineViews": "Default Views",
       "userDefinedViews": "User-Defined Views",
       "manageCurrentView": "Manage Current View",
       "numberOfEstimates": "# of estimates in project:",
@@ -1370,9 +1374,7 @@
       "spreadsheetRowCell.EstimateItemExplorer": "Estimate Item Explorer",
       "spreadsheetRowCell.RepriceEstimateItem": "Reprice Estimate Items from Cost Library",
       "spreadsheetRowCell.RepriceCostLibraryItem": "Update Cost Library Items from Estimate",
-      "spreadsheetRowCell.Find": "Find",
-      "spreadsheetRowCell.FindPrevious": "Find Previous",
-      "spreadsheetRowCell.FindNext": "Find Next",
+      "Find": "Find",
       "PlaceholderFind": "Find",
       "FindPrevious": "Find Previous",
       "FindNext": "Find Next",
@@ -1513,5 +1515,13 @@
     "manipulateData": "Failed to manipulate assembly data",
     "fileNameMax": " Filename must be no more than 165 characters long",
     "projectDetatils":"Failed to get the project details"
+  },
+  "customer": {
+    "customerSelected": "Customer Selected",
+    "changeSelectedCustomer": "Change Selected Customer",
+    "customerRequired": "Customer is required",
+    "chooseYourCompany": "Choose Your Company",
+    "company": "Company",
+    "continue": "Continue"
   }
 }

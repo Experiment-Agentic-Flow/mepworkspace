@@ -5,7 +5,6 @@ import { filter, takeUntil, map, take } from 'rxjs/operators';
 
 import { Breadcrumb, CanComponentDeactivate } from '@hcworkspace/shared/legacy/ui';
 import {
-  defaultAddToolbarItem,
   defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
   defaultSecondaryButtonToolbarItem,
@@ -19,8 +18,6 @@ import { featureScopeName } from '../../transloco.scope';
 import { OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
-import { event } from 'jquery';
-import { disableDebugTools } from '@angular/platform-browser';
 
 @Component({
   selector: 'mep-orders',
@@ -99,10 +96,16 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     console.log(this.orderDetailsValidationStatus);
   }
 
+  onOrderLineChanged() {
+    this.hasUnsavedChanges = true;
+  }
+
   onOrderLineDeleted() {
     this.onOrderDetailsChanged(null);
+    this.hasUnsavedChanges = true;
   }
-  onOrderLinesZeroQuantityCountChange() {}
+
+  onOrderLinesZeroQuantityCountChanged() {}
 
   onOrderSelected(orderId: string) {
     this.canDeactivate()

@@ -15,7 +15,7 @@ export class EstimateGridColumnDefinition {
     allowSorting: false,
     allowSearch: true,
     allowFiltering: false,
-    width: 400,
+    width: '15%',
   });
 
   estimateId = createColumnOptions({
@@ -25,7 +25,7 @@ export class EstimateGridColumnDefinition {
     allowSorting: false,
     allowSearch: true,
     allowFiltering: false,
-    width: 400,
+    width: '15%',
   });
 
   status = createColumnOptions({
@@ -37,7 +37,7 @@ export class EstimateGridColumnDefinition {
     allowFiltering: false,
     calculateCellValue: (rowData) =>
       rowData.status ? this.translocoService.translate(`mepEstimates.status.${rowData.status.toLowerCase()}`) : '',
-    width: 200,
+    width: '15%',
   });
 
   submitByDate = createColumnOptions({
@@ -48,6 +48,7 @@ export class EstimateGridColumnDefinition {
     format: getDateFormatter(false, this.translocoService.getActiveLang()),
     allowSorting: false,
     allowFiltering: false,
+    width: '15%',
   });
 
   industry = createColumnOptions({
@@ -59,6 +60,7 @@ export class EstimateGridColumnDefinition {
     allowFiltering: false,
     calculateCellValue: (rowData) =>
       rowData.industry ? this.translocoService.translate(`mepEstimates.estimates.grid.${rowData.industry.toLowerCase()}`) : '',
+    width: '15%',
   });
 
   createdDate = createColumnOptions({
@@ -70,6 +72,7 @@ export class EstimateGridColumnDefinition {
     allowSorting: false,
     allowFiltering: false,
     sortOrder: 'desc',
+    width: '15%',
   });
 
   lastUpdatedDate = createColumnOptions({
@@ -90,5 +93,6 @@ export class EstimateGridColumnDefinition {
     allowSorting: false,
     allowSearch: true,
     allowFiltering: false,
+    width: '15%',
   });
 }

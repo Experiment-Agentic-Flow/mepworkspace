@@ -27,7 +27,7 @@ import { Router } from '@angular/router';
 import { hot, cold } from 'jasmine-marbles';
 import { DataPersistence } from '@nrwl/angular';
 import { provideMockStore } from '@ngrx/store/testing';
-import { Customer } from '@hcworkspace/shared/mep-license/data-access';
+import { Customer } from '@hcworkspace/shared/mep-license/model';
 import { ApplicationSettingsFacade } from './application-settings.facade';
 
 describe('ApplicationSettings Effects', () => {

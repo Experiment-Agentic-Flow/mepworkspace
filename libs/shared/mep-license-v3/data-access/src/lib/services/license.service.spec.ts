@@ -3,7 +3,7 @@ import { inject, TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { of, throwError } from 'rxjs';
 
-import { License, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { Customer, License, LicenseType, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 
 import { MepLicenseConfig } from '../config/mep-license.config';
 import { LicenseService } from './license.service';
@@ -102,9 +102,10 @@ describe('LicenseService', () => {
 
       const license: License = {
         licenseType: LicenseType.EmsNamed,
-        deviceId: '0',
-        accountId: 'CUSTOMER-1',
-        coreFeature: 'TEST-CORE-FEATURE',
+        customerId: 'CUSTOMER-1',
+        feature: 'TEST-CORE-FEATURE',
+        userId: '',
+        email: ''
       };
 
       service.checkoutLicense(license).subscribe();
@@ -144,4 +145,60 @@ describe('LicenseService', () => {
       expect(testRequest.request.url).toEqual(configStub.licenseURI + `/license/` + licenseId);
     });
   });
+
+  it('mapCustomerResponseToCustomerModel should map corectly to the model', () => {
+    const service: LicenseService = TestBed.inject(LicenseService);
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+    const coreFeature: any = { coreFeature: 'feature' };
+    const customerResponse: any = {
+      id: '123456',
+      name: 'test',
+      ebsAccountNumber: '',
+      licenseType: LicenseType.EmsNamed,
+      sku: 'ems',
+    };
+    const expectedCustomer: Customer = {
+      accountId: '123456',
+      accountName: 'test',
+      ebsAccountNumber: '',
+      licenseType: LicenseType.EmsNamed,
+      sku: 'ems',
+      feature: 'feature',
+      expiration: null,
+      uuid: null
+    }
+
+    const result = service.mapCustomerResponseToCustomerModel(customerResponse, coreFeature);
+
+    expect(result).toEqual(expectedCustomer)
+  })
+
+  it('mapLicenseToTrimbleLicenseV3 should map corectly to the model', () => {
+    const service: LicenseService = TestBed.inject(LicenseService);
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+    const responseLicense: any = {
+      id: 'test',
+      accountName: 'test',
+      features: [],
+      accountId: 'test',
+      Uuid: 'test',
+      mepLicenseExpiry: new Date(),
+      productSku: ''
+    };
+    const testLicense: TrimbleLicense = {
+      id: 'test',
+      accountName: 'test',
+      features: [],
+      accountId: 'test',
+      uuid: 'test',
+      expires: new Date(),
+      productSku: ''
+    };
+
+    const result = service.mapLicenseToTrimbleLicenseV3(responseLicense);
+
+    expect(result).toEqual(testLicense)
+  })
 });

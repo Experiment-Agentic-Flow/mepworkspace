@@ -16,16 +16,48 @@ namespace MEP.automation.core.Helper
       _webDriverManager = webDriverManager;
       _waitHelper = new WaitHelper(_webDriverManager);
     }
+
+    public IWebElement GetElement(By locator)
+    {
+      _waitHelper.WaitUntilElementIsVisible(locator);
+      return _webDriverManager.WebDriver.FindElement(locator);
+    }
     public string GetUrl()
     {
       Thread.Sleep(2000);
       return _webDriverManager.WebDriver.Url;
     }
+    public bool DoesElementExist(By locator, double maxWaitMs = Times.MINUTE)
+    {
+      
+      try
+      {
+        _waitHelper.WaitUntilElementExists(locator);
+        return true;
+      }
+      catch (System.Exception)
+      {
+        return false;
+      }
+    }
+  
     public void Click(IWebElement elementName, double maxWaitMs = Times.MINUTE)
     {
       _waitHelper.WaitUntilElementToBeClickable(elementName, maxWaitMs);
       elementName.Click();
     }
+
+    public void Click(By locator, IWebElement elementName, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntilElementIsVisibleAndClickable(locator);
+      elementName.Click();
+    }
+    public void Clear(By locator, IWebElement elementName, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntilElementIsVisibleAndClickable(locator);
+      elementName.Clear();
+    }
+    
     public void SendKeys(IWebElement elementName, string Text, double maxWaitMs = Times.MINUTE)
     {
       Click(elementName, maxWaitMs);
@@ -39,6 +71,11 @@ namespace MEP.automation.core.Helper
       elementName.SendKeys(Text);
     }
 
+    public void ClearAndSendKeys(By locator, IWebElement elementName, string Text, double maxWaitMs = Times.MINUTE)
+    {
+      Clear(locator, elementName);
+      SendKeys(elementName, Text);
+    }
     public void BackspaceAndSendKeys(IWebElement elementName, string Text, double maxWaitMs = Times.MINUTE)
     {
       Click(elementName, maxWaitMs);
@@ -78,6 +115,21 @@ namespace MEP.automation.core.Helper
         return 0;
       }
     }
+
+
+    public bool IsElementEnabled(IWebElement elementName)
+    {
+      try
+      {
+        _waitHelper.WaitUntilElementToBeClickable(elementName);
+        return true;
+      }
+      catch (System.Exception)
+      {
+        return false;
+      }
+    }
+
 
     public int ReturnCount(IList<IWebElement> elementNames, By locator, double maxWaitMs = Times.MINUTE)
     {
@@ -142,5 +194,12 @@ namespace MEP.automation.core.Helper
         return false;
       }
     }
+    public void ClickOnMatchingText(IWebElement elementName, string matchingText, IReadOnlyCollection<IWebElement> elementNames)
+    {
+      _waitHelper.WaitUntilElementToBeClickable(elementName);
+
+      elementNames.First(x => x.Text == matchingText).Click();
+    }
+
   }
 }

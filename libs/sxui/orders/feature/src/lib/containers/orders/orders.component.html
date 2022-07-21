@@ -14,7 +14,11 @@
     </div>
 
     <div class="order-items-container">
-      <mep-sxui-order-items (orderLineDeleted)="onOrderLineDeleted()" (orderLinesZeroQuantityCountChange)="onOrderLinesZeroQuantityCountChange()"></mep-sxui-order-items>
+      <mep-sxui-order-items
+        (orderLineDeleted)="onOrderLineDeleted()"
+        (orderLineChanged)="onOrderLineChanged()"
+        (orderLinesZeroQuantityCountChange)="onOrderLinesZeroQuantityCountChanged()"
+      ></mep-sxui-order-items>
     </div>
   </div>
 </div>
