@@ -1,4 +1,17 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+  Output,
+  SimpleChanges,
+  ViewChild
+} from '@angular/core';
+import moment from 'moment';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Subscription } from 'rxjs';
 import { environment } from '../../../../environments/environment';
@@ -18,7 +31,7 @@ import { ConfirmDeleteComponent } from './confirm-delete/confirm-delete.componen
   templateUrl: './alerts-report.component.html',
   styleUrls: ['./alerts-report.component.scss']
 })
-export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit {
+export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, OnChanges {
   @Input() alert: AlertViewModel = null;
   @Output() deleteEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() editEvent: EventEmitter<any> = new EventEmitter<any>();
@@ -110,38 +123,44 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit {
   ngOnInit(): void {
   }
   ngAfterViewInit(): void{
-    //don't have the report yet
-    //this.initReportsExternal();
+    this.initReportsExternal();
   }
   ngOnDestroy(): void {
     this.expirationTimers.forEach(e => clearInterval(e));
     this.subscriptions.forEach(s => s.unsubscribe());
   }
+  ngOnChanges(changes: SimpleChanges): void {
+    this.expirationTimers.forEach(e => clearInterval(e));
+     if(!changes.alert.firstChange){
+      this.reportService.resetHtmlElement(this.report.nativeElement);
+     }
+    this.initReportsExternal();
+  }
 
   public formatDate(inputDate: string){
-    const date = new Date(inputDate);
-    return date.toLocaleDateString();
+    const date = moment(inputDate).utcOffset(0);
+    const local = date.local();
+    return local.format('MM/DD/yyyy');
   }
 
   public initReportsExternal(): void {
-    const ids = environment.reportIds.manufacturer;
-    const customerGuid = this.stateService.currentUser.customerCTidv1;
+    const alertId = this.alert.alertDefinitionId;
 
     this.subscriptions.push(
-      this.reportService.getEmbedReport(customerGuid, this.alert.alertDefinitionId).subscribe((x: EmbedReportViewModel) => {
-        this.embedReport(x, this.report.nativeElement, this.alert.alertDefinitionId);
+      this.reportService.getAlertEmbedReport(alertId).subscribe((x: EmbedReportViewModel) => {
+        this.embedReport(x, this.report.nativeElement);
       }));
   }
 
-  public embedReport(embedReport: EmbedReportViewModel, nativeElement: any, id: string): void {
+  public embedReport(embedReport: EmbedReportViewModel, nativeElement: any): void {
     const config = this.reportService.getIEmbedConfigurationBase(embedReport);
     const report = this.reportService.embedPowerBiReport(nativeElement, config);
     report.on('loaded', event => {
-      this.setTokenExpirationListener(embedReport.embedToken, id, nativeElement);
+      this.setTokenExpirationListener(embedReport.embedToken, nativeElement);
     } );
   }
 
-  public setTokenExpirationListener(token: EmbedTokenViewModel, reportId: string, element: any, minutesToRefresh = -1){
+  public setTokenExpirationListener(token: EmbedTokenViewModel, element: any, minutesToRefresh = -1){
     const currentTime = Date.now();
     const expiration = Date.parse(token.expiration);
     const safetyInterval = minutesToRefresh * 60 * 1000;
@@ -154,11 +173,11 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit {
       this.logService.writeLine('Report Embed Token will be updated in ' + timeout + ' milliseconds.');
       this.expirationTimers.push(
         setTimeout(() => {
-          const customerId = this.stateService.currentUser.customerCTidv1;
+          const alertId = this.alert.alertDefinitionId;
           this.subscriptions.push(
-            this.reportService.getEmbedReport(customerId, reportId).subscribe((x: EmbedReportViewModel) => {
+            this.reportService.getAlertEmbedReport(alertId).subscribe((x: EmbedReportViewModel) => {
               this.reportService.resetEmbedToken(element, x);
-              this.setTokenExpirationListener(x.embedToken, reportId, element);
+              this.setTokenExpirationListener(x.embedToken, element);
             }));
           this.logService.writeLine('Token reset');
         }, timeout)

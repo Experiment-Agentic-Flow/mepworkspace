@@ -58,7 +58,7 @@ export const environment = {
   */
 
   // Web Service Urls (When running services on localhast)
-  // reportServiceUrl: 'http://localhost:2502/reports',
+  // reportServiceUrl: 'http://localhost:2502/',
   // notificationServiceUrl: 'http://localhost:43839/',
   // userServiceUrl: 'http://localhost:42951/',
   // customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list'

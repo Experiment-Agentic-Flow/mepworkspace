@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Drawing } from '@hcworkspace/shared/drawings/model'
+
 @Component({
   selector: 'mep-thumbnail-cell-template',
   templateUrl: './thumbnail-cell-template.component.html',
@@ -8,15 +8,4 @@ import { Drawing } from '@hcworkspace/shared/drawings/model'
 export class ThumbnailCellTemplateComponent {
 
   physicalDrawingImage = 'assets/estimation/images/physical-drawing.svg';
-
-  getTransformationStyle(data: Drawing) {
-
-    let style: Object =  { 'transform': 'rotate('+data.rotation+'deg)' };
-    if(data.transformMatrix) {
-      const {a,b,tx,c,d,ty} = data.transformMatrix;
-      style = { 'transform': 'rotate( '+data.rotation+'deg) matrix( '+a+', '+b+', '+c+', '+d+', 0, 0 )' };
-    }
-
-    return style;
-  }
 }

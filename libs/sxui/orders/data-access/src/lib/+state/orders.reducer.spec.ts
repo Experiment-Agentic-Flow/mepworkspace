@@ -26,6 +26,75 @@ describe('Orders Reducer', () => {
     });
   });
 
+  describe('Delete order', () => {
+    it('should delete order', () => {
+      const action = OrdersActions.deleteOrderSuccess({ id: '1' });
+
+      const result = reducer(
+        <OrdersState>{
+          orderIds: ['1', '2'],
+        },
+        action
+      );
+
+      expect(result.orderIds).toEqual(['2']);
+    });
+
+    it('should clear selected order when delete got success', () => {
+      const action = OrdersActions.deleteOrderSuccess({ id: '1' });
+
+      const result = reducer(
+        <OrdersState>{
+          orderIds: ['1', '2'],
+          order: <OrderViewModel>{
+            id: '1',
+          },
+        },
+        action
+      );
+
+      expect(result.order).toBeUndefined();
+    });
+
+    it('should clear selected order lines when delete got success', () => {
+      const action = OrdersActions.deleteOrderSuccess({ id: '1' });
+
+      const result = reducer(
+        <OrdersState>{
+          orderIds: ['1', '2'],
+          orderLines: [
+            <OrderLineViewModel>{
+              orderId: '1',
+            },
+          ],
+        },
+        action
+      );
+
+      expect(result.orderLines).toEqual([]);
+    });
+  });
+
+  describe('Delete order line', () => {
+    it('should delete order line by order line id', () => {
+      const action = OrdersActions.deleteOrderLine({ id: '1' });
+
+      const result = reducer(
+        <OrdersState>{
+          orderLines: [
+            <OrderLineViewModel>{
+              id: '1',
+            },
+            <OrderLineViewModel>{ id: '2' },
+          ],
+        },
+        action
+      );
+
+      expect(result.orderLines).toEqual([<OrderLineViewModel>{ id: '2' }]);
+    });
+  });
+
   describe('Load Order', () => {
     it('should clear order and order lines when load an order', () => {
       const action = OrdersActions.loadOrder({ id: '1' });
@@ -130,7 +199,7 @@ describe('Orders Reducer', () => {
 
   describe('Delete order line', () => {
     it('should delect order line by order line id', () => {
-      const action = OrdersActions.deleteOrderLine({ orderLineId: '1' });
+      const action = OrdersActions.deleteOrderLine({ id: '1' });
 
       const result = reducer(
         <OrdersState>{
@@ -145,6 +214,49 @@ describe('Orders Reducer', () => {
       );
 
       expect(result.orderLines).toEqual([<OrderLineViewModel>{ id: '2' }]);
+    });
+  });
+
+  describe('Order Line Quantity Updated', () => {
+    it('should update the line quantity & recalculated total price when recalculation was successful', () => {
+      const orderLines: OrderLineViewModel[] = <any>[
+        {
+          id: 'id-1',
+          quantity: 1,
+          totalPrice: 1,
+          unitPrice: 10,
+          uom: 1,
+        },
+      ];
+      const action = OrdersActions.orderLineRecalculateSuccess({
+        lineId: 'id-1',
+        newQuantity: 2,
+        newTotalPrice: 123,
+      });
+
+      const originalState = { ...initialState, orderLines: orderLines };
+      const result = reducer(originalState, action);
+
+      expect(result.orderLines[0].quantity).toEqual(2);
+      expect(result.orderLines[0].totalPrice).toEqual(123);
+    });
+
+    it('should revert the line quantity to its old value when recalculation has failed', () => {
+      const orderLines: OrderLineViewModel[] = <any>[
+        {
+          id: 'id-1',
+          quantity: 2,
+          totalPrice: 1,
+          unitPrice: 10,
+          uom: 1,
+        },
+      ];
+      const action = OrdersActions.orderLineRecalculateFailure({ lineId: 'id-1', oldQuantity: 1 });
+
+      const originalState = { ...initialState, orderLines: orderLines };
+      const result = reducer(originalState, action);
+
+      expect(result.orderLines[0].quantity).toEqual(1);
     });
   });
 });

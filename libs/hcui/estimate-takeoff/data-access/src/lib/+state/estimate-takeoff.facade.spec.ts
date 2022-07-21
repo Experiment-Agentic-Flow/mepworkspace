@@ -6,6 +6,7 @@ import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import * as EstimateTakeoffSelectors from './estimate-takeoff.selectors';
 import { EMPTY, of } from 'rxjs';
 import { AssemblyType, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 describe('EstimateTakeoffFacade', () => {
   beforeEach(() => {
@@ -132,14 +133,26 @@ describe('EstimateTakeoffFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.deleteLineItemsByAnnotationGroup({ itemIds: ['id1', 'id2'], fittingId: 'id' }));
   });
 
-  it('deleteLineItems() should dispatch a deleteLineItems() action to update the EstimateLineItems', () => {
+  it('deleteLineItemsByAnnotations() should dispatch a deleteLineItemsByAnnotations() action to update the EstimateLineItems', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
-    subject.deleteLineItems(['id1', 'id2']);
+    const annotationGroup ={
+      id: 'test-group-id',
+      estimateLineItemId: 'test-takeoff-id',
+      annotations: [],
+    } as AnnotationGroup;
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.deleteLineItems({ itemIds: ['id1', 'id2']}));
+    const annotationDetails = {
+      annotationGroup: annotationGroup,
+      countedCount: 5,
+      countedLength: 2
+    };
+
+    subject.deleteLineItemsByAnnotations(['id1', 'id2'], annotationDetails);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.deleteLineItemsByAnnotations({ itemIds: ['id1', 'id2'], annotationDetails: annotationDetails}));
   });
 
   it('isLineItemCreated$ should return true if estimateLineItem has been created', () => {
@@ -242,7 +255,7 @@ describe('EstimateTakeoffFacade', () => {
     subject.setSelectedLineItemSize('size 1');
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.setSelectedLineItemSize({ size: 'size 1' }));
-  });  
+  });
 
   it('setLineItemDescriptionAlreadyExists should dispatch an action to set the setIsLineItemDescriptionUniqueError for creating new custom item', () => {
     const storeMock = TestBed.inject(Store);
@@ -409,6 +422,24 @@ describe('EstimateTakeoffFacade', () => {
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
       EstimateTakeoffActions.updateLineItemQuantities({ itemId: '123456', count: 15, length: 2.36 })
+    );
+  });
+
+  it('updateLineItemQuantities() should dispatch an updateLineItemQuantities() action to update the EstimateLineItem', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+    const estimateItem = { id: '1' } as EstimateLineItem;
+    const annotation = {
+      drawingId: 'drawingId',
+      estimateId: 'estimateId',
+      annotations: [],
+    } as AnnotationGroup;
+
+    subject.saveTakeoff(estimateItem, annotation);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.saveTakeoff({ estimateLineItem: estimateItem, annotationGroup: annotation })
     );
   });
 });

@@ -779,7 +779,7 @@ describe('ItemManagerListComponent', () => {
 
       component.onUpdateCreateItemFormState(expected);
 
-      expect(spy).toHaveBeenCalledWith(expected, component.activeArea.id);
+      expect(spy).toHaveBeenCalledWith(expected as unknown as CustomItemFormModel, component.activeArea.id);
     });
   });
 

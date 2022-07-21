@@ -18,11 +18,15 @@ export class GraphicalTakeoffStateService extends StateService {
   isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
   currentLineItemQuantity$ = this.annotationsFacade.currentLineItemQuantity$;
   currentAnnotationQuantities$ = this.annotationsFacade.currentAnnotationQuantities$;
+  annotationGroups$ = this.annotationsFacade.annotationGroups$;
   selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
   featureDevAutomaticFittings$: Observable<boolean>;
   featureAutomaticFittings$: Observable<boolean>;
   isAssembliesTakeoffEnabled$: Observable<boolean>;
+  isDevAddTakeoffSagaEnabled$: Observable<boolean>;
+  isAutoFittingsToggled$: Observable<boolean>;
+  selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
 
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
@@ -50,6 +54,8 @@ export class GraphicalTakeoffStateService extends StateService {
         return hasCraftTableAssemblyFeature && isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
       }));
     this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
+    this.isDevAddTakeoffSagaEnabled$ = this.licenseFacade.featureDevAddTakeoffSaga$;
+    this.isAutoFittingsToggled$ = this.estimateTakeoffFacade.isAutoFittingsToggled$;
   }
 
   updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number) {

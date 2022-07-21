@@ -9,12 +9,12 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
-import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definitions';
+import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definition';
 import { OrderItemsComponent } from './order-items.component';
 import { OrderLineViewModel } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
 describe('OrderItemsComponent', () => {
   let component: OrderItemsComponent;
@@ -54,13 +54,14 @@ describe('OrderItemsComponent', () => {
       const ordersFacadeStub = MockService(OrdersFacade, {
         orderLines$: EMPTY,
         deleteOrderLine: () => {},
+        orderLineQuantityUpdated: () => {},
       });
 
       const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
         isTranslationLoaded$: of(true),
       });
 
-      const confirmationDialogStub = MockService(ConfirmationDialog, {
+      const confirmationDialogStub = MockService(MepConfirmationDialogService, {
         customOkConfirmation: () => ({ afterClosed$: EMPTY }),
       });
 
@@ -73,7 +74,7 @@ describe('OrderItemsComponent', () => {
           { provide: OrderItemsGridConfig, useFactory: () => gridConfigFactoryStub },
           { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
           { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
-          { provide: ConfirmationDialog, useFactory: () => confirmationDialogStub },
+          { provide: MepConfirmationDialogService, useFactory: () => confirmationDialogStub },
         ],
       }).compileComponents();
 
@@ -236,20 +237,20 @@ describe('OrderItemsComponent', () => {
 
     describe('delete order line', () => {
       let ordersFacade: OrdersFacade;
-      let toastService: ToastService;
+      let toastService: MepToastService;
       let dialogConfirmation: Subject<boolean>;
-      let confirmationDialog: ConfirmationDialog;
+      let confirmationDialog: MepConfirmationDialogService;
       beforeEach(() => {
         const translocoService = TestBed.inject(TranslocoService);
         spyOn(translocoService, 'translateObject')
-          .withArgs('orders.orderItems.deleteSuccess')
+          .withArgs('orders.orderItems.deleteSuccess' as any)
           .and.returnValue(<any>'deleteSuccess');
-        toastService = TestBed.inject(ToastService);
+        toastService = TestBed.inject(MepToastService);
         spyOn(toastService, 'success');
         ordersFacade = TestBed.inject(OrdersFacade);
         spyOn(ordersFacade, 'deleteOrderLine');
         dialogConfirmation = new Subject<boolean>();
-        confirmationDialog = TestBed.inject(ConfirmationDialog);
+        confirmationDialog = TestBed.inject(MepConfirmationDialogService);
         spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({
           afterClosed$: dialogConfirmation.asObservable(),
         });
@@ -303,6 +304,40 @@ describe('OrderItemsComponent', () => {
           expect(component.orderLineDeleted.emit).not.toHaveBeenCalled();
         });
       });
+    });
+  });
+
+  describe('Quantity Changed', () => {
+    it('should call orderQuantityUpdated when the quantity cell is edited', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      spyOn(ordersFacade, 'orderLineQuantityUpdated');
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const rowUpdateArgs = <any>{
+        newData: { quantity: 2 },
+        oldData: {
+          id: 'test-id',
+          unitPrice: 100,
+          uom: 1,
+          quantity: 1,
+        },
+      };
+      mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
+
+      expect(ordersFacade.orderLineQuantityUpdated).toHaveBeenCalled();
+    });
+
+    it('should emit the orderLineChanged event when the quantity cell is edited', () => {
+      spyOn(component.orderLineChanged, 'emit');
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const rowUpdateArgs = <any>{
+        newData: { quantity: 2 },
+        oldData: {
+          id: 'test-id',
+        },
+      };
+      mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
+
+      expect(component.orderLineChanged.emit).toHaveBeenCalledWith('test-id');
     });
   });
 });
