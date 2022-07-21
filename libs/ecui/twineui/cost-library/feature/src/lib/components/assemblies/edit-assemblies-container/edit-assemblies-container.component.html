@@ -118,46 +118,22 @@
                   </div>
                 </div>
                 <ng-template #noWbs>
-                  <table *ngIf="wbsTypes && wbsTypes.length; else noWbsTypes" id="{{ id }}-nowbs" class="nocost-table">
-                    <tr>
-                      <td>
-                        <div style="margin-right: 5px; width: 120px; height: 100px">
-                          <mat-icon svgIcon="common:emptystateitem" inline="true"></mat-icon>
-                        </div>
-                      </td>
-                      <td>
-                        <div style="text-align: left">
-                          <div class="nocost-text" style="font-size: 20px">
-                            {{ tl('costLibrary.createAssembly.emptyCard.noWbs1') }}
-                          </div>
-                          <div class="nocost-text" style="font-size: 14px">
-                            {{ tl('costLibrary.createAssembly.emptyCard.noWbs2') }}
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
-                  </table>
+                  <twineworkspace-empty-state *ngIf="wbsTypes && wbsTypes.length; else noWbsTypes"
+                    [id]="id + '-nowbs'"
+                    [maxTextWidth]="'350px'"
+                    [title]="translation.translate('costLibrary.createAssembly.emptyCard.noWbs1')"
+                    [innerText]="translation.translate('costLibrary.createAssembly.emptyCard.noWbs2')">
+                  </twineworkspace-empty-state>
 
                   <ng-template #noWbsTypes>
-                    <table id="{{ id }}-nowbstypes" class="nocost-table">
-                      <tr>
-                        <td style="width: 35%; text-align: -webkit-right">
-                          <div style="width: 135px; height: 100px">
-                            <mat-icon svgIcon="common:emptystatewbs" inline="true"></mat-icon>
-                          </div>
-                        </td>
-                        <td style="padding-right: 161px">
-                          <div style="text-align: left; padding: 0.75rem">
-                            <div class="nocost-text" style="font-size: 20px">
-                              {{ tl('costLibrary.createAssembly.emptyCard.noWbs1') }}
-                            </div>
-                            <div class="nocost-text" style="font-size: 12px">
-                              {{ tl('costLibrary.createAssembly.emptyCard.noWbs2') }}
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
-                    </table>
+                    <twineworkspace-empty-state 
+                      [id]="id + '-nowbstypes'"
+                      [maxTextWidth]="'350px'"
+                      [iconWidth]="'135px'"
+                      [icon]="'empty-wbs.svg'"
+                      [title]="translation.translate('costLibrary.createAssembly.emptyCard.noWbs1')"
+                      [innerText]="translation.translate('costLibrary.createAssembly.emptyCard.noWbs2')">
+                    </twineworkspace-empty-state>
                   </ng-template>
                 </ng-template>
               </div>

@@ -589,7 +589,11 @@
       "itemDeleted": "Item \"[[0]]\" is verwijderd",
       "itemDuplicated": "Item is gedupliceerd",
       "imageUpoaded": "nl - Image successfully added"
-    }
+    },
+    "noItemsTitle": "nl - No Items To Display",
+    "noItemsText": "nl - Click <span style='color: #007bff; font-weight: 600'>+Add</span> to create a new Item, or utilize your existing database file with <span style='color: #007bff; font-weight: 600'>Import</span>.",
+    "noAssembliesTitle": "nl - No Assemblies To Display",
+    "noAssembliesText": "nl - Click <span style='color: #007bff; font-weight: 600'>+Add</span> to create a new Assembly, or utilize your existing database file with <span style='color: #007bff; font-weight: 600'>Import</span>."
   },
   "itemRowContainer": {
     "tabTitleCosts": "Kosten",
@@ -958,8 +962,8 @@
     "createButton": "nl - + Create Estimate",
     "addEstimate": {
       "text": "nl - ADD ESTIMATE",
-      "item1": "nl - Create New",
-      "item2": "nl - Import from Project"
+      "menuItemCreateNew": "nl - Create New",
+      "menuItemImportFrom": "nl - Import from Project"
     },
     "importEstimate": {
       "title": "nl - Import Estimate",
@@ -1018,7 +1022,7 @@
     "estimateGrid": {},
 
     "viewManager": {
-      "twineViews": "nl - Estimation Construct Views",
+      "twineViews": "nl - Default Views",
       "userDefinedViews": "nl - User-Defined Views",
       "numberOfEstimates": "nl - # of estimates in project:",
       "returnToEstimate": "nl - Return To Project Estimates Page",
@@ -1352,10 +1356,12 @@
       "spreadsheetRowCell.EstimateItemExplorer": "nl - Estimate Item Explorer",      
       "spreadsheetRowCell.RepriceEstimateItem": "nl - Reprice Estimate Items from Cost Library",
       "spreadsheetRowCell.RepriceCostLibraryItem": "nl - Update Cost Library Items from Estimate",
-      "spreadsheetRowCell.Find": "nl - Find",
-      "spreadsheetRowCell.FindPrevious": "nl - Find Previous",
-      "spreadsheetRowCell.FindNext": "nl - Find Next",
-      "placeholderFind": "nl - Find"
+      "Find": "nl - Find",
+      "PlaceholderFind": "nl - Find",
+      "FindPrevious": "nl - Find Previous",
+      "FindNext": "nl - Find Next",
+      "MatchCase": "nl - Match Case",
+      "MatchWholeWord": "nl - Match Whole Word"
       },
     "tooltips": {
       "spreadsheetRowCell.Delete": "nl - Delete selected cells or rows",
@@ -1487,5 +1493,13 @@
     "manipulateData": "nl - Failed to manipulate assembly data",
     "fileNameMax": " nl- Filename must be no more than 165 characters long",
     "projectDetatils":"nl - Failed to get the project details"
+  },
+  "customer": {
+    "customerSelected": "nl - Customer Selected",
+    "changeSelectedCustomer": "nl - Change Selected Customer",
+    "customerRequired": "nl - Customer is required",
+    "chooseYourCompany": "nl - Choose Your Company",
+    "company": "nl - Company",
+    "continue": "nl - Continue"
   }
 }

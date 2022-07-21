@@ -30,5 +30,8 @@
   "cancelButton": "Cancel",
   "calendar": {
     "today": "Today"
+  },
+  "ordersGrid": {
+    "saveOrderQuantityUpdateFailed": "[Failed to update order quantity]"
   }
 }

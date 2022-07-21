@@ -1,6 +1,6 @@
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { ComponentFixture, TestBed, async } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { MatIconModule } from '@angular/material/icon';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 
@@ -9,7 +9,6 @@ import { ItemsContainerComponent, Expanded, TestCollectionField } from './ItemsC
 import { ItemRowContainerComponent } from '../ItemRowContainer/ItemRowContainerComponent';
 import {
   LibraryData as LibraryDataVM,
-  CostCenter as CostCeterVM,
   CostLibraryConfig,
 } from '@hcworkspace/ecui/cost-library/data-access';
 import {
@@ -33,14 +32,14 @@ import {
   TrackableChangeUpdate
 } from '@hcworkspace/ecui/ui-common';
 import { ItemFormItemRowComponent, ItemFormGrandRowComponent, ItemFormCostRowComponent } from '@hcworkspace/ecui/shared/components';
-import { WbsRowComponent } from 'libs/ecui/ui-common/src/lib/components/wbs-row/wbs-row';
 import { Router } from '@angular/router';
+import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 
 describe(ItemsContainerComponent.name, () => {
   let comp: ItemsContainerComponent;
   let fixture: ComponentFixture<ItemsContainerComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const costLibraryServiceStub = <any>{
       delete: () => {},
       update(id, patch) {
@@ -65,8 +64,7 @@ describe(ItemsContainerComponent.name, () => {
         ItemRowContainerComponent,
         ItemFormItemRowComponent,
         ItemFormGrandRowComponent,
-        ItemFormCostRowComponent,
-        WbsRowComponent
+        ItemFormCostRowComponent
       ],
       imports: [
         FormsModule,
@@ -74,6 +72,7 @@ describe(ItemsContainerComponent.name, () => {
         MatIconModule,
         ScrollingModule,
         UiCommonModule,
+        UtilsCommonModule,
         RouterTestingModule
       ],
       providers: [
@@ -81,7 +80,8 @@ describe(ItemsContainerComponent.name, () => {
         { provide: CostLibraryItemService, useFactory: () => costLibraryServiceStub },
         { provide: Router, useFactory: () => routerStub },
       ]
-    });
+    })
+    .compileComponents();;
   }));
 
   beforeEach(() => {
