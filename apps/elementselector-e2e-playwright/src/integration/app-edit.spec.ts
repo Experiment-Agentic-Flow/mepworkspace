@@ -26,13 +26,8 @@ test.describe('Element Selector edit tests', () => {
 
   test.beforeEach(async ({ page }) => {
     pageObject.page = page;
-    const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode, availableFittingId);
-    await page.goto(computedUrl);
-    page.on('response', async (response) => {
-      if (response.status() === 401) {
-        await page.goto(computedUrl);
-      }
-    });
+    const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode, availableFittingId, 'true');
+    await pageObject.navigateToUrl(computedUrl);
   });
 
   [
@@ -42,7 +37,7 @@ test.describe('Element Selector edit tests', () => {
     test(`Test if all the columns are selected and all the property inputs are populated ${testCase.elementId}`, async ({
       page,
     }) => {
-      const computedUrl = pageObject.computeUrl(accessToken, null, testCase.openMode, testCase.elementId);
+      const computedUrl = pageObject.computeUrl(accessToken, null, testCase.openMode, testCase.elementId, 'true');
       await page.goto(computedUrl);
 
       const noOfProperties = await pageObject.getNoOfProperties();
@@ -59,7 +54,7 @@ test.describe('Element Selector edit tests', () => {
     })
   );
 
-  test('Test if selecting another product line resets the properties columns', async ({ page }) => {
+  test('Test if selecting another product line resets the properties columns', async () => {
     const secondProductLine = await pageObject.getProductLine(1);
     await secondProductLine.click();
 
@@ -97,7 +92,7 @@ test.describe('Element Selector edit tests', () => {
   });
 
   test('Test if a warning is shown for an unavailable id', async ({ page }) => {
-    const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode, unavailableId);
+    const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode, unavailableId, 'true');
     await page.goto(computedUrl);
 
     const warning = await pageObject.getWarning();
@@ -106,7 +101,7 @@ test.describe('Element Selector edit tests', () => {
   });
 
   test('Test if an error is shown for a wrong id', async ({ page }) => {
-    const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode, wrongId);
+    const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode, wrongId, 'true');
     await page.goto(computedUrl);
 
     const error = await pageObject.getError();

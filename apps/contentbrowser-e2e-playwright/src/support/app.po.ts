@@ -23,14 +23,32 @@ export class AppPage {
     this.page = page;
   }
 
-  computeUrl(accessToken: string, page?: string, productType?: string, trimbleId?: string) {
+  computeUrl(
+    accessToken: string,
+    page?: string,
+    productType?: string,
+    trimbleId?: string,
+    editMode?: string,
+    componentGroup?: string
+  ) {
     let url = page ? config.use.baseURL + page : config.use.baseURL;
     url += '?';
     url += accessToken ? 'e2etoken=' + accessToken + '&' : this.stringEmpty;
     url += productType ? 'producttype=' + productType + '&' : this.stringEmpty;
-    url += trimbleId ? 'e2etrimbleid=' + trimbleId : this.stringEmpty;
+    url += componentGroup ? 'componentgroup=' + componentGroup + '&' : this.stringEmpty;
+    url += trimbleId ? 'e2etrimbleid=' + trimbleId + '&' : this.stringEmpty;
+    url += editMode ? 'editmode=' + editMode : this.stringEmpty;
 
     return url;
+  }
+
+  async navigateToUrl(url: string) {
+    await this.page.goto(url);
+    this.page.on('response', async (response) => {
+      if (response.status() === 401) {
+        await this.page.goto(url);
+      }
+    });
   }
 
   async getAccessToken() {
@@ -61,7 +79,7 @@ export class AppPage {
   }
 
   async getNavbar() {
-    return (await this.waitForLocator('mep-navbar-selector'));
+    return await this.waitForLocator('mep-navbar-selector');
   }
 
   async getGridSelectionButtons() {
@@ -149,7 +167,6 @@ export class AppPage {
     return cssProperty;
   }
 
-
   //actions
   async navigateByButtonsText(buttonsTexts: string[]) {
     for (const buttonText of buttonsTexts) {
@@ -175,7 +192,6 @@ export class AppPage {
     await item.click();
     await this.moveMouseAway();
   }
-
 
   // filters
   async getAllFilters() {
