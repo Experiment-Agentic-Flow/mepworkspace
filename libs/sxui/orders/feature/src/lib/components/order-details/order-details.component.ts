@@ -19,7 +19,7 @@ import { ContactSelectComponent } from '@hcworkspace/shared/contacts/ui';
 export class OrderDetailsComponent implements OnInit {
   @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
 
-  @Output() orderDetailsChanged = new EventEmitter();
+  @Output() orderDetailsChanged = new EventEmitter(<any>{});
 
   contacts$: Observable<Contact[]> = of([<any>{ firstName: 'John', lastName: 'Doe', email: 'johndoe@yahooo.com' }]);
   orderStatuses: { key: OrderStatusEnum; translation: any }[];
@@ -37,6 +37,18 @@ export class OrderDetailsComponent implements OnInit {
     return this.orderForm?.get('isEmailToSupplier');
   }
 
+  get orderDetailsValidationStatus()
+  {
+    const validationStatus = {
+      isEmailToSupplierValid : this.orderForm.get('isEmailToSupplier').value,
+      areOtherRequiredFieldValid:
+        this.orderForm.get('shippingAddress').valid &&
+        this.orderForm.get('requiredByDate').valid &&
+        this.orderForm.get('contactEmails').value.length>0,
+  };
+  return validationStatus;
+  }
+
   constructor(
     private translocoService: TranslocoService,
     private formBuilder: FormBuilder,
@@ -50,7 +62,7 @@ export class OrderDetailsComponent implements OnInit {
     });
 
     this.setupOrderForm();
-
+    this.orderDetailsChanged.emit(this.orderDetailsValidationStatus);
     this.ordersFacade.order$
       .pipe(
         filter((order) => !!order),
@@ -107,7 +119,7 @@ export class OrderDetailsComponent implements OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        this.orderDetailsChanged.emit();
+        this.orderDetailsChanged.emit(this.orderDetailsValidationStatus);
       });
   }
 

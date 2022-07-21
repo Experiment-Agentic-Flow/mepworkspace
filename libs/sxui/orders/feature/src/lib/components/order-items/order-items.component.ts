@@ -1,6 +1,6 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { filter, map, take, takeUntil } from 'rxjs/operators';
+import { count, filter, map, take, takeUntil } from 'rxjs/operators';
 import { Column } from 'devextreme/ui/data_grid';
 import { TranslocoService } from '@ngneat/transloco';
 import cloneDeep from 'lodash/cloneDeep';
@@ -13,11 +13,12 @@ import {
 import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
 import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definitions';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { getOrderLines, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { OrderLineViewModel } from '@hcworkspace/sxui/orders/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui'
+import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { USER_RUNTIME_CHECKS } from '@ngrx/store';
 
 @Component({
   selector: 'mep-sxui-order-items',
@@ -27,12 +28,12 @@ import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface
 })
 export class OrderItemsComponent implements OnInit, OnDestroy {
   @Output() orderLineDeleted = new EventEmitter<string>();
-
+  @Output() orderLinesZeroQuantityCountChange = new EventEmitter();
   readonly translationBaseSelector = 'orders.orderItems';
   gridOptions: MEPGridOptions;
   selectedRows$ = new BehaviorSubject<OrderLineViewModel[]>([]);
-
   private unsubscribe$ = new Subject();
+  zeroQuantity;
 
   constructor(
     private gridConfig: OrderItemsGridConfig,
@@ -53,6 +54,7 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
         this.gridOptions.dataSource = cloneDeep(selectedOrderLines);
       });
     });
+    
   }
 
   setupGridOptions(): void {
@@ -87,6 +89,9 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
     const notification = redCellNotificationOptions;
     notification.tooltip = this.translocoService.translate(`${this.translationBaseSelector}.quantityTooltip`);
     notification.visible = !(cell.data[cell.column.dataField] > 0);
+    if(cell.data[cell.column.dataField] > 0){
+    this.orderLinesZeroQuantityCountChange.emit(true);
+    }
     return notification;
   };
 
