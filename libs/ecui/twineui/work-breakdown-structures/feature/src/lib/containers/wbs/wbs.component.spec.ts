@@ -343,9 +343,9 @@ describe('WbsComponent', () => {
     component = fixture.componentInstance;
     allWbses = allWbsTypeDtos.map(wbsTypeDto => WbsTypeVM.fromDto(wbsTypeDto));
     component.wbsTypes = allWbsTypeDtos
-      .filter(f => f.parentWorkBreakDownTypeId != undefined)
+      .filter(dto => ! WbsTypeDto.isHierarchyWbsType(dto))
       .map(dto => WbsType.fromDto(dto));
-    component.wbsHierarchy = WbsType.fromDto(allWbsTypeDtos.find(f => f.parentWorkBreakDownTypeId == undefined));
+    component.wbsHierarchy = WbsType.fromDto(allWbsTypeDtos.find(dto => WbsTypeDto.isHierarchyWbsType(dto)));
     allWbseVM = newWbs.map(wbsvm => EditingWbsRow.fromWbsVM(wbsvm));
     component.allWbsRows = [...allWbseVM];
     fixture.detectChanges();

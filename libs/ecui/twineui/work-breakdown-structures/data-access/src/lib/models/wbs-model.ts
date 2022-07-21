@@ -102,7 +102,7 @@ export class HierarchyLevel {
 }
 
 export class WbsCreateHierarchyLevel {
-  name: TextInputLogic;
+  nameLogic: TextInputLogic;
   index: number; // 0 based
   label: string;
   code: string;
