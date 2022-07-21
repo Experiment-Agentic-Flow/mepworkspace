@@ -49,24 +49,22 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   setupBreadCrumb() {
     if (!this.selectedFolderPath) return null;
 
-    let foldersList: string[] = this.selectedFolderPath.split('/');
-    this.filterFoldersFromRoot(foldersList);
+    const filteredOutFolderPath = this.filterOutNotVisibleFolders();
+    const foldersList: string[] = filteredOutFolderPath.split('/');
 
     let breadcrumbFolders = [];
     foldersList.forEach(folder => {
-      breadcrumbFolders.push({ name: folder, path: null })
+      breadcrumbFolders.push({ name: folder.replace(new RegExp('␞', 'g'), '/'), path: null })
     });
 
     return breadcrumbFolders;
   }
 
-  filterFoldersFromRoot(foldersList: string[]) {
-    for (let i = 0; i < foldersList.length; i++) {
-      if (foldersList[i] === this.currentCustomerId && foldersList[i + 1] === ASSEMBLIES_HIDDEN_ROOT_FOLDER) {
-        foldersList.splice(0, i + 2); //remove all folders from the begining of the list, including 'assemblies' folder which is on next position
-        break;
-      }
-    }
+  filterOutNotVisibleFolders() {
+    let pathToFilterOut = this.currentCustomerId.concat('/', ASSEMBLIES_HIDDEN_ROOT_FOLDER);
+    const indexToRemoveFrom = this.selectedFolderPath.indexOf(pathToFilterOut) + pathToFilterOut.length;
+
+    return this.selectedFolderPath.slice(indexToRemoveFrom + 1);
   }
 
   ngOnDestroy(): void {

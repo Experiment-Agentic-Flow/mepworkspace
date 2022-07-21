@@ -142,4 +142,20 @@ describe('AssemblyBuilderComponent', () => {
     expect(component.breadCrumbs.length).toEqual(2);
   });
 
+  it('ngOnInit setupBreadCrumb() empty filtered out folder', () => {
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
+    const stateService = TestBed.inject(StateService);
+    stateService.selectedCustomerId$ = of("1589441609285550");
+
+    const expectedAssemblyFolder = { id: '123456', path: '175d6060bd9f4a60ae51f00baa1c7537:/1589441609285550/assemblies' } as AssemblyFolder;
+    assembliesFacade.selectedFolder$ = of(expectedAssemblyFolder);
+
+    const fixture = TestBed.createComponent(AssemblyBuilderComponent);
+    const component = fixture.componentInstance;
+
+    component.ngOnInit();
+
+    expect(component.breadCrumbs.length).toEqual(1);
+    expect(component.breadCrumbs[0].name).toEqual("");
+  });
 });
