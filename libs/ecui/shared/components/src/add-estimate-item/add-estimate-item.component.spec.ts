@@ -25,7 +25,7 @@ import {
   AssemblyMember,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryService, ItemDto, AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { ApplicationSettingsFacade, UserData } from '@hcworkspace/ecui/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 import { WbsAttribute } from './attributes/models/wbs-attribute';
 import { AttributeComponent } from './attributes/attribute/attribute.component';
 import {
@@ -48,7 +48,7 @@ import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
 import { CostTypeDto, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { UserAppDataViewModel } from '../models/user-app-data-model';
+import { UserAppDataViewModel, UserAppSettingsAddItemsToEstimateBrowser, UserDataModelValue } from '../models/user-app-data-model';
 import { ChangeType } from '@hcworkspace/ecui/utils-common';
 
 describe('AddEstimateItemComponent', () => {
@@ -901,21 +901,18 @@ describe('AddEstimateItemComponent', () => {
   });
 
   it('loadAppDataSettingsFromDto', () => {
-    const userAppDataDto = new UserData();
+    const value = {} as UserDataModelValue;
     component.selectedCostLibraryId = '';
-    component.loadAppDataSettingsFromDto(userAppDataDto);
+
+    component.loadAppDataSettings(value);
     expect(component.selectedCostLibraryId).toBeFalsy();
 
-    userAppDataDto.value = new UserAppDataViewModel();
-    component.loadAppDataSettingsFromDto(userAppDataDto);
+    value.addItemsToEstimateBrowser = {} as UserAppSettingsAddItemsToEstimateBrowser;
+    component.loadAppDataSettings(value);
     expect(component.selectedCostLibraryId).toBeFalsy();
 
-    userAppDataDto.value.addItemsToEstimateBrowser = {};
-    component.loadAppDataSettingsFromDto(userAppDataDto);
-    expect(component.selectedCostLibraryId).toBeFalsy();
-
-    userAppDataDto.value.addItemsToEstimateBrowser = { selectedCostLibraryId: '2' };
-    component.loadAppDataSettingsFromDto(userAppDataDto);
+    value.addItemsToEstimateBrowser = { selectedCostLibraryId: '2' } as UserAppSettingsAddItemsToEstimateBrowser;
+    component.loadAppDataSettings(value);
     expect(component.selectedCostLibraryId).toBe('2');
   });
 

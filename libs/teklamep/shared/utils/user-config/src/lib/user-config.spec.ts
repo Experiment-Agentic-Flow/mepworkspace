@@ -39,7 +39,7 @@ describe('UserConfig', () => {
           commonProperties: '{"productLine":"SANHA Therm"}',
           consent: 'true',
           contentJson: 'testContent',
-          preselectedDiscipline: 'testDiscipline'
+          preselectedDiscipline: 'testDiscipline',
         },
         'testToken',
         'testBoundObject',
@@ -55,7 +55,7 @@ describe('UserConfig', () => {
         true,
         'true',
         'testContent',
-        'testDiscipline'
+        'testDiscipline',
       ],
       [
         null,
@@ -73,7 +73,7 @@ describe('UserConfig', () => {
         false,
         'false',
         undefined,
-        undefined
+        undefined,
       ],
       [
         {},
@@ -91,7 +91,7 @@ describe('UserConfig', () => {
         false,
         '',
         undefined,
-        undefined
+        undefined,
       ],
       [
         {},
@@ -109,7 +109,7 @@ describe('UserConfig', () => {
         false,
         '',
         undefined,
-        undefined
+        undefined,
       ]
     )
     .it(
@@ -190,7 +190,7 @@ describe('UserConfig', () => {
       [OpenMode.ForValves, OpenMode.ForValves],
       [OpenMode.ForFittings, OpenMode.ForFittings],
       [OpenMode.ForFlowpaths, OpenMode.ForFlowpaths],
-      [OpenMode.ForEquipment, OpenMode.ForEquipment],
+      [OpenMode.ForEquipment, OpenMode.ForEquipment]
     )
     .it('Set open mode from URL', (openMode, expectedOpenMode) => {
       const params = new URL(`http://test.com/?openmode=${openMode}`);
@@ -259,6 +259,14 @@ describe('UserConfig', () => {
       UserConfig.setBoundObject(params);
 
       expect(UserConfig.CommonProperties).toEqual(expectedCommonProperties);
+    });
+
+  using
+    .cases(['true', true], ['false', false], ['', false])
+    .it('Set edit mode from URL', (editMode, expectedEditMode) => {
+      const params = new URL(`http://test.com/?editmode=${editMode}`);
+      UserConfig.setBoundObject(params);
+      expect(UserConfig.IsEditMode).toEqual(expectedEditMode);
     });
 
   it('resetEditTrimbleId', () => {
