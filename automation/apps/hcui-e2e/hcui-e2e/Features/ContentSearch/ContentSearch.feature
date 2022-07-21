@@ -12,14 +12,14 @@ Scenario: Content search in Trade Service, Luckins and IGH
 
   Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
 @contentSearch
 Scenario: Cancel content search in Trade Service, Luckins and IGH
@@ -32,14 +32,14 @@ Scenario: Cancel content search in Trade Service, Luckins and IGH
 
   Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
 @contentSearch
 Scenario: Content Search for NA Elec Assemblies
@@ -52,7 +52,7 @@ Scenario: Content Search for NA Elec Assemblies
 
   Examples:
 		| regionIndustry |
-		| CAElec         |    
+#		| CAElec         |    
 		| USElec         |
 
 @contentSearch
@@ -66,5 +66,5 @@ Scenario: Cancel Content Search for NA Elec Assemblies
 
   Examples:
 		| regionIndustry |
-		| CAElec         |    
+#		| CAElec         |    
 		| USElec         |

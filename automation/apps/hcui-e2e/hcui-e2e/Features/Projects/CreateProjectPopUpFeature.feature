@@ -9,14 +9,14 @@ Scenario: 1 Create Project pop up test
 
 	Examples:
 		| regionIndustry |
-		| CAElec         |
-    | CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
 Scenario: 2 Cancel Create Project pop up test
 	Given the user for <regionIndustry> has logged in
@@ -26,14 +26,14 @@ Scenario: 2 Cancel Create Project pop up test
 
 	Examples:
 		| regionIndustry |
-	  | CAElec         |
-    | CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
 
 
