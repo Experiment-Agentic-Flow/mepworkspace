@@ -1,7 +1,7 @@
 import { Component, OnInit, Output, EventEmitter, Input, ViewChild, OnDestroy, AfterViewChecked } from '@angular/core';
 import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
 import { CostItem } from '@hcworkspace/ecui/estimates/feature';
-import { SystemwbsesFacade } from '@hcworkspace/ecui/cost-library/data-access';
+//import { SystemwbsesFacade } from '@hcworkspace/ecui/cost-library/data-access';
 import { ItemFieldNames, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/units/data-access';
 import { Formula } from '@hcworkspace/ecui/twine-persist';
@@ -126,6 +126,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
   imageId: string;
   imageName: string;
   imageUploaded = false;
+  disableApply = true;
   units: UnitWithCode[] = [];
   formulas: Formula[] = [];
   wbsHierarchies: WbsHierarchy[] = [];
@@ -275,6 +276,17 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     });
     this.wbsHierarchies = wbsesToShow;
   }
+  updateMemoOrNote(){
+    if (this.memo !== this.estimateItem.memo) {
+      this.memo = this.memo.trim();
+      this.disableApply = false;
+    }
+    if (this.note !== this.estimateItem.note) {
+      this.note = this.note.trim();
+      this.disableApply = false;
+    }
+  }
+
 
   updateEstimateItem() {
     // const estimateDataAccess: EstimateDataAccess = new EstimateDataAccess(
@@ -314,6 +326,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     });
 
     this.onClose(this.estimateItem);
+    this.disableApply = true;
   }
 
   onClose(estimateItem?: EstimateItem) {
@@ -326,6 +339,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
   
   onCancel() {
     this.onClose();
+    this.disableApply = true;
   }
 
 
@@ -335,6 +349,12 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     Object.keys({}).forEach(key => {
       this.itemRow.itemUpdated(key);
     });*/
+  }
+  textFieldChanged(event){
+    this.disableApply = false;
+  }
+  selectWbs(event){
+    this.disableApply = false;
   }
 
   onFocusOut(event: FocusEvent) {
@@ -426,6 +446,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     Object.keys(itemValues).forEach(key => {
       itemRow.itemUpdated(key);
     });
+    this.disableApply = false;
   }
 
   // TODO: Uncomment when grandCostItem is needed
@@ -453,6 +474,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     Object.keys(itemValues).forEach(key => {
       itemRow.itemUpdated(key);
     });
+    this.disableApply = false;
   }
 
   onAddImageDivClick(event: MouseEvent) {
@@ -506,6 +528,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
         );
       }
     }
+    this.disableApply = false;
   }
 
     // Snackbar stuff

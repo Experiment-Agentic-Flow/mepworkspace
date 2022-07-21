@@ -8,7 +8,7 @@ import { ModalService } from './modal.service';
 import { MockModalService } from './modal.service.mock';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { EventEmitter } from '@angular/core';
-import { hot } from 'jasmine-marbles';
+import { BehaviorSubject } from 'rxjs';
 
 describe('DataSharingService', () => {
   let service: DataSharingService;
@@ -24,10 +24,9 @@ describe('DataSharingService', () => {
       ],
     });
     service = TestBed.inject(DataSharingService);
-
     const mockModalRef = new BsModalRef();
     mockModalRef.content = {
-      consent: new EventEmitter(),
+      consent: new BehaviorSubject(true),
       errorResponse: new EventEmitter(),
     };
     spyOn(service.modalService, 'show').and.returnValue(mockModalRef);
@@ -37,20 +36,14 @@ describe('DataSharingService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('show modal', () => {
-    service.setUpDataSharingModal();
-
-    expect(service.modalService.show).toHaveBeenCalledTimes(1);
-  });
-
-  it('hide modal and return consent', () => {
-    spyOn(service.modalService, 'hide');
+  it('showModal', () => {
     spyOn(service.modalService, 'hideAll');
-    spyOn(service, 'getConsent').and.returnValue(hot('a', { a: true }));
+    spyOn(service.modalService, 'hide');
 
-    const result = (service as any).setUpDataSharingModal();
+    service.showModal();
 
-    expect(result).toBeObservable(hot('a', { a: true }));
+    expect(service.modalService.hideAll).toHaveBeenCalledTimes(1);
     expect(service.modalService.hide).toHaveBeenCalledTimes(1);
+    expect(service.modalService.show).toHaveBeenCalledTimes(1);
   });
 });

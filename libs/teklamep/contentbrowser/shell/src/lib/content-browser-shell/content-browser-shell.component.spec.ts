@@ -17,7 +17,7 @@ import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { EntityState, TreeViewState } from '../+state/content-browser.reducer';
 import { ContentBrowserShellComponent } from './content-browser-shell.component';
 import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
-import { of } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 describe('ContentBrowserShellComponent', () => {
   let component: ContentBrowserShellComponent;
   let fixture: ComponentFixture<ContentBrowserShellComponent>;
@@ -146,7 +146,12 @@ describe('ContentBrowserShellComponent', () => {
           provide: AptrinsicService,
           useValue: {
             aptrinsicTrack: (param1, param2) => {},
+            shouldTrackData: (param) => {},
           },
+        },
+        {
+          provide: 'gainsightKey',
+          useValue: 'gainsightTestKey',
         },
         IdentifyService,
       ],
@@ -187,40 +192,12 @@ describe('ContentBrowserShellComponent', () => {
     expect(component.selectedFilterIds).toEqual([filtersMock[1].id, filtersMock[1].children[0].id]);
   });
 
-  it('ngOnInit', () => {
+  it('ngOnInit - edit mode', () => {
     const trimbleIdMock = 'testId';
     expect(component.primaryButtonTextName).toEqual('place');
     spyOn(component as any, 'setError');
     spyOn(component as any, 'setSelectedItem');
-    //spyOn(component as any, 'setupDataSharing');
-    spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue(trimbleIdMock);
-    spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue(true);
-    spyOnProperty(UserConfig, 'CommonProperties', 'get').and.returnValue(false);
-    spyOnProperty(UserConfig, 'IsEditMode', 'get').and.returnValue(true);
-    component.boundObjectName = 'bndObjName';
-    window[component.boundObjectName] = {
-      setErrorCode(param: string) {
-        return param;
-      },
-    };
-
-    component.ngOnInit();
-
-    expect((component as any).setError).toHaveBeenCalledTimes(1);
-    expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
-    //expect((component as any).setupDataSharing).toHaveBeenCalledTimes(1);
-    expect(component.primaryButtonTextName).toEqual('edit');
-    expect(component.trimbleIdForEdit).toEqual(trimbleIdMock);
-    expect(component.navbarDisabled).toEqual(true);
-  });
-
-  it('ngOnInit - disabled navbar on given productType', () => {
-    component.navbarDisabled = false;
-    const trimbleIdMock = 'testId';
-    expect(component.primaryButtonTextName).toEqual('place');
-    spyOn(component as any, 'setError');
-    spyOn(component as any, 'setSelectedItem');
-    //spyOn(component as any, 'setupDataSharing');
+    spyOn(component as any, 'setupDataSharing');
     spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue(trimbleIdMock);
     spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue(true);
     spyOnProperty(UserConfig, 'CommonProperties', 'get').and.returnValue(true);
@@ -236,10 +213,35 @@ describe('ContentBrowserShellComponent', () => {
 
     expect((component as any).setError).toHaveBeenCalledTimes(1);
     expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
-    //expect((component as any).setupDataSharing).toHaveBeenCalledTimes(1);
+    expect((component as any).setupDataSharing).toHaveBeenCalledTimes(1);
     expect(component.primaryButtonTextName).toEqual('edit');
     expect(component.trimbleIdForEdit).toEqual(trimbleIdMock);
     expect(component.navbarDisabled).toEqual(false);
+  });
+
+  it('ngOnInit - disabled navbar on given productType and is not on edit mode', () => {
+    component.navbarDisabled = false;
+    expect(component.primaryButtonTextName).toEqual('place');
+    spyOn(component as any, 'setError');
+    spyOn(component as any, 'setSelectedItem');
+    //spyOn(component as any, 'setupDataSharing');
+    spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue(true);
+    spyOnProperty(UserConfig, 'CommonProperties', 'get').and.returnValue(false);
+    spyOnProperty(UserConfig, 'IsEditMode', 'get').and.returnValue(false);
+    component.boundObjectName = 'bndObjName';
+    window[component.boundObjectName] = {
+      setErrorCode(param: string) {
+        return param;
+      },
+    };
+
+    component.ngOnInit();
+
+    expect((component as any).setError).toHaveBeenCalledTimes(1);
+    expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
+    //expect((component as any).setupDataSharing).toHaveBeenCalledTimes(1);
+    expect(component.primaryButtonTextName).toEqual('place');
+    expect(component.navbarDisabled).toEqual(true);
   });
 
   it('SetupGainsight', () => {
@@ -262,24 +264,39 @@ describe('ContentBrowserShellComponent', () => {
 
     expect((component as any).identifyService.setupAptrinsic).toHaveBeenCalledWith(
       testUserDetials,
-      IdentifyService.defaultCBAccount
+      IdentifyService.defaultCBAccount,
+      'gainsightTestKey'
     );
     expect((component as any).userInfoStore.dispatch).toHaveBeenCalledTimes(1);
   });
 
   using
-    .cases(['true', false, 1], ['false', false, 0], ['', false, 0], ['', true, 1])
-    .it('setupDataSharing', (consentValue, modalValue, gainsightCalls) => {
+    .cases(['true', 0, 1], ['false', 0, 0], ['', 1, 0])
+    .it('setupDataSharing', (consentValue, showModalCalls, gainsightCalls) => {
       spyOnProperty(UserConfig, 'Consent', 'get').and.returnValue(consentValue);
 
-      spyOn((component as any).dataSharingService, 'setUpDataSharingModal').and.returnValue(of(modalValue));
+      spyOn((component as any).dataSharingService, 'showModal');
 
       var spy = spyOn(component as any, 'setupGainsight');
 
       (component as any).setupDataSharing();
 
       expect(spy).toHaveBeenCalledTimes(gainsightCalls);
+      expect((component as any).dataSharingService.showModal).toHaveBeenCalledTimes(showModalCalls);
     });
+
+  using.cases([true, 1], [false, 0]).it('setupDataSharing consent subscribe', (consentValue, gainsightCalls) => {
+    spyOnProperty(UserConfig, 'Consent', 'get').and.returnValue('false');
+    (component as any).dataSharingService.consent = new BehaviorSubject(consentValue);
+
+    var setupSpy = spyOn(component as any, 'setupGainsight');
+    spyOn((component as any).aptrinsicService, 'shouldTrackData');
+
+    (component as any).setupDataSharing();
+
+    expect(setupSpy).toHaveBeenCalledTimes(gainsightCalls);
+    expect((component as any).aptrinsicService.shouldTrackData).toHaveBeenCalledWith(consentValue);
+  });
 
   using
     .cases(

@@ -7,19 +7,43 @@ import { MockAlertsService } from 'apps/analytics-portal/src/testing/mocks/mock-
 import { AlertsComponent } from './alerts.component';
 import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
 import { BehaviorSubject, of, Subscription } from 'rxjs';
-import { AlertWrapperModel } from 'apps/analytics-portal/src/app/models/alert-wrapper-model';
+import { ResponseModel } from 'apps/analytics-portal/src/app/models/response-model';
+import { AlertTrigger } from '../models/alert-trigger';
+import { AlertMonitor } from '../models/alert-monitor';
+import { ToastService } from 'apps/analytics-portal/src/app/services/toast.service';
+import { MockToastService } from 'apps/analytics-portal/src/testing/mocks/mock-toast-service';
+import { CustomerService } from 'apps/analytics-portal/src/app/services/customer.service';
+import { MockCustomerService } from 'apps/analytics-portal/src/testing/mocks/mock-customer.service';
+import { RouterTestingModule } from '@angular/router/testing';
+import { HomeManufacturerComponent } from 'apps/analytics-portal/src/app/home/components/home-manufacturer/home-manufacturer.component';
 
 describe('AlertsComponent', () => {
   let component: AlertsComponent;
   let fixture: ComponentFixture<AlertsComponent>;
+
+  const fakeAlert: AlertViewModel = {
+    alertDefinitionId: 'id',
+    trigger: AlertTrigger.Count,
+    count: 2,
+    monitor: AlertMonitor.AdClick,
+    ads: ['ad1', 'ad2'],
+    name: 'name',
+    dataStartDate: 'startDate',
+    dataEndDate: 'endDate',
+    notificationEndDate: 'notifEndDate',
+    isNotifiedByEmail: false
+  } as AlertViewModel;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ AlertsComponent ],
       providers: [
         { provide: StateService, useClass: MockStateService },
-        { provide: AlertsService, useClass: MockAlertsService }
-      ]
+        { provide: AlertsService, useClass: MockAlertsService },
+        { provide: ToastService, useClass: MockToastService},
+        { provide: CustomerService, useClass: MockCustomerService},
+      ],
+      imports: [RouterTestingModule.withRoutes([{path: 'home', component: HomeManufacturerComponent}])]
     })
     .compileComponents();
   });
@@ -35,7 +59,7 @@ describe('AlertsComponent', () => {
   });
 
   it('should call getAlerts and init alerts on init', fakeAsync(() => {
-    const response = new AlertWrapperModel();
+    const response = new ResponseModel<AlertViewModel[]>();
     response.data = [new AlertViewModel()];
     const getAlertsSpy = spyOn(component.alertsService, 'getAlerts').and.returnValue(new BehaviorSubject(response));
     const setAlertsSpy = spyOn(component.stateService, 'setAlerts');
@@ -71,5 +95,19 @@ describe('AlertsComponent', () => {
     component.selectedItem = new AlertViewModel();
     component.closeAlert();
     expect(component.selectedItem).toBe(null);
+  });
+
+  it('should call deleteAlert and delete the alert when a delete event is recieved', fakeAsync(() => {
+    const alertSpy = spyOn(component.alertsService, 'deleteAlert').and.returnValue(of(''));
+    const stateSpy = spyOn(component.stateService, 'deleteAlert');
+    component.selectedItem = fakeAlert;
+    component.deleteAlert();
+    expect(alertSpy).toHaveBeenCalled();
+    expect(stateSpy).toHaveBeenCalled();
+  }));
+
+  it('should set isCreating to true when editAlert is called', () => {
+    component.editAlert();
+    expect(component.isCreating).toEqual(true);
   });
 });

@@ -38,7 +38,6 @@ describe('GraphicalTakeoffComponent', () => {
         currentLineItemQuantity$: EMPTY,
         selectedDrawing$: EMPTY,
         selectedEstimateId$: EMPTY,
-        featureLengthCountAssemblies$: EMPTY,
         isAssembliesTakeoffEnabled$: EMPTY,
         currentAnnotationQuantities$: EMPTY,
         cancelCurrentTakeoff: () => {},
@@ -81,18 +80,6 @@ describe('GraphicalTakeoffComponent', () => {
     })
   );
 
-  it('updateAnnotationGroup should call updateAnnotationGroup on the graphicalTakeoffFacade', () => {
-    const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-    const updateAnnotationGroupSpy = spyOn(graphicalTakeoffFacade, 'updateAnnotationGroup');
-
-    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-
-    const mockEventData = { annotationGroup: {}, quantity: 3 };
-    component.updateAnnotationGroup(mockEventData);
-    expect(updateAnnotationGroupSpy).toHaveBeenCalledWith(mockEventData.annotationGroup, mockEventData.quantity);
-  });
-
   it('updateLineItemAnnotationGroup should call updateLineItemAnnotationGroup on the graphicalTakeoffFacade', () => {
     const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
     const updateLineItemAnnotationGroupSpy = spyOn(graphicalTakeoffFacade, 'updateLineItemAnnotationGroup');
@@ -101,7 +88,7 @@ describe('GraphicalTakeoffComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const mockEventData = { annotationGroup: {}, countedCount: 3, countedLength: 5 };
+    const mockEventData = { annotationGroup: {} as AnnotationGroup, countedCount: 3, countedLength: 5 };
     const mepDrawingsCanvasBase = fixture.debugElement
       .query(By.directive(DrawingsCanvasBaseComponent))
       .injector.get(DrawingsCanvasBaseComponent);
@@ -881,7 +868,7 @@ describe('GraphicalTakeoffComponent', () => {
           },
         },
       ].forEach((testcase) => {
-        it('should update assembly canvas quantity on selected line item when the item isAssembly and the featureLengthCountAssemblies is enabled', fakeAsync(() => {
+        it('should update assembly canvas quantity on selected line item when the item isAssembly', fakeAsync(() => {
           const stateService = TestBed.inject(StateService);
           spyOn(stateService, 'updateSelectedAssemblyQuantities');
           takeoffAddItemComponentReadyEventArgs = {
@@ -892,7 +879,6 @@ describe('GraphicalTakeoffComponent', () => {
               clearItemQuantity: () => {},
             },
           };
-          component.featureLengthCountAssemblies = true;
           const takeoffBottomPanelComponent = fixture.debugElement
             .query(By.directive(TakeoffBottomPanelComponent))
             .injector.get(TakeoffBottomPanelComponent);
@@ -942,7 +928,6 @@ describe('GraphicalTakeoffComponent', () => {
             clearItemQuantity: () => {},
           },
         };
-        component.featureLengthCountAssemblies = true;
         const takeoffBottomPanelComponent = fixture.debugElement
           .query(By.directive(TakeoffBottomPanelComponent))
           .injector.get(TakeoffBottomPanelComponent);
@@ -1197,17 +1182,6 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  it('should set featureLengthCountAssemblies from StateService', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureLengthCountAssemblies$ = of(false);
-
-    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.featureLengthCountAssemblies).toEqual(false);
-  });
-
   it("should set isAutomaticFittings from StateService", () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.featureAutomaticFittings$ = of(false);
@@ -1299,7 +1273,7 @@ describe('GraphicalTakeoffComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const mockEventData = { annotationGroup: {}, countedCount: 3, countedLength: 5, idsToDelete: ['123', '789'] };
+    const mockEventData = { annotationGroup: {} as AnnotationGroup, countedCount: 3, countedLength: 5, idsToDelete: ['123', '789'] };
     const mepDrawingsCanvasBase = fixture.debugElement
       .query(By.directive(DrawingsCanvasBaseComponent))
       .injector.get(DrawingsCanvasBaseComponent);
