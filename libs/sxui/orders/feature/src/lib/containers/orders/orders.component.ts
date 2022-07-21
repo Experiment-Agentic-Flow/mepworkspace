@@ -1,13 +1,15 @@
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { isEmpty, TranslocoService } from '@ngneat/transloco';
 import { of, Subject } from 'rxjs';
 import { filter, takeUntil, map, take } from 'rxjs/operators';
 
 import { Breadcrumb, CanComponentDeactivate } from '@hcworkspace/shared/legacy/ui';
 import {
+  defaultAddToolbarItem,
   defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
   defaultSecondaryButtonToolbarItem,
+  defaultCustomButtonToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
@@ -17,6 +19,8 @@ import { featureScopeName } from '../../transloco.scope';
 import { OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { event } from 'jquery';
+import { disableDebugTools } from '@angular/platform-browser';
 
 @Component({
   selector: 'mep-orders',
@@ -32,6 +36,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   ordersToolbarItems: MEPToolbarItem[];
   isBusy = true;
   hasUnsavedChanges = false;
+  orderDetailsValidationStatus: { isEmailToSupplierValid: boolean; areOtherOrderDetailsValid: boolean };
+  orderQuantityIsZero: boolean;
+  emailSupplier: boolean;
+  otherOrderDetail: boolean;
 
   @ViewChild('orderSelection', { static: true }) orderSelectionComponent: any;
   @ViewChild('returnToBom', { static: true }) returnToBom: TemplateRef<any>;
@@ -59,7 +67,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.ordersFacade.orderIds$.pipe(takeUntil(this.unsubscribe$)).subscribe((orderIds) => {
       this.orderIds = orderIds;
     });
-
+    // this.isSendOrderButtonEnabled2.enabled==false;
+    // this.isSendOrderButtonEnabled2.toolTipText="";
     this.ordersFacade.order$
       .pipe(
         filter((order) => !!order),
@@ -81,13 +90,19 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.router.navigate([this.breadCrumbs[this.breadCrumbs.length - 2].path]);
   }
 
-  onOrderDetailsChanged() {
+  onOrderDetailsChanged(event) {
     this.hasUnsavedChanges = true;
+    if (event) {
+      this.orderDetailsValidationStatus = event;
+    }
+
+    console.log(this.orderDetailsValidationStatus);
   }
 
   onOrderLineDeleted() {
-    this.onOrderDetailsChanged();
+    this.onOrderDetailsChanged(null);
   }
+  onOrderLinesZeroQuantityCountChange() {}
 
   onOrderSelected(orderId: string) {
     this.canDeactivate()
@@ -153,10 +168,33 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         ...defaultSecondaryButtonToolbarItem,
         text: this.translocoService.translateObject('orders.save'),
       },
+      {
+        ...defaultCustomButtonToolbarItem,
+        templateCssClass: 'theme-button-primary action-item',
+        text: this.translocoService.translateObject('orders.sendOrder.buttonLabel'),
+        disabled$: of(true),
+        tooltipText: this.translocoService.translateObject(this.isSendOrderButtonEnabled.toolTipText),
+        // tooltipText: this.orderDetailsValidationStatus.isEmailToSupplierValid
+        //   ? this.translocoService.translateObject('orders.sendOrder.enabledButtonTooltip')
+        //   : this.translocoService.translateObject('orders.sendOrder.disabledButtonTooltipWithoutEmailOrderToSupplier'),
+        //tooltipText: this.translocoService.translateObject('orders.sendOrder.enabledButtonTooltip'),
+      },
     ] as MEPToolbarItem[];
   }
 
-  private confirmDeleteOrder() {
+  get isSendOrderButtonEnabled(): { disabledStatus: boolean; toolTipText: string } {
+    if (
+      this.orderDetailsValidationStatus.isEmailToSupplierValid &&
+      this.orderDetailsValidationStatus.areOtherOrderDetailsValid
+    ) {
+      return { disabledStatus: false, toolTipText: 'orders.sendOrder.enabledButtonTooltip' };
+    } else if (!this.orderDetailsValidationStatus.isEmailToSupplierValid) {
+      return { disabledStatus: true, toolTipText: 'orders.sendOrder.disabledButtonTooltipWithoutEmailOrderToSupplier' };
+    } else if (!this.orderDetailsValidationStatus.areOtherOrderDetailsValid) {
+      return { disabledStatus: true, toolTipText: 'orders.sendOrder.disabledButtonTooltipNeedValidOrderDetails' };
+    }
+  }
+  confirmDeleteOrder() {
     const deleteOrderConfirmationKey = 'orders.deleteOrderConfirmation';
     const confirmationDialogTitle = `${deleteOrderConfirmationKey}.title`;
     const confirmationDialogMessage = `${deleteOrderConfirmationKey}.message`;
