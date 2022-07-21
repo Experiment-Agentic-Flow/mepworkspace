@@ -72,7 +72,7 @@ namespace hcui_e2e.Helper.Contacts
         contactsPage.ClickFirstContactName();
         contactsPage.ClickDeleteButton();
         contactsPage.ClickYesDeleteButton();
-        Thread.Sleep(Times.ONE_HUNDRED_MS);
+        Thread.Sleep(Times.ONE_HUNDRED_MS);     //HON-16958
       }
     }
     public void UpdateContact()

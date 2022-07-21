@@ -16,10 +16,11 @@ export class AssemblyBuilderComponent implements OnInit {
   async ngOnInit() {
     await this.assetManager.init();
     this.viewer = this.assetManager.getViewer();
+    await this.assetManager.fitGridToView();
     if (this.viewerParent && this.viewerParent.nativeElement) {
       this.viewerParent.nativeElement.appendChild(this.viewer);
     }
-    await this.assetManager.fitGridToView();
+
   }
 
   onValidateAssembly(e) {

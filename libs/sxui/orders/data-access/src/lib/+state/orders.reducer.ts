@@ -45,6 +45,25 @@ const ordersReducer = createReducer(
     order: orderView,
     orderLines: orderLineViews,
   })),
+  on(OrdersActions.orderLineRecalculateSuccess, (state, { lineId, newQuantity, newTotalPrice }) => {
+    const orderLines = cloneDeep(state.orderLines);
+    const orderLine =  orderLines.find((orderLine) => orderLine.id === lineId);
+    orderLine.quantity = newQuantity;
+    orderLine.totalPrice = newTotalPrice;
+    return {
+      ...state,
+      orderLines:  orderLines,
+    };
+  }),
+  on(OrdersActions.orderLineRecalculateFailure, (state, { lineId, oldQuantity }) => {
+    const orderLines = cloneDeep(state.orderLines);
+    const orderLine = orderLines.find((orderLine) => orderLine.id === lineId);
+    orderLine.quantity = oldQuantity;
+    return {
+      ...state,
+      orderLines: orderLines,
+    };
+  }),
   on(OrdersActions.setOrdersBreadcrumbs, (state, { ordersBreadcrumbs }) => ({
     ...state,
     ordersBreadcrumbs,

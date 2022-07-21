@@ -50,7 +50,7 @@ import {
 import { RepriceCostLibraryItem } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/helpers/RepriceCostLibraryItem';
 import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { RepriceMode } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/helpers/reprice-mode';
-import { UserAppDataViewModel } from '@hcworkspace/ecui/shared/components';
+import { UserAppDataViewModel, UserDataModelValue } from '@hcworkspace/ecui/shared/components';
 import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 import { EstimateChangeHelper } from '../helpers/EstimateChangeHelper';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/cost-library/data-access';
@@ -1592,15 +1592,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   }
   setUserAppData(fieldNames: string[]) {
     if (!this.userAppData.value)
-      this.userAppData.value = {
-        addItemsToEstimateBrowser: undefined,
-        settings: {},
-        repriceEstimateItemsSelections: [],
-      };
-
-    if (!this.userAppData.value.repriceEstimateItemsSelections) {
-      this.userAppData.value.repriceEstimateItemsSelections = [];
-    }
+      this.userAppData.value = { } as UserDataModelValue;
 
     this.userAppData.value.repriceEstimateItemsSelections = fieldNames;
     this.applicationSettingsFacade.saveUserAppSettings(this.userAppData.toDto());
