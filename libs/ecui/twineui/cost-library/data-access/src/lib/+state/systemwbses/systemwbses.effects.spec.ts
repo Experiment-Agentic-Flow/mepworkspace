@@ -20,31 +20,33 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { WbsTypeService, WorkBreakdownStructuresConfig } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { WbsTypeDto } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
+import { WbsTypeServiceStub } from "libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec";
 
-describe('  ', () => {
+describe('systemWbses.effects', () => {
   let actions: Observable<any>;
   let effects: SystemwbsesEffects;
 
   beforeEach(() => {
-    const serviceStub: WbsTypeService = <any>{
-      getWbsTypes() {
-      },
-      addHierarchy() {
-        return of([]);
-      },
-      getWbsTypesByRootWorkBreakDownTypeId(id: string) {
-      },
-      delete: () => { },
-      update: () => { },
-      importItems: (rootWorkBreakDownTypeId : string ,formData: FormData) => true
-    }
+    // const serviceStub: WbsTypeService = <any>{
+    //   getWbsTypes() {
+    //   },
+    //   addHierarchy() {
+    //     return of([]);
+    //   },
+    //   getWbsTypesByRootWorkBreakDownTypeId(id: string) {
+    //   },
+    //   delete(id: string) { return of({});
+    //   },
+    //   update(id: string, patch: any) { return of({});},
+    //   importItems: (rootWorkBreakDownTypeId : string ,formData: FormData) => true
+    // }
 
     TestBed.configureTestingModule({
       imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
       providers: [
         SystemwbsesEffects,
         DataPersistence,
-        { provide: WbsTypeService, useFactory: () => serviceStub },
+        WbsTypeServiceStub.provide(),
         { provide: WorkBreakdownStructuresConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
         provideMockActions(() => actions)
       ]
@@ -57,7 +59,12 @@ describe('  ', () => {
     const serviceStub = TestBed.inject(WbsTypeService);
     const wbsType = new WbsTypeDto();
     wbsType.parentWorkBreakDownTypeId = '1';
+    wbsType.rootWorkBreakDownTypeId = 'xyz';
+    
     const wbsType1 = new WbsTypeDto();
+    wbsType1.id = '2';
+    wbsType1.rootWorkBreakDownTypeId = '2';
+
     spyOn(serviceStub, 'getWbsTypes').and.returnValue(of([wbsType, wbsType1]) as any);
     actions = hot('-a-|', { a: new LoadSystemwbses() });
     expect(effects.loadSystemwbses$).toBeObservable(hot('-a-|', { a: new SystemwbsesLoaded([wbsType1]) }));
