@@ -26,19 +26,24 @@ describe('AttributeComponent', () => {
     //parent wbs type
     const wbsType = new WbsTypeDto();
     wbsType.id = '1';
+    wbsType.rootWorkBreakDownTypeId = wbsType.id;
     wbsType.name = "test1";
+    wbsType.code = "test1";
 
     //child wbs type
     const wbsType2 = new WbsTypeDto();
     wbsType2.id = '2';
+    wbsType2.rootWorkBreakDownTypeId = wbsType.rootWorkBreakDownTypeId;
     wbsType2.name = "test2";
+    wbsType2.code = wbsType.code + "#1";
     wbsType2.parentWorkBreakDownTypeId = '1';
 
     //child wbs type
     const wbsType3 = new WbsTypeDto();
     wbsType3.id = '3';
-    wbsType3.code = '3';
+    wbsType3.rootWorkBreakDownTypeId = wbsType.rootWorkBreakDownTypeId;
     wbsType3.name = "test3";
+    wbsType2.code = wbsType.code + "#2";
     wbsType3.parentWorkBreakDownTypeId = '2';
 
     //all wbs types
@@ -143,21 +148,21 @@ describe('AttributeComponent', () => {
     //level1
     const wbsType2 = new WbsTypeDto();
     wbsType2.id = '2';
-    wbsType2.code = '2';
+    wbsType2.code = wbsType1.code + "#1";
     wbsType2.name = "level1";
     wbsType2.parentWorkBreakDownTypeId = '1';
 
     //level2
     const wbsType3 = new WbsTypeDto();
     wbsType3.id = '3';
-    wbsType3.code = '3';
+    wbsType3.code = wbsType1.code + "#2"
     wbsType3.name = "level2";
     wbsType3.parentWorkBreakDownTypeId = '2';
 
     //level3
     const wbsType4 = new WbsTypeDto();
     wbsType4.id = '4';
-    wbsType4.code = '4';
+    wbsType4.code = wbsType1.code + "#3"
     wbsType4.name = "level3";
     wbsType4.parentWorkBreakDownTypeId = '3';
 

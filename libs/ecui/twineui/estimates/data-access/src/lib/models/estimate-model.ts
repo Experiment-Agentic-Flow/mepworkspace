@@ -11,8 +11,6 @@ import { AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Estimate } from '@hcworkspace/ecui/estimates/feature';
 import { EstimateItem, EstimateItemGroupRow, EstimateItemParentHeader } from 'libs/ecui/twineui/estimates/feature/src/lib/data/EstimateItem';
 import { CostItem } from 'libs/ecui/twineui/estimates/feature/src/lib/data/CostItem';
-import { AddItemsToEstimateBrowser } from '@hcworkspace/ecui/shared/components';
-
 
 // this is an item  that lives in the left panel of the Add Items To Estimate browser dialog and it 
 // contains a WbsItem
@@ -369,23 +367,23 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
 }
 
 
-export class AddEstimateItemUserAppData implements AddItemsToEstimateBrowser {
-  constructor(init?: Partial<AddEstimateItemUserAppData>) {
-    if (init) {
-      Object.assign(this, init);
-    }
-  }
-  selectedCostCenterId: string;
-  selectedCostLibraryId: string;
-  selectedWbsHierarchyId: string;
+// export class AddEstimateItemUserAppData implements AddItemsToEstimateBrowser {
+//   constructor(init?: Partial<AddEstimateItemUserAppData>) {
+//     if (init) {
+//       Object.assign(this, init);
+//     }
+//   }
+//   selectedCostCenterId: string;
+//   selectedCostLibraryId: string;
+//   selectedWbsHierarchyId: string;
 
-  get selectedCostLibraryIdWithCostCenter(): string {
-    let result = this.selectedCostLibraryId;
+//   get selectedCostLibraryIdWithCostCenter(): string {
+//     let result = this.selectedCostLibraryId;
 
-    if (this.selectedCostCenterId) {
-      result += '@' + this.selectedCostCenterId;
-    }
+//     if (this.selectedCostCenterId) {
+//       result += '@' + this.selectedCostCenterId;
+//     }
 
-    return result;
-  }
-}
+//     return result;
+//   }
+// }
