@@ -11,14 +11,13 @@ import { CustomerPartialState, CustomerState } from './customer.reducer';
 import { customerQuery } from './customer.selectors';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
-import { Customer } from '../models/customer.model';
+import { Customer } from '@hcworkspace/shared/mep-license/model';
 
 describe('CustomerFacade', () => {
   const customer: Customer = {
     accountId: '123',
     accountName: 'foo',
     expiration: null,
-    licenseState: 123,
     sku: 'SUB-TRIMMET-BR-12M',
     uuid: 'uuid'
   };
@@ -41,7 +40,6 @@ describe('CustomerFacade', () => {
       accountId,
       accountName: accountName || `name-${accountId}`,
       expiration: '',
-      licenseState: 1,
       sku: '',
       uuid: ''
     });

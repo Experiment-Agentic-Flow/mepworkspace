@@ -126,7 +126,7 @@ describe('SetJobComponent', () => {
 
       describe('if it is the same customer that is already selected', () => {
         beforeEach(() => {
-          const selectedCustomer = { id: 'test-customer-id' } as Customer;
+          const selectedCustomer = { accountId: 'test-customer-id' } as Customer;
           customerFacade.allCustomer$ = of([selectedCustomer]);
           customerFacade.selectedCustomer$ = of(selectedCustomer);
         });
@@ -152,8 +152,8 @@ describe('SetJobComponent', () => {
 
       describe('if it is a different customer from the one already selected', () => {
         beforeEach(() => {
-          const customer = { id: 'test-customer-id' } as Customer;
-          const selectedCustomer = { id: 'different-customer-id' } as Customer;
+          const customer = { accountId: 'test-customer-id' } as Customer;
+          const selectedCustomer = { accountId: 'different-customer-id' } as Customer;
           customerFacade.allCustomer$ = of([selectedCustomer, customer]);
           customerFacade.selectedCustomer$ = of(selectedCustomer);
         });
@@ -168,7 +168,7 @@ describe('SetJobComponent', () => {
 
       describe('if a customer is not already selected', () => {
         beforeEach(() => {
-          const customer = { id: 'test-customer-id' } as Customer;
+          const customer = { accountId: 'test-customer-id' } as Customer;
           customerFacade.allCustomer$ = of([customer]);
           customerFacade.selectedCustomer$ = of(null);
         });

@@ -44,7 +44,7 @@ const reducer = createReducer(
   on(CustomerSelected, (state, action) => ({
     ...state,
     loaded: true,
-    selectedId: action.customer.id,
+    selectedId: action.customer.accountId,
     customer: action.customer,
   })),
   on(ClearCustomerState, () => ({
