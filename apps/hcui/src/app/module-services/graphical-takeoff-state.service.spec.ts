@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { DiscriminatorIndustry, EstimateLineItemCreationConfig } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, DiscriminatorIndustry, EstimateLineItem, EstimateLineItemCreationConfig } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
@@ -241,4 +241,33 @@ describe('GraphicalTakeoffStateService', () => {
     expect(result[0]).toEqual(value);
   })
 );
+
+  [true, false].forEach((value) =>
+    it('should set isAutoFittingsToggled$ with the isAutoFittingsToggled$ from estimateTakeoffFacade', () => {
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isAutoFittingsToggled$ = of(value);
+
+      const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+      const result = [];
+      service.isAutoFittingsToggled$.subscribe((res) => result.push(res));
+
+      expect(result[0]).toEqual(value);
+    })
+  );
+
+  it('should set selectedLineItem$ with the selectedLineItem$ from EstimateTakeoffFacade', () => {
+    const estimateLineItem = {
+      catalog: Catalog.Custom,
+      estimateId: 'estimateId',
+      id: 'id'
+    };
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(estimateLineItem as EstimateLineItem);
+  
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    const result = [];
+    service.selectedLineItem$.subscribe((res) => result.push(res));
+  
+    expect(result[0]).toEqual(estimateLineItem);
+  });
 });

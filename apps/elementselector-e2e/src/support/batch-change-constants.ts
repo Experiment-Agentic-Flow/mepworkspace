@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 export class BatchChangeConstants {
   static readonly pipe = {
     openMode: '',

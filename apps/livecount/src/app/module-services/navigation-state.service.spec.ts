@@ -71,7 +71,7 @@ describe('NavigationStateService', () => {
 
   it('should set companyName to the name of the selected customer', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.selectedCustomer$ = cold('a', { a: { name: 'test' } });
+    customerFacade.selectedCustomer$ = cold('a', { a: { accountName: 'test' } });
 
     const subject = TestBed.inject(NavigationStateService);
 

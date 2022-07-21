@@ -11,6 +11,7 @@ import {
   SimpleChanges,
   ViewChild
 } from '@angular/core';
+import moment from 'moment';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Subscription } from 'rxjs';
 import { environment } from '../../../../environments/environment';
@@ -137,8 +138,9 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
   }
 
   public formatDate(inputDate: string){
-    const date = new Date(inputDate);
-    return date.toLocaleDateString();
+    const date = moment(inputDate).utcOffset(0);
+    const local = date.local();
+    return local.format('MM/DD/yyyy');
   }
 
   public initReportsExternal(): void {
