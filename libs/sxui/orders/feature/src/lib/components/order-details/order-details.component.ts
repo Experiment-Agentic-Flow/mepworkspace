@@ -37,16 +37,16 @@ export class OrderDetailsComponent implements OnInit {
     return this.orderForm?.get('isEmailToSupplier');
   }
 
-  get orderDetailsValidationStatus()
-  {
-    const validationStatus = {
-      isEmailToSupplierValid : this.orderForm.get('isEmailToSupplier').value,
-      areOtherRequiredFieldValid:
+  get orderDetailsValidationStatus() {
+    const status = {
+      isEmailToSupplierChecked: this.orderForm.get('isEmailToSupplier').value,
+      areOtherRequiredFieldsFilledIn:
         this.orderForm.get('shippingAddress').valid &&
         this.orderForm.get('requiredByDate').valid &&
-        this.orderForm.get('contactEmails').value.length>0,
-  };
-  return validationStatus;
+        this.orderForm.get('contactEmails').value.length > 0,
+    };
+
+    return status;
   }
 
   constructor(
@@ -62,7 +62,7 @@ export class OrderDetailsComponent implements OnInit {
     });
 
     this.setupOrderForm();
-    this.orderDetailsChanged.emit(this.orderDetailsValidationStatus);
+
     this.ordersFacade.order$
       .pipe(
         filter((order) => !!order),
