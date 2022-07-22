@@ -3,17 +3,13 @@
     <as-split-area [size]="25" minSize="25">
       <as-split direction="vertical">
         <as-split-area>
-          <mep-folder-tree
-          (selectedFolderChanged)="selectedFolderChanged($event)"
-          ></mep-folder-tree>
+          <mep-folder-tree></mep-folder-tree>
         </as-split-area>
       </as-split>
     </as-split-area>
 
     <as-split-area [size]="75" minSize="25">
-      <mep-assemblies-grid
-      [selectedFolder]="selectedFolderItem"
-      ></mep-assemblies-grid>
+      <mep-assemblies-grid></mep-assemblies-grid>
     </as-split-area>
   </as-split>
 </div>

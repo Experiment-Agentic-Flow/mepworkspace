@@ -9,11 +9,12 @@ describe('Assemblies Reducer', () => {
   beforeEach(() => {
     initialState = {
       folders: [],
-      assemblyItems: []
+      assemblyItems: [],
+      selectedFolder: {} as AssemblyFolder
     };
   });
 
-  it('loadFoldersSuccess - should set folders', () => {
+  it('loadFoldersSuccess - should set folders received from action and set selectedFolder to null', () => {
     const expectedFolders = [
       { id: '123', path: 'Folder1' },
       { id: '1234', path: 'Folder2' }
@@ -25,7 +26,7 @@ describe('Assemblies Reducer', () => {
     );
 
     const newState = reducer(initialState, loadFoldersAction);
-    expect(newState).toEqual({ ...initialState, folders: expectedFolders });
+    expect(newState).toEqual({ ...initialState, folders: expectedFolders, selectedFolder: null });
   });
 
   it('loadFoldersSuccess - should remove duplicate folders', () => {
@@ -44,7 +45,7 @@ describe('Assemblies Reducer', () => {
     );
 
     const newState = reducer(initialState, loadFoldersAction);
-    expect(newState).toEqual({ ...initialState, folders: expectedFolders });
+    expect(newState).toEqual({ ...initialState, folders: expectedFolders, selectedFolder: null });
   });
 
   it('createFolderSuccess - should add folder when addToState is true', () => {
@@ -108,7 +109,7 @@ describe('Assemblies Reducer', () => {
     expect(newState).toEqual({ ...initialState, folders: expectedFolders });
   });
 
-  it('deleteFolderSuccess - should unload deleted folder and all children from state', () => {
+  it('deleteFolderSuccess - should unload deleted folder and all children from state and set selectedFolder to null', () => {
     const initialFolders = [
       { id: '123', path: 'ParentFolder1', parentId: '0' },
       { id: '1234', path: 'ParentFolder2', parentId: '0' },
@@ -126,6 +127,7 @@ describe('Assemblies Reducer', () => {
       { id: '456', path: 'ChildFolder1', parentId: '12345' },
     ] as AssemblyFolder[];
     initialState.folders = initialFolders;
+    initialState.selectedFolder = { id: 'id123', path: "123/testpath" } as AssemblyFolder;
 
     const deleteFolderAction = AssembliesActions.deleteFolderSuccess(
       {
@@ -134,22 +136,22 @@ describe('Assemblies Reducer', () => {
     );
 
     const newState = reducer(initialState, deleteFolderAction);
-    expect(newState).toEqual({ ...initialState, folders: expectedFolders });
+    expect(newState).toEqual({ ...initialState, folders: expectedFolders, selectedFolder: null });
   });
 
 
   it('addAssemblyItemSuccess - should set assemblyItems', () => {
     const expectedItem: AssemblyItem =
-      {
-        itemDescription: 'Item description 1',
-        size: '1/2',
-        base: 'Cnt',
-        quantity: 5,
-        price: 250,
-        labor: 12,
-        priceLaborUnit: 10,
-        id:'11'
-      };
+    {
+      itemDescription: 'Item description 1',
+      size: '1/2',
+      base: 'Cnt',
+      quantity: 5,
+      price: 250,
+      labor: 12,
+      priceLaborUnit: 10,
+      id: '11'
+    };
 
     const addAssemblyItemAction = AssembliesActions.addAssemblyItemSuccess(
       {
@@ -162,7 +164,7 @@ describe('Assemblies Reducer', () => {
   });
 
   it('loadAssemblyItemsSuccess - should set assemblyItems', () => {
-    const expectedItems: AssemblyItem []=
+    const expectedItems: AssemblyItem[] =
       [{
         itemDescription: 'Item description 1',
         size: '1/2',
@@ -171,7 +173,7 @@ describe('Assemblies Reducer', () => {
         price: 250,
         labor: 12,
         priceLaborUnit: 10,
-        id:'11'
+        id: '11'
       }];
 
     const loadAssemblyItemsAction = AssembliesActions.loadAssemblyItemsSuccess(
@@ -190,5 +192,13 @@ describe('Assemblies Reducer', () => {
 
     const newState = reducer(initialState, loadAssemblyItemsAction);
     expect(newState).toEqual({ ...initialState, assemblyItems: [] });
+  });
+
+  it('selectFolder - should set selectedFolder', () => {
+    const expectedItem = { id: '123456', path: 'Folder1' } as AssemblyFolder;
+    const selectFolderItemsAction = AssembliesActions.selectFolder({ folder: expectedItem });
+
+    const newState = reducer(initialState, selectFolderItemsAction);
+    expect(newState).toEqual({ ...initialState, selectedFolder: expectedItem });
   });
 });
