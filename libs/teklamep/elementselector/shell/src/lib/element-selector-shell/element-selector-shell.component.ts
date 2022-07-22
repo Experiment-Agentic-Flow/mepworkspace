@@ -207,8 +207,11 @@ export class ElementSelectorShellComponent implements OnInit {
     this.storeError.pipe(select(fromSharedState.getWarning)).subscribe((warning) => {
       // if a warning occurs, the selector will emit the warning, which will be handled by error handling service
       if (!!warning) {
-        if (window['newrelic'] && UserConfig.TrimbleIdForEdit) {
-          window['newrelic'].noticeError(warning, { errorType: 'warning', issuedId: UserConfig.TrimbleIdForEdit });
+        if (window['newrelic']) {
+          const additionalParameters = UserConfig.TrimbleIdForEdit
+            ? { errorType: 'warning', issuedId: UserConfig.TrimbleIdForEdit }
+            : { errorType: 'warning' };
+          window['newrelic'].noticeError(warning, additionalParameters);
         }
         this.handlerService.toggleWarning(warning);
         this.sendErrorHandlingInfo(warning.name, AptrinsicConstants.tagWarning);
