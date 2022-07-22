@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { ContentItem, Origin } from '@hcworkspace/data-models/estimate-models';
+import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { Guid } from 'guid-typescript';
 import { combineLatest } from 'rxjs';
 import { map, switchMap, take } from 'rxjs/operators';

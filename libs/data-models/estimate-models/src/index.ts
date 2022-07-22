@@ -10,7 +10,6 @@ export * from './lib/models/physical-drawing.model';
 export * from './lib/models/applicationType';
 
 export * from './lib/models/catalog';
-export * from './lib/models/origin';
 
 export * from './lib/models/thumbnail-model';
 
