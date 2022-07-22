@@ -154,6 +154,10 @@ export class ContentBrowserShellComponent implements OnInit {
     this.errorStore.pipe(select(fromSharedState.getWarning)).subscribe((warning) => {
       // if a warning occurs, the selector will emit the warning, which will be handled by error handling service
       if (!!warning) {
+        const additionalParameters = this.trimbleIdForEdit
+          ? { errorType: 'warning', issuedId: this.trimbleIdForEdit }
+          : { errorType: 'warning' };
+        window['newrelic'].noticeError(warning, additionalParameters);
         this.handlerService.toggleWarning(warning);
       } else if (!!this.currentWarning) {
         this.handlerService.toggleWarning(this.currentWarning, true);
@@ -190,7 +194,7 @@ export class ContentBrowserShellComponent implements OnInit {
         });
       } else {
         this.parsedValue = JSON.stringify({
-          trimble_id: this.selectedItem ? this.selectedItem.componentId : '',
+          trimble_id: this.selectedItem.componentId,
         });
       }
     });
