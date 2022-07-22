@@ -40,7 +40,7 @@ describe('AptrinsicService', () => {
     expect(window[aptrinsic]).toBeUndefined();
   });
 
-  it('shouldtrackData false', () => {
+  it('shouldTrackData false', () => {
     const testFunction = () => {
       return 'something';
     };
@@ -51,12 +51,30 @@ describe('AptrinsicService', () => {
     expect(service.trackFunction).toEqual(testFunction);
   });
 
-  it('shouldtrackData true', () => {
+  it('shouldTrackData true', () => {
     const testFunction = () => {
       return 'something';
     };
     service.trackFunction = testFunction;
     service.shouldTrackData(true);
     expect(window[aptrinsic]).toEqual(testFunction);
+  });
+
+  it('shouldTrackData trackFunction defined', () => {
+    const testFunction = () => {
+      return null;
+    };
+    service.trackFunction = testFunction;
+    service.shouldTrackData(false);
+    const result = (window as any).aptrinsic();
+    expect(result).toEqual(undefined);
+  });
+
+  it('shouldTrackData trackFunction undefined', () => {
+    service.trackFunction = undefined;
+    window[aptrinsic] = () => {};
+    service.shouldTrackData(true);
+    expect(service.trackFunction).toBeUndefined();
+    expect(window[aptrinsic]).toBeDefined();
   });
 });

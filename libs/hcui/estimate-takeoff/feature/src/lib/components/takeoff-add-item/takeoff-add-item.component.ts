@@ -17,6 +17,7 @@ import {
   TakeoffAddItemQuantityClearedEventArgs,
 } from './takeoff-add-item-event-args.model';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
+import cloneDeep from 'lodash/cloneDeep';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 @Component({
@@ -97,6 +98,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.initalizeLaborAndPriceModel();
+
     this.addTakeoffForm = this.formBuilder.group({
       selectedSizeFormControl: new FormControl(null, [this.sizeRequiredValidator.bind(this)]),
     });
@@ -137,7 +139,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       )
       .subscribe((lineItem) => {
         this.showBusy = false;
-        this.estimateLineItem = lineItem;
+        this.estimateLineItem = cloneDeep(lineItem);
         this.updateLaborAndPriceModel();
       });
 
@@ -327,6 +329,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   }
 
   private updateLaborAndPriceModel() {
+
     this.priceLaborQuantity = {
       price: {
         price: this.estimateLineItem.unitPrice,

@@ -8,7 +8,7 @@ import {
   CustomerSelectedError
 } from './customer.actions';
 import { CustomerPartialState } from './customer.reducer';
-import { Customer } from '../models/customer.model';
+import { Customer } from '@hcworkspace/shared/mep-license/model';
 
 @Injectable({
   providedIn: 'root'

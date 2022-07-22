@@ -69,7 +69,7 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
 import { AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostLibraryItemsOrAssemblies, UserAppDataViewModel } from '@hcworkspace/ecui/shared/components';
+import { UserAppSettingsCostLibraryItemsOrAssemblies, UserAppDataViewModel, UserDataModelValue } from '@hcworkspace/ecui/shared/components';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 
 @Component({
@@ -105,8 +105,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   filterSource: FilterSource[];
   filterSourceComp = new Array<any>();
   itemSelected = true;
-  itemsOrAssembliesSelections: CostLibraryItemsOrAssemblies[] = [];
-  itemsOrAssembliesSelection = {} as CostLibraryItemsOrAssemblies;
+  itemsOrAssembliesSelections: UserAppSettingsCostLibraryItemsOrAssemblies[] = [];
+  itemsOrAssembliesSelection = {} as UserAppSettingsCostLibraryItemsOrAssemblies;
 
   //formulas: Formula[];
 
@@ -1213,26 +1213,21 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   saveUserAppData() {
-    let selections;
+    let selection : UserAppSettingsCostLibraryItemsOrAssemblies;
     if (this.itemsOrAssembliesSelections && this.itemsOrAssembliesSelections.length > 0) {
-      selections = this.itemsOrAssembliesSelections.find((i) => i.selectedCostLibraryId === this.costLibraryId);
+      selection = this.itemsOrAssembliesSelections.find((i) => i.selectedCostLibraryId === this.costLibraryId);
     }
     if (!this.userAppData.value) {
-      this.userAppData.value = {
-        addItemsToEstimateBrowser: undefined,
-        settings: {},
-        itemsOrAssembliesSelections: undefined,
-      };
+      this.userAppData.value = { } as UserDataModelValue;
     }
 
-    if (selections) {
-      this.itemsOrAssembliesSelections.remove(selections);
+    if (selection) {
+      this.itemsOrAssembliesSelections.remove(selection);
     }
     this.itemsOrAssembliesSelection.itemsSelected = this.itemSelected;
     this.itemsOrAssembliesSelection.selectedCostLibraryId = this.costLibraryId;
     this.itemsOrAssembliesSelections.push(this.itemsOrAssembliesSelection);
 
-    this.userAppData.value.itemsOrAssembliesSelections = [];
     this.userAppData.value.itemsOrAssembliesSelections = this.itemsOrAssembliesSelections;
     this.applicationSettingsFacade.saveUserAppSettings(this.userAppData.toDto());
   }

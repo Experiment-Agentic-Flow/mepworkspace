@@ -1,7 +1,7 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-.assembly-content-container {
-  height: 100%;
+#assemblyContentSearchContainer {
+  min-height: 200px;
 }
 
 :host ::ng-deep #assemblyContentSearch {

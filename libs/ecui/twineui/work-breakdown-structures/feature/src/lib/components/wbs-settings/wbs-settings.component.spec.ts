@@ -223,36 +223,36 @@ describe('WbsSettingsComponent', () => {
     const spy = spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(names) as any);
     component.ngOnInit();
 
-    component.name.value = '';
+    component.nameLogic.value = '';
     component.validateNameBlur();
-    expect(component.name.errorCode).toBeTruthy();
+    expect(component.nameLogic.errorCode).toBeTruthy();
 
-    component.name.value = 'wbs 1';
+    component.nameLogic.value = 'wbs 1';
     component.duplicatedName = 'wbs 1';
     component.validateNameBlur();
-    expect(component.name.errorCode).toBeTruthy();
+    expect(component.nameLogic.errorCode).toBeTruthy();
 
-    component.name.value = 'new name';
+    component.nameLogic.value = 'new name';
     component.duplicatedName = undefined;
     component.validateNameBlur();
-    expect(component.name.errorCode).toBe('');
+    expect(component.nameLogic.errorCode).toBe('');
 
-    component.name.value = 'Largest name value to test Maximum length validation';
+    component.nameLogic.value = 'Largest name value to test Maximum length validation';
     expect(component.validateNameBlur()).toBeFalsy();
-    expect(component.name.errorCode).toBe('fieldMustBeFewerChars');
+    expect(component.nameLogic.errorCode).toBe('fieldMustBeFewerChars');
   });
 
   it('should not create Wbs with more than 35 char length', () => {
     const maxLength = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJ';
-    component.name.setInitialValue(maxLength);
-    component.name.validateKey();
-    expect(component.name.errorCode).toBeTruthy();
+    component.nameLogic.setInitialValue(maxLength);
+    component.nameLogic.validateKey();
+    expect(component.nameLogic.errorCode).toBeTruthy();
   });
 
   it('trims spaces from name', () => {
-    component.name.value = '  Sample  ';
+    component.nameLogic.value = '  Sample  ';
     expect(component.validateNameBlur()).toBeTruthy();
-    expect(component.name.value).toBe('Sample');
+    expect(component.nameLogic.value).toBe('Sample');
   });
 
   it('on Tab key should start edit', () => {
@@ -285,8 +285,8 @@ describe('WbsSettingsComponent', () => {
     expect(spy).toHaveBeenCalled();
 
     spy.and.returnValue(of(false) as any);
-    component.name.value = '';
-    component.name.errorCode = 'error';
+    component.nameLogic.value = '';
+    component.nameLogic.errorCode = 'error';
     component.toggleOnline(false);
 
     //spy = spyOn(component, 'saveSettings');
@@ -300,7 +300,7 @@ describe('WbsSettingsComponent', () => {
   });
 
   it('should save settings', () => {
-    component.name.setInitialValue('qwerty');
+    component.nameLogic.setInitialValue('qwerty');
     component.wbsType.isOnline = false;
     const level = new HierarchyLevel();
     const levelno = level.label;
@@ -313,20 +313,20 @@ describe('WbsSettingsComponent', () => {
     component.onSaveHierarchy();
     component.changeName();
 
-    component.name.errorCode = 'wbsAlreadyExists';
+    component.nameLogic.errorCode = 'wbsAlreadyExists';
     expect(spy).toHaveBeenCalled();
   });
 
   it('Should Validate Name key', () => {
-    component.name.value = 'Name';
+    component.nameLogic.value = 'Name';
     expect(component.validateNameKey()).toBeTruthy();
 
-    component.name.value = 'very Large value to test Name validation';
+    component.nameLogic.value = 'very Large value to test Name validation';
     expect(component.validateNameKey()).toBeFalsy();
   });
 
   it('Should toggle WBS Type online on Enter', () => {
-    component.name.value = 'Name';
+    component.nameLogic.value = 'Name';
     component.wbsType = new WbsTypeVM();
     component.wbsType.name = 'Test';
     component.wbsType.id = '1';
