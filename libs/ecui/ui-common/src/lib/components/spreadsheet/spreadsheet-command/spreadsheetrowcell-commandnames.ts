@@ -19,4 +19,9 @@ export class SpreadsheetRowCellCommandNames {
   static get RepriceCostLibraryItem(): string { return "spreadsheetRowCell.RepriceCostLibraryItem"; }
 
   static get Find(): string { return "spreadsheetRowCell.Find"; }
+
+  static get CollapseAllRows(): string { return "spreadsheetRowCell.CollapseAllRows"; }
+  static get ExpandAllRows(): string { return "spreadsheetRowCell.ExpandAllRows"; }
+  static get CollapseRow(): string { return "spreadsheetRowCell.CollapseRow"; }
+  static get ExpandRow(): string { return "spreadsheetRowCell.ExpandRow"; }
 }

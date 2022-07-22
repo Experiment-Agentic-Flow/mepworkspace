@@ -226,7 +226,11 @@ export class TwineContextMenu {
       SpreadsheetRowCellCommandNames.Delete,
       SpreadsheetRowCellCommandNames.EstimateItemExplorer,
       SpreadsheetRowCellCommandNames.RepriceEstimateItem,
-      SpreadsheetRowCellCommandNames.RepriceCostLibraryItem
+      SpreadsheetRowCellCommandNames.RepriceCostLibraryItem,
+      SpreadsheetRowCellCommandNames.ExpandAllRows,
+      SpreadsheetRowCellCommandNames.CollapseAllRows,
+      SpreadsheetRowCellCommandNames.ExpandRow,
+      SpreadsheetRowCellCommandNames.CollapseRow
     ];
 
     return menuCommands;
