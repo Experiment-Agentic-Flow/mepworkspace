@@ -6,7 +6,7 @@ import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
-import Constants from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
@@ -28,6 +28,7 @@ describe('HighlighterTool', () => {
     highlighterTool.initialize(ActiveCanvas.foregroundCanvas);
 
     ActiveTool.setDefaultTool();
+    ActiveMode.mode.name = MODES.select;
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.highlighter;
     ActiveMode.isPanning = false;
 
