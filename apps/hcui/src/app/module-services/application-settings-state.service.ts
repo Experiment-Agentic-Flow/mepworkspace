@@ -20,6 +20,7 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
   isSwissRegion$: Observable<boolean>;
   appUserRoutePath$: Observable<string> = of('projects');
   applicationId$: Observable<string>;
+  improveIndustrySelectionEnabled$: Observable<boolean>;
 
   constructor(
     private customerFacade: CustomerFacade,
@@ -36,6 +37,7 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
     this.companyIndustry$ = this.applicationSettingsFacade.companyIndustry$;
     this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
     this.applicationId$ = of(environment.applicationId);
+    this.improveIndustrySelectionEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_ImproveFavorites));
   }
 
   createLuckinsCustomer(name: string, region: Region | RegionLanguage): Observable<string> {
