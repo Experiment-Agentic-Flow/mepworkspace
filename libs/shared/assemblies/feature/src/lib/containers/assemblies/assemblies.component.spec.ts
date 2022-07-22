@@ -1,7 +1,5 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { AssembliesComponent } from './assemblies.component';
 
 
@@ -12,9 +10,9 @@ describe('AssembliesComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      declarations: [ AssembliesComponent ]
+      declarations: [AssembliesComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {
@@ -25,19 +23,5 @@ describe('AssembliesComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-
-  it('should set selectedFolderItem when call selectedFolder method', () => {
-     const item ={
-      id: '2',
-      parentId: '1',
-      folderName: 'Emergency Folder 2',
-      path :'path',
-      hasItems: false
-    };
-
-    component.selectedFolderChanged(item as AssemblyFolder);
-    expect( component.selectedFolderItem).toEqual(item);
   });
 });
