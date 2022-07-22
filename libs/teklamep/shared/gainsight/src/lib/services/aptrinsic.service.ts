@@ -32,11 +32,13 @@ export class AptrinsicService {
    * @returns
    */
   shouldTrackData(trackStatus: boolean) {
-    if (trackStatus && this.trackFunction) {
-      window[this.aptrinsic] = this.trackFunction;
+    if (trackStatus) {
+      if(this.trackFunction){
+        window[this.aptrinsic] = this.trackFunction;
+      }
       return;
     }
-    this.trackFunction = window[this.aptrinsic];
+    this.trackFunction = this.trackFunction ?? window[this.aptrinsic];
     window[this.aptrinsic] = () => {};
   }
 }
