@@ -90,9 +90,9 @@ export class QuickConnectorShellComponent implements OnInit {
    */
   private setupDataSharing() {
     this.dataSharingService.consent.subscribe((userConsent) => {
-      this.consent = userConsent.toString();
-      if (this.consent && window[this.boundObjectName]) {
-        window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
+      this.consent = userConsent;
+      if (window[this.boundObjectName]) {
+        window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent.toString());
       }
       if (userConsent) {
         this.setupGainsight();
@@ -105,6 +105,7 @@ export class QuickConnectorShellComponent implements OnInit {
       this.dataSharingService.showModal();
     } else if (UserConfig.Consent?.toLocaleLowerCase() === 'true') {
       this.setupGainsight();
+      this.consent = true;
     }
   }
 
