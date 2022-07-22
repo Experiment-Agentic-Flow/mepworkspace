@@ -4,6 +4,7 @@ export class AnnotationFilterState {
   users: AnnotationBaseFilter[] = [];
   layers: AnnotationBaseFilter[] = [];
   annotationTypes: AnnotationBaseFilter[] = [];
+  isDisabled = false; //will be used to disabled LCC filters when apply filters for Desktop Estimate applications
 }
 
 export enum AnnotationFilterCategory {
