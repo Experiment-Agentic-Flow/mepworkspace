@@ -1,13 +1,7 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import {
-  Catalog,
-  AssemblyType,
-  Origin,
-  ItemMeasureType,
-  WbsNodeExtended,
-} from '@hcworkspace/data-models/estimate-models';
+import { Catalog, AssemblyType, ItemMeasureType, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { LengthCountAssemblyComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
@@ -27,7 +21,7 @@ import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-sea
 import { Component, forwardRef } from '@angular/core';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({
   selector: 'mep-length-count-assembly',
