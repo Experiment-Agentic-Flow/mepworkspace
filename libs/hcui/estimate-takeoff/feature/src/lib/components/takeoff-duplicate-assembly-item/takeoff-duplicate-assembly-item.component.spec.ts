@@ -8,7 +8,7 @@ import { StateService } from '../../application-services/state.service';
 import { BehaviorSubject, EMPTY, of, Subject, throwError } from 'rxjs';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { AssemblyType, ItemMeasureType, Origin, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ItemMeasureType, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { ClearButtonDirective } from '@hcworkspace/shared/legacy/ui';
 import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { DrawingSelectionComponent } from '@hcworkspace/shared/drawings/feature';
@@ -21,7 +21,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import { Component, forwardRef } from '@angular/core';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({
   selector: 'mep-length-count-assembly',

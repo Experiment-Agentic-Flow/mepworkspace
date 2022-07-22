@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { ItemMeasureType, Origin, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { ItemMeasureType, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { AbstractControl, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from 'rxjs';
 import { ContentViewType, ItemQuantityComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
@@ -14,7 +14,7 @@ import {
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import cloneDeep from 'lodash/cloneDeep';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({
   selector: 'mep-takeoff-item',

@@ -3,9 +3,9 @@ import { StateService } from '../application-services/state.service';
 import { TakeoffContentService } from './takeoff-content.service';
 import { MockService } from 'ng-mocks';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { AssemblyType, Catalog, ItemMeasureType, Origin } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { BehaviorSubject, of } from 'rxjs';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 describe('TakeoffContentService', () => {
   let splitPriceAndLaborUnitEnabledSubject: BehaviorSubject<boolean>;
