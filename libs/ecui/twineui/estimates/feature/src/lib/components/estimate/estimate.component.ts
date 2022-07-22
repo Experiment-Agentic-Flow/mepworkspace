@@ -717,7 +717,19 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       case "find":
         this.toggleFind();
         break;
-    }
+      case "expandAllRows":
+        this.commandRouter.execute(SpreadsheetRowCellCommandNames.ExpandAllRows);
+        break;
+      case "collapseAllRows":
+        this.commandRouter.execute(SpreadsheetRowCellCommandNames.CollapseAllRows);
+        break;        
+      case "expandRow":
+        this.commandRouter.execute(SpreadsheetRowCellCommandNames.ExpandRow);
+        break;
+      case "collapseRow":
+        this.commandRouter.execute(SpreadsheetRowCellCommandNames.CollapseRow);
+        break;        
+      }
   }
 
   private refreshUndoRedoButtons() {

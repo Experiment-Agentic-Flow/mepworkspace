@@ -563,7 +563,9 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
       const label = ToolbarHelper.commandToLabel(this.translation, cmdName);
       this.updateMenuLabel(cmdName, label);
     });
-    if (!selection) return;
+
+    if (!selection) 
+      return;
 
     // Update
     ['Cut', 'Copy'].forEach(key => {
@@ -772,12 +774,36 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
           tooltip: "",
         },
         {
+          commandName: SpreadsheetRowCellCommandNames.ExpandAllRows,
+          menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.ExpandAllRows),
+          buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
+          tooltip: "",//this.translation.translate('commands.labels.fillDown')
+        },
+        {
+          commandName: SpreadsheetRowCellCommandNames.CollapseAllRows,
+          menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.CollapseAllRows),
+          buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
+          tooltip: "",//this.translation.translate('commands.labels.fillDown')
+        },
+        {
+          commandName: SpreadsheetRowCellCommandNames.ExpandRow,
+          menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.ExpandRow),
+          buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
+          tooltip: "",//this.translation.translate('commands.labels.fillDown')
+        },
+        {
+          commandName: SpreadsheetRowCellCommandNames.CollapseRow,
+          menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.CollapseRow),
+          buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
+          tooltip: "",//this.translation.translate('commands.labels.fillDown')
+        },
+        {
           commandName: SpreadsheetRowCellCommandNames.RepriceEstimateItem,
           menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.RepriceEstimateItem),
           buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
           tooltip: "",//this.translation.translate('commands.labels.fillDown')
-      },
-      {
+        },
+        {
         commandName: SpreadsheetRowCellCommandNames.RepriceCostLibraryItem,
         menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.RepriceCostLibraryItem),
         buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),

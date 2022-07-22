@@ -1,7 +1,7 @@
 import { CommandState } from "libs/ecui/ui-common/src/lib/components/ui-commands/services/command-router";
 import { SpreadsheetRowCellCommandExecuter } from "libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-command/spreadsheetrowcell-command-executer";
 import { SpreadsheetClipboard } from "libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard";
-import { ViewState, ViewTableRowsChangedReason, ViewRow, UndoableChange, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType } from "@hcworkspace/ecui/ui-common";
+import { ViewState, ViewTableRowsChangedReason, ViewRow, UndoableChange, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType, ViewGroupRow, GroupMode, ViewInfoKeys } from "@hcworkspace/ecui/ui-common";
 import { ChangeMethod, ChangeType, UndoRedoStack, TrackableChangeUpdate, TrackableChangeAddRecord, TrackableChangeDeleteRecord } from "@hcworkspace/ecui/utils-common";
 import { EstimatingEntity } from "../../../data/TwineRec";
 import { EstimateViewRecManager } from "../../../data/EstimateViewRecManager";
@@ -180,4 +180,106 @@ export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandEx
         return true;
     }
 
-}
+    public executeExpandAllRows(arg?: any): boolean {
+        return this.doExecuteExpandCollapseAllRows(false);
+    }
+
+    public queryExpandAllRows(state: CommandState, arg?: any): boolean {
+        return this.doQueryExpandCollapseAllRows(false, state);
+    }
+
+    public executeCollapseAllRows(arg?: any): boolean {
+        return this.doExecuteExpandCollapseAllRows(true);
+    }
+
+    public queryCollapseAllRows(state: CommandState, arg?: any): boolean {
+        return this.doQueryExpandCollapseAllRows(true, state);
+    }
+
+    private doExecuteExpandCollapseAllRows(collapse: boolean): boolean {
+        const viewState = this.viewState;
+        const numberOfRows = viewState.getRowCount();
+        for (let index = 0; index < numberOfRows; ++index) {
+          const row = viewState.getRowAtIndex(index);          
+          if (row instanceof ViewGroupRow) {
+            if ( ! row.isCollapsed && collapse)
+              row.isCollapsed = true;
+            else if (row.isCollapsed && ! collapse)
+              row.isCollapsed = false;
+          }
+        }
+
+        return true;
+    }
+
+    private doQueryExpandCollapseAllRows(collapse: boolean, state: CommandState, arg?: any): boolean {
+      const viewState = this.viewState;
+      const vi = viewState.getViewInfo();
+      let canDo = false;
+
+      if (vi.key == ViewInfoKeys.Takeoff) {
+        canDo = true;
+      } else {
+        const hasGroupRows = viewState.sorts.any(sort => sort.grouping != GroupMode.None);
+        if (hasGroupRows)
+          canDo = true;
+      }
+
+      if (state) {
+        state.isHidden = ! canDo;
+        state.isDisabled = ! canDo;
+      }
+      
+      return canDo;
+    }
+
+    public executeExpandRow(arg?: any): boolean {
+      return this.doExecuteExpandCollapseRow(false);
+    }
+
+    public queryExpandRow(state: CommandState, arg?: any): boolean {
+        return this.doQueryExpandCollapseRow(false, state);
+    }
+
+    public executeCollapseRow(arg?: any): boolean {
+        return this.doExecuteExpandCollapseRow(true);
+    }
+
+    public queryCollapseRow(state: CommandState, arg?: any): boolean {
+        return this.doQueryExpandCollapseRow(true, state);
+    }
+
+    private doExecuteExpandCollapseRow(collapse: boolean): boolean {
+      const viewState = this.viewState;
+      const activeRow = viewState.getActiveRow();
+      if (activeRow instanceof ViewGroupRow) {
+        if ( ! activeRow.isCollapsed && collapse)
+          activeRow.isCollapsed = true;
+        else if (activeRow.isCollapsed && ! collapse)
+          activeRow.isCollapsed = false;
+      }
+
+      return true;
+  }
+
+    private doQueryExpandCollapseRow(collapse: boolean, state: CommandState, arg?: any): boolean {
+      const viewState = this.viewState;
+      const activeRow = viewState.getActiveRow();
+      
+      let canDo = false;
+      if (activeRow instanceof ViewGroupRow) {
+        if (collapse && ! activeRow.isCollapsed)
+          canDo = true;
+        else if (activeRow.isCollapsed && ! collapse)
+          canDo = true;
+      }
+
+      if (state) {
+        state.isHidden = ! canDo;
+        state.isDisabled = ! canDo;
+      }
+
+      return canDo;
+    }
+
+  }
