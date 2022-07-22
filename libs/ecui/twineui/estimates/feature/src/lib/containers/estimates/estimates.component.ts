@@ -2,10 +2,11 @@ import { Component, ViewChild, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { TranslocoService } from '@ngneat/transloco';
-import { Subject } from 'rxjs';
+import { forkJoin, Observable, of, Subject } from 'rxjs';
+import { map, first} from 'rxjs/operators';
 import { takeUntil } from 'rxjs/operators';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
-import { SystemwbsesFacade, CostLibrariesFacade } from '@hcworkspace/ecui/cost-library/data-access';
+import { CostLibrariesFacade } from '@hcworkspace/ecui/cost-library/data-access';
 import {
   MEPEstimateDto,
   EstimatesFacade,
@@ -81,8 +82,14 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   loadingProjects = false;
   private ngUnSubscribe = new Subject();
   allEstimateWbsTypes: WbsTypeDto[];
-  allRootWbsTypes: WbsTypeDto[];
-  allWbses: WbsDto[];
+
+  // these two will get loaded on demand if the user does something that needs them (e.g delete/duplicate estimate).
+  // do not reference these directly, use getAllHierarchyWbsTypes() and getAllWbses();
+  public wbsCache: {
+    allHierarchyWbsTypes: WbsTypeDto[];
+    allWbses: WbsDto[]; 
+  } = { allHierarchyWbsTypes: undefined, allWbses: undefined };
+  
   focused = false;
   columnHeadersLogic: SortingColumnHeadersLogic<MEPEstimateDto>;
 
@@ -114,7 +121,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     private readonly translation: TranslocoService,
     // TODO: Replace facade w/ servce in future
     private readonly estimatesFacade: EstimatesFacade,
-    private readonly systemWbsesFacade: SystemwbsesFacade,
+    //private readonly systemWbsesFacade: SystemwbsesFacade,
     private readonly wbsTypeService: WbsTypeService,
     private readonly wbsService: WbsService,
     private readonly projectService: ProjectService,
@@ -124,9 +131,10 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.columnHeadersLogic = new SortingColumnHeadersLogic<MEPEstimateDto>();
     this.columnHeadersLogic.addSort(FieldPath.nameof<MEPEstimateDto>('modifiedDate'), DataType.String, true);
+
+    this.languageChanged();
+
     authFacade.userName$.subscribe(data => (this.userName = data));
-    this.notFound = this.translation.translate('costLibrary.costLibraryNotFound');
-    this.alertMessage = this.translation.translate('costLibrary.alertMessage');
   }
 
   ngOnInit() {
@@ -215,9 +223,9 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     });
 
     //To clear the delete estimate wbstype snackbar
-    this.systemWbsesFacade.deletedWbsType$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((id: string) => {
-      this.systemWbsesFacade.clearDeletedWbsType();
-    });
+    //this.systemWbsesFacade.deletedWbsType$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((id: string) => {
+    //  this.systemWbsesFacade.clearDeletedWbsType();
+    //});
 
     // let item = new DropdownItem(this.translation.translate('duplicate'));
     // item.key = MoreKeys.Duplicate;
@@ -227,27 +235,49 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     // item.key = MoreKeys.Delete;
     // this.menuItems.push(item);
 
-    // addMenuItem
-    let item = new DropdownItem(this.translation.translate('estimates.addEstimate.item1'));
-    item.action = () => this.router.navigate([`${this.router.url}/create`]);
-    this.addMenuItems.push(item);
-
-    item = new DropdownItem(this.translation.translate('estimates.addEstimate.item2'));
-    item.action = () => this.showImportModal();
-    this.addMenuItems.push(item);
-
     this.getProjects();
     this.estimatesFacade.loadAll();
 
-    this.systemWbsesFacade.allSystemWbses$.subscribe(data => {
-      if (data) {
-        this.allRootWbsTypes = data;
-      }
-    });
-    this.systemWbsesFacade.loadAllSystemWbses();
+    // this.systemWbsesFacade.allSystemWbses$.subscribe(data => {
+    //   if (data) {
+    //     this.allRootWbsTypes = data;
+    //   }
+    // });
+    // this.systemWbsesFacade.loadAllSystemWbses();
 
-    this.wbsService.get<WbsDto[]>().subscribe(data => (this.allWbses = data));
+    // this.wbsService.get<WbsDto[]>().subscribe(data => (this.allWbses = data));
   }
+
+  // Subscribe to this observable to get the hierarchy wbs types.  The values will be cached after the 
+  // first time called.  This is only needed when you delete or clone an estimate, 
+  // so we don't want to have to always do this
+  getAllHierarchyWbsTypes(): Observable<WbsTypeDto[]> {
+    if (this.wbsCache.allHierarchyWbsTypes)
+      return of(this.wbsCache.allHierarchyWbsTypes);
+
+    const loadAndCopy = map((dtos: WbsTypeDto[]) => {
+      this.wbsCache.allHierarchyWbsTypes = dtos.filter(wbsTypeDto => WbsTypeDto.isHierarchyWbsType(wbsTypeDto));
+      return this.wbsCache.allHierarchyWbsTypes;
+    });
+
+    return loadAndCopy(this.wbsTypeService.getWbsTypes()).pipe(first());    
+  }
+
+  // Subscribe to this observable to get the wbs items.  The values will be cached after the 
+  // first time called.  This is only needed when you clone an estimate, 
+  // so we don't want to have to always do this
+  getAllWbsItems(): Observable<WbsDto[]> {
+    if (this.wbsCache.allWbses)
+      return of(this.wbsCache.allWbses);
+
+    const loadAndCopy = map((dtos: WbsDto[]) => {
+      this.wbsCache.allWbses = dtos;
+      return this.wbsCache.allWbses;
+    });
+
+    return loadAndCopy(this.wbsService.getWbses()).pipe(first());    
+  }
+  
 
   getProjects() {
     this.loadingProjects = true;
@@ -283,6 +313,18 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   }
 
   languageChanged() {
+    
+    this.addMenuItems = [];
+    let dditem = new DropdownItem(this.translation.translate("estimates.addEstimate.menuItemCreateNew"));
+    dditem.action = () => this.router.navigate([`${this.router.url}/create`]);
+    this.addMenuItems.push(dditem);
+    dditem = new DropdownItem(this.translation.translate("estimates.addEstimate.menuItemImportFrom"));
+    dditem.action = () => this.showImportModal();
+    this.addMenuItems.push(dditem);
+
+    this.notFound = this.translation.translate("costLibrary.costLibraryNotFound");
+    this.alertMessage = this.translation.translate("costLibrary.alertMessage");
+
     this.menuItems = [];
     let item = new DropdownItem(this.translation.translate('duplicate'));
     item.key = MoreKeys.Duplicate;
@@ -296,6 +338,10 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     item.key = EstimatesComponent.moveKey;
     this.menuItems.push(item);
     this.disableMoveItem();
+
+    let bc = this.breadcrumbItems.firstOrDefault(bc => bc.isRouteItem && bc.route == "/projects")
+    if (bc)
+      bc.label = this.translation.translate("projects.project.breadcrumbTitle");
   }
 
   private disableMoveItem() {
@@ -461,10 +507,12 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   moreClicked(id: string, key: string) {
     switch (key) {
       case MoreKeys.Delete:
-        this.allEstimateWbsTypes = this.allRootWbsTypes.filter(
-          wt => wt.wbsTypeClient === WbsTypeClients.estimate && wt.clientId === id
-        );
-        this.showRemovePopup(id);
+        this.getAllHierarchyWbsTypes().subscribe(allWbsTypes => {
+          this.allEstimateWbsTypes = allWbsTypes.filter(
+            wt => wt.wbsTypeClient === WbsTypeClients.estimate && wt.clientId === id
+          );
+          this.showRemovePopup(id);
+        });
         break;
       case MoreKeys.Duplicate:
         const est = this.estimates.mustFind(es => es.id === id);
@@ -553,7 +601,8 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     // so that deleting estimate's WBSes doesn't have to delete their intersects
     this.allEstimateWbsTypes.forEach(wbsType => {
       if (wbsType) {
-        this.systemWbsesFacade.deleteWbsType(wbsType.id);
+        this.wbsTypeService.delete(wbsType.id).subscribe(result => {
+        });
       }
     });
   }
@@ -569,7 +618,8 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     this.allEstimateWbsTypes.forEach(wbsType => {
       if (wbsType) {
         if (wbsType.clientId === data.id) {
-          this.systemWbsesFacade.updateWbsType(wbsType.id, patch);
+          this.wbsTypeService.update(wbsType.id, patch).subscribe(result => {
+          });
         }
       }
     });
@@ -591,7 +641,8 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
     // Get the project's estimates folder (in case of different name)
     const folder = this.projectDetails.items.firstOrDefault(x => x.itemType === ProjectItemTypes.Estimates);
-    if (folder) this.breadcrumbItems.push(BreadcrumbItem.createLabelItem(folder.name));
+    if (folder) 
+      this.breadcrumbItems.push(BreadcrumbItem.createLabelItem(folder.name));
   }
 
   private showDuplicatePopup() {
@@ -662,32 +713,34 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     EstimateItemHelper.endAssembly = this.translation.translate('estimates.estimate.endAssembly');
     const newEst = this.estimates.mustFind(me => me.id === newId);
 
-    const cloner = new EstDataCloner(
-      this.duplicatingEstimate.sourceEstimate,
-      newEst,
-      this.allRootWbsTypes,
-      this.allWbses,
-      this.wbsTypeService,
-      this.wbsService,
-      this.estimateItemService,
-      dirty => {
-        if (dirty) {
-          this.estimatesFacade.updateEstimate(newEst);
+    forkJoin([this.getAllHierarchyWbsTypes(), this.getAllWbsItems()]).subscribe(([allHierarchyWbsTypes, allWbsItems]) => {    
+      const cloner = new EstDataCloner(
+        this.duplicatingEstimate.sourceEstimate,
+        newEst,
+        allHierarchyWbsTypes,
+        allWbsItems,
+        this.wbsTypeService,
+        this.wbsService,
+        this.estimateItemService,
+        dirty => {
+          if (dirty) {
+            this.estimatesFacade.updateEstimate(newEst);
+          }
+          // Reset to stop spinner
+          this.duplicatingEstimate = undefined;
+          // Sort rows to show new one
+          this.columnHeadersLogic.sortRows();
+          this.resortedRows();
         }
-        // Reset to stop spinner
-        this.duplicatingEstimate = undefined;
-        // Sort rows to show new one
-        this.columnHeadersLogic.sortRows();
-        this.resortedRows();
-      }
-    );
+      );
 
-    if (this.duplicatingEstimate.isImport) {
-      cloner.includeItems = this.importData.includeItems;
-      cloner.includeQuantities = this.importData.includeQuantities;
-      cloner.includeWbses = this.importData.includeWbses;
-    }
-    cloner.duplicate();
+      if (this.duplicatingEstimate.isImport) {
+        cloner.includeItems = this.importData.includeItems;
+        cloner.includeQuantities = this.importData.includeQuantities;
+        cloner.includeWbses = this.importData.includeWbses;
+      }
+      cloner.duplicate();
+    });
   }
 
   get importModalStyle(): { [key: string]: string } {

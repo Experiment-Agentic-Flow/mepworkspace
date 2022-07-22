@@ -4,7 +4,7 @@ import { Wbs as WbsVM } from 'libs/ecui/twineui/work-breakdown-structures/data-a
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { FlagField } from '@hcworkspace/ecui/utils-common';
+import { FlagField, RepositoryById } from '@hcworkspace/ecui/utils-common';
 //import { ConversionUnitKey } from '@hcworkspace/ecui/twineui/estimates/feature';
 
 export class Cost {
@@ -85,7 +85,7 @@ export class Cost {
 
   static fromDto(
     dto: CostDto,
-    systemWbsTypes: WbsTypeVM[],
+    systemWbsTypes: WbsTypeVM[] | RepositoryById<WbsTypeVM>,
     systemCostTypes: CostTypeVM[] | undefined,
     costCenters: CostCenterVM[] | undefined
   ): Cost {

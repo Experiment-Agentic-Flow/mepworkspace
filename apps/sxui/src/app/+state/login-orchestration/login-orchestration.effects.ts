@@ -74,7 +74,7 @@ export class LoginOrchestrationEffects {
       ),
     { dispatch: false }
   );
-  
+
   dispatchGainSight$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -99,7 +99,7 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
       withLatestFrom(this.customerFacade.customer$),
-      map(([_, customer]) => LicenseActions.loadLicense({ customerId: customer.id, licenseType: customer.licenseType }))
+      map(([_, customer]) => LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType }))
     )
   );
 
