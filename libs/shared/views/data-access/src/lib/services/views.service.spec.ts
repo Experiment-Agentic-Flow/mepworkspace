@@ -107,6 +107,109 @@ describe('ViewsService', () => {
     });
   });
 
+  describe('getViewNameExists', () => {
+    it('should check for existing view name', () => {
+      const view: View[] = [
+        { 
+          id: 'view-1', 
+          name: 'view-1',
+          viewport: null,
+          estimateJobId: 'estimate-1',
+          companyId: 'company-1',
+          creationDate: null,
+          drawingId: 'drawing-1',
+          userId: 'user-id',
+          userName: 'user-name',
+          linkedViewId: null,
+          annotationGroupId: null
+        }
+      ];
+
+      const viewsService: ViewsService = TestBed.inject(ViewsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      let emits = null;
+      viewsService.getViewNameExists('drawing-1', 'view-1').subscribe(data => {
+        emits = data;
+      });
+
+      const request = httpTestingController.expectOne(uri + `?drawingId=${view[0].drawingId}&name=${view[0].name}`);
+      request.flush('true');
+
+      httpTestingController.verify();
+      expect(emits).toEqual('true');
+    });
+
+    it('should be a GET call to views uri', () => {
+      const view: View[] = [
+        { 
+          id: 'view-1', 
+          name: 'view-1',
+          viewport: null,
+          estimateJobId: 'estimate-1',
+          companyId: 'company-1',
+          creationDate: null,
+          drawingId: 'drawing-1',
+          userId: 'user-id',
+          userName: 'user-name',
+          linkedViewId: null,
+          annotationGroupId: null
+        }
+      ];
+
+      const viewsService: ViewsService = TestBed.inject(ViewsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      viewsService.getViewNameExists('drawing-1', 'view-1').subscribe();
+
+      const req = httpTestingController.expectOne(uri + `?drawingId=${view[0].drawingId}&name=${view[0].name}`);
+
+      httpTestingController.verify();
+      expect(req.request.method).toEqual('GET');
+    });
+
+    it('should receive an error on getting view name', () => {
+      const view: View[] = [
+        { 
+          id: 'view-1', 
+          name: 'view-1',
+          viewport: null,
+          estimateJobId: 'estimate-1',
+          companyId: 'company-1',
+          creationDate: null,
+          drawingId: 'drawing-1',
+          userId: 'user-id',
+          userName: 'user-name',
+          linkedViewId: null,
+          annotationGroupId: null
+        }
+      ];
+
+      const viewsService: ViewsService = TestBed.inject(ViewsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const errors = [];
+      viewsService.getViewNameExists('drawing-1', 'view-1').subscribe({
+        error: result => {
+          errors.push(result);
+        }
+      });
+
+      const req = httpTestingController.expectOne(uri + `?drawingId=${view[0].drawingId}&name=${view[0].name}`);
+      const message = 'Server Error';
+      const code = 401;
+      req.flush(null, { status: code, statusText: message });
+
+      httpTestingController.verify();
+
+      expect(req.request.method).toEqual('GET');
+      expect(req.request.url).toEqual(uri + `?drawingId=${view[0].drawingId}&name=${view[0].name}`);
+      expect(errors.length).toEqual(1);
+      expect(errors[0].status).toEqual(code);
+      expect(errors[0].statusText).toEqual(message);
+    });
+  });
+
   describe('createPinnedView()', () => {
     it('should return an Observable<View>', () => {
       const view: View = { 
