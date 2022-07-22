@@ -38,11 +38,11 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
       _jobsPage.DoubleClickFirstJobDisplayed();
     }
 
-    [When(@"the estimator uploads a (.*) with (.*)")]
-    public void WhenTheUserUploadsAWith(string drawing, int pages)
+    [When(@"the estimator uploads a (.*)")]
+    public void WhenTheEstimatorUploadsA(string drawing)
     {
       _drawingsHelper.UploadAnyPdfDrawing(drawing);
-      _drawingsHelper.WaitForAllDrawingsToBeUploaded(pages);
+      _drawingsHelper.WaitForAllDrawingsToBeUploaded(drawing);
     }
 
     [Then(@"the named (.*) populates the drawings list")]
