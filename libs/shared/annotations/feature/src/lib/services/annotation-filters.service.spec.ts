@@ -10,7 +10,7 @@ import { of } from 'rxjs';
 import { AnnotationBaseFilter, AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 
-describe('AnnotationFiltersService', () => {
+fdescribe('AnnotationFiltersService', () => {
   let annotationFiltersService: AnnotationFiltersService;
   let annotationObjectInfo: AnnotationObjectInfo;
   const stateServiceStub = <any>{
@@ -446,6 +446,271 @@ describe('AnnotationFiltersService', () => {
         expect(item).toEqual(new AnnotationFilterState());
         done();
       });
+    });
+
+    describe('annotationFiltersInUse', () => {
+      let annotationGroups;
+      let layers;
+      let annotationTypes: AnnotationBaseFilter[];
+      let annotationFilterState: AnnotationFilterState;
+      beforeEach(() => {
+        annotationFiltersService = TestBed.inject(AnnotationFiltersService);
+
+        annotationGroups = [
+          { id: '1', user: { id: 'a1', name: 'Stan' }, annotations: [{ layerId: 'a1', hidden: false }] },
+          { id: '2', user: { id: 'a1', name: 'Stan' }, annotations: [{ layerId: 'a1', hidden: false }] },
+          { id: '3', user: { id: 'b2', name: 'Cartman' }, annotations: [{ layerId: 'b2', hidden: false }] },
+          { id: '4', user: { id: 'b2', name: 'Cartman' }, annotations: [{ layerId: 'b2', hidden: false }] },
+          { id: '5', annotations: [{ hidden: false }] },
+          { id: '6', annotations: [{ hidden: true }] },
+          { id: '7', annotations: [{ layerId: 'b2', hidden: true }] },
+          { id: '8', annotations: [{ layerId: 'c3', hidden: true }] },
+        ] as AnnotationGroup[];
+        layers = [{ id: 'a1', nodeName: 'layer1' }, { id: 'b2', nodeName: 'layer2' }, { id: 'default' }] as LayerNode[];
+
+        annotationTypes = [];
+        const showNonTakeoff: AnnotationBaseFilter = {
+          id: 'showNonTakeoff',
+          name: 'en.sharedAnnotations.filters.nonTakeoff',
+          isChecked: true,
+        };
+        annotationTypes.push(showNonTakeoff);
+
+        const showUnlinked: AnnotationBaseFilter = {
+          id: 'showUnlinked',
+          name: 'en.sharedAnnotations.filters.unlinked',
+          isChecked: true,
+        };
+        annotationTypes.push(showUnlinked);
+
+        const showLinked: AnnotationBaseFilter = {
+          id: 'showLinked',
+          name: 'en.sharedAnnotations.filters.linked',
+          isChecked: true,
+        };
+        annotationTypes.push(showLinked);
+
+        const layerBaseFilters: AnnotationBaseFilter[] = [
+          { id: 'a1', name: 'layer1', isChecked: true },
+          { id: 'b2', name: 'layer2', isChecked: true },
+          { id: 'default', name: undefined, isChecked: true },
+        ];
+
+        const userBaseFilters: AnnotationBaseFilter[] = [
+          { id: 'a1', name: 'Stan', isChecked: true },
+          { id: 'b2', name: 'Cartman', isChecked: true },
+          { id: 'Unknown', name: '', isChecked: true },
+        ];
+
+        annotationFilterState = new AnnotationFilterState();
+        annotationFilterState.layers = layerBaseFilters;
+        annotationFilterState.users = userBaseFilters;
+        annotationFilterState.annotationTypes = annotationTypes;
+      });
+
+      it('should be on true when an user filter is unchecked', () => {
+        annotationFilterState.users[0].isChecked = false;
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, layers, false);
+
+        expect(annotationFiltersService.annotationFiltersInUse).toEqual(true);
+      });
+
+      it('should be on true when an layer filter is unchecked', () => {
+        annotationFilterState.layers[0].isChecked = false;
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, layers, false);
+
+        expect(annotationFiltersService.annotationFiltersInUse).toEqual(true);
+      });
+
+      it('should be on true when an annotation type filter is unchecked', () => {
+        annotationFilterState.annotationTypes[0].isChecked = false;
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, layers, false);
+
+        expect(annotationFiltersService.annotationFiltersInUse).toEqual(true);
+      });
+
+      it('should be on false when reset filters', () => {
+        annotationFilterState.annotationTypes[0].isChecked = false;
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, layers, false);
+
+        annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, layers, true);
+
+        expect(annotationFiltersService.annotationFiltersInUse).toEqual(false);
+      });
+    });
+  });
+
+  describe('updateAnnotationBaseFilters', () => {
+    it('should change base filters', (done) => {
+      annotationFiltersService = TestBed.inject(AnnotationFiltersService);
+      const annotationFilterState: AnnotationFilterState = new AnnotationFilterState();
+      const layerFilters: AnnotationBaseFilter[] = [{ id: '1', name: 'Test', isChecked: false }];
+      annotationFilterState.layers = layerFilters;
+      annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+
+      annotationFiltersService.baseFilters$.subscribe((item) => {
+        expect(item).toEqual(annotationFilterState);
+        done();
+      });
+    });
+  });
+
+  describe('filterAnnotationGroups', () => {
+    beforeEach(() => {
+      annotationFiltersService = TestBed.inject(AnnotationFiltersService);
+    });
+
+    it('should filter annotations by takeoffIds', () => {
+      annotationFiltersService.setFilterTakeoffIds(['takeoffId1', 'takeoffId2']);
+
+      const annotationGroups = [
+        { id: 'id1', estimateLineItemId: 'takeoffId1', annotations: [{ takeoffId: 'takeoffId1' }] },
+        { id: 'id2', estimateLineItemId: null, annotations: [{ takeoffId: undefined }] },
+        { id: 'id3', estimateLineItemId: 'takeoffId2', annotations: [{ takeoffId: 'takeoffId2' }] },
+        { id: 'id4', estimateLineItemId: 'takeoffId3', annotations: [{ takeoffId: 'takeoffId3' }] },
+      ] as AnnotationGroup[];
+
+      const result = annotationFiltersService.filterAnnotationGroups(annotationGroups, null);
+
+      const expectedAnnotationGroups = [
+        { id: 'id1', estimateLineItemId: 'takeoffId1', annotations: [{ takeoffId: 'takeoffId1' }] },
+        { id: 'id2', estimateLineItemId: null, annotations: [{ takeoffId: undefined }] },
+        { id: 'id3', estimateLineItemId: 'takeoffId2', annotations: [{ takeoffId: 'takeoffId2' }] },
+      ] as AnnotationGroup[];
+
+      expect(result).toEqual(expectedAnnotationGroups);
+    });
+
+    fdescribe('doAnnotationFiltering', () => {
+      let annotationTypes: AnnotationBaseFilter[];
+      let annotationFilterState: AnnotationFilterState;
+      let annotationGroups;
+      beforeEach(() => {
+        annotationGroups = [
+          {
+            id: '1',
+            user: { id: 'a1', name: 'Binky' },
+            annotations: [{ groupType: 'connectedLine', takeoffId: 'test', layerId: 'x1' }],
+          },
+          {
+            id: '2',
+            user: { id: 'b2', name: 'Pinky' },
+            annotations: [{ groupType: 'connectedLine', takeoffId: 'test', layerId: 'y2' }],
+          },
+          {
+            id: '3',
+            user: { id: 'c3', name: 'Inky' },
+            annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }],
+          },
+          { id: '4', annotations: [{ groupType: 'connectedLine', takeoffId: 'test', layerId: 'z3' }] }, // Unknown user
+        ] as AnnotationGroup[];
+
+        annotationTypes = [];
+        const showNonTakeoff: AnnotationBaseFilter = {
+          id: 'showNonTakeoff',
+          name: 'en.sharedAnnotations.filters.nonTakeoff',
+          isChecked: true,
+        };
+        annotationTypes.push(showNonTakeoff);
+
+        const showUnlinked: AnnotationBaseFilter = {
+          id: 'showUnlinked',
+          name: 'en.sharedAnnotations.filters.unlinked',
+          isChecked: true,
+        };
+        annotationTypes.push(showUnlinked);
+
+        const showLinked: AnnotationBaseFilter = {
+          id: 'showLinked',
+          name: 'en.sharedAnnotations.filters.linked',
+          isChecked: true,
+        };
+        annotationTypes.push(showLinked);
+
+        const layerBaseFilters: AnnotationBaseFilter[] = [
+          { id: 'x1', name: 'layer1', isChecked: true },
+          { id: 'y2', name: 'layer2', isChecked: true },
+          { id: 'z3', name: 'layer3', isChecked: true },
+          { id: 'default', name: undefined, isChecked: true },
+        ];
+
+        const userBaseFilters: AnnotationBaseFilter[] = [
+          { id: 'a1', name: 'Binky', isChecked: true },
+          { id: 'b2', name: 'Pinky', isChecked: true },
+          { id: 'c3', name: 'Inky', isChecked: true },
+          { id: 'Unknown', name: '', isChecked: true },
+        ];
+
+        annotationFilterState = new AnnotationFilterState();
+        annotationFilterState.layers = layerBaseFilters;
+        annotationFilterState.users = userBaseFilters;
+        annotationFilterState.annotationTypes = annotationTypes;
+      });
+
+      it('should show all annotations when all users and all layers are selected in the filter options', () => {
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        const result = annotationFiltersService.filterAnnotationGroups(annotationGroups, []);
+
+        expect(result.length).toEqual(4);
+        expect(result).toEqual(annotationGroups);
+      });
+
+      it('should filter out annotations for users that are deselected in the filter options', () => {
+        annotationFilterState.users.find((user) => user.name === 'Pinky').isChecked = false;
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        const result = annotationFiltersService.filterAnnotationGroups(annotationGroups, []);
+
+        expect(result.length).toEqual(3);
+        expect(result.some((annotationGroup) => annotationGroup.user?.name === 'Pinky')).toBe(false);
+      });
+
+      it('should filter out annotations for "Unknown" users that are deselected in the filter options', () => {
+        annotationFilterState.users.find((user) => user.id === 'Unknown').isChecked = false;
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        const result = annotationFiltersService.filterAnnotationGroups(annotationGroups, []);
+
+        expect(result.length).toEqual(3);
+        expect(result.some((annotationGroup) => !annotationGroup.user)).toBe(false);
+      });
+
+      it('should filter out all annotations when all users are deselected in the filter options', () => {
+        annotationFilterState.users.forEach((user) => (user.isChecked = false));
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        const result = annotationFiltersService.filterAnnotationGroups(annotationGroups, []);
+
+        expect(result.length).toEqual(0);
+      });
+
+      it('should filter out annotations for layers that are deselected in the filter options', () => {
+        annotationFilterState.layers.find((layer) => layer.id === 'y2').isChecked = false;
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        const result = annotationFiltersService.filterAnnotationGroups(annotationGroups, []);
+
+        expect(result.length).toEqual(3);
+        expect(result.some((annotationGroup) => annotationGroup.annotations[0].layerId === 'y2')).toBe(false);
+      });
+
+      it('should filter out annotations for "default" layers that are deselected in the filter options', () => {
+        annotationFilterState.layers.find((layer) => layer.id === 'default').isChecked = false;
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        const result = annotationFiltersService.filterAnnotationGroups(annotationGroups, []);
+
+        expect(result.length).toEqual(3);
+        expect(result.some((g) => !g.annotations[0].layerId)).toBe(false);
+      });
+
+      it('should filter out all annotations when all layers are deselected in the filter options', () => {
+        annotationFilterState.layers.forEach((layer) => (layer.isChecked = false));
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        const result = annotationFiltersService.filterAnnotationGroups(annotationGroups, []);
+
+        expect(result.length).toEqual(0);
+      });
+
     });
   });
 });
