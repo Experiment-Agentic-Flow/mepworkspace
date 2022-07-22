@@ -11,7 +11,7 @@ import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject } from 'rxjs';
-import { filter, take } from 'rxjs/operators';
+import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
 @Injectable({
@@ -33,7 +33,7 @@ export class AnnotationFiltersService {
     });
   }
 
-  private baseFiltersSubject = new BehaviorSubject<AnnotationFilterState>(this.defaultAnnotationFilterState());
+  private baseFiltersSubject = new BehaviorSubject<AnnotationFilterState>(new AnnotationFilterState());
   public baseFilters$ = this.baseFiltersSubject.asObservable();
   private get baseFilters() {
     return this.baseFiltersSubject.getValue();
@@ -72,24 +72,27 @@ export class AnnotationFiltersService {
     } else {
       this.setFilterTakeoffIds(takeoffIds);
     }
-    this.baseFiltersSubject.next(this.baseFilters);
+    const baseFilters = this.baseFilters;
+    baseFilters.isDisabled = Boolean(this.filterTakeoffIds);
+    this.baseFiltersSubject.next(baseFilters);
   }
 
   private defaultAnnotationFilterState(): AnnotationFilterState {
     const result = new AnnotationFilterState();
-    if (this.isTranslationLoaded) {
-      result.annotationTypes.push(...this.annotationTypesFilters());
-    } else {
-      this.translocoService.events$
-        .pipe(
-          filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === 'sharedAnnotations'),
-          take(1)
-        )
-        .subscribe(() => {
-          this.isTranslationLoaded = true;
-          result.annotationTypes.push(...this.annotationTypesFilters());
-        });
-    }
+    result.annotationTypes = this.annotationTypesFilters();
+    // if (this.isTranslationLoaded) {
+    //   result.annotationTypes.push(...this.annotationTypesFilters());
+    // } else {
+    //   this.translocoService.events$
+    //     .pipe(
+    //       filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === 'sharedAnnotations'),
+    //       take(1)
+    //     )
+    //     .subscribe(() => {
+    //       this.isTranslationLoaded = true;
+    //       result.annotationTypes.push(...this.annotationTypesFilters());
+    //     });
+    // }
 
     return result;
   }
@@ -121,13 +124,13 @@ export class AnnotationFiltersService {
     return annotationTypes;
   }
 
-  updateAnnotationFilterCategories(annotationGroups: AnnotationGroup[], layers: LayerNode[], drawingChanged: boolean) {
+  updateAnnotationFilterCategories(annotationGroups: AnnotationGroup[], layers: LayerNode[], reset: boolean) {
     if (annotationGroups) {
       const foundUsers: AnnotationUser[] = [];
       const foundLayers: LayerNode[] = [];
       const newStateUsers: AnnotationBaseFilter[] = [];
       const newStateLayers: AnnotationBaseFilter[] = [];
-      const annotationFilterState = drawingChanged ? this.defaultAnnotationFilterState() : this.baseFilters;
+      const annotationFilterState = reset ? this.defaultAnnotationFilterState() : this.baseFilters;
       annotationGroups.forEach((group) => {
         if (group.annotations.some((annotation) => annotation.hidden !== true)) {
           // if unknown user, i18n value for name will be set in filter panel component
@@ -166,7 +169,7 @@ export class AnnotationFiltersService {
       annotationFilterState.layers = newStateLayers;
 
       this.baseFiltersSubject.next(annotationFilterState);
-      this.annotationFiltersInUse = drawingChanged ? false : this.checkFiltersInUse();
+      this.annotationFiltersInUse = reset ? false : this.checkFiltersInUse();
     }
   }
 
@@ -266,9 +269,7 @@ export class AnnotationFiltersService {
   }
 
   private isLinked(group: AnnotationGroup) {
-    return group.annotations?.some(
-      (annotation) => this.annotationObjectInfo.isLinked(annotation)
-    );
+    return group.annotations?.some((annotation) => this.annotationObjectInfo.isLinked(annotation));
   }
 
   private isUnlinked(group: AnnotationGroup) {

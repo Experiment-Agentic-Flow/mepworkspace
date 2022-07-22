@@ -1,21 +1,44 @@
 import { TestBed } from '@angular/core/testing';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
 import { Guid } from 'guid-typescript';
-
+import { MockService } from 'ng-mocks';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { StateService } from '../application-services/state.service';
+import { take } from 'rxjs/operators';
 import { AnnotationFiltersService } from './annotation-filters.service';
+import { of } from 'rxjs';
+import { AnnotationBaseFilter, AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 
 describe('AnnotationFiltersService', () => {
   let annotationFiltersService: AnnotationFiltersService;
+  let annotationObjectInfo: AnnotationObjectInfo;
+  const stateServiceStub = <any>{
+    enableUnlinkedFeature$: of(true),
+  };
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    annotationFiltersService = TestBed.inject(AnnotationFiltersService);
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      providers: [
+        { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceStub },
+      ],
+    });
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
   });
 
   it('should be created', () => {
+    annotationFiltersService = TestBed.inject(AnnotationFiltersService);
     expect(annotationFiltersService).toBeTruthy();
   });
 
   describe('appendTakeoffIdsToFilter()', () => {
+    beforeEach(() => {
+      annotationFiltersService = TestBed.inject(AnnotationFiltersService);
+    });
+
     [null, undefined, []].forEach((takeoffIds) => {
       it(`should not add takeoffIds = ${JSON.stringify(takeoffIds)} in the filterTakeoffIds collection`, () => {
         annotationFiltersService.appendTakeoffIdsToFilter(takeoffIds);
@@ -50,6 +73,10 @@ describe('AnnotationFiltersService', () => {
   });
 
   describe('setOrClearFilterTakeoffIds()', () => {
+    beforeEach(() => {
+      annotationFiltersService = TestBed.inject(AnnotationFiltersService);
+    });
+
     it('should set filters if takeoffIds is GUID EMPTY', () => {
       const takeoffIds = [Guid.EMPTY];
 
@@ -63,9 +90,35 @@ describe('AnnotationFiltersService', () => {
         expect(annotationFiltersService.getFilterTakeoffIds()).toEqual(null);
       });
     });
+
+    it('should disable base filters when receive takeoffs', (done) => {
+      let takeoffIds = ['test1', 'test2'];
+      annotationFiltersService.setOrClearFilterTakeoffIds(takeoffIds);
+
+      annotationFiltersService.baseFilters$.pipe(take(1)).subscribe((item) => {
+        expect(item.isDisabled).toEqual(true);
+        done();
+      });
+    });
+
+    it('should enable base filters when receive takeoffs', (done) => {
+      const annotationFilterState: AnnotationFilterState = new AnnotationFilterState();
+      annotationFilterState.isDisabled = true;
+
+      annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+      annotationFiltersService.setOrClearFilterTakeoffIds([]);
+
+      annotationFiltersService.baseFilters$.pipe(take(1)).subscribe((item) => {
+        expect(item.isDisabled).toEqual(false);
+        done();
+      });
+    });
   });
 
   describe('clearFilterTakeoffIds()', () => {
+    beforeEach(() => {
+      annotationFiltersService = TestBed.inject(AnnotationFiltersService);
+    });
     it('should clear the takeoffIds filter', () => {
       const takeoffIds = ['takeoffId1'];
       annotationFiltersService.setFilterTakeoffIds(takeoffIds);
@@ -83,6 +136,316 @@ describe('AnnotationFiltersService', () => {
       const takeoffIds = ['takeoffId1'];
       annotationFiltersService.setFilterTakeoffIds(takeoffIds);
       expect(annotationFiltersService.getFilterTakeoffIds()).toEqual(takeoffIds);
+    });
+  });
+
+  describe('updateAnnotationFilterCategories', () => {
+    describe('users', () => {
+      let annotationGroups;
+      beforeEach(() => {
+        annotationFiltersService = TestBed.inject(AnnotationFiltersService);
+
+        annotationGroups = [
+          { id: '1', user: { id: 'a1', name: 'Stan' }, annotations: [{ hidden: false }] },
+          { id: '2', user: { id: 'a1', name: 'Stan' }, annotations: [{ hidden: false }] },
+          { id: '3', user: { id: 'b2', name: 'Cartman' }, annotations: [{ hidden: false }] },
+          { id: '4', user: { id: 'b2', name: 'Cartman' }, annotations: [{ hidden: false }] },
+          { id: '5', annotations: [{ hidden: false }] },
+          { id: '6', annotations: [{ hidden: true }] },
+          { id: '7', user: { id: 'b2', name: 'Cartman' }, annotations: [{ hidden: true }] },
+          { id: '8', user: { id: 'c1', name: 'Test_User' }, annotations: [{ hidden: true }] },
+        ] as AnnotationGroup[];
+      });
+
+      it('should use the current list of annotation groups to populate the list of annotation users', (done) => {
+        const expectedUsers: AnnotationBaseFilter[] = [
+          { id: 'a1', name: 'Stan', isChecked: true },
+          { id: 'b2', name: 'Cartman', isChecked: true },
+          { id: 'Unknown', name: '', isChecked: true },
+        ];
+
+        const expectedAnnotationFilterState: AnnotationFilterState = new AnnotationFilterState();
+        expectedAnnotationFilterState.users = expectedUsers;
+
+        annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, null, false);
+
+        annotationFiltersService.baseFilters$.subscribe((item) => {
+          expect(item).toEqual(expectedAnnotationFilterState);
+          done();
+        });
+      });
+
+      it('should update the annotation filter state users with new users enabled, but preserve any existing state values when is called without reset', (done) => {
+        const annotationFilterState: AnnotationFilterState = new AnnotationFilterState();
+        const users: AnnotationBaseFilter[] = [{ id: 'b2', name: 'Cartman', isChecked: false }];
+        annotationFilterState.users = users;
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, null, false);
+
+        const expectedUsers: AnnotationBaseFilter[] = [
+          { id: 'a1', name: 'Stan', isChecked: true },
+          { id: 'b2', name: 'Cartman', isChecked: false },
+          { id: 'Unknown', name: '', isChecked: true },
+        ];
+
+        annotationFiltersService.baseFilters$.subscribe((item) => {
+          expect(item.users).toEqual(expectedUsers);
+          done();
+        });
+      });
+
+      it('should update the annotation filter state users with new users enabled and set default for any existing state values when is called with reset', (done) => {
+        const annotationFilterState: AnnotationFilterState = new AnnotationFilterState();
+        const users: AnnotationBaseFilter[] = [{ id: 'b2', name: 'Cartman', isChecked: false }];
+        annotationFilterState.users = users;
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, null, true);
+
+        const expectedUsers: AnnotationBaseFilter[] = [
+          { id: 'a1', name: 'Stan', isChecked: true },
+          { id: 'b2', name: 'Cartman', isChecked: true },
+          { id: 'Unknown', name: '', isChecked: true },
+        ];
+
+        annotationFiltersService.baseFilters$.subscribe((item) => {
+          expect(item.users).toEqual(expectedUsers);
+          done();
+        });
+      });
+
+      it('should remove users from previous filter state if new annotations are from other users', (done) => {
+        const annotationFilterState: AnnotationFilterState = new AnnotationFilterState();
+        const users: AnnotationBaseFilter[] = [{ id: 'c3', name: '_ToRemove_', isChecked: false }];
+        annotationFilterState.users = users;
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, null, false);
+
+        const expectedUsers: AnnotationBaseFilter[] = [
+          { id: 'a1', name: 'Stan', isChecked: true },
+          { id: 'b2', name: 'Cartman', isChecked: true },
+          { id: 'Unknown', name: '', isChecked: true },
+        ];
+
+        annotationFiltersService.baseFilters$.subscribe((item) => {
+          expect(item.users).toEqual(expectedUsers);
+          done();
+        });
+      });
+    });
+
+    describe('layers', () => {
+      let annotationGroups;
+      let layers;
+      beforeEach(() => {
+        annotationFiltersService = TestBed.inject(AnnotationFiltersService);
+
+        annotationGroups = [
+          { id: '1', annotations: [{ layerId: 'a1', hidden: false }] },
+          { id: '2', annotations: [{ layerId: 'a1', hidden: false }] },
+          { id: '3', annotations: [{ layerId: 'b2', hidden: false }] },
+          { id: '4', annotations: [{ layerId: 'b2', hidden: false }] },
+          { id: '5', annotations: [{ hidden: false }] },
+          { id: '6', annotations: [{ hidden: true }] },
+          { id: '7', annotations: [{ layerId: 'b2', hidden: true }] },
+          { id: '8', annotations: [{ layerId: 'c3', hidden: true }] },
+        ] as AnnotationGroup[];
+        layers = [{ id: 'a1', nodeName: 'layer1' }, { id: 'b2', nodeName: 'layer2' }, { id: 'default' }] as LayerNode[];
+      });
+
+      it('should use the current list of annotation groups to populate the list of annotation layers', (done) => {
+        const expectedLayers: AnnotationBaseFilter[] = [
+          { id: 'a1', name: 'layer1', isChecked: true },
+          { id: 'b2', name: 'layer2', isChecked: true },
+          { id: 'default', name: undefined, isChecked: true },
+        ];
+        const expectedUser: AnnotationBaseFilter[] = [{ id: 'Unknown', name: '', isChecked: true }];
+
+        const expectedAnnotationFilterState: AnnotationFilterState = new AnnotationFilterState();
+        expectedAnnotationFilterState.layers = expectedLayers;
+        expectedAnnotationFilterState.users = expectedUser;
+
+        annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, layers, false);
+
+        annotationFiltersService.baseFilters$.subscribe((item) => {
+          expect(item).toEqual(expectedAnnotationFilterState);
+          done();
+        });
+      });
+
+      it('should update the annotation filter state layers with new layers enabled, but preserve any existing state values when is called without reset', (done) => {
+        const annotationFilterState: AnnotationFilterState = new AnnotationFilterState();
+        const layerFilters: AnnotationBaseFilter[] = [{ id: 'b2', name: 'layer2', isChecked: false }];
+        annotationFilterState.layers = layerFilters;
+
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, layers, false);
+
+        const expectedLayers: AnnotationBaseFilter[] = [
+          { id: 'a1', name: 'layer1', isChecked: true },
+          { id: 'b2', name: 'layer2', isChecked: false },
+          { id: 'default', name: undefined, isChecked: true },
+        ];
+
+        const expectedAnnotationFilterState: AnnotationFilterState = new AnnotationFilterState();
+        expectedAnnotationFilterState.layers = expectedLayers;
+
+        annotationFiltersService.baseFilters$.subscribe((item) => {
+          expect(item.layers).toEqual(expectedLayers);
+          done();
+        });
+      });
+
+      it('should update the annotation filter state layers with new layers enabled and set default value for any existing state values when is called with reset', (done) => {
+        const annotationFilterState: AnnotationFilterState = new AnnotationFilterState();
+        const layerFilters: AnnotationBaseFilter[] = [{ id: 'b2', name: 'layer2', isChecked: false }];
+        annotationFilterState.layers = layerFilters;
+
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, layers, true);
+
+        const expectedLayers: AnnotationBaseFilter[] = [
+          { id: 'a1', name: 'layer1', isChecked: true },
+          { id: 'b2', name: 'layer2', isChecked: true },
+          { id: 'default', name: undefined, isChecked: true },
+        ];
+
+        const expectedAnnotationFilterState: AnnotationFilterState = new AnnotationFilterState();
+        expectedAnnotationFilterState.layers = expectedLayers;
+
+        annotationFiltersService.baseFilters$.subscribe((item) => {
+          expect(item.layers).toEqual(expectedLayers);
+          done();
+        });
+      });
+
+      it('should remove layers from previous filter state if new annotations are from other layers', (done) => {
+        const annotationFilterState: AnnotationFilterState = new AnnotationFilterState();
+        const layerFilters: AnnotationBaseFilter[] = [{ id: 'c3', name: '_ToRemove_', isChecked: false }];
+        annotationFilterState.layers = layerFilters;
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, layers, false);
+
+        const expectedLayers: AnnotationBaseFilter[] = [
+          { id: 'a1', name: 'layer1', isChecked: true },
+          { id: 'b2', name: 'layer2', isChecked: true },
+          { id: 'default', name: undefined, isChecked: true },
+        ];
+
+        annotationFiltersService.baseFilters$.subscribe((item) => {
+          expect(item.layers).toEqual(expectedLayers);
+          done();
+        });
+      });
+    });
+
+    describe('annotation types', () => {
+      let annotationTypes: AnnotationBaseFilter[];
+      let annotationGroups;
+      let showNonTakeoff: AnnotationBaseFilter;
+      let showUnlinked: AnnotationBaseFilter;
+      let showLinked: AnnotationBaseFilter;
+      beforeEach(() => {
+        annotationTypes = [];
+        showNonTakeoff = {
+          id: 'showNonTakeoff',
+          name: 'en.sharedAnnotations.filters.nonTakeoff',
+          isChecked: true,
+        };
+        annotationTypes.push(showNonTakeoff);
+
+        showUnlinked = {
+          id: 'showUnlinked',
+          name: 'en.sharedAnnotations.filters.unlinked',
+          isChecked: true,
+        };
+        annotationTypes.push(showUnlinked);
+
+        showLinked = {
+          id: 'showLinked',
+          name: 'en.sharedAnnotations.filters.linked',
+          isChecked: true,
+        };
+        annotationTypes.push(showLinked);
+
+        annotationGroups = [
+          { id: '1', user: { id: 'c1', name: 'Test_User' }, annotations: [{ hidden: false }] },
+        ] as AnnotationGroup[];
+      });
+
+      it('should preserve any existing state values for annotation types when is called without reset', (done) => {
+        const stateServiceStub = TestBed.inject(StateService);
+        stateServiceStub.enableUnlinkedFeature$ = of(true);
+        annotationFiltersService = TestBed.inject(AnnotationFiltersService);
+
+        const annotationFilterState: AnnotationFilterState = new AnnotationFilterState();
+        annotationTypes[0].isChecked = false;
+        annotationFilterState.annotationTypes = annotationTypes;
+
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, null, false);
+
+        annotationFiltersService.baseFilters$.subscribe((item) => {
+          expect(item.annotationTypes).toEqual(annotationFilterState.annotationTypes);
+          done();
+        });
+      });
+
+      it('should set default values for annotation types when is called with reset', (done) => {
+        const stateServiceStub = TestBed.inject(StateService);
+        stateServiceStub.enableUnlinkedFeature$ = of(true);
+        annotationFiltersService = TestBed.inject(AnnotationFiltersService);
+
+        const expectedAnnotationTypes = annotationTypes.map((item) => ({ ...item }));
+        const annotationFilterState: AnnotationFilterState = new AnnotationFilterState();
+        annotationTypes[0].isChecked = false;
+        annotationFilterState.annotationTypes = annotationTypes;
+
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, null, true);
+
+        annotationFiltersService.baseFilters$.subscribe((item) => {
+          expect(item.annotationTypes).toEqual(expectedAnnotationTypes);
+          done();
+        });
+      });
+
+      it('Should not have `showUnlinked` annotation types if enableUnlinkedFeature is false', (done) => {
+        const stateServiceStub = TestBed.inject(StateService);
+        stateServiceStub.enableUnlinkedFeature$ = of(false);
+        annotationFiltersService = TestBed.inject(AnnotationFiltersService);
+
+        annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, null, true);
+
+        annotationFiltersService.baseFilters$.subscribe((item) => {
+          expect(item.annotationTypes.length).toEqual(2);
+          expect(item.annotationTypes).toContain(jasmine.objectContaining(showNonTakeoff));
+          expect(item.annotationTypes).not.toContain(jasmine.objectContaining(showUnlinked));
+          expect(item.annotationTypes).toContain(jasmine.objectContaining(showLinked));
+          done();
+        });
+      });
+
+      it('Should translate the annotation types', () => {
+        const stateServiceStub = TestBed.inject(StateService);
+        stateServiceStub.enableUnlinkedFeature$ = of(true);
+        const translocoService = TestBed.inject(TranslocoService);
+        const translationSpy = spyOn(translocoService, 'translate');
+        annotationFiltersService = TestBed.inject(AnnotationFiltersService);
+
+        annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, null, true);
+
+        expect(translationSpy).toHaveBeenCalledTimes(3);
+      });
+    });
+
+    it('should do nothing if annotation groups is falsy', (done) => {
+      annotationFiltersService = TestBed.inject(AnnotationFiltersService);
+      annotationFiltersService.updateAnnotationFilterCategories(null, [], false);
+
+      annotationFiltersService.baseFilters$.subscribe((item) => {
+        expect(item).toEqual(new AnnotationFilterState());
+        done();
+      });
     });
   });
 });
