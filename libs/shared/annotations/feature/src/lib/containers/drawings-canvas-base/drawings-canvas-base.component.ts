@@ -267,7 +267,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.enableAddersElevation$.pipe(take(1)).subscribe((enableAddersElevation) => {
       this.isAddersAndElevationsEnabled = enableAddersElevation;
     });
-    
+
     this.startSubscriptions();
     this.defineObservables();
 
@@ -418,14 +418,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       ?.pipe(takeWhile(() => this.alive))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
 
-    this.annotationsFacade.takeoffActive$
-      ?.pipe(takeWhile(() => this.alive))
-      .subscribe((isActive) => {
-        setTimeout(() => {
-          this.isActiveTakeoff = isActive;
-          this.setCanRotate();
-        });
+    this.annotationsFacade.takeoffActive$?.pipe(takeWhile(() => this.alive)).subscribe((isActive) => {
+      setTimeout(() => {
+        this.isActiveTakeoff = isActive;
+        this.setCanRotate();
       });
+    });
 
     //scale may be null for the first time.
     this.stateService.currentDrawingScale$
@@ -455,6 +453,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.annotationFiltersService.baseFilters$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       this.annotationFilterChange();
     });
+
+    this.translocoService.events$
+      .pipe(
+        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === 'sharedAnnotations'),
+        take(1)
+      )
+      .subscribe(() => {
+        this.annotationFiltersService.updateAnnotationFilterCategories(this.annotationGroups, this.layers, true);
+      });
 
     this.annotationsFacade.isCanvasRefreshEnabled$
       .pipe(takeWhile(() => this.alive))
@@ -1534,14 +1541,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setCanRotate();
   }
 
-  setCanRotate(){
-    this.canRotate = !this.hasVisibleAnnotations && !this.annotationFiltersInUse && !this.isActiveTakeoff && !this.activeDrawing.transformMatrix;
+  setCanRotate() {
+    this.canRotate =
+      !this.hasVisibleAnnotations &&
+      !this.annotationFiltersInUse &&
+      !this.isActiveTakeoff &&
+      !this.activeDrawing.transformMatrix;
   }
 
   private isLinked(group: AnnotationGroup) {
-    return group.annotations?.some(
-      (annotation) => this.annotationObjectInfo.isLinked(annotation)
-    );
+    return group.annotations?.some((annotation) => this.annotationObjectInfo.isLinked(annotation));
   }
 
   //called when the dx-popup is shown

@@ -3882,101 +3882,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
-    // describe('checkFiltersInUse', () => {
-    //   [
-    //     { userChecked: true, layerChecked: true, othersChecked: true, hasVisibleAnnotations: true, expected: false },
-    //     { userChecked: true, layerChecked: true, othersChecked: false, hasVisibleAnnotations: true, expected: true },
-    //     { userChecked: false, layerChecked: true, othersChecked: true, hasVisibleAnnotations: true, expected: true },
-    //     { userChecked: false, layerChecked: true, othersChecked: false, hasVisibleAnnotations: true, expected: true },
-    //     { userChecked: false, layerChecked: true, othersChecked: false, hasVisibleAnnotations: false, expected: false },
-    //     { userChecked: false, layerChecked: true, othersChecked: false, hasVisibleAnnotations: false, expected: false },
-    //     { userChecked: true, layerChecked: false, othersChecked: false, hasVisibleAnnotations: true, expected: true },
-    //     { userChecked: false, layerChecked: false, othersChecked: true, hasVisibleAnnotations: true, expected: true },
-    //     { userChecked: false, layerChecked: false, othersChecked: false, hasVisibleAnnotations: true, expected: true },
-    //     {
-    //       userChecked: false,
-    //       layerChecked: false,
-    //       othersChecked: false,
-    //       hasVisibleAnnotations: false,
-    //       expected: false,
-    //     },
-    //   ].forEach(({ userChecked, layerChecked, othersChecked, hasVisibleAnnotations, expected }) => {
-    //     it(`should return ${expected} if user checked is ${userChecked}, layer checked is ${layerChecked}, other options are ${othersChecked}, and drawing has Visible Annotations is ${hasVisibleAnnotations}`, () => {
-    //       component.annotationFilterState = {
-    //         users: { abc123: userChecked },
-    //         layers: { def456: layerChecked },
-    //         showNonTakeoff: othersChecked,
-    //         showUnlinked: othersChecked,
-    //         showLinked: othersChecked,
-    //       };
-    //       spyOnProperty(component, 'hasVisibleAnnotations', 'get').and.returnValue(hasVisibleAnnotations);
 
-    //       const result = component.checkFiltersInUse();
-
-    //       expect(result).toBe(expected);
-    //     });
-    //   });
-    // });
-
-    // describe('setDefaultAnnotationFilterState', () => {
-
-    //   it('should populate and enable the filter state users if there are known annotation users', () => {
-    //     component.annotationUsers = [
-    //       { id: 'a1', name: 'foo' },
-    //       { id: 'b2', name: 'bar' },
-    //     ];
-    //     const expected = { a1: true, b2: true };
-
-    //     component.setDefaultAnnotationFilterState();
-
-    //     expect(component.annotationFilterState.users).toEqual(expected);
-    //   });
-
-    //   it('should NOT populate the filter state users if there are no known annotation users', () => {
-    //     component.annotationUsers = [];
-
-    //     component.setDefaultAnnotationFilterState();
-
-    //     expect(component.annotationFilterState.users).toEqual({});
-    //   });
-
-    //   it('should populate and enable the filter state layers if there are known annotation layers', () => {
-    //     component.annotationLayers = [
-    //       { id: 'a1', nodeName: 'foo' },
-    //       { id: 'b2', nodeName: 'bar' },
-    //     ] as any;
-    //     const expected = { a1: true, b2: true };
-
-    //     component.setDefaultAnnotationFilterState();
-
-    //     expect(component.annotationFilterState.layers).toEqual(expected);
-    //   });
-
-    //   it('should NOT populate the filter state layers if there are no known annotation layers', () => {
-    //     component.annotationLayers = [];
-
-    //     component.setDefaultAnnotationFilterState();
-
-    //     expect(component.annotationFilterState.layers).toEqual({});
-    //   });
-
-    //   it('should NOT populate the filter state layers if there are undefined annotation layers', () => {
-    //     component.annotationLayers = [undefined];
-
-    //     component.setDefaultAnnotationFilterState();
-
-    //     expect(component.annotationFilterState.layers).toEqual({});
-    //   });
-
-    //   it('should set value to indicate filters are not in use', () => {
-    //     component.annotationUsers = null;
-
-    //     component.setDefaultAnnotationFilterState();
-
-    //     expect(component.annotationFiltersInUse).toBe(false);
-    //   });
-    // });
-
+  
     // describe('annotationFilterChange', () => {
     //   it('should call to filter annotations and set active annotations based on the filtered annotation groups and cancel and merges in progress and set if the rotate tools are enabled', () => {
     //     const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId: 'abc123' };
@@ -4035,26 +3942,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     //     });
     //   });
 
-    //   it('should filter annotations by takeoffIds', () => {
-    //     (drawingFiltersService.getFilterTakeoffIds as jasmine.Spy).and.returnValue(['takeoffId1', 'takeoffId2']);
-
-    //     (annotationSerializer.ungroup as jasmine.Spy).and.callFake((group) => group.annotations);
-    //     component.annotationGroups = [
-    //       { id: 'id1', estimateLineItemId: 'takeoffId1', annotations: [{ takeoffId: 'takeoffId1' }] },
-    //       { id: 'id2', estimateLineItemId: null, annotations: [{ takeoffId: undefined }] },
-    //       { id: 'id3', estimateLineItemId: 'takeoffId2', annotations: [{ takeoffId: 'takeoffId2' }] },
-    //       { id: 'id4', estimateLineItemId: 'takeoffId3', annotations: [{ takeoffId: 'takeoffId3' }] },
-    //     ] as AnnotationGroup[];
-
-    //     const expected = [
-    //       { takeoffId: 'takeoffId1' },
-    //       { takeoffId: undefined },
-    //       { takeoffId: 'takeoffId2' },
-    //     ] as Annotation[];
-
-    //     component.annotationFilterChange({} as AnnotationFilterChangeEvent);
-    //     expect(component.activeAnnotations).toEqual({ objects: expected });
-    //   });
     // });
 
    
@@ -4090,81 +3977,8 @@ describe('DrawingsCanvasBaseComponent', () => {
     //     };
     //   });
 
-    //   it('should show all annotations when all users are selected in the filter options', () => {
-    //     const event = { state: state } as AnnotationFilterChangeEvent;
 
-    //     const result = component.doAnnotationFiltering(event);
-
-    //     expect(result.length).toBe(4);
-    //     expect(result[3].id).toBe('4');
-    //   });
-
-    //   it('should filter out annotations for users that are deselected in the filter options', () => {
-    //     state.users['b2'] = false;
-    //     const event = { state: state } as AnnotationFilterChangeEvent;
-
-    //     const result = component.doAnnotationFiltering(event);
-
-    //     expect(result.length).toBe(3);
-    //     expect(result.some((g) => g?.user?.name === 'Pinky')).toBe(false);
-    //   });
-
-    //   it('should filter out annotations for "Unknown" users that are deselected in the filter options', () => {
-    //     state.users['Unknown'] = false;
-    //     const event = { state: state } as AnnotationFilterChangeEvent;
-
-    //     const result = component.doAnnotationFiltering(event);
-
-    //     expect(result.length).toBe(3);
-    //     expect(result.some((g) => !g.user)).toBe(false);
-    //   });
-
-    //   it('should filter out all annotations when all users are deselected in the filter options', () => {
-    //     Object.keys(state.users).forEach((k) => (state.users[k] = false));
-    //     const event = { state: state } as AnnotationFilterChangeEvent;
-
-    //     const result = component.doAnnotationFiltering(event);
-
-    //     expect(result.length).toBe(0);
-    //   });
-
-    //   it('should show all annotations when all layers are selected in the filter options', () => {
-    //     const event = { state: state } as AnnotationFilterChangeEvent;
-
-    //     const result = component.doAnnotationFiltering(event);
-
-    //     expect(result.length).toBe(4);
-    //     expect(result[3].id).toBe('4');
-    //   });
-
-    //   it('should filter out annotations for layers that are deselected in the filter options', () => {
-    //     state.layers['y2'] = false;
-    //     const event = { state: state } as AnnotationFilterChangeEvent;
-
-    //     const result = component.doAnnotationFiltering(event);
-
-    //     expect(result.length).toBe(3);
-    //     expect(result.some((g) => g.annotations[0].layerId === 'y2')).toBe(false);
-    //   });
-
-    //   it('should filter out annotations for "default" layers that are deselected in the filter options', () => {
-    //     state.layers['default'] = false;
-    //     const event = { state: state } as AnnotationFilterChangeEvent;
-
-    //     const result = component.doAnnotationFiltering(event);
-
-    //     expect(result.length).toBe(3);
-    //     expect(result.some((g) => !g.annotations[0].layerId)).toBe(false);
-    //   });
-
-    //   it('should filter out all annotations when all layers are deselected in the filter options', () => {
-    //     Object.keys(state.layers).forEach((k) => (state.layers[k] = false));
-    //     const event = { state: state } as AnnotationFilterChangeEvent;
-
-    //     const result = component.doAnnotationFiltering(event);
-
-    //     expect(result.length).toBe(0);
-    //   });
+    
 
     //   it('should filter out NonTakeoff annotations if filterChangeEvent state has showNonTakeoff as false', () => {
     //     component.annotationGroups = [

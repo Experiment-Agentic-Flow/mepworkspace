@@ -19,9 +19,8 @@ import { StateService } from '../application-services/state.service';
 })
 export class AnnotationFiltersService {
   private filterTakeoffIds: string[] = null;
-  public annotationFiltersInUse;
-  private isTranslationLoaded;
-  private isUnlinkedEnabled;
+  private hasAnnotationFiltersInUse: boolean;
+  private isUnlinkedEnabled: boolean;
 
   constructor(
     private translocoService: TranslocoService,
@@ -31,6 +30,10 @@ export class AnnotationFiltersService {
     this.stateService.enableUnlinkedFeature$.pipe(take(1)).subscribe((enableUnlinkedFeature) => {
       this.isUnlinkedEnabled = enableUnlinkedFeature;
     });
+  }
+
+  public get annotationFiltersInUse() {
+    return this.hasAnnotationFiltersInUse;
   }
 
   private baseFiltersSubject = new BehaviorSubject<AnnotationFilterState>(new AnnotationFilterState());
@@ -80,20 +83,6 @@ export class AnnotationFiltersService {
   private defaultAnnotationFilterState(): AnnotationFilterState {
     const result = new AnnotationFilterState();
     result.annotationTypes = this.annotationTypesFilters();
-    // if (this.isTranslationLoaded) {
-    //   result.annotationTypes.push(...this.annotationTypesFilters());
-    // } else {
-    //   this.translocoService.events$
-    //     .pipe(
-    //       filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === 'sharedAnnotations'),
-    //       take(1)
-    //     )
-    //     .subscribe(() => {
-    //       this.isTranslationLoaded = true;
-    //       result.annotationTypes.push(...this.annotationTypesFilters());
-    //     });
-    // }
-
     return result;
   }
 
@@ -169,15 +158,15 @@ export class AnnotationFiltersService {
       annotationFilterState.layers = newStateLayers;
 
       this.baseFiltersSubject.next(annotationFilterState);
-      this.annotationFiltersInUse = reset ? false : this.checkFiltersInUse();
+      this.hasAnnotationFiltersInUse = reset ? false : this.checkFiltersInUse();
     }
   }
 
   private checkFiltersInUse(): boolean {
     const state = this.baseFilters;
-    const usersFiltered = Object.values(state.users).some((val) => !val);
-    const layersFiltered = Object.values(state.layers).some((val) => !val);
-    const othersFiltered = Object.values(state).some((val) => typeof val === 'boolean' && !val);
+    const usersFiltered = state.users.some((val) => !val.isChecked);
+    const layersFiltered = state.layers.some((val) => !val.isChecked);
+    const othersFiltered = state.annotationTypes.some((val) => !val.isChecked);
 
     return usersFiltered || layersFiltered || othersFiltered;
   }
