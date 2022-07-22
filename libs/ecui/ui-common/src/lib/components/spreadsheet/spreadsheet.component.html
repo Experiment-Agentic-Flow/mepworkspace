@@ -307,6 +307,12 @@
     </ng-template>
   </wj-flex-grid-column>
 
+  <wj-flex-grid-column [isReadOnly]="true" [isDisabled]="true" [header]="''" [width]="'*'" [minWidth]="0" [allowResizing]="false" >
+    <ng-template wjFlexGridCellTemplate [cellType]="'ColumnHeader'">
+      <div style="background-color: #EEEEEE"></div>
+      </ng-template>
+  </wj-flex-grid-column>
+  
   <!-- Grid top left arow dropdown -->
   <ng-template wjFlexGridCellTemplate [cellType]="'TopLeft'">
     <div class="row align-items-center h-50">
