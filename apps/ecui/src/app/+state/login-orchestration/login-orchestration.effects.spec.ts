@@ -87,9 +87,9 @@ describe('LoginOrchestrationEffects', () => {
 
     actions$ = hot('a', { a: LicenseActions.newCustomerSelection({ customer }) });
 
-    // expect(subject.customerSelection$).toBeObservable(
-    //   hot('a', { a: CustomerActions.CustomerSelected({ customer }) })
-    // );
+    expect(subject.customerSelection$).toBeObservable(
+      hot('a', { a: CustomerActions.CustomerSelected({ customer }) })
+    );
   });
 
   // it('should dispatch clearApplicationSettings on loadLicenseSuccess action', () => {
@@ -174,7 +174,7 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   it('should dispatch LicenseActions.loadLicense on CustomerSelected action with getByTag payload set to true', () => {
-    const customer = { id: '1234', licenseType: LicenseType.EmsNamed } as any;
+    const customer = { accountId: '1234', licenseType: LicenseType.EmsNamed } as any;
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
     spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
 

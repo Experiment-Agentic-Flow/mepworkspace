@@ -20,7 +20,13 @@ export class LoginOrchestrationEffects {
       ),
     { dispatch: false }
   );
-
+  
+  customerSelection$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LicenseActions.newCustomerSelection),
+      map((action) => CustomerActions.CustomerSelected({ customer: action.customer }))
+    )
+  );
   // clearApplicationSettings$ = createEffect(() =>
   //   this.actions$.pipe(
   //     ofType(LicenseActions.loadLicenseSuccess),
@@ -64,7 +70,7 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
       withLatestFrom(this.customerFacade.customer$),
-      map(([_, customer]) => LicenseActions.loadLicense({ customerId: customer.id, licenseType: customer.licenseType }))
+      map(([_, customer]) => LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType }))
     )
   );
   getAcceptanceTermsStatus$ = createEffect(() =>
@@ -72,7 +78,7 @@ export class LoginOrchestrationEffects {
       ofType(CustomerActions.CustomerSelected),
       withLatestFrom(this.customerFacade.customer$),
       // map(([_, customer]) => TermsActions.getAcceptanceTermsStatus(customer.sku, true))
-      map(([_, customer]) => LicenseActions.loadLicense({ customerId: customer.id, licenseType: customer.licenseType }))
+      map(([_, customer]) => LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType }))
     )
   );
 }

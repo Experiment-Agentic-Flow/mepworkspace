@@ -111,25 +111,25 @@ describe('WbsCreateComponent', () => {
       component.wbsClientInfo = new WbsClientInfo(WbsTypeClients.system, "","");
 
       component.createDefaultWbsHierarchyName();
-      expect(component.name.value).toBe("Work Breakdown Structure [1]");
+      expect(component.nameLogic.value).toBe("Work Breakdown Structure [1]");
 
       component.allWbsHierarchyNames = ["Work Breakdown Structure [1]"];
       component.createDefaultWbsHierarchyName();
-      expect(component.name.value).toBe("Work Breakdown Structure [2]");
+      expect(component.nameLogic.value).toBe("Work Breakdown Structure [2]");
 
       component.wbsClientInfo.caller = "alternate";
       component.createDefaultWbsHierarchyName();
-      expect(component.name.value).toBe("Alternate [1]");
+      expect(component.nameLogic.value).toBe("Alternate [1]");
 
       let enabled = component.nextButtonDisabled;
       expect(enabled).toBe(false);
 
-      component.name.errorCode = "hello"
+      component.nameLogic.errorCode = "hello"
       component.wbsTypesCreationError(undefined);
-      expect(component.name.errorCode).toBe("hello");
+      expect(component.nameLogic.errorCode).toBe("hello");
 
       component.wbsTypesCreationError({status: 409});
-      expect(component.name.errorCode).toBe("wbsAlreadyExists");
+      expect(component.nameLogic.errorCode).toBe("wbsAlreadyExists");
     });
 
     // it('should call ngOnInit()-allSystemWbses', () => {
@@ -269,12 +269,12 @@ describe('WbsCreateComponent', () => {
 
     // one more
     maxText += 'A';
-    component.name.value = maxText;
+    component.nameLogic.value = maxText;
     
     component.validateNameBlur();
 
-    expect(component.name.errorCode).toBeTruthy();
-    expect(component.name.errorCode).toBe('fieldMustBeFewerChars');
+    expect(component.nameLogic.errorCode).toBeTruthy();
+    expect(component.nameLogic.errorCode).toBe('fieldMustBeFewerChars');
   });
 
   // it('Should test call on ngOnInit - error$', () => {
@@ -283,8 +283,8 @@ describe('WbsCreateComponent', () => {
   //   spyOnProperty(systemWbsesFacade, 'error$', 'get').and.returnValue(of(error));
 
   //   component.ngOnInit();
-  //   expect(component.name.errorCode).toBe('wbsAlreadyExists');
-  //   expect(component.name.focused).toBe(true);
+  //   expect(component.nameLogic.errorCode).toBe('wbsAlreadyExists');
+  //   expect(component.nameLogic.focused).toBe(true);
   // });
 
   it('should not create wbs with more than max char length', () => {
@@ -298,17 +298,17 @@ describe('WbsCreateComponent', () => {
     }
 
     // component.setStep(2); // move to the step that has the wbs hierachy name textinput
-    component.name.value = maxText;
+    component.nameLogic.value = maxText;
     component.validateNameKey();
-    expect(component.name.errorCode).toBeTruthy();
-    expect(component.name.errorCode).toBe('fieldMustBeFewerChars');
+    expect(component.nameLogic.errorCode).toBeTruthy();
+    expect(component.nameLogic.errorCode).toBe('fieldMustBeFewerChars');
   });
   it('should not create wbs library w/o name', () => {
     if (component.createHierarchyOfWbsTypes) {
       // component.setStep(2); // move to the step that has the wbs hierachy name textinput
-      component.name.value = '';
+      component.nameLogic.value = '';
       component.validateNameBlur();
-      expect(component.name.errorCode).toBeTruthy();
+      expect(component.nameLogic.errorCode).toBeTruthy();
     } else {
       // dummy test, otherwise get complaint
       expect(component.step).toBe(component.firstStep);
@@ -317,10 +317,10 @@ describe('WbsCreateComponent', () => {
   it('should disabled create button', () => {
     // rewrote this test to set the hierachy name to blank or the wbs table name to be blank, and then check create button state
     if (component.createHierarchyOfWbsTypes) {
-      component.name.value = '';
+      component.nameLogic.value = '';
       component.validateNameBlur();
     } else if (component.hierarchyLevels.length > 0) {
-      component.hierarchyLevels[0].name.value = '';
+      component.hierarchyLevels[0].nameLogic.value = '';
       component.validateHierarchyLevel(0, false);
     }
     expect(component.createButtonDisabled).toBeTruthy();
@@ -333,7 +333,7 @@ describe('WbsCreateComponent', () => {
   // TODO: - skip this for build failure
   xit('should disable next button', () => {
     // rewrote this test to set the hierachy name to blank or the wbs table name to be blank, and then check create button state
-    // component.name.hasError;
+    // component.nameLogic.hasError;
     // component.numberOfLevelsLogic.hasError;
     // component.hierarchyLevelHasError;
     expect(component.nextButtonDisabled).toBeFalsy();
@@ -431,7 +431,7 @@ describe('WbsCreateComponent', () => {
 it("should be focused out", () => {
   component.validateNameBlur();
   fixture.detectChanges();
-  expect(component.name.errorCode).toBeTruthy();
+  expect(component.nameLogic.errorCode).toBeTruthy();
 });
 */
   /* TODO: Add expect to cases like this
@@ -455,7 +455,7 @@ it("should be focused out", () => {
     });
 
     it('should create WBS', () => {
-      component.name.setInitialValue('qwerty');
+      component.nameLogic.setInitialValue('qwerty');
 
       component.hierarchyLevels[0].name.setInitialValue('Level 1');
       component.hierarchyLevels[0].name.dirty = true;
@@ -466,14 +466,14 @@ it("should be focused out", () => {
   it('should focus out hierarchy Level', () => {
     component.hierarchyAdd();
 
-    component.hierarchyLevels[0].name.setInitialValue('add');
-    component.hierarchyLevels[0].name.validateBlur();
+    component.hierarchyLevels[0].nameLogic.setInitialValue('add');
+    component.hierarchyLevels[0].nameLogic.validateBlur();
     component.hierarchyAdd();
     component.hierarchyLevelFocusOut(component.hierarchyLevels[0]);
 
     component.spinnerFocusOutCalled = true;
-    component.hierarchyLevels[0].name.setInitialValue('');
-    component.hierarchyLevels[0].name.validateBlur();
+    component.hierarchyLevels[0].nameLogic.setInitialValue('');
+    component.hierarchyLevels[0].nameLogic.validateBlur();
     component.hierarchyAdd();
     component.hierarchyLevelFocusOut(component.hierarchyLevels[0]);
     fixture.detectChanges();
@@ -481,11 +481,11 @@ it("should be focused out", () => {
 
     for (let i = 0; i < 8; i++) {
       const hier = new WbsCreateHierarchyLevel();
-      hier.name = new TextInputLogic();
-      hier.name.setInitialValue('' + i);
+      hier.nameLogic = new TextInputLogic();
+      hier.nameLogic.setInitialValue('' + i);
       component.hierarchyLevels.push(hier);
     }
-    component.hierarchyLevels[2].name.setInitialValue('Largest name ti test Maximum length Validation');
+    component.hierarchyLevels[2].nameLogic.setInitialValue('Largest name ti test Maximum length Validation');
     component.hierarchyAdd();
     expect(component.numberOfLevelsLogic.errorCode).toBe('maximumSupportedLevelsReached');
   });
@@ -507,13 +507,13 @@ it("should be focused out", () => {
 
     component.hierarchyLevels = new Array();
     const hierarchy = new WbsCreateHierarchyLevel();
-    hierarchy.name = new TextInputLogic();
-    hierarchy.name.setInitialValue('hierarachy1');
-    hierarchy.name.errorCode = 'wbsHierarchyLevelAlreadyExists';
+    hierarchy.nameLogic = new TextInputLogic();
+    hierarchy.nameLogic.setInitialValue('hierarachy1');
+    hierarchy.nameLogic.errorCode = 'wbsHierarchyLevelAlreadyExists';
     component.hierarchyLevels.push(hierarchy);
 
-    hierarchy.name.setInitialValue('hierarachy2');
-    hierarchy.name.errorCode = 'wbsHierarchyLevelAlreadyExists';
+    hierarchy.nameLogic.setInitialValue('hierarachy2');
+    hierarchy.nameLogic.errorCode = 'wbsHierarchyLevelAlreadyExists';
     component.hierarchyLevels.push(hierarchy);
     component.hierarchyRemove();
 
@@ -534,16 +534,16 @@ it("should be focused out", () => {
   it('should find duplicate Wbs Name', () => {
     //const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
     //const spy = spyOn(systemWbsesFacade, 'createWbs');
-    component.name.value = 'wbs';
+    component.nameLogic.value = 'wbs';
     component.wbsClientInfo = new WbsClientInfo(WbsTypeClients.estimate, '2', 'estimate-wbs');
     component.createWbs();
     //expect(spy).toHaveBeenCalled();
 
-    component.name.value = 'wbs';
-    component.name.validateBlur();
+    component.nameLogic.value = 'wbs';
+    component.nameLogic.validateBlur();
     fixture.detectChanges();
-    expect(component.name.errorCode).toBeFalsy();
-    //expect(component.name.errorCode).toBe('wbsAlreadyExists');
+    expect(component.nameLogic.errorCode).toBeFalsy();
+    //expect(component.nameLogic.errorCode).toBe('wbsAlreadyExists');
 
     component.wbsClientInfo = new WbsClientInfo(WbsTypeClients.estimate, '2', 'alternate');
     component.createWbs();
@@ -560,39 +560,39 @@ it("should be focused out", () => {
   });
 
   it('Should validate the name', () => {
-    component.name.value = '';
+    component.nameLogic.value = '';
     expect(component.validateNameBlur()).toBeFalsy();
-    expect(component.name.errorCode).toMatch('fieldIsRequired');
+    expect(component.nameLogic.errorCode).toMatch('fieldIsRequired');
 
-    component.name.value = 'new ';
-    component.name.dirty = false;
+    component.nameLogic.value = 'new ';
+    component.nameLogic.dirty = false;
     expect(component.validateNameBlur()).toBeTruthy();
 
-    component.name.dirty = true;
+    component.nameLogic.dirty = true;
     expect(component.validateNameBlur()).toBeTruthy();
 
-    component.name.value = 'Largest Name to test Max length Validation';
-    component.name.dirty = true;
+    component.nameLogic.value = 'Largest Name to test Max length Validation';
+    component.nameLogic.dirty = true;
     expect(component.validateNameBlur()).toBeFalsy();
-    expect(component.name.errorCode).toBe('fieldMustBeFewerChars');
+    expect(component.nameLogic.errorCode).toBe('fieldMustBeFewerChars');
 
-    component.name.value = 'name';
-    component.name.errorCode = 'fieldMustBeFewerChars';
+    component.nameLogic.value = 'name';
+    component.nameLogic.errorCode = 'fieldMustBeFewerChars';
     expect(component.validateNameBlur()).toBeFalsy();
 
     component.allWbsHierarchyNames.push('new');
-    component.name.value = 'new';
-    component.name.dirty = true;
+    component.nameLogic.value = 'new';
+    component.nameLogic.dirty = true;
     expect(component.validateNameBlur()).toBeTruthy();
-    expect(component.name.errorCode).toBe('wbsAlreadyExists');
+    expect(component.nameLogic.errorCode).toBe('wbsAlreadyExists');
 
     const wbsType = new WbsTypeDto();
     wbsType.clientId = '2';
     wbsType.name = 'test'
-    component.name.value = 'test';
+    component.nameLogic.value = 'test';
     component.allEstimateHierarchyNames = [wbsType.name];
     expect(component.validateNameBlur()).toBeTruthy();
-    expect(component.name.errorCode).toBe('wbsAlreadyExists');
+    expect(component.nameLogic.errorCode).toBe('wbsAlreadyExists');
   });
 
   it('Should go to the previous', () => {
@@ -705,11 +705,11 @@ it("should be focused out", () => {
   });
 
   it('Should validate hierarchy level', () => {
-    component.hierarchyLevels[0].name.value = 'Largest name ti test Maximum length Validation';
+    component.hierarchyLevels[0].nameLogic.value = 'Largest name ti test Maximum length Validation';
     component.validateHierarchyLevel(0, false);
-    expect(component.hierarchyLevels[0].name.errorCode).toBe('fieldMustBeFewerChars');
+    expect(component.hierarchyLevels[0].nameLogic.errorCode).toBe('fieldMustBeFewerChars');
 
-    component.hierarchyLevels[0].name.value = 'name';
+    component.hierarchyLevels[0].nameLogic.value = 'name';
     component.validateHierarchyLevel(0, false);
     //expect(component.hierarchyLevels[0].name.errorCode).toBe('fieldMustBeFewerChars');
   });
@@ -717,14 +717,14 @@ it("should be focused out", () => {
   it('Should check showing defined Wbs types', () => {
     component.allowFlat = true;
     component.step = 3;
-    component.hierarchyLevels[0].name.setInitialValue('');
+    component.hierarchyLevels[0].nameLogic.setInitialValue('');
 
     expect(component.showingDefineWbsTypes).toBeTruthy();
     expect(component.showingDefineWbsTypesSingle).toBeTruthy();
 
     component.hierarchyLevels[1] = new WbsCreateHierarchyLevel();
-    component.hierarchyLevels[1].name = new TextInputLogic();
-    component.hierarchyLevels[1].name.setInitialValue('new');
+    component.hierarchyLevels[1].nameLogic = new TextInputLogic();
+    component.hierarchyLevels[1].nameLogic.setInitialValue('new');
     expect(component.showingDefineWbsTypesHierarchical).toBeTruthy();
   });
 
