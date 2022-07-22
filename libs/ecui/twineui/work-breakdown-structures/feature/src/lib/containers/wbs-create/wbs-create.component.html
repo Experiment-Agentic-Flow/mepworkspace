@@ -179,11 +179,11 @@
       <div class="flexRowStatic wbs-name-row" style="margin-top:15px;">
         <text-input
           [id]="'name'"
-          [textInput]="name"
+          [textInput]="nameLogic"
           [includeMagicLabel]="true"
           label="{{ tl('wbsNameLabel') }}"
           [maxLength]="consts.maxLengths.wbsHierarchyName + 1"
-          [title]="name.value"
+          [title]="nameLogic.value"
           placeHolder="{{ tl('wbsNamePlaceholder') }}"
           [isCssTextInput]="true"
           [restoreFocusOnError]="false"
@@ -247,10 +247,10 @@
             <div style="margin-top: 15px; width: 99%;">
               <text-input
                 [id]="hierarchyLevel.id"
-                [textInput]="hierarchyLevel.name"
+                [textInput]="hierarchyLevel.nameLogic"
                 [includeMagicLabel]="true"
                 [maxLength]="consts.maxLengths.wbsTypeName + 1"
-                [title]="hierarchyLevel.name.value"
+                [title]="hierarchyLevel.nameLogic.value"
                 [label]="hierarchyLevel.label"
                 [placeHolder]="hierarchyLevel.label"
                 [isCssTextInput]="true"

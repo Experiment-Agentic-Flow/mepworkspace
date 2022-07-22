@@ -119,6 +119,9 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     //private estimateTotalsService: EstimateTotalsService
   ) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+
+    this.languageChanged();
+    
     this.focusHelper = new FocusHelper();
   }
 

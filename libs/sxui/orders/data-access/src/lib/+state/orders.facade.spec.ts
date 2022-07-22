@@ -267,4 +267,33 @@ describe('OrdersFacade', () => {
       );
     });
   });
+
+  describe('deleteOrderLine', () => {
+    it('should dispatch an action to delete order line', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.deleteOrderLine('1');
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.deleteOrderLine({ id: '1' }));
+    });
+  });
+
+  describe('orderLineQuantityUpdated', () => {
+    it('should dispatch an order line updated action to recalculate its total price', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.orderLineQuantityUpdated('line-id',  2);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        OrdersActions.orderLineQuantityUpdated({
+          lineId: 'line-id',
+          newQuantity: 2,
+        })
+      );
+    });
+  });
 });
