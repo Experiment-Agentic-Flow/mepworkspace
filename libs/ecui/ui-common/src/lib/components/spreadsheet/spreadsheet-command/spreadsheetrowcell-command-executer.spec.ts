@@ -39,10 +39,10 @@ export class TestSpreadsheetCommandExecuter extends SpreadsheetRowCellCommandExe
 
 
 
-    queryRepriceEstimateItem(arg?: any): boolean { return false; }
-    executeRepriceEstimateItem(arg?: any): boolean { return false; }
-    queryRepriceCostLibraryItem(arg?: any): boolean {return false; }
-    executeRepriceCostLibraryItem(arg?: any): boolean {return false; }
+    // queryRepriceEstimateItem(arg?: any): boolean { return false; }
+    // executeRepriceEstimateItem(arg?: any): boolean { return false; }
+    // queryRepriceCostLibraryItem(arg?: any): boolean {return false; }
+    // executeRepriceCostLibraryItem(arg?: any): boolean {return false; }
 }
 
 describe(TestSpreadsheetCommandExecuter.name, () => {
