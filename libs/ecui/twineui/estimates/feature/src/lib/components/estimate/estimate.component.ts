@@ -1085,7 +1085,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.editingWbsInEstimateWbsTypeId = undefined;
     //this.systemWbsesFacade.clearSelectedWbsTypes();
 
-    const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault(wh => wh.id === wbsTypeId || wh.rootWorkBreakDownTypeId === wbsTypeId || wh.wbsTypes.any(wt => wt.id === wbsTypeId));
+    const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault(wh => wh.id === wbsTypeId || /*wh.rootWorkBreakDownTypeId === wbsTypeId ||*/ wh.wbsTypes.any(wt => wt.id === wbsTypeId));
     if (wbsHierarchy) {
       if (wbsHierarchy.isOnline != isOnline)
           wbsHierarchy.isOnline = isOnline;
@@ -1961,10 +1961,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   displayWbsItemsEditPane(wbsHierarchyOrRootId: string, caller: string) {
-    const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault(wh => wh.id === wbsHierarchyOrRootId || wh.rootWorkBreakDownTypeId === wbsHierarchyOrRootId || wh.wbsTypes.any(wt => wt.id === wbsHierarchyOrRootId));
+    const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault(wh => wh.id === wbsHierarchyOrRootId || /*wh.rootWorkBreakDownTypeId === wbsHierarchyOrRootId ||*/ wh.wbsTypes.any(wt => wt.id === wbsHierarchyOrRootId));
 
     // TODO: get rid of root here, just use hierarchyid
-    this.editingWbsInEstimateWbsTypeId = wbsHierarchy.rootWorkBreakDownTypeId;
+    this.editingWbsInEstimateWbsTypeId = wbsHierarchy.id;//rootWorkBreakDownTypeId;
     this.wbsCreateCaller = caller;
   }
 
@@ -2032,7 +2032,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   // works with wbsHierarchyId or any of the member wbsTypeIds
   private alternateUsesWbsType(wbsTypeId: string): boolean {
-    const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault(wh => wh.id === wbsTypeId || wh.rootWorkBreakDownTypeId === wbsTypeId || wh.wbsTypes.any(wt => wt.id === wbsTypeId));
+    const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault(wh => wh.id === wbsTypeId || /*wh.rootWorkBreakDownTypeId === wbsTypeId ||*/ wh.wbsTypes.any(wt => wt.id === wbsTypeId));
     return (wbsHierarchy != undefined && this.estimate.info.alternateWbsTypeIds.indexOf(wbsHierarchy.id) >= 0);
   }
 
@@ -2046,7 +2046,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   // works with wbsHierarchyId or any of the member wbsTypeIds
   wbsItemAddedUpdatedDeleted(wbsTypeId: string, changeType: ChangeType) {
-      const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault(wh => wh.id === wbsTypeId || wh.rootWorkBreakDownTypeId === wbsTypeId || wh.wbsTypes.any(wt => wt.id === wbsTypeId));
+      const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault(wh => wh.id === wbsTypeId || /*wh.rootWorkBreakDownTypeId === wbsTypeId ||*/ wh.wbsTypes.any(wt => wt.id === wbsTypeId));
 
       // in case the WbsHierarchy has been deleted, assume we need to do a full refresh
       let needy = {needsRefresh: true, reason: ViewTableRowsChangedReason.conditions};
