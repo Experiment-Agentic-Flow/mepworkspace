@@ -81,7 +81,8 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
 
   public queryFilldown(state: CommandState, arg?: any): boolean {
     const allow = this.viewState.queryFilldown(false);
-    if (state) state.isDisabled = !allow;
+    if (state) 
+      state.isDisabled = !allow;
 
     return allow;
   }

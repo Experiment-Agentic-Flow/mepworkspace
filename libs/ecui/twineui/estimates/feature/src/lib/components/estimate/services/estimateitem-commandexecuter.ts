@@ -203,7 +203,8 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       let estimateItemsForRepricing: EstimateItem[] = [];
       let estimateItemsBeingRepriced: EstimateItem[] = [];
       let data: { repriceMode: RepriceMode, selectedFields: string[] } = { repriceMode: RepriceMode.RepiceEstimateItemsFromCLItems, selectedFields: [] };
-      if (typeof arg !== 'number') arg = -1;
+      if (typeof arg !== 'number') 
+        arg = -1;
 
       if (this.queryRepriceEstimateItem(undefined, arg)) {
         const modalAdapter = this._modalAdapters?.firstOrDefault((mw) => mw.id === 'repriceModal');
@@ -214,9 +215,9 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
           estimateItemsForRepricing.push(rowData);
           estimateItemsBeingRepriced.push(rowData.clone(undefined, true));
         }
+
         modalAdapter.confirmClicked = (event: { repriceDetails: RepriceDetails }) => {
           try {
-
             data.selectedFields = event.repriceDetails.fieldNames;
             event.repriceDetails.estimateItems = estimateItemsForRepricing;
             this.setUserAppData(event.repriceDetails.fieldNames);
@@ -235,15 +236,18 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
                       estimateItemsBeingEdited,
                       ChangeMethod.Reprice
                     );
-                    if (calculateTotalsPageOne) calculateTotalsPage = true;
+                    if (calculateTotalsPageOne) 
+                      calculateTotalsPage = true;
                   }
                 });
+
                 vrm.estimateDataAccess.batchUpdateBegin();
                 this.undoRedoStack.startBlock(vrm.uiContext, ChangeType.Update, ChangeMethod.Reprice);
                 const message = this.translation.translate<string>('estimates.snackbar.estimateItemsUpdated', {
                   changedCount: result.repricedItemIds.length,
                   selectedCount: result.selectedItemIds.length,
                 });
+
                 this.showSnackBar(event.repriceDetails.toShowSnackBar, message);
               }
             });
@@ -298,11 +302,12 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
     }
 
     public executeRepriceCostLibraryItem(arg?: any): boolean {
-      const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
+      //const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
       let estimateItemsForRepricing: EstimateItem[] = [];
       let estimateItemsBeingRepriced: EstimateItem[] = [];
       let data: { repriceMode: RepriceMode, selectedFields: string[] } = { repriceMode: RepriceMode.RepiceCLItemsFromEstimateItems, selectedFields: [] };
-      if (typeof arg !== 'number') arg = -1;
+      if (typeof arg !== 'number')
+        arg = -1;
 
       if (this.queryRepriceCostLibraryItem(undefined, arg)) {
         const modalAdapter = this._modalAdapters?.firstOrDefault((mw) => mw.id === 'repriceModal');
@@ -313,9 +318,9 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
           estimateItemsForRepricing.push(rowData);
           estimateItemsBeingRepriced.push(rowData.clone(undefined, true));
         }
+
         modalAdapter.confirmClicked = (event: { repriceDetails: RepriceDetails }) => {
           try {
-
             data.selectedFields = event.repriceDetails.fieldNames;
             event.repriceDetails.estimateItems = estimateItemsForRepricing;
             this.setUserAppData(event.repriceDetails.fieldNames);
@@ -327,11 +332,12 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
                 changedCount: result.repricedItemIds.length,
                 selectedCount: result.selectedItemIds.length,
               });
-              if(result.costTypesToAdd){
-                this._itemService.updateItemsByIds(result.costTypesToAdd).subscribe(costTypes=>{
+
+              if (result.costTypesToAdd){
+                this._itemService.updateItemsByIds(result.costTypesToAdd).subscribe(costTypes => {
                   this.costLibraryItemUpdate(event.repriceDetails.toShowSnackBar , message,result.itemsToUpdate);
                 });
-              }else{
+              } else {
                 this.costLibraryItemUpdate(event.repriceDetails.toShowSnackBar , message,result.itemsToUpdate);
               }
             });
