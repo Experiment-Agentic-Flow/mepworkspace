@@ -30,7 +30,7 @@ export const createFolderStructureSuccess = createAction('[Assemblies] CreateFol
 
 export const addAssemblyItem = createAction(
   '[Assemblies] AddAssemblyItem',
-  props<{ item: AssemblyItem}>()
+  props<{ item: AssemblyItem }>()
 );
 export const addAssemblyItemSuccess = createAction(
   '[Assemblies] AddAssemblyItemSuccess',
@@ -54,3 +54,7 @@ export const deleteFolder = createAction('[Assemblies] Delete Folder', props<{ f
 export const deleteFolderSuccess = createAction('[Assemblies] Delete Folder Success', props<{ folderId: string }>());
 
 export const deleteFolderFailure = createAction('[Assemblies] Delete Folder Failure', props<{ error: any }>());
+
+export const selectFolder = createAction('[Assemblies] Select Folder', props<{ folder: AssemblyFolder }>());
+
+
