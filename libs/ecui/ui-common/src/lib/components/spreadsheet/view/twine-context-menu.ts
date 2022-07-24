@@ -3,11 +3,10 @@ import { CellType, HitTestInfo } from '@grapecity/wijmo.grid';
 import { UiCommand } from '../../ui-commands/ui-command';
 import { CommandRouter } from 'libs/ecui/ui-common/src/lib/components/ui-commands/services/command-router';
 import { CommandInfo } from 'libs/ecui/ui-common/src/lib/components/ui-commands/services/command-info';
-import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
 import { FlexGridUpdatableWrapper } from './flexgrid-updatable-wrapper';
 import { SpreadsheetColumnCommandNames } from '../spreadsheet-command/spreadsheetcolumn-commandnames';
 import { SpreadsheetRowCellCommandNames } from '../spreadsheet-command/spreadsheetrowcell-commandnames';
-//import { environment } from "apps/ecui/src/environments/environment";
+import { EstimateItemCommandNames } from "libs/ecui/twineui/estimates/feature/src/lib/components/estimate/services/estimateitem-commandnames";
 
 export class ContextMenuCommand extends UiCommand {
   protected _hitTest: HitTestInfo;
@@ -224,9 +223,9 @@ export class TwineContextMenu {
       SpreadsheetRowCellCommandNames.ClipboardPaste,
       SpreadsheetRowCellCommandNames.ClipboardPasteInsert,
       SpreadsheetRowCellCommandNames.Delete,
-      SpreadsheetRowCellCommandNames.EstimateItemExplorer,
-      SpreadsheetRowCellCommandNames.RepriceEstimateItem,
-      SpreadsheetRowCellCommandNames.RepriceCostLibraryItem,
+      EstimateItemCommandNames.EstimateItemExplorer,
+      EstimateItemCommandNames.RepriceEstimateItem,
+      EstimateItemCommandNames.RepriceCostLibraryItem,
       SpreadsheetRowCellCommandNames.ExpandAllRows,
       SpreadsheetRowCellCommandNames.CollapseAllRows,
       SpreadsheetRowCellCommandNames.ExpandRow,
