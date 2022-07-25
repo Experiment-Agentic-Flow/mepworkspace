@@ -24,8 +24,7 @@ namespace hcui_e2e.Pages.Summary
     private IWebElement _summaryDataTable => _summaryGrid.FindElement(_bySummaryDataTable);
     private IWebElement _gridCellInputBox => _summaryDataTable.FindElement(_byGridCellInputBox);
     private IWebElement _footerRow => WebDriver.FindElement(_byFooterRow);
-    //private IWebElement _totalPriceOnFooter => _footerRow.FindElement(By.CssSelector("td:nth-child(15) > div"));
-    private IWebElement _totalPriceOnFooter => _footerRow.FindElement(By.CssSelector("td > div.dx-datagrid-summary-item dx-datagrid-text-content overall-total"));
+    private IWebElement _totalPriceOnFooter => _footerRow.FindElement(By.CssSelector("td:nth-child(15) > div"));
     private IReadOnlyCollection<IWebElement> _allRowsInSummaryGird => _summaryDataTable.FindElements(_byAllRowsInSummaryGrid);
 
     private IWebElement _getRequiredRow(int rowNumber)
@@ -49,7 +48,7 @@ namespace hcui_e2e.Pages.Summary
       SummaryGridData ukSummaryColumns = JsonConvert.DeserializeObject<List<SummaryGridData>>(summaryData)[2];
       SummaryGridData chSummaryColumns = JsonConvert.DeserializeObject<List<SummaryGridData>>(summaryData)[3];
       SummaryGridData naElecAssembliesSummaryColumns = JsonConvert.DeserializeObject<List<SummaryGridData>>(summaryData)[4];
-      Thread.Sleep(2000);             //HON-16962
+      Thread.Sleep(3000);             //HON-16962
       ActionsHelper.Click(_getByForRequiredColumn(column), this._getRequiredField(rowNumber, column));
 
       switch (scenarioRegionIndustry)
@@ -79,11 +78,6 @@ namespace hcui_e2e.Pages.Summary
       Thread.Sleep(2000);                                     ////HON-16962
       return this._getRequiredField(rowNumber, column).Text;
     }
-    //public int GetTotalNumberOfRows()
-    //{
-    //  return ActionsHelper.GetElement(_bySummaryDataTable).FindElements(_byAllRowsInSummaryGrid).Count;
-    //}
-
     public string TotalPriceOnFooter()
     {
       return this._totalPriceOnFooter.Text.Substring(1);
@@ -92,11 +86,12 @@ namespace hcui_e2e.Pages.Summary
     public string GetExpectedCellValue(string scenarioRegionIndustry, string summaryData, SummaryGridColumns column)
     {
       string expectedColumnValue = "";
-      SummaryGridData naMechSummaryColumns = JsonConvert.DeserializeObject<List<SummaryGridData>>(summaryData)[0];
-      SummaryGridData naElecSummaryColumns = JsonConvert.DeserializeObject<List<SummaryGridData>>(summaryData)[1];
-      SummaryGridData ukSummaryColumns = JsonConvert.DeserializeObject<List<SummaryGridData>>(summaryData)[2];
-      SummaryGridData chSummaryColumns = JsonConvert.DeserializeObject<List<SummaryGridData>>(summaryData)[3];
+      SummaryGridData naElecSummaryColumns = JsonConvert.DeserializeObject<List<SummaryGridData>>(summaryData)[0];
+      SummaryGridData naMechSummaryColumns = JsonConvert.DeserializeObject<List<SummaryGridData>>(summaryData)[1];
+      SummaryGridData chSummaryColumns = JsonConvert.DeserializeObject<List<SummaryGridData>>(summaryData)[2];
+      SummaryGridData ukSummaryColumns = JsonConvert.DeserializeObject<List<SummaryGridData>>(summaryData)[3];
       SummaryGridData naElecAssembliesSummaryColumns = JsonConvert.DeserializeObject<List<SummaryGridData>>(summaryData)[4];
+      Thread.Sleep(2000);
 
       switch (scenarioRegionIndustry)
       {
@@ -110,6 +105,10 @@ namespace hcui_e2e.Pages.Summary
           {
             expectedColumnValue = naMechSummaryColumns.UpdatedTotalPrice;
           }
+          else if (column == SummaryGridColumns.UpdatedTotalPriceOnFooter)
+          {
+            expectedColumnValue = naMechSummaryColumns.UpdatedTotalPriceOnFooter;
+          }
           break;
         case "USElec":
         case "CAElec":
@@ -119,7 +118,11 @@ namespace hcui_e2e.Pages.Summary
           }
           else if (column == SummaryGridColumns.UpdatedTotalPrice)
           {
-            expectedColumnValue = naMechSummaryColumns.UpdatedTotalPrice;
+            expectedColumnValue = naElecSummaryColumns.UpdatedTotalPrice;
+          }
+          else if (column == SummaryGridColumns.UpdatedTotalPriceOnFooter)
+          {
+            expectedColumnValue = naElecSummaryColumns.UpdatedTotalPriceOnFooter;
           }
           break;
         case "UKMech":
@@ -130,7 +133,11 @@ namespace hcui_e2e.Pages.Summary
           }
           else if (column == SummaryGridColumns.UpdatedTotalPrice)
           {
-            expectedColumnValue = naMechSummaryColumns.UpdatedTotalPrice;
+            expectedColumnValue = ukSummaryColumns.UpdatedTotalPrice;
+          }
+          else if (column == SummaryGridColumns.UpdatedTotalPriceOnFooter)
+          {
+            expectedColumnValue = ukSummaryColumns.UpdatedTotalPriceOnFooter;
           }
           break;
         case "CHMech":

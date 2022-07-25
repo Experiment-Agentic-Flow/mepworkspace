@@ -1353,21 +1353,26 @@
       "spreadsheetRowCell.PrintView": "nl - Print View",
       "spreadsheetRowCell.Undo": "nl - Undo",
       "spreadsheetRowCell.Redo": "nl - Redo" ,
-      "spreadsheetRowCell.EstimateItemExplorer": "nl - Estimate Item Explorer",      
-      "spreadsheetRowCell.RepriceEstimateItem": "nl - Reprice Estimate Items from Cost Library",
-      "spreadsheetRowCell.RepriceCostLibraryItem": "nl - Update Cost Library Items from Estimate",
-      "Find": "nl - Find",
-      "PlaceholderFind": "nl - Find",
-      "FindPrevious": "nl - Find Previous",
-      "FindNext": "nl - Find Next",
-      "MatchCase": "nl - Match Case",
-      "MatchWholeWord": "nl - Match Whole Word"
+      "estimateItem.EstimateItemExplorer": "nl - Estimate Item Explorer",      
+      "estimateItem.RepriceEstimateItem": "nl - Reprice Estimate Items from Cost Library",
+      "estimateItem.RepriceCostLibraryItem": "nl - Update Cost Library Items from Estimate",
+      "spreadsheetRowCell.ExpandAllRows": "nl - Expand All Rows",
+      "spreadsheetRowCell.CollapseAllRows": "nl - Collapse All Rows",
+      "spreadsheetRowCell.ExpandRow": "nl - Expand Row",
+      "spreadsheetFind.Find": "nl - Find",
+      "spreadsheetFind.FindPrevious": "nl - Find Previous",
+      "spreadsheetFind.FindNext": "nl - Find Next",
+      "spreadsheetFind.FindMatchCase": "nl - Match Case",
+      "spreadsheetFind.FindMatchWholeWord": "nl - Match Whole Word"
       },
     "tooltips": {
       "spreadsheetRowCell.Delete": "nl - Delete selected cells or rows",
       "estimate.addEstimateItems": "nl - Add Items or Assemblies to Estimate",
       "estimate.manageTotalsPageItems": "nl - Manage Totals Page Items"
-    }
+    },
+    "placeholders": {
+      "spreadsheetFind.FindTextInput": "nl - Find"
+    }    
   },
   "spreadsheet": {
     "columnPopup": {
@@ -1493,5 +1498,13 @@
     "manipulateData": "nl - Failed to manipulate assembly data",
     "fileNameMax": " nl- Filename must be no more than 165 characters long",
     "projectDetatils":"nl - Failed to get the project details"
+  },
+  "customer": {
+    "customerSelected": "nl - Customer Selected",
+    "changeSelectedCustomer": "nl - Change Selected Customer",
+    "customerRequired": "nl - Customer is required",
+    "chooseYourCompany": "nl - Choose Your Company",
+    "company": "nl - Company",
+    "continue": "nl - Continue"
   }
 }

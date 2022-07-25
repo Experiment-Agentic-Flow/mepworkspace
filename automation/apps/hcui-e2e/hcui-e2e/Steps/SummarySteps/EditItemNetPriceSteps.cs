@@ -4,7 +4,6 @@ using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
-using hcui_e2e.TestData.Summary;
 using System.Collections;
 using System.IO;
 using System.Linq;
@@ -24,8 +23,6 @@ namespace hcui_e2e.Steps.SummarySteps
     private ContentSearchHelper _contentSearchHelper;
     private SummaryPage _summaryPage;
     private string _scenarioRegionIndustry;
-
-    var regionalData = data => data.RegionIndustry.Contains(_scenarioRegionIndustry);
 
     string contentSearchData = File.ReadAllText(@"TestData/ContentSearch.json");
     string summaryData = File.ReadAllText(@"TestData/Summary/SummaryGridData.json");
@@ -93,12 +90,6 @@ namespace hcui_e2e.Steps.SummarySteps
     public void ThenTheTotalPriceForTheItemIsCorrect()
     {
       Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalPrice), _summaryPage.GetGridCellValue(0, SummaryGridColumns.priceTotal));
-    }
-
-    [Then(@"the total price on the footer of the page is correct")]
-    public void ThenTheTotalPriceOnTheFooterOfThePageIsCorrect()
-    {
-      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalPriceOnFooter), _summaryPage.TotalPriceOnFooter());
     }
   }
 }
