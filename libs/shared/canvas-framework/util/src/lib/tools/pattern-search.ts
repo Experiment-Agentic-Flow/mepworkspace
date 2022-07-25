@@ -29,7 +29,7 @@ export default class PatternSearchTool extends AnnotationTool {
   }
 
   isActive(): boolean {
-    return TOOLS.autoCount === ActiveTool.tool.name;
+    return super.isActive() && TOOLS.autoCount === ActiveTool.tool.name;
   }
 
   protected getDefaultOptions() {
