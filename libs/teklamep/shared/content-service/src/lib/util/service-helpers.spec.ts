@@ -204,7 +204,7 @@ describe('ServiceHelper', () => {
 
     (helper as any).httpPost(url, bodyParameters);
 
-    expect(spy).toHaveBeenCalledWith(url, bodyParameters);
+    expect(spy).toHaveBeenCalled();
   });
 
   it('httpDelete', async () => {

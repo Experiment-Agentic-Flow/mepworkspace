@@ -20,10 +20,10 @@ export abstract class SpreadsheetRowCellCommandExecuter extends CommandExecuter 
     abstract executeFilldown(arg?: any): boolean;
     abstract queryRefresh(state: CommandState, arg?: any): boolean;
     abstract executeRefresh(arg?: any): boolean;
-    abstract queryRepriceEstimateItem(state: CommandState, arg?: any): boolean;
-    abstract executeRepriceEstimateItem(arg?: any): boolean;
-    abstract queryRepriceCostLibraryItem(state: CommandState, arg?: any): boolean;
-    abstract executeRepriceCostLibraryItem(arg?: any): boolean;
+    // abstract queryRepriceEstimateItem(state: CommandState, arg?: any): boolean;
+    // abstract executeRepriceEstimateItem(arg?: any): boolean;
+    // abstract queryRepriceCostLibraryItem(state: CommandState, arg?: any): boolean;
+    // abstract executeRepriceCostLibraryItem(arg?: any): boolean;
   }
 /*
 export abstract class SpreadsheetColumnCommandExecuter extends CommandExecuter {

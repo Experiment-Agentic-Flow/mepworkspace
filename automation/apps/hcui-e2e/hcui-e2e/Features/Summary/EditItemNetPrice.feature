@@ -13,7 +13,6 @@ Scenario: Edit net price - custom item
 	When the user changes net price for the item 
 	Then the discount multiplier for the item is correct
 	And the total price for the item is correct
-	And the total price on the footer of the page is correct
 
 	Examples:
 		| regionIndustry |
@@ -36,7 +35,6 @@ Scenario: Edit net price - DB content source
 	When the user changes net price for the item 
 	Then the discount multiplier for the item is correct
 	And the total price for the item is correct
-	And the total price on the footer of the page is correct
 
 	Examples:
 		| regionIndustry |

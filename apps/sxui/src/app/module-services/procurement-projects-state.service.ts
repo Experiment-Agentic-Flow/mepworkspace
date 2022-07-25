@@ -41,7 +41,7 @@ export class ProcurementProjectsStateService extends StateService {
     super();
 
     this.license$ = this.licenseFacade.license$;
-    this.userId$ = this.licenseFacade.license$.pipe(map((license) => license?.Uuid));
+    this.userId$ = this.licenseFacade.license$.pipe(map((license) => license?.uuid));
     this.sessionToken$ = this.mepAuthenticateFacade.sessionToken$;
     this.myDistributors$ = this.distributorManagementFacade.myDistributors$;
     this.isPublishItemsForDistributorPricingSuccess$ = this.distributorPricingFacade.isPublishPricingItemsSuccess$;
