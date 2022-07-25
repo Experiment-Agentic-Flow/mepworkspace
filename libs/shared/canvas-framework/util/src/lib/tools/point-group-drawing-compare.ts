@@ -59,9 +59,9 @@ export default class PointGroupDrawingCompareTool extends PointGroupTool {
     }
   }
 
-  onKeyDown(event) {}
+  onKeyDown(event) { }
 
   isActive(): boolean {
-    return ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.pointGroupDrawingCompare;
+    return super.isActive() && ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.pointGroupDrawingCompare;
   }
 }
