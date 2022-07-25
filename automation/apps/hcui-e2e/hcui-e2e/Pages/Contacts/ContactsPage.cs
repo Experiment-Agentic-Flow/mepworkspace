@@ -81,6 +81,10 @@ namespace hcui_e2e.Pages.Contacts
     public void WaitForCreateButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("createNewContact"));
     public bool WaitForNoItemsToBeVisibile() => ActionsHelper.IsElementVisible(By.Id("noItemsMessage"));
     public void WaitForSaveButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("createNewContact"));
-    public void WaitForYesDeleteButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("modalSubmit"));    
+    public void WaitForYesDeleteButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("modalSubmit"));
+
+    public void WaitForNameDisplayedValueToBeVisible() => ActionsHelper.IsElementVisible(By.CssSelector("[data-test-field=\"name\"]"));
+
+
   }
 }
