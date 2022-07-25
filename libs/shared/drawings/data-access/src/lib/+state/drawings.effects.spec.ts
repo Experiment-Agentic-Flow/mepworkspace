@@ -815,7 +815,7 @@ describe('DrawingsEffects', () => {
       expect(subject.editMultipleDrawingsScale$).toBeObservable(
         hot('a', { a: new EditMultipleDrawingsScaleSuccess() })
       );
-      expect(editScaleSpy).toHaveBeenCalledWith(['d1', 'd2'], { id: '2' });
+      expect(editScaleSpy).toHaveBeenCalledWith(['d1', 'd2'] as string[], { id: '2' }as Scale);
     });
 
     it('should call the drawings service with drawing ids and scale and return error action when the service fails', () => {
@@ -826,7 +826,7 @@ describe('DrawingsEffects', () => {
       );
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       expect(subject.editMultipleDrawingsScale$).toBeObservable(hot('a', { a: new EditMultipleDrawingsScaleError() }));
-      expect(editScaleSpy).toHaveBeenCalledWith(['d1', 'd2'], { id: '2' });
+      expect(editScaleSpy).toHaveBeenCalledWith(['d1', 'd2'] as string[], { id: '2' }as Scale);
     });
   });
 

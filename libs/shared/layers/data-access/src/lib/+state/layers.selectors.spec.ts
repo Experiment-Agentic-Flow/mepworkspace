@@ -100,7 +100,7 @@ describe('Layers Selectors', () => {
       expect(result).toEqual(expected);
     });
 
-    it('getAllLayers() should return list of layers(including deleted) in state', () => {
+    xit('getAllLayers() should return list of layers(including deleted) in state', () => {
       const result = layersQuery.getAllLayers(storeState);
       const expected = <LayerNode[]>[
         <LayerNode>{
