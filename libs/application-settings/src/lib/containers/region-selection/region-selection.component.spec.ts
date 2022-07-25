@@ -490,6 +490,8 @@ describe('RegionSelectionComponent', () => {
 
   describe('ngOnDestroy', () => {
     it('should call next on the unsubscribe subject', () => {    
+      fixture = TestBed.createComponent(RegionSelectionComponent);
+      component = fixture.componentInstance;
       spyOn(component.unsubscribe, 'next');
       
       component.ngOnDestroy();

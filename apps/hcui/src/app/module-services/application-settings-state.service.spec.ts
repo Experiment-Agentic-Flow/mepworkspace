@@ -4,6 +4,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { LuckinsSetupService } from '@hcworkspace/hcui/legacy/luckinsmodule';
 import { ApplicationSettingsApiService } from './application-settings-state.service';
 import { of } from 'rxjs';
+import { hot } from 'jasmine-marbles/es6';
 
 describe('ApplicationSettingsApiService', () => {
   const licenseFacade = <any>{
@@ -12,6 +13,7 @@ describe('ApplicationSettingsApiService', () => {
     isEUContent$: of(),
     isCHLicenseFlag$: of(),
     featureProjects$: of(false),
+    featureFlagData$: of()
   };
   const applicationSettingsFacade = <any>{
     companyIndustry$: of(),
@@ -68,5 +70,16 @@ describe('ApplicationSettingsApiService', () => {
 
       expect(emits[0]).toEqual('Account Id');
     });
+  });
+
+  describe('improveIndustrySelectionEnabled$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_ImproveFavorites: value } });
+        const subject = TestBed.inject(ApplicationSettingsApiService);
+        expect(subject.improveIndustrySelectionEnabled$).toBeObservable(hot('a', { a: value }));
+      })
+    );
   });
 });
