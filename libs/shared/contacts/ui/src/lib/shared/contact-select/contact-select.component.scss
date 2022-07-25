@@ -44,8 +44,8 @@
     border-radius: 0px;
     box-shadow: none;
 
-    & .ng-value-container{
-      & .ng-value{
+    & .ng-value-container {
+      & .ng-value {
         border-radius: 12px;
       }
 
@@ -68,10 +68,10 @@
   }
 }
 
-:host ::ng-deep .ng-select.ng-select-option-marked-white{
-  .ng-option{
-    &.ng-option-marked{
-        background-color: $col_white;
+:host ::ng-deep .ng-select.ng-select-option-marked-white {
+  .ng-option {
+    &.ng-option-marked {
+      background-color: $col_white;
     }
   }
 }
@@ -89,6 +89,14 @@
 
 :host ::ng-deep .ng-dropdown-panel .ng-dropdown-panel-items .ng-option .highlighted {
   text-decoration: none;
+}
+
+:host ::ng-deep .ng-select.hide-dropdown .ng-dropdown-panel {
+  display: none;
+}
+
+:host ::ng-deep .ng-select.hide-dropdown .ng-arrow-wrapper .ng-arrow {
+  display: none;
 }
 
 .contact-tag {
@@ -162,7 +170,7 @@
   display: flex;
 }
 
-.contact-tooltip  {
+.contact-tooltip {
   position: relative;
   display: inline-block;
 }
@@ -173,7 +181,7 @@
   color: $col_black;
   font-size: 12px;
   box-shadow: 2px 2px 8px rgba(54, 53, 69, 0.3);
-  padding:8px;
+  padding: 8px;
   text-align: left;
   max-width: 344px;
 

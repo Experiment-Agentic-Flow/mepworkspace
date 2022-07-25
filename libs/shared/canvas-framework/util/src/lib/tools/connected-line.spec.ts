@@ -126,6 +126,7 @@ describe('ConnectedLineTool', () => {
 
     ActiveTool.setDefaultTool();
     ActiveMode.mode.name = MODES.select;
+    ActiveMode.isPanning = false;
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.connectedLine;
     ActiveTool.properties.elevation = 0;
 

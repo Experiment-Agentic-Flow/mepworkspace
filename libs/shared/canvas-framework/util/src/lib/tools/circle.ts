@@ -34,7 +34,7 @@ export default class CircleTool extends AnnotationTool {
   }
 
   isActive(): boolean {
-    return ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.circle && ActiveMode.mode.name !== MODES.pan;
+    return super.isActive() && ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.circle;
   }
 
   onMouseDown(event): void {

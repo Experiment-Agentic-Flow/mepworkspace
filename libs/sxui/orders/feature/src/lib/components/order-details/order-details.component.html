@@ -69,9 +69,10 @@
           class="contact-select"
           [contacts$]="contacts$"
           [allowMultipleSelection]="true"
-          placeholder="{{ t('contactEmail') }}"
+          placeholder="{{ t('contactEmailPlaceholder') }}"
           (selectedContactsChange)="onSelectedContactsChange($event)"
-        ></mep-contact-select>
+          [hideDropdown]="true"
+          ></mep-contact-select>
       </div>
     </div>
   </div>
