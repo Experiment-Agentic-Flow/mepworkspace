@@ -50,10 +50,17 @@ describe('ContextProcessor', () => {
       expect(result).toBeFalsy();
     });
 
+    it('should return nothing if isPanning is true', () => {
+      ActiveMode.isPanning = true;
+      const result = contextProcessor.buildContextInfo(pointer);
+      expect(result).toBeFalsy();
+    });
+
     describe('context info', () => {
       beforeEach(() => {
         // ensure context info is populated
         ActiveMode.mode.name = MODES.select;
+        ActiveMode.isPanning = false;
         ActiveRun.inProgress = false;
         ActiveRun.run.length = 0;
       });
