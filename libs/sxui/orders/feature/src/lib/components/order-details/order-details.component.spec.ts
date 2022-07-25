@@ -9,7 +9,7 @@ import { OrderDetailsComponent } from './order-details.component';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { DxCheckBoxModule, DxDateBoxModule } from 'devextreme-angular';
-import { ContactSelectComponent, SharedContactsUiModule } from '@hcworkspace/shared/contacts/ui';
+import { SharedContactsUiModule } from '@hcworkspace/shared/contacts/ui';
 import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 
@@ -170,8 +170,12 @@ describe('OrderDetailsComponent', () => {
 
     component.orderForm.markAsDirty();
     component.internalNotesControl.setValue('x');
+    component.isEmailToSupplierControl.setValue(true);
 
-    expect(statusChangeSpy).toHaveBeenCalled();
+    expect(statusChangeSpy).toHaveBeenCalledWith({
+      isEmailToSupplierChecked: true,
+      areOtherRequiredFieldsFilledIn: false,
+    });
   });
 
   it('should not emit order details changed event when the form is changed but is pristine', () => {
@@ -180,5 +184,31 @@ describe('OrderDetailsComponent', () => {
     component.internalNotesControl.setValue('x');
 
     expect(statusChangeSpy).not.toHaveBeenCalled();
+  });
+
+  [
+    {
+      shippingAddress: 'Address for shipping',
+      requiredByDate: new Date(),
+      contactEmails: ['trimble@corp.net'],
+      expected: { isEmailToSupplierChecked: false, areOtherRequiredFieldsFilledIn: true },
+    },
+    {
+      shippingAddress: '',
+      requiredByDate: null,
+      contactEmails: [],
+      expected: { isEmailToSupplierChecked: false, areOtherRequiredFieldsFilledIn: false },
+    },
+  ].forEach((data) => {
+    it('should compose order details validation status', () => {
+      component.orderForm.patchValue({
+        emailToSupplier: false,
+        shippingAddress: data.shippingAddress,
+        requiredByDate: data.requiredByDate,
+        contactEmails: data.contactEmails,
+      });
+
+      expect(component.orderDetailsValidationStatus).toEqual(data.expected);
+    });
   });
 });

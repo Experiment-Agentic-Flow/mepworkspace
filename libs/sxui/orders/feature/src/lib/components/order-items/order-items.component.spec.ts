@@ -1,4 +1,4 @@
-import { ComponentFixture, fakeAsync, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { EMPTY, of, Subject } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -189,6 +189,50 @@ describe('OrderItemsComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.dataSource).toEqual(orderLineViews);
     });
+
+    it('orderLinesZeroQuantityCountChange event should emit the count of order lines with zero quantity', async () => {
+      spyOn(component.orderLinesZeroQuantityCountChange, 'emit');
+
+      const orderLineViews: OrderLineViewModel[] = [
+        {
+          bomLineId: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          currency: 'USD',
+          description: 'description-1',
+          id: 'id-1',
+          manufacturer: 'manufacturer-1',
+          orderId: 'order-id-1',
+          quantity: 0,
+          size: 'size-1',
+          totalPrice: 100,
+          unitPrice: 10,
+          uom: 1,
+        },
+        {
+          bomLineId: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          currency: 'USD',
+          description: 'description-1',
+          id: 'id-1',
+          manufacturer: 'manufacturer-1',
+          orderId: 'order-id-1',
+          quantity: 10,
+          size: 'size-1',
+          totalPrice: 100,
+          unitPrice: 10,
+          uom: 1,
+        },
+      ];
+
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.orderLines$ = of(orderLineViews);
+
+      component.ngOnInit();
+
+      expect(component.orderLinesZeroQuantityCountChange.emit).toHaveBeenCalledWith(1);
+    });
   });
 
   describe('Delete button', () => {
@@ -225,7 +269,7 @@ describe('OrderItemsComponent', () => {
       expect(transloco.translate).toHaveBeenCalledWith('orders.orderItems.deleteIconTooltip.disabled');
     });
 
-    it('it should display enabled tooltip when button is enabled', () => {
+    it('should display enabled tooltip when button is enabled', () => {
       const transloco = TestBed.inject(TranslocoService);
       spyOn(transloco, 'translate');
 
