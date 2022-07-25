@@ -435,7 +435,7 @@ describe('EstimateLineItemService', () => {
     };
 
     const config = TestBed.inject(EstimateTakeoffConfig);
-    config.estimateLineItemURI = 'http://estimatelineitem.service';
+    config.estimateLineItemURIV2 = 'http://estimatelineitem.service';
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -526,7 +526,7 @@ describe('EstimateLineItemService', () => {
     };
 
     const config = TestBed.inject(EstimateTakeoffConfig);
-    config.estimateLineItemURI = 'http://estimatelineitem.service';
+    config.estimateLineItemURIV2 = 'http://estimatelineitem.service';
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
