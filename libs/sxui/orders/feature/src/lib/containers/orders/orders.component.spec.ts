@@ -10,6 +10,7 @@ import { OrderDetailsComponent } from '../../components/order-details/order-deta
 import { EMPTY, of, Subject } from 'rxjs';
 import { OrdersComponent } from './orders.component';
 import {
+  defaultCustomButtonToolbarItem,
   defaultSecondaryButtonToolbarItem,
   MepToolbarComponent,
   MEPToolbarItem,
@@ -23,6 +24,7 @@ import { Navigation, NavigationExtras, Router } from '@angular/router';
 import { featureScopeName } from '../../transloco.scope';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { map } from 'rxjs/operators';
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
@@ -125,6 +127,9 @@ describe('OrdersComponent', () => {
         }
         if (key === 'orders.deleteOrderFailure') {
           return 'Delete Order Failure';
+        }
+        if (key === 'orders.sendOrder.buttonLabel') {
+          return 'Send Order';
         }
 
         return <any>'';
@@ -340,6 +345,82 @@ describe('OrdersComponent', () => {
 
         expect(saveButton.text).toEqual('save');
       });
+    });
+
+    describe('Send Order Button', () => {
+      it('should use default custom button toolbar item', () => {
+        const sendOrderButton = ordersToolbarItems[4];
+        const expected = {
+          ...defaultCustomButtonToolbarItem,
+          id: 'send-order-button',
+          text: 'Send Order',
+          disableItem$: component.sendOrderButtonStatus$.asObservable().pipe(map((status) => status.isDisabled)),
+          tooltipText$: component.sendOrderButtonStatus$.asObservable().pipe(map((status) => status.tooltipText)),
+        };
+
+        expect(sendOrderButton).toBeDefined();
+        expect(sendOrderButton.id).toEqual(expected.id);
+        expect(sendOrderButton.text).toEqual(expected.text);
+      });
+
+      [
+        { isEmailToSupplierChecked: false, areOtherRequiredFieldsFilledIn: false, disabled: true },
+        { isEmailToSupplierChecked: false, areOtherRequiredFieldsFilledIn: true, disabled: true },
+        { isEmailToSupplierChecked: true, areOtherRequiredFieldsFilledIn: false, disabled: true },
+        { isEmailToSupplierChecked: true, areOtherRequiredFieldsFilledIn: true, disabled: false },
+      ].forEach(({ isEmailToSupplierChecked, areOtherRequiredFieldsFilledIn, disabled }) =>
+        it('should disable send order button depending on order details conditions', () => {
+          let emit: boolean;
+
+          ordersToolbarItems[4].disableItem$.subscribe((result) => (emit = result));
+          component.sendOrderValidationStatus.isOrderLinesQuantityInvalid = false;
+
+          component.onOrderDetailsChanged({
+            isEmailToSupplierChecked: isEmailToSupplierChecked,
+            areOtherRequiredFieldsFilledIn: areOtherRequiredFieldsFilledIn,
+          });
+
+          expect(emit).toBe(disabled);
+        })
+      );
+
+      fit('should not change send order button status when no condition recived', () =>{
+        let emit: boolean;
+
+        ordersToolbarItems[4].disableItem$.subscribe((result) => (emit = result));
+        component.sendOrderValidationStatus= {
+          areOtherOrderDetailsInvalid: true,
+          isEmailToSupplierInvalid: true,
+          isOrderLinesQuantityInvalid: true
+        }
+
+        component.onOrderDetailsChanged(null);
+        expect(component.sendOrderValidationStatus).toEqual({
+          areOtherOrderDetailsInvalid: true,
+          isEmailToSupplierInvalid: true,
+          isOrderLinesQuantityInvalid: true
+        })
+        expect(emit).toBe(true);
+      });
+
+      [
+        { orderLinesWithZeroQuantity: 1, disabled: true },
+        { orderLinesWithZeroQuantity: 0, disabled: false },
+      ].forEach(({ orderLinesWithZeroQuantity, disabled }) =>
+        it('should disable send order button depending on order details conditions', () => {
+          let emit: boolean;
+
+          ordersToolbarItems[4].disableItem$.subscribe((result) => (emit = result));
+          component.sendOrderValidationStatus.isEmailToSupplierInvalid = false;
+          component.sendOrderValidationStatus.areOtherOrderDetailsInvalid = false;
+
+          component.onOrderLinesZeroQuantityCountChanged(orderLinesWithZeroQuantity);
+
+          expect(emit).toBe(disabled);
+        })
+      );
+
+
     });
   });
 

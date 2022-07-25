@@ -25,15 +25,16 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/ut
   styleUrls: ['./orders.component.scss'],
 })
 export class OrdersComponent implements OnInit, CanComponentDeactivate {
-  private sendOrderButtonStatus$ = new BehaviorSubject<any>({});
   private readonly unsubscribe$ = new Subject<void>();
   private orderIds: string[];
   private order: OrderViewModel;
+
 
   breadCrumbs: Breadcrumb[];
   ordersToolbarItems: MEPToolbarItem[];
   isBusy = true;
   hasUnsavedChanges = false;
+  sendOrderButtonStatus$ = new BehaviorSubject<any>({});
   sendOrderValidationStatus: {
     isEmailToSupplierInvalid: boolean;
     areOtherOrderDetailsInvalid: boolean;
@@ -181,6 +182,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       },
       {
         ...defaultCustomButtonToolbarItem,
+        id: 'send-order-button',
         templateCssClass: 'theme-button-primary',
         text: this.translocoService.translateObject('orders.sendOrder.buttonLabel'),
         disableItem$: this.sendOrderButtonStatus$.asObservable().pipe(map((status) => status.isDisabled)),
