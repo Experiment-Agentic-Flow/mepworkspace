@@ -158,6 +158,10 @@ export class AlertSetupComponent implements OnInit {
     }
   }
 
+  adSelection() {
+    return this.alertForm.value.monitorSelection === AlertMonitor.AdClick || this.alertForm.value.monitorSelection === AlertMonitor.AdImpressions
+  }
+
   dateValidator(daysInFuture: number): ValidatorFn {
     return (control: AbstractControl): {[key: string]: any} | null => {
       const oneDay = 24 * 60 * 60 * 1000;

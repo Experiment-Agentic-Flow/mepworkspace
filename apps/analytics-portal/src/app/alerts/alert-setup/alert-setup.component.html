@@ -93,6 +93,7 @@
     </div>
 </div>
 <div id="step-2" *ngIf="step===2">
+  <div class="ads-page" *ngIf="adSelection()">
     <p class="info-text">Notification Filters <span class="step-text"><em>Step 2 of 4</em></span></p>
     <p class="info-text">Which advertisement(s) do you want to include in each notification report?</p>
     <div class="form-container">
@@ -116,6 +117,7 @@
             <button class="btn btn-outline-dark next-button" (click)="cancel()">Cancel</button>
         </form>
     </div>
+  </div>
 </div>
 <div id="step-3" *ngIf="step===3">
     <p class="info-text">Details <span class="step-text"><em>Step 3 of 4</em></span></p>
