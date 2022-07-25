@@ -159,7 +159,16 @@ export class AlertSetupComponent implements OnInit {
   }
 
   adSelection() {
-    return this.alertForm.value.monitorSelection === AlertMonitor.AdClick || this.alertForm.value.monitorSelection === AlertMonitor.AdImpressions
+    return this.alertForm.value.monitorSelection === AlertMonitor[AlertMonitor.AdClick] ||
+    this.alertForm.value.monitorSelection === AlertMonitor[AlertMonitor.AdImpressions];
+  }
+
+  searchSelection() {
+    return this.alertForm.value.monitorSelection === AlertMonitor[AlertMonitor.ItemSearches];
+  }
+
+  disableFilterSelection() {
+    return this.alertForm.value.selectedAds.length < 1;
   }
 
   dateValidator(daysInFuture: number): ValidatorFn {
