@@ -117,7 +117,20 @@
                 </div>
               </div>
                 <div class="searches-page" *ngIf="searchSelection">
-                  placehold
+                  <div class="form-group">
+                      <label for="trigger-name">Company(ies)</label>
+                      <div><input class="form-control" id="Company" placeholder="..." name="company"
+                              formControlName="company">
+                      </div>
+                      <label for="trigger-name">Commodity(ies)</label>
+                      <div><input class="form-control" id="Commodity" placeholder="..." name="commodity"
+                              formControlName="commodity">
+                      </div>
+                      <label for="trigger-name">Catalog Number(s)</label>
+                      <div><input class="form-control" id="CatalogNumber" placeholder="..." name="catalogNumbers"
+                              formControlName="catalogNumbers">
+                      </div>
+                  </div>
                 </div>
             </div>
             <button class="btn btn-primary next-button" [disabled]="disableFilterSelection()" type="submit">Next</button>
