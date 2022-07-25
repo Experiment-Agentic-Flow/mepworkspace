@@ -384,7 +384,7 @@ describe('OrdersComponent', () => {
         })
       );
 
-      fit('should not change send order button status when no condition recived', () =>{
+      it('should not change send order button status when no condition recived', () =>{
         let emit: boolean;
 
         ordersToolbarItems[4].disableItem$.subscribe((result) => (emit = result));
