@@ -1,4 +1,4 @@
-import { EstimateLineItem, Catalog } from '@hcworkspace/data-models/estimate-models';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { Component, Input, OnDestroy, OnInit, OnChanges } from '@angular/core';
 import {
   addOrRemoveReadOnlyCSS,
@@ -10,6 +10,7 @@ import ArrayStore from 'devextreme/data/array_store';
 import { TakeoffSelectedReplacementItemGridConfig } from './configuration/takeoff-selected-replacement-item-grid.config';
 import { TakeoffSelectedReplacementItemGridColumnDefinition } from './configuration/takeoff-selected-replacement-item-grid-column-definition';
 import { Subject } from 'rxjs';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({
   selector: 'mep-takeoff-selected-replacement-item-grid',

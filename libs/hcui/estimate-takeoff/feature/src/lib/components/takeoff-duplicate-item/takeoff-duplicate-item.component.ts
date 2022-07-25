@@ -1,14 +1,15 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
-import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { EstimateLineItem, Origin, WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { TakeoffItemBasicDetail } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
-import { Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
-import { catchError, distinctUntilChanged, map, switchMap, takeUntil, tap } from 'rxjs/operators';
+import { Observable, ReplaySubject, Subject } from 'rxjs';
+import { distinctUntilChanged, map, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 
@@ -92,10 +93,7 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
     this.currencySymbol$ = this.stateService.currencySymbol$;
     this.duplicateAuditTrailForm.addControl(
       'quantity',
-      new FormControl(this.duplicateItem.quantity, [
-        Validators.min(-9999999999.999),
-        Validators.max(9999999999.999),
-      ])
+      new FormControl(this.duplicateItem.quantity, [Validators.min(-9999999999.999), Validators.max(9999999999.999)])
     );
 
     this.stateService.customerWbsNodes$.pipe(takeUntil(this.unsubscribe$)).subscribe((wbsNodes) => {
@@ -118,7 +116,6 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((enabled) => (this.isSplitPriceAndLaborUnitEnabled = enabled));
   }
-
 
   onCancelButtonClicked() {
     this.closePanel();
