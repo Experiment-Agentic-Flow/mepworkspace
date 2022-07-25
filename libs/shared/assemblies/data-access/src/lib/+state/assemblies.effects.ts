@@ -62,8 +62,8 @@ export class AssembliesEffects {
   loadAssemblyItems$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.loadAssemblyItems),
-      switchMap(() =>
-        this.assetManagerService.getItems().pipe(
+      switchMap((action) =>
+        this.assetManagerService.openAssembly(action.selectedAssemblyId, 'accessToken').pipe(
           map((items) => {
             const assemblyItems: AssemblyItem[] = [];
 
@@ -71,13 +71,13 @@ export class AssembliesEffects {
             for (let i = 0; i < items.length; i++) {
               const assemblyItem: AssemblyItem = {
                 id: items[i].id,
-                itemDescription: items[i].metadata.get('itemDescription'),
-                size: items[i].metadata.get('size').toString(),
-                base: items[i].metadata.get('base'),
-                quantity: Number(items[i].metadata.get('quantity')),
-                price: Number(items[i].metadata.get('price')),
-                labor: Number(items[i].metadata.get('labor')),
-                priceLaborUnit: Number(items[i].metadata.get('priceLaborUnit')),
+                itemDescription: items[i].metadata?.get('itemDescription'),
+                size: items[i].metadata?.get('size')?.toString(),
+                base: items[i].metadata?.get('base'),
+                quantity: Number(items[i].metadata?.get('quantity')),
+                price: Number(items[i].metadata?.get('price')),
+                labor: Number(items[i].metadata?.get('labor')),
+                priceLaborUnit: Number(items[i].metadata?.get('priceLaborUnit')),
               };
               assemblyItems.push(assemblyItem);
             }
@@ -113,18 +113,18 @@ export class AssembliesEffects {
     this.actions$.pipe(
       ofType(AssembliesActions.addAssemblyItem),
       switchMap((action) => {
-        const metadata = new Map(Object.keys(action.item).map(k => [k, action.item[k].toString()]));
+        const metadata = new Map(Object.keys(action.item).map((k) => [k, action.item[k].toString()]));
         return this.assetManagerService
           .addItem(
             {
-              binaryUrl: '',
               id: action.item.id,
+              binaryUrl: '',
               name: action.item.itemDescription,
               owner: '',
-              creationDate: new Date(),
+              creationDate: new Date().toString(),
             },
             action.item,
-            metadata as Map<string, string>,
+            metadata as Map<string, string>
           )
           .pipe(
             map((item) => {
@@ -134,10 +134,12 @@ export class AssembliesEffects {
               return AssembliesActions.addAssemblyItemSuccess({ item });
             }),
             catchError((error) => {
-              this.toastService.error(this.translocoService.translate('assemblies.assembliesContentSearch.failureAddItem'));
+              this.toastService.error(
+                this.translocoService.translate('assemblies.assembliesContentSearch.failureAddItem')
+              );
               return of(AssembliesActions.addAssemblyItemFailure({ error }));
             })
-          )
+          );
       })
     )
   );
@@ -169,5 +171,5 @@ export class AssembliesEffects {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private assembliesService: AssembliesService
-  ) { }
+  ) {}
 }
