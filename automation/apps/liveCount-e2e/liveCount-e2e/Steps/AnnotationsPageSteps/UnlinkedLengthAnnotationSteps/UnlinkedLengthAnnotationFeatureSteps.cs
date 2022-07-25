@@ -49,7 +49,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
       _waitHelper = waitHelper;
     }
 
-    [When(@"I draw one segment unlinked length annotation on default layer with default style")]
+    [When(@"the estimator draws one segment unlinked length annotation on default layer with default style")]
     public void WhenIDrawOneSegmentUnlinkedLengthAnnotationOnDefaultLayerWithDefaultStyle()
     {
       int[] xyCoords = {
@@ -67,7 +67,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
-    [Then(@"I validate the unlinked one segment length Annotation Properties Side Panel for (.*)")]
+    [Then(@"the estimator validates the unlinked one segment length Annotation Properties Side Panel for (.*)")]
     public void ThenIValidateTheUnlinkedOneSegmentLengthAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
       switch (unitOfMeasure)
@@ -100,7 +100,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
       }
     }
 
-    [When(@"I draw three segment unlinked length annotation on default layer with default style")]
+    [When(@"the estimator draws three segment unlinked length annotation on default layer with default style")]
     public void WhenIDrawThreeSegmentUnlinkedLengthAnnotationOnDefaultLayerWithDefaultStyle()
     {
       int[] xyCoords = {
@@ -125,7 +125,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
-    [Then(@"I validate the unlinked three segment length Annotation Properties Side Panel for (.*)")]
+    [Then(@"the estimator validates the unlinked three segment length Annotation Properties Side Panel for (.*)")]
     public void ThenIValidateTheUnlinkedThreeSegmentLengthAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
       switch (unitOfMeasure)
