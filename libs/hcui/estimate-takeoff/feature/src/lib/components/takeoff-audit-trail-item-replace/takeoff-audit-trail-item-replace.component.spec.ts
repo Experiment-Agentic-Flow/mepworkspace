@@ -1,23 +1,15 @@
 import { TakeoffSelectedReplacementItemGridComponent } from './../takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
 import { TakeoffItemToReplaceGridComponent } from './../takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  ContentChildren,
-  DebugElement,
-  forwardRef,
-  QueryList,
-  TemplateRef,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, ContentChildren, forwardRef, QueryList, TemplateRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, Observable, of, Subject, throwError } from 'rxjs';
+import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { StateService } from '../../application-services/state.service';
-import { Catalog, ContentProvider, Origin } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { CustomItemGridComponent } from '../custom-item-grid/custom-item-grid.component';
@@ -27,6 +19,7 @@ import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { DxCheckBoxComponent, DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
+import { Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({
   selector: 'mep-slider-panel',

@@ -42,11 +42,12 @@ describe('License Reducer', () => {
     it('loadLicenseSuccess should return the license when it is found', () => {
       const expectedLicense: TrimbleLicense = {
         id: 'test',
-        acountName: 'test',
+        accountName: 'test',
         features: [],
         accountId: 'test',
-        Uuid: 'test',
-        mepLicenseExpiry: new Date(),
+        uuid: 'test',
+        expires: new Date(),
+        productSku: ''
       };
       const action = LicenseActions.loadLicenseSuccess({ license: expectedLicense });
 
@@ -60,11 +61,12 @@ describe('License Reducer', () => {
       storeState.license.loaded = false;
       const testLicense: TrimbleLicense = {
         id: 'test',
-        acountName: 'test',
+        accountName: 'test',
         features: [],
         accountId: 'test',
-        Uuid: 'test',
-        mepLicenseExpiry: new Date(),
+        uuid: 'test',
+        expires: new Date(),
+        productSku: ''
       };
       const action = LicenseActions.loadLicenseSuccess({ license: testLicense });
 
@@ -97,11 +99,12 @@ describe('License Reducer', () => {
       const action = LicenseActions.newCustomerSelection(<any>{});
       const testLicense: TrimbleLicense = {
         id: 'test',
-        acountName: 'test',
+        accountName: 'test',
         features: [],
         accountId: 'test',
-        Uuid: 'test',
-        mepLicenseExpiry: new Date(),
+        uuid: 'test',
+        expires: new Date(),
+        productSku: ''
       };
 
       const currentState = <any>{
@@ -122,11 +125,12 @@ describe('License Reducer', () => {
       const action = LicenseActions.clearLicenseState();
       const testLicense: TrimbleLicense = {
         id: 'test',
-        acountName: 'test',
+        accountName: 'test',
         features: [],
         accountId: 'test',
-        Uuid: 'test',
-        mepLicenseExpiry: new Date(),
+        uuid: 'test',
+        expires: new Date(),
+        productSku: ''
       };
 
       const currentState = <any>{
@@ -215,11 +219,12 @@ describe('License Reducer', () => {
     it('renewLicenseSuccess should set loaded to true and license to action payload', () => {
       const testLicense: TrimbleLicense = {
         id: 'test',
-        acountName: 'test',
+        accountName: 'test',
         features: [],
         accountId: 'test',
-        Uuid: 'test',
-        mepLicenseExpiry: new Date(),
+        uuid: 'test',
+        expires: new Date(),
+        productSku: ''
       };
       const action = LicenseActions.renewLicenseSuccess({ license: testLicense });
 

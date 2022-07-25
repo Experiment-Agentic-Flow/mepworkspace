@@ -138,7 +138,7 @@ export class FieldPath {
         return { record: dataItem, fieldName: fieldName };
     }
 
-   static makeObjectPath(string1: string, string2: string, string3?: string, string4?: string): string {
+   static makeObjectPath(string1: string, string2?: string, string3?: string, string4?: string): string {
         let path = string1;
 
         if (string2 !== undefined)
