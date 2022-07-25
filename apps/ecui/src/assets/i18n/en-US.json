@@ -1379,7 +1379,8 @@
       "FindPrevious": "Find Previous",
       "FindNext": "Find Next",
       "MatchCase": "Match Case",
-      "MatchWholeWord": "Match Whole Word"
+      "MatchWholeWord": "Match Whole Word",
+      "Settings": "Settings"
       },
     "tooltips": {
       "spreadsheetRowCell.Delete": "Delete selected cells or rows",

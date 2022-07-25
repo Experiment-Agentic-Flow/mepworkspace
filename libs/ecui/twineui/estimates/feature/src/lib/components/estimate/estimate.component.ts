@@ -31,6 +31,7 @@ import {
 import { takeUntil } from 'rxjs/operators';
 import { Subject, forkJoin, Subscription, Observable, of } from 'rxjs';
 import { SpreadsheetComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet.component';
+import { GridOptions, GridOptionsPopupComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/grid-options-popup.component';
 //import { EstimateItemsExecuter } from './services/EstimateItemsCommandExecuter';
 import { Transition } from './view/transition';
 import { TranslocoService } from '@ngneat/transloco';
@@ -263,6 +264,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   @ViewChild('costCenterModal') costCenterModal: BsComponentModalComponent;
   @ViewChild('costCenterDialog') costCenterDialogueComponent : CostCenterDialogueBoxComponent;
   @ViewChild('findTextInput') findTextInput: TextInputComponent;
+  @ViewChild('gridOptionsModal') gridOptionsModal: BsComponentModalComponent;
+  @ViewChild('gridOptionsPopup') gridOptionsPopup: GridOptionsPopupComponent;
 
   private destroying = false;
   //private entryOnBrowser: string;
@@ -319,6 +322,17 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   readonly panelToolbarHelper: PanelToolbarHelper = new PanelToolbarHelper();
   readonly toolbarHelper: ToolbarHelper = new ToolbarHelper(this.translation);
   readonly wbsChooser: WbsChooser;
+
+  _gridOptions: GridOptions;
+  get gridOptions () {
+    if (! this._gridOptions) {
+      this._gridOptions = new GridOptions();
+    }
+    return this._gridOptions;
+  }
+  set gridOptions (options: GridOptions) {
+    this._gridOptions = options;
+  }
 
   @HostListener('window:focus', ['$event'])
   onFocus(event: FocusEvent): void {
@@ -680,7 +694,53 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         return false;
     }
   }
-*/
+  */
+
+  get gridOptionsModalStyle(): { [key: string]: string } {
+    let width = 464;
+    let height = 300;
+    return {
+      width: width + 'px',
+      left: 'calc(50% - ' + width / 2 + 'px)',
+      height: height + 'px',
+      top: 'calc(50% - ' + height / 2 + 'px)',
+    };
+  }
+
+  private tries = 0;
+  setFocusOnElement(id: string) {
+    const elem = document.getElementById(id);
+    const display = elem ? window.getComputedStyle(elem).display : "";
+
+    ++this.tries;
+    if (this.tries > 3)
+      return;
+
+    console.log("try", this.tries, "focused element id", document.activeElement.id);
+
+    //if (elem && elem.offsetWidth > 0 && elem.offsetHeight > 0) {
+    if (elem && display !== "none") {
+      elem.focus();
+      elem.click();
+      console.log("after focused element id", document.activeElement.id);
+      if (document.activeElement.id != id) {
+        setTimeout(() => {
+          this.setFocusOnElement(id);
+        }, 500);
+      }
+    } else {
+      setTimeout(() => {
+        this.setFocusOnElement(id);
+      }, 500);
+    }
+  }
+
+  showGridOptions() {
+    this.gridOptionsModal.show();
+    this.tries = 0;
+    this.setFocusOnElement("grid-options");
+  }
+
   onToolbarButton(buttonId: string) {
     switch (buttonId) {
       case "refresh":
@@ -716,6 +776,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         break;
       case "find":
         this.toggleFind();
+        break;
+      case "settings":
+        this.showGridOptions();
         break;
     }
   }
@@ -1814,6 +1877,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     //this.transition.updateEstimate();
 
     this.showSnackbar(this.translation.translate("view.snackbar.viewUpdateSuccess"), SnackbarEntryActionType.None);
+  }
+
+  closeGridOptionsModal(options: GridOptions) {
+    if (options) {
+      this.gridOptions = options;
+    }
+
+    this.gridOptionsModal.hide();
   }
 
   closeViewModal(data: ViewOperationData) {

@@ -47,6 +47,7 @@ export class ToolbarHelper {
   findNext: string = "Find Next";
   matchCase: string = "Match Case";
   matchWholeWord: string = "Match Whole Word";
+  settingsToolTip: string = "Settings";
 
   toggleMatchCase() {
     this.findMatchCase = !this.findMatchCase;
@@ -67,6 +68,7 @@ export class ToolbarHelper {
       this.findNext = this.translation.translate("commands.labels.FindNext");
       this.matchCase = this.translation.translate("commands.labels.MatchCase");
       this.matchWholeWord = this.translation.translate("commands.labels.MatchWholeWord");
+      this.settingsToolTip = this.translation.translate("commands.labels.Settings");
 
       this._items.forEach(item => item.toolTip = ToolbarHelper.commandToToolTip(this.translation, item.cmdName));
       this.tooltips['addEstimateItems'] = this.translation.translate("commands.tooltips.estimate.AddEstimateItems");

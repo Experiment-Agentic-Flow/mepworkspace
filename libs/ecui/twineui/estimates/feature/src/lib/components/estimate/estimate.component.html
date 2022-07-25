@@ -111,6 +111,12 @@
           [fontIcon]="false" [icon]="'common:matchwholeword'" [id]="match-whole-word" [title]="toolbarHelper.matchWholeWord" [disabled]="false"
           (onButton)="toolbarHelper.toggleMatchWholeWord()" [pressed]="toolbarHelper.findMatchWholeWord" [pressedCircle]="'true'" [pressedColor]="'#444444'">
         </icon-button>
+        <div class="row" style="position: absolute; right: 5px;">
+          <icon-button
+              [fontIcon]="true" [icon]="'settings'" [id]="settings" [title]="toolbarHelper.settingsToolTip" [disabled]="false"
+              (onButton)="onToolbarButton('settings')" [pressed]="toolbarHelper.settingsIsPressed" [pressedCircle]="'true'" [pressedColor]="'#444444'">
+          </icon-button>
+        </div>
     </div>
 
         <!-- Chip Lists like CL's chip panels. If needed, make it a component -->
@@ -431,6 +437,14 @@
     [projectId]="mepEst?.projectId"
     (close)="closeViewModal($event)"
   ></view-popup>
+</twineworkspace-bs-component-modal>
+
+<twineworkspace-bs-component-modal [id]="'grid-options-modal'" #gridOptionsModal [style]="gridOptionsModalStyle">
+  <grid-options-popup
+    #gridOptionsPopup
+    [gridOptions]="gridOptions"
+    (close)="closeGridOptionsModal($event)"
+  ></grid-options-popup>
 </twineworkspace-bs-component-modal>
 
 <twineworkspace-bs-component-modal [id]="'reprice-dialog'" [backgroundColor]="'#F3F3F7'"
