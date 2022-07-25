@@ -1,8 +1,9 @@
 import { ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
+import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
-import Constants from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import Connection from '../core/connection';
 import DataSerializer from '../core/data-serializer';
@@ -75,6 +76,9 @@ describe('HighlighterLineTool', () => {
     spyOn(ObjectUtils, 'generateGuid');
     spyOn(Utilities, 'resetActiveTool');
 
+    ActiveMode.mode.name = MODES.select;
+    ActiveMode.isPanning = false;
+    
     subject = new HighlighterLineTool(connection, dataSerializer);
     subject.initialize(canvas);
   });

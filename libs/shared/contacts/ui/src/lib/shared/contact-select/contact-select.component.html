@@ -3,13 +3,14 @@
     <form [formGroup]="contactSelectForm">
       <ng-select
         class="contact-select"
-        [ngClass]="{ 'ng-select-option-marked-white': isMouseOnContactSelectorFooter === true }"
+        [ngClass]="{ 'ng-select-option-marked-white' : isMouseOnContactSelectorFooter === true,
+                     'hide-dropdown' : hideDropdown }"
         [items]="sortedContacts$ | async"
-        [addTag]="addTag"        
+        [addTag]="addTag"
         [multiple]="true"
         [searchFn]="searchContactFn"
         [hideSelected]="true"
-        [placeholder]= "placeholder"
+        [placeholder]="placeholder"
         notFoundText="{{ t('noContactsFound') }}"
         clearAllText=""
         (change)="onSelectionChanged($event)"
