@@ -31,6 +31,9 @@
   "calendar": {
     "today": "Aujourd'hui"
   },
+  "contacts": {
+    "oneOrMoreContactsHasInvalidEmail": "Une ou plusieurs adresses mails ne sont pas valides"
+  },
   "ordersGrid": {
     "saveOrderQuantityUpdateFailed": "[Failed to update order quantity]"
   }
