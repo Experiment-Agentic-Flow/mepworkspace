@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
-import { IAssetManager } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
-import { of } from 'rxjs';
+import { IAssetManager, TopazItem } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
+import { from, of } from 'rxjs';
 
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
 
@@ -15,24 +15,15 @@ export class AssetManagerService {
   }
 
   getAssembly(name: string) {
-    return of(this.assetManager.getAssembly(name, 'userName'));
+    //return of(this.assetManager.getAssembly(name, 'userName'));
+    return of();
   }
 
   async init() {
     await this.assetManager.init();
   }
 
-  addItem(
-    topazItem: {
-      binaryUrl: string;
-      id: string;
-      name: string;
-      owner: string;
-      creationDate: Date;
-    },
-    item: any,
-    metadata?: Map<string, string> | undefined
-  ) {
+  addItem(topazItem: TopazItem, item: any, metadata?: Map<string, string> | undefined) {
     this.assetManager.addItem(topazItem, metadata);
     return of(item);
   }
@@ -43,5 +34,17 @@ export class AssetManagerService {
 
   async fitGridToView() {
     await this.assetManager.fitGridToView();
+  }
+
+  async createAssembly() {
+    await this.assetManager.createAssembly();
+  }
+
+  async saveAssembly(name: string, folderPath: string, userName: string, accessToken: string) {
+    return await this.assetManager.saveAssembly(name, folderPath, userName, accessToken);
+  }
+
+  openAssembly(id: string, accessToken: string) {
+    return from(this.assetManager.openAssembly(id, accessToken));
   }
 }

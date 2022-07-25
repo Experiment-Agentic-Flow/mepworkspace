@@ -6,9 +6,10 @@ import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
-  createToolbarItem, defaultCreateToolbarItem,
+  createToolbarItem,
+  defaultCreateToolbarItem,
   defaultDeleteToolbarItem,
-  MEPToolbarItem
+  MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of, Subject } from 'rxjs';
@@ -47,18 +48,16 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   ngOnInit(): void {
     this.setupGridOptions();
 
-    this.assembliesFacade.selectedFolder$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(folder => {
-        if (folder) {
-          this.selectedFolderValue = folder;
-          this.isSpinnerVisible = true;
-          this.setupDataSource(this.selectedFolderValue.id);
-        } else {
-          this.selectedFolderValue = null;
-          this.clearDataSource();
-        }
-      });
+    this.assembliesFacade.selectedFolder$.pipe(takeUntil(this.unsubscribe$)).subscribe((folder) => {
+      if (folder) {
+        this.selectedFolderValue = folder;
+        this.isSpinnerVisible = true;
+        this.setupDataSource(this.selectedFolderValue.id);
+      } else {
+        this.selectedFolderValue = null;
+        this.clearDataSource();
+      }
+    });
   }
 
   deleteSelectedAssembly(assemblyToDetele: Assembly) {
@@ -73,9 +72,9 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     });
   }
 
-  deleteSelectedAssemblyAction(assemblyToDetele: Assembly) {
+  deleteSelectedAssemblyAction(assemblyToDelete: Assembly) {
     this.isSpinnerVisible = true;
-    this.assembliesService.deleteAssembly(assemblyToDetele.id).subscribe(
+    this.assembliesService.deleteAssembly(assemblyToDelete.id).subscribe(
       () => {
         const selectedRowKey = this.mepGrid.dxGrid.instance.getSelectedRowKeys()[0];
         this.deleteRowFromGridDataSource(selectedRowKey);
