@@ -42,6 +42,24 @@ export class AlertSetupComponent implements OnInit {
     this.bsInlineRangeValue = [this.bsInlineValue, this.maxDate];
   }
 
+  public get adSelection(): boolean {
+    return this.alertForm.value.monitorSelection === AlertMonitor[AlertMonitor.AdClick] ||
+    this.alertForm.value.monitorSelection === AlertMonitor[AlertMonitor.AdImpressions];
+  }
+
+  public get searchSelection(): boolean {
+    return this.alertForm.value.monitorSelection === AlertMonitor[AlertMonitor.ItemSearches];
+  }
+
+  public get filterInfoText(): string {
+    if(this.adSelection){
+        return 'Which advertisement(s) do you want to include in each notification report?';
+      }
+    else if(this.searchSelection){
+      return null;
+    }
+  }
+
   ngOnInit(): void {
     this.alertForm = new FormGroup({
       monitorSelection: new FormControl(this.alert.monitor !== undefined ? AlertMonitor[this.alert.monitor] : '', [Validators.required]),
@@ -112,6 +130,7 @@ export class AlertSetupComponent implements OnInit {
   }
 
   cancel(){
+    console.log('canceled');
     this.returnEvent.emit(null);
   }
 
@@ -156,15 +175,6 @@ export class AlertSetupComponent implements OnInit {
       default:
         break;
     }
-  }
-
-  adSelection() {
-    return this.alertForm.value.monitorSelection === AlertMonitor[AlertMonitor.AdClick] ||
-    this.alertForm.value.monitorSelection === AlertMonitor[AlertMonitor.AdImpressions];
-  }
-
-  searchSelection() {
-    return this.alertForm.value.monitorSelection === AlertMonitor[AlertMonitor.ItemSearches];
   }
 
   disableFilterSelection() {

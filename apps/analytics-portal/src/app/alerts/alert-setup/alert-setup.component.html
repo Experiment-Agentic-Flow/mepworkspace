@@ -101,11 +101,11 @@
 
 <div id="step-2" *ngIf="step===2">
   <p class="info-text">Notification Filters <span class="step-text"><em>Step 2 of 4</em></span></p>
-    <p class="info-text">Which advertisement(s) do you want to include in each notification report?</p>
+    <p class="info-text">{{filterInfoText}}</p>
     <div class="form-container">
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(3)">
             <div class="form-border shadow-sm">
-              <div class="ads-page" *ngIf="adSelection()">
+              <div class="ads-page" *ngIf="adSelection">
                 <div *ngFor="let ad of adList">
                     <div class="form-group">
                         <div style="display: flex;">
@@ -116,7 +116,7 @@
                     </div>
                 </div>
               </div>
-                <div class="searches-page" *ngIf="searchSelection()">
+                <div class="searches-page" *ngIf="searchSelection">
                   placehold
                 </div>
             </div>
