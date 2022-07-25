@@ -39,7 +39,7 @@ export class ViewGroupEndRow extends wjGroupRow {
         super(dataItem);
         // PM decided to use same height to cut down empty space; may reduce top/bottom padding later on
         // All row heights are 38px for now, and will be shorter in the future
-        this.height = ViewGroupRow.rowHeight;;
+        this.height = ViewGroupRow.rowHeight;
         this.level = 0;
     }
 
@@ -84,11 +84,11 @@ export class ViewRow extends wjRow {
     parentRow: ViewRow;
    
     public static isPaddingRow(row: { dataItem: object }): boolean{
-        return row.dataItem === ViewRow._paddingRowData;
+        return row?.dataItem === ViewRow._paddingRowData;
     }
 
     public static isEmptyBottomRow(row: {dataItem: object}): boolean {
-        return row.dataItem === ViewRow._emptyBottomRowData;
+        return row?.dataItem === ViewRow._emptyBottomRowData;
     }
 
     public static isDummyRow(row: {dataItem: object}): boolean {

@@ -1,0 +1,30 @@
+<div class="w-100 h-100" style="padding: 40px" *transloco="let tl; read: 'spreadsheet.options'" id="grid-options" tabindex="-1" (keydown)="onKeyUp($event)">
+  <div class="row">
+    <div class="modal-title">{{titleText}}</div>
+  </div>
+
+  <div class="row">
+    <div class="modal-heading" style="padding-top: 10px;">{{spreadsheetRowHeightText}}</div>
+  </div>
+
+  <div class="row p-2 align-items-center">
+    <input class="col-auto pl-3 pr-4" type="radio" id="small-row-height" name="rowHeight" value="small" [checked]="gridOptions.rowHeight == 'small'" (click)="changeRowHeight($event)">
+    <label class="col-auto pl-3 pr-4" for="small">{{smallText}}</label>
+  </div>
+  <div class="row p-2 align-items-center">
+    <input class="col-auto pl-3 pr-4" type="radio" id="medium-row-height" name="rowHeight" value="medium" [checked]="gridOptions.rowHeight == 'medium'" (click)="changeRowHeight($event)">
+    <label class="col-auto pl-3 pr-4" for="medium">{{mediumText}}</label>
+  </div>
+  <div class="row p-2 align-items-center">
+    <input class="col-auto pl-3 pr-4" type="radio" id="large-row-height" name="rowHeight" value="large" [checked]="gridOptions.rowHeight == 'large'" (click)="changeRowHeight($event)">
+    <label class="col-auto pl-3 pr-4" for="large">{{largeText}}</label>
+  </div>
+
+  <div id="{{id}}-buttons" class="modal-footer flex-row d-flex justify-content-between" style="margin-top: 40px">
+    <primary-button [text]="cancelText" (onButton)="onCancel()" isButtonMedium="true" width="112px"
+      height="32px" borderRadius="2px" isColorChanged="true" [id]="id + '-cancel'"></primary-button>
+
+    <primary-button [text]="okText" [disabled]="okDisabled" (onButton)="onOk()" isButtonMedium="true"
+      width="112px" height="32px" borderRadius="2px" [id]="id + '-ok'"></primary-button>
+  </div>
+</div>

@@ -334,6 +334,13 @@
   </ng-template>
 </wj-flex-grid>
 
+<twineworkspace-bs-component-modal [id]="'grid-settings-modal'" #gridOptionsModal [style]="columnModalStyle">
+  <grid-options-popup
+    #gridOptionsPopup
+    (close)="closeGridOptionsModal($event)"
+  ></grid-options-popup>
+</twineworkspace-bs-component-modal>
+
 <!-- popup dialog for column format, column label, etc. -->
 <twineworkspace-bs-component-modal [id]="'column-modal'" #columnModal [style]="columnModalStyle">
   <column-popup

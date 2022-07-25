@@ -1361,7 +1361,8 @@
       "FindPrevious": "nl - Find Previous",
       "FindNext": "nl - Find Next",
       "MatchCase": "nl - Match Case",
-      "MatchWholeWord": "nl - Match Whole Word"
+      "MatchWholeWord": "nl - Match Whole Word",
+      "Settings": "nl - Settings"
       },
     "tooltips": {
       "spreadsheetRowCell.Delete": "nl - Delete selected cells or rows",
