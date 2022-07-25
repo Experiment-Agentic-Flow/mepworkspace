@@ -173,6 +173,7 @@ export class RepriceCostLibraryItem {
       costItemFieldNames.forEach(fieldName => {
         this.costsUpdate(clItemToUpdate, estimateItem, fieldName);
       });
+      
       this.repricedCLItems(this.itemRepriced, estimateItem);
       this.getNextEstimateItem();
     }
@@ -308,7 +309,7 @@ export class RepriceCostLibraryItem {
       const costLibrary = this.costLibraries.find(cl => cl.id === item.libraryId);
       const isWbsLinkedToCL = costLibrary.workBreakdownTypeIds.find(id => id === estimateWbsItem.wbsType.wbsHierarchyId)?.length > 0;
       if (isWbsLinkedToCL) {
-        const patchPath = "workBreakDownIds/" + estimateWbsItem.wbsType.code.split('#')[0];
+        const patchPath = "workBreakDownIds/" + estimateWbsItem.wbsType.code;
         this.itemRepriced = true;
         if (estimateWbsItem.isUnassignedWbsItem)
           this.itemPatches.remove(patchPath);
@@ -326,7 +327,7 @@ export class RepriceCostLibraryItem {
       const wbsType = wbsTypes.find((wt) => wt.code === wbsFieldNameParts[1]);
       if (wbsType) {
         const bottomWbsType = wbsType.wbsHierarchy.wbsTypes.last();
-        const wbsItemId = item.workBreakDownIds[bottomWbsType.code.split('#')[0]];
+        const wbsItemId = item.workBreakDownIds[bottomWbsType.code];
         wbsItem = estimateItem.estimate.wbsItems.getById(wbsItemId);
       }
     }
@@ -365,8 +366,10 @@ export class RepriceCostLibraryItem {
     }
     const costCenterId: string = estimateItemCostCenterId !== null ? estimateItemCostCenterId : Object.values(estimateItem.costItemsByCode).firstOrDefault(costDetails => costDetails?.costCenterId !== null)?.costCenterId;
     let costCenterAvailble: CostCenterDto;
-    if (costCenterId) costCenterAvailble = costLibrary?.costCenters.find(cc => cc.id === costCenterId);
-    if(costCenterId && !costCenterAvailble){
+    if (costCenterId) 
+      costCenterAvailble = costLibrary?.costCenters.find(cc => cc.id === costCenterId);
+
+    if (costCenterId && !costCenterAvailble) {
       this.isItemCostCenterDeleted = true;
     }
 
@@ -375,7 +378,10 @@ export class RepriceCostLibraryItem {
       const costTypeCodeToUpdate = costTypeCodes.firstOrDefault(
         (costTypeCode) => costTypeCode.split('@')[0] === estimateItemCostTypeCode
       );
-      if (costCenterAvailble) estimateItemCostTypeCode = estimateItemCostTypeCode + '@' + costCenterAvailble.name;
+
+      if (costCenterAvailble) 
+        estimateItemCostTypeCode = estimateItemCostTypeCode + '@' + costCenterAvailble.name;
+
       const costTypeToUpdate = item.costs[estimateItemCostTypeCode];
       if (costTypeToUpdate && costTypeToUpdate.costTypeId) {
         ////update existing cost type
@@ -386,6 +392,7 @@ export class RepriceCostLibraryItem {
         result = { costTypeCode: estimateItemCostTypeCode, costItem: item.costs[costTypeCodeToUpdate] };
       }
     }
+
     if (!costCenterId) {
       result = undefined;
     }

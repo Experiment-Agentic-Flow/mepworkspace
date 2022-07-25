@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { OrderItemsGridConfig } from './order-items-grid.config';
-import { OrderItemsGridColumnDefinitions } from './order-items-grid-column-definitions';
+import { OrderItemsGridColumnDefinitions } from './order-items-grid-column-definition';
 
 describe('OrderItemsGridConfig', () => {
   beforeEach(() => {
