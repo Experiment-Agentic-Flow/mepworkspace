@@ -66,6 +66,7 @@ import {
   FieldUtils,
   TwineException
 } from '@hcworkspace/ecui/utils-common';
+import { FindCommandExecuter, FindCommandNames, FindState } from '@hcworkspace/ecui/ui-common';
 import { EstimateFilterValuesProvider } from './estimate-filtervaluesprovider/estimate-filtervaluesprovider';
 import { ProjectViewService, ProjectViewDto } from '@hcworkspace/ecui/projects/data-access';
 import { EstimateItemHelper } from './helpers/EstimateItemHelper';
@@ -135,6 +136,7 @@ import { TypeId } from '../../data/TypeId';
 import { ToolbarHelper } from './helpers/ToolbarHelper';
 import { UnitRepository, UnitService } from '@hcworkspace/ecui/units/data-access';
 import { ModalAdapter } from 'libs/ecui/ui-common/src/lib/components/modals/modal-adapter';
+import { EstimateItemCommandExecuter } from './services/estimateitem-commandexecuter';
 import { EstimateItemsSpreadsheetRowCellCommandExecuter } from './services/estimateitems-spreadsheetrowcell-commandexecuter';
 import { TotalsPageItemsSpreadsheetRowCellCommandExecuter } from './services/totalspageitems-spreadsheetrowcell-commandexecuter';
 //import { DevConfig } from 'libs/ui-common/src/lib/components/spreadsheet/util/dev-config';
@@ -167,8 +169,7 @@ import { CostCenterDialogueBoxComponent } from 'libs/ecui/ui-common/src/lib/comp
 import { CostCenterSelectionInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/cost-center-dialogue-box/cost-center-selection-model';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-
-import { CellRange } from '@grapecity/wijmo.grid';
+import { EstimateItemCommandNames } from "./services/estimateitem-commandnames";
 
 // = Old TWINE's PageComponent
 @Component({
@@ -191,6 +192,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   //private estimateItemBeingEdited: EstimateItem; // Can use item id instead; just find item when applied
   //estimateItemForItemExplorer: EstimateItem; // Clone
 
+  findState: FindState = new FindState();
 
   editingWbsInEstimateWbsTypeId: string;
   wbsCreateCaller: string;
@@ -213,8 +215,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
   showAddItemScreen: boolean;
   //commandExecuter: EstimateItemsExecuter;
-  eiCmdExecuter: EstimateItemsSpreadsheetRowCellCommandExecuter;
-  tpiCmdExecuter: TotalsPageItemsSpreadsheetRowCellCommandExecuter;
+  eiSpreadCmdExecuter: EstimateItemsSpreadsheetRowCellCommandExecuter;
+  tpiSpreadCmdExecuter: TotalsPageItemsSpreadsheetRowCellCommandExecuter;
+  findCmdExecuter: FindCommandExecuter;
+  estimateItemCommandExecuter: EstimateItemCommandExecuter;
   showManageTotalsPage = false;
   selectedTotalsPageItemId: string;
   focusedTotalsPageFieldName: string;
@@ -452,9 +456,18 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     );
 
     this.viewInfoLoader.projectViewService = projectViewService;
-    this.eiCmdExecuter = new EstimateItemsSpreadsheetRowCellCommandExecuter(
+
+    this.findCmdExecuter = new FindCommandExecuter(
+      this.findState,
       this.viewState,
-      this.clipboard,
+      this.snackbarService,
+      this.translation
+    );
+
+    this.commandRouter.addCommandExecuter(this.findCmdExecuter);
+
+    this.estimateItemCommandExecuter = new EstimateItemCommandExecuter(
+      this.viewState,
       this.undoRedoStack,
       this.snackbarService,
       this.translation,
@@ -464,7 +477,19 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.costLibraryFacade,
       this.applicationSettingsFacade
     );
-    this.tpiCmdExecuter = new TotalsPageItemsSpreadsheetRowCellCommandExecuter(
+
+    this.commandRouter.addCommandExecuter(this.estimateItemCommandExecuter);
+
+    this.eiSpreadCmdExecuter = new EstimateItemsSpreadsheetRowCellCommandExecuter(
+      this.viewState,
+      this.clipboard,
+      this.undoRedoStack,
+      this.snackbarService,
+      this.translation,
+      this.modalAdapters
+    );
+
+    this.tpiSpreadCmdExecuter = new TotalsPageItemsSpreadsheetRowCellCommandExecuter(
       this.viewState,
       this.clipboard,
       this.undoRedoStack,
@@ -474,7 +499,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     );
 
     // assume EstimateItems to start with
-    this.commandRouter.addCommandExecuter(this.eiCmdExecuter);
+    this.commandRouter.addCommandExecuter(this.eiSpreadCmdExecuter);
     this._selectionChangedSubscription = this.viewState.selectionChanged$.subscribe(() => this.gridSelectionChanged());
 
     this._selectedItemChangedSubscription = this.viewState.selectedItemChanged$.subscribe(() => {
@@ -714,10 +739,22 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       case "export":
         this.spreadsheet.helper.export(this.estimate.name, this.printExportFunctors);
         break;
-      case "find":
-        this.toggleFind();
+      // case "find":
+      //   this.toggleFind();
+      //   break;
+      case "expandAllRows":
+        this.commandRouter.execute(SpreadsheetRowCellCommandNames.ExpandAllRows);
         break;
-    }
+      case "collapseAllRows":
+        this.commandRouter.execute(SpreadsheetRowCellCommandNames.CollapseAllRows);
+        break;        
+      case "expandRow":
+        this.commandRouter.execute(SpreadsheetRowCellCommandNames.ExpandRow);
+        break;
+      case "collapseRow":
+        this.commandRouter.execute(SpreadsheetRowCellCommandNames.CollapseRow);
+        break;        
+      }
   }
 
   private refreshUndoRedoButtons() {
@@ -1007,9 +1044,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.changeHelper.estimate = this.estimate;
     this.wbsHierarchiesChanged();
 
-    const sel = {row: 0, col: 0};
-    this.getSpreadSelection(sel);
-    this.setFocusOnCell(sel.row, sel.col);
+    //const sel = {row: 0, col: 0};
+    //this.getSpreadSelection(sel);
+    //this.setFocusOnCell(sel.row, sel.col);
+    this.viewState.setFocusOnGrid();
   }
 
   private get estimateDataAccess(): EstimateDataAccess {
@@ -1085,7 +1123,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.editingWbsInEstimateWbsTypeId = undefined;
     //this.systemWbsesFacade.clearSelectedWbsTypes();
 
-    const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault(wh => wh.id === wbsTypeId || wh.rootWorkBreakDownTypeId === wbsTypeId || wh.wbsTypes.any(wt => wt.id === wbsTypeId));
+    const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault(wh => wh.id === wbsTypeId || /*wh.rootWorkBreakDownTypeId === wbsTypeId ||*/ wh.wbsTypes.any(wt => wt.id === wbsTypeId));
     if (wbsHierarchy) {
       if (wbsHierarchy.isOnline != isOnline)
           wbsHierarchy.isOnline = isOnline;
@@ -1674,9 +1712,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           this.transition.setUpViewManagerForEstimate(this.estimate, view.viewRecTypeId as TypeId);
 
           if (view.viewRecTypeId == TypeId.TotalsPageItem || view.viewRecTypeId == TypeId.TotalsPageRowItem) {
-            this.commandRouter.addCommandExecuter(this.tpiCmdExecuter);
+            this.commandRouter.addCommandExecuter(this.tpiSpreadCmdExecuter);
           } else {
-            this.commandRouter.addCommandExecuter(this.eiCmdExecuter);
+            this.commandRouter.addCommandExecuter(this.eiSpreadCmdExecuter);
           }
 
           this.viewState.setViewInfo(
@@ -1961,10 +1999,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   displayWbsItemsEditPane(wbsHierarchyOrRootId: string, caller: string) {
-    const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault(wh => wh.id === wbsHierarchyOrRootId || wh.rootWorkBreakDownTypeId === wbsHierarchyOrRootId || wh.wbsTypes.any(wt => wt.id === wbsHierarchyOrRootId));
+    const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault(wh => wh.id === wbsHierarchyOrRootId || /*wh.rootWorkBreakDownTypeId === wbsHierarchyOrRootId ||*/ wh.wbsTypes.any(wt => wt.id === wbsHierarchyOrRootId));
 
     // TODO: get rid of root here, just use hierarchyid
-    this.editingWbsInEstimateWbsTypeId = wbsHierarchy.rootWorkBreakDownTypeId;
+    this.editingWbsInEstimateWbsTypeId = wbsHierarchy?.id;//rootWorkBreakDownTypeId;
     this.wbsCreateCaller = caller;
   }
 
@@ -2032,7 +2070,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   // works with wbsHierarchyId or any of the member wbsTypeIds
   private alternateUsesWbsType(wbsTypeId: string): boolean {
-    const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault(wh => wh.id === wbsTypeId || wh.rootWorkBreakDownTypeId === wbsTypeId || wh.wbsTypes.any(wt => wt.id === wbsTypeId));
+    const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault(wh => wh.id === wbsTypeId || /*wh.rootWorkBreakDownTypeId === wbsTypeId ||*/ wh.wbsTypes.any(wt => wt.id === wbsTypeId));
     return (wbsHierarchy != undefined && this.estimate.info.alternateWbsTypeIds.indexOf(wbsHierarchy.id) >= 0);
   }
 
@@ -2046,7 +2084,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   // works with wbsHierarchyId or any of the member wbsTypeIds
   wbsItemAddedUpdatedDeleted(wbsTypeId: string, changeType: ChangeType) {
-      const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault(wh => wh.id === wbsTypeId || wh.rootWorkBreakDownTypeId === wbsTypeId || wh.wbsTypes.any(wt => wt.id === wbsTypeId));
+      const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault(wh => wh.id === wbsTypeId || /*wh.rootWorkBreakDownTypeId === wbsTypeId ||*/ wh.wbsTypes.any(wt => wt.id === wbsTypeId));
 
       // in case the WbsHierarchy has been deleted, assume we need to do a full refresh
       let needy = {needsRefresh: true, reason: ViewTableRowsChangedReason.conditions};
@@ -2789,9 +2827,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const modalAdapter = this.modalAdapters.firstOrDefault(ma => ma.id == "estimateItemExplorer");
 
     if (modalAdapter) {
-      let canExecute = this.commandRouter.query(SpreadsheetRowCellCommandNames.EstimateItemExplorer);
+      let canExecute = this.commandRouter.query(EstimateItemCommandNames.EstimateItemExplorer);
       if (canExecute) {
-          this.commandRouter.execute(SpreadsheetRowCellCommandNames.EstimateItemExplorer);
+          this.commandRouter.execute(EstimateItemCommandNames.EstimateItemExplorer);
       }
     }
   }
@@ -3134,7 +3172,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
         case 'F':
           event.preventDefault();
-          this.openFind();
+          this.executeCommand(FindCommandNames.Find);
           break;
       }
     } else {
@@ -3145,10 +3183,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         case KeyboardEventKey.F3:
           event.preventDefault();
           if (event.shiftKey) {
-            this.findPrevious();
+            this.executeCommand(FindCommandNames.FindPrevious);
           }
           else {
-            this.findNext();
+            this.executeCommand(FindCommandNames.FindNext);
           }
           break;
         case KeyboardEventKey.F2:
@@ -3174,6 +3212,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
 
     return executed;
+  }
+
+  executeCommand(cmdName: string) {
+    this.commandRouter.execute(cmdName);
   }
 
   // This is a generic querier that also handles toolbar tooltip updates if refreshToolTip is not false
@@ -3242,7 +3284,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   queryReprice(reloadFromCommandState = false): boolean {
-    return this.queryCommand(SpreadsheetRowCellCommandNames.RepriceEstimateItem, reloadFromCommandState);
+    return this.queryCommand(EstimateItemCommandNames.RepriceEstimateItem, reloadFromCommandState);
   }
 
   executeReprice() {
@@ -3254,7 +3296,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     //       }
     // this.repriceDialog.show()
 
-    return this.commandRouter.execute(SpreadsheetRowCellCommandNames.RepriceEstimateItem);
+    return this.commandRouter.execute(EstimateItemCommandNames.RepriceEstimateItem);
   }
 
   queryClipboardPaste(reloadFromCommandState = false): boolean {
@@ -3325,6 +3367,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return executed;
   }
 
+  findTextInputCompleted() {
+    this.executeCommand(FindCommandNames.FindNext);
+  }
+  
+  findTextInputEscaped() {
+    this.executeCommand(FindCommandNames.Find);
+  }
+  /*
   toggleFind() {
     this.toolbarHelper.findIsExpanded = !this.toolbarHelper.findIsExpanded;
     if (this.toolbarHelper.findIsExpanded) {
@@ -3601,7 +3651,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       //this.setFocusOnCell(r, c);
     }
   }
-
+*/
   checkForDeletedMemberItemFormula(formulas: Formula[], values: VariableValue[]) {
     this.takeoffCalculatorState.formulaNotFound = false;
     this.takeoffCalculatorState.errorArgs = [];
