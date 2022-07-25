@@ -410,6 +410,8 @@ describe('RegionSelectionComponent', () => {
           checked: true }
         };
 
+      fixture = TestBed.createComponent(RegionSelectionComponent);
+      component = fixture.componentInstance;
       component.isSubmitEnabled = false;
       component.companySettingsModel = <any>{availableIndustries: [DiscriminatorIndustry.Mechanical]}
       
@@ -426,6 +428,8 @@ describe('RegionSelectionComponent', () => {
         }
       };
 
+      fixture = TestBed.createComponent(RegionSelectionComponent);
+      component = fixture.componentInstance;
       component.isSubmitEnabled = true;
       component.companySettingsModel = <any>{availableIndustries: [DiscriminatorIndustry.Mechanical]}
       
@@ -442,6 +446,8 @@ describe('RegionSelectionComponent', () => {
         }
       };
 
+      fixture = TestBed.createComponent(RegionSelectionComponent);
+      component = fixture.componentInstance;
       component.isSubmitEnabled = true;
       component.companySettingsModel = <any>{availableIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical]}
       
