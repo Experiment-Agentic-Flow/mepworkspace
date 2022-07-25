@@ -62,6 +62,7 @@
                   type="checkbox"
                   [value]="industry"
                   (change)="onSelectedIndustriesChanged($event, industry.industry)"
+                  [checked]="industry.checked"
                 />
                 <span>{{industry.localisedIndustry}}</span>
               </label>

@@ -77,7 +77,7 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
 
     for (const industry in DiscriminatorIndustry) {
       const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
-      this.industries.push(<any>{ industry: industry, localisedIndustry: localised });
+      this.industries.push(<any>{ industry: industry, localisedIndustry: localised, checked: false });
     }
 
     this.appSettingsStateService.customerId$.pipe(take(1)).subscribe((customerId: string) => {
@@ -87,8 +87,15 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
       this.companySettingsModel.industry = companySettings.industry;
       this.companySettingsModel.region = companySettings.region;
       this.companySettingsModel.estimationSettings = companySettings.estimationSettings;
+      this.companySettingsModel.availableIndustries = companySettings.availableIndustries;
       this.isRegionSaved = !!companySettings.region;
       this.isIndustrySaved = !!companySettings.industry;
+
+      
+      this.industries.forEach((industry) => {
+        industry.checked = this.companySettingsModel.availableIndustries.includes(industry.industry);
+      })
+
     });
 
 
