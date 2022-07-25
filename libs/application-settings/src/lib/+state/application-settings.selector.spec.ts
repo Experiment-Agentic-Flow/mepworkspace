@@ -12,7 +12,8 @@ describe('ApplicationSettings Selectors', () => {
     regionSettings: <EUSettings>{
       luckinsIdentifier: '1222312313'
     },
-    isEditMode: false
+    isEditMode: false,
+    availableIndustries: []
   };
 
   beforeEach(() => {

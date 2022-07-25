@@ -8,7 +8,6 @@ import { AppSettingsStateService } from '../../application-services/state.servic
 import { ApplicationSettingsFacade } from '../../+state/application-settings.facade';
 import { ApplicationSettingsConfig } from '../../config/application-settings.config';
 import { ApplicationSettingsConfigService } from '../../config/application-settings-config.service';
-import { arraysAreNotAllowedMsg } from '@ngrx/store/src/models';
 
 @Component({
   selector: 'mep-region-selection',
