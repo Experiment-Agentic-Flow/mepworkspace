@@ -1,6 +1,6 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Observable } from 'rxjs';
@@ -16,7 +16,7 @@ import {
 @Component({
   selector: 'mep-assemblies-takeoff',
   templateUrl: './assemblies-takeoff.component.html',
-  styleUrls: ['./assemblies-takeoff.component.scss']
+  styleUrls: ['./assemblies-takeoff.component.scss'],
 })
 export class AssembliesTakeoffComponent {
   @Input() alwaysShowClearButtonOnQuantity = false;
@@ -35,7 +35,7 @@ export class AssembliesTakeoffComponent {
   estimateLineItem: EstimateLineItem;
   contentSearchOptions = new ContentSearchOptions();
   showAddTakeoffPanel$ = new BehaviorSubject(false);
-  selectedLineItem$ : Observable<EstimateLineItem>;
+  selectedLineItem$: Observable<EstimateLineItem>;
   constructor(
     private stateService: StateService,
     private translocoService: TranslocoService,
