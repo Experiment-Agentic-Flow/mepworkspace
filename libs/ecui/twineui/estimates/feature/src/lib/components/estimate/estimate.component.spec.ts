@@ -1190,16 +1190,16 @@ describe('EstimateComponent', () => {
     setupServices(eid);
 
     const wt1 = new WbsTypeDto();
-    wt1.rootWorkBreakDownTypeId = '1';
-    wt1.id = '10';
+    wt1.id = '1';
+    wt1.rootWorkBreakDownTypeId = wt1.id;
     wt1.name = "Alternate [1]";
-    wt1.code = "Alternate_1_";
+    wt1.code = "Alternate1";
 
     const wt2 = new WbsTypeDto();
     wt2.rootWorkBreakDownTypeId = wt1.rootWorkBreakDownTypeId;
     wt2.id = '11';
     wt2.name = "Level 1";
-    wt2.code = "Level_1_1";
+    wt2.code = wt1.code + "#1";
     wt2.parentWorkBreakDownTypeId = wt1.id;
 
     spyOn(TestBed.inject(WbsTypeService), 'getWbsTypesByRootWorkBreakDownTypeId').and.returnValue(of([wt1, wt2]) as any);
