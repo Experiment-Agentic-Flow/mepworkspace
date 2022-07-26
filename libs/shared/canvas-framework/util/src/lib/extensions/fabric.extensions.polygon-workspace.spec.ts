@@ -153,7 +153,7 @@ describe('FabricExtensionsPolygonWorkspace', () => {
       spyOn(fabric.Object, '_fromObject');
 
       fabric.PolygonWorkspace.fromObject({});
-      expect(fabric.Object._fromObject).toHaveBeenCalledWith('PolygonWorkspace', {} as any, undefined, 'points');
+      expect(fabric.Object._fromObject).toHaveBeenCalledWith('PolygonWorkspace', {} as fabric.Object, undefined, 'points');
     });
   });
 });

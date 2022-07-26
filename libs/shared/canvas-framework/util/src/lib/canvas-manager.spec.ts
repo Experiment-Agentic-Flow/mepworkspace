@@ -22,6 +22,7 @@ import {
   CANVAS_CALLBACK_NAME,
   COMMAND,
   ISO_METRIC_SCALE_ID,
+  MultiPageRunInfo,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/drawings/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
@@ -630,8 +631,8 @@ describe('CanvasManager', () => {
       ActiveCanvas.drawingId = 'drawing-id-1';
 
       spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue({
-        revisionId: 'drawing-id-2' as string
-      } as any);
+        revisionId: 'drawing-id-2'
+      } as MultiPageRunInfo);
       spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
       const command = { tool: { name: AnnotationsConstants.GROUP_TYPE.connectedLine } } as CanvasCommand;
@@ -647,8 +648,8 @@ describe('CanvasManager', () => {
       ActiveCanvas.drawingId = 'drawing-id-1';
 
       spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue({
-        revisionId: 'drawing-id-2' as string
-      } as any);
+        revisionId: 'drawing-id-2'
+      } as MultiPageRunInfo);
       spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(false);
 
       const command = { tool: { name: AnnotationsConstants.GROUP_TYPE.connectedLine } } as CanvasCommand;
@@ -1218,7 +1219,7 @@ describe('CanvasManager', () => {
       ActiveCanvas.drawingId = 'no match';
       const invocation = {
         name: CANVAS_CALLBACK_NAME.drawingChangedCallBack,
-        type: 'notify',
+        type: 'notify' as const,
         data: 'drawingId',
       };
 
@@ -1227,7 +1228,7 @@ describe('CanvasManager', () => {
       canvasManager.loadedDrawingUrl$ = of('test2');
 
       expect(setViewSpy).toHaveBeenCalledWith(viewport);
-      expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation as { type: null; name: null; data: {} });
+      expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation);
     });
   });
 
@@ -1897,12 +1898,12 @@ describe('CanvasManager', () => {
     it('should invoke CallbackHandler with activateMergeModeCallback and call startMerge on the annotationMergeProcessor', () => {
       const invocation = {
         name: CANVAS_CALLBACK_NAME.activateMergeModeCallback,
-        type: 'notify',
+        type: 'notify' as const,
       };
       const contextInfo = { selectedObject: { id: 'test' } };
       canvasManager.activateMergeMode(contextInfo);
 
-      expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation as { type: null; name: null; data: {} });
+      expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation);
       expect(annotationMergeProcessor.startMerge).toHaveBeenCalledWith({ id: 'test' });
     });
   });
@@ -1936,10 +1937,10 @@ describe('CanvasManager', () => {
     it(`should invoke CallbackHandler with addersOrElevationsModeCallback`, () => {
       const invocation = {
         name: CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback,
-        type: 'notify',
+        type: 'notify' as const,
       };
       canvasManager.toggleAddersAndElevationsMode();
-      expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation as { type: null; name: null; data: {} });
+      expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation);
     });
   });
 
@@ -3827,12 +3828,12 @@ describe('CanvasManager', () => {
   it(`should invoke CallbackHandler with name = "${CANVAS_CALLBACK_NAME.copyAnnotationsCallback}" when copy is called`, () => {
     const invocation = {
       name: CANVAS_CALLBACK_NAME.copyAnnotationsCallback,
-      type: 'keyboard',
+      type: 'keyboard' as const,
       data: {},
     };
 
     canvasManager.copy();
-    expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation as { type: null; name: null; data: {} });
+    expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation);
     expect(window.setTimeout).toHaveBeenCalledTimes(1);
   });
 
@@ -3844,7 +3845,7 @@ describe('CanvasManager', () => {
     };
 
     canvasManager.paste();
-    expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation as { type: null; name: null; data: {} });
+    expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation);
     expect(window.setTimeout).toHaveBeenCalledTimes(1);
   });
 

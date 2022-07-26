@@ -214,7 +214,7 @@ describe('AnnotationSplitProcessor', () => {
         };
         const invocation = {
           name: CANVAS_CALLBACK_NAME.activateSplitModeCallback,
-          type: 'notify',
+          type: 'notify' as const,
         };
 
         spyOn(CallbackHandler, 'invoke');
@@ -223,7 +223,7 @@ describe('AnnotationSplitProcessor', () => {
         annotationSplitProcessor.splitAnnotationGroup(event);
 
         expect(annotationSplitProcessor.activateSplitMode).toHaveBeenCalledWith(event.selectedObject, event.group);
-        expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation as { type: null; name: null });
+        expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation);
       });
 
       it('should initiate split operation if group contains 3 or more annotations objects and selected object is of type line', () => {
@@ -241,7 +241,7 @@ describe('AnnotationSplitProcessor', () => {
         const newGroup = [...annotation, addedPoint];
         const invocation = {
           name: CANVAS_CALLBACK_NAME.activateSplitModeCallback,
-          type: 'notify',
+          type: 'notify' as const,
         };
 
         annotationSplitProcessor.temporaryPoint = null;
@@ -259,7 +259,7 @@ describe('AnnotationSplitProcessor', () => {
         expect(annotationAddPointProcessor.addPointToLine).toHaveBeenCalledTimes(1);
         expect(annotationSplitProcessor.activateSplitMode).toHaveBeenCalledWith(addedPoint, newGroup);
         expect(annotationSplitProcessor.temporaryPoint).not.toBeNull();
-        expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation as { type: null, name: null });
+        expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation);
       });
 
       describe('splitLinkedLengthConnectedLineAtACirclePoint', () => {
