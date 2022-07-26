@@ -116,4 +116,11 @@
     </Compile>
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Features\Closeout\FinalPricing\Labor\" />
+    <Folder Include="Features\Closeout\FinalPricing\GeneralExpenses\" />
+    <Folder Include="Features\Closeout\FinalPricing\SubContractors\" />
+    <Folder Include="Features\Closeout\FinalPricing\RentalEquipment\" />
+  </ItemGroup>
+
 </Project>
