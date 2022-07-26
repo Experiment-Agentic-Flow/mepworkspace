@@ -76,56 +76,39 @@
             (onButton)="executeCommand(toolbarHelper.findItem.cmdName)" [pressed]="findState.isPressed(toolbarHelper.findItem.cmdName)" [pressedCircle]="'true'" [pressedColor]="'#444444'">
         </icon-button>
         <ng-container *ngIf="findState.findIsExpanded">
-          <div style.margin-right="20px"></div>
-          <text-input
-          #findTextInput
-          [id]="'find-text-input'"
-          [textInput]="findState.findLogic"
-          [placeHolder]="toolbarHelper.findTextInputPlaceHolder"
-          [isCssMedium]="true"
-          [inheritBackground]="false"
-          [isCssNoBorder]="false"
-          [dontCompleteWhenLoseFocus]="true"
-          (editingComplete)="findTextInputCompleted()"
-          (escape)="findTextInputEscaped()"
-          [isBubbleErrorToolTip]="true"
-          [maxLength]="undefined"
-          [restoreFocusOnError]="false"
-          [simulateNextInputControlOnEnter]="false"
-          [escapeKeyReverts]="false"
-          [backgroundColor]="'white'"
-          [divWidth]="'300px'"
-        ></text-input>
-        <icon-button *ngIf="toolbarHelper.findIsExpanded"
-          [fontIcon]="true" [icon]="'chevron_up'" [id]="find-prev" [title]="toolbarHelper.findPrevious" [disabled]="!toolbarHelper.canFindPrevious"
-          (onButton)="findPrevious()">
-        </icon-button>
-        <icon-button *ngIf="toolbarHelper.findIsExpanded"
-          [fontIcon]="true" [icon]="'chevron_down'" [id]="find-next" [title]="toolbarHelper.findNext" [disabled]="!toolbarHelper.canFindNext"
-          (onButton)="findNext()">
-        </icon-button>
-        <icon-button *ngIf="toolbarHelper.findIsExpanded"
-          [fontIcon]="false" [icon]="'common:matchcase'" [id]="match-case" [title]="toolbarHelper.matchCase" [disabled]="false"
-          (onButton)="toolbarHelper.toggleMatchCase()" [pressed]="toolbarHelper.findMatchCase" [pressedCircle]="'true'" [pressedColor]="'#444444'">
-        </icon-button>
-        <icon-button *ngIf="toolbarHelper.findIsExpanded"
-          [fontIcon]="false" [icon]="'common:matchwholeword'" [id]="match-whole-word" [title]="toolbarHelper.matchWholeWord" [disabled]="false"
-          (onButton)="toolbarHelper.toggleMatchWholeWord()" [pressed]="toolbarHelper.findMatchWholeWord" [pressedCircle]="'true'" [pressedColor]="'#444444'">
-        </icon-button>
+          <div style.margin-right="20px">
+            <text-input
+              #findTextInput
+              [id]="'find-text-input'"
+              [textInput]="findState.findLogic"
+              [placeHolder]="toolbarHelper.findTextInputPlaceHolder"
+              [isCssMedium]="true"
+              [inheritBackground]="false"
+              [isCssNoBorder]="false"
+              [dontCompleteWhenLoseFocus]="true"
+              (editingComplete)="findTextInputCompleted()"
+              (escape)="findTextInputEscaped()"
+              [isBubbleErrorToolTip]="true"
+              [maxLength]="undefined"
+              [restoreFocusOnError]="false"
+              [simulateNextInputControlOnEnter]="false"
+              [escapeKeyReverts]="false"
+              [backgroundColor]="'white'"
+              [divWidth]="'300px'"
+            ></text-input>
+          </div>
+            <icon-button *ngFor="let item of toolbarHelper.findItems" 
+                [fontIcon]="item.fontIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="findState.isDisabled(item.cmdName)"
+                (onButton)="executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)" [pressedCircle]="'true'" [pressedColor]="'#444444'">
+            </icon-button>
+        </ng-container>
         <div class="row" style="position: absolute; right: 5px;">
           <icon-button
-              [fontIcon]="true" [icon]="'settings'" [id]="settings" [title]="toolbarHelper.settingsToolTip" [disabled]="false"
-              (onButton)="onToolbarButton('settings')" [pressed]="toolbarHelper.settingsIsPressed" [pressedCircle]="'true'" [pressedColor]="'#444444'">
+              [fontIcon]="true" [icon]="'settings'" [id]="settings" [title]="toolbarHelper.optionsToolTip" [disabled]="false"
+              (onButton)="onToolbarButton('settings')" [pressed]="toolbarHelper.optionsIsPressed" [pressedCircle]="'true'" [pressedColor]="'#444444'">
           </icon-button>
         </div>
-          (initialized)="findTextInput.autoFocus(false)"
-          ></text-input>
-          <icon-button *ngFor="let item of toolbarHelper.findItems" 
-              [fontIcon]="item.fontIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="findState.isDisabled(item.cmdName)"
-              (onButton)="executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)" [pressedCircle]="'true'" [pressedColor]="'#444444'">
-          </icon-button>
-        </ng-container>
-    </div>
+  </div>
 
         <!-- Chip Lists like CL's chip panels. If needed, make it a component -->
     <div class="row bg-white" style="padding: 8px;" #chipListRow id="chipListRow" *ngIf="chipHelper.isChipRow">
@@ -447,7 +430,7 @@
   ></view-popup>
 </twineworkspace-bs-component-modal>
 
-<twineworkspace-bs-component-modal [id]="'grid-options-modal'" #gridOptionsModal [style]="gridOptionsModalStyle">
+<twineworkspace-bs-component-modal [id]="'grid-options-modal'" #gridOptionsModal [style]="gridOptionsModalStyle" (onKeyUp)="onKeyUpGridOptions($event)">
   <grid-options-popup
     #gridOptionsPopup
     [gridOptions]="gridOptions"

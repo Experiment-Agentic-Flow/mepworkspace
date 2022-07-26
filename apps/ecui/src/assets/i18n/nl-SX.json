@@ -58,6 +58,13 @@
     "Unauthorized": "nl - License - Something Went Wrong! Try Again",
     "default": "nl - License Not Found!"
   },
+  "gridOptions": {
+    "gridOptions": "nl - Grid Options",
+    "rowHeight": "nl - Row Height",
+    "thin": "nl - Thin",
+    "medium": "nl - Medium",
+    "tall": "nl - Tall"
+  },
   "addCostCenters": "Nieuwe kostenplaats/locatie toevoegen",
   "productivityUnit": {
     "hourText": "nl - hour",

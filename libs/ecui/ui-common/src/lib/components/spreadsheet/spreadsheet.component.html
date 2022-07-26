@@ -102,7 +102,7 @@
 
     <!-- Grid cells -->
     <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item" let-cell="cell" [autoSizeRows]="false">
-      <div class="row" [id]="'cell' + column.fieldName" *ngIf="!columnUsesCustomEditor(column)">
+      <div class="row align-items-center" [style.margin-top]="(cell.row.height-38)/2 + 'px'" [id]="'cell' + column.fieldName" *ngIf="!columnUsesCustomEditor(column)">
         <!-- UX will come up w/ right cue for rows deactivated for Alternate -->
         <div *ngIf="!textEditing(cell.row.index, cell.col.index)"
           class="col cellText useEllipses text-display"
@@ -128,7 +128,7 @@
           [style.background-color]="textEditBackgroundColor"          
           style="width:100%; outline:none; border:none; position:relative; top:0px; display:inline-block;"/>
       </div>
-      <div class="row" [id]="'cell' + column.fieldName" *ngIf="isDataRow(cell.row) && columnUsesCustomEditor(column)">
+      <div class="row align-items-center" [style.margin-top]="(cell.row.height-38)/2 + 'px'" [id]="'cell' + column.fieldName" *ngIf="isDataRow(cell.row) && columnUsesCustomEditor(column)">
         <!-- Explicit component declaration is a bit clunky; See below or old TWINE's ribbonbar for example:
           https://www.grapecity.com/wijmo/api/classes/wijmo_angular2_core.wjcomponentloader.html
         -->
@@ -293,7 +293,7 @@
     <!-- Column footer -->
     <!-- just using basic display like oldtwine for now -->
     <ng-template wjFlexGridCellTemplate [cellType]="'ColumnFooter'" let-item="item" let-cell="cell">
-      <div class="row" [id]="'cell' + column.fieldName">
+      <div class="row align-items-center" [id]="'cell' + column.fieldName" [style.margin-top]="(cell.row.height-38)/2 + 'px'">
         <div
           [ngClass]="['col', 'cellText', 'centerVertical', 'text-truncate']"
           [ngStyle]="{
@@ -309,12 +309,12 @@
 
   <!-- Grid top left arow dropdown -->
   <ng-template wjFlexGridCellTemplate [cellType]="'TopLeft'">
-    <div class="row h-50">
+    <div class="row align-items-center h-50">
       <div class="col">
         <i class="ticons ticons-arrow_drop_up" style="font-size: 21px;"></i>
       </div>
     </div>
-    <div class="row h-50">
+    <div class="row align-items-center h-50">
       <div class="col">
         <i class="ticons ticons-arrow_drop_down" style="font-size: 21px;"></i>
       </div>
@@ -323,11 +323,16 @@
 
   <!-- Grid row headers -->
   <ng-template wjFlexGridCellTemplate [cellType]="'RowHeader'" let-cell="cell" let-isGroupRow="cell.row.level != undefined">
+    <!--
+      style="padding-top:9px; padding-bottom:30px"
+      [style.margin-top]="(cell.row.height-38)/2 + 'px'"
+    -->
     <div
       (click)="rowHeaderWasClicked($event, cell.row)"
       (dblclick)="rowHeaderWasDblClicked($event, cell.row)"
-      style="padding-top:9px; padding-bottom:30px"
       [style.backgroundColor]="rowHeaderBackgroundColor(cell.row.index)"
+      [style.padding-top]="9+(cell.row.height-38)/2 + 'px'"
+      [style.padding-bottom]="30+(cell.row.height-38)/2 + 'px'"
     >
       {{ getRowHeaderText(cell.row) }}
     </div>

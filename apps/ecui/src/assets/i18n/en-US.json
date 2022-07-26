@@ -58,6 +58,13 @@
     "Unauthorized": "License - Something Went Wrong! Try Again",
     "default": "License Not Found!"
   },
+  "gridOptions": {
+    "gridOptions": "Grid Options",
+    "rowHeight": "Row Height",
+    "thin": "Thin",
+    "medium": "Medium",
+    "tall": "Tall"
+  },
   "addCostCenters": " Add New Cost Center/Location",
   "productivityUnit": {
       "hourText": "hour",

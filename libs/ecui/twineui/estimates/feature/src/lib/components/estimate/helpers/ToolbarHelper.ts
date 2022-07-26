@@ -52,44 +52,14 @@ export class ToolbarHelper {
   }
 
   findTextInputPlaceHolder: string;
-/*
-  findIsExpanded = false;
-  findMatchCase = false;
-  findMatchWholeWord = false;
-  canFindNext = true;
-  canFindPrevious = true;
-  findLogic: TextInputLogic = new TextInputLogic();
-  findPlaceHolder: string;
-  //button texts:  
-  findToolTip: string = "Find";  
-  findPrevious: string = "Find Previous";
-  findNext: string = "Find Next";
-  matchCase: string = "Match Case";
-  matchWholeWord: string = "Match Whole Word";
-  settingsToolTip: string = "Settings";
+  settingsToolTip: string;
 
-  toggleMatchCase() {
-    this.findMatchCase = !this.findMatchCase;
-  }
-
-  toggleMatchWholeWord() {
-    this.findMatchWholeWord = !this.findMatchWholeWord;
-  }
-*/
   changeView(viewSupportsClipboard: boolean) {
     ['delete', 'cut', 'copy', 'paste'].forEach(id => this.getItem(id).visible = viewSupportsClipboard);
   }
 
   updateTooltips(selection: ViewSelection, clipboard: SpreadsheetClipboard, undoRedoStack: UndoRedoStack) {
-      /*
-      this.findToolTip = this.translation.translate("commands.labels.Find");
-      this.findPlaceHolder = this.translation.translate("commands.labels.PlaceholderFind");
-      this.findPrevious = this.translation.translate("commands.labels.FindPrevious");
-      this.findNext = this.translation.translate("commands.labels.FindNext");
-      this.matchCase = this.translation.translate("commands.labels.MatchCase");
-      this.matchWholeWord = this.translation.translate("commands.labels.MatchWholeWord");
       this.settingsToolTip = this.translation.translate("commands.labels.Settings");
-      */
       this.findTextInputPlaceHolder = this.translation.translate("commands.placeholders.spreadsheetFind.FindTextInput");
       this.findItem.toolTip = ToolbarHelper.commandToToolTip(this.translation, this.findItem.cmdName);
       this._findItems.forEach(item => item.toolTip = ToolbarHelper.commandToToolTip(this.translation, item.cmdName));
