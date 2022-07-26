@@ -45,7 +45,7 @@ import {
 } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/drawings/feature';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing, TransformMatrix } from '@hcworkspace/shared/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimates/model';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
@@ -177,6 +177,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
   @Input() hasBottomPanel: boolean;
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
+  @Input() currentMatrix: TransformMatrix;
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete: string = null;
@@ -447,6 +448,48 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
         //remove annotation groups from a different drawing this is needed to handle linked views created across drawings
         this.annotationGroups = this.annotationGroups.filter((group) => group.drawingId === this.activeDrawing.id);
+
+
+
+        //// Temp Code For Testing ////
+
+        //// Instead of doing this here in frontend we'd do this in annotation service when we clone annotations ////
+        //// We would need to include tx and ty values when calling annotation service ////
+
+          if (this.currentMatrix && this.currentMatrix.tx !== 0 && this.currentMatrix.ty !== 0 ) {
+            const {tx, ty} = this.currentMatrix;
+            this.annotationGroups.forEach(group => {
+              group.annotations.forEach(annotation => {
+
+                // move annotations down and right
+                if (tx > 0 && ty < 0) {
+                  annotation.top = annotation.top + Math.abs(ty);
+                  annotation.left = annotation.left + Math.abs(tx);
+                }
+
+                // move annotations down and left
+                if (tx < 0 && ty < 0) {
+                  annotation.top = annotation.top + Math.abs(ty);
+                  annotation.left = annotation.left - Math.abs(tx);
+                }
+
+                // move annotations up and right
+                if (tx > 0 && ty > 0) {
+                  annotation.top = annotation.top - Math.abs(ty);
+                  annotation.left = annotation.left + Math.abs(tx);
+                }
+
+                // move annotations up and left
+                if (tx < 0 && ty > 0) {
+                  annotation.top = annotation.top - Math.abs(ty);
+                  annotation.left = annotation.left - Math.abs(tx);
+                }
+              })
+            })
+          }
+        //// End Temp Code For Testing ////
+
+
 
         this.updateAnnotationFilterCategories();
 
