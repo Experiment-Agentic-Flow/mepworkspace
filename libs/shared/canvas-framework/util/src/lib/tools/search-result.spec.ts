@@ -7,7 +7,7 @@ import ActiveTool from '../+state/active-tool';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Constants, { MODES } from '../config/constants';
-import CallbackHandler from '../core/callback-handler';
+import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
@@ -72,9 +72,9 @@ describe('SearchResultsTool', () => {
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.searchResults;
     ActiveRun.run = [];
 
-    CallbackHandler.invoke = () => {};
-    spyOn(CallbackHandler, 'invoke');
-    spyOn(CallbackHandler, 'invokeCancelRunCallback');
+    CallbackInvoker.invoke = () => {};
+    spyOn(CallbackInvoker, 'invoke');
+    spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
     spyOn(ObjectFactory, 'buildCircle').and.callFake((options) =>
       Object.assign({}, spyResult.ObjectFactory.buildCircle, options)
@@ -287,7 +287,7 @@ describe('SearchResultsTool', () => {
         searchResultTool.onMouseUp({ e: event });
 
         (ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).calls.reset();
-        (CallbackHandler.invoke as jasmine.Spy).calls.reset();
+        (CallbackInvoker.invoke as jasmine.Spy).calls.reset();
 
         const result = searchResultTool.cancelRun({ isExternal: external });
 

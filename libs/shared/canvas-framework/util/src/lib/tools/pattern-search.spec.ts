@@ -11,7 +11,7 @@ import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import { FABRIC_MOUSE_EVENT_BUTTONS } from '../config/constants';
 import Calculate from '../core/calculate';
-import CallbackHandler from '../core/callback-handler';
+import CallbackInvoker from '../core/callback-invoker';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import WorkspaceUtil from '../core/utilities.workspace';
@@ -35,7 +35,7 @@ describe('PatternSearchTool', () => {
     canvas = FabricCanvasMock.getCanvas();
     (canvas.getPointer as jasmine.Spy).and.returnValue({ x: 10, y: 20 });
 
-    spyOn(CallbackHandler, 'invokePatternSearchArea');
+    spyOn(CallbackInvoker, 'invokePatternSearchArea');
 
     spyOn(Calculate, 'setRectangleDimensions');
     spyOn(Calculate, 'getPatternCoordsFromCanvasCoords');
@@ -97,8 +97,8 @@ describe('PatternSearchTool', () => {
         patternX: 906.8932885381269,
         patternY: 3998.8774218347644,
       };
-      expect(CallbackHandler.invokePatternSearchArea).toHaveBeenCalled();
-      const actualArea: PatternSearchArea = (CallbackHandler.invokePatternSearchArea as jasmine.Spy).calls.mostRecent()
+      expect(CallbackInvoker.invokePatternSearchArea).toHaveBeenCalled();
+      const actualArea: PatternSearchArea = (CallbackInvoker.invokePatternSearchArea as jasmine.Spy).calls.mostRecent()
         .args[0];
       expect(actualArea.patternWidth).toBeCloseTo(expectedArea.patternWidth);
       expect(actualArea.patternHeight).toBeCloseTo(expectedArea.patternHeight);
@@ -119,8 +119,8 @@ describe('PatternSearchTool', () => {
         patternX: 906.8932885381269,
         patternY: 3998.8774218347644,
       };
-      expect(CallbackHandler.invokePatternSearchArea).toHaveBeenCalled();
-      const actualArea: PatternSearchArea = (CallbackHandler.invokePatternSearchArea as jasmine.Spy).calls.mostRecent()
+      expect(CallbackInvoker.invokePatternSearchArea).toHaveBeenCalled();
+      const actualArea: PatternSearchArea = (CallbackInvoker.invokePatternSearchArea as jasmine.Spy).calls.mostRecent()
         .args[0];
       expect(actualArea.patternWidth).toBeCloseTo(expectedArea.patternWidth);
       expect(actualArea.patternHeight).toBeCloseTo(expectedArea.patternHeight);
@@ -143,8 +143,8 @@ describe('PatternSearchTool', () => {
 
       patternSearchTool.onMouseUp({ button: 1 });
 
-      expect(CallbackHandler.invokePatternSearchArea).toHaveBeenCalled();
-      const actualArea: PatternSearchArea = (CallbackHandler.invokePatternSearchArea as jasmine.Spy).calls.mostRecent()
+      expect(CallbackInvoker.invokePatternSearchArea).toHaveBeenCalled();
+      const actualArea: PatternSearchArea = (CallbackInvoker.invokePatternSearchArea as jasmine.Spy).calls.mostRecent()
         .args[0];
       expect(actualArea.secondarySearchArea).toEqual(secondarySearchArea);
     });
@@ -164,7 +164,7 @@ describe('PatternSearchTool', () => {
 
       patternSearchTool.onMouseUp({ button: 1 });
 
-      expect(CallbackHandler.invokePatternSearchArea).not.toHaveBeenCalled();
+      expect(CallbackInvoker.invokePatternSearchArea).not.toHaveBeenCalled();
       expect(toastService.warning).toHaveBeenCalledWith('en.autoCount.toast.secondarySearchAreaOutside');
       expect(canvas.clear).toHaveBeenCalled();
     });
@@ -187,8 +187,8 @@ describe('PatternSearchTool', () => {
 
       patternSearchTool.onMouseUp({ button: 1 });
 
-      expect(CallbackHandler.invokePatternSearchArea).toHaveBeenCalled();
-      const actualArea: PatternSearchArea = (CallbackHandler.invokePatternSearchArea as jasmine.Spy).calls.mostRecent()
+      expect(CallbackInvoker.invokePatternSearchArea).toHaveBeenCalled();
+      const actualArea: PatternSearchArea = (CallbackInvoker.invokePatternSearchArea as jasmine.Spy).calls.mostRecent()
         .args[0];
       expect(actualArea.points).toEqual(workspacePoints);
 
@@ -204,7 +204,7 @@ describe('PatternSearchTool', () => {
 
         patternSearchTool.onMouseUp({ button: 1 });
 
-        expect(CallbackHandler.invokePatternSearchArea).not.toHaveBeenCalled();
+        expect(CallbackInvoker.invokePatternSearchArea).not.toHaveBeenCalled();
       })
     );
 

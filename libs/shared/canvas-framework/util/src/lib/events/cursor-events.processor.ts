@@ -6,7 +6,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
 import { MOUSE_EVENT_BUTTON, REVIEW_COLOR } from '../config/constants';
-import CallbackHandler from '../core/callback-handler';
+import CallbackInvoker from '../core/callback-invoker';
 import { DecorationSpecialTypes } from '../models/decoration-special-types';
 import { ContextProcessor } from './context.processor';
 
@@ -45,7 +45,7 @@ export class CursorEventsProcessor {
       });
       target.selected = !target.selected;
 
-      CallbackHandler.invoke({
+      CallbackInvoker.invoke({
         name: CANVAS_CALLBACK_NAME.updateAnnotationReviewCallback,
         type: 'notify',
         data: { target },
@@ -73,7 +73,7 @@ export class CursorEventsProcessor {
         };
       }
 
-      CallbackHandler.invoke({
+      CallbackInvoker.invoke({
         name: CANVAS_CALLBACK_NAME.displayTooltipCallBack,
         type: 'notify',
         data: { tooltipInfo },
