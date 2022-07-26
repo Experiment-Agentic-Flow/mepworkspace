@@ -5,7 +5,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 // ActivatedRoute needs it
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule, MatIcon } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { UnitService } from '@hcworkspace/ecui/units/data-access';
 import { CostLibraryComponent } from './cost-library.component';
@@ -44,7 +44,7 @@ import {
   WbsHierarchy
 } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 import { of, throwError } from 'rxjs';
-import { AppconfigFacade, JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
@@ -54,49 +54,31 @@ import { EditAssembliesContainerComponent } from '../../components/assemblies/ed
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
-  ChipPanelComponent,
-  ChipComponent,
   NoneCondition,
   StartWithCondition,
   ChipPanelService,
   ChipSelection,
   CostCenterErrorCodes,
   KeyboardEventKey,
-  TextInputComponent,
   FilterSource,
-  FilterItem,
-  SimpleTextInputWithAutoSuggestOptionsComponent,
   TrackableChangeUpdate,
-  BsSimpleModalComponent,
-  ComboTitleComponent,
-  sidePanelConsts,
-  SidePanelComponent,
-  BsConfirmModalComponent,
-  BreadcrumbComponent,
-  IconButtonComponent,
-  PrimaryButtonComponent,
-  SpinnerComponent,
-  AttributeListPanelComponent,
-  TextInputErrorComponent,
-  ChipLiteDeleteComponent,
-  FilterComponent,
-  FilterComboBoxComponent,
-  InnerFilterComponent,
-  SecondaryButtonComponent,
-  CustomCheckBoxComponent,
+  TextInputComponent,
+  SimpleTextInputWithAutoSuggestOptionsComponent,
+  UiCommonModule
 } from '@hcworkspace/ecui/ui-common';
-import { RowHelper } from '@hcworkspace/ecui/utils-common';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { RowHelper, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
+import { TestHelper, MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { WbsRowComponent } from 'libs/ecui/ui-common/src/lib/components/wbs-row/wbs-row';
 import {
   ItemFormItemRowComponent,
   ItemFormCostRowComponent,
   ItemFormGrandRowComponent,
   UserAppDataViewModel,
+  UserDataModelValue,
 } from '@hcworkspace/ecui/shared/components';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 
 describe(CostLibraryComponent.name, () => {
   let component: CostLibraryComponent;
@@ -290,9 +272,9 @@ describe(CostLibraryComponent.name, () => {
       getWbsEstimateIntersects: (estimateId: string, wbsTypeId: string) => of({}),
       addWbsEstimateIntersects: (items: object[]) => of([]),
       updateWbsEstimateIntersect: (items: object[]) => of([]),
-      deleteWbsEstimateIntersect: (items: object[]) => of(true),    
+      deleteWbsEstimateIntersect: (items: object[]) => of(true),
       deleteIntersectsByEstimate: (estimateId: string) => of(true),
-      restoreIntersectsByEstimate: (estimateId: string) => of([])  
+      restoreIntersectsByEstimate: (estimateId: string) => of([])
     };
     const costtypeServiceStub = <any>{
       getAllCostTypes() {
@@ -328,8 +310,8 @@ describe(CostLibraryComponent.name, () => {
       clearDeletedAssembly() {},
     };
 
-    const appConfigFacadeStub = {
-      get navMenuExpand$() {
+    const navigationFacadeStub = {
+      get isSidebarExpanded$() {
         return of(true);
       },
     };
@@ -346,38 +328,20 @@ describe(CostLibraryComponent.name, () => {
         FormsModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.init(),
+        UiCommonModule,
+        UtilsCommonModule
       ],
       // Don't declare UiCommonModule's components here
       declarations: [
         FormatDatePipe,
         CostLibraryComponent,
-        MockComponent(ChipPanelComponent),
-        MockComponent(ChipComponent),
-        WbsRowComponent,
         ItemsContainerComponent,
         ItemRowContainerComponent,
         ItemFormItemRowComponent,
         ItemFormCostRowComponent,
         ItemFormGrandRowComponent,
         MockComponent(CostLibrarySettingsComponent),
-        EditAssembliesContainerComponent,
-        BsSimpleModalComponent,
-        ComboTitleComponent,
-        SidePanelComponent,
-        BsConfirmModalComponent,
-        BreadcrumbComponent,
-        IconButtonComponent,
-        PrimaryButtonComponent,
-        SpinnerComponent,
-        TextInputComponent,
-        MockComponent(AttributeListPanelComponent),
-        TextInputErrorComponent,
-        ChipLiteDeleteComponent,
-        FilterComponent,
-        FilterComboBoxComponent,
-        InnerFilterComponent,
-        SecondaryButtonComponent,
-        CustomCheckBoxComponent
+        EditAssembliesContainerComponent
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -402,10 +366,21 @@ describe(CostLibraryComponent.name, () => {
         { provide: UnitService, useFactory: () => unitServiceStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
-        { provide: AppconfigFacade, useFactory: () => appConfigFacadeStub },
+        { provide: NavigationFacade, useFactory: () =>  navigationFacadeStub }, //MockService(NavigationFacade, navigationFacadeStub)
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub }
       ],
-    }).compileComponents();
+    })
+    .overrideModule(MatIconModule, {
+      remove: {
+        declarations: [MatIcon],
+        exports: [MatIcon],
+      },
+      add: {
+        declarations: [MockMatIconComponent],
+        exports: [MockMatIconComponent],
+      },
+    })
+    .compileComponents();
   }));
 
   beforeEach(() => {
@@ -494,9 +469,9 @@ describe(CostLibraryComponent.name, () => {
     const userAppData = new UserAppDataViewModel();
     userAppData.value = {
       addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
-      settings: {},
+      settings: { dontAskClipboardFF: false, Views: {}},
       itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
-    };
+    } as UserDataModelValue;
     const settingsFacade = TestBed.inject(ApplicationSettingsFacade);
     const spy = spyOnProperty(settingsFacade, 'userAppData$').and.returnValue(of(userAppData) as any);
     
@@ -1303,7 +1278,7 @@ describe(CostLibraryComponent.name, () => {
     itemDtoWithOutCostAndWbs.id = '3';
     itemDtoWithOutCostAndWbs.libraryId = 'L12';
     itemDtoWithOutCostAndWbs.code = 'Labor';
-    
+
     let wbsTypes: WbsTypeVM[] = [];
     wbsHierarchies.forEach(wh => wbsTypes = [...wbsTypes, ...wh.wbsTypes]);
 

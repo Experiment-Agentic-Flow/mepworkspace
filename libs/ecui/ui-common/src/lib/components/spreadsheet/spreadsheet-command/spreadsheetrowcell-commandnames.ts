@@ -13,8 +13,8 @@ export class SpreadsheetRowCellCommandNames {
   static get Undo(): string { return "spreadsheetRowCell.Undo"; }
   static get Redo(): string { return "spreadsheetRowCell.Redo"; }
 
-  static get EstimateItemExplorer(): string { return "spreadsheetRowCell.EstimateItemExplorer"; }
-
-  static get RepriceEstimateItem(): string { return "spreadsheetRowCell.RepriceEstimateItem"; }
-  static get RepriceCostLibraryItem(): string { return "spreadsheetRowCell.RepriceCostLibraryItem"; }
+  static get CollapseAllRows(): string { return "spreadsheetRowCell.CollapseAllRows"; }
+  static get ExpandAllRows(): string { return "spreadsheetRowCell.ExpandAllRows"; }
+  static get CollapseRow(): string { return "spreadsheetRowCell.CollapseRow"; }
+  static get ExpandRow(): string { return "spreadsheetRowCell.ExpandRow"; }
 }

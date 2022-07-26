@@ -138,6 +138,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isIsoQuantityHandled = true;
   isIsometric = false;
   quantityEventData;
+  canRotate = true;
 
   filterAndViewsPanelTitleText: string;
 
@@ -422,8 +423,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.annotationsFacade.takeoffActive$
       ?.pipe(takeWhile(() => this.alive))
-      // setTimeout is to prevent "Expression has changed after it was checked" error
-      .subscribe((isActive) => setTimeout(() => (this.isActiveTakeoff = isActive)));
+      .subscribe((isActive) => {
+        setTimeout(() => {
+          this.isActiveTakeoff = isActive;
+          this.setCanRotate();
+        });
+      });
 
     //scale may be null for the first time.
     this.stateService.currentDrawingScale$
@@ -1593,6 +1598,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.activeAnnotations = { objects };
     this.drawingChanged = false;
     this.annotationFiltersInUse = this.checkFiltersInUse();
+    this.setCanRotate();
+  }
+
+  setCanRotate(){
+    this.canRotate = !this.hasVisibleAnnotations && !this.annotationFiltersInUse && !this.isActiveTakeoff && !this.activeDrawing.transformMatrix;
   }
 
   doAnnotationFiltering(filterChangeEvent: AnnotationFilterChangeEvent): AnnotationGroup[] {

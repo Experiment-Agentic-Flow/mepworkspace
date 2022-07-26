@@ -8,7 +8,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ItemFormCostRowComponent } from 'libs/ecui/shared/components/src/item-form-cost-row/item-form-cost-row.component';
 import { ItemFormGrandRowComponent } from 'libs/ecui/shared/components/src/item-form-grand-row/item-form-grand-row.component';
 import { ItemFormItemRowComponent } from 'libs/ecui/shared/components/src/item-form-item-row/item-form-item-row.component';
-import { FormsModule } from '@angular/forms'; 
+import { FormsModule } from '@angular/forms';
 
 import { AddEstimateItemComponent } from './add-estimate-item/add-estimate-item.component';
 import { TakeoffItemsComponent } from './add-estimate-item/takeoff-items/takeoff-items.component';

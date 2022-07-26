@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAddItemComponentReadyEventArgs } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
@@ -19,6 +19,7 @@ import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -41,6 +42,9 @@ describe('GraphicalTakeoffComponent', () => {
         isAssembliesTakeoffEnabled$: EMPTY,
         currentAnnotationQuantities$: EMPTY,
         annotationGroups$: EMPTY,
+        isDevAddTakeoffSagaEnabled$: EMPTY,
+        isAutoFittingsToggled$: EMPTY,
+        selectedLineItem$: EMPTY,
         cancelCurrentTakeoff: () => {},
         clearSelectedLineItem: () => {},
         createAnnotationGroup: () => {},
@@ -57,7 +61,7 @@ describe('GraphicalTakeoffComponent', () => {
         updateAnnotationGroup: () => {},
         updateScale: () => {},
         updateLineItemAnnotationGroup: () => {},
-        deleteLineItems: () => {}
+        deleteLineItemsByAnnotations: () => {},
       });
 
       TestBed.configureTestingModule({
@@ -405,9 +409,13 @@ describe('GraphicalTakeoffComponent', () => {
       const drawingsCanvasBaseComponent = fixture.debugElement
         .query(By.directive(DrawingsCanvasBaseComponent))
         .injector.get(DrawingsCanvasBaseComponent);
-      drawingsCanvasBaseComponent.canvasAnnotationsDeleted.emit({ itemId: '1', itemDescription: 'Item Description', takeoffIdsToDelete: ["1", "2"] });
+      drawingsCanvasBaseComponent.canvasAnnotationsDeleted.emit({
+        itemId: '1',
+        itemDescription: 'Item Description',
+        takeoffIdsToDelete: ['1', '2'],
+      });
 
-      expect(graphicalTakeoffFacade.deleteLineItemsByAnnotationGroup).toHaveBeenCalledWith(["1", "2"], '1');
+      expect(graphicalTakeoffFacade.deleteLineItemsByAnnotationGroup).toHaveBeenCalledWith(['1', '2'], '1');
     });
 
     it('sholuld delete line items by annotation group when main item with annotation is deleted from audit trail', () => {
@@ -424,14 +432,14 @@ describe('GraphicalTakeoffComponent', () => {
               multiDrawingLink: {
                 linkGroupId: 'PENDING',
               },
-              takeoffId: '1'
+              takeoffId: '1',
             },
             {
               id: 'annotation-2',
               multiDrawingLink: {
                 linkGroupId: 'PENDING',
               },
-              takeoffId: '2'
+              takeoffId: '2',
             },
           ],
         } as AnnotationGroup,
@@ -450,7 +458,7 @@ describe('GraphicalTakeoffComponent', () => {
         .injector.get(TakeoffBottomPanelComponent);
       takeoffBottomPanelComponent.removeRowFromAuditTrail.emit({ id: '1', itemDescription: 'Item Description' });
 
-      expect(graphicalTakeoffFacade.deleteLineItemsByAnnotationGroup).toHaveBeenCalledWith(["1", "2"], '1');
+      expect(graphicalTakeoffFacade.deleteLineItemsByAnnotationGroup).toHaveBeenCalledWith(['1', '2'], '1');
     });
 
     it('sholuld delete takeoff when a sub item with annotation is deleted from audit trail', () => {
@@ -467,14 +475,14 @@ describe('GraphicalTakeoffComponent', () => {
               multiDrawingLink: {
                 linkGroupId: 'PENDING',
               },
-              takeoffId: '1'
+              takeoffId: '1',
             },
             {
               id: 'annotation-2',
               multiDrawingLink: {
                 linkGroupId: 'PENDING',
               },
-              takeoffId: '2'
+              takeoffId: '2',
             },
           ],
         } as AnnotationGroup,
@@ -776,20 +784,86 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     describe('Takeoff AddItem Committed', () => {
-      it('should save annotations after add takeoff item is committed', () => {
-        const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-        spyOn(graphicalTakeoffFacade, 'saveAnnotations');
-        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
+      [
+        {
+          isDevAddTakeoffSagaEnabled: false,
+          isAutoFittingsToggled: true,
+          selectedLineItem: <EstimateLineItem>{
+            measureType: ItemMeasureType.Length,
+          },
+        },
+        {
+          isDevAddTakeoffSagaEnabled: true,
+          isAutoFittingsToggled: true,
+          selectedLineItem: <EstimateLineItem>{
+            measureType: ItemMeasureType.Length,
+          },
+        },
+        {
+          isDevAddTakeoffSagaEnabled: false,
+          isAutoFittingsToggled: true,
+          selectedLineItem: <EstimateLineItem>{
+            measureType: ItemMeasureType.Count,
+          },
+        },
+      ].forEach((testCase) =>
+        it('should save annotations after add takeoff item is committed and isDevAddTakeoffSagaEnabled is false', () => {
+          const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+          spyOn(graphicalTakeoffFacade, 'saveAnnotations');
+          const stateService = TestBed.inject(StateService);
+          stateService.isDevAddTakeoffSagaEnabled$ = of(testCase.isDevAddTakeoffSagaEnabled);
+          stateService.isAutoFittingsToggled$ = of(testCase.isAutoFittingsToggled);
+          stateService.selectedLineItem$ = of(testCase.selectedLineItem);
 
-        const takeoffBottomPanelComponent = fixture.debugElement
-          .query(By.directive(TakeoffBottomPanelComponent))
-          .injector.get(TakeoffBottomPanelComponent);
-        takeoffBottomPanelComponent.takeoffCommitted.emit();
+          fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+          component = fixture.componentInstance;
+          fixture.detectChanges();
 
-        expect(graphicalTakeoffFacade.saveAnnotations).toHaveBeenCalled();
-      });
+          const takeoffBottomPanelComponent = fixture.debugElement
+            .query(By.directive(TakeoffBottomPanelComponent))
+            .injector.get(TakeoffBottomPanelComponent);
+          takeoffBottomPanelComponent.takeoffCommitted.emit();
+
+          expect(graphicalTakeoffFacade.saveAnnotations).toHaveBeenCalled();
+        })
+      );
+
+      [
+        {
+          isDevAddTakeoffSagaEnabled: true,
+          isAutoFittingsToggled: false,
+          selectedLineItem: <EstimateLineItem>{
+            measureType: ItemMeasureType.Length,
+          },
+        },
+        {
+          isDevAddTakeoffSagaEnabled: true,
+          isAutoFittingsToggled: true,
+          selectedLineItem: <EstimateLineItem>{
+            measureType: ItemMeasureType.Count,
+          },
+        },
+      ].forEach((testCase) =>
+        it('should NOT call saveAnnotations after add takeoff item is committed', () => {
+          const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+          spyOn(graphicalTakeoffFacade, 'saveAnnotations');
+          const stateService = TestBed.inject(StateService);
+          stateService.isDevAddTakeoffSagaEnabled$ = of(testCase.isDevAddTakeoffSagaEnabled);
+          stateService.isAutoFittingsToggled$ = of(testCase.isAutoFittingsToggled);
+          stateService.selectedLineItem$ = of(testCase.selectedLineItem);
+
+          fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+          component = fixture.componentInstance;
+          fixture.detectChanges();
+
+          const takeoffBottomPanelComponent = fixture.debugElement
+            .query(By.directive(TakeoffBottomPanelComponent))
+            .injector.get(TakeoffBottomPanelComponent);
+          takeoffBottomPanelComponent.takeoffCommitted.emit();
+
+          expect(graphicalTakeoffFacade.saveAnnotations).not.toHaveBeenCalled();
+        })
+      );
     });
 
     describe('Takeoff AddItem Cancelled', () => {
@@ -1283,7 +1357,7 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  it("should set isAutomaticFittings from StateService", () => {
+  it('should set isAutomaticFittings from StateService', () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.featureAutomaticFittings$ = of(false);
 
@@ -1294,7 +1368,7 @@ describe('GraphicalTakeoffComponent', () => {
     expect(component.isAutomaticFittings).toEqual(false);
   });
 
-  it("should set isDevAutomaticFittings from StateService", () => {
+  it('should set isDevAutomaticFittings from StateService', () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.featureDevAutomaticFittings$ = of(false);
 
@@ -1363,29 +1437,38 @@ describe('GraphicalTakeoffComponent', () => {
     expect(results[0]).toBe(eventMock);
   });
 
-  it('updateLineItemAnnotationGroup should call deleteLineItems on the graphicalTakeoffFacade when isDevAutomaticFittings and there are objects to delete', () => {
+  it('updateLineItemAnnotationGroup should call deleteLineItemsByAnnotations on the graphicalTakeoffFacade when isDevAutomaticFittings and there are objects to delete', () => {
     const stateService = TestBed.inject(StateService);
     stateService.featureAutomaticFittings$ = of(true);
     stateService.featureDevAutomaticFittings$ = of(true);
     const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-    const deleteLineItemsSpy = spyOn(graphicalTakeoffFacade, 'deleteLineItems');
+    const deleteLineItemsByAnnotationsSpy = spyOn(graphicalTakeoffFacade, 'deleteLineItemsByAnnotations');
 
     fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const mockEventData = { annotationGroup: {} as AnnotationGroup, countedCount: 3, countedLength: 5, idsToDelete: ['123', '789'] };
+    const mockEventData = {
+      annotationGroup: {} as AnnotationGroup,
+      countedCount: 3,
+      countedLength: 5,
+      idsToDelete: ['123', '789'],
+    };
     const mepDrawingsCanvasBase = fixture.debugElement
       .query(By.directive(DrawingsCanvasBaseComponent))
       .injector.get(DrawingsCanvasBaseComponent);
     mepDrawingsCanvasBase.canvasLineItemAnnotationsUpdated.emit(mockEventData);
 
-    expect(deleteLineItemsSpy).toHaveBeenCalledWith(
-      mockEventData.idsToDelete
-    );
+    const annotationDetails = {
+      annotationGroup: {} as AnnotationGroup,
+      countedCount: 3,
+      countedLength: 5,
+    };
+
+    expect(deleteLineItemsByAnnotationsSpy).toHaveBeenCalledWith(mockEventData.idsToDelete, annotationDetails);
   });
 
-  it("should set annotationGroups from StateService", () => {
+  it('should set annotationGroups from StateService', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const expectedAnnotationGroups = [
       {

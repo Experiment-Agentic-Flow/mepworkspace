@@ -27,6 +27,7 @@ export class MoreMenuComponent extends BsDropdownComponent implements OnDestroy 
         this.icon = "more_vert";
         this.buttonClass = "more-button";
         this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.gotLanguage());
+		this.gotLanguage();
     }
 
     get iconClass() {
