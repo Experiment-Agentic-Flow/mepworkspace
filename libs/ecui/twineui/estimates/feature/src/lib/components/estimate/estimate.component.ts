@@ -214,6 +214,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return this.estimateDataAccess?.isBusyAdding;
   }
   showAddItemScreen: boolean;
+  enable2DTakeOff: boolean;
   //commandExecuter: EstimateItemsExecuter;
   eiSpreadCmdExecuter: EstimateItemsSpreadsheetRowCellCommandExecuter;
   tpiSpreadCmdExecuter: TotalsPageItemsSpreadsheetRowCellCommandExecuter;
@@ -517,6 +518,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           const autoComplete = new AutoCompleteComponent();
           this.customEditors[DataEntryMode.AutoComplete] = autoComplete;
           this.panelToolbarHelper.panelToolbarItemAlternate.visible = data.TWINE_Alternates;
+          this.enable2DTakeOff = data.Twine_2DTO;
         }
       });
     });
