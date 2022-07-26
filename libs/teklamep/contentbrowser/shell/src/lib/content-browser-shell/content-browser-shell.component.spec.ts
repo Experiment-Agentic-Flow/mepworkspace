@@ -286,6 +286,7 @@ describe('ContentBrowserShellComponent', () => {
     });
 
   using.cases([true, 1], [false, 0]).it('setupDataSharing consent subscribe', (consentValue, gainsightCalls) => {
+    window['newrelic'] = { noticeError: () => {} };
     spyOnProperty(UserConfig, 'Consent', 'get').and.returnValue('false');
     (component as any).dataSharingService.consent = new BehaviorSubject(consentValue);
 
