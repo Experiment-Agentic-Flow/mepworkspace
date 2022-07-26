@@ -333,7 +333,7 @@ describe('DrawingScaleComponent', () => {
 
     component.ngOnChanges(changes);
 
-    expect(setSpy).toHaveBeenCalledWith(expected);
+    expect((setSpy as jasmine.Spy).calls.argsFor(0)).toEqual([expected]);
   });
 
   describe('cancelScale()', () => {

@@ -273,7 +273,7 @@ describe('ContactSelectComponent', () => {
 
     component.onSelectionChanged(contacts);
 
-    expect(spyContactsChanged).toHaveBeenCalledWith(contacts);
+    expect((spyContactsChanged as jasmine.Spy).calls.argsFor(0)).toEqual([contacts]);
   });
 
   it('onSelectionChanged should not emit selected contacts for single selection', () => {
