@@ -4,7 +4,12 @@ import { By } from '@angular/platform-browser';
 import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { ActionType, Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import {
+  ActionType,
+  Annotation,
+  AnnotationFilterState,
+  AnnotationGroup,
+} from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import {
   AutocountRepeatSearchComponent,
@@ -321,22 +326,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     notifyDetachedWindowService = MockService(NotifyDetachedWindowService);
 
-    const translocoServiceStub: TranslocoService = <any>{
-      events$: of({ type: 'translationLoadSuccess', payload: { scope: 'sharedAnnotations' } }),
-      translate(item) {
-        return item;
-      },
-      getActiveLang() {
-        return '';
-      },
-      config: {
-        availableLangs: ['ro-ro'],
-        defaultLang: 'ro-ro',
-        reRenderOnLangChange: false,
-      },
-      langChanges$: of(),
-    };
-
     await TestBed.configureTestingModule({
       declarations: [
         DrawingsCanvasBaseComponent,
@@ -368,7 +357,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       imports: [TranslocoTestingModule, MultiWindowModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        // { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AnnotationSerializer, useFactory: () => annotationSerializer },
         { provide: ToolsService, useFactory: () => toolsService },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
@@ -1588,7 +1576,9 @@ describe('DrawingsCanvasBaseComponent', () => {
         fixture.detectChanges();
 
         const paneElement = fixture.debugElement.query(By.directive(CalibrateDrawingPaneComponent));
-        expect(paneElement.componentInstance.titleText).toEqual('en.sharedAnnotations.drawings.calibrate.titleWorkspace');
+        expect(paneElement.componentInstance.titleText).toEqual(
+          'en.sharedAnnotations.drawings.calibrate.titleWorkspace'
+        );
       });
     });
 
@@ -3342,19 +3332,12 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should call updateAnnotationFilterCategories when alive is true', () => {
-     // const updateAnnotationFilterCategories = annotationFiltersService.updateAnnotationFilterCategories as jasmine.Spy;
-     // updateAnnotationFilterCategories.calls.reset();
 
       component.alive = true;
       component.drawingChanged = false;
       const layers = new Object() as LayerNode[];
       stateService.allLayers$ = of(layers);
 
-      // const translocoServiceStub = TestBed.inject(TranslocoService);
-      // translocoServiceStub.events$ = of(<TranslocoEvents>{
-      //   type: 'translationLoadSuccess',
-      //   payload: { scope: 'temp' },
-      // });
 
       component.ngOnInit();
 
@@ -3366,21 +3349,61 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should not call updateAnnotationFilterCategories when alive is false', () => {
-       const updateAnnotationFilterCategories = annotationFiltersService.updateAnnotationFilterCategories as jasmine.Spy;
-       updateAnnotationFilterCategories.calls.reset();
+      const updateAnnotationFilterCategories = annotationFiltersService.updateAnnotationFilterCategories as jasmine.Spy;
+      updateAnnotationFilterCategories.calls.reset();
 
       component.alive = false;
       const layers = new Object() as LayerNode[];
       stateService.allLayers$ = of(layers);
-      // const translocoServiceStub = TestBed.inject(TranslocoService);
-      // translocoServiceStub.events$ = of(<TranslocoEvents>{
-      //   type: 'translationLoadSuccess',
-      //   payload: { scope: 'temp' },
-      // });
 
       component.ngOnInit();
 
       expect(annotationFiltersService.updateAnnotationFilterCategories).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('baseFilters$ subscribe in ngOnInit', () => {
+    it('should call filterAnnotationGroups', () => {
+      const annotationGroups = [
+        { id: '1', user: { id: 'a1', name: 'Test' }, annotations: [{ layerId: 'a1', hidden: false }] },
+      ] as AnnotationGroup[];
+
+      component.annotationGroups = annotationGroups;
+
+      const annotationFilterState = new AnnotationFilterState();
+
+      annotationFiltersService.baseFilters$ = of(annotationFilterState);
+
+      component.ngOnInit();
+
+      expect(annotationFiltersService.filterAnnotationGroups).toHaveBeenCalledWith(annotationGroups, []);
+    });
+  });
+
+  describe('translocoService.events$ subscribe in ngOnInit', () => {
+    it('should call updateAnnotationFilterCategories', () => {
+      const updateAnnotationFilterCategories = annotationFiltersService.updateAnnotationFilterCategories as jasmine.Spy;
+      updateAnnotationFilterCategories.calls.reset();
+
+      const annotationGroups = [
+        { id: '1', user: { id: 'a1', name: 'Test' }, annotations: [{ layerId: 'a1', hidden: false }] },
+      ] as AnnotationGroup[];
+      component.alive = false;
+      component.annotationGroups = annotationGroups;
+
+      const translocoServiceStub = TestBed.inject(TranslocoService);
+      translocoServiceStub.events$ = of(<TranslocoEvents>{
+        type: 'translationLoadSuccess',
+        payload: { scope: 'sharedAnnotations' },
+      });
+
+      component.ngOnInit();
+
+      expect(annotationFiltersService.updateAnnotationFilterCategories).toHaveBeenCalledWith(
+        annotationGroups,
+        [],
+        true
+      );
     });
   });
 
@@ -3397,15 +3420,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       estimatesFacade.selectedSubJob$ = of(undefined);
 
       spyOn<any>(component, 'getDifferenceBetweenOldAndNewAnnotationsByPosition').and.returnValue(groups);
-
-      // const updateAnnotationFilterCategories = annotationFiltersService.updateAnnotationFilterCategories as jasmine.Spy;
-      // updateAnnotationFilterCategories.calls.reset();
-
-      // const translocoServiceStub = TestBed.inject(TranslocoService);
-      // translocoServiceStub.events$ = of(<TranslocoEvents>{
-      //   type: 'translationLoadSuccess',
-      //   payload: { scope: 'temp' },
-      // });
 
       component.ngOnInit();
 
