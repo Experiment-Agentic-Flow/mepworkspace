@@ -1,13 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
+import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DevExtremeModule } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
+import { of } from 'rxjs';
 import { ManageFolderComponent } from './manage-folder.component';
 
 describe('ManageFolderComponent', () => {
   let component: ManageFolderComponent;
   let fixture: ComponentFixture<ManageFolderComponent>;
+
+  const assembliesFacadeStub = {
+    selectedFolder$: of({} as AssemblyFolder)
+  } as AssembliesFacade;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -16,7 +23,8 @@ describe('ManageFolderComponent', () => {
         {
           provide: TRANSLOCO_CONFIG,
           useValue: { missingHandler: { logMissingKey: false } },
-        }
+        },
+        { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
       ],
       declarations: [ManageFolderComponent],
     }).compileComponents();

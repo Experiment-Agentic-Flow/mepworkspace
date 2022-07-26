@@ -51,7 +51,7 @@ input[type='checkbox'] {
   font-size: 20px;
 }
 
-.text-wrapper {
+.text-container {
   text-align: center;
   scrollbar-width: thin;
   margin: 4%;
@@ -60,8 +60,14 @@ input[type='checkbox'] {
   overflow-y: auto;
 }
 
+.text-wrapper {
+  text-align: center;
+  white-space: pre-line;
+  font-size: 14px;
+}
+
 @media (max-height: 600px) {
-  .component-wrapper {
+  .text-wrapper {
     font-size: 12px;
   }
 
@@ -74,7 +80,7 @@ input[type='checkbox'] {
     margin: 16px 8px 8px 8px;
   }
 
-  .text-wrapper {
+  .text-container {
     height: 100px;
   }
 

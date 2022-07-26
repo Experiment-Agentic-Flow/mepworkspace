@@ -11,7 +11,7 @@ export const environment = {
   clientIdQ: '&client_id=',
   consumerKey: '8ca04dc6-a1cb-4942-b751-c4543e5bd9b9',
   productId: '92295166-2d31-4d61-a8df-c3d62793c311',
-  logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout?id_token_hint=',
+  logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   logoutRedirectUrl: '&post_logout_redirect_uri=',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   refreshAuthenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3/Authentication/refresh/',
