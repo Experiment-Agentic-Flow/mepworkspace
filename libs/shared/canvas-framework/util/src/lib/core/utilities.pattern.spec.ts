@@ -85,14 +85,16 @@ describe('PatternUtils', () => {
       rectangle.height = 95;
       rectangle.width = 120;
       rectangle.strokeWidth = 5;
-      rectangle.angle = 330;
       rectangle.aCoords = {
         tl: { x: 1, y: 1 },
         tr: { x: 2, y: 1 },
         bl: { x: 1, y: 2 },
         br: { x: 2, y: 2 },
       };
-      spyOn(ObjectFactory, 'buildRectangle').and.returnValue({ ...rectangle });
+
+      spyOn(ObjectFactory, 'buildRectangle').and.callFake((options: any) => {
+        return { ...rectangle, ...options };
+      });
       const coords = { x: 10, y: 20 };
       const getCanvasSpy = spyOn(Calculate, 'getCanvasCoordsFromPatternCoords').and.returnValue(coords);
       spyOn(Calculate, 'is90DegreesRotation').and.returnValue(true);
@@ -101,13 +103,10 @@ describe('PatternUtils', () => {
         ...command.tool.secondarySearchArea,
         orientation: 30,
       });
+      const buildRectangleOptions = (ObjectFactory.buildRectangle as jasmine.Spy).calls.mostRecent().args[0];
 
-      expect(result).toEqual({
-        ...rectangle,
-        strokeWidth: 2,
-        height: rectangle.height + 2,
-        width: rectangle.width + 2,
-      });
+      expect(buildRectangleOptions.angle).toBe(330);
+      expect(result.angle).toEqual(330);
       expect(getCanvasSpy).toHaveBeenCalled();
     });
 
@@ -116,7 +115,6 @@ describe('PatternUtils', () => {
       rectangle.height = 95;
       rectangle.width = 120;
       rectangle.strokeWidth = 5;
-      rectangle.angle = 330;
       rectangle.aCoords = {
         tl: { x: 1, y: 1 },
         tr: { x: 2, y: 1 },
@@ -129,6 +127,7 @@ describe('PatternUtils', () => {
       spyOn(Calculate, 'is90DegreesRotation').and.returnValue(true);
 
       const result = patternUtils.createSecondarySearchAreaRectangle(command.tool.secondarySearchArea);
+      const buildRectangleOptions = (ObjectFactory.buildRectangle as jasmine.Spy).calls.mostRecent().args[0];
 
       expect(result).toEqual({
         ...rectangle,
@@ -136,6 +135,7 @@ describe('PatternUtils', () => {
         height: rectangle.height + 2,
         width: rectangle.width + 2
       });
+      expect(buildRectangleOptions.angle).toBe(360);
       expect(getCanvasSpy).toHaveBeenCalled();
     });
 
