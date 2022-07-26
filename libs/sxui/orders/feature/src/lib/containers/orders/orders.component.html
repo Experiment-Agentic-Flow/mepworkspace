@@ -10,14 +10,17 @@
 
   <div class="main-body" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
     <div class="details-container">
-      <mep-sxui-order-details (orderDetailsChanged)="onOrderDetailsChanged($event)"></mep-sxui-order-details>
+      <mep-sxui-order-details
+        (orderDetailsChanged)="onOrderDetailsChanged()"
+        (isEmailToSupplierCheckChanged)="onIsEmailToSupplierCheckChanged($event)"
+        (isRequiredOrderDetailsValidationChanged)="onIsRequiredOrderDetailsValidationChanged($event)"
+      ></mep-sxui-order-details>
     </div>
 
     <div class="order-items-container">
       <mep-sxui-order-items
         (orderLineDeleted)="onOrderLineDeleted()"
         (orderLineChanged)="onOrderLineChanged()"
-        (orderLinesZeroQuantityCountChange)="onOrderLinesZeroQuantityCountChanged($event)"
       ></mep-sxui-order-items>
     </div>
   </div>
