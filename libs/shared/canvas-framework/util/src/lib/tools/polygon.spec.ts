@@ -74,9 +74,8 @@ describe('PolygonTool', () => {
 
     ActiveTool.setDefaultTool();
     ActiveMode.mode.name = MODES.select;
+    ActiveMode.isPanning = false;
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.connectedPolygon;
-
-    // (canvas.getPointer as jasmine.Spy).and.callFake(() => spyResults.canvas.getPointer);
     (canvas.getPointer as jasmine.Spy).and.callFake(() => spyResults.canvas.getPointer);
 
     CallbackHandler.invoke = () => {};
