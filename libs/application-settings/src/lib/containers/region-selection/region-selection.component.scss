@@ -1,6 +1,4 @@
-@import '../../../../../../trimbleStyles/font.scss';
-@import '../../../../../../trimbleStyles/colors.scss';
-@import '../../../../../../trimbleStyles/inputs.scss';
+@import 'trimbleThemes/hcui/theme.scss';
 
 #region {
   padding-top: 60px;
@@ -25,7 +23,7 @@
   padding-left: 6px;
 }
 #region ::ng-deep .region-form .dx-button-mode-contained.dx-button-default {
-  background-color: #005F9E;
+  background-color: $col_trimble_blue_mid;
 }
 
 .selectLabel {
@@ -50,7 +48,7 @@
     text-align: left;
 
     &.ng-option-marked {
-      background-color: #F3F3F7;
+      background-color: $col_gray_light;
     }
   }
 
@@ -101,7 +99,7 @@
 #industry-container {
   margin-top: 10px;
 }
-#multi-industry-container{
+#multiIndustryContainer{
   margin-top: 10px;
 }
 

@@ -37,7 +37,7 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
     this.companyIndustry$ = this.applicationSettingsFacade.companyIndustry$;
     this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
     this.applicationId$ = of(environment.applicationId);
-    this.improveIndustrySelectionEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_ImproveFavorites));
+    this.improveIndustrySelectionEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_ImproveIndustrySelection));
   }
 
   createLuckinsCustomer(name: string, region: Region | RegionLanguage): Observable<string> {
