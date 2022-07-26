@@ -27,8 +27,8 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
     private applicationSettingsFacade: ApplicationSettingsFacade
   ) {
     super();
-    this.customerName$ = this.customerFacade.selectedCustomer$.pipe(map((data) => data.name));
-    this.customerId$ = this.customerFacade.selectedCustomer$.pipe(map((data) => data.id));
+    this.customerName$ = this.customerFacade.selectedCustomer$.pipe(map((data) => data.accountName));
+    this.customerId$ = this.customerFacade.selectedCustomer$.pipe(map((data) => data.accountId));
     this.featureFlagsLoaded$ = this.licenseFacade.flagsLoaded$;
     this.productSku$ = this.customerFacade.sku$;
     this.isEUContent$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense || data.TruEst_SwissLicense));
