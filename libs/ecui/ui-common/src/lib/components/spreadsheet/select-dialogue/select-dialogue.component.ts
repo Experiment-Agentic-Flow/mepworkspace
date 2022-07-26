@@ -1,15 +1,14 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { CostCenterDto, CostLibraryDto, Item, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
-import { selectionInfo, SourceInfo } from './cost-center-selection-model';
+import { CostCenterDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { selectionInfo, SourceInfo } from './selection-model';
 
 @Component({
-  selector: 'twineworkspace-cost-center-dialogue-box',
-  templateUrl: './cost-center-dialogue-box.component.html',
-  styleUrls: ['./cost-center-dialogue-box.component.scss'],
+  selector: 'twineworkspace-select-dialogue',
+  templateUrl: './select-dialogue.component.html',
+  styleUrls: ['./select-dialogue.component.scss'],
 })
-export class CostCenterDialogueBoxComponent implements OnInit {
+export class SelectDialogueComponent implements OnInit {
   selectedCostCenter: CostCenterDto;
   applyDisabled: boolean;
   rememberCheckBox = false;

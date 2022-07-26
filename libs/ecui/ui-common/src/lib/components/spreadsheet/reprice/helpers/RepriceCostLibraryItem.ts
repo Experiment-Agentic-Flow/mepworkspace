@@ -10,7 +10,7 @@ import { forkJoin, Observable, Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { BsComponentModalComponent } from '../../../modals/bs-component-modal.component/bs-component-modal.component';
 import { ModalAdapter } from '../../../modals/modal-adapter';
-import { selectionInfo, SourceInfo } from '../../cost-center-dialogue-box/cost-center-selection-model';
+import { selectionInfo, SourceInfo } from '../../select-dialogue/selection-model';
 import { SpreadsheetComponent } from '../../spreadsheet.component';
 import { RepriceDetails } from './RepriceEstimateItem';
 import { TranslocoService } from '@ngneat/transloco';
@@ -189,7 +189,7 @@ export class RepriceCostLibraryItem {
       translationString: "estimates.estimate.chooseCostCenterPopup.",
       popupMessage: this.translation.translate<string>("estimates.estimate.chooseCostCenterPopup.chooseCostCenterDescription", { costLibrary: "<b>" + sourceInfo.sourceName + "</b>" })
     };
-    const modalAdapter = this._modalAdapters?.firstOrDefault((ma) => ma.id === 'costCenterModal');
+    const modalAdapter = this._modalAdapters?.firstOrDefault((ma) => ma.id === 'selectModal');
     if (modalAdapter) {
       modalAdapter.confirmClicked = (selectionInfo: selectionInfo[]) => {
         this.costCenterSelectionInfoList.push(selectionInfo[0]);

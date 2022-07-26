@@ -165,8 +165,8 @@ import { WbsClientInfo } from '@hcworkspace/ecui/work-breakdown-structures/featu
 import { WbsItem } from "../../data/WbsItem";
 import { WbsType } from "../../data/WbsType";
 import { WbsHierarchy } from "../../data/WbsHierarchy";
-import { CostCenterDialogueBoxComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/cost-center-dialogue-box/cost-center-dialogue-box.component';
-import { selectionInfo, SourceInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/cost-center-dialogue-box/cost-center-selection-model';
+import { SelectDialogueComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialogue/select-dialogue.component';
+import { selectionInfo, SourceInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialogue/selection-model';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { EstimateItemCommandNames } from "./services/estimateitem-commandnames";
@@ -265,8 +265,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   @ViewChild('reprice') repriceComponent: RepriceComponent;
   @ViewChild('manageTotalsPageItem') manageTotalsPageItemComponent: ManageTotalsPageItemComponent;
   @ViewChild('estimateWbsTypesComponent') estimateWbsTypesComponent: EstimateWbsComponent;
-  @ViewChild('costCenterModal') costCenterModal: BsComponentModalComponent;
-  @ViewChild('costCenterDialog') costCenterDialogueComponent: CostCenterDialogueBoxComponent;
+  @ViewChild('selectModal') selectModal: BsComponentModalComponent;
+  @ViewChild('selectDialog') selectDialogueComponent: SelectDialogueComponent;
   @ViewChild('findTextInput') findTextInput: TextInputComponent;
 
   private destroying = false;
@@ -1245,7 +1245,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.modalAdapters.push(new ModalAdapter("totalsPage", this.totalsPageConfirmModal));
     this.modalAdapters.push(new ModalAdapter("repriceModal", this.repriceDialog, this.repriceComponent));
     this.modalAdapters.push(new ModalAdapter("estimateItemExplorer", this.itemExplorerDialog, this.itemExplorerComponent));
-    this.modalAdapters.push(new ModalAdapter("costCenterModal", this.costCenterModal, this.costCenterDialogueComponent));
+    this.modalAdapters.push(new ModalAdapter("selectModal", this.selectModal, this.selectDialogueComponent));
 
     if (this.spreadsheet)
       this.viewState.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this.spreadsheet);
@@ -2409,7 +2409,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.getFormulaFromEstItem(estimateItem).subscribe(
         formula => {
           try {
-            console.log("getFormulaFromEstItem", formula);
             if (!formula) {
               formula = this.createAutoFormulaFromEstItem(estimateItem);
 
@@ -2890,8 +2889,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
   }
 
-  hideCostCenterDialog() {
-    const modalAdapter = this.modalAdapters.firstOrDefault(mw => mw.id == "costCenterModal");
+  hideSelectDialog() {
+    const modalAdapter = this.modalAdapters.firstOrDefault(mw => mw.id == "selectModal");
     if (modalAdapter) {
       modalAdapter.hide();
       modalAdapter.cancelClicked();
@@ -3676,8 +3675,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   show2DTakeoffPopup(variablesList: Variable[]) {
     const sourceInfo = this.get2DTakeoffModelInfo(variablesList);
     const data = { sourceInfo: sourceInfo, translationString: "estimates.estimate.2DTakeoffPopup.", popupMessage: this.translation.translate("estimates.estimate.2DTakeoffPopup.popupDescription") };
-    this.costCenterDialogueComponent.init(data);
-    this.costCenterModal.show();
+    this.selectDialogueComponent.init(data);
+    this.selectModal.show();
   }
 
   get2DTakeoffModelInfo(variablesList: Variable[]): SourceInfo {
@@ -3691,12 +3690,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return sourceInfo;
   }
 
-  get costcenterModalStyle(): { [key: string]: string } {
+  get selectModalStyle(): { [key: string]: string } {
     return { width: '600px', left: 'calc(50% - 305px)', minheight: '484px', height: 'auto', top: 'calc(50% - 245px)' };
   }
 
-  costCenterPopupApplyClicked(event: selectionInfo) {
-    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == "costCenterModal");
+  selectPopupApplyClicked(event: selectionInfo) {
+    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == "selectModal");
     if (modalAdapter) {
       modalAdapter.confirmClicked(event);
     }

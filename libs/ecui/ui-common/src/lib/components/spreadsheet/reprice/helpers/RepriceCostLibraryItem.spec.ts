@@ -16,8 +16,8 @@ import { WbsItem } from '@hcworkspace/ecui/estimates/feature';
 import { of } from 'rxjs';
 import { BsComponentModalComponent } from '../../../modals/bs-component-modal.component/bs-component-modal.component';
 import { ModalAdapter } from '../../../modals/modal-adapter';
-import { CostCenterDialogueBoxComponent } from '../../cost-center-dialogue-box/cost-center-dialogue-box.component';
-import { selectionInfo } from '../../cost-center-dialogue-box/cost-center-selection-model';
+import { SelectDialogueComponent } from '../../select-dialogue/select-dialogue.component';
+import { selectionInfo } from '../../select-dialogue/selection-model';
 import { RepriceCostLibraryItem } from './RepriceCostLibraryItem';
 import { RepriceDetails } from './RepriceEstimateItem';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -124,7 +124,7 @@ describe('RepriceCostLibraryItem', () => {
 
     const ctSvc = TestBed.inject(CosttypeService);
     const spy2 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(costTypes) as any);
-    const adapter = new ModalAdapter('costCenterModal', new BsComponentModalComponent(), new CostCenterDialogueBoxComponent(null));
+    const adapter = new ModalAdapter('costCenterModal', new BsComponentModalComponent(), new SelectDialogueComponent(null));
     subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [adapter], translation);
     subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
     subject.repriceCostLibraryItem(data);
@@ -174,7 +174,7 @@ describe('RepriceCostLibraryItem', () => {
     const updateItemsByIds = spyOn(clItemSvc, 'updateItemsByIds').and.returnValue(of([]) as any);
     const ctSvc = TestBed.inject(CosttypeService);
     const spy2 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(costTypes) as any);
-    const adapter = new ModalAdapter('costCenterModal', new BsComponentModalComponent(), new CostCenterDialogueBoxComponent(null));
+    const adapter = new ModalAdapter('costCenterModal', new BsComponentModalComponent(), new SelectDialogueComponent(null));
     subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [adapter], translation);
     adapter.confirmClicked(new selectionInfo());
     adapter.cancelClicked();
@@ -242,7 +242,7 @@ describe('RepriceCostLibraryItem', () => {
     const updateItemsByIds = spyOn(clItemSvc, 'updateItemsByIds').and.returnValue(of([]) as any);
     const ctSvc = TestBed.inject(CosttypeService);
     const spy2 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(costTypes) as any);
-    const adapter = new ModalAdapter('costCenterModal', new BsComponentModalComponent(), new CostCenterDialogueBoxComponent(null));
+    const adapter = new ModalAdapter('costCenterModal', new BsComponentModalComponent(), new SelectDialogueComponent(null));
     subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [adapter], translation);
     subject.costCenterId = 'CostcenterID';
     subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
