@@ -659,13 +659,13 @@ describe('ObjectEventsProcessor', () => {
     it('should invoke sortLegend call back', () => {
       const invocation = {
         name: CANVAS_CALLBACK_NAME.sortLegendCallBack,
-        type: 'legend',
+        type: 'legend' as const,
         data: { columnHeaderId: 'columnHeaderId' },
       };
       const subTargets = [{ id: 'columnHeaderId' }];
       objectEventsProcessor.onMouseDown({ target: legend, subTargets: subTargets });
 
-      expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation as { name: null; type: null; data: {} });
+      expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation);
     });
 
     [null, undefined].forEach((item) => {

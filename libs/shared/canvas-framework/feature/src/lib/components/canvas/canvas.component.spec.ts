@@ -6,7 +6,7 @@ import { CanvasCallback, CanvasCommand, CANVAS_CALLBACK_NAME, CANVAS_CALLBACK_TY
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/drawings/model';
 import { PointTexts, PolarSettings, VerticalLengths } from '@hcworkspace/shared/user-settings/model';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import FabricCanvasMock from 'libs/shared/canvas-framework/util/test/mocks/fabric-canvas-mock.spec';
 import { MockService } from 'ng-mocks';
 import { NEVER, of, Subject } from 'rxjs';
@@ -33,17 +33,6 @@ describe('CanvasComponent', () => {
     angleInterval: 45,
     polarCountEnabled: false,
   };
-
-  const translocoServiceStub: TranslocoService = {
-    translate() {},
-    config: {
-      availableLangs: ['en-GB', 'en-US', 'de', 'fr'],
-      defaultLang: 'en-US',
-      reRenderOnLangChange: false,
-    },
-    getActiveLang() {},
-    langChanges$: of(),
-  } as any;
 
   let annotationReverter: AnnotationReverter;
 
@@ -111,7 +100,6 @@ describe('CanvasComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CanvasManager, useValue: canvasManager },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AnnotationClipboard, useValue: annotationClipboard },
         { provide: AnnotationReverter, useFactory: () => annotationReverter },
         { provide: StateService, useFactory: () => stateServiceStub },
