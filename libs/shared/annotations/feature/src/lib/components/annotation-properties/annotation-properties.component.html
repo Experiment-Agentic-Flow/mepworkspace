@@ -25,10 +25,16 @@
           <mep-annotation-color [annotationProperty]="'baseFill'" [label]="t('fill-label')"></mep-annotation-color>
         </div>
         <div class="col-md-3" *ngIf="canApplyOutlineColor$ | async">
-          <mep-annotation-color [annotationProperty]="'baseVertexStroke'" [label]="t('outline-label')"></mep-annotation-color>
+          <mep-annotation-color
+            [annotationProperty]="'baseVertexStroke'"
+            [label]="t('outline-label')"
+          ></mep-annotation-color>
         </div>
         <div class="col-md-3" *ngIf="canApplyLineColor$ | async">
-          <mep-annotation-color [annotationProperty]="'baseStroke'" [label]="t('line-label')"></mep-annotation-color>
+          <mep-annotation-color
+            [annotationProperty]="'baseStroke'"
+            [label]="getLineLabel$ | async"
+          ></mep-annotation-color>
         </div>
       </div>
       <mep-annotation-point-text *ngIf="showPointText"></mep-annotation-point-text>
