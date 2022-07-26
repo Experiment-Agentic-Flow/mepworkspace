@@ -5,7 +5,7 @@ import { ContentSearchComponent, ContentSearchOptions } from '@hcworkspace/share
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TakeoffAddItemComponent } from '../takeoff-add-item/takeoff-add-item.component';
-import { Catalog, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { By } from '@angular/platform-browser';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { using } from 'jasmine-test-cases';
@@ -20,6 +20,7 @@ import {
 } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 import { TakeoffAddAssemblyComponent } from '../takeoff-add-assembly/takeoff-add-assembly.component';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 describe('FavoritesTakeoffComponent', () => {
   beforeEach(
@@ -556,7 +557,6 @@ describe('FavoritesTakeoffComponent', () => {
 
       expect(takeoffAddItemComponent).toBeDefined();
     });
-
 
     it('should display takeoff add assembly component when selected line item is assembly', () => {
       const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
