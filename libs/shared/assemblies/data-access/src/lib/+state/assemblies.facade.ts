@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { Store } from '@ngrx/store';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesPartialState } from './assemblies.reducer';
@@ -8,10 +9,11 @@ import { assembliesQuery } from './assemblies.selectors';
   providedIn: 'root',
 })
 export class AssembliesFacade {
-  constructor(protected store: Store<AssembliesPartialState>) {}
+  constructor(protected store: Store<AssembliesPartialState>) { }
 
   folders$ = this.store.select(assembliesQuery.getAllFolders);
   assemblyItems$ = this.store.select(assembliesQuery.getAssemblyItems);
+  selectedFolder$ = this.store.select(assembliesQuery.getSelectedFolder);
 
   loadFolders(parentFolderId: string) {
     this.store.dispatch(AssembliesActions.loadFolders({ parentFolderId }));
@@ -34,10 +36,14 @@ export class AssembliesFacade {
   }
 
   getAssembly(name) {
-    this.store.dispatch(AssembliesActions.getAssembly({name}));
+    this.store.dispatch(AssembliesActions.getAssembly({ name }));
   }
 
   deleteFolder(folderId) {
     this.store.dispatch(AssembliesActions.deleteFolder({ folderId }));
+  }
+
+  selectedFolderChanged(selectedFolder: AssemblyFolder) {
+    this.store.dispatch(AssembliesActions.selectFolder({ folder: selectedFolder }));
   }
 }

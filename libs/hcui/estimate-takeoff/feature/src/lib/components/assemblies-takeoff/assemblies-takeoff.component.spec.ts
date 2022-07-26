@@ -1,5 +1,4 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-
 import { EMPTY, of, Subject } from 'rxjs';
 import { ContentSearchComponent, ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -9,17 +8,14 @@ import { By } from '@angular/platform-browser';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { TakeoffAddItemComponent } from '../takeoff-add-item/takeoff-add-item.component';
-import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
 import {
   TakeoffAddItemComponentReadyEventArgs,
-  TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
 } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 import { TakeoffAddAssemblyComponent } from '../takeoff-add-assembly/takeoff-add-assembly.component';
-
-
 import { AssembliesTakeoffComponent } from './assemblies-takeoff.component';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 describe('AssembliesTakeoffComponent', () => {
   const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
@@ -29,7 +25,7 @@ describe('AssembliesTakeoffComponent', () => {
   const stateServiceStub = MockService(StateService, {
     selectedEstimateId$: EMPTY,
     selectedDrawing$: EMPTY,
-    assembliesContentProviders$: EMPTY
+    assembliesContentProviders$: EMPTY,
   });
 
   const takeoffContentServiceStub = MockService(TakeoffContentService);
@@ -87,9 +83,7 @@ describe('AssembliesTakeoffComponent', () => {
         .query(By.directive(ContentSearchComponent))
         .injector.get(ContentSearchComponent);
 
-      expect(contentSearchComponent.options.providers).toEqual(<any>[
-        { providerKey: 'assemblies' },
-      ]);
+      expect(contentSearchComponent.options.providers).toEqual(<any>[{ providerKey: 'assemblies' }]);
     });
 
     it('should configure the search add button text for takeoff', () => {
@@ -271,14 +265,14 @@ describe('AssembliesTakeoffComponent', () => {
       const takeoffAddAssemblyComponentComponent = fixture.debugElement
         .query(By.directive(TakeoffAddAssemblyComponent))
         .injector.get(TakeoffAddAssemblyComponent);
-        const takeoffAddItemComponentReadyEventArgs = <TakeoffAddItemComponentReadyEventArgs>{
-          estimateLineItem: { id: '1' },
-          api: {
-            commit: () => {},
-            cancel: () => {},
-            clearItemQuantity: () => {},
-          },
-        };
+      const takeoffAddItemComponentReadyEventArgs = <TakeoffAddItemComponentReadyEventArgs>{
+        estimateLineItem: { id: '1' },
+        api: {
+          commit: () => {},
+          cancel: () => {},
+          clearItemQuantity: () => {},
+        },
+      };
       takeoffAddAssemblyComponentComponent.componentReady.emit(takeoffAddItemComponentReadyEventArgs);
 
       expect(component.takeoffPanelComponentReady.emit).toHaveBeenCalledWith(takeoffAddItemComponentReadyEventArgs);

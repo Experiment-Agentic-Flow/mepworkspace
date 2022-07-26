@@ -8,6 +8,7 @@ import { CustomerService } from 'apps/analytics-portal/src/app/services/customer
 import { LifeCycleService } from 'apps/analytics-portal/src/app/services/life-cycle.service';
 import { StateService } from 'apps/analytics-portal/src/app/services/state.service';
 import { Observable, Subscription } from 'rxjs';
+import { ErrorService } from '../services/error.service';
 import { ToastService } from '../services/toast.service';
 
 @Component({
@@ -31,6 +32,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
     public lifeCycleService: LifeCycleService,
      public toastService: ToastService,
      public customerService: CustomerService,
+     public errorService: ErrorService,
      public router: Router) { }
 
   public get showSelectedItem(): boolean {
@@ -43,9 +45,11 @@ export class AlertsComponent implements OnInit, OnDestroy {
     }
     this.stateService.showModalProgress('Getting Alerts...');
     this.subscriptions.push(this.alertsService.getAlerts().subscribe((response: ResponseModel<AlertViewModel[]>) => {
-      const alerts = response.data;
+      const alerts = response ? response.data : [];
       this.stateService.setAlerts(alerts? alerts: []);
       this.stateService.hideModalProgress();
+    }, () =>{
+      this.errorService.navigateToErrorPage();
     }));
     this.items = this.stateService.alerts$;
     this.items.subscribe((items) => this.hasItems = items.length > 0);

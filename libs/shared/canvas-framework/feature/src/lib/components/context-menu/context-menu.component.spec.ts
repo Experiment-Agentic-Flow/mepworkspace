@@ -142,7 +142,6 @@ describe('ContextMenuComponent', () => {
         component.onShowing(e);
 
         expect(cursorProcessor.onContextMenu).toHaveBeenCalledWith(e.jQEvent);
-        expect(e.cancel).toBe(true);
         expect(component.items.length).toBe(0);
       });
 
