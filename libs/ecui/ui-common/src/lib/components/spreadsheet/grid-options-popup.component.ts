@@ -4,9 +4,9 @@ import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 
 export enum RowHeight {
-  small = "small",
+  thin = "thin",
   medium = "medium",
-  large = "large"
+  tall = "tall"
 }
 
 export class GridOptions {
@@ -35,13 +35,13 @@ export class GridOptionsPopupComponent implements OnDestroy {
 
   private translationLanguageChanged: TranslationLanguageChanged;
 
-  okText = "Ok";
+  okText = "OK";
   cancelText = "Cancel";
   titleText = "Grid Options";
-  spreadsheetRowHeightText = "Row Height";
-  smallText = "Small";
+  rowHeightText = "Row Height";
+  thinText = "Thin";
   mediumText = "Medium";
-  largeText = "Large";
+  tallText = "Tall";
 
   constructor(public translation: TranslocoService) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -49,8 +49,13 @@ export class GridOptionsPopupComponent implements OnDestroy {
   }
 
   loadTranslations() {
-    //this.okText = this.translation.translate("ok");
-    //this.cancelText = this.translation.translate("cancel");
+    this.okText = this.translation.translate("ok");
+    this.cancelText = this.translation.translate("cancel");
+    this.titleText = this.translation.translate("gridOptions.gridOptions");
+    this.rowHeightText = this.translation.translate("gridOptions.rowHeight");
+    this.thinText = this.translation.translate("gridOptions.thin");
+    this.mediumText = this.translation.translate("gridOptions.medium");
+    this.tallText = this.translation.translate("gridOptions.tall");
   }
 
   languageChanged() {
@@ -61,13 +66,13 @@ export class GridOptionsPopupComponent implements OnDestroy {
     this.translationLanguageChanged.destroy();
   }
 
-  changeRowHeight(event) {
-    if (event.target.id === "small-row-height")
-      this.gridOptions.rowHeight = RowHeight.small;
-    else if (event.target.id === "medium-row-height")
+  changeRowHeight(height: string) {
+    if (height === "thin")
+      this.gridOptions.rowHeight = RowHeight.thin;
+    else if (height === "medium")
       this.gridOptions.rowHeight = RowHeight.medium;
-    else if (event.target.id === "large-row-height")
-      this.gridOptions.rowHeight = RowHeight.large;
+    else if (height === "tall")
+      this.gridOptions.rowHeight = RowHeight.tall;
   }
 
   onOk() {

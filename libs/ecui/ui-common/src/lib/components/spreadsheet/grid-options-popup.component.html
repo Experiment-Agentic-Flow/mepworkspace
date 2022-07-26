@@ -7,17 +7,17 @@
     <div class="modal-heading" style="padding-top: 10px;">{{spreadsheetRowHeightText}}</div>
   </div>
 
-  <div class="row p-2 align-items-center">
-    <input class="col-auto pl-3 pr-4" type="radio" id="small-row-height" name="rowHeight" value="small" [checked]="gridOptions.rowHeight == 'small'" (click)="changeRowHeight($event)">
-    <label class="col-auto pl-3 pr-4" for="small">{{smallText}}</label>
+  <div class="row p-2 align-items-center" (click)="changeRowHeight('thin')">
+    <input class="col-auto pl-3 pr-4" type="radio" id="thin-row-height" name="rowHeight" value="thin" [checked]="gridOptions.rowHeight == 'thin'">
+    <label class="col-auto pl-3 pr-4" for="thin">{{thinText}}</label>
   </div>
-  <div class="row p-2 align-items-center">
-    <input class="col-auto pl-3 pr-4" type="radio" id="medium-row-height" name="rowHeight" value="medium" [checked]="gridOptions.rowHeight == 'medium'" (click)="changeRowHeight($event)">
+  <div class="row p-2 align-items-center" (click)="changeRowHeight('medium')">
+    <input class="col-auto pl-3 pr-4" type="radio" id="medium-row-height" name="rowHeight" value="medium" [checked]="gridOptions.rowHeight == 'medium'">
     <label class="col-auto pl-3 pr-4" for="medium">{{mediumText}}</label>
   </div>
-  <div class="row p-2 align-items-center">
-    <input class="col-auto pl-3 pr-4" type="radio" id="large-row-height" name="rowHeight" value="large" [checked]="gridOptions.rowHeight == 'large'" (click)="changeRowHeight($event)">
-    <label class="col-auto pl-3 pr-4" for="large">{{largeText}}</label>
+  <div class="row p-2 align-items-center" (click)="changeRowHeight('tall')">
+    <input class="col-auto pl-3 pr-4" type="radio" id="tall-row-height" name="rowHeight" value="tall" [checked]="gridOptions.rowHeight == 'tall'">
+    <label class="col-auto pl-3 pr-4" for="tall">{{tallText}}</label>
   </div>
 
   <div id="{{id}}-buttons" class="modal-footer flex-row d-flex justify-content-between" style="margin-top: 40px">

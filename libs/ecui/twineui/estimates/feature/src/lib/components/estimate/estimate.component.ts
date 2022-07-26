@@ -31,7 +31,7 @@ import {
 import { takeUntil } from 'rxjs/operators';
 import { Subject, forkJoin, Subscription, Observable, of } from 'rxjs';
 import { SpreadsheetComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet.component';
-import { GridOptions, GridOptionsPopupComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/grid-options-popup.component';
+import { GridOptions, GridOptionsPopupComponent, RowHeight } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/grid-options-popup.component';
 //import { EstimateItemsExecuter } from './services/EstimateItemsCommandExecuter';
 import { Transition } from './view/transition';
 import { TranslocoService } from '@ngneat/transloco';
@@ -67,7 +67,7 @@ import {
   FieldUtils,
   TwineException
 } from '@hcworkspace/ecui/utils-common';
-import { FindCommandExecuter, FindCommandNames, FindState } from '@hcworkspace/ecui/ui-common';
+import { FindCommandExecuter, FindCommandNames, FindState, ViewGroupRow } from '@hcworkspace/ecui/ui-common';
 import { EstimateFilterValuesProvider } from './estimate-filtervaluesprovider/estimate-filtervaluesprovider';
 import { ProjectViewService, ProjectViewDto } from '@hcworkspace/ecui/projects/data-access';
 import { EstimateItemHelper } from './helpers/EstimateItemHelper';
@@ -171,6 +171,7 @@ import { CostCenterSelectionInfo } from 'libs/ecui/ui-common/src/lib/components/
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { EstimateItemCommandNames } from "./services/estimateitem-commandnames";
+import { Key } from 'ts-key-enum';
 
 // = Old TWINE's PageComponent
 @Component({
@@ -732,39 +733,34 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     };
   }
 
-  private tries = 0;
-  setFocusOnElement(id: string) {
-    const elem = document.getElementById(id);
-    const display = elem ? window.getComputedStyle(elem).display : "";
+  //nothing I tried, including this, works to set focus inside a modal dialog box
+  // private tries = 0;
+  // setFocusOnElement(id: string) {
+  //   const elem = document.getElementById(id);
+  //   const display = elem ? window.getComputedStyle(elem).display : "";
 
-    ++this.tries;
-    if (this.tries > 3)
-      return;
+  //   ++this.tries;
+  //   if (this.tries > 3)
+  //     return;
 
-    console.log("try", this.tries, "focused element id", document.activeElement.id);
+  //   console.log("try", this.tries, "focused element id", document.activeElement.id);
 
-    //if (elem && elem.offsetWidth > 0 && elem.offsetHeight > 0) {
-    if (elem && display !== "none") {
-      elem.focus();
-      elem.click();
-      console.log("after focused element id", document.activeElement.id);
-      if (document.activeElement.id != id) {
-        setTimeout(() => {
-          this.setFocusOnElement(id);
-        }, 500);
-      }
-    } else {
-      setTimeout(() => {
-        this.setFocusOnElement(id);
-      }, 500);
-    }
-  }
-
-  showGridOptions() {
-    this.gridOptionsModal.show();
-    this.tries = 0;
-    this.setFocusOnElement("grid-options");
-  }
+  //   //if (elem && elem.offsetWidth > 0 && elem.offsetHeight > 0) {
+  //   if (elem && display !== "none") {
+  //     elem.focus();
+  //     elem.click();
+  //     console.log("after focused element id", document.activeElement.id);
+  //     if (document.activeElement.id != id) {
+  //       setTimeout(() => {
+  //         this.setFocusOnElement(id);
+  //       }, 500);
+  //     }
+  //   } else {
+  //     setTimeout(() => {
+  //       this.setFocusOnElement(id);
+  //     }, 500);
+  //   }
+  // }
 
   onToolbarButton(buttonId: string) {
     switch (buttonId) {
@@ -802,13 +798,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       // case "find":
       //   this.toggleFind();
       //   break;
-      case "expandAllRows":
-        this.commandRouter.execute(SpreadsheetRowCellCommandNames.ExpandAllRows);
-        break;
       case "settings":
         this.showGridOptions();
         break;
-    }
+      case "expandAllRows":
+        this.commandRouter.execute(SpreadsheetRowCellCommandNames.ExpandAllRows);
+        break;
       case "collapseAllRows":
         this.commandRouter.execute(SpreadsheetRowCellCommandNames.CollapseAllRows);
         break;        
@@ -818,7 +813,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       case "collapseRow":
         this.commandRouter.execute(SpreadsheetRowCellCommandNames.CollapseRow);
         break;        
-      }
+    }
   }
 
   private refreshUndoRedoButtons() {
@@ -1918,9 +1913,46 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.showSnackbar(this.translation.translate("view.snackbar.viewUpdateSuccess"), SnackbarEntryActionType.None);
   }
 
+  applyGridOptions() {
+    if (this.gridOptions.rowHeight == RowHeight.thin) {
+      ViewRow.rowHeight = 23;
+    } else if (this.gridOptions.rowHeight == RowHeight.medium) {
+      ViewRow.rowHeight = 30;
+    } else if (this.gridOptions.rowHeight == RowHeight.tall) {
+      ViewRow.rowHeight = 38;
+    }
+
+    this.spreadsheet.flexGrid.rows.forEach(row => {
+      row.height = ViewRow.rowHeight;
+    });
+
+    //this.viewState.invalidateGrid();
+  }
+
+  onKeyUpGridOptions(event: KeyboardEvent) {
+    switch (event.key) {
+      case Key.Enter:
+        this.gridOptions = this.gridOptionsPopup.gridOptions;
+        this.applyGridOptions();
+        this.gridOptionsModal.hide();
+        break;
+      case Key.Escape:
+        this.gridOptionsModal.hide();
+        break;
+    }
+  }
+
+  showGridOptions() {
+    this.gridOptionsPopup.gridOptions = GridOptionsPopupComponent.deepCopy(this.gridOptions);
+    this.gridOptionsModal.show();
+    // this.tries = 0;
+    // this.setFocusOnElement("grid-options");
+  }
+
   closeGridOptionsModal(options: GridOptions) {
     if (options) {
       this.gridOptions = options;
+      this.applyGridOptions();
     }
 
     this.gridOptionsModal.hide();
