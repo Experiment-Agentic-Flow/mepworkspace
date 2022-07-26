@@ -98,10 +98,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <SpecFlowFeatureFiles Update="Features\GraphicalTakeoff\NewGraphicalStageTesting\Layers.feature">
-      <Visible>$(UsingMicrosoftNETSdk)</Visible>
-      <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
-    </SpecFlowFeatureFiles>
     <SpecFlowFeatureFiles Update="Features\GraphicalTakeoff\NewGraphicalStageTesting\AnnotationProperties.feature">
       <Visible>$(UsingMicrosoftNETSdk)</Visible>
       <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
@@ -117,9 +113,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Update="Features\GraphicalTakeoff\NewGraphicalStageTesting\Layers.feature.cs">
-      <DependentUpon>Layers.feature</DependentUpon>
-    </Compile>
     <Compile Update="Features\GraphicalTakeoff\PinnedViews.feature.cs">
       <DependentUpon>PinnedViews.feature</DependentUpon>
     </Compile>
