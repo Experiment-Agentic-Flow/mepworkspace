@@ -85,7 +85,7 @@ describe('CallbackHandler', () => {
           data: { visibleForegroundCanvas: value },
         };
 
-        expect(CallbackHandler.invoke).toHaveBeenCalledWith(expectedArguments);
+        expect(CallbackHandler.invoke).toHaveBeenCalledWith(expectedArguments as { type: null; name: null; data: {} });
       })
     );
   });

@@ -223,7 +223,7 @@ describe('AnnotationSplitProcessor', () => {
         annotationSplitProcessor.splitAnnotationGroup(event);
 
         expect(annotationSplitProcessor.activateSplitMode).toHaveBeenCalledWith(event.selectedObject, event.group);
-        expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation);
+        expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation as { type: null; name: null });
       });
 
       it('should initiate split operation if group contains 3 or more annotations objects and selected object is of type line', () => {
@@ -259,7 +259,7 @@ describe('AnnotationSplitProcessor', () => {
         expect(annotationAddPointProcessor.addPointToLine).toHaveBeenCalledTimes(1);
         expect(annotationSplitProcessor.activateSplitMode).toHaveBeenCalledWith(addedPoint, newGroup);
         expect(annotationSplitProcessor.temporaryPoint).not.toBeNull();
-        expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation);
+        expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation as { type: null, name: null });
       });
 
       describe('splitLinkedLengthConnectedLineAtACirclePoint', () => {
@@ -657,7 +657,7 @@ describe('AnnotationSplitProcessor', () => {
         id: '2',
         ordinal: 5,
         canvas: {
-          add() {},
+          add(param) {},
         },
       };
       const newCircle = {
@@ -683,7 +683,7 @@ describe('AnnotationSplitProcessor', () => {
       expect(utilities.connectLineToCircle).toHaveBeenCalledWith(line, newCircle, 'end');
       expect(line.canvas.add).toHaveBeenCalledWith(newCircle);
       expect(newCircle).toEqual(
-        jasmine.objectContaining(<any>{
+        jasmine.objectContaining({
           groupId: 'NEW_GROUP_ID',
           type: 'circle',
           id: 'NEW_GUID2',
@@ -691,7 +691,7 @@ describe('AnnotationSplitProcessor', () => {
           adder: 22,
           top: 30,
           left: 20,
-        })
+        } as any)
       );
       expect(Utilities.recalculateLineFromPoint).toHaveBeenCalledWith(newCircle, annotationObject);
     });
