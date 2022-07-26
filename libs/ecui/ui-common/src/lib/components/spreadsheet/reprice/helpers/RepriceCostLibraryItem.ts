@@ -173,6 +173,7 @@ export class RepriceCostLibraryItem {
       costItemFieldNames.forEach(fieldName => {
         this.costsUpdate(clItemToUpdate, estimateItem, fieldName);
       });
+      
       this.repricedCLItems(this.itemRepriced, estimateItem);
       this.getNextEstimateItem();
     }
@@ -365,8 +366,10 @@ export class RepriceCostLibraryItem {
     }
     const costCenterId: string = estimateItemCostCenterId !== null ? estimateItemCostCenterId : Object.values(estimateItem.costItemsByCode).firstOrDefault(costDetails => costDetails?.costCenterId !== null)?.costCenterId;
     let costCenterAvailble: CostCenterDto;
-    if (costCenterId) costCenterAvailble = costLibrary?.costCenters.find(cc => cc.id === costCenterId);
-    if(costCenterId && !costCenterAvailble){
+    if (costCenterId) 
+      costCenterAvailble = costLibrary?.costCenters.find(cc => cc.id === costCenterId);
+
+    if (costCenterId && !costCenterAvailble) {
       this.isItemCostCenterDeleted = true;
     }
 
@@ -375,7 +378,10 @@ export class RepriceCostLibraryItem {
       const costTypeCodeToUpdate = costTypeCodes.firstOrDefault(
         (costTypeCode) => costTypeCode.split('@')[0] === estimateItemCostTypeCode
       );
-      if (costCenterAvailble) estimateItemCostTypeCode = estimateItemCostTypeCode + '@' + costCenterAvailble.name;
+
+      if (costCenterAvailble) 
+        estimateItemCostTypeCode = estimateItemCostTypeCode + '@' + costCenterAvailble.name;
+
       const costTypeToUpdate = item.costs[estimateItemCostTypeCode];
       if (costTypeToUpdate && costTypeToUpdate.costTypeId) {
         ////update existing cost type
@@ -386,6 +392,7 @@ export class RepriceCostLibraryItem {
         result = { costTypeCode: estimateItemCostTypeCode, costItem: item.costs[costTypeCodeToUpdate] };
       }
     }
+
     if (!costCenterId) {
       result = undefined;
     }

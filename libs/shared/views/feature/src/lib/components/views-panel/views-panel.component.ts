@@ -1,10 +1,26 @@
-import { AfterViewChecked, Component, EventEmitter, Input, OnInit, OnDestroy, Output, ViewChild } from '@angular/core';
+import {
+  AfterViewChecked,
+  Component,
+  EventEmitter,
+  Input,
+  OnInit,
+  OnDestroy,
+  Output,
+  ViewChild
+} from '@angular/core';
 import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
 import { View } from '@hcworkspace/shared/views/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import {
+  AbstractControl,
+  FormControl,
+  FormGroup,
+  ValidationErrors,
+  Validators
+} from '@angular/forms';
+import { Observable, of, Subject } from 'rxjs';
+import { catchError, filter, map, startWith, switchMap, take, takeUntil, tap } from 'rxjs/operators';
+import { ViewsService } from '@hcworkspace/shared/views/data-access';
 
 @Component({
   selector: 'mep-views-panel',
@@ -25,31 +41,32 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
   viewsLoaded = false;
   viewsCountCheck: number;
   selectedPinnedView: View;
+  formSubmitted$ = new Subject<boolean>();
 
   constructor(
     private viewsFacade: ViewsFacade,
     private canvasManager: CanvasManager,
-    private formBuilder: FormBuilder
+    private viewsService: ViewsService,
   ) {}
 
   ngOnInit(): void {
     this.initForm();
-    this.viewsFacade.allViews$.pipe(takeUntil(this.unsubscribe)).subscribe(x => {
+    this.viewsFacade.allViews$.pipe(takeUntil(this.unsubscribe)).subscribe((x) => {
       if (x.length > this.allViews.length) {
         this.resetForm();
       }
-      this.allViews = x.filter(view => view.name);
-      if(this.viewsCountCheck == null) {
+      this.allViews = x.filter((view) => view.name);
+      if (this.viewsCountCheck == null) {
         this.viewsCountCheck = x.length;
       }
       this.filterViews(this.filterValue);
     });
     this.viewsFacade.loadViewsForEstimate(this.estimateJobId);
-    this.viewsFacade.loaded$.pipe(takeUntil(this.unsubscribe)).subscribe(x => this.viewsLoaded = x);
+    this.viewsFacade.loaded$.pipe(takeUntil(this.unsubscribe)).subscribe((x) => (this.viewsLoaded = x));
   }
 
   ngAfterViewChecked() {
-    if(this.viewsCountCheck !== null && this.allViews && this.viewsCountCheck !== this.allViews.length) {
+    if (this.viewsCountCheck !== null && this.allViews && this.viewsCountCheck !== this.allViews.length) {
       this.viewsListSection.nativeElement.scrollTop = this.viewsListSection.nativeElement.scrollHeight;
       this.viewsCountCheck = this.allViews.length;
     }
@@ -60,9 +77,27 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   initForm() {
-    this.saveViewForm = this.formBuilder.group({
-      name: []
-    });
+    this.saveViewForm = new FormGroup({
+      name: new FormControl(null, {
+        validators: Validators.required,
+        asyncValidators: this.isViewNameUnique,
+        updateOn: 'submit', 
+      }),
+    }, {updateOn: 'submit'});
+
+    this.formSubmitted$
+    .pipe(
+      tap(() => this.saveViewForm.markAsDirty()),
+      switchMap(() =>
+        this.saveViewForm.statusChanges.pipe(
+          startWith(this.saveViewForm.status),
+          filter((status) => status !== 'PENDING'),
+          take(1)
+        )
+      ),
+      filter(status => status === 'VALID')
+    )
+    .subscribe(() => this.onSubmit());
   }
 
   resetForm() {
@@ -70,7 +105,6 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   onSubmit() {
-    if(!this.isViewNameUnique()) return;
     const transfromRaw = this.canvasManager.getViewportTransform();
     const newTransform = {
       a: transfromRaw[0],
@@ -79,8 +113,7 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
       d: transfromRaw[3],
       tx: transfromRaw[4],
       ty: transfromRaw[5],
-    }
-
+    };
     const viewToAdd: View = {
       id: null,
       viewport: newTransform,
@@ -90,7 +123,7 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
       drawingId: this.drawingId,
       name: this.saveViewForm.get('name').value,
       userId: null,
-      userName: null
+      userName: null,
     };
     this.viewsFacade.createPinnedView(viewToAdd);
   }
@@ -101,25 +134,22 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   filterViews(value) {
     this.filterValue = value;
-    if(!value) {
+    if (!value) {
       this.assignCopy();
-    }
-    else {
-      this.filteredViews = Object.assign([], this.allViews).filter(view => view.name.indexOf(value) !== -1);
+    } else {
+      this.filteredViews = Object.assign([], this.allViews).filter((view) => view.name.indexOf(value) !== -1);
     }
   }
 
-  isViewNameUnique() {
-    const control = this.saveViewForm.controls['name'];
-
-    if (!control.value
-        || (this.allViews?.length && this.allViews.some(viewName => viewName.name === control.value))) {
-      control.setErrors({duplicate: true});
-      return false;
-    }
-
-    control.setErrors(null);
-    return true;
+  isViewNameUnique = (control: AbstractControl): Observable<ValidationErrors | null> => {
+    const viewName = control.value;
+    return this.viewsService.getViewNameExists(this.drawingId, viewName).pipe(
+      take(1),
+      map((viewExists) => {
+        return viewExists ? { duplicate: true } : null;
+      }),
+      catchError(() => of(null))
+    );
   }
 
   deletePinnedView(view: View) {

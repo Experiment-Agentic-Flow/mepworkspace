@@ -344,22 +344,4 @@ export class SendQuoteComponent implements OnInit, OnDestroy {
     const textArea = document.getElementById('send-quote-message') as HTMLInputElement;
     return textArea.value.trim() ? false : true;
   }
-
-  addCustomEmailOnlyContactTag = (customEmail: string) => {
-    const contactWithCustomEmail: Contact = {
-      id: customEmail,
-      email: customEmail,
-      phoneNumber: '',
-      firstName: '',
-      lastName: '',
-      company: '',
-      addressLine1: '',
-      addressLine2: '',
-      city: '',
-      stateProvince: '',
-      postalCode: '',
-      country: '',
-    };
-    return contactWithCustomEmail;
-  };
 }
