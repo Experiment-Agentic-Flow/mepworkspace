@@ -123,6 +123,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   public cloneItem: CLItem;
 
   private contentWrapper: HTMLDivElement;
+  public isLoading = true;
 
   constructor(
     private rowHelper: RowHelper,
@@ -172,6 +173,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
 
     if (this.library.formulas) {
       this.buildItemRows(this.library.items);
+      this.isLoading = false;
     } else {
       setTimeout(() => {
         this.waitFormulas();

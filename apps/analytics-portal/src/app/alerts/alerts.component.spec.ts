@@ -16,6 +16,8 @@ import { CustomerService } from 'apps/analytics-portal/src/app/services/customer
 import { MockCustomerService } from 'apps/analytics-portal/src/testing/mocks/mock-customer.service';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HomeManufacturerComponent } from 'apps/analytics-portal/src/app/home/components/home-manufacturer/home-manufacturer.component';
+import { ErrorService } from '../services/error.service';
+import { MockErrorService } from '../../testing/mocks/mock-error.service';
 
 describe('AlertsComponent', () => {
   let component: AlertsComponent;
@@ -42,6 +44,7 @@ describe('AlertsComponent', () => {
         { provide: AlertsService, useClass: MockAlertsService },
         { provide: ToastService, useClass: MockToastService},
         { provide: CustomerService, useClass: MockCustomerService},
+        { provide: ErrorService, useClass: MockErrorService}
       ],
       imports: [RouterTestingModule.withRoutes([{path: 'home', component: HomeManufacturerComponent}])]
     })

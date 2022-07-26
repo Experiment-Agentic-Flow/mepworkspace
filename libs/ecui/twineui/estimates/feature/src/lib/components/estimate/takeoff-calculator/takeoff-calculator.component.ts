@@ -99,6 +99,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   @Input() formulaNotFound = false;
   @Input() isAHeaderRow = false;
   @Input() isAnEmptyRow = false;
+  @Input() enable2DTakeOff: boolean;
   // tslint:disable-next-line: no-output-on-prefix
   @Output() onAdd = new EventEmitter();
   // tslint:disable-next-line: no-output-on-prefix
