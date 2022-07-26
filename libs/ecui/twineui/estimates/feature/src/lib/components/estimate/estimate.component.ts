@@ -111,7 +111,6 @@ import {
   WbsItemNotifier,
   WbsHierarchyNotifier,
   TextInputComponent,
-  DropdownItem,
 } from '@hcworkspace/ecui/ui-common';
 import { TakeoffCalculatorStatus } from './takeoff-calculator/takeoff-calculator.component';
 import { FormulaTools } from '@hcworkspace/ecui/twine-persist';
