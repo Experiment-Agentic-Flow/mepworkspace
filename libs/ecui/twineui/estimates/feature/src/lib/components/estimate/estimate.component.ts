@@ -1915,6 +1915,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.showSnackbar(this.translation.translate("view.snackbar.viewUpdateSuccess"), SnackbarEntryActionType.None);
   }
 
+  // 
   applyGridOptions() {
     if (this.gridOptions.rowHeight == RowHeight.thin) {
       ViewRow.rowHeight = 23;
