@@ -388,18 +388,18 @@ describe('OrdersComponent', () => {
         let emit: boolean;
 
         ordersToolbarItems[4].disableItem$.subscribe((result) => (emit = result));
-        component.sendOrderValidationStatus= {
+        component.sendOrderValidationStatus = {
           areOtherOrderDetailsInvalid: true,
           isEmailToSupplierInvalid: true,
-          isOrderLinesQuantityInvalid: true
-        }
+          isOrderLinesQuantityInvalid: true,
+        };
 
         component.onOrderDetailsChanged(null);
         expect(component.sendOrderValidationStatus).toEqual({
           areOtherOrderDetailsInvalid: true,
           isEmailToSupplierInvalid: true,
-          isOrderLinesQuantityInvalid: true
-        })
+          isOrderLinesQuantityInvalid: true,
+        });
         expect(emit).toBe(true);
       });
 
@@ -420,7 +420,55 @@ describe('OrdersComponent', () => {
         })
       );
 
+      [
+        {
+          isEmailToSupplierChecked: false,
+          areOtherRequiredFieldsFilledIn: false,
+          tooltipText: 'orders.sendOrder.disabledButtonTooltipWithoutEmailOrderToSupplier',
+        },
+        {
+          isEmailToSupplierChecked: true,
+          areOtherRequiredFieldsFilledIn: false,
+          tooltipText: 'orders.sendOrder.disabledButtonTooltipNeedValidOrderDetails',
+        },
+        {
+          isEmailToSupplierChecked: true,
+          areOtherRequiredFieldsFilledIn: true,
+          tooltipText: 'orders.sendOrder.enabledButtonTooltip',
+        }
+      ].forEach(({ isEmailToSupplierChecked, areOtherRequiredFieldsFilledIn, tooltipText }) =>
+        it('should show tooltip text from translocoService for send order button depending on order details conditions', () => {
+          const translocoService = TestBed.inject(TranslocoService);
 
+          spyOn(translocoService, 'translate');
+          ordersToolbarItems[4].tooltipText$.subscribe();
+          component.sendOrderValidationStatus.isOrderLinesQuantityInvalid = false;
+          component.onOrderDetailsChanged({
+            isEmailToSupplierChecked: isEmailToSupplierChecked,
+            areOtherRequiredFieldsFilledIn: areOtherRequiredFieldsFilledIn,
+          });
+
+          expect(translocoService.translate).toHaveBeenCalledWith(tooltipText);
+        })
+      );
+
+      [
+        { orderLinesWithZeroQuantity: 1,   tooltipText: 'orders.sendOrder.disabledButtonTooltipNeedValidOrderDetails', },
+        { orderLinesWithZeroQuantity: 0, tooltipText: 'orders.sendOrder.enabledButtonTooltip', },
+      ].forEach(({ orderLinesWithZeroQuantity, tooltipText }) =>
+        it('should show tooltip text from translocoService for send order button depending on order details conditions', () => {
+                  const translocoService = TestBed.inject(TranslocoService);
+
+          spyOn(translocoService, 'translate');
+          ordersToolbarItems[4].tooltipText$.subscribe();
+          component.sendOrderValidationStatus.isEmailToSupplierInvalid = false;
+          component.sendOrderValidationStatus.areOtherOrderDetailsInvalid = false;
+
+          component.onOrderLinesZeroQuantityCountChanged(orderLinesWithZeroQuantity);
+
+          expect(translocoService.translate).toHaveBeenCalledWith(tooltipText);
+        })
+      );
     });
   });
 
