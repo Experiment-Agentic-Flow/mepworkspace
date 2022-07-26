@@ -1,4 +1,4 @@
-import { Component } from "@angular/core"
+import { Component, Input } from "@angular/core"
 import { TextButton } from "../text-button/text-button";
 
 // Secondary button based on https://sites.google.com/trimble.com/twine-styleguide/components/buttons
@@ -12,4 +12,6 @@ import { TextButton } from "../text-button/text-button";
     ]
 })
 export class SecondaryButtonComponent extends TextButton {
+    @Input() lightGrayColor = false;
+    @Input() darkGrayColor = false;
 }
