@@ -1,9 +1,6 @@
-import { ItemMeasureType } from '../content/item-measure-type.enum';
-import { WbsMetadata } from '../wbs/wbs-metadata';
-import { Catalog } from '../catalog';
-import { AssemblyType } from '../content/assembly-type.enum';
-import { Origin } from '../origin';
-import { PriceOrigin } from '@hcworkspace/hcui/summary/data-access';
+import { PriceOrigin } from './price-origin.enum';
+import { AssemblyType, Catalog, ItemMeasureType, WbsMetadata } from '@hcworkspace/data-models/estimate-models';
+import { Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 export interface EstimateLineItem {
   annotationGroupId?: string;
