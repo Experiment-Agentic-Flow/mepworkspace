@@ -136,7 +136,7 @@ export class AnnotationFiltersService {
             newStateUsers.push(userFilter);
           }
 
-          const tempLayer = group?.annotations?.[0]?.layerId ?? DEFAULT_LAYER;
+          const tempLayer = group.annotations[0].layerId ?? DEFAULT_LAYER;
           const seenLayer = foundLayers.some((layer) => layer?.id === tempLayer);
           if (!seenLayer && tempLayer && layers) {
             const layer = layers.find((l) => l?.id === tempLayer);
@@ -223,14 +223,10 @@ export class AnnotationFiltersService {
       }
 
       // Annotation Type
-      //it is possible to not have transloco loaded and in this case annotation types are not created.
-      //Because this can happened only on start, if annotation type is not found the value is considered checked
-      //the same for showUnlink which is under FF
       let annotationType = this.baseFilters.annotationTypes.find((item) => item.id === 'showNonTakeoff');
-      const matchesNonTakeoff =
-        (this.isNonTakeoff(group) || this.isWorkspace(group)) && (annotationType ? annotationType.isChecked : true);
+      const matchesNonTakeoff = (this.isNonTakeoff(group) || this.isWorkspace(group)) && annotationType.isChecked;
       annotationType = this.baseFilters.annotationTypes.find((item) => item.id === 'showLinked');
-      const matchesLinkedTakeoff = this.isLinked(group) && (annotationType ? annotationType.isChecked : true);
+      const matchesLinkedTakeoff = this.isLinked(group) && annotationType.isChecked;
       annotationType = this.baseFilters.annotationTypes.find((item) => item.id === 'showUnlinked');
       const matchesUnlinkedTakeoff = this.isUnlinked(group) && (annotationType ? annotationType.isChecked : true);
 
@@ -247,23 +243,24 @@ export class AnnotationFiltersService {
   }
 
   private isNonTakeoff(group: AnnotationGroup) {
-    return group.annotations?.some(
+    return group.annotations.some(
       (annotation) =>
-        !AnnotationObjectInfo.isWorkspace(annotation) && !this.annotationObjectInfo.isTakeoffType(annotation)
+        !this.annotationObjectInfo.isWorkspace(annotation) && !this.annotationObjectInfo.isTakeoffType(annotation)
     );
   }
 
   private isWorkspace(group: AnnotationGroup) {
-    return group.annotations?.some((annotation) => AnnotationObjectInfo.isWorkspace(annotation));
+    return group.annotations.some((annotation) => this.annotationObjectInfo.isWorkspace(annotation));
   }
 
   private isLinked(group: AnnotationGroup) {
-    return group.annotations?.some((annotation) => this.annotationObjectInfo.isLinked(annotation));
+    return group.annotations.some((annotation) => this.annotationObjectInfo.isLinked(annotation));
   }
 
   private isUnlinked(group: AnnotationGroup) {
-    return group.annotations?.some(
+    return group.annotations.some(
       (annotation) => this.annotationObjectInfo.isTakeoffType(annotation) && !annotation.takeoffId
     );
   }
+
 }
