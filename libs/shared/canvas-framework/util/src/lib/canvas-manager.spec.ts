@@ -23,7 +23,7 @@ import {
   COMMAND,
   ISO_METRIC_SCALE_ID,
 } from '@hcworkspace/shared/canvas-framework/model';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing, TransformMatrix } from '@hcworkspace/shared/drawings/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -200,7 +200,7 @@ describe('CanvasManager', () => {
 
     spyOn(ActiveTool, 'changeProperties');
     spyOn(ActiveTool, 'setDefaultTool');
-    activeToolSpy = spyOnProperty(ActiveTool, 'tool').and.returnValue({});
+    activeToolSpy = spyOnProperty(ActiveTool, 'tool').and.returnValue({} as any);
     spyOn(ActiveTool, 'setTool').and.callFake((tool) => {
       activeToolSpy.and.returnValue(tool);
     });
@@ -501,8 +501,8 @@ describe('CanvasManager', () => {
 
       canvasManager.changeMode(mode);
       expect(Utilities.showAnnotations).toHaveBeenCalled();
-      expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith('select');
-      expect(ActiveMode.mode.name).toEqual('select');
+      expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(MODES.select);
+      expect(ActiveMode.mode.name).toEqual(MODES.select);
     });
 
     it('should change active mode to select when the same mode is called', () => {
@@ -630,8 +630,8 @@ describe('CanvasManager', () => {
       ActiveCanvas.drawingId = 'drawing-id-1';
 
       spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue({
-        revisionId: 'drawing-id-2',
-      });
+        revisionId: 'drawing-id-2' as string
+      } as any);
       spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
       const command = { tool: { name: AnnotationsConstants.GROUP_TYPE.connectedLine } } as CanvasCommand;
@@ -647,8 +647,8 @@ describe('CanvasManager', () => {
       ActiveCanvas.drawingId = 'drawing-id-1';
 
       spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue({
-        revisionId: 'drawing-id-2',
-      });
+        revisionId: 'drawing-id-2' as string
+      } as any);
       spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(false);
 
       const command = { tool: { name: AnnotationsConstants.GROUP_TYPE.connectedLine } } as CanvasCommand;
@@ -724,7 +724,7 @@ describe('CanvasManager', () => {
     it('should set active tool on ActiveTool when tool is changed', () => {
       const command = { tool: { name: 'connectedLine' }, command: COMMAND.drawAnnotation };
       canvasManager.changeTool(command as CanvasCommand);
-      expect(ActiveTool.setTool).toHaveBeenCalledWith(command.tool);
+      expect(ActiveTool.setTool).toHaveBeenCalledWith(command.tool as CanvasTool);
     });
 
     it('should change tool properties if given a style', () => {
@@ -1227,7 +1227,7 @@ describe('CanvasManager', () => {
       canvasManager.loadedDrawingUrl$ = of('test2');
 
       expect(setViewSpy).toHaveBeenCalledWith(viewport);
-      expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation);
+      expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation as { type: null; name: null; data: {} });
     });
   });
 
@@ -1745,7 +1745,7 @@ describe('CanvasManager', () => {
 
         expect(canvasManager.setBackgroundImage).toHaveBeenCalledWith(drawing.imagePath, drawing.rotation, {
           a: 123.45,
-        });
+        } as TransformMatrix);
         expect(canvasManager.setActiveRevisionId).toHaveBeenCalledWith(drawing.id);
         expect(canvasManager.setActiveRevisionName).toHaveBeenCalledWith(drawing.name);
         expect(canvasManager.setDrawingScale).toHaveBeenCalledWith(value);
@@ -1782,7 +1782,7 @@ describe('CanvasManager', () => {
       canvasManager.loadDrawing(drawing);
       expect(canvasManager.setBackgroundImage).toHaveBeenCalledWith(drawing.pngPath, drawing.rotation, {
         a: 123.45,
-      });
+      } as TransformMatrix );
       expect(canvasManager.setDrawingDPI).toHaveBeenCalledWith(Config.PNG_IMAGE_DPI);
     });
   });
@@ -1902,7 +1902,7 @@ describe('CanvasManager', () => {
       const contextInfo = { selectedObject: { id: 'test' } };
       canvasManager.activateMergeMode(contextInfo);
 
-      expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation);
+      expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation as { type: null; name: null; data: {} });
       expect(annotationMergeProcessor.startMerge).toHaveBeenCalledWith({ id: 'test' });
     });
   });
@@ -1939,7 +1939,7 @@ describe('CanvasManager', () => {
         type: 'notify',
       };
       canvasManager.toggleAddersAndElevationsMode();
-      expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation);
+      expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation as { type: null; name: null; data: {} });
     });
   });
 
@@ -2092,7 +2092,7 @@ describe('CanvasManager', () => {
       canvasManager.updateObjectDetailScale(properties);
 
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
-      expect(canvasManager.saveObjects).not.toHaveBeenCalledWith();
+      expect(canvasManager.saveObjects).not.toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
     });
 
@@ -3770,7 +3770,7 @@ describe('CanvasManager', () => {
 
       expect(Selector.getObjectsByTakeoffId).toHaveBeenCalledWith(takeoffId);
       expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
-      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(takeoff, { isExternal: true });
+      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(takeoff  as any, { isExternal: true }  as any);
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
   });
@@ -3832,7 +3832,7 @@ describe('CanvasManager', () => {
     };
 
     canvasManager.copy();
-    expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation);
+    expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation as { type: null; name: null; data: {} });
     expect(window.setTimeout).toHaveBeenCalledTimes(1);
   });
 
@@ -3844,7 +3844,7 @@ describe('CanvasManager', () => {
     };
 
     canvasManager.paste();
-    expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation);
+    expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation as { type: null; name: null; data: {} });
     expect(window.setTimeout).toHaveBeenCalledTimes(1);
   });
 
