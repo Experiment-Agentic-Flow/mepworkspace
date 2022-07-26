@@ -7,6 +7,7 @@ import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
 
 
 @Component({
@@ -19,6 +20,9 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
   drawingCompareConfig: DrawingCompareConfig;
   isDrawingCompareMode = false;
   isSpinnerVisible: boolean;
+
+  /// See below, currentMatrix is temporary for testing ///
+  currentMatrix: TransformMatrix = null;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -70,7 +74,15 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.navigationFacade.setIsSidebarShown(false);
   }
 
-  onDeactivateDrawingCompareMode(successMessage: string): void {
+  onDeactivateDrawingCompareMode(payload: {successMessage: string, matrix: TransformMatrix}): void {
+
+    /// The use of "payload" and matrix and currentMatrix is just temporary for this ticket in order to test with repositioning annotations ///
+    /// We would actualy not include matrix when emitting to graphical takeoff ///
+    /// and instead we'd include tx and ty when calling the annotations service to use when we copy annotations ///
+    const {successMessage, matrix} = payload;
+    this.currentMatrix = matrix;
+
+
     this.isDrawingCompareMode = false;
     this.drawingCompareConfig = undefined;
     this.navigationFacade.setIsSidebarShown(true);
