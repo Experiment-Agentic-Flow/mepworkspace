@@ -13,7 +13,7 @@ import { TakeoffAddItemComponent } from './takeoff-add-item.component';
 import { StateService } from '../../application-services/state.service';
 import { EMPTY, of, Subject } from 'rxjs';
 import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
-import { Catalog, EstimateLineItem, ItemMeasureType, Origin } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { Component, forwardRef } from '@angular/core';
@@ -21,6 +21,7 @@ import { TakeoffAddItemMeasureTypeEventArgs } from './takeoff-add-item-event-arg
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({
   selector: 'mep-item-quantity',
@@ -61,7 +62,7 @@ describe('TakeoffAddItemComponent', () => {
         get isAutoFittingsToggled$() {
           return of(false);
         },
-        saveTakeoff() {}
+        saveTakeoff() {},
       });
       const estimateLineItemServiceStub = MockService(EstimateLineItemService, {
         assemblyItemExists() {
