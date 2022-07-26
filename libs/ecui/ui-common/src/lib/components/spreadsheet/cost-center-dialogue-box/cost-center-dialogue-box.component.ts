@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { CostCenterDto, CostLibraryDto, Item, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
-import { CostCenterSelectionInfo } from './cost-center-selection-model';
+import { selectionInfo, SourceInfo } from './cost-center-selection-model';
 
 @Component({
   selector: 'twineworkspace-cost-center-dialogue-box',
@@ -13,28 +13,36 @@ export class CostCenterDialogueBoxComponent implements OnInit {
   selectedCostCenter: CostCenterDto;
   applyDisabled: boolean;
   rememberCheckBox = false;
+  dropdownSelectionInfo: selectionInfo[];
   popupMessage: string;
-  costCenterSelectionInfo: CostCenterSelectionInfo;
+  modalInfo: SourceInfo;
+  title: string;
+  translationString: string;
 
   @Input() id: string;
-  @Input() costCenterModalInfo: { costLibrary: CostLibraryDto; estimateItemDetails: {code: string, description: string} };
-
   @Output() close = new EventEmitter();
   @Output() applyClicked = new EventEmitter();
 
   constructor(public translation: TranslocoService) { }
 
-  ngOnInit(): void {
-    this.costCenterSelectionInfo = new CostCenterSelectionInfo();
-  }
+  ngOnInit(): void {}
 
-  init(data: { costLibrary: CostLibraryDto; estimateItemDetails: {code: string, description: string} }) {
-    if (data.costLibrary?.costCenters?.length > 0 && data.estimateItemDetails) {
-      this.costCenterModalInfo = { costLibrary: null, estimateItemDetails: null };
-      this.costCenterModalInfo.estimateItemDetails = data.estimateItemDetails;
-      this.costCenterModalInfo.costLibrary = data.costLibrary;
-      this.costCenterSelectionInfo.selectedCostCenterId = data.costLibrary.costCenters[0].id;
-      this.popupMessage = this.translation.translate<string>("estimates.estimate.chooseCostCenterPopup.chooseCostCenterDescription", { costLibrary: "<b>" +data.costLibrary.name+ "</b>"  });
+  init(data: {sourceInfo: SourceInfo, translationString: string, popupMessage: string }) {
+    this.dropdownSelectionInfo = [];
+    this.modalInfo = new SourceInfo();
+    if (data.sourceInfo?.itemsSourceList?.length > 0 && data.sourceInfo?.estimateItemDetails) {
+      this.modalInfo = data.sourceInfo;
+      this.modalInfo.estimateItemDetails = data.sourceInfo.estimateItemDetails;
+      this.modalInfo.itemsSourceList = [...data.sourceInfo.itemsSourceList];
+      data.sourceInfo.itemsSourceList.forEach((itemSource, index) => {
+        if(itemSource.dropdownList?.length > 0){
+          this.dropdownSelectionInfo[index] = new selectionInfo();
+          this.dropdownSelectionInfo[index].selectedId = itemSource.dropdownList[0].id;
+        }
+      });
+      this.dropdownSelectionInfo?.forEach(info => info.sourceId = this.modalInfo.sourceId);
+      this.translationString = data.translationString;
+      this.popupMessage = data.popupMessage;
     }
   }
 
@@ -43,12 +51,11 @@ export class CostCenterDialogueBoxComponent implements OnInit {
   }
 
   onApply() {
-    this.costCenterSelectionInfo.costLibraryId = this.costCenterModalInfo.costLibrary.id;
-    this.applyClicked.emit(this.costCenterSelectionInfo);
+    this.applyClicked.emit(this.dropdownSelectionInfo);
   }
-  
-  costCenterSelectionChanged(id: string){
-    this.costCenterSelectionInfo.selectedCostCenterId = id;
+
+  selectionChange(index: number, id: string) {
+    this.dropdownSelectionInfo[index].selectedId = id;
   }
 }
 

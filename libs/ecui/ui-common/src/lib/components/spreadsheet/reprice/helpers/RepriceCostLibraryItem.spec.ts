@@ -17,12 +17,14 @@ import { of } from 'rxjs';
 import { BsComponentModalComponent } from '../../../modals/bs-component-modal.component/bs-component-modal.component';
 import { ModalAdapter } from '../../../modals/modal-adapter';
 import { CostCenterDialogueBoxComponent } from '../../cost-center-dialogue-box/cost-center-dialogue-box.component';
-import { CostCenterSelectionInfo } from '../../cost-center-dialogue-box/cost-center-selection-model';
+import { selectionInfo } from '../../cost-center-dialogue-box/cost-center-selection-model';
 import { RepriceCostLibraryItem } from './RepriceCostLibraryItem';
 import { RepriceDetails } from './RepriceEstimateItem';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('RepriceCostLibraryItem', () => {
   let subject: RepriceCostLibraryItem;
+  let translation;
   const result = {};
   const costTypes: CostTypeDto[] = [];
   let costType = new CostTypeDto();
@@ -70,7 +72,9 @@ describe('RepriceCostLibraryItem', () => {
       };
 
       TestBed.configureTestingModule({
+        imports: [TranslocoTestingModule],
         providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
           { provide: CosttypeService, useFactory: () => costTypesServiceStub },
           { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
@@ -78,6 +82,12 @@ describe('RepriceCostLibraryItem', () => {
       }).compileComponents();
     })
   );
+  beforeEach(() => {
+    translation = TestBed.inject(TranslocoService);
+    const translationSpy = spyOn(translation, 'translate');
+    translationSpy.and.returnValue("");
+  });
+
   it('repriceCostLibraryItem', () => {
     const ctMat = new CostTypeDto();
     ctMat.name = 'Labor';
@@ -115,7 +125,7 @@ describe('RepriceCostLibraryItem', () => {
     const ctSvc = TestBed.inject(CosttypeService);
     const spy2 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(costTypes) as any);
     const adapter = new ModalAdapter('costCenterModal', new BsComponentModalComponent(), new CostCenterDialogueBoxComponent(null));
-    subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [adapter]);
+    subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [adapter], translation);
     subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
     subject.repriceCostLibraryItem(data);
     subject.getRepricedCLItemsObservable$.subscribe((result) => {
@@ -165,8 +175,8 @@ describe('RepriceCostLibraryItem', () => {
     const ctSvc = TestBed.inject(CosttypeService);
     const spy2 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(costTypes) as any);
     const adapter = new ModalAdapter('costCenterModal', new BsComponentModalComponent(), new CostCenterDialogueBoxComponent(null));
-    subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [adapter]);
-    adapter.confirmClicked(new CostCenterSelectionInfo());
+    subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [adapter], translation);
+    adapter.confirmClicked(new selectionInfo());
     adapter.cancelClicked();
     subject.costCenterId = 'CostcenterID';
     subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
@@ -233,7 +243,7 @@ describe('RepriceCostLibraryItem', () => {
     const ctSvc = TestBed.inject(CosttypeService);
     const spy2 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(costTypes) as any);
     const adapter = new ModalAdapter('costCenterModal', new BsComponentModalComponent(), new CostCenterDialogueBoxComponent(null));
-    subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [adapter]);
+    subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [adapter], translation);
     subject.costCenterId = 'CostcenterID';
     subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
     subject.repriceCostLibraryItem(data);
@@ -273,7 +283,7 @@ describe('RepriceCostLibraryItem', () => {
 
     const ctSvc = TestBed.inject(CosttypeService);
     const spy2 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(costTypes) as any);
-    subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, []);
+    subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [], translation);
     subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
     subject.repriceCostLibraryItem(data);
     subject.getRepricedCLItemsObservable$.subscribe((result) => {
@@ -288,7 +298,7 @@ describe('RepriceCostLibraryItem', () => {
     const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
 
     const ctSvc = TestBed.inject(CosttypeService);
-    subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, []);
+    subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [], translation);
     subject.estimateItemIndex = 0;
     const estimateItems: EstimateItem[] = [];
     const estimateItem = new EstimateItem(new Estimate('', ''), '1');
@@ -315,7 +325,7 @@ describe('RepriceCostLibraryItem', () => {
     const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
 
     const ctSvc = TestBed.inject(CosttypeService);
-    subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, []);
+    subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [], translation);
     subject.updateEstimateItemCostCenter(estimateItem, "Labor", '1');
     expect(estimateItem.costItemsByCode["Labor"].costCenterId).toBeUndefined();
   });
@@ -325,7 +335,7 @@ describe('RepriceCostLibraryItem', () => {
     const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
 
     const ctSvc = TestBed.inject(CosttypeService);
-    subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, []);
+    subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [], translation);
     const ctMat = new CostTypeDto();
     ctMat.name = 'Labor';
     ctMat.code = 'Labor';
@@ -344,7 +354,7 @@ describe('RepriceCostLibraryItem', () => {
     const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
 
     const ctSvc = TestBed.inject(CosttypeService);
-    subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, []);
+    subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [], translation);
     const ctMat = new CostTypeDto();
     ctMat.name = 'Labor';
     ctMat.code = 'Labor';
