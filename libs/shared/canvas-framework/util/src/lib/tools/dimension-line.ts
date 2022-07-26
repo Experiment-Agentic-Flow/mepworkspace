@@ -179,6 +179,6 @@ export default class DimensionLineTool extends AnnotationTool {
   }
 
   isActive(): boolean {
-    return ActiveTool.tool?.name === 'dimensionLine' && ActiveMode.mode?.name !== MODES.pan;
+    return super.isActive() && ActiveTool.tool?.name === 'dimensionLine';
   }
 }

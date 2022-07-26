@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { Catalog, ContentProvider, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Observable } from 'rxjs';
@@ -45,9 +46,8 @@ export class FavoritesTakeoffComponent implements OnInit {
 
   ngOnInit() {
     this.contentSearchOptions.breadcrumbsEnabled = false;
-    this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
-      'takeoff.addTakeoffButton'
-    );
+    this.contentSearchOptions.actions.addSearchItem.text =
+      this.translocoService.translateObject('takeoff.addTakeoffButton');
     this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
 
     this.stateService.favoritesContentProviders$.pipe(take(1)).subscribe((providers) => {
@@ -78,7 +78,7 @@ export class FavoritesTakeoffComponent implements OnInit {
   private getContentProviderKey(addedItem: any, contentProviders: ContentProvider[]): string {
     switch (addedItem.data.source) {
       case Catalog.Assemblies:
-       return 'assemblies';
+        return 'assemblies';
       case Catalog.BuildingData:
         return 'building-data';
       case Catalog.ItemLibrary:

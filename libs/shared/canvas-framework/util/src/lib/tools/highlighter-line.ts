@@ -1,4 +1,5 @@
 import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
+import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Constants from '../config/constants';
@@ -178,6 +179,6 @@ export default class HighlighterLineTool extends AnnotationTool {
   }
 
   isActive(): boolean {
-    return ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.highlighterLine;
+    return super.isActive() && ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.highlighterLine;
   }
 }

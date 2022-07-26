@@ -26,7 +26,7 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
   }
 
   isActive(): boolean {
-    return ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.polygonWorkspace;
+    return super.isActive() && ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.polygonWorkspace;
   }
 
   onMouseUp(event) {
