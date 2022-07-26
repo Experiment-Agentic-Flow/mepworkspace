@@ -10,7 +10,7 @@ import { of } from 'rxjs';
 import { AnnotationBaseFilter, AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 
-fdescribe('AnnotationFiltersService', () => {
+describe('AnnotationFiltersService', () => {
   let annotationFiltersService: AnnotationFiltersService;
   let annotationObjectInfo: AnnotationObjectInfo;
   const stateServiceStub = <any>{
@@ -585,7 +585,7 @@ fdescribe('AnnotationFiltersService', () => {
       expect(result).toEqual(expectedAnnotationGroups);
     });
 
-    fdescribe('doAnnotationFiltering', () => {
+    describe('doAnnotationFiltering', () => {
       let annotationTypes: AnnotationBaseFilter[];
       let annotationFilterState: AnnotationFilterState;
       let annotationGroups;
@@ -649,6 +649,16 @@ fdescribe('AnnotationFiltersService', () => {
         annotationFilterState.layers = layerBaseFilters;
         annotationFilterState.users = userBaseFilters;
         annotationFilterState.annotationTypes = annotationTypes;
+
+        spyOn(annotationObjectInfo, 'isTakeoffType').and.callFake((annotation) => {
+          return annotation.groupType === 'connectedLine' ? true : false;
+        });
+        spyOn(annotationObjectInfo, 'isWorkspace').and.callFake((annotation) => {
+          return annotation.groupType === 'rectangleWorkspace' ? true : false;
+        });
+        spyOn(annotationObjectInfo, 'isLinked').and.callFake((annotation) => {
+          return annotation.takeoffId ? true : false;
+        });
       });
 
       it('should show all annotations when all users and all layers are selected in the filter options', () => {
@@ -711,6 +721,125 @@ fdescribe('AnnotationFiltersService', () => {
         expect(result.length).toEqual(0);
       });
 
+      it('should filter out NonTakeoff annotations if state has showNonTakeoff as false', () => {
+        const annotationGroups = [
+          { id: '1', annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }] },
+          { id: '2', annotations: [{ groupType: 'rectangle' }] },
+        ] as AnnotationGroup[];
+        annotationFilterState.annotationTypes.find(
+          (annotationType) => annotationType.id === 'showNonTakeoff'
+        ).isChecked = false;
+
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        const result = annotationFiltersService.filterAnnotationGroups(annotationGroups, []);
+
+        expect(result.length).toEqual(1);
+        expect(result[0]).toEqual(annotationGroups[0]);
+      });
+
+      it('should filter out Workspace annotations if filterChangeEvent state has showNonTakeoff as false', () => {
+        const annotationGroups = [
+          { id: '1', annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }] },
+          { id: '2', annotations: [{ groupType: 'rectangleWorkspace' }] },
+        ] as AnnotationGroup[];
+        annotationFilterState.annotationTypes.find(
+          (annotationType) => annotationType.id === 'showNonTakeoff'
+        ).isChecked = false;
+
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        const result = annotationFiltersService.filterAnnotationGroups(annotationGroups, []);
+
+        expect(result.length).toBe(1);
+        expect(result[0]).toEqual(annotationGroups[0]);
+      });
+
+      it('should filter out Linked annotations if state has showLinked as false', () => {
+        const annotationGroups = [
+          { id: '1', annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }] },
+          { id: '2', annotations: [{ groupType: 'rectangle' }] },
+        ] as AnnotationGroup[];
+        annotationFilterState.annotationTypes.find((annotationType) => annotationType.id === 'showLinked').isChecked =
+          false;
+
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        const result = annotationFiltersService.filterAnnotationGroups(annotationGroups, []);
+
+        expect(result.length).toEqual(1);
+        expect(result[0]).toEqual(annotationGroups[1]);
+      });
+
+      it('should filter out Unlinked annotations if state has showUnlinked as false', () => {
+        const annotationGroups = [
+          { id: '1', annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }] },
+          { id: '2', annotations: [{ groupType: 'connectedLine' }] },
+        ] as AnnotationGroup[];
+        annotationFilterState.annotationTypes.find((annotationType) => annotationType.id === 'showUnlinked').isChecked =
+          false;
+
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        const result = annotationFiltersService.filterAnnotationGroups(annotationGroups, []);
+
+        expect(result.length).toEqual(1);
+        expect(result[0]).toEqual(annotationGroups[0]);
+      });
+
+      it('should filter out Unlinked and Linked annotations if state has showUnlinked as false and showLinked as false', () => {
+        const annotationGroups = [
+          { id: '1', annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }] },
+          { id: '2', annotations: [{ groupType: 'connectedLine' }] },
+        ] as AnnotationGroup[];
+        annotationFilterState.annotationTypes.find((annotationType) => annotationType.id === 'showUnlinked').isChecked =
+          false;
+        annotationFilterState.annotationTypes.find((annotationType) => annotationType.id === 'showLinked').isChecked =
+          false;
+
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        const result = annotationFiltersService.filterAnnotationGroups(annotationGroups, []);
+
+        expect(result.length).toBe(0);
+      });
+
+      it('should not show Unlinked annotations if creating user is filtered but Unlinked annotations are not', () => {
+        const annotationGroups = [
+          {
+            id: '1',
+            annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }],
+            user: { id: '1', name: 'Test1' },
+          },
+          { id: '2', annotations: [{ groupType: 'connectedLine' }], user: { id: '2', name: 'Test2' } },
+        ] as AnnotationGroup[];
+
+        const layerBaseFilters: AnnotationBaseFilter[] = [{ id: 'default', name: undefined, isChecked: true }];
+        const userBaseFilters: AnnotationBaseFilter[] = [
+          { id: '1', name: 'Test1', isChecked: false },
+          { id: '2', name: 'Test2', isChecked: true },
+        ];
+
+        annotationFilterState.users = userBaseFilters;
+        annotationFilterState.layers = layerBaseFilters;
+
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        const result = annotationFiltersService.filterAnnotationGroups(annotationGroups, []);
+
+        expect(result.length).toEqual(1);
+        expect(result[0]).toEqual(annotationGroups[1]);
+      });
+
+      it('should add linked views for the drawing once the filtering is complete', () => {
+        const temporaryLinksForDrawing = [{ id: '4' }] as AnnotationGroup[];
+        const annotationGroups = [
+          { id: '1', annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }] },
+          { id: '2', annotations: [{ groupType: 'rectangle' }] },
+        ] as AnnotationGroup[];
+
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        const result = annotationFiltersService.filterAnnotationGroups(annotationGroups, temporaryLinksForDrawing);
+
+        expect(result.length).toBe(3);
+        expect(result[0]).toEqual(annotationGroups[0]);
+        expect(result[1]).toEqual(annotationGroups[1]);
+        expect(result[2]).toEqual(temporaryLinksForDrawing[0]);
+      });
     });
   });
 });

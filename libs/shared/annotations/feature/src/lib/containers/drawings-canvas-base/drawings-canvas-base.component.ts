@@ -454,6 +454,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.annotationFilterChange();
     });
 
+    //it is possible to not have transloco loaded and in this case annotation types are not translated.
+    //call one more time updateAnnotationFilterCategories to be sure that annotation type filters are translated
     this.translocoService.events$
       .pipe(
         filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === 'sharedAnnotations'),
