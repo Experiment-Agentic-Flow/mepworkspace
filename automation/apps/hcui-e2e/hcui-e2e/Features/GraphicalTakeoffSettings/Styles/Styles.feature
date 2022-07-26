@@ -251,7 +251,7 @@ Scenario: Verify Style boundary values - point size lower limit
 	And navigates to the Styles table
 	When the estimator clicks the Create Style button
 	And enters the value -1 in the point size
-  And clciks the Create button
+  And clicks the Create button
   Then a red warning message is displayed under the Point Size field with the text "Point Size must be a number between 1 and 200"
     
    Examples:
@@ -292,7 +292,7 @@ Scenario: Verify Style boundary values - stroke width lower limit
 	And navigates to the Styles table
 	When the estimator clicks the Create Style button
 	And enters the value -1 in the stroke width
-  And clicks on Create button
+  And clicks the Create button
   Then a red warning message is displayed under the Stroke Width field with the text "Stroke Width must be a number between 1 and 50"
 
    Examples:
@@ -333,7 +333,7 @@ Scenario: Verify Style boundary values - highlighter width lower limit
 	And navigates to the Styles table
 	When the estimator clicks the Create Style button
 	And enters the value -1 in the highlighter width
-  And clicks on Create button
+  And clicks the Create button
   Then a red warning message is displayed under the Highlighter Width field with the text "Highlighter Width must be a number between 1 and 50"
 
    Examples:
