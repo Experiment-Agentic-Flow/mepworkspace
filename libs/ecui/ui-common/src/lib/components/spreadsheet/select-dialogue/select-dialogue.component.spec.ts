@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { CostCenterDialogueBoxComponent } from './cost-center-dialogue-box.component';
+import { SelectDialogueComponent } from './select-dialogue.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService, TRANSLOCO_TRANSPILER } from '@ngneat/transloco';
 import { CostCenterDto, CostLibraryDto, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { selectionInfo, SourceInfo } from './cost-center-selection-model';
+import { selectionInfo, SourceInfo } from './selection-model';
 
 describe('CostcenterDialogueBoxComponent', () => {
-  let component: CostCenterDialogueBoxComponent;
-  let fixture: ComponentFixture<CostCenterDialogueBoxComponent>;
+  let component: SelectDialogueComponent;
+  let fixture: ComponentFixture<SelectDialogueComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [CostCenterDialogueBoxComponent],
+      declarations: [SelectDialogueComponent],
       imports: [TranslocoTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
@@ -21,7 +21,7 @@ describe('CostcenterDialogueBoxComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(CostCenterDialogueBoxComponent);
+    fixture = TestBed.createComponent(SelectDialogueComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
