@@ -13,9 +13,9 @@ import { combineLatest, Observable } from 'rxjs';
 import { filter, take, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { StateService } from '../../application-services/state.service';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import cloneDeep from 'lodash/cloneDeep';
 import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({
   selector: 'mep-takeoff-audit-trail',
@@ -42,8 +42,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   @Output() selectedItemId = new EventEmitter<string>();
   @ViewChild(TakeoffAuditTrailGridComponent) auditTrailGrid: TakeoffAuditTrailGridComponent;
 
-  constructor(private stateService: StateService,
-              private estimateLineItemService: EstimateLineItemService) {}
+  constructor(private stateService: StateService, private estimateLineItemService: EstimateLineItemService) {}
 
   ngOnInit() {
     this.currencySymbol$ = this.stateService.currencySymbol$;
@@ -120,7 +119,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   }
 
   showDuplicateItemPanel(): boolean {
-    if(!(this.duplicateItem?.isAssembly)) {
+    if (!this.duplicateItem?.isAssembly) {
       return true;
     }
     return false;

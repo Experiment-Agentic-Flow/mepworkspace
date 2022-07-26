@@ -1,7 +1,7 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Catalog, AssemblyType, Origin, ItemMeasureType, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, AssemblyType, ItemMeasureType, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { LengthCountAssemblyComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
@@ -12,7 +12,6 @@ import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat
 import { MockComponent, MockDirective, MockPipe, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAddAssemblyComponent } from './takeoff-add-assembly.component';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { AssemblyLengthCountDetailsComponent } from '../assembly-length-count-details/assembly-length-count-details.component';
@@ -22,6 +21,7 @@ import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-sea
 import { Component, forwardRef } from '@angular/core';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({
   selector: 'mep-length-count-assembly',
@@ -53,7 +53,7 @@ describe('TakeoffAddAssemblyComponent', () => {
     addAssemblyComponentItem() {},
     deleteAssemblyComponentItem() {},
     updateAssemblyComponentItem() {},
-    saveTakeoff() {}
+    saveTakeoff() {},
   });
 
   const estimateLineItemServiceStub = MockService(EstimateLineItemService, {
@@ -854,7 +854,10 @@ describe('TakeoffAddAssemblyComponent', () => {
 
       component.onCommitButtonClicked();
 
-      expect(spyOnSetWbsProperties).toHaveBeenCalledWith(component.estimateLineItem, expectedWbsNodeList as WbsNodeExtended[]);
+      expect(spyOnSetWbsProperties).toHaveBeenCalledWith(
+        component.estimateLineItem,
+        expectedWbsNodeList as WbsNodeExtended[]
+      );
     });
 
     it('should call setWbsPropertiesForLineItem with empty wbs node list when workBreakdowns group has no values', () => {
