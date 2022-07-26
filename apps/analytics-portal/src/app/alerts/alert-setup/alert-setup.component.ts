@@ -71,10 +71,13 @@ export class AlertSetupComponent implements OnInit {
       end: new FormControl(this.alert.dataEndDate),
       sendEmail: new FormControl(this.alert.isNotifiedByEmail === undefined ? false : this.alert.isNotifiedByEmail),
       selectedAds: new FormControl(this.alert.ads !== undefined ? this.alert.ads : [], [Validators.required, Validators.minLength(1)]),
+      companies: new FormControl(),
+      commodities: new FormControl(),
+      catalogNumbers: new FormControl(),
       alertName: new FormControl(this.alert.name, [Validators.required, Validators.max(100)]),
       notificationEndDate: new FormControl(this.alert.notificationEndDate !== undefined ?
         new Date(this.alert.notificationEndDate) : new Date(moment().add(1, 'days').format('YYYY-MM-DD z')),
-         [Validators.required, this.dateValidator(1)])
+         [Validators.required, this.dateValidator(1)]),
     });
     this.adsService.getAds().subscribe((response: ResponseModel<AdViewModel[]>) => {
       this.adList = response.data;
