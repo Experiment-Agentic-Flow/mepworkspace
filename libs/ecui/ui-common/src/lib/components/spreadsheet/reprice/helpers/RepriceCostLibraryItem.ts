@@ -1,18 +1,19 @@
 import { ViewChild } from '@angular/core';
-import { ConversionUnitKey,Cost, CostDto, CostItemFlags,CostLibraryItemService, Item, ItemDto, CostLibraryDto, CostCenterDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { ConversionUnitKey, Cost, CostDto, CostItemFlags, CostLibraryItemService, Item, ItemDto, CostLibraryDto, CostCenterDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostType as CostTypeVM, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/cost-library/data-access';
-import { CostItem, Estimate, EstimateItem, WbsItem  } from '@hcworkspace/ecui/estimates/feature';
+import { CostItem, Estimate, EstimateItem, WbsItem } from '@hcworkspace/ecui/estimates/feature';
 import { FieldPath, nameof } from '@hcworkspace/ecui/utils-common';
 import { RecalcOnChanges } from '@hcworkspace/ecui/shared/components';
 import { forkJoin, Observable, Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { BsComponentModalComponent } from '../../../modals/bs-component-modal.component/bs-component-modal.component';
 import { ModalAdapter } from '../../../modals/modal-adapter';
-import { CostCenterSelectionInfo } from '../../cost-center-dialogue-box/cost-center-selection-model';
+import { selectionInfo, SourceInfo } from '../../cost-center-dialogue-box/cost-center-selection-model';
 import { SpreadsheetComponent } from '../../spreadsheet.component';
 import { RepriceDetails } from './RepriceEstimateItem';
+import { TranslocoService } from '@ngneat/transloco';
 
 export class RepriceCostLibraryItem {
   estimateItems: EstimateItem[] = [];
@@ -28,7 +29,7 @@ export class RepriceCostLibraryItem {
   repricedItemIds: string[] = [];
   selectedItemIds: string[] = [];
   costLibraries: CostLibraryDto[] = [];
-  costCenterSelectionInfoList: CostCenterSelectionInfo[];
+  costCenterSelectionInfoList: selectionInfo[];
   private readonly _modalAdapters: ModalAdapter[];
   public getRepricedCLItemsSubject = new Subject<any>();
   public getRepricedCLItemsObservable$ = this.getRepricedCLItemsSubject.asObservable();
@@ -41,7 +42,7 @@ export class RepriceCostLibraryItem {
   isItemCostCenterDeleted = false;
 
   constructor(public itemService: CostLibraryItemService, public costTypeService: CosttypeService,
-    public costLibraryFacade: CostLibrariesFacade, modalAdapters: ModalAdapter[]) {
+    public costLibraryFacade: CostLibrariesFacade, modalAdapters: ModalAdapter[], public translation: TranslocoService) {
     this._modalAdapters = modalAdapters;
   }
 
@@ -68,7 +69,7 @@ export class RepriceCostLibraryItem {
       return x.costLibraryId;
     });
 
-    if(this.estimateItems.length === 0) {
+    if (this.estimateItems.length === 0) {
       this.costItemsRepriced = true;
       this.wbsOrOtherItemsRepriced = true;
       this.repriceComplete();
@@ -156,9 +157,9 @@ export class RepriceCostLibraryItem {
       estimateItem
     );
     if (!clItemUpdateCostType) {
-      const costCenterSelectionInfo = this.costCenterSelectionInfoList.find(entry => entry.costLibraryId === clItemToUpdate.libraryId);
-      if (costCenterSelectionInfo && costCenterSelectionInfo.selectedCostCenterId && costCenterSelectionInfo.applyForAll) {
-        const updatedEstimateItem = this.updateEstimateItemCostCenter(estimateItem, fields[1], costCenterSelectionInfo?.selectedCostCenterId);
+      const costCenterSelectionInfo = this.costCenterSelectionInfoList.find(entry => entry.sourceId === clItemToUpdate.libraryId);
+      if (costCenterSelectionInfo && costCenterSelectionInfo.selectedId && costCenterSelectionInfo.applyForAll) {
+        const updatedEstimateItem = this.updateEstimateItemCostCenter(estimateItem, fields[1], costCenterSelectionInfo?.selectedId);
         costItemFieldNames.forEach(fieldName => {
           this.costsUpdate(clItemToUpdate, updatedEstimateItem, fieldName);
         });
@@ -182,19 +183,24 @@ export class RepriceCostLibraryItem {
   promptUserForAlternateCostCenter(clItemToUpdate: ItemDto, estimateItem, costItemFieldNames: string[]) {
 
     const costLibrary = this.costLibraries.find(cl => cl.id === clItemToUpdate.libraryId);
-    const data = { costLibrary: costLibrary, estimateItemDetails: { code: estimateItem.code, description: estimateItem.description } };
+    const sourceInfo: SourceInfo = { sourceId: costLibrary?.id, sourceName: costLibrary?.name, itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: costLibrary?.costCenters }], estimateItemDetails: { code: estimateItem.code, description: estimateItem.description } };
+    const data = {
+      sourceInfo: sourceInfo,
+      translationString: "estimates.estimate.chooseCostCenterPopup.",
+      popupMessage: this.translation.translate<string>("estimates.estimate.chooseCostCenterPopup.chooseCostCenterDescription", { costLibrary: "<b>" + sourceInfo.sourceName + "</b>" })
+    };
     const modalAdapter = this._modalAdapters?.firstOrDefault((ma) => ma.id === 'costCenterModal');
     if (modalAdapter) {
-      modalAdapter.confirmClicked = (selectionInfo: CostCenterSelectionInfo) => {
-        this.costCenterSelectionInfoList.push(selectionInfo);
+      modalAdapter.confirmClicked = (selectionInfo: selectionInfo[]) => {
+        this.costCenterSelectionInfoList.push(selectionInfo[0]);
         costItemFieldNames.forEach(fieldName => {
           const fields: string[] = fieldName.split('.');
-          if(this.isItemCostCenterDeleted){
-            const updatedEstimateItem = this.updateEstimateItemCostCenter(estimateItem, fields[1], selectionInfo?.selectedCostCenterId);
+          if (this.isItemCostCenterDeleted) {
+            const updatedEstimateItem = this.updateEstimateItemCostCenter(estimateItem, fields[1], selectionInfo[0]?.selectedId);
             estimateItem = updatedEstimateItem;
             this.costsUpdate(clItemToUpdate, updatedEstimateItem, fieldName);
           } else {
-            FieldPath.setValueFromPropertyPath(estimateItem, "costItemsByCode." + fields[1] + ".costCenterId", selectionInfo?.selectedCostCenterId);
+            FieldPath.setValueFromPropertyPath(estimateItem, "costItemsByCode." + fields[1] + ".costCenterId", selectionInfo[0]?.selectedId);
             this.costsUpdate(clItemToUpdate, estimateItem, fieldName);
           }
           modalAdapter.hide();

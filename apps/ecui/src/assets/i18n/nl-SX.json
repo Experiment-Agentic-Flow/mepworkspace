@@ -737,7 +737,8 @@
         "memberItemDeleted": "nl - Selected Member Item '[[0]]' is deleted",
         "memberItemDeletedOnHeader": "nl - Member Item(s) '[[0]]' of the Selected Assembly is deleted",
         "quantityResult": "nl - Quantity Result",
-        "okButton": "nl - Ok"
+        "okButton": "nl - Ok",
+        "2DTakeoff": "nl - 2D Takeoff"
       },
       "addEstimateItem": {
         "addItemToEstimate": "nl - Add to Estimate",
@@ -950,13 +951,31 @@
         "editTableButton": "nl - Edit Table"
       },
       "chooseCostCenterPopup":{
-        "chooseCostCenterTitle": "nl - Update Estimate Item Fields",
+        "title": "nl - Update Estimate Item Fields",
         "chooseCostCenterDescription": "nl - This item's cost center was not found in {{costLibrary}}. Please choose a cost center to be used for the update.",
         "rememberCheckBoxDescription": "nl - Remember this choice for all items in this update",
         "costcenter": "nl - Cost Center",
+        "costCenterPlaceholder": "nl - Select Cost Center",
         "applyButton":"nl - Apply",
         "cancelButton":"nl - Cancel",
         "close":"nl - Close"
+      },
+      "2DTakeoffPopup":{
+        "title": "nl - 2D Takeoff Variable & Tool",
+        "popupDescription": "nl - Choose a single dimension variable to takeoff and the annotation tool you would like to use for that takeoff.",
+        "rememberCheckBoxDescription": "nl - Remember My Choice For This Item",
+        "dimensionVariables": "nl - Dimension Variables",
+        "dimensionVariablesPlaceholder": "nl - Select the variable you wish to takeoff",
+        "takeoffTool": "nl - Takeoff Tool",
+        "takeoffToolPlaceholder": "nl - Select the takeoff tool for this variable",
+        "applyButton":"nl - Continue",
+        "cancelButton":"nl - Cancel",
+        "close":"nl - Close",
+        "takeoffTools":{
+          "area": "nl - Area",
+          "length": "nl - Length",
+          "count": "nl - Count"
+        }
       }
     },
     "title": "nl - Estimates",

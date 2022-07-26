@@ -272,6 +272,7 @@
                       (onSubtract)="onSubtract($event)"
                       (onValueChanged)="onTakeoffCalculatorValueChange($event)"
                       [enable2DTakeOff]="enable2DTakeOff"
+                      (twoDTakeoffButtonClicked)="show2DTakeoffPopup($event)"
                   ></twineworkspace-takeoff-calculator>
 
                   <twineworkspace-change-history 
@@ -442,6 +443,6 @@
 <twineworkspace-bs-component-modal [id]="'cost-center-modal'" [backgroundColor]="'#FFFFFF'"
   [style]="costcenterModalStyle" [class]="['p-4']" #costCenterModal>
   <twineworkspace-cost-center-dialogue-box #costCenterDialog [id]="'cost-center-dialog'"
-    [costCenterModalInfo]="costCenterModalInfo" (close)="hideCostCenterDialog()" (applyClicked)="costCenterPopupApplyClicked($event)">
+    (close)="hideCostCenterDialog()" (applyClicked)="costCenterPopupApplyClicked($event)">
   </twineworkspace-cost-center-dialogue-box>
 </twineworkspace-bs-component-modal>
