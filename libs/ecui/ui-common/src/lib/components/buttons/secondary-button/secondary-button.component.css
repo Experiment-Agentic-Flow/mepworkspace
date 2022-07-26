@@ -21,3 +21,43 @@
     .secondary-button:disabled {
         background-color: transparent;
     }
+    .secondary-button-light-gray{
+        color: #030303;
+        background-color:#c1c1c6;
+    }
+        .secondary-button-light-gray:hover {
+            background-color: #aeaeb1;
+            color: #030303;
+        }
+    
+        .secondary-button-light-gray:focus {
+            background-color: #aeaeb1;
+            outline-width: 0;
+            color: #030303;
+        }
+        .secondary-button-light-gray:disabled {
+            background-color: #aeaeb1;
+            color: black;
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .secondary-button-dark-gray {
+            background-color: #6A6E79;
+            color: #f6f9fc;
+        }
+            .secondary-button-dark-gray:hover {
+                background-color: #909094;
+                color: #f6f9fc;
+            }
+        
+            .secondary-button-dark-gray:focus {
+                background-color: #909094;
+                outline-width: 0;
+                color: #f6f9fc;
+            }
+            .secondary-button-dark-gray:disabled {
+                background-color: #909094;
+                color: black;
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
