@@ -77,7 +77,7 @@ import { DrawingsCanvasBaseComponent } from './drawings-canvas-base.component';
 import { CanvasAlertComponent } from '../../components/canvas-alert/canvas-alert.component';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 
-fdescribe('DrawingsCanvasBaseComponent', () => {
+describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
   let fixture: ComponentFixture<DrawingsCanvasBaseComponent>;
   let stateService: StateService;
@@ -326,7 +326,12 @@ fdescribe('DrawingsCanvasBaseComponent', () => {
       translate(item) {
         return item;
       },
+      getActiveLang() {
+        return '';
+      },
       config: {
+        availableLangs: ['ro-ro'],
+        defaultLang: 'ro-ro',
         reRenderOnLangChange: false,
       },
       langChanges$: of(),
@@ -363,7 +368,7 @@ fdescribe('DrawingsCanvasBaseComponent', () => {
       imports: [TranslocoTestingModule, MultiWindowModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        // { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AnnotationSerializer, useFactory: () => annotationSerializer },
         { provide: ToolsService, useFactory: () => toolsService },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
@@ -1256,9 +1261,7 @@ fdescribe('DrawingsCanvasBaseComponent', () => {
 
       it('should reset the linked view process and remove any temporary linked views on the canvas if the tool selected is linkedView', () => {
         const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
-        // component.annotationFilterState = new AnnotationFilterState();
         spyOn(linkedViewService, 'resetTemporaryLinkedViews').and.callFake(() => {});
-        // spyOn(component, 'onAnnotationFilterChange');
 
         component.annotationGroups = groups;
         component.onToolSelected(toolsProvider['linkedView']);
@@ -1267,14 +1270,11 @@ fdescribe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should not reset the linked view process and not remove any temporary linked views if the tool selected is not linkedView', () => {
-        // const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
-
         spyOn(linkedViewService, 'resetTemporaryLinkedViews').and.callFake(() => {});
-        //  spyOn(component, 'onAnnotationFilterChange');
 
         component.onToolSelected(toolsProvider['autoCount']);
 
-        expect(component.annotationFilterChange).not.toHaveBeenCalled();
+        expect(annotationFiltersService.filterAnnotationGroups).not.toHaveBeenCalled();
         expect(linkedViewService.resetTemporaryLinkedViews).not.toHaveBeenCalled();
       });
 
@@ -1387,7 +1387,7 @@ fdescribe('DrawingsCanvasBaseComponent', () => {
 
       const scale: Scale = {
         id: 'defaultscale',
-        name: 'graphicalTakeoff.drawingScale.noScaleSet',
+        name: 'en.graphicalTakeoff.drawingScale.noScaleSet',
         scaleType: ScaleType.NoScale,
         screenLength: 1,
         screenUoM: {
@@ -1568,27 +1568,28 @@ fdescribe('DrawingsCanvasBaseComponent', () => {
         expect(canvasElement.classList.add).toHaveBeenCalledWith('canvas-calibrate');
       });
 
-      // it('should set pane title for drawing calibration if a workspace calibration is not pending', () => {
-      //   component.pendingWorkspaceCalibration = null;
+      it('should set pane title for drawing calibration if a workspace calibration is not pending', () => {
+        fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+        component = fixture.componentInstance;
 
-      //   component.startCalibration();
-      //   fixture.detectChanges();
+        component.pendingWorkspaceCalibration = null;
 
-      //   const paneElement = fixture.debugElement.query(By.directive(CalibrateDrawingPaneComponent));
-      //   expect(paneElement.componentInstance.titleText).toEqual('sharedAnnotations.drawings.calibrate.title');
-      // });
+        component.startCalibration();
+        fixture.detectChanges();
 
-      // it('should set pane title for workspace calibration if pending', () => {
-      //   component.pendingWorkspaceCalibration = {} as SaveWorkspaceCallbackData;
+        const paneElement = fixture.debugElement.query(By.directive(CalibrateDrawingPaneComponent));
+        expect(paneElement.componentInstance.titleText).toEqual('en.sharedAnnotations.drawings.calibrate.title');
+      });
 
-      //   component.startCalibration();
-      //   fixture.detectChanges();
+      it('should set pane title for workspace calibration if pending', () => {
+        component.pendingWorkspaceCalibration = {} as SaveWorkspaceCallbackData;
 
-      //   const paneElement = fixture.debugElement.query(By.directive(CalibrateDrawingPaneComponent));
-      //   expect(paneElement.componentInstance.titleText).toEqual(
-      //     'sharedAnnotations.drawings.calibrate.titleWorkspace'
-      //   );
-      // });
+        component.startCalibration();
+        fixture.detectChanges();
+
+        const paneElement = fixture.debugElement.query(By.directive(CalibrateDrawingPaneComponent));
+        expect(paneElement.componentInstance.titleText).toEqual('en.sharedAnnotations.drawings.calibrate.titleWorkspace');
+      });
     });
 
     describe('onCalibrateComplete()', () => {
@@ -3341,19 +3342,19 @@ fdescribe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should call updateAnnotationFilterCategories when alive is true', () => {
-      const updateAnnotationFilterCategories = annotationFiltersService.updateAnnotationFilterCategories as jasmine.Spy;
-      updateAnnotationFilterCategories.calls.reset();
+     // const updateAnnotationFilterCategories = annotationFiltersService.updateAnnotationFilterCategories as jasmine.Spy;
+     // updateAnnotationFilterCategories.calls.reset();
 
       component.alive = true;
       component.drawingChanged = false;
       const layers = new Object() as LayerNode[];
       stateService.allLayers$ = of(layers);
 
-      const translocoServiceStub = TestBed.inject(TranslocoService);
-      translocoServiceStub.events$ = of(<TranslocoEvents>{
-        type: 'translationLoadSuccess',
-        payload: { scope: 'temp' },
-      });
+      // const translocoServiceStub = TestBed.inject(TranslocoService);
+      // translocoServiceStub.events$ = of(<TranslocoEvents>{
+      //   type: 'translationLoadSuccess',
+      //   payload: { scope: 'temp' },
+      // });
 
       component.ngOnInit();
 
@@ -3365,21 +3366,21 @@ fdescribe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should not call updateAnnotationFilterCategories when alive is false', () => {
-      const updateAnnotationFilterCategories = annotationFiltersService.updateAnnotationFilterCategories as jasmine.Spy;
-      updateAnnotationFilterCategories.calls.reset();
+       const updateAnnotationFilterCategories = annotationFiltersService.updateAnnotationFilterCategories as jasmine.Spy;
+       updateAnnotationFilterCategories.calls.reset();
 
       component.alive = false;
       const layers = new Object() as LayerNode[];
       stateService.allLayers$ = of(layers);
-      const translocoServiceStub = TestBed.inject(TranslocoService);
-      translocoServiceStub.events$ = of(<TranslocoEvents>{
-        type: 'translationLoadSuccess',
-        payload: { scope: 'temp' },
-      });
+      // const translocoServiceStub = TestBed.inject(TranslocoService);
+      // translocoServiceStub.events$ = of(<TranslocoEvents>{
+      //   type: 'translationLoadSuccess',
+      //   payload: { scope: 'temp' },
+      // });
 
       component.ngOnInit();
 
-      expect(updateAnnotationFilterCategories).not.toHaveBeenCalled();
+      expect(annotationFiltersService.updateAnnotationFilterCategories).not.toHaveBeenCalled();
     });
   });
 
@@ -3397,6 +3398,15 @@ fdescribe('DrawingsCanvasBaseComponent', () => {
 
       spyOn<any>(component, 'getDifferenceBetweenOldAndNewAnnotationsByPosition').and.returnValue(groups);
 
+      // const updateAnnotationFilterCategories = annotationFiltersService.updateAnnotationFilterCategories as jasmine.Spy;
+      // updateAnnotationFilterCategories.calls.reset();
+
+      // const translocoServiceStub = TestBed.inject(TranslocoService);
+      // translocoServiceStub.events$ = of(<TranslocoEvents>{
+      //   type: 'translationLoadSuccess',
+      //   payload: { scope: 'temp' },
+      // });
+
       component.ngOnInit();
 
       expect(component.annotationGroups).toEqual(<any>[
@@ -3405,59 +3415,13 @@ fdescribe('DrawingsCanvasBaseComponent', () => {
       ]);
       expect(annotationFiltersService.updateAnnotationFilterCategories).toHaveBeenCalledWith(
         component.annotationGroups,
-        undefined,
+        component.layers,
         true
       );
       expect(drawingCanvasSnackbarService.hideAllSnackbars).toHaveBeenCalled();
 
       //TODO: test drawing not changed
     });
-
-    // it('should set default annotation filter state if a drawing change occurred', () => {
-    //   spyOn(component, 'updateAnnotationFilterCategories');
-    //   spyOn(component, 'onAnnotationFilterChange');
-    //   stateService.selectedDrawing$ = of({ id: 'changedId' } as Drawing);
-    //   const setSpy = spyOn(component, 'setDefaultAnnotationFilterState');
-    //   annotationsFacade.annotationGroups$ = of(<any>[]);
-
-    //   estimatesFacade.selectedSubJob$ = of(undefined);
-    //   // startSubscriptions() is called from ngOnInit, but that has its own call to setDefaultAnnotationFilterState
-    //   component.startSubscriptions();
-
-    //   expect(setSpy).toHaveBeenCalled();
-    // });
-
-    // it('should NOT set default annotation filter state if there has been no drawing change', () => {
-    //   spyOn(component, 'updateAnnotationFilterCategories');
-    //   spyOn(component, 'onAnnotationFilterChange');
-    //   component.drawingChanged = false;
-    //   const setSpy = spyOn(component, 'setDefaultAnnotationFilterState');
-    //   annotationsFacade.annotationGroups$ = of(<any>[]);
-
-    //   // startSubscriptions() is called from ngOnInit, but that has its own call to setDefaultAnnotationFilterState
-    //   component.startSubscriptions();
-
-    //   expect(setSpy).not.toHaveBeenCalled();
-    // });
-
-    // it('should filter annotation Groups based on selected sub job Id and active drawing id', () => {
-    //   estimatesFacade.selectedSubJob$ = of({ id: '1', name: 'subJob 1' });
-    //   spyOn(component, 'updateAnnotationFilterCategories');
-    //   spyOn(component, 'onAnnotationFilterChange');
-
-    //   component.drawingChanged = false;
-    //   const setSpy = spyOn(component, 'setDefaultAnnotationFilterState');
-    //   const groups = <any>[
-    //     { id: 'gid0', subJobId: '1', drawingId: 'mockDrawingId1' },
-    //     { id: 'gid1', drawingId: "'mockDrawingId1" },
-    //   ];
-    //   annotationsFacade.annotationGroups$ = of(groups);
-
-    //   component.startSubscriptions();
-
-    //   expect(setSpy).not.toHaveBeenCalled();
-    //   expect(component.annotationGroups.length).toEqual(1);
-    // });
   });
 
   describe('delete button clicked', () => {
@@ -3567,7 +3531,7 @@ fdescribe('DrawingsCanvasBaseComponent', () => {
       expect(component.isFilterAndViewsPanelOpen).toBe(true);
       expect(component.showViews).toBe(true);
       expect(component.showFilters).toBe(false);
-      expect(component.filterAndViewsPanelTitleText).toBe('sharedAnnotations.views.views');
+      expect(component.filterAndViewsPanelTitleText).toBe('en.sharedAnnotations.views.views');
     });
   });
 
@@ -3920,65 +3884,66 @@ fdescribe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
-    // describe('annotationFilterChange', () => {
-    //   it('should call to filter annotations and set active annotations based on the filtered annotation groups and cancel and merges in progress and set if the rotate tools are enabled', () => {
-    //     const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId: 'abc123' };
-    //     const mockObject2 = { ...mockObject, id: 'foo43' };
-    //     const mockCanvasObjects = [mockObject, mockObject2];
+    describe('annotationFilterChange', () => {
+      it('should call to filter annotations and set active annotations based on the filtered annotation groups and cancel and merges in progress and set if the rotate tools are enabled', () => {
+        const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId: 'abc123' };
+        const mockObject2 = { ...mockObject, id: 'foo43' };
+        const mockCanvasObjects = [mockObject, mockObject2];
 
-    //     const mockAnnotationGroups = [
-    //       { id: '1', annotations: [mockObject], user: { id: 'a1', name: 'asdf' } },
-    //       { id: '2', annotations: [mockObject2], user: { id: 'b2', name: 'qwerty' } },
-    //     ] as AnnotationGroup[];
+        const mockAnnotationGroups = [
+          { id: '1', annotations: [mockObject], user: { id: 'a1', name: 'asdf' } },
+          { id: '2', annotations: [mockObject2], user: { id: 'b2', name: 'qwerty' } },
+        ] as AnnotationGroup[];
 
-    //     const filterChangeEvent = <any>{ state: 'state', category: 'category' };
-    //     annotationSerializer.ungroup = jasmine.createSpy('ungroup').and.returnValues([mockObject], [mockObject2]);
-    //     const filterSpy = spyOn(component, 'doAnnotationFiltering').and.returnValue(mockAnnotationGroups);
-    //     const checkSpy = spyOn(component, 'checkFiltersInUse').and.returnValue(false);
-    //     const canRotateSpy = spyOn(component, 'setCanRotate').and.returnValue();
-    //     spyOn(component, 'cancelMerge');
-    //     spyOn(component, 'cancelSplit');
-    //     component.drawingChanged = true;
+        component.annotationGroups = mockAnnotationGroups;
+        annotationSerializer.ungroup = jasmine.createSpy('ungroup').and.returnValues([mockObject], [mockObject2]);
+        const filterSpy = (annotationFiltersService.filterAnnotationGroups as jasmine.Spy).and.returnValue(
+          mockAnnotationGroups
+        );
+        const checkSpy = spyOn(component, 'checkFiltersInUse').and.returnValue(false);
+        const canRotateSpy = spyOn(component, 'setCanRotate').and.returnValue();
+        spyOn(component, 'cancelMerge');
+        spyOn(component, 'cancelSplit');
+        component.drawingChanged = true;
 
-    //     component.annotationFilterChange(filterChangeEvent);
+        component.annotationFilterChange();
 
-    //     expect(filterSpy).toHaveBeenCalledWith(filterChangeEvent);
-    //     expect(checkSpy).toHaveBeenCalled();
-    //     expect(component.activeAnnotations).toEqual({ objects: mockCanvasObjects });
-    //     expect(component.drawingChanged).toBe(false);
-    //     expect(component.annotationFiltersInUse).toBe(false);
-    //     expect(component.cancelMerge).toHaveBeenCalled();
-    //     expect(component.cancelSplit).toHaveBeenCalled();
-    //     expect(canRotateSpy).toHaveBeenCalled();
-    //   });
+        expect(filterSpy).toHaveBeenCalledWith(mockAnnotationGroups, []);
+        expect(checkSpy).toHaveBeenCalled();
+        expect(component.activeAnnotations).toEqual({ objects: mockCanvasObjects });
+        expect(component.drawingChanged).toBe(false);
+        expect(component.annotationFiltersInUse).toBe(false);
+        expect(component.cancelMerge).toHaveBeenCalled();
+        expect(component.cancelSplit).toHaveBeenCalled();
+        expect(canRotateSpy).toHaveBeenCalled();
+      });
 
-    //   it('should set activeAnnotations with data from drawingAnnotations$ on onAnnotationFilterChange', () => {
-    //     const group = [{ id: 'gid0' }, { id: 'gid1' }] as AnnotationGroup[];
-    //     spyOn(component, 'annotationFilterChange').and.returnValue(group);
+      it('should set activeAnnotations with data from drawingAnnotations$ on onAnnotationFilterChange', () => {
+        const group = [{ id: 'gid0' }, { id: 'gid1' }] as AnnotationGroup[];
+        (annotationFiltersService.filterAnnotationGroups as jasmine.Spy).and.returnValue(group);
 
-    //     let i = 0;
-    //     (annotationSerializer.ungroup as jasmine.Spy).and.callFake((group) => {
-    //       // pretend that any given group has 2 annotations to deserialize
-    //       return [
-    //         { groupId: group.id, id: `${i++}` },
-    //         { groupId: group.id, id: `${i++}` },
-    //       ];
-    //     });
+        let i = 0;
+        (annotationSerializer.ungroup as jasmine.Spy).and.callFake((group) => {
+          // pretend that any given group has 2 annotations to deserialize
+          return [
+            { groupId: group.id, id: `${i++}` },
+            { groupId: group.id, id: `${i++}` },
+          ];
+        });
 
-    //     component.annotationFilterChange(null);
-    //     fixture.detectChanges();
+        component.annotationFilterChange();
+        fixture.detectChanges();
 
-    //     expect(component.activeAnnotations).toEqual({
-    //       objects: [
-    //         { groupId: 'gid0', id: '0' },
-    //         { groupId: 'gid0', id: '1' },
-    //         { groupId: 'gid1', id: '2' },
-    //         { groupId: 'gid1', id: '3' },
-    //       ],
-    //     });
-    //   });
-
-    // });
+        expect(component.activeAnnotations).toEqual({
+          objects: [
+            { groupId: 'gid0', id: '0' },
+            { groupId: 'gid0', id: '1' },
+            { groupId: 'gid1', id: '2' },
+            { groupId: 'gid1', id: '3' },
+          ],
+        });
+      });
+    });
 
     describe('onAdderOrElevationValueSubmitted', () => {
       it('should always set the adder-elevation form value', () => {
