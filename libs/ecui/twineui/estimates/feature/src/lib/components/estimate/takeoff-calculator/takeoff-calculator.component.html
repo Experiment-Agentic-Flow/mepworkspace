@@ -116,32 +116,32 @@
           </div> -->
           
           <div *ngIf="!formulaNotFound || isAHeaderRow" class="col-auto" style="width: 100px">
-            <primary-button
+            <secondary-button
               id="takeoff-calculator-add-button"
               text="{{tl('addButton')}}"
               title="{{tl('addButton')}}"
               [rightIcon]="false"
               isButtonMedium="true"
-              [isColorChanged]="true"
+              [darkGreyBgColor]="true"
               height="2.5em"
               [disabled]="disabledAddSubtract"
               (onButton)="onAddClicked()"
             >
-            </primary-button>
+            </secondary-button>
           </div>
           <div *ngIf="!formulaNotFound || isAHeaderRow" class="col mr-4">
-            <primary-button
+            <secondary-button
               id="takeoff-calculator-subtract-button"
               text="{{tl('subtractButton')}}"
               title="{{tl('subtractButton')}}"              
               [rightIcon]="false"
               height="2.5em"
               isButtonMedium="true"
-              [isColorChanged]="true"
+              [lightGreyBgColor]="true"
               [disabled]="disabledAddSubtract"
               (onButton)="onSubtractClicked()"
             >
-            </primary-button>
+            </secondary-button>
           </div>
           <div *ngIf="enable2DTakeOff" class="col-auto">
             <primary-button
