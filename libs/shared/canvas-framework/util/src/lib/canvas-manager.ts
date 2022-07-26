@@ -47,7 +47,7 @@ import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import Calculate from './core/calculate';
-import CallbackHandler, { SaveWorkspaceCallbackData } from './core/callback-handler';
+import CallbackInvoker, { SaveWorkspaceCallbackData } from './core/callback-invoker';
 import Connection, { ObjectConnection } from './core/connection';
 import DataSerializer from './core/data-serializer';
 import Decoration from './core/decoration';
@@ -340,8 +340,8 @@ export class CanvasManager {
     ActiveCanvas.stickyNoteText = options.stickyNoteText;
 
     //callbacks
-    CallbackHandler.deleteRemoteAnnotationById = options.deleteAnnotationById;
-    CallbackHandler.invoke = options.callback;
+    CallbackInvoker.deleteRemoteAnnotationById = options.deleteAnnotationById;
+    CallbackInvoker.invoke = options.callback;
 
     Config.loadScreen = options.loadScreen;
     Config.completeLoad = options.completeLoad;
@@ -467,7 +467,7 @@ export class CanvasManager {
   }
 
   toggleAddersAndElevationsMode() {
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback,
       type: 'notify',
     });
@@ -475,7 +475,7 @@ export class CanvasManager {
 
   activateMergeMode(contextInfo) {
     // Show the merge toast message, etc
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.activateMergeModeCallback,
       type: 'notify',
     });
@@ -501,7 +501,7 @@ export class CanvasManager {
       },
     });
 
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.annotationsExtracted,
       type: 'notify',
       data: { canvasData: canvasData },
@@ -515,7 +515,7 @@ export class CanvasManager {
       this.loadedDrawingUrl$.pipe(take(1)).subscribe(() => {
         this.setView(viewport);
       });
-      CallbackHandler.invoke({ name: CANVAS_CALLBACK_NAME.drawingChangedCallBack, type: 'notify', data: drawingId });
+      CallbackInvoker.invoke({ name: CANVAS_CALLBACK_NAME.drawingChangedCallBack, type: 'notify', data: drawingId });
     } else {
       this.setView(viewport);
     }
@@ -662,7 +662,7 @@ export class CanvasManager {
       );
       confirmDialog.afterClosed$.subscribe((confirmed) => {
         if (confirmed) {
-          CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack);
+          CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack);
         }
       });
     } else {
@@ -684,7 +684,7 @@ export class CanvasManager {
         this.drawingCompareProcessor.addImageToCanvas(config.image);
       });
 
-      CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
+      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
     }
   }
 
@@ -715,7 +715,7 @@ export class CanvasManager {
         this.disableByGroupType('linkedView', false);
       }
     }
-    CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.annotationsLoadedCallback);
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.annotationsLoadedCallback);
   }
 
   //Returns an annotation Id if a merge has just taken place
@@ -814,7 +814,7 @@ export class CanvasManager {
     });
     this.resetZoom();
     ActiveCanvas.processEvent.select = true;
-    CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.unloadAnnotationsCallback);
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.unloadAnnotationsCallback);
   }
 
   cancelLinkToEstimatingStep() {
@@ -889,7 +889,7 @@ export class CanvasManager {
 
       const shouldEnableForegroundCanvas = command.command === COMMAND.drawAnnotation;
 
-      CallbackHandler.invokeToggleForegroundCanvasCallback(shouldEnableForegroundCanvas);
+      CallbackInvoker.invokeToggleForegroundCanvasCallback(shouldEnableForegroundCanvas);
     }
 
     if (ActiveTool.tool.name !== '') {
@@ -1480,7 +1480,7 @@ export class CanvasManager {
             },
             cancelCallback: () => {},
           };
-          CallbackHandler.invokeCalibrateWorkspaceCallback(workspace);
+          CallbackInvoker.invokeCalibrateWorkspaceCallback(workspace);
         } else {
           canSave = true;
           objectsToSave = this.prepareObjectDetailScaleToSave(obj, objectGroup, objectsToSave);
@@ -1842,14 +1842,14 @@ export class CanvasManager {
   }
 
   cancelRun(isExternal: boolean) {
-    CallbackHandler.invoke({ name: CANVAS_CALLBACK_NAME.closeContextMenuCallBack, type: 'notify', data: {} });
+    CallbackInvoker.invoke({ name: CANVAS_CALLBACK_NAME.closeContextMenuCallBack, type: 'notify', data: {} });
     ActiveCanvas.canvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
     ActiveCanvas.foregroundCanvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
   }
 
   cancelGroup(groupId: string, isExternal: boolean) {
     this.removeAnnotationGroupById(groupId);
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
       type: 'notify',
       data: { isExternal, groupId },
@@ -1973,7 +1973,7 @@ export class CanvasManager {
           delete imageOptions.angle;
         }
         image.setOptions(imageOptions);
-        CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
+        CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
         this.fitToViewport();
         this.loadedDrawingUrl.next(imageUrl);
       },
@@ -2146,7 +2146,7 @@ export class CanvasManager {
       const group = new fabric.Group(clones);
       const svg = group.toSVG();
 
-      CallbackHandler.invoke({
+      CallbackInvoker.invoke({
         name: CANVAS_CALLBACK_NAME.svgExportedCallback,
         type: 'notify',
         data: { svg },
@@ -2179,11 +2179,11 @@ export class CanvasManager {
   }
 
   toggleAutoCountResults() {
-    CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback);
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback);
   }
 
   toggleDebugTools() {
-    CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.toggleDebugToolsCallback);
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.toggleDebugToolsCallback);
   }
 
   copy() {
@@ -2193,7 +2193,7 @@ export class CanvasManager {
 
     this.copyInProgress = true;
 
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.copyAnnotationsCallback,
       type: 'keyboard',
       data: {},
@@ -2211,7 +2211,7 @@ export class CanvasManager {
 
     this.pasteInProgress = true;
 
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.pasteAnnotationsCallback,
       type: 'keyboard',
       data: {},
@@ -2243,7 +2243,7 @@ export class CanvasManager {
   }
 
   filterAnnotationsByTakeoffIds(filterTakeoffIds: string[]) {
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds,
       type: 'notify',
       data: { filterTakeoffIds },

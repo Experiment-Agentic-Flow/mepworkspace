@@ -2,7 +2,7 @@ import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model
 import { MockService } from 'ng-mocks';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Constants from '../config/constants';
-import CallbackHandler, { SaveWorkspaceCallbackData } from '../core/callback-handler';
+import CallbackInvoker, { SaveWorkspaceCallbackData } from '../core/callback-invoker';
 import Utilities from '../core/utilities';
 import WorkspaceTool from './workspace';
 
@@ -23,8 +23,8 @@ describe('WorkspaceTool', () => {
     spyOnAllFunctions(utilities);
     canvas = FabricCanvasMock.getCanvas();
 
-    spyOn(CallbackHandler, 'invokeCalibrateWorkspaceCallback');
-    spyOn(CallbackHandler, 'invokeCreateWorkspaceCallback');
+    spyOn(CallbackInvoker, 'invokeCalibrateWorkspaceCallback');
+    spyOn(CallbackInvoker, 'invokeCreateWorkspaceCallback');
 
     spyOn(Utilities, 'resetActiveTool');
   });
@@ -54,8 +54,8 @@ describe('WorkspaceTool', () => {
 
         subject.testEndRun(workspace);
 
-        expect(CallbackHandler.invokeCreateWorkspaceCallback).toHaveBeenCalled();
-        const data = (CallbackHandler.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
+        expect(CallbackInvoker.invokeCreateWorkspaceCallback).toHaveBeenCalled();
+        const data = (CallbackInvoker.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
           .args[0] as SaveWorkspaceCallbackData;
         expect(data.workspace).toBe(workspace);
       });
@@ -65,7 +65,7 @@ describe('WorkspaceTool', () => {
           const workspace = { id: 'workspaceId' };
 
           subject.testEndRun(workspace);
-          const data = (CallbackHandler.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
+          const data = (CallbackInvoker.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
             .args[0] as SaveWorkspaceCallbackData;
 
           data.saveCallback();
@@ -77,7 +77,7 @@ describe('WorkspaceTool', () => {
           const workspace = { id: 'workspaceId' };
 
           subject.testEndRun(workspace);
-          const data = (CallbackHandler.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
+          const data = (CallbackInvoker.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
             .args[0] as SaveWorkspaceCallbackData;
 
           data.saveCallback();
@@ -90,17 +90,17 @@ describe('WorkspaceTool', () => {
             const workspace = { id: 'workspaceId' } as any;
 
             subject.testEndRun(workspace);
-            const createData = (CallbackHandler.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
+            const createData = (CallbackInvoker.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
               .args[0] as SaveWorkspaceCallbackData;
 
             workspace.detailScale = { id: SCALE_TO_BE_CALIBRATED_ID };
             createData.saveCallback();
 
-            expect(CallbackHandler.invokeCalibrateWorkspaceCallback).toHaveBeenCalled();
+            expect(CallbackInvoker.invokeCalibrateWorkspaceCallback).toHaveBeenCalled();
             return {
               workspace,
               createData,
-              calibrateData: (CallbackHandler.invokeCalibrateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
+              calibrateData: (CallbackInvoker.invokeCalibrateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
                 .args[0] as SaveWorkspaceCallbackData,
             };
           }
@@ -140,7 +140,7 @@ describe('WorkspaceTool', () => {
               const workspace = { id: 'workspaceId', canvas: FabricCanvasMock.getCanvas() };
 
               subject.testEndRun(workspace);
-              const data = (CallbackHandler.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
+              const data = (CallbackInvoker.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
                 .args[0] as SaveWorkspaceCallbackData;
 
               data.cancelCallback();
@@ -157,7 +157,7 @@ describe('WorkspaceTool', () => {
           const workspace = { id: 'workspaceId', canvas: FabricCanvasMock.getCanvas() };
 
           subject.testEndRun(workspace);
-          const data = (CallbackHandler.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
+          const data = (CallbackInvoker.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
             .args[0] as SaveWorkspaceCallbackData;
 
           data.cancelCallback();

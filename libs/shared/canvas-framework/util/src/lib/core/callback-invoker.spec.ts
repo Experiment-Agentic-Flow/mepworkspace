@@ -1,72 +1,72 @@
 
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import CallbackHandler, { DeletePreventedCallbackData, SaveWorkspaceCallbackData } from './callback-handler';
+import CallbackInvoker, { DeletePreventedCallbackData, SaveWorkspaceCallbackData } from './callback-invoker';
 
-describe('CallbackHandler', () => {
+describe('CallbackInvoker', () => {
   beforeEach(() => {
-    CallbackHandler.invoke = () => {};
+    CallbackInvoker.invoke = () => {};
   });
 
   describe('invokeInput', () => {
     it('should invoke with type="input"', () => {
-      spyOn(CallbackHandler, 'invoke');
+      spyOn(CallbackInvoker, 'invoke');
       const data = { da: 'ta' };
 
-      CallbackHandler.invokeInput('testName', data);
+      CallbackInvoker.invokeInput('testName', data);
 
-      expect(CallbackHandler.invoke).toHaveBeenCalledWith({ type: 'input', name: 'testName', data });
+      expect(CallbackInvoker.invoke).toHaveBeenCalledWith({ type: 'input', name: 'testName', data });
     });
   });
 
   describe('invokeNotify', () => {
     it('should invoke with type="notify"', () => {
-      spyOn(CallbackHandler, 'invoke');
+      spyOn(CallbackInvoker, 'invoke');
       const data = { da: 'ta' };
 
-      CallbackHandler.invokeNotify('testName', data);
+      CallbackInvoker.invokeNotify('testName', data);
 
-      expect(CallbackHandler.invoke).toHaveBeenCalledWith({ type: 'notify', name: 'testName', data });
+      expect(CallbackInvoker.invoke).toHaveBeenCalledWith({ type: 'notify', name: 'testName', data });
     });
   });
 
   describe('invokeCreateWorkspaceCallback', () => {
     it('should invoke createWorkspaceCallback', () => {
-      spyOn(CallbackHandler, 'invokeInput');
+      spyOn(CallbackInvoker, 'invokeInput');
       const data: SaveWorkspaceCallbackData = {
         workspace: { id: 'testWorkspaceId' },
         saveCallback: () => {},
         cancelCallback: () => {},
       };
 
-      CallbackHandler.invokeCreateWorkspaceCallback(data);
+      CallbackInvoker.invokeCreateWorkspaceCallback(data);
 
-      expect(CallbackHandler.invokeInput).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.createWorkspaceCallback, data);
+      expect(CallbackInvoker.invokeInput).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.createWorkspaceCallback, data);
     });
   });
 
   describe('invokeCalibrateWorkspaceCallback', () => {
     it('should invoke calibrateWorkspaceCallback', () => {
-      spyOn(CallbackHandler, 'invokeInput');
+      spyOn(CallbackInvoker, 'invokeInput');
       const data: SaveWorkspaceCallbackData = {
         workspace: { id: 'testWorkspaceId' },
         saveCallback: () => {},
         cancelCallback: () => {},
       };
 
-      CallbackHandler.invokeCalibrateWorkspaceCallback(data);
+      CallbackInvoker.invokeCalibrateWorkspaceCallback(data);
 
-      expect(CallbackHandler.invokeInput).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.calibrateWorkspaceCallback, data);
+      expect(CallbackInvoker.invokeInput).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.calibrateWorkspaceCallback, data);
     });
   });
 
   describe('invokePresentCalibratedScaleCallBack', () => {
     it('should invoke presentCalibratedScaleCallBack', () => {
-      spyOn(CallbackHandler, 'invokeNotify');
+      spyOn(CallbackInvoker, 'invokeNotify');
       const calculatedScale = { foo: 'bar' } as any;
 
-      CallbackHandler.invokePresentCalibratedScaleCallBack(calculatedScale);
+      CallbackInvoker.invokePresentCalibratedScaleCallBack(calculatedScale);
 
-      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.presentCalibratedScaleCallBack, {
+      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.presentCalibratedScaleCallBack, {
         calculatedScale,
       });
     });
@@ -75,9 +75,9 @@ describe('CallbackHandler', () => {
   describe('invokeToggleForegroundCanvasCallback', () => {
     [true, false].forEach((value) =>
       it(`should invoke invokeToggleForegroundCanvasCallback with ${value}`, () => {
-        spyOn(CallbackHandler, 'invoke');
+        spyOn(CallbackInvoker, 'invoke');
 
-        CallbackHandler.invokeToggleForegroundCanvasCallback(value);
+        CallbackInvoker.invokeToggleForegroundCanvasCallback(value);
 
         const expectedArguments = {
           type: 'switchCanvas',
@@ -85,33 +85,33 @@ describe('CallbackHandler', () => {
           data: { visibleForegroundCanvas: value },
         };
 
-        expect(CallbackHandler.invoke).toHaveBeenCalledWith(expectedArguments);
+        expect(CallbackInvoker.invoke).toHaveBeenCalledWith(expectedArguments);
       })
     );
   });
 
   describe('invokeDeleteAnnotationCallBack', () => {
     it('should invoke deleteAnnotationCallBack', () => {
-      spyOn(CallbackHandler, 'invokeNotify');
+      spyOn(CallbackInvoker, 'invokeNotify');
       const data = { groupId: 'test-group-id' };
 
-      CallbackHandler.invokeDeleteAnnotationCallBack(data);
+      CallbackInvoker.invokeDeleteAnnotationCallBack(data);
 
-      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, data);
+      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, data);
     });
   });
 
   describe('invokeDeletePrevented', () => {
     it('should invoke deletePreventedCallBack', () => {
-      spyOn(CallbackHandler, 'invokeNotify');
+      spyOn(CallbackInvoker, 'invokeNotify');
       const data: DeletePreventedCallbackData = {
         object: { id: 'test-obj-id' },
         reason: 'cannotDeleteAnyMoreIndividualPoints',
       };
 
-      CallbackHandler.invokeDeletePrevented(data);
+      CallbackInvoker.invokeDeletePrevented(data);
 
-      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.deletePreventedCallBack, data);
+      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.deletePreventedCallBack, data);
     });
   });
 });
