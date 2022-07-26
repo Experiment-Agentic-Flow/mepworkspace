@@ -17,12 +17,24 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAutoCountPage = new GraphicalTakeoffAutoCountPage(_webDriverManager);
     }
 
-      public void DefineAutoCountSearchAreaWithParameters(int[] xyCoords, string searchNameAutoCount)
-      {
+    public void DefineAutoCountSearchAreaWithParameters
+        (int[] xyCoords, string searchNameAutoCount, int confidenceSliderValue,
+        string rotationOptionToSelect, int customRotationEndValue, int customRotationStartValue, int intervalSliderValue)
+        {
+
         _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoords);
         _graphicalTakeoffAutoCountPage.SendKeysCreateSearchNameFieldAutoCount(searchNameAutoCount);
-
+        _graphicalTakeoffAutoCountPage.SliderConfidencePercent(confidenceSliderValue);
+        _graphicalTakeoffAutoCountPage.ClickRotationOptionAutoCountModal();
+        _graphicalTakeoffAutoCountPage.SelectItemFromRotationOptionDropdown(rotationOptionToSelect);
+        if (rotationOptionToSelect == "Custom Rotations")
+        {
+          _graphicalTakeoffAutoCountPage.CustomRotationEndDegreesSlide(customRotationEndValue);
+          _graphicalTakeoffAutoCountPage.CustomRotationStartDegreesSlide(customRotationStartValue);
+          _graphicalTakeoffAutoCountPage.IntervalDegreesSlide(intervalSliderValue);
+        }
       }
     }
-  }
+  
+}
 
