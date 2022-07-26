@@ -1,4 +1,4 @@
-<div [mepSpinner]="isSpinnerVisible" mepSpinnerSize="medium" mepSpinnerPosition="centre" id="folder-tree-container">
+<div  [mepSpinner]="isSpinnerVisible" mepSpinnerSize="medium" mepSpinnerPosition="centre" id="folder-tree-container" >
   <mep-toolbar id="assembliesFoldersActionToolBar" [toolbarItems]="toolbarItems" [toolbarHeight]="50"></mep-toolbar>
   <ng-template #searchPanel>
     <div class="dx-datagrid-search-panel dx-searchbox">
@@ -7,7 +7,7 @@
             <input type="text"
             id="contentSearchIdInput"
             class="t-input input-with-icon input-with-clear"
-            placeholder="Search entire assembly library"
+            placeholder="{{ 'assemblies.folderTree.searchPlaceholder' | transloco }}"
             autocomplete="off"
             mepClearButton
             />
