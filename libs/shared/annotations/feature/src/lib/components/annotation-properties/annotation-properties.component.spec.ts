@@ -1,12 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
-import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { AnnotationLayerComponent } from '@hcworkspace/shared/layers/feature';
+import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
+import { AnnotationAdderElevationComponent } from '../annotation-adder-elevation/annotation-adder-elevation.component';
 import { AnnotationColorComponent } from '../annotation-color/annotation-color.component';
+import { AnnotationDetailsComponent } from '../annotation-details/annotation-details.component';
+import { AnnotationPointTextComponent } from '../annotation-point-text/annotation-point-text.component';
+import { AnnotationStyleComponent } from '../annotation-style/annotation-style.component';
 import { AnnotationPropertiesComponent } from './annotation-properties.component';
 
 describe('AnnotationPropertiesComponent', () => {
@@ -22,13 +27,22 @@ describe('AnnotationPropertiesComponent', () => {
     annotationsFacade.annotationType$ = EMPTY;
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, MockModule(SharedUserInterfaceMepSliderPanelModule)],
-      declarations: [AnnotationPropertiesComponent, MockComponent(AnnotationColorComponent)],
-      providers: [{ provide: AnnotationsFacade, useValue: annotationsFacade }],
+      imports: [TranslocoTestingModule],
+      declarations: [
+        AnnotationPropertiesComponent,
+        SliderPanelTestDoubleComponent,
+        MockComponent(AnnotationStyleComponent),
+        MockComponent(AnnotationColorComponent),
+        MockComponent(AnnotationPointTextComponent),
+        MockComponent(AnnotationLayerComponent),
+        MockComponent(AnnotationDetailsComponent),
+        MockComponent(AnnotationAdderElevationComponent),
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
+      ],
     }).compileComponents();
-
-    const translocoService = TestBed.inject(TranslocoService);
-    spyOn(translocoService, 'translate').and.callFake((key) => `en.${key}` as any);
   });
 
   function createComponent() {

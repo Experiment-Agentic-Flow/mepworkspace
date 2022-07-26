@@ -37,10 +37,14 @@
           ></mep-annotation-color>
         </div>
       </div>
-      <mep-annotation-point-text *ngIf="showPointText"></mep-annotation-point-text>
+      <div>
+        <mep-annotation-point-text *ngIf="showPointText"></mep-annotation-point-text>
+      </div>
       <mep-annotation-layer></mep-annotation-layer>
       <mep-annotation-details></mep-annotation-details>
-      <mep-annotation-adder-elevation *ngIf="showAddersElevation && !isIsometric"></mep-annotation-adder-elevation>
+      <div>
+        <mep-annotation-adder-elevation *ngIf="showAddersElevation && !isIsometric"></mep-annotation-adder-elevation>
+      </div>
     </ng-template>
 
     <ng-template #panelFooter>
