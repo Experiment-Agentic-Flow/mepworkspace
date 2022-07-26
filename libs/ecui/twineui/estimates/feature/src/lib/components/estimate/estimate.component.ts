@@ -3472,14 +3472,35 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.spreadSheetSelectionChanged();
     return executed;
   }
+  
+  findTextOnKeyUp(event: KeyboardEvent) {
+    const key = event.key;
+    const shift = event.shiftKey;
 
-  findTextInputCompleted() {
-    this.executeCommand(FindCommandNames.FindNext);
+    switch (key) {
+      case KeyboardEventKey.F3:
+      case KeyboardEventKey.Enter:
+        if (shift) {
+          this.executeCommand(FindCommandNames.FindPrevious)
+        } else {
+          this.executeCommand(FindCommandNames.FindNext)
+        }
+        event.stopPropagation();
+        event.preventDefault();
+        break;
+    }
   }
+
+  //findTextInputCompleted() {
+    //this.executeCommand(FindCommandNames.FindNext);
+  //}
   
   findTextInputEscaped() {
-    this.executeCommand(FindCommandNames.Find);
+    //this.executeCommand(FindCommandNames.Find);
+    this.findState.findIsExpanded = false;
+    this.setFocusOnItem();
   }
+  
   /*
   toggleFind() {
     this.toolbarHelper.findIsExpanded = !this.toolbarHelper.findIsExpanded;
