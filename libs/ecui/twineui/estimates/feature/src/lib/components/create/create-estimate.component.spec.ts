@@ -9,7 +9,7 @@ import { of } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { CreateEstimateComponent } from './create-estimate.component';
-import { AuthFacade } from '@hcworkspace/ecui/twine-persist';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CreateMEPEstimateDto, EstimatesFacade, EstimateError, MEPEstimateDto } from '@hcworkspace/ecui/estimates/data-access';
 import { UiCommonModule, SuggestionSelection, UnitSearchType } from '@hcworkspace/ecui/ui-common';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
@@ -22,7 +22,7 @@ describe('CreateEstimateComponent', () => {
   let fixture: ComponentFixture<CreateEstimateComponent>;
 
   beforeEach(waitForAsync(() => {
-    const authFacadeStub = {
+    const mepAuthenticateFacadeStub = {
       get userName$() { return of(null); }
     };
     const unitRepositoryStub = <any>{
@@ -54,7 +54,7 @@ describe('CreateEstimateComponent', () => {
       declarations: [CreateEstimateComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: AuthFacade, useFactory: () => authFacadeStub },
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },

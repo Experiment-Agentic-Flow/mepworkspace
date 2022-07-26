@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, EMPTY, throwError } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EditAssembliesHeaderComponent } from './edit-assemblies-header.component';
@@ -75,7 +75,7 @@ describe('AddAssembliesHeaderComponent', () => {
     get queryParams() { return of({ isNotFound: false }) },
   };
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [MockComponent(EditAssembliesHeaderComponent), MockComponent(TextInputComponent), MockComponent(CustomCheckBoxComponent)],
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule ],

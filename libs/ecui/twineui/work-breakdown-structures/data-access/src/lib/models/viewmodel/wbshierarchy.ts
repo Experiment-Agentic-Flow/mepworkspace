@@ -1,7 +1,6 @@
 import { WbsType } from "./wbstype";
 import { WbsHierarchyDto  } from "../dto/wbshierarchy";
 import { WbsTypeClients, WbsTypeDto } from "../dto/wbstype";
-import { WbsDto } from "../dto/wbs";
 import { Wbs } from "./wbs";
 
 export class WbsHierarchy {
@@ -139,6 +138,7 @@ export class WbsHierarchy {
 
                     wbsHierarchy.id = wbsTypeHier.id;
                     wbsHierarchy.isOnline = wbsTypeHier.isOnline;
+                    wbsHierarchy.code = wbsTypeHier.code;
                     wbsHierarchy.name = wbsTypeHier.name;
                     wbsHierarchy.order = wbsTypeHier.order;
                     wbsHierarchy.wbsTypeClient = wbsTypeHier.wbsTypeClient;
@@ -153,8 +153,6 @@ export class WbsHierarchy {
                     });
 
                     wbsHierarchy.setWbsTypes(wbsTypeSet.slice(1));
-                    wbsHierarchy.wbsTypes[0].parent = undefined;
-                    wbsHierarchy.wbsTypes[0].parentId = undefined;
                     wbsHierarchies.push(wbsHierarchy);
                 }
             }
@@ -164,8 +162,9 @@ export class WbsHierarchy {
 
     setWbsTypes(wbsTypes: WbsType[]) {
         this.wbsTypes = wbsTypes;
-        wbsTypes.forEach(wbsType => {
-            if (wbsType.parentId) {
+        wbsTypes.forEach((wbsType, index) => {
+            wbsType.parent = undefined;
+            if (index > 0 && wbsType.parentId) {
                 wbsType.parent = wbsTypes.firstOrDefault(wt => wt.id === wbsType.parentId);
             }
 

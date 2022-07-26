@@ -15,9 +15,7 @@ import { MockComponent } from 'ng-mocks';
 import { EstimateComponent } from './estimate.component';
 // Long path
 import {
-  AppconfigFacade,
   TwinePersistConfigService,
-  FeatureFacade,
   Variable,
   VariableValue,
   Formula,
@@ -63,9 +61,9 @@ import { Estimate, EstimateItem, CostItem, EstimateItemParentHeader, EstimateIte
 import { TotalsPageItem, TotalsPageItemType, MarkupCalcType } from '../../data/totalspageitem';
 import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totalspagerowitem';
 import { EstimateFieldsLoader } from '../../data/EstimateFieldsLoader';
-import { 
-  UiCommonModule, ViewInfoKeys, ViewInfoType, ViewRow, ViewSettingsDto, ViewSortInfo, ViewState, 
-  TwineSpreadsheetModule, EditingViewSortInfo, WbsItemNotifier, WbsHierarchyNotifier
+import {
+  UiCommonModule, ViewInfoKeys, ViewInfoType, ViewRow, ViewSettingsDto, ViewSortInfo, ViewState,
+  TwineSpreadsheetModule, EditingViewSortInfo, WbsItemNotifier, WbsHierarchyNotifier, FindCommandNames
 } from '@hcworkspace/ecui/ui-common';
 import { ItemFormItemRowComponent, ItemFormCostRowComponent, ItemFormGrandRowComponent, AddEstimateItemComponent } from '@hcworkspace/ecui/shared/components';
 import { By } from '@angular/platform-browser';
@@ -91,6 +89,8 @@ import { SystemWbsesFacadeStub } from 'libs/ecui/twineui/cost-library/data-acces
 import { UnitServiceStub } from 'libs/ecui/twineui/units/data-access/src/lib/services/units.service.spec';
 import { WbsServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbs.service.spec';
 import { WbsTypeServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
@@ -107,9 +107,9 @@ const repositoryByKeyForUnits = UnitRepository.loadFromUnitsAndTypes(
 );
 
 export function estCompBeforeEachAsync() {
-  const featureFacadeStub = {
+  const licenseFacadeStub = {
     get featureFlagData$() { return of({ Twine_Estimate: true, Twine_CostLib: true, Twine_WIP: true }) },
-    get featureFlagsAcquired$() { return of(true) }
+    get flagsLoaded$() { return of(true) }
   };
   const estimateServiceStub = <any>{
     getById(id: string) { return of({ id: id }) },
@@ -125,14 +125,14 @@ export function estCompBeforeEachAsync() {
     getRepositoryByKey: () => { return repositoryByKeyForUnits },
     getUnits: () => { return of([]) }
   };
-  const appConfigFacadeStub = {
-    setNavMenuExpand() {}
+  const navigationFacadeStub = {
+    setIsSidebarExpanded() {}
   };
   const appSettingsFacadeStub = <any>{
     get userAppData$() { return of({ value: { settings: { Views: new ViewSettingsDto() } } }) },
     saveUserAppSettings: () => {}
   };
-  
+
   TestBed.configureTestingModule({
     imports: [
       RouterTestingModule,
@@ -169,11 +169,11 @@ export function estCompBeforeEachAsync() {
       { provide: TwinePersistConfigService, useValue: {} },
       { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       { provide: ActivatedRoute, useValue: { params: of({ projectId: '1' }) } },
-      { provide: AppconfigFacade, useFactory: () => appConfigFacadeStub },
+      { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
       // TODO: Use ApplicationSettingsFacadeStub when complete
       { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
       { provide: EstimateService, useFactory: () => estimateServiceStub },
-      { provide: FeatureFacade, useFactory: () => featureFacadeStub },
+      { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       { provide: ProjectViewService, useFactory: () => projectViewServiceStub },
       { provide: UnitRepository, useFactory: () => unitRepositoryStub },
       AssemblyFormulaRepositoryStub.provide(),
@@ -231,6 +231,7 @@ export function setupRows(numRows: number, component: EstimateComponent) {
 
   for (let i = 1; i <= numRows; i++) {
     const ei = new EstimateItem(component.estimate, 'ei' + i);
+    ei.description = "Item " + i;
     estimateItems.push(ei);
   }
 
@@ -390,7 +391,7 @@ describe('EstimateComponent', () => {
     const errorSpy = itemServiceSpy.and.returnValue(throwError('error') as any);
     component.doProcessAddedEstimateItems(estimateItems);
     expect(errorSpy).toHaveBeenCalled();
-    
+
     // Coverage for undo/redo
     component.onToolbarButton('undo');
     fixture.detectChanges();
@@ -429,8 +430,8 @@ describe('EstimateComponent', () => {
     fixture.detectChanges();
 
     const addEstimateComponent = fixture.debugElement.query(By.directive(AddEstimateItemComponent));
-    const addEstimateSelector = fixture.debugElement.query(By.css('twineworkspace-add-estimate-item')); 
-    
+    const addEstimateSelector = fixture.debugElement.query(By.css('twineworkspace-add-estimate-item'));
+
     expect(addEstimateComponent).toBeTruthy();
     expect(addEstimateSelector).toBeTruthy();
     expect(spy1).toHaveBeenCalled();
@@ -452,7 +453,7 @@ describe('EstimateComponent', () => {
 
     // Requires ids
     const item1 = BrowserListItem.createFromItemDto(itemDto, "").toAddEstimateTakeoffItem();
-    
+
     // Hide it
     component.estimate = new Estimate('test', 'test');
     const spy2 = spyOn(component.estimateAddItemPopup, 'hide');
@@ -512,7 +513,7 @@ describe('EstimateComponent', () => {
     expect(result).toBe(true);
     expect(values.length).toBe(1);
     expect(values[0].value).toBe(40);
-    
+
     result = component.updateCalculatorValueChange(values, variables, 'Pizza length', 50);
     expect(result).toBe(false);
     expect(values.length).toBe(1);
@@ -542,7 +543,7 @@ describe('EstimateComponent', () => {
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
     fixture.detectChanges();
-  }); 
+  });
 
   /*it('ngOnInit', () => {
   //   let estimate = new EstimateDto()
@@ -690,7 +691,7 @@ describe('EstimateComponent', () => {
 
     const lvl1 = new WbsTypeDto();
     lvl1.name = 'Level 1';
-    lvl1.code = lvl1.name.toIdentifier();
+    lvl1.code = estWt.code + "#1";
     lvl1.clientId = eid;
     lvl1.wbsTypeClient = WbsTypeClients.estimate;
     lvl1.id = '2';
@@ -698,7 +699,7 @@ describe('EstimateComponent', () => {
 
     const lvl2 = new WbsTypeDto();
     lvl2.name = 'Level 2';
-    lvl2.code = lvl2.name.toIdentifier();
+    lvl2.code = estWt.code + "#2";
     lvl2.clientId = eid;
     lvl2.wbsTypeClient = WbsTypeClients.estimate;
     lvl2.id = '3';
@@ -706,7 +707,7 @@ describe('EstimateComponent', () => {
 
     const lvl3 = new WbsTypeDto();
     lvl3.name = 'Level 3';
-    lvl3.code = lvl3.name.toIdentifier();
+    lvl3.code = estWt.code + "#3";
     lvl3.clientId = eid;
     lvl3.wbsTypeClient = WbsTypeClients.estimate;
     lvl3.id = '4';
@@ -757,6 +758,77 @@ describe('EstimateComponent', () => {
     spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result) as any);
   }
 
+  it('should Find items', () => {
+    setupGrid(component);
+    setupRows(20, component);
+    const descColIndex = component.spreadsheet.viewState.columns.findIndex(col => col.fieldName === "description");
+
+    component.viewState.setSelectionToCell
+    //component.setFocusOnSelectedCell(); //code coverage
+    component.findState.findLogic.setValueDirect("item 2"); //should find "Item 2" and "Item 20"
+    //const sel = {row: 0, col: 0};
+
+    component.executeCommand(FindCommandNames.FindNext);
+    let sel = component.viewState.getSelection();
+    expect(sel.range.row1).toBe(1); //the 2nd row: "Item 2"
+    expect(sel.range.column1).toBe(descColIndex); //the 3rd column is Description in the default "Takeoff" view
+
+    component.executeCommand(FindCommandNames.FindNext);
+    sel = component.viewState.getSelection();
+    expect(sel.range.row1).toBe(19); //the 20th row: "Item 20"
+    expect(sel.range.column1).toBe(descColIndex);
+
+    component.executeCommand(FindCommandNames.FindNext);
+    sel = component.viewState.getSelection();
+    expect(sel.range.row1).toBe(1); //should wrap around and find the 2nd row again: "Item 2"
+    expect(sel.range.column1).toBe(descColIndex);
+
+    component.executeCommand(FindCommandNames.FindPrevious);
+    sel = component.viewState.getSelection();
+    expect(sel.range.row1).toBe(19); //should wrap around backwards and find the 20th row again: "Item 20"
+    expect(sel.range.column1).toBe(descColIndex);
+
+    component.executeCommand(FindCommandNames.FindPrevious);
+    sel = component.viewState.getSelection();
+    expect(sel.range.row1).toBe(1); //should find the 2nd row: "Item 2"
+    expect(sel.range.column1).toBe(descColIndex);
+
+    component.viewState.setSelectionToCell(0, 0);
+    component.findState.findLogic.setValueDirect("item"); //should find every item
+    component.executeCommand(FindCommandNames.FindNext);
+    sel = component.viewState.getSelection();
+    expect(sel.range.row1).toBe(0); //should stay on the 1st row: "Item 1"
+    expect(sel.range.column1).toBe(descColIndex);
+
+    component.findState.findMatchCase = true;
+    component.executeCommand(FindCommandNames.FindNext);
+    sel = component.viewState.getSelection();
+    expect(sel.range.row1).toBe(0); //should not find anything and so stay on same cell selection: "Item 1"
+    expect(sel.range.column1).toBe(descColIndex);
+
+    component.findState.findMatchCase = false;
+    component.findState.findMatchWholeWord = true;
+    component.viewState.setSelectionToCell(2, 0); //start past Item 2
+    component.findState.findLogic.setValueDirect("item 2"); //should find Item 2 above, not Item 20 below
+    component.executeCommand(FindCommandNames.FindNext);
+    sel = component.viewState.getSelection();
+    expect(sel.range.row1).toBe(1);
+    expect(sel.range.column1).toBe(descColIndex);
+
+    component.findState.findLogic.setValueDirect("20"); //should find Item 20 below
+    component.executeCommand(FindCommandNames.FindNext);
+    sel = component.viewState.getSelection();
+    expect(sel.range.row1).toBe(19);
+    expect(sel.range.column1).toBe(descColIndex);
+
+    component.findState.findIsExpanded = false;
+    component.executeCommand(FindCommandNames.Find);
+    expect(component.findState.findIsExpanded).toBe(true);
+
+    component.executeCommand(FindCommandNames.Find);
+    expect(component.findState.findIsExpanded).toBe(false);
+  });
+
   it('can chooseBox', () => {
     const eid = '1';
     setupServices(eid);
@@ -771,7 +843,7 @@ describe('EstimateComponent', () => {
     const wbsKeys = Object.keys(estimateItems[0].wbsItemsByCode);
     expect(wbsKeys.length).toBe(3);
     // Should have 1 estimate item
-    expect(component.estimate.estimateItems.length).toBe(1);   
+    expect(component.estimate.estimateItems.length).toBe(1);
 
     // value is 301; see above
     const fieldName = 'wbsItemsByCode.' + wbsKeys[2] + '.code';
@@ -807,7 +879,7 @@ describe('EstimateComponent', () => {
 
     // For calling estimateDataAccess.updateItem
     const wbsTypes = component.estimate.wbsTypes.getAll();
-    const wbsType = wbsTypes.find(wt => wt.code === 'Level_1#Est_WBS');
+    const wbsType = wbsTypes.find(wt => wt.code === 'Est_WBS#1');
     const hier = wbsType.wbsHierarchy.wbsTypes;
     const last = hier.length - 1;
     const bottomWbsType = hier[last];
@@ -842,13 +914,13 @@ describe('EstimateComponent', () => {
       component.totalsPageConfirmOk();
       component.totalsPageConfirmCancel();
     });
-  
+
     it('on navigating back to estimate grid', () => {
       //const value = {showTotalsPageItems: false }
       component.setManageTotalsPagePanelVisibilty(false);
       expect(component.showManageTotalsPage).toBeFalsy();
     });
-  
+
     it('restoreTotalsPageItem', () => {
       const totalsPageItem = new TotalsPageItem('', '1', 'item1', TotalsPageItemType.Markup, MarkupCalcType.Percent);
       // Don't spy or it'll be stubbed
@@ -897,7 +969,7 @@ describe('EstimateComponent', () => {
     const setManageTotalsPagePanelVisibiltySpy = spyOn(component, 'setManageTotalsPagePanelVisibilty');
     component.gridRowHeaderDblClicked({event: undefined, rowIndex: 0});
     expect(setManageTotalsPagePanelVisibiltySpy).not.toHaveBeenCalled();
-    
+
     component.hideItemExplorer(undefined);
     component.itemExplorerDialog = undefined;
     component.hideItemExplorer(undefined);
@@ -936,7 +1008,7 @@ describe('EstimateComponent', () => {
     const sharedEstSpy = spyOnProperty(TestBed.inject(SharedEstimateService), 'selectedEstimateId$', 'get').and.returnValue(of('1') as any);
     component.ngOnInit();
     expect(sharedEstSpy).toHaveBeenCalled();
-    
+
     const clSpy = spyOnProperty(TestBed.inject(CostLibrariesFacade), 'allCostlibraries$', 'get').and.returnValue(of([
       {name: 'CL1', isOnline: true}, {name: 'CL2', isOnline: true}
     ]) as any);
@@ -1119,15 +1191,15 @@ describe('EstimateComponent', () => {
 
     const wt1 = new WbsTypeDto();
     wt1.rootWorkBreakDownTypeId = '1';
-    wt1.id = '10';
+    wt1.id = '1';
     wt1.name = "Alternate [1]";
-    wt1.code = "Alternate_1_";
+    wt1.code = "Alternate_1";
 
     const wt2 = new WbsTypeDto();
     wt2.rootWorkBreakDownTypeId = wt1.rootWorkBreakDownTypeId;
     wt2.id = '11';
     wt2.name = "Level 1";
-    wt2.code = "Level_1_1";
+    wt2.code = wt1.code + "#1";
     wt2.parentWorkBreakDownTypeId = wt1.id;
 
     spyOn(TestBed.inject(WbsTypeService), 'getWbsTypesByRootWorkBreakDownTypeId').and.returnValue(of([wt1, wt2]) as any);
@@ -1185,7 +1257,7 @@ describe('EstimateComponent', () => {
   //   component.clipboardDelete();
 
   //   spyOn(component, 'queryFilldown').and.returnValue(true);
-  //   component.filldown();    
+  //   component.filldown();
   // });
 
   // This file was TOO long (2400+ lines), and below is just one way to break it apart

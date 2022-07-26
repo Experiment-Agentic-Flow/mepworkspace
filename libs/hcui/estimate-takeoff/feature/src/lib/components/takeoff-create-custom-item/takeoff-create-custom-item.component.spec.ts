@@ -13,7 +13,7 @@ import {
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockProvider } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
 import { TakeoffCreateCustomItemComponent } from './takeoff-create-custom-item.component';
@@ -23,13 +23,16 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { ToggleButtonComponent } from '@hcworkspace/shared/legacy/ui';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 describe('TakeoffCreateCustomItemComponent', () => {
   let component: TakeoffCreateCustomItemComponent;
   let fixture: ComponentFixture<TakeoffCreateCustomItemComponent>;
+  let splitPriceAndLaborUnitEnabledSubject: BehaviorSubject<boolean>;
 
   beforeEach(
     waitForAsync(() => {
+      splitPriceAndLaborUnitEnabledSubject = new BehaviorSubject(false);
       const stateServiceStub = MockProvider(StateService, {
         selectedDrawing$: of(<any>{}),
         selectedEstimateId$: of(''),
@@ -40,6 +43,9 @@ describe('TakeoffCreateCustomItemComponent', () => {
         get isAutomaticFittingsEnabled$() {
           return of(false);
         },
+        isDevAddTakeoffSagaEnabled$: of(false),
+        currentAnnotation$: of(),
+        splitPriceAndLaborUnitEnabled$: splitPriceAndLaborUnitEnabledSubject.asObservable(),
       });
       const estimateTakeoffFacadeStub = MockProvider(EstimateTakeoffFacade, {
         isLineItemDescriptionUniqueError$: EMPTY,
@@ -49,6 +55,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         get isAutoFittingsToggled$() {
           return of(false);
         },
+        saveTakeoff() {},
       });
       const takeoffWbsBuilderServiceStub = MockProvider(TakeoffWbsBuilderService, {
         setWbsPropertiesForLineItem: () => {},
@@ -487,7 +494,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         spyOnProperty(component.itemForm, 'invalid', 'get').and.returnValue(false);
       };
 
-      it('should commit takeoff using the current form values and catalog "Custom"', () => {
+      it('should commit takeoff using the current form values and catalog "Custom", with combined price & labor units', () => {
         const facade = TestBed.inject(EstimateTakeoffFacade);
         facade.createLineItem = jasmine.createSpy('createLineItem');
 
@@ -541,6 +548,66 @@ describe('TakeoffCreateCustomItemComponent', () => {
             quantity: 100,
             priceLaborUnit: 1,
             priceLaborUnitDisplayValue: '1',
+          })
+        );
+      });
+
+      it('should commit takeoff using the current form values and catalog "Custom", with split price & labor units', () => {
+        splitPriceAndLaborUnitEnabledSubject.next(true);
+
+        const facade = TestBed.inject(EstimateTakeoffFacade);
+        facade.createLineItem = jasmine.createSpy('createLineItem');
+
+        setupFixture();
+
+        component.itemForm = <any>{
+          value: {
+            sizeOne: '1',
+            sizeTwo: '2',
+            sizeThree: '3',
+            catalogNumber: 'catalog',
+            description: 'description',
+            itemType: 'type',
+            manufacturer: 'manufacturer',
+            material: 'material',
+            measureType: 'length',
+          },
+        };
+
+        component.priceLaborQuantity = {
+          labor: { labor: 1, totalLabor: 100 },
+          price: { price: 2, totalPrice: 200 },
+          priceLaborUnit: 0,
+          priceUnit: 1,
+          laborUnit: 1,
+          quantity: 100,
+          priceLaborUnitDisplayValue: '',
+        };
+
+        // Button click
+        const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+        commitButton.nativeElement.click(new Event('click'));
+
+        expect(facade.createLineItem).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            catalog: Catalog.Custom,
+            sizeString: '1x2x3',
+            sizes: ['1', '2', '3'],
+            catalogNumber: 'catalog',
+            itemDescription: 'description',
+            itemType: 'type',
+            manufacturer: 'manufacturer',
+            material: 'material',
+            measureType: 'length',
+            discountMultiplier: 1,
+            labor: 1,
+            laborTotal: 100,
+            netPrice: 2,
+            priceTotal: 200,
+            unitPrice: 2,
+            quantity: 100,
+            priceLaborUnit: 0,
+            priceLaborUnitDisplayValue: '',
           })
         );
       });
@@ -946,7 +1013,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       const component = fixture.componentInstance;
       component.showAutomaticFittings = true;
       component.measureTypeValue$ = of(ItemMeasureType.Length);
-      stateService.selectedDrawing$ = of(<any>{id: "100", estimateId: "100"});
+      stateService.selectedDrawing$ = of(<any>{ id: '100', estimateId: '100' });
       fixture.detectChanges();
 
       const automaticFittingsToggle = fixture.debugElement.query(By.directive(ToggleButtonComponent));
@@ -974,6 +1041,278 @@ describe('TakeoffCreateCustomItemComponent', () => {
         .injector.get(ToggleButtonComponent);
 
       expect(automaticFittingsToggle.value).toEqual(toggleValue);
+    });
+  });
+
+  [true, false].forEach((value) =>
+    it('should set isDevAddTakeoffSagaEnabled$ with the featureDevAddTakeoffSaga$ from StateService', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isDevAddTakeoffSagaEnabled$ = of(value);
+
+      const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.isDevAddTakeoffSagaEnabled).toEqual(value);
+    })
+  );
+
+  it('should set currentAnnotation$ with the currentAnnotation$ from StateService', () => {
+    const annotation = {
+      drawingId: 'drawingId',
+      estimateId: 'estimateId',
+      annotations: [],
+    } as AnnotationGroup;
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.currentAnnotation$ = of(annotation);
+
+    const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.currentAnnotation).toEqual(annotation);
+  });
+
+  it('should call saveTakeoff if isDevAddTakeoffSagaEnabled is true, generateAutomaticFittings is false and the current line item has annotations', () => {
+    const facade = TestBed.inject(EstimateTakeoffFacade);
+    facade.saveTakeoff = jasmine.createSpy('saveTakeoff');
+
+    const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
+    const component = fixture.componentInstance;
+    spyOnProperty(component, 'isSubmitDisabled', 'get').and.returnValue(false);
+    fixture.detectChanges();
+    spyOnProperty(component.itemForm, 'invalid', 'get').and.returnValue(false);
+
+    const annotation = {
+      drawingId: 'drawingId',
+      estimateId: 'estimateId',
+      annotations: [],
+    } as AnnotationGroup;
+
+    component.itemForm = <any>{
+      value: {
+        sizeOne: '1',
+        sizeTwo: '2',
+        sizeThree: '3',
+        catalogNumber: 'catalog',
+        description: 'description',
+        itemType: 'type',
+        manufacturer: 'manufacturer',
+        material: 'material',
+        measureType: 'length',
+      },
+    };
+
+    component.priceLaborQuantity = {
+      labor: { labor: 1, totalLabor: 100 },
+      price: { price: 2, totalPrice: 200 },
+      priceLaborUnit: 1,
+      priceUnit: 1,
+      laborUnit: 1,
+      quantity: 100,
+      priceLaborUnitDisplayValue: '1',
+    };
+
+    component.isDevAddTakeoffSagaEnabled = true;
+    component.generateAutomaticFittings = false;
+    component.annotationGroupId = 'id';
+    component.currentAnnotation = annotation;
+
+    // Button click
+    const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+    commitButton.nativeElement.click(new Event('click'));
+
+    expect(facade.saveTakeoff).toHaveBeenCalledTimes(1);
+    expect(facade.saveTakeoff).toHaveBeenCalledWith(
+      jasmine.objectContaining({
+        catalog: Catalog.Custom,
+        sizeString: '1x2x3',
+        sizes: ['1', '2', '3'],
+        catalogNumber: 'catalog',
+        itemDescription: 'description',
+        itemType: 'type',
+        manufacturer: 'manufacturer',
+        material: 'material',
+        measureType: 'length',
+        discountMultiplier: 1,
+        labor: 1,
+        laborTotal: 100,
+        netPrice: 2,
+        priceTotal: 200,
+        unitPrice: 2,
+        quantity: 100,
+        priceLaborUnit: 1,
+        priceLaborUnitDisplayValue: '1',
+      }),
+      annotation
+    );
+  });
+
+  [
+    {
+      isDevAddTakeoffSagaEnabled: false,
+      annotationGroupId: null,
+    },
+    {
+      isDevAddTakeoffSagaEnabled: false,
+      annotationGroupId: 'id',
+    },
+    {
+      isDevAddTakeoffSagaEnabled: true,
+      annotationGroupId: null,
+    },
+    {
+      isDevAddTakeoffSagaEnabled: true,
+      annotationGroupId: 'id',
+    },
+  ].forEach((testCase) => {
+    it(`should call generateAutoFittingsWithLineItems if isDevAddTakeoffSagaEnabled is ${testCase.isDevAddTakeoffSagaEnabled}, generateAutomaticFittings is true and annotationGroupId is ${testCase.annotationGroupId}`, () => {
+      const facade = TestBed.inject(EstimateTakeoffFacade);
+      facade.generateAutoFittingsWithLineItems = jasmine.createSpy('generateAutoFittingsWithLineItems');
+
+      const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
+      const component = fixture.componentInstance;
+      spyOnProperty(component, 'isSubmitDisabled', 'get').and.returnValue(false);
+      fixture.detectChanges();
+      spyOnProperty(component.itemForm, 'invalid', 'get').and.returnValue(false);
+
+      component.itemForm = <any>{
+        value: {
+          sizeOne: '1',
+          sizeTwo: '2',
+          sizeThree: '3',
+          catalogNumber: 'catalog',
+          description: 'description',
+          itemType: 'type',
+          manufacturer: 'manufacturer',
+          material: 'material',
+          measureType: 'length',
+        },
+      };
+
+      component.priceLaborQuantity = {
+        labor: { labor: 1, totalLabor: 100 },
+        price: { price: 2, totalPrice: 200 },
+        priceLaborUnit: 1,
+        priceUnit: 1,
+        laborUnit: 1,
+        quantity: 100,
+        priceLaborUnitDisplayValue: '1',
+      };
+
+      component.annotationGroupId = testCase.annotationGroupId;
+      component.isDevAddTakeoffSagaEnabled = testCase.isDevAddTakeoffSagaEnabled;
+      component.generateAutomaticFittings = true;
+
+      // Button click
+      const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+      commitButton.nativeElement.click(new Event('click'));
+
+      expect(facade.generateAutoFittingsWithLineItems).toHaveBeenCalledTimes(1);
+      expect(facade.generateAutoFittingsWithLineItems).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          catalog: Catalog.Custom,
+          sizeString: '1x2x3',
+          sizes: ['1', '2', '3'],
+          catalogNumber: 'catalog',
+          itemDescription: 'description',
+          itemType: 'type',
+          manufacturer: 'manufacturer',
+          material: 'material',
+          measureType: 'length',
+          discountMultiplier: 1,
+          labor: 1,
+          laborTotal: 100,
+          netPrice: 2,
+          priceTotal: 200,
+          unitPrice: 2,
+          quantity: 100,
+          priceLaborUnit: 1,
+          priceLaborUnitDisplayValue: '1',
+        })
+      );
+    });
+  });
+
+  [
+    {
+      isDevAddTakeoffSagaEnabled: false,
+      annotationGroupId: null,
+    },
+    {
+      isDevAddTakeoffSagaEnabled: false,
+      annotationGroupId: 'id',
+    },
+    {
+      isDevAddTakeoffSagaEnabled: true,
+      annotationGroupId: null,
+    },
+  ].forEach((testCase) => {
+    it(`should call createLineItem if isDevAddTakeoffSagaEnabled is ${testCase.isDevAddTakeoffSagaEnabled}, generateAutomaticFittings is false and annotationGroupId is ${testCase.annotationGroupId}`, () => {
+      const facade = TestBed.inject(EstimateTakeoffFacade);
+      facade.createLineItem = jasmine.createSpy('createLineItem');
+
+      const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
+      const component = fixture.componentInstance;
+      spyOnProperty(component, 'isSubmitDisabled', 'get').and.returnValue(false);
+      fixture.detectChanges();
+      spyOnProperty(component.itemForm, 'invalid', 'get').and.returnValue(false);
+
+      component.itemForm = <any>{
+        value: {
+          sizeOne: '1',
+          sizeTwo: '2',
+          sizeThree: '3',
+          catalogNumber: 'catalog',
+          description: 'description',
+          itemType: 'type',
+          manufacturer: 'manufacturer',
+          material: 'material',
+          measureType: 'length',
+        },
+      };
+
+      component.priceLaborQuantity = {
+        labor: { labor: 1, totalLabor: 100 },
+        price: { price: 2, totalPrice: 200 },
+        priceLaborUnit: 1,
+        priceUnit: 1,
+        laborUnit: 1,
+        quantity: 100,
+        priceLaborUnitDisplayValue: '1',
+      };
+
+      component.annotationGroupId = testCase.annotationGroupId;
+      component.isDevAddTakeoffSagaEnabled = testCase.isDevAddTakeoffSagaEnabled;
+      component.generateAutomaticFittings = false;
+
+      // Button click
+      const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+      commitButton.nativeElement.click(new Event('click'));
+
+      expect(facade.createLineItem).toHaveBeenCalledTimes(1);
+      expect(facade.createLineItem).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          catalog: Catalog.Custom,
+          sizeString: '1x2x3',
+          sizes: ['1', '2', '3'],
+          catalogNumber: 'catalog',
+          itemDescription: 'description',
+          itemType: 'type',
+          manufacturer: 'manufacturer',
+          material: 'material',
+          measureType: 'length',
+          discountMultiplier: 1,
+          labor: 1,
+          laborTotal: 100,
+          netPrice: 2,
+          priceTotal: 200,
+          unitPrice: 2,
+          quantity: 100,
+          priceLaborUnit: 1,
+          priceLaborUnitDisplayValue: '1',
+        })
+      );
     });
   });
 });

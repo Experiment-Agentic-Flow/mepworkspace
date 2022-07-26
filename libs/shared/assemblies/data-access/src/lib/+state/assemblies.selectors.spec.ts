@@ -2,36 +2,36 @@ import { AssemblyFolder, AssemblyItem } from '@hcworkspace/shared/assemblies/mod
 import { assembliesQuery } from './assemblies.selectors';
 
 describe('Assemblies Selectors', () => {
-    let storeState;
+  let storeState;
 
-    beforeEach(() => {
-        storeState = {
-            assemblies: {
-            isAssetManagerLoaded: false,
-            folders: []
-            }
-        }
+  beforeEach(() => {
+    storeState = {
+      assemblies: {
+        isAssetManagerLoaded: false,
+        folders: []
+      }
+    }
+  });
+
+  describe('Get All Folders', () => {
+    it("getAllFolders() should return the initial 'folders' array", () => {
+      const expectedFolders = [];
+
+      const result = assembliesQuery.getAllFolders(storeState);
+
+      expect(result).toEqual(expectedFolders);
     });
 
-    describe('Get All Folders', () => {
-      it("getAllFolders() should return the initial 'folders' array", () => {
-          const expectedFolders = [];
+    it("getAllFolders() should return the 'folders' array", () => {
+      const expectedFolders = [
+        { id: '123', path: 'Folder1' },
+        { id: '1234', path: 'Folder2' }
+      ] as AssemblyFolder[];
+      storeState.assemblies.folders = expectedFolders;
+      const result = assembliesQuery.getAllFolders(storeState);
 
-          const result = assembliesQuery.getAllFolders(storeState);
-
-          expect(result).toEqual(expectedFolders);
-      });
-
-      it("getAllFolders() should return the 'folders' array", () => {
-        const expectedFolders = [
-          { id: '123', path: 'Folder1' },
-          { id: '1234', path: 'Folder2' }
-          ] as AssemblyFolder[];
-          storeState.assemblies.folders = expectedFolders;
-          const result = assembliesQuery.getAllFolders(storeState);
-
-          expect(result).toEqual(expectedFolders);
-      });
+      expect(result).toEqual(expectedFolders);
+    });
   });
 
   it("getAssemblyItems() should return the 'assemblyItems' array", () => {
@@ -44,7 +44,7 @@ describe('Assemblies Selectors', () => {
         price: 250,
         labor: 12,
         priceLaborUnit: 10,
-        id:'11'
+        id: '11'
       },
       {
         itemDescription: 'Item description 2',
@@ -54,11 +54,20 @@ describe('Assemblies Selectors', () => {
         price: 1500,
         labor: 225,
         priceLaborUnit: 100,
-        id:'12'
+        id: '12'
       }]
-      storeState.assemblies.assemblyItems = items;
-      const result = assembliesQuery.getAssemblyItems(storeState);
+    storeState.assemblies.assemblyItems = items;
+    const result = assembliesQuery.getAssemblyItems(storeState);
 
-      expect(result).toEqual(items);
+    expect(result).toEqual(items);
+  });
+
+  it("getSelectedFolder should return the 'selectedFolder'", () => {
+    const expectedItem = { id: '123456', path: 'Folder1' } as AssemblyFolder;
+    storeState.assemblies.selectedFolder = expectedItem;
+
+    const result = assembliesQuery.getSelectedFolder(storeState);
+
+    expect(result).toEqual(expectedItem);
   });
 });

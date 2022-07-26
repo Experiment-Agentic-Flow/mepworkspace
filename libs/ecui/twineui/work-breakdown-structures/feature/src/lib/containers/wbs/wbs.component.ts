@@ -207,11 +207,11 @@ export class WbsComponent implements OnInit, OnDestroy {
       if (selectedWbsTypes && selectedWbsTypes.length > 0) {
         //this.wbsLoaded = true;
         this.busy = false;
-        const selectedWbsTypeDtos = selectedWbsTypes.filter(f => f.parentWorkBreakDownTypeId != undefined);
+        const selectedWbsTypeDtos = selectedWbsTypes.filter(dto => ! WbsTypeDto.isHierarchyWbsType(dto));
 
         this.wbsTypes = selectedWbsTypeDtos.map(dto => WbsType.fromDto(dto));
 
-        const wbsHierarchyDto = selectedWbsTypes.find(f => f.parentWorkBreakDownTypeId == undefined);
+        const wbsHierarchyDto = selectedWbsTypes.find(dto => WbsTypeDto.isHierarchyWbsType(dto));
         this.wbsHierarchy = WbsType.fromDto(wbsHierarchyDto);
         if (this.wbsHierarchy.wbsTypeClient === WbsTypeClients.system) {
           // Fix inconsistent isOnline

@@ -157,6 +157,22 @@ describe('SystemManagerShellComponent', () => {
     expect((component as any).aptrinsicService.shouldTrackData).toHaveBeenCalledWith(consentValue);
   });
 
+  it('setupDataSharing consent call bound object method', () => {
+    component.boundObjectName = 'bndObjName';
+    window[component.boundObjectName] = {
+      setDataSharingConsent(param: string) {
+        return param;
+      },
+    };
+    spyOn(window[component.boundObjectName], 'setDataSharingConsent');
+    component.consent = false;
+    (component as any).dataSharingService.consent = new BehaviorSubject(false);
+
+    (component as any).setupDataSharing();
+
+    expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(1);
+  });
+
   it('SetupGainsight', () => {
     const testUserDetials: UserDetails = {
       localization: 'en',
@@ -375,9 +391,17 @@ describe('SystemManagerShellComponent', () => {
   using
     .cases([[], false], [systemNameCodeMock, false], [[{ name: 'testSystemName1', code: 'testSystemCode1' }], true])
     .it('deleteWarningConfirmation - confirmation is true', (expectedSystemNameCodeList, expectedDeleteButonOnEdit) => {
+      component.boundObjectName = 'bndObjName';
+      window[component.boundObjectName] = {
+        setContent(param: string) {
+          return param;
+        },
+      };
+
       spyOn((component as any).dataManager, 'deleteSystemProperty');
       spyOn((component as any).dataManager, 'filterSystemNameCodes').and.returnValue(expectedSystemNameCodeList);
       spyOn(component as any, 'onSelectSystemNameCode');
+      spyOn(window[component.boundObjectName], 'setContent');
       const aptrinsicSpy = spyOn((component as any)?.aptrinsicService, 'aptrinsicTrack');
 
       component.systemNameAndCodeList = systemNameCodeMock;
@@ -396,6 +420,31 @@ describe('SystemManagerShellComponent', () => {
       expect((component as any).dataManager.filterSystemNameCodes).toHaveBeenCalledTimes(1);
       expect((component as any).onSelectSystemNameCode).toHaveBeenCalledWith(unselectIndex);
       expect(component.deleteButtonOnEditDisabled).toEqual(expectedDeleteButonOnEdit);
+      expect(window[component.boundObjectName].setContent).toHaveBeenCalledTimes(1);
+    });
+
+    it('deleteWarningConfirmation - confirmation is true without bound object', () => {
+
+      spyOn((component as any).dataManager, 'deleteSystemProperty');
+      spyOn((component as any).dataManager, 'filterSystemNameCodes').and.returnValue([{ name: 'testSystemName1', code: 'testSystemCode1' }]);
+      spyOn(component as any, 'onSelectSystemNameCode');
+      const aptrinsicSpy = spyOn((component as any)?.aptrinsicService, 'aptrinsicTrack');
+
+      component.systemNameAndCodeList = systemNameCodeMock;
+      component.systemTypeList = systemTypeListMock;
+      component.disciplineList = disciplineListMock;
+      component.selectedSystemTypeIndex = 0;
+      component.selectedSystemNameCodeIndex = 0;
+      component.selectedDisciplineIndex = 0;
+      component.isDeleteWarningVisible = true;
+
+      component.deleteWarningConfirmation(true);
+
+      expect(aptrinsicSpy).toHaveBeenCalledTimes(1);
+      expect(component.isDeleteWarningVisible).toEqual(false);
+      expect((component as any).dataManager.deleteSystemProperty).toHaveBeenCalledTimes(1);
+      expect((component as any).dataManager.filterSystemNameCodes).toHaveBeenCalledTimes(1);
+      expect((component as any).onSelectSystemNameCode).toHaveBeenCalledWith(unselectIndex);
     });
 
   using
@@ -484,11 +533,19 @@ describe('SystemManagerShellComponent', () => {
         name: 'testListPropertyName',
         code: 'testListPropertyCode',
       };
+      component.boundObjectName = 'bndObjName';
+      window[component.boundObjectName] = {
+        setContent(param: string) {
+          return param;
+        },
+      };
 
       const aptrinsicSpy = spyOn((component as any)?.aptrinsicService, 'aptrinsicTrack');
       spyOn(component as any, 'setDisabledStateOnDeleteButtons');
       spyOn((component as any).dataManager, 'updateSystemProperty');
       spyOn((component as any).dataManager, 'filterSystemNameCodes').and.returnValue(expectedSystemNameCodeList);
+      spyOn(window[component.boundObjectName], 'setContent');
+      spyOn((component as any).dataManager, 'getJSONDataAsString').and.returnValue("test");
 
       component.systemNameAndCodeList = expectedSystemNameCodeList;
       component.systemTypeList = systemTypeListMock;
@@ -511,6 +568,7 @@ describe('SystemManagerShellComponent', () => {
       );
       expect((component as any).dataManager.filterSystemNameCodes).toHaveBeenCalledTimes(1);
       expect(component.deleteButtonOnEditDisabled).toEqual(expectedDeleteButtonOnEditValue);
+      expect(window[component.boundObjectName].setContent).toHaveBeenCalledTimes(1);
     });
 
   it('saveUserChanges - undefined listProperty', () => {
@@ -810,15 +868,19 @@ describe('SystemManagerShellComponent - IT', () => {
   });
 
   it('closeWindow', () => {
+    component.boundObjectName = 'bndObjName';
+    window[component.boundObjectName] = {
+      closeWindow() {
+      }
+    };
+
     const spyAptrinsic = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
-    const spyCloseWindow = spyOn((component as any).windowHandler, 'closeWindow');
-    const spyGetJSONData = spyOn((component as any).dataManager as any, 'getJSONDataAsString');
+    const spyCloseWindow = spyOn(window[component.boundObjectName], 'closeWindow');
 
     component.closeWindow();
 
     expect(component.isWindowClosed).toBeTruthy();
     expect(spyAptrinsic).toHaveBeenCalledTimes(1);
     expect(spyCloseWindow).toHaveBeenCalledTimes(1);
-    expect(spyGetJSONData).toHaveBeenCalledTimes(1);
   });
 });

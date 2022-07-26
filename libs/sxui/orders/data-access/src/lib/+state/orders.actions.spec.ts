@@ -13,6 +13,18 @@ describe('Orders Actions', () => {
     expect(OrdersActions.createOrdersFailure.type).toEqual('[Orders] Create Orders Failure');
   });
 
+  it('should return delete order action', () => {
+    expect(OrdersActions.deleteOrder.type).toEqual('[Orders] Delete Order');
+  });
+
+  it('should return delete order success action', () => {
+    expect(OrdersActions.deleteOrderSuccess.type).toEqual('[Orders] Delete Order Success');
+  });
+
+  it('should return delete orders failure action', () => {
+    expect(OrdersActions.deleteOrderFailure.type).toEqual('[Orders] Delete Order Failure');
+  });
+
   it('should return load order action', () => {
     expect(OrdersActions.loadOrder.type).toEqual('[Orders] Load Order');
   });
@@ -35,5 +47,17 @@ describe('Orders Actions', () => {
 
   it('should return delete orderline action', () => {
     expect(OrdersActions.deleteOrderLine.type).toEqual('[Orders] Delete Order Line');
+  });
+
+  it('should return order line updated action', () => {
+    expect(OrdersActions.orderLineQuantityUpdated.type).toEqual('[Orders] Order Line Qty Updated');
+  });
+
+  it('should return order line recalculation success action', () => {
+    expect(OrdersActions.orderLineRecalculateSuccess.type).toEqual('[Orders] Order Line Recalculated');
+  });
+
+  it('should return order line recalculation failure action', () => {
+    expect(OrdersActions.orderLineRecalculateFailure.type).toEqual('[Orders] Order Line Recalculation Failure');
   });
 });

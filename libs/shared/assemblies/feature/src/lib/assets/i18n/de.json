@@ -56,5 +56,8 @@
       "folderNamePlaceholder": "Name eingeben",
       "createNewFolderSuccess": "Neuer Ordner wurde erfolgreich erstellt",
       "createNewFolderFailure": "Neuer Ordner wurde nicht hinzugefügt"
+    },
+     "folderTree":{
+     "searchPlaceholder": "Suche in der gesamten Baugruppenbibliothek"
     }
 }
