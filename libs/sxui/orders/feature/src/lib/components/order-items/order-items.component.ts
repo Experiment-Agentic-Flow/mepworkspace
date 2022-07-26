@@ -27,7 +27,6 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/ut
 })
 export class OrderItemsComponent implements OnInit, OnDestroy {
   @Output() orderLineDeleted = new EventEmitter<string>();
-  @Output() orderLinesZeroQuantityCountChange = new EventEmitter<number>();
   @Output() orderLineChanged = new EventEmitter<string>();
 
   readonly translationBaseSelector = 'orders.orderItems';
@@ -52,8 +51,6 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
 
       this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedOrderLines) => {
         this.gridOptions.dataSource = cloneDeep(selectedOrderLines);
-        const zeroQtyOrderLinesCount = selectedOrderLines.filter((orderLine) => orderLine.quantity === 0).length;
-        this.orderLinesZeroQuantityCountChange.emit(zeroQtyOrderLinesCount);
       });
     });
   }
