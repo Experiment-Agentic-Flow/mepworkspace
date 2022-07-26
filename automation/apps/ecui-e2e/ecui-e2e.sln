@@ -1,0 +1,37 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.2.32602.215
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ecui-e2e", "ecui-e2e\ecui-e2e.csproj", "{4ADE5460-8C2E-4351-9382-071C50AFB384}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MEP.automation.authentication", "..\..\shared\MEP.automation.authentication\MEP.automation.authentication.csproj", "{944D0F54-77AF-406F-A289-17635C2F6972}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MEP.automation.core", "..\..\shared\MEP.automation.core\MEP.automation.core.csproj", "{A81A63A9-529A-4FDB-88FD-4E40194B4557}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{4ADE5460-8C2E-4351-9382-071C50AFB384}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4ADE5460-8C2E-4351-9382-071C50AFB384}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4ADE5460-8C2E-4351-9382-071C50AFB384}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4ADE5460-8C2E-4351-9382-071C50AFB384}.Release|Any CPU.Build.0 = Release|Any CPU
+		{944D0F54-77AF-406F-A289-17635C2F6972}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{944D0F54-77AF-406F-A289-17635C2F6972}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{944D0F54-77AF-406F-A289-17635C2F6972}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{944D0F54-77AF-406F-A289-17635C2F6972}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A81A63A9-529A-4FDB-88FD-4E40194B4557}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A81A63A9-529A-4FDB-88FD-4E40194B4557}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A81A63A9-529A-4FDB-88FD-4E40194B4557}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A81A63A9-529A-4FDB-88FD-4E40194B4557}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {8D1277E6-F0B7-4E87-937F-F039F6596AFE}
+	EndGlobalSection
+EndGlobal

@@ -60,6 +60,7 @@ describe('RectangleTool', () => {
 
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.rectangle;
     ActiveMode.mode.name = MODES.select;
+    ActiveMode.isPanning = false;
   });
 
   describe('isActive', () => {
@@ -83,6 +84,13 @@ describe('RectangleTool', () => {
       const result = rectangleTool.isActive();
 
       expect(result).toBe(true);
+    });
+
+    it('should return false if ActiveMode.IsPanning is true', () => {
+      ActiveMode.isPanning = true;
+      const result = rectangleTool.isActive();
+
+      expect(result).toEqual(false);
     });
   });
 

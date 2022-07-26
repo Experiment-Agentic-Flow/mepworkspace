@@ -93,13 +93,11 @@ export class ContextMenuComponent implements OnDestroy {
       return;
     }
 
+    this.items.length = 0;
     const contextInfo = this.cursorProcessor.onContextMenu(mouseEvent);
     if (!contextInfo) {
-      e.cancel = true;
       return;
     }
-
-    this.items.length = 0;
 
     this.addMenuItemsForAnnotations(contextInfo);
     this.addMenuItemsForAnnotationOrder(contextInfo);

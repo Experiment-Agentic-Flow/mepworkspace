@@ -21,8 +21,8 @@ import { of } from 'rxjs';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { PricedItem } from '@hcworkspace/hcui/summary/data-access';
 import { BomSheetTemplate, DrawingsSheetTemplate } from '../models/estimate-export-sheet.model';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { Bom } from '../models/bom.model';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 describe('EstimateExportService', () => {
   let estimateExportService: EstimateExportService;

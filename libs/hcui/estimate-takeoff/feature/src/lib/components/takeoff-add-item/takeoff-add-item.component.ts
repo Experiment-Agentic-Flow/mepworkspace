@@ -1,11 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import {
-  EstimateLineItem,
-  ItemMeasureType,
-  Origin,
-  WbsNodeExtended,
-} from '@hcworkspace/data-models/estimate-models';
-import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { ItemMeasureType, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { AbstractControl, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from 'rxjs';
 import { ContentViewType, ItemQuantityComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
@@ -19,6 +14,7 @@ import {
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import cloneDeep from 'lodash/cloneDeep';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({
   selector: 'mep-takeoff-item',
@@ -329,7 +325,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   }
 
   private updateLaborAndPriceModel() {
-
     this.priceLaborQuantity = {
       price: {
         price: this.estimateLineItem.unitPrice,
