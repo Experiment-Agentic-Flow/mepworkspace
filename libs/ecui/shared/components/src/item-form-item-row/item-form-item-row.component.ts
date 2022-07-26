@@ -27,8 +27,8 @@ import {
   CostItem as CostItemLike,
   WbsItem
 } from '@hcworkspace/ecui/shared/cost-library/feature';
-import { EstimateItem, EstimateItemGroupRow, EstimateItemParentHeader} from '@hcworkspace/ecui/estimates/feature';
-import { CostItem as EstimateCostItem } from '@hcworkspace/ecui/estimates/feature';
+import { EstimateItem, EstimateItemGroupRow, EstimateItemParentHeader} from 'libs/ecui/twineui/estimates/feature/src/lib/data/EstimateItem';
+import { CostItem as EstimateCostItem } from 'libs/ecui/twineui/estimates/feature/src/lib/data/CostItem';
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { nameof } from '@hcworkspace/ecui/utils-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
