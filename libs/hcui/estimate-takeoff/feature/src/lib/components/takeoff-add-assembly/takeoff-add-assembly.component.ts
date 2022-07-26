@@ -1,11 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnDestroy, OnInit, ViewChild, AfterViewInit } from '@angular/core';
-import {
-  AssemblyType,
-  EstimateLineItem,
-  ItemMeasureType,
-  Origin,
-  WbsNodeExtended,
-} from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ItemMeasureType, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { BehaviorSubject, combineLatest, merge, of, Subject, Observable } from 'rxjs';
 import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
@@ -23,6 +17,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import cloneDeep from 'lodash/cloneDeep';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({
   selector: 'mep-takeoff-add-assembly',
@@ -183,9 +178,9 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSaga;
     });
     this.stateService.currentAnnotation$
-    .pipe(takeUntil(this.unsubscribe))
-    .subscribe((currentAnnotation) => (this.currentAnnotation = currentAnnotation));
-}
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((currentAnnotation) => (this.currentAnnotation = currentAnnotation));
+  }
 
   ngAfterViewInit() {
     this.formReady$.next(true);
