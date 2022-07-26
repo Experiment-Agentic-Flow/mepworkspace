@@ -74,7 +74,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   @Input('variablesList') set setvariablesList(variables: Variable[]) {
     this.quantityResult.value = '';
     this.variablesList = [];
-    this.variable = [...variables];
+    this.variable = variables ? [...variables] : [];
     variables?.forEach((variable) => {
       this.variablesList.push(new TakeoffVariable(variable));
     });
