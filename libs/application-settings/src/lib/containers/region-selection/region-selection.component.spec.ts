@@ -42,7 +42,7 @@ describe('RegionSelectionComponent', () => {
     };
 
     const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
-      companySettings$: of(<any>{ region: null, availableIndustries: [] }),
+      companySettings$: of(<any>{ region: null, selectedIndustries: [] }),
       buildCompanySettingsByRegion: () => {},
       isCompanySettingsPending$: of(false),
     };
@@ -97,22 +97,61 @@ describe('RegionSelectionComponent', () => {
     });
 
     [true, false].forEach((value) =>
-        it(`should set the value improveIndustrySelectionEnabled to be the ${value} of improveIndustrySelectionEnabled$`, () => {
-          const appSettingsStateService = TestBed.inject(AppSettingsStateService);
-          appSettingsStateService.improveIndustrySelectionEnabled$ = of(value);
-          fixture = TestBed.createComponent(RegionSelectionComponent);
-          component = fixture.componentInstance;
+      it(`should set the value improveIndustrySelectionEnabled to be the ${value} of improveIndustrySelectionEnabled$`, () => {
+        const appSettingsStateService = TestBed.inject(AppSettingsStateService);
+        appSettingsStateService.improveIndustrySelectionEnabled$ = of(value);
+        fixture = TestBed.createComponent(RegionSelectionComponent);
+        component = fixture.componentInstance;
 
-          fixture.detectChanges();
-          
-          expect(component.improveIndustrySelectionEnabled).toBe(value);
-        })
-      );
+        fixture.detectChanges();
+        
+        expect(component.improveIndustrySelectionEnabled).toBe(value);
+      })
+    );
 
-      
-    it('should set industry checked to true if the industry is in teh availableIndustries list ', () => {
+    it('should set industry checked to the current industry if selectedIndustries is empty', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of(<any>{ region: 'UK', availableIndustries:[DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] });
+      appSettingsFacade.companySettings$ = of(<any>{ 
+        region: 'UK', 
+        selectedIndustries:[],
+        industry: DiscriminatorIndustry.Electrical 
+      });
+
+      fixture = TestBed.createComponent(RegionSelectionComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.industries).toEqual([
+        {industry: DiscriminatorIndustry.Mechanical, checked: false, localisedIndustry: undefined}, 
+        {industry: DiscriminatorIndustry.Electrical, checked: true, localisedIndustry: undefined}
+      ]);
+    });
+
+    it('should set industry checked to the current industry if selectedIndustries is null', () => {
+      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of(<any>{ 
+        region: 'UK', 
+        selectedIndustries:null,
+        industry: DiscriminatorIndustry.Electrical 
+      });
+
+      fixture = TestBed.createComponent(RegionSelectionComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.industries).toEqual([
+        {industry: DiscriminatorIndustry.Mechanical, checked: false, localisedIndustry: undefined}, 
+        {industry: DiscriminatorIndustry.Electrical, checked: true, localisedIndustry: undefined}
+      ]);
+    });
+    
+    it('should set industry checked to true if the industry is in the selectedIndustries list ', () => {
+      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of(<any>{ 
+        region: 'UK', 
+        selectedIndustries:[DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
+        industry: DiscriminatorIndustry.Electrical  
+      });
 
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
@@ -202,7 +241,7 @@ describe('RegionSelectionComponent', () => {
 
     it('should set isRegionSaved true on init', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of(<any>{ region: 'UK', availableIndustries:[] });
+      appSettingsFacade.companySettings$ = of(<any>{ region: 'UK', selectedIndustries:[] });
 
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
@@ -278,7 +317,7 @@ describe('RegionSelectionComponent', () => {
   describe('in Edit mode', () => {
     beforeEach(() => {
       const appSettingsFacadeStub = {
-        companySettings$: of(<any>{ region: 'US', industry: 'Mechanical', availableIndustries: [] }),
+        companySettings$: of(<any>{ region: 'US', industry: 'Mechanical', selectedIndustries: [] }),
         isCompanySettingsPending$: of(false),
       };
       const configStub: ApplicationSettingsConfig = <any>{
@@ -413,11 +452,11 @@ describe('RegionSelectionComponent', () => {
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
       component.isSubmitEnabled = false;
-      component.companySettingsModel = <any>{availableIndustries: [DiscriminatorIndustry.Mechanical]}
+      component.companySettingsModel = <any>{selectedIndustries: [DiscriminatorIndustry.Mechanical]}
       
       component.onSelectedIndustriesChanged(event,DiscriminatorIndustry.Electrical);
       
-      expect(component.companySettingsModel.availableIndustries).toEqual([DiscriminatorIndustry.Mechanical,DiscriminatorIndustry.Electrical]);
+      expect(component.companySettingsModel.selectedIndustries).toEqual([DiscriminatorIndustry.Mechanical,DiscriminatorIndustry.Electrical]);
       expect(component.isSubmitEnabled).toEqual(true);
     });
 
@@ -431,11 +470,11 @@ describe('RegionSelectionComponent', () => {
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
       component.isSubmitEnabled = true;
-      component.companySettingsModel = <any>{availableIndustries: [DiscriminatorIndustry.Mechanical]}
+      component.companySettingsModel = <any>{selectedIndustries: [DiscriminatorIndustry.Mechanical]}
       
       component.onSelectedIndustriesChanged(event,DiscriminatorIndustry.Mechanical);
       
-      expect(component.companySettingsModel.availableIndustries).toEqual([]);
+      expect(component.companySettingsModel.selectedIndustries).toEqual([]);
       expect(component.isSubmitEnabled).toEqual(false);
     });
 
@@ -449,11 +488,11 @@ describe('RegionSelectionComponent', () => {
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
       component.isSubmitEnabled = true;
-      component.companySettingsModel = <any>{availableIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical]}
+      component.companySettingsModel = <any>{selectedIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical]}
       
       component.onSelectedIndustriesChanged(event,DiscriminatorIndustry.Mechanical);
       
-      expect(component.companySettingsModel.availableIndustries).toEqual([DiscriminatorIndustry.Electrical]);
+      expect(component.companySettingsModel.selectedIndustries).toEqual([DiscriminatorIndustry.Electrical]);
       expect(component.isSubmitEnabled).toEqual(true);
     });
   });
@@ -461,7 +500,7 @@ describe('RegionSelectionComponent', () => {
   it('should set companySettingsModel.estimationSettings with values from application settings on init', () => {
     const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
     const expectedEstimationSettings = { wbsForestId: 'WbsCustomerForest' };
-    appSettingsFacade.companySettings$ = of(<any>{ region: 'UK', estimationSettings: expectedEstimationSettings, availableIndustries: [] });
+    appSettingsFacade.companySettings$ = of(<any>{ region: 'UK', estimationSettings: expectedEstimationSettings, selectedIndustries: [] });
 
     fixture = TestBed.createComponent(RegionSelectionComponent);
     component = fixture.componentInstance;

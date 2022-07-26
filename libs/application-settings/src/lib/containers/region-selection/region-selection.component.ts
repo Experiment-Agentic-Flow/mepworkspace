@@ -21,7 +21,7 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     tenant: null,
     regionSettings: null,
     isEditMode: false,
-    availableIndustries: []
+    selectedIndustries: []
   };
 
   mousedownEvent = new Event('mousedown');
@@ -86,13 +86,16 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
       this.companySettingsModel.industry = companySettings.industry;
       this.companySettingsModel.region = companySettings.region;
       this.companySettingsModel.estimationSettings = companySettings.estimationSettings;
-      this.companySettingsModel.availableIndustries = companySettings.availableIndustries;
+      this.companySettingsModel.selectedIndustries = companySettings.selectedIndustries;
       this.isRegionSaved = !!companySettings.region;
       this.isIndustrySaved = !!companySettings.industry;
 
-      
+      if (!this.companySettingsModel.selectedIndustries || this.companySettingsModel.selectedIndustries.length < 1){
+        this.companySettingsModel.selectedIndustries = [this.companySettingsModel.industry];
+      }
+
       this.industries.forEach((industry) => {
-        industry.checked = this.companySettingsModel.availableIndustries.includes(industry.industry);
+        industry.checked = this.companySettingsModel.selectedIndustries?.includes(industry.industry);
       })
 
     });
@@ -167,13 +170,13 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
 
   onSelectedIndustriesChanged(e, industry){   
     if(e.target.checked){
-      this.companySettingsModel.availableIndustries.push(industry)
+      this.companySettingsModel.selectedIndustries.push(industry)
     }else{
-      this.companySettingsModel.availableIndustries = 
-        this.companySettingsModel.availableIndustries.filter(x => x !== industry);
+      this.companySettingsModel.selectedIndustries = 
+        this.companySettingsModel.selectedIndustries.filter(x => x !== industry);
     }
 
-    this.isSubmitEnabled = this.companySettingsModel.availableIndustries.length > 0;
+    this.isSubmitEnabled = this.companySettingsModel.selectedIndustries.length > 0;
   }
 
   goToHome() {

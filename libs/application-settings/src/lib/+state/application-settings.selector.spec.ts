@@ -13,7 +13,7 @@ describe('ApplicationSettings Selectors', () => {
       luckinsIdentifier: '1222312313'
     },
     isEditMode: false,
-    availableIndustries: []
+    selectedIndustries: []
   };
 
   beforeEach(() => {
