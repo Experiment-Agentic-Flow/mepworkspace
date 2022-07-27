@@ -45,6 +45,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
   estimateForm: FormGroup;
   statuses: { type: string; name: any }[];
+  availableIndustries: {type: string; name: any}[] = [];
+  currentIndustry:  { type: string; name: any };
   currentStatus: { type: string; name: any };
   allowedLaborUnits: any;
   isUkLicense: boolean;
@@ -68,6 +70,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   selectedProjectId: string;
   createNewProjectOption: ProjectModel;
   isFormSubmitted = false;
+  selectIndustryEnabled = false;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -78,10 +81,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.isAlive = true;
     this.estimateStateService.isUkLicense$.pipe(take(1)).subscribe((isUkLicense) => (this.isUkLicense = isUkLicense));
     this.estimateStateService.isCHLicense$.pipe(take(1)).subscribe((result) => (this.isCHLicense = result));
-    this.estimateStateService.companySettings$.pipe(take(1)).subscribe((companySettings) => {
-      this.industry = companySettings.industry;
-      this.region = companySettings.region;
-    });
+   
 
     //set the estimate WbsTreeList from estimateWbsReferenceTrees$ that keeps the WbsReferenceData based on Tier
     this.estimateStateService.estimateWbsReferenceTrees$?.pipe(take(1)).subscribe((estimateWbsTrees) => {
@@ -130,6 +130,22 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.buildForm();
 
+    combineLatest([this.estimateStateService.companySettings$,this.estimateStateService.featureFlagData$]).pipe(take(1)).subscribe(([companySettings,featureFlagData]) => {
+      this.selectIndustryEnabled = featureFlagData.TruEst_ImproveIndustrySelection;
+      this.industry = companySettings.industry;
+      this.region = companySettings.region;
+      const selectedIndustries = companySettings.selectedIndustries || [];
+
+      Object.values(DiscriminatorIndustry).forEach((industry) => {
+        if (selectedIndustries.includes(industry)){
+          const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${industry.toLowerCase()}`);
+          this.availableIndustries.push({type: industry, name: localisedIndustry});
+        }
+      });  
+
+      this.setCurrentIndustry();
+    });
+
     this.estimateStateService.applicationId$.pipe(takeWhile(() => this.isAlive)).subscribe((applicationId) => {
       this.applicationId = applicationId;
     });
@@ -170,6 +186,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       id: [],
       estimateName: ['', [this.whitespaceValidator]],
       estimateId: [],
+      industry: [],
       status: [],
       submitDate: [],
       laborUnits: [],
@@ -194,6 +211,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   closePopUp() {
     this.close.emit(false);
     this.estimateForm.reset();
+    this.currentIndustry = null;
     this.currentStatus = null;
     this.currentLaborUnit = null;
     this.isOnSubmit = false;
@@ -208,6 +226,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateStateService.defaultMeasurementUnits$
       .pipe(take(1))
       .subscribe((defaultMeasurementUnits) => (this.defaultMeasurementUnits = defaultMeasurementUnits));
+      
+    this.setCurrentIndustry();
+
     if (this.isUkLicense || this.isCHLicense) {
       this.currentMeasuringUnit = this.getEnumKeyAsString(MeasurementSystem.MetricScale);
       this.currentLaborUnit = this.isUkLicense ? LaborUnits.UKLabour : LaborUnits.CHLabour;
@@ -227,6 +248,21 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.setControlValue('contentLanguageSelector', null);
     if (this.isProjectSelectionEnabled) {
       this.setControlValue('projectSelector', this.createNewProjectOption);
+    }
+  }
+
+  setCurrentIndustry(){
+    this.currentIndustry = this.availableIndustries[0] || 
+    {
+      type: this.industry,
+      name: this.translocoService.translate(`mepEstimates.industry.${this.industry.toLowerCase()}`)
+    };
+    
+    if (this.selectIndustryEnabled){
+      this.isMechanicalNA = this.currentIndustry.type === DiscriminatorIndustry.Mechanical && !this.isCHLicense && !this.isUkLicense;
+    }
+    else{
+      this.isMechanicalNA = this.industry === DiscriminatorIndustry.Mechanical && !this.isCHLicense && !this.isUkLicense;
     }
   }
 
@@ -287,6 +323,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   mapFormFieldsToViewModel() {
     this.estimateViewModel.name = this.trimString(this.getControlValue('estimateName'));
     this.estimateViewModel.estimateid = this.trimString(this.getControlValue('estimateId'));
+    this.estimateViewModel.industry = this.currentIndustry.type as DiscriminatorIndustry;
     this.estimateViewModel.laborUnits = this.currentLaborUnit;
     this.estimateViewModel.mcaaLaborChosen = this.currentLaborUnit === LaborUnits.MCAALabor;
     this.estimateViewModel.currency = this.getCurrencyBasedOnLabor(this.currentLaborUnit);
@@ -465,4 +502,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.setControlValue('projectSelector', this.createNewProjectOption);
     this.estimateProjectSelector.close();
   }
+
+  onIndustryChanged(e){    
+    this.isMechanicalNA = e.type === DiscriminatorIndustry.Mechanical && !this.isCHLicense && !this.isUkLicense;
+    this.currentLaborUnit = this.isMechanicalNA ? LaborUnits.MCAALabor : LaborUnits.TrimbleLabor;
+    this.setAllowedIndustryForCreate();
+  }
+
 }
