@@ -20,7 +20,7 @@ export class ContextProcessor {
   constructor(private activeCanvasService: ActiveCanvasService, private annotationObjectInfo: AnnotationObjectInfo) {}
 
   buildContextInfo(pointer: { x: number; y: number }) {
-    if (ActiveMode.mode.name === MODES.pan) {
+    if (ActiveMode.mode.name === MODES.pan || ActiveMode.isPanning) {
       return null;
     }
 

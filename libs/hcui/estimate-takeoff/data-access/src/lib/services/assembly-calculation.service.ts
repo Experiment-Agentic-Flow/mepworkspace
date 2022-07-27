@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Injectable({
   providedIn: 'root',
@@ -11,7 +12,7 @@ export class AssemblyCalculationService {
     estimateLineItem: EstimateLineItem,
     assemblyLength: number,
     assemblyCount: number,
-    isDuplicate = false,
+    isDuplicate = false
   ) {
     if (isDuplicate) {
       if (estimateLineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
