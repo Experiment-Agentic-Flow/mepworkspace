@@ -1,9 +1,8 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { AssemblyType, Catalog, Origin, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
-  QuantityCellTemplateComponent,
   SourceCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import {
@@ -23,6 +22,7 @@ import { Subject } from 'rxjs';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
 import { CountLengthEditCellTemplateComponent } from '../../templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
+import { Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {

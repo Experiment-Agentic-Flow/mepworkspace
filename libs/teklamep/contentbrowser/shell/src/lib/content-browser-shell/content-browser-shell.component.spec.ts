@@ -286,6 +286,7 @@ describe('ContentBrowserShellComponent', () => {
     });
 
   using.cases([true, 1], [false, 0]).it('setupDataSharing consent subscribe', (consentValue, gainsightCalls) => {
+    window['newrelic'] = { noticeError: () => {} };
     spyOnProperty(UserConfig, 'Consent', 'get').and.returnValue('false');
     (component as any).dataSharingService.consent = new BehaviorSubject(consentValue);
 
@@ -328,6 +329,7 @@ describe('ContentBrowserShellComponent', () => {
       'set error',
       (mockedError, mockedWarning, setErrorCodeCalledTimes, handleErrorCallTimes, toggleWarningCallTimes) => {
         component.boundObjectName = 'bndObjName';
+        window['newrelic'] = { noticeError: () => {} };
         window[component.boundObjectName] = {
           setErrorCode(param: string) {
             return param;
@@ -336,6 +338,7 @@ describe('ContentBrowserShellComponent', () => {
         spyOn(window[component.boundObjectName], 'setErrorCode');
         spyOn((component as any).handlerService, 'handleError');
         spyOn((component as any).handlerService, 'toggleWarning');
+        spyOn(window['newrelic'], 'noticeError');
         (component as any).currentError = undefined;
 
         store.setState({
@@ -346,6 +349,7 @@ describe('ContentBrowserShellComponent', () => {
         expect(window[component.boundObjectName].setErrorCode).toHaveBeenCalledTimes(setErrorCodeCalledTimes);
         expect((component as any).handlerService.handleError).toHaveBeenCalledTimes(handleErrorCallTimes);
         expect((component as any).handlerService.toggleWarning).toHaveBeenCalledTimes(toggleWarningCallTimes);
+        expect(window['newrelic'].noticeError).toHaveBeenCalledTimes(toggleWarningCallTimes);
       }
     );
 

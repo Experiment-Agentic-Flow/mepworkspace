@@ -26,7 +26,7 @@ export default class StickyNoteTool {
     };
 
     var isStickyNote = function () {
-      return ActiveTool.tool && 'stickyNote' === ActiveTool.tool.name && ActiveMode.mode.name !== MODES.pan;
+      return ActiveTool.tool && 'stickyNote' === ActiveTool.tool.name && ActiveMode.mode.name !== MODES.pan && !ActiveMode.isPanning;
     };
 
     ActiveCanvas.foregroundCanvas.on('mouse:down', function (event) {

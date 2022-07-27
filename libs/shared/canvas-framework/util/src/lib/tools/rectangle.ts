@@ -30,11 +30,9 @@ export default class RectangleTool extends AnnotationTool {
   }
 
   isActive(): boolean {
-    return (
+    return super.isActive() &&
       ActiveTool.tool &&
-      AnnotationsConstants.GROUP_TYPE.rectangle == ActiveTool.tool.name &&
-      ActiveMode.mode.name !== MODES.pan
-    );
+      AnnotationsConstants.GROUP_TYPE.rectangle == ActiveTool.tool.name;
   }
 
   onMouseDown(event): void {
