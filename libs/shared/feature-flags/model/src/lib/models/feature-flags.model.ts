@@ -54,6 +54,7 @@ export interface IFeatureToggle {
   TruEst_DEV_AutomaticFittings: boolean;
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
+  TruEst_ImproveIndustrySelection: boolean;
   LC_BetaTesting: boolean;
   Twine_Estimate: boolean;
   Twine_CostLib: boolean;
@@ -127,6 +128,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_AutomaticFittings: boolean;
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
+  TruEst_ImproveIndustrySelection: boolean;
   LC_BetaTesting: boolean;
   Twine_Estimate: boolean;
   Twine_CostLib: boolean;
@@ -200,6 +202,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_AutomaticFittings: false,
   TruEst_Dev_AddTakeoff_Saga: false,
   TruEst_ImproveFavorites: false,
+  TruEst_ImproveIndustrySelection: false,
   LC_BetaTesting: false,
   Twine_Estimate: false,
   Twine_CostLib: false,

@@ -10,6 +10,8 @@ import {
   AnnotationFilterChangeEvent,
   AnnotationFilterState,
   AnnotationGroup,
+  AnnotationGroupSaveObject,
+  CrudOperation,
 } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import {
@@ -39,6 +41,7 @@ import {
   CANVAS_CALLBACK_TYPE,
   COMMAND,
   LinkType,
+  MultiPageRunInfo,
   TOOL_CATEGORY,
 } from '@hcworkspace/shared/canvas-framework/model';
 import {
@@ -457,7 +460,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should not cancel run when drawing is changed and multi-page run is in progress', () => {
-      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue({});
+      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue({} as MultiPageRunInfo);
       spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({ id: 'drawingId-1' } as Drawing);
       stateService.selectedDrawing$ = selectedDrawingSubject;
@@ -858,7 +861,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       { hasVisibleAnnotations: false, annotationFiltersInUse: false, isActiveTakeoff: false, activeDrawingMatrix: null, expectedResult: true },
       { hasVisibleAnnotations: true, annotationFiltersInUse: false, isActiveTakeoff: false, activeDrawingMatrix: null, expectedResult: false },
       { hasVisibleAnnotations: true, annotationFiltersInUse: true, isActiveTakeoff: false, activeDrawingMatrix: null, expectedResult: false },
-      { hasVisibleAnnotations: true, annotationFiltersInUse: true, isActiveTakeoff: true, activeDrawingMatrix: null, expectedResult: false },   
+      { hasVisibleAnnotations: true, annotationFiltersInUse: true, isActiveTakeoff: true, activeDrawingMatrix: null, expectedResult: false },
       { hasVisibleAnnotations: true, annotationFiltersInUse: false, isActiveTakeoff: false, activeDrawingMatrix: {}, expectedResult: false },
       { hasVisibleAnnotations: true, annotationFiltersInUse: true, isActiveTakeoff: false, activeDrawingMatrix: {}, expectedResult: false },
       { hasVisibleAnnotations: true, annotationFiltersInUse: false, isActiveTakeoff: true, activeDrawingMatrix: {}, expectedResult: false },
@@ -874,11 +877,11 @@ describe('DrawingsCanvasBaseComponent', () => {
       { hasVisibleAnnotations: false, annotationFiltersInUse: false, isActiveTakeoff: false, activeDrawingMatrix: {}, expectedResult: false },
       { hasVisibleAnnotations: true, annotationFiltersInUse: false, isActiveTakeoff: true, activeDrawingMatrix: null, expectedResult: false },
     ].forEach((testCase) => {
-      it(`should set canRotate to ${testCase.expectedResult} if hasVisibleAnnotations is ${testCase.hasVisibleAnnotations} 
-          and annotationFiltersInUse is ${testCase.annotationFiltersInUse} 
-          and isActiveTakeoff is ${testCase.isActiveTakeoff} 
+      it(`should set canRotate to ${testCase.expectedResult} if hasVisibleAnnotations is ${testCase.hasVisibleAnnotations}
+          and annotationFiltersInUse is ${testCase.annotationFiltersInUse}
+          and isActiveTakeoff is ${testCase.isActiveTakeoff}
           and the active Drawing ${testCase.activeDrawingMatrix ? "has " : "doesnt have" } a transform matrix`, () => {
-        
+
           component.canRotate = !testCase.expectedResult;
           spyOnProperty(component, 'hasVisibleAnnotations', 'get').and.returnValue(testCase.hasVisibleAnnotations);
           component.annotationFiltersInUse = testCase.annotationFiltersInUse;
@@ -1273,7 +1276,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       component.streamActiveScale();
 
-      expect(setScaleSpy).toHaveBeenCalledWith({ id: '123' });
+      expect(setScaleSpy).toHaveBeenCalledWith({ id: '123' } as Scale);
     });
 
     it('should call setScaleOnDrawing with the default scale if state activeScale is undefined', () => {
@@ -2078,10 +2081,10 @@ describe('DrawingsCanvasBaseComponent', () => {
       it('should call setSelectedAnnotationIds on the annotations facade with selected ids', () => {
         const event = {
           name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-          data: { targetObject: { _objects: [{ id: 1 }] } },
+          data: { targetObject: { _objects: [{ id: '1' }] } },
         };
         component.onNotifyUser(event);
-        expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith([1]);
+        expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith(['1'] as string[]);
       });
     });
 
@@ -2397,15 +2400,21 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('setElevation', () => {
     it('should call setActiveCommand with specified parameters', () => {
-      const expectedValue = 'testObject';
+      const expectedValue = <CanvasCommand>{
+        id: 'test-command-id',
+        commandArgs: {},
+        executeImmediately: false,
+        category: TOOL_CATEGORY.annotations,
+      };
+
       const elevation = 10;
-      const toolSpy = spyOn(toolsService, 'buildSimpleCommand').and.returnValue(expectedValue as any);
+      const toolSpy = spyOn(toolsService, 'buildSimpleCommand').and.returnValue(expectedValue as CanvasCommand);
       const setSpy = spyOn(component, 'processCommand');
 
       component.setElevation(elevation);
 
       expect(toolSpy).toHaveBeenCalledWith(COMMAND.setElevation, elevation);
-      expect(setSpy).toHaveBeenCalledWith(expectedValue);
+      expect(setSpy).toHaveBeenCalledWith(expectedValue as CanvasCommand);
     });
   });
 
@@ -2878,7 +2887,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           actionType: 'split',
         };
 
-        const event = { name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack, data: [saveObject1, saveObject2] };
+        const event = { name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack, data: [saveObject1 as any, saveObject2 as any] };
 
         expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
         expect(annotationsFacade.saveAnnotationGroups).not.toHaveBeenCalled();
@@ -2951,8 +2960,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(annotationsFacade.splitSaveAnnotationGroups).toHaveBeenCalledWith([
           {
             annotationGroup: { ...existingGroup, annotations: mockCanvasObjects },
-            crudOperation: 'save',
-            actionType: 'split',
+            crudOperation: CrudOperation.save,
+            actionType: ActionType.split,
           },
         ]);
         expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(mockCanvasObjects);
@@ -3027,7 +3036,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           actionType: 'split',
         };
 
-        expect(annotationsFacade.splitSaveAnnotationGroups).toHaveBeenCalledWith([saveObject1, saveObject2]);
+        expect(annotationsFacade.splitSaveAnnotationGroups).toHaveBeenCalledWith([saveObject1, saveObject2] as AnnotationGroupSaveObject[]);
       });
 
       it(`should call mergeSaveAnnotationGroups on the facade passing in an array containing an updated annotation group and an annotation group that is to be deleted when merging unlinked annotations`, () => {
@@ -3113,7 +3122,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           actionType: 'merge',
         };
 
-        expect(annotationsFacade.mergeSaveAnnotationGroups).toHaveBeenCalledWith([saveObject1, saveObject2]);
+        expect(annotationsFacade.mergeSaveAnnotationGroups).toHaveBeenCalledWith([saveObject1, saveObject2] as AnnotationGroupSaveObject[]);
       });
 
       it(`should call deleteLinkedViewAnnotations on the facade passing in an array containing the groups to delete when actionType is linkedViewDelete `, () => {
@@ -3133,7 +3142,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(annotationsFacade.deleteLinkedViewAnnotations).toHaveBeenCalledWith([
           { annotationGroup: { id: '123' }, crudOperation: 'delete' },
           { annotationGroup: { id: '456' }, crudOperation: 'delete' },
-        ]);
+        ] as  AnnotationGroupSaveObject[]);
       });
 
       it(`should NOT call saveAnnotationGroups on the facade, when command objects is empty`, () => {
@@ -3175,7 +3184,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           data: { workspace: { id: 'workspaceId' } },
         });
 
-        expect(popup.display).toHaveBeenCalledWith({ workspace: { id: 'workspaceId' } });
+        expect(popup.display).toHaveBeenCalledWith({ workspace: { id: 'workspaceId' } } as SaveWorkspaceCallbackData);
       });
     });
 
@@ -3713,6 +3722,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           searchId: 'searchId',
           width: 100,
           height: 200,
+          orientation: 0
         };
 
         component.activateAutoCountTool(secondarySearchArea);
@@ -3738,13 +3748,18 @@ describe('DrawingsCanvasBaseComponent', () => {
     describe('onAutoCountSnackbarCancelled', () => {
       it('should call setActiveCommand with resetActiveTool', () => {
         const setActiveCommandSpy = spyOn(component, 'processCommand');
-        const expectedValue = 'testObject';
+        const expectedValue = <CanvasCommand>{
+          id: 'test-command-id',
+          commandArgs: {},
+          executeImmediately: false,
+          category: TOOL_CATEGORY.annotations,
+        };
         const toolSpy = spyOn(toolsService, 'buildSimpleCommand').and.returnValue(expectedValue as any);
 
         component.onAutoCountSnackbarCancelled();
 
         expect(toolSpy).toHaveBeenCalledWith(COMMAND.resetActiveTool, null);
-        expect(setActiveCommandSpy).toHaveBeenCalledWith(expectedValue);
+        expect(setActiveCommandSpy).toHaveBeenCalledWith(expectedValue as CanvasCommand);
       });
 
       it('should show AutocountPanel when no review on drawing in progress', () => {
@@ -5309,13 +5324,13 @@ describe('DrawingsCanvasBaseComponent', () => {
       activeCanvasService.multiPageRunInprogress$ = of(true);
       component.isMultiPageRunInProgress$ = of(true);
 
-      component.activateMultiPageRun(<any>{ revisionId: 'drawing-id-1' });
+      component.activateMultiPageRun({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
 
       component.isMultiPageRunInProgress$.subscribe((runInProgress) => {
         expect(runInProgress).toBeTruthy();
         done();
       });
-      expect(activeCanvasService.setMultiPageRunInfo).toHaveBeenCalledWith({ revisionId: 'drawing-id-1' });
+      expect(activeCanvasService.setMultiPageRunInfo).toHaveBeenCalledWith({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
       expect(operationSpy).toHaveBeenCalled();
     });
 

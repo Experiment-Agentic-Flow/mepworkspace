@@ -5,7 +5,7 @@ import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { DragDropModule } from '@angular/cdk/drag-drop';
-import { TwineSpreadsheetModule } from '@hcworkspace/ecui/ui-common';
+import { RowHeight, TwineSpreadsheetModule } from '@hcworkspace/ecui/ui-common';
 
 import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { EstimateComponent } from './components/estimate/estimate.component';
@@ -118,7 +118,7 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     ItemExplorerComponent,
     RepriceComponent,
     AlternateComponent,
-    ChangeTableComponent
+    ChangeTableComponent,
   ],
   // Commented out to fix errors of ng b twineui -c prod
   // TwineuiProjectsFeatureModule references estimatingRoutes directly, hence the latter doesn't need export

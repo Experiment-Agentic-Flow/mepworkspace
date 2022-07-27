@@ -14,7 +14,7 @@ import { Router } from '@angular/router';
 import { HttpResponse } from '@angular/common/http';
 
 describe('SitesEffects', () => {
-  let actions$: Observable<any>;
+  let actions$;
   let effects: SitesEffects;
   let sitesService: jasmine.SpyObj<SitesService>;
 
