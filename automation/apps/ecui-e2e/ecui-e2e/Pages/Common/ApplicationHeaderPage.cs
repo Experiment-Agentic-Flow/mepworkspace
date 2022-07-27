@@ -16,9 +16,12 @@ namespace ecui_e2e.Pages.Common
     }
 
     private By _byHeaderTitle = By.CssSelector("div[id='estimateNameId'] div div div div[id='title-header-text']");
+    private By _byBreadcrumb = By.Id("bcrumb1");
 
     private IWebElement _headerTitle => WebDriver.FindElement(_byHeaderTitle);
+    private IWebElement _headerBreadcrumb => WebDriver.FindElement(_byBreadcrumb);
 
+    public string GetBreadCrumbName() => ActionsHelper.ReturnText(_headerBreadcrumb, _byBreadcrumb);
     public string GetHeaderTitle() => ActionsHelper.ReturnText(_headerTitle, _byHeaderTitle);
   }
 }

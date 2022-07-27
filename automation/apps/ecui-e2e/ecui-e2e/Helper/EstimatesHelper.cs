@@ -21,7 +21,7 @@ namespace ecui_e2e.Helper
 
     public void ClickCreateEstimateButton()
     {
-      _spinnerContainerPage.waitForSpinnerToBeInvisible();
+      _spinnerContainerPage.WaitForSpinnerToBeInvisible();
       _estimatesPage.ClickCreateEstimateButton();
     }
   }
