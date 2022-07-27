@@ -29,7 +29,7 @@ Scenario: Draw a 3 segment unlinked length annotation using default layer and st
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @basicUnlinkedLengthDraw
+@basicUnlinkedLengthDraw
 Scenario: Draw a 1 segment unlinked length annotation using custom layer and style
   Given the user for <regionIndustry> has logged in
   And the user creates a new <unitOfMeasure> job
