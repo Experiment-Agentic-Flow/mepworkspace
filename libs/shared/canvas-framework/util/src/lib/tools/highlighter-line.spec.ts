@@ -211,7 +211,7 @@ describe('HighlighterLineTool', () => {
         subject.onMouseUp({ e: new MouseEvent('upTest') });
         subject.onMouseMove(moveArg);
 
-        expect(PolarUtils.getPointerOrPolarCoords).toHaveBeenCalledWith(moveArg, 66, 55);
+        expect(PolarUtils.getPointerOrPolarCoords).toHaveBeenCalledWith(moveArg as any, 66, 55);
 
         const addedObjects = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
         const line = addedObjects[1];
