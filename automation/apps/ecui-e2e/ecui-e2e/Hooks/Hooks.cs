@@ -1,3 +1,5 @@
+using ecui_e2e.Helper.Common;
+using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.CostLibraries;
 using ecui_e2e.Pages.NavigationMenu;
 using MEP.automation.authentication.Helper;
@@ -5,6 +7,7 @@ using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helper;
 using MEP.automation.core.Pages;
+using Newtonsoft.Json;
 using TechTalk.SpecFlow;
 using Xunit.Abstractions;
 
@@ -56,6 +59,17 @@ namespace ecui_e2e.Hooks
       {
         NavigationMenuPage navigationMenuPage = new(webDriverManager);
         navigationMenuPage.ClickEstimatesLink();
+      }
+    }
+
+    [BeforeFeature("CostLibraries")]
+    public static void BeforeCostLibrariesFeature(WebDriverManager webDriverManager)
+    {
+      ApplicationHeaderPage applicationHeaderPage = new(webDriverManager);
+      if (applicationHeaderPage.GetHeaderTitle() != JsonConvert.DeserializeObject<ApplicationHeader>(File.ReadAllText(@"TestData/ApplicationHeader.json")).PageTitle["costLibraries"])
+      {
+        NavigationMenuPage navigationMenuPage = new(webDriverManager);
+        navigationMenuPage.ClickCostLibrariesLink();
       }
     }
 
