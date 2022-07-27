@@ -30,7 +30,7 @@ export class AnnotationFiltersPanelComponent implements OnInit, OnDestroy {
     });
   }
 
-  onCheckboxChange(e) {
+  onCheckboxChange() {
     this.annotationFiltersService.updateAnnotationBaseFilters(this.filterState);
   }
 }

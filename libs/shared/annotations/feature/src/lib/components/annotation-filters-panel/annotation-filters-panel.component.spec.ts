@@ -59,14 +59,14 @@ describe('AnnotationFiltersPanelComponent', () => {
   });
 
   describe('onCheckboxChange', () => {
-    it('should emit a filter change event', () => {
+    it('should call updateAnnotationBaseFilters', () => {
       const user: AnnotationBaseFilter = { id: 'id01', name: 'user', isChecked: true };
       const layer: AnnotationBaseFilter = { id: 'id02', name: 'layer', isChecked: false };
       const annotationType: AnnotationBaseFilter = { id: 'showNonTakeoff', name: 'showNonTakeoff', isChecked: true };
 
       component.filterState = { users: [user], layers: [layer], annotationTypes: [annotationType], isDisabled: true };
 
-      component.onCheckboxChange(null);
+      component.onCheckboxChange();
 
       expect(annotationFiltersService.updateAnnotationBaseFilters).toHaveBeenCalledWith({
         users: [user],
