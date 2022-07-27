@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ecui_e2e.Helper
+namespace ecui_e2e.Helper.Estimates
 {
   public class EstimatesHelper
   {
@@ -21,7 +21,7 @@ namespace ecui_e2e.Helper
 
     public void ClickCreateEstimateButton()
     {
-      _spinnerContainerPage.waitForSpinnerToBeInvisible();
+      _spinnerContainerPage.WaitForSpinnerToBeInvisible();
       _estimatesPage.ClickCreateEstimateButton();
     }
   }
