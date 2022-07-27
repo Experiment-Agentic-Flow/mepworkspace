@@ -1521,7 +1521,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     return this.hasVisibleAnnotations ? this.annotationFiltersService.annotationFiltersInUse : false;
   }
 
-  annotationFilterChange() {
+  private annotationFilterChange() {
     this.cancelMerge();
     this.cancelSplit();
 

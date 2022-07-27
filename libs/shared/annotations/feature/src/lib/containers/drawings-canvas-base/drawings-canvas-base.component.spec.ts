@@ -59,7 +59,7 @@ import { Guid } from 'guid-typescript';
 import { hot } from 'jasmine-marbles';
 import { using } from 'jasmine-test-cases';
 import { MockComponent, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of, ReplaySubject } from 'rxjs';
+import { BehaviorSubject, EMPTY, NEVER, of, ReplaySubject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
@@ -314,7 +314,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     annotationFiltersService = MockService(AnnotationFiltersService);
     spyOnAllFunctions(annotationFiltersService);
-    annotationFiltersService.baseFilters$ = EMPTY;
+    annotationFiltersService.baseFilters$ = NEVER;
 
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
@@ -3358,18 +3358,66 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('baseFilters$ subscribe in ngOnInit', () => {
-    it('should call filterAnnotationGroups', () => {
-      const annotationGroups = [
-        { id: '1', user: { id: 'a1', name: 'Test' }, annotations: [{ layerId: 'a1', hidden: false }] },
+    it('should call to filter annotations and set active annotations based on the filtered annotation groups and cancel and merges in progress and set if the rotate tools are enabled', () => {
+      const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId: 'abc123' };
+      const mockObject2 = { ...mockObject, id: 'foo43' };
+      const mockCanvasObjects = [mockObject, mockObject2];
+
+      const mockAnnotationGroups = [
+        { id: '1', annotations: [mockObject], user: { id: 'a1', name: 'asdf' } },
+        { id: '2', annotations: [mockObject2], user: { id: 'b2', name: 'qwerty' } },
       ] as AnnotationGroup[];
-      component.annotationGroups = annotationGroups;
+
+      component.annotationGroups = mockAnnotationGroups;
+      annotationSerializer.ungroup = jasmine.createSpy('ungroup').and.returnValues([mockObject], [mockObject2]);
+      const filterSpy = (annotationFiltersService.filterAnnotationGroups as jasmine.Spy).and.returnValue(
+        mockAnnotationGroups
+      );
+      const checkSpy = spyOn(component, 'checkFiltersInUse').and.returnValue(false);
+      const canRotateSpy = spyOn(component, 'setCanRotate').and.returnValue();
+      spyOn(component, 'cancelMerge');
+      spyOn(component, 'cancelSplit');
+      component.drawingChanged = true;
 
       const annotationFilterState = new AnnotationFilterState();
       annotationFiltersService.baseFilters$ = of(annotationFilterState);
-
       component.ngOnInit();
 
-      expect(annotationFiltersService.filterAnnotationGroups).toHaveBeenCalledWith(annotationGroups, []);
+      expect(filterSpy).toHaveBeenCalledWith(mockAnnotationGroups, []);
+      expect(checkSpy).toHaveBeenCalled();
+      expect(component.activeAnnotations).toEqual({ objects: mockCanvasObjects });
+      expect(component.drawingChanged).toBe(false);
+      expect(component.annotationFiltersInUse).toBe(false);
+      expect(component.cancelMerge).toHaveBeenCalled();
+      expect(component.cancelSplit).toHaveBeenCalled();
+      expect(canRotateSpy).toHaveBeenCalled();
+    });
+
+    it('should set activeAnnotations with data from drawingAnnotations$ on annotationFilterChange', () => {
+      const group = [{ id: 'gid0' }, { id: 'gid1' }] as AnnotationGroup[];
+      (annotationFiltersService.filterAnnotationGroups as jasmine.Spy).and.returnValue(group);
+
+      let i = 0;
+      (annotationSerializer.ungroup as jasmine.Spy).and.callFake((group) => {
+        // pretend that any given group has 2 annotations to deserialize
+        return [
+          { groupId: group.id, id: `${i++}` },
+          { groupId: group.id, id: `${i++}` },
+        ];
+      });
+
+      const annotationFilterState = new AnnotationFilterState();
+      annotationFiltersService.baseFilters$ = of(annotationFilterState);
+      component.ngOnInit();      
+
+      expect(component.activeAnnotations).toEqual({
+        objects: [
+          { groupId: 'gid0', id: '0' },
+          { groupId: 'gid0', id: '1' },
+          { groupId: 'gid1', id: '2' },
+          { groupId: 'gid1', id: '3' },
+        ],
+      });
     });
   });
 
@@ -3931,67 +3979,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.isAutoCountSearchResultVisible$.subscribe((value) => {
           expect(value).toEqual(true);
           done();
-        });
-      });
-    });
-
-    describe('annotationFilterChange', () => {
-      it('should call to filter annotations and set active annotations based on the filtered annotation groups and cancel and merges in progress and set if the rotate tools are enabled', () => {
-        const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId: 'abc123' };
-        const mockObject2 = { ...mockObject, id: 'foo43' };
-        const mockCanvasObjects = [mockObject, mockObject2];
-
-        const mockAnnotationGroups = [
-          { id: '1', annotations: [mockObject], user: { id: 'a1', name: 'asdf' } },
-          { id: '2', annotations: [mockObject2], user: { id: 'b2', name: 'qwerty' } },
-        ] as AnnotationGroup[];
-
-        component.annotationGroups = mockAnnotationGroups;
-        annotationSerializer.ungroup = jasmine.createSpy('ungroup').and.returnValues([mockObject], [mockObject2]);
-        const filterSpy = (annotationFiltersService.filterAnnotationGroups as jasmine.Spy).and.returnValue(
-          mockAnnotationGroups
-        );
-        const checkSpy = spyOn(component, 'checkFiltersInUse').and.returnValue(false);
-        const canRotateSpy = spyOn(component, 'setCanRotate').and.returnValue();
-        spyOn(component, 'cancelMerge');
-        spyOn(component, 'cancelSplit');
-        component.drawingChanged = true;
-
-        component.annotationFilterChange();
-
-        expect(filterSpy).toHaveBeenCalledWith(mockAnnotationGroups, []);
-        expect(checkSpy).toHaveBeenCalled();
-        expect(component.activeAnnotations).toEqual({ objects: mockCanvasObjects });
-        expect(component.drawingChanged).toBe(false);
-        expect(component.annotationFiltersInUse).toBe(false);
-        expect(component.cancelMerge).toHaveBeenCalled();
-        expect(component.cancelSplit).toHaveBeenCalled();
-        expect(canRotateSpy).toHaveBeenCalled();
-      });
-
-      it('should set activeAnnotations with data from drawingAnnotations$ on onAnnotationFilterChange', () => {
-        const group = [{ id: 'gid0' }, { id: 'gid1' }] as AnnotationGroup[];
-        (annotationFiltersService.filterAnnotationGroups as jasmine.Spy).and.returnValue(group);
-
-        let i = 0;
-        (annotationSerializer.ungroup as jasmine.Spy).and.callFake((group) => {
-          // pretend that any given group has 2 annotations to deserialize
-          return [
-            { groupId: group.id, id: `${i++}` },
-            { groupId: group.id, id: `${i++}` },
-          ];
-        });
-
-        component.annotationFilterChange();
-        fixture.detectChanges();
-
-        expect(component.activeAnnotations).toEqual({
-          objects: [
-            { groupId: 'gid0', id: '0' },
-            { groupId: 'gid0', id: '1' },
-            { groupId: 'gid1', id: '2' },
-            { groupId: 'gid1', id: '3' },
-          ],
         });
       });
     });
