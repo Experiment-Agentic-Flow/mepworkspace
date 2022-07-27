@@ -103,6 +103,12 @@ namespace MEP.automation.core.Helper
       return elementName.Text;
     }
 
+    public string ReturnAttributeValue(IWebElement elementName, By locator, string AttributeName, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      return elementName.GetAttribute(AttributeName);
+    }
+
     public int ReturnCount(IReadOnlyCollection<IWebElement> elementNames, By locator, double maxWaitMs = Times.MINUTE)
     {
       try

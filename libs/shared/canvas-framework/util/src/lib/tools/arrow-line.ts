@@ -22,7 +22,7 @@ export default class ArrowLineTool extends AnnotationTool {
   }
 
   isActive(): boolean {
-    return AnnotationsConstants.GROUP_TYPE.arrow === ActiveTool.tool.name && ActiveMode.mode.name !== MODES.pan;
+    return super.isActive() && AnnotationsConstants.GROUP_TYPE.arrow === ActiveTool.tool.name;
   }
 
   protected getDefaultOptions() {
