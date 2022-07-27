@@ -232,7 +232,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     ] as MEPToolbarItem[];
   }
 
-  confirmDeleteOrder() {
+  private confirmDeleteOrder() {
     const deleteOrderConfirmationKey = 'orders.deleteOrderConfirmation';
     const confirmationDialogTitle = `${deleteOrderConfirmationKey}.title`;
     const confirmationDialogMessage = `${deleteOrderConfirmationKey}.message`;
