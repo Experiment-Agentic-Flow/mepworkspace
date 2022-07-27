@@ -16,7 +16,9 @@ namespace hcui_e2e.Helper.Contacts
     WebDriverManager _webDriverManager;
     WaitHelper waitHelper;
     ContactsPage contactsPage;
+
     private By _byCreateContact = By.Id("sidePanelButton");
+
     public ContactHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;

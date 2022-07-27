@@ -38,7 +38,6 @@ namespace hcui_e2e.Steps.ContactsSteps
     public void ThenTheContactIsCreated()
     {
       Contacts contacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"TestData/Contacts.json"))[0];
-      _contactsPage.WaitForNameDisplayedValueToBeVisible();
       _contactsPage.NameDisplayedValue().ShouldBe(contacts.VisibleName);
       _contactsPage.EmailDisplayedValue().ShouldBe(contacts.VisibleEmail);
       _contactsPage.CompanyDisplayedValue().ShouldBe(contacts.VisibleCompany);
