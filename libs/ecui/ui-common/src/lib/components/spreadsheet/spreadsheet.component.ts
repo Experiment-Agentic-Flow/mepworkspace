@@ -109,6 +109,8 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   private textEditInvalidEntry = false;
   public columnCommandExecuter: SpreadsheetColumnCommandExecuter;
 
+  rowHeightBase = 38; //cell padding and margins are calculated based on this magic number
+
   //isClipboardDeleteEnabled: boolean = true;
 
   // spreadsheet should not know the underlying data
@@ -1326,7 +1328,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     let lastVisible = 0;
     let index = 0;
     this.gridColumns.forEach(column => {
-      if (!column.hidden) {
+      if (column && !column.hidden) {
         lastVisible = index;
       }
       ++index;
