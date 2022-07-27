@@ -145,7 +145,7 @@ describe('WorkspaceTool', () => {
 
               data.cancelCallback();
 
-              expect(workspace.canvas.remove).toHaveBeenCalledWith(workspace);
+              expect(workspace.canvas.remove).toHaveBeenCalledWith(workspace as any);
               expect(workspace.canvas.remove).toHaveBeenCalledBefore(workspace.canvas.requestRenderAll as jasmine.Spy);
             });
           });
@@ -162,7 +162,7 @@ describe('WorkspaceTool', () => {
 
           data.cancelCallback();
 
-          expect(workspace.canvas.remove).toHaveBeenCalledWith(workspace);
+          expect(workspace.canvas.remove).toHaveBeenCalledWith(workspace as any);
           expect(workspace.canvas.remove).toHaveBeenCalledBefore(workspace.canvas.requestRenderAll as jasmine.Spy);
         });
       });
