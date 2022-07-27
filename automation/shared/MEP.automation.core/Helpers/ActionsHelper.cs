@@ -1,6 +1,7 @@
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -22,6 +23,7 @@ namespace MEP.automation.core.Helper
       _waitHelper.WaitUntilElementIsVisible(locator);
       return _webDriverManager.WebDriver.FindElement(locator);
     }
+
     public string GetUrl()
     {
       Thread.Sleep(2000);

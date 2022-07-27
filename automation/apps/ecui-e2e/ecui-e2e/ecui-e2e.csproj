@@ -47,6 +47,13 @@
     <None Update="DevEnv.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\ApplicationHeader.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Helper\SystemLevelTables\" />
   </ItemGroup>
 
 </Project>

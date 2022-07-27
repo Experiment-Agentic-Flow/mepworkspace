@@ -19,8 +19,7 @@ namespace ecui_e2e.Pages.Common
 
     private IWebElement _spinner => WebDriver.FindElement(_bySpinner);
 
-    public void WaitForSpinnerToVisible() => ActionsHelper.IsElementVisible(_bySpinner);
-
+    public void WaitForSpinnerToBeVisible() => ActionsHelper.IsElementVisible(_bySpinner);
     public void WaitForSpinnerToBeInvisible() => ActionsHelper.IsElementInvisible(_bySpinner);
   }
 }

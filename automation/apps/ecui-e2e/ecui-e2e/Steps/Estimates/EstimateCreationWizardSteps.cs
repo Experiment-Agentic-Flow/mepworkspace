@@ -1,4 +1,4 @@
-using ecui_e2e.Helper;
+using ecui_e2e.Helper.Estimates;
 using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.Estimates;
 using ecui_e2e.Pages.NavigationMenu;
@@ -37,19 +37,22 @@ namespace ecui_e2e.Steps.Estimates
     public void GivenEstimateCreationWizardIsOpened()
     {
       string currentUrl = _actionsHelper.GetUrl();
-      if (currentUrl == ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates" && currentUrl != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates/create")
+      if (currentUrl == ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates")
       {
         _estimatesHelper.ClickCreateEstimateButton();
       }
-      else if (currentUrl != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates" && currentUrl != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates/create")
+      else
       {
-        _navigationMenuPage.ClickEstimatesLink();
-        _estimatesHelper.ClickCreateEstimateButton();
+        if (currentUrl != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates/create")
+        {
+          _navigationMenuPage.ClickEstimatesLink();
+          _estimatesHelper.ClickCreateEstimateButton();
+        }
       }
     }
 
-    [When(@"the user clicks Create button")]
-    public void WhenUserClicksCreateButton()
+    [When(@"user clicks the Create button in the estimate creation wizard")]
+    public void WhenUserClicksTheCreateButton()
     {
       _scenarioContext["estimateName"] = _estimateCreationWizardPage.GetEstimateName().ToUpper();
       _estimateCreationWizardHelper.ClickCreateButton();
