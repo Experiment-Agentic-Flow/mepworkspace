@@ -75,16 +75,16 @@ namespace hcui_e2e.Pages.Contacts
     public void EnterStateProvinceRegion(string stateProvinceRegion) => ActionsHelper.ClearAndSendKeys(_stateProvinceRegionTextbox, stateProvinceRegion);
     public void EnterTelephoneNumber(string telephoneNumber) => ActionsHelper.ClearAndSendKeys(_telephoneNumberTextbox, telephoneNumber);
     public void EnterZipPostalCode(string zipPostalCode) => ActionsHelper.ClearAndSendKeys(_zipPostalCodeTextbox, zipPostalCode);
-    public string NameDisplayedValue()
-    {
-      ActionsHelper.IsElementVisible(By.CssSelector("[data-test-field=\"name\"]"));
-      return ActionsHelper.ReturnText(_nameDisplayed, By.CssSelector("[data-test-field=\"name\"]"));
-    }
     public string NoItemsMessageValue() => ActionsHelper.ReturnText(_noItemsMessage, By.Id("noItemsMessage"));
     public void SelectCountry(string country) => ActionsHelper.ClickSpecificRecord(_countryToSelect, country);
     public void WaitForCreateButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("createNewContact"));
     public bool WaitForNoItemsToBeVisibile() => ActionsHelper.IsElementVisible(By.Id("noItemsMessage"));
     public void WaitForSaveButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("createNewContact"));
     public void WaitForYesDeleteButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("modalSubmit"));
+    public string NameDisplayedValue()
+    {
+      ActionsHelper.IsElementVisible(By.CssSelector("[data-test-field=\"name\"]"));
+      return ActionsHelper.ReturnText(_nameDisplayed, By.CssSelector("[data-test-field=\"name\"]"));
+    }
   }
 }

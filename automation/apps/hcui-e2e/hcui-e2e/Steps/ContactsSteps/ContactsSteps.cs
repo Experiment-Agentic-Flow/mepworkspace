@@ -1,10 +1,7 @@
 using hcui_e2e.Helper.Contacts;
 using hcui_e2e.Pages.Contacts;
 using MEP.automation.core;
-using MEP.automation.core.Helper;
-using MEP.automation.core.Values;
 using Newtonsoft.Json;
-using OpenQA.Selenium;
 using Shouldly;
 using System.Collections.Generic;
 using System.IO;
