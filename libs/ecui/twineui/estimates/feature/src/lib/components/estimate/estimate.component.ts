@@ -726,7 +726,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   get gridOptionsModalStyle(): { [key: string]: string } {
     let width = 464;
-    let height = 300;
+    let height = 272;
     return {
       width: width + 'px',
       left: 'calc(50% - ' + width / 2 + 'px)',
