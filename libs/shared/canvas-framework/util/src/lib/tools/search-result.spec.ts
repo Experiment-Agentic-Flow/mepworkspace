@@ -69,6 +69,7 @@ describe('SearchResultsTool', () => {
 
     ActiveTool.setDefaultTool();
     ActiveMode.mode.name = MODES.select;
+    ActiveMode.isPanning = false;
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.searchResults;
     ActiveRun.run = [];
 

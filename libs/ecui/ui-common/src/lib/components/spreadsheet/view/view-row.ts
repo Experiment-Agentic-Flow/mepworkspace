@@ -2,15 +2,13 @@ import { GroupRow as wjGroupRow } from '@grapecity/wijmo.grid'
 import { Row as wjRow } from '@grapecity/wijmo.grid'
 
 export class ViewGroupRow extends wjGroupRow {
-    static rowHeight = 38;
-
     constructor(dataItem?: any) {
         super(dataItem);
         this.isReadOnly = false;
 
         // PM decided to use same height to cut down empty space; may reduce top/bottom padding later on
         // All row heights are 38px for now, and will be shorter in the future
-        this.height = ViewGroupRow.rowHeight;
+        this.height = ViewRow.rowHeight;
         this.level = 0;
         this.isCollapsed = false;
     }
@@ -39,7 +37,7 @@ export class ViewGroupEndRow extends wjGroupRow {
         super(dataItem);
         // PM decided to use same height to cut down empty space; may reduce top/bottom padding later on
         // All row heights are 38px for now, and will be shorter in the future
-        this.height = ViewGroupRow.rowHeight;;
+        this.height = ViewRow.rowHeight;
         this.level = 0;
     }
 
@@ -62,6 +60,7 @@ export class ViewGroupEndRow extends wjGroupRow {
 }
 
 export class ViewRow extends wjRow {
+    static rowHeight = 30;
 
     private static _paddingRowData = {id: "paddingRowData"};
     private static _emptyBottomRowData = { id: "emptyBottomRowData" };
@@ -74,7 +73,7 @@ export class ViewRow extends wjRow {
         // One using a height smaller than 38 to quickly display row data, another using actual height of each row and hence the visual delay. 
         // Grid's autoSizeRows() doesn't help in that it isn't async and may take a while to complete.
         // All row heights are 38px for now, and will be shorter in the future
-        this.height = ViewGroupRow.rowHeight;
+        this.height = ViewRow.rowHeight;
     }
 
     get isGroupRow(): boolean {
@@ -84,15 +83,15 @@ export class ViewRow extends wjRow {
     parentRow: ViewRow;
    
     public static isPaddingRow(row: { dataItem: object }): boolean{
-        return row.dataItem === ViewRow._paddingRowData;
+        return row?.dataItem === ViewRow._paddingRowData;
     }
 
     public static isEmptyBottomRow(row: {dataItem: object}): boolean {
-        return row.dataItem === ViewRow._emptyBottomRowData;
+        return row?.dataItem === ViewRow._emptyBottomRowData;
     }
 
     public static isDummyRow(row: {dataItem: object}): boolean {
-        return ViewRow.isPaddingRow(row) || ViewRow.isEmptyBottomRow(row);
+        return row && ViewRow.isPaddingRow(row) || ViewRow.isEmptyBottomRow(row);
     }
 
     public static isGroupRow(row: {dataItem: object}): boolean {

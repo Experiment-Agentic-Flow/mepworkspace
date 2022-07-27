@@ -59,9 +59,15 @@ export default class PointGroupDrawingCompareTool extends PointGroupTool {
     }
   }
 
-  onKeyDown(event) { }
+  onKeyDown() {}
 
   isActive(): boolean {
-    return super.isActive() && ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.pointGroupDrawingCompare;
+    return (
+      // TODO: if PointGroupDrawingCompareTool does not extend PointGroupTool (HON-17331) this can
+      // call super.isActive() for the conditions related to panning (which should apply to all tools)
+      !ActiveMode.isPanning &&
+      ActiveMode.mode.name !== MODES.pan &&
+      ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.pointGroupDrawingCompare
+    );
   }
 }
