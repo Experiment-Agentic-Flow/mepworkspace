@@ -524,6 +524,12 @@ describe('FolderTreeComponent', () => {
           location: 'after',
         })
       );
+      expect(component.toolbarItems[2]).toEqual(
+        jasmine.objectContaining({
+          htmlTemplateRef: component.searchPanel,
+          location: 'before',
+        })
+      );
     });
 
     it('should call translate for add tooltip text', () => {
