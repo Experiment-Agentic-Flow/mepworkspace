@@ -50,8 +50,8 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   @Output() createClicked = new EventEmitter<{wbsTypeId: string, caller: string}>();
 
   public numberOfLevelsLogic: TextInputLogic;
-  public name: TextInputLogic;
-  public level: TextInputLogic;
+  public nameLogic: TextInputLogic;
+  //public levelLogic: TextInputLogic;
   //public title: Number;
   public wbsCreateURL: string;
   public focusHelper = new FocusHelper();
@@ -88,8 +88,8 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
 
     this.setStep(this.firstStep);
 
-    this.name = new TextInputLogic();
-    this.level = new TextInputLogic();
+    this.nameLogic = new TextInputLogic();
+    //this.levelLogic = new TextInputLogic();
     //this.title = 1;
     this.wbsCreateURL = '/wbs/create';
     this.numberOfLevelsLogic = new TextInputLogic(TextInputLogicMode.Integer);
@@ -97,8 +97,8 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     this.numberOfLevelsLogic.numberMinimumValue = 1;
     this.numberOfLevelsLogic.numberMaximumValue = this.consts.maxLengths.numberOfHierarchyLevels;
 
-    this.name.validateKey = () => this.validateNameKey();
-    this.name.validateBlur = () => this.validateNameBlur();
+    this.nameLogic.validateKey = () => this.validateNameKey();
+    this.nameLogic.validateBlur = () => this.validateNameBlur();
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
   }
 
@@ -170,8 +170,8 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
 
     this.systemWbsesFacade.error$.subscribe(error => {
       if (error != null && error.status === 409) {
-        this.name.errorCode = 'wbsAlreadyExists';
-        this.name.focused = true;
+        this.nameLogic.errorCode = 'wbsAlreadyExists';
+        this.nameLogic.focused = true;
       }
     });
 */
@@ -179,7 +179,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
 
   wbsTypesWereCreated(selectedWbsTypes: WbsTypeDto[]) {
     if (selectedWbsTypes != undefined && selectedWbsTypes.length > 0) {
-      const parentWbsType = selectedWbsTypes.find(swt => swt.parentWorkBreakDownTypeId == undefined);
+      const parentWbsType = selectedWbsTypes.find(dto => WbsTypeDto.isHierarchyWbsType(dto));
       const caller = this.wbsClientInfo?.caller ?? "";
 
       if (parentWbsType != undefined) {
@@ -298,7 +298,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     let forceOnline = this.wbsClientInfo != undefined && this.wbsClientInfo.caller === 'alternate';
     const wbsTypeDto = new WbsTypeDto();
 
-    wbsTypeDto.name = this.name.value;
+    wbsTypeDto.name = this.nameLogic.value;
     wbsTypeDto.code = wbsTypeDto.name.toIdentifier();
     wbsTypeDto.isOnline = forceOnline;
 
@@ -316,11 +316,16 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     wbsCreateCollection.push(wbsTypeDto);
 
     const dtos: WbsTypeDto[] = [];
-
+    const wbsHierarchyCode = wbsTypeDto.code;
+    let index = 0;
     this.hierarchyLevels.forEach(hLevel => {
       const dto = new WbsTypeDto();
-      dto.name = hLevel.name.value;
-      dto.code = dto.name.toIdentifier();
+      
+      // one based codes, eg. "Uniformat#1" is the first level wbsType code
+      ++index;
+      
+      dto.name = hLevel.nameLogic.value;
+      dto.code = wbsHierarchyCode + "#" + index.toString();
       dto.isOnline = forceOnline;
 
       if (copyClient) {
@@ -344,8 +349,8 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
 
   wbsTypesCreationError(error) {
     if (error != undefined && error.status === 409) {
-      this.name.errorCode = 'wbsAlreadyExists';
-      this.name.focused = true;
+      this.nameLogic.errorCode = 'wbsAlreadyExists';
+      this.nameLogic.focused = true;
     }
   }
 
@@ -367,7 +372,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
 
         const existData = this.allWbsHierarchyNames.find(wbsHierarchyName => wbsHierarchyName === defaultName);
         if (!existData) {
-          this.name.value = defaultName;
+          this.nameLogic.value = defaultName;
           return;
         } else {
           index++;
@@ -378,20 +383,20 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
       if (defaultName.endsWith(defaultHierNameKey))
         defaultName = (alternate ? alternateNameFallback : wbsNameFallback).replace("{{value}}", index.toString());
 
-      this.name.value = defaultName;
+      this.nameLogic.value = defaultName;
       return;
     }
   }
 
   get createButtonDisabled() {
     if (this.step === this.lastStep)
-      return this.name.hasError || this.numberOfLevelsLogic.hasError || this.hierarchyLevelHasError;
+      return this.nameLogic.hasError || this.numberOfLevelsLogic.hasError || this.hierarchyLevelHasError;
 
     return false;
   }
 
   get nextButtonDisabled() {
-    return this.name.hasError || this.numberOfLevelsLogic.hasError || this.hierarchyLevelHasError;
+    return this.nameLogic.hasError || this.numberOfLevelsLogic.hasError || this.hierarchyLevelHasError;
   }
 
   get stepIndicator(): StepIndicators {
@@ -460,19 +465,19 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   // manage the definitipon of the wbsTypes
 
   get hierarchyLevelHasError() {
-    return this.hierarchyLevels.any(hl => hl.name.hasError);
+    return this.hierarchyLevels.any(hl => hl.nameLogic.hasError);
   }
 
   createNewHierarchyLevel(): WbsCreateHierarchyLevel {
     const hierarchyLevel = new WbsCreateHierarchyLevel();
     const levelIndex = this.hierarchyLevels.length;
     const levelNumberText = FormatParse.getFormattedNumberText(levelIndex + 1, '');
-    hierarchyLevel.name = new TextInputLogic();
+    hierarchyLevel.nameLogic = new TextInputLogic();
     hierarchyLevel.index = levelIndex;
-    hierarchyLevel.name.value = this.translation.translate('wbsCreationWizard.defaultWbsTypeName', { value: levelIndex + 1 });
+    hierarchyLevel.nameLogic.value = this.translation.translate('wbsCreationWizard.defaultWbsTypeName', { value: levelIndex + 1 });
     hierarchyLevel.label = this.translation.translate('wbsCreationWizard.defaultWbsTypeLabel', { value: levelNumberText });
-    hierarchyLevel.name.validateKey = () => this.validateHierarchyLevel(hierarchyLevel.index, true);
-    hierarchyLevel.name.validateBlur = () => this.validateHierarchyLevel(hierarchyLevel.index, false);
+    hierarchyLevel.nameLogic.validateKey = () => this.validateHierarchyLevel(hierarchyLevel.index, true);
+    hierarchyLevel.nameLogic.validateBlur = () => this.validateHierarchyLevel(hierarchyLevel.index, false);
 
     return hierarchyLevel;
   }
@@ -486,9 +491,9 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     }
     const hierarchyLevel = this.createNewHierarchyLevel();
     const hierarchyLevelInUse = this.hierarchyLevels.any(
-      p => p.name.value.toLowerCase() === hierarchyLevel.name.value.toLowerCase()
+      p => p.nameLogic.value.toLowerCase() === hierarchyLevel.nameLogic.value.toLowerCase()
     );
-    hierarchyLevel.name.errorCode = hierarchyLevelInUse ? 'wbsHierarchyLevelAlreadyExists' : '';
+    hierarchyLevel.nameLogic.errorCode = hierarchyLevelInUse ? 'wbsHierarchyLevelAlreadyExists' : '';
 
     if (this.hierarchyLevels.length < this.consts.maxLengths.numberOfHierarchyLevels) {
       this.hierarchyLevels.push(hierarchyLevel);
@@ -528,9 +533,9 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
       for (const ip = 1; ip <= this.numberOfLevelsLogic.integerValue - this.hierarchyLevels.length; ip + length) {
         const hierarchyLevel = this.createNewHierarchyLevel();
         const hierarchyLevelInUse = this.hierarchyLevels.any(
-          p => p.name.value.toLowerCase() === hierarchyLevel.name.value.toLowerCase()
+          p => p.nameLogic.value.toLowerCase() === hierarchyLevel.nameLogic.value.toLowerCase()
         );
-        hierarchyLevel.name.errorCode = hierarchyLevelInUse ? 'wbsHierarchyLevelAlreadyExists' : '';
+        hierarchyLevel.nameLogic.errorCode = hierarchyLevelInUse ? 'wbsHierarchyLevelAlreadyExists' : '';
         this.hierarchyLevels.push(hierarchyLevel);
       }
     } else {
@@ -551,19 +556,19 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     if (this.hierarchyLevels.length > 1) {
       const hierarchyLevel = this.hierarchyLevels.pop();
       const hierarchyLevels = this.hierarchyLevels.filter(
-        hl => FieldUtils.sameLocaleLowerCase(hl.name.value.trim(), hierarchyLevel.name.value.trim()) &&
-          (!hl.name.hasError || hl.name.errorCode === 'wbsHierarchyLevelAlreadyExists')
+        hl => FieldUtils.sameLocaleLowerCase(hl.nameLogic.value.trim(), hierarchyLevel.nameLogic.value.trim()) &&
+          (!hl.nameLogic.hasError || hl.nameLogic.errorCode === 'wbsHierarchyLevelAlreadyExists')
       );
 
       if (
         hierarchyLevels &&
         hierarchyLevels.length > 0 &&
-        hierarchyLevels.filter(hl => hl.name.hasError).length === hierarchyLevels.length
+        hierarchyLevels.filter(hl => hl.nameLogic.hasError).length === hierarchyLevels.length
       ) {
-        hierarchyLevels[0].name.errorCode = '';
+        hierarchyLevels[0].nameLogic.errorCode = '';
         let i = 1;
         for (; i < hierarchyLevels.length; i++) {
-          hierarchyLevels[i].name.errorCode = 'wbsHierarchyLevelAlreadyExists';
+          hierarchyLevels[i].nameLogic.errorCode = 'wbsHierarchyLevelAlreadyExists';
         }
       }
     }
@@ -582,52 +587,52 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   validateNameKey(): boolean {
-    if (this.name.value.length > this.consts.maxLengths.wbsHierarchyName) {
-      this.name.errorCode = 'fieldMustBeFewerChars';
-      this.name.errorArgs = { maxLength: this.consts.maxLengths.wbsHierarchyName };
+    if (this.nameLogic.value.length > this.consts.maxLengths.wbsHierarchyName) {
+      this.nameLogic.errorCode = 'fieldMustBeFewerChars';
+      this.nameLogic.errorArgs = { maxLength: this.consts.maxLengths.wbsHierarchyName };
       return false;
     }
 
-    this.name.errorCode = '';
+    this.nameLogic.errorCode = '';
     return true;
   }
 
   validateNameBlur(): boolean {
-    if (!this.name.hasValue || this.name.value.trim() === '') {
-      this.name.errorCode = 'fieldIsRequired';
+    if (!this.nameLogic.hasValue || this.nameLogic.value.trim() === '') {
+      this.nameLogic.errorCode = 'fieldIsRequired';
       return false;
     }
-    if (this.name.dirty && this.name.value !== undefined) {
-      const trim = this.name.value.trim();
+    if (this.nameLogic.dirty && this.nameLogic.value !== undefined) {
+      const trim = this.nameLogic.value.trim();
       // trim = trim.replace(/ +/g, " ");
-      if (this.name.value !== trim) 
-        this.name.value = trim;
+      if (this.nameLogic.value !== trim) 
+        this.nameLogic.value = trim;
 
-      if (this.name.value.length > this.consts.maxLengths.wbsHierarchyName) {
-        this.name.errorCode = 'fieldMustBeFewerChars';
-        this.name.errorArgs = { maxLength: this.consts.maxLengths.wbsHierarchyName };
+      if (this.nameLogic.value.length > this.consts.maxLengths.wbsHierarchyName) {
+        this.nameLogic.errorCode = 'fieldMustBeFewerChars';
+        this.nameLogic.errorArgs = { maxLength: this.consts.maxLengths.wbsHierarchyName };
         return false;
       }
 
-      if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.wbsHierarchyName) {
-        this.name.errorCode = 'fieldMustBeMoreChars';
-        this.name.errorArgs = { minLength: this.consts.minLengths.wbsHierarchyName };
+      if (this.nameLogic.value.length > 0 && this.nameLogic.value.length < this.consts.minLengths.wbsHierarchyName) {
+        this.nameLogic.errorCode = 'fieldMustBeMoreChars';
+        this.nameLogic.errorArgs = { minLength: this.consts.minLengths.wbsHierarchyName };
         return false;
       }
 
-      if (this.name.hasError) 
+      if (this.nameLogic.hasError) 
         return false;
     }
 
-    if (this.allEstimateHierarchyNames && this.name.dirty) {
-      const estimateNameInUse = this.allEstimateHierarchyNames.any(name => name.toLowerCase() === this.name.value.toLowerCase());
-      const systemNameInUse = this.allSystemHierarchyNames.any(name => name.toLowerCase() === this.name.value.toLowerCase());
+    if (this.allEstimateHierarchyNames && this.nameLogic.dirty) {
+      const estimateNameInUse = this.allEstimateHierarchyNames.any(name => name.toLowerCase() === this.nameLogic.value.toLowerCase());
+      const systemNameInUse = this.allSystemHierarchyNames.any(name => name.toLowerCase() === this.nameLogic.value.toLowerCase());
       
-      this.name.errorCode = estimateNameInUse || systemNameInUse ? "wbsAlreadyExists" : "";
+      this.nameLogic.errorCode = estimateNameInUse || systemNameInUse ? "wbsAlreadyExists" : "";
 
-    } else if (this.allWbsHierarchyNames && this.name.dirty) {
-      const nameInUse = this.allWbsHierarchyNames.any(name => name.toLowerCase() === this.name.value.toLowerCase());
-      this.name.errorCode = nameInUse ? "wbsAlreadyExists" : "";
+    } else if (this.allWbsHierarchyNames && this.nameLogic.dirty) {
+      const nameInUse = this.allWbsHierarchyNames.any(name => name.toLowerCase() === this.nameLogic.value.toLowerCase());
+      this.nameLogic.errorCode = nameInUse ? "wbsAlreadyExists" : "";
     }
 
     return true;
@@ -635,21 +640,21 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
 
   validateHierarchyLevel(index: number, onKey: boolean): boolean {
     this.hierarchyLevels
-      .filter(hl => !hl.name.hasError || hl.name.errorCode === 'fieldMustBeFewerChars')
+      .filter(hl => !hl.nameLogic.hasError || hl.nameLogic.errorCode === 'fieldMustBeFewerChars')
       .forEach(hl => {
-        const name = hl.name.value.trim();
+        const name = hl.nameLogic.value.trim();
         if (name.length > 0 && name.length > this.consts.maxLengths.wbsTypeName) {
-          hl.name.errorCode = 'fieldMustBeFewerChars';
-          hl.name.errorArgs = { maxLength: this.consts.maxLengths.wbsTypeName };
+          hl.nameLogic.errorCode = 'fieldMustBeFewerChars';
+          hl.nameLogic.errorArgs = { maxLength: this.consts.maxLengths.wbsTypeName };
         } else {
-          hl.name.errorCode = '';
+          hl.nameLogic.errorCode = '';
         }
       });
 
       const groupedHierarchyLevel = this.hierarchyLevels
-      .filter(hl => hl.name && !(hl.name.errorCode === 'fieldMustBeFewerChars'))
+      .filter(hl => hl.nameLogic && !(hl.nameLogic.errorCode === 'fieldMustBeFewerChars'))
       .reduce((r, a) => {
-        const lower = FieldUtils.toLocaleLowerCase(a.name.value).trim();
+        const lower = FieldUtils.toLocaleLowerCase(a.nameLogic.value).trim();
         r[lower] = r[lower] || [];
         r[lower].push(a);
         return r;
@@ -661,21 +666,23 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
       if (hls.length > 1) {
         const hl = hls.find(hl => hl.index === index);
 
-        if (hl && !hl.name.hasError) {
-          if (hls.filter(hl => hl.name.hasError).length < hls.length - 1) {
-            if (!onKey) hl.name.errorCode = 'wbsHierarchyLevelAlreadyExists';
+        if (hl && !hl.nameLogic.hasError) {
+          if (hls.filter(hl => hl.nameLogic.hasError).length < hls.length - 1) {
+            if (!onKey) 
+              hl.nameLogic.errorCode = 'wbsHierarchyLevelAlreadyExists';
           }
         } else {
-          if (hls.filter(hl => hl.name.hasError).length === hls.length) {
-            hls[0].name.errorCode = '';
+          if (hls.filter(hl => hl.nameLogic.hasError).length === hls.length) {
+            hls[0].nameLogic.errorCode = '';
             let i = 0;
             for (i = 1; i < hls.length; i++) {
-              if (!onKey) hls[i].name.errorCode = 'wbsHierarchyLevelAlreadyExists';
+              if (!onKey) 
+                hls[i].nameLogic.errorCode = 'wbsHierarchyLevelAlreadyExists';
             }
           }
         }
       } else {
-        hls[0].name.errorCode = '';
+        hls[0].nameLogic.errorCode = '';
       }
     });
 
@@ -684,8 +691,8 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
 
   hierarchyLevelFocusOut(hierarchyLevel: WbsCreateHierarchyLevel) {
     // If the user erases the default value and does not enter their own, set it to the default value upon clicking off the field
-    if (!hierarchyLevel.name.hasValue) {
-      hierarchyLevel.name.setInitialValue(
+    if (!hierarchyLevel.nameLogic.hasValue) {
+      hierarchyLevel.nameLogic.setInitialValue(
         this.translation.translate<string>('wbsCreationWizard.defaultWbsTypeName', { value: hierarchyLevel.index + 1 })
       );
       this.validateHierarchyLevel(hierarchyLevel.index, false);

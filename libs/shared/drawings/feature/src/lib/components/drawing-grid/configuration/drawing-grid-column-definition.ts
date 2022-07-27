@@ -108,8 +108,8 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       dataField: 'status',
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.status'),
       allowEditing: true,
-      showEditorAlways: true,
-      cssClass: 'read-only-cell',
+      showEditorAlways: false,
+      cssClass: 'editable-dropdown-cell',
       width: '15%',
       lookup: { dataSource: this.statusItems, displayExpr: 'value', valueExpr: 'id' },
       allowSorting: true,
@@ -121,10 +121,13 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       dataField: 'scaleId',
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.scale'),
       allowEditing: true,
-      showEditorAlways: true,
-      cssClass: 'read-only-cell',
+      showEditorAlways: false,
+      cssClass: 'editable-dropdown-cell',
       width: '15%',
       lookup: { dataSource: this.scalesData, displayExpr: 'name', valueExpr: 'id' },
+      customizeText: (cellInfo) => {
+        return cellInfo.valueText || this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
+      },
       allowSorting: true,
     });
   }

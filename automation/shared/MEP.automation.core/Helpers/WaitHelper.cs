@@ -37,6 +37,14 @@ namespace MEP.automation.core.Helper
       _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.ElementIsVisible(locator));
     }
 
+    public void WaitUntilElementIsVisibleAndClickable(By locator, double maxWaitMs = Times.MINUTE)
+    {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+      _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.ElementIsVisible(locator));
+      _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.ElementToBeClickable(locator));
+    }
+
+
     public void WaitUntilElementIsInvisible(By locator, double maxWaitMs = Times.MINUTE)
     {
       _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
@@ -52,6 +60,11 @@ namespace MEP.automation.core.Helper
     {
       _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
       _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.TextToBePresentInElement(element, text));
+    }
+    public void WaitUntilElementAttributeValueIsNotEqual(By locator, String attribute, String value, double maxWaitMs = Times.MINUTE)
+    {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+      _wait.Until(d => d.FindElement(locator).GetAttribute(attribute) != value);
     }
   }
 }

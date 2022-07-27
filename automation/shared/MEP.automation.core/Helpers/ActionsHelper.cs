@@ -16,6 +16,12 @@ namespace MEP.automation.core.Helper
       _webDriverManager = webDriverManager;
       _waitHelper = new WaitHelper(_webDriverManager);
     }
+
+    public IWebElement GetElement(By locator)
+    {
+      _waitHelper.WaitUntilElementIsVisible(locator);
+      return _webDriverManager.WebDriver.FindElement(locator);
+    }
     public string GetUrl()
     {
       Thread.Sleep(2000);
@@ -40,6 +46,17 @@ namespace MEP.automation.core.Helper
       _waitHelper.WaitUntilElementToBeClickable(elementName, maxWaitMs);
       elementName.Click();
     }
+
+    public void Click(By locator, IWebElement elementName, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntilElementIsVisibleAndClickable(locator);
+      elementName.Click();
+    }
+    public void Clear(By locator, IWebElement elementName, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntilElementIsVisibleAndClickable(locator);
+      elementName.Clear();
+    }
     
     public void SendKeys(IWebElement elementName, string Text, double maxWaitMs = Times.MINUTE)
     {
@@ -54,6 +71,11 @@ namespace MEP.automation.core.Helper
       elementName.SendKeys(Text);
     }
 
+    public void ClearAndSendKeys(By locator, IWebElement elementName, string Text, double maxWaitMs = Times.MINUTE)
+    {
+      Clear(locator, elementName);
+      SendKeys(elementName, Text);
+    }
     public void BackspaceAndSendKeys(IWebElement elementName, string Text, double maxWaitMs = Times.MINUTE)
     {
       Click(elementName, maxWaitMs);
@@ -79,6 +101,12 @@ namespace MEP.automation.core.Helper
     {
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
       return elementName.Text;
+    }
+
+    public string ReturnAttributeValue(IWebElement elementName, By locator, string AttributeName, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      return elementName.GetAttribute(AttributeName);
     }
 
     public int ReturnCount(IReadOnlyCollection<IWebElement> elementNames, By locator, double maxWaitMs = Times.MINUTE)

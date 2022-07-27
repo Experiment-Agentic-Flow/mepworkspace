@@ -6,10 +6,11 @@ import { fabric } from 'fabric';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
+import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
-import { FABRIC_MOUSE_EVENT_BUTTONS } from '../config/constants';
+import { FABRIC_MOUSE_EVENT_BUTTONS, MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import { ObjectFactory } from '../core/object-factory';
@@ -75,6 +76,9 @@ describe('PatternSearchTool', () => {
     }) as any;
 
     spyOn(ObjectFactory, 'buildRectangle').and.returnValue(rectangle);
+
+    ActiveMode.mode.name = MODES.select;
+    ActiveMode.isPanning = false;
 
     patternSearchTool = new PatternSearchTool(toastService, translocoService, utilities, workspaceUtil);
     patternSearchTool.initialize(canvas);

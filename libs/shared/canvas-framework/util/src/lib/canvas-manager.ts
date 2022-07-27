@@ -362,7 +362,6 @@ export class CanvasManager {
     //tools
     CalibrateScaleTool.bindToolCalibrateScale(this.connection);
     StickyNoteTool.bindToolStickyNote();
-    SearchResultsTool.bindToolSearchResult(this.dataSerializer, this.utilities);
     PaintBrushTool.bindToolBrush(this.dataSerializer);
 
     this.annotationToolsHandler.bindTools(ActiveCanvas.foregroundCanvas, [
@@ -387,6 +386,7 @@ export class CanvasManager {
       new PatternSearchTool(this.toastService, this.translocoService, this.utilities, this.workspaceUtil),
       new ArrowLineTool(this.connection, this.dataSerializer),
       new RectangleTool(this.utilities, this.workspaceUtil),
+      new SearchResultsTool(this.dataSerializer, this.utilities, this.decoration),
       new CircleTool(this.utilities, this.workspaceUtil),
     ]);
 
@@ -951,8 +951,6 @@ export class CanvasManager {
   }
 
   changeMode(mode: CanvasMode) {
-    ActiveCanvas.canvas.fire('pan:cancelled');
-
     if (ActiveMode.mode.name === mode.name) {
       ActiveMode.mode.name = MODES.select;
     } else {

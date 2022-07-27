@@ -27,6 +27,9 @@ describe(LibrariesComponent.name, () => {
     get allSystemWbses$() {
       return of([]);
     },
+    get error$() {
+      return of(undefined);
+    },
     get isSystemWbsesLoaded$(){
       return of([]);
     },
