@@ -21,7 +21,7 @@ describe('DrawingViewToolbarComponent', () => {
     stateService = MockService(StateService);
     spyOnAllFunctions(stateService);
     stateService.featureFlagData$ = of({ TruEst_LC_Filters: true } as FeatureToggleData);
-    stateService.enableDetachedWindows$ = of(true);
+    stateService.enableDetachedWindowSelect$ = of(true);
 
     await TestBed.configureTestingModule({
       imports: [FeatureToggleModule, TranslocoTestingModule],
@@ -100,8 +100,8 @@ describe('DrawingViewToolbarComponent', () => {
       expect(component.navigationTools.length).toEqual(4);
     });
 
-    it('should not show select mode when detachedMode feature flag is false ', () => {
-      stateService.enableDetachedWindows$ = of(false);
+    it('should not show select mode when enableDetachedWindowSelectMode feature flag is false ', () => {
+      stateService.enableDetachedWindowSelect$ = of(false);
 
       const tools = [{ id: 'canvasToolSelect' }, { id: 'test' }] as CanvasCommand[];
       const toolsService = TestBed.inject(ToolsService);

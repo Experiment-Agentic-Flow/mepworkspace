@@ -31,11 +31,13 @@ export class DrawingViewToolbarComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.stateService.enableDetachedWindows$.subscribe((enableDetachedWindow) => {
-      if (!enableDetachedWindow) {
-        this.navigationTools = this.navigationTools.filter((el) => el.id !== 'canvasToolSelect');
-      }
-    });
+    if (this.detachedMode) {
+      this.stateService.enableDetachedWindowSelect$.subscribe((enableDetachedWindowSelectMode) => {
+        if (!enableDetachedWindowSelectMode) {
+          this.navigationTools = this.navigationTools.filter((el) => el.id !== 'canvasToolSelect');
+        }
+      });
+    }
 
     if (this.isInDrawingCompareMode) {
       const tools = ['canvasToolPan', 'canvasToolZoomIn', 'canvasToolZoomOut'];
