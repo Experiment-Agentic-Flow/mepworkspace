@@ -119,13 +119,13 @@
         <input *ngIf="textEditing(cell.row.index, cell.col.index)"
           autocomplete="off"
           spellcheck="off"
-          type="text" 
+          type="text"
           [id]="'theGridTextInput'"
           (keydown)="onTextInputKeydown($event)"
           (change)="onTextInputChange()"
           (ccontextmenu)="onTextInputContextMenu()"
           (blur)="onTextInputBlur()"
-          [style.background-color]="textEditBackgroundColor"          
+          [style.background-color]="textEditBackgroundColor"
           style="width:100%; outline:none; border:none; position:relative; top:0px; display:inline-block;"/>
       </div>
       <div class="row align-items-center" [style.margin-top]="(cell.row.height-rowHeightBase)/2 + 'px'" [id]="'cell' + column.fieldName" *ngIf="isDataRow(cell.row) && columnUsesCustomEditor(column)">
@@ -344,7 +344,6 @@
 <twineworkspace-bs-component-modal [id]="'grid-settings-modal'" #gridOptionsModal [style]="columnModalStyle">
   <grid-options-popup
     #gridOptionsPopup
-    (close)="closeGridOptionsModal($event)"
   ></grid-options-popup>
 </twineworkspace-bs-component-modal>
 
