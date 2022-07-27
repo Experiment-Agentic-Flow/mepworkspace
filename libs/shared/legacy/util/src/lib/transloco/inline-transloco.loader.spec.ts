@@ -16,7 +16,7 @@ describe('Inline Transloco Loader', () => {
     });
   });
 
-   it('Should generate loader for requested languages', async () => {
+  it('Should generate loader for requested languages', async () => {
     const languages = ['nl-SX', 'en-US'];
     const loader = inlineTranslocoLoader(importer, languages);
 
@@ -26,7 +26,7 @@ describe('Inline Transloco Loader', () => {
     });
   });
 
-  it('Should generate loader with specified root path for requested languages',  async () => {
+  it('Should generate loader with specified root path for requested languages', async () => {
     const root = 'asset/i18n';
     const languages = ['nl-SX', 'en-US'];
     const loader = inlineTranslocoLoader(importer, languages, root);
