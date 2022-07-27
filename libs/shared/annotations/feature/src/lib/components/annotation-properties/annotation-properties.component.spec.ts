@@ -1,14 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
-import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { AnnotationLayerComponent } from '@hcworkspace/shared/layers/feature';
+import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
+import { AnnotationAdderElevationComponent } from '../annotation-adder-elevation/annotation-adder-elevation.component';
 import { AnnotationColorComponent } from '../annotation-color/annotation-color.component';
-
+import { AnnotationDetailsComponent } from '../annotation-details/annotation-details.component';
+import { AnnotationPointTextComponent } from '../annotation-point-text/annotation-point-text.component';
+import { AnnotationStyleComponent } from '../annotation-style/annotation-style.component';
 import { AnnotationPropertiesComponent } from './annotation-properties.component';
 
 describe('AnnotationPropertiesComponent', () => {
@@ -24,9 +27,21 @@ describe('AnnotationPropertiesComponent', () => {
     annotationsFacade.annotationType$ = EMPTY;
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoLocaleModule, TranslocoTestingModule, MockModule(SharedUserInterfaceMepSliderPanelModule)],
-      declarations: [AnnotationPropertiesComponent, MockComponent(AnnotationColorComponent)],
-      providers: [{ provide: AnnotationsFacade, useValue: annotationsFacade }],
+      imports: [TranslocoTestingModule],
+      declarations: [
+        AnnotationPropertiesComponent,
+        SliderPanelTestDoubleComponent,
+        MockComponent(AnnotationStyleComponent),
+        MockComponent(AnnotationColorComponent),
+        MockComponent(AnnotationPointTextComponent),
+        MockComponent(AnnotationLayerComponent),
+        MockComponent(AnnotationDetailsComponent),
+        MockComponent(AnnotationAdderElevationComponent),
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
+      ],
     }).compileComponents();
   });
 
@@ -36,15 +51,16 @@ describe('AnnotationPropertiesComponent', () => {
     fixture.detectChanges();
   }
 
-  beforeEach(() => {
-    createComponent();
-  });
-
   it('should create', () => {
+    createComponent();
     expect(component).toBeTruthy();
   });
 
   describe('onPanelClosed()', () => {
+    beforeEach(() => {
+      createComponent();
+    });
+
     it('onPanelClosed() should emit annotationPropertiesCancelled', () => {
       const annotationPropertiesCancelledSpy = spyOn(component.annotationPropertiesCancelled, 'emit');
       component.onPanelClosed();
@@ -154,6 +170,41 @@ describe('AnnotationPropertiesComponent', () => {
         createComponent();
 
         expect(component.canApplyLineColor$).toBeObservable(hot('b', { b: testCase.expected }));
+      });
+    });
+  });
+
+  describe('getLineLabel$', () => {
+    [
+      { groupType: GROUP_TYPE.rectangleWorkspace, expected: 'en.sharedAnnotations.sidebar.outline-label' },
+      { groupType: GROUP_TYPE.polygonWorkspace, expected: 'en.sharedAnnotations.sidebar.outline-label' },
+      { groupType: GROUP_TYPE.areaAnnotation, expected: 'en.sharedAnnotations.sidebar.outline-label' },
+      { groupType: GROUP_TYPE.connectedPolygon, expected: 'en.sharedAnnotations.sidebar.outline-label' },
+      { groupType: GROUP_TYPE.rectangle, expected: 'en.sharedAnnotations.sidebar.outline-label' },
+      { groupType: GROUP_TYPE.connectedLine, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.arrow, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.dimensionLine, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.circle, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.pointGroup, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.calibrationLine, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.polygonCircle, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.highlighter, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.highlighterLine, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.linkedView, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.searchBox, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.stickyNote, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.legend, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.searchResults, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.polygonWorkspaceCircle, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.secondarySearchAreaRectangle, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.drawReviewResult, expected: 'en.sharedAnnotations.sidebar.line-label' },
+    ].forEach((testCase) => {
+      it(`getLineLabel$ should be '${testCase.expected}' for groupType='${testCase.groupType}'`, () => {
+        annotationsFacade.annotationType$ = hot('a', { a: testCase.groupType });
+
+        createComponent();
+
+        expect(component.getLineLabel$).toBeObservable(hot('b', { b: testCase.expected }));
       });
     });
   });
