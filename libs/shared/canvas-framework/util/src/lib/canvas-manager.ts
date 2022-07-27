@@ -348,6 +348,7 @@ export class CanvasManager {
 
     ActiveCanvas.canvasLock = options.canvasLock;
     ActiveCanvas.detached = options.detached;
+    ActiveCanvas.detachedWindowSelect = options.detachedWindowSelect;
     ActiveCanvas.canvas.stateful = false;
     ActiveRun.valid = options.runValid;
 
@@ -709,10 +710,12 @@ export class CanvasManager {
       }
 
       if (ActiveCanvas.detached) {
-        this.disableAll();
-        //lock all takeoff if user is running in detached mode (no signaLR)
-        this.disableAllTakeoff(false);
-        this.disableByGroupType('linkedView', false);
+        if (ActiveCanvas.detachedWindowSelect) {
+          this.disableAllTakeoff(false);
+          this.disableByGroupType('linkedView', false);
+        } else {
+          this.disableAll();
+        }
       }
     }
     CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.annotationsLoadedCallback);
@@ -992,7 +995,7 @@ export class CanvasManager {
       Utilities.enableAll();
     }
 
-    if (ActiveCanvas.detached) {
+    if (ActiveCanvas.detached && !ActiveCanvas.detachedWindowSelect) {
       ActiveMode.mode.name = MODES.pan;
     }
 
