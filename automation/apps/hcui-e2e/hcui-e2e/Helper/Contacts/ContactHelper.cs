@@ -18,6 +18,7 @@ namespace hcui_e2e.Helper.Contacts
     ContactsPage contactsPage;
 
     private By _byCreateContact = By.Id("sidePanelButton");
+    private By _byMenuContacts = By.Id("menuContacts");
 
     public ContactHelper(WebDriverManager webDriverManager)
     {
@@ -108,7 +109,7 @@ namespace hcui_e2e.Helper.Contacts
 
     private void NavigateToContactHelper()
     {
-      waitHelper.WaitUntilElementIsVisible(By.Id("menuContacts"), Times.MINUTE);
+      waitHelper.WaitUntilElementIsVisible(_byMenuContacts, Times.MINUTE);
       contactsPage.ClickMenuContacts();
       waitHelper.WaitUntilUrlContains("contacts", Times.MINUTE);
       waitHelper.WaitUntilElementIsVisible(_byCreateContact, Times.MINUTE);
