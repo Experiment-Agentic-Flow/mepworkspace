@@ -17,7 +17,7 @@ describe('Distributor Pricing Selectors', () => {
   });
 
   describe('getPricingRequestId', () => {
-    xit('should return the pricingRequestId', () => {
+    it('should return the pricingRequestId', () => {
       storeState.distributorPricing.pricingRequestId = '1';
       const result = distributorPricingQuery.getPricingRequestId(storeState);
 
