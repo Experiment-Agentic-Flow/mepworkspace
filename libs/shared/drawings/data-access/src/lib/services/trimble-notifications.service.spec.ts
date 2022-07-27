@@ -64,9 +64,9 @@ describe('TrimbleNotificationsService', () => {
     it('should build and start the connection for the active user', () => {
       trimbleNotificationsService.startConnection();
 
-      expect(hubConnectionBuilder.withUrl as any).toHaveBeenCalledWith(
-        'trimble-notifications-uri/notification?userId=current-user-id&authToken=current-auth-token'
-      );
+      expect((hubConnectionBuilder.withUrl as jasmine.Spy).calls.argsFor(0)).toEqual([
+        'trimble-notifications-uri/notification?userId=current-user-id&authToken=current-auth-token',
+      ]);
       expect(hubConnectionBuilder.withUrl).toHaveBeenCalledBefore(hubConnectionBuilder.build as jasmine.Spy);
       expect(hubConnectionBuilder.configureLogging).toHaveBeenCalledWith(LogLevel.Information);
       expect(hubConnectionBuilder.configureLogging).toHaveBeenCalledBefore(hubConnectionBuilder.build as jasmine.Spy);
@@ -138,7 +138,7 @@ describe('TrimbleNotificationsService', () => {
 
       onCloseCallback();
 
-      expect(hubConnection.off as any).toHaveBeenCalledWith('Notify');
+      expect((hubConnection.off as jasmine.Spy).calls.argsFor(0)).toEqual(['Notify']);
       expect(hubConnection.off).toHaveBeenCalledBefore(trimbleNotificationsService.startConnection as jasmine.Spy);
     });
 
