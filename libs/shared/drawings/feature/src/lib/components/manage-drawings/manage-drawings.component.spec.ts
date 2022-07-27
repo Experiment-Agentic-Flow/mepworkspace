@@ -141,7 +141,6 @@ describe('ManageDrawingComponent', () => {
     flush();
 
     expect(saveSpy).toHaveBeenCalledWith([{ id: '0' , name: 'drawing1' }, { id: '1' , name: 'drawing2' }] as PhysicalDrawing[]);
-
   }));
 
   it('should emit OnClose when the cancel button is clicked', async () => {
