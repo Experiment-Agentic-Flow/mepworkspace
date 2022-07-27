@@ -183,7 +183,7 @@ describe('OrderDetailsComponent', () => {
   });
 
   it('should emit email to supplier check changed event when isEmailToSupplier checkbox is changed', () => {
-    const statusChangeSpy = spyOn(component.isEmailToSupplierCheckChanged, 'emit');
+    const statusChangeSpy = spyOn(component.orderEmailToSupplierCheckChanged, 'emit');
 
     component.onIsEmailToSupplierCheckChange({ value: true });
 
@@ -199,8 +199,8 @@ describe('OrderDetailsComponent', () => {
       valid: true,
     },
   ].forEach((data) =>
-    it('isRequiredOrderDetailsValidationChanged event should emit validation status of required order details', () => {
-      const statusChangeSpy = spyOn(component.isRequiredOrderDetailsValidationChanged, 'emit');
+    it('orderRequiredDetailsValidationChanged event should emit validation status of required order details', () => {
+      const statusChangeSpy = spyOn(component.orderRequiredDetailsValidationChanged, 'emit');
 
       component.orderForm.markAsDirty();
       component.orderForm.get('contactEmails').setValue(data.contactEmails);

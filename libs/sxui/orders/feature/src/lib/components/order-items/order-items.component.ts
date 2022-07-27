@@ -28,6 +28,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/ut
 export class OrderItemsComponent implements OnInit, OnDestroy {
   @Output() orderLineDeleted = new EventEmitter<string>();
   @Output() orderLineChanged = new EventEmitter<string>();
+  @Output() orderLineQuantityValidationChanged = new EventEmitter<boolean>();
 
   readonly translationBaseSelector = 'orders.orderItems';
   gridOptions: MEPGridOptions;
@@ -71,6 +72,7 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
       showCellNotification: this.showCellNotification,
     });
     this.gridOptions.onRowUpdating = this.onRowUpdating;
+    this.gridOptions.onRowValidating = this.onRowValidating;
   }
 
   onSelectionChanged = (event) => {
@@ -95,6 +97,10 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
     this.ordersFacade.orderLineQuantityUpdated(event.oldData.id, event.newData.quantity);
 
     this.orderLineChanged.emit(event.oldData.id);
+  };
+
+  private onRowValidating = (event) => {
+    this.orderLineQuantityValidationChanged.emit(event.isValid);
   };
 
   private setupToolbar() {

@@ -36,6 +36,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   sendOrderButtonStatus$: Observable<any>;
   isEmailToSupplierCheckValid$ = new BehaviorSubject<boolean>(false);
   areRequiredOrderDetailsValid$ = new BehaviorSubject<boolean>(false);
+  isUserModifiedOrderLineQuantityValid$ = new BehaviorSubject<boolean>(true);
 
   @ViewChild('orderSelection', { static: true }) orderSelectionComponent: any;
   @ViewChild('returnToBom', { static: true }) returnToBom: TemplateRef<any>;
@@ -78,15 +79,22 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.sendOrderButtonStatus$ = combineLatest([
       this.isEmailToSupplierCheckValid$,
       this.areRequiredOrderDetailsValid$,
+      this.isUserModifiedOrderLineQuantityValid$,
       this.ordersFacade.orderLines$.pipe(map((lines) => lines.some((line) => line.quantity === 0))),
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([isEmailToSupplierCheckValid, areRequiredOrderDetailsValid, isExistingOrderLinesWithZeroQty]) =>
-        this.calculateSendOrderButtonStatus(
+      map(
+        ([
           isEmailToSupplierCheckValid,
           areRequiredOrderDetailsValid,
-          isExistingOrderLinesWithZeroQty
-        )
+          isUserModifiedOrderLineQuantityValid,
+          isExistingOrderLinesWithZeroQty,
+        ]) =>
+          this.calculateSendOrderButtonStatus(
+            isEmailToSupplierCheckValid,
+            areRequiredOrderDetailsValid,
+            isUserModifiedOrderLineQuantityValid && !isExistingOrderLinesWithZeroQty
+          )
       )
     );
 
@@ -123,18 +131,22 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       });
   }
 
-  onIsEmailToSupplierCheckChanged(event) {
+  onOrderEmailToSupplierCheckChanged(event) {
     this.isEmailToSupplierCheckValid$.next(event);
   }
 
-  onIsRequiredOrderDetailsValidationChanged(event) {
+  onOrderRequiredDetailsValidationChanged(event) {
     this.areRequiredOrderDetailsValid$.next(event);
+  }
+
+  onOrderLineQuantityValidationChanged(event) {
+    this.isUserModifiedOrderLineQuantityValid$.next(event);
   }
 
   calculateSendOrderButtonStatus(
     isEmailToSupplierCheckValid: boolean,
     areRequiredOrderDetailsValid: boolean,
-    isExistingOrderLinesWithZeroQty: boolean
+    isOrderLineQuantityValid: boolean
   ) {
     if (!isEmailToSupplierCheckValid) {
       return {
@@ -143,7 +155,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
           'orders.sendOrder.disabledButtonTooltipWithoutEmailOrderToSupplier'
         ),
       };
-    } else if (!areRequiredOrderDetailsValid || isExistingOrderLinesWithZeroQty) {
+    } else if (!areRequiredOrderDetailsValid || !isOrderLineQuantityValid) {
       return {
         isDisabled: true,
         tooltipText: this.translocoService.translate('orders.sendOrder.disabledButtonTooltipNeedValidOrderDetails'),

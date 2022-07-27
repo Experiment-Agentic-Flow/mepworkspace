@@ -12,8 +12,8 @@
     <div class="details-container">
       <mep-sxui-order-details
         (orderDetailsChanged)="onOrderDetailsChanged()"
-        (isEmailToSupplierCheckChanged)="onIsEmailToSupplierCheckChanged($event)"
-        (isRequiredOrderDetailsValidationChanged)="onIsRequiredOrderDetailsValidationChanged($event)"
+        (orderEmailToSupplierCheckChanged)="onOrderEmailToSupplierCheckChanged($event)"
+        (orderRequiredDetailsValidationChanged)="onOrderRequiredDetailsValidationChanged($event)"
       ></mep-sxui-order-details>
     </div>
 
@@ -21,6 +21,7 @@
       <mep-sxui-order-items
         (orderLineDeleted)="onOrderLineDeleted()"
         (orderLineChanged)="onOrderLineChanged()"
+        (orderLineQuantityValidationChanged)="onOrderLineQuantityValidationChanged($event)"
       ></mep-sxui-order-items>
     </div>
   </div>

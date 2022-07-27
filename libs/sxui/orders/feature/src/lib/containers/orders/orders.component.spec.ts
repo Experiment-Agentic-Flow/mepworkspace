@@ -370,16 +370,22 @@ describe('OrdersComponent', () => {
         expect(sendOrderButton.text).toEqual(expected.text);
       });
 
-      it('onIsEmailToSupplierCheckChanged event should change isEmailToSupplierCheckValid$', () => {
-        component.onIsEmailToSupplierCheckChanged(true);
+      it('onOrderEmailToSupplierCheckChanged event should change isEmailToSupplierCheckValid$', () => {
+        component.onOrderEmailToSupplierCheckChanged(true);
 
         expect(component.isEmailToSupplierCheckValid$.value).toEqual(true);
       });
 
-      it('onIsRequiredOrderDetailsValidationChanged event should change areRequiredOrderDetailsValid$', () => {
-        component.onIsRequiredOrderDetailsValidationChanged(true);
+      it('onOrderRequiredDetailsValidationChanged event should change areRequiredOrderDetailsValid$', () => {
+        component.onOrderRequiredDetailsValidationChanged(true);
 
         expect(component.areRequiredOrderDetailsValid$.value).toEqual(true);
+      });
+
+      it('onOrderLineQuantityValidationChanged event should change isUserModifiedOrderLineQuantityValid$', () => {
+        component.onOrderLineQuantityValidationChanged(true);
+
+        expect(component.isUserModifiedOrderLineQuantityValid$.value).toEqual(true);
       });
 
       describe('Status - Enabling and Tooltips', () => {
@@ -401,9 +407,10 @@ describe('OrdersComponent', () => {
           orderLinesSubject.next(validOrderLines);
           component.isEmailToSupplierCheckValid$.next(true);
           component.areRequiredOrderDetailsValid$.next(true);
+          component.isUserModifiedOrderLineQuantityValid$.next(true);
           component.ngOnInit();
 
-          expect(calculateStatusSpy).toHaveBeenCalledWith(true, true, false);
+          expect(calculateStatusSpy).toHaveBeenCalledWith(true, true, true);
           expect(actualStatus).toEqual(expectedStatus);
           expect(actualDisabled).toEqual(expectedStatus.isDisabled);
           expect(actualTooltip).toEqual(expectedStatus.tooltipText);
@@ -430,9 +437,10 @@ describe('OrdersComponent', () => {
           orderLinesSubject.next(validOrderLines);
           component.isEmailToSupplierCheckValid$.next(false);
           component.areRequiredOrderDetailsValid$.next(true);
+          component.isUserModifiedOrderLineQuantityValid$.next(true);
           component.ngOnInit();
 
-          expect(calculateStatusSpy).toHaveBeenCalledWith(false, true, false);
+          expect(calculateStatusSpy).toHaveBeenCalledWith(false, true, true);
           expect(actualStatus).toEqual(expectedStatus);
           expect(actualDisabled).toEqual(expectedStatus.isDisabled);
           expect(actualTooltip).toEqual(expectedStatus.tooltipText);
@@ -459,9 +467,10 @@ describe('OrdersComponent', () => {
           orderLinesSubject.next(validOrderLines);
           component.isEmailToSupplierCheckValid$.next(true);
           component.areRequiredOrderDetailsValid$.next(false);
+          component.isUserModifiedOrderLineQuantityValid$.next(true);
           component.ngOnInit();
 
-          expect(calculateStatusSpy).toHaveBeenCalledWith(true, false, false);
+          expect(calculateStatusSpy).toHaveBeenCalledWith(true, false, true);
           expect(actualStatus).toEqual(expectedStatus);
           expect(actualDisabled).toEqual(expectedStatus.isDisabled);
           expect(actualTooltip).toEqual(expectedStatus.tooltipText);
@@ -488,9 +497,10 @@ describe('OrdersComponent', () => {
           orderLinesSubject.next(invalidOrderLines);
           component.isEmailToSupplierCheckValid$.next(true);
           component.areRequiredOrderDetailsValid$.next(true);
+          component.isUserModifiedOrderLineQuantityValid$.next(false);
           component.ngOnInit();
 
-          expect(calculateStatusSpy).toHaveBeenCalledWith(true, true, true);
+          expect(calculateStatusSpy).toHaveBeenCalledWith(true, true, false);
           expect(actualStatus).toEqual(expectedStatus);
           expect(actualDisabled).toEqual(expectedStatus.isDisabled);
           expect(actualTooltip).toEqual(expectedStatus.tooltipText);
