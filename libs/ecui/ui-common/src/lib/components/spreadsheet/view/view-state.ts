@@ -609,7 +609,7 @@ export class ViewState {//extends SpreadsheetViewState {
 
     public invalidateGrid() {
         if (this._grid)
-            this._grid.invalidate(false);
+            this._grid.invalidate(true);
     }
 
     public getSelectedColumnIndexes(): number[] {

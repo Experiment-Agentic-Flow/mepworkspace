@@ -1,5 +1,6 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { SourceCellTemplateComponent } from './source-cell-template.component';
 
 describe('SourceCellTemplateComponent', () => {

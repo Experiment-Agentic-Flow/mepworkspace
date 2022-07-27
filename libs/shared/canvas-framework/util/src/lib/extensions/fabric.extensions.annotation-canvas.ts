@@ -166,7 +166,7 @@ export class FabricExtensionsAnnotationCanvas implements OnDestroy {
           }
         }
 
-        this.isUpdatingRenderAllCache = (setTimeout(() => {
+        this.isUpdatingRenderAllCache = setTimeout(() => {
           this.cancelRequestedRender(true);
           if (this.allCache) {
             this.allCache.dirty = true;
@@ -188,7 +188,7 @@ export class FabricExtensionsAnnotationCanvas implements OnDestroy {
             clearTimeout(this.isUpdatingRenderAllCache);
             this.isUpdatingRenderAllCache = 0;
           });
-        }, renderSettings.cacheDuration || 500) as any) as number;
+        }, renderSettings.cacheDuration || 500) as any as number;
       },
 
       _shouldClearSelection(e: Event, target: fabric.Object) {
@@ -198,6 +198,10 @@ export class FabricExtensionsAnnotationCanvas implements OnDestroy {
 
         return this.callSuper('_shouldClearSelection', e, target);
       },
+
+      cancelSelection() {
+        this['_groupSelector'] = null;
+      }
     };
 
     function setPositionSettings(settings: PositionSettings) {
@@ -246,9 +250,7 @@ declare global {
        * @note This is possibly an expensive call: setting the viewport transform will update coordinates for all canvas objects.
        */
       setCanvasPanZoom(this: AnnotationCanvas, absolutePanX: number, absolutePanY: number, zoomValue: number);
-      getCanvasPanZoom(
-        this: AnnotationCanvas
-      ): {
+      getCanvasPanZoom(this: AnnotationCanvas): {
         zoomValue: number;
         absolutePanX: number;
         absolutePanY: number;
@@ -263,6 +265,7 @@ declare global {
       callSuper(method: string);
       callSuper(method: string, e: Event, target: fabric.Object);
       _isSelectionKeyPressed(e: Event);
+      cancelSelection(this: AnnotationCanvas);
     }
   }
 }

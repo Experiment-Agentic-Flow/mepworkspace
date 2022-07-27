@@ -725,4 +725,16 @@ describe('ANNOTATION CANVAS', function () {
       })
     );
   });
+
+  describe('disableGroupSelector', () => {
+    it('should be a function', () => {
+      expect(typeof canvas.cancelSelection).toBe('function');
+    });
+
+    it('should set _groupSelector to null', () => {
+      canvas.cancelSelection();
+
+      expect(canvas['_groupSelector']).toBeNull();
+    });
+  });
 });
