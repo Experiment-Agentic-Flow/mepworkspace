@@ -307,7 +307,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   mapFormFieldsToViewModel() {
     this.estimateViewModel.name = this.trimString(this.getControlValue('estimateName'));
     this.estimateViewModel.estimateid = this.trimString(this.getControlValue('estimateId'));
-    this.estimateViewModel.industry = this.currentIndustry.type as DiscriminatorIndustry;
+    this.estimateViewModel.industry = this.currentIndustry.type;
     this.estimateViewModel.laborUnits = this.currentLaborUnit;
     this.estimateViewModel.mcaaLaborChosen = this.currentLaborUnit === LaborUnits.MCAALabor;
     this.estimateViewModel.currency = this.getCurrencyBasedOnLabor(this.currentLaborUnit);
