@@ -1,6 +1,6 @@
 <div id="region" class="container" [mepBusy]="isCompanySettingsPending$ | async" mepBusySize="large">
   <div class="row py-2">
-    <div class="card text-center">
+    <div class="card">
       <div class="card-body region-form" *transloco="let t; read: 'region'">
         <h1 id="region-title">{{ t('title') }}</h1>
         <form id="region-form" (submit)="onRegionSelectionFormSubmit($event)">
@@ -27,7 +27,8 @@
               </span>
             </ng-option>
           </ng-select>
-          <div id="industry-container" [style.display]="(isIndustryEnabled || isEditOrReset || isRegionSaved) ? 'block' : 'none'">
+
+          <div *ngIf="!improveIndustrySelectionEnabled" id="industry-container" [style.display]="(isIndustryEnabled || isEditOrReset || isRegionSaved) ? 'block' : 'none'">
             <label id="industry-select-label" class="selectLabel industryLabel" for="industry-select-input">
               {{ t('industrySelectBoxTitle') }}
             </label>
@@ -51,11 +52,28 @@
           </ng-select>
           </div>
 
+          <div *ngIf="improveIndustrySelectionEnabled" id="multiIndustryContainer">
+            <label id="industry-select-label" class="selectLabel industryLabel">
+              {{ t('industrySelectBoxTitle') }}
+            </label>
+            <div *ngFor="let industry of industries; let i = index" class="industry-item">
+              <label>
+                <input
+                  type="checkbox"
+                  [value]="industry"
+                  (change)="onSelectedIndustriesChanged($event, industry.industry)"
+                  [checked]="industry.checked"
+                />
+                <span>{{industry.localisedIndustry}}</span>
+              </label>
+            </div>
+          </div>
+
           <div class="button-container">
             <button *ngIf="isEditOrReset" id="company-settings-cancel" type="button" class="btn btn-secondary" (click) ="goToHome()">
               {{ t('cancel') }}
             </button>
-            <button id="company-settings-save" type="submit" class="btn btn-primary submitButton"  [disabled]="!isSubmitEnabled">
+            <button id="company-settings-save" type="submit" class="btn btn-primary submitButton" [disabled]="!isSubmitEnabled">
              {{ isEditOrReset ?  t('save') :  t('continue') }}
             </button>
           </div>

@@ -613,7 +613,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
 
                 for (c = c1; c <= c2; c++) {
                     const column = this.columns[c];
-                    if (!this.columns.length || !column.hidden)
+                    if (!this.columns.length || (column && !column.hidden))
                         cells.push({ rowIndex: r, colIndex: c });
                 }
             }
