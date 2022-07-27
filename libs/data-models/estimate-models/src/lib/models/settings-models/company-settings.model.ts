@@ -7,6 +7,7 @@ export class CompanySettings {
   regionSettings: RegionalSettings;
   isEditMode = false;
   estimationSettings?: EstimationSettings;
+  selectedIndustries: DiscriminatorIndustry[];
 }
 
 export type Region = 'UK' | 'US' | 'CA' | 'CH';
