@@ -31,6 +31,7 @@ import {
 import { takeUntil } from 'rxjs/operators';
 import { Subject, forkJoin, Subscription, Observable, of } from 'rxjs';
 import { SpreadsheetComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet.component';
+import { GridOptions, GridOptionsPopupComponent, RowHeight } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/grid-options-popup.component';
 //import { EstimateItemsExecuter } from './services/EstimateItemsCommandExecuter';
 import { Transition } from './view/transition';
 import { TranslocoService } from '@ngneat/transloco';
@@ -66,7 +67,7 @@ import {
   FieldUtils,
   TwineException
 } from '@hcworkspace/ecui/utils-common';
-import { FindCommandExecuter, FindCommandNames, FindState } from '@hcworkspace/ecui/ui-common';
+import { FindCommandExecuter, FindCommandNames, FindState, ViewGroupRow } from '@hcworkspace/ecui/ui-common';
 import { EstimateFilterValuesProvider } from './estimate-filtervaluesprovider/estimate-filtervaluesprovider';
 import { ProjectViewService, ProjectViewDto } from '@hcworkspace/ecui/projects/data-access';
 import { EstimateItemHelper } from './helpers/EstimateItemHelper';
@@ -170,6 +171,7 @@ import { selectionInfo, SourceInfo } from 'libs/ecui/ui-common/src/lib/component
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { EstimateItemCommandNames } from "./services/estimateitem-commandnames";
+import { Key } from 'ts-key-enum';
 
 import { Guid } from 'guid-typescript';
 // = Old TWINE's PageComponent
@@ -268,6 +270,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   @ViewChild('selectModal') selectModal: BsComponentModalComponent;
   @ViewChild('selectDialog') selectDialogComponent: SelectDialogComponent;
   @ViewChild('findTextInput') findTextInput: TextInputComponent;
+  @ViewChild('gridOptionsModal') gridOptionsModal: BsComponentModalComponent;
+  @ViewChild('gridOptionsPopup') gridOptionsPopup: GridOptionsPopupComponent;
 
   private destroying = false;
   //private entryOnBrowser: string;
@@ -324,6 +328,17 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   readonly panelToolbarHelper: PanelToolbarHelper = new PanelToolbarHelper();
   readonly toolbarHelper: ToolbarHelper = new ToolbarHelper(this.translation);
   readonly wbsChooser: WbsChooser;
+
+  _gridOptions: GridOptions;
+  get gridOptions () {
+    if (! this._gridOptions) {
+      this._gridOptions = new GridOptions();
+    }
+    return this._gridOptions;
+  }
+  set gridOptions (options: GridOptions) {
+    this._gridOptions = options;
+  }
 
   @HostListener('window:focus', ['$event'])
   onFocus(event: FocusEvent): void {
@@ -707,7 +722,48 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         return false;
     }
   }
-*/
+  */
+
+  get gridOptionsModalStyle(): { [key: string]: string } {
+    let width = 464;
+    let height = 300;
+    return {
+      width: width + 'px',
+      left: 'calc(50% - ' + width / 2 + 'px)',
+      height: height + 'px',
+      top: 'calc(50% - ' + height / 2 + 'px)',
+    };
+  }
+
+  //nothing I tried, including this, works to set focus inside a modal dialog box
+  // private tries = 0;
+  // setFocusOnElement(id: string) {
+  //   const elem = document.getElementById(id);
+  //   const display = elem ? window.getComputedStyle(elem).display : "";
+
+  //   ++this.tries;
+  //   if (this.tries > 3)
+  //     return;
+
+  //   console.log("try", this.tries, "focused element id", document.activeElement.id);
+
+  //   //if (elem && elem.offsetWidth > 0 && elem.offsetHeight > 0) {
+  //   if (elem && display !== "none") {
+  //     elem.focus();
+  //     elem.click();
+  //     console.log("after focused element id", document.activeElement.id);
+  //     if (document.activeElement.id != id) {
+  //       setTimeout(() => {
+  //         this.setFocusOnElement(id);
+  //       }, 500);
+  //     }
+  //   } else {
+  //     setTimeout(() => {
+  //       this.setFocusOnElement(id);
+  //     }, 500);
+  //   }
+  // }
+
   onToolbarButton(buttonId: string) {
     switch (buttonId) {
       case "refresh":
@@ -744,6 +800,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       // case "find":
       //   this.toggleFind();
       //   break;
+      case "settings":
+        this.showGridOptions();
+        break;
       case "expandAllRows":
         this.commandRouter.execute(SpreadsheetRowCellCommandNames.ExpandAllRows);
         break;
@@ -756,7 +815,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       case "collapseRow":
         this.commandRouter.execute(SpreadsheetRowCellCommandNames.CollapseRow);
         break;        
-      }
+    }
   }
 
   private refreshUndoRedoButtons() {
@@ -1852,6 +1911,52 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     //this.transition.updateEstimate();
 
     this.showSnackbar(this.translation.translate("view.snackbar.viewUpdateSuccess"), SnackbarEntryActionType.None);
+  }
+
+  // 
+  applyGridOptions() {
+    if (this.gridOptions.rowHeight == RowHeight.thin) {
+      ViewRow.rowHeight = 23;
+    } else if (this.gridOptions.rowHeight == RowHeight.medium) {
+      ViewRow.rowHeight = 30;
+    } else if (this.gridOptions.rowHeight == RowHeight.tall) {
+      ViewRow.rowHeight = 38;
+    }
+
+    this.spreadsheet.flexGrid.rows.forEach(row => {
+      row.height = ViewRow.rowHeight;
+    });
+
+    //this.viewState.invalidateGrid();
+  }
+
+  onKeyUpGridOptions(event: KeyboardEvent) {
+    switch (event.key) {
+      case Key.Enter:
+        this.gridOptions = this.gridOptionsPopup.gridOptions;
+        this.applyGridOptions();
+        this.gridOptionsModal.hide();
+        break;
+      case Key.Escape:
+        this.gridOptionsModal.hide();
+        break;
+    }
+  }
+
+  showGridOptions() {
+    this.gridOptionsPopup.gridOptions = GridOptionsPopupComponent.deepCopy(this.gridOptions);
+    this.gridOptionsModal.show();
+    // this.tries = 0;
+    // this.setFocusOnElement("grid-options");
+  }
+
+  closeGridOptionsModal(options: GridOptions) {
+    if (options) {
+      this.gridOptions = options;
+      this.applyGridOptions();
+    }
+
+    this.gridOptionsModal.hide();
   }
 
   closeViewModal(data: ViewOperationData) {
@@ -3365,14 +3470,35 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.spreadSheetSelectionChanged();
     return executed;
   }
+  
+  findTextOnKeyUp(event: KeyboardEvent) {
+    const key = event.key;
+    const shift = event.shiftKey;
 
-  findTextInputCompleted() {
-    this.executeCommand(FindCommandNames.FindNext);
+    switch (key) {
+      case KeyboardEventKey.F3:
+      case KeyboardEventKey.Enter:
+        if (shift) {
+          this.executeCommand(FindCommandNames.FindPrevious)
+        } else {
+          this.executeCommand(FindCommandNames.FindNext)
+        }
+        event.stopPropagation();
+        event.preventDefault();
+        break;
+    }
   }
+
+  //findTextInputCompleted() {
+    //this.executeCommand(FindCommandNames.FindNext);
+  //}
   
   findTextInputEscaped() {
-    this.executeCommand(FindCommandNames.Find);
+    //this.executeCommand(FindCommandNames.Find);
+    this.findState.findIsExpanded = false;
+    this.setFocusOnItem();
   }
+  
   /*
   toggleFind() {
     this.toolbarHelper.findIsExpanded = !this.toolbarHelper.findIsExpanded;
