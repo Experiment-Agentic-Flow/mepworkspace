@@ -1,10 +1,11 @@
 /* eslint-disable @typescript-eslint/consistent-type-assertions */
 import { TestBed, inject } from '@angular/core/testing';
-import { Catalog, ItemMeasureType, Origin } from '@hcworkspace/data-models/estimate-models';
-import { AutomaticFittingsSolverService } from './automatic-fittings-solver.service';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { NodeSolverService } from './nodesolver.service';
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AutomaticFittingsSolverService } from './automatic-fittings-solver.service';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 describe('AutomaticFittingsSolverService', () => {
   let automaticFittingsSolverService: AutomaticFittingsSolverService;

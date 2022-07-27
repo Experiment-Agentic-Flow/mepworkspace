@@ -1,5 +1,7 @@
-import { Component, Input, OnDestroy } from '@angular/core';
+import { Component, Input, OnDestroy, Output, EventEmitter } from '@angular/core';
 import * as $ from "jquery";
+//import { EventEmitter } from 'stream';
+import { KeyboardEventKey } from '../../common/keyboard';
 
 @Component({
   selector: 'twineworkspace-bs-component-modal',
@@ -15,12 +17,17 @@ export class BsComponentModalComponent implements OnDestroy{
   @Input() backgroundColor = 'white';
   @Input() class: string[] = [];
   @Input() style: { [key: string]: string } = {};
-
+  @Output() onKeyUp = new EventEmitter<KeyboardEvent>();
+  
   ngOnDestroy() {
     const modalBackdrop = document.getElementsByClassName('modal-backdrop show');
     for (let i = 0; i < modalBackdrop.length; i++) {
       modalBackdrop.item(i).remove();
     }
+  }
+
+  onKeyUpHandler(event: KeyboardEvent) {
+    this.onKeyUp.emit(event);
   }
 
   // this is here for ModalAdapter

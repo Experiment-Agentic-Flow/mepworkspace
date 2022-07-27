@@ -29,9 +29,7 @@ export default class SearchResultsTool extends AnnotationTool {
 
   isActive(): boolean {
     return (
-      ActiveTool.tool &&
-      AnnotationsConstants.GROUP_TYPE.searchResults === ActiveTool.tool.name &&
-      ActiveMode.mode.name !== MODES.pan
+      super.isActive() && ActiveTool.tool && AnnotationsConstants.GROUP_TYPE.searchResults === ActiveTool.tool.name
     );
   }
 
