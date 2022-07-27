@@ -29,7 +29,7 @@ export class SelectDialogComponent implements OnInit {
   init(data: { sourceInfo: SourceInfo, translationKeyPath: string, popupMessage: string }) {
     this.dropdownSelectionInfo = [];
     this.modalInfo = new SourceInfo();
-    if (data.sourceInfo?.itemsSourceList?.length > 0 && data.sourceInfo?.sourceItemCode && data.sourceInfo?.sourceItemDescription) {
+    if (data.sourceInfo && data.sourceInfo?.itemsSourceList?.length > 0) {
       this.modalInfo = data.sourceInfo;
       this.modalInfo.sourceItemCode = data.sourceInfo.sourceItemCode;
       this.modalInfo.sourceItemDescription = data.sourceInfo.sourceItemDescription;
