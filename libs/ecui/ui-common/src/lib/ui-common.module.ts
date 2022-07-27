@@ -88,7 +88,7 @@ import { ChangeHistoryComponent } from './components/change-history/change-histo
 import { ChangeHistoryRowComponent } from './components/change-history/change-history-row/change-history-row.component';
 import { ChangeFilterComponent } from './components/change-history/change-filter/change-filter.component';
 import { BannerComponent } from './components/banner/banner.component';
-import { SelectDialogueComponent } from './components/spreadsheet/select-dialogue/select-dialogue.component'
+import { SelectDialogComponent } from './components/spreadsheet/select-dialog/select-dialog.component'
 import { EmptyStateComponent } from './components/empty-state/empty-state.component';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 
@@ -187,7 +187,7 @@ import {AutosizeModule} from 'ngx-autosize';
     ChangeHistoryRowComponent,
     ChangeFilterComponent,
     BannerComponent,
-    SelectDialogueComponent,
+    SelectDialogComponent,
     EmptyStateComponent
   ],
   exports: [
@@ -266,7 +266,7 @@ import {AutosizeModule} from 'ngx-autosize';
     ChangeHistoryRowComponent,
     ChangeFilterComponent,
     BannerComponent,
-    SelectDialogueComponent,
+    SelectDialogComponent,
     EmptyStateComponent
   ]
 })

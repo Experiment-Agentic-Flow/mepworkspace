@@ -5,10 +5,10 @@ import { selectionInfo, SourceInfo } from './selection-model';
 
 @Component({
   selector: 'twineworkspace-select-dialogue',
-  templateUrl: './select-dialogue.component.html',
-  styleUrls: ['./select-dialogue.component.scss'],
+  templateUrl: './select-dialog.component.html',
+  styleUrls: ['./select-dialog.component.scss'],
 })
-export class SelectDialogueComponent implements OnInit {
+export class SelectDialogComponent implements OnInit {
   selectedCostCenter: CostCenterDto;
   applyDisabled: boolean;
   rememberCheckBox = false;
@@ -16,7 +16,7 @@ export class SelectDialogueComponent implements OnInit {
   popupMessage: string;
   modalInfo: SourceInfo;
   title: string;
-  translationString: string;
+  translationKeyPath: string;
 
   @Input() id: string;
   @Output() close = new EventEmitter();
@@ -24,23 +24,24 @@ export class SelectDialogueComponent implements OnInit {
 
   constructor(public translation: TranslocoService) { }
 
-  ngOnInit(): void {}
+  ngOnInit(): void { }
 
-  init(data: {sourceInfo: SourceInfo, translationString: string, popupMessage: string }) {
+  init(data: { sourceInfo: SourceInfo, translationKeyPath: string, popupMessage: string }) {
     this.dropdownSelectionInfo = [];
     this.modalInfo = new SourceInfo();
-    if (data.sourceInfo?.itemsSourceList?.length > 0 && data.sourceInfo?.estimateItemDetails) {
+    if (data.sourceInfo?.itemsSourceList?.length > 0 && data.sourceInfo?.sourceItemCode && data.sourceInfo?.sourceItemDescription) {
       this.modalInfo = data.sourceInfo;
-      this.modalInfo.estimateItemDetails = data.sourceInfo.estimateItemDetails;
+      this.modalInfo.sourceItemCode = data.sourceInfo.sourceItemCode;
+      this.modalInfo.sourceItemDescription = data.sourceInfo.sourceItemDescription;
       this.modalInfo.itemsSourceList = [...data.sourceInfo.itemsSourceList];
       data.sourceInfo.itemsSourceList.forEach((itemSource, index) => {
-        if(itemSource.dropdownList?.length > 0){
+        if (itemSource.dropdownList?.length > 0) {
           this.dropdownSelectionInfo[index] = new selectionInfo();
           this.dropdownSelectionInfo[index].selectedId = itemSource.dropdownList[0].id;
         }
       });
       this.dropdownSelectionInfo?.forEach(info => info.sourceId = this.modalInfo.sourceId);
-      this.translationString = data.translationString;
+      this.translationKeyPath = data.translationKeyPath;
       this.popupMessage = data.popupMessage;
     }
   }

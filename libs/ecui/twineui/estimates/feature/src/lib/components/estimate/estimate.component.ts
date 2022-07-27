@@ -165,8 +165,8 @@ import { WbsClientInfo } from '@hcworkspace/ecui/work-breakdown-structures/featu
 import { WbsItem } from "../../data/WbsItem";
 import { WbsType } from "../../data/WbsType";
 import { WbsHierarchy } from "../../data/WbsHierarchy";
-import { SelectDialogueComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialogue/select-dialogue.component';
-import { selectionInfo, SourceInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialogue/selection-model';
+import { SelectDialogComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/select-dialog.component';
+import { selectionInfo, SourceInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/selection-model';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { EstimateItemCommandNames } from "./services/estimateitem-commandnames";
@@ -266,7 +266,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   @ViewChild('manageTotalsPageItem') manageTotalsPageItemComponent: ManageTotalsPageItemComponent;
   @ViewChild('estimateWbsTypesComponent') estimateWbsTypesComponent: EstimateWbsComponent;
   @ViewChild('selectModal') selectModal: BsComponentModalComponent;
-  @ViewChild('selectDialog') selectDialogueComponent: SelectDialogueComponent;
+  @ViewChild('selectDialog') selectDialogComponent: SelectDialogComponent;
   @ViewChild('findTextInput') findTextInput: TextInputComponent;
 
   private destroying = false;
@@ -1245,7 +1245,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.modalAdapters.push(new ModalAdapter("totalsPage", this.totalsPageConfirmModal));
     this.modalAdapters.push(new ModalAdapter("repriceModal", this.repriceDialog, this.repriceComponent));
     this.modalAdapters.push(new ModalAdapter("estimateItemExplorer", this.itemExplorerDialog, this.itemExplorerComponent));
-    this.modalAdapters.push(new ModalAdapter("selectModal", this.selectModal, this.selectDialogueComponent));
+    this.modalAdapters.push(new ModalAdapter("selectModal", this.selectModal, this.selectDialogComponent));
 
     if (this.spreadsheet)
       this.viewState.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this.spreadsheet);
@@ -3674,8 +3674,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   show2DTakeoffPopup(variablesList: Variable[]) {
     const sourceInfo = this.get2DTakeoffModelInfo(variablesList);
-    const data = { sourceInfo: sourceInfo, translationString: "estimates.estimate.2DTakeoffPopup.", popupMessage: this.translation.translate("estimates.estimate.2DTakeoffPopup.popupDescription") };
-    this.selectDialogueComponent.init(data);
+    const data = { sourceInfo: sourceInfo, translationKeyPath: "estimates.estimate.2DTakeoffPopup.", popupMessage: this.translation.translate("estimates.estimate.2DTakeoffPopup.popupDescription") };
+    this.selectDialogComponent.init(data);
     this.selectModal.show();
   }
 
@@ -3686,7 +3686,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     sourceInfo.sourceId = estimateItem.id;
     sourceInfo.sourceName = estimateItem.description;
     sourceInfo.itemsSourceList = [{ dropdownName: 'dimensionVariables', dropdownList: variablesList }, { dropdownName: 'takeoffTool', dropdownList: takeoffToolsList }];
-    sourceInfo.estimateItemDetails = { code: estimateItem.code, description: estimateItem.description };
+    sourceInfo.sourceItemCode = estimateItem.code;
+    sourceInfo.sourceItemDescription = estimateItem.description;
     return sourceInfo;
   }
 
