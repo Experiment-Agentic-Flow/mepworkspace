@@ -36,7 +36,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   sendOrderButtonStatus$: Observable<any>;
   isEmailToSupplierCheckValid$ = new BehaviorSubject<boolean>(false);
   areRequiredOrderDetailsValid$ = new BehaviorSubject<boolean>(false);
-  isExistingOrderLinesWithZeroQty$ = of(false);
 
   @ViewChild('orderSelection', { static: true }) orderSelectionComponent: any;
   @ViewChild('returnToBom', { static: true }) returnToBom: TemplateRef<any>;
@@ -76,20 +75,12 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         this.hasUnsavedChanges = false;
       });
 
-    this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
-      this.setupBreadCrumbs();
-      this.setupToolbar();
-    });
-
-    this.isExistingOrderLinesWithZeroQty$ = this.ordersFacade.orderLines$.pipe(
-      map((lines) => lines.some((line) => line.quantity === 0))
-    );
-
     this.sendOrderButtonStatus$ = combineLatest([
       this.isEmailToSupplierCheckValid$,
       this.areRequiredOrderDetailsValid$,
-      this.isExistingOrderLinesWithZeroQty$,
+      this.ordersFacade.orderLines$.pipe(map((lines) => lines.some((line) => line.quantity === 0))),
     ]).pipe(
+      takeUntil(this.unsubscribe$),
       map(([isEmailToSupplierCheckValid, areRequiredOrderDetailsValid, isExistingOrderLinesWithZeroQty]) =>
         this.calculateSendOrderButtonStatus(
           isEmailToSupplierCheckValid,
@@ -98,6 +89,11 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         )
       )
     );
+
+    this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
+      this.setupBreadCrumbs();
+      this.setupToolbar();
+    });
   }
 
   performReturnToBom() {

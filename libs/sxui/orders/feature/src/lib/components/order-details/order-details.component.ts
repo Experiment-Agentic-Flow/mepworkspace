@@ -133,7 +133,7 @@ export class OrderDetailsComponent implements OnInit {
         filter(() => !this.orderForm.pristine),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe((_) => {
+      .subscribe(() => {
         this.isRequiredOrderDetailsValidationChanged.emit(this.orderForm.valid);
       });
   }

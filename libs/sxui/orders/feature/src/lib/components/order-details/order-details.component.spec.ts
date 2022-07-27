@@ -170,12 +170,8 @@ describe('OrderDetailsComponent', () => {
 
     component.orderForm.markAsDirty();
     component.internalNotesControl.setValue('x');
-    component.isEmailToSupplierControl.setValue(true);
 
-    expect(statusChangeSpy).toHaveBeenCalledWith({
-      isEmailToSupplierChecked: true,
-      areOtherRequiredFieldsFilledIn: false,
-    });
+    expect(statusChangeSpy).toHaveBeenCalled();
   });
 
   it('should not emit order details changed event when the form is changed but is pristine', () => {
@@ -186,29 +182,53 @@ describe('OrderDetailsComponent', () => {
     expect(statusChangeSpy).not.toHaveBeenCalled();
   });
 
-  [
-    {
-      shippingAddress: 'Address for shipping',
-      requiredByDate: new Date(),
-      contactEmails: ['trimble@corp.net'],
-      expected: { isEmailToSupplierChecked: false, areOtherRequiredFieldsFilledIn: true },
-    },
-    {
-      shippingAddress: '',
-      requiredByDate: null,
-      contactEmails: [],
-      expected: { isEmailToSupplierChecked: false, areOtherRequiredFieldsFilledIn: false },
-    },
-  ].forEach((data) => {
-    it('should compose order details validation status', () => {
-      component.orderForm.patchValue({
-        emailToSupplier: false,
-        shippingAddress: data.shippingAddress,
-        requiredByDate: data.requiredByDate,
-        contactEmails: data.contactEmails,
-      });
+  it('should emit email to supplier check changed event when isEmailToSupplier checkbox is changed', () => {
+    const statusChangeSpy = spyOn(component.isEmailToSupplierCheckChanged, 'emit');
 
-      expect(component.orderDetailsValidationStatus).toEqual(data.expected);
+    component.onIsEmailToSupplierCheckChange({ value: true });
+
+    expect(statusChangeSpy).toHaveBeenCalledWith(true);
+  });
+
+  [
+    { contactEmails: [], requiredByDate: null, shippingAddress: null, valid: false },
+    {
+      contactEmails: ['trimblecorp@net.com'],
+      requiredByDate: new Date(),
+      shippingAddress: 'USA Westminster CO12',
+      valid: true,
+    },
+  ].forEach((data) =>
+    it('isRequiredOrderDetailsValidationChanged event should emit validation status of required order details', () => {
+      const statusChangeSpy = spyOn(component.isRequiredOrderDetailsValidationChanged, 'emit');
+
+      component.orderForm.markAsDirty();
+      component.orderForm.get('contactEmails').setValue(data.contactEmails);
+      component.orderForm.get('requiredByDate').setValue(data.requiredByDate);
+      component.orderForm.get('shippingAddress').setValue(data.shippingAddress);
+
+      expect(statusChangeSpy).toHaveBeenCalledWith(data.valid);
+    })
+  );
+
+  [
+    { control: { value: 'abc' }, result: null },
+    { control: { value: ' ' }, result: { whitespace: true } },
+    { control: { value: '' }, result: { whitespace: true } },
+    { control: null, result: { whitespace: true } },
+  ].forEach((data) => {
+    it('whitespacevalidator should validate empty or whitespace control values', () => {
+      expect(component.whitespaceValidator(<any>data.control)).toEqual(data.result);
+    });
+  });
+
+  [
+    { control: { value: ['trimblecorp@net.com'] }, result: null },
+    { control: { value: [] }, result: { required: true } },
+    { control: null, result: { required: true } },
+  ].forEach((data) => {
+    it('contactEmailsValidator should validate required control values', () => {
+      expect(component.contactEmailsValidator(<any>data.control)).toEqual(data.result);
     });
   });
 });
