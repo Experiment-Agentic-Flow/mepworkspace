@@ -14,7 +14,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 
 describe('Contacts effects', () => {
-  let actions$: Observable<any>;
+  let actions$;
   let effects: ContactsEffects;
   let contactsService: jasmine.SpyObj<ContactsService>;
 
