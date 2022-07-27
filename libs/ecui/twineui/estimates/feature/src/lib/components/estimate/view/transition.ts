@@ -581,7 +581,7 @@ export class Transition {
                     });
 
                     if ( ! WbsTypeDto.isHierarchyWbsType(wbsTypeDto)) {
-                        const wbsHierachy = wbsTypeDtos.firstOrDefault(dto => WbsTypeDto.isHierarchyWbsType(dto));
+                        const wbsHierachy = wbsTypeDtos.firstOrDefault(dto => WbsTypeDto.isHierarchyWbsType(dto) && dto.rootWorkBreakDownTypeId === wbsTypeDto.rootWorkBreakDownTypeId);
                         if (wbsHierachy) {
                             wbsType.wbsHierarchyId = wbsHierachy.id;
 
@@ -590,7 +590,7 @@ export class Transition {
                     }
                     else {
                         wbsType.wbsHierarchyId = wbsTypeDto.rootWorkBreakDownTypeId;
-                        wbsType["rootWorkBreakDownTypeId"] = wbsTypeDto.rootWorkBreakDownTypeId;
+                        //wbsType["rootWorkBreakDownTypeId"] = wbsTypeDto.rootWorkBreakDownTypeId;
                         wbsTypes.push(wbsType);
                     }
                 });

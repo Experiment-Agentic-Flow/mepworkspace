@@ -82,7 +82,7 @@ export default class LinkedViewTool extends AnnotationTool {
   }
 
   isActive(): boolean {
-    return ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.linkedView;
+    return super.isActive() && ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.linkedView;
   }
 
   cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
