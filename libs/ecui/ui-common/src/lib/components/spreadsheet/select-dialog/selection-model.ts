@@ -7,6 +7,7 @@ export class selectionInfo {
 export class SourceInfo {
   sourceId: string;
   sourceName: string;
+  sourceItemCode: string;
+  sourceItemDescription: string;
   itemsSourceList: {dropdownName: string, dropdownList: Array<any>}[];
-  estimateItemDetails: { code: string, description: string };
 }

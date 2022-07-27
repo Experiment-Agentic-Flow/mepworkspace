@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SelectDialogueComponent } from './select-dialogue.component';
+import { SelectDialogComponent } from '././select-dialog.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService, TRANSLOCO_TRANSPILER } from '@ngneat/transloco';
 import { CostCenterDto, CostLibraryDto, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { selectionInfo, SourceInfo } from './selection-model';
 
 describe('CostcenterDialogueBoxComponent', () => {
-  let component: SelectDialogueComponent;
-  let fixture: ComponentFixture<SelectDialogueComponent>;
+  let component: SelectDialogComponent;
+  let fixture: ComponentFixture<SelectDialogComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SelectDialogueComponent],
+      declarations: [SelectDialogComponent],
       imports: [TranslocoTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
@@ -21,7 +21,7 @@ describe('CostcenterDialogueBoxComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(SelectDialogueComponent);
+    fixture = TestBed.createComponent(SelectDialogComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -38,36 +38,36 @@ describe('CostcenterDialogueBoxComponent', () => {
 
     const costLibrary = { id: '1', name: 'CL1' } as any;
     let sourceInfo = new SourceInfo();
-    sourceInfo = { sourceId: '1', sourceName: "new", itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: costLibrary.costCenter }], estimateItemDetails: { code: '1', description: 'des' } };
+    sourceInfo = { sourceId: '1', sourceName: "new", itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: costLibrary.costCenter }], sourceItemCode: '1', sourceItemDescription: 'des' };
     let data = {
       sourceInfo: sourceInfo,
-      translationString: 'translate',
+      translationKeyPath: 'translate',
       popupMessage: 'msg'
     };
     component.ngOnInit();
     component.init(data);
 
     costLibrary.costCenter = [costCenter];
-    sourceInfo = { sourceId: '1', sourceName: "new", itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: costLibrary.costCenter }], estimateItemDetails: { code: '1', description: 'des' } };
+    sourceInfo = { sourceId: '1', sourceName: "new", itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: costLibrary.costCenter }], sourceItemCode: '1', sourceItemDescription: 'des'  };
     data = {
       sourceInfo: sourceInfo,
-      translationString: 'translate',
+      translationKeyPath: 'translate',
       popupMessage: 'msg'
     };
     component.init(data);
 
     const item = new ItemDto();
-    sourceInfo = { sourceId: '1', sourceName: "new", itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: costLibrary.costCenter }], estimateItemDetails: { code: item.code, description: item.description } }
+    sourceInfo = { sourceId: '1', sourceName: "new", itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: costLibrary.costCenter }], sourceItemCode: item.code, sourceItemDescription: item.description }
     data = {
       sourceInfo: sourceInfo,
-      translationString: 'translate',
+      translationKeyPath: 'translate',
       popupMessage: 'msg'
     };
 
     component.ngOnInit();
     component.init(data);
     expect(component.modalInfo).toEqual(sourceInfo);
-    expect(component.modalInfo.estimateItemDetails.code).toEqual(item.code);
+    expect(component.modalInfo.sourceItemCode).toEqual(item.code);
   });
 
   it("should emit onCancel", () => {
@@ -81,7 +81,7 @@ describe('CostcenterDialogueBoxComponent', () => {
     const item = new ItemDto();
     item.code = "1";
     item.description = "des";
-    component.modalInfo = { sourceId: '1', sourceName: "new", itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: costLibrary.costCenter }], estimateItemDetails: { code: item.code, description: item.description } }
+    component.modalInfo = { sourceId: '1', sourceName: "new", itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: costLibrary.costCenter }], sourceItemCode: item.code, sourceItemDescription: item.description }
 
     const spy = spyOn(component.applyClicked, "emit");
     component.onApply();

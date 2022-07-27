@@ -10,7 +10,7 @@ import { forkJoin, Observable, Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { BsComponentModalComponent } from '../../../modals/bs-component-modal.component/bs-component-modal.component';
 import { ModalAdapter } from '../../../modals/modal-adapter';
-import { selectionInfo, SourceInfo } from '../../select-dialogue/selection-model';
+import { selectionInfo, SourceInfo } from '../../select-dialog/selection-model';
 import { SpreadsheetComponent } from '../../spreadsheet.component';
 import { RepriceDetails } from './RepriceEstimateItem';
 import { TranslocoService } from '@ngneat/transloco';
@@ -183,10 +183,10 @@ export class RepriceCostLibraryItem {
   promptUserForAlternateCostCenter(clItemToUpdate: ItemDto, estimateItem, costItemFieldNames: string[]) {
 
     const costLibrary = this.costLibraries.find(cl => cl.id === clItemToUpdate.libraryId);
-    const sourceInfo: SourceInfo = { sourceId: costLibrary?.id, sourceName: costLibrary?.name, itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: costLibrary?.costCenters }], estimateItemDetails: { code: estimateItem.code, description: estimateItem.description } };
+    const sourceInfo: SourceInfo = { sourceId: costLibrary?.id, sourceName: costLibrary?.name, itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: costLibrary?.costCenters }], sourceItemCode: estimateItem.code, sourceItemDescription: estimateItem.description };
     const data = {
       sourceInfo: sourceInfo,
-      translationString: "estimates.estimate.chooseCostCenterPopup.",
+      translationKeyPath: "estimates.estimate.chooseCostCenterPopup.",
       popupMessage: this.translation.translate<string>("estimates.estimate.chooseCostCenterPopup.chooseCostCenterDescription", { costLibrary: "<b>" + sourceInfo.sourceName + "</b>" })
     };
     const modalAdapter = this._modalAdapters?.firstOrDefault((ma) => ma.id === 'selectModal');
