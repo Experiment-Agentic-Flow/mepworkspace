@@ -1,14 +1,15 @@
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData;
 using MEP.automation.core.Helper;
+using MEP.automation.core.Values;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
+using MEP.automation.settings.Helper;
 using Newtonsoft.Json;
 using Shouldly;
 using System.Collections.Generic;
 using System.IO;
-using System.Threading;
 using TechTalk.SpecFlow;
 
 namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
@@ -32,6 +33,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private WaitHelper _waitHelper;
+    private SettingsStyleHelper _settingsStyleHelper;
 
     public UnlinkedLengthAnnotationFeatureSteps
       (
@@ -39,7 +41,8 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
-      WaitHelper waitHelper
+      WaitHelper waitHelper,
+      SettingsStyleHelper SettingsStyleHelper
       )
      {
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
@@ -47,6 +50,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _waitHelper = waitHelper;
+      _settingsStyleHelper = SettingsStyleHelper;
     }
 
     [When(@"I draw one segment unlinked length annotation on default layer with default style")]
@@ -156,5 +160,16 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
           break;
       }
     }
+
+    [When(@"I draw a one segment unlinked length annotation on custom layer with custom style")]
+    public void WhenIDrawAOneSegmentUnlinkedLengthAnnotationOnCustomLayerWithCustomStyle()
+    {
+      _leftHandNavigationPanelPage.ClickSettingsLink();
+      _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
+      _settingsStyleHelper.CreateNewStyleWithParameters();
+    }
+
+ 
+
   }
 }
