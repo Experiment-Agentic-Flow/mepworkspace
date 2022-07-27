@@ -90,7 +90,7 @@
               "with": "apps/ctui/src/environments/environment.dev.ts"
             }
           ],
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -111,7 +111,7 @@
               "with": "apps/ctui/src/environments/environment.stg.ts"
             }
           ],
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -132,7 +132,7 @@
               "with": "apps/ctui/src/environments/environment.prod-eu.ts"
             }
           ],
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -153,7 +153,7 @@
               "with": "apps/ctui/src/environments/environment.prod-na.ts"
             }
           ],
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,

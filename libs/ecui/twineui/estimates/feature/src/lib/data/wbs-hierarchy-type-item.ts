@@ -33,7 +33,7 @@ export class WbsHierarchy extends WbsHierarchyBase implements FieldValueRec, Vie
     static typeDisplayName = "Wbs Hierarchy";  // nomenclature (from ProjectSight?)
 
     // Hope this can go away
-    public rootWorkBreakDownTypeId: string;
+    //public rootWorkBreakDownTypeId: string;
 
     public wbsTypes: WbsType[];
 

@@ -1,11 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-
 import { Observable, of } from 'rxjs';
-
 import { provideMockActions } from '@ngrx/effects/testing';
-
 import { cold, hot } from 'jasmine-marbles';
-
 import { ExportEstimateEffects } from './estimate-export.effects';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import * as EstimateExportActions from './estimate-export.actions';
@@ -15,8 +11,8 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { StateService } from '../aplication-services/state.service';
 import { PricedItem, TakeoffSummary } from '@hcworkspace/hcui/summary/data-access';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { Bom } from '../models/bom.model';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 describe('ExportEstimateEffects', () => {
   let actions$: Observable<any>;

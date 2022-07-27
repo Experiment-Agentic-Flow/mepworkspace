@@ -10,7 +10,6 @@ export * from './lib/models/physical-drawing.model';
 export * from './lib/models/applicationType';
 
 export * from './lib/models/catalog';
-export * from './lib/models/origin';
 
 export * from './lib/models/thumbnail-model';
 
@@ -24,7 +23,6 @@ export * from './lib/models/canvas/canvasCommand';
 export * from './lib/models/canvas/canvasObjects';
 export * from './lib/models/canvas/LinePatternMap';
 
-
 export * from './lib/models/product.model';
 export * from './lib/models/regionLocale.model';
 
@@ -32,7 +30,6 @@ export * from './lib/models/quantity-is';
 
 export * from './lib/models/favorites/favorite.model';
 
-export * from './lib/models/estimate-takeoff/estimate-line-item';
 export * from './lib/models/estimate-takeoff/estimate-line-item-creation-config';
 
 export * from './lib/models/graphical-takeoff/takeoff-mode';

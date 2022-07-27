@@ -1,13 +1,12 @@
 import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { of, Subject } from 'rxjs';
-import { Observable } from 'rxjs/internal/Observable';
+import { filter, takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
+
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
-import { filter, takeUntil } from 'rxjs/operators';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { ContactSelectComponent } from '@hcworkspace/shared/contacts/ui';
 
@@ -21,7 +20,7 @@ export class OrderDetailsComponent implements OnInit {
 
   @Output() orderDetailsChanged = new EventEmitter();
 
-  contacts$: Observable<Contact[]> = of([<any>{ firstName: 'John', lastName: 'Doe', email: 'johndoe@yahooo.com' }]);
+  contacts$ = of([]);
   orderStatuses: { key: OrderStatusEnum; translation: any }[];
   orderForm: FormGroup;
   order = <OrderViewModel>{};

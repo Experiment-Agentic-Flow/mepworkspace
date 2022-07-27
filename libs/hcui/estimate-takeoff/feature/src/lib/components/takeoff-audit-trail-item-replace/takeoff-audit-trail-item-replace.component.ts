@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
-import { Catalog, ContentProvider, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import {
   EstimateLineItemService,
   EstimateTakeoffFacade,
@@ -16,6 +16,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { filter } from 'rxjs/operators';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({
   selector: 'mep-takeoff-replace-item',
@@ -90,10 +91,13 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
       if (selectedLineItem != null) {
         this.showMepBusyForSelection.next(false);
         // if the item has the size selected or no size available the replace item button should be enabled
-        if(selectedLineItem.sizeString || selectedLineItem.sizeString === '' || (selectedLineItem.sizeString == null && selectedLineItem.sizes?.length === 0)) {
+        if (
+          selectedLineItem.sizeString ||
+          selectedLineItem.sizeString === '' ||
+          (selectedLineItem.sizeString == null && selectedLineItem.sizes?.length === 0)
+        ) {
           this.enableReplaceItemButton.next(true);
-        }
-        else {
+        } else {
           this.enableReplaceItemButton.next(false);
         }
       }
@@ -103,7 +107,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
       .getItemsCount(this.filter.estimateId, this.itemToReplace?.itemId, this.itemToReplace?.sizeString)
       .pipe(
         map((numberOfLineItems) => numberOfLineItems - 1),
-        filter((numberOfLineItems) => numberOfLineItems > 0 )
+        filter((numberOfLineItems) => numberOfLineItems > 0)
       );
   }
 
@@ -118,7 +122,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   }
 
   onReplaceCheckboxChange(event) {
-    if(event.value) {
+    if (event.value) {
       this.isReplaceAllEnabled = true;
     } else {
       this.isReplaceAllEnabled = false;
@@ -222,7 +226,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
       )
       .subscribe((providers) => {
         this.contentSearchOptions.providers = providers
-          .filter((provider) => provider.providerKey !== "assemblies")
+          .filter((provider) => provider.providerKey !== 'assemblies')
           .map((provider) => provider.contentSearchConfig);
       });
   }

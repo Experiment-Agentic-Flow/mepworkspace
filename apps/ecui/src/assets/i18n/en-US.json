@@ -32,6 +32,7 @@
   "add": "Add",
   "addButton": "Add",
   "subtractButton": "Subtract",
+  "takeOff": "2D Takeoff",
   "search": "Search",
   "searchButton": "Search",
   "apply": "APPLY",
@@ -57,6 +58,13 @@
     "serviceUnavailable": "License - Service Unavailable",
     "Unauthorized": "License - Something Went Wrong! Try Again",
     "default": "License Not Found!"
+  },
+  "gridOptions": {
+    "gridOptions": "Grid Options",
+    "rowHeight": "Row Height",
+    "thin": "Thin",
+    "medium": "Medium",
+    "tall": "Tall"
   },
   "addCostCenters": " Add New Cost Center/Location",
   "productivityUnit": {
@@ -1371,24 +1379,34 @@
       "spreadsheetRowCell.PrintView": "Print View",
       "spreadsheetRowCell.Undo": "Undo",
       "spreadsheetRowCell.Redo": "Redo",
-      "spreadsheetRowCell.EstimateItemExplorer": "Estimate Item Explorer",
-      "spreadsheetRowCell.RepriceEstimateItem": "Reprice Estimate Items from Cost Library",
-      "spreadsheetRowCell.RepriceCostLibraryItem": "Update Cost Library Items from Estimate",
-      "Find": "Find",
-      "PlaceholderFind": "Find",
-      "FindPrevious": "Find Previous",
-      "FindNext": "Find Next",
-      "MatchCase": "Match Case",
-      "MatchWholeWord": "Match Whole Word"
+      "estimateItem.EstimateItemExplorer": "Estimate Item Explorer",
+      "estimateItem.RepriceEstimateItem": "Reprice Estimate Items from Cost Library",
+      "estimateItem.RepriceCostLibraryItem": "Update Cost Library Items from Estimate",
+      "spreadsheetRowCell.ExpandAllRows": "Expand All Rows",
+      "spreadsheetRowCell.CollapseAllRows": "Collapse All Rows",
+      "spreadsheetRowCell.ExpandRow": "Expand Row",
+      "spreadsheetRowCell.CollapseRow": "Collapse Row",
+      "spreadsheetFind.Find": "Find",
+      "spreadsheetFind.FindPrevious": "Find Previous",
+      "spreadsheetFind.FindNext": "Find Next",
+      "spreadsheetFind.FindMatchCase": "Match Case",
+      "spreadsheetFind.FindMatchWholeWord": "Match Whole Word"
       },
     "tooltips": {
       "spreadsheetRowCell.Delete": "Delete selected cells or rows",
       "estimate.AddEstimateItems": "Add Items or Assemblies to Estimate",
       "estimate.ManageTotalsPageItems": "Manage Totals Page Items"
+    },
+    "placeholders": {
+      "spreadsheetFind.FindTextInput": "Find"
     }
   },
 
   "spreadsheet": {
+    "find": {
+      "findMessageNothingFound": "Nothing was found that matched the Find criteria"
+    },
+
     "columnPopup": {
      "formatDateType": "Date Format",
      "formatTimeType": "Time Format",
@@ -1515,5 +1533,13 @@
     "manipulateData": "Failed to manipulate assembly data",
     "fileNameMax": " Filename must be no more than 165 characters long",
     "projectDetatils":"Failed to get the project details"
+  },
+  "customer": {
+    "customerSelected": "Customer Selected",
+    "changeSelectedCustomer": "Change Selected Customer",
+    "customerRequired": "Customer is required",
+    "chooseYourCompany": "Choose Your Company",
+    "company": "Company",
+    "continue": "Continue"
   }
 }

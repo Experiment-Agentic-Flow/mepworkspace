@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog, Origin, WorkBreakdownTree, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, WorkBreakdownTree, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
-  QuantityCellTemplateComponent,
   SourceCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import {
@@ -630,11 +630,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
             ['assemblyType', '<>', 'LnC'],
           ],
           'or',
-          [
-            ['assemblyCount', '=', '10'],
-            'and',
-            [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']],
-          ],
+          [['assemblyCount', '=', '10'], 'and', [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']]],
         ],
       },
       {
@@ -653,14 +649,11 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
             ['assemblyType', '<>', 'LnC'],
           ],
           'or',
-          [
-            ['assemblyCount', '=', '10'],
-            'and',
-            [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']],
-          ],
+          [['assemblyCount', '=', '10'], 'and', [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']]],
         ],
-      },{
-        filterValue: ['10','20'],
+      },
+      {
+        filterValue: ['10', '20'],
         selectedFilterOperation: 'between',
         expectedQuery: [
           [
@@ -714,11 +707,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
             ['assemblyType', '<>', 'LnC'],
           ],
           'or',
-          [
-            ['assemblyLength', '=', '10'],
-            'and',
-            [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
-          ],
+          [['assemblyLength', '=', '10'], 'and', [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']]],
         ],
       },
       {
@@ -737,14 +726,11 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
             ['assemblyType', '<>', 'LnC'],
           ],
           'or',
-          [
-            ['assemblyLength', '=', '10'],
-            'and',
-            [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
-          ],
+          [['assemblyLength', '=', '10'], 'and', [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']]],
         ],
-      },{
-        filterValue: ['10','20'],
+      },
+      {
+        filterValue: ['10', '20'],
         selectedFilterOperation: 'between',
         expectedQuery: [
           [
