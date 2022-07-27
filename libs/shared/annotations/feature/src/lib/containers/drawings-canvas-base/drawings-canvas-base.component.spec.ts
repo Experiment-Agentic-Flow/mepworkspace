@@ -4,12 +4,7 @@ import { By } from '@angular/platform-browser';
 import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import {
-  ActionType,
-  Annotation,
-  AnnotationFilterState,
-  AnnotationGroup,
-} from '@hcworkspace/shared/annotations/model';
+import { ActionType, Annotation, AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import {
   AutocountRepeatSearchComponent,
@@ -1557,9 +1552,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should set pane title for drawing calibration if a workspace calibration is not pending', () => {
-        fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-        component = fixture.componentInstance;
-
         component.pendingWorkspaceCalibration = null;
 
         component.startCalibration();
@@ -3332,19 +3324,22 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should call updateAnnotationFilterCategories when alive is true', () => {
+      const annotationGroups = [
+        { id: '1', user: { id: 'a1', name: 'Test' }, annotations: [{ layerId: 'a1', hidden: false }] },
+      ] as AnnotationGroup[];
+      component.annotationGroups = annotationGroups;
 
       component.alive = true;
       component.drawingChanged = false;
       const layers = new Object() as LayerNode[];
       stateService.allLayers$ = of(layers);
 
-
       component.ngOnInit();
 
       expect(annotationFiltersService.updateAnnotationFilterCategories).toHaveBeenCalledWith(
-        undefined,
+        annotationGroups,
         layers,
-        component.drawingChanged
+        false
       );
     });
 
@@ -3367,11 +3362,9 @@ describe('DrawingsCanvasBaseComponent', () => {
       const annotationGroups = [
         { id: '1', user: { id: 'a1', name: 'Test' }, annotations: [{ layerId: 'a1', hidden: false }] },
       ] as AnnotationGroup[];
-
       component.annotationGroups = annotationGroups;
 
       const annotationFilterState = new AnnotationFilterState();
-
       annotationFiltersService.baseFilters$ = of(annotationFilterState);
 
       component.ngOnInit();
@@ -3408,33 +3401,77 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('annotationGroups$ subscribe in ngOnInit', () => {
-    it(`should set value for annotationGroups and filter by drawing id is the same as the selected drawing,
-    update the annotation filter categories, and run filtering on the annotation groups and hideAllSnackbars`, () => {
-      stateService.selectedDrawing$ = of(<any>{ id: '123' });
-      const groups = <any>[
+    it('should set value for annotationGroups and filter by drawing id', () => {
+      stateService.selectedDrawing$ = of({ id: '123' } as Drawing);
+      const groups = [
         { id: 'gid0', drawingId: '123' },
         { id: 'gid1', drawingId: '123' },
         { id: 'gid2', drawingId: '567' },
-      ];
+      ] as AnnotationGroup[];
       annotationsFacade.annotationGroups$ = of(groups);
       estimatesFacade.selectedSubJob$ = of(undefined);
 
-      spyOn<any>(component, 'getDifferenceBetweenOldAndNewAnnotationsByPosition').and.returnValue(groups);
+      const expectedGroups = [
+        { id: 'gid0', drawingId: '123' },
+        { id: 'gid1', drawingId: '123' },
+      ] as AnnotationGroup[];
 
       component.ngOnInit();
 
-      expect(component.annotationGroups).toEqual(<any>[
+      expect(component.annotationGroups).toEqual(expectedGroups);
+    });
+
+    it('should hideAllSnackbars', () => {
+      stateService.selectedDrawing$ = of({ id: '123' } as Drawing);
+      const groups = [
         { id: 'gid0', drawingId: '123' },
         { id: 'gid1', drawingId: '123' },
-      ]);
-      expect(annotationFiltersService.updateAnnotationFilterCategories).toHaveBeenCalledWith(
-        component.annotationGroups,
-        component.layers,
-        true
-      );
-      expect(drawingCanvasSnackbarService.hideAllSnackbars).toHaveBeenCalled();
+        { id: 'gid2', drawingId: '567' },
+      ] as AnnotationGroup[];
+      annotationsFacade.annotationGroups$ = of(groups);
+      estimatesFacade.selectedSubJob$ = of(undefined);
 
-      //TODO: test drawing not changed
+      component.ngOnInit();
+
+      expect(drawingCanvasSnackbarService.hideAllSnackbars).toHaveBeenCalled();
+    });
+
+    it(`should update the annotation filter categories `, () => {
+      stateService.selectedDrawing$ = of({ id: '123' } as Drawing);
+      const groups = [
+        { id: 'gid0', drawingId: '123' },
+        { id: 'gid1', drawingId: '123' },
+        { id: 'gid2', drawingId: '567' },
+      ] as AnnotationGroup[];
+      annotationsFacade.annotationGroups$ = of(groups);
+      estimatesFacade.selectedSubJob$ = of(undefined);
+
+      component.ngOnInit();
+
+      const expectedGroups = [
+        { id: 'gid0', drawingId: '123' },
+        { id: 'gid1', drawingId: '123' },
+      ] as AnnotationGroup[];
+
+      expect(annotationFiltersService.updateAnnotationFilterCategories).toHaveBeenCalledWith(expectedGroups, [], true);
+    });
+
+    it('should filter annotation groups based on selected sub job Id and active drawing id and updateAnnotationFilterCategories with filtered groups', () => {
+      stateService.selectedDrawing$ = of({ id: '123' } as Drawing);
+      estimatesFacade.selectedSubJob$ = of({ id: '1', name: 'subJob 1' });
+
+      const groups = [
+        { id: 'gid0', subJobId: '1', drawingId: '123' },
+        { id: 'gid1', drawingId: "'mockDrawingId1" },
+      ] as AnnotationGroup[];
+      annotationsFacade.annotationGroups$ = of(groups);
+
+      const expectedGroups = [{ id: 'gid0', subJobId: '1', drawingId: '123' }] as AnnotationGroup[];
+
+      component.ngOnInit();
+
+      expect(component.annotationGroups).toEqual(expectedGroups);
+      expect(annotationFiltersService.updateAnnotationFilterCategories).toHaveBeenCalledWith(expectedGroups, [], true);
     });
   });
 
