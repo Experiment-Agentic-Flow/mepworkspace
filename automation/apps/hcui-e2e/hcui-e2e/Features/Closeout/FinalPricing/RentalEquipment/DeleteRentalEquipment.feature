@@ -1,0 +1,43 @@
+Feature: DeleteRentalEquipment
+	Delete Rental Equipments Final Pricing
+
+Scenario: Ensure rental equipment subtotal and total are correct in final pricing deleting adjustment
+  Given the user for <regionIndustry> has logged in
+  And the user has created an estimate in a project
+	And the estimator has selected to continue without drawing
+  And the estimator adds values for existing rental equipment
+  And the estimator navigates to closeout final pricing page
+  And the estimator adds adjustment
+  When the estimator deletes adjustment
+  Then the subtotal and total should be calculated correctly
+
+    Examples:
+		| regionIndustry |
+		#| CAElec         |
+		#| CAMech         |
+		#| CHElec         |
+		#| CHMech         |
+		#| UKElec         |
+		#| UKMech         |
+		| USElec         |
+		#| USMech         |
+
+Scenario: Ensure rental equipment subtotal and total are correct in final pricing after deleting existing rental equipment
+  Given the user for <regionIndustry> has logged in
+  And the user has created an estimate in a project
+	And the estimator has selected to continue without drawing
+  And the estimator adds values for existing rental equipment
+  When the estimator deletes a rental equipment
+  And the estimator navigates to closeout final pricing page
+  Then the subtotal and total should be calculated correctly
+
+    Examples:
+		| regionIndustry |
+		#| CAElec         |
+		#| CAMech         |
+		#| CHElec         |
+		#| CHMech         |
+		#| UKElec         |
+		#| UKMech         |
+		| USElec         |
+		#| USMech         |
