@@ -118,12 +118,12 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   public expanded: Expanded = new Expanded();
   itemsLoaded = false;
   imageLoaded: boolean;
+  isLoading = true;
 
   // Remember clone item to show snackbar after clicking Duplicate menu
   public cloneItem: CLItem;
 
   private contentWrapper: HTMLDivElement;
-  public isLoading = true;
 
   constructor(
     private rowHelper: RowHelper,
