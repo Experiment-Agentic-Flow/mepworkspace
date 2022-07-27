@@ -22,7 +22,7 @@ namespace ecui_e2e.Helper
     public void ClickCreateButton()
     {
       _estimateCreationWizardPage.ClickCreateButton();
-      _spinnerContainerPage.waitForSpinnerToBeInvisible();
+      _spinnerContainerPage.WaitForSpinnerToBeInvisible();
     }
   }
 }
