@@ -19,8 +19,8 @@ export class OrderDetailsComponent implements OnInit {
   @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
 
   @Output() orderDetailsChanged = new EventEmitter();
-  @Output() isEmailToSupplierCheckChanged = new EventEmitter<boolean>();
-  @Output() isRequiredOrderDetailsValidationChanged = new EventEmitter<boolean>();
+  @Output() orderEmailToSupplierCheckChanged = new EventEmitter<boolean>();
+  @Output() orderRequiredDetailsValidationChanged = new EventEmitter<boolean>();
 
   contacts$ = of([]);
   orderStatuses: { key: OrderStatusEnum; translation: any }[];
@@ -72,7 +72,7 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   onIsEmailToSupplierCheckChange(event) {
-    this.isEmailToSupplierCheckChanged.emit(event.value);
+    this.orderEmailToSupplierCheckChanged.emit(event.value);
   }
 
   whitespaceValidator(control: AbstractControl) {
@@ -134,7 +134,7 @@ export class OrderDetailsComponent implements OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        this.isRequiredOrderDetailsValidationChanged.emit(this.orderForm.valid);
+        this.orderRequiredDetailsValidationChanged.emit(this.orderForm.valid);
       });
   }
 

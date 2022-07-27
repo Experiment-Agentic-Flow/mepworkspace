@@ -339,5 +339,18 @@ describe('OrderItemsComponent', () => {
 
       expect(component.orderLineChanged.emit).toHaveBeenCalledWith('test-id');
     });
+
+    it('should emit the orderLineQuantityValidationChanged event when the quantity cell is edited', () => {
+      spyOn(component.orderLineQuantityValidationChanged, 'emit');
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const rowValidateArgs = <any>{
+        isValid: false,
+        newData: { quantity: 0 },
+        oldData: { quantity: 10 },
+      };
+      mepGrid.gridOptions.onRowValidating(rowValidateArgs);
+
+      expect(component.orderLineQuantityValidationChanged.emit).toHaveBeenCalledWith(false);
+    });
   });
 });
