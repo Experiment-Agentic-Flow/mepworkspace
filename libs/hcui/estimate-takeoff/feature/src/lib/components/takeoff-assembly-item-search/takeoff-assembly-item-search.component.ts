@@ -1,10 +1,5 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
-import {
-  Catalog,
-  ContentProvider,
-  EstimateLineItem,
-  EstimateLineItemCreationConfig,
-} from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentProvider, EstimateLineItemCreationConfig } from '@hcworkspace/data-models/estimate-models';
 import {
   EstimateLineItemService,
   EstimateTakeoffFacade,
@@ -21,6 +16,7 @@ import { map, switchMap, take, takeWhile, withLatestFrom } from 'rxjs/operators'
 import { StateService } from '../../application-services/state.service';
 import cloneDeep from 'lodash/cloneDeep';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({
   selector: 'mep-takeoff-assembly-item-search',
@@ -128,42 +124,37 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
         withLatestFrom(
           this.stateService.selectedEstimateId$,
           this.stateService.contentProviders$,
-          this.stateService.selectedDrawing$,
+          this.stateService.selectedDrawing$
         )
       )
-      .subscribe(
-        ([addedItem, selectedEstimateId, contentProviders, selectedDrawing]) => {
-          const addedItemCasted = addedItem as any;
-          const creationConfig: EstimateLineItemCreationConfig = {
-            itemId:
-              addedItem.providerKey === this.FAVORITES_PROVIDER_KEY ? addedItemCasted.data.sourceId : addedItem.data.id,
-            estimateId: selectedEstimateId,
-            contentProvider: this.getContentProvider(addedItem, contentProviders),
-            drawingId: selectedDrawing?.id ?? selectedEstimateId,
-            drawingName: selectedDrawing?.name,
-          };
-          this.isSpinnerVisible = true;
+      .subscribe(([addedItem, selectedEstimateId, contentProviders, selectedDrawing]) => {
+        const addedItemCasted = addedItem as any;
+        const creationConfig: EstimateLineItemCreationConfig = {
+          itemId:
+            addedItem.providerKey === this.FAVORITES_PROVIDER_KEY ? addedItemCasted.data.sourceId : addedItem.data.id,
+          estimateId: selectedEstimateId,
+          contentProvider: this.getContentProvider(addedItem, contentProviders),
+          drawingId: selectedDrawing?.id ?? selectedEstimateId,
+          drawingName: selectedDrawing?.name,
+        };
+        this.isSpinnerVisible = true;
 
-          this.estimateItemService.getContentItemDetails(creationConfig).subscribe(
-            (result) => {
-              this.addAssemblyItem.emit(result);
+        this.estimateItemService.getContentItemDetails(creationConfig).subscribe(
+          (result) => {
+            this.addAssemblyItem.emit(result);
 
-              this.toastService.success(
-                this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemSuccess')
-              );
-              this.contentSearchOptions.api?.clearSelectedResults();
-              this.isSpinnerVisible = false;
-            },
-            () => {
-              this.toastService.error(
-                this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemFailure')
-              );
-              this.isSpinnerVisible = false;
-            }
-          );
-
-        }
-      );
+            this.toastService.success(
+              this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemSuccess')
+            );
+            this.contentSearchOptions.api?.clearSelectedResults();
+            this.isSpinnerVisible = false;
+          },
+          () => {
+            this.toastService.error(this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemFailure'));
+            this.isSpinnerVisible = false;
+          }
+        );
+      });
   }
 
   getContentProvider(addedItem: any, contentProviders: ContentProvider[]): ContentProvider {

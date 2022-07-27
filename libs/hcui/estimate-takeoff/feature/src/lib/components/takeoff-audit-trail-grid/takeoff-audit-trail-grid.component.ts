@@ -27,7 +27,6 @@ import { BehaviorSubject, combineLatest } from 'rxjs';
 import {
   AssemblyType,
   CatalogTranslated,
-  EstimateLineItem,
   ItemMeasureType,
   OriginTranslated,
   WbsNode,
@@ -41,6 +40,7 @@ import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff
 import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-audit-trail-grid-extension-methods';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import cloneDeep from 'lodash/cloneDeep';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -336,7 +336,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   onSelectionChanged(e) {
     this.selectedRows.next(e.selectedRowsData || []);
 
-    if(this.isDevAutomaticFittings) {
+    if (this.isDevAutomaticFittings) {
       const selectedLineItem: EstimateLineItem = this.selectedRows.value[0];
       this.selectedItemId.emit(selectedLineItem.id);
     }

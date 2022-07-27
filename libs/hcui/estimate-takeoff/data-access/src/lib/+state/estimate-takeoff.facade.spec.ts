@@ -5,8 +5,9 @@ import { Store } from '@ngrx/store';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import * as EstimateTakeoffSelectors from './estimate-takeoff.selectors';
 import { EMPTY, of } from 'rxjs';
-import { AssemblyType, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 describe('EstimateTakeoffFacade', () => {
   beforeEach(() => {
@@ -130,7 +131,9 @@ describe('EstimateTakeoffFacade', () => {
 
     subject.deleteLineItemsByAnnotationGroup(['id1', 'id2'], 'id');
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.deleteLineItemsByAnnotationGroup({ itemIds: ['id1', 'id2'], fittingId: 'id' }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.deleteLineItemsByAnnotationGroup({ itemIds: ['id1', 'id2'], fittingId: 'id' })
+    );
   });
 
   it('deleteLineItemsByAnnotations() should dispatch a deleteLineItemsByAnnotations() action to update the EstimateLineItems', () => {
@@ -138,7 +141,7 @@ describe('EstimateTakeoffFacade', () => {
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
-    const annotationGroup ={
+    const annotationGroup = {
       id: 'test-group-id',
       estimateLineItemId: 'test-takeoff-id',
       annotations: [],
@@ -147,12 +150,17 @@ describe('EstimateTakeoffFacade', () => {
     const annotationDetails = {
       annotationGroup: annotationGroup,
       countedCount: 5,
-      countedLength: 2
+      countedLength: 2,
     };
 
     subject.deleteLineItemsByAnnotations(['id1', 'id2'], annotationDetails);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.deleteLineItemsByAnnotations({ itemIds: ['id1', 'id2'], annotationDetails: annotationDetails}));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.deleteLineItemsByAnnotations({
+        itemIds: ['id1', 'id2'],
+        annotationDetails: annotationDetails,
+      })
+    );
   });
 
   it('isLineItemCreated$ should return true if estimateLineItem has been created', () => {
