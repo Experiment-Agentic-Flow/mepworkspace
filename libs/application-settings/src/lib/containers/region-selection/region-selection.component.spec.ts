@@ -443,7 +443,7 @@ describe('RegionSelectionComponent', () => {
   });
 
   describe('onSelectedIndustriesChanged', () => {
-    it('should add the industry to the set of available industries if checked and set isSubmitEnabled to true', () => {
+    it('should add the industry to the set of selected industries if checked and set isSubmitEnabled to true', () => {
       const event = {
         target: {
           checked: true }
@@ -460,7 +460,7 @@ describe('RegionSelectionComponent', () => {
       expect(component.isSubmitEnabled).toEqual(true);
     });
 
-    it('should remove the industry from the set of available industries if unchecked and set isSubmitEnabled to false if no there are no available industries', () => {
+    it('should remove the industry from the set of selected industries if unchecked and set isSubmitEnabled to false if no there are no selected industries', () => {
       const event = {
         target: {
           checked: false 
@@ -478,7 +478,7 @@ describe('RegionSelectionComponent', () => {
       expect(component.isSubmitEnabled).toEqual(false);
     });
 
-    it('should remove the industry from the set of available industries if unchecked and set isSubmitEnabled to true if other industries are still available', () => {
+    it('should remove the industry from the set of selected industries if unchecked and set isSubmitEnabled to true if other industries are still available', () => {
       const event = {
         target: {
           checked: false 
