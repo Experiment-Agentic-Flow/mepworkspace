@@ -8,7 +8,7 @@ import {
 import { AssemblyMember, AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsDto } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 import {
-  AddEstimateItemUserAppData,
+  //AddEstimateItemUserAppData,
   AddEstimateTakeoffItem,
   BrowserListItem,
   BrowserListWbsItem,
@@ -145,16 +145,16 @@ describe('EstimateModel', () => {
     dup = AddEstimateTakeoffItem.createFromBrowserListItem(addEstimateTakeoffItem, '', (id: string) => itemDto);
   });
 
-  it('AddEstimateItemUserAppData', () => {
-    const userData = new AddEstimateItemUserAppData();
-    userData.selectedCostCenterId = 'costCenter1';
-    userData.selectedCostLibraryId = 'costLibrary1';
+  // it('AddEstimateItemUserAppData', () => {
+  //   const userData = new AddEstimateItemUserAppData();
+  //   userData.selectedCostCenterId = 'costCenter1';
+  //   userData.selectedCostLibraryId = 'costLibrary1';
 
-    const addEstimateItemUserAppData = new AddEstimateItemUserAppData(userData);
-    const selectedCostLibraryIdWithCostCenter = addEstimateItemUserAppData.selectedCostLibraryIdWithCostCenter;
+  //   const addEstimateItemUserAppData = new AddEstimateItemUserAppData(userData);
+  //   const selectedCostLibraryIdWithCostCenter = addEstimateItemUserAppData.selectedCostLibraryIdWithCostCenter;
 
-    expect(selectedCostLibraryIdWithCostCenter).toEqual('costLibrary1@costCenter1');
-  });
+  //   expect(selectedCostLibraryIdWithCostCenter).toEqual('costLibrary1@costCenter1');
+  // });
 
   it('toEstimateItem', () => {
     const assemblyMember = new AssemblyMember();

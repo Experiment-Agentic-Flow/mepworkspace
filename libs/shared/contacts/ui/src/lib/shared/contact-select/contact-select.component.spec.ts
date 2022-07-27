@@ -74,13 +74,15 @@ describe('ContactSelectComponent', () => {
     },
   ];
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [ContactSelectComponent],
-      imports: [NgSelectModule, NgOptionHighlightModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
-    }).compileComponents();
-  }));
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        declarations: [ContactSelectComponent],
+        imports: [NgSelectModule, NgOptionHighlightModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
+        providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      }).compileComponents();
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ContactSelectComponent);
@@ -273,7 +275,7 @@ describe('ContactSelectComponent', () => {
 
     component.onSelectionChanged(contacts);
 
-    expect(spyContactsChanged).toHaveBeenCalledWith(contacts);
+    expect(spyContactsChanged).toHaveBeenCalledWith(contacts as Contact[]);
   });
 
   it('onSelectionChanged should not emit selected contacts for single selection', () => {
@@ -819,4 +821,23 @@ describe('ContactSelectComponent', () => {
         expect(component.selectedContact).toBeUndefined();
       }
     );
+
+  it('addTag should return a contact object which contains just an id and an email with identical values', () => {
+    const expectedContact: Contact = {
+      id: 'test@trimble.com',
+      email: 'test@trimble.com',
+      phoneNumber: '',
+      firstName: '',
+      lastName: '',
+      company: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+    const emailOnlyContact: Contact = component.addTag('test@trimble.com');
+    expect(emailOnlyContact).toEqual(expectedContact);
+  });
 });

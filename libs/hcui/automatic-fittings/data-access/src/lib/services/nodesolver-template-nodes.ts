@@ -21,6 +21,7 @@ export const jsonNode90 = {
                      "Z":750.0
                   },
                   "diameter":42.0,
+                  "shape": "Round",
                   "connectionType":13,
                   "systemType":""
                }
@@ -54,6 +55,7 @@ export const jsonNode90 = {
                      "Z":750.0
                   },
                   "diameter":42.0,
+                  "shape": "Round",
                   "connectionType":13,
                   "systemType":""
                }
@@ -105,6 +107,7 @@ export const jsonNode45 = {
                      "Z":0.0
                   },
                   "diameter":42.0,
+                  "shape": "Round",
                   "connectionType":13,
                   "systemType":""
                }
@@ -138,6 +141,7 @@ export const jsonNode45 = {
                      "Z":0.0
                   },
                   "diameter":42.0,
+                  "shape": "Round",
                   "connectionType":13,
                   "systemType":""
                }

@@ -7,6 +7,7 @@
   "account": "Account #",
   "emailOrderToSupplier": "Email order to supplier",
   "contactEmail": "Contact Email",
+  "contactEmailPlaceholder": "Enter email address(es)",
   "deliveryDetails": "Delivery Details",
   "requiredDate": "Required By Date",
   "datePlaceholder": "mm/dd/yyyy",
@@ -42,6 +43,7 @@
     "totalCost": "Total Cost of Order",
     "totalQuantity": "Total Quantity of Order",
     "quantityTooltip": "Quantity needs to be greater than 0 or the item removed",
+    "quantityRangeWarning": "The quantity needs to be greater than 0",
     "deleteIconTooltip": {
       "enabled": "Remove item from order",
       "disabled": "Select an item to remove it from the order"

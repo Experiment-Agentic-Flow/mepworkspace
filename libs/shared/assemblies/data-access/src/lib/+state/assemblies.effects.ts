@@ -1,9 +1,8 @@
-import { toArray } from 'rxjs/operators';
-import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { Injectable } from '@angular/core';
+import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { act, Actions, createEffect, ofType } from '@ngrx/effects';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { catchError, exhaustMap, map, switchMap } from 'rxjs/operators';
 import { AssembliesService } from '../services/assemblies.service';
@@ -71,7 +70,7 @@ export class AssembliesEffects {
             // eslint-disable-next-line @typescript-eslint/prefer-for-of
             for (let i = 0; i < items.length; i++) {
               const assemblyItem: AssemblyItem = {
-                id : items[i].id,
+                id: items[i].id,
                 itemDescription: items[i].metadata.get('itemDescription'),
                 size: items[i].metadata.get('size').toString(),
                 base: items[i].metadata.get('base'),
@@ -113,9 +112,9 @@ export class AssembliesEffects {
   addAssemblyItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.addAssemblyItem),
-      switchMap((action) =>{
+      switchMap((action) => {
         const metadata = new Map(Object.keys(action.item).map(k => [k, action.item[k].toString()]));
-         return this.assetManagerService
+        return this.assetManagerService
           .addItem(
             {
               binaryUrl: '',
@@ -132,14 +131,14 @@ export class AssembliesEffects {
               this.toastService.success(
                 this.translocoService.translate('assemblies.assembliesContentSearch.successAddItem')
               );
-              return AssembliesActions.addAssemblyItemSuccess({item });
+              return AssembliesActions.addAssemblyItemSuccess({ item });
             }),
             catchError((error) => {
               this.toastService.error(this.translocoService.translate('assemblies.assembliesContentSearch.failureAddItem'));
               return of(AssembliesActions.addAssemblyItemFailure({ error }));
             })
           )
-          })
+      })
     )
   );
 
@@ -170,5 +169,5 @@ export class AssembliesEffects {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private assembliesService: AssembliesService
-  ) {}
+  ) { }
 }
