@@ -132,7 +132,14 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     combineLatest([this.estimateStateService.companySettings$,this.estimateStateService.featureFlagData$]).pipe(take(1)).subscribe(([companySettings,featureFlagData]) => {
       this.selectIndustryEnabled = featureFlagData.TruEst_ImproveIndustrySelection;
       this.region = companySettings.region;
-      const selectedIndustries = companySettings.selectedIndustries || [companySettings.industry];
+      let selectedIndustries;
+      
+      if (!companySettings.selectedIndustries || companySettings.selectedIndustries.length < 1) {
+        selectedIndustries = [companySettings.industry];
+      }
+      else{
+        selectedIndustries = companySettings.selectedIndustries;
+      }
 
       Object.values(DiscriminatorIndustry).forEach((industry) => {
         if (selectedIndustries.includes(industry)){
@@ -142,7 +149,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       });  
 
       this.currentIndustry = this.availableIndustries[0];
-      this.isMechanicalNA = this.currentIndustry.type === DiscriminatorIndustry.Mechanical && !this.isCHLicense && !this.isUkLicense;
+      this.setIsMechanicalNA(this.currentIndustry.type);      
     });
 
     this.estimateStateService.applicationId$.pipe(takeWhile(() => this.isAlive)).subscribe((applicationId) => {
@@ -491,9 +498,13 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   onIndustryChanged(e){    
-    this.isMechanicalNA = e.type === DiscriminatorIndustry.Mechanical && !this.isCHLicense && !this.isUkLicense;
+    this.setIsMechanicalNA(e.type);
     this.currentLaborUnit = this.isMechanicalNA ? LaborUnits.MCAALabor : LaborUnits.TrimbleLabor;
     this.setAllowedIndustryForCreate();
+  }
+
+  setIsMechanicalNA(industry){
+    this.isMechanicalNA = industry === DiscriminatorIndustry.Mechanical && !this.isCHLicense && !this.isUkLicense;
   }
 
 }
