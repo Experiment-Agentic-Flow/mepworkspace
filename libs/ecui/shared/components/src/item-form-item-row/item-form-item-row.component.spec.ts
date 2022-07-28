@@ -149,6 +149,18 @@ describe(ItemFormItemRowComponent.name, () => {
       itemColumnInfos: new SimpleChange(undefined, itemColumnInfos, true),
       systemCostTypes: new SimpleChange(undefined, systemCostTypes, true)
     });
+
+    let column = {
+       fieldDisplayName: 'WBS',
+        fieldName: ItemFieldNames.wbsTypes,
+        dataType: DataType.Object,
+        format: '',
+        align: 'left',
+        width: '19%',
+        dataEntryMode: DataEntryMode.CheckboxComboBox
+      };
+    component.columnInfos.push(column);
+     
   });
 
   it('should create', () => {

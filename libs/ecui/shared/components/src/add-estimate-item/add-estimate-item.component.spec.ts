@@ -248,14 +248,10 @@ describe('AddEstimateItemComponent', () => {
 
     fixture = TestBed.createComponent(AddEstimateItemComponent);
     component = fixture.componentInstance;
-    const elem = document.getElementById("searchList");
-    if(!elem){
-      const element = document.createElement('div');
-      element.id = "searchList";
-      element.className = "show";
-      spyOn(element.classList,'contains').and.returnValue(true as boolean);
-      document.body.append(element as HTMLElement);
-    }
+    const element = document.createElement('div');
+    element.className = "show";
+
+    document.getElementById = jasmine.createSpy('spyy1').and.returnValue(element);
     fixture.detectChanges();
     localStorage.setItem('selectedFeature', 'estimates');
   });
@@ -1884,10 +1880,18 @@ describe('AddEstimateItemComponent', () => {
 
   it("should write AppData Settings",()=>{
     let comp = new AddEstimateItemComponent(null, null, null, null, null, undefined, undefined, null, null, undefined, null, null);
-    component.loadAppDataSettingsFromDto(new UserData());
+    component.loadAppDataSettings({} as UserDataModelValue);
     component.writeAppDataSettings();
     expect(component.selectedCostLibraryId).toBeFalsy();
-    
+
+    const userData = {
+      addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
+      settings: { dontAskClipboardFF: false, Views: {}},
+      itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
+    } as UserDataModelValue;
+    component.loadAppDataSettings(userData);
+    component.writeAppDataSettings();
+    expect(component.selectedCostLibraryId).toEqual('1');
   });
 
   it("refresh attribute list",()=>{
