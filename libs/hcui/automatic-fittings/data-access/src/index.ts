@@ -1,5 +1,4 @@
 export * from './lib/+state/automatic-fittings.facade';
-export * from './lib/+state/automatic-fittings.selectors';
 export * from './lib/+state/automatic-fittings.reducer';
 export * from './lib/+state/automatic-fittings.actions';
 export * from './lib/hcui-automatic-fittings-data-access.module';
