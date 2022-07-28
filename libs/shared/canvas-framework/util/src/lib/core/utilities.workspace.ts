@@ -50,7 +50,7 @@ export default class WorkspaceUtil {
       if (processingObjects.hasOwnProperty(key)) {
         let groupedAnnotations = processingObjects[key] as any[];
 
-        if (AnnotationObjectInfo.isWorkspace(groupedAnnotations[0])) {
+        if (this.annotationObjectInfo.isWorkspace(groupedAnnotations[0])) {
           const workspace = groupedAnnotations[0];
 
           objectsToSave.add(workspace);
@@ -61,7 +61,7 @@ export default class WorkspaceUtil {
           const toUpdateScale = collidingObjects.filter((ann) => {
             objectsToSave.add(ann);
 
-            if (!AnnotationObjectInfo.isWorkspace(ann)) {
+            if (!this.annotationObjectInfo.isWorkspace(ann)) {
               ann.workspaceId = workspace.id;
               return true;
             }
@@ -74,7 +74,7 @@ export default class WorkspaceUtil {
             if (collidingObjects.indexOf(outsideWorkspace) === -1) {
               objectsToSave.add(outsideWorkspace);
 
-              if (!AnnotationObjectInfo.isWorkspace(outsideWorkspace)) {
+              if (!this.annotationObjectInfo.isWorkspace(outsideWorkspace)) {
                 outsideWorkspace.workspaceId = null;
 
                 return true;
