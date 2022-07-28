@@ -7,14 +7,14 @@ Scenario: Create Project
   Then Project is created and displayed in project overview page grid
  Examples:
 		| regionIndustry |
-		| CAElec         |
-    | CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
 Scenario: Cancel Create Project
   Given the user for <regionIndustry> has logged in
@@ -22,14 +22,14 @@ Scenario: Cancel Create Project
 	Then Project is not created
   Examples:
 		| regionIndustry |
-		| CAElec         |
-    | CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
 Scenario: Open Project
   Given the user for <regionIndustry> has logged in
@@ -37,14 +37,14 @@ Scenario: Open Project
 	Then Project is opened and estimate overview page is displayed for the project
   Examples:
 		| regionIndustry |
-		| CAElec         |
-    | CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
 Scenario: Edit Project
 	Given the user for <regionIndustry> has logged in
@@ -52,14 +52,14 @@ Scenario: Edit Project
 	Then Updated project details are displayed in project overview page grid
   Examples:
 		| regionIndustry |
-		| CAElec         |
-    | CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
 Scenario: Cancel edit Project
 	Given the user for <regionIndustry> has logged in
@@ -67,14 +67,14 @@ Scenario: Cancel edit Project
 	Then Updated project details are not displayed in project overview page grid
   Examples:
 		| regionIndustry |
-		| CAElec         |
-    | CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
 Scenario: Delete Project
 	Given the user for <regionIndustry> has logged in
@@ -82,14 +82,14 @@ Scenario: Delete Project
 	Then Project is deleted and project details are not displayed in project overview page grid
   Examples:
 		| regionIndustry |
-		| CAElec         |
-    | CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
 Scenario: Cancel delete Project
 	Given the user for <regionIndustry> has logged in
@@ -97,11 +97,11 @@ Scenario: Cancel delete Project
 	Then Project is not deleted and project details are displayed in project overview page grid
   Examples:
 		| regionIndustry |
-		| CAElec         |
-    | CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
