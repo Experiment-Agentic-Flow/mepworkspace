@@ -130,6 +130,9 @@ describe('AnnotationFiltersService', () => {
   });
 
   describe('setFilterTakeoffIds()', () => {
+    beforeEach(() => {
+      annotationFiltersService = TestBed.inject(AnnotationFiltersService);
+    });
     it('should set the takeoffIds filter', () => {
       expect(annotationFiltersService.getFilterTakeoffIds()).toEqual(null);
 
