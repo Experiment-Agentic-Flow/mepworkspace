@@ -47,6 +47,7 @@ describe('CanvasComponent', () => {
     showSegmentLength$: of(),
     showVerticalLength$: of(),
     showPointText$: of(),
+    enableDetachedWindowSelect$: of(false),
   } as StateService;
 
   let spyResult: any;
