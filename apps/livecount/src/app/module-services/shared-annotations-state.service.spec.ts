@@ -655,6 +655,17 @@ describe('SharedAnnotationStateService', () => {
     );
   });
 
+  describe('enableDetachedWindowSelect$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DetachedWindowSelect: value } });
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        expect(subject.enableDetachedWindowSelect$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
   describe('createLinkedView', () => {
     it('Should call viewsFacade.createLinkedView', () => {
       const viewsFacade = TestBed.inject(ViewsFacade) as ViewsFacade;
