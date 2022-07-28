@@ -15,7 +15,7 @@ namespace liveCount_e2e.Pages.LeftHandNavigationPanel
 
     // By Elements
     private By _drawingsLink = By.Id("menuDrawings");
-    private By _takeoffLink = By.Id("menuDrawings");
+    private By _takeoffLink = By.Id("menuGraphicalTakeoff");
     private By _settingsLink = By.Id("menuSettings");
 
     // IWebElement elements

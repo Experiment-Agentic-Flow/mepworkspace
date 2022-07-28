@@ -1,4 +1,5 @@
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
+using liveCount_e2e.Pages.Header;
 using liveCount_e2e.TestData;
 using MEP.automation.core.Helper;
 using MEP.automation.core.Values;
@@ -34,6 +35,8 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private WaitHelper _waitHelper;
     private SettingsStyleHelper _settingsStyleHelper;
+    private HeaderPage _headerPage;
+    private CanvasLayerHelper _canvasLayerHelper;
 
     public UnlinkedLengthAnnotationFeatureSteps
       (
@@ -42,15 +45,20 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
       WaitHelper waitHelper,
-      SettingsStyleHelper SettingsStyleHelper
+      SettingsStyleHelper settingsStyleHelper,
+      HeaderPage headerpage,
+      CanvasLayerHelper canvasLayerHelper
       )
+
      {
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _waitHelper = waitHelper;
-      _settingsStyleHelper = SettingsStyleHelper;
+      _settingsStyleHelper = settingsStyleHelper;
+      _headerPage = headerpage;
+      _canvasLayerHelper = canvasLayerHelper;
     }
 
     [When(@"the estimator draws one segment unlinked length annotation on default layer with default style")]
@@ -161,15 +169,31 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
       }
     }
 
-    [When(@"I draw a one segment unlinked length annotation on custom layer with custom style")]
-    public void WhenIDrawAOneSegmentUnlinkedLengthAnnotationOnCustomLayerWithCustomStyle()
+    [When(@"the estimator draws a one segment unlinked length annotation on custom layer with custom style")]
+    public void WhenTheEstimatorDrawsAOneSegmentUnlinkedLengthAnnotationOnCustomLayerWithCustomStyle()
     {
+      int[] xyCoords = {
+        //start xy
+        xy85CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+        //end xy
+        xy200CanvasCoordinates.xCoord,
+        xy200CanvasCoordinates.yCoord
+      };
+
       _leftHandNavigationPanelPage.ClickSettingsLink();
       _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
       _settingsStyleHelper.CreateNewStyleWithParameters();
+      _headerPage.ClickGoBackLink();
+      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
+      _canvasLayerHelper.CreateCustomLayerWithAssociatedStyle();
+      _canvasLayerHelper.SelectLayerByNameFromDropdown();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
-
- 
 
   }
 }

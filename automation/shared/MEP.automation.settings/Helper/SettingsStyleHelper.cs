@@ -18,9 +18,11 @@ namespace MEP.automation.settings.Helper
     {
       _settingsStylePage.ClickSettingsStyleTab();
       _settingsStylePage.ClickCreateNewStyleButton();
-      _settingsStylePage.SendKeysStyleNameField("LCN AUTO STYLE");
-      //_settingsStylePage.ClickSpecificRecordStylePointStyleDropdown("Cross");
-      //_settingsStylePage.ClickSpecificRecordLinePatternInDropdown("Dashed");
+      _settingsStylePage.SendKeysStyleNameField("_LCN AUTO STYLE");
+      _settingsStylePage.ClickPointStyleDropdown();
+      _settingsStylePage.ClickSpecificRecordStylePointStyleDropdown("Cross");
+      _settingsStylePage.ClickLinePatternDropdown();
+      _settingsStylePage.ClickSpecificRecordLinePatternInDropdown("Dashed");
       _settingsStylePage.SendKeysPointSizeField("15");
       _settingsStylePage.SendKeysStrokeWidthField("10");
       _settingsStylePage.SendKeysPointTextField("LCN");

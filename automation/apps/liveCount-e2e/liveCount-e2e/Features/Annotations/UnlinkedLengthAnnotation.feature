@@ -36,7 +36,7 @@ Scenario: Draw a 1 segment unlinked length annotation using custom layer and sty
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws a one segment unlinked length annotation on custom layer with custom style 
   And the estimator selects the annotation
-  Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
+  Then the estimator validates the unlinked one segment length drawn on custom layer and style on the Annotation Properties Side Panel for <unitOfMeasure>  
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
