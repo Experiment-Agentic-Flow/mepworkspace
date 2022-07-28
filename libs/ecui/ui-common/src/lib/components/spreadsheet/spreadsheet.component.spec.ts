@@ -219,7 +219,7 @@ describe(SpreadsheetComponent.name, () => {
     //component.viewState.grid.currentItem = ei;  //flexGrid.collectionView is undefined
     state.notifyFieldChanged(ei, rectTypeId, 'description', ChangeMethod.Unknown);
 
-    const lastIndex = component.flexGrid.columns.length - 1;
+    const lastIndex = component.flexGrid.columns.length - 2;
     component.flexGrid.select(new CellRange(0, 1, 0, lastIndex));
     fixture.detectChanges();
     state.getSelectedColumnIndexes();
@@ -692,7 +692,7 @@ describe(SpreadsheetComponent.name, () => {
     component.viewState.updateColumns(viewColumns);
     fixture.detectChanges();
 
-    expect(component.flexGrid.columns.length).toBe(viewColumns.length);
+    expect(component.flexGrid.columns.length).toBe(viewColumns.length + 1);
   }
 
   function setupItems(numRows: number) {
