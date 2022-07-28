@@ -10,6 +10,7 @@ namespace MEP.automation.core
 {
   public class WebDriverManager
   {
+    private ChromeDriver _webDriver;
     public string FeatureKey { get; set; }
 
     public string ActiveDriverKey;
@@ -17,6 +18,7 @@ namespace MEP.automation.core
 
     public static readonly ConcurrentDictionary<string, IWebDriver> WebDrivers = new ConcurrentDictionary<string, IWebDriver>();
     public IWebDriver WebDriver { get; private set; }
+
     public WebDriverManager()
     {
 
@@ -42,12 +44,37 @@ namespace MEP.automation.core
     {
       var featureDriverKey = driverKey;
       var env = ConfigurationHelper.EnvironmentConfiguration;
+
       if (!WebDrivers.ContainsKey(featureDriverKey))
       {
-        var webDriver = new ChromeDriver();
-        webDriver.Manage().Window.Size = new System.Drawing.Size(1920, 1080);
-        webDriver.Navigate().GoToUrl(env.BaseUrl + "/?automation=true");
-        WebDrivers.TryAdd(featureDriverKey, webDriver);
+        bool isDevOps;
+        bool.TryParse(Environment.GetEnvironmentVariable("IsDevOps"), out isDevOps);
+        if (isDevOps)
+        {
+          ChromeOptions options = new ChromeOptions();
+
+          options.AddArguments("headless");
+          options.AddArguments("no-sandbox");
+          options.AddArguments("--whitelisted-ips");
+          options.AddArguments("--disable-extensions");
+          options.AddArgument("--disable-gpu");
+          options.AddArgument("--disable-setuid-sandbox");
+          options.AddArgument("--disable-dev-shm-usage");
+          options.BinaryLocation = "/usr/bin/google-chrome";
+
+          string driverPath = "/opt/selenium";
+          string driverExecutableFileName = "chromedriver";
+          ChromeDriverService service = ChromeDriverService.CreateDefaultService(driverPath, driverExecutableFileName);
+
+          _webDriver = new ChromeDriver(service, options, TimeSpan.FromSeconds(30));
+        }
+        else
+        {
+          _webDriver = new ChromeDriver();
+          _webDriver.Manage().Window.Size = new System.Drawing.Size(1920, 1080);
+        }
+        _webDriver.Navigate().GoToUrl(env.BaseUrl + "/?automation=true");
+        WebDrivers.TryAdd(featureDriverKey, _webDriver);
       }
       ActiveDriverKey = driverKey;
       if (!WebDriverLoginStatus.ContainsKey(featureDriverKey))
@@ -66,16 +93,16 @@ namespace MEP.automation.core
     {
       WebDrivers.Keys.ToList().ForEach(key =>
       {
-          IWebDriver webDriver;
-          WebDrivers.Remove(key, out webDriver);
-          webDriver.Quit();
-          webDriver.Dispose();
+        IWebDriver webDriver;
+        WebDrivers.Remove(key, out webDriver);
+        webDriver.Quit();
+        webDriver.Dispose();
       });
 
       WebDriverLoginStatus.Keys.ToList().ForEach(key =>
       {
-          bool isLoggedIn;
-          WebDriverLoginStatus.Remove(key, out isLoggedIn);
+        bool isLoggedIn;
+        WebDriverLoginStatus.Remove(key, out isLoggedIn);
       });
     }
   }
