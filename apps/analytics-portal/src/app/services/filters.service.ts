@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'apps/analytics-portal/src/environments/environment';
+import { Observable, of } from 'rxjs';
 import { CatalogViewModel } from '../models/catalog-view-model';
 import { CompanyViewModel } from '../models/company-view-model';
 import { SearchFiltersViewModel } from '../models/search-filters-view-model';
@@ -16,7 +17,7 @@ export class FiltersService {
     return this.http.get(`${environment.notificationServiceUrl}Ads`);
   }
 
-  public getSearch() {
+  public getSearch(): Observable<SearchFiltersViewModel> {
     const mockCompanies: CompanyViewModel[] = [
       {id: 1, name: 'firstco', role: 'manufacturer'},
       {id: 2, name: 'secondco', role: 'manufacturer'},
@@ -34,6 +35,6 @@ export class FiltersService {
     const response: SearchFiltersViewModel = {
       companies: mockCompanies, catalog: mockCatalogs,
     };
-    return response;
+    return of(response);
   }
 }

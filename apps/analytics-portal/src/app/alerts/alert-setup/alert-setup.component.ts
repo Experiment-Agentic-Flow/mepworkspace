@@ -129,11 +129,11 @@ export class AlertSetupComponent implements OnInit {
         console.log('ads');
       }
       else if(monitor === 'ItemSearches'){
-        //commodities call
         //this.filtersService.getSearch().subscribe((response: ResponseModel<SearchFiltersViewModel>) => {});
-        const mockedSearchFilters = this.filtersService.getSearch();
-        this.companySelect = mockedSearchFilters.companies;
-        this.catalogNumberSelect = mockedSearchFilters.catalog;
+        this.filtersService.getSearch().subscribe((response: SearchFiltersViewModel) => {
+          this.companySelect = response.companies;
+          this.catalogNumberSelect = response.catalog;
+        });
         console.log('searches');
       }
     };
