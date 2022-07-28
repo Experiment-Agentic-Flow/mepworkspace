@@ -57,6 +57,7 @@ import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
 import { DisconnectUtils } from './core/utilities.disconnect';
+import { PatternUtils } from './core/utilities.pattern';
 import { PolarUtils } from './core/utilities.polar';
 import { UncountUtils } from './core/utilities.uncount';
 import WorkspaceUtil from './core/utilities.workspace';
@@ -121,7 +122,8 @@ export class CanvasManager {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil
+    private workspaceUtil: WorkspaceUtil,
+    private patternUtils: PatternUtils 
   ) {
     fabricExtensionsService.initialize();
 
@@ -360,7 +362,6 @@ export class CanvasManager {
     //tools
     CalibrateScaleTool.bindToolCalibrateScale(this.connection);
     StickyNoteTool.bindToolStickyNote();
-    SearchResultsTool.bindToolSearchResult(this.dataSerializer, this.utilities);
     PaintBrushTool.bindToolBrush(this.dataSerializer);
 
     this.annotationToolsHandler.bindTools(ActiveCanvas.foregroundCanvas, [
@@ -385,6 +386,7 @@ export class CanvasManager {
       new PatternSearchTool(this.toastService, this.translocoService, this.utilities, this.workspaceUtil),
       new ArrowLineTool(this.connection, this.dataSerializer),
       new RectangleTool(this.utilities, this.workspaceUtil),
+      new SearchResultsTool(this.dataSerializer, this.utilities, this.decoration),
       new CircleTool(this.utilities, this.workspaceUtil),
     ]);
 
@@ -927,34 +929,7 @@ export class CanvasManager {
   }
 
   private drawSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
-    const options = {
-      groupId: secondarySearchArea.searchId,
-      groupType: AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
-      stroke: '#ffa500',
-      vertexStroke: '#ffa500',
-    };
-
-    const coords = Calculate.getCanvasCoordsFromPatternCoords(secondarySearchArea.centerX, secondarySearchArea.centerY);
-
-    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    const is90DegreesRotation = Calculate.is90DegreesRotation(img.angle);
-    const width = is90DegreesRotation ? secondarySearchArea.height : secondarySearchArea.width;
-    const height = is90DegreesRotation ? secondarySearchArea.width : secondarySearchArea.height;
-
-    const rectangle = ObjectFactory.buildRectangle(
-      options,
-      coords.y,
-      coords.x,
-      width / (Config.PNG_IMAGE_DPI / Config.DRAWING_DPI),
-      height / (Config.PNG_IMAGE_DPI / Config.DRAWING_DPI)
-    );
-    rectangle.strokeWidth = 2;
-    rectangle.width += rectangle.strokeWidth;
-    rectangle.height += rectangle.strokeWidth;
-
-    this.utilities.setObjectSpecialStyle(rectangle);
-    rectangle.setCoords();
-
+    const rectangle = this.patternUtils.createSecondarySearchAreaRectangle({...secondarySearchArea});
     ActiveCanvas.canvas.add(rectangle);
     ActiveCanvas.canvas.requestRenderAll();
 
@@ -976,8 +951,6 @@ export class CanvasManager {
   }
 
   changeMode(mode: CanvasMode) {
-    ActiveCanvas.canvas.fire('pan:cancelled');
-
     if (ActiveMode.mode.name === mode.name) {
       ActiveMode.mode.name = MODES.select;
     } else {

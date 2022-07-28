@@ -18,7 +18,7 @@ import * as LoginOrchestrationActions from './login-orchestration.actions';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
 describe('LoginOrchestrationEffects', () => {
-  let actions$: Observable<any>;
+  let actions$;
 
   beforeEach(() => {
     const router: Router = {

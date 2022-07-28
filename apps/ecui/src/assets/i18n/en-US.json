@@ -32,6 +32,7 @@
   "add": "Add",
   "addButton": "Add",
   "subtractButton": "Subtract",
+  "takeOff": "2D Takeoff",
   "search": "Search",
   "searchButton": "Search",
   "apply": "APPLY",
@@ -57,6 +58,13 @@
     "serviceUnavailable": "License - Service Unavailable",
     "Unauthorized": "License - Something Went Wrong! Try Again",
     "default": "License Not Found!"
+  },
+  "gridOptions": {
+    "gridOptions": "Grid Options",
+    "rowHeight": "Row Height",
+    "thin": "Thin",
+    "medium": "Medium",
+    "tall": "Tall"
   },
   "addCostCenters": " Add New Cost Center/Location",
   "productivityUnit": {
@@ -592,9 +600,9 @@
       "imageUpoaded": "Image successfully added"
     },
     "noItemsTitle": "No Items To Display",
-    "noItemsText": "Click <span style='color: #007bff; font-weight: 600'>+Add</span> to create a new Item, or utilize your existing database file with <span style='color: #007bff; font-weight: 600'>Import</span>.",
+    "noItemsText": "Click <span style='color: #0063A3; font-weight: 700'>+Add</span> to create a new Item, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>.",
     "noAssembliesTitle": "No Assemblies To Display",
-    "noAssembliesText": "Click <span style='color: #007bff; font-weight: 600'>+Add</span> to create a new Assembly, or utilize your existing database file with <span style='color: #007bff; font-weight: 600'>Import</span>."
+    "noAssembliesText": "Click <span style='color: #0063A3; font-weight: 700'>+Add</span> to create a new Assembly, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>."
   },
   "itemRowContainer": {
     "tabTitleCosts": "Costs",
@@ -738,7 +746,8 @@
         "memberItemDeleted": "Selected Member Item '[[0]]' is deleted",
         "memberItemDeletedOnHeader": "Member Item(s) '[[0]]' of the Selected Assembly is deleted",
         "quantityResult": "Quantity Result",
-        "okButton": "Ok"
+        "okButton": "Ok",
+        "2DTakeoff": "2D Takeoff"
       },
       "addEstimateItem": {
         "addItemToEstimate": "Add to Estimate",
@@ -951,13 +960,31 @@
         "editTableButton": "Edit Table"
       },
       "chooseCostCenterPopup":{
-        "chooseCostCenterTitle": "Update Estimate Item Fields",
+        "title": "Update Estimate Item Fields",
         "chooseCostCenterDescription": "This item's cost center was not found in {{costLibrary}}. Please choose a cost center to be used for the update.",
         "rememberCheckBoxDescription": "Remember this choice for all items in this update",
         "costCenter": "Cost Center",
+        "costCenterPlaceholder": "Select Cost Center",
         "applyButton":"Apply",
         "cancelButton":"Cancel",
         "close":"Close"
+      },
+      "2DTakeoffPopup":{
+        "title": "2D Takeoff Variable & Tool",
+        "popupDescription": "Choose a single dimension variable to takeoff and the annotation tool you would like to use for that takeoff.",
+        "rememberCheckBoxDescription": "Remember My Choice For This Item",
+        "dimensionVariables": "Dimension Variables",
+        "dimensionVariablesPlaceholder": "Select the variable you wish to takeoff",
+        "takeoffTool": "Takeoff Tool",
+        "takeoffToolPlaceholder": "Select the takeoff tool for this variable",
+        "applyButton":"Continue",
+        "cancelButton":"Cancel",
+        "close":"Close",
+        "takeoffTools":{
+          "area": "Area",
+          "length": "Length",
+          "count": "Count"
+        }
       }
     },
     "title": "Estimates",
@@ -1371,24 +1398,34 @@
       "spreadsheetRowCell.PrintView": "Print View",
       "spreadsheetRowCell.Undo": "Undo",
       "spreadsheetRowCell.Redo": "Redo",
-      "spreadsheetRowCell.EstimateItemExplorer": "Estimate Item Explorer",
-      "spreadsheetRowCell.RepriceEstimateItem": "Reprice Estimate Items from Cost Library",
-      "spreadsheetRowCell.RepriceCostLibraryItem": "Update Cost Library Items from Estimate",
-      "Find": "Find",
-      "PlaceholderFind": "Find",
-      "FindPrevious": "Find Previous",
-      "FindNext": "Find Next",
-      "MatchCase": "Match Case",
-      "MatchWholeWord": "Match Whole Word"
+      "estimateItem.EstimateItemExplorer": "Estimate Item Explorer",
+      "estimateItem.RepriceEstimateItem": "Reprice Estimate Items from Cost Library",
+      "estimateItem.RepriceCostLibraryItem": "Update Cost Library Items from Estimate",
+      "spreadsheetRowCell.ExpandAllRows": "Expand All Rows",
+      "spreadsheetRowCell.CollapseAllRows": "Collapse All Rows",
+      "spreadsheetRowCell.ExpandRow": "Expand Row",
+      "spreadsheetRowCell.CollapseRow": "Collapse Row",
+      "spreadsheetFind.Find": "Find",
+      "spreadsheetFind.FindPrevious": "Find Previous",
+      "spreadsheetFind.FindNext": "Find Next",
+      "spreadsheetFind.FindMatchCase": "Match Case",
+      "spreadsheetFind.FindMatchWholeWord": "Match Whole Word"
       },
     "tooltips": {
       "spreadsheetRowCell.Delete": "Delete selected cells or rows",
       "estimate.AddEstimateItems": "Add Items or Assemblies to Estimate",
       "estimate.ManageTotalsPageItems": "Manage Totals Page Items"
+    },
+    "placeholders": {
+      "spreadsheetFind.FindTextInput": "Find"
     }
   },
 
   "spreadsheet": {
+    "find": {
+      "findMessageNothingFound": "Nothing was found that matched the Find criteria"
+    },
+
     "columnPopup": {
      "formatDateType": "Date Format",
      "formatTimeType": "Time Format",

@@ -244,14 +244,14 @@ describe('Row management', () => {
 
     it('Can refresh page', () => {
       setupGrid(component);
-      const eiExe = component.eiCmdExecuter;
+      const eiExe = component.eiSpreadCmdExecuter;
       expect(eiExe.queryRefresh(undefined)).toBeTruthy();
       expect(eiExe.executeRefresh()).toBeTruthy();
     });
 
     it('Can filldown', () => {
       setupGrid(component);
-      const eice = component.eiCmdExecuter;
+      const eice = component.eiSpreadCmdExecuter;
       expect(eice.executeFilldown(undefined)).toBeFalsy();
 
       const ei1 = new EstimateItem(component.estimate, 'ei1');
@@ -282,7 +282,7 @@ describe('Row management', () => {
     it('Copy and paste as insert', () => {
       setupGrid(component);
       const numRows = addAssembly();
-      const eice = component.eiCmdExecuter;
+      const eice = component.eiSpreadCmdExecuter;
 
       // Wrong view
       expect(eice.queryClipboardPasteInsert(undefined, undefined)).toBeFalsy();
