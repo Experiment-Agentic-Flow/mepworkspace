@@ -1,0 +1,32 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/platform/mep-sites/feature",
+  "sourceRoot": "libs/shared/platform/mep-sites/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/platform/mep-sites/feature/**/*.ts",
+          "libs/shared/platform/mep-sites/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/platform/mep-sites/feature/src/test.ts",
+        "tsConfig": "libs/shared/platform/mep-sites/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/platform/mep-sites/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-sites-feature"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:feature"]
+}

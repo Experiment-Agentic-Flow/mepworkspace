@@ -156,8 +156,8 @@ import {
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/projects/feature';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/scales/feature';
-import { SharedSitesDataAccessModule } from '@hcworkspace/shared/sites/data-access';
-import { SharedSitesFeatureModule } from '@hcworkspace/shared/sites/feature';
+import { SharedSitesDataAccessModule } from '@hcworkspace/shared-platform-mep-sites-data-access';
+import { SharedSitesFeatureModule } from '@hcworkspace/shared-platform-mep-sites-feature';
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
 import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-points/data-access';
