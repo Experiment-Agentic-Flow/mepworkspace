@@ -340,7 +340,7 @@ describe('OrderItemsComponent', () => {
       expect(component.orderLineChanged.emit).toHaveBeenCalledWith('test-id');
     });
 
-    it('should emit the orderLineQuantityValidationChanged event when the quantity cell is edited', () => {
+    it('should emit the orderLineQuantityValidationChanged event when the quantity cell is validated', () => {
       spyOn(component.orderLineQuantityValidationChanged, 'emit');
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const rowValidateArgs = <any>{
@@ -348,9 +348,34 @@ describe('OrderItemsComponent', () => {
         newData: { quantity: 0 },
         oldData: { quantity: 10 },
       };
+
       mepGrid.gridOptions.onRowValidating(rowValidateArgs);
 
       expect(component.orderLineQuantityValidationChanged.emit).toHaveBeenCalledWith(false);
+    });
+
+    it('should emit the orderLineQuantityValidationChanged event when the quantity cell edit is canceled', () => {
+      spyOn(component.orderLineQuantityValidationChanged, 'emit');
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const rowEditCanceledArgs = <any>{
+        changes: [{ data: { quantity: 0 } }],
+      };
+
+      mepGrid.gridOptions.onEditCanceled(rowEditCanceledArgs);
+
+      expect(component.orderLineQuantityValidationChanged.emit).toHaveBeenCalledWith(true);
+    });
+
+    it('should not emit the orderLineQuantityValidationChanged event when the canceled edit is not on quantity cell', () => {
+      spyOn(component.orderLineQuantityValidationChanged, 'emit');
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const rowEditCanceledArgs = <any>{
+        changes: [{ data: { anotherProperty: 0 } }],
+      };
+
+      mepGrid.gridOptions.onEditCanceled(rowEditCanceledArgs);
+
+      expect(component.orderLineQuantityValidationChanged.emit).not.toHaveBeenCalled();
     });
   });
 });
