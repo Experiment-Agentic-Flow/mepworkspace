@@ -100,6 +100,8 @@ export default class ActiveCanvas {
 
   static stickyNoteText: string;
 
+  static isPolarActive: boolean;
+
   // TODO convert these to use the decorations class
   // TEMPORARY until ts refactor is complete.
   static line1Text = new fabric.Text('', {

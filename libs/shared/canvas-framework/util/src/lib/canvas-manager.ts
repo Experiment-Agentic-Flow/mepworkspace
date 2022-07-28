@@ -1732,6 +1732,7 @@ export class CanvasManager {
   }
 
   setPolarMode(active: boolean) {
+    ActiveCanvas.isPolarActive = active;
     this.activeCanvasService.setPolarMode(active);
     PolarUtils.polarMode = active;
   }
