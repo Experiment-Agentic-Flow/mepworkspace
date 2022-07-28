@@ -10,12 +10,12 @@ module.exports = function (config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../../testreports/shared-mep-authenticate-data-access',
-      outputFile: 'shared-mep-authenticate-data-access.xml',
+      outputDir: '../../../../../testreports/shared-platform-mep-authenticate-data-access',
+      outputFile: 'shared-platform-mep-authenticate-data-access.xml',
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../../testreports/shared-mep-authenticate-data-access/coverage'),
+      dir: join(__dirname, '../../../../../testreports/shared-platform-mep-authenticate-data-access/coverage'),
       thresholds: {
         emitWarning: false,
         global: {

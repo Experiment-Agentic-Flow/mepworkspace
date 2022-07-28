@@ -24,7 +24,7 @@
       "stylePreprocessorOptions": {
         "includePaths": ["trimbleThemes/hcui"]
       },
-      "outputs": ["testreports/shared-mep-authenticate-feature"]
+      "outputs": ["testreports/shared-platform-mep-authenticate-feature"]
     }
   },
   "generators": {

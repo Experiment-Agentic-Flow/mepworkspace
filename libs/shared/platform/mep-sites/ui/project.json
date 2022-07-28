@@ -17,7 +17,7 @@
         "tsConfig": "libs/shared/platform/mep-sites/ui/tsconfig.spec.json",
         "karmaConfig": "libs/shared/platform/mep-sites/ui/karma.conf.js"
       },
-      "outputs": ["testreports/shared-sites-ui"]
+      "outputs": ["testreports/shared-platform-mep-sites-ui"]
     }
   },
   "generators": {
