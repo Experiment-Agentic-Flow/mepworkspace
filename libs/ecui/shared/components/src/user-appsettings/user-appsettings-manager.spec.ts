@@ -1,8 +1,7 @@
 import { HttpClientTestingModule } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed, waitForAsync } from "@angular/core/testing";
 import { RouterTestingModule } from "@angular/router/testing";
-import { ApplicationSettingsFacade } from "@hcworkspace/application-settings";
-import { UserData } from "@hcworkspace/ecui/application-settings";
+import { UserData, ApplicationSettingsFacade } from "@hcworkspace/ecui/application-settings";
 import { Store, StoreModule } from "@ngrx/store";
 import { of } from "rxjs";
 import { UserAppDataViewModel, UserDataModelValue } from "../models/user-app-data-model";
@@ -45,7 +44,10 @@ describe(UserAppSettingManager.name, () => {
 
     it('should get Setting', () => {
         const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
-        
+        expect(service.getSettings()).toBeDefined();
+        service.getSettingByKeys('new');
+        service.setSettingByKeys('', 'key 1');
+
         const vm = new UserAppDataViewModel();
         vm.id = '1';
         vm.value = {
