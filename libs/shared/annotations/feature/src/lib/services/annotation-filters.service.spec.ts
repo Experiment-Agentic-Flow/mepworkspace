@@ -6,39 +6,37 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { StateService } from '../application-services/state.service';
 import { take } from 'rxjs/operators';
 import { AnnotationFiltersService } from './annotation-filters.service';
-import { of } from 'rxjs';
+import { Subject } from 'rxjs';
 import { AnnotationBaseFilter, AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 
 describe('AnnotationFiltersService', () => {
   let annotationFiltersService: AnnotationFiltersService;
   let annotationObjectInfo: AnnotationObjectInfo;
-  const stateServiceStub = <any>{
-    enableUnlinkedFeature$: of(true),
-  };
+  let stateService: StateService;
 
   beforeEach(() => {
+    stateService = MockService(StateService);
+    stateService.enableUnlinkedFeature$ = new Subject<boolean>();
+    spyOnAllFunctions(stateService);
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: StateService, useFactory: () => stateService },
       ],
     });
     annotationObjectInfo = MockService(AnnotationObjectInfo);
+    annotationFiltersService = TestBed.inject(AnnotationFiltersService);
   });
 
   it('should be created', () => {
-    annotationFiltersService = TestBed.inject(AnnotationFiltersService);
     expect(annotationFiltersService).toBeTruthy();
   });
 
   describe('appendTakeoffIdsToFilter()', () => {
-    beforeEach(() => {
-      annotationFiltersService = TestBed.inject(AnnotationFiltersService);
-    });
-
     [null, undefined, []].forEach((takeoffIds) => {
       it(`should not add takeoffIds = ${JSON.stringify(takeoffIds)} in the filterTakeoffIds collection`, () => {
         annotationFiltersService.appendTakeoffIdsToFilter(takeoffIds);
@@ -73,10 +71,6 @@ describe('AnnotationFiltersService', () => {
   });
 
   describe('setOrClearFilterTakeoffIds()', () => {
-    beforeEach(() => {
-      annotationFiltersService = TestBed.inject(AnnotationFiltersService);
-    });
-
     it('should set filters if takeoffIds is GUID EMPTY', () => {
       const takeoffIds = [Guid.EMPTY];
 
@@ -116,9 +110,6 @@ describe('AnnotationFiltersService', () => {
   });
 
   describe('clearFilterTakeoffIds()', () => {
-    beforeEach(() => {
-      annotationFiltersService = TestBed.inject(AnnotationFiltersService);
-    });
     it('should clear the takeoffIds filter', () => {
       const takeoffIds = ['takeoffId1'];
       annotationFiltersService.setFilterTakeoffIds(takeoffIds);
@@ -130,9 +121,6 @@ describe('AnnotationFiltersService', () => {
   });
 
   describe('setFilterTakeoffIds()', () => {
-    beforeEach(() => {
-      annotationFiltersService = TestBed.inject(AnnotationFiltersService);
-    });
     it('should set the takeoffIds filter', () => {
       expect(annotationFiltersService.getFilterTakeoffIds()).toEqual(null);
 
@@ -146,8 +134,6 @@ describe('AnnotationFiltersService', () => {
     describe('users', () => {
       let annotationGroups;
       beforeEach(() => {
-        annotationFiltersService = TestBed.inject(AnnotationFiltersService);
-
         annotationGroups = [
           { id: '1', user: { id: 'a1', name: 'Stan' }, annotations: [{ hidden: false }] },
           { id: '2', user: { id: 'a1', name: 'Stan' }, annotations: [{ hidden: false }] },
@@ -240,8 +226,6 @@ describe('AnnotationFiltersService', () => {
       let annotationGroups;
       let layers;
       beforeEach(() => {
-        annotationFiltersService = TestBed.inject(AnnotationFiltersService);
-
         annotationGroups = [
           { id: '1', annotations: [{ layerId: 'a1', hidden: false }] },
           { id: '2', annotations: [{ layerId: 'a1', hidden: false }] },
@@ -376,10 +360,7 @@ describe('AnnotationFiltersService', () => {
       });
 
       it('should preserve any existing state values for annotation types when is called without reset', (done) => {
-        const stateServiceStub = TestBed.inject(StateService);
-        stateServiceStub.enableUnlinkedFeature$ = of(true);
-        annotationFiltersService = TestBed.inject(AnnotationFiltersService);
-
+        (stateService.enableUnlinkedFeature$ as Subject<boolean>).next(true);
         const annotationFilterState: AnnotationFilterState = new AnnotationFilterState();
         annotationTypes[0].isChecked = false;
         annotationFilterState.annotationTypes = annotationTypes;
@@ -394,9 +375,7 @@ describe('AnnotationFiltersService', () => {
       });
 
       it('should set default values for annotation types when is called with reset', (done) => {
-        const stateServiceStub = TestBed.inject(StateService);
-        stateServiceStub.enableUnlinkedFeature$ = of(true);
-        annotationFiltersService = TestBed.inject(AnnotationFiltersService);
+        (stateService.enableUnlinkedFeature$ as Subject<boolean>).next(true);
 
         const expectedAnnotationTypes = annotationTypes.map((item) => ({ ...item }));
         const annotationFilterState: AnnotationFilterState = new AnnotationFilterState();
@@ -412,10 +391,8 @@ describe('AnnotationFiltersService', () => {
         });
       });
 
-      it('Should not have `showUnlinked` annotation types if enableUnlinkedFeature is false', (done) => {
-        const stateServiceStub = TestBed.inject(StateService);
-        stateServiceStub.enableUnlinkedFeature$ = of(false);
-        annotationFiltersService = TestBed.inject(AnnotationFiltersService);
+      it('should not have `showUnlinked` annotation types if enableUnlinkedFeature is false', (done) => {
+        (stateService.enableUnlinkedFeature$ as Subject<boolean>).next(false);
 
         annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, null, true);
 
@@ -428,13 +405,11 @@ describe('AnnotationFiltersService', () => {
         });
       });
 
-      it('Should translate the annotation types', () => {
-        const stateServiceStub = TestBed.inject(StateService);
-        stateServiceStub.enableUnlinkedFeature$ = of(true);
+      it('should translate the annotation types', () => {
         const translocoService = TestBed.inject(TranslocoService);
         const translationSpy = spyOn(translocoService, 'translate');
-        annotationFiltersService = TestBed.inject(AnnotationFiltersService);
 
+        (stateService.enableUnlinkedFeature$ as Subject<boolean>).next(true);
         annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, null, true);
 
         expect(translationSpy).toHaveBeenCalledTimes(3);
@@ -442,7 +417,6 @@ describe('AnnotationFiltersService', () => {
     });
 
     it('should do nothing if annotation groups is falsy', (done) => {
-      annotationFiltersService = TestBed.inject(AnnotationFiltersService);
       annotationFiltersService.updateAnnotationFilterCategories(null, [], false);
 
       annotationFiltersService.baseFilters$.subscribe((item) => {
@@ -457,8 +431,6 @@ describe('AnnotationFiltersService', () => {
       let annotationTypes: AnnotationBaseFilter[];
       let annotationFilterState: AnnotationFilterState;
       beforeEach(() => {
-        annotationFiltersService = TestBed.inject(AnnotationFiltersService);
-
         annotationGroups = [
           { id: '1', user: { id: 'a1', name: 'Stan' }, annotations: [{ layerId: 'a1', hidden: false }] },
           { id: '2', user: { id: 'a1', name: 'Stan' }, annotations: [{ layerId: 'a1', hidden: false }] },
@@ -549,7 +521,6 @@ describe('AnnotationFiltersService', () => {
 
   describe('updateAnnotationBaseFilters', () => {
     it('should change base filters', (done) => {
-      annotationFiltersService = TestBed.inject(AnnotationFiltersService);
       const annotationFilterState: AnnotationFilterState = new AnnotationFilterState();
       const layerFilters: AnnotationBaseFilter[] = [{ id: '1', name: 'Test', isChecked: false }];
       annotationFilterState.layers = layerFilters;
@@ -563,10 +534,6 @@ describe('AnnotationFiltersService', () => {
   });
 
   describe('filterAnnotationGroups', () => {
-    beforeEach(() => {
-      annotationFiltersService = TestBed.inject(AnnotationFiltersService);
-    });
-
     it('should filter annotations by takeoffIds', () => {
       annotationFiltersService.setFilterTakeoffIds(['takeoffId1', 'takeoffId2']);
 
