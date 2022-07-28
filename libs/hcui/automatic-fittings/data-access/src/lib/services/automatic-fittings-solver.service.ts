@@ -14,6 +14,44 @@ import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/mod
 export class AutomaticFittingsSolverService {
   constructor(private translocoService: TranslocoService, private nodeSolverService: NodeSolverService) {}
 
+  getAnnotationDetails(connectorPoint: Annotation, annotationGroup: AnnotationGroup) {
+      const annotationLines: Annotation[] = [];
+      let jsonNode = null;
+      let bendAngle = null;
+      connectorPoint.connectionIds.forEach((connectionId) => {
+        const annotationLine = annotationGroup.annotations.find((annotation) => annotation.id === connectionId.lineId);
+        if (annotationLine.counted) {
+          annotationLines.push(annotationLine);
+        }
+
+      if (annotationLines.length === 2) {
+        bendAngle = this.getBendAngle(annotationLines[0], annotationLines[1]);
+
+        if (bendAngle > 0) {
+          jsonNode = this.getNodeByAngle(bendAngle);
+        }
+      }
+  })
+  const objToReturn = { jsonNode: jsonNode, connectorPoint: connectorPoint, bendAngle: bendAngle }
+  return objToReturn;
+}
+
+  getAngleFromNS(node: any) {
+    let angle = null;
+    node?.solution?.forEach((solution) => {
+      solution.elements?.find((element) => {
+        if(
+          element?.propertySet?.isMainElement === true &&
+          element.propertySet.angle != null
+        ) {
+          angle = element.propertySet.angle;
+        }
+      })
+    });
+    return angle;
+  }
+
+
   generateAutomaticFittings(
     annotationGroup: AnnotationGroup,
     estimateLineItem: EstimateLineItem
@@ -81,7 +119,7 @@ export class AutomaticFittingsSolverService {
     return angleFromNs;
   }
 
-  private getNodeByAngle(bendAngle: number) {
+  getNodeByAngle(bendAngle: number) {
     let jsonNode = jsonNode90;
     if (bendAngle === 45) {
       jsonNode = jsonNode45;
@@ -89,7 +127,7 @@ export class AutomaticFittingsSolverService {
     return jsonNode;
   }
 
-  private getLineItemBendSolution(
+  getLineItemBendSolution(
     bendAngle: number,
     annotationGroupId: string,
     annotationId: string,
@@ -142,7 +180,11 @@ export class AutomaticFittingsSolverService {
     };
   }
 
-  private getConnectorPoints(annotationGroup: AnnotationGroup): Annotation[] {
+  getConnectorPoints(annotationGroup: AnnotationGroup): Annotation[] {
+    if (annotationGroup?.annotations == null || annotationGroup.annotations.length === 0) {
+      return [];
+    }
+    
     //find the circles (connectorPoints) which indicates the bends locations
     let connectorPoints = annotationGroup.annotations.filter((a) => a.type === 'circle');
     if (connectorPoints[connectorPoints.length - 1].counted) {
@@ -154,7 +196,7 @@ export class AutomaticFittingsSolverService {
     return connectorPoints.filter((c) => c.counted);
   }
 
-  private getBendAngle(line1: any, line2: any): number {
+  getBendAngle(line1: any, line2: any): number {
     const vector1: Vector = {
       X: +line1.x2 - +line1.x1,
       Y: +line1.y2 - +line1.y1,

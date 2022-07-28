@@ -1,0 +1,2 @@
+describe('AutomaticFittings Reducer', () => {
+});

@@ -12,6 +12,7 @@ import { of } from 'rxjs';
 import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
 import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
+import * as AutomaticFittingsActions from '@hcworkspace/hcui/automatic-fittings/data-access';
 
 import {
   TakeoffActionTypes,
@@ -303,7 +304,7 @@ export class OrchestrationEffects {
       filter(([_, featureAutomaticFittings]) => featureAutomaticFittings === true),
       map(([action, _]) => {
         const estimateLineItem = action.estimateLineItem;
-        return GraphicalTakeoffActions.generateAutomaticFittings({ estimateLineItem: estimateLineItem });
+        return AutomaticFittingsActions.getResponseFromNodeSolver({ estimateLineItem: estimateLineItem });
       })
     )
   );
@@ -319,7 +320,7 @@ export class OrchestrationEffects {
 
   createLineItemsWithAutomaticFittings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(GraphicalTakeoffActions.generateAutomaticFittingsSuccess),
+      ofType(AutomaticFittingsActions.generateAutomaticFittingsSuccess),
       withLatestFrom(this.licenseFacade.featureAutomaticFittings$),
       filter(([_, featureAutomaticFittings]) => featureAutomaticFittings === true),
       map(([action, _]) => {
