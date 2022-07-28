@@ -44,7 +44,7 @@ import { SummaryPricePerUnitCellTemplateComponent } from './components/summary-g
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SummaryNotificationsComponent } from './components/summary-notifications/summary-notifications.component';
 import { NotificationService } from './services/notification.service';
-import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SummaryNotficationCellTemplateComponent } from './components/summary-grid/templates/summary-notification-cell-template.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SummaryDrawingGroupingTemplateComponent } from './components/summary-grid/templates/summary-drawing-grouping-template.component';

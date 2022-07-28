@@ -1,17 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ViewsDataAccessStateService } from './views-data-access-state.service';
 
 describe('ViewsDataAccessStateService', () => {
   const customerFacadeStub = <any>{
-    customer$: of({ accountId: 'accountId' })
-  }
+    customer$: of({ accountId: 'accountId' }),
+  };
   const mepAuthenticateFacadeStub = <any>{
     userId$: of('user-id'),
-    userName$: of('user-name')
-  }
+    userName$: of('user-name'),
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -54,11 +54,10 @@ describe('ViewsDataAccessStateService', () => {
     ['org-id-1', 'org-id-2'].forEach((value) =>
       it(`should provide value (${value}) in customerId$`, () => {
         const customerFacadeStub = TestBed.inject(CustomerFacade) as CustomerFacade;
-        customerFacadeStub.customer$ = of(<any>{ accountId: value })
+        customerFacadeStub.customer$ = of(<any>{ accountId: value });
         const subject = TestBed.inject(ViewsDataAccessStateService);
         subject.customerId$.subscribe((customerId) => expect(customerId).toEqual(value));
       })
     );
   });
-
 });

@@ -103,6 +103,12 @@
       "@hcworkspace/livecount/jobs/data-access": ["libs/livecount/jobs/data-access/src/index.ts"],
       "@hcworkspace/livecount/jobs/feature": ["libs/livecount/jobs/feature/src/index.ts"],
       "@hcworkspace/meplicense": ["libs/meplicense/src/index.ts"],
+      "@hcworkspace/shared-platform-mep-authenticate-data-access": [
+        "libs/shared/platform/mep-authenticate/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared-platform-mep-authenticate-feature": [
+        "libs/shared/platform/mep-authenticate/feature/src/index.ts"
+      ],
       "@hcworkspace/shared-platform-mep-email-data-access": ["libs/shared/platform/mep-email/data-access/src/index.ts"],
       "@hcworkspace/shared-platform-mep-email-model": ["libs/shared/platform/mep-email/model/src/index.ts"],
       "@hcworkspace/shared/annotations/data-access": ["libs/shared/annotations/data-access/src/index.ts"],
@@ -196,8 +202,6 @@
       "@hcworkspace/shared/login-orchestration/data-access": [
         "libs/shared/login-orchestration/data-access/src/index.ts"
       ],
-      "@hcworkspace/shared/mep-authenticate/data-access": ["libs/shared/mep-authenticate/data-access/src/index.ts"],
-      "@hcworkspace/shared/mep-authenticate/feature": ["libs/shared/mep-authenticate/feature/src/index.ts"],
       "@hcworkspace/shared/mep-license-v3/data-access": ["libs/shared/mep-license-v3/data-access/src/index.ts"],
       "@hcworkspace/shared/mep-license-v3/feature": ["libs/shared/mep-license-v3/feature/src/index.ts"],
       "@hcworkspace/shared/mep-license-v3/model": ["libs/shared/mep-license-v3/model/src/index.ts"],
@@ -234,13 +238,13 @@
         "libs/shared/testing/devextreme/test-double/util/src/index.ts"
       ],
       "@hcworkspace/shared/user-interface/mep-dialog/ui": ["libs/shared/user-interface/mep-dialog/ui/src/index.ts"],
-      "@hcworkspace/shared/user-interface/mep-toast/util": ["libs/shared/user-interface/mep-toast/util/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-grid": ["libs/shared/user-interface/mep-grid/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-infographic": ["libs/shared/user-interface/mep-infographic/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-slider-panel": [
         "libs/shared/user-interface/mep-slider-panel/src/index.ts"
       ],
       "@hcworkspace/shared/user-interface/mep-snackbar": ["libs/shared/user-interface/mep-snackbar/src/index.ts"],
+      "@hcworkspace/shared/user-interface/mep-toast/util": ["libs/shared/user-interface/mep-toast/util/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-toolbar": ["libs/shared/user-interface/mep-toolbar/src/index.ts"],
       "@hcworkspace/shared/user-settings/data-access": ["libs/shared/user-settings/data-access/src/index.ts"],
       "@hcworkspace/shared/user-settings/feature": ["libs/shared/user-settings/feature/src/index.ts"],

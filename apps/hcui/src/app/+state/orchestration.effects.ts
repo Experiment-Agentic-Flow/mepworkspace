@@ -28,23 +28,17 @@ import {
   SummaryActionTypes,
 } from '@hcworkspace/hcui/summary/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade, RestLicenseService } from '@hcworkspace/shared/mep-license/data-access';
 import { PriceLaborService, PriceLaborPayload } from '@hcworkspace/hcui/shared/feature';
-import {
-  Catalog,
-  LaborUnits,
-  Tier,
-  WbsTreeFilter,
-  WorkBreakdownTree,
-} from '@hcworkspace/data-models/estimate-models';
+import { Catalog, LaborUnits, Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import {
   BuildingDataSearchService,
   UpdateFittingItemLaborViewModel,
 } from '@hcworkspace/shared/content-providers/building-data/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { MepAuthenticateActionTypes } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
@@ -312,7 +306,11 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess),
       map((action) => {
-        return GraphicalTakeoffActions.updateLineItemAnnotationGroup({ annotationGroup: action.annotationDetails.annotationGroup, count: action.annotationDetails.countedCount, length: action.annotationDetails.countedLength });
+        return GraphicalTakeoffActions.updateLineItemAnnotationGroup({
+          annotationGroup: action.annotationDetails.annotationGroup,
+          count: action.annotationDetails.countedCount,
+          length: action.annotationDetails.countedLength,
+        });
       })
     )
   );

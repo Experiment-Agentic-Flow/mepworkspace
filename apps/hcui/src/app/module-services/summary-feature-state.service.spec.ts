@@ -8,7 +8,7 @@ import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Store } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
@@ -433,7 +433,7 @@ describe('SummaryFeatureStateService', () => {
     const service = TestBed.inject(SummaryFeatureStateService);
     service.saveContact(<any>{ id: 'Contact Id 1' });
 
-    expect(contactsFacade.saveContact).toHaveBeenCalledWith({ id: 'Contact Id 1' }  as Contact);
+    expect(contactsFacade.saveContact).toHaveBeenCalledWith({ id: 'Contact Id 1' } as Contact);
   });
 
   it('should get the currency$ from estimate facade and return the currency symbol', () => {
