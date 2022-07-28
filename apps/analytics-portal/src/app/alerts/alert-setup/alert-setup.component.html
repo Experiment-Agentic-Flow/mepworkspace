@@ -118,17 +118,36 @@
               </div>
                 <div class="searches-page" *ngIf="searchSelection">
                   <div class="form-group">
-                      <label for="trigger-name">Company(ies)</label>
-                      <div><input class="form-control" id="Company" placeholder="..." name="company"
-                              formControlName="company">
+                      <label for="company">Company(ies)</label>
+                      <div>
+                        <ng-select
+                            formControlName="companies"
+                            [items]="mockoptions"
+                            [closeOnSelect]="false"
+                            [multiple]="true">=
+                        </ng-select>
                       </div>
-                      <label for="trigger-name">Commodity(ies)</label>
-                      <div><input class="form-control" id="Commodity" placeholder="..." name="commodity"
-                              formControlName="commodity">
-                      </div>
-                      <label for="trigger-name">Catalog Number(s)</label>
-                      <div><input class="form-control" id="CatalogNumber" placeholder="..." name="catalogNumbers"
-                              formControlName="catalogNumbers">
+                      <label for="catalog-number"> Category(ies) and Catalog Number(s)</label>
+                      <div>
+                        <ng-select
+                            formControlName="catalogNumbers"
+                            [items]="mockCNOptions"
+                            [closeOnSelect]="false"
+                            [multiple]="true"
+                            bindLabel="val"
+                            groupBy="category"
+                            [selectableGroup]="true"
+                            [selectableGroupAsModel]="false"
+                            [searchFn]="searchCommodities">
+                            <ng-template ng-optgroup-tmp let-item="item" let-item$="item$" let-index="index">
+                              <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected"
+                              [ngModelOptions]="{ standalone : true }"/> {{item.category | uppercase}}
+                            </ng-template>
+                            <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                              <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected"
+                              [ngModelOptions]="{ standalone : true }"/> {{item.val}}
+                            </ng-template>
+                        </ng-select>
                       </div>
                   </div>
                 </div>
