@@ -33,8 +33,8 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { UniqueQuoteNameValidatorDirective } from './components/send-quote/unique-quote-name.directive';
 import { SendQuoteComponent } from './components/send-quote/send-quote.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { SharedContactsUiModule } from '@hcworkspace/shared/contacts/ui';
-import { SharedContactsFeatureModule } from '@hcworkspace/shared/contacts/feature';
+import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
+import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-contacts-feature';
 
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { SharedCanDeactivateGuard, SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';

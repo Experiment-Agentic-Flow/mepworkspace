@@ -10,7 +10,7 @@ import { StateService } from '@hcworkspace/hcui/summary/feature';
 import { StateService as SummaryStateServiceDataAccess } from '@hcworkspace/hcui/summary/data-access';
 import { LuckinsFacade } from '@hcworkspace/hcui/legacy/luckinsmodule';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
-import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
+import { ContactsFacade } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import { Contact, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';

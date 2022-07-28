@@ -9,7 +9,7 @@ import { OrderDetailsComponent } from './order-details.component';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { DxCheckBoxModule, DxDateBoxModule } from 'devextreme-angular';
-import { ContactSelectComponent, SharedContactsUiModule } from '@hcworkspace/shared/contacts/ui';
+import { ContactSelectComponent, SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 

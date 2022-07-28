@@ -32,7 +32,7 @@ import {
 } from '@hcworkspace/hcui/legacy/picklist/feature';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
 import { RedirectGuard } from '@hcworkspace/shared/application-guard/data-access';
-import { contactsFeatureRoutes } from '@hcworkspace/shared/contacts/feature';
+import { contactsFeatureRoutes } from '@hcworkspace/shared-platform-mep-contacts-feature';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/shared/drawings/feature';
 import {
