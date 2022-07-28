@@ -8,8 +8,11 @@ import { AlertMonitor } from '../../models/alert-monitor';
 import { AlertTrigger } from '../../models/alert-trigger';
 import { AlertViewModel } from '../../models/alert-view-model';
 import { StateService } from '../../services/state.service';
-import { AdsService } from 'apps/analytics-portal/src/app/services/ads.service';
+import { FiltersService } from 'apps/analytics-portal/src/app/services/filters.service';
 import { ResponseModel } from 'apps/analytics-portal/src/app/models/response-model';
+import { CompanyViewModel } from '../../models/company-view-model';
+import { CatalogViewModel } from '../../models/catalog-view-model';
+import { SearchFiltersViewModel } from '../../models/search-filters-view-model';
 
 @Component({
   selector: 'app-alert-setup',
@@ -31,23 +34,15 @@ export class AlertSetupComponent implements OnInit {
   bsInlineValue = new Date();
   bsInlineRangeValue: Date[];
   maxDate = new Date();
-  public companySelect: string[] = [];
-  public catalogNumberSelect: {category: string; val: string} [] = [];
-  public mockoptions = ['one', 'two', 'three', 'four', 'five'];
-  public mockCNOptions = [
-    {category: 'acat1', val: 'aval1'},
-    {category: 'acat1', val: 'bval2'},
-    {category: 'bcat2', val: 'cval3'},
-    {category: 'bcat2', val: 'dval4'},
-    {category: 'bcat2', val: 'eval5'},
-  ];
+  public companySelect: CompanyViewModel[] = [];
+  public catalogNumberSelect: CatalogViewModel[] = [];
 
 
   constructor(
     public stateService: StateService,
     public alertsService: AlertsService,
     public errorService: ErrorService,
-    public adsService: AdsService) {
+    public filtersService: FiltersService) {
     this.maxDate.setDate(this.maxDate.getDate() + 7);
     this.bsInlineRangeValue = [this.bsInlineValue, this.maxDate];
   }
@@ -88,9 +83,7 @@ export class AlertSetupComponent implements OnInit {
         new Date(this.alert.notificationEndDate) : new Date(moment().add(1, 'days').format('YYYY-MM-DD z')),
          [Validators.required, this.dateValidator(1)]),
     });
-    this.adsService.getAds().subscribe((response: ResponseModel<AdViewModel[]>) => {
-      this.adList = response.data;
-    });
+
 
     this.userEmail = this.stateService.currentUser.email;
 
@@ -127,6 +120,23 @@ export class AlertSetupComponent implements OnInit {
       this.alertForm.controls['triggerCount'].disable();
       this.alertForm.get('triggerCount').patchValue(null);
     }
+    if(nextstep === 2){
+      const monitor = this.alertForm.get('monitorSelection').value;
+      if(monitor === 'AdClick' || monitor === 'AdImpressions'){
+        this.filtersService.getAds().subscribe((response: ResponseModel<AdViewModel[]>) => {
+          this.adList = response.data;
+        });
+        console.log('ads');
+      }
+      else if(monitor === 'ItemSearches'){
+        //commodities call
+        //this.filtersService.getSearch().subscribe((response: ResponseModel<SearchFiltersViewModel>) => {});
+        const mockedSearchFilters = this.filtersService.getSearch();
+        this.companySelect = mockedSearchFilters.companies;
+        this.catalogNumberSelect = mockedSearchFilters.catalog;
+        console.log('searches');
+      }
+    };
     this.step = nextstep;
   }
 
@@ -259,7 +269,7 @@ export class AlertSetupComponent implements OnInit {
 
   searchCommodities(term: string, item: any){
     term = term.toLowerCase();
-    return item.category.toLowerCase().indexOf(term) > -1
-    || item.val.toLowerCase().indexOf(term) > -1;
+    return item.commodity.toLowerCase().indexOf(term) > -1
+    || item.catalogKey.toLowerCase().indexOf(term) > -1;
   }
 }

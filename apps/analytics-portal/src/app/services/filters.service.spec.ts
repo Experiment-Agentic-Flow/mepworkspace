@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { AdsService } from 'apps/analytics-portal/src/app/services/ads.service';
+import { FiltersService } from 'apps/analytics-portal/src/app/services/ads.service';
 
 import { fakeAsync, TestBed } from '@angular/core/testing';
 import { StateService } from 'apps/analytics-portal/src/app/services/state.service';
@@ -18,7 +18,7 @@ describe('AlertsService', () => {
     post() { }
   }
 
-  let service: AdsService;
+  let service: FiltersService;
   let http: HttpClient;
 
   beforeEach(() => {
@@ -28,10 +28,10 @@ describe('AlertsService', () => {
         { provide: StateService, useClass: MockStateService}
       ]
     });
-    service = TestBed.inject(AdsService);
+    service = TestBed.inject(FiltersService);
     http = TestBed.inject(HttpClient);
 
-    service = TestBed.inject(AdsService);
+    service = TestBed.inject(FiltersService);
     http = TestBed.inject(HttpClient);
   });
 
