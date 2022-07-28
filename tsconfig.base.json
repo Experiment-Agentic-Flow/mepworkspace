@@ -109,6 +109,12 @@
       "@hcworkspace/shared-platform-mep-authenticate-feature": [
         "libs/shared/platform/mep-authenticate/feature/src/index.ts"
       ],
+      "@hcworkspace/shared-platform-mep-contacts-data-access": [
+        "libs/shared/platform/mep-contacts/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared-platform-mep-contacts-feature": ["libs/shared/platform/mep-contacts/feature/src/index.ts"],
+      "@hcworkspace/shared-platform-mep-contacts-model": ["libs/shared/platform/mep-contacts/model/src/index.ts"],
+      "@hcworkspace/shared-platform-mep-contacts-ui": ["libs/shared/platform/mep-contacts/ui/src/index.ts"],
       "@hcworkspace/shared-platform-mep-email-data-access": ["libs/shared/platform/mep-email/data-access/src/index.ts"],
       "@hcworkspace/shared-platform-mep-email-model": ["libs/shared/platform/mep-email/model/src/index.ts"],
       "@hcworkspace/shared/annotations/data-access": ["libs/shared/annotations/data-access/src/index.ts"],
@@ -128,10 +134,6 @@
       "@hcworkspace/shared/canvas-framework/feature": ["libs/shared/canvas-framework/feature/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/model": ["libs/shared/canvas-framework/model/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/util": ["libs/shared/canvas-framework/util/src/index.ts"],
-      "@hcworkspace/shared/contacts/data-access": ["libs/shared/contacts/data-access/src/index.ts"],
-      "@hcworkspace/shared/contacts/feature": ["libs/shared/contacts/feature/src/index.ts"],
-      "@hcworkspace/shared/contacts/model": ["libs/shared/contacts/model/src/index.ts"],
-      "@hcworkspace/shared/contacts/ui": ["libs/shared/contacts/ui/src/index.ts"],
       "@hcworkspace/shared/content-providers": ["libs/shared/content-providers/src/index.ts"],
       "@hcworkspace/shared/content-providers/building-data/data-access": [
         "libs/shared/content-providers/building-data/data-access/src/index.ts"

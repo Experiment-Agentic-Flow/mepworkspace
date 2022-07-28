@@ -100,8 +100,8 @@ import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
 import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService as SharedCanvasFrameworkUtilStateServiceInterface } from '@hcworkspace/shared/canvas-framework/util';
-import { SharedContactsDataAccessModule } from '@hcworkspace/shared/contacts/data-access';
-import { SharedContactsFeatureModule } from '@hcworkspace/shared/contacts/feature';
+import { SharedContactsDataAccessModule } from '@hcworkspace/shared-platform-mep-contacts-data-access';
+import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-contacts-feature';
 import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace/shared/content-providers/building-data/data-access';
 import {
   SharedContentProvidersLuckinsDataAccessModule,

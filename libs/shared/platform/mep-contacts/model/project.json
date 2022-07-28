@@ -1,0 +1,32 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/platform/mep-contacts/model",
+  "sourceRoot": "libs/shared/platform/mep-contacts/model/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/platform/mep-contacts/model/**/*.ts",
+          "libs/shared/platform/mep-contacts/model/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/platform/mep-contacts/model/src/test.ts",
+        "tsConfig": "libs/shared/platform/mep-contacts/model/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/platform/mep-contacts/model/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-contacts-model"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:model"]
+}
