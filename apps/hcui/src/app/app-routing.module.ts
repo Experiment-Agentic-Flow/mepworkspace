@@ -47,7 +47,7 @@ import {
 } from '@hcworkspace/shared/mep-license/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { ProjectsResolverService } from '@hcworkspace/shared/projects/feature';
-import { sharedSitesFeatureRoutes } from '@hcworkspace/shared/sites/feature';
+import { sharedSitesFeatureRoutes } from '@hcworkspace/shared-platform-mep-sites-feature';
 import {
   TakeoffGuard,
   TakeoffResolverService,

@@ -1,0 +1,29 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/platform/mep-sites/ui",
+  "sourceRoot": "libs/shared/platform/mep-sites/ui/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/shared/platform/mep-sites/ui/**/*.ts", "libs/shared/platform/mep-sites/ui/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/platform/mep-sites/ui/src/test.ts",
+        "tsConfig": "libs/shared/platform/mep-sites/ui/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/platform/mep-sites/ui/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-sites-ui"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:ui"]
+}
