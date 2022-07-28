@@ -90,6 +90,7 @@
       "@hcworkspace/hcui/shared/ui": ["libs/hcui/shared/ui/src/index.ts"],
       "@hcworkspace/hcui/summary/data-access": ["libs/hcui/summary/data-access/src/index.ts"],
       "@hcworkspace/hcui/summary/feature": ["libs/hcui/summary/feature/src/index.ts"],
+      "@hcworkspace/hcui/takeoff-orchestrator/data-access": ["libs/hcui/takeoff-orchestrator/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/ui": ["libs/hcui/takeoff/ui/src/index.ts"],
       "@hcworkspace/hcui/wbs/data-access": ["libs/hcui/wbs/data-access/src/index.ts"],
       "@hcworkspace/hcui/wbs/feature": ["libs/hcui/wbs/feature/src/index.ts"],
@@ -234,13 +235,13 @@
         "libs/shared/testing/devextreme/test-double/util/src/index.ts"
       ],
       "@hcworkspace/shared/user-interface/mep-dialog/ui": ["libs/shared/user-interface/mep-dialog/ui/src/index.ts"],
-      "@hcworkspace/shared/user-interface/mep-toast/util": ["libs/shared/user-interface/mep-toast/util/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-grid": ["libs/shared/user-interface/mep-grid/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-infographic": ["libs/shared/user-interface/mep-infographic/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-slider-panel": [
         "libs/shared/user-interface/mep-slider-panel/src/index.ts"
       ],
       "@hcworkspace/shared/user-interface/mep-snackbar": ["libs/shared/user-interface/mep-snackbar/src/index.ts"],
+      "@hcworkspace/shared/user-interface/mep-toast/util": ["libs/shared/user-interface/mep-toast/util/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-toolbar": ["libs/shared/user-interface/mep-toolbar/src/index.ts"],
       "@hcworkspace/shared/user-settings/data-access": ["libs/shared/user-settings/data-access/src/index.ts"],
       "@hcworkspace/shared/user-settings/feature": ["libs/shared/user-settings/feature/src/index.ts"],
