@@ -142,6 +142,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       });  
 
       this.currentIndustry = this.availableIndustries[0];
+      this.isMechanicalNA = this.currentIndustry.type === DiscriminatorIndustry.Mechanical && !this.isCHLicense && !this.isUkLicense;
     });
 
     this.estimateStateService.applicationId$.pipe(takeWhile(() => this.isAlive)).subscribe((applicationId) => {
@@ -171,7 +172,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }));
 
     
-    this.isMechanicalNA = this.currentIndustry.type === DiscriminatorIndustry.Mechanical && !this.isCHLicense && !this.isUkLicense;
     
 
     locale(this.translocoService.getActiveLang());
@@ -307,7 +307,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   mapFormFieldsToViewModel() {
     this.estimateViewModel.name = this.trimString(this.getControlValue('estimateName'));
     this.estimateViewModel.estimateid = this.trimString(this.getControlValue('estimateId'));
-    this.estimateViewModel.industry = this.currentIndustry.type;
     this.estimateViewModel.laborUnits = this.currentLaborUnit;
     this.estimateViewModel.mcaaLaborChosen = this.currentLaborUnit === LaborUnits.MCAALabor;
     this.estimateViewModel.currency = this.getCurrencyBasedOnLabor(this.currentLaborUnit);
