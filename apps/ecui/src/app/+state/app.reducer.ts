@@ -2,10 +2,7 @@ import { ActionReducerMap, ActionReducer, MetaReducer, Action, State } from '@ng
 import * as fromRouter from '@ngrx/router-store';
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
 import { AppAction, AppActionTypes } from './app.actions';
-import {
-  MepAuthenticateActionTypes,
-  MEP_AUTHENTICATE_FEATURE_KEY,
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MEP_AUTHENTICATE_FEATURE_KEY } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/mep-license-v3/data-access';
 
 // each reducer equates to a table in a database.  therefore our top level state interface becomes a map of keys to inner state types
@@ -37,6 +34,7 @@ export function busyReducer(state: boolean = false, action: AppAction): boolean 
 // usage npm install ngrx-store-localstorage --save
 const STORAGE = '@ngrx/store/storage';
 const CLEAR_TOKEN = 'Clear Token';
+const RECOMPUTE = '@ngrx/store-devtools/recompute';
 
 export class Storage implements Action {
   readonly type = STORAGE;
@@ -49,20 +47,22 @@ export class ClearToken implements Action {
 
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
   return (state: State<AppState>, action: any) => {
-    const keys =
-      //[];
-      [MEP_AUTHENTICATE_FEATURE_KEY, 'libraries', CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY];
-    // ['auth', 'estimates', 'drawings', 'takeoff', 'customer', 'license'];
+    const keys = [MEP_AUTHENTICATE_FEATURE_KEY, 'libraries', CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {
       const rehydratedState = rehydrateApplicationState([action.payload], localStorage, (k) => k, true);
       return { ...state, ...rehydratedState };
     }
 
+    if (action.type === RECOMPUTE) {
+      return reducer(state, action);
+    }
+
     return localStorageSync({
       keys,
       rehydrate: true,
       removeOnUndefined: true,
+      syncCondition: (nextState) => keys.some((key) => nextState[key] !== state[key]),
     })(reducer)(state, action);
   };
 }
