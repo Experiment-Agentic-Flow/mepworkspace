@@ -109,35 +109,49 @@
           class="row"
           #addSubtractButton
           id="addSubtractButton"
-          style="float: right; margin-top: 25px; padding-bottom: 100px"
+          style="margin-top: 25px; padding-bottom: 100px"
         >
           <!-- <div class="col mr-4">
             <span height="2.5em">{{statusText}}</span>
           </div> -->
-          <div *ngIf="!formulaNotFound || isAHeaderRow" class="col mr-4">
-            <primary-button
-              id="takeoff-calculator-subtract-button"
-              [text]="'subtract' | transloco | uppercase"
-              [title]="'subtract' | transloco | uppercase"
-              [rightIcon]="false"
-              height="2.5em"
-              isButtonMedium="true"
-              [isColorChanged]="true"
-              [disabled]="disabledAddSubtract"
-              (onButton)="onSubtractClicked()"
-            >
-            </primary-button>
-          </div>
-          <div *ngIf="!formulaNotFound || isAHeaderRow" class="col">
-            <primary-button
+          
+          <div *ngIf="!formulaNotFound || isAHeaderRow" class="col-auto" style="width: 100px">
+            <secondary-button
               id="takeoff-calculator-add-button"
-              [text]="'add' | transloco | uppercase"
-              [title]="'add' | transloco | uppercase"
+              text="{{tl('addButton')}}"
+              title="{{tl('addButton')}}"
               [rightIcon]="false"
               isButtonMedium="true"
+              [darkGreyBgColor]="true"
               height="2.5em"
               [disabled]="disabledAddSubtract"
               (onButton)="onAddClicked()"
+            >
+            </secondary-button>
+          </div>
+          <div *ngIf="!formulaNotFound || isAHeaderRow" class="col mr-4">
+            <tertiary-button
+              id="takeoff-calculator-subtract-button"
+              text="{{tl('subtractButton')}}"
+              title="{{tl('subtractButton')}}"              
+              [rightIcon]="false"
+              height="2.5em"
+              isButtonMedium="true"
+              [disabled]="disabledAddSubtract"
+              (onButton)="onSubtractClicked()"
+            >
+            </tertiary-button>
+          </div>
+          <div *ngIf="enable2DTakeOff" class="col-auto">
+            <primary-button
+              id="takeoff-calculator-2DTakeOff-button"
+              text="{{tl('takeOff')}}"
+              title="{{tl('takeOff')}}"              
+              [rightIcon]="false"
+              height="2.5em"
+              isButtonMedium="true"
+              [disabled]="disabledAddSubtract"
+              (onButton)="on2DTakeoffClicked()"
             >
             </primary-button>
           </div>

@@ -5,7 +5,7 @@ import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { DragDropModule } from '@angular/cdk/drag-drop';
-import { TwineSpreadsheetModule } from '@hcworkspace/ecui/ui-common';
+import { RowHeight, TwineSpreadsheetModule } from '@hcworkspace/ecui/ui-common';
 
 import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { EstimateComponent } from './components/estimate/estimate.component';
@@ -16,9 +16,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 import { WjInputModule } from '@grapecity/wijmo.angular2.input';
-// import { MepAuthGuard } from '@hcworkspace/ecui/mepauthenticate';
-// import { SystemWbsesResolverService } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
-// import { TwineFeatureGuard } from '@hcworkspace/ecui/twine-persist';
 //import { EstimateCanDeactivateGuard } from './components/estimate/services/estimate-can-deactivate-guard';
 import { EstimateInfoComponent } from './components/estimate/estimate-info/estimate-info.component';
 import { EstimateWbsComponent } from './components/estimate/estimate-wbs/estimate-wbs/estimate-wbs.component';
@@ -37,9 +34,9 @@ import { EditSpacerComponent } from './components/estimate/manage-totalspageitem
 import { ChooseBoxComponent } from './components/estimate/choose-box/choose-box.component';
 //import { DefaultViewRecManager } from '../../../../../shared/views/DefaultViewRecManager';
 import { Route } from "@angular/router";
-import { MepAuthGuard } from "@hcworkspace/ecui/mepauthenticate";
-import { CustomerGuard, LicenseGuard } from "@hcworkspace/ecui/meplicense";
-import { TwineFeatureGuard } from "@hcworkspace/ecui/twine-persist";
+//import { MepAuthGuard } from "@hcworkspace/ecui/mepauthenticate";
+//import { CustomerGuard, LicenseGuard } from "@hcworkspace/ecui/meplicense";
+//import { TwineFeatureGuard } from "@hcworkspace/ecui/twine-persist";
 import { SystemWbsesResolverService } from "@hcworkspace/ecui/work-breakdown-structures/data-access";
 import { EstimateCanDeactivateGuard } from './components/estimate/services/estimate-can-deactivate-guard';
 import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
@@ -47,8 +44,10 @@ import { ItemExplorerComponent } from './components/item-explorer/item-explorer.
 import { RepriceComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/reprice.component';
 import { AlternateComponent } from './components/estimate/alternate/alternate.component';
 import { ChangeTableComponent } from './components/estimate/alternate/change-table.component';
+import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
 
-const authGuards: any[] = [MepAuthGuard, LicenseGuard, CustomerGuard, TwineFeatureGuard];
+const authGuards: any[] = [MepAuthenticateGuard];
 
 export const estimatingRoutes: Route[] = [
     { path: '', component: EstimatesComponent, canActivate: [...authGuards] },
@@ -99,7 +98,8 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     WjInputModule,
     TwineSpreadsheetModule,
     TwineuiWorkBreakdownStructuresFeatureModule,
-    TwineSharedComponentsModule
+    TwineSharedComponentsModule,
+    SharedNavigationFeatureModule,
     ],
   declarations: [
     EstimatesComponent,
@@ -118,14 +118,14 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     ItemExplorerComponent,
     RepriceComponent,
     AlternateComponent,
-    ChangeTableComponent
+    ChangeTableComponent,
   ],
   // Commented out to fix errors of ng b twineui -c prod
   // TwineuiProjectsFeatureModule references estimatingRoutes directly, hence the latter doesn't need export
   // But AddEstimateItemComponent is also used by CL lib's EditMemberComponent, hence further refactoring is required (possibly move it to shared lib)
   //exports: [estimatingRoutes, AddEstimateItemComponent]
-  providers: [ 
-   {provide: TRANSLOCO_MISSING_HANDLER, useClass: TwineTranslocoMissingHandler} 
+  providers: [
+   {provide: TRANSLOCO_MISSING_HANDLER, useClass: TwineTranslocoMissingHandler}
   ]
 })
 export class TwineuiEstimatesFeatureModule {

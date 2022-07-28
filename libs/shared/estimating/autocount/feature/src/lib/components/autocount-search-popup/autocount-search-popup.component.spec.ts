@@ -6,7 +6,7 @@ import {
   DxSliderTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { PatternSearchArea, RepeatSearchOptions, RepeatSearchSource, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -155,6 +155,68 @@ describe('AutocountSearchPopupComponent', () => {
         expect(component.showSearchInWorkspace).toBeFalsy();
       });
     });
+
+    describe('edit search', () => {
+      const searchResult: SearchResult = {
+        searchId: '_searchId_',
+        userId: '_userId_',
+        url: '_url_',
+        name: '_name_',
+        workspaceName: '_workspaceName_',
+        isAbandoned: false,
+        isDone: true,
+        isRepeatable: true,
+        startDate: '11/02/2021 07:20',
+        confidence: 0.8,
+        delta: 1,
+        height: 1,
+        width: 1,
+        matches: [],
+        rotations: [0],
+        styleId: '_styleId_',
+        subSearches: [],
+        totalCounted: 0,
+      };
+
+      beforeEach(() => {
+        const autoCountFacadeStub = TestBed.inject(AutocountFacade);
+        autoCountFacadeStub.isTranslationLoaded$ = of(true);
+
+        fixture = TestBed.createComponent(AutoCountSearchPopupComponent);
+        component = fixture.componentInstance;
+      });
+
+      it('should set values from search result', () => {
+        searchResult.rotations = [0];
+        component.init('', {} as PatternSearchArea, 0, searchResult);
+
+        expect(component.isEditSearch).toEqual(true);
+        expect(component.searchId).toEqual(searchResult.searchId);
+        expect(component.searchName).toEqual(searchResult.name);
+        expect(component.rotations).toEqual(searchResult.rotations);
+        expect(component.selectedConfidence).toEqual(searchResult.confidence * 100);
+        expect(component.selectedRotation.value).toEqual('original');
+      });
+
+      it('should set selected rotation on 90', () => {
+        searchResult.rotations = [0, 90, 180, 270];
+        component.init('', {} as PatternSearchArea, 0, searchResult);
+
+        expect(component.isEditSearch).toEqual(true);
+        expect(component.selectedRotation.value).toEqual('90');
+      });
+
+      it('should set selected rotation on custom', () => {
+        searchResult.rotations = [0, 50, 150, 200];
+        component.init('', {} as PatternSearchArea, 0, searchResult);
+
+        expect(component.isEditSearch).toEqual(true);
+        expect(component.selectedRotation.value).toEqual('custom');
+        expect(component.customRotationStart).toEqual(0);
+        expect(component.customRotationEnd).toEqual(200);
+        expect(component.customRotationInterval).toEqual(50);
+      });
+    });
   });
 
   describe('isSecondary()', () => {
@@ -284,6 +346,7 @@ describe('AutocountSearchPopupComponent', () => {
             centerY: 9,
             height: 2,
             width: 3,
+            orientation: 0
           },
         },
         0
@@ -320,6 +383,58 @@ describe('AutocountSearchPopupComponent', () => {
       component.search();
 
       expect(component.searchName).toEqual('');
+    });
+
+    it('should call rerunSearch when edit a search result', () => {
+      const autoCountFacadeStub = TestBed.inject(AutocountFacade);
+      autoCountFacadeStub.isTranslationLoaded$ = of(true);
+
+      fixture = TestBed.createComponent(AutoCountSearchPopupComponent);
+      component = fixture.componentInstance;
+
+      const searchResult: SearchResult = {
+        searchId: '_searchId_',
+        userId: '_userId_',
+        url: '_url_',
+        name: '_name_',
+        workspaceName: '_workspaceName_',
+        isAbandoned: false,
+        isDone: true,
+        isRepeatable: true,
+        startDate: '11/02/2021 07:20',
+        confidence: 0.8,
+        delta: 1,
+        height: 1,
+        width: 1,
+        matches: [],
+        rotations: [0],
+        styleId: '_styleId_',
+        subSearches: [],
+        totalCounted: 0,
+      };
+
+      component.init(
+        '_url_',
+        { patternHeight: 4, patternWidth: 5, patternX: 6, patternY: 7 } as PatternSearchArea,
+        0,
+        searchResult
+      );
+      component.searchName = '_newName_';
+      component.selectedConfidence = 65;
+      component.rotations = [0, 50, 100];
+
+      component.search();
+      const options: RepeatSearchOptions = {
+        minimumConfidence: 65 / 100,
+        rotations: [0, 50, 100],
+        useExistingSubRegion: true,        
+      };
+      const repeatSearchSource: RepeatSearchSource = {
+        searchId: '_searchId_',
+        name: '_newName_'
+      }
+
+      expect(autocountFacade.rerunSearch).toHaveBeenCalledWith(repeatSearchSource, '_url_', options);
     });
   });
 

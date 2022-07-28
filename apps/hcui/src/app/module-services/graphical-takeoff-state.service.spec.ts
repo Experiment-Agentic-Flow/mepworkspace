@@ -1,6 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { DiscriminatorIndustry, EstimateLineItemCreationConfig } from '@hcworkspace/data-models/estimate-models';
+import {
+  Catalog,
+  DiscriminatorIndustry,
+  EstimateLineItemCreationConfig,
+} from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
@@ -13,6 +17,8 @@ import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcu
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 describe('GraphicalTakeoffStateService', () => {
   const mockDrawingConfig = <any>{
@@ -36,7 +42,7 @@ describe('GraphicalTakeoffStateService', () => {
       clearSelectedLineItem() {},
       buildLineItem() {},
       updateSelectedAssemblyQuantities() {},
-      selectedEstimateIndustry$: EMPTY
+      selectedEstimateIndustry$: EMPTY,
     };
 
     const annotationsFacade = {
@@ -70,7 +76,8 @@ describe('GraphicalTakeoffStateService', () => {
       featureFlagData$: of(),
       isNALicenseFlag: of(false),
       featureDevAutomaticFittings$: of(),
-      featureAutomaticFittings$: of()
+      featureAutomaticFittings$: of(),
+      featureDevAddTakeoffSaga$: of(),
     };
 
     const wbsFacadeStub = <any>{
@@ -146,9 +153,9 @@ describe('GraphicalTakeoffStateService', () => {
     spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
     const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
 
-    service.updateSelectedAssemblyQuantities(6,7);
+    service.updateSelectedAssemblyQuantities(6, 7);
 
-    expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(6,7);
+    expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(6, 7);
   });
 
   describe('isAssembliesTakeoffEnabled$', () => {
@@ -157,7 +164,7 @@ describe('GraphicalTakeoffStateService', () => {
       const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       licenseFacade.isNALicenseFlag$ = of(true);
       licenseFacade.featureCraftTableAssembly$ = of(true);
-      estimatesFacade.selectedEstimateIndustry$ = of(DiscriminatorIndustry.Electrical);     
+      estimatesFacade.selectedEstimateIndustry$ = of(DiscriminatorIndustry.Electrical);
 
       const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
       const result = [];
@@ -168,20 +175,20 @@ describe('GraphicalTakeoffStateService', () => {
     });
 
     [
-      {isNaLicense: true, isFeatureCraftTable: true, estimateIndustry: DiscriminatorIndustry.Mechanical},
-      {isNaLicense: true, isFeatureCraftTable: false, estimateIndustry: DiscriminatorIndustry.Mechanical},
-      {isNaLicense: true, isFeatureCraftTable: false, estimateIndustry: DiscriminatorIndustry.Electrical},
-      {isNaLicense: false, isFeatureCraftTable: true, estimateIndustry: DiscriminatorIndustry.Electrical},
-      {isNaLicense: false, isFeatureCraftTable: true, estimateIndustry: DiscriminatorIndustry.Mechanical},
-      {isNaLicense: false, isFeatureCraftTable: false, estimateIndustry: DiscriminatorIndustry.Electrical},
-      {isNaLicense: false, isFeatureCraftTable: false, estimateIndustry: DiscriminatorIndustry.Mechanical}
+      { isNaLicense: true, isFeatureCraftTable: true, estimateIndustry: DiscriminatorIndustry.Mechanical },
+      { isNaLicense: true, isFeatureCraftTable: false, estimateIndustry: DiscriminatorIndustry.Mechanical },
+      { isNaLicense: true, isFeatureCraftTable: false, estimateIndustry: DiscriminatorIndustry.Electrical },
+      { isNaLicense: false, isFeatureCraftTable: true, estimateIndustry: DiscriminatorIndustry.Electrical },
+      { isNaLicense: false, isFeatureCraftTable: true, estimateIndustry: DiscriminatorIndustry.Mechanical },
+      { isNaLicense: false, isFeatureCraftTable: false, estimateIndustry: DiscriminatorIndustry.Electrical },
+      { isNaLicense: false, isFeatureCraftTable: false, estimateIndustry: DiscriminatorIndustry.Mechanical },
     ].forEach((value) =>
       it(`should emit false when isNaLicense is ${value.isNaLicense}, isFeatureCraftTable is ${value.isFeatureCraftTable}, and estimateIndustry is ${value.estimateIndustry}`, () => {
         const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
         const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
         licenseFacade.isNALicenseFlag$ = of(value.isNaLicense);
         licenseFacade.featureCraftTableAssembly$ = of(value.isFeatureCraftTable);
-        estimatesFacade.selectedEstimateIndustry$ = of(value.estimateIndustry);     
+        estimatesFacade.selectedEstimateIndustry$ = of(value.estimateIndustry);
 
         const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
         const result = [];
@@ -200,5 +207,72 @@ describe('GraphicalTakeoffStateService', () => {
     service.ngOnDestroy();
 
     expect(service.alive).toEqual(false);
+  });
+
+  it('should set annotationGroups$ with the annotationGroups$ from AnnotationsFacade', () => {
+    const annotationFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
+    const expectedAnnotationGroups = [
+      {
+        id: 'test-group-id',
+        estimateLineItemId: 'test-takeoff-id',
+        annotations: [
+          {
+            id: 'annotation-1',
+            multiDrawingLink: {
+              linkGroupId: 'PENDING',
+            },
+          },
+        ],
+      } as AnnotationGroup,
+    ];
+    spyOnProperty(annotationFacade, 'annotationGroups$').and.returnValue(of(expectedAnnotationGroups));
+
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    const result = [];
+    service.annotationGroups$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expectedAnnotationGroups);
+  });
+
+  [true, false].forEach((value) =>
+    it('should set isDevAddTakeoffSaga$ with the featureDevAddTakeoffSaga$ from LicenseFacade', () => {
+      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureDevAddTakeoffSaga$ = of(value);
+
+      const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+      const result = [];
+      service.isDevAddTakeoffSagaEnabled$.subscribe((res) => result.push(res));
+
+      expect(result[0]).toEqual(value);
+    })
+  );
+
+  [true, false].forEach((value) =>
+    it('should set isAutoFittingsToggled$ with the isAutoFittingsToggled$ from estimateTakeoffFacade', () => {
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isAutoFittingsToggled$ = of(value);
+
+      const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+      const result = [];
+      service.isAutoFittingsToggled$.subscribe((res) => result.push(res));
+
+      expect(result[0]).toEqual(value);
+    })
+  );
+
+  it('should set selectedLineItem$ with the selectedLineItem$ from EstimateTakeoffFacade', () => {
+    const estimateLineItem = {
+      catalog: Catalog.Custom,
+      estimateId: 'estimateId',
+      id: 'id',
+    };
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(estimateLineItem as EstimateLineItem);
+
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    const result = [];
+    service.selectedLineItem$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(estimateLineItem);
   });
 });

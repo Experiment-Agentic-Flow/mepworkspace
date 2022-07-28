@@ -102,7 +102,10 @@ export class ContentBrowserShellComponent implements OnInit {
    */
   private setupDataSharing() {
     this.dataSharingService.consent.subscribe((userConsent) => {
-      this.consent = userConsent.toString();
+      this.consent = userConsent;
+      if (window[this.boundObjectName]) {
+        window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent.toString());
+      }
       if (userConsent) {
         this.setupGainsight();
         this.aptrinsicService.shouldTrackData(true);
@@ -114,6 +117,7 @@ export class ContentBrowserShellComponent implements OnInit {
       this.dataSharingService.showModal();
     } else if (UserConfig.Consent?.toLocaleLowerCase() === 'true') {
       this.setupGainsight();
+      this.consent = true;
     }
   }
 
@@ -151,6 +155,10 @@ export class ContentBrowserShellComponent implements OnInit {
     this.errorStore.pipe(select(fromSharedState.getWarning)).subscribe((warning) => {
       // if a warning occurs, the selector will emit the warning, which will be handled by error handling service
       if (!!warning) {
+        const additionalParameters = this.trimbleIdForEdit
+          ? { errorType: 'warning', issuedId: this.trimbleIdForEdit }
+          : { errorType: 'warning' };
+        window['newrelic'].noticeError(warning, additionalParameters);
         this.handlerService.toggleWarning(warning);
       } else if (!!this.currentWarning) {
         this.handlerService.toggleWarning(this.currentWarning, true);
@@ -187,24 +195,18 @@ export class ContentBrowserShellComponent implements OnInit {
         });
       } else {
         this.parsedValue = JSON.stringify({
-          trimble_id: this.selectedItem ? this.selectedItem.componentId : '',
+          trimble_id: this.selectedItem.componentId,
         });
       }
     });
   }
 
   closeWindow(): void {
-    if (this.consent && window[this.boundObjectName]) {
-      window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
-    }
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByCloseButton, {});
     this.alreadyClosed = true;
   }
 
   closeWindowByPlacing(): void {
-    if (this.consent && window[this.boundObjectName]) {
-      window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent);
-    }
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByPlaceButton, {});
     this.alreadyClosed = true;
   }

@@ -66,7 +66,7 @@ describe(ItemFormItemRowComponent.name, () => {
       providers: [
         { provide: Store },
         { provide: ItemFormItemRowComponent, useFactory: () => createComponentStub },
-        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } }
+        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } }
       ]
     }).compileComponents();
   }));
@@ -131,8 +131,8 @@ describe(ItemFormItemRowComponent.name, () => {
     // simulate angular reporting changes to inputs
 
     const itemService = TestBed.inject(CostLibraryItemService);
-    addSpy = spyOn(itemService,"add").and.returnValue(of({idFieldName: 'fname', imageFieldName:"image"}));
-    updateSpy = spyOn(itemService,"update").and.returnValue(of({}));
+    addSpy = spyOn(itemService,"add").and.returnValue(of({idFieldName: 'fname', imageFieldName:"image"}) as any);
+    updateSpy = spyOn(itemService,"update").and.returnValue(of({}) as any);
 
     component.ngOnChanges({
       itemRow: new SimpleChange(undefined, undefined, true)
@@ -559,19 +559,20 @@ describe(ItemFormItemRowComponent.name, () => {
     component.item.code = undefined;
     component['valueChanged']('1', FieldPath.nameof<Item>("code"), DataType.String, 'abc');
 
-    component.itemRow.item = {
-      id: '1',
-      code: 'abc',
-      formulaId: '123',
-      description: 'Hello there',
-      takeoffUnit: 'each',
-      memo: 'memo',
-      imageName: 'testUrl',
-      imageId: '1',
-      isTaxable: true,
-      costItemsByCode: {},
-      wbsItemsByCode: {}
-    };
+    // Use right type, but not object, or type info wil be lost!
+    const item = new Item();
+    component.itemRow.item = item;
+    item.id = '1';
+    item.code = 'abc',
+    item.formulaId = '123',
+    item.description = 'Hello there',
+    item.takeoffUnit = 'each',
+    item.memo = 'memo',
+    item.imageName = 'testUrl',
+    item.imageId = '1',
+    item.isTaxable = true,
+    item.costs = {},
+    item.wbses = {}
     component['valueChanged']('1', 'description', DataType.String, 'Something completely different');
     expect(textFieldChangedSpy).toHaveBeenCalled();
   });
@@ -593,7 +594,7 @@ describe(ItemFormItemRowComponent.name, () => {
     costType.name = 'labor';
     costType.code = '111';
 
-    updateSpy.and.returnValue(throwError("error"));
+    updateSpy.and.returnValue(throwError("error") as any);
     component.costItemAdd(costType);
 
     component.itemRow.item = new EstimateItem('1','111');

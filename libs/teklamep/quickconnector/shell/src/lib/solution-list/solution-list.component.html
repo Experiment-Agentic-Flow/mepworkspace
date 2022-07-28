@@ -22,7 +22,7 @@
       <dxi-column dataField="uniqueArticleData" cellTemplate="cellTemplateName2"></dxi-column>
 
       <div *dxTemplate="let data of 'cellTemplateName'" class="image-container">
-        <img [src]="data.value" alt="" />
+        <img [src]="data.value" alt="no image" />
       </div>
 
       <div *dxTemplate="let data of 'cellTemplateName2'" class="desc-container">

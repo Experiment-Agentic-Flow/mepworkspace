@@ -14,6 +14,7 @@ import { AnnotationsService } from '../services/annotations.service';
 import {
   ActionType,
   AnnotationGroup,
+  AnnotationGroupSaveObject,
   CrudOperation,
   DescriptionByTakeoffIds,
   TakeOffIdsByDrawingId,
@@ -400,7 +401,7 @@ describe('AnnotationEffects', () => {
       expect(annotationsEffects.saveLinkedViewAnnotations$).toBeObservable(
         hot('a', { a: AnnotationsActions.saveLinkedViewAnnotationsSuccess(<any>expected) })
       );
-      expect(serviceSpy).toHaveBeenCalledWith(expected);
+      expect(serviceSpy).toHaveBeenCalledWith(expected as  AnnotationGroupSaveObject[]);
     });
 
     it('should add current user info to the annotation data if no user info is present', () => {
@@ -452,7 +453,7 @@ describe('AnnotationEffects', () => {
       expect(annotationsEffects.saveLinkedViewAnnotations$).toBeObservable(
         hot('a', { a: AnnotationsActions.saveLinkedViewAnnotationsSuccess(<any>expected) })
       );
-      expect(serviceSpy).toHaveBeenCalledWith(expected);
+      expect(serviceSpy).toHaveBeenCalledWith(expected as AnnotationGroupSaveObject[]);
     });
 
     it('should NOT add current user info to the annotation data if user info is present', () => {
@@ -535,7 +536,7 @@ describe('AnnotationEffects', () => {
       expect(annotationsEffects.saveLinkedViewAnnotations$).toBeObservable(
         hot('a', { a: AnnotationsActions.saveLinkedViewAnnotationsError() })
       );
-      expect(serviceSpy).toHaveBeenCalledWith(expected);
+      expect(serviceSpy).toHaveBeenCalledWith(expected as AnnotationGroupSaveObject[] );
     });
   });
 
@@ -2467,7 +2468,7 @@ describe('AnnotationEffects', () => {
       expect(annotationServiceUpdateDescriptionsSpy).toHaveBeenCalledWith(descriptionsByTakeoffIds);
     });
 
-    it('should dispatch updateDescriptionsByTakeoffIdsError action on failer update descriptions on server', () => {
+    it('should dispatch updateDescriptionsByTakeoffIdsError action on failure update descriptions on server', () => {
       const descriptionsByTakeoffIds: DescriptionByTakeoffIds[] = [
         {
           takeoffIds: ['takeoffId_1', 'takeoffId_2'],
@@ -2494,6 +2495,38 @@ describe('AnnotationEffects', () => {
       );
       expect(annotationServiceUpdateDescriptionsSpy).toHaveBeenCalledTimes(1);
       expect(annotationServiceUpdateDescriptionsSpy).toHaveBeenCalledWith(descriptionsByTakeoffIds);
+    });
+  });
+
+  describe('annotationColorChanged$', () => {
+    it('should dispatch setActiveCanvasCommand action', () => {
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      const annotationProperty = 'baseFill';
+      const color = 'test';
+      const selectedAnnotationIds = ['test-1', 'test-2'];
+      const mockCommand = {
+        command: 'updateObjectColor',
+        commandArgs: {
+          groupId: 'group-id',
+          color,
+          annotationProperty,
+          selectedAnnotationIds,
+        },
+        executeImmediately: true,
+      } as CanvasCommand;
+
+      annotationFacade.selectedAnnotationGroup$ = of({ id: 'group-id' } as AnnotationGroup);
+      annotationFacade.selectedAnnotationIds$ = of(selectedAnnotationIds);
+      spyOn(mockToolsService, 'buildSimpleCommand').and.returnValue(mockCommand);
+      actions$ = hot('a', { a: AnnotationsActions.annotationColorChanged(annotationProperty, color) });
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.annotationColorChanged$).toBeObservable(
+        hot('a', {
+          a: AnnotationsActions.setActiveCanvasCommand(mockCommand),
+        })
+      );
     });
   });
 });

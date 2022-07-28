@@ -1,12 +1,7 @@
-import {
-  AssemblyType,
-  Catalog,
-  ContentItemSize,
-  EstimateLineItem,
-  ItemMeasureType,
-} from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, ContentItemSize, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import cloneDeep from 'lodash/cloneDeep';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
 
@@ -193,9 +188,11 @@ export function estimatesTakeoffReducer(
     case EstimateTakeoffActions.updateSelectedAssemblyQuantities.type: {
       const assemblyType: AssemblyType = state.selectedEstimateLineItem?.assemblyType;
       //do not set assemblyCount in state when AssemblyType is Length
-      const assemblyCount = assemblyType === AssemblyType.Length || assemblyType == null ? undefined : action.assemblyCount;
+      const assemblyCount =
+        assemblyType === AssemblyType.Length || assemblyType == null ? undefined : action.assemblyCount;
       //do not set assemblyLength in state when AssemblyType is Count
-      const assemblyLength = assemblyType === AssemblyType.Count || assemblyType == null ? undefined : action.assemblyLength;
+      const assemblyLength =
+        assemblyType === AssemblyType.Count || assemblyType == null ? undefined : action.assemblyLength;
       state = {
         ...state,
         selectedEstimateLineItem: {

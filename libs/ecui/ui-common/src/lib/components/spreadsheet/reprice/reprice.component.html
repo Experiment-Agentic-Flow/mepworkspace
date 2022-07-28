@@ -10,7 +10,7 @@
               {{ tl('repriceCostLibraryItemTitle') }}
               </div>
             <div class="col-auto" *ngIf="fieldSelectionMode == 1">
-              <primary-button [id]="'repriceApply'" [text]="'apply' | transloco" [disabled]="fieldNames?.length == 0"
+              <primary-button [id]="'repriceApply'" text="{{tl('applyButton')}}" title="{{tl('applyButton')}}" [disabled]="fieldNames?.length == 0"
                 [rightIcon]="false" isButtonMedium="true" height="2.5em" (onButton)="onApply()"></primary-button>
             </div>
           </div>
@@ -40,9 +40,9 @@
                     isCssNoBorder="true"
                     (focusout)="focusout()">
               </bs-combo-box>
-              <primary-button  [id]="'insertColumnAdd'" [text]="'selectAll' | transloco" style="width: 268px;padding-left: 168px;"
+              <primary-button  [id]="'insertColumnAdd'" text="{{tl('selectAllButton')}}" title="{{tl('selectAllButton')}}" style="width: 268px;padding-left: 168px;"
                 [rightIcon]="false" isButtonMedium="true" height="2.5em" (onButton)="onSelectAll()"></primary-button>
-              <primary-button [id]="'insertColumnAdd'" [text]="'clearAll' | transloco"
+              <primary-button [id]="'insertColumnAdd'" text="{{tl('clearAllButton')}}" title="{{tl('clearAllButton')}}"
                 [rightIcon]="false" isButtonMedium="true" height="2.5em" (onButton)="onClearAll()"></primary-button>
         </div>
       </div>

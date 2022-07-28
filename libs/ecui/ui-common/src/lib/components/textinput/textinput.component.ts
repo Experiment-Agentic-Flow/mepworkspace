@@ -67,6 +67,8 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   @Input() isBubbleErrorToolTip = false;
   @Input() cursor: string;
 
+  @Input() dontCompleteWhenLoseFocus: boolean; //for Find command: only commit when press Enter
+
   // Size
   get divHeight(): string {
     if (this._divHeight !== undefined) {
@@ -105,8 +107,10 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   @Output() focus = new EventEmitter();
   @Output() focusout = new EventEmitter();
   @Output() editingComplete = new EventEmitter<boolean>();
+  @Output() onKey = new EventEmitter<KeyboardEvent>();
   @Output() rightIconClick = new EventEmitter<any>();
   @Output() initialized = new EventEmitter();
+  @Output() escape = new EventEmitter();
 
   private _fieldChangeTimer: number | undefined;
   private changeDetectionRef: ChangeDetectorRef;
@@ -234,7 +238,8 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
 
       if (!this.textInput.hasError || this.isEditingComplete) {
         if (this.textInput.hasChanges  || this.isEditingComplete) {
-          this.editCompleted();
+          if (!this.dontCompleteWhenLoseFocus)
+            this.editCompleted();
           //if (this.escapeKeyReverts) {
             this.textInput.commitChanges();
           //}
@@ -266,6 +271,12 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
 
   onKeyDown(event: KeyboardEvent) {
     //console.log("TextInput onKeyDown", event.key);
+
+    if (event.key == KeyboardEventKey.F3) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
 
     //if (event.keyCode <= Key.Delete)
     //    console.log(`ti(${this.id}).onKeyDown: ${event.keyCode}`);
@@ -300,6 +311,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
 
   onKeyUp(event: KeyboardEvent) {
     //console.log("TextInput onKeyUp", event.key);
+    this.onKey.emit(event);
 
     if (this._fieldChangeTimer !== undefined) {
       //console.log("clear edit timer");
@@ -367,6 +379,8 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
     } else if (isEscape) {
       if (this.escapeKeyReverts) {
         this.textInput.revertToOriginal();
+      } else {
+        this.escape.emit();
       }
     } else if (event.ctrlKey) {
       if (event.key === 'x' || event.key === 'c') {

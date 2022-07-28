@@ -1,5 +1,4 @@
-import { Component, Input, OnInit, ViewChild, AfterViewInit, SimpleChange, SimpleChanges, ElementRef } from "@angular/core";
-import { FormatParse } from "@hcworkspace/ecui/utils-common";
+import { Component, Input, OnInit, ViewChild, AfterViewInit, ElementRef } from "@angular/core";
 
 @Component({
     // tslint:disable-next-line: component-selector

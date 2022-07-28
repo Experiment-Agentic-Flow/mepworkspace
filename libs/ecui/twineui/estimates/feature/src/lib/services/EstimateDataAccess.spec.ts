@@ -41,7 +41,7 @@ describe(EstimateDataAccess.name, () => {
         subject = new EstimateDataAccess(mepEst, estimate, esSvc, undefined, undefined);
         subject.updateEstimate();
 
-        const spy = spyOn(esSvc, 'update').and.returnValue(throwError('error'));
+        const spy = spyOn(esSvc, 'update').and.returnValue(throwError('error') as any);
         subject.updateEstimate();
         expect(spy).toHaveBeenCalled();
     });
@@ -54,7 +54,7 @@ describe(EstimateDataAccess.name, () => {
         const totalsPageItem = new TotalsPageItem(estimate, 'subtotal3', 'Total', 1, 0, 0, ['subtotal']);
         subject.addItem(TypeId.TotalsPageItem, totalsPageItem, ChangeMethod.RowPaste);
 
-        spyOn(totalSvc, 'createEstimateTotals').and.returnValue(throwError('error'));
+        spyOn(totalSvc, 'createEstimateTotals').and.returnValue(throwError('error') as any);
         subject.addItem(TypeId.TotalsPageItem, totalsPageItem, ChangeMethod.RowPaste);
 
         // Test handing undefined svc
@@ -72,7 +72,7 @@ describe(EstimateDataAccess.name, () => {
         const totalsPageItem = new TotalsPageItem('estimate', 'subtotal3', 'Total', 1, 0, 0, ['subtotal']);
         subject.updateItem(TypeId.TotalsPageItem, totalsPageItem, "name", trackableChangeUpdate, ChangeMethod.RowUpdate);
 
-        spyOn(totalSvc, 'updateEstimateTotalsById').and.returnValue(throwError('error'));
+        spyOn(totalSvc, 'updateEstimateTotalsById').and.returnValue(throwError('error') as any);
         subject.updateItem(TypeId.TotalsPageItem, totalsPageItem, "name", trackableChangeUpdate, ChangeMethod.RowUpdate);
 
         subject = new EstimateDataAccess(undefined, undefined, undefined, undefined, undefined);
@@ -98,7 +98,7 @@ describe(EstimateDataAccess.name, () => {
         const totalsPageItem = new TotalsPageItem(estimate, 'subtotal3', 'Total', 1, 0, 0, ['subtotal']);
         subject.deleteItem(TypeId.TotalsPageItem, totalsPageItem, ChangeMethod.RowDelete);
 
-        spyOn(totalSvc, 'deleteEstimateTotalsById').and.returnValue(throwError('error'));
+        spyOn(totalSvc, 'deleteEstimateTotalsById').and.returnValue(throwError('error') as any);
         subject.deleteItem(TypeId.TotalsPageItem, totalsPageItem, ChangeMethod.RowDelete);
 
         subject = new EstimateDataAccess(undefined, undefined, undefined, undefined, undefined);
@@ -135,23 +135,23 @@ describe(EstimateDataAccess.name, () => {
         expect(subject).toBeDefined();
 
         // esSvc error
-        spyOn(esSvc, 'update').and.returnValue(throwError('error'));
+        spyOn(esSvc, 'update').and.returnValue(throwError('error') as any);
         subject.batchDeleteBegin();
         subject.deleteItem(TypeId.EstimateItem, new EstimateItem(estimate, 'item'), ChangeMethod.RowDelete);
         subject.batchDeleteEnd();
 
         // eiSvc error
-        spyOn(eiSvc, 'batchdelete').and.returnValue(throwError('error'));
+        spyOn(eiSvc, 'batchdelete').and.returnValue(throwError('error') as any);
         subject.batchDeleteBegin();
         subject.deleteItem(TypeId.EstimateItem, new EstimateItem(estimate, 'item'), ChangeMethod.RowDelete);
         subject.batchDeleteEnd();
 
-        spyOn(totalSvc, 'deleteEstimateTotalsById').and.returnValue(throwError('error'));
+        spyOn(totalSvc, 'deleteEstimateTotalsById').and.returnValue(throwError('error') as any);
         subject.batchDeleteBegin();
         subject.deleteItem(TypeId.EstimateItem, new EstimateItem(estimate, 'item'), ChangeMethod.RowDelete);
         subject.batchDeleteEnd();
 
-        spyOn(eiSvc, 'delete').and.returnValue(throwError('error'));
+        spyOn(eiSvc, 'delete').and.returnValue(throwError('error') as any);
         subject.deleteItem(TypeId.EstimateItem, new EstimateItem(estimate, 'item'), ChangeMethod.RowDelete);
 
         // else path
@@ -194,10 +194,10 @@ describe(EstimateDataAccess.name, () => {
         expect(subject).toBeDefined();
 
         // eiSvc error
-        spyOn(eiSvc, 'add').and.returnValue(throwError('error'));
+        spyOn(eiSvc, 'add').and.returnValue(throwError('error') as any);
         subject.addItem(TypeId.EstimateItem, new EstimateItem(estimate, 'item'), ChangeMethod.RowAdd);
 
-        spyOn(eiSvc, 'batchadd').and.returnValue(throwError('error'));
+        spyOn(eiSvc, 'batchadd').and.returnValue(throwError('error') as any);
         subject.batchAddBegin();
         subject.addItem(TypeId.EstimateItem, new EstimateItem(estimate, 'item'), ChangeMethod.RowAdd);
         subject.batchAddEnd();
@@ -240,10 +240,10 @@ describe(EstimateDataAccess.name, () => {
         expect(subject).toBeDefined();
 
         // eiSvc error
-        spyOn(eiSvc, 'add').and.returnValue(throwError('error'));
+        spyOn(eiSvc, 'add').and.returnValue(throwError('error') as any);
         subject.updateItem(TypeId.EstimateItem, new EstimateItem(estimate, 'item'), 'description', trackableChangeUpdate, ChangeMethod.RowUpdate);
 
-        spyOn(eiSvc, 'batchadd').and.returnValue(throwError('error'));
+        spyOn(eiSvc, 'batchadd').and.returnValue(throwError('error') as any);
         subject.batchUpdateBegin();
         subject.updateItem(TypeId.EstimateItem, new EstimateItem(estimate, 'item'), 'description', trackableChangeUpdate, ChangeMethod.RowUpdate);
         subject.batchUpdateEnd();
