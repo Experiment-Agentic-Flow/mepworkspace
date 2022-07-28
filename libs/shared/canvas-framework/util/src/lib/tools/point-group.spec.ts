@@ -44,7 +44,8 @@ describe('PointGroupTool', () => {
     ActiveTool.setDefaultTool();
     ActiveMode.mode.name = MODES.select;
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroup;
-
+    ActiveMode.isPanning = false;
+    
     spyResults = {
       Selector: {
         getObjectGroup: [AnnotationsHelper.generateAnnotationObjects_circles(1)[0]],

@@ -46,7 +46,7 @@ export default class ConnectedLineTool extends AnnotationTool {
   }
 
   isActive(methodName?: keyof AnnotationTool) {
-    return (
+    return super.isActive() && (
       ActiveTool.tool &&
       ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.connectedLine &&
       (Config.isValidScale(Config.DRAWINGSCALE) || methodName === 'cancelRun')

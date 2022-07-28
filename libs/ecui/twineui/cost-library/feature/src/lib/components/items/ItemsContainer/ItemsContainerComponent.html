@@ -66,8 +66,9 @@
                 *ngIf="!isLoading"
                 [id]="id + '-noitems'"
                 [icon]="'empty-cl-item-asm.svg'"
+                [iconWidth]="'154px'"
                 [isHorizontal]="false"
-                maxTextWidth="300px"
+                maxTextWidth="320px"
                 [title]="translate('noItemsTitle')"
                 [innerHtml]="translate('noItemsText') | safeHtml">
             </twineworkspace-empty-state>

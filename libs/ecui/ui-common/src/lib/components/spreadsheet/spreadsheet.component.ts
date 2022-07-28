@@ -8,10 +8,8 @@ import { Subject, Subscription } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { FlexGridUpdatableWrapper } from './view/flexgrid-updatable-wrapper';
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from './view/view-row';
-//import { SpreadsheetRowCellCommandNames } from '../../../../../twineui/estimates/feature/src/lib/components/estimate/services/EstimateItemsCommandNames';
 import { ContextMenuCommand, TwineContextMenu } from './view/twine-context-menu';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
-//import { IsChoosable  } from '../../../../../twineui/estimates/feature/src/lib/components/estimate/choose-box/choose-box.component'
 import { Formula } from '@hcworkspace/ecui/twine-persist';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UserAppDataViewModel } from 'libs/ecui/shared/components/src/models/user-app-data-model';
@@ -40,8 +38,8 @@ import { InputUtils } from '../common/input-utils';
 import { ToolbarHelper } from 'libs/ecui/twineui/estimates/feature/src/lib/components/estimate/helpers/ToolbarHelper';
 import { BannerService } from '../banner/banner-service';
 import { ApplicationSettingsFacade } from "@hcworkspace/ecui/application-settings";
-import { CostCenterDto, CostLibraryDto, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { EstimateItemCommandNames } from "libs/ecui/twineui/estimates/feature/src/lib/components/estimate/services/estimateitem-commandnames";
 
 // = Old TWINE's SpreadsheetComponent
 @Component({
@@ -110,6 +108,8 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   private customDroplistSource: {id: string; name: string}[] = [];
   private textEditInvalidEntry = false;
   public columnCommandExecuter: SpreadsheetColumnCommandExecuter;
+
+  rowHeightBase = 38; //cell padding and margins are calculated based on this magic number
 
   //isClipboardDeleteEnabled: boolean = true;
 
@@ -563,7 +563,9 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
       const label = ToolbarHelper.commandToLabel(this.translation, cmdName);
       this.updateMenuLabel(cmdName, label);
     });
-    if (!selection) return;
+
+    if (!selection) 
+      return;
 
     // Update
     ['Cut', 'Copy'].forEach(key => {
@@ -766,20 +768,44 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
             tooltip: "",//this.translation.translate('commands.labels.fillDown')
         },
         {
-          commandName: SpreadsheetRowCellCommandNames.EstimateItemExplorer,
-          menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.EstimateItemExplorer),
+          commandName: EstimateItemCommandNames.EstimateItemExplorer,
+          menuLabel: this.translation.translate("commands.labels." + EstimateItemCommandNames.EstimateItemExplorer),
           buttonLabel: "",
           tooltip: "",
         },
         {
-          commandName: SpreadsheetRowCellCommandNames.RepriceEstimateItem,
-          menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.RepriceEstimateItem),
+          commandName: SpreadsheetRowCellCommandNames.ExpandAllRows,
+          menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.ExpandAllRows),
           buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
           tooltip: "",//this.translation.translate('commands.labels.fillDown')
-      },
-      {
-        commandName: SpreadsheetRowCellCommandNames.RepriceCostLibraryItem,
-        menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.RepriceCostLibraryItem),
+        },
+        {
+          commandName: SpreadsheetRowCellCommandNames.CollapseAllRows,
+          menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.CollapseAllRows),
+          buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
+          tooltip: "",//this.translation.translate('commands.labels.fillDown')
+        },
+        {
+          commandName: SpreadsheetRowCellCommandNames.ExpandRow,
+          menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.ExpandRow),
+          buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
+          tooltip: "",//this.translation.translate('commands.labels.fillDown')
+        },
+        {
+          commandName: SpreadsheetRowCellCommandNames.CollapseRow,
+          menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.CollapseRow),
+          buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
+          tooltip: "",//this.translation.translate('commands.labels.fillDown')
+        },
+        {
+          commandName: EstimateItemCommandNames.RepriceEstimateItem,
+          menuLabel: this.translation.translate("commands.labels." + EstimateItemCommandNames.RepriceEstimateItem),
+          buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
+          tooltip: "",//this.translation.translate('commands.labels.fillDown')
+        },
+        {
+        commandName: EstimateItemCommandNames.RepriceCostLibraryItem,
+        menuLabel: this.translation.translate("commands.labels." + EstimateItemCommandNames.RepriceCostLibraryItem),
         buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
         tooltip: "",//this.translation.translate('commands.labels.fillDown')
     }
@@ -1070,6 +1096,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
           break;
 
         case KeyboardEventKey.F3:
+          event.preventDefault();
           this.commandKeyPressed.emit(event);
           break;
   
@@ -1301,7 +1328,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     let lastVisible = 0;
     let index = 0;
     this.gridColumns.forEach(column => {
-      if (!column.hidden) {
+      if (column && !column.hidden) {
         lastVisible = index;
       }
       ++index;
