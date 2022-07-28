@@ -96,7 +96,7 @@ export class AnnotationObjectInfo {
     return this.getCountableAnnotationsByGroupTypes(annotations);
   }
 
-  static isWorkspace(obj: { groupType: string }) {
+  isWorkspace(obj: { groupType: string }) {
     if (!obj || !obj.groupType) {
       return false;
     }
