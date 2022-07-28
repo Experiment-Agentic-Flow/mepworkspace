@@ -26,6 +26,7 @@ import { BsCheckBoxComboBoxComponent } from './components/bs-combobox/bs-checkbo
 import { BsDropdownComponent } from './components/bs-dropdown/bs-dropdown.component';
 import { PrimaryButtonComponent } from './components/buttons/primary-button/primary-button.component';
 import { SecondaryButtonComponent } from './components/buttons/secondary-button/secondary-button.component';
+import { TertiaryButtonComponent } from './components/buttons/tertiary-button/tertiary-button.component';
 import { IconButtonComponent } from './components/buttons/icon-button/icon-button.component';
 import { CustomCheckBoxComponent } from './components/custom-checkbox/custom-checkbox.component';
 import { CheckBoxComboBoxComponent } from './components/combobox/checkbox-combobox/checkbox-combobox.component';
@@ -88,7 +89,7 @@ import { ChangeHistoryComponent } from './components/change-history/change-histo
 import { ChangeHistoryRowComponent } from './components/change-history/change-history-row/change-history-row.component';
 import { ChangeFilterComponent } from './components/change-history/change-filter/change-filter.component';
 import { BannerComponent } from './components/banner/banner.component';
-import { CostCenterDialogueBoxComponent } from './components/spreadsheet/cost-center-dialogue-box/cost-center-dialogue-box.component'
+import { SelectDialogComponent } from './components/spreadsheet/select-dialog/select-dialog.component'
 import { EmptyStateComponent } from './components/empty-state/empty-state.component';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 
@@ -130,6 +131,7 @@ import {AutosizeModule} from 'ngx-autosize';
     BsDropdownComponent,
     PrimaryButtonComponent,
     SecondaryButtonComponent,
+    TertiaryButtonComponent,
     IconButtonComponent,
     CustomCheckBoxComponent,
     CheckBoxComboBoxComponent,
@@ -187,7 +189,7 @@ import {AutosizeModule} from 'ngx-autosize';
     ChangeHistoryRowComponent,
     ChangeFilterComponent,
     BannerComponent,
-    CostCenterDialogueBoxComponent,
+    SelectDialogComponent,
     EmptyStateComponent
   ],
   exports: [
@@ -208,6 +210,7 @@ import {AutosizeModule} from 'ngx-autosize';
     BsDropdownComponent,
     PrimaryButtonComponent,
     SecondaryButtonComponent,
+    TertiaryButtonComponent,
     IconButtonComponent,
     CustomCheckBoxComponent,
     CheckBoxComboBoxComponent,
@@ -266,7 +269,7 @@ import {AutosizeModule} from 'ngx-autosize';
     ChangeHistoryRowComponent,
     ChangeFilterComponent,
     BannerComponent,
-    CostCenterDialogueBoxComponent,
+    SelectDialogComponent,
     EmptyStateComponent
   ]
 })

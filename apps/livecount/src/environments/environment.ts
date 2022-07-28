@@ -105,6 +105,7 @@ export const environment: IEnvironment = {
     pinnedViews: false,
     linkedViews: false,
     craftTableAssemblyTakeoff: false,
+    detachedWindowSelect: false,
   },
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',

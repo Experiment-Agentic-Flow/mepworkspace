@@ -468,7 +468,6 @@ export default class Calculate {
     const imgRotation = image.angle;
     const imgAbsRotation = Math.abs(imgRotation);
     const imgTopLeftPosition = this.determineTopLeft(imgCoordinates);
-
     if (this.is90DegreesRotation(imgAbsRotation)) {
       // transpose width and height
       return { x: imgTopLeftPosition.x + image.height / 2, y: imgTopLeftPosition.y + image.width / 2 };
@@ -509,6 +508,43 @@ export default class Calculate {
     const y = halfImageHeight + top;
     
     return { x, y };
+  }
+
+  static isPointInPolygon(point: { x: number; y: number }, polygonPoints: Array<{ x: number; y: number }>) {
+    let isInside = false;
+    let minX = polygonPoints[0].x,
+      maxX = polygonPoints[0].x,
+      minY = polygonPoints[0].y,
+      maxY = polygonPoints[0].y;
+
+    for (var n = 1; n < polygonPoints.length; n++) {
+      var q = polygonPoints[n];
+      minX = Math.min(q.x, minX);
+      maxX = Math.max(q.x, maxX);
+      minY = Math.min(q.y, minY);
+      maxY = Math.max(q.y, maxY);
+    }
+
+    if (point.x < minX || point.x > maxX || point.y < minY || point.y > maxY) {
+      return false;
+    }
+
+    for (let i = 0, j = polygonPoints.length - 1; i < polygonPoints.length; j = i++) {
+      const xi = polygonPoints[i].x,
+        yi = polygonPoints[i].y,
+        xj = polygonPoints[j].x,
+        yj = polygonPoints[j].y,
+        yiCond = yi > point.y,
+        yjCond = yj > point.y;
+
+      let intersect = yiCond !== yjCond && point.x < ((xj - xi) * (point.y - yi)) / (yj - yi) + xi;
+
+      if (intersect) {
+        isInside = !isInside;
+      }
+    }
+    
+    return isInside;
   }
 
 }
