@@ -577,9 +577,14 @@ export default class ConnectedLineTool extends AnnotationTool {
     this.redrawLine(pointer);
 
     if (DisconnectUtils.isDisconnectActive()) {
+      if(PolarUtils.isPolarActive()) {
+        PolarUtils.polarMode = false;
+      }
+     
       this.lineInProgress.counted = false;
       this.lineInProgress.length = 0;
     } else {
+      PolarUtils.polarMode = ActiveCanvas.isPolarActive;
       this.lineInProgress.counted = true;
     }
 

@@ -1844,6 +1844,7 @@ describe('CanvasManager', () => {
 
         expect(activeCanvasService.setPolarMode).toHaveBeenCalledWith(value);
         expect(PolarUtils.polarMode).toEqual(value);
+        expect(ActiveCanvas.isPolarActive).toEqual(value);
       });
     });
   });
