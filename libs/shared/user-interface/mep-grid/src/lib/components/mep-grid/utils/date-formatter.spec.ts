@@ -19,8 +19,8 @@ describe('DateFormatter', () => {
 
   it('should return date if date is valid while parsing it', () => {
     const date = new Date(2020, 8, 24);
-    spyOn(dateFns, 'parse').and.returnValues(date);
-    spyOn(dateFns, 'isValid').and.returnValues(true);
+    spyOn(dateFns, 'parse').and.returnValues(date as never);
+    spyOn(dateFns, 'isValid').and.returnValues(true as never);
     spyOn(dateFns, 'toDate').and.callThrough();
 
     const result = getDateFormatter(false, 'en').parser(date);
@@ -30,8 +30,8 @@ describe('DateFormatter', () => {
 
   it('should return empty string if date is not valid while parsing it', () => {
     const date = 'invalid date';
-    spyOn(dateFns, 'parse').and.returnValues(date);
-    spyOn(dateFns, 'isValid').and.returnValues(false);
+    spyOn(dateFns, 'parse').and.returnValues(date as never);
+    spyOn(dateFns, 'isValid').and.returnValues(false as never);
     spyOn(dateFns, 'toDate').and.callThrough();
 
     const result = getDateFormatter(false, 'en').parser(date);
