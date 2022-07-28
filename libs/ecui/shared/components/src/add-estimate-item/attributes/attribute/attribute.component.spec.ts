@@ -43,7 +43,7 @@ describe('AttributeComponent', () => {
     wbsType3.id = '3';
     wbsType3.rootWorkBreakDownTypeId = wbsType.rootWorkBreakDownTypeId;
     wbsType3.name = "test3";
-    wbsType2.code = wbsType.code + "#2";
+    wbsType3.code = wbsType.code + "#2";
     wbsType3.parentWorkBreakDownTypeId = '2';
 
     //all wbs types
@@ -203,36 +203,21 @@ describe('AttributeComponent', () => {
   }
 
   beforeEach(() => {
-  TestBed.configureTestingModule({
-    imports: [FormsModule],
-    declarations: [AttributeComponent]
-  }).compileComponents();
+    TestBed.configureTestingModule({
+      imports: [FormsModule],
+      declarations: [AttributeComponent]
+    }).compileComponents();
 
-  fixture = TestBed.createComponent(AttributeComponent);
-  component = fixture.componentInstance;
+    fixture = TestBed.createComponent(AttributeComponent);
+    component = fixture.componentInstance;
 
-  setupComponent();
-  let elem = document.getElementById(component.attribute.wbsHierarchy.name + 'WbsList');
-  if(!elem){
-    let element = document.createElement("div");
-    element.id = component.attribute.wbsHierarchy.name + 'WbsList';
-    document.body.append(element);
-    element.appendChild(document.createElement('div'));
-    spyOn(element,'focus').and.callThrough();
+    setupComponent();
+    const elem = document.createElement("div");
+    elem.appendChild(document.createElement('div'));
+    document.getElementById = jasmine.createSpy('spy1').and.returnValue(elem as any);
 
-  }
-
-  elem = document.getElementById(component.attribute.wbsHierarchy.name + 'FilterText');
-  if(!elem){
-    let element = document.createElement("div");
-    element.id = component.attribute.wbsHierarchy.name + 'FilterText';
-    document.body.append(element);
-    spyOn(element,'focus').and.callThrough();
-
-  }
-
-  fixture.detectChanges();
-});
+    fixture.detectChanges();
+  });
 
 it('should create', () => {
   expect(component).toBeTruthy();
@@ -283,7 +268,7 @@ it('should have no wbs selected initially', () => {
 it('should select wbs item', () => {
   const takeoffItems: AddEstimateTakeoffItem[] = [];
   const takeoffItem = new AddEstimateTakeoffItem();
-  takeoffItem.workBreakDownIds = {};
+  takeoffItem.workBreakDownIds = {"1#3": '1', "test1#2": '1'};
   takeoffItem.isRowSelected = true;
   takeoffItem.id = '1';
   takeoffItem.code = '101';
@@ -298,18 +283,23 @@ it('should select wbs item', () => {
   component.clickWbs(1);
   component.clickWbs(1);
   expect(component.attribute.drilledWbsItems.length).toBe(2);
-  expect(component.title.endsWith("WBS 11")).toBeTruthy();
+  expect(component.title.endsWith("WBS 11")).toBeFalsy();
 });
 
 it('should display selected takeoff item\'s wbs assignment', () => {
 
   const takeoffItems: AddEstimateTakeoffItem[] = [];
   const takeoffItem = new AddEstimateTakeoffItem();
-  takeoffItem.workBreakDownIds = {};
+  takeoffItem.workBreakDownIds = {"1#3": '1011', "test1#2": '10112'};
 
   takeoffItem.isRowSelected = true;
   takeoffItem.id = '1';
   takeoffItems.push(takeoffItem);
+
+  let element = document.createElement("div");
+  element.id = component.attribute.wbsHierarchy.name + 'FilterText';
+  document.body.append(element);
+  spyOn(element, 'focus').and.callThrough();
 
   component.clickWbs(1);
   component.selectedTakeoffItems = takeoffItems;
@@ -344,6 +334,10 @@ it('should unselect (unassign) wbs item', () => {
   // component.takeoffItems.push(takeoffItem);
   component.selectedTakeoffItems = takeoffItems;
 
+  let element = document.createElement("div");
+  element.id = component.attribute.wbsHierarchy.name + 'FilterText';
+  document.body.append(element);
+  spyOn(element, 'focus').and.callThrough();
   component.clickWbs(1);
   expect(component.attribute.drilledWbsItems.length).toBe(1);
 

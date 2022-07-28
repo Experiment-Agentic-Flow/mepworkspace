@@ -120,6 +120,10 @@ describe(ItemFormCostRowComponent.name, () => {
       item: new SimpleChange(undefined, item, true),
       costItem: new SimpleChange(undefined, costItem, true)
     });
+
+    const elem = document.createElement('div');
+    elem.className = "show";
+    document.getElementById = jasmine.createSpy('spy').and.returnValue(elem);
   });
 
   it('should create', () => {

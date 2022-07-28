@@ -1,0 +1,66 @@
+import { HttpClientTestingModule } from "@angular/common/http/testing";
+import { ComponentFixture, TestBed, waitForAsync } from "@angular/core/testing";
+import { RouterTestingModule } from "@angular/router/testing";
+import { ApplicationSettingsFacade } from "@hcworkspace/application-settings";
+import { UserData } from "@hcworkspace/ecui/application-settings";
+import { Store, StoreModule } from "@ngrx/store";
+import { of } from "rxjs";
+import { UserAppDataViewModel, UserDataModelValue } from "../models/user-app-data-model";
+import { UserAppSettingManager } from "./user-appsettings-manager";
+
+describe(UserAppSettingManager.name, () => {
+
+    const applicationSettingsFacadeStub = <any>{
+        get userAppData$() {
+            return of({
+                value: {
+                    addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
+                    settings: { dontAskClipboardFF: false, Views: {} },
+                    itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
+                }
+            });
+        },
+        saveUserAppSettings: (value: any) => { }
+    };
+
+    beforeEach(waitForAsync(() => {
+        TestBed.configureTestingModule({
+            imports: [
+                HttpClientTestingModule,
+                RouterTestingModule,
+                StoreModule.forRoot({})
+            ],
+            providers: [
+                UserAppSettingManager,
+                { provide: Store },
+                { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
+            ]
+        }).compileComponents();
+    }));
+
+    it('should be created', () => {
+        const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
+        expect(service).toBeTruthy();
+    });
+
+    it('should get Setting', () => {
+        const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
+        
+        const vm = new UserAppDataViewModel();
+        vm.id = '1';
+        vm.value = {
+            addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
+            settings: { dontAskClipboardFF: false, Views: {} },
+            itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
+        } as UserDataModelValue;
+
+        service.userAppData = vm;
+        service.getSettingByKeys('new');
+        service.setSettingByKeys('', 'key 1');
+
+        service.userAppData = undefined;
+        service.getSettingByKeys('new');
+        service.setSettingByKeys('', 'key 1');
+    });
+
+});
