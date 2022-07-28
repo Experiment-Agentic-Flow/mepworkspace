@@ -63,7 +63,7 @@ describe('CursorEventsHandler', () => {
 
       callback(fabricEvent);
 
-      expect(processor.onMouseDown).toHaveBeenCalledWith(fabricEvent.e, fabricEvent.target);
+      expect(processor.onMouseDown).toHaveBeenCalledWith(fabricEvent.e as MouseEvent, fabricEvent.target);
     });
 
     it('should bind mouse:up', () => {
@@ -77,7 +77,7 @@ describe('CursorEventsHandler', () => {
 
       callback(fabricEvent);
 
-      expect(processor.onMouseUp).toHaveBeenCalledWith(fabricEvent.e);
+      expect(processor.onMouseUp).toHaveBeenCalledWith(fabricEvent.e as MouseEvent);
     });
 
     it('should bind mouse:over', () => {
@@ -91,7 +91,7 @@ describe('CursorEventsHandler', () => {
 
       callback(fabricEvent);
 
-      expect(processor.onMouseOver).toHaveBeenCalledWith(fabricEvent.e, fabricEvent.target);
+      expect(processor.onMouseOver).toHaveBeenCalledWith(fabricEvent.e as MouseEvent, fabricEvent.target);
     });
 
     it('should bind mouse:move', () => {
@@ -105,7 +105,7 @@ describe('CursorEventsHandler', () => {
 
       callback(fabricEvent);
 
-      expect(processor.onMouseMove).toHaveBeenCalledWith(fabricEvent.e);
+      expect(processor.onMouseMove).toHaveBeenCalledWith(fabricEvent.e as MouseEvent);
     });
 
     it('should bind mouse:out', () => {

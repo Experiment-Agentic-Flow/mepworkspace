@@ -780,8 +780,8 @@ describe('LegendProcessor', () => {
           expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', {
             active: true,
             position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
-            sortItem: { property: 'quantity', direction: 'Ascending' },
-          });
+            sortItem: { property: 'quantity', direction: SORT_DIRECTION.Ascending},
+          }  as Legend);
         });
 
         it('should read legend options from active drawing if legend is already generated when toggled', async () => {
@@ -900,8 +900,8 @@ describe('LegendProcessor', () => {
           expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', {
             active: true,
             position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
-            sortItem: { property: 'quantity', direction: 'Ascending' },
-          });
+            sortItem: { property: 'quantity', direction: SORT_DIRECTION.Ascending},
+          }  as Legend);
         });
 
         it('should save legend if position is changed', async () => {
@@ -941,7 +941,7 @@ describe('LegendProcessor', () => {
             },
             sortItem: {
               property: 'quantity',
-              direction: 'Ascending',
+              direction: SORT_DIRECTION.Ascending,
             },
           });
         });
@@ -1172,7 +1172,7 @@ describe('LegendProcessor', () => {
           direction: SORT_DIRECTION.Ascending,
           property: LEGEND_CONSTANTS.QUANTITY_PROPERTY,
         },
-      });
+      } as Legend);
       (stateService.saveLegend as jasmine.Spy).calls.reset();
 
       await legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing, annotations);
@@ -1183,7 +1183,7 @@ describe('LegendProcessor', () => {
           direction: SORT_DIRECTION.Descending,
           property: LEGEND_CONSTANTS.QUANTITY_PROPERTY,
         },
-      });
+      } as Legend);
       (stateService.saveLegend as jasmine.Spy).calls.reset();
 
       await legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing, annotations);
@@ -1194,7 +1194,7 @@ describe('LegendProcessor', () => {
           direction: SORT_DIRECTION.Ascending,
           property: LEGEND_CONSTANTS.QUANTITY_PROPERTY,
         },
-      });
+      } as Legend);
     });
 
     it('should sort Ascending when change pressed column', async () => {
