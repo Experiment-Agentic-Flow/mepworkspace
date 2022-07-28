@@ -58,7 +58,7 @@ describe('ManageEstimateComponent', () => {
     isUkLicense$: EMPTY,
     isCHLicense$: EMPTY,
     companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
-    featureFlagData$: of(),
+    featureFlagData$: of({TruEst_ImproveIndustrySelection: false}),
     estimateWbsReferenceTrees$: EMPTY,
     featureMCAALabor$: EMPTY,
     mcaaAuthDetails$: of({}),
@@ -69,6 +69,7 @@ describe('ManageEstimateComponent', () => {
       return of(allUserProjects);
     },
     setProjectId(id: string) {},
+    
   };
 
   const estimatesFacadeStub = {
@@ -488,7 +489,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(false);
-        stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Electical' });
+        stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Electrical' });
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         const expectedResult = LaborUnits.TrimbleLabor;
@@ -1631,6 +1632,7 @@ describe('ManageEstimateComponent', () => {
         estimateName: '',
         contentLanguageSelector: '',
         projectSelector: null,
+        industry: null
       });
 
       fixture.detectChanges();
@@ -1655,6 +1657,7 @@ describe('ManageEstimateComponent', () => {
         estimateName: 'name',
         contentLanguageSelector: '',
         projectSelector: null,
+        industry: null
       });
 
       fixture.detectChanges();
@@ -1977,7 +1980,7 @@ describe('ManageEstimateComponent', () => {
     });
 
     it('should show Trimble Labor as an option in Labor Units if NA Electrical settings', () => {
-      const expected = 'Electrical';
+      const expected = DiscriminatorIndustry.Electrical;
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -1985,13 +1988,13 @@ describe('ManageEstimateComponent', () => {
 
       component.setAllowedIndustryForCreate();
 
-      expect(component.industry).toEqual(expected);
+      expect(component.currentIndustry.type).toEqual(expected);
       expect(component.allowedLaborUnits.length).toBe(1);
       expect(component.allowedLaborUnits).toContain('Trimble Labor');
     });
 
     it('should not show MCAA Labor as an option in Labor Units if NA Electrical settings', fakeAsync(async () => {
-      const expected = 'Electrical';
+      const expected = DiscriminatorIndustry.Electrical;
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -1999,7 +2002,7 @@ describe('ManageEstimateComponent', () => {
 
       component.setAllowedIndustryForCreate();
 
-      expect(component.industry).toEqual(expected);
+      expect(component.currentIndustry.type).toEqual(expected);
       expect(component.allowedLaborUnits.length).toBe(1);
       expect(component.allowedLaborUnits).not.toContain('MCAA Labor');
     }));
@@ -2062,7 +2065,7 @@ describe('ManageEstimateComponent', () => {
     });
 
     it('should show Trimble Labor as an option in Labor Units if editing a NA Electrical estimate', () => {
-      const expected = 'Electrical';
+      const expected = DiscriminatorIndustry.Electrical;
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -2072,13 +2075,13 @@ describe('ManageEstimateComponent', () => {
 
       component.setAllowedIndustryForCreate();
 
-      expect(component.industry).toEqual(expected);
+      expect(component.currentIndustry.type).toEqual(expected);
       expect(component.allowedLaborUnits.length).toBe(1);
       expect(component.allowedLaborUnits).toContain('Trimble Labor');
     });
 
     it('should not show MCAA Labor as an option in Labor Units if editing a NA Electrical estimate', fakeAsync(async () => {
-      const expected = 'Electrical';
+      const expected = DiscriminatorIndustry.Electrical;
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -2088,7 +2091,7 @@ describe('ManageEstimateComponent', () => {
 
       component.setAllowedIndustryForCreate();
 
-      expect(component.industry).toEqual(expected);
+      expect(component.currentIndustry.type).toEqual(expected);
       expect(component.allowedLaborUnits.length).toBe(1);
       expect(component.allowedLaborUnits).not.toContain('MCAA Labor');
     }));
