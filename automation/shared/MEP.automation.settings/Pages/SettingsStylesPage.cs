@@ -24,7 +24,7 @@ namespace MEP.automation.settings.Pages
     private By _settingsStyleTab = By.CssSelector(".dx-tabs-wrapper > div:nth-of-type(3) .label-weight");
     private By _styleNameField = By.CssSelector("[formcontrolname='name']");
     private By _stylePointStyleDropdown = By.CssSelector(".point-style-field-container > .col");
-    private By _strokeWidthField = By.CssSelector("[formcontrolname='strokeWidth']"); 
+    private By _strokeWidthField = By.CssSelector("[placeholder='Enter Stroke Width']"); 
 
     // IWebElement elements
     private IWebElement CreateDefinedStyleButton => WebDriver.FindElement(_createDefinedStyleButton);
