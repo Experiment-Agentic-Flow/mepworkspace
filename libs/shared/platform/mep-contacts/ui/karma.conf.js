@@ -10,12 +10,12 @@ module.exports = function (config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../../testreports/shared-contacts-ui',
-      outputFile: 'shared-contacts-ui.xml',
+      outputDir: '../../../../../testreports/shared-platform-mep-contacts-ui',
+      outputFile: 'shared-platform-mep-contacts-ui.xml',
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../../testreports/shared-contacts-ui/coverage'),
+      dir: join(__dirname, '../../../../../testreports/shared-platform-mep-contacts-ui/coverage'),
       thresholds: {
         global: {
           functions: 99,

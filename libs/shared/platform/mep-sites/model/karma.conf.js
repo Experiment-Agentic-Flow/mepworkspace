@@ -10,12 +10,12 @@ module.exports = function (config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../../testreports/shared-sites-model',
-      outputFile: 'shared-sites-model.xml',
+      outputDir: '../../../../../testreports/shared-platform-mep-sites-model',
+      outputFile: 'shared-platform-mep-sites-model.xml',
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../../testreports/shared-sites-model/coverage'),
+      dir: join(__dirname, '../../../../../testreports/shared-platform-mep-sites-model/coverage'),
     },
   });
 };

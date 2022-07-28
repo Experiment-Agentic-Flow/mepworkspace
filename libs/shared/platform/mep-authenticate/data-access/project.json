@@ -20,7 +20,7 @@
         "tsConfig": "libs/shared/platform/mep-authenticate/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/shared/platform/mep-authenticate/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/shared-mep-authenticate-data-access"]
+      "outputs": ["testreports/shared-platform-mep-authenticate-data-access"]
     }
   },
   "generators": {
