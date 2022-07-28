@@ -6,7 +6,7 @@ import {
 } from '@hcworkspace/application-settings';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { LogRocketService, MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LogRocketService, MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';

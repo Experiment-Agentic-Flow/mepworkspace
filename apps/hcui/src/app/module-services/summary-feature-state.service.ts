@@ -17,7 +17,7 @@ import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewTypeService } from '../services/content-view-type.service';
-import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { Estimate } from '@hcworkspace/shared/estimates/model';

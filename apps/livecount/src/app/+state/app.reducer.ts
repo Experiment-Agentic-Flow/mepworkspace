@@ -3,7 +3,7 @@ import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localsto
 import {
   MepAuthenticateActionTypes,
   MEP_AUTHENTICATE_FEATURE_KEY,
-} from '@hcworkspace/shared/mep-authenticate/data-access';
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 // TODO: these libraries shared with hcui are not in a shared scope
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/mep-license-v3/data-access';

@@ -145,7 +145,7 @@ import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/lo
 import {
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
-} from '@hcworkspace/shared/mep-authenticate/data-access';
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-license/data-access';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
 import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';

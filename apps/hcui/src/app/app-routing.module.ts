@@ -35,8 +35,11 @@ import { RedirectGuard } from '@hcworkspace/shared/application-guard/data-access
 import { contactsFeatureRoutes } from '@hcworkspace/shared/contacts/feature';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/shared/drawings/feature';
-import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { LogoutComponent } from '@hcworkspace/shared/mep-authenticate/feature';
+import {
+  MepAuthenticateGuard,
+  MepLoginAuthenticateGuard,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import {
   CustomerResolverService,
   LicenseExpiredComponent,
