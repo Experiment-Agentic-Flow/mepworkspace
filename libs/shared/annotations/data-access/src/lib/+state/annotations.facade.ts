@@ -109,7 +109,7 @@ export class AnnotationsFacade {
   selectedAnnotationLayerId$ = this.store.select(annotationsQuery.getSelectedAnnotationLayerId);
   selectedAnnotationId$ = this.store.select(annotationsQuery.getSelectedAnnotationId);
   selectedAnnotationIds$ = this.store.select(annotationsQuery.getSelectedAnnotationIds);
-  selectedAnnotations$ = this.store.select(annotationsQuery.getSelectedCountAnnotations);
+  selectedCountAnnotations$ = this.store.select(annotationsQuery.getSelectedCountAnnotations);
   countedValueByAnnotationId$ = this.store.select(annotationsQuery.getCountedValueByAnnotationId);
   selectedConnectedLineCircleAnnotation$ = this.store.select(annotationsQuery.getSelectedConnectedLineCircleAnnotation);
   selectedAnnotationHasAdderOrElevation$ = this.store.select(annotationsQuery.getSelectedAnnotationHasAdderOrElevation);
@@ -248,6 +248,10 @@ export class AnnotationsFacade {
 
   selectedAnnotationAdderElevationChanged(value: number, adderOrElevation: string) {
     this.store.dispatch(AnnotationActions.annotationAdderElevationValueChanged(value, adderOrElevation));
+  }
+
+  selectedAnnotationColorChanged(annotationProperty: string, color: string) {
+    this.store.dispatch(AnnotationActions.annotationColorChanged(annotationProperty, color));
   }
 
   setAnnotationsVisibilityByTakeoffId(takeOffIdsByDrawingId: TakeOffIdsByDrawingId[], isVisible: boolean) {

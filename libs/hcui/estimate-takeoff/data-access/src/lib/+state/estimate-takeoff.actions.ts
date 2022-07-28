@@ -1,7 +1,9 @@
 import { createAction, props, union } from '@ngrx/store';
-import { AssemblyType, ContentItemSize, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ContentItemSize } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 export const calculateAssemblyPriceLaborSuccess = createAction(
   '[EstimateTakeoff] Assembly Price Labor Calculation Success',
@@ -21,7 +23,10 @@ export const createLineItemSuccess = createAction(
   props<{ item: EstimateLineItem }>()
 );
 
-export const createAssembly = createAction('[EstimateTakeoff] Create Assembly', props<{ assembly: EstimateLineItem }>());
+export const createAssembly = createAction(
+  '[EstimateTakeoff] Create Assembly',
+  props<{ assembly: EstimateLineItem }>()
+);
 export const createAssemblySuccess = createAction(
   '[EstimateTakeoff] Create Assembly Success',
   props<{ assembly: EstimateLineItem }>()
@@ -29,17 +34,45 @@ export const createAssemblySuccess = createAction(
 
 export const deleteLineItem = createAction('[EstimateTakeoff] Delete Line Item', props<{ itemId: string }>());
 
-export const deleteLineItems = createAction('[EstimateTakeoff] Delete Line Items', props<{ itemIds: string[] }>());
+export const deleteLineItemsByAnnotations = createAction(
+  '[EstimateTakeoff] Delete Line Items By Annotations',
+  props<{
+    itemIds: string[];
+    annotationDetails: {
+      annotationGroup: AnnotationGroup;
+      countedCount: number;
+      countedLength: number;
+    };
+  }>()
+);
 
-export const deleteLineItemsSuccess = createAction('[EstimateTakeoff] Delete Line Items Success');
+export const deleteLineItemsByAnnotationsSuccess = createAction(
+  '[EstimateTakeoff] Delete Line Items By Annotations Success',
+  props<{
+    annotationDetails: {
+      annotationGroup: AnnotationGroup;
+      countedCount: number;
+      countedLength: number;
+    };
+  }>()
+);
 
-export const deleteLineItemsByAnnotationGroup = createAction('[EstimateTakeoff] Delete Line Items By Annotation Group', props<{ itemIds: string[], fittingId: string }>());
+export const deleteLineItemsByAnnotationGroup = createAction(
+  '[EstimateTakeoff] Delete Line Items By Annotation Group',
+  props<{ itemIds: string[]; fittingId: string }>()
+);
 
-export const deleteLineItemsByAnnotationGroupSuccess = createAction('[EstimateTakeoff] Delete Line Items By Annotation Group Success', props<{ fittingId: string }>());
+export const deleteLineItemsByAnnotationGroupSuccess = createAction(
+  '[EstimateTakeoff] Delete Line Items By Annotation Group Success',
+  props<{ fittingId: string }>()
+);
 
 export const deleteLineItemSuccess = createAction('[EstimateTakeoff] Delete Line Item Success');
 
-export const duplicateAssembly = createAction('[EstimateTakeoff] Duplicate Assembly', props<{ assembly: EstimateLineItem }>());
+export const duplicateAssembly = createAction(
+  '[EstimateTakeoff] Duplicate Assembly',
+  props<{ assembly: EstimateLineItem }>()
+);
 export const duplicateAssemblySuccess = createAction(
   '[EstimateTakeoff] Duplicate Assembly Success',
   props<{ assembly: EstimateLineItem }>()
@@ -74,7 +107,7 @@ export const updateSelectedLineItemQuantity = createAction(
 
 export const updateSelectedAssemblyQuantities = createAction(
   '[EstimateTakeoff] Update Selected Assembly Quantities',
-  props<{ assemblyLength: number, assemblyCount: number }>()
+  props<{ assemblyLength: number; assemblyCount: number }>()
 );
 
 export const updateLineItemQuantity = createAction(
@@ -132,17 +165,22 @@ export const createLineItemsSuccess = createAction(
 
 export const addAssemblyComponentItem = createAction(
   '[EstimateTakeoff] Add an Assembly Component Item',
-  props<{ updates: {assemblyItem: EstimateLineItem, assemblyType: AssemblyType} }>()
+  props<{ updates: { assemblyItem: EstimateLineItem; assemblyType: AssemblyType } }>()
 );
 
 export const deleteAssemblyComponentItem = createAction(
   '[EstimateTakeoff] Delete Assembly Component Item',
-  props<{ updates: {assemblyItem: EstimateLineItem, assemblyType: AssemblyType} }>()
+  props<{ updates: { assemblyItem: EstimateLineItem; assemblyType: AssemblyType } }>()
 );
 
 export const updateAssemblyComponentItem = createAction(
   '[EstimateTakeoff] Update Assembly Component Item',
-  props<{ updates: {assemblyItem: EstimateLineItem, assemblyType: AssemblyType} }>()
+  props<{ updates: { assemblyItem: EstimateLineItem; assemblyType: AssemblyType } }>()
+);
+
+export const saveTakeoff = createAction(
+  '[EstimateTakeoff] Save Takeoff',
+  props<{ estimateLineItem: EstimateLineItem; annotationGroup: AnnotationGroup }>()
 );
 
 const estimateTakeoffActions = union({
@@ -155,8 +193,8 @@ const estimateTakeoffActions = union({
   createAssemblySuccess,
   deleteLineItem,
   deleteLineItemSuccess,
-  deleteLineItems,
-  deleteLineItemsSuccess,
+  deleteLineItemsByAnnotations,
+  deleteLineItemsByAnnotationsSuccess,
   deleteLineItemsByAnnotationGroup,
   deleteLineItemsByAnnotationGroupSuccess,
   duplicateAssembly,
@@ -183,7 +221,8 @@ const estimateTakeoffActions = union({
   createLineItemsSuccess,
   addAssemblyComponentItem,
   deleteAssemblyComponentItem,
-  updateAssemblyComponentItem
+  updateAssemblyComponentItem,
+  saveTakeoff,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

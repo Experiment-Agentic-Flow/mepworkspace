@@ -22,7 +22,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
     private itemStyleInitialValues = CssStyleOverride.initialValues();
     private readonly defaultNumberOfPaddingRows = 100;
     // Row height=38px doesn't change w/ zooming but rect.height decreases w/ zooming in
-    private readonly defaultRowHeight = 38;
+    private readonly minimumRowHeight = 23;
     numberOfPaddingRows = this.defaultNumberOfPaddingRows;
     includeEmptyBottomRow = true;
 
@@ -84,7 +84,18 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                     }
                 }
             });
-   
+
+            _flexGrid.hostElement.addEventListener('contextmenu', (e) => {
+              const hitMeta = _flexGrid.hitTest(e);
+              if (hitMeta.cellType == CellType.RowHeader) {
+                this.setSelectionToRow(hitMeta.row);
+              } else if (hitMeta.cellType == CellType.ColumnHeader) {
+                this.setSelectionToColumn(hitMeta.col);
+              } else if (hitMeta.cellType == CellType.Cell) {
+                this.setSelectionToCell(hitMeta.row,hitMeta.col);
+              }
+            });
+          
             _flexGrid.hostElement.addEventListener('mouseout', (e) => {
                 toolTip.hide();
             });
@@ -383,7 +394,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         if (this._flexGrid.hostElement) {
             const rect = this._flexGrid.hostElement.getBoundingClientRect();
             // Use floor since it'll have slight more (3) rows due to column header and footer rows (taking some space)
-            const temp = Math.floor(rect.height / this.defaultRowHeight);
+            const temp = Math.floor(rect.height / this.minimumRowHeight);
             if (temp > 0) {
                 num = temp;
             }
@@ -602,7 +613,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
 
                 for (c = c1; c <= c2; c++) {
                     const column = this.columns[c];
-                    if (!this.columns.length || !column.hidden)
+                    if (!this.columns.length || (column && !column.hidden))
                         cells.push({ rowIndex: r, colIndex: c });
                 }
             }
@@ -610,27 +621,29 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         return cells;
     }
     
-    public setSelectionToCell(rowIndex: number, colIndex: number) {
+    public setSelectionToCell(rowIndex: number, colIndex: number, scrollIntoView = true) {
         this._flexGrid.select(rowIndex, colIndex);  // This works w/ Angular 10
-        //this._flexGrid.select(new CellRange(rowIndex, colIndex, rowIndex, colIndex));            
+        //this._flexGrid.select(new CellRange(rowIndex, colIndex, rowIndex, colIndex), true);            
     }
 
-    public setSelectionToRow(rowIndex: number): void {
+    public setSelectionToRow(rowIndex: number, scrollIntoView = true): void {
         const  columnCount = this._flexGrid.columns.length;
         // this is the best we can do from the perspective of wijmo
-        this._flexGrid.select(new CellRange(rowIndex, 0, rowIndex, columnCount - 1));
+        this._flexGrid.select(new CellRange(rowIndex, 0, rowIndex, columnCount - 1), scrollIntoView);
+        this._flexGrid.scrollIntoView(-1, 0);
     }
 
-    public setSelectionToRows(rowIndex: number, rowIndex2: number): void {
+    public setSelectionToRows(rowIndex: number, rowIndex2: number, scrollIntoView = true): void {
         const  columnCount = this._flexGrid.columns.length;
         // this is the best we can do from the perspective of wijmo
-        this._flexGrid.select(new CellRange(rowIndex, 0, rowIndex2, columnCount - 1));
+        this._flexGrid.select(new CellRange(rowIndex, 0, rowIndex2, columnCount - 1), scrollIntoView);
+        this._flexGrid.scrollIntoView(-1, 0);
     }
 
-    public setSelectionToColumn(colIndex: number): void {
+    public setSelectionToColumn(colIndex: number, scrollIntoView = true): void {
         const  rowCount = this._flexGrid.rows.length;
         // this is the best we can do from the perspective of wijmo
-        this._flexGrid.select(new CellRange(0, colIndex, rowCount-1, colIndex));            
+        this._flexGrid.select(new CellRange(0, colIndex, rowCount-1, colIndex), scrollIntoView);            
     }
 
     public getActiveRow(): ViewRow {

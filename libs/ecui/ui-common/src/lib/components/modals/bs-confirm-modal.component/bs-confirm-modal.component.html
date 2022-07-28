@@ -53,10 +53,10 @@
       </table>
 
       <div id="buttons-{{id}}" class="modal-footer flex-row d-flex justify-content-between" style="margin-top: 10px">
-        <primary-button [text]="cancelText | uppercase" (onButton)="onCancel()" isButtonMedium="true" width="112px"
+        <primary-button [text]="cancelText" (onButton)="onCancel()" isButtonMedium="true" width="112px"
           height="32px" borderRadius="2px" isColorChanged="true" [id]="'cancel-' + id"></primary-button>
 
-        <primary-button [text]="okText | uppercase" (onButton)="onOk()" [disabled]="okDisabled" isButtonMedium="true"
+        <primary-button [text]="okText" (onButton)="onOk()" [disabled]="okDisabled" isButtonMedium="true"
           width="112px" height="32px" borderRadius="2px" [id]="'ok-' + id"></primary-button>
       </div>
     </div>

@@ -276,6 +276,10 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/estimates/system';
     //return 'http://localhost:50012/estimates/system';
   },
+  get takeoffOrchestratorURI() {
+    return 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator';
+    // return 'http://localhost:57947/takeofforchestrators/takeofforchestrator';
+  },
   get takeoffV2_URI() {
     return 'https://dev-services.trimbleplatform.ninja/takeoffs/V2';
     //return 'http://localhost:49792/takeoffs/v2';

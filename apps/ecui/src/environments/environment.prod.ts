@@ -1,3 +1,5 @@
+import { LicenseType } from "../../../../libs/shared/mep-license-v3/model/src";
+
 export const environment = {
   env: 'prod',
   isUnitTestEnvironment: false,
@@ -9,7 +11,7 @@ export const environment = {
   clientIdQ: '&client_id=',
   consumerKey: 'e3e67240-f964-42fd-8121-f3937a426ac0',
   productId: '16045d19-774b-472d-b029-aa5492dc0212',
-  logoutUrl: 'https://id.trimble.com/oauth/logout?id_token_hint=',
+  logoutUrl: 'https://id.trimble.com/oauth/logout',
   logoutRedirectUrl: '&post_logout_redirect_uri=',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   refreshAuthenticationURI: 'https://services.trimbleplatform.com/authentications/v3/Authentication/refresh/',
@@ -38,7 +40,12 @@ export const environment = {
   // 'estimationconstruct.trimble.com,189333918686117#B0gZ5ZsVUc5lDRxlVellFMn3kSoRGVZVnQnFnRmBTWYp5botGSkp6Yn5GbldzVKhVU4gEWGF7LzYWauRzQyAjaNJTTHJ5cDhEc9gUcOR4aGFzQyFmSOFlcClUUIRmRvV4SshjcNBlZwYEcrsSRsh6aUB7MjVHVyh4S796YpZDewc6YmlEUwUmMvc7YD9Ga6kzcDllYu5WcTVTT42GdEhmcCpEV5BjRzETdTRmWrRzYwkGRzYkbtRmYWRmUW5EMBFjRFlHewpHN8RTVhRDdBN6TpRHa4dVdEd7ZWVDSwUVTldTdy5WMEV6d8djQhZUbmVGeyNUarJkTiojITJCLiYTQxkDNzEENiojIIJCL6UTN8ETOyYTO0IicfJye35XX3JyMDBjQiojIDJCLiUmcvNEIv5mapdlI0IiTis7W0ICZyBlIsIiMyITN6ADIzEDMxEjMwIjI0ICdyNkIsISbvNmLlxmYtlmc49CdjVnc4NnbvNmbvlGdh5Wa4NXZiojIz5GRiwiIlxmYtlmcUJiOiEmTDJCLicTMxYDO6gTM9MzMzkDOxIiOiQWSiwSfiEjdwIDMyIiOiIXZ6JCLlNHbhZmOiI7ckJye0ICbuFkI1pjIEJCLi4TPRFHeDFkQMFVWsplU8wWT68maOlDOrJnWrVlYhl4UIFWM8UWbXdXNvEkTYdWZv54Y4glU5pmTodjY4cDZ0dTToNkawcXRYlHa8RjcEZnTxcEeypFdr4WM526QxVHNxd5O',
   storeInLocal: false,
   showAptrinsic: true,
-  setIdleTimeoutMinutes: 240
+  setIdleTimeoutMinutes: 240,
+  licenseFeatures: [{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }],
+  applicationHome: 'libraries',
+  regionLocales: { US: 'en-US',CA: '', UK: '', CH: '' },
+  termsURI: 'https://services.trimbleplatform.com/termsofservices',
+  termsCommonTag: 'MEP-COMMON'
 };
 
 ///log rocket account: twine@raj.mxdev.pro

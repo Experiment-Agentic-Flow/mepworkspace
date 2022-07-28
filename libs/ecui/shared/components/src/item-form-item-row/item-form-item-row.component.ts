@@ -27,8 +27,8 @@ import {
   CostItem as CostItemLike,
   WbsItem
 } from '@hcworkspace/ecui/shared/cost-library/feature';
-import { EstimateItem, EstimateItemGroupRow, EstimateItemParentHeader} from '@hcworkspace/ecui/estimates/feature';
-import { CostItem as EstimateCostItem } from '@hcworkspace/ecui/estimates/feature';
+import { EstimateItem, EstimateItemGroupRow, EstimateItemParentHeader} from 'libs/ecui/twineui/estimates/feature/src/lib/data/EstimateItem';
+import { CostItem as EstimateCostItem } from 'libs/ecui/twineui/estimates/feature/src/lib/data/CostItem';
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { nameof } from '@hcworkspace/ecui/utils-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
@@ -668,8 +668,8 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         },
         error => {
           // TODO: show error state
-          console.log('itemService patch failed: ', error);
-          console.log('     Patch data: ' + JSON.stringify(patch));
+          // console.log('itemService patch failed: ', error);
+          // console.log('     Patch data: ' + JSON.stringify(patch));
           if (error) {
             this.showSnackbar(
               this.translation.translate('errorMessageForServiceFailures.updatingItem'),
@@ -1032,8 +1032,8 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         },
         error => {
           // TODO: show error state
-          console.log('itemService patch failed: ' + error);
-          console.log('     Patch data: ' + JSON.stringify(patch));
+          // console.log('itemService patch failed: ' + error);
+          // console.log('     Patch data: ' + JSON.stringify(patch));
           if (error) {
             this.router.navigate([localStorage.getItem('selectedFeature')], { queryParams: { isNotFound: true } });
             this.showSnackbar(
@@ -1111,8 +1111,8 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         },
         error => {
           // TODO: show error state
-          console.log('itemService patch failed: ' + error);
-          console.log('     Patch data: ' + JSON.stringify(patch));
+          // console.log('itemService patch failed: ' + error);
+          // console.log('     Patch data: ' + JSON.stringify(patch));
           if (error) {
             this.showSnackbar(
               this.translation.translate('errorMessageForServiceFailures.updatingItem'),

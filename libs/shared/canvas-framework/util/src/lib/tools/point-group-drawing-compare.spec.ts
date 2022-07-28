@@ -36,7 +36,8 @@ describe('PointGroupDrawingCompareTool', () => {
 
     ActiveTool.setDefaultTool();
     ActiveMode.mode.name = MODES.select;
-    ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroup;
+    ActiveMode.isPanning = false;
+    ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroupDrawingCompare;
   });
 
   afterEach(() => {
@@ -44,8 +45,31 @@ describe('PointGroupDrawingCompareTool', () => {
     ActiveRun.run = [];
   });
 
-  describe('onMouseUp', () => {
+  describe('isActive', () => {
+    it('should only return true if active tool is compare point group and is not panning', () => {
+      ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroupDrawingCompare;
+      ActiveMode.mode.name = MODES.select;
+      ActiveMode.isPanning = false;
+      expect(pointGroupDrawingCompareTool.isActive()).toBe(true);
 
+      ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroupDrawingCompare;
+      ActiveMode.mode.name = MODES.select;
+      ActiveMode.isPanning = true;
+      expect(pointGroupDrawingCompareTool.isActive()).toBe(false);
+
+      ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroupDrawingCompare;
+      ActiveMode.mode.name = MODES.pan;
+      ActiveMode.isPanning = false;
+      expect(pointGroupDrawingCompareTool.isActive()).toBe(false);
+
+      ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroup;
+      ActiveMode.mode.name = MODES.select;
+      ActiveMode.isPanning = false;
+      expect(pointGroupDrawingCompareTool.isActive()).toBe(false);
+    });
+  });
+
+  describe('onMouseUp', () => {
     describe('if secondary button (right click) was pressed', () => {
       it('should do nothing', () => {
         const event = new MouseEvent('test', { button: 2 });
@@ -87,4 +111,3 @@ describe('PointGroupDrawingCompareTool', () => {
     });
   });
 });
-

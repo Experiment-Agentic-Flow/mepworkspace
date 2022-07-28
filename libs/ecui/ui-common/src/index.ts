@@ -34,6 +34,7 @@ export * from './lib/components/common/keyboard';
 export * from './lib/components/creation-wizard/creation-wizard.component';
 export * from './lib/components/data-entry/data-entry.component';
 export * from './lib/components/data-entry/data-entry-logic';
+export * from './lib/components/empty-state/empty-state.component';
 export * from './lib/components/expando-row/expando-row.component';
 export * from './lib/components/field-list/field-list.component';
 export * from './lib/components/field-list/field-list.model';
@@ -107,8 +108,11 @@ export * from './lib/components/wbs-row/wbs-row';
 
 export * from './lib/components/spreadsheet/twine-spreadsheet.module';
 export * from './lib/components/spreadsheet/column-popup.component';
+export * from './lib/components/spreadsheet/grid-options-popup.component';
 export * from './lib/components/spreadsheet/spreadsheet-command/spreadsheetrowcell-command-executer';
 export * from './lib/components/spreadsheet/spreadsheet-command/spreadsheetrowcell-commandnames';
+export * from './lib/components/spreadsheet/spreadsheet-command/find-command-executer';
+export * from './lib/components/spreadsheet/spreadsheet-command/find-commandnames';
 export * from './lib/components/spreadsheet/spreadsheet-command/spreadsheetcolumn-commandexecuter';
 export * from './lib/components/spreadsheet/spreadsheet-command/spreadsheetcolumn-commandnames';
 

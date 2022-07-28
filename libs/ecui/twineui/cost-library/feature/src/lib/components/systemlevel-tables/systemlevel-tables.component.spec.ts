@@ -25,6 +25,9 @@ export const systemWbsesFacadeStub = <any>{
   get allSystemWbses$() {
     return of([]);
   },
+  get error$() {
+    return of(undefined);
+  },
   get deletedWbsType$() {
     return of([]);
   },
@@ -318,7 +321,7 @@ describe('SystemlevelTablesComponent', () => {
     };
     component.navigateToTable(table, 'type')
     const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate').and.returnValue(Promise.resolve(true));
+    const routerSpy = spyOn(router, 'navigate').and.returnValue(Promise.resolve(true) as any);
     component.navigateToTable(table, 'wbsType')
     //expect(spy).toHaveBeenCalled();
   });
@@ -340,7 +343,7 @@ describe('SystemlevelTablesComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
   it('should not display delete model when check wbstype in use', () => {
-    const spy = spyOn(costLibraryService, 'checkWbsTypeIsInUse').and.returnValue(of(true));
+    const spy = spyOn(costLibraryService, 'checkWbsTypeIsInUse').and.returnValue(of(true) as any);
     spyOn(component, 'showCantDeleteModal')
     component.checkWbsTypeIsInUse(allWbsTypeDtos[0]);
     fixture.detectChanges();
@@ -349,7 +352,7 @@ describe('SystemlevelTablesComponent', () => {
   });
 
   it('should display delete model when check wbstype not in use', () => {
-    const spy1 = spyOn(costLibraryService, 'checkWbsTypeIsInUse').and.returnValue(of(false));
+    const spy1 = spyOn(costLibraryService, 'checkWbsTypeIsInUse').and.returnValue(of(false) as any);
     spyOn(component, 'showDeletePopup')
     component.checkWbsTypeIsInUse(allWbsTypeDtos[0]);
     fixture.detectChanges();
@@ -394,7 +397,7 @@ describe('SystemlevelTablesComponent', () => {
   })
 
   it('cant change wbstype online status', () => {
-    const spy1 = spyOn(costLibraryService, 'checkWbsTypeIsInUseAndOnline').and.returnValue(of(true));
+    const spy1 = spyOn(costLibraryService, 'checkWbsTypeIsInUseAndOnline').and.returnValue(of(true) as any);
     const spy = spyOn(component, 'showCantChangeOnlineModal')
     component.changeWbsTypeOnlineStatus(allWbsTypeDtos[0], false);
     expect(spy).toHaveBeenCalled();
@@ -406,21 +409,21 @@ describe('SystemlevelTablesComponent', () => {
   })
 
   it('should validate error', () => {
-    const spy = spyOn(costLibraryService, 'checkWbsTypeIsInUseAndOnline').and.returnValue(throwError('error'));
+    const spy = spyOn(costLibraryService, 'checkWbsTypeIsInUseAndOnline').and.returnValue(throwError('error') as any);
     component.changeWbsTypeOnlineStatus(allWbsTypeDtos[0], false);
     expect(spy).toHaveBeenCalled();
     expect(component.showSnackbar).toBeTruthy();
     const wbsType = new WbsTypeDto();
     wbsType.id = "";
     wbsType.code = "";
-    const spy1 = spyOn(costLibraryService, 'checkWbsTypeIsInUse').and.returnValue(throwError('error'));
+    const spy1 = spyOn(costLibraryService, 'checkWbsTypeIsInUse').and.returnValue(throwError('error') as any);
     component.checkWbsTypeIsInUse(wbsType);
     expect(spy1).toHaveBeenCalled();
     expect(component.showSnackbar).toBeTruthy();
   })
 
   it('change wbstype online status', () => {
-    const spy1 = spyOn(costLibraryService, 'checkWbsTypeIsInUseAndOnline').and.returnValue(of(false));
+    const spy1 = spyOn(costLibraryService, 'checkWbsTypeIsInUseAndOnline').and.returnValue(of(false) as any);
     const spy = spyOn(component, 'changeOnlineSettings')
     component.changeWbsTypeOnlineStatus(allWbsTypeDtos[0], false);
     expect(spy).toHaveBeenCalled();
@@ -430,7 +433,7 @@ describe('SystemlevelTablesComponent', () => {
   it('change online settings to wbs', () => {
     const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
     spyOn(systemWbsesFacade, 'updateWbsType')
-    const spy = spyOnProperty(systemWbsesFacade, 'getUpdated$', 'get').and.returnValue(of([allWbsTypeDtos[0]]));
+    const spy = spyOnProperty(systemWbsesFacade, 'getUpdated$', 'get').and.returnValue(of([allWbsTypeDtos[0]]) as any);
     const patch = new JsonPatch();
     patch.replace('isOnline', true);
     component.changeOnlineSettings(allWbsTypeDtos[0], true);
@@ -443,7 +446,7 @@ describe('SystemlevelTablesComponent', () => {
     const wbsType = new WbsTypeDto();
     wbsType.id = '2';
     wbsType.name = 'test';
-    const spy = spyOnProperty(systemWbsesFacade, 'getUpdated$').and.returnValue(of(wbsType));
+    const spy = spyOnProperty(systemWbsesFacade, 'getUpdated$').and.returnValue(of(wbsType) as any);
     component.changeOnlineSettings(allWbsTypeDtos[0], true);
     expect(spy).toHaveBeenCalled();
   })
@@ -485,14 +488,14 @@ describe('SystemlevelTablesComponent', () => {
     expect(systemWbsesFacade.loadAllSystemWbses).toHaveBeenCalled();
     // expect(routerSpy).toHaveBeenCalled();
 
-    const spy = spyOnProperty(systemWbsesFacade, 'allSystemWbses$').and.returnValue(of(allWbsTypeDtos));
+    const spy = spyOnProperty(systemWbsesFacade, 'allSystemWbses$').and.returnValue(of(allWbsTypeDtos) as any);
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
 
   it('else part with ngOnInit', () => {
     const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-    const spy = spyOnProperty(systemWbsesFacade, 'allSystemWbses$').and.returnValue(of(undefined));
+    const spy = spyOnProperty(systemWbsesFacade, 'allSystemWbses$').and.returnValue(of(undefined) as any);
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
@@ -501,7 +504,7 @@ describe('SystemlevelTablesComponent', () => {
     const entity: WbsTypeDto[] = [{ id: '1', name: 'wbs', code: '001', createdBy: 'User1', created: new Date(), isJobCostCategory: false, lastModifiedBy: 'user1', isOnline: true, lastModified: new Date(), order: 1, parentWorkBreakDownTypeId: null, rootWorkBreakDownTypeId: null, wbsHierarchyId: 'wbs1', isDefault: true, wbses: [],
     wbsTypeClient: WbsTypeClients.system, clientId: undefined }];
     const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-    spyOnProperty(systemWbsesFacade, 'getSelectedWbsTypes$', 'get').and.returnValue(of(entity));
+    spyOnProperty(systemWbsesFacade, 'getSelectedWbsTypes$', 'get').and.returnValue(of(entity) as any);
     component.libraryTypes = libraryType;
     component.libraryTypes[0].translationNeeded=true;
     component.libraryTypes[0].elements[0].translationNeeded=true;

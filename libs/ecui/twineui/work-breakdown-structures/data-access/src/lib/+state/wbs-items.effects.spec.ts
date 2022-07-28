@@ -27,7 +27,7 @@ describe('WbsItemsEffects', () => {
   beforeEach(() => {
 
     const mockWbsService = jasmine.createSpyObj('WbsService', ['getWbses']);
-    mockWbsService.getWbses.and.returnValue(of([]));
+    mockWbsService.getWbses.and.returnValue(of([]) as any);
 
     const wbsServiceStub: WbsService = <any>{
       getWbses() {
@@ -67,7 +67,7 @@ describe('WbsItemsEffects', () => {
     const serviceStub = TestBed.get(WbsService);
     const createdWbsItemResponse = cold('a', { a: <any>{ id: 'wbsItem-id' } });
     spyOn(serviceStub, 'add').and.callFake((wbsItem) => {
-      if (wbsItem.id === 'wbsItem-id') return createdWbsItemResponse;
+      if (wbsItem.id === 'wbsItem-id') return createdWbsItemResponse as any;
     });
     actions = hot('-a', { a: new CreateWbsItem(<any>{ id: 'wbsItem-id' }) });
     expect(effects.createWbsItems$).toBeObservable(hot('-a', { a: new WbsItemCreated(<any>{ id: 'wbsItem-id' }) }));
@@ -80,7 +80,7 @@ describe('WbsItemsEffects', () => {
     const editWbsItemResponse = cold('a', { a: editWbsItem });
     const editPatch = new JsonPatch();
     spyOn(serviceStub, 'update').and.callFake((id, patch) => {
-      if (id === 'wbsItem-id' && patch === editPatch) return editWbsItemResponse;
+      if (id === 'wbsItem-id' && patch === editPatch) return editWbsItemResponse as any;
     });
     actions = hot('-a', { a: new WbsItemEdit(editWbsItem, editPatch) });
     expect(effects.editWbsItems$).toBeObservable(hot('-a', { a: new WbsItemEdited(editWbsItem) }));
@@ -91,7 +91,7 @@ describe('WbsItemsEffects', () => {
     const serviceStub = TestBed.get(WbsService);
     const deletedWbsItemResponse = cold('a', { a: <any>{ id: 'wbsItem-id' } });
     spyOn(serviceStub, 'delete').and.callFake((wbsItem) => {
-      if (wbsItem.id === 'wbsItem-id') return deletedWbsItemResponse;
+      if (wbsItem.id === 'wbsItem-id') return deletedWbsItemResponse as any;
     });
     actions = hot('-a', { a: new WbsItemDelete(<any>{ id: 'wbsItem-id' }) });
     expect(effects.deleteWbsItems$).toBeObservable(hot('-a', { a: new WbsItemDeleted(<any>{ id: 'wbsItem-id' }) }));
@@ -100,7 +100,7 @@ describe('WbsItemsEffects', () => {
   it('should emit an error action when there has been error loading wbs items', () => {
     const serviceStub = TestBed.inject(WbsService);
     const loadedWbsItemResponse = cold('#', null, 'error');
-    spyOn(serviceStub, 'getWbses').and.returnValue(loadedWbsItemResponse);
+    spyOn(serviceStub, 'getWbses').and.returnValue(loadedWbsItemResponse as any);
     actions = hot('-a', { a: new LoadWbsItems() });
     expect(effects.loadWbsItems$).toBeObservable(hot('-a', { a: new WbsItemsLoadError('error') }));
   });
@@ -108,7 +108,7 @@ describe('WbsItemsEffects', () => {
   it('should emit an error action when there has been error creating an wbs item', () => {
     const serviceStub = TestBed.inject(WbsService);
     const createdWbsItemResponse = cold('#', null, 'error');
-    spyOn(serviceStub, 'add').and.returnValue(createdWbsItemResponse);
+    spyOn(serviceStub, 'add').and.returnValue(createdWbsItemResponse as any);
     actions = hot('-a', { a: new CreateWbsItem(<any>{ id: 'wbsItem-id' }) });
     expect(effects.createWbsItems$).toBeObservable(hot('-a', { a: new WbsItemsLoadError('error') }));
   });
@@ -116,7 +116,7 @@ describe('WbsItemsEffects', () => {
   it('should emit an error action when there has been error deleting an wbs item', () => {
     const serviceStub = TestBed.inject(WbsService);
     const deletedWbsItemResponse = cold('#', null, 'error');
-    spyOn(serviceStub, 'delete').and.returnValue(deletedWbsItemResponse);
+    spyOn(serviceStub, 'delete').and.returnValue(deletedWbsItemResponse as any);
     actions = hot('-a', { a: new WbsItemDelete(<any>{ id: 'wbsItem-id' }) });
     expect(effects.deleteWbsItems$).toBeObservable(hot('-a', { a: new WbsItemDeleteError('error') }));
   });
@@ -125,7 +125,7 @@ describe('WbsItemsEffects', () => {
     const serviceStub = TestBed.inject(WbsService);
     const patch = new JsonPatch();
     const editedWbsItemResponse = cold('#', null, 'error');
-    spyOn(serviceStub, 'update').and.returnValue(editedWbsItemResponse);
+    spyOn(serviceStub, 'update').and.returnValue(editedWbsItemResponse as any);
     actions = hot('-a', { a: new WbsItemEdit(<any>{ id: 'wbsItem-id' }, patch) });
     expect(effects.editWbsItems$).toBeObservable(hot('-a', { a: new WbsItemsLoadError('error') }));
   });

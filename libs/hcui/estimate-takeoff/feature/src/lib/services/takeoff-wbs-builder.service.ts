@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { EstimateLineItem, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Injectable({
   providedIn: 'root',
@@ -14,7 +15,7 @@ export class TakeoffWbsBuilderService {
     this.buildWbsForLineItem(estimateLineItem, nodes);
     this.buildWbsForAssemblyItem(estimateLineItem, nodes);
   }
-  
+
   //Set the wbs information and wbs metadata to the estimate line item
   private buildWbsForLineItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
     estimateLineItem.wbsMetadata = {};
