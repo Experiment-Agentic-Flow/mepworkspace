@@ -39,6 +39,7 @@ describe('LinkedViewTool', () => {
 
     ActiveTool.setDefaultTool();
     ActiveMode.mode.name = MODES.select;
+    ActiveMode.isPanning = false;
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.linkedView;
     ActiveTool.tool.paused = false;
     spyOn(CallbackHandler, 'invoke');

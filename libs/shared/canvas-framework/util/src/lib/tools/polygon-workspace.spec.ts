@@ -67,6 +67,7 @@ describe('PolygonWorkspaceTool', () => {
     ActiveTool.setDefaultTool();
     ActiveMode.mode.name = MODES.select;
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.polygonWorkspace;
+    ActiveMode.isPanning = false;
 
     (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake(() => spyResults.ActiveCanvas.canvas.getPointer);
 
@@ -346,7 +347,7 @@ describe('PolygonWorkspaceTool', () => {
           strokeDashArray: [0, 0],
           workspaceId: undefined,
         },
-        points
+        points as [{ x: number; y: number }]
       );
 
       const polygonWorkspace = (ActiveCanvas.canvas.add as jasmine.Spy).calls.mostRecent().args[0];

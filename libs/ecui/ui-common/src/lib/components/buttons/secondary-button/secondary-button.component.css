@@ -21,3 +21,26 @@
     .secondary-button:disabled {
         background-color: transparent;
     }
+    
+        .secondary-button-dark-grey {
+            background-color: #6A6E79;
+            color: #f6f9fc;
+        }
+    
+        .secondary-button-dark-grey:hover {
+            background-color: #909094;
+            color: #f6f9fc;
+        }
+    
+        .secondary-button-dark-grey:focus {
+            background-color: #909094;
+            outline-width: 0;
+            color: #f6f9fc;
+        }
+    
+        .secondary-button-dark-grey:disabled {
+            background-color: #909094;
+            color: black;
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
