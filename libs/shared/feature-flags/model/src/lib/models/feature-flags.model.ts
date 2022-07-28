@@ -62,6 +62,7 @@ export interface IFeatureToggle {
   Twine_WIP: boolean;
   TWINE_Alternates: boolean;
   Twine_2DTO: boolean;
+  TruEst_LC_DetachedWindowSelect: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -136,6 +137,7 @@ export class FeatureToggleData implements IFeatureToggle {
   Twine_WIP: boolean;
   TWINE_Alternates: boolean;
   Twine_2DTO: boolean;
+  TruEst_LC_DetachedWindowSelect: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -210,4 +212,5 @@ export const initialFeatureData: FeatureToggleData = {
   Twine_WIP: false,
   TWINE_Alternates: false,
   Twine_2DTO: false,
+  TruEst_LC_DetachedWindowSelect: false,
 };
