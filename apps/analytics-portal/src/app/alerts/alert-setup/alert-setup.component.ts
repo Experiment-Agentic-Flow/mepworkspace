@@ -2,7 +2,6 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { AbstractControl, FormArray, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { AlertsService } from 'apps/analytics-portal/src/app/services/alerts.service';
 import { ErrorService } from 'apps/analytics-portal/src/app/services/error.service';
-import { date } from 'faker';
 import moment from 'moment';
 import { AdViewModel } from '../../models/ad-view-model';
 import { AlertMonitor } from '../../models/alert-monitor';
@@ -32,6 +31,17 @@ export class AlertSetupComponent implements OnInit {
   bsInlineValue = new Date();
   bsInlineRangeValue: Date[];
   maxDate = new Date();
+  public companySelect: string[] = [];
+  public catalogNumberSelect: {category: string; val: string} [] = [];
+  public mockoptions = ['one', 'two', 'three', 'four', 'five'];
+  public mockCNOptions = [
+    {category: 'acat1', val: 'aval1'},
+    {category: 'acat1', val: 'bval2'},
+    {category: 'bcat2', val: 'cval3'},
+    {category: 'bcat2', val: 'dval4'},
+    {category: 'bcat2', val: 'eval5'},
+  ];
+
 
   constructor(
     public stateService: StateService,
@@ -71,9 +81,8 @@ export class AlertSetupComponent implements OnInit {
       end: new FormControl(this.alert.dataEndDate),
       sendEmail: new FormControl(this.alert.isNotifiedByEmail === undefined ? false : this.alert.isNotifiedByEmail),
       selectedAds: new FormControl(this.alert.ads !== undefined ? this.alert.ads : [], [Validators.required, Validators.minLength(1)]),
-      companies: new FormControl(),
-      commodities: new FormControl(),
-      catalogNumbers: new FormControl(),
+      companies: new FormControl(this.companySelect),
+      catalogNumbers: new FormControl(this.catalogNumberSelect),
       alertName: new FormControl(this.alert.name, [Validators.required, Validators.max(100)]),
       notificationEndDate: new FormControl(this.alert.notificationEndDate !== undefined ?
         new Date(this.alert.notificationEndDate) : new Date(moment().add(1, 'days').format('YYYY-MM-DD z')),
@@ -181,7 +190,9 @@ export class AlertSetupComponent implements OnInit {
   }
 
   disableFilterSelection() {
-    return this.alertForm.value.selectedAds.length < 1;
+    const vals = this.alertForm.value;
+    return (vals.selectedAds.length < 1) &&
+            (vals.companies.length < 1 || vals.catalogNumbers.length < 1);
   }
 
   dateValidator(daysInFuture: number): ValidatorFn {
@@ -241,5 +252,14 @@ export class AlertSetupComponent implements OnInit {
     else{
       this.validDateRange = true;
     }
+  }
+  checkForm(){
+    console.log(this.alertForm);
+  }
+
+  searchCommodities(term: string, item: any){
+    term = term.toLowerCase();
+    return item.category.toLowerCase().indexOf(term) > -1
+    || item.val.toLowerCase().indexOf(term) > -1;
   }
 }
