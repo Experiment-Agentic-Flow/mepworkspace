@@ -307,9 +307,9 @@
     </ng-template>
   </wj-flex-grid-column>
 
-  <wj-flex-grid-column [isReadOnly]="true" [header]="''" [width]="'*'" [minWidth]="0" [allowResizing]="false" >
+  <wj-flex-grid-column [isReadOnly]="true" [header]="''" [width]="'*'" [minWidth]="0" [allowResizing]="false" [allowDragging]="false"> 
     <ng-template wjFlexGridCellTemplate [cellType]="'ColumnHeader'">
-      <div style="background-color: #EEEEEE"></div>
+      <div style="background-color: #EEEEEE" (contextmenu)="contextMenu($event)"></div>
       </ng-template>
   </wj-flex-grid-column>
   
