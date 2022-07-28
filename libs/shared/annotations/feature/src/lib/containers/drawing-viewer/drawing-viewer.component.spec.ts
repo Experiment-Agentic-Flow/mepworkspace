@@ -24,6 +24,8 @@ import { ActivatedRoute } from '@angular/router';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { hot } from 'jasmine-marbles';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCallbackHandler, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
 
 describe('DrawingViewerComponent', () => {
   let component: DrawingViewerComponent;
@@ -32,8 +34,8 @@ describe('DrawingViewerComponent', () => {
   let toolsProvider: ToolsProvider;
   let annotationsFacade: AnnotationsFacade;
   let stateServiceStub: StateService;
+  let canvasCallbackHandler: CanvasCallbackHandler;
   let canvasStateService: CanvasStateService;
-  let estimatesFacade: EstimatesFacade;
   let mockActivatedRoute: ActivatedRoute;
   let mockDrawingViewerStore: DrawingViewerStore;
   let toastService;
@@ -52,6 +54,9 @@ describe('DrawingViewerComponent', () => {
         allScales$: of(),
         selectedSubJob$: of(),
       };
+
+      canvasCallbackHandler = MockService(CanvasCallbackHandler);
+      spyOnAllFunctions(canvasCallbackHandler);
 
       canvasStateService = <any>{};
 
@@ -97,6 +102,7 @@ describe('DrawingViewerComponent', () => {
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: StateService, useValue: stateServiceStub },
+          { provide: CanvasCallbackHandler, useValue: canvasCallbackHandler },
           { provide: CanvasStateService, useFactory: () => canvasStateService },
           { provide: AnnotationsFacade, useValue: annotationsFacade },
           { provide: AnnotationSerializer, useValue: annotationSerializer },
@@ -337,6 +343,23 @@ describe('DrawingViewerComponent', () => {
       expect(canvasComponent.processCommand).not.toHaveBeenCalled();
     });
   });
+
+  describe('onNotifyUser', () => {
+    [
+      CANVAS_CALLBACK_NAME.deleteAnnotationCallBack,
+      CANVAS_CALLBACK_NAME.deletePreventedCallBack,
+    ].forEach(callbackName => {
+      it(`should use canvasCallbackHandler if callback name is ${callbackName}`, () => {
+        const event = { name: callbackName, data: { foo: 'bar' } };
+
+        component.onNotifyUser(event);
+
+        expect(canvasCallbackHandler.handleNotifyCallback).toHaveBeenCalledWith(event, jasmine.any(Object));
+        const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent().args[1] as NotifyHandlerOptions;
+        expect(options).toBeDefined();
+      });
+    });
+  })
 
   describe('isCanvasRefreshEnabled$ subscribe in ngOnInit', () => {
     it('should set value for canvasRefreshEnabled', () => {

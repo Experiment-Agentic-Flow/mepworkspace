@@ -14,6 +14,7 @@ import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { MultiWindowService } from 'ngx-multi-window';
 import { TranslocoService } from '@ngneat/transloco';
+import { CanvasCallbackHandler } from '../../services/canvas-callback.handler';
 
 @Component({
   selector: 'mep-drawing-viewer',
@@ -58,6 +59,7 @@ export class DrawingViewerComponent implements OnInit {
     private stateService: StateService,
     private annotationsFacade: AnnotationsFacade,
     private annotationSerializer: AnnotationSerializer,
+    private canvasCallbackHandler: CanvasCallbackHandler,
     public drawingViewerStore: DrawingViewerStore,
     public activeRoute: ActivatedRoute,
     public  multiWindowService: MultiWindowService,
@@ -180,17 +182,21 @@ export class DrawingViewerComponent implements OnInit {
     this.canvasComponent.processCommand(command);
   }
 
+  onNotifyUser(e) {
+    this.canvasCallbackHandler.handleNotifyCallback(e, {});
+  }
+
   onRotationChangedEvent(event) {
     this.activeDrawing.rotation = event;
     this.currentRotation = this.activeDrawing.rotation;
   }
+
   onToolSelected = (command: CanvasCommand) => this.processCommand(command);
 
   onDrawingSearchChanged(searchText: string) {
     this.drawingSearchText.next(searchText);
   }
 
-  
   onSelectedDrawingChanged = (selectedDrawing) => {
     this.drawingViewerStore.updateSelectedDrawing(selectedDrawing.id);
   };
