@@ -122,30 +122,30 @@
                       <div>
                         <ng-select
                             formControlName="companies"
-                            [items]="mockoptions"
+                            [items]="company"
                             [closeOnSelect]="false"
-                            [multiple]="true">=
+                            [multiple]="true">
                         </ng-select>
                       </div>
                       <label for="catalog-number"> Category(ies) and Catalog Number(s)</label>
                       <div>
                         <ng-select
                             formControlName="catalogNumbers"
-                            [items]="mockCNOptions"
+                            [items]="catalogNumberSelect"
                             [closeOnSelect]="false"
                             [multiple]="true"
-                            bindLabel="val"
-                            groupBy="category"
+                            bindLabel="catalogKey"
+                            groupBy="commodity"
                             [selectableGroup]="true"
                             [selectableGroupAsModel]="false"
                             [searchFn]="searchCommodities">
                             <ng-template ng-optgroup-tmp let-item="item" let-item$="item$" let-index="index">
                               <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected"
-                              [ngModelOptions]="{ standalone : true }"/> {{item.category | uppercase}}
+                              [ngModelOptions]="{ standalone : true }"/> {{item.commodity | uppercase}}
                             </ng-template>
                             <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
                               <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected"
-                              [ngModelOptions]="{ standalone : true }"/> {{item.val}}
+                              [ngModelOptions]="{ standalone : true }"/> {{item.catalogKey}}
                             </ng-template>
                         </ng-select>
                       </div>

@@ -1,7 +1,7 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { Validators } from '@angular/forms';
-import { AdsService } from 'apps/analytics-portal/src/app/services/ads.service';
+import { FiltersService } from 'apps/analytics-portal/src/app/services/ads.service';
 import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
 import { MockAdsService } from 'apps/analytics-portal/src/testing/mocks/mock-ads.service';
 import moment from 'moment';
@@ -24,7 +24,7 @@ describe('AlertSetupComponent', () => {
       declarations: [ AlertSetupComponent ],
       providers: [
         { provide: StateService, useClass: MockStateService },
-        { provide: AdsService, useClass: MockAdsService},
+        { provide: FiltersService, useClass: MockAdsService},
         { provide: ErrorService, useClass: MockErrorService},
         { provide: AlertsService, useClass: MockAlertsService}
       ]
