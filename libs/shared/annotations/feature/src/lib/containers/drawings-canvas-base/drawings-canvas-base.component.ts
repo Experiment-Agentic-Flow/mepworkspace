@@ -449,48 +449,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         //remove annotation groups from a different drawing this is needed to handle linked views created across drawings
         this.annotationGroups = this.annotationGroups.filter((group) => group.drawingId === this.activeDrawing.id);
 
-
-
-        //// Temp Code For Testing ////
-
-        //// Instead of doing this here in frontend we'd do this in annotation service when we clone annotations ////
-        //// We would need to include tx and ty values when calling annotation service ////
-
-          if (this.currentMatrix && this.currentMatrix.tx !== 0 && this.currentMatrix.ty !== 0 ) {
-            const {tx, ty} = this.currentMatrix;
-            this.annotationGroups.forEach(group => {
-              group.annotations.forEach(annotation => {
-
-                // move annotations down and right
-                if (tx > 0 && ty < 0) {
-                  annotation.top = annotation.top + Math.abs(ty);
-                  annotation.left = annotation.left + Math.abs(tx);
-                }
-
-                // move annotations down and left
-                if (tx < 0 && ty < 0) {
-                  annotation.top = annotation.top + Math.abs(ty);
-                  annotation.left = annotation.left - Math.abs(tx);
-                }
-
-                // move annotations up and right
-                if (tx > 0 && ty > 0) {
-                  annotation.top = annotation.top - Math.abs(ty);
-                  annotation.left = annotation.left + Math.abs(tx);
-                }
-
-                // move annotations up and left
-                if (tx < 0 && ty > 0) {
-                  annotation.top = annotation.top - Math.abs(ty);
-                  annotation.left = annotation.left - Math.abs(tx);
-                }
-              })
-            })
-          }
-        //// End Temp Code For Testing ////
-
-
-
         this.updateAnnotationFilterCategories();
 
         if (this.drawingChanged) {

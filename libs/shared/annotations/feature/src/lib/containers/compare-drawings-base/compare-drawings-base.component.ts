@@ -18,7 +18,7 @@ import { DrawingCompareSnackbarService } from '../../services/drawing-compare-sn
   styleUrls: ['./compare-drawings-base.component.scss']
 })
 export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
-  @Output() deactivateDrawingCompare = new EventEmitter<any>();
+  @Output() deactivateDrawingCompare = new EventEmitter<string>();
   @Output() toggleSpinner = new EventEmitter<boolean>();
 
   @Input() drawingCompareConfig: DrawingCompareConfig;
@@ -30,11 +30,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   manualAlignStep: ManualAlignStep = null;
   drawingCompareMode: DrawingCompareMode = null;
 
-
-  /// See below, currentMatrix is temporary for testing ///
   currentMatrix: TransformMatrix = null;
-
-
   unsubscribe = new Subject();
   transformationIsOnlyXandY = false;
   isNextBtnDisabled = true;
@@ -89,10 +85,10 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     const { a, b, c, d, tx, ty } = matrix;
 
     return (
-      Math.abs(a).toFixed(1) === "1.0" && 
-      Math.abs(d).toFixed(1) === "1.0" && 
-      Math.abs(b).toFixed(1) === "0.0" &&
-      Math.abs(c).toFixed(1) === "0.0" &&
+      a.toFixed(1) === "1.0" || "-1.0" && 
+      d.toFixed(1) === "1.0" || "-1.0" && 
+      b.toFixed(1) === "0.0" &&
+      c.toFixed(1) === "0.0" &&
       Math.abs(tx).toFixed(1) !== "0.0" && 
       Math.abs(ty).toFixed(1) !== "0.0"
     );
@@ -134,14 +130,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   deactivateDrawingCompareMode(isComplete: boolean): void {
     const successMessage = isComplete ? this.translocoService.translate('sharedAnnotations.drawingCompare.completeMsg') : null;
 
-
-    /// The use of matrix and currentMatrix is just temporary for this ticket in order to test with repositioning annotations ///
-    /// We would actualy not include matrix when emitting to graphical takeoff ///
-    /// and instead we'd include tx and ty when calling the annotations service to use when we copy annotations ///
-    const matrix = isComplete ? this.currentMatrix : null;
-
-
-    this.deactivateDrawingCompare.emit({successMessage, matrix});
+    this.deactivateDrawingCompare.emit(successMessage);
     this.snackbarService.hideAllSnackbars();
   }
 

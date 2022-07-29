@@ -676,7 +676,7 @@ export class CanvasManager {
       revisedImageConfig.image = revisedImage as fabric.Image;
 
       // For "translation only" alignments in manual alignment https://jira.trimble.tools/browse/HON-17182
-      if (mode === DrawingCompareMode.manual && transformationIsOnlyXandY) {
+      if (transformationIsOnlyXandY) {
         this.drawingCompareProcessor.adjustImagePositionIfNoOtherTransforms(revisedImageConfig);
       }
 
