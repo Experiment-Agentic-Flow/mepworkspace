@@ -116,8 +116,4 @@
     </Compile>
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Features\Closeout\FinalPricing\Labor\" />
-  </ItemGroup>
-
 </Project>

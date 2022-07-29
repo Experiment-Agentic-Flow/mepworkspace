@@ -12,7 +12,7 @@ Scenario: Ensure the default value of sub-total, total and total cost is correct
 	When the user changes net price for the item
   And the estimator navigates to closeout final pricing page
 	Then final pricing page is displayed
-  And the material subtotals and totals should be calculated correctly
+  And the subtotal and total should be calculated correctly
 
   Examples:
 		| regionIndustry |
@@ -35,7 +35,7 @@ Scenario: Ensure the default value of sub-total, total and total cost is correct
 	When the estimator takeoff searched item
   And the estimator navigates to closeout final pricing page
   And the estimator adds material markup
-	Then the material subtotals and totals should be calculated correctly
+	Then the subtotal and total should be calculated correctly
 
   Examples:
 		| regionIndustry |

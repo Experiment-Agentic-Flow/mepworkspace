@@ -10,7 +10,7 @@ Scenario: Ensure the value of sub-total, total and total cost is correct when a 
   And the estimator adds tax, overhead, markup
   When the estimator deletes an item from audit trail
   And the estimator navigates to closeout final pricing page
-	Then the material subtotals and totals should be calculated correctly
+	Then the subtotal and total should be calculated correctly
 
   Examples:
 		| regionIndustry |
