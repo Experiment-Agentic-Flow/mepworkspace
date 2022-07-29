@@ -1,6 +1,6 @@
 import { TestBed, inject } from '@angular/core/testing';
+import { take } from 'rxjs/operators';
 import { hot } from 'jasmine-marbles';
-import { readFirst } from '@nrwl/angular/testing/src/testing-utils';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MepAuthenticateFacade } from '../+state/mep-authenticate.facade';
 import { MepAuthenticateGuard } from '../guards/mep-authenticate.guard';
@@ -32,7 +32,7 @@ describe('MepAuthGuard', () => {
   }));
 
   it('should build a tree', async () => {
-    const tree = await readFirst(gguard.buildTree());
+    const tree = await gguard.buildTree().pipe(take(1)).toPromise();
     expect(tree).toBeTruthy();
   });
 
@@ -53,6 +53,6 @@ describe('MepAuthGuard', () => {
     const validAuthMarbles = hot('a', { a: false });
 
     spyOnProperty(mepAuthenticateFacade, 'validAuthentication$').and.returnValue(validAuthMarbles);
-    expect(readFirst(gguard.canActivate())).toBeTruthy();
+    expect(gguard.canActivate().pipe(take(1)).toPromise()).toBeTruthy();
   });
 });
