@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed, inject } from '@angular/core/testing';
 
-import { CanComponentDeactivate, SharedCanDeactivateGuard } from './shared-can-deactivate.guard';
+import { CanComponentDeactivate, CanDeactivateGuard } from './can-deactivate.guard';
 
 @Component({ template: '' })
 class FakeWithoutCanDeactivateComponent {}
@@ -13,21 +13,21 @@ class FakeWithCanDeactivateComponent {
   }
 }
 
-describe('SharedCanDeactivateGuard', () => {
+describe('CanDeactivateGuard', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [SharedCanDeactivateGuard],
+      providers: [CanDeactivateGuard],
       declarations: [FakeWithoutCanDeactivateComponent, FakeWithCanDeactivateComponent],
     });
   });
 
-  it('should be created', inject([SharedCanDeactivateGuard], (guard: SharedCanDeactivateGuard) => {
+  it('should be created', inject([CanDeactivateGuard], (guard: CanDeactivateGuard) => {
     expect(guard).toBeTruthy();
   }));
 
   it('should return true if the component asociated does not implement a canDeactivate method', inject(
-    [SharedCanDeactivateGuard],
-    (guard: SharedCanDeactivateGuard) => {
+    [CanDeactivateGuard],
+    (guard: CanDeactivateGuard) => {
       const component = TestBed.createComponent(FakeWithoutCanDeactivateComponent);
       const componentAsCanComponentCanDeactivate = component.componentInstance as CanComponentDeactivate;
 
@@ -38,8 +38,8 @@ describe('SharedCanDeactivateGuard', () => {
   ));
 
   it('should return true if the component asociated returns a true value on canDeactivate method', inject(
-    [SharedCanDeactivateGuard],
-    (guard: SharedCanDeactivateGuard) => {
+    [CanDeactivateGuard],
+    (guard: CanDeactivateGuard) => {
       const component = TestBed.createComponent(FakeWithCanDeactivateComponent);
 
       const result = guard.canDeactivate(component.componentInstance, null, null, null);
@@ -49,8 +49,8 @@ describe('SharedCanDeactivateGuard', () => {
   ));
 
   it('should return false if the component asociated returns a falsy value on canDeactivate method', inject(
-    [SharedCanDeactivateGuard],
-    (guard: SharedCanDeactivateGuard) => {
+    [CanDeactivateGuard],
+    (guard: CanDeactivateGuard) => {
       const component = TestBed.createComponent(FakeWithCanDeactivateComponent);
       spyOn(component.componentInstance, 'canDeactivate').and.returnValue(false);
 
