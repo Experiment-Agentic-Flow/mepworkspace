@@ -1,9 +1,12 @@
-import { LogoutComponent } from '@hcworkspace/shared/mep-authenticate/feature';
+import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
 import { AssembliesComponent, AssemblyBuilderComponent } from '@hcworkspace/shared/assemblies/feature';
-import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import {
+  MepAuthenticateGuard,
+  MepLoginAuthenticateGuard,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { RedirectGuard } from '@hcworkspace/shared/application-guard/data-access';
@@ -49,7 +52,7 @@ const routes: Routes = [
         isToggleAndTitleHidden: true,
         isGainsightHidden: true,
         isUserSettingsHidden: false,
-        isApplicationIconInteractive: true
+        isApplicationIconInteractive: true,
       } as TopBarElements,
       isSidebarShown: false,
     },
@@ -63,7 +66,7 @@ const routes: Routes = [
         isToggleAndTitleHidden: true,
         isGainsightHidden: false,
         isUserSettingsHidden: false,
-        isApplicationIconInteractive: true
+        isApplicationIconInteractive: true,
       } as TopBarElements,
       isSidebarShown: false,
     },
@@ -130,7 +133,7 @@ const routes: Routes = [
   {
     path: 'apiError',
     loadChildren: () =>
-    import('@hcworkspace/shared/application-error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
+      import('@hcworkspace/shared/application-error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,
@@ -149,4 +152,4 @@ const routes: Routes = [
   imports: [BrowserModule, RouterModule.forRoot(routes)],
   exports: [RouterModule],
 })
-export class AppRoutingModule { }
+export class AppRoutingModule {}
