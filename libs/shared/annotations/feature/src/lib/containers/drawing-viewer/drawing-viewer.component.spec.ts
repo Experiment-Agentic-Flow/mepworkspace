@@ -24,6 +24,7 @@ import { ActivatedRoute } from '@angular/router';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { hot } from 'jasmine-marbles';
+import { DrawingViewCanvasToolbarComponent } from '../../components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
 
 describe('DrawingViewerComponent', () => {
   let component: DrawingViewerComponent;
@@ -33,7 +34,6 @@ describe('DrawingViewerComponent', () => {
   let annotationsFacade: AnnotationsFacade;
   let stateServiceStub: StateService;
   let canvasStateService: CanvasStateService;
-  let estimatesFacade: EstimatesFacade;
   let mockActivatedRoute: ActivatedRoute;
   let mockDrawingViewerStore: DrawingViewerStore;
   let toastService;
@@ -51,6 +51,7 @@ describe('DrawingViewerComponent', () => {
         selectedOrDefaultStyle$: of(),
         allScales$: of(),
         selectedSubJob$: of(),
+        enableDetachedWindowSelect$: of(true),
       };
 
       canvasStateService = <any>{};
@@ -93,17 +94,17 @@ describe('DrawingViewerComponent', () => {
           DrawingViewerComponent,
           MockComponent(CanvasComponent),
           MockComponent(DrawingViewToolbarComponent),
+          MockComponent(DrawingViewCanvasToolbarComponent),
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: StateService, useValue: stateServiceStub },
-          { provide: CanvasStateService, useFactory: () => canvasStateService },
+          { provide: CanvasStateService, useValue: canvasStateService },
           { provide: AnnotationsFacade, useValue: annotationsFacade },
           { provide: AnnotationSerializer, useValue: annotationSerializer },
           { provide: DrawingViewerStore, useValue: mockDrawingViewerStore },
           { provide: ActivatedRoute, useValue: mockActivatedRoute },
           { provide: ToastService, useValue: toastService },
-          { privide: MultiWindowService, useFactory: () => MultiWindowService },
         ],
         schemas: [NO_ERRORS_SCHEMA],
       }).compileComponents();
@@ -186,6 +187,37 @@ describe('DrawingViewerComponent', () => {
 
       fixture.detectChanges();
       expect(drawingViewerStore.loadAnnotationsForDrawing).not.toHaveBeenCalled();
+    });
+
+    [true, false].forEach((enableDetachedWindowSelect) => {
+      it(`should have displayCanvasToolbar = "${enableDetachedWindowSelect}" when stateService.enableDetachedWindowSelect$ = "${enableDetachedWindowSelect}"`, () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.enableDetachedWindowSelect$ = of(enableDetachedWindowSelect);
+
+        component.startSubscriptions();
+
+        expect(component.displayCanvasToolbar).toEqual(enableDetachedWindowSelect);
+      });
+    });
+
+    [true, false].forEach((enableDetachedWindowSelect) => {
+      it(`takeoffMasterContainer element should ${
+        enableDetachedWindowSelect ? '' : 'NOT '
+      } contains dynamic-height when stateService.enableDetachedWindowSelect$ = "${enableDetachedWindowSelect}"`, () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.enableDetachedWindowSelect$ = of(enableDetachedWindowSelect);
+
+        component.startSubscriptions();
+        fixture.detectChanges();
+
+        const takeoffMasterContainer = fixture.debugElement.query(By.css('#takeoffMasterContainer'));
+
+        if (enableDetachedWindowSelect) {
+          expect(takeoffMasterContainer.classes['dynamic-height']).toBeTruthy();
+        } else {
+          expect(takeoffMasterContainer.classes['dynamic-height']).toBeFalsy();
+        }
+      });
     });
   });
 
