@@ -1,10 +1,17 @@
 using MEP.automation.core;
 using MEP.automation.settings.Pages;
+using MEP.automation.settings.TestData;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.IO;
 
 namespace MEP.automation.settings.Helper
 {
   public class SettingsStyleHelper
   {
+    //Data
+    CustomStyleProperties customStyleProperties = JsonConvert.DeserializeObject<List<CustomStyleProperties>>(File.ReadAllText(@"TestData/CustomStyleProperties.json"))[0];
+
     private WebDriverManager _webDriverManager;
     private SettingsStylesPage _settingsStylePage;
 
@@ -18,16 +25,25 @@ namespace MEP.automation.settings.Helper
     {
       _settingsStylePage.ClickSettingsStyleTab();
       _settingsStylePage.ClickCreateNewStyleButton();
-      _settingsStylePage.SendKeysStyleNameField("_LCN AUTO STYLE");
+      _settingsStylePage.SendKeysStyleNameField(customStyleProperties.styleName);
       _settingsStylePage.ClickPointStyleDropdown();
-      _settingsStylePage.ClickSpecificRecordStylePointStyleDropdown("Cross");
+      _settingsStylePage.ClickSpecificRecordStylePointStyleDropdown(customStyleProperties.pointType);
       _settingsStylePage.ClickLinePatternDropdown();
-      _settingsStylePage.ClickSpecificRecordLinePatternInDropdown("Dashed");
-      _settingsStylePage.SendKeysPointSizeField("15");
-      _settingsStylePage.SendKeysStrokeWidthField("10");
-      _settingsStylePage.SendKeysPointTextField("LCN");
-      _settingsStylePage.SendKeysHighlighterWidth("5");
+      _settingsStylePage.ClickSpecificRecordLinePatternInDropdown(customStyleProperties.linePattern);
+      _settingsStylePage.SendKeysPointSizeField(customStyleProperties.pointSize);
+      _settingsStylePage.SendKeysStrokeWidthField(customStyleProperties.strokeWidth);
+      _settingsStylePage.SendKeysPointTextField(customStyleProperties.pointText);
+      _settingsStylePage.SendKeysHighlighterWidth(customStyleProperties.highlighterWidth);
       _settingsStylePage.ClickCreateDefinedStyleButton();
+    }
+
+    public void DeleteStyleByName()
+    {
+      _settingsStylePage.ClickSettingsStyleTab();
+      _settingsStylePage.SendKeysStylesListSearchField(customStyleProperties.styleName);
+      _settingsStylePage.ClickFirstRowInStylesList();
+      _settingsStylePage.ClickDeleteStyleButton();
+      _settingsStylePage.ClickConfirmDeleteStyleButton();
     }
   }
 }
