@@ -37,7 +37,7 @@ import { SharedContactsUiModule } from '@hcworkspace/shared/contacts/ui';
 import { SharedContactsFeatureModule } from '@hcworkspace/shared/contacts/feature';
 
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
-import { SharedCanDeactivateGuard, SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SummaryGridComponent } from './components/summary-grid/summary-grid.component';
 import { SummaryDiscountMultiplierCellTemplateComponent } from './components/summary-grid/templates/summary-discount-multiplier-cell-template.component';
 import { SummaryPricePerUnitCellTemplateComponent } from './components/summary-grid/templates/summary-price-per-unit-cell-template.component';
@@ -45,6 +45,7 @@ import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SummaryNotificationsComponent } from './components/summary-notifications/summary-notifications.component';
 import { NotificationService } from './services/notification.service';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
 import { SummaryNotficationCellTemplateComponent } from './components/summary-grid/templates/summary-notification-cell-template.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SummaryDrawingGroupingTemplateComponent } from './components/summary-grid/templates/summary-drawing-grouping-template.component';
@@ -57,7 +58,7 @@ export const summaryRoutes: Route[] = [
   {
     path: '',
     canActivate: [MepAuthenticateGuard],
-    canDeactivate: [SharedCanDeactivateGuard],
+    canDeactivate: [CanDeactivateGuard],
     component: SummaryComponent,
     resolve: [SummaryResolverService],
   },

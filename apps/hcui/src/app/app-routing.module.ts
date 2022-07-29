@@ -31,7 +31,6 @@ import {
   SystemSetupEstimateResolver,
 } from '@hcworkspace/hcui/legacy/picklist/feature';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
-import { RedirectGuard } from '@hcworkspace/shared/application-guard/data-access';
 import { contactsFeatureRoutes } from '@hcworkspace/shared/contacts/feature';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/shared/drawings/feature';
@@ -53,6 +52,7 @@ import {
 } from '@hcworkspace/hcui/legacy/takeoff/feature';
 import { uiCommonRoutes } from '@hcworkspace/shared/legacy/ui-common';
 import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
+import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
 import { menuType } from './menu/menu-type';
