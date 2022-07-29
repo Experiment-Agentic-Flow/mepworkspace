@@ -47,9 +47,9 @@ namespace MEP.automation.core
 
       if (!WebDrivers.ContainsKey(featureDriverKey))
       {
-        bool isDevOps;
-        bool.TryParse(Environment.GetEnvironmentVariable("IsDevOps"), out isDevOps);
-        if (isDevOps)
+        bool cicd;
+        bool.TryParse(Environment.GetEnvironmentVariable("CICD"), out cicd);
+        if (cicd)
         {
           ChromeOptions options = new ChromeOptions();
 
