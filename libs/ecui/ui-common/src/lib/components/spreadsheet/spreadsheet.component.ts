@@ -1328,7 +1328,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     let lastVisible = 0;
     let index = 0;
     this.gridColumns.forEach(column => {
-      if (!column.hidden) {
+      if (column && !column.hidden) {
         lastVisible = index;
       }
       ++index;

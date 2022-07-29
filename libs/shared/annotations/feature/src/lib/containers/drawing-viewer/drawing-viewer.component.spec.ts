@@ -125,13 +125,13 @@ describe('DrawingViewerComponent', () => {
     it('should call loadDrawingsForEstimate when the selected estimate changes ', () => {
       component.activeRoute = <any>{ queryParams: of({ drawingId: null }) };
       const stateService = TestBed.inject(StateService);
-      stateService.selectedEstimateId$ = of(<any>{ id: '1234' });
+      stateService.selectedEstimateId$ = of('1234' );
       const drawingViewerStore = TestBed.inject(DrawingViewerStore);
       spyOn(drawingViewerStore, 'loadDrawingsForEstimate');
 
       component.startSubscriptions();
 
-      expect(drawingViewerStore.loadDrawingsForEstimate).toHaveBeenCalledWith({ id: '1234' });
+      expect(drawingViewerStore.loadDrawingsForEstimate).toHaveBeenCalledWith( '1234' as string);
     });
 
     it('should set the active drawing to the one provided by the route parameters ', () => {

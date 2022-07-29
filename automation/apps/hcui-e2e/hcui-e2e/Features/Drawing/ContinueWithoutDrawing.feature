@@ -8,12 +8,12 @@ When the user selects an option to continue without drawing
 Then the fullscreen takeoff page is displayed
 
    Examples:
-        | regionIndustry |
-        | CAElec         |
-        | CAMech         |
-        | CHElec         |
-        | CHMech         |
-        | UKElec         |
-        | UKMech         |
-        | USElec         |
-        | USMech         |
+		| regionIndustry |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
+		| USElec         |
+#		| USMech         |

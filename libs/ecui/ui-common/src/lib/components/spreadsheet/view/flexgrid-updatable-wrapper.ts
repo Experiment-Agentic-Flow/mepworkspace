@@ -22,7 +22,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
     private itemStyleInitialValues = CssStyleOverride.initialValues();
     private readonly defaultNumberOfPaddingRows = 100;
     // Row height=38px doesn't change w/ zooming but rect.height decreases w/ zooming in
-    private readonly defaultRowHeight = 38;
+    private readonly minimumRowHeight = 23;
     numberOfPaddingRows = this.defaultNumberOfPaddingRows;
     includeEmptyBottomRow = true;
 
@@ -394,7 +394,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         if (this._flexGrid.hostElement) {
             const rect = this._flexGrid.hostElement.getBoundingClientRect();
             // Use floor since it'll have slight more (3) rows due to column header and footer rows (taking some space)
-            const temp = Math.floor(rect.height / this.defaultRowHeight);
+            const temp = Math.floor(rect.height / this.minimumRowHeight);
             if (temp > 0) {
                 num = temp;
             }
@@ -613,7 +613,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
 
                 for (c = c1; c <= c2; c++) {
                     const column = this.columns[c];
-                    if (!this.columns.length || !column.hidden)
+                    if (!this.columns.length || (column && !column.hidden))
                         cells.push({ rowIndex: r, colIndex: c });
                 }
             }

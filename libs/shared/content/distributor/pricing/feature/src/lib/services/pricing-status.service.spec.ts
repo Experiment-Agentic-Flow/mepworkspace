@@ -33,7 +33,7 @@ describe('PricingStatusService', () => {
     TestBed.configureTestingModule({
       providers: [
         PricingStatusService,
-        { provide: DistributorPricingService, useFactory: () => pricingServiceStub },        
+        { provide: DistributorPricingService, useFactory: () => pricingServiceStub },
         { provide: DistributorPricingFacade, useFactory: () => pricingFacadeStub },
         {
           provide: DistributorPricingSignalrBuilderService,
@@ -121,7 +121,7 @@ describe('PricingStatusService', () => {
 
         pricingRequestIdSubject.next('1');
         tick();
-        
+
         expect(pricingService.notifyDistributorPricingStatus).toHaveBeenCalled();
         expect(request.observers.length).toBeGreaterThanOrEqual(1);
       }));
@@ -184,7 +184,7 @@ describe('PricingStatusService', () => {
         pricingRequestIdSubject.next(undefined);
         tick();
 
-        expect(hubConnection.off).toHaveBeenCalledWith(key);
+        expect(hubConnection.off).toHaveBeenCalledWith(key as string );
       }));
     });
   });
