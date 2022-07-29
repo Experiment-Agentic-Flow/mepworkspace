@@ -14,6 +14,7 @@ import { AnnotationsService } from '../services/annotations.service';
 import {
   ActionType,
   AnnotationGroup,
+  AnnotationGroupSaveObject,
   CrudOperation,
   DescriptionByTakeoffIds,
   TakeOffIdsByDrawingId,
@@ -400,7 +401,7 @@ describe('AnnotationEffects', () => {
       expect(annotationsEffects.saveLinkedViewAnnotations$).toBeObservable(
         hot('a', { a: AnnotationsActions.saveLinkedViewAnnotationsSuccess(<any>expected) })
       );
-      expect(serviceSpy).toHaveBeenCalledWith(expected);
+      expect(serviceSpy).toHaveBeenCalledWith(expected as  AnnotationGroupSaveObject[]);
     });
 
     it('should add current user info to the annotation data if no user info is present', () => {
@@ -452,7 +453,7 @@ describe('AnnotationEffects', () => {
       expect(annotationsEffects.saveLinkedViewAnnotations$).toBeObservable(
         hot('a', { a: AnnotationsActions.saveLinkedViewAnnotationsSuccess(<any>expected) })
       );
-      expect(serviceSpy).toHaveBeenCalledWith(expected);
+      expect(serviceSpy).toHaveBeenCalledWith(expected as AnnotationGroupSaveObject[]);
     });
 
     it('should NOT add current user info to the annotation data if user info is present', () => {
@@ -535,7 +536,7 @@ describe('AnnotationEffects', () => {
       expect(annotationsEffects.saveLinkedViewAnnotations$).toBeObservable(
         hot('a', { a: AnnotationsActions.saveLinkedViewAnnotationsError() })
       );
-      expect(serviceSpy).toHaveBeenCalledWith(expected);
+      expect(serviceSpy).toHaveBeenCalledWith(expected as AnnotationGroupSaveObject[] );
     });
   });
 

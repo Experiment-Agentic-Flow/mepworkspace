@@ -1,4 +1,4 @@
-<div class="w-100 h-100" style="padding: 40px" *transloco="let tl; read: 'spreadsheet.options'" id="grid-options" tabindex="-1" (keydown)="onKeyUp($event)">
+<div class="w-100 h-100" style="padding: 16px" *transloco="let tl; read: 'spreadsheet.options'" id="grid-options" tabindex="-1" (keydown)="onKeyUp($event)">
   <div class="row">
     <div class="modal-title">{{titleText}}</div>
   </div>
@@ -7,15 +7,15 @@
     <div class="modal-heading" style="padding-top: 10px;">{{spreadsheetRowHeightText}}</div>
   </div>
 
-  <div class="row p-2 align-items-center" (click)="changeRowHeight('thin')">
+  <div class="row p-2 align-items-center" style="font-size: 14pt;" (click)="changeRowHeight('thin')">
     <input class="col-auto pl-3 pr-4" type="radio" id="thin-row-height" name="rowHeight" value="thin" [checked]="gridOptions.rowHeight == 'thin'">
     <label class="col-auto pl-3 pr-4" for="thin">{{thinText}}</label>
   </div>
-  <div class="row p-2 align-items-center" (click)="changeRowHeight('medium')">
+  <div class="row p-2 align-items-center" style="font-size: 14pt;" (click)="changeRowHeight('medium')">
     <input class="col-auto pl-3 pr-4" type="radio" id="medium-row-height" name="rowHeight" value="medium" [checked]="gridOptions.rowHeight == 'medium'">
     <label class="col-auto pl-3 pr-4" for="medium">{{mediumText}}</label>
   </div>
-  <div class="row p-2 align-items-center" (click)="changeRowHeight('tall')">
+  <div class="row p-2 align-items-center" style="font-size: 14pt;" (click)="changeRowHeight('tall')">
     <input class="col-auto pl-3 pr-4" type="radio" id="tall-row-height" name="rowHeight" value="tall" [checked]="gridOptions.rowHeight == 'tall'">
     <label class="col-auto pl-3 pr-4" for="tall">{{tallText}}</label>
   </div>
