@@ -10,7 +10,6 @@ namespace MEP.automation.core
 {
   public class WebDriverManager
   {
-    private ChromeDriver _webDriver;
     public string FeatureKey { get; set; }
 
     public string ActiveDriverKey;
@@ -42,6 +41,7 @@ namespace MEP.automation.core
     }
     public void StartWebDriver(string driverKey)
     {
+      ChromeDriver webDriver;
       var featureDriverKey = driverKey;
       var env = ConfigurationHelper.EnvironmentConfiguration;
 
@@ -66,15 +66,15 @@ namespace MEP.automation.core
           string driverExecutableFileName = "chromedriver";
           ChromeDriverService service = ChromeDriverService.CreateDefaultService(driverPath, driverExecutableFileName);
 
-          _webDriver = new ChromeDriver(service, options, TimeSpan.FromSeconds(30));
+          webDriver = new ChromeDriver(service, options, TimeSpan.FromSeconds(30));
         }
         else
         {
-          _webDriver = new ChromeDriver();
-          _webDriver.Manage().Window.Size = new System.Drawing.Size(1920, 1080);
+          webDriver = new ChromeDriver();
+          webDriver.Manage().Window.Size = new System.Drawing.Size(1920, 1080);
         }
-        _webDriver.Navigate().GoToUrl(env.BaseUrl + "/?automation=true");
-        WebDrivers.TryAdd(featureDriverKey, _webDriver);
+        webDriver.Navigate().GoToUrl(env.BaseUrl + "/?automation=true");
+        WebDrivers.TryAdd(featureDriverKey, webDriver);
       }
       ActiveDriverKey = driverKey;
       if (!WebDriverLoginStatus.ContainsKey(featureDriverKey))
