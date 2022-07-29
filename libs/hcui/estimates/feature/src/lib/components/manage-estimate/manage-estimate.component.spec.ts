@@ -142,11 +142,16 @@ describe('ManageEstimateComponent', () => {
       });
     });
    
-    [null,[]].forEach((value) => {
-      it(`should set availableIndustries to the current industry when selectedIndustries is null or empty`, () => {
+    [
+      {arrayValue: null, stringValue: "null", selectIndustryEnabled: true},
+      {arrayValue: [], stringValue: "empty", selectIndustryEnabled: true},
+      {arrayValue: null, stringValue: "null", selectIndustryEnabled: false},
+      {arrayValue: [], stringValue: "empty", selectIndustryEnabled: false}
+    ].forEach((value) => {
+      it(`should set availableIndustries to the industry property when selectedIndustries is ${value.stringValue} and selectIndustryEnabled is set to ${value.selectIndustryEnabled}`, () => {
         const stateServiceStub = TestBed.inject(StateService);
-        stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: DiscriminatorIndustry.Electrical, selectedIndustries: value });
-        stateServiceStub.featureFlagData$ = of(<any>{TruEst_ImproveIndustrySelection: false});
+        stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: DiscriminatorIndustry.Electrical, selectedIndustries: value.arrayValue });
+        stateServiceStub.featureFlagData$ = of(<any>{TruEst_ImproveIndustrySelection: value.selectIndustryEnabled});
         stateServiceStub.isUkLicense$ = of(false);
         stateServiceStub.isCHLicense$ = of(false);
         const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -180,10 +185,10 @@ describe('ManageEstimateComponent', () => {
         result:[{type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' }, {type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' }] 
       },            
     ].forEach((value) => {
-      it(`should set availableIndustries to the industries the customer has selected as used in there organisation, these will appear in the order of the DiscriminatorIndustry enum`, () => {
+      it(`should set availableIndustries to the industries the customer has selected as used in there organisation, if selectIndustryEnabled is true, these will appear in the order of the DiscriminatorIndustry enum`, () => {
         const stateServiceStub = TestBed.inject(StateService);
         stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: DiscriminatorIndustry.Electrical , selectedIndustries: value.selectedIndustries});
-        stateServiceStub.featureFlagData$ = of(<any>{TruEst_ImproveIndustrySelection: false});
+        stateServiceStub.featureFlagData$ = of(<any>{TruEst_ImproveIndustrySelection: true});
         stateServiceStub.isUkLicense$ = of(false);
         stateServiceStub.isCHLicense$ = of(false);
         const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -198,7 +203,7 @@ describe('ManageEstimateComponent', () => {
     it(`should set currentIndustry to the first value in availableIndustries`, () => {
       const stateServiceStub = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: DiscriminatorIndustry.Electrical , selectedIndustries: [DiscriminatorIndustry.Electrical,DiscriminatorIndustry.Mechanical]});
-      stateServiceStub.featureFlagData$ = of(<any>{TruEst_ImproveIndustrySelection: false});
+      stateServiceStub.featureFlagData$ = of(<any>{TruEst_ImproveIndustrySelection: true});
       stateServiceStub.isUkLicense$ = of(false);
       stateServiceStub.isCHLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);

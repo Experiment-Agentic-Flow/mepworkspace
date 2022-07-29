@@ -134,7 +134,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.region = companySettings.region;
       let selectedIndustries;
       
-      if (!companySettings.selectedIndustries || companySettings.selectedIndustries.length < 1) {
+      if (!this.selectIndustryEnabled || !companySettings.selectedIndustries || companySettings.selectedIndustries.length < 1) {
         selectedIndustries = [companySettings.industry];
       }
       else{
