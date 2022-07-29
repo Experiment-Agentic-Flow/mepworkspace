@@ -679,7 +679,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         this.allCostLibraryItems = allCostLibraryItems.filter((item) => !item.isDeleted);
         // allow deleted library items
         this.allCostLibraryItemsWithDeleted = allCostLibraryItems;
-        if (this.allCostLibraryItems) {
+        if (this.allCostLibraryItems?.length > 0) {
           this.allCostLibraryItems.forEach((itemDto, idx, items) => {
             this.costLibraryItems.push(BrowserListItem.createFromItemDto(itemDto, this.selectedCostCenterId));
             if (idx === items.length - 1) {

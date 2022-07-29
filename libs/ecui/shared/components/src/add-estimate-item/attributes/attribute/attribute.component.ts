@@ -308,7 +308,7 @@ export class AttributeComponent implements OnInit {
       if (list) {
         const items = list.children;
 
-        if (index < items.length - 1) {
+        if (index < items?.length - 1) {
           const next = items[index + 1] as HTMLElement;
           if (next) {
             next.focus();
