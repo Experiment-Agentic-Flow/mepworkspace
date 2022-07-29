@@ -8,6 +8,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
+
 @Component({
   selector: 'mep-lc-graphical-takeoff',
   templateUrl: './live-count-graphical-takeoff.component.html',
