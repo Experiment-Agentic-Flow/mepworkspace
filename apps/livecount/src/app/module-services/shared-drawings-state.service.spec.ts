@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { of } from 'rxjs';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -14,7 +14,7 @@ describe('SharedDrawingsStateService', () => {
     userId$: of(),
     token$: of(),
     clearToken() {},
-    clearSession() {}
+    clearSession() {},
   };
 
   const estimatesFacadeStub = <any>{
@@ -22,33 +22,33 @@ describe('SharedDrawingsStateService', () => {
     isMetric$: of(),
     editEstimate() {},
     loadEstimate() {},
-    selectPhysicalDrawing() {}
-  }
+    selectPhysicalDrawing() {},
+  };
 
   const mockDrawingConfig = <any>{
     drawingsConvertURI: 'test-url',
   };
 
   const licenseFacadeStub = <any>{
-    featureFlagData$: of()
-  }
+    featureFlagData$: of(),
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         SharedDrawingsStateService,
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
-        { provide: AnnotationsFacade,  useValue: {} },
+        { provide: AnnotationsFacade, useValue: {} },
         { provide: GraphicalTakeoffFacade, useValue: {} },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-      ]
+      ],
     });
   });
 
   describe('canDeleteDrawing', () => {
-       it('should pass for all drawingid', () => {
+    it('should pass for all drawingid', () => {
       const subject = TestBed.inject(SharedDrawingsStateService);
 
       subject.canDeleteDrawing('drawing-id').subscribe();
@@ -97,7 +97,7 @@ describe('SharedDrawingsStateService', () => {
 
       expect(result[0]).toEqual(false);
     });
-  })
+  });
 
   describe('enableNewDrawingList$', () => {
     it('should return true by default', () => {
@@ -111,11 +111,11 @@ describe('SharedDrawingsStateService', () => {
 
   it('Should call annotationsFacade.updateAnnotationsScale ', () => {
     const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
-    annotationsFacadeStub.updateAnnotationsScale = () => { };
+    annotationsFacadeStub.updateAnnotationsScale = () => {};
 
     const updateAnnotationsScaleSpy = spyOn(annotationsFacadeStub, 'updateAnnotationsScale');
     const subject = TestBed.inject(SharedDrawingsStateService);
-    const scaleMultiplierRatio = 2.3333
+    const scaleMultiplierRatio = 2.3333;
     subject.updateAnnotationsScale('ScaleId', scaleMultiplierRatio);
 
     expect(updateAnnotationsScaleSpy).toHaveBeenCalledWith('ScaleId', scaleMultiplierRatio);
@@ -123,11 +123,11 @@ describe('SharedDrawingsStateService', () => {
 
   it('Should call annotationsFacade.updateEstimateItemsScale ', () => {
     const graphicalTakeoffFacadeStub = TestBed.inject(GraphicalTakeoffFacade) as GraphicalTakeoffFacade;
-    graphicalTakeoffFacadeStub.updateScale = () => { };
+    graphicalTakeoffFacadeStub.updateScale = () => {};
 
     const updateEstimateItmesSpy = spyOn(graphicalTakeoffFacadeStub, 'updateScale');
     const subject = TestBed.inject(SharedDrawingsStateService);
-    const scaleMultiplierRatio = 2.3333
+    const scaleMultiplierRatio = 2.3333;
     subject.updateEstimateItemsScale('ScaleId', scaleMultiplierRatio);
 
     expect(updateEstimateItmesSpy).toHaveBeenCalledWith('ScaleId', scaleMultiplierRatio);
