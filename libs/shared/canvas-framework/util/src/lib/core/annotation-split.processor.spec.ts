@@ -214,7 +214,7 @@ describe('AnnotationSplitProcessor', () => {
         };
         const invocation = {
           name: CANVAS_CALLBACK_NAME.activateSplitModeCallback,
-          type: 'notify',
+          type: 'notify' as const,
         };
 
         spyOn(CallbackHandler, 'invoke');
@@ -241,7 +241,7 @@ describe('AnnotationSplitProcessor', () => {
         const newGroup = [...annotation, addedPoint];
         const invocation = {
           name: CANVAS_CALLBACK_NAME.activateSplitModeCallback,
-          type: 'notify',
+          type: 'notify' as const,
         };
 
         annotationSplitProcessor.temporaryPoint = null;
@@ -657,7 +657,7 @@ describe('AnnotationSplitProcessor', () => {
         id: '2',
         ordinal: 5,
         canvas: {
-          add() {},
+          add(param) {},
         },
       };
       const newCircle = {
@@ -683,7 +683,7 @@ describe('AnnotationSplitProcessor', () => {
       expect(utilities.connectLineToCircle).toHaveBeenCalledWith(line, newCircle, 'end');
       expect(line.canvas.add).toHaveBeenCalledWith(newCircle);
       expect(newCircle).toEqual(
-        jasmine.objectContaining(<any>{
+        jasmine.objectContaining({
           groupId: 'NEW_GROUP_ID',
           type: 'circle',
           id: 'NEW_GUID2',
@@ -691,7 +691,7 @@ describe('AnnotationSplitProcessor', () => {
           adder: 22,
           top: 30,
           left: 20,
-        })
+        } as any)
       );
       expect(Utilities.recalculateLineFromPoint).toHaveBeenCalledWith(newCircle, annotationObject);
     });

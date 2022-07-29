@@ -10,6 +10,7 @@ import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
+import { PatternUtils } from '../core/utilities.pattern';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { AnnotationTool } from './tool.annotation';
 const { GROUP_TYPE } = AnnotationsConstants;
@@ -107,24 +108,20 @@ export default class PatternSearchTool extends AnnotationTool {
       this.isValidCoordinate(patternY)
     ) {
       if (ActiveTool.tool.secondarySearchArea) {
-        const patternMinX = patternX - patternWidth / 2;
-        const patternMaxX = patternX + patternWidth / 2;
-        const patternMinY = patternY - patternHeight / 2;
-        const patternMaxY = patternY + patternHeight / 2;
+        const objects = ActiveCanvas.canvas.getObjects();
+        const secondarySearchAreaRect = objects.find(
+          (obj: any) => obj.groupType === AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle
+        ) as fabric.Rect;
+        const searchableAreaACoords = secondarySearchAreaRect.aCoords;
+        const searchableAreaPoints = this.getACoordsPoints(searchableAreaACoords);
 
-        const secondarySearchArea = ActiveTool.tool.secondarySearchArea;
+        const aCoords = this.rectangle.aCoords;
+        const rectanglePoints = this.getACoordsPoints(aCoords);
 
-        const searchAreaMinX = secondarySearchArea.centerX - secondarySearchArea.width / 2;
-        const searchAreaMaxX = secondarySearchArea.centerX + secondarySearchArea.width / 2;
-        const searchAreaMinY = secondarySearchArea.centerY - secondarySearchArea.height / 2;
-        const searchAreaMaxY = secondarySearchArea.centerY + secondarySearchArea.height / 2;
-
-        if (
-          !this.isInside(patternMinX, searchAreaMinX, searchAreaMaxX) ||
-          !this.isInside(patternMaxX, searchAreaMinX, searchAreaMaxX) ||
-          !this.isInside(patternMinY, searchAreaMinY, searchAreaMaxY) ||
-          !this.isInside(patternMaxY, searchAreaMinY, searchAreaMaxY)
-        ) {
+        const isInside = rectanglePoints.every((point: { x: number; y: number }): boolean => {
+          return Calculate.isPointInPolygon(point, searchableAreaPoints);
+        });
+        if (!isInside) {
           this.toastService.warning(this.translocoService.translate('autoCount.toast.secondarySearchAreaOutside'));
           this.canvas.clear();
           return;
@@ -158,6 +155,15 @@ export default class PatternSearchTool extends AnnotationTool {
     return !isNaN(coordinate) && coordinate !== 0;
   }
 
+  private getACoordsPoints(aCoords) {
+    return [
+      { x: aCoords.tl.x, y: aCoords.tl.y },
+      { x: aCoords.bl.x, y: aCoords.bl.y },
+      { x: aCoords.br.x, y: aCoords.br.y },
+      { x: aCoords.tr.x, y: aCoords.tr.y },
+    ];
+  }
+
   private calculatePatternArea(object: fabric.Rect) {
     const { x, y } = Calculate.getPatternCoordsFromCanvasCoords(object.left, object.top);
     const vectorRasterDpiRatio = Config.PNG_IMAGE_DPI / Config.DRAWING_DPI;
@@ -172,9 +178,5 @@ export default class PatternSearchTool extends AnnotationTool {
     const patternHeight = height * vectorRasterDpiRatio;
 
     return { patternWidth, patternHeight, patternX: x, patternY: y };
-  }
-
-  private isInside(value: number, min: number, max: number) {
-    return min <= value && value <= max;
   }
 }
