@@ -251,6 +251,7 @@
       "@hcworkspace/shared/user-settings/data-access": ["libs/shared/user-settings/data-access/src/index.ts"],
       "@hcworkspace/shared/user-settings/feature": ["libs/shared/user-settings/feature/src/index.ts"],
       "@hcworkspace/shared/user-settings/model": ["libs/shared/user-settings/model/src/index.ts"],
+      "@hcworkspace/shared/utilities/routing": ["libs/shared/utilities/routing/src/index.ts"],
       "@hcworkspace/shared/views/data-access": ["libs/shared/views/data-access/src/index.ts"],
       "@hcworkspace/shared/views/feature": ["libs/shared/views/feature/src/index.ts"],
       "@hcworkspace/shared/views/model": ["libs/shared/views/model/src/index.ts"],
