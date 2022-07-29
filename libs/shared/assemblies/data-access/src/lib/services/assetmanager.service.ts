@@ -10,17 +10,8 @@ import { AssetManagerConfig } from '../config/assetmanager-config.service';
 export class AssetManagerService {
   constructor(@Inject(AssetManagerConfig) private assetManager: IAssetManager) {}
 
-  getItems() {
-    return of(this.assetManager.getItems());
-  }
-
-  getAssembly(name: string) {
-    //return of(this.assetManager.getAssembly(name, 'userName'));
-    return of();
-  }
-
-  async init() {
-    await this.assetManager.init();
+  async createAssembly() {
+    await this.assetManager.createAssembly();
   }
 
   addItem(topazItem: TopazItem, item: any, metadata?: Map<string, string> | undefined) {
@@ -28,16 +19,16 @@ export class AssetManagerService {
     return of(item);
   }
 
-  getViewer() {
-    return this.assetManager.initWeb3d();
+  deleteItem(id: string) {
+    return of(this.assetManager.deleteItem(id));
   }
 
-  async fitGridToView() {
-    await this.assetManager.fitGridToView();
+  getItems() {
+    return of(this.assetManager.getItems());
   }
 
-  async createAssembly() {
-    await this.assetManager.createAssembly();
+  getAssembly(name: string) {
+    return of(this.assetManager.getCurrentAssemblyFromInMemoryDB(name, 'userName'));
   }
 
   async saveAssembly(name: string, folderPath: string, userName: string, accessToken: string) {
@@ -46,5 +37,13 @@ export class AssetManagerService {
 
   openAssembly(id: string, accessToken: string) {
     return from(this.assetManager.openAssembly(id, accessToken));
+  }
+
+  getViewer() {
+    return this.assetManager.initWeb3d();
+  }
+
+  async fitGridToView() {
+    await this.assetManager.fitGridToView();
   }
 }

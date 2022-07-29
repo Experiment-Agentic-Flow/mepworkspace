@@ -208,6 +208,7 @@ describe('AssembliesEffects', () => {
       );
     });
   });
+
   it('should dispatch an action to createFolderStructureSuccess when an createFolderStructure action is triggered', () => {
     const serviceStub = TestBed.inject(AssembliesService);
     const subject = TestBed.inject(AssembliesEffects);
@@ -279,7 +280,7 @@ describe('AssembliesEffects', () => {
       const item = { id: '123', metadata };
 
       const folderServiceResponse = cold('a', { a: [item] });
-      const serviceSpy = spyOn(serviceStub, 'getItems').and.returnValue(folderServiceResponse);
+      const serviceSpy = spyOn(serviceStub, 'openAssembly').and.returnValue(folderServiceResponse);
       actions$ = hot('-a', {
         a: AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id' }),
       });
@@ -315,7 +316,7 @@ describe('AssembliesEffects', () => {
       });
 
       const folderServiceResponse = cold('#', null, errorResponse);
-      const serviceSpy = spyOn(serviceStub, 'getItems').and.returnValue(folderServiceResponse);
+      const serviceSpy = spyOn(serviceStub, 'openAssembly').and.returnValue(folderServiceResponse);
       actions$ = hot('-a', {
         a: AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id' }),
       });
