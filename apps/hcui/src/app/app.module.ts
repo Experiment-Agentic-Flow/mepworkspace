@@ -100,8 +100,8 @@ import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
 import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService as SharedCanvasFrameworkUtilStateServiceInterface } from '@hcworkspace/shared/canvas-framework/util';
-import { SharedContactsDataAccessModule } from '@hcworkspace/shared/contacts/data-access';
-import { SharedContactsFeatureModule } from '@hcworkspace/shared/contacts/feature';
+import { SharedContactsDataAccessModule } from '@hcworkspace/shared-platform-mep-contacts-data-access';
+import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-contacts-feature';
 import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace/shared/content-providers/building-data/data-access';
 import {
   SharedContentProvidersLuckinsDataAccessModule,
@@ -145,7 +145,7 @@ import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/lo
 import {
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
-} from '@hcworkspace/shared/mep-authenticate/data-access';
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-license/data-access';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
 import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
@@ -156,8 +156,8 @@ import {
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/projects/feature';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/scales/feature';
-import { SharedSitesDataAccessModule } from '@hcworkspace/shared/sites/data-access';
-import { SharedSitesFeatureModule } from '@hcworkspace/shared/sites/feature';
+import { SharedSitesDataAccessModule } from '@hcworkspace/shared-platform-mep-sites-data-access';
+import { SharedSitesFeatureModule } from '@hcworkspace/shared-platform-mep-sites-feature';
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
 import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-points/data-access';

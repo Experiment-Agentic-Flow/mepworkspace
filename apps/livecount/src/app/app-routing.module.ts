@@ -4,8 +4,11 @@ import { RouterModule, Routes } from '@angular/router';
 import { RegionSelectionComponent } from '@hcworkspace/application-settings';
 import { jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
 import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/drawings/feature';
-import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { LogoutComponent } from '@hcworkspace/shared/mep-authenticate/feature';
+import {
+  MepAuthenticateGuard,
+  MepLoginAuthenticateGuard,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { ApierrorComponent } from './apierror/apierror.component';

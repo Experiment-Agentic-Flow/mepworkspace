@@ -15,18 +15,18 @@ import {
   SnackbarEntryActionType,
   SnackbarEntryMessageType,
   KeyboardEventKey,
-  SortingColumnHeadersLogic
+  SortingColumnHeadersLogic,
 } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged, FieldPath, DataType, FieldUtils } from '@hcworkspace/ecui/utils-common';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Component({
   selector: 'twineworkspace-projects',
   templateUrl: './projects.component.html',
   styleUrls: [
     './projects.component.scss',
-    '../../../../../../estimates/feature/src/lib/containers/estimates/estimates.component.css'
-  ]
+    '../../../../../../estimates/feature/src/lib/containers/estimates/estimates.component.css',
+  ],
 })
 export class ProjectsComponent implements OnInit, OnDestroy {
   @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
@@ -70,7 +70,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     this.columnHeadersLogic.addSort(FieldPath.nameof<ProjectDto>('lastModified'), DataType.String, true);
     this.notFound = this.translation.translate('costLibrary.costLibraryNotFound');
 
-    authFacade.sessionToken$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(data => {
+    authFacade.sessionToken$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((data) => {
       this.userId = data.uuid;
     });
   }
@@ -81,7 +81,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
 
     this.busy = true;
     this.projectService.getConfigAndProjects().subscribe(
-      pair => {
+      (pair) => {
         this.busy = false;
         this.init(pair.item2);
 
@@ -90,7 +90,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
           this.projectService.getById(pair.item2[0].id);
         }
       },
-      error => console.log('Error getting TC config', error)
+      (error) => console.log('Error getting TC config', error)
     );
   }
 
@@ -101,7 +101,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
 
   private init(projects: ProjectDto[]) {
     this.projects = projects;
-    this.projects.forEach(pr => this.getThumbnailUrl(pr));
+    this.projects.forEach((pr) => this.getThumbnailUrl(pr));
     // Projects created from Sept. 9 have valid lastModified (renaming old ones updates the field)
     // this.arrowIcon = this.fmtSortIcon();
     this.columnHeadersLogic.rows = this.projects;
@@ -109,18 +109,16 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   }
 
   private getThumbnailUrl(project: ProjectDto) {
-    this.projectService.getThumbnail(project.id).subscribe(
-        blob => {
-          if (blob) {
-            // blob: {size: 8720, type: 'image/png'}
-            // ou: blob:http://localhost:4200/357527d8-2aa8-4acb-953e-f0f2fdebb489
-            // su: SafeUrlImp { changingThisBreaksApplicationSecurity: $ou}
-            var ou = URL.createObjectURL(blob);
-            var su = this.sanitizer.bypassSecurityTrustUrl(ou);
-            project.thumbnailUrl = su;
-          }
-        }
-    );
+    this.projectService.getThumbnail(project.id).subscribe((blob) => {
+      if (blob) {
+        // blob: {size: 8720, type: 'image/png'}
+        // ou: blob:http://localhost:4200/357527d8-2aa8-4acb-953e-f0f2fdebb489
+        // su: SafeUrlImp { changingThisBreaksApplicationSecurity: $ou}
+        var ou = URL.createObjectURL(blob);
+        var su = this.sanitizer.bypassSecurityTrustUrl(ou);
+        project.thumbnailUrl = su;
+      }
+    });
   }
 
   ngOnDestroy() {
@@ -265,7 +263,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   }
 
   moreClicked(id: string) {
-    this.removingProject = this.projects.mustFind(pr => pr.id === id);
+    this.removingProject = this.projects.mustFind((pr) => pr.id === id);
     this.showRemovePopup();
   }
 
@@ -279,8 +277,8 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     data.title = this.translation.translate('projects.deleteProject.title');
     data.paragraphs = [
       this.translation.translate('projects.deleteProject.para1', {
-        projectName: this.removingProject.name
-      })
+        projectName: this.removingProject.name,
+      }),
     ];
 
     data.inputLabel = this.translation.translate('projects.deleteProject.label');
@@ -303,24 +301,21 @@ export class ProjectsComponent implements OnInit, OnDestroy {
       case MoreKeys.Delete:
         this.busy = true;
         this.removingProject.isDeleted = true;
-        this.projectIndex = this.projects.indexOf(this.removingProject)
+        this.projectIndex = this.projects.indexOf(this.removingProject);
         this.projects.remove(this.removingProject);
 
         this.showSnackbar(this.translation.translate('projects.deleteProject.success'), SnackbarEntryActionType.Undo, {
           action: MoreKeys.Delete,
-          item: this.removingProject
+          item: this.removingProject,
         });
 
         const backup = this.removingProject;
-        this.timer = setTimeout(
-          async () => {
-            if (backup) {
-              await this.projectEstimateService.deleteEstimatesForProject(backup.id);
-              this.doDeleteProject(backup.id);
-            }
-          },
-          SnackbarService.intervalMs
-        );
+        this.timer = setTimeout(async () => {
+          if (backup) {
+            await this.projectEstimateService.deleteEstimatesForProject(backup.id);
+            this.doDeleteProject(backup.id);
+          }
+        }, SnackbarService.intervalMs);
         break;
     }
   }
@@ -337,7 +332,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
       SnackbarEntryMessageType.Success,
       message,
       actionType,
-      data => this.onSnackbarUndo(data),
+      (data) => this.onSnackbarUndo(data),
       data
     );
   }
