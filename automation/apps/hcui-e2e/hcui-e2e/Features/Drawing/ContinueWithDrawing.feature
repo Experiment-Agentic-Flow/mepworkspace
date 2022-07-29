@@ -8,12 +8,12 @@ When user clicks on Continue with drawing button
 Then upload drawing page is displayed
 
    Examples:
-        | regionIndustry |
-        | CAElec         |
-        | CAMech         |
-        | CHElec         |
-        | CHMech         |
-        | UKElec         |
-        | UKMech         |
-        | USElec         |
-        | USMech         |
+		| regionIndustry |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
+		| USElec         |
+#		| USMech         |

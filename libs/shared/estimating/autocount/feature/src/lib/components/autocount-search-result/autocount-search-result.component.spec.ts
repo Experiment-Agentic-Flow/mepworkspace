@@ -1113,6 +1113,7 @@ describe('AutoCountSearchResultComponent', () => {
         height: match.height,
         searchId: searchResult.searchId,
         width: match.width,
+        orientation: match.orientation,
       });
       expect(closedSpy).toHaveBeenCalled();
     });
@@ -1133,7 +1134,7 @@ describe('AutoCountSearchResultComponent', () => {
   describe('getSearchTitle()', () => {
     it('should call SearchResultService to get title of search result', () => {
       component.getSearchTitle({} as SearchResult);
-      expect(searchResultService.getSearchTitle).toHaveBeenCalledWith({});
+      expect(searchResultService.getSearchTitle).toHaveBeenCalledWith({} as any);
     });
   });
 });
