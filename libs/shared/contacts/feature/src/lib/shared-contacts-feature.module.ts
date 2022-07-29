@@ -11,8 +11,8 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { DxDataGridModule, DxPopupModule } from 'devextreme-angular';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { SharedCanDeactivateGuard } from '@hcworkspace/shared/legacy/ui';
-import { FeatureFlagGuard, SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
+import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { SharedContactsUiModule } from '@hcworkspace/shared/contacts/ui';
 import { ContactsPanelComponent } from './contacts-panel/contacts-panel.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -29,7 +29,7 @@ export const contactsFeatureRoutes: Route[] = [
     component: ContactsComponent,
     resolve: [ContactsResolverService],
     pathMatch: 'full',
-    canDeactivate: [SharedCanDeactivateGuard],
+    canDeactivate: [CanDeactivateGuard],
   },
 ];
 

@@ -200,6 +200,7 @@
     "shared-user-settings-data-access": "libs/shared/user-settings/data-access",
     "shared-user-settings-feature": "libs/shared/user-settings/feature",
     "shared-user-settings-model": "libs/shared/user-settings/model",
+    "shared-utilities-routing": "libs/shared/utilities/routing",
     "shared-views-data-access": "libs/shared/views/data-access",
     "shared-views-feature": "libs/shared/views/feature",
     "shared-views-model": "libs/shared/views/model",
