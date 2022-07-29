@@ -36,21 +36,23 @@ Scenario: Draw a 1 segment unlinked length annotation using custom layer and sty
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws a one segment unlinked length annotation on custom layer with custom style 
   And the estimator selects the annotation
-  Then the estimator validates the unlinked one segment length drawn on custom layer and style on the Annotation Properties Side Panel for <unitOfMeasure>  
+  Then the estimator validates the unlinked one segment length drawn on custom layer and style on the Annotation Properties Side Panel for <unitOfMeasure>
+  And the estimator deletes the custom style
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @basicUnlinkedLengthDraw
+@basicUnlinkedLengthDraw
 Scenario: Draw a 3 segment unlinked length annotation using custom layer and style
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws a three segment unlinked length annotation on custom layer with custom style 
   And the estimator selects the annotation
-  Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
+  Then the estimator validates the unlinked three segment length drawn on custom layer and style on the Annotation Properties Side Panel for <unitOfMeasure>
+  And the estimator deletes the custom style 
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 

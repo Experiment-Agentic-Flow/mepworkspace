@@ -30,4 +30,16 @@
     <ProjectReference Include="..\MEP.automation.core\MEP.automation.core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Update="TestData\CustomStyleProperties.cs">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="TestData\CustomStyleProperties.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>
