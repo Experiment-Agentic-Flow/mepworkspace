@@ -8,7 +8,7 @@ import createNgrxMiddleware from 'logrocket-ngrx';
 import {
   MepAuthenticateActionTypes,
   MEP_AUTHENTICATE_FEATURE_KEY,
-} from '@hcworkspace/shared/mep-authenticate/data-access';
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MCAA_FEATURE_KEY } from '@hcworkspace/hcui/mcaa/data-access';
 import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/application-settings';
 import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
