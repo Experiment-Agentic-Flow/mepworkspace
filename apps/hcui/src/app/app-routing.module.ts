@@ -31,11 +31,14 @@ import {
   SystemSetupEstimateResolver,
 } from '@hcworkspace/hcui/legacy/picklist/feature';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
-import { contactsFeatureRoutes } from '@hcworkspace/shared/contacts/feature';
+import { contactsFeatureRoutes } from '@hcworkspace/shared-platform-mep-contacts-feature';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/shared/drawings/feature';
-import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { LogoutComponent } from '@hcworkspace/shared/mep-authenticate/feature';
+import {
+  MepAuthenticateGuard,
+  MepLoginAuthenticateGuard,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import {
   CustomerResolverService,
   LicenseExpiredComponent,
@@ -43,7 +46,7 @@ import {
 } from '@hcworkspace/shared/mep-license/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { ProjectsResolverService } from '@hcworkspace/shared/projects/feature';
-import { sharedSitesFeatureRoutes } from '@hcworkspace/shared/sites/feature';
+import { sharedSitesFeatureRoutes } from '@hcworkspace/shared-platform-mep-sites-feature';
 import {
   TakeoffGuard,
   TakeoffResolverService,
