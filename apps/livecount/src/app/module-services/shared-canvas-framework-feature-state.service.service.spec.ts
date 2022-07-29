@@ -21,7 +21,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
 
   beforeEach(() => {
     annotationsFacade = MockService(AnnotationsFacade);
-    spyOnAllFunctions(annotationsFacade)
+    spyOnAllFunctions(annotationsFacade);
 
     licenseFacade = {
       featureFlagData$: of(),
@@ -240,6 +240,16 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_LinkedViews: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableLinkedViewTool$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  describe('enableDetachedWindowSelect$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DetachedWindowSelect: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableDetachedWindowSelect$).toBeObservable(hot('a', { a: value }));
       })
     );
   });
