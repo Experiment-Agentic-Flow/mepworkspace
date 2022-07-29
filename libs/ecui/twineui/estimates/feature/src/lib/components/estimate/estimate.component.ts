@@ -332,7 +332,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   _gridOptions: GridOptions;
   get gridOptions () {
     if (! this._gridOptions) {
-      this._gridOptions = new GridOptions();
+      const value = this.userAppData.value;
+      if (value?.gridSettings?.gridOptions) {
+        this._gridOptions = value.gridSettings.gridOptions;
+      } else {
+        this._gridOptions = new GridOptions();
+      }
     }
     return this._gridOptions;
   }
@@ -394,6 +399,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private costLibraryFacade: CostLibrariesFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade
   ) {
+    this.applicationSettingsFacade.userAppData$.subscribe(userAppDataDto => {
+      this.userAppData.loadFromDto(userAppDataDto);
+    });
 
     this.wbsItemChangedSubscription = this.wbsItemNotifier.itemsUpdated.subscribe(data => {
       this.wbsItemAddedUpdatedDeleted(data.wbsTypeId, data.changeType);
@@ -1913,28 +1921,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.showSnackbar(this.translation.translate("view.snackbar.viewUpdateSuccess"), SnackbarEntryActionType.None);
   }
 
-  // 
-  applyGridOptions() {
-    if (this.gridOptions.rowHeight == RowHeight.thin) {
-      ViewRow.rowHeight = 23;
-    } else if (this.gridOptions.rowHeight == RowHeight.medium) {
-      ViewRow.rowHeight = 30;
-    } else if (this.gridOptions.rowHeight == RowHeight.tall) {
-      ViewRow.rowHeight = 38;
-    }
-
-    this.spreadsheet.flexGrid.rows.forEach(row => {
-      row.height = ViewRow.rowHeight;
-    });
-
-    //this.viewState.invalidateGrid();
-  }
-
   onKeyUpGridOptions(event: KeyboardEvent) {
     switch (event.key) {
       case Key.Enter:
         this.gridOptions = this.gridOptionsPopup.gridOptions;
-        this.applyGridOptions();
+        this.spreadsheet.setGridOptions(this.gridOptions);
         this.gridOptionsModal.hide();
         break;
       case Key.Escape:
@@ -1953,7 +1944,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   closeGridOptionsModal(options: GridOptions) {
     if (options) {
       this.gridOptions = options;
-      this.applyGridOptions();
+      this.spreadsheet.setGridOptions(this.gridOptions);
     }
 
     this.gridOptionsModal.hide();
