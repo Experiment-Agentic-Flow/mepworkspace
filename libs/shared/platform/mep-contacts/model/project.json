@@ -20,7 +20,7 @@
         "tsConfig": "libs/shared/platform/mep-contacts/model/tsconfig.spec.json",
         "karmaConfig": "libs/shared/platform/mep-contacts/model/karma.conf.js"
       },
-      "outputs": ["testreports/shared-contacts-model"]
+      "outputs": ["testreports/shared-platform-mep-contacts-model"]
     }
   },
   "generators": {
