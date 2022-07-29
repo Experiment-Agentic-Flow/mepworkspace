@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { of, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
@@ -19,6 +19,8 @@ export class OrderDetailsComponent implements OnInit {
   @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
 
   @Output() orderDetailsChanged = new EventEmitter();
+  @Output() orderEmailToSupplierCheckChanged = new EventEmitter<boolean>();
+  @Output() orderRequiredDetailsValidationChanged = new EventEmitter<boolean>();
 
   contacts$ = of([]);
   orderStatuses: { key: OrderStatusEnum; translation: any }[];
@@ -69,6 +71,23 @@ export class OrderDetailsComponent implements OnInit {
     contactEmailsControl.setValue(contactEmails);
   }
 
+  onIsEmailToSupplierCheckChange(event) {
+    this.orderEmailToSupplierCheckChanged.emit(event.value);
+  }
+
+  whitespaceValidator(control: AbstractControl) {
+    const value = control?.value?.toString() || '';
+    const isEmpty = value.trim() === '';
+    return isEmpty ? { whitespace: true } : null;
+  }
+
+  contactEmailsValidator(control: AbstractControl) {
+    const value = control?.value || [];
+    const isEmpty = value.length === 0;
+
+    return isEmpty ? { required: true } : null;
+  }
+
   private setupOrderStatuses() {
     this.orderStatuses = [
       {
@@ -94,9 +113,9 @@ export class OrderDetailsComponent implements OnInit {
     this.orderForm = this.formBuilder.group({
       status: null,
       isEmailToSupplier: false,
-      contactEmails: [],
+      contactEmails: [[], [this.contactEmailsValidator]],
       requiredByDate: [null, Validators.required],
-      shippingAddress: [null, Validators.required],
+      shippingAddress: [null, [this.whitespaceValidator]],
       internalNotes: null,
     });
 
@@ -107,6 +126,15 @@ export class OrderDetailsComponent implements OnInit {
       )
       .subscribe(() => {
         this.orderDetailsChanged.emit();
+      });
+
+    this.orderForm.statusChanges
+      .pipe(
+        filter(() => !this.orderForm.pristine),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        this.orderRequiredDetailsValidationChanged.emit(this.orderForm.valid);
       });
   }
 

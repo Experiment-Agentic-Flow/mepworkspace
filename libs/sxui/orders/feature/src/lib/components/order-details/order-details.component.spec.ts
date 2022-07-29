@@ -9,7 +9,7 @@ import { OrderDetailsComponent } from './order-details.component';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { DxCheckBoxModule, DxDateBoxModule } from 'devextreme-angular';
-import { ContactSelectComponent, SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
+import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 
@@ -180,5 +180,55 @@ describe('OrderDetailsComponent', () => {
     component.internalNotesControl.setValue('x');
 
     expect(statusChangeSpy).not.toHaveBeenCalled();
+  });
+
+  it('should emit email to supplier check changed event when isEmailToSupplier checkbox is changed', () => {
+    const statusChangeSpy = spyOn(component.orderEmailToSupplierCheckChanged, 'emit');
+
+    component.onIsEmailToSupplierCheckChange({ value: true });
+
+    expect(statusChangeSpy).toHaveBeenCalledWith(true);
+  });
+
+  [
+    { contactEmails: [], requiredByDate: null, shippingAddress: null, valid: false },
+    {
+      contactEmails: ['trimblecorp@net.com'],
+      requiredByDate: new Date(),
+      shippingAddress: 'USA Westminster CO12',
+      valid: true,
+    },
+  ].forEach((data) =>
+    it('orderRequiredDetailsValidationChanged event should emit validation status of required order details', () => {
+      const statusChangeSpy = spyOn(component.orderRequiredDetailsValidationChanged, 'emit');
+
+      component.orderForm.markAsDirty();
+      component.orderForm.get('contactEmails').setValue(data.contactEmails);
+      component.orderForm.get('requiredByDate').setValue(data.requiredByDate);
+      component.orderForm.get('shippingAddress').setValue(data.shippingAddress);
+
+      expect(statusChangeSpy).toHaveBeenCalledWith(data.valid);
+    })
+  );
+
+  [
+    { control: { value: 'abc' }, result: null },
+    { control: { value: ' ' }, result: { whitespace: true } },
+    { control: { value: '' }, result: { whitespace: true } },
+    { control: null, result: { whitespace: true } },
+  ].forEach((data) => {
+    it('whitespacevalidator should validate empty or whitespace control values', () => {
+      expect(component.whitespaceValidator(<any>data.control)).toEqual(data.result);
+    });
+  });
+
+  [
+    { control: { value: ['trimblecorp@net.com'] }, result: null },
+    { control: { value: [] }, result: { required: true } },
+    { control: null, result: { required: true } },
+  ].forEach((data) => {
+    it('contactEmailsValidator should validate required control values', () => {
+      expect(component.contactEmailsValidator(<any>data.control)).toEqual(data.result);
+    });
   });
 });
