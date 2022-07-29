@@ -8,7 +8,8 @@ import { OrderItemsCellTemplateComponent } from './components/order-items/templa
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { OrderSelectionComponent } from './components/order-selection/order-selection.component';
-import { SharedCanDeactivateGuard, SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -23,7 +24,7 @@ export const ordersFeatureRoutes: Route[] = [
   {
     path: '',
     component: OrdersComponent,
-    canDeactivate: [SharedCanDeactivateGuard],
+    canDeactivate: [CanDeactivateGuard]
   },
 ];
 
