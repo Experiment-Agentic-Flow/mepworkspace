@@ -14,7 +14,7 @@ import { MatIconModule } from '@angular/material/icon';
 //import { AttributeComponent } from '../../../twineui/estimates/feature/src/lib/components/add-estimate-item/attributes/attribute/attribute.component';
 import {
   AttributeListPanelComponent,
-  Attribute
+  Attribute,
 } from './components/attribute-list-panel/attribute-list-panel.component';
 import { AutoCompleteComponent } from './components/autoComplete/auto-complete.component';
 import { BreadcrumbComponent } from './components/breadcrumb/breadcrumb.component';
@@ -89,12 +89,14 @@ import { ChangeHistoryComponent } from './components/change-history/change-histo
 import { ChangeHistoryRowComponent } from './components/change-history/change-history-row/change-history-row.component';
 import { ChangeFilterComponent } from './components/change-history/change-filter/change-filter.component';
 import { BannerComponent } from './components/banner/banner.component';
-import { SelectDialogComponent } from './components/spreadsheet/select-dialog/select-dialog.component'
+import { SelectDialogComponent } from './components/spreadsheet/select-dialog/select-dialog.component';
 import { EmptyStateComponent } from './components/empty-state/empty-state.component';
-import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
-export const uiCommonRoutes: Route[] = [{ path: '', component: UiCommonComponent, canActivate: [MepAuthenticateGuard] }];
-import {AutosizeModule} from 'ngx-autosize';
+export const uiCommonRoutes: Route[] = [
+  { path: '', component: UiCommonComponent, canActivate: [MepAuthenticateGuard] },
+];
+import { AutosizeModule } from 'ngx-autosize';
 
 @NgModule({
   imports: [
@@ -110,7 +112,7 @@ import {AutosizeModule} from 'ngx-autosize';
     ScrollingModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    AutosizeModule
+    AutosizeModule,
   ],
   declarations: [
     TrimbleButtonComponent,
@@ -190,7 +192,7 @@ import {AutosizeModule} from 'ngx-autosize';
     ChangeFilterComponent,
     BannerComponent,
     SelectDialogComponent,
-    EmptyStateComponent
+    EmptyStateComponent,
   ],
   exports: [
     TrimbleButtonComponent,
@@ -270,7 +272,7 @@ import {AutosizeModule} from 'ngx-autosize';
     ChangeFilterComponent,
     BannerComponent,
     SelectDialogComponent,
-    EmptyStateComponent
-  ]
+    EmptyStateComponent,
+  ],
 })
 export class UiCommonModule {}

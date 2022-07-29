@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { of } from 'rxjs';
 
 import { SharedAnnotationsDataAccessStateService } from './shared-annotations-data-access-state.service';
@@ -12,25 +12,24 @@ describe('SharedAnnotationsDataAccessStateService', () => {
 
   const mepAuthStub = {
     userId$: of('a1'),
-    userName$: of('b2')
+    userName$: of('b2'),
   };
 
   const licenseFacadeStub = <any>{
     featureFlagData$: of(),
-  }
+  };
   const notifyService = {
-    notifyDetachedWindows() { }
-  }
+    notifyDetachedWindows() {},
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         { provide: MepAuthenticateFacade, useValue: mepAuthStub },
-        { provide: NotifyDetachedWindowService, useFactory:() => notifyService },
+        { provide: NotifyDetachedWindowService, useFactory: () => notifyService },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-      ]
+      ],
     });
-   
   });
 
   it('should be created', () => {
@@ -41,7 +40,7 @@ describe('SharedAnnotationsDataAccessStateService', () => {
   it('should set value for userId$', () => {
     service = TestBed.inject(SharedAnnotationsDataAccessStateService);
     let result;
-    service.userId$.subscribe(value => result = value);
+    service.userId$.subscribe((value) => (result = value));
 
     expect(result).toEqual('a1');
   });
@@ -49,7 +48,7 @@ describe('SharedAnnotationsDataAccessStateService', () => {
   it('should set value for userName$', () => {
     service = TestBed.inject(SharedAnnotationsDataAccessStateService);
     let result;
-    service.userName$.subscribe(value => result = value);
+    service.userName$.subscribe((value) => (result = value));
 
     expect(result).toEqual('b2');
   });
@@ -74,5 +73,4 @@ describe('SharedAnnotationsDataAccessStateService', () => {
       })
     );
   });
-  
 });

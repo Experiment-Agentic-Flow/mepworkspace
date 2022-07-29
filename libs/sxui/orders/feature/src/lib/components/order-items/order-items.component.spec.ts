@@ -1,4 +1,4 @@
-import { ComponentFixture, fakeAsync, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { EMPTY, of, Subject } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -225,7 +225,7 @@ describe('OrderItemsComponent', () => {
       expect(transloco.translate).toHaveBeenCalledWith('orders.orderItems.deleteIconTooltip.disabled');
     });
 
-    it('it should display enabled tooltip when button is enabled', () => {
+    it('should display enabled tooltip when button is enabled', () => {
       const transloco = TestBed.inject(TranslocoService);
       spyOn(transloco, 'translate');
 
@@ -338,6 +338,44 @@ describe('OrderItemsComponent', () => {
       mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
 
       expect(component.orderLineChanged.emit).toHaveBeenCalledWith('test-id');
+    });
+
+    it('should emit the orderLineQuantityValidationChanged event when the quantity cell is validated', () => {
+      spyOn(component.orderLineQuantityValidationChanged, 'emit');
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const rowValidateArgs = <any>{
+        isValid: false,
+        newData: { quantity: 0 },
+        oldData: { quantity: 10 },
+      };
+
+      mepGrid.gridOptions.onRowValidating(rowValidateArgs);
+
+      expect(component.orderLineQuantityValidationChanged.emit).toHaveBeenCalledWith(false);
+    });
+
+    it('should emit the orderLineQuantityValidationChanged event when the quantity cell edit is canceled', () => {
+      spyOn(component.orderLineQuantityValidationChanged, 'emit');
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const rowEditCanceledArgs = <any>{
+        changes: [{ data: { quantity: 0 } }],
+      };
+
+      mepGrid.gridOptions.onEditCanceled(rowEditCanceledArgs);
+
+      expect(component.orderLineQuantityValidationChanged.emit).toHaveBeenCalledWith(true);
+    });
+
+    it('should not emit the orderLineQuantityValidationChanged event when the canceled edit is not on quantity cell', () => {
+      spyOn(component.orderLineQuantityValidationChanged, 'emit');
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const rowEditCanceledArgs = <any>{
+        changes: [{ data: { anotherProperty: 0 } }],
+      };
+
+      mepGrid.gridOptions.onEditCanceled(rowEditCanceledArgs);
+
+      expect(component.orderLineQuantityValidationChanged.emit).not.toHaveBeenCalled();
     });
   });
 });
