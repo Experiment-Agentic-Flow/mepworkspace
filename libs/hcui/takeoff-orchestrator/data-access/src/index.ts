@@ -1,1 +1,3 @@
 export * from './lib/hcui-takeoff-orchestrator-data-access.module';
+export * from './lib/+state/takeoff-orchestrator.facade';
+export * from './lib/config/takeoff-orchestrator.config';

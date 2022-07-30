@@ -1,19 +1,21 @@
 import { Action, createReducer, on } from '@ngrx/store';
 
 
-export const takeoffOrchestratorFeatureKey = 'takeoffOrchestrator';
+export const TAKEOFFORCHESTRATOR_KEY = 'takeoffOrchestrator';
 
-export interface State {
+export interface TakeoffOrchestratorState {
 
 }
 
-export const initialState: State = {
+export interface TakeoffOrchestratorPartialState {
+  readonly [TAKEOFFORCHESTRATOR_KEY]: TakeoffOrchestratorState;
+}
+
+export const initialState: TakeoffOrchestratorState = {
 
 };
 
-
-export const reducer = createReducer(
+export const takeoffOrchestratorReducer = createReducer(
   initialState,
 
 );
-

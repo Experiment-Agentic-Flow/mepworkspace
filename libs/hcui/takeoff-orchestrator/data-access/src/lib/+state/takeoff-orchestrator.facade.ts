@@ -1,10 +1,32 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
+import { Store } from '@ngrx/store';
+import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
+import { TakeoffOrchestratorConfig } from '../config/takeoff-orchestrator.config';
+import { TakeoffOrchestratorPartialState } from './takeoff-orchestrator.reducer';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class TakeoffOrchestratorFacade {
 
-constructor() { }
+  constructor(
+    @Inject(TakeoffOrchestratorConfig) private takeoffOrchestratorConfig: TakeoffOrchestratorConfig,
+    private store: Store<TakeoffOrchestratorPartialState>
+  ) {}
 
+  connectToTakeoffHub(estimateId: string) {
+    const hub = {
+      url: this.takeoffOrchestratorConfig.takeoffSagaHubConfig.url + '?estimateId=' + estimateId,
+      hubName: this.takeoffOrchestratorConfig.takeoffSagaHubConfig.hubName,
+    };
+    this.store.dispatch(createSignalRHub(hub));
+  }
+
+  disconnectTakeoffHub(estimateId: string) {
+    const hub = {
+      url: this.takeoffOrchestratorConfig.takeoffSagaHubConfig.url + '?estimateId=' + estimateId,
+      hubName: this.takeoffOrchestratorConfig.takeoffSagaHubConfig.hubName,
+    };
+    this.store.dispatch(stopSignalRHub(hub));
+  }
 }

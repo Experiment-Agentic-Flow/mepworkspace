@@ -333,4 +333,7 @@ export const environment: IEnvironment = {
   get requestSupplierToName() {
     return 'Supplier To Name';
   },
+  get takeoffSagaHubConfig() {
+    return { hubName:  'CreateLineItemAnnotationHub', url: '' };
+  },
 };
