@@ -1,27 +1,29 @@
 import { FormatParse } from "@hcworkspace/ecui/utils-common";
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 // Estimate View/input
-export class MEPEstimateDto {
-  static constraints = {
-    name: { minLength: 1, maxLength: 256 },
-    //size: { maxLength: 18 }
-  };
-
+export interface MEPEstimateDto extends Estimate{
   id: string;
   name: string;
   createdDate: Date;
   modifiedDate: Date;
 
-  isDeleted = false;
+  isDeleted: boolean;
   // Stores lastModifiedBy for now since Manta's doesn't have it
   estimatorName: string;
   // TODO: Ask them to add it?
-  //lastModifiedBy: string;
-
+  lastModifiedBy: string;
   customPayload: string;
   projectId: string;
   projectName?: string;  // For non-project estimates page only
   // TODO: Project size and unit for above?
+}
+
+export class EcuiEstimateDto {
+    static constraints = {
+    name: { minLength: 1, maxLength: 256 },
+    //size: { maxLength: 18 }
+  };
 }
 
 export class MEPEstimateCustomPayload {

@@ -55,6 +55,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableDebugTool$: Observable<boolean>;
   keyboardShortcuts$: Observable<KeyboardShortcuts>;
   enableLinkedViewTool$: Observable<boolean>;
+  enableDetachedWindowSelect$: Observable<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,
