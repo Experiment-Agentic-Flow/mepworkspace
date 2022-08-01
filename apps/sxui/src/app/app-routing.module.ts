@@ -1,10 +1,14 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
-import { AccessGuard, RedirectGuard } from '@hcworkspace/shared/application-guard/data-access';
+import { AccessGuard } from '@hcworkspace/shared/application-guard/data-access';
+import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
-import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { LogoutComponent } from '@hcworkspace/shared/mep-authenticate/feature';
+import {
+  MepAuthenticateGuard,
+  MepLoginAuthenticateGuard,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { ProjectsResolverService } from '@hcworkspace/sxui/procurement-projects/feature';
