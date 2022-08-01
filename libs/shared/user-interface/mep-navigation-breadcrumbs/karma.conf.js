@@ -8,9 +8,23 @@ module.exports = function (config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+    junitReporter: {
+      ...baseConfig.junitReporter,
+      outputDir: '../../../../testreports/shared-user-interface-mep-navigation-breadcrumbs',
+      outputFile: 'shared-user-interface-mep-navigation-breadcrumbs.xml',
+    },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/shared/user-interface/mep-navigation-breadcrumbs'),
+      dir: join(__dirname, '../../../../testreports/shared/user-interface/mep-navigation-breadcrumbs'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100,
+        },
+      },
     },
   });
 };

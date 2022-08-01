@@ -24,6 +24,5 @@ import { DialogModule } from '@ngneat/dialog';
   ],
   exports: [MepBreadcrumbComponent],
   declarations: [MepBreadcrumbComponent],
-  entryComponents: [MepBreadcrumbComponent],
 })
 export class SharedUserInterfaceMepNavigationBreadcrumbsModule {}

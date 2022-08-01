@@ -4,13 +4,28 @@
   "sourceRoot": "libs/shared/user-interface/mep-navigation-breadcrumbs/src",
   "prefix": "hcworkspace",
   "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/user-interface/mep-infographic/**/*.ts",
+          "libs/shared/user-interface/mep-infographic/**/*.html"
+        ]
+      }
+    },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "libs/shared/user-interface/mep-navigation-breadcrumbs/src/test.ts",
         "tsConfig": "libs/shared/user-interface/mep-navigation-breadcrumbs/tsconfig.spec.json",
         "karmaConfig": "libs/shared/user-interface/mep-navigation-breadcrumbs/karma.conf.js"
-      }
+      },
+      "outputs": ["testreports//shared-user-interface-mep-navigation-breadcrumbs"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
     }
   },
   "tags": ["scope:shared", "type:ui"]
