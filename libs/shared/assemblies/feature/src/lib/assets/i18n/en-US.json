@@ -58,5 +58,8 @@
       "folderNamePlaceholder": "Enter name",
       "createNewFolderSuccess": "New folder was successfully created",
       "createNewFolderFailure": "New folder was not added"
-    }
+    },
+     "folderTree":{
+      "searchPlaceholder": "Search entire assembly library"
+     }
 }

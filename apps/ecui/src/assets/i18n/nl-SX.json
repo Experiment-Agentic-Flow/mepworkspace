@@ -32,6 +32,7 @@
   "add": "nl - ADD",
   "addButton": "nl - Add",
   "subtractButton": "nl - Subtract",
+  "takeOff": "nl - 2D Takeoff",
   "search": "nl -Search",
   "searchButton": "nl - Search",
   "apply": "nl - APPLY",
@@ -57,6 +58,13 @@
     "serviceUnavailable": "nl - License - Service Unavailable",
     "Unauthorized": "nl - License - Something Went Wrong! Try Again",
     "default": "nl - License Not Found!"
+  },
+  "gridOptions": {
+    "gridOptions": "nl - Grid Options",
+    "rowHeight": "nl - Row Height",
+    "thin": "nl - Thin",
+    "medium": "nl - Medium",
+    "tall": "nl - Tall"
   },
   "addCostCenters": "Nieuwe kostenplaats/locatie toevoegen",
   "productivityUnit": {
@@ -591,9 +599,9 @@
       "imageUpoaded": "nl - Image successfully added"
     },
     "noItemsTitle": "nl - No Items To Display",
-    "noItemsText": "nl - Click <span style='color: #007bff; font-weight: 600'>+Add</span> to create a new Item, or utilize your existing database file with <span style='color: #007bff; font-weight: 600'>Import</span>.",
+    "noItemsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>+Add</span> to create a new Item, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>.",
     "noAssembliesTitle": "nl - No Assemblies To Display",
-    "noAssembliesText": "nl - Click <span style='color: #007bff; font-weight: 600'>+Add</span> to create a new Assembly, or utilize your existing database file with <span style='color: #007bff; font-weight: 600'>Import</span>."
+    "noAssembliesText": "nl - Click <span style='color: #0063A3; font-weight: 700'>+Add</span> to create a new Assembly, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>."
   },
   "itemRowContainer": {
     "tabTitleCosts": "Kosten",
@@ -736,7 +744,8 @@
         "memberItemDeleted": "nl - Selected Member Item '[[0]]' is deleted",
         "memberItemDeletedOnHeader": "nl - Member Item(s) '[[0]]' of the Selected Assembly is deleted",
         "quantityResult": "nl - Quantity Result",
-        "okButton": "nl - Ok"
+        "okButton": "nl - Ok",
+        "2DTakeoff": "nl - 2D Takeoff"
       },
       "addEstimateItem": {
         "addItemToEstimate": "nl - Add to Estimate",
@@ -949,13 +958,31 @@
         "editTableButton": "nl - Edit Table"
       },
       "chooseCostCenterPopup":{
-        "chooseCostCenterTitle": "nl - Update Estimate Item Fields",
+        "title": "nl - Update Estimate Item Fields",
         "chooseCostCenterDescription": "nl - This item's cost center was not found in {{costLibrary}}. Please choose a cost center to be used for the update.",
         "rememberCheckBoxDescription": "nl - Remember this choice for all items in this update",
         "costcenter": "nl - Cost Center",
+        "costCenterPlaceholder": "nl - Select Cost Center",
         "applyButton":"nl - Apply",
         "cancelButton":"nl - Cancel",
         "close":"nl - Close"
+      },
+      "2DTakeoffPopup":{
+        "title": "nl - 2D Takeoff Variable & Tool",
+        "popupDescription": "nl - Choose a single dimension variable to takeoff and the annotation tool you would like to use for that takeoff.",
+        "rememberCheckBoxDescription": "nl - Remember My Choice For This Item",
+        "dimensionVariables": "nl - Dimension Variables",
+        "dimensionVariablesPlaceholder": "nl - Select the variable you wish to takeoff",
+        "takeoffTool": "nl - Takeoff Tool",
+        "takeoffToolPlaceholder": "nl - Select the takeoff tool for this variable",
+        "applyButton":"nl - Continue",
+        "cancelButton":"nl - Cancel",
+        "close":"nl - Close",
+        "takeoffTools":{
+          "area": "nl - Area",
+          "length": "nl - Length",
+          "count": "nl - Count"
+        }
       }
     },
     "title": "nl - Estimates",
@@ -1008,6 +1035,8 @@
     },
     "views": {
       "twineViews": {
+        "itemTotalsByWbsNameTemplate": "nl - Item Totals by {{wbsName}}",
+        "wbsItem": "nl - WBS Table",
         "totalsPage": "nl - Totals",
         "takeoff": "nl - Takeoff",
         "allDetails": "nl - All Details",
@@ -1024,6 +1053,7 @@
     "viewManager": {
       "twineViews": "nl - Default Views",
       "userDefinedViews": "nl - User-Defined Views",
+      "itemTotalsByWbs": "nl - Items Totals By Wbs",
       "numberOfEstimates": "nl - # of estimates in project:",
       "returnToEstimate": "nl - Return To Project Estimates Page",
       "changeEstimate": "nl - Change Estimate",

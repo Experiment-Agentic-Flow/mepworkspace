@@ -220,7 +220,8 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       }
     }
 
-    if (state) state.isDisabled = !canDelete;
+    if (state) 
+      state.isDisabled = !canDelete;
 
     return canDelete;
   }
@@ -266,7 +267,8 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       }
     }
 
-    if (state) state.isDisabled = !canCut;
+    if (state) 
+      state.isDisabled = !canCut;
 
     return canCut;
   }

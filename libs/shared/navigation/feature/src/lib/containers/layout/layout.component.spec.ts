@@ -6,7 +6,7 @@ import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { LoggerConfigService } from '@hcworkspace/shared/legacy/logger';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { UserSettingsMenuComponent } from '@hcworkspace/shared/navigation/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';

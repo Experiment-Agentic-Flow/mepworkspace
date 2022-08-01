@@ -58,5 +58,8 @@
       "folderNamePlaceholder": "Entrer un nom",
       "createNewFolderSuccess": "Le nouveau dossier a été créé avec succès.",
       "createNewFolderFailure": "Aucun nouveau dossier n'a été ajout"
-    }
+    },
+    "folderTree":{
+      "searchPlaceholder": "Rechercher dans toute la bibliothèque des assemblages"
+     }
 }
