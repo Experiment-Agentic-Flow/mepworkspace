@@ -81,6 +81,7 @@ export const environment: IEnvironment = {
     pinnedViews: false,
     linkedViews: false,
     craftTableAssemblyTakeoff: false,
+    detachedWindowSelect: false,
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',

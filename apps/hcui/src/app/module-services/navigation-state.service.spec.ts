@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { cold } from 'jasmine-marbles';
@@ -20,7 +20,7 @@ describe('NavigationStateService', () => {
         {
           provide: MepAuthenticateFacade,
           useFactory: () =>
-            MockService(MepAuthenticateFacade, { isAuthenticated$: EMPTY, userName$: EMPTY, logout: () => { } }),
+            MockService(MepAuthenticateFacade, { isAuthenticated$: EMPTY, userName$: EMPTY, logout: () => {} }),
         },
         { provide: CustomerFacade, useFactory: () => MockService(CustomerFacade, { selectedCustomer$: EMPTY }) },
         {
@@ -28,7 +28,7 @@ describe('NavigationStateService', () => {
           useFactory: () =>
             MockService(LicenseFacade, {
               featureMCAALabor$: EMPTY,
-              featureLMP$: EMPTY
+              featureLMP$: EMPTY,
             }),
         },
         {
@@ -40,7 +40,7 @@ describe('NavigationStateService', () => {
           provide: MenuConfigFactory,
           useFactory: () =>
             MockService(MenuConfigFactory, {
-              getMenuOptions: () => EMPTY
+              getMenuOptions: () => EMPTY,
             }),
         },
         {
