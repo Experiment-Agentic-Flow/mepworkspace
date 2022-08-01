@@ -53,6 +53,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   ];
   readonly unsubscribe = new Subject();
   displayCanvasToolbar = false;
+  activeStyle: any;
 
   constructor(
     private stateService: StateService,
@@ -72,6 +73,10 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   }
 
   startSubscriptions() {
+    this.stateService.selectedOrDefaultStyle$.pipe(takeUntil(this.unsubscribe)).subscribe((activeStyle) => {
+      this.activeStyle = activeStyle;
+    });
+
     this.stateService.enableDetachedWindowSelect$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((enableDetachedWindowSelect) => {
@@ -179,6 +184,11 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
     if (!command) {
       return;
     }
+
+    if (command.tool) {
+      command.tool.style = this.activeStyle;
+    }
+
     this.canvasComponent.processCommand(command);
   }
 
