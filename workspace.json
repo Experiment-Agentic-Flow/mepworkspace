@@ -193,6 +193,7 @@
     "shared-user-interface-mep-dialog-ui": "libs/shared/user-interface/mep-dialog/ui",
     "shared-user-interface-mep-grid": "libs/shared/user-interface/mep-grid",
     "shared-user-interface-mep-infographic": "libs/shared/user-interface/mep-infographic",
+    "shared-user-interface-mep-navigation-breadcrumbs": "libs/shared/user-interface/mep-navigation-breadcrumbs",
     "shared-user-interface-mep-slider-panel": "libs/shared/user-interface/mep-slider-panel",
     "shared-user-interface-mep-snackbar": "libs/shared/user-interface/mep-snackbar",
     "shared-user-interface-mep-toast-util": "libs/shared/user-interface/mep-toast/util",

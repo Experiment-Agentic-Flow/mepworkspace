@@ -3,7 +3,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
 import { filter, takeUntil, map, take } from 'rxjs/operators';
 
-import { Breadcrumb, CanComponentDeactivate } from '@hcworkspace/shared/legacy/ui';
+import { CanComponentDeactivate } from '@hcworkspace/shared/legacy/ui';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import {
   defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,

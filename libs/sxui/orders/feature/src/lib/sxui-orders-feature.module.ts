@@ -11,6 +11,7 @@ import { OrderSelectionComponent } from './components/order-selection/order-sele
 import { SharedCanDeactivateGuard, SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedContactsUiModule } from '@hcworkspace/shared/contacts/ui';
 import { DxCheckBoxModule, DxDateBoxModule, DxTooltipModule } from 'devextreme-angular';
@@ -23,7 +24,7 @@ export const ordersFeatureRoutes: Route[] = [
   {
     path: '',
     component: OrdersComponent,
-    canDeactivate: [SharedCanDeactivateGuard]
+    canDeactivate: [SharedCanDeactivateGuard],
   },
 ];
 
@@ -42,9 +43,10 @@ export const ordersFeatureRoutes: Route[] = [
     FlexLayoutModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedLegacyUiModule,
     SharedContactsUiModule,
-    SharedLegacyUtilsCommonModule
+    SharedLegacyUtilsCommonModule,
   ],
   declarations: [
     OrdersComponent,

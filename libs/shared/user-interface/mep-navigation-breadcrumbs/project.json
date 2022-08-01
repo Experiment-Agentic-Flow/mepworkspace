@@ -1,0 +1,17 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/user-interface/mep-navigation-breadcrumbs",
+  "sourceRoot": "libs/shared/user-interface/mep-navigation-breadcrumbs/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/user-interface/mep-navigation-breadcrumbs/src/test.ts",
+        "tsConfig": "libs/shared/user-interface/mep-navigation-breadcrumbs/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/user-interface/mep-navigation-breadcrumbs/karma.conf.js"
+      }
+    }
+  },
+  "tags": ["scope:shared", "type:ui"]
+}

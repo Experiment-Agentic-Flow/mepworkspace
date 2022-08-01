@@ -9,6 +9,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { InvalidLicenseComponent } from './components/invalid-license/invalid-license.component';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 @NgModule({
   declarations: [MepCustomerComponent, InvalidLicenseComponent],
@@ -24,7 +25,8 @@ import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/use
     DxButtonModule,
     TranslocoModule,
     SharedLegacyUiModule,
-    SharedUserInterfaceMepInfographicModule
+    SharedUserInterfaceMepInfographicModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
   ],
   exports: [MepCustomerComponent],
 })

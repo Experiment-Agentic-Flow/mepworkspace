@@ -45,6 +45,7 @@ import {
   StateService as TermsStateServiceInterface,
 } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
@@ -170,6 +171,7 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
     TranslocoRootModule,
     SharedLoginOrchestrationDataAccessModule,
     SharedLegacyUiModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedNavigationFeatureModule,
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
@@ -178,7 +180,7 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
     SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
     SxuiProcurementProjectsFeatureModule,
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
-    SxuiOrdersDataAccessModule.forRoot(ordersDataAccessConfig)
+    SxuiOrdersDataAccessModule.forRoot(ordersDataAccessConfig),
   ],
 
   bootstrap: [AppComponent],

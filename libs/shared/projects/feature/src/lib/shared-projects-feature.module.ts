@@ -9,6 +9,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { ManageProjectComponent } from './components/manage-project/manage-project.component';
@@ -28,6 +29,7 @@ import { SelectProjectComponent } from './components/select-project/select-proje
     TranslocoLocaleModule.init(),
     FormsModule,
     SharedUserInterfaceMepToolbarModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
     ReactiveFormsModule,
     NgSelectModule,
     SharedLegacyUiModule,
