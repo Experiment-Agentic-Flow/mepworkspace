@@ -577,7 +577,6 @@ export default class ConnectedLineTool extends AnnotationTool {
     this.redrawLine(pointer);
 
     if (DisconnectUtils.isDisconnectActive()) {
-     
       this.lineInProgress.counted = false;
       this.lineInProgress.length = 0;
     } else {
