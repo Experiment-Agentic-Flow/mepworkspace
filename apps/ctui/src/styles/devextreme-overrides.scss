@@ -5,17 +5,3 @@
 @import '../../../../trimbleStyles/devextreme-overrides/dxi-popup-overrides.scss';
 @import 'trimbleThemes/hcui/libraries/devextreme-overrides/dx-dialog-overrides.scss';
 @import 'trimbleThemes/hcui/libraries/devextreme-overrides/dx-list-overrides.scss';
-
-.dx-overlay-content.dx-toast-content.dx-resizable {
-  min-height: 2.5rem;
-  width: auto !important;
-  padding: 0.5rem 1rem;
-  margin: 1.5rem;
-  .dx-toast-message {
-    padding-left: 0.5rem !important;
-  }
-  .dx-toast-icon {
-    padding-top: 0.5rem !important;
-    padding-bottom: 0.5rem !important;
-  }
-}
