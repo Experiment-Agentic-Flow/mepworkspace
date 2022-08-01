@@ -23,6 +23,10 @@ export class FiltersService {
       {id: 2, name: 'secondco', role: 'manufacturer'},
       {id: 3, name: 'thirdco', role: 'manufacturer'},
       {id: 4, name: 'fourthdco', role: 'manufacturer'},
+      {id: 5, name: 'afirstco', role: 'manufacturer'},
+      {id: 6, name: 'asecondco', role: 'manufacturer'},
+      {id: 7, name: 'athirdco', role: 'manufacturer'},
+      {id: 8, name: 'afourthdco', role: 'manufacturer'},
     ];
     const mockCatalogs: CatalogViewModel[] = [
       {catalogKey: '0item',  commodity: '0cat'},
