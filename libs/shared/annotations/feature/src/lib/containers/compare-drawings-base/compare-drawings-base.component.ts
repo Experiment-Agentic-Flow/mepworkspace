@@ -66,7 +66,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       // For "translation only" alignments in manual alignment https://jira.trimble.tools/browse/HON-17182
       this.transformationIsOnlyXandY = this.determineIfTransformationIsOnlyTranslations(returnedMatrix);
 
-      this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, returnedMatrix, this.drawingCompareMode, this.transformationIsOnlyXandY);
+      this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, returnedMatrix, this.transformationIsOnlyXandY);
       this.currentMatrix = returnedMatrix;
 
       if (this.drawingCompareMode === DrawingCompareMode.auto) {
