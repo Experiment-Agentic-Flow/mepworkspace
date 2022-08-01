@@ -1,4 +1,5 @@
 import { UserData } from "@hcworkspace/ecui/application-settings";
+import { GridOptions } from "@hcworkspace/ecui/ui-common";
 
 export class UserAppDataViewModel {
   id: string;
@@ -22,6 +23,7 @@ export interface UserDataModelValue {
   settings: UserAppSettingsView;
   itemsOrAssembliesSelections: UserAppSettingsCostLibraryItemsOrAssemblies[];
   repriceEstimateItemsSelections: string[];
+  gridSettings: UserAppSettingsGridSettings;
   //applicationState: UserAppSettingsApplicationState; // these are application-level setting we want to remember (not associated witha particular component)
 }
 
@@ -43,4 +45,8 @@ export interface UserAppSettingsAddItemsToEstimateBrowser {
 export interface UserAppSettingsCostLibraryItemsOrAssemblies {
   selectedCostLibraryId: string;
   itemsSelected: boolean;
+}
+
+export interface UserAppSettingsGridSettings {
+  gridOptions: GridOptions;
 }
