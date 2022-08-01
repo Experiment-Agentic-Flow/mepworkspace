@@ -7,6 +7,7 @@ import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-
 import { SharedProjectsFeatureModule } from '@hcworkspace/shared/projects/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -73,6 +74,7 @@ export const projectRoutes: Route[] = [
     TranslocoLocaleModule.init(),
     RouterModule.forChild(projectRoutes),
     SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedLegacyUiModule,
     SharedLegacyUtilsCommonModule,
     DxTooltipModule,
