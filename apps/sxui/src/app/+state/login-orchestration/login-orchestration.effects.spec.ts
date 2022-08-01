@@ -5,7 +5,11 @@ import { hot } from 'jasmine-marbles';
 import { Observable, of } from 'rxjs';
 
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { GetSession, MepAuthenticateFacade, SessionAcquired } from '@hcworkspace/shared/mep-authenticate/data-access';
+import {
+  GetSession,
+  MepAuthenticateFacade,
+  SessionAcquired,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade, CustomerActions, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Customer, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 
@@ -21,7 +25,7 @@ describe('LoginOrchestrationEffects', () => {
 
   beforeEach(() => {
     const router: Router = {
-      navigate: () => { },
+      navigate: () => {},
     } as any;
 
     const customerFacadeStub = {
@@ -31,7 +35,7 @@ describe('LoginOrchestrationEffects', () => {
     } as any;
 
     const authenticateFacadeStub = {
-      logout: () => { },
+      logout: () => {},
     } as any;
 
     TestBed.configureTestingModule({
@@ -88,9 +92,7 @@ describe('LoginOrchestrationEffects', () => {
 
     actions$ = hot('a', { a: LicenseActions.newCustomerSelection({ customer }) });
 
-    expect(subject.customerSelection$).toBeObservable(
-      hot('a', { a: CustomerActions.CustomerSelected({ customer }) })
-    );
+    expect(subject.customerSelection$).toBeObservable(hot('a', { a: CustomerActions.CustomerSelected({ customer }) }));
   });
 
   it('should dispatch clearApplicationSettings on loadLicenseSuccess action', () => {
@@ -202,6 +204,5 @@ describe('LoginOrchestrationEffects', () => {
         a: LoginOrchestrationActions.sendGainsightInfo(),
       })
     );
-
   });
 });

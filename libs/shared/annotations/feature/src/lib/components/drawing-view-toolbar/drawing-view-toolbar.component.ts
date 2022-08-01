@@ -6,17 +6,16 @@ import { StateService } from '../../application-services/state.service';
 @Component({
   selector: 'mep-drawing-view-toolbar',
   templateUrl: './drawing-view-toolbar.component.html',
-  styleUrls: ['./drawing-view-toolbar.component.scss']
+  styleUrls: ['./drawing-view-toolbar.component.scss'],
 })
 export class DrawingViewToolbarComponent implements OnInit {
-
   @Input() canRotate;
   @Input() activeDrawing: any; //Required as input to the mep-drawing-rotation component.
   @Input() disabled = false;
   @Input() isInDrawingCompareMode = false;
   @Input() detachedMode = false;
-  @Input() keybindings;  
-  
+  @Input() keybindings;
+
   @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
   @Output() filterSelected: EventEmitter<any> = new EventEmitter<any>();
@@ -27,20 +26,22 @@ export class DrawingViewToolbarComponent implements OnInit {
   viewsActive = false;
   featureFlagData$ = this.stateService.featureFlagData$;
 
-  constructor(
-    toolsService: ToolsService,
-    private stateService: StateService ) {
-      this.navigationTools = toolsService.getNavigationTools();
-   }
+  constructor(toolsService: ToolsService, private stateService: StateService) {
+    this.navigationTools = toolsService.getNavigationTools();
+  }
 
   ngOnInit() {
     if (this.detachedMode) {
-      this.navigationTools = this.navigationTools.filter(el => el.id !== 'canvasToolSelect');
+      this.stateService.enableDetachedWindowSelect$.subscribe((enableDetachedWindowSelectMode) => {
+        if (!enableDetachedWindowSelectMode) {
+          this.navigationTools = this.navigationTools.filter((el) => el.id !== 'canvasToolSelect');
+        }
+      });
     }
-  
+
     if (this.isInDrawingCompareMode) {
-      const tools = ['canvasToolPan', 'canvasToolZoomIn', 'canvasToolZoomOut']
-      this.navigationTools = this.navigationTools.filter(el => tools.includes(el?.id));
+      const tools = ['canvasToolPan', 'canvasToolZoomIn', 'canvasToolZoomOut'];
+      this.navigationTools = this.navigationTools.filter((el) => tools.includes(el?.id));
     }
   }
 
@@ -52,18 +53,18 @@ export class DrawingViewToolbarComponent implements OnInit {
     this.rotationChangedEvent.emit($event);
   }
 
-  deselectFiltersAndViews(){
+  deselectFiltersAndViews() {
     this.viewsActive = false;
     this.filterActive = false;
   }
 
-  onFilterSelected(){
+  onFilterSelected() {
     this.viewsActive = false;
     this.filterActive = !this.filterActive;
     this.filterSelected.emit(this.filterActive);
   }
 
-  onViewsSelected(){
+  onViewsSelected() {
     this.filterActive = false;
     this.viewsActive = !this.viewsActive;
     this.viewsSelected.emit(this.viewsActive);
