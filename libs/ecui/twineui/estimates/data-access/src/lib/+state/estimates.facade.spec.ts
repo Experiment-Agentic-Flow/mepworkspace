@@ -7,23 +7,23 @@ import { StoreModule, Store } from '@ngrx/store';
 
 import { NxModule } from '@nrwl/angular';
 import { EstimatesEffects } from './estimates.effects';
-import { EstimatesFacade } from './estimates.facade';
+import { EcuiEstimatesFacade } from './estimates.facade';
 
 import { LoadEstimates, EstimatesLoaded, CreateEstimate, UpdateEstimate, DeleteEstimate, SelectEstimate, ClearDeletedEstimate, ClearEstimatesState } from './estimates.actions';
-import { EstimatesState, estimatesReducer, initialEstimatesState } from './estimates.reducer';
+import { EcuiEstimatesState, estimatesReducer, initialEstimatesState } from './estimates.reducer';
 import { EstimatesConfig } from '../config/estimate.config';
 import { HttpClientModule } from '@angular/common/http';
 import { MEPEstimateDto, CreateMEPEstimateDto } from '../models/dto/estimate';
 import { of } from 'rxjs';
 
 interface TestSchema {
-  estimates: EstimatesState;
+  estimates: EcuiEstimatesState;
 }
 
 const config: EstimatesConfig = <any>{ takeoffURI: 'https://dev-estimateTest' };
 
 describe('EstimatesFacade', () => {
-  let facade: EstimatesFacade;
+  let facade: EcuiEstimatesFacade;
   let store: Store<TestSchema>;
   let dispatchSpy: jasmine.Spy;
 
@@ -50,7 +50,7 @@ describe('EstimatesFacade', () => {
   beforeEach(() => {
     @NgModule({
       imports: [StoreModule.forFeature('estimates', estimatesReducer, { initialState: initialEstimatesState }), EffectsModule.forFeature([EstimatesEffects])],
-      providers: [EstimatesFacade, { provide: EstimatesConfig, useFactory: () => config }]
+      providers: [EcuiEstimatesFacade, { provide: EstimatesConfig, useFactory: () => config }]
     })
     class CustomFeatureModule { }
 
@@ -61,7 +61,7 @@ describe('EstimatesFacade', () => {
     TestBed.configureTestingModule({ imports: [RootModule] });
 
     store = TestBed.inject(Store);
-    facade = TestBed.inject(EstimatesFacade);
+    facade = TestBed.inject(EcuiEstimatesFacade);
     dispatchSpy = spyOn(store, 'dispatch');
   });
 
@@ -85,7 +85,7 @@ describe('EstimatesFacade', () => {
   it('createEstimate should dispatch appropriate action', async done => {
     try {
       const estimate = new CreateMEPEstimateDto('user', 'test');
-      facade.createEstimate(estimate);
+      facade.createEcuiEstimate(estimate);
       expect(dispatchSpy).toHaveBeenCalledWith(new CreateEstimate(estimate));
       done();
     } catch (err) {
@@ -149,8 +149,8 @@ describe('EstimatesFacade', () => {
 
 // TODO: Finish
 export class EstimatesFacadeStub {
-  static provide() { return { provide: EstimatesFacade, useFactory: () => new EstimatesFacadeStub() } }
-  
+  static provide() { return { provide: EcuiEstimatesFacade, useFactory: () => new EstimatesFacadeStub() } }
+
   get allEstimates$() { return of([]); }
   get seletedEstimate$() { return of(undefined); }
   get deletedEstimate$() { return of(undefined); }

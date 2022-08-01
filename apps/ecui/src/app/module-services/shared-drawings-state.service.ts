@@ -5,11 +5,11 @@ import { TakeoffService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { map } from 'rxjs/operators';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { environment } from '../../environments/environment';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EcuiEstimatesFacade } from '@hcworkspace/ecui/estimates/data-access';
 import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
 
@@ -40,7 +40,7 @@ export class SharedDrawingsStateService extends StateService {
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private annotationsFacade: AnnotationsFacade,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
-    private estimatesFacade: EstimatesFacade,
+    private estimatesFacade: EcuiEstimatesFacade,
     private config: DrawingsDataAccessConfig
   ) {
     super();
@@ -48,7 +48,7 @@ export class SharedDrawingsStateService extends StateService {
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.accessToken$ = this.mepAuthenticateFacade.token$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-    this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
+    this.selectedEstimate$ = this.estimatesFacade.seletedEstimate$;
     this.selectedEstimateLoaded$ = this.estimatesFacade.selectedEstimateLoaded$;
     this.featureFlags$ = this.licenseFacade.featureFlagData$;
     this.physicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;

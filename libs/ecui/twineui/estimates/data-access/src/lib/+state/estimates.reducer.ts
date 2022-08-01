@@ -1,6 +1,7 @@
 import { EstimatesAction, EstimatesActionTypes } from './estimates.actions';
 import { MEPEstimateDto } from '../models/dto/estimate';
 import { EstimateError } from '../models/model';
+import { EstimatesState, initialState } from '@hcworkspace/shared/estimates/data-access';
 
 export const ESTIMATES_FEATURE_KEY = 'estimates';
 
@@ -14,7 +15,7 @@ export const ESTIMATES_FEATURE_KEY = 'estimates';
 /* tslint:disable:no-empty-interface */
 
 
-export interface EstimatesState {
+export interface EcuiEstimatesState extends EstimatesState{
   list: MEPEstimateDto[]; // list of Estimates; analogous to a sql normalized table
   selectedEstimate?: MEPEstimateDto; // which Estimates record has been selected
   loaded: boolean; // has the Estimates list been loaded
@@ -25,15 +26,16 @@ export interface EstimatesState {
 }
 
 export interface EstimatesPartialState {
-  readonly [ESTIMATES_FEATURE_KEY]: EstimatesState;
+  readonly [ESTIMATES_FEATURE_KEY]: EcuiEstimatesState;
 }
 
-export const initialEstimatesState: EstimatesState = {
+export const initialEstimatesState: EcuiEstimatesState = {
+  ...initialState,
   list: [],
   loaded: false
 };
 
-export function estimatesReducer(state: EstimatesState = initialEstimatesState, action: EstimatesAction): EstimatesState {
+export function estimatesReducer(state: EcuiEstimatesState = initialEstimatesState, action: EstimatesAction): EcuiEstimatesState {
   switch (action.type) {
     case EstimatesActionTypes.EstimatesLoaded: {
       state = {

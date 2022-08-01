@@ -11,7 +11,7 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
@@ -54,6 +54,10 @@ export class SharedAnnotationStateService extends StateService {
   isDrawingsLoaded$: Observable<boolean>;
   selectedSubJob$: Observable<SubJob>;
   enableDetachedWindows$: Observable<boolean>;
+  enableDetachedWindowSelect$: Observable<boolean>;
+  selectedSearchId$: Observable<string>;
+  activeDrawingSearches$: Observable<SearchResult[]>;
+  isCountedUpdated$: Observable<boolean>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -65,15 +69,12 @@ export class SharedAnnotationStateService extends StateService {
   setSelectedSearchId(searchId: string) {
     this.autocountFacade.setSelectedSearchId(searchId);
   }
-  selectedSearchId$: Observable<string>;
   updateSelectedMatches(selectedMatches: SelectedMatch[]) {
     this.autocountFacade.updateSelectedMatches(selectedMatches);
   }
   updateCounts(drawingUrl: string, counts: Count[]) {
     this.autocountFacade.updateCounts(drawingUrl, counts);
   }
-  activeDrawingSearches$: Observable<SearchResult[]>;
-  isCountedUpdated$: Observable<boolean>;
 
   constructor(
     private drawingsFacade: DrawingsFacade,

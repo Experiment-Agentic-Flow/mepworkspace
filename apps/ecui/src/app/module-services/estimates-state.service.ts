@@ -5,7 +5,7 @@ import { StateService } from '@hcworkspace/hcui/estimates/feature';
 import { CompanySettings, MeasurementUnits, Region } from '@hcworkspace/data-models/estimate-models';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';

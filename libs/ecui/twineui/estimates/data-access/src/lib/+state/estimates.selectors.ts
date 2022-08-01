@@ -1,44 +1,44 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { ESTIMATES_FEATURE_KEY, EstimatesState } from './estimates.reducer';
+import { ESTIMATES_FEATURE_KEY, EcuiEstimatesState } from './estimates.reducer';
 
 // Lookup the 'Estimates' feature state managed by NgRx
-const getEstimatesState = createFeatureSelector<EstimatesState>(ESTIMATES_FEATURE_KEY);
+const getEstimatesState = createFeatureSelector<EcuiEstimatesState>(ESTIMATES_FEATURE_KEY);
 
 const getLoaded = createSelector(
   getEstimatesState,
-  (state: EstimatesState) => state.loaded
+  (state: EcuiEstimatesState) => state.loaded
 );
 const getError = createSelector(
   getEstimatesState,
-  (state: EstimatesState) => state.error
+  (state: EcuiEstimatesState) => state.error
 );
 
 const getAllEstimates = createSelector(
   getEstimatesState,
   getLoaded,
-  (state: EstimatesState, isLoaded) => {
+  (state: EcuiEstimatesState, isLoaded) => {
     return isLoaded ? state.list : [];
   }
 );
 
 const getSelectedEstimate = createSelector(
   getEstimatesState,
-  (state: EstimatesState) => state.selectedEstimate
+  (state: EcuiEstimatesState) => state.selectedEstimate
 )
 
 const getDeletedEstimateId = createSelector(
   getEstimatesState,
-  (state: EstimatesState) => state.deletedEstimateId
+  (state: EcuiEstimatesState) => state.deletedEstimateId
 )
 
 const getCreatedEstimateId = createSelector(
   getEstimatesState,
-  (state: EstimatesState) => state.createdEstimateId
+  (state: EcuiEstimatesState) => state.createdEstimateId
 )
 
 const getUpdated = createSelector(
   getEstimatesState,
-  (state: EstimatesState) => state.updated
+  (state: EcuiEstimatesState) => state.updated
 )
 
 export const estimatesQuery = {

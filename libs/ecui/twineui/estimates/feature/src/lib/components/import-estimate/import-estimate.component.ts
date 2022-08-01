@@ -1,6 +1,6 @@
 // UI: https://projects.invisionapp.com/d/main?origin=v7#/console/20171250/442713497/preview?scrollOffset=735.5556030273438
 import { Component, Output, EventEmitter, ViewChild } from '@angular/core';
-import { MEPEstimateDto } from '@hcworkspace/ecui/estimates/data-access';
+import { EcuiEstimateDto, MEPEstimateDto } from '@hcworkspace/ecui/estimates/data-access';
 import { ProjectDto } from '@hcworkspace/ecui/projects/data-access';
 import { EstimateValidator } from '../create/create-estimate.component';
 import { BsComboBoxComponent } from 'libs/ecui/ui-common/src/lib/components/bs-combobox/bs-combobox.component';
@@ -57,7 +57,7 @@ export class ImportEstimateComponent {
 
   consts = {
     name: {
-      maxLength: MEPEstimateDto.constraints.name.maxLength
+      maxLength: EcuiEstimateDto.constraints.name.maxLength
     }
   };
 
@@ -73,10 +73,10 @@ export class ImportEstimateComponent {
     }
     //Due to MEPTW-2813 when duplicate name is above maxlength then removed last 2 char of alphavalue
     //TODO: can make this as generic...
-    if (temp.length > MEPEstimateDto.constraints.name.maxLength) {
+    if (temp.length > EcuiEstimateDto.constraints.name.maxLength) {
       const index = temp.indexOf('_');
       const output = temp.substring(index + 1);
-      
+
       const str =  temp.replace(/[^a-zA-Z]+/g, '');
       const newValue = str.substring(0, str.length-2);
       const name = newValue.concat("_" + output);
@@ -91,8 +91,8 @@ export class ImportEstimateComponent {
           }
         }
         return replace;
-      } 
-      else 
+      }
+      else
         return name;
     }
     else

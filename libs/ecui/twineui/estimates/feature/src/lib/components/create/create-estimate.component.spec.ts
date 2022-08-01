@@ -12,7 +12,7 @@ import { CreateEstimateComponent } from './create-estimate.component';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
   CreateMEPEstimateDto,
-  EstimatesFacade,
+  EcuiEstimatesFacade,
   EstimateError,
   MEPEstimateDto,
 } from '@hcworkspace/ecui/estimates/data-access';
@@ -75,7 +75,7 @@ describe('CreateEstimateComponent', () => {
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
-          { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+          { provide: EcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
           { provide: UnitRepository, useFactory: () => unitRepositoryStub },
           { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
           ProjectServiceStub.provide(),
@@ -201,7 +201,7 @@ describe('CreateEstimateComponent', () => {
 
   it('ngOninit', () => {
     spyOn(TestBed.inject(UnitRepository), 'getUnits').and.returnValue(of([<any>{ unit: 'sqft' }]) as any);
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const estimatesFacade = TestBed.inject(EcuiEstimatesFacade);
     component.untitled = 'Estimate';
 
     const allEstimate = spyOnProperty(estimatesFacade, 'allEstimates$');
@@ -237,7 +237,7 @@ describe('CreateEstimateComponent', () => {
   });
 
   it('should check error with estimatesFacade and negative check for allUnitOfMeasureAndMetadata', () => {
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const estimatesFacade = TestBed.inject(EcuiEstimatesFacade);
 
     const createError = new EstimateError('create', 'estimateAlreadyExists');
     const createErrorSpy = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(createError) as any);
@@ -247,7 +247,7 @@ describe('CreateEstimateComponent', () => {
   });
 
   it('should check negative case error with estimatesFacade', () => {
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const estimatesFacade = TestBed.inject(EcuiEstimatesFacade);
     const error = new EstimateError('create', 'test');
     const createErrorSpy = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(error) as any);
     component.ngOnInit();
@@ -255,7 +255,7 @@ describe('CreateEstimateComponent', () => {
   });
 
   it('ngOnInit error check with estimatesFacade', () => {
-    const estimatesFacadeSpy = TestBed.inject(EstimatesFacade);
+    const estimatesFacadeSpy = TestBed.inject(EcuiEstimatesFacade);
     const error = new EstimateError('add', 'test');
     const errorSpy = spyOnProperty(estimatesFacadeSpy, 'error$').and.returnValue(of(error) as any);
     component.ngOnInit();
@@ -264,7 +264,7 @@ describe('CreateEstimateComponent', () => {
 
   it('should create estimate with onOk()', () => {
     // tslint:disable-next-line: deprecation
-    const estimateFacade = TestBed.get(EstimatesFacade);
+    const estimateFacade = TestBed.get(EcuiEstimatesFacade);
     const createDto = new CreateMEPEstimateDto('userName', 'name');
     createDto.initPayload(1000, 'sqft');
     const spy = spyOn(estimateFacade, 'createEstimate').and.returnValue(createDto as any);
