@@ -642,8 +642,7 @@ export class CanvasManager {
 
   async loadDrawingsForCompare(
     drawingCompareConfig: DrawingCompareConfig, 
-    transformMatrix: TransformMatrix, 
-    mode: DrawingCompareMode,
+    transformMatrix: TransformMatrix,     
     transformationIsOnlyXandY: boolean
     ) {
     //Remove any existing images or annotations before loading the drawing compare images
