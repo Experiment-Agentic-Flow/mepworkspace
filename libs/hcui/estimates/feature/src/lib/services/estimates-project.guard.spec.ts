@@ -1,216 +1,210 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { EstimatesProjectGuard } from './estimates-project.guard';
 import { of } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import { hot } from 'jasmine-marbles';
-import { readFirst } from '@nrwl/angular/testing/src/testing-utils';
 import { StateService } from '../..';
 
 describe('Estimates Project Guard', () => {
-    let subject: EstimatesProjectGuard;
+  let subject: EstimatesProjectGuard;
 
-    beforeEach(() => {
+  beforeEach(() => {
+    const routerStub: Router = <any>{
+      parseUrl() {
+        return of();
+      },
+    };
+    const stateServiceStub = <any>{
+      allUserProjects$: of(undefined),
+      selectedProjectId$: of(undefined),
+    };
 
-        const routerStub: Router = <any>{
-          parseUrl() {
-            return of();
-          }
-        };
-        const stateServiceStub = <any>{
-            allUserProjects$: of(undefined),
-            selectedProjectId$: of(undefined)
-        };
-
-        TestBed.configureTestingModule({
-
-            providers: [
-                EstimatesProjectGuard,
-                { provide: Router, useFactory: () => routerStub },
-                { provide: StateService, useFactory: () => stateServiceStub }
-            ]
-        });
-
-        subject = TestBed.inject(EstimatesProjectGuard);
+    TestBed.configureTestingModule({
+      providers: [
+        EstimatesProjectGuard,
+        { provide: Router, useFactory: () => routerStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
+      ],
     });
 
-    it('should inject the guard', inject([EstimatesProjectGuard], (guard: EstimatesProjectGuard) => {
-      expect(guard).toBeTruthy();
-    }));
+    subject = TestBed.inject(EstimatesProjectGuard);
+  });
 
-    it('should build a tree', async () => {
-      const tree = await readFirst(subject.buildTree('url'));
-      expect(tree).toBeTruthy();
-    });
+  it('should inject the guard', inject([EstimatesProjectGuard], (guard: EstimatesProjectGuard) => {
+    expect(guard).toBeTruthy();
+  }));
 
-    it('should activate, when route params is null but projectId in selectedProjectId$ matches a loaded project', async () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.allUserProjects$ = of([
-        {
-          id: 'test1',
-          name: 'Test 1'
-        },
-        {
-          id: 'test2',
-          name: 'Test 2'
-        }
-      ]);
-      const emits = [];
-      stateService.selectedProjectId$ = of('test1');
-      const next: ActivatedRouteSnapshot = <any>{
-      };
+  it('should build a tree', async () => {
+    const tree = await subject.buildTree('url').pipe(take(1)).toPromise();
+    expect(tree).toBeTruthy();
+  });
 
-      subject.canActivate(next).subscribe(result => emits.push(result));
+  it('should activate, when route params is null but projectId in selectedProjectId$ matches a loaded project', async () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.allUserProjects$ = of([
+      {
+        id: 'test1',
+        name: 'Test 1',
+      },
+      {
+        id: 'test2',
+        name: 'Test 2',
+      },
+    ]);
+    const emits = [];
+    stateService.selectedProjectId$ = of('test1');
+    const next: ActivatedRouteSnapshot = <any>{};
 
-      expect(emits).toEqual([true]);
-    });
+    subject.canActivate(next).subscribe((result) => emits.push(result));
 
-    it('should activate, when projectId in parameter matches a loaded project', async () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.allUserProjects$ = of([
-        {
-          id: 'test1',
-          name: 'Test 1'
-        },
-        {
-          id: 'test2',
-          name: 'Test 2'
-        }
-      ]);
-      const emits = [];
-      const next: ActivatedRouteSnapshot = <any>{
-        params: {
-          projectId: 'test1'
-        }
-      };
+    expect(emits).toEqual([true]);
+  });
 
-      subject.canActivate(next).subscribe(result => emits.push(result));
+  it('should activate, when projectId in parameter matches a loaded project', async () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.allUserProjects$ = of([
+      {
+        id: 'test1',
+        name: 'Test 1',
+      },
+      {
+        id: 'test2',
+        name: 'Test 2',
+      },
+    ]);
+    const emits = [];
+    const next: ActivatedRouteSnapshot = <any>{
+      params: {
+        projectId: 'test1',
+      },
+    };
 
-      expect(emits).toEqual([true]);
-    });
+    subject.canActivate(next).subscribe((result) => emits.push(result));
 
-    it('should activate, when projectId in parameter is noproject', async () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.allUserProjects$ = of([
-        {
-          id: 'test1',
-          name: 'Test 1'
-        },
-        {
-          id: 'test2',
-          name: 'Test 2'
-        }
-      ]);
-      const emits = [];
-      const next: ActivatedRouteSnapshot = <any>{
-        params: {
-          projectId: 'noproject'
-        }
-      };
+    expect(emits).toEqual([true]);
+  });
 
-      subject.canActivate(next).subscribe(result => emits.push(result));
+  it('should activate, when projectId in parameter is noproject', async () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.allUserProjects$ = of([
+      {
+        id: 'test1',
+        name: 'Test 1',
+      },
+      {
+        id: 'test2',
+        name: 'Test 2',
+      },
+    ]);
+    const emits = [];
+    const next: ActivatedRouteSnapshot = <any>{
+      params: {
+        projectId: 'noproject',
+      },
+    };
 
-      expect(emits).toEqual([true]);
-    });
+    subject.canActivate(next).subscribe((result) => emits.push(result));
 
-    it('should not activate and redirect to projects, when allUserProjects$ is falsy', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.allUserProjects$ = of(undefined);
-      const emits = [];
-      const expected$ = hot('d|', { d: 'projects' });
-      const next: ActivatedRouteSnapshot = <any>{
-        params: {
-          projectId: 'test1'
-        }
-      };
+    expect(emits).toEqual([true]);
+  });
 
-      subject.canActivate(next).subscribe(result => emits.push(result));
+  it('should not activate and redirect to projects, when allUserProjects$ is falsy', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.allUserProjects$ = of(undefined);
+    const emits = [];
+    const expected$ = hot('d|', { d: 'projects' });
+    const next: ActivatedRouteSnapshot = <any>{
+      params: {
+        projectId: 'test1',
+      },
+    };
 
-      spyOn(subject, 'buildTree').and.callFake(() => expected$);
+    subject.canActivate(next).subscribe((result) => emits.push(result));
 
-      expect(subject.canActivate(next)).toBeObservable(expected$);
-      expect(subject.buildTree).toHaveBeenCalledWith('projects');
-    });
+    spyOn(subject, 'buildTree').and.callFake(() => expected$);
 
-    it('should not activate and redirect to projects, when allUserProjects$ does not have a project with id === projectId', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.allUserProjects$ = of([
-        {
-          id: 'test1',
-          name: 'Test 1'
-        },
-        {
-          id: 'test2',
-          name: 'Test 2'
-        }
-      ]);
-      const emits = [];
-      const expected$ = hot('d|', { d: 'projects' });
-      const next: ActivatedRouteSnapshot = <any>{
-        params: {
-          projectId: 'test3'
-        }
-      };
+    expect(subject.canActivate(next)).toBeObservable(expected$);
+    expect(subject.buildTree).toHaveBeenCalledWith('projects');
+  });
 
-      subject.canActivate(next).subscribe(result => emits.push(result));
+  it('should not activate and redirect to projects, when allUserProjects$ does not have a project with id === projectId', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.allUserProjects$ = of([
+      {
+        id: 'test1',
+        name: 'Test 1',
+      },
+      {
+        id: 'test2',
+        name: 'Test 2',
+      },
+    ]);
+    const emits = [];
+    const expected$ = hot('d|', { d: 'projects' });
+    const next: ActivatedRouteSnapshot = <any>{
+      params: {
+        projectId: 'test3',
+      },
+    };
 
-      spyOn(subject, 'buildTree').and.callFake(() => expected$);
+    subject.canActivate(next).subscribe((result) => emits.push(result));
 
-      expect(subject.canActivate(next)).toBeObservable(expected$);
-      expect(subject.buildTree).toHaveBeenCalledWith('projects');
-    });
+    spyOn(subject, 'buildTree').and.callFake(() => expected$);
 
-    it('should not activate and redirect to projects, if no projectId in path or selectedProjectId$', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.allUserProjects$ = of([
-        {
-          id: 'test1',
-          name: 'Test 1'
-        },
-        {
-          id: 'test2',
-          name: 'Test 2'
-        }
-      ]);
-      stateService.selectedProjectId$ = of('');
-      const emits = [];
-      const expected$ = hot('d|', { d: 'projects' });
-      const next: ActivatedRouteSnapshot = <any>{
-        params: {
-        }
-      };
+    expect(subject.canActivate(next)).toBeObservable(expected$);
+    expect(subject.buildTree).toHaveBeenCalledWith('projects');
+  });
 
-      subject.canActivate(next).subscribe(result => emits.push(result));
+  it('should not activate and redirect to projects, if no projectId in path or selectedProjectId$', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.allUserProjects$ = of([
+      {
+        id: 'test1',
+        name: 'Test 1',
+      },
+      {
+        id: 'test2',
+        name: 'Test 2',
+      },
+    ]);
+    stateService.selectedProjectId$ = of('');
+    const emits = [];
+    const expected$ = hot('d|', { d: 'projects' });
+    const next: ActivatedRouteSnapshot = <any>{
+      params: {},
+    };
 
-      spyOn(subject, 'buildTree').and.callFake(() => expected$);
+    subject.canActivate(next).subscribe((result) => emits.push(result));
 
-      expect(subject.canActivate(next)).toBeObservable(expected$);
-      expect(subject.buildTree).toHaveBeenCalledWith('projects');
-    });
+    spyOn(subject, 'buildTree').and.callFake(() => expected$);
 
-    it('should not activate and redirect to projects, if path params and selectedProjectId$ do not exist', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.allUserProjects$ = of([
-        {
-          id: 'test1',
-          name: 'Test 1'
-        },
-        {
-          id: 'test2',
-          name: 'Test 2'
-        }
-      ]);
-      stateService.selectedProjectId$ = of(null);
-      const emits = [];
-      const expected$ = hot('d|', { d: 'projects' });
-      const next: ActivatedRouteSnapshot = <any>{
-      };
+    expect(subject.canActivate(next)).toBeObservable(expected$);
+    expect(subject.buildTree).toHaveBeenCalledWith('projects');
+  });
 
-      subject.canActivate(next).subscribe(result => emits.push(result));
+  it('should not activate and redirect to projects, if path params and selectedProjectId$ do not exist', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.allUserProjects$ = of([
+      {
+        id: 'test1',
+        name: 'Test 1',
+      },
+      {
+        id: 'test2',
+        name: 'Test 2',
+      },
+    ]);
+    stateService.selectedProjectId$ = of(null);
+    const emits = [];
+    const expected$ = hot('d|', { d: 'projects' });
+    const next: ActivatedRouteSnapshot = <any>{};
 
-      spyOn(subject, 'buildTree').and.callFake(() => expected$);
+    subject.canActivate(next).subscribe((result) => emits.push(result));
 
-      expect(subject.canActivate(next)).toBeObservable(expected$);
-      expect(subject.buildTree).toHaveBeenCalledWith('projects');
-    });
+    spyOn(subject, 'buildTree').and.callFake(() => expected$);
 
+    expect(subject.canActivate(next)).toBeObservable(expected$);
+    expect(subject.buildTree).toHaveBeenCalledWith('projects');
+  });
 });
