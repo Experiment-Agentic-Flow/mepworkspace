@@ -695,11 +695,14 @@ export class ViewInfo {
         return true;
     }
 
-    static create(type: ViewInfoType, name: string, id: string): ViewInfo {
+    static create(type: ViewInfoType, name: string, id: string, key = undefined): ViewInfo {
         const vi = new ViewInfo();
         vi.type = type;
         vi.name = name;
         vi.id = id;
+        if (key)
+          vi.key = key;
+          
         return vi;
     }
 

@@ -73,7 +73,7 @@ describe('ViewInfoLoader', () => {
         expect(data.value.settings[subject.settingsSection][subject.settingsKey]).toBeDefined();
         expect(data.value.settings[subject.settingsSection][subject.defaultViewKey]).toBe(ViewInfoKeys.Takeoff);
         expect(subject.getDefaultViewId()).toBe(ViewInfoKeys.Takeoff);
-        expect(subject.getViewInfoList(undefined).length).toBe(10);
+        expect(subject.getViewInfoList(undefined).length).toBe(11);
 
         const dtv = new DefaultTwineViews(TestBed.inject(TranslocoService), [], [], [], []);
         dtv.languageChanged();
@@ -92,7 +92,7 @@ describe('ViewInfoLoader', () => {
     it('can CRUD UV', () => {
         const views = subject.getViewInfoList(undefined);
         expect(views).toBeDefined();
-        expect(views.length).toBe(9);
+        expect(views.length).toBe(10);
 
         // Clone TV since they aren't
         const tv = ViewInfo.deepClone(views[0]);
