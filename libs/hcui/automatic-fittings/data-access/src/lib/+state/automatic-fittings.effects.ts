@@ -8,44 +8,85 @@ import * as AutomaticFittingsActions from './automatic-fittings.actions';
 import cloneDeep from 'lodash/cloneDeep';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, of, zip } from 'rxjs';
-import { AutomaticFittingsFacade } from '../..';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { NodeSolverService } from '../services/nodesolver.service';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { AutomaticFittingsFacade } from './automatic-fittings.facade';
 
 @Injectable()
 export class AutomaticFittingsEffects {
-  getResponseFromNodeSolver1$ = createEffect(() =>
+  getConnectorPoints$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AutomaticFittingsActions.getResponseFromNodeSolver),
+      ofType(AutomaticFittingsActions.getConnectorPoints),
       withLatestFrom(this.annotationsFacade.currentAnnotation$),
-      switchMap(([action, currentAnnotation]) => {
+      map(([action, currentAnnotation]) => {
         const connectorPoints = this.automaticFittingsSolverService.getConnectorPoints(currentAnnotation);
+        return AutomaticFittingsActions.getAnnotationDetails({
+          connectorPoints: connectorPoints,
+          estimateLineItem: action.estimateLineItem,
+        });
+      })
+    )
+  );
 
-        let response = null;
-        let loadNodeResponseRequests: Observable<any>[] = [];
-        connectorPoints.forEach((connectorPoint) => {
-          response = this.automaticFittingsSolverService.getAnnotationDetails(connectorPoint, currentAnnotation);
-          if (response != null) {
-            loadNodeResponseRequests.push(this.nodeSolverService.getSolution(response.jsonNode));
-          }
+  getAnnotationDetails$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutomaticFittingsActions.getAnnotationDetails),
+      withLatestFrom(this.annotationsFacade.currentAnnotation$),
+      map(([action, currentAnnotation]) => {
+        let annotationDetails: any;
+        let annotationDetailsList: any[] = [];
+
+        action.connectorPoints.forEach((connectorPoint) => {
+          annotationDetails = this.automaticFittingsSolverService.getAnnotationDetails(
+            connectorPoint,
+            currentAnnotation
+          );
+          annotationDetailsList.push(annotationDetails);
         });
 
-        return zip(...loadNodeResponseRequests).pipe(
+        if (annotationDetailsList.length > 0) {
+          return AutomaticFittingsActions.getNodeSolverSolution({
+            annotationDetails: annotationDetailsList,
+            estimateLineItem: action.estimateLineItem,
+          });
+        }
+      })
+    )
+  );
+
+  getNodeSolverSolution$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutomaticFittingsActions.getNodeSolverSolution),
+      withLatestFrom(this.annotationsFacade.currentAnnotation$),
+      switchMap(([action, currentAnnotation]) => {
+        let nodeResponse: Observable<any>[] = [];
+
+        action.annotationDetails.forEach((detail) => {
+          const response = this.nodeSolverService.getSolution(detail.jsonNode).pipe(
+            map((response) => {
+              return { ...response, connectorId: detail.connectorId, bendAngle: detail.bendAngle };
+            })
+          );
+          nodeResponse.push(response);
+        });
+
+        return zip(...nodeResponse).pipe(
           map((result) => {
             const lineItemsBends: EstimateLineItem[] = [];
+
+            this.automaticFittingsFacade.setNodeResponse(result);
+
             result.forEach((node) => {
               const angle = this.automaticFittingsSolverService.getAngleFromNS(node);
-              connectorPoints.forEach((connectorPoint) => {
-                const lineItemBendSolution = this.automaticFittingsSolverService.getLineItemBendSolution(
-                  angle ?? response.bendAngle,
-                  currentAnnotation.id,
-                  connectorPoint.id,
-                  action.estimateLineItem
-                );
+              const lineItemBendSolution = this.automaticFittingsSolverService.getLineItemBendSolution(
+                angle ?? node.bendAngle,
+                currentAnnotation.id,
+                node.connectorId,
+                action.estimateLineItem
+              );
 
-                lineItemsBends.push(lineItemBendSolution);
-              });
+              lineItemsBends.push(lineItemBendSolution);
             });
 
             return AutomaticFittingsActions.generateAutomaticFittings({

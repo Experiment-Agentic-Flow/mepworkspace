@@ -291,6 +291,15 @@ export class OrchestrationEffects {
     )
   );
 
+  clearNodesFromNodeSolver$ = createEffect(()=>
+    this.actions$.pipe(
+      ofType(EstimateActions.clearSelectedEstimate),
+      map((_) => {
+        return AutomaticFittingsActions.clearNodes();
+      })
+    )
+  );
+
   generateAutoFittingsWithLineItems$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.generateAutoFittingsWithLineItems),
@@ -298,7 +307,7 @@ export class OrchestrationEffects {
       filter(([_, featureAutomaticFittings]) => featureAutomaticFittings === true),
       map(([action, _]) => {
         const estimateLineItem = action.estimateLineItem;
-        return AutomaticFittingsActions.getResponseFromNodeSolver({ estimateLineItem: estimateLineItem });
+        return AutomaticFittingsActions.getConnectorPoints({ estimateLineItem: estimateLineItem });
       })
     )
   );

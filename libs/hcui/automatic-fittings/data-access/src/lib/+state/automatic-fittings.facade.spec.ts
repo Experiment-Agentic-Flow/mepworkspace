@@ -6,7 +6,7 @@ import { NxModule } from '@nrwl/angular';
 
 import { AutomaticFittingsEffects } from './automatic-fittings.effects';
 import { AutomaticFittingsFacade } from './automatic-fittings.facade';
-import { AutomaticFittingsState, AUTOMATIC_FITTINGS_FEATURE_KEY, initialState, reducer } from './automatic-fittings.reducer';
+import { AutomaticFittingsState, AUTOMATIC_FITTINGS_FEATURE_KEY, reducer } from './automatic-fittings.reducer';
 
 interface TestSchema {
   automaticFittings: AutomaticFittingsState;
