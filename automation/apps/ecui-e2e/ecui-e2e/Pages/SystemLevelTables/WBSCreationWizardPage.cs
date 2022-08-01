@@ -24,7 +24,6 @@ namespace ecui_e2e.Pages.SystemLevelTables
 
     public string GetWBSName()
     {
-      Thread.Sleep(10000);
       WaitHelper.WaitUntilElementAttributeValueIsNotEqual(_byWBSName, "title", "");
       return ActionsHelper.ReturnAttributeValue(_wbsName, _byWBSName, "title");
     }

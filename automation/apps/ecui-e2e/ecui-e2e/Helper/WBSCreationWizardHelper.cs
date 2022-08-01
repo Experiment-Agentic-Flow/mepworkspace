@@ -22,7 +22,7 @@ namespace ecui_e2e.Helper
     public void ClickCreateButton()
     {
       _wbsCreationWizardPage.ClickCreateButton();
-      _spinnerContainerPage.WaitForSpinnerToVisible();
+      _spinnerContainerPage.WaitForSpinnerToBeVisible();
       _spinnerContainerPage.WaitForSpinnerToBeInvisible();
     }
   }

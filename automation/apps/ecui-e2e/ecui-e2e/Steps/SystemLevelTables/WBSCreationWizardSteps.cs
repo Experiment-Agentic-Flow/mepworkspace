@@ -20,8 +20,9 @@ namespace ecui_e2e.Steps.SystemLevelTables
     private ApplicationHeaderPage _applicationHeaderPage;
     private readonly ActionsHelper _actionsHelper;
     private readonly NavigationMenuPage _navigationMenuPage;
+    private BreadcrumbsPage _breadcrumbsPage;
 
-    public WBSCreationWizardSteps(ScenarioContext scenarioContext, SystemLevelTablesHelper systemLevelTablesHelper, WBSCreationWizardHelper wBSCreationWizardHelper, WBSCreationWizardPage wBSCreationWizardPage, ApplicationHeaderPage applicationHeaderPage,ActionsHelper actionsHelper, NavigationMenuPage navigationMenuPage)
+    public WBSCreationWizardSteps(ScenarioContext scenarioContext, SystemLevelTablesHelper systemLevelTablesHelper, WBSCreationWizardHelper wBSCreationWizardHelper, WBSCreationWizardPage wBSCreationWizardPage, ApplicationHeaderPage applicationHeaderPage,ActionsHelper actionsHelper, NavigationMenuPage navigationMenuPage, BreadcrumbsPage breadcrumbsPage)
     {
       _scenarioContext = scenarioContext;
       _systemLevelTablesHelper = systemLevelTablesHelper;
@@ -30,6 +31,7 @@ namespace ecui_e2e.Steps.SystemLevelTables
       _applicationHeaderPage = applicationHeaderPage;
       _actionsHelper = actionsHelper;
       _navigationMenuPage = navigationMenuPage;
+      _breadcrumbsPage = breadcrumbsPage;
     }
 
     [Given(@"wbs creation wizard is displayed")]
@@ -57,7 +59,7 @@ namespace ecui_e2e.Steps.SystemLevelTables
     [Then(@"wbs is created")]
     public void ThenWbsIsCreated()
     {
-      Assert.Equal(_scenarioContext["wbsName"], _applicationHeaderPage.GetBreadCrumbName());
+      Assert.Equal(_scenarioContext["wbsName"], _breadcrumbsPage.GetTextFrom1stBreadcrumb());
     }
   }
 }
