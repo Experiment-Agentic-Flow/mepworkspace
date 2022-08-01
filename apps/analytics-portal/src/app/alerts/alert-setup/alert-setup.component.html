@@ -168,10 +168,10 @@
                               </div>
                             </ng-template>
                             <ng-template ng-header-tmp>
-                            <div>
-                              <button class="btn btn-link" type="button" (click)="selectAllCatalogs()"> Select All </button>
-                            </div>
-                          </ng-template>
+                              <div>
+                                <button class="btn btn-link" type="button" (click)="selectAllCatalogs()"> Select All </button>
+                              </div>
+                            </ng-template>
                             <ng-template ng-optgroup-tmp let-item="item" let-item$="item$" let-index="index">
                               <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected"
                               [ngModelOptions]="{ standalone : true }"/> {{item.commodity | uppercase}}
@@ -226,6 +226,7 @@
         </form>
     </div>
 </div>
+
 <div id="step-4" *ngIf="step===4">
     <p class="info-text">Summary <span class="step-text"><em>Step 4 of 4</em></span></p>
     <div class="form-container">
@@ -343,8 +344,8 @@
                </div>
             </div>
             <button class="btn btn-primary next-button" type="submit">Submit</button>
-            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(3)" type="submit">Back</button>
-            <button class="btn btn-outline-dark next-button" (click)="cancel()">Cancel</button>
+            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(3)" type="button">Back</button>
+            <button class="btn btn-outline-dark next-button" (click)="cancel()" type="button">Cancel</button>
         </form>
     </div>
 </div>
