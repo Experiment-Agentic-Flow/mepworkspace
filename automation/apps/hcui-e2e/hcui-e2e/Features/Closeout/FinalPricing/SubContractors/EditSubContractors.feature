@@ -31,7 +31,7 @@ Scenario: Ensure the final pricing sub-total and total of the sub-contractor are
   And the estimator adds values for a new quote
   And the estimator use quote
   And the estimator adds tax, overhead, markup
-  And the estimator adds tax, overhead, markup
+  And the estimator edits tax, overhead, markup
   When the estimator navigates to closeout final pricing page
   Then the subtotal and total should be calculated correctly
 

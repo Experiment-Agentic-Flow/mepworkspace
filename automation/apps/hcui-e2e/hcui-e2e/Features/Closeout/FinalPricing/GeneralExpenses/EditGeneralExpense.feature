@@ -28,7 +28,7 @@ Scenario: Ensure general expense subtotal and total are correct in final pricing
   And the estimator adds values for existing general expense
   And the estimator navigates to closeout final pricing page
   And the estimator adds adjustment
-  When the estimator adds adjustment
+  When the estimator edits adjustment
   Then the subtotal and total should be calculated correctly
 
     Examples:
@@ -51,7 +51,7 @@ Scenario: Ensure general expense subtotal and total are correct in final pricing
   And the estimator navigates to closeout final pricing page
   And the estimator adds adjustment
   When the estimator navigates to closeout general expenses page
-  And the estimator adds tax, overhead, markup
+  And the estimator edits tax, overhead, markup
   And the estimator navigates to closeout final pricing page
   Then the subtotal and total should be calculated correctly
 
