@@ -143,19 +143,7 @@ export default class ConnectedLineTool extends AnnotationTool {
         this.decoration.attach(circle, linkText, true);
         circle.showDecorations(true);
       }
-    } else if (PolarUtils.isPolarActive() && !DisconnectUtils.isDisconnectActive()) {
-      const connections: ObjectConnection[] = [
-        { attach: 'end', line: this.lines[this.lines.length - 1] },
-        { attach: 'start', line: this.lineInProgress },
-      ];
-      circle = ObjectFactory.buildCircle(
-        this.options,
-        this.lines[this.lines.length - 1].x2,
-        this.lines[this.lines.length - 1].y2
-      );
-      this.connection.connect(circle, connections);
     } else {
-      this.redrawLine(event);
       const connections: ObjectConnection[] = [
         { attach: 'end', line: this.lines[this.lines.length - 1] },
         { attach: 'start', line: this.lineInProgress },
