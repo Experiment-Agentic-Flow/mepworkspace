@@ -51,7 +51,8 @@ describe('AssembliesGridComponent', () => {
     } as any;
 
     const assembliesFacadeStub = {
-      selectedFolder$: of({ id: 'testFolder', path: '' } as AssemblyFolder)
+      selectedFolder$: of({ id: 'testFolder', path: '' } as AssemblyFolder,),
+      folders$: of([])
     } as AssembliesFacade;
 
     TestBed.configureTestingModule({
@@ -79,6 +80,47 @@ describe('AssembliesGridComponent', () => {
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit', () => {
+    it('should set hasNoFolders on true if there are no folders in the tree', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const folders =[];
+      assembliesFacade.folders$ = of(folders);
+      const fixture = TestBed.createComponent(AssembliesGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.ngOnInit();
+
+      expect(component.hasNoFolders).toEqual(true);
+    });
+
+    it('should set hasNoFolders on true if there are no folders in the tree', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const folders =[{
+        id: '1',
+        path: 'path1',
+        parentId: 'id1',
+        folderName: 'Folder1',
+        hasItems: true,
+      },
+      {
+        id: '2',
+        path: 'path2',
+        parentId: 'id2',
+        folderName: 'Folder2',
+        hasItems: true,
+      }];
+      assembliesFacade.folders$ = of(folders);
+      const fixture = TestBed.createComponent(AssembliesGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.ngOnInit();
+
+      expect(component.hasNoFolders).toEqual(false);
+    });
   });
 
   describe('Grid configuration', () => {

@@ -7,6 +7,8 @@
       "modifiedBy":"Modifié par",
       "selectFolder": "Sélectionner un dossier",
       "selectFolderDescription": "Sélectionnez un dossier sur la gauche pour voir vos assemblages.",
+      "createInitialFolder": "Créer un dossier initial",
+      "createInitialFolderDescription":"Ajoutez un dossier initial en sélectionnant l'icône «+» dans le coin supérieur gauche",
       "noAssemblies": "Le dossier sélectionné ne contient pas d'assemblages",
       "noAssembliesDescription": "Passez à un autre dossier pour voir vos assemblages",
       "deleteButtonTooltip": "Supprimer un assemblage",
