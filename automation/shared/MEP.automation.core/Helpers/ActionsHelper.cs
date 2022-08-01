@@ -103,6 +103,12 @@ namespace MEP.automation.core.Helper
       return elementName.Text;
     }
 
+    public string ReturnAttributeValue(IWebElement elementName, By locator, string AttributeName, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      return elementName.GetAttribute(AttributeName);
+    }
+
     public int ReturnCount(IReadOnlyCollection<IWebElement> elementNames, By locator, double maxWaitMs = Times.MINUTE)
     {
       try
@@ -199,6 +205,14 @@ namespace MEP.automation.core.Helper
       _waitHelper.WaitUntilElementToBeClickable(elementName);
 
       elementNames.First(x => x.Text == matchingText).Click();
+    }
+
+    public void MoveToElementAtOffsetClick(IWebElement elementName, By locator, int x, int y, double maxWaitMs = Times.MINUTE)
+    {
+      Actions actions = new Actions(_webDriverManager.WebDriver);
+
+      _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      actions.MoveToElement(elementName, x, y).Click().Build().Perform();
     }
 
   }

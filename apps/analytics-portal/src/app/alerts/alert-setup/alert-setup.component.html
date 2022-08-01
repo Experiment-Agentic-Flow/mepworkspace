@@ -195,7 +195,7 @@
             [disabled]="this.alertForm.value.alertName === null || this.alertForm.value.alertName === '' ||
             this.alertForm.value.notificationEndDate === null">Next</button>
             <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(2)" type="submit">Back</button>
-            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button>
+            <button class="btn btn-outline-dark next-button" (click)="cancel()" type="submit">Cancel</button>
         </form>
     </div>
 </div>

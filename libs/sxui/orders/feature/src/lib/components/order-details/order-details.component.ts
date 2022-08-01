@@ -1,15 +1,14 @@
 import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Contact } from '@hcworkspace/data-models/estimate-models';
+import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { of, Subject } from 'rxjs';
-import { Observable } from 'rxjs/internal/Observable';
+import { filter, takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
+
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
-import { filter, takeUntil } from 'rxjs/operators';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import { ContactSelectComponent } from '@hcworkspace/shared/contacts/ui';
+import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
 
 @Component({
   selector: 'mep-sxui-order-details',
@@ -20,8 +19,10 @@ export class OrderDetailsComponent implements OnInit {
   @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
 
   @Output() orderDetailsChanged = new EventEmitter();
+  @Output() orderEmailToSupplierCheckChanged = new EventEmitter<boolean>();
+  @Output() orderRequiredDetailsValidationChanged = new EventEmitter<boolean>();
 
-  contacts$: Observable<Contact[]> = of([<any>{ firstName: 'John', lastName: 'Doe', email: 'johndoe@yahooo.com' }]);
+  contacts$ = of([]);
   orderStatuses: { key: OrderStatusEnum; translation: any }[];
   orderForm: FormGroup;
   order = <OrderViewModel>{};
@@ -70,6 +71,23 @@ export class OrderDetailsComponent implements OnInit {
     contactEmailsControl.setValue(contactEmails);
   }
 
+  onIsEmailToSupplierCheckChange(event) {
+    this.orderEmailToSupplierCheckChanged.emit(event.value);
+  }
+
+  whitespaceValidator(control: AbstractControl) {
+    const value = control?.value?.toString() || '';
+    const isEmpty = value.trim() === '';
+    return isEmpty ? { whitespace: true } : null;
+  }
+
+  contactEmailsValidator(control: AbstractControl) {
+    const value = control?.value || [];
+    const isEmpty = value.length === 0;
+
+    return isEmpty ? { required: true } : null;
+  }
+
   private setupOrderStatuses() {
     this.orderStatuses = [
       {
@@ -95,9 +113,9 @@ export class OrderDetailsComponent implements OnInit {
     this.orderForm = this.formBuilder.group({
       status: null,
       isEmailToSupplier: false,
-      contactEmails: [],
+      contactEmails: [[], [this.contactEmailsValidator]],
       requiredByDate: [null, Validators.required],
-      shippingAddress: [null, Validators.required],
+      shippingAddress: [null, [this.whitespaceValidator]],
       internalNotes: null,
     });
 
@@ -108,6 +126,15 @@ export class OrderDetailsComponent implements OnInit {
       )
       .subscribe(() => {
         this.orderDetailsChanged.emit();
+      });
+
+    this.orderForm.statusChanges
+      .pipe(
+        filter(() => !this.orderForm.pristine),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        this.orderRequiredDetailsValidationChanged.emit(this.orderForm.valid);
       });
   }
 
