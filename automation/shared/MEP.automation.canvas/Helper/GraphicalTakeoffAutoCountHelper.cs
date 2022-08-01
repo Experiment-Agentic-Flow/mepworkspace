@@ -1,6 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.graphicalTakeoff.Pages;
-
+using System.Threading;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
@@ -18,23 +18,24 @@ namespace MEP.automation.graphicalTakeoff.Helper
     }
 
     public void DefineAutoCountSearchAreaWithParameters
-        (int[] xyCoords, string searchNameAutoCount, int confidenceSliderValue,
-        string rotationOptionToSelect, int customRotationEndValue, int customRotationStartValue, int intervalSliderValue)
-        {
+      (int[] xyCoords, string searchNameAutoCount, int confidenceSliderValue,
+      string rotationOptionToSelect, int customRotationEndValue, int customRotationStartValue, int intervalSliderValue)
+      {
 
-        _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoords);
-        _graphicalTakeoffAutoCountPage.SendKeysCreateSearchNameFieldAutoCount(searchNameAutoCount);
-        _graphicalTakeoffAutoCountPage.SliderConfidencePercent(confidenceSliderValue);
-        _graphicalTakeoffAutoCountPage.ClickRotationOptionAutoCountModal();
-        _graphicalTakeoffAutoCountPage.SelectItemFromRotationOptionDropdown(rotationOptionToSelect);
-        if (rotationOptionToSelect == "Custom Rotations")
-        {
-          _graphicalTakeoffAutoCountPage.CustomRotationEndDegreesSlide(customRotationEndValue);
-          _graphicalTakeoffAutoCountPage.CustomRotationStartDegreesSlide(customRotationStartValue);
-          _graphicalTakeoffAutoCountPage.IntervalDegreesSlide(intervalSliderValue);
-        }
+      _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoords);
+      _graphicalTakeoffAutoCountPage.SendKeysCreateSearchNameFieldAutoCount(searchNameAutoCount);
+      _graphicalTakeoffAutoCountPage.SliderConfidencePercent(confidenceSliderValue);
+      _graphicalTakeoffAutoCountPage.ClickRotationOptionAutoCountModal();
+      _graphicalTakeoffAutoCountPage.SelectItemFromRotationOptionDropdown(rotationOptionToSelect);
+         if (rotationOptionToSelect == "Custom Rotations")
+            {
+            _graphicalTakeoffAutoCountPage.CustomRotationEndDegreesSlide(customRotationEndValue);
+            _graphicalTakeoffAutoCountPage.CustomRotationStartDegreesSlide(customRotationStartValue);
+            Thread.Sleep(1000);
+            _graphicalTakeoffAutoCountPage.IntervalDegreesSlide(intervalSliderValue);
+            }
+      _graphicalTakeoffAutoCountPage.ClickCreateSearchButtonModalAutoCount();
       }
-    }
-  
+   }
 }
 
