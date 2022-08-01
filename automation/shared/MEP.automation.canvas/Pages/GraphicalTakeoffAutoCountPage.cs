@@ -23,6 +23,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _customRotationEndSlide = By.CssSelector("div[aria-label='Till']");
     private By _customRotationStartSlide = By.CssSelector(".dx-rangeslider");
     private By _intervalSlider = By.Id("createSearchCustomRotationInterval");
+    private By _createSearchButtonModalAutoCount = By.Id("createSearchButton");
+    private By _autoCountSidePanelPrimarySearchName = By.Id("searchItemNameContainer");
+    private By _autoCountSidePanelPrimarySearchCount = By.Id("searchItemMatches");
 
     // IWebElement elements
     private IWebElement newSearchAutoCountButton => WebDriver.FindElement(_newSearchAutoCountButton);
@@ -33,26 +36,28 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement customRotationEndSlide => WebDriver.FindElement(_customRotationEndSlide);
     private IWebElement customRotationStartSlide => WebDriver.FindElement(_customRotationStartSlide);
     private IWebElement intervalSlider => WebDriver.FindElement(_intervalSlider);
+    private IWebElement createSearchButtonModalAutoCount => WebDriver.FindElement(_createSearchButtonModalAutoCount);
+    private IWebElement autoCountSidePanelPrimarySearchName => WebDriver.FindElement(_autoCountSidePanelPrimarySearchName);
+    private IWebElement autoCountSidePanelPrimarySearchCount => WebDriver.FindElement(_autoCountSidePanelPrimarySearchCount);
 
     // Methods
     public void ClickNewSearchAutoCountButton() => ActionsHelper.Click(newSearchAutoCountButton);
     public void SendKeysCreateSearchNameFieldAutoCount(string searchNameAutoCount) => ActionsHelper.SendKeys(createSearchNameAutoCount, searchNameAutoCount);
     public void ClickRotationOptionAutoCountModal() => ActionsHelper.Click(rotationOptions);
     public void SelectItemFromRotationOptionDropdown(string rotationOptionToSelect) => ActionsHelper.ClickOnMatchingText(itemToSelectInRotationOptionDropdown, rotationOptionToSelect, elementNames: new List<IWebElement>());
+    public void ClickCreateSearchButtonModalAutoCount() => ActionsHelper.Click(createSearchButtonModalAutoCount);
+    public string ReturnTextAutoCountSearchName() => ActionsHelper.ReturnText(autoCountSidePanelPrimarySearchName, _autoCountSidePanelPrimarySearchName);
+    public string ReturTextnAutoCountSearchCount() => ActionsHelper.ReturnText(autoCountSidePanelPrimarySearchCount, _autoCountSidePanelPrimarySearchCount);
+
     public void SliderConfidencePercent(int confidenceSliderValue)
     {
-      // values for slider confidence percent
-      // || 10% : 29  || 20% : 62  || 30% : 95  || 40% : 128 || 50% : 160  ||
-      // || 60% : 195 || 70% : 228 || 80% : 260 || 90% : 293 || 100% : 326 ||
-
       Actions actions = new Actions(_webDriverManager.WebDriver);
       actions.MoveToElement(confidenceSlider, 0,0).ClickAndHold()
         .MoveToElement(confidenceSlider, confidenceSliderValue, 0).Perform();
     }
     public void CustomRotationStartDegreesSlide(int customRotationStartValue)
     {
-      //default position for start slider handle is set at 0 degrees (value = 0) 
-      // || 7.5° : ## || 15° : ##  || 30° : ##  || 45° : 48 || 90° : ##  || 180° : ## || 270° : ## ||
+      //default position for start slider handle is set at 0 degrees (value = 0)
 
       Actions actions = new Actions(_webDriverManager.WebDriver);
       actions.MoveToElement(customRotationStartSlide, 0, 0).ClickAndHold()
@@ -61,7 +66,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void CustomRotationEndDegreesSlide(int customRotationEndValue)
     {
       // default position for end slider handle is set at 90 degrees (value = 79)
-      // || 7.5° : ## || 15° : ##  || 30° : ##  || 45° : 48 || 90° : ##  || 180° : ## || 270° : ## || 360° : 326 ||
 
       Actions actions = new Actions(_webDriverManager.WebDriver);
       actions.MoveToElement(customRotationEndSlide, 79, 0).ClickAndHold()

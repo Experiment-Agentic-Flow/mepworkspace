@@ -1,0 +1,32 @@
+[
+  {
+    // Values for slider confidence percent
+
+    "sliderConfidenceTenPercent": 29,
+    "sliderConfidenceTwentyPercent": 62,
+    "sliderConfidenceThirtyPercent": 95,
+    "sliderConfidenceFortyPercent": 128,
+    "sliderConfidenceFiftyPercent": 160,
+    "sliderConfidenceSixtyPercent": 195,
+    "sliderConfidenceSeventyPercent": 228,
+    "sliderConfidenceEightyPercent": 260,
+    "sliderConfidenceNinetyPercent": 293,
+    "sliderConfidenceOneHundredPercent": 326
+  },
+
+  {
+    // Values position for start slider handle
+    // default position for start slider handle is set at 0 degrees (value = 0)
+
+    "startSliderHandleFortyFiveDegrees": 48,
+    "startSliderHandleNinetyDegrees": 79
+  },
+
+  {
+    // Values position for end slider handle
+    // default position for end slider handle is set at 90 degrees (value = 79)
+
+    "endSliderHandleFortyFiveDegrees": 48,
+    "endSliderHandleThreeHundredSixtyDegrees": 326
+  }
+]
