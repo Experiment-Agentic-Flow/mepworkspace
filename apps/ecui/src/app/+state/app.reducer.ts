@@ -2,7 +2,7 @@ import { ActionReducerMap, ActionReducer, MetaReducer, Action, State } from '@ng
 import * as fromRouter from '@ngrx/router-store';
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
 import { AppAction, AppActionTypes } from './app.actions';
-import { MEP_AUTHENTICATE_FEATURE_KEY } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MEP_AUTHENTICATE_FEATURE_KEY } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/mep-license-v3/data-access';
 
 // each reducer equates to a table in a database.  therefore our top level state interface becomes a map of keys to inner state types
