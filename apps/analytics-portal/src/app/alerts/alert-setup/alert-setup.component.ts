@@ -37,6 +37,8 @@ export class AlertSetupComponent implements OnInit {
   maxDate = new Date();
   public companySelect: CompanyViewModel[] = [];
   public catalogNumberSelect: CatalogViewModel[] = [];
+  public allCatalogsSelected = false;
+  public allCompaniesSelected = false;
 
 
   constructor(
@@ -279,13 +281,17 @@ export class AlertSetupComponent implements OnInit {
   }
 
   checkCompanies() {
-    //add check for selectall
+    if(this.alertForm.value.companies.length === this.companySelect.length){
+      return [];
+    }
     return this.alertForm.value.companies;
   }
 
   sortCommodities() {
-    //selectall check
     const selectedCatalogs: CatalogViewModel[] = this.alertForm.value.catalogNumbers;
+    if(selectedCatalogs.length === this.catalogNumberSelect.length){
+      return [];
+    }
     selectedCatalogs.sort((a, b) => a.commodity < b.commodity ? -1 : 1);
     const selectedCommodities: CommodityViewModel[] = [];
     let current: CommodityViewModel = null;
@@ -304,5 +310,17 @@ export class AlertSetupComponent implements OnInit {
     selectedCommodities.push(current);
     console.log(selectedCommodities);
     return selectedCommodities;
+  }
+
+  selectAllCatalogs() {
+    this.alertForm.patchValue({
+        catalogNumbers: this.catalogNumberSelect
+      });
+      this.allCatalogsSelected = true;
+  }
+  selectAllCompanies() {
+    this.alertForm.patchValue({
+      companies: this.companySelect
+    });
   }
 }

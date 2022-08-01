@@ -126,6 +126,11 @@
                             [closeOnSelect]="false"
                             [multiple]="true"
                             bindLabel="name">
+                            <ng-template ng-header-tmp>
+                              <div>
+                                <button class="btn btn-link" type="button" (click)="selectAllCompanies()"> Select All </button>
+                              </div>
+                            </ng-template>
                             <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
                               <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected"
                               [ngModelOptions]="{ standalone : true }"/> {{item.name}} ({{item.role}})
@@ -144,6 +149,11 @@
                             [selectableGroup]="true"
                             [selectableGroupAsModel]="false"
                             [searchFn]="searchCommodities">
+                            <ng-template ng-header-tmp>
+                            <div>
+                              <button class="btn btn-link" type="button" (click)="selectAllCatalogs()"> Select All </button>
+                            </div>
+                          </ng-template>
                             <ng-template ng-optgroup-tmp let-item="item" let-item$="item$" let-index="index">
                               <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected"
                               [ngModelOptions]="{ standalone : true }"/> {{item.commodity | uppercase}}
