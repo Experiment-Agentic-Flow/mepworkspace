@@ -63,3 +63,8 @@ input{
 .radio-label{
     margin-left: 5px;
 }
+
+.ng-select {
+  max-height: 1000px;
+  overflow: scroll;
+}
