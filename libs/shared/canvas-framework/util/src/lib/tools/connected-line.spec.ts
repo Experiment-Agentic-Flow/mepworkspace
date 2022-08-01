@@ -588,8 +588,8 @@ describe('ConnectedLineTool', () => {
             elevation: 0,
             isIsometric: false,
           },
-          10,
-          20
+          100,
+          200
         );
 
         expect(PolarUtils.isPolarActive).toHaveBeenCalled();
