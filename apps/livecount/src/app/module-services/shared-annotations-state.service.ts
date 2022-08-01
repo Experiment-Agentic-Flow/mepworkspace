@@ -11,7 +11,7 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
@@ -56,6 +56,7 @@ export class SharedAnnotationStateService extends StateService {
   isDrawingsLoaded$: Observable<boolean>;
   selectedSubJob$: Observable<SubJob>;
   enableDetachedWindows$: Observable<boolean>;
+  enableDetachedWindowSelect$: Observable<boolean>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -173,6 +174,9 @@ export class SharedAnnotationStateService extends StateService {
     this.selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
     this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows)
+    );
+    this.enableDetachedWindowSelect$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_DetachedWindowSelect || environmentFeatures.detachedWindowSelect)
     );
 
     //end of constructor

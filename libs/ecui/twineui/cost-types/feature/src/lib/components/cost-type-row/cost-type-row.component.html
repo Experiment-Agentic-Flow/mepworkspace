@@ -72,7 +72,7 @@
       <div
         *ngIf="!costType?.isNewCostType"
         id="cost-types"
-        style="cursor: pointer; padding: 1px; padding-right: 20px"
+        style="pointer-events: none; padding: 1px; padding-right: 20px"
         [ngClass]="isDisabled ? 'disabledExistingRows' : 'enabledExistingDiv'"
       >
         {{ costType?.costTypeTemplate?.name }}
