@@ -75,7 +75,7 @@ describe('ViewInfoLoader', () => {
         expect(subject.getDefaultViewId()).toBe(ViewInfoKeys.Takeoff);
         expect(subject.getViewInfoList(undefined).length).toBe(10);
 
-        const dtv = new DefaultTwineViews(TestBed.inject(TranslocoService), [], [], []);
+        const dtv = new DefaultTwineViews(TestBed.inject(TranslocoService), [], [], [], []);
         dtv.languageChanged();
         subject.updateTwineViews(dtv);
 

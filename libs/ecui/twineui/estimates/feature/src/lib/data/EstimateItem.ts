@@ -1854,7 +1854,7 @@ export class EstimateItem extends EstimateItemBase {
 
 //         return changes;
 //     }
-
+/*
     public updateWbsItemsOnGrandTotalChanged(delta: number): TrackableChangeUpdate[] {
         let trackableChanges: TrackableChangeUpdate[] = [];
         let wbsItems = this.getWbsItemsAsArray();
@@ -1870,6 +1870,16 @@ export class EstimateItem extends EstimateItemBase {
 
         return trackableChanges;
     }
+*/
+
+    public updateWbsItemsOnGrandTotalChanged(delta: number): void {
+      Object.values(this.wbsItemsByCode).forEach(wbsItem => {
+          const oldValue = wbsItem.total ?? 0;
+          const newValue = oldValue + delta;
+
+          wbsItem.total = newValue;
+      });
+  }
 
     static addCostChangesToChanges(changes: TrackableChangeUpdate, costItem: CostItem, costItemChanges?: TrackableChangeUpdate | FieldChange) {
         try {
@@ -2321,7 +2331,7 @@ export class EstimateItem extends EstimateItemBase {
             // WbsItems are by reference, so we don't clone a copy
             Object.keys(copyFrom.wbsItemsByCode).forEach(tag => {
                 const wbsItemFrom: WbsItem = copyFrom.wbsItemsByCode[tag];
-                copyTo.updateWbsItemByCode(wbsItemFrom);
+                copyTo.updateWbsItemByCode(wbsItemFrom, true);
                 /* search for "MEPTW-3584" to see comments elsewhere, that is why this section is commented out
 
                 // part of fix MEPTW-3584
@@ -2692,21 +2702,42 @@ export class EstimateItem extends EstimateItemBase {
         }
     }*/
 
-    updateWbsItemByCode(wbsItem: WbsItem) {
+    updateWbsItemByCode(wbsItem: WbsItem, noUpdateTotal = false) {
         if (wbsItem.wbsType && wbsItem.wbsType.code) {
+            const oldWbsItem = this.wbsItemsByCode[wbsItem.wbsType.code];
+            if ( ! noUpdateTotal) {
+              const total = this.total ?? 0;
+              if (total) {
+                if (oldWbsItem) {
+                  oldWbsItem.total -= total;  
+                }
+
+                wbsItem.total += total;
+              }
+            }
+
+            const currItem = this.wbsItemsByCode[wbsItem.wbsType.code];
             this.wbsItemsByCode[wbsItem.wbsType.code] = wbsItem;
+            if (currItem != wbsItem) {
+                if (currItem)
+                    currItem.usedByCount--;
+                
+                if (wbsItem)
+                    wbsItem.usedByCount++;
+            }
+
             this.updateAlternateActivation(wbsItem);
         }
     }
 
-    removeWbsItemByCode(wbsItem: WbsItem) {
+    removeWbsItemByCode(wbsItem: WbsItem, noUpdateTotal = false) {
         if (wbsItem.wbsType !== undefined) {
             const code = wbsItem.wbsType.code;
             if (code && this.wbsItemsByCode && this.wbsItemsByCode[code]) {
                 const current = this.wbsItemsByCode[code];
 
                 if (current === wbsItem) {
-                    this.wbsItemsByCode[code] = wbsItem.wbsType.unassignedWbsItem;
+			        this.updateWbsItemByCode(wbsItem.wbsType.unassignedWbsItem, noUpdateTotal);
                     this.updateAlternateActivation(wbsItem);
                 }
             }
