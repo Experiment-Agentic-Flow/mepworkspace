@@ -18,17 +18,26 @@ import { createAction, props } from "@ngrx/store";
     props<{ error: any }>()
   );
 
-  export const getResponseFromNodeSolver = createAction(
-    '[AutomaticFittings Get Response From Node Solver]',
+  export const getAnnotationDetails = createAction(
+    '[AutomaticFittings] Get Annotation Details',
+    props<{ connectorPoints: Annotation[], estimateLineItem: EstimateLineItem }>()
+  );
+
+  export const getConnectorPoints = createAction(
+    '[AutomaticFittings] Get Connector Points',
     props<{ estimateLineItem: EstimateLineItem }>()
   );
 
-  export const getSolutionFromNodeSolver = createAction(
-    '[AutomaticFittings] Get Solution From Node Solver',
-    props<{ jsonNode: any, connectorPoint: Annotation, estimateLineItem: EstimateLineItem, bendAngle: number }>()
+  export const getNodeSolverSolution = createAction(
+    '[AutomaticFittings] Get Node Solver Solution',
+    props<{ annotationDetails: any[], estimateLineItem: EstimateLineItem }>()
   );
 
-  export const getSolutionFromNodeSolverSuccess = createAction(
-    '[AutomaticFittings] Get Solution From Node Solver',
-    props<{ node: any }>()
+  export const setNodeResponse = createAction(
+    '[AutomaticFittings] Set Node Response',
+    props<{ nodeResponse: any[] }>()
+  );
+
+  export const clearNodes = createAction(
+    '[AutomaticFittings] Clear Nodes'
   );

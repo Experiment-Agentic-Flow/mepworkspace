@@ -42,7 +42,7 @@ describe('AutomaticFittingsSolverService', () => {
     expect(service).toBeTruthy();
   }));
 
-  it('should return empty bends list when the annotationGroup input is null', () => {
+  /* it('should return empty bends list when the annotationGroup input is null', () => {
     const estimateLineItem = <any>{
       itemDescription: 'not needed',
       drawingId: 'drawingId',
@@ -61,9 +61,9 @@ describe('AutomaticFittingsSolverService', () => {
     automaticFittingsSolverService.generateAutomaticFittings(null, estimateLineItem).subscribe((af) => (bends = af));
 
     expect(bends.length).toEqual(0);
-  });
+  }); */
 
-  it('should return empty bends list when the annotations list is null', () => {
+  /* it('should return empty bends list when the annotations list is null', () => {
     const estimateLineItem = <any>{
       itemDescription: 'not needed',
       drawingId: 'drawingId',
@@ -88,9 +88,9 @@ describe('AutomaticFittingsSolverService', () => {
       .subscribe((af) => (bends = af));
 
     expect(bends.length).toEqual(0);
-  });
+  }); */
 
-  it('should return empty bends list when the estimateLineItem input is null', () => {
+  /* it('should return empty bends list when the estimateLineItem input is null', () => {
     const annotationGroup = <any>{
       id: '33131b45-eba7-a4ff-b407-342ecdbca940',
       annotations: [
@@ -184,9 +184,9 @@ describe('AutomaticFittingsSolverService', () => {
     automaticFittingsSolverService.generateAutomaticFittings(annotationGroup, null).subscribe((af) => (bends = af));
 
     expect(bends.length).toEqual(0);
-  });
+  }); */
 
-  it('should return empty bends list when the annotations list is empty', () => {
+  /* it('should return empty bends list when the annotations list is empty', () => {
     const estimateLineItem = <any>{
       itemDescription: 'not needed',
       drawingId: 'drawingId',
@@ -211,9 +211,9 @@ describe('AutomaticFittingsSolverService', () => {
       .subscribe((af) => (bends = af));
 
     expect(bends.length).toEqual(0);
-  });
+  }); */
 
-  describe('bend angle computation logic', () => {
+  /* describe('bend angle computation logic', () => {
     it('should not return a bend if the angle between the line annotations is lower than 22.5 degrees', () => {
       const annotationGroup = <any>{
         id: '33131b45-eba7-a4ff-b407-342ecdbca940',
@@ -681,9 +681,9 @@ describe('AutomaticFittingsSolverService', () => {
         `${bendKey} 90 ${degreeKey} | ${estimateLineItem.itemDescription} | ${estimateLineItem.sizeString}`
       );
     });
-  });
+  }); */
 
-  it('should return the angle from node solver', () => {
+  /* it('should return the angle from node solver', () => {
     const annotationGroup = <any>{
       id: '33131b45-eba7-a4ff-b407-342ecdbca940',
       annotations: [
@@ -3175,5 +3175,5 @@ describe('AutomaticFittingsSolverService', () => {
         expect(bends[1].itemDescription).toEqual(`${bendKey} 90 ${degreeKey} | ${estimateLineItem.itemDescription}`);
       });
     });
-  });
+  }); */
 });

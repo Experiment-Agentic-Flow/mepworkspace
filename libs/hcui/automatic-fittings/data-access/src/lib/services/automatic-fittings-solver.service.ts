@@ -1,9 +1,6 @@
-import { take } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
-import { Observable, of } from 'rxjs';
-import { NodeSolverService } from './nodesolver.service';
 import { jsonNode45, jsonNode90 } from './nodesolver-template-nodes';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
@@ -12,17 +9,17 @@ import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/mod
 
 @Injectable({ providedIn: 'root' })
 export class AutomaticFittingsSolverService {
-  constructor(private translocoService: TranslocoService, private nodeSolverService: NodeSolverService) {}
+  constructor(private translocoService: TranslocoService) {}
 
   getAnnotationDetails(connectorPoint: Annotation, annotationGroup: AnnotationGroup) {
-      const annotationLines: Annotation[] = [];
-      let jsonNode = null;
-      let bendAngle = null;
-      connectorPoint.connectionIds.forEach((connectionId) => {
-        const annotationLine = annotationGroup.annotations.find((annotation) => annotation.id === connectionId.lineId);
-        if (annotationLine.counted) {
-          annotationLines.push(annotationLine);
-        }
+    const annotationLines: Annotation[] = [];
+    let jsonNode = null;
+    let bendAngle = null;
+    connectorPoint.connectionIds.forEach((connectionId) => {
+      const annotationLine = annotationGroup.annotations.find((annotation) => annotation.id === connectionId.lineId);
+      if (annotationLine.counted) {
+        annotationLines.push(annotationLine);
+      }
 
       if (annotationLines.length === 2) {
         bendAngle = this.getBendAngle(annotationLines[0], annotationLines[1]);
@@ -31,100 +28,21 @@ export class AutomaticFittingsSolverService {
           jsonNode = this.getNodeByAngle(bendAngle);
         }
       }
-  })
-  const objToReturn = { jsonNode: jsonNode, connectorPoint: connectorPoint, bendAngle: bendAngle }
-  return objToReturn;
-}
+    });
+    const annotationDetails = { jsonNode: jsonNode, connectorId: connectorPoint.id, bendAngle: bendAngle };
+    return annotationDetails;
+  }
 
   getAngleFromNS(node: any) {
     let angle = null;
     node?.solution?.forEach((solution) => {
       solution.elements?.find((element) => {
-        if(
-          element?.propertySet?.isMainElement === true &&
-          element.propertySet.angle != null
-        ) {
+        if (element?.propertySet?.isMainElement === true && element.propertySet.angle != null) {
           angle = element.propertySet.angle;
         }
-      })
+      });
     });
     return angle;
-  }
-
-
-  generateAutomaticFittings(
-    annotationGroup: AnnotationGroup,
-    estimateLineItem: EstimateLineItem
-  ): Observable<EstimateLineItem[]> {
-    if (annotationGroup?.annotations == null || annotationGroup.annotations.length === 0) {
-      return of([]);
-    }
-    if (estimateLineItem == null) {
-      return of([]);
-    }
-
-    const connectorPoints = this.getConnectorPoints(annotationGroup);
-    const lineItemsBends: EstimateLineItem[] = [];
-
-    connectorPoints.forEach((connectorPoint) => {
-      //get the connected lines
-      const annotationLines: Annotation[] = [];
-      connectorPoint.connectionIds.forEach((connectionId) => {
-        const annotationLine = annotationGroup.annotations.find((annotation) => annotation.id === connectionId.lineId);
-        if (annotationLine.counted) {
-          annotationLines.push(annotationLine);
-        }
-      });
-
-      if (annotationLines.length === 2) {
-        const bendAngle = this.getBendAngle(annotationLines[0], annotationLines[1]);
-        let angleFromNodeSolver = null;
-
-        if (bendAngle > 0) {
-          angleFromNodeSolver = this.getDetailFromNodeSolver(bendAngle, angleFromNodeSolver);
-
-          const lineItemBendSolution = this.getLineItemBendSolution(
-            angleFromNodeSolver ?? bendAngle,
-            annotationGroup.id,
-            connectorPoint.id,
-            estimateLineItem
-          );
-
-          lineItemsBends.push(lineItemBendSolution);
-        }
-      }
-    });
-
-    return of(lineItemsBends);
-  }
-
-  private getDetailFromNodeSolver(bendAngle: number, angleFromNs: any) {
-    const jsonNode = this.getNodeByAngle(bendAngle);
-    const nodeResponse = this.nodeSolverService.getSolution(jsonNode);
-
-    nodeResponse.pipe(take(1)).subscribe((node) => {
-      node?.solutions?.forEach((solution) => {
-        solution.elements?.find((element) => {
-          //check if the answer from NodeSolver have set angle set in an main elelement
-          if (
-            element?.propertySet?.isMainElement === true &&
-            angleFromNs === null &&
-            element.propertySet.angle != null
-          ) {
-            angleFromNs = element.propertySet.angle;
-          }
-        });
-      });
-    });
-    return angleFromNs;
-  }
-
-  getNodeByAngle(bendAngle: number) {
-    let jsonNode = jsonNode90;
-    if (bendAngle === 45) {
-      jsonNode = jsonNode45;
-    }
-    return jsonNode;
   }
 
   getLineItemBendSolution(
@@ -184,7 +102,7 @@ export class AutomaticFittingsSolverService {
     if (annotationGroup?.annotations == null || annotationGroup.annotations.length === 0) {
       return [];
     }
-    
+
     //find the circles (connectorPoints) which indicates the bends locations
     let connectorPoints = annotationGroup.annotations.filter((a) => a.type === 'circle');
     if (connectorPoints[connectorPoints.length - 1].counted) {
@@ -196,7 +114,7 @@ export class AutomaticFittingsSolverService {
     return connectorPoints.filter((c) => c.counted);
   }
 
-  getBendAngle(line1: any, line2: any): number {
+  private getBendAngle(line1: any, line2: any): number {
     const vector1: Vector = {
       X: +line1.x2 - +line1.x1,
       Y: +line1.y2 - +line1.y1,
@@ -220,6 +138,14 @@ export class AutomaticFittingsSolverService {
       return 45;
     }
     return 90;
+  }
+
+  private getNodeByAngle(bendAngle: number) {
+    let jsonNode = jsonNode90;
+    if (bendAngle === 45) {
+      jsonNode = jsonNode45;
+    }
+    return jsonNode;
   }
 
   private getSmallestAngleBetweenVectors(firstVector: Vector, secondVector: Vector) {
