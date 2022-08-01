@@ -39,7 +39,7 @@ import { DrawingSelectComponent } from './components/drawing-select/drawing-sele
 import { DrawingSelectionComponent } from './components/drawing-selection/drawing-selection.component';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { Route, RouterModule } from '@angular/router';
-import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-options.component';
 import { ManageDrawingsComponent } from './components/manage-drawings/manage-drawings.component';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';

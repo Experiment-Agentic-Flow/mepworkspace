@@ -1,7 +1,7 @@
 import { waitForAsync, TestBed, ComponentFixture } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { InvalidLicenseComponent } from './invalid-license.component';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { MockComponent } from 'ng-mocks';
 

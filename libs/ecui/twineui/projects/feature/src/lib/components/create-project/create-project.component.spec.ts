@@ -11,7 +11,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { WizardHelper } from './WizardHelper';
 import { UnitOfMeasureAndMetadata, UnitRepository } from '@hcworkspace/ecui/units/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Observable, of, throwError } from 'rxjs';
 import { WjInputModule } from '@grapecity/wijmo.angular2.input';
 import { Router } from '@angular/router';
@@ -24,12 +24,22 @@ import {
   ProjectDto,
   ProjectArchitectDto,
   ProjectClientDto,
-  ProjectConfig
+  ProjectConfig,
 } from '@hcworkspace/ecui/projects/data-access';
 import { MockComponent } from 'ng-mocks';
 import {
-  TextInputComponent, BsComboBoxComponent, PrimaryButtonComponent, SpinnerComponent, CreationWizardComponent, InputLabelComponent,
-  SuggestionSelection, UnitSearchType, NameSearchType, PlaceSearchType, TextInputLogic, SnackbarService,
+  TextInputComponent,
+  BsComboBoxComponent,
+  PrimaryButtonComponent,
+  SpinnerComponent,
+  CreationWizardComponent,
+  InputLabelComponent,
+  SuggestionSelection,
+  UnitSearchType,
+  NameSearchType,
+  PlaceSearchType,
+  TextInputLogic,
+  SnackbarService,
 } from '@hcworkspace/ecui/ui-common';
 import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
@@ -45,104 +55,110 @@ describe('CreateProjectComponent', () => {
 
   const u1 = new UnitDto();
   u1.name = 'sqft';
-  u1.code =  'sqft';
+  u1.code = 'sqft';
   const u2 = new UnitDto();
   u1.name = 'm2';
-  u2.code =  'm2';
+  u2.code = 'm2';
 
   const units = new UnitOfMeasureAndMetadata();
   units.uom = new Array<UnitDto>();
   units.uom.push(u1);
   units.uom.push(u2);
 
+  beforeEach(
+    waitForAsync(() => {
+      const authFacadeStub = {
+        get sessionToken$() {
+          return of({ email: 'user1@example.com', name: 'user1' });
+        },
+      };
 
-  beforeEach(waitForAsync(() => {
-    const authFacadeStub = {
-      get sessionToken$() {
-        return of({ email: 'user1@example.com', name: 'user1' });
-      }
-    };
+      const projectsFacadeStub = <any>{
+        get allProjectTypes$() {
+          return of([]);
+        },
+        get connectLicenses$() {
+          return of([new ConnectLicense('1', 'Trimble')]);
+        },
+        get createdProject$() {
+          return of(undefined);
+        },
+        get getCreateProjectError$() {
+          return of(undefined);
+        },
+        loadAll() {},
+        loadAllProjectTypes() {},
+        loadConnectLicenses() {},
+        loadConnectLicenses1() {},
+        clearProject() {},
+        createProject() {},
+      };
 
-    const projectsFacadeStub = <any>{
-      get allProjectTypes$() {
-        return of([]);
-      },
-      get connectLicenses$() { return of([new ConnectLicense('1', 'Trimble')]) },
-      get createdProject$() {
-        return of(undefined);
-      },
-      get getCreateProjectError$() {
-        return of(undefined);
-      },
-      loadAll() {},
-      loadAllProjectTypes() {},
-      loadConnectLicenses() {},
-      loadConnectLicenses1() {},
-      clearProject() {},
-      createProject() {}
-    };
+      const unitRepositoryStub = <any>{
+        getUnits: () => of([]),
+      };
 
-    const unitRepositoryStub = <any>{
-      getUnits: () => of([])
-    };
+      const routerStub = {
+        navigate: () => {
+          return false;
+        },
+      };
 
-    const routerStub = {
-      navigate: () => {
-        return false;
-      }
-    };
+      const snackBarServiceStub = <any>{
+        show() {},
+        clearEntry() {},
+      };
 
-    const snackBarServiceStub = <any>{
-      show() {},
-      clearEntry() {}
-    };
-
-    TestBed.configureTestingModule({
-      imports: [
-        RouterTestingModule,
-        HttpClientTestingModule,
-        WjInputModule,
-        FormsModule,
-        MatIconModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.init()
-      ],
-      declarations: [
-        CreateProjectComponent,
-        MockComponent(InvitePersonsComponent),
-        MockComponent(SearchPersonComponent),
-        MockComponent(TextInputComponent),
-        MockComponent(BsComboBoxComponent),
-        MockComponent(PrimaryButtonComponent),
-        MockComponent(SpinnerComponent),
-        MockComponent(CreationWizardComponent),
-        MockComponent(InputLabelComponent)
-      ],
-      providers: [
-        { provide: Router, useFactory: () => routerStub },
-        { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
-        { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        { provide: ProjectConfig, useValue: { projectURI: 'https://dev-services.trimbleplatform.ninja/projects/project' }},
-        ProjectArchitectServiceStub.provide(),
-        ProjectClientServiceStub.provide(),
-        { provide: SnackbarService, useFactory: () => snackBarServiceStub }
-      ]
+      TestBed.configureTestingModule({
+        imports: [
+          RouterTestingModule,
+          HttpClientTestingModule,
+          WjInputModule,
+          FormsModule,
+          MatIconModule,
+          TranslocoTestingModule,
+          TranslocoLocaleModule.init(),
+        ],
+        declarations: [
+          CreateProjectComponent,
+          MockComponent(InvitePersonsComponent),
+          MockComponent(SearchPersonComponent),
+          MockComponent(TextInputComponent),
+          MockComponent(BsComboBoxComponent),
+          MockComponent(PrimaryButtonComponent),
+          MockComponent(SpinnerComponent),
+          MockComponent(CreationWizardComponent),
+          MockComponent(InputLabelComponent),
+        ],
+        providers: [
+          { provide: Router, useFactory: () => routerStub },
+          { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
+          { provide: UnitRepository, useFactory: () => unitRepositoryStub },
+          {
+            provide: ProjectConfig,
+            useValue: { projectURI: 'https://dev-services.trimbleplatform.ninja/projects/project' },
+          },
+          ProjectArchitectServiceStub.provide(),
+          ProjectClientServiceStub.provide(),
+          { provide: SnackbarService, useFactory: () => snackBarServiceStub },
+        ],
+      })
+        .overrideModule(MatIconModule, {
+          remove: {
+            declarations: [MatIcon],
+            exports: [MatIcon],
+          },
+          add: {
+            declarations: [MockMatIconComponent],
+            exports: [MockMatIconComponent],
+          },
+        })
+        .compileComponents()
+        .then(() => console.log('Compiled create-project'));
     })
-    .overrideModule(MatIconModule, {
-      remove: {
-        declarations: [MatIcon],
-        exports: [MatIcon]
-      },
-      add: {
-        declarations: [MockMatIconComponent],
-        exports: [MockMatIconComponent]
-      }
-    })
-    .compileComponents()
-    .then(() => console.log("Compiled create-project"));
-  }));
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CreateProjectComponent);
@@ -166,7 +182,9 @@ describe('CreateProjectComponent', () => {
     const projectTypesArray = [];
     projectTypesArray.push(projectTypes);
     const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-    spyOnProperty(projectsFacadeStub, 'allProjectTypes$').and.returnValue(of([projectTypes]) as Observable<ProjectTypeDto[]>);
+    spyOnProperty(projectsFacadeStub, 'allProjectTypes$').and.returnValue(
+      of([projectTypes]) as Observable<ProjectTypeDto[]>
+    );
     spyOnProperty(projectsFacadeStub, 'connectLicenses$').and.returnValue(of([]) as any);
 
     const project = new ProjectDto();
@@ -190,7 +208,6 @@ describe('CreateProjectComponent', () => {
     const routerStub = TestBed.inject(Router);
     spyOn(routerStub, 'navigate');
 
-
     // const unitsFacadeStub = TestBed.inject(UnitsFacade);
     // const unitsSpy = spyOnProperty(unitsFacadeStub, 'allUnitOfMeasureAndMetadata$');
     // unitsSpy.and.returnValue(of(units));
@@ -212,7 +229,7 @@ describe('CreateProjectComponent', () => {
     const selection = new SuggestionSelection();
     const v = new UnitDto();
     v.name = 'sqft';
-    v.code =  'sqft';
+    v.code = 'sqft';
     selection.suggestion = new UnitSearchType(v, v.code);
     component.unitSearchProvider.setItems([u1, u2]);
 
@@ -254,19 +271,19 @@ describe('CreateProjectComponent', () => {
   it('on Suggestion Entered - Errors', () => {
     component.architectLogic.value = 'arch1';
     const stub1 = TestBed.inject(ProjectArchitectService);
-    spyOn(stub1, 'add').and.returnValue(throwError(new HttpErrorResponse({ status: 401 }))as any);
+    spyOn(stub1, 'add').and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
 
     component.onSuggestionEntered(component.autoCompleteIds.architect);
     expect(component.architect).toBeDefined();
 
     component.clientNameLogic.value = 'client1';
     const stub2 = TestBed.inject(ProjectClientService);
-    spyOn(stub2, 'add').and.returnValue(throwError(new HttpErrorResponse({ status: 401 }))as any);
+    spyOn(stub2, 'add').and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
 
     component.onSuggestionEntered(component.autoCompleteIds.clientName);
     expect(component.client).toBeDefined();
 
-    spyOn(stub2, 'update').and.returnValue(throwError(new HttpErrorResponse({ status: 401 }))as any);
+    spyOn(stub2, 'update').and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
     component.clientAddressLogic.value = 'address1';
     component.client = new ProjectClientDto();
     component.client.id = '1';
@@ -398,7 +415,7 @@ describe('CreateProjectComponent', () => {
     component.unitSearchProvider.setItems([u1, u2]);
     const selection = new SuggestionSelection();
     const v = new UnitDto();
-    v.code =  'india';
+    v.code = 'india';
     selection.suggestion = new UnitSearchType(v, v.code);
 
     component.onLocationSelected(selection);
@@ -618,11 +635,21 @@ describe('CreateProjectComponent', () => {
     expect(WizardHelper.validateProjectNameBlur(component.name)).toBeTruthy();
 
     component.name.value = 'project1';
-    expect(WizardHelper.validateProjectNameBlur(component.name, component.projects.map(p => p.name))).toBeTruthy();
+    expect(
+      WizardHelper.validateProjectNameBlur(
+        component.name,
+        component.projects.map((p) => p.name)
+      )
+    ).toBeTruthy();
     expect(component.name.errorCode).toBe('projectNameAlreadyExists');
 
     component.name.value = 'Test.';
-    expect(WizardHelper.validateProjectNameBlur(component.name, component.projects.map(p => p.name))).toBeFalsy();
+    expect(
+      WizardHelper.validateProjectNameBlur(
+        component.name,
+        component.projects.map((p) => p.name)
+      )
+    ).toBeFalsy();
     expect(component.name.errorCode).toBe('fieldEndsWithDot');
 
     component.name.value = '  Sample  ';
@@ -670,7 +697,6 @@ describe('CreateProjectComponent', () => {
     component.architectLogic.value = 'hi';
     component.validateArchitect(false);
     expect(component.validateArchitectBlur()).toBeFalsy();
-
   });
 
   it('on getInnerHtmlById', () => {
@@ -697,7 +723,7 @@ describe('CreateProjectComponent', () => {
     expect(component.clientNameLogic.validateBlur()).toBeTruthy();
 
     component.clientNameLogic.value =
-    'Largest name value to test Maximum length validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdef';
+      'Largest name value to test Maximum length validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdef';
     expect(component.clientNameLogic.validateBlur()).toBeFalsy();
 
     component.clientNameLogic.value = 'Te';
@@ -718,7 +744,7 @@ describe('CreateProjectComponent', () => {
 
   it('should show the error snackbar when project creation failed', fakeAsync(() => {
     const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-    spyOnProperty(projectsFacadeStub, 'getCreateProjectError$').and.returnValue(of({message: 'error'}) as any);
+    spyOnProperty(projectsFacadeStub, 'getCreateProjectError$').and.returnValue(of({ message: 'error' }) as any);
 
     const routerStub = TestBed.inject(Router);
     const navigateSpy = spyOn(routerStub, 'navigate');
