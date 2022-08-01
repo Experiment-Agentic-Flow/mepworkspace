@@ -129,7 +129,6 @@ export class AlertSetupComponent implements OnInit {
         this.filtersService.getAds().subscribe((response: ResponseModel<AdViewModel[]>) => {
           this.adList = response.data;
         });
-        console.log('ads');
       }
       else if(monitor === 'ItemSearches'){
         //this.filtersService.getSearch().subscribe((response: ResponseModel<SearchFiltersViewModel>) => {});
@@ -137,7 +136,6 @@ export class AlertSetupComponent implements OnInit {
           this.companySelect = response.companies;
           this.catalogNumberSelect = response.catalog;
         });
-        console.log('searches');
       }
     };
     this.step = nextstep;
