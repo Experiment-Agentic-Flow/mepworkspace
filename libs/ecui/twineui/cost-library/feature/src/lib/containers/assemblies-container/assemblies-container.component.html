@@ -43,7 +43,7 @@
           <div class="column-header-cell" style="width: 40px">&nbsp;</div>
         </div>
       </div>
-      <div class="container" [style.height]="'calc(100vh - 350px)'" style="overflow:auto;">
+      <div class="container" [style.height]="'calc(100vh - 270px)'" style="overflow:auto;">
         <ng-container *ngIf="assemblies?.length > 0; else noAsm">
           <div
             *ngFor="let assembly of assemblies"
@@ -107,12 +107,14 @@
         </ng-container>
         <ng-template #noAsm>
           <twineworkspace-empty-state
-              [id]="id + '-noassemblies'"
-              [icon]="'empty-cl-item-asm.svg'"
-              [isHorizontal]="false"
-              maxTextWidth="300px"
-              title="{{ 'itemsContainer.noAssembliesTitle' | transloco }}"
-              [innerHtml]="translation.translate('itemsContainer.noAssembliesText') | safeHtml">
+            *ngIf="!isLoading"
+            [id]="id + '-noassemblies'"
+            [icon]="'empty-cl-item-asm.svg'"
+            [iconWidth]="'154px'"
+            [isHorizontal]="false"
+            maxTextWidth="320px"
+            title="{{ 'itemsContainer.noAssembliesTitle' | transloco }}"
+            [innerHtml]="translation.translate('itemsContainer.noAssembliesText') | safeHtml">
           </twineworkspace-empty-state>
         </ng-template>
       </div>

@@ -525,7 +525,7 @@ describe('ANNOTATION CANVAS', function () {
 
         canvas.requestUpdatePanZoomAndRenderAllCache();
 
-        expect(window.clearTimeout).toHaveBeenCalledWith(7);
+        expect(window.clearTimeout).toHaveBeenCalledWith(7 as any);
         expect(window.setTimeout).toHaveBeenCalled();
       });
     });
@@ -724,5 +724,17 @@ describe('ANNOTATION CANVAS', function () {
         expect(canvas.callSuper).toHaveBeenCalledWith('_shouldClearSelection', arg_e, arg_target);
       })
     );
+  });
+
+  describe('disableGroupSelector', () => {
+    it('should be a function', () => {
+      expect(typeof canvas.cancelSelection).toBe('function');
+    });
+
+    it('should set _groupSelector to null', () => {
+      canvas.cancelSelection();
+
+      expect(canvas['_groupSelector']).toBeNull();
+    });
   });
 });

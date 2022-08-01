@@ -179,6 +179,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
       height: match.height,
       searchId: this.searchResult.searchId,
       width: match.width,
+      orientation: match.orientation
     });
   }
 

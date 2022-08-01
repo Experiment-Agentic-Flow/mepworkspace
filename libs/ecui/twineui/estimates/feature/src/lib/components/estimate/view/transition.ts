@@ -63,6 +63,7 @@ export class Transition {
     public wbsItemDisplayCategories: DisplayCategory[] = [];
     //public repriceDisplayCategories: DisplayCategory[] = [];
     public wbsDisplayCategoryLabel: string;
+    public defaultTwineViews: DefaultTwineViews;
 
     constructor(
         public viewState: ViewState,
@@ -247,6 +248,7 @@ export class Transition {
         this.loadEstimateFromMepEstimateDto();
 
         if (this._estimate) {
+            this._estimate.unassignedWbsItemName = this.translation.translate("wbsRow.Unassigned_Wbs");
             this._estimate.formulaRepository = new RepositoryById<Formula>();
             if (this.formulaRepository) {
                 this.formulaRepository.getFormulas().subscribe(formulas => {
@@ -271,6 +273,8 @@ export class Transition {
             this.estimateViewRecManager.estimateDataAccess = new EstimateDataAccess(this._mepEstimateDto, this.estimate, this.estimateService, this.estimateItemsService, 
                 this.estimateTotalsService, this.wbsService, this.eiNotifier, this.wbsItemNotifier);
             this._estimate.fromDto(this._mepEstimateDto);
+            if ( ! this._estimate.info.alternateBaseEstimateName)
+                this._estimate.info.alternateBaseEstimateName = this.translation.translate("estimates.estimate.alternate.baseEstimateName");            
         }
     }
 
@@ -537,8 +541,9 @@ export class Transition {
 
         const keyWbsType = wbsTypes.firstOrDefault(wt => wt.isKeyType);
         // We got all needed so update TWINE views
-        // REQUIRED or views like Takeoff may have fewer columns!
-        this.viewInfoLoader.updateTwineViews(new DefaultTwineViews(this.translation, this.allEstimateItemFields, this.allTotalsPageRowItemFields, costTypes, keyWbsType));
+
+        this.defaultTwineViews = new DefaultTwineViews(this.translation, this.allEstimateItemFields, this.allTotalsPageRowItemFields, this.allWbsItemFields, costTypes, keyWbsType);
+        this.viewInfoLoader.updateTwineViews(this.defaultTwineViews);
     }
 
     setEstimateItems(items: EstimateItem[]) {
@@ -580,8 +585,12 @@ export class Transition {
                             wbsType[key] = wbsTypeDto[key];
                     });
 
+                    // fix buggy
+                    if (wbsType.wbsTypeClient === WbsTypeClients.estimate)
+                        wbsType.isOnline = true;
+
                     if ( ! WbsTypeDto.isHierarchyWbsType(wbsTypeDto)) {
-                        const wbsHierachy = wbsTypeDtos.firstOrDefault(dto => WbsTypeDto.isHierarchyWbsType(dto));
+                        const wbsHierachy = wbsTypeDtos.firstOrDefault(dto => WbsTypeDto.isHierarchyWbsType(dto) && dto.rootWorkBreakDownTypeId === wbsTypeDto.rootWorkBreakDownTypeId);
                         if (wbsHierachy) {
                             wbsType.wbsHierarchyId = wbsHierachy.id;
 
@@ -590,7 +599,7 @@ export class Transition {
                     }
                     else {
                         wbsType.wbsHierarchyId = wbsTypeDto.rootWorkBreakDownTypeId;
-                        wbsType["rootWorkBreakDownTypeId"] = wbsTypeDto.rootWorkBreakDownTypeId;
+                        //wbsType["rootWorkBreakDownTypeId"] = wbsTypeDto.rootWorkBreakDownTypeId;
                         wbsTypes.push(wbsType);
                     }
                 });

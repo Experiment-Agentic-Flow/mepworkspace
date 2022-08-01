@@ -7,6 +7,7 @@
   "account": "Account #",
   "emailOrderToSupplier": "Email order to supplier",
   "contactEmail": "Contact Email",
+  "contactEmailPlaceholder": "Enter email address(es)",
   "deliveryDetails": "Delivery Details",
   "requiredDate": "Required By Date",
   "datePlaceholder": "dd/mm/yyyy",
@@ -16,6 +17,12 @@
   "billingAddress": "Billing Address",
   "internalNotes": "Internal Notes",
   "save": "Save",
+  "sendOrder" :{
+    "buttonLabel": "Send Order",
+    "enabledButtonTooltip": "Send Order",
+    "disabledButtonTooltipWithoutEmailOrderToSupplier": "\"Email order to supplier\" needs to be set to send an order",
+    "disabledButtonTooltipNeedValidOrderDetails": "Valid order details must be entered to send an order"
+  },
   "returnToBOM": "Return to BOM",
   "ordering": "Ordering",
   "deleteOrderTooltip": "Delete Order",
