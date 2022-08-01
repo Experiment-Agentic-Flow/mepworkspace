@@ -757,7 +757,7 @@ describe('AutocountSidePanelComponent', () => {
 
     it('should call SearchResultService to get title of search result', () => {
       component.getSearchTitle({} as SearchResult);
-      expect(searchResultService.getSearchTitle).toHaveBeenCalledWith({});
+      expect(searchResultService.getSearchTitle).toHaveBeenCalledWith({} as any);
     });
   });
 });

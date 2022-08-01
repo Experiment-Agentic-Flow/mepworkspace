@@ -6,8 +6,8 @@ import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import {
   LogRocketService,
   MepAuthenticateFacade,
-  SessionToken
-} from '@hcworkspace/shared/mep-authenticate/data-access';
+  SessionToken,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { LayoutComponent } from '@hcworkspace/shared/navigation/feature';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -45,14 +45,14 @@ describe('AppComponent', () => {
           provide: LogRocketService,
           useFactory: () =>
             MockService(LogRocketService, {
-              initLogRocket: () => { },
+              initLogRocket: () => {},
             }),
         },
         {
           provide: AptrinsicService,
           useFactory: () =>
             MockService(AptrinsicService, {
-              initializeGainsight: () => { },
+              initializeGainsight: () => {},
             }),
         },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
@@ -87,7 +87,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout').and.callFake(() => { });
+    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout').and.callFake(() => {});
     app.logout();
     expect(logoutSpy).toHaveBeenCalled();
   });
@@ -96,7 +96,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     const logRocketService = TestBed.inject(LogRocketService);
-    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => { });
+    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
     app.ngOnInit();
     expect(initLogRocketSpy).toHaveBeenCalled();
   });

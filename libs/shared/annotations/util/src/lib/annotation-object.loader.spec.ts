@@ -203,9 +203,9 @@ describe('AnnotationReverter', () => {
         clearCanvas: false,
       });
 
-      expect(canvas.remove).toHaveBeenCalledWith(obj1);
-      expect(canvas.remove).toHaveBeenCalledWith(obj2);
-      expect(canvas.remove).not.toHaveBeenCalledWith(obj3);
+      expect(canvas.remove).toHaveBeenCalledWith(obj1 as Object);
+      expect(canvas.remove).toHaveBeenCalledWith(obj2 as Object);
+      expect(canvas.remove).not.toHaveBeenCalledWith(obj3 as Object);
       expect(obj2.removeDecorations).toHaveBeenCalled();
     });
   });

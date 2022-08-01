@@ -9,8 +9,13 @@ import { of } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { CreateEstimateComponent } from './create-estimate.component';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { CreateMEPEstimateDto, EstimatesFacade, EstimateError, MEPEstimateDto } from '@hcworkspace/ecui/estimates/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import {
+  CreateMEPEstimateDto,
+  EstimatesFacade,
+  EstimateError,
+  MEPEstimateDto,
+} from '@hcworkspace/ecui/estimates/data-access';
 import { UiCommonModule, SuggestionSelection, UnitSearchType } from '@hcworkspace/ecui/ui-common';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/units/data-access';
@@ -21,47 +26,63 @@ describe('CreateEstimateComponent', () => {
   let component: CreateEstimateComponent;
   let fixture: ComponentFixture<CreateEstimateComponent>;
 
-  beforeEach(waitForAsync(() => {
-    const mepAuthenticateFacadeStub = {
-      get userName$() { return of(null); }
-    };
-    const unitRepositoryStub = <any>{
-      getUnits: () => { return of([]); }
-    };
-    const estimatesFacadeStub = <any>{
-      get loaded$() { return of(true) },
-      get allEstimates$() { return of([]); },
-      get error$() { return of(undefined); },
-      get createdEstimate$() { return of(undefined); },
-      loadAll() {},
-      clearEstimatesState() {},
-      createEstimate() {}
-    };
-    const activatedRouteStub = <any>{
-      get params() { return of({ projectId: undefined }) }
-    };
+  beforeEach(
+    waitForAsync(() => {
+      const mepAuthenticateFacadeStub = {
+        get userName$() {
+          return of(null);
+        },
+      };
+      const unitRepositoryStub = <any>{
+        getUnits: () => {
+          return of([]);
+        },
+      };
+      const estimatesFacadeStub = <any>{
+        get loaded$() {
+          return of(true);
+        },
+        get allEstimates$() {
+          return of([]);
+        },
+        get error$() {
+          return of(undefined);
+        },
+        get createdEstimate$() {
+          return of(undefined);
+        },
+        loadAll() {},
+        clearEstimatesState() {},
+        createEstimate() {},
+      };
+      const activatedRouteStub = <any>{
+        get params() {
+          return of({ projectId: undefined });
+        },
+      };
 
-    TestBed.configureTestingModule({
-      imports: [
-        RouterTestingModule,
-        FormsModule,
-        MatIconModule,
-        HttpClientTestingModule,
-        UiCommonModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.init()
-      ],
-      declarations: [CreateEstimateComponent],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
-        { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
-        ProjectServiceStub.provide()
-      ]
-    });
-  }));
+      TestBed.configureTestingModule({
+        imports: [
+          RouterTestingModule,
+          FormsModule,
+          MatIconModule,
+          HttpClientTestingModule,
+          UiCommonModule,
+          TranslocoTestingModule,
+          TranslocoLocaleModule.init(),
+        ],
+        declarations: [CreateEstimateComponent],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
+          { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+          { provide: UnitRepository, useFactory: () => unitRepositoryStub },
+          { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
+          ProjectServiceStub.provide(),
+        ],
+      });
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CreateEstimateComponent);
@@ -109,8 +130,8 @@ describe('CreateEstimateComponent', () => {
         name: 'Estimate 1',
         estimatorName: 'Joe Estimator',
         modifiedDate: new Date(2019, 7, 21),
-        isDeleted: false
-      } as MEPEstimateDto
+        isDeleted: false,
+      } as MEPEstimateDto,
     ];
     component.name.value = 'Estimate 1';
     component.name.validateBlur();
@@ -122,8 +143,8 @@ describe('CreateEstimateComponent', () => {
         name: 'Estimate 1',
         estimatorName: 'Joe Estimator',
         modifiedDate: new Date(2019, 7, 21),
-        isDeleted: false
-      } as MEPEstimateDto
+        isDeleted: false,
+      } as MEPEstimateDto,
     ];
     component.name.value = 'test estimate';
     component.sizeLogic.value = 'test estimate size';
@@ -179,7 +200,7 @@ describe('CreateEstimateComponent', () => {
   });
 
   it('ngOninit', () => {
-    spyOn(TestBed.inject(UnitRepository), 'getUnits').and.returnValue(of([<any>{unit: 'sqft'}]) as any);
+    spyOn(TestBed.inject(UnitRepository), 'getUnits').and.returnValue(of([<any>{ unit: 'sqft' }]) as any);
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     component.untitled = 'Estimate';
 
@@ -205,7 +226,9 @@ describe('CreateEstimateComponent', () => {
     const routerSpy = spyOn(router, 'navigate');
     const estimate = new MEPEstimateDto();
     estimate.id = '3';
-    const createdEstimateSpy = spyOnProperty(estimatesFacade, 'createdEstimate$').and.returnValue(of(estimate.id) as any);
+    const createdEstimateSpy = spyOnProperty(estimatesFacade, 'createdEstimate$').and.returnValue(
+      of(estimate.id) as any
+    );
     component.ngOnInit();
     fixture.detectChanges();
     expect(createdEstimateSpy).toHaveBeenCalled();
@@ -256,15 +279,15 @@ describe('CreateEstimateComponent', () => {
   });
 
   it('should display project size and unit', () => {
-    spyOnProperty(TestBed.inject(ActivatedRoute), 'params').and.returnValue(of({projectId: '1'}) as any);
+    spyOnProperty(TestBed.inject(ActivatedRoute), 'params').and.returnValue(of({ projectId: '1' }) as any);
     const psSpy = spyOn(TestBed.inject(ProjectService), 'getById');
 
-    psSpy.and.returnValue(of({id: '1', size: null, unit: null}) as any);
+    psSpy.and.returnValue(of({ id: '1', size: null, unit: null }) as any);
     component.ngOnInit();
     expect(component.sizeLogic.hasValue).toBeFalsy();
     expect(component.unitLogic.value).toBe('sqft');
 
-    psSpy.and.returnValue(of({id: '1', size: 10000, unit: 'm2'}) as any);
+    psSpy.and.returnValue(of({ id: '1', size: 10000, unit: 'm2' }) as any);
     component.ngOnInit();
     expect(psSpy).toHaveBeenCalled();
     expect(component.sizeLogic.value).toBe('10000');
