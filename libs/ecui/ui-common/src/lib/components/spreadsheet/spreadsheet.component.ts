@@ -40,6 +40,7 @@ import { BannerService } from '../banner/banner-service';
 import { ApplicationSettingsFacade } from "@hcworkspace/ecui/application-settings";
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { EstimateItemCommandNames } from "libs/ecui/twineui/estimates/feature/src/lib/components/estimate/services/estimateitem-commandnames";
+import { GridOptions, RowHeight } from './grid-options-popup.component';
 
 // = Old TWINE's SpreadsheetComponent
 @Component({
@@ -108,6 +109,35 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   private customDroplistSource: {id: string; name: string}[] = [];
   private textEditInvalidEntry = false;
   public columnCommandExecuter: SpreadsheetColumnCommandExecuter;
+
+  rowHeightBase = 38; //cell padding and margins are calculated based on this magic number
+
+  setGridOptions(gridOptions: GridOptions) {
+    if (gridOptions.rowHeight == RowHeight.thin) {
+      ViewRow.rowHeight = 23;
+    } else if (gridOptions.rowHeight == RowHeight.medium) {
+      ViewRow.rowHeight = 30;
+    } else if (gridOptions.rowHeight == RowHeight.tall) {
+      ViewRow.rowHeight = 38;
+    }
+
+    this.flexGrid.rows.forEach(row => {
+      row.height = ViewRow.rowHeight;
+    });
+
+    //this.viewState.invalidateGrid();
+
+    if (!this.userAppData.value.gridSettings) {
+      this.userAppData.value.gridSettings = {gridOptions};
+    }
+
+    this.userAppData.value.gridSettings.gridOptions = gridOptions;
+    this.appSettingsFacade.saveUserAppSettings(this.userAppData.toDto());
+  }
+  
+  getGridOptions(): GridOptions {
+    return this.userAppData.value.gridSettings.gridOptions;
+  }
 
   //isClipboardDeleteEnabled: boolean = true;
 
@@ -458,6 +488,11 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
 
     if (!this.clipboard.browserClipboard.canReadText) {
       this.handleClipboard();
+    }
+
+    const gridOptions = this.userAppData?.value?.gridSettings?.gridOptions;
+    if (gridOptions) {
+      this.setGridOptions(gridOptions);
     }
   }
 
@@ -1326,7 +1361,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     let lastVisible = 0;
     let index = 0;
     this.gridColumns.forEach(column => {
-      if (!column.hidden) {
+      if (column && !column.hidden) {
         lastVisible = index;
       }
       ++index;
