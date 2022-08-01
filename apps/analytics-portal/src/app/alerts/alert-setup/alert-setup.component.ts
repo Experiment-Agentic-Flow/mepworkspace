@@ -316,8 +316,8 @@ export class AlertSetupComponent implements OnInit {
     this.alertForm.patchValue({
         catalogNumbers: this.catalogNumberSelect
       });
-      this.allCatalogsSelected = true;
   }
+
   selectAllCompanies() {
     this.alertForm.patchValue({
       companies: this.companySelect
