@@ -2703,7 +2703,7 @@ export class EstimateItem extends EstimateItemBase {
     }*/
 
     updateWbsItemByCode(wbsItem: WbsItem, noUpdateTotal = false) {
-        if (wbsItem.wbsType && wbsItem.wbsType.code) {
+        if (wbsItem && wbsItem.wbsType && wbsItem.wbsType.code) {
             const oldWbsItem = this.wbsItemsByCode[wbsItem.wbsType.code];
             if ( ! noUpdateTotal) {
               const total = this.total ?? 0;

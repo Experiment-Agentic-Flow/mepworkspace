@@ -9,7 +9,8 @@ export class BsBaseItem {
   disabled = false;
   visible = true;
   icon: string;
-
+  childList: BsBaseItem[];
+  
   constructor(text: string) {
     this.text = text;
   }
@@ -169,7 +170,7 @@ export class BaseDropdown {
   @Input() height = '2.5em';
 
   // Items of default type
-  @Input() items: any[];
+  @Input() items: BsBaseItem[];
   @Input() costCenters: BsBaseItem[];
   // Alternative to items, set this for built-in types or objects with text/key properties
   // Elements must be same (base) type
@@ -200,7 +201,7 @@ export class BaseDropdown {
     this._iconClass = value;
   }
 
-  get visibleItems() {
+  get visibleItems(): BsBaseItem[] {
     return this.items ? this.items.filter(i => i.visible) : [];
   }
 
