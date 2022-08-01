@@ -32,10 +32,17 @@ export class TestSpreadsheetCommandExecuter extends SpreadsheetRowCellCommandExe
     executeFilldown(arg?: any): boolean { return false; }
     queryRefresh(state: CommandState, arg?: any): boolean { return false; }
     executeRefresh(arg?: any): boolean { return false; }
-    queryRepriceEstimateItem(arg?: any): boolean { return false; }
-    executeRepriceEstimateItem(arg?: any): boolean { return false; }
-    queryRepriceCostLibraryItem(arg?: any): boolean {return false; }
-    executeRepriceCostLibraryItem(arg?: any): boolean {return false; }
+    queryCollapseAll(state: CommandState, arg?: any): boolean { return false; }
+    executeCollapseAll(arg?: any): boolean { return false; }
+    queryExpandAll(state: CommandState, arg?: any): boolean { return false; }
+    executeExpandAll(arg?: any): boolean { return false; }
+
+
+
+    // queryRepriceEstimateItem(arg?: any): boolean { return false; }
+    // executeRepriceEstimateItem(arg?: any): boolean { return false; }
+    // queryRepriceCostLibraryItem(arg?: any): boolean {return false; }
+    // executeRepriceCostLibraryItem(arg?: any): boolean {return false; }
 }
 
 describe(TestSpreadsheetCommandExecuter.name, () => {

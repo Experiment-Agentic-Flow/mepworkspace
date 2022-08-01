@@ -1,6 +1,6 @@
 import { Observable } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
-import { SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 export abstract class StateService {
   // Initial (left-most) pricing breadcrumbs
