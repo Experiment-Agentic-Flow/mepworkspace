@@ -30,7 +30,7 @@
   <wj-flex-grid-column
     *ngFor="let column of gridColumns; let i = index"
     [name]="column.fieldName"
-    [visible]="!column.hidden"
+    [visible]="!column.hidden && column.visible"
     [isReadOnly]="column.readOnly"
     [header]="column.label"
     [allowSorting]="false"

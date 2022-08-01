@@ -39,7 +39,8 @@ export class ViewSection {
 }
 
 class ViewItem extends BsBaseItem {
-  type: string;
+  viewInfoType: string;
+  viewInfoKey: string;
 }
 
 @Component({
@@ -87,6 +88,7 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
   }
 
   @Input() defaultViewId: string;
+  @Input() includeWbsTable = false;
 
   // Result for view managed (dupilcate/delete/etc from EC)
   @Input() set viewManaged(value: ViewOperationData) {
@@ -211,7 +213,10 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
         this.itemsSource.forEach((src: ViewInfo) => {
           const item = new ViewItem(src.name);
           item.key = src.id;
-          item.type = src.type;
+
+          item.viewInfoKey = src.key;
+       
+          item.viewInfoType = src.type;
           this.items.push(item);
         });
       }
@@ -224,29 +229,45 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
       section.title = this.translateEstimateView('twineViews');
       this.viewSections.push(section);
 
-      const itTakeoff = this.items.firstOrDefault(it => it.key === ViewInfoKeys.Takeoff);
+      const itTakeoff = this.items.firstOrDefault(it => it.viewInfoKey === ViewInfoKeys.Takeoff);
       if (itTakeoff) {
         this.takeoffItem = itTakeoff;
       }
 
-      const itTotalsPage = this.items.firstOrDefault(it => it.key === ViewInfoKeys.TotalsPage);
+      const itTotalsPage = this.items.firstOrDefault(it => it.viewInfoKey === ViewInfoKeys.TotalsPage);
       if (itTotalsPage) {
         this.totalsPageItem = itTotalsPage;
       }
 
-      this.items
+      const twineViews = this.items
         .filter(
-          it =>
-            it.type === ViewInfoType.TrimbleSupplied &&
-            (it.key !== ViewInfoKeys.Takeoff && it.key !== ViewInfoKeys.TotalsPage)
-        )
-        .forEach(it => section.items.push(it));
+          (it: ViewItem) =>
+            it.viewInfoType === ViewInfoType.TrimbleSupplied &&
+            it.viewInfoKey !== ViewInfoKeys.Takeoff && 
+            it.viewInfoKey !== ViewInfoKeys.TotalsPage && 
+            !(it.viewInfoKey === ViewInfoKeys.WbsItems && this.includeWbsTable) &&
+            it.viewInfoKey !== ViewInfoKeys.ItemTotalsByWbs);
 
-      [
+        
+      twineViews.forEach(it => section.items.push(it));
+
+      section = new ViewSection();
+      section.viewType = ViewInfoType.TrimbleSupplied;
+      section.title = this.translateEstimateView("itemTotalsByWbs");
+      this.viewSections.push(section);
+      const wbsTotals = this.items.filter((it: ViewItem) =>
+            (it.viewInfoType === ViewInfoType.TrimbleSupplied && it.viewInfoKey === ViewInfoKeys.ItemTotalsByWbs)
+      );
+        
+      wbsTotals.forEach(it => section.items.push(it));
+
+      const otherSectionPairs = [
         { type: ViewInfoType.User, key: 'userDefinedViews' },
         { type: ViewInfoType.Project, key: 'projectViews' }
-      ].forEach(pair => {
-        const temp = this.items.filter(it => it.type === pair.type);
+      ];
+      
+      otherSectionPairs.forEach(pair => {
+        const temp = this.items.filter((it: ViewItem) => it.viewInfoType === pair.type);
         if (temp.length) {
           section = this.findCreateViewSection(pair.type, pair.key);
           temp.forEach(it => {

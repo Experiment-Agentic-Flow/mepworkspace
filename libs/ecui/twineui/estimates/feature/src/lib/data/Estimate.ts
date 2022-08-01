@@ -47,11 +47,14 @@ export class EstInfo {
     attributeWbsTypeIds: string[];
      // A WBS can be an alternate in estimate A but not in B, so store type IDs here. Storing alternate status/others is FU.
      alternateWbsTypeIds: string[];
+    alternateBaseEstimateName: string; 
 }
 
 export class Estimate extends EstimateBase implements ViewRecParent {
     static typeId = TypeId.Estimate;
     static nameof = (name: keyof Estimate) => name;
+
+    public enableWbsQuantities = true;
 
     public testAssembly123: boolean;
     public testAssemblyShowEnd: boolean;
@@ -84,7 +87,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     private _estimateItemNextOrder: number;
     // temp
     public info: EstInfo = new EstInfo();
-
+    public unassignedWbsItemName: "";
     public alternateWbsTypeCodes: string[] = [];
 
     // temp
@@ -114,6 +117,18 @@ export class Estimate extends EstimateBase implements ViewRecParent {
       return [];
     }
 
+    isAlternateWbsTypeOrHierarchy(wbsTypeOrHierarchy: WbsType | WbsHierarchy): boolean {
+        if (this.info.alternateWbsTypeIds.length === 0)
+            return false;
+
+        let wbsHierarchy = wbsTypeOrHierarchy instanceof WbsHierarchy ? wbsTypeOrHierarchy : wbsTypeOrHierarchy.wbsHierarchy;
+        const ids = [wbsHierarchy.id, ...wbsHierarchy.wbsTypes.map(wt => wt.id)];
+        if (this.info.alternateWbsTypeIds.any(id => ids.indexOf(id) >= 0))
+            return true;
+        
+        return false;
+    }
+  
     public updateAlternateActivation(wbsItemOpt?: WbsItem): boolean {
       let wasChanged = false;
 
@@ -482,6 +497,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
                 this.info.projectUnit = payload.projectUnit;
                 this.info.attributeWbsTypeIds = payload.attributeWbsTypeIds;
                 this.info.alternateWbsTypeIds = payload.alternateWbsTypeIds;
+                this.info.alternateBaseEstimateName = payload.alternateBaseEstimateName;
             }
         }
     }
@@ -494,6 +510,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
             payload.projectUnit = this.info.projectUnit;
             payload.attributeWbsTypeIds = this.info.attributeWbsTypeIds;
             payload.alternateWbsTypeIds = this.info.alternateWbsTypeIds;
+            payload.alternateBaseEstimateName = this.info.alternateBaseEstimateName;
             mepEstimateDto.customPayload = payload.toString();
         }
     }
@@ -1051,8 +1068,8 @@ export class Estimate extends EstimateBase implements ViewRecParent {
             //let wbsItems = item.getWbsItemsAsArray();
             item.getWbsItemsAsArray().forEach(wbsItem => {
                 wbsItem.total += item.total;
-                if (wbsItem.quantity)
-                    wbsItem.unitCost = wbsItem.total / wbsItem.quantity;
+                //if (wbsItem.quantity)
+                //    wbsItem.unitCost = wbsItem.total / wbsItem.quantity;
             });
 
 
@@ -1084,8 +1101,8 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
         item.getWbsItemsAsArray().forEach(wbsItem => {
             wbsItem.total += totalDelta;
-            if (wbsItem.quantity)
-                wbsItem.unitCost = wbsItem.total / wbsItem.quantity;
+            //if (wbsItem.quantity)
+            //    wbsItem.unitCost = wbsItem.total / wbsItem.quantity;
         });
 
         const costItems = item.getCostItemsAsArray();
