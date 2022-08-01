@@ -1,6 +1,6 @@
 export * from './lib/shared-legacy-ui.module';
 
-export * from './lib/services/shared-can-deactivate.guard';
+//export * from './lib/services/shared-can-deactivate.guard';
 export * from './lib/services/confirmation-dialog';
 
 export * from './lib/components/notifications/spinner.directive';
