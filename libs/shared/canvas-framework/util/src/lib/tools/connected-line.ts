@@ -577,14 +577,10 @@ export default class ConnectedLineTool extends AnnotationTool {
     this.redrawLine(pointer);
 
     if (DisconnectUtils.isDisconnectActive()) {
-      if(PolarUtils.isPolarActive()) {
-        PolarUtils.polarMode = false;
-      }
      
       this.lineInProgress.counted = false;
       this.lineInProgress.length = 0;
     } else {
-      PolarUtils.polarMode = ActiveCanvas.isPolarActive;
       this.lineInProgress.counted = true;
     }
 
@@ -604,9 +600,13 @@ export default class ConnectedLineTool extends AnnotationTool {
   }
 
   private redrawLine(pointer: { x: number; y: number }) {
-    const coords = PolarUtils.getPolarCoords(pointer, this.lineInProgress.x1, this.lineInProgress.y1);
+    if (!DisconnectUtils.isDisconnectActive()) {
+      const coords = PolarUtils.getPolarCoords(pointer, this.lineInProgress.x1, this.lineInProgress.y1);
 
-    this.lineInProgress.set({ x2: coords.x, y2: coords.y, scaleX: 1, scaleY: 1 });
+      this.lineInProgress.set({ x2: coords.x, y2: coords.y, scaleX: 1, scaleY: 1 });
+    } else {
+      this.lineInProgress.set({ x2: pointer.x, y2: pointer.y, scaleX: 1, scaleY: 1 });
+    }
   }
 
   private removeLineInProgress() {

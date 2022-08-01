@@ -596,6 +596,47 @@ describe('ConnectedLineTool', () => {
         expect(PolarUtils.getPolarCoords).toHaveBeenCalled();
       });
 
+      it('should build polar circles and line when polar mode is active and isDisconnectActive is true', () => {
+        spyResults.PolarUtils.isPolarActive = true;
+        spyResults.DisconnectUtils.isDisconnectActive = true;
+
+        connectedLineTool.onMouseUp({ e: event });
+        connectedLineTool.onMouseMove({ e: event });
+        connectedLineTool.onMouseUp({ e: event });
+
+        expect(ObjectFactory.buildLine).toHaveBeenCalledWith(
+          {
+            groupId: 'newTestGuid',
+            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            ordinal: 4,
+            counted: true,
+            detailScaleMultiplier: undefined,
+            workspaceId: '',
+            elevation: 0,
+            isIsometric: false,
+          },
+          [2, 3, 2, 3]
+        );
+        expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(
+          {
+            groupId: 'newTestGuid',
+            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            ordinal: 4,
+            counted: true,
+            detailScaleMultiplier: undefined,
+            workspaceId: '',
+            elevation: 0,
+            isIsometric: false,
+          },
+          100,
+          200
+        );
+
+        expect(PolarUtils.isPolarActive).toHaveBeenCalled();
+        expect(DisconnectUtils.isDisconnectActive).toHaveBeenCalled();
+        expect(PolarUtils.getPolarCoords).not.toHaveBeenCalled();
+      });
+
       it('should build circles and lines with adder value', () => {
         ActiveCanvas.isInAdderMode = true;
         ActiveCanvas.adderValue = 45;
@@ -883,28 +924,6 @@ describe('ConnectedLineTool', () => {
       connectedLineTool.onMouseMove(event);
 
       expect(line.counted).toBeFalsy();
-    });
-
-    it('should set polarMode to false when DisconnectUtils.isDisconnectActive = true', () => {
-      spyResults.PolarUtils.isPolarActive = true;
-      connectedLineTool.onMouseUp({ e: event });
-
-      spyResults.DisconnectUtils.isDisconnectActive = true;
-
-      connectedLineTool.onMouseMove(event);
-
-      expect(PolarUtils.polarMode).toBeFalsy();
-    });
-
-    it('should set polarMode to true (based on ActiveCanvas.isPolarActive) when DisconnectUtils.isDisconnectActive = fasle', () => {
-      ActiveCanvas.isPolarActive = true;
-      spyResults.DisconnectUtils.isDisconnectActive = false;
-      connectedLineTool.onMouseUp({ e: event });
-
-      connectedLineTool.onMouseMove(event);
-
-      expect(PolarUtils.polarMode).toBeTruthy();
-      expect(PolarUtils.isPolarActive).toHaveBeenCalled();
     });
 
     it('should do nothing if the run is not started', () => {
