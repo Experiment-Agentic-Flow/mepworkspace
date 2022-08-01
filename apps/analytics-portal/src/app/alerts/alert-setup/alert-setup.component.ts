@@ -13,6 +13,7 @@ import { ResponseModel } from 'apps/analytics-portal/src/app/models/response-mod
 import { CompanyViewModel } from '../../models/company-view-model';
 import { CatalogViewModel } from '../../models/catalog-view-model';
 import { SearchFiltersViewModel } from '../../models/search-filters-view-model';
+import { CommodityViewModel } from '../../models/commodity-view-model';
 
 @Component({
   selector: 'app-alert-setup',
@@ -75,7 +76,7 @@ export class AlertSetupComponent implements OnInit {
         [new Date(moment().format('YYYY-MM-DD z')),new Date(moment().add(1, 'years').format('YYYY-MM-DD z'))]),
       end: new FormControl(this.alert.dataEndDate),
       sendEmail: new FormControl(this.alert.isNotifiedByEmail === undefined ? false : this.alert.isNotifiedByEmail),
-      selectedAds: new FormControl(this.alert.ads !== undefined ? this.alert.ads : [], [Validators.required, Validators.minLength(1)]),
+      selectedAds: new FormControl(this.alert.ads !== undefined ? this.alert.ads : []),
       companies: new FormControl(this.companySelect),
       catalogNumbers: new FormControl(this.catalogNumberSelect),
       alertName: new FormControl(this.alert.name, [Validators.required, Validators.max(100)]),
@@ -229,6 +230,8 @@ export class AlertSetupComponent implements OnInit {
       count: this.alertForm.value.triggerCount,
       monitor: +AlertMonitor[this.alertForm.value.monitorSelection],
       ads: this.alertForm.value.selectedAds,
+      companies: this.checkCompanies(),
+      commodities: this.sortCommodities(),
       dataEndDate: this.convertToUtc(this.alertForm.value.start[1]),
       dataStartDate: this.convertToUtc(this.alertForm.value.start[0]),
       notificationEndDate: this.convertToUtc(this.alertForm.value.notificationEndDate),
@@ -263,13 +266,43 @@ export class AlertSetupComponent implements OnInit {
       this.validDateRange = true;
     }
   }
+
   checkForm(){
     console.log(this.alertForm);
+    this.sortCommodities();
   }
 
   searchCommodities(term: string, item: any){
     term = term.toLowerCase();
     return item.commodity.toLowerCase().indexOf(term) > -1
     || item.catalogKey.toLowerCase().indexOf(term) > -1;
+  }
+
+  checkCompanies() {
+    //add check for selectall
+    return this.alertForm.value.companies;
+  }
+
+  sortCommodities() {
+    //selectall check
+    const selectedCatalogs: CatalogViewModel[] = this.alertForm.value.catalogNumbers;
+    selectedCatalogs.sort((a, b) => a.commodity < b.commodity ? -1 : 1);
+    const selectedCommodities: CommodityViewModel[] = [];
+    let current: CommodityViewModel = null;
+    selectedCatalogs.forEach((a) => {
+      if(current === null || current.name !== a.commodity){
+        if(current !== null) {
+          selectedCommodities.push(current);
+        }
+        current = {
+          name: a.commodity,
+          catalogKeys: []
+        };
+      }
+      current.catalogKeys.push(a.catalogKey);
+    });
+    selectedCommodities.push(current);
+    console.log(selectedCommodities);
+    return selectedCommodities;
   }
 }
