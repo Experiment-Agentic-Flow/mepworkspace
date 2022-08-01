@@ -8,10 +8,8 @@ import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
 import {
   Catalog,
   ContentItem,
-  EstimateLineItem,
   ItemMeasureType,
   EstimateLineItemCreationConfig,
-  Origin,
 } from '@hcworkspace/data-models/estimate-models';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { FilterOptions } from '../models/filter-options';
@@ -27,6 +25,7 @@ import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { using } from 'jasmine-test-cases';
 import { AssemblyCalculationService } from './assembly-calculation.service';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 describe('EstimateLineItemService', () => {
   beforeEach(() => {
@@ -435,7 +434,7 @@ describe('EstimateLineItemService', () => {
     };
 
     const config = TestBed.inject(EstimateTakeoffConfig);
-    config.estimateLineItemURI = 'http://estimatelineitem.service';
+    config.estimateLineItemURIV2 = 'http://estimatelineitem.service';
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -526,7 +525,7 @@ describe('EstimateLineItemService', () => {
     };
 
     const config = TestBed.inject(EstimateTakeoffConfig);
-    config.estimateLineItemURI = 'http://estimatelineitem.service';
+    config.estimateLineItemURIV2 = 'http://estimatelineitem.service';
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -564,7 +563,7 @@ describe('EstimateLineItemService', () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
-    subject.deleteEstimateLineItems(["id1", "id2"], "id3").subscribe();
+    subject.deleteEstimateLineItems(['id1', 'id2'], 'id3').subscribe();
 
     const request = httpTestingController.expectOne('http://estimatelineitem.service/v2/estimatelineitem/records');
     expect(request.request.method).toEqual('DELETE');

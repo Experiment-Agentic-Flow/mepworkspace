@@ -158,6 +158,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   private configureGridOptions() {
     this.gridOptions = this.newDrawingsListGridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.scrolling.mode = 'infinite';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.keyExpr = 'id';

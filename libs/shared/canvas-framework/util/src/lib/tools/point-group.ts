@@ -185,7 +185,7 @@ export default class PointGroupTool extends AnnotationTool {
   }
 
   isActive(methodName?: keyof AnnotationTool): boolean {
-    return (
+    return super.isActive() && (
       ActiveTool.tool &&
       ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.pointGroup &&
       (Config.isValidScale(Config.DRAWINGSCALE) || methodName === 'cancelRun')

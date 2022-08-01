@@ -384,7 +384,7 @@ export class EstimateDataSource {
                     wt.isOnline = false;
 
                 const wbsHierarchy = new WbsHierarchy(estimate.id, wt.id, wt.name, wt.code);
-                wbsHierarchy.rootWorkBreakDownTypeId = wt["rootWorkBreakDownTypeId"];
+                //wbsHierarchy.rootWorkBreakDownTypeId = wt["rootWorkBreakDownTypeId"];
                 wbsHierarchy.wbsTypeClient = wt.wbsTypeClient;
                 wbsHierarchy.clientId = wt.clientId;
                 wbsHierarchy.isOnline = wt.isOnline;
@@ -523,8 +523,8 @@ export class EstimateDataSource {
           let wbsType: WbsType;
           let wbsHierarchy = estimate.wbsHierarchies.getById(id);
 
-          if ( ! wbsHierarchy)
-              wbsHierarchy = estimate.wbsHierarchies.firstOrDefault(wh => wh.rootWorkBreakDownTypeId === id);
+          // if ( ! wbsHierarchy)
+          //     wbsHierarchy = estimate.wbsHierarchies.firstOrDefault(wh => wh.rootWorkBreakDownTypeId === id);
 
           if (wbsHierarchy)
             wbsType = wbsHierarchy.wbsTypes.last();

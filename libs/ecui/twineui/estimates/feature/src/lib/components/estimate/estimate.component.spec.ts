@@ -63,7 +63,7 @@ import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totalspager
 import { EstimateFieldsLoader } from '../../data/EstimateFieldsLoader';
 import {
   UiCommonModule, ViewInfoKeys, ViewInfoType, ViewRow, ViewSettingsDto, ViewSortInfo, ViewState,
-  TwineSpreadsheetModule, EditingViewSortInfo, WbsItemNotifier, WbsHierarchyNotifier
+  TwineSpreadsheetModule, EditingViewSortInfo, WbsItemNotifier, WbsHierarchyNotifier, FindCommandNames
 } from '@hcworkspace/ecui/ui-common';
 import { ItemFormItemRowComponent, ItemFormCostRowComponent, ItemFormGrandRowComponent, AddEstimateItemComponent } from '@hcworkspace/ecui/shared/components';
 import { By } from '@angular/platform-browser';
@@ -276,8 +276,8 @@ describe('EstimateComponent', () => {
     component.viewInfoLoader.setDefaultViewId('none');
     component.initialize();
     expect(component.selectedEstimateView).toBe(ViewInfoKeys.Takeoff);
-    expect(component.views.length).toBe(9);
-    expect(component.views.filter(v => v.type === ViewInfoType.TrimbleSupplied).length).toBe(9);
+    expect(component.views.length).toBe(10);
+    expect(component.views.filter(v => v.type === ViewInfoType.TrimbleSupplied).length).toBe(10);
     expect(component.views[0].id).toBe(ViewInfoKeys.Takeoff);
     expect(component.views[0].type).toBe(ViewInfoType.TrimbleSupplied);
 
@@ -763,70 +763,70 @@ describe('EstimateComponent', () => {
     setupRows(20, component);
     const descColIndex = component.spreadsheet.viewState.columns.findIndex(col => col.fieldName === "description");
 
-    component.selectCell(0, 0);
-    component.setFocusOnSelectedCell(); //code coverage
-    component.toolbarHelper.findLogic.setValueDirect("item 2"); //should find "Item 2" and "Item 20"
-    const sel = {row: 0, col: 0};
+    component.viewState.setSelectionToCell
+    //component.setFocusOnSelectedCell(); //code coverage
+    component.findState.findLogic.setValueDirect("item 2"); //should find "Item 2" and "Item 20"
+    //const sel = {row: 0, col: 0};
 
-    component.findNext();
-    component.getSpreadSelection(sel);
-    expect(sel.row).toBe(1); //the 2nd row: "Item 2"
-    expect(sel.col).toBe(descColIndex); //the 3rd column is Description in the default "Takeoff" view
+    component.executeCommand(FindCommandNames.FindNext);
+    let sel = component.viewState.getSelection();
+    expect(sel.range.row1).toBe(1); //the 2nd row: "Item 2"
+    expect(sel.range.column1).toBe(descColIndex); //the 3rd column is Description in the default "Takeoff" view
 
-    component.findNext();
-    component.getSpreadSelection(sel);
-    expect(sel.row).toBe(19); //the 20th row: "Item 20"
-    expect(sel.col).toBe(descColIndex);
+    component.executeCommand(FindCommandNames.FindNext);
+    sel = component.viewState.getSelection();
+    expect(sel.range.row1).toBe(19); //the 20th row: "Item 20"
+    expect(sel.range.column1).toBe(descColIndex);
 
-    component.findNext();
-    component.getSpreadSelection(sel);
-    expect(sel.row).toBe(1); //should wrap around and find the 2nd row again: "Item 2"
-    expect(sel.col).toBe(descColIndex);
+    component.executeCommand(FindCommandNames.FindNext);
+    sel = component.viewState.getSelection();
+    expect(sel.range.row1).toBe(1); //should wrap around and find the 2nd row again: "Item 2"
+    expect(sel.range.column1).toBe(descColIndex);
 
-    component.findPrevious();
-    component.getSpreadSelection(sel);
-    expect(sel.row).toBe(19); //should wrap around backwards and find the 20th row again: "Item 20"
-    expect(sel.col).toBe(descColIndex);
+    component.executeCommand(FindCommandNames.FindPrevious);
+    sel = component.viewState.getSelection();
+    expect(sel.range.row1).toBe(19); //should wrap around backwards and find the 20th row again: "Item 20"
+    expect(sel.range.column1).toBe(descColIndex);
 
-    component.findPrevious();
-    component.getSpreadSelection(sel);
-    expect(sel.row).toBe(1); //should find the 2nd row: "Item 2"
-    expect(sel.col).toBe(descColIndex);
+    component.executeCommand(FindCommandNames.FindPrevious);
+    sel = component.viewState.getSelection();
+    expect(sel.range.row1).toBe(1); //should find the 2nd row: "Item 2"
+    expect(sel.range.column1).toBe(descColIndex);
 
-    component.selectCell(0, 0);
-    component.toolbarHelper.findLogic.setValueDirect("item"); //should find every item
-    component.findNext();
-    component.getSpreadSelection(sel);
-    expect(sel.row).toBe(0); //should stay on the 1st row: "Item 1"
-    expect(sel.col).toBe(descColIndex);
+    component.viewState.setSelectionToCell(0, 0);
+    component.findState.findLogic.setValueDirect("item"); //should find every item
+    component.executeCommand(FindCommandNames.FindNext);
+    sel = component.viewState.getSelection();
+    expect(sel.range.row1).toBe(0); //should stay on the 1st row: "Item 1"
+    expect(sel.range.column1).toBe(descColIndex);
 
-    component.toolbarHelper.findMatchCase = true;
-    component.findNext();
-    component.getSpreadSelection(sel);
-    expect(sel.row).toBe(0); //should not find anything and so stay on same cell selection: "Item 1"
-    expect(sel.col).toBe(descColIndex);
+    component.findState.findMatchCase = true;
+    component.executeCommand(FindCommandNames.FindNext);
+    sel = component.viewState.getSelection();
+    expect(sel.range.row1).toBe(0); //should not find anything and so stay on same cell selection: "Item 1"
+    expect(sel.range.column1).toBe(descColIndex);
 
-    component.toolbarHelper.findMatchCase = false;
-    component.toolbarHelper.findMatchWholeWord = true;
-    component.selectCell(2, 0); //start past Item 2
-    component.toolbarHelper.findLogic.setValueDirect("item 2"); //should find Item 2 above, not Item 20 below
-    component.findNext();
-    component.getSpreadSelection(sel);
-    expect(sel.row).toBe(1);
-    expect(sel.col).toBe(descColIndex);
+    component.findState.findMatchCase = false;
+    component.findState.findMatchWholeWord = true;
+    component.viewState.setSelectionToCell(2, 0); //start past Item 2
+    component.findState.findLogic.setValueDirect("item 2"); //should find Item 2 above, not Item 20 below
+    component.executeCommand(FindCommandNames.FindNext);
+    sel = component.viewState.getSelection();
+    expect(sel.range.row1).toBe(1);
+    expect(sel.range.column1).toBe(descColIndex);
 
-    component.toolbarHelper.findLogic.setValueDirect("20"); //should find Item 20 below
-    component.findNext();
-    component.getSpreadSelection(sel);
-    expect(sel.row).toBe(19);
-    expect(sel.col).toBe(descColIndex);
+    component.findState.findLogic.setValueDirect("20"); //should find Item 20 below
+    component.executeCommand(FindCommandNames.FindNext);
+    sel = component.viewState.getSelection();
+    expect(sel.range.row1).toBe(19);
+    expect(sel.range.column1).toBe(descColIndex);
 
-    component.toolbarHelper.findIsExpanded = false;
-    component.toggleFind();
-    expect(component.toolbarHelper.findIsExpanded).toBe(true);
+    component.findState.findIsExpanded = false;
+    component.executeCommand(FindCommandNames.Find);
+    expect(component.findState.findIsExpanded).toBe(true);
 
-    component.closeFind();
-    expect(component.toolbarHelper.findIsExpanded).toBe(false);
+    component.executeCommand(FindCommandNames.Find);
+    expect(component.findState.findIsExpanded).toBe(false);
   });
 
   it('can chooseBox', () => {
@@ -1191,15 +1191,15 @@ describe('EstimateComponent', () => {
 
     const wt1 = new WbsTypeDto();
     wt1.rootWorkBreakDownTypeId = '1';
-    wt1.id = '10';
+    wt1.id = '1';
     wt1.name = "Alternate [1]";
-    wt1.code = "Alternate_1_";
+    wt1.code = "Alternate_1";
 
     const wt2 = new WbsTypeDto();
     wt2.rootWorkBreakDownTypeId = wt1.rootWorkBreakDownTypeId;
     wt2.id = '11';
     wt2.name = "Level 1";
-    wt2.code = "Level_1_1";
+    wt2.code = wt1.code + "#1";
     wt2.parentWorkBreakDownTypeId = wt1.id;
 
     spyOn(TestBed.inject(WbsTypeService), 'getWbsTypesByRootWorkBreakDownTypeId').and.returnValue(of([wt1, wt2]) as any);
