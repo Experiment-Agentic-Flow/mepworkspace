@@ -6,7 +6,7 @@ import { estCompBeforeEachAsync, setupGrid, setupRows } from './estimate.compone
 import { CellRange } from '@grapecity/wijmo.grid';
 import { EstimateItem, EstimateItemParentHeader, EstimateItemParentFooter } from '../../..';
 import { MEPEstimateDto } from '@hcworkspace/ecui/estimates/data-access';
-import { ViewRow, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { ViewRow, KeyboardEventKey, ViewInfoKeys } from '@hcworkspace/ecui/ui-common';
 
 // Test coverage for now; testing row CRUD is more like integration test, w/ various underlying parts, all leading to the GRID!
 describe('Row management', () => {

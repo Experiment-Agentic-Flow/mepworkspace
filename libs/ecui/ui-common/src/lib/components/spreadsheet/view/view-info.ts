@@ -201,7 +201,7 @@ export class GroupOverrideDescripOrName {
     display: string; // curlykeys string
     displayUnassigned: string; // curlykeys string
     fieldNameTestUnassigned: string;
-    testUnassigned: (value: any) => boolean;
+    //testUnassigned: (value: any) => boolean;
     dataTypeMap: { [fieldName: string]: DataType };
 
     constructor(public fieldNameOfColumn: string, public dataType: DataType, display: string, displayUnassigned: string, fieldNameTestUnassigned: string, dataTypeMap?: { [fieldName: string]: DataType }) {
@@ -211,9 +211,9 @@ export class GroupOverrideDescripOrName {
         this.dataTypeMap = dataTypeMap;
     }
 
-    defaultUnassignedTest(value: any): boolean {
-      return value == undefined;
-    }
+    // defaultUnassignedTest(value: any): boolean {
+    //   return value == undefined;
+    //}
 }
 
 // something like a WinEst sort
@@ -569,6 +569,8 @@ export class ViewConditionInfo implements ConditionInfo {
 export enum ViewInfoKeys {
     Takeoff = "Takeoff",
     TotalsPage = "TotalsPage",
+    WbsItems = "WbsItems",
+    ItemTotalsByWbs = "ItemTotalsByWbs"
 }
 
 export enum ViewInfoOperations {
@@ -693,11 +695,14 @@ export class ViewInfo {
         return true;
     }
 
-    static create(type: ViewInfoType, name: string, id: string): ViewInfo {
+    static create(type: ViewInfoType, name: string, id: string, key = undefined): ViewInfo {
         const vi = new ViewInfo();
         vi.type = type;
         vi.name = name;
         vi.id = id;
+        if (key)
+          vi.key = key;
+          
         return vi;
     }
 
