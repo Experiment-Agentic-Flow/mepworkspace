@@ -30,7 +30,7 @@ import {
   HttpInterceptService,
   SharedMepAuthenticateDataAccessModule,
   MepAuthenticateEffects,
-} from '@hcworkspace/shared/mep-authenticate/data-access';
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
@@ -178,7 +178,7 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
     SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
     SxuiProcurementProjectsFeatureModule,
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
-    SxuiOrdersDataAccessModule.forRoot(ordersDataAccessConfig)
+    SxuiOrdersDataAccessModule.forRoot(ordersDataAccessConfig),
   ],
 
   bootstrap: [AppComponent],

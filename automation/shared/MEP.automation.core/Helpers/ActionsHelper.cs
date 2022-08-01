@@ -209,5 +209,13 @@ namespace MEP.automation.core.Helper
       elementNames.First(x => x.Text == matchingText).Click();
     }
 
+    public void MoveToElementAtOffsetClick(IWebElement elementName, By locator, int x, int y, double maxWaitMs = Times.MINUTE)
+    {
+      Actions actions = new Actions(_webDriverManager.WebDriver);
+
+      _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      actions.MoveToElement(elementName, x, y).Click().Build().Perform();
+    }
+
   }
 }

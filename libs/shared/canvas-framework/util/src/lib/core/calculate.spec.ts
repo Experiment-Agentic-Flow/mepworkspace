@@ -429,4 +429,28 @@ describe('Calculate', () => {
       expect(boxSpy).toHaveBeenCalledWith([coords.bl, coords.br, coords.tl, coords.tr]);
     });
   });
+
+  describe('isPointInPolygon', () => {
+    let workspace;
+    beforeEach(() => {
+      workspace = [
+        { x: -224.84, y: -390.2799999999999 },
+        { x: -224.83999999999997, y: -348.87999999999994 },
+        { x: -150.79999999999998, y: -348.87999999999994 },
+        { x: -150.8, y: -390.2799999999999 },
+      ];
+    });
+    
+    it('should return false if points are outside of polygon', function () {
+      const areInside = Calculate.isPointInPolygon({ x: -225, y: -391.5 }, workspace);
+
+      expect(areInside).toBe(false);
+    });
+
+    it('should return true if points are inside of polygon', function () {
+      const areInside = Calculate.isPointInPolygon({ x: -197.26999999999998, y: -389.7299999999999 }, workspace);
+
+      expect(areInside).toBe(true);
+    });
+  });
 });

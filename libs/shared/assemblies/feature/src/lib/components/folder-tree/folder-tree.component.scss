@@ -39,14 +39,13 @@
   .dx-toolbar-after {
     left: 0;
   }
- 
 }
 
 .separator {
   border-top: 1px solid $col_gray_1;
 }
 
-::ng-deep .dx-toolbar-before{
+::ng-deep #assembliesFoldersActionToolBar .dx-toolbar-before{
   width: 60%;
  }
 
