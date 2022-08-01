@@ -659,7 +659,7 @@ describe('ObjectEventsProcessor', () => {
     it('should invoke sortLegend call back', () => {
       const invocation = {
         name: CANVAS_CALLBACK_NAME.sortLegendCallBack,
-        type: 'legend',
+        type: 'legend' as const,
         data: { columnHeaderId: 'columnHeaderId' },
       };
       const subTargets = [{ id: 'columnHeaderId' }];
@@ -711,7 +711,7 @@ describe('ObjectEventsProcessor', () => {
       const e = { target: getGroup(GROUP_ID)[3] };
       objectEventsProcessor.onMouseDoubleClick(e);
 
-      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(jasmine.any(Object), e);
+      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(jasmine.any(Object), e as Event);
       const activeSelection = (ActiveCanvas.canvas.setActiveObject as jasmine.Spy).calls.mostRecent().args[0];
       expect(activeSelection.type).toBe('mockActiveSelection');
       expect(activeSelection._objects).toEqual(getGroup(GROUP_ID));
@@ -722,7 +722,7 @@ describe('ObjectEventsProcessor', () => {
       const e = { target: new fabric.ActiveSelection([getGroup(GROUP_ID)[2]]) };
       objectEventsProcessor.onMouseDoubleClick(e);
 
-      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(jasmine.any(Object), e);
+      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(jasmine.any(Object), e as any);
       const activeSelection = (ActiveCanvas.canvas.setActiveObject as jasmine.Spy).calls.mostRecent().args[0];
       expect(activeSelection.type).toBe('mockActiveSelection');
       expect(activeSelection._objects).toEqual(getGroup(GROUP_ID));

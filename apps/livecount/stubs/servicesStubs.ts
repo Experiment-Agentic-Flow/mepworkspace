@@ -1,7 +1,4 @@
-import {
-  MepAuthenticateFacade,
-  MepCredentialService
-} from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade, MepCredentialService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { of } from 'rxjs';
 
 export const mepAuthenticateFacadeStub: MepAuthenticateFacade = <any>{
@@ -13,7 +10,9 @@ export const mepAuthenticateFacadeStub: MepAuthenticateFacade = <any>{
 
 export const mepCredentialServiceStub: MepCredentialService = <any>{
   logoutUrl: 'logout_url',
-  get redirectUrl() { return ''; },
+  get redirectUrl() {
+    return '';
+  },
   loginAuthViaTpaas: jasmine.createSpy('MepCredentialService.loginAuthViaTpaas'),
 };
 

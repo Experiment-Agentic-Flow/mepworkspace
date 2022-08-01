@@ -1,10 +1,11 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import {
   createToolbarItem,
   defaultAddToolbarItem,
+  defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
   MEPToolbarItem
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -24,6 +25,7 @@ export const ROOT_FOLDER = 'root';
 export class FolderTreeComponent implements OnInit, OnDestroy {
   @ViewChild(DxTreeListComponent) treeList: DxTreeListComponent;
   @ViewChild(DxPopupComponent, { static: true }) manageFolderPopUp: DxPopupComponent;
+  @ViewChild('searchPanel', { static: true }) searchPanel: TemplateRef<any>;
 
   unsubscribe$ = new Subject();
   assembliesFoldersDataSource: DataSource;
@@ -37,7 +39,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
     private assembliesFacade: AssembliesFacade,
     private confirmationDialog: ConfirmationDialog
   ) {
-    this.setToolbarItems();
+
   }
 
   ngOnInit() {
@@ -51,6 +53,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
         }),
       });
     });
+    this.setToolbarItems();
   }
 
   onContentReady() {
@@ -127,6 +130,12 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
           this.isCreateFolderPopUpVisible = true;
         },
       }),
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'searchPanel-toolbar-item',
+        location: 'before',
+        htmlTemplateRef: this.searchPanel,
+      },
     ] as MEPToolbarItem[];
   }
 
