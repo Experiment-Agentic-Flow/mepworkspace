@@ -51,6 +51,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
       folders.length == 0 ? (this.hasNoFolders = true) : (this.hasNoFolders = false);
     });
+
     this.assembliesFacade.selectedFolder$.pipe(takeUntil(this.unsubscribe$)).subscribe((folder) => {
       if (folder) {
         this.selectedFolderValue = folder;
@@ -75,9 +76,9 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     });
   }
 
-  deleteSelectedAssemblyAction(assemblyToDetele: Assembly) {
+  deleteSelectedAssemblyAction(assemblyToDelete: Assembly) {
     this.isSpinnerVisible = true;
-    this.assembliesService.deleteAssembly(assemblyToDetele.id).subscribe(
+    this.assembliesService.deleteAssembly(assemblyToDelete.id).subscribe(
       () => {
         const selectedRowKey = this.mepGrid.dxGrid.instance.getSelectedRowKeys()[0];
         this.deleteRowFromGridDataSource(selectedRowKey);

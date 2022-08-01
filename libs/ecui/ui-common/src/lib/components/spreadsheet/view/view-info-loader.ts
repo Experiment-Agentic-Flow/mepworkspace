@@ -24,7 +24,7 @@ export class ViewInfoLoader {
     // Their clones used by caller
     private clones: ViewInfo[] = [];
 
-    private defaultViewId: string;
+    private defaultViewId: string = ViewInfoKeys.Takeoff;
     private userAppData: UserAppDataViewModel = new UserAppDataViewModel();
 
     readonly settingsSection = "Views";
@@ -45,7 +45,7 @@ export class ViewInfoLoader {
         });
 
         // this should be replaced once we have live costtypes and wbses
-        this.twineViews = new DefaultTwineViews(this.translation, [], [], []);
+        this.twineViews = new DefaultTwineViews(this.translation, [], [], [], []);
     }
 
     userAppDataLoaded(userAppData: UserAppDataViewModel) {

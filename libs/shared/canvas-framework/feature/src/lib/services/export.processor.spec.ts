@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectLoader } from '@hcworkspace/shared/annotations/util';
 import { CanvasManager, Connection } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
@@ -386,7 +386,7 @@ describe('ExportProcessor', () => {
       expect(loadedObjects[0].top).toBe(165);
       expect(loadedObjects[0].left).toBe(170);
 
-      expect(legendProcessor.generateActiveLegendOnCanvas).toHaveBeenCalledWith(drawing, loadedObjects, canvas);
+      expect(legendProcessor.generateActiveLegendOnCanvas).toHaveBeenCalledWith(drawing, loadedObjects as Annotation[], canvas);
       expect(legendObj.top).toBe(265);
       expect(legendObj.left).toBe(70);
     });

@@ -14,7 +14,7 @@ import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
 
 import { Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { Observable, of } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { DataType, FormatParse } from "@hcworkspace/ecui/utils-common";
 import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
 import { GrandCostItem, ItemUpdate } from '@hcworkspace/ecui/shared/cost-library/feature';
@@ -157,8 +157,8 @@ describe(ItemFormGrandRowComponent.name, () => {
     component.updated$ = of(updatedItem);
     component.initFromUpdated();
 
-    //component.updated$=Observable.throw(new Error('error'));
-    //component.initFromInputs();
+    component.updated$= throwError('error');
+    component.initFromUpdated();
   });
 
   it('On value changes', () => {
@@ -179,7 +179,6 @@ describe(ItemFormGrandRowComponent.name, () => {
     const grandCostItem = new GrandCostItem();
     component.grandCostItem = grandCostItem;
     grandCostItem.displayNameTotal = 'Total';
-
     const item = new EstimateItem('2', '1');
     component.itemRow = new ItemRow(item, null, []);
     component.initFromInputs();
@@ -187,8 +186,10 @@ describe(ItemFormGrandRowComponent.name, () => {
     const grandCostItem1 = new GrandCostItem();
     component.grandCostItem = grandCostItem1;
     component.initFromInputs();
-
+    
+    expect(component.dataEntryLogics[0].isNewItem).toBeTruthy();
     expect(component.itemRow).toBeDefined();
+    expect(component.dataEntryLogics.length).toBeGreaterThan(0);
   });
 
   it('valueChanged callback', () => {
@@ -206,4 +207,18 @@ describe(ItemFormGrandRowComponent.name, () => {
     component['valueChanged']('4', nameof<GrandCostItem>('displayNameTotal'), DataType.Number, 12);
     component['valueChanged']('5', 'something', DataType.Number, 'test');
   });
+
+  it('mock translate service',()=>{
+    const translocoService = TestBed.inject(TranslocoService);
+    spyOn(translocoService, 'translate').and.returnValue(undefined as any);
+
+    const grandCostItem = new GrandCostItem();
+    component.grandCostItem = grandCostItem;
+    const item = new EstimateItem('2', '1');
+    component.itemRow = new ItemRow(item, null, []);
+    component.initFromInputs();
+
+    expect(component.dataEntryLogics.length).toBe(0);
+
+  })
 });
