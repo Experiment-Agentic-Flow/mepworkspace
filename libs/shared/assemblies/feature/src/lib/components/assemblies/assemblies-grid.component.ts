@@ -6,9 +6,10 @@ import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
-  createToolbarItem, defaultCreateToolbarItem,
+  createToolbarItem,
+  defaultCreateToolbarItem,
   defaultDeleteToolbarItem,
-  MEPToolbarItem
+  MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of, Subject } from 'rxjs';
@@ -22,6 +23,7 @@ import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 })
 export class AssembliesGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
+  hasNoFolders: boolean;
 
   hasAssemblies = false;
   isSpinnerVisible = false;
@@ -46,19 +48,19 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   ngOnInit(): void {
     this.setupGridOptions();
-
-    this.assembliesFacade.selectedFolder$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(folder => {
-        if (folder) {
-          this.selectedFolderValue = folder;
-          this.isSpinnerVisible = true;
-          this.setupDataSource(this.selectedFolderValue.id);
-        } else {
-          this.selectedFolderValue = null;
-          this.clearDataSource();
-        }
-      });
+    this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
+      folders.length == 0 ? (this.hasNoFolders = true) : (this.hasNoFolders = false);
+    });
+    this.assembliesFacade.selectedFolder$.pipe(takeUntil(this.unsubscribe$)).subscribe((folder) => {
+      if (folder) {
+        this.selectedFolderValue = folder;
+        this.isSpinnerVisible = true;
+        this.setupDataSource(this.selectedFolderValue.id);
+      } else {
+        this.selectedFolderValue = null;
+        this.clearDataSource();
+      }
+    });
   }
 
   deleteSelectedAssembly(assemblyToDetele: Assembly) {
