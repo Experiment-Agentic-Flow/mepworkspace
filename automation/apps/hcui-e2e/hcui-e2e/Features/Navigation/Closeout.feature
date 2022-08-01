@@ -9,11 +9,11 @@ Scenario: Navigate to Closeout
 
 	Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |

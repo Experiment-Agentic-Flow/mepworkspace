@@ -6,7 +6,7 @@ import { EstimateLineItemSummaryService } from '@hcworkspace/hcui/summary/data-a
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { BuildingDataSearchService } from '@hcworkspace/shared/content-providers/building-data/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';

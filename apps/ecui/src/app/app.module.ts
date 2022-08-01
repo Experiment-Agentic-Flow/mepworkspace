@@ -27,7 +27,10 @@ import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 //import { MepFeatureAuthService } from "./module-services/MepFeatureAuthService";
 // import { /*featureReducer,*/ featureInitialState } from '@hcworkspace/ecui/twine-persist';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { ApplicationSettingsModule, AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/ecui/application-settings';
+import {
+  ApplicationSettingsModule,
+  AppSettingsStateService as AppSettingsStateServiceInterface,
+} from '@hcworkspace/ecui/application-settings';
 
 //Translation
 import { translocoLoader, defaultsTranslocoConfig } from './transloco.loader';
@@ -93,7 +96,7 @@ import {
   HttpInterceptService,
   SharedMepAuthenticateDataAccessModule,
   MepAuthenticateEffects,
-} from '@hcworkspace/shared/mep-authenticate/data-access';
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { FeatureFlagsApiService } from './module-services/feature-flags-api.service';
 import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.service';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
@@ -116,7 +119,11 @@ import { termsConfig } from './module-configs/terms.config';
 import { TermsStateService } from './module-services/terms-state.service';
 // import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
-import { SharedApplicationSettingsDataAccessModule, windowProvider, WindowToken } from '@hcworkspace/shared/application-settings/data-access';
+import {
+  SharedApplicationSettingsDataAccessModule,
+  windowProvider,
+  WindowToken,
+} from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
@@ -133,7 +140,7 @@ const env = browserWindow['__environment'] || {};
   declarations: [AppComponent, TwineLocComponent, AccessForbiddenComponent],
   providers: [
     // { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
-   // { provide: MepAuthApi, useExisting: MepAuthApiService },
+    // { provide: MepAuthApi, useExisting: MepAuthApiService },
     //{ provide: LicenseApi, useExisting: LicenseApiService },
     { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
     { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
