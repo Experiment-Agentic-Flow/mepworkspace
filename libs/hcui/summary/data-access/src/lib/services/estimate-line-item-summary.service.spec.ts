@@ -329,7 +329,7 @@ describe('Estimate Line Item Summary Service', () => {
 
       const expectedUrl = `${
         config.estimateLineItemURI
-      }/estimatelineitem/records/priceupdate?estimateID=${estimateId}&catalogs=${JSON.stringify(catalogs)}`;
+      }/summary/priceupdate?estimateID=${estimateId}&catalogs=${JSON.stringify(catalogs)}`;
       const testRequest = httpTestingController.expectOne(expectedUrl);
 
       expect(testRequest.request.method).toEqual('GET');
