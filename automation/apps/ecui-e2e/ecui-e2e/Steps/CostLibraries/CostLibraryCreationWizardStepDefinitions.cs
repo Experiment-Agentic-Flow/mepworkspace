@@ -2,6 +2,7 @@ using ecui_e2e.Helper.CostLibraries;
 using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.CostLibraries;
 using ecui_e2e.Pages.NavigationMenu;
+using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helper;
 using System;
@@ -13,6 +14,7 @@ namespace ecui_e2e.Steps.CostLibraries
   [Binding]
   public class CostLibraryCreationWizardStepDefinitions
   {
+    private WebDriverManager _webDriverManager;
     private ActionsHelper _actionsHelper;
     private CostLibrariesPage _costLibrariesPage;
     private NavigationMenuPage _navigationMenuPage;
@@ -21,8 +23,9 @@ namespace ecui_e2e.Steps.CostLibraries
     private CostLibraryCreationWizardHelper _costLibraryCreationWizardHelper;
     private BreadcrumbsPage _breadcrumbsPage;
 
-    public CostLibraryCreationWizardStepDefinitions(ActionsHelper actionsHelper, CostLibrariesPage costLibrariesPage, NavigationMenuPage navigationMenuPage, ScenarioContext scenarioContext, CostLibraryCreationWizardPage costLibraryCreationWizardPage, CostLibraryCreationWizardHelper costLibraryCreationWizardHelper, BreadcrumbsPage breadcrumbsPage)
+    public CostLibraryCreationWizardStepDefinitions(WebDriverManager webDriverManager, ActionsHelper actionsHelper, CostLibrariesPage costLibrariesPage, NavigationMenuPage navigationMenuPage, ScenarioContext scenarioContext, CostLibraryCreationWizardPage costLibraryCreationWizardPage, CostLibraryCreationWizardHelper costLibraryCreationWizardHelper, BreadcrumbsPage breadcrumbsPage)
     {
+      _webDriverManager = webDriverManager;
       _actionsHelper = actionsHelper;
       _costLibrariesPage = costLibrariesPage;
       _navigationMenuPage = navigationMenuPage;
@@ -36,17 +39,9 @@ namespace ecui_e2e.Steps.CostLibraries
     public void GivenCostLibraryCreationWizardIsDisplayed()
     {
       string currentUrl = _actionsHelper.GetUrl();
-      if (currentUrl == ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/libraries")
+      if (currentUrl != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/libraries/costs/create")
       {
-        _costLibrariesPage.ClickAddCostLibraryButton();
-      }
-      else
-      {
-        if (currentUrl != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/libraries/costs/create")
-        {
-          _navigationMenuPage.ClickCostLibrariesLink();
-          _costLibrariesPage.ClickAddCostLibraryButton();
-        }
+        _webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/libraries/costs/create");
       }
     }
 

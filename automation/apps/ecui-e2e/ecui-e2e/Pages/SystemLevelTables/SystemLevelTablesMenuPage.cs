@@ -15,10 +15,10 @@ namespace ecui_e2e.Pages.SystemLevelTables
     {
     }
     private IWebElement _newTablebutton => WebDriver.FindElement(By.Id("system-new-tableButton"));
-    private IWebElement _newTableDropDownListItems => WebDriver.FindElement(By.CssSelector("ul[id='system-new-tableList'] li a"));
+    private IWebElement _workBreakdownStructuresOption => WebDriver.FindElement(By.Id("bsdropdown-noroute-item-Work Breakdown Structures (WBS)"));
 
     public void ClickNewTableButton() => ActionsHelper.Click(_newTablebutton);
 
-    public void ClickNewTableDropDownListItems() => ActionsHelper.Click(_newTableDropDownListItems);
+    public void ClickNewTableDropDownListItems() => ActionsHelper.Click(_workBreakdownStructuresOption);
   }
 }
