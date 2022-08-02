@@ -33,7 +33,7 @@ import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component';
 import { MyContentGuard } from './my-content.guard';
 import { CreateCustomItemComponent } from './components/create-custom-item/create-custom-item.component';
-import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { FavoriteListModalComponent } from './components/favorite-list-modal/favorite-list-modal.component';
 import { FavouritesGridConfig } from './containers/favorite-lists/configuration/favourites-grid.config';
 import { FavoriteItemsComponent } from './components/favorite-items/favorite-items.component';
@@ -49,7 +49,7 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { SharedUserInterfaceMepDialogUiModule } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { AddFavoriteItemsPanelComponent } from './components/add-favorite-items-panel/add-favorite-items-panel.component';
 
-export const itemManagerRoutes: Route[] =  [
+export const itemManagerRoutes: Route[] = [
   {
     path: '',
     data: { itemManagerRouteEnabled: true },

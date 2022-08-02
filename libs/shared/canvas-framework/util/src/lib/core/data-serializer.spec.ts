@@ -152,7 +152,7 @@ describe('DataSerializer', () => {
       (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue(<any>{ countedCount: 5 });
       spyOn(dataSerializer, 'serializeObject').and.returnValue(<any>[]);
 
-      const annotation1 = { id: '1234', counted: true, groupId: '1234', shadow: true, set() {} };
+      const annotation1 = { id: '1234', counted: true, groupId: '1234', shadow: true, set(param1, param2) {} };
       spyOn(annotation1, 'set');
 
       const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(

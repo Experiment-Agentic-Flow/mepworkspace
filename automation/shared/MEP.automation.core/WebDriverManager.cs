@@ -17,6 +17,7 @@ namespace MEP.automation.core
 
     public static readonly ConcurrentDictionary<string, IWebDriver> WebDrivers = new ConcurrentDictionary<string, IWebDriver>();
     public IWebDriver WebDriver { get; private set; }
+
     public WebDriverManager()
     {
 
@@ -40,12 +41,38 @@ namespace MEP.automation.core
     }
     public void StartWebDriver(string driverKey)
     {
+      ChromeDriver webDriver;
       var featureDriverKey = driverKey;
       var env = ConfigurationHelper.EnvironmentConfiguration;
+
       if (!WebDrivers.ContainsKey(featureDriverKey))
       {
-        var webDriver = new ChromeDriver();
-        webDriver.Manage().Window.Size = new System.Drawing.Size(1920, 1080);
+        bool cicd;
+        bool.TryParse(Environment.GetEnvironmentVariable("CICD"), out cicd);
+        if (cicd)
+        {
+          ChromeOptions options = new ChromeOptions();
+
+          options.AddArguments("headless");
+          options.AddArguments("no-sandbox");
+          options.AddArguments("--whitelisted-ips");
+          options.AddArguments("--disable-extensions");
+          options.AddArgument("--disable-gpu");
+          options.AddArgument("--disable-setuid-sandbox");
+          options.AddArgument("--disable-dev-shm-usage");
+          options.BinaryLocation = "/usr/bin/google-chrome";
+
+          string driverPath = "/opt/selenium";
+          string driverExecutableFileName = "chromedriver";
+          ChromeDriverService service = ChromeDriverService.CreateDefaultService(driverPath, driverExecutableFileName);
+
+          webDriver = new ChromeDriver(service, options, TimeSpan.FromSeconds(30));
+        }
+        else
+        {
+          webDriver = new ChromeDriver();
+          webDriver.Manage().Window.Size = new System.Drawing.Size(1920, 1080);
+        }
         webDriver.Navigate().GoToUrl(env.BaseUrl + "/?automation=true");
         WebDrivers.TryAdd(featureDriverKey, webDriver);
       }
@@ -66,16 +93,16 @@ namespace MEP.automation.core
     {
       WebDrivers.Keys.ToList().ForEach(key =>
       {
-          IWebDriver webDriver;
-          WebDrivers.Remove(key, out webDriver);
-          webDriver.Quit();
-          webDriver.Dispose();
+        IWebDriver webDriver;
+        WebDrivers.Remove(key, out webDriver);
+        webDriver.Quit();
+        webDriver.Dispose();
       });
 
       WebDriverLoginStatus.Keys.ToList().ForEach(key =>
       {
-          bool isLoggedIn;
-          WebDriverLoginStatus.Remove(key, out isLoggedIn);
+        bool isLoggedIn;
+        WebDriverLoginStatus.Remove(key, out isLoggedIn);
       });
     }
   }
