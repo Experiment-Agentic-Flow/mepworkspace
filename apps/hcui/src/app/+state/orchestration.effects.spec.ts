@@ -8,7 +8,7 @@ import { LicenseFacade, RestLicenseService } from '@hcworkspace/shared/mep-licen
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
 import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { CustomSizeAdded } from '@hcworkspace/hcui/legacy/picklist/data-access';
-import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
+import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import * as DrawingsActions from '@hcworkspace/shared/drawings/data-access';
@@ -20,7 +20,7 @@ import {
   LoadContacts as SummaryLoadContactsAction,
 } from '@hcworkspace/hcui/summary/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
   Catalog,
   DiscriminatorIndustry,

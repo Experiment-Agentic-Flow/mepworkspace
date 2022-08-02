@@ -27,6 +27,7 @@ export class MEPEstimateDto {
 export class MEPEstimateCustomPayload {
   attributeWbsTypeIds: string[];
   alternateWbsTypeIds: string[];
+  alternateBaseEstimateName: string = "";
 
   constructor(public projectSize: number = 0, public projectUnit: string = '') {}
 
