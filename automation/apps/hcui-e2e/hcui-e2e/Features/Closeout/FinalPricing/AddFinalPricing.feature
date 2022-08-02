@@ -39,8 +39,8 @@ Scenario: Ensure the download estimate works fine
   And the estimator adds values for existing general expense
   And the estimator adds a new sub-contractor group
   And the estimator adds quote to the group
-	When the estimator navigates to closeout final pricing page
-  And the estimator downloads the estimate
+	And the estimator navigates to closeout final pricing page
+  When the estimator downloads estimate
   Then correct data is displayed in the downloaded estimate
   And correct tabs are shown
   And column headings are correct in bom and drawings tabs
