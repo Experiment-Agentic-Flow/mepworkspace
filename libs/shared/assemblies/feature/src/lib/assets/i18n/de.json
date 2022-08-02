@@ -46,7 +46,8 @@
       "successDelete": "Ordner wurde gelöscht",
       "failureDelete": "Ordner wurde nicht gelöscht",
       "permanentlyDeleteFolder": "Bestätigen Sie, dass Sie den Ordner und seinen gesamten Inhalt löschen möchten",
-      "addAssembliesFolder": "Ordner hinzufügen"
+      "addAssembliesFolder": "Ordner hinzufügen",
+      "noData": "Keine Daten"
     },
     "manageFolder": {
       "createNewFolder": "Neuen Ordner erstellen",

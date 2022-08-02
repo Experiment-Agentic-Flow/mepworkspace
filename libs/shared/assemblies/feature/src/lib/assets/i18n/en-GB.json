@@ -46,7 +46,8 @@
       "successDelete": "Folder was deleted",
       "failureDelete": "Folder was not deleted",
       "permanentlyDeleteFolder": "Confirm you want to delete folder and all of its contents",
-      "addAssembliesFolder": "Add a folder"
+      "addAssembliesFolder": "Add a folder",
+      "noData": "No data"
     },
     "manageFolder": {
       "createNewFolder": "Create New Folder",
