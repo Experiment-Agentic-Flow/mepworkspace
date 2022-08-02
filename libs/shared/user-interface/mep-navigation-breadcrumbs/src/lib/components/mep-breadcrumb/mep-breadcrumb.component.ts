@@ -1,24 +1,22 @@
-import { Component, Input, EventEmitter, Output } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Breadcrumb } from './breadcrumb.model';
-
+import { Router } from '@angular/router';
 @Component({
-  selector: 'mep-navigation-breadcrumbs',
-  templateUrl: './navigation-breadcrumbs.component.html',
-  styleUrls: ['./navigation-breadcrumbs.component.scss'],
+  selector: 'mep-breadcrumb',
+  templateUrl: './mep-breadcrumb.component.html',
+  styleUrls: ['./mep-breadcrumb.component.scss'],
 })
-export class NavigationBreadcrumbsComponent {
+export class MepBreadcrumbComponent {
   @Input() breadcrumbList: Breadcrumb[];
   @Input() maxItemsShown: number;
 
   @Output() itemSelected = new EventEmitter<number>();
-
   constructor(private router: Router) {
     this.breadcrumbList = [];
     this.maxItemsShown = 4;
   }
 
-  itemClicked(index) {
+  itemClicked(index: number) {
     const item = this.breadcrumbList[index];
 
     this.itemSelected.emit(index);

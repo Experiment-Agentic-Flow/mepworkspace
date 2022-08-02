@@ -25,6 +25,7 @@ import { NavbarSelectorComponent } from './navbar-selector/navbar-selector.compo
 import { NavbarDetailsComponent } from './navbar-details/navbar-details.component';
 import { DxButtonModule } from 'devextreme-angular/ui/button';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule} from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TeklamepSharedStateModule } from '@hcworkspace/teklamep/shared/state';
 import { TeklamepSharedFiltersModule } from '@hcworkspace/teklamep/shared/filters';
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
@@ -53,6 +54,7 @@ const routes: Routes = [
     StoreModule.forFeature('Entity', reducerEntity),
     EffectsModule.forFeature([ContentBrowserEffects]),
     SharedLegacyUiModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
     TeklamepSharedEntityListModule,
     TeklamepSharedStateModule,
     TeklamepSharedFiltersModule,
