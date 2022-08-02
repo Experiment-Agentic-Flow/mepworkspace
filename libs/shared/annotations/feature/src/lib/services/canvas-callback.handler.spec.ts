@@ -6,11 +6,10 @@ import { DeletePreventedCallbackData } from '@hcworkspace/shared/canvas-framewor
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MockService } from 'ng-mocks';
 import { CanvasCallbackHandler, DataHandlerOptions } from './canvas-callback.handler';
-import { DrawingFiltersService } from './drawing-filters.service';
+import { AnnotationFiltersService } from './annotation-filters.service';
 import { StateService } from '../application-services/state.service';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { EMPTY, Subject, of } from 'rxjs';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { SubJob } from '@hcworkspace/shared/estimates/model';
 
 fdescribe('CanvasCallbackHandler', () => {
@@ -18,7 +17,7 @@ fdescribe('CanvasCallbackHandler', () => {
   let annotationsFacade: AnnotationsFacade;
   let annotationSerializer: AnnotationSerializer;
   let annotationObjectInfo: AnnotationObjectInfo;
-  let drawingFiltersService: DrawingFiltersService;
+  let annotationFiltersService: AnnotationFiltersService;
   let estimateFacade: EstimatesFacade;
   let stateService: StateService;
   beforeEach(() => {
@@ -32,16 +31,15 @@ fdescribe('CanvasCallbackHandler', () => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
 
-    drawingFiltersService = MockService(DrawingFiltersService);
-    spyOnAllFunctions(drawingFiltersService);
+    annotationFiltersService = MockService(AnnotationFiltersService);
+    spyOnAllFunctions(annotationFiltersService);
 
     estimateFacade = MockService(EstimatesFacade);
     spyOnAllFunctions(estimateFacade);
     estimateFacade.selectedSubJob$ = new Subject<SubJob>();
 
     stateService = MockService(StateService);
-    spyOnAllFunctions(stateService);
-    stateService.selectedDrawing$ = new Subject<Drawing>();
+    spyOnAllFunctions(stateService);    
     stateService.selectedEstimateId$ = new Subject<string>();
 
     TestBed.configureTestingModule({
@@ -50,7 +48,7 @@ fdescribe('CanvasCallbackHandler', () => {
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationSerializer, useValue: annotationSerializer },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
-        { provide: DrawingFiltersService, useValue: drawingFiltersService },
+        { provide: AnnotationFiltersService, useValue: annotationFiltersService },
         { provide: EstimatesFacade, useValue: estimateFacade },
         { provide: StateService, useValue: stateService },
       ],
@@ -202,7 +200,7 @@ fdescribe('CanvasCallbackHandler', () => {
     it('should do nothing if invalid event action', () => {
       const fakeEvent = { action: null };
 
-      canvasCallbackHandler.handleDataCallback(fakeEvent, dataHandlerOptions);
+      canvasCallbackHandler.handleDataCallback(fakeEvent, dataHandlerOptions, '');
 
       expect(saveNewIsometricCallback).not.toHaveBeenCalled();
       expect(endRunCallBack).not.toHaveBeenCalled();
@@ -238,9 +236,8 @@ fdescribe('CanvasCallbackHandler', () => {
     it('should do nothing if there are no annotation objects passed in', () => {
       const options = { runEnded: false, isNew: false };
       const groupCount = { countedLength: 5, countedCount: 20 };
-      //  (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([]);
-
-      canvasCallbackHandler.saveAnnotationObjects([], groupCount, options, [], dataHandlerOptions);
+      
+      canvasCallbackHandler.saveAnnotationObjects([], groupCount, options, [], dataHandlerOptions, '');
 
       expect(endRunCallBack).not.toHaveBeenCalled();
       expect(updateLinkedAnnotationsCallback).not.toHaveBeenCalled();
@@ -266,15 +263,14 @@ fdescribe('CanvasCallbackHandler', () => {
         (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
           annotations: mockCanvasObjects,
         });
-        (stateService.selectedEstimateId$ as Subject<string>).next('b2');
-        (stateService.selectedDrawing$ as Subject<Drawing>).next({ id: 'c3' } as Drawing);
+        (stateService.selectedEstimateId$ as Subject<string>).next('b2');        
         (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([]);
         (estimateFacade.selectedSubJob$ as Subject<SubJob>).next(null);
 
         const options = { runEnded: false, isNew: false };
         const groupCount = { countedLength: 5, countedCount: 20 };
 
-        canvasCallbackHandler.saveAnnotationObjects(mockCanvasObjects, groupCount, options, [], dataHandlerOptions);
+        canvasCallbackHandler.saveAnnotationObjects(mockCanvasObjects, groupCount, options, [], dataHandlerOptions, 'c3');
 
         expect(annotationsFacade.saveNonTakeoffAnnotations).toHaveBeenCalledWith({
           id: 'a1',
