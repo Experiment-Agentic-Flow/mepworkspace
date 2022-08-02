@@ -46,7 +46,8 @@
       "successDelete": "Le dossier a été supprimé",
       "failureDelete": "Le dossier n'a pas été supprimé",
       "permanentlyDeleteFolder": "Confirmez que vous voulez supprimer le dossier et l'intégralité de son contenu",
-      "addAssembliesFolder": "Ajouter un dossier"
+      "addAssembliesFolder": "Ajouter un dossier",
+      "noData": "Pas de données"
     },
     "manageFolder": {
       "createNewFolder": "Créer un nouveau dossier",
