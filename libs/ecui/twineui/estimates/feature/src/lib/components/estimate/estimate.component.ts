@@ -554,7 +554,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     );
     // assume EstimateItems to start with
     this.commandRouter.addCommandExecuter(this.eiSpreadCmdExecuter);
-    this._selectionChangedSubscription = this.viewState.selectionChanged$.subscribe(() => this.gridSelectionChanged());
+    this._selectionChangedSubscription = this.viewState.selectionChanged$.subscribe(() => { 
+      this.gridSelectionChanged();
+    });
 
     this._selectedItemChangedSubscription = this.viewState.selectedItemChanged$.subscribe(() => {
       const row = this.viewState.getActiveRow();
@@ -877,6 +879,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   gridSelectionChanged() {
     const selection = this.viewState.getSelection();
     this.updateToolbarButtonTooltips(selection);
+    this.spreadsheet.updateMenuForSelection(selection);
     const row = this.viewState.getActiveRow();
     this.gridSelectedItemChanged(row);
     this.changeHistorySelectionChanged(selection);
