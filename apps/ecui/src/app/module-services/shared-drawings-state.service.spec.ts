@@ -8,7 +8,8 @@ import { hot } from 'jasmine-marbles/es6';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+// eslint-disable-next-line @nrwl/nx/enforce-module-boundaries
+import { EcuiEstimatesFacade } from '@hcworkspace/ecui/estimates/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
 
 describe('SharedDrawingsStateService', () => {
@@ -39,7 +40,7 @@ describe('SharedDrawingsStateService', () => {
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: AnnotationsFacade, useValue: {} },
         { provide: GraphicalTakeoffFacade, useValue: {} },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: EcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
       ],
     });

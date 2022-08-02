@@ -73,7 +73,7 @@ import { formulaEngineConfig } from './module-configs/formula-engine.config';
 import { TwineuiCostTypesDataAccessModule } from '@hcworkspace/ecui/cost-types/data-access';
 import { TwineuiCostTypesFeatureModule } from '@hcworkspace/ecui/cost-types/feature';
 import { TwineuiEstimatesFeatureModule } from '@hcworkspace/ecui/estimates/feature';
-import { TwineuiEstimatesDataAccessModule } from '@hcworkspace/ecui/estimates/data-access';
+import { EcuiEstimatesConfig, TwineuiEstimatesDataAccessModule } from '@hcworkspace/ecui/estimates/data-access';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { TwineuiCostLibraryDataAccessModule } from '@hcworkspace/ecui/cost-library/data-access';
 import { TwineuiCostLibraryFeatureModule } from '@hcworkspace/ecui/cost-library/feature';
@@ -198,9 +198,7 @@ import {
   HcuiEstimatesFeatureModule,
   StateService as EstimatesStateServiceInterface,
 } from '@hcworkspace/hcui/estimates/feature';
-import { HcuiEstimatesConfig, HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import { EstimatesStateService } from './module-services/estimates-state.service';
-import { hcuiEstimatesConfig } from './module-configs/hcui-estimates.config';
 import { EstimatesConfig, StateService as SharedEstimatesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimates/data-access';
 import { SharedEstimatesDataAccessStateService } from './module-services/shared-estimates-data-access-state.service';
 const browserWindow = window || {};
@@ -269,8 +267,8 @@ const env = browserWindow['__environment'] || {};
       useValue: estimatesConfig,
     },
     {
-      provide: HcuiEstimatesConfig,
-      useValue: hcuiEstimatesConfig as HcuiEstimatesConfig,
+      provide: EcuiEstimatesConfig,
+      useValue: estimatesConfig as EcuiEstimatesConfig,
     },
     {
       provide: NAVIGATION_STATE_SERVICE,
@@ -299,7 +297,7 @@ const env = browserWindow['__environment'] || {};
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
-    HcuiEstimatesDataAccessModule, // will need to use the shared data-access module once the feature part is shared as well
+    // HcuiEstimatesDataAccessModule, // will need to use the shared data-access module once the feature part is shared as well
     MultiWindowModule.forRoot({
       keyPrefix: 'ngxmw_',
       heartbeat: 1000,

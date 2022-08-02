@@ -13,13 +13,13 @@ import { EstimateItemsState, estimateItemsReducer, initialEstimateItemsState } f
 import { HttpClientModule } from '@angular/common/http';
 import { SelectEstimateItems, AddEstimateItem, ClearEstimateItemsState } from './estimate-items.actions';
 import { MEPAuditViewEstimateItemDto } from '../../models/dto/estimate-item';
-import { EstimatesConfig } from '../../config/estimate.config';
+import { EcuiEstimatesConfig } from '../../config/estimate.config';
 
 interface TestSchema {
   estimateItems: EstimateItemsState;
 }
 
-const config: EstimatesConfig = <any>{ takeoffURI: 'https://dev-takeoffTest' };
+const config: EcuiEstimatesConfig = <any>{ takeoffURI: 'https://dev-takeoffTest' };
 
 describe('EstimateItemsFacade', () => {
   let facade: EstimateItemsFacade;
@@ -47,7 +47,7 @@ describe('EstimateItemsFacade', () => {
   beforeEach(() => {
     @NgModule({
       imports: [StoreModule.forFeature('estimateItems', estimateItemsReducer, { initialState: initialEstimateItemsState }), EffectsModule.forFeature([EstimateItemsEffects])],
-      providers: [EstimateItemsFacade, { provide: EstimatesConfig, useFactory: () => config }]
+      providers: [EstimateItemsFacade, { provide: EcuiEstimatesConfig, useFactory: () => config }]
     })
     class CustomFeatureModule { }
 

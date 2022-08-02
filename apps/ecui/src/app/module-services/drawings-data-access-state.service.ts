@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/drawings/data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EcuiEstimatesFacade } from '@hcworkspace/ecui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Observable, of } from 'rxjs';
@@ -19,7 +19,7 @@ export class DrawingsDataAccessStateService extends StateService {
   isNoDrawingRequired$: Observable<boolean>;
 
   constructor(
-    private estimatesFacade: EstimatesFacade,
+    private estimatesFacade: EcuiEstimatesFacade,
     private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private annotationsService: AnnotationsService

@@ -5,7 +5,7 @@ import { EMPTY, Observable, of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EcuiEstimatesFacade } from '@hcworkspace/ecui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
@@ -113,7 +113,7 @@ describe('SharedAnnotationStateService', () => {
         SharedAnnotationStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: EcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useValue: {} },
         { provide: SharedDrawingsStateService, useValue: {} },
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
@@ -287,7 +287,7 @@ describe('SharedAnnotationStateService', () => {
     it('should return only Imperial Scales when US Scale system is selected', () => {
       const scalesFacadeStub = TestBed.inject(ScalesFacade);
       scalesFacadeStub.scales$ = mockScales;
-      const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
+      const estimatesFacadeStub = TestBed.inject(EcuiEstimatesFacade);
       estimatesFacadeStub.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
 
       const subject = TestBed.inject(SharedAnnotationStateService);
@@ -313,7 +313,7 @@ describe('SharedAnnotationStateService', () => {
       const scalesFacadeStub = TestBed.inject(ScalesFacade);
       scalesFacadeStub.scales$ = mockScales;
 
-      const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
+      const estimatesFacadeStub = TestBed.inject(EcuiEstimatesFacade);
       estimatesFacadeStub.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.MetricScale);
 
       const subject = TestBed.inject(SharedAnnotationStateService);

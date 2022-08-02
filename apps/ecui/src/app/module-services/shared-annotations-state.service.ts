@@ -5,7 +5,8 @@ import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+// eslint-disable-next-line @nrwl/nx/enforce-module-boundaries
+import { EcuiEstimatesFacade } from '@hcworkspace/ecui/estimates/data-access';
 import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimates/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
@@ -78,7 +79,7 @@ export class SharedAnnotationStateService extends StateService {
 
   constructor(
     private drawingsFacade: DrawingsFacade,
-    private estimatesFacade: EstimatesFacade,
+    private estimatesFacade: EcuiEstimatesFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private licenseFacade: LicenseFacade,
     private scalesFacade: ScalesFacade,

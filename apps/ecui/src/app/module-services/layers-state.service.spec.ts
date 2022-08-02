@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { LayersStateApiService } from './layers-state.service';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EcuiEstimatesFacade } from '@hcworkspace/ecui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 describe('LayersStateApiService', () => {
@@ -21,7 +21,7 @@ describe('LayersStateApiService', () => {
       providers: [
         LayersStateApiService,
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
-        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: EcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
 
       ],

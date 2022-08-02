@@ -6,12 +6,12 @@ import { of } from 'rxjs';
 import { EstimateItemService } from './estimate-items.service';
 import { MEPAuditViewEstimateItemDto } from '../models/dto/estimate-item';
 import { EstimateItemDeleteRequest, EstimateItemBatchDeleteRequest } from '../+state/estimate-items/estimate-items.actions';
-import { EstimatesConfig } from '../config/estimate.config';
+import { EcuiEstimatesConfig } from '../config/estimate.config';
 import { JsonPatch } from "@hcworkspace/ecui/twine-persist"
 import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
 import { CurdServiceStub } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
-const config: EstimatesConfig = <any>{ 
+const config: EcuiEstimatesConfig = <any>{
   takeoffURI: 'https://dev-takeoffTest',
   batchTakeoffURI: 'https://dev-takeoffTest'
  };
@@ -37,7 +37,7 @@ describe(EstimateItemService.name, () => {
 
   beforeEach(() => TestBed.configureTestingModule({
     imports: [HttpClientModule, HttpClientTestingModule],
-    providers: [{ provide: EstimatesConfig, useFactory: () => config }]
+    providers: [{ provide: EcuiEstimatesConfig, useFactory: () => config }]
   }));
 
   it('should be created', () => {
@@ -221,7 +221,7 @@ export class EstimateItemServiceStub extends CurdServiceStub {
   // add is also for update
   static spyAdd(stub: EstimateItemService, returnValue: any = {auditList: {}}) { return spyOn(stub, 'add').and.returnValue(of(returnValue) as any) }
   static spyDelete(stub: EstimateItemService, returnValue: boolean) { return spyOn(stub, 'delete').and.returnValue(of(returnValue) as any) }
-  
+
   batchadd(values: MEPAuditViewEstimateItemDto[]) { return of() }
   batchdelete(request: EstimateItemBatchDeleteRequest) { return of(true) }
   addEstimateItem(value: string[]) { return of([]) }
