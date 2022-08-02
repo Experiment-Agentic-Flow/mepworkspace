@@ -1,6 +1,7 @@
 Feature: DeleteSubContractors
 	Delete Sub-contractors Final Pricing
 
+@Ignore
 Scenario: Ensure the final pricing sub-total and total are correct after quote is deleted
   Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -23,6 +24,7 @@ Scenario: Ensure the final pricing sub-total and total are correct after quote i
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure the final pricing sub-total and total are correct after sub-contractor group is deleted
   Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -45,6 +47,7 @@ Scenario: Ensure the final pricing sub-total and total are correct after sub-con
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure sub-contractor subtotal and total are correct in final pricing when deleting tax, overhead and markup
   Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project

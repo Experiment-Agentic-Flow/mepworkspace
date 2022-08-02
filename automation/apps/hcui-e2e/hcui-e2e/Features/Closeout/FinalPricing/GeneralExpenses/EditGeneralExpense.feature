@@ -1,6 +1,7 @@
 Feature: EditGeneralExpense
 	Edit General Expenses Final Pricing
 
+@Ignore
 Scenario: Ensure general expense subtotal and total are correct in final pricing when quantity is changed
   Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -21,6 +22,7 @@ Scenario: Ensure general expense subtotal and total are correct in final pricing
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure general expense subtotal and total are correct in final pricing when adjustment is changed
   Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -42,6 +44,7 @@ Scenario: Ensure general expense subtotal and total are correct in final pricing
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure general expense subtotal and total are correct in final pricing when tax, overhead and markup are changed
   Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project

@@ -1,6 +1,7 @@
 Feature: EditLabor
 	Edit Labor Final Pricing
 
+@Ignore
 Scenario: Ensure labor subtotal and total are correct in final pricing after average crew rate is edited
 	Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -23,6 +24,7 @@ Scenario: Ensure labor subtotal and total are correct in final pricing after ave
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure labor subtotal and total are correct in final pricing after switching to calculated crew rate
 	Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -45,6 +47,7 @@ Scenario: Ensure labor subtotal and total are correct in final pricing after swi
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure labor subtotal and total are correct in final pricing after global factor is edited
 	Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -67,6 +70,7 @@ Scenario: Ensure labor subtotal and total are correct in final pricing after glo
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure labor subtotal and total are correct in final pricing after work breakdown is added
 	Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -89,6 +93,7 @@ Scenario: Ensure labor subtotal and total are correct in final pricing after wor
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure labor subtotal and total are correct in final pricing after work breakdown is deleted
 	Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -111,6 +116,7 @@ Scenario: Ensure labor subtotal and total are correct in final pricing after wor
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure labor subtotal and total are correct in final pricing after a new indirect labor is added
 	Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -133,6 +139,7 @@ Scenario: Ensure labor subtotal and total are correct in final pricing after a n
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure labor subtotal and total are correct in final pricing after indirect labor is deleted
 	Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -155,6 +162,7 @@ Scenario: Ensure labor subtotal and total are correct in final pricing after ind
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure labor subtotal and total are correct in final pricing after labor hours is edited
 	Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project

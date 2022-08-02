@@ -1,6 +1,7 @@
 Feature: AddSubContractors
 	Add Sub-contractors Final Pricing
 
+@Ignore
 Scenario: Ensure the final pricing sub-total and total are correct when a sub-contractor group with a quote is added
   Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -21,6 +22,7 @@ Scenario: Ensure the final pricing sub-total and total are correct when a sub-co
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure the final pricing sub-total and total are correct when lumpsum is entered and the quote is used
   Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -42,6 +44,7 @@ Scenario: Ensure the final pricing sub-total and total are correct when lumpsum 
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure the final pricing sub-total and total are correct when one more quote with lumpsum is added to the group and this quote is not used
   Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -64,6 +67,7 @@ Scenario: Ensure the final pricing sub-total and total are correct when one more
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure the final pricing sub-total and total are correct when one more quote with lumpsum is added to the group and the quote is used
   Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -87,6 +91,7 @@ Scenario: Ensure the final pricing sub-total and total are correct when one more
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure the final pricing sub-total and total are correct when tax, overhead and markup, adjustment are entered and the quote is used
   Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -110,6 +115,7 @@ Scenario: Ensure the final pricing sub-total and total are correct when tax, ove
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure the view link works fine
 	Given the user for <regionIndustry> has logged in 
 	And the user has created an estimate in a project

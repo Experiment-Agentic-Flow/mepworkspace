@@ -1,6 +1,7 @@
 Feature: EditRentalEquipment
 	Edit Rental Equipments Final Pricing
 
+@Ignore
 Scenario: Ensure rental equipment subtotal and total are correct in final pricing when quantity is changed
   Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -21,6 +22,7 @@ Scenario: Ensure rental equipment subtotal and total are correct in final pricin
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure rental equipment subtotal and total are correct in final pricing when adjustment is changed
   Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -42,6 +44,7 @@ Scenario: Ensure rental equipment subtotal and total are correct in final pricin
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure rental equipment subtotal and total are correct in final pricing when tax, overhead and markup are changed
   Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project

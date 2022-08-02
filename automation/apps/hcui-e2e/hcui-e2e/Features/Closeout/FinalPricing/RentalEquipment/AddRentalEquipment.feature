@@ -1,6 +1,7 @@
 Feature: AddRentalEquipment
 	Add Rental Equipments Final Pricing
 
+@Ignore
 Scenario: Ensure rental equipment subtotal and total are correct in final pricing after adding new RE data
   Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -19,7 +20,8 @@ Scenario: Ensure rental equipment subtotal and total are correct in final pricin
 		#| UKMech         |
 		| USElec         |
 		#| USMech         |
-    
+
+@Ignore    
 Scenario: Ensure rental equipment subtotal and total are correct in final pricing with changes in adjustment
   Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -40,6 +42,7 @@ Scenario: Ensure rental equipment subtotal and total are correct in final pricin
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure rental equipment subtotal and total are correct in final pricing when tax, overhead and markup are added
   Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -60,6 +63,7 @@ Scenario: Ensure rental equipment subtotal and total are correct in final pricin
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure the view link works fine
 	Given the user for <regionIndustry> has logged in 
 	And the user has created an estimate in a project

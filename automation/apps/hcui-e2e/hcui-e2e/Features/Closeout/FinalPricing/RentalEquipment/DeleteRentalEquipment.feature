@@ -1,6 +1,7 @@
 Feature: DeleteRentalEquipment
 	Delete Rental Equipments Final Pricing
 
+@Ignore
 Scenario: Ensure rental equipment subtotal and total are correct in final pricing deleting adjustment
   Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -22,6 +23,7 @@ Scenario: Ensure rental equipment subtotal and total are correct in final pricin
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure rental equipment subtotal and total are correct in final pricing when deleting tax, overhead and markup
   Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -43,6 +45,7 @@ Scenario: Ensure rental equipment subtotal and total are correct in final pricin
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure rental equipment subtotal and total are correct in final pricing after deleting existing rental equipment
   Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project

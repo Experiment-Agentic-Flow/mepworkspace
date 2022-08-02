@@ -1,6 +1,7 @@
 Feature: DeleteMaterial
 	Delete priced item and material final pricing
 
+@Ignore
 Scenario: Ensure the value of sub-total, total and total cost is correct when a priced item is deleted
 	Given the user for <regionIndustry> has logged in 
 	And the user has created an estimate in a project
