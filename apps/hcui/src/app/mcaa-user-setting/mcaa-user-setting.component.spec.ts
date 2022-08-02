@@ -132,4 +132,19 @@ describe('McaaUserSettingComponent', () => {
       expect(component.showMcaa$).toBeObservable(cold('a', { a: showMcaa }));
     });
   });
+
+  describe('ngOnDestroy', () => {
+    it('should call next on the unsubscribe subject', () => {    
+      const fixture = TestBed.createComponent(McaaUserSettingComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      spyOn(component.unsubscribe, 'next');
+      spyOn(component.unsubscribe, 'complete');
+      
+      component.ngOnDestroy();
+
+      expect(component.unsubscribe.next).toHaveBeenCalled();
+      expect(component.unsubscribe.complete).toHaveBeenCalled();
+    });
+  });
 });
