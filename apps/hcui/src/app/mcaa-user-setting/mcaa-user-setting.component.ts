@@ -5,7 +5,7 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { combineLatest } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 @Component({
@@ -15,11 +15,7 @@ import { map } from 'rxjs/operators';
 })
 export class McaaUserSettingComponent {
   mcaaDetails$ = this.mcaaFacade.mcaaAuthDetails$;
-  showMcaa$ = combineLatest([this.licenseFacade.featureMCAALabor$, this.appSettingsFacade.companySettings$]).pipe(
-    map(([featureMCAALabor, companySettings]) => {
-      return featureMCAALabor && companySettings.industry === DiscriminatorIndustry.Mechanical;
-    })
-  );
+  showMcaa$: Observable<boolean>;
 
   constructor(
     private router: Router,
@@ -27,7 +23,20 @@ export class McaaUserSettingComponent {
     private mcaaFacade: McaaFacade,
     private licenseFacade: LicenseFacade,
     private appSettingsFacade: ApplicationSettingsFacade
-  ) {}
+  ) {
+    this.showMcaa$ = combineLatest([this.licenseFacade.featureMCAALabor$, this.appSettingsFacade.companySettings$, this.licenseFacade.featureImproveIndustrySelection$]).pipe(
+      map(([featureMCAALabor, companySettings, featureImproveIndustrySelection]) => {
+  
+        if (featureImproveIndustrySelection){
+          if (companySettings.selectedIndustries?.length > 0){
+            return companySettings.selectedIndustries.includes(DiscriminatorIndustry.Mechanical);
+          }
+        }
+  
+        return featureMCAALabor && companySettings.industry === DiscriminatorIndustry.Mechanical;
+      })
+    );
+  }
 
   addMcaaToken() {
     const relativePath = 'mcaaauthentication';
