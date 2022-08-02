@@ -1,0 +1,54 @@
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { TextInputLogic } from '../../textinput/logic/text-input-logic';
+import { NameSearchProvider, SuggestionSelection, NameSearchType } from '../../autoComplete/search-providers';
+import { ChangeHistoryGroup } from '@hcworkspace/ecui/utils-common';
+
+@Component({
+    selector: 'twineworkspace-change-filter',
+    templateUrl: './change-filter.component.html',
+    styleUrls: ['./change-filter.component.css'],
+})
+export class ChangeFilterComponent {
+    private _group: ChangeHistoryGroup;
+    @Input() set group(value: ChangeHistoryGroup) {
+        // value is always defined
+        this._group = value;
+        this.filterProvider.setItems(value.filters);
+        this.filterProvider.reloadSuggestions();
+    }
+    get group() { return this._group }
+
+    @Output() sortChanged = new EventEmitter<string>();
+    @Output() filterSelected = new EventEmitter<string>();
+
+    filterLogic = new TextInputLogic();
+    filterProvider = new NameSearchProvider<{id: string, name: string}>();
+
+    toggleSortDirection(value: boolean) {
+        if (this._group.ascending !== value) {
+            this._group.ascending = value;
+            this.sortChanged.next(this._group.id);
+        }
+    }
+
+    private onFilter(key: string) {
+        this.group.selectedFilter = key;
+        this.filterSelected.next(this._group.id);
+    }
+
+    onFilterSelected(filterSelected: SuggestionSelection) {
+        const filter = (filterSelected.suggestion as NameSearchType<{id: string, name: string}>).getValue();
+        this.filterLogic.value = Object.throwIfUndefined(filter.name);
+        this.onFilter(filter.id);
+    }
+
+    onSuggestionEntered(id: string) {
+        const item = this.filterProvider.findItem(this.filterLogic.value);
+        if (item) {
+            const filter = item.getValue();
+            if (filter && filter.id && filter.id.length) {
+                this.onFilter(filter.id);
+            }
+        }
+    }
+}

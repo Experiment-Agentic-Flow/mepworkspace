@@ -6,34 +6,35 @@ import { ContentProviderFactory } from '../services/factories/content-provider.f
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { of, EMPTY } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 describe('ItemManagerStateService', () => {
-  const mepAuthenticateFacadeStub = <any>{token$: EMPTY};
+  const mepAuthenticateFacadeStub = <any>{ token$: EMPTY };
 
   const licenseFacade = {
-    featureFlagData$: of()
-  }
+    featureFlagData$: of(),
+  };
 
   const appSettingsFacadeStub = {
     region$: EMPTY,
     get companySettings$() {
       return of(<any>{ region: null });
-    }
+    },
   };
 
   const estimateFacadeStub = {
-    clearSelectedEstimate(){}
-  }
+    clearSelectedEstimate() {},
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [ItemManagerStateService,
+      providers: [
+        ItemManagerStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacade },
-        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub},
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: ContentProviderFactory, useValue: {} },
-        { provide: ApplicationSettingsFacade, useFactory: () =>  appSettingsFacadeStub },
-        { provide: EstimatesFacade, useFactory: () =>  estimateFacadeStub },
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
       ],
     });
   });
@@ -58,25 +59,35 @@ describe('ItemManagerStateService', () => {
     );
   });
 
-  describe('clearSelectedEstimate', () => {
-      it(`should call clearSelectedEstimate on the estimate facade`, () => {
+  describe('improveFavoritesFeatureEnabled$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_ImproveFavorites: value } });
         const subject = TestBed.inject(ItemManagerStateService);
-        const estimatesStub = TestBed.inject(EstimatesFacade);
+        expect(subject.improveFavoritesFeatureEnabled$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
 
-        const facadeSpy = spyOn(estimatesStub, 'clearSelectedEstimate');
+  describe('clearSelectedEstimate', () => {
+    it(`should call clearSelectedEstimate on the estimate facade`, () => {
+      const subject = TestBed.inject(ItemManagerStateService);
+      const estimatesStub = TestBed.inject(EstimatesFacade);
 
-        subject.clearSelectedEstimate();
+      const facadeSpy = spyOn(estimatesStub, 'clearSelectedEstimate');
 
-        expect(facadeSpy).toHaveBeenCalled();
-      });
-    });
+      subject.clearSelectedEstimate();
 
-    it('ngOnDestroy: should set alive to false ', () => {
-      const service: ItemManagerStateService = TestBed.inject(ItemManagerStateService);
-      service.alive = true;
-
-      service.ngOnDestroy();
-
-      expect(service.alive).toEqual(false);
+      expect(facadeSpy).toHaveBeenCalled();
     });
   });
+
+  it('ngOnDestroy: should set alive to false ', () => {
+    const service: ItemManagerStateService = TestBed.inject(ItemManagerStateService);
+    service.alive = true;
+
+    service.ngOnDestroy();
+
+    expect(service.alive).toEqual(false);
+  });
+});

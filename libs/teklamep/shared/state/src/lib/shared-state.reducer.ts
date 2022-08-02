@@ -20,7 +20,7 @@ export interface UserInfoState {
 /**
  * user info state feature selector
  */
-export const getUserInfoState = createFeatureSelector<UserInfoState>('UserInfo');
+export const getUserInfoState = createFeatureSelector<UserInfoState>('userInfo');
 
 /**
  * Initial user info state

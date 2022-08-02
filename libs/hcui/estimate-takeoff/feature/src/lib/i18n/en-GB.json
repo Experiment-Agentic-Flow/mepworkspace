@@ -20,6 +20,10 @@
     "duplicateAssemblyItem": "Duplicate Assembly",
     "drawing": "Drawing",
     "cancel": "Cancel",
-    "duplicate": "Duplicate"
+    "duplicate": "Duplicate",
+    "successDuplicate": "{{itemDescription}} has been duplicated",
+    "failedDuplicate": "{{itemDescription}} has not been duplicated",
+    "assemblyDetailsRetrievalError": "Assembly details were not retrieved successfully. Please try again",
+    "assemblyPriceLaborCalculationError": "Assembly price and labour information could not be calculated"
   }
 }

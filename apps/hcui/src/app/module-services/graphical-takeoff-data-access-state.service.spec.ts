@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { of } from 'rxjs';
-
 import { GraphicalTakeoffDataAccessStateService } from './graphical-takeoff-data-access-state.service';
+import { NotifyDetachedWindowService } from '@hcworkspace/shared/annotations/feature';
 
 describe('GraphicalTakeoffDataAccessStateService', () => {
   let service: GraphicalTakeoffDataAccessStateService;
@@ -12,10 +13,20 @@ describe('GraphicalTakeoffDataAccessStateService', () => {
     userName$: of('b2')
   };
 
+  const licenseFacadeStub = <any>{
+    featureFlagData$: of({ TruEst_LC_DetachedWindows: true })
+  }
+
+  const notifyService = {
+    notifyDetachedWindows() {}
+  }
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         { provide: MepAuthenticateFacade, useValue: mepAuthStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: NotifyDetachedWindowService, useFactory:() => notifyService },
       ]
     });
     service = TestBed.inject(GraphicalTakeoffDataAccessStateService);
@@ -37,5 +48,26 @@ describe('GraphicalTakeoffDataAccessStateService', () => {
     service.userName$.subscribe(value => result = value);
 
     expect(result).toEqual('b2');
+  });
+  
+  describe('enableDetachedWindows$', () => {  
+      it(`should provide true when TruEst_LC_DetachedWindows is true`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade);
+        licenseFacadeStub.featureFlagData$ = of(<any>{ TruEst_LC_DetachedWindows: true })
+        const subject = TestBed.inject(GraphicalTakeoffDataAccessStateService);
+        subject.enableDetachedWindows$.subscribe(data=>{
+          expect(data).toBeTruthy();
+        })
+      })   
+  });
+
+  it('should call notifyDetachedWindows() to notify detached window', () => {
+    const notifyDetachedWindowService = TestBed.inject(NotifyDetachedWindowService);
+    const subject = TestBed.inject(GraphicalTakeoffDataAccessStateService);
+
+    const notifyServiceSpy = spyOn(notifyDetachedWindowService, 'notifyDetachedWindows');
+    subject.notifyDetachedWindows();
+
+    expect(notifyServiceSpy).toHaveBeenCalled();
   });
 });

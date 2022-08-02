@@ -25,8 +25,7 @@ export class EstimateGridConfig {
     if(this.applicationType === ApplicationType.LiveCount){
       return [
         this.columnDefinitions.name,
-        this.columnDefinitions.createdDate,
-        this.columnDefinitions.lastUpdatedDate,
+        this.columnDefinitions.createdDate
       ];
     }
     return [

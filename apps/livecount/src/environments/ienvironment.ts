@@ -15,6 +15,7 @@ export interface IEnvironment {
   authenticationURI: string;
   authorizationURI: string;
   featureFlagURI: string;
+  copyJobOrchestratorURI: string;
   systemURI: string;
 
   readonly licenseURIv3: string;
@@ -63,6 +64,7 @@ interface IEnvironmentFeatures {
   highlighterTool: boolean;
   rectangularWorkspaceTool: boolean;
   showOnDrawing: boolean;
+  drawingLegend: boolean;
   polarModeSettings: boolean;
   symbolPoints: boolean;
   polygonWorkspaceTool: boolean;
@@ -89,6 +91,8 @@ interface IEnvironmentFeatures {
   selectionOutline: boolean;
   pinnedViews: boolean;
   linkedViews: boolean;
+  craftTableAssemblyTakeoff: boolean;
+  detachedWindowSelect: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -106,6 +110,7 @@ export class IEnvironmentTest implements IEnvironment {
   authenticationURI = null;
   authorizationURI = null;
   featureFlagURI = null;
+  copyJobOrchestratorURI = null;
   systemURI = null;
 
   licenseURIv3 = null;

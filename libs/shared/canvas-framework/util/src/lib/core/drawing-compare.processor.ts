@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { DrawingCompareConfig, ImageConfig, ImageName, ManualAlignStep, OriginalImageConfig, RevisedImageConfig } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, DrawingCompareConfig, ImageConfig, ImageName, ManualAlignStep, OriginalImageConfig, RevisedImageConfig } from '@hcworkspace/shared/annotations/model';
 import ActiveCanvas from '../+state/active-canvas';
 import { fabric } from 'fabric';
 import cloneDeep from 'lodash/cloneDeep';
@@ -11,20 +11,34 @@ import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
 export class DrawingCompareProcessor {
   constructor() {}
 
-  configureImages(drawings: DrawingCompareConfig, transformMatrix: TransformMatrix): ImageConfig[] {
+  configureImages(
+    drawings: DrawingCompareConfig,
+    transformMatrix: TransformMatrix
+  ): [OriginalImageConfig, RevisedImageConfig] {
     const center = this.getCanvasCenter();
+
+    const { originalDrawing, revisedDrawing } = drawings;
+
     const originalImageConfig = new OriginalImageConfig(
-      center.top, center.left, drawings.originalDrawing.imagePath, drawings.originalDrawing.transformMatrix,drawings.originalDrawing.rotation || 0);
-    const revisedImageConfig = new RevisedImageConfig(center.top, center.left, drawings.revisedDrawing.imagePath, transformMatrix);
+      center.top,
+      center.left,
+      originalDrawing.imagePath || originalDrawing.pngPath,
+      originalDrawing.transformMatrix,
+      originalDrawing.rotation || 0
+    );
+    const revisedImageConfig = new RevisedImageConfig(
+      center.top,
+      center.left,
+      revisedDrawing.imagePath || revisedDrawing.pngPath,
+      transformMatrix
+    );
+
     return [originalImageConfig, revisedImageConfig];
   }
 
   loadImage(imageConfig: ImageConfig): Promise<fabric.Image> {
     const image = new fabric.Image();
 
-    // Apply transform values to passed image. Do this before setting image options because:
-    // The transformation from eCog leaves us with incorrect offset (values in top and left)
-    // In setOptions() we set the "normal" values for left and top which corrects for this
     if (imageConfig.transformMatrix) {
       const { a, b, c, d, tx, ty } = imageConfig.transformMatrix;
       (fabric.util as any).applyTransformToObject(image, [a, b, c, d, tx, ty]);
@@ -32,12 +46,16 @@ export class DrawingCompareProcessor {
     image.setOptions(imageConfig.options);
 
     const result = new Promise<fabric.Image>((resolve, reject) => {
-      image.setSrc(imageConfig.url, (callback, isError) => {
-        if(isError) {
-          reject(image);
-        }
-        resolve(image)
-      }, { crossOrigin: 'anonymous' });
+      image.setSrc(
+        imageConfig.url,
+        (callback, isError) => {
+          if (isError) {
+            reject(image);
+          }
+          resolve(image);
+        },
+        { crossOrigin: 'anonymous' }
+      );
     });
 
     // Lock image in place
@@ -48,6 +66,35 @@ export class DrawingCompareProcessor {
     image.selectable = false;
 
     return result;
+  }
+
+  /* If we have a "translation-only" alignment modify position of revised image and annotations */
+  adjustImagePositionIfNoOtherTransforms(imageConfig: ImageConfig) {
+    const { tx, ty } = imageConfig.transformMatrix;
+    
+    // move revised image down and right
+    if (tx < 0 && ty > 0) {
+      imageConfig.image.top = imageConfig.image.top + Math.abs(ty);
+      imageConfig.image.left = imageConfig.image.left + Math.abs(tx);
+    }
+
+    // move revised image down and left
+    if (tx > 0 && ty > 0) {
+      imageConfig.image.top = imageConfig.image.top + Math.abs(ty);
+      imageConfig.image.left = imageConfig.image.left - Math.abs(tx);
+    }
+
+    // move revised image up and right
+    if (tx < 0 && ty < 0) {
+      imageConfig.image.top = imageConfig.image.top - Math.abs(ty);
+      imageConfig.image.left = imageConfig.image.left + Math.abs(tx);
+    }
+
+    // move revised image up and left
+    if (tx > 0 && ty < 0) {
+      imageConfig.image.top = imageConfig.image.top - Math.abs(ty);
+      imageConfig.image.left = imageConfig.image.left - Math.abs(tx);
+    }
   }
 
   applyColorToImage(image: fabric.Image, color: string) {
@@ -63,7 +110,7 @@ export class DrawingCompareProcessor {
 
   hideImage(imageName: ImageName) {
     const objects = ActiveCanvas.backgroundCanvas.getObjects();
-    const imageObject = objects.find(obj => obj?.name === imageName);
+    const imageObject = objects.find((obj) => obj?.name === imageName);
     if (!imageObject) {
       return;
     }
@@ -72,7 +119,7 @@ export class DrawingCompareProcessor {
 
   hideAnnotations(step: ManualAlignStep) {
     const objects = ActiveCanvas.canvas.getObjects();
-    objects.forEach(obj => {
+    objects.forEach((obj) => {
       if (obj?.name === step) {
         obj.opacity = 0;
       }
@@ -112,7 +159,7 @@ export class DrawingCompareProcessor {
       c: 0,
       d: 1,
       tx: 0,
-      ty: 0
+      ty: 0,
     };
     const { a, b, c, d, tx, ty } = identityMatrix;
     (fabric.util as any).applyTransformToObject(imageObject, [a, b, c, d, tx, ty]);
@@ -126,7 +173,7 @@ export class DrawingCompareProcessor {
 
   getImageObject(imageName: ImageName): fabric.Image {
     const objects = ActiveCanvas.backgroundCanvas.getObjects();
-    const imageObject = objects.find(obj => obj?.name === imageName);
+    const imageObject = objects.find((obj) => obj?.name === imageName);
     return imageObject as fabric.Image;
   }
 

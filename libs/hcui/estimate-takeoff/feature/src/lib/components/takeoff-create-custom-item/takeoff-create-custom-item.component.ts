@@ -1,15 +1,26 @@
-import { Component, EventEmitter, Input, OnInit, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  QueryList,
+  ViewChild,
+  ViewChildren,
+} from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import {
   Catalog,
   DiscriminatorIndustry,
-  EstimateLineItem,
   ItemMeasureType,
-  Origin,
   WbsNodeExtended,
 } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { ItemQuantityComponent, PriceLaborQuantity, sizeValidator } from '@hcworkspace/hcui/shared/ui';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
@@ -27,7 +38,7 @@ import {
   templateUrl: './takeoff-create-custom-item.component.html',
   styleUrls: ['./takeoff-create-custom-item.component.scss'],
 })
-export class TakeoffCreateCustomItemComponent implements OnInit {
+export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('itemDetails') itemDetails;
   itemQuantity: ItemQuantityComponent;
   @ViewChildren(ItemQuantityComponent) itemQuantityComponents: QueryList<ItemQuantityComponent>;
@@ -80,8 +91,10 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   measureTypeSubject = new BehaviorSubject<ItemMeasureType>(ItemMeasureType.Count);
   measureTypeValue$ = this.measureTypeSubject.asObservable();
   isAutoFittingsToggleVisible$: Observable<boolean>;
-  isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
+  isSplitPriceAndLaborUnitEnabled: boolean;
   generateAutomaticFittings = false;
+  isDevAddTakeoffSagaEnabled: boolean;
+  currentAnnotation: AnnotationGroup;
 
   //For graphical takeoff need to create id for annotation mapping
   private estimateLineItemId = Guid.create().toString();
@@ -104,7 +117,11 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
     this.isFeatureServerSideCalculations$ = this.stateService.featureServerSideCalculations$;
     this.isLineItemDescriptionUniqueError$ = this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$;
     this.isSwissRegion$ = this.stateService.isSwissRegion$;
-    this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
+    this.stateService.splitPriceAndLaborUnitEnabled$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((isSplitPriceAndLaborUnitEnabled) => {
+        this.isSplitPriceAndLaborUnitEnabled = isSplitPriceAndLaborUnitEnabled;
+      });
 
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.selectedDrawing$])
       .pipe(take(1))
@@ -135,7 +152,10 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
         ([isAutomaticFittingsEnabled, measureTypeValue]) =>
           this.showAutomaticFittings === true &&
           isAutomaticFittingsEnabled === true &&
-          measureTypeValue && measureTypeValue.toLowerCase() === ItemMeasureType.Length
+          measureTypeValue &&
+          measureTypeValue.toLowerCase() === ItemMeasureType.Length &&
+          // No drawing selected
+          this.activeDrawing.estimateId !== this.activeDrawing.id
       )
     );
 
@@ -144,6 +164,13 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
       .subscribe(([isAutoFittingsToggleVisible, isAutoFittingsToggled]) => {
         this.generateAutomaticFittings = isAutoFittingsToggleVisible === true && isAutoFittingsToggled === true;
       });
+
+    this.stateService.isDevAddTakeoffSagaEnabled$.pipe(take(1)).subscribe((isDevAddTakeoffSaga) => {
+      this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSaga;
+    });
+    this.stateService.currentAnnotation$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((currentAnnotation) => (this.currentAnnotation = currentAnnotation));
   }
 
   ngAfterViewInit() {
@@ -208,14 +235,22 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
     //set any wbs tags on estimate line item
     this.takeoffWbsService.setWbsPropertiesForLineItem(customLineItem, wbsNodes);
 
+    if (this.isDevAddTakeoffSagaEnabled && !this.generateAutomaticFittings && this.annotationGroupId != null) {
+      this.estimateTakeoffFacade.saveTakeoff(customLineItem, this.currentAnnotation);
+    } else {
+      this.commitWithDistinctRequests(customLineItem);
+    }
+
+    this.startTakeoffCommitSuccessStream();
+    this.startTakeoffCommitFailureStream();
+  }
+
+  commitWithDistinctRequests(customLineItem: EstimateLineItem) {
     if (this.generateAutomaticFittings) {
       this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(customLineItem);
     } else {
       this.estimateTakeoffFacade.createLineItem(customLineItem);
     }
-
-    this.startTakeoffCommitSuccessStream();
-    this.startTakeoffCommitFailureStream();
   }
 
   setAutoFittingsToggleValue(event: boolean) {
@@ -286,17 +321,8 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   }
 
   private generateLineItem(): EstimateLineItem {
-    const {
-      sizeOne,
-      sizeTwo,
-      sizeThree,
-      catalogNumber,
-      description,
-      itemType,
-      manufacturer,
-      material,
-      measureType,
-    } = this.itemForm.value;
+    const { sizeOne, sizeTwo, sizeThree, catalogNumber, description, itemType, manufacturer, material, measureType } =
+      this.itemForm.value;
 
     const sizesDisplayValue = this.formatSizes(sizeOne, sizeTwo, sizeThree);
 
@@ -331,10 +357,10 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
       measureType,
       netPrice: price * discountMultiplier,
       origin: Origin.Manual,
-      priceLaborUnit: priceLaborUnit,
+      priceLaborUnit: this.isSplitPriceAndLaborUnitEnabled ? 0 : priceLaborUnit,
       priceLaborUnitDisplayValue: priceLaborUnitDisplayValue,
-      priceQuantity: priceUnit,
-      laborQuantity: laborUnit,
+      priceQuantity: this.isSplitPriceAndLaborUnitEnabled ? priceUnit : 0,
+      laborQuantity: this.isSplitPriceAndLaborUnitEnabled ? laborUnit : 0,
       priceTotal,
       sizeString: sizesDisplayValue,
       sizes: [sizeOne, sizeTwo, sizeThree],

@@ -6,6 +6,8 @@ export abstract class AppSettingsStateService {
   abstract featureFlagsLoaded$: Observable<boolean>;
   abstract productSku$: Observable<string>;
   abstract appUserRoutePath$: Observable<string>;
+  abstract applicationId$: Observable<string>
+  abstract improveIndustrySelectionEnabled$: Observable<boolean>;
 
   abstract createLuckinsCustomer(name: string, region: Region | RegionLanguage): Observable<string>;
 }

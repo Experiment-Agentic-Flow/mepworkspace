@@ -8,7 +8,6 @@ import { HttpClient } from '@angular/common/http';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
-
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { SolutionServiceMocks } from './solution-service.service.mocks';

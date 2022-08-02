@@ -1,0 +1,24 @@
+<div *ngIf=" ! notSortable"
+  id="{{id}}"
+  [ngClass]="['centerVertical', (isCssMedium) ? 'sort-div-font-medium':'sort-div-font']"
+  tabindex="0"
+  style="cursor: pointer"
+  (click)="onClick()"
+  (focus)="onFocus()"
+  (blur)="onFocusOut()"
+  style="flex-wrap: nowrap !important;"
+  click-on-enter-or-space
+>
+  <div class="col-auto centerVertical useEllipses" style="vertical-align:middle; height: 32px;">{{label}}</div>
+  <div *ngIf="showSortArrow" class="col-auto centerVertical">
+    <i ngClass="ticons ticons-{{sortingDescending? 'arrow_downward' : 'arrow_upward'}} sort-arrow" id="arrow1"></i>
+  </div>
+</div>
+<div *ngIf="notSortable"
+  id="{{id}}"
+  [ngClass]="['centerVertical', (isCssMedium) ? 'sort-div-font-medium':'sort-div-font']"
+  style="cursor: pointer"
+  style="flex-wrap: nowrap !important;" title="{{label}}"
+>
+  <div class="col-auto useEllipses" style="vertical-align:middle; height: 32px; align-items: center; padding-top: 8px;">{{label}}</div>
+</div>

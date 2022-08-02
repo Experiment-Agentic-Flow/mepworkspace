@@ -1,0 +1,63 @@
+﻿{
+  "assembliesGrid": {
+      "description": "Description de l'assemblage",
+      "creationDate": "Date de création",
+      "createdBy":"Créé par",
+      "modificationDate": "Date de modification",
+      "modifiedBy":"Modifié par",
+      "selectFolder": "Sélectionner un dossier",
+      "selectFolderDescription": "Sélectionnez un dossier sur la gauche pour voir vos assemblages.",
+      "noAssemblies": "Le dossier sélectionné ne contient pas d'assemblages",
+      "noAssembliesDescription": "Passez à un autre dossier pour voir vos assemblages",
+      "deleteButtonTooltip": "Supprimer un assemblage",
+      "deleteButtonDisabledTooltip": "Sélectionner un assemblage à supprimer",
+      "successDelete": "L'assemblage a été supprimé",
+      "failureDelete": "L'assemblage n'a pas été supprimé",
+      "createAssemblyButton": "Créer un assemblage",
+      "permanentlyDeleteAssembly": "Confirmer que vous voulez supprimer cette assemblage"
+    },
+    "assemblyDetailsGrid": {
+      "itemDescription": "Description de l'élément",
+      "size": "Taille",
+      "base":"Base",
+      "qty": "Qté",
+      "assemblyQuantityMessage": "Cette valeur doit être un nombre supérieur à 0"
+    },
+    "assembliesContentSearch": {
+      "library": "Bibliothèque",
+      "addButtonText":"Ajouter",
+      "addButtonTooltip": "Ajouter l'article dans l'assemblage",
+      "addButtonDisabledTooltip": "Sélectionner l'article à ajouter à l'assemblage",
+      "successAddItem": "Article ajouté avec succès dans l'assemblage",
+      "failureAddItem": "Erreur lors de l'ajout de l'article dans l'assemblage"
+    },
+    "assemblyDetails": {
+      "nameLabel": "Nom de l'assemblage",
+      "namePlaceholder": "Entrer un nom",
+      "priceLaborLabel": "Prix et main-d'œuvre",
+      "assemblyUnitPrice": "Prix par unité d'assemblage ($)",
+      "assemblyUnitLabor": "Travail par unité d'assemblage (heures)"
+    },
+    "assembliesFoldersTree": {
+      "deleteButtonTooltip": "Supprimer un dossier",
+      "deleteButtonDisabledTooltip": "Sélectionner un dossier à supprimer",
+      "successDelete": "Le dossier a été supprimé",
+      "failureDelete": "Le dossier n'a pas été supprimé",
+      "permanentlyDeleteFolder": "Confirmez que vous voulez supprimer le dossier et l'intégralité de son contenu",
+      "addAssembliesFolder": "Ajouter un dossier"
+    },
+    "manageFolder": {
+      "createNewFolder": "Créer un nouveau dossier",
+      "folderNameLabel": "Nom du dossier",
+      "folderNameRequired": "Nom de dossier requis",
+      "create": "Créer",
+      "cancel": "Annuler",
+      "addTopLevelFolder":"Ajouter un dossier racine",
+      "folderNamePlaceholder": "Entrer un nom",
+      "createNewFolderSuccess": "Le nouveau dossier a été créé avec succès.",
+      "createNewFolderFailure": "Aucun nouveau dossier n'a été ajout"
+    },
+    "folderTree":{
+      "searchPlaceholder": "Rechercher dans toute la bibliothèque des assemblages"
+     }
+}

@@ -1,5 +1,5 @@
 <div class="modal-header">
-  <i class="modus-icon material-icons">list_alt</i>
+  <em class="modus-icon material-icons">list_alt</em>
   <h5 class="modal-title" id="exampleModalLabel">Subscriptions</h5>
   <button
     type="button"
@@ -33,7 +33,7 @@
 >
   <p>You are not currently subscribed to any notifications.</p>
 </div>
-<table *ngIf="!busyMessage && subscriptions.length !== 0" class="table">
+<table *ngIf="!busyMessage && subscriptions.length !== 0" class="table" aria-describedby="subscriptions">
   <thead>
     <tr>
       <th scope="col"></th>

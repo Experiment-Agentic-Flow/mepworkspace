@@ -7,12 +7,12 @@
 <div class="row release-notes-row" id="currentReleaseNotes" *ngIf="currentReleaseNotes !== undefined" >
   <div class="col-sm release-note">
     <a href="{{ currentReleaseNotes.url }}" target="_blank" rel="noopener noreferrer">
-      <img src="{{ currentReleaseNotes.img }}" class="thumbnail-img" /><br />
+      <img src="{{ currentReleaseNotes.img }}" class="thumbnail-img" alt="release notes thumbnail"/><br />
       <span class="desc" style="font-size: 120%;">{{ currentReleaseNotes.title }} - {{currentReleaseNotes.date}}</span>
     </a>
   </div>
 </div>
-<div *ngIf="historicalReleaseNotes.length != 0" class="accordion" id="accordionCodeExample">
+<div *ngIf="historicalReleaseNotes.length !== 0" class="accordion" id="accordionCodeExample">
   <div class="card">
     <div class="card-header" [ngClass]="{'collapsed' : !isOpen}" id="accordionHeadingOne"  toggle="collapse" data-target="#codeCollapseOne"
       aria-expanded="false" aria-controls="codeCollapseOne" (click)="toggle()">

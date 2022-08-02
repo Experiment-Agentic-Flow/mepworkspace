@@ -1,0 +1,588 @@
+import { AttributeComponent } from "./attribute.component";
+import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { WbsAttribute } from "../models/wbs-attribute";
+import { WbsTypeDto, WbsDto, WbsHierarchy, WbsType } from "@hcworkspace/ecui/work-breakdown-structures/data-access";
+import { FormsModule } from "@angular/forms";
+import { AddEstimateTakeoffItem } from "@hcworkspace/ecui/estimates/data-access";
+import { KeyboardEventKey } from '../../../../../../ui-common/src/lib/components/common/keyboard';
+import { ElementRef } from "@angular/core";
+
+describe('AttributeComponent', () => {
+  let component: AttributeComponent;
+  let fixture: ComponentFixture<AttributeComponent>;
+  //let spy;
+
+
+  function setupComponent() {
+    //takeoff items
+    // component.takeoffItems = [];
+    // let item = new AddEstimateTakeoffItem();
+    // item.workBreakDownIds = {};
+    // component.takeoffItems.push(item);
+    // const item = new AddEstimateTakeoffItem();
+    // item.workBreakDownIds = {};
+    // component.takeoffItems.push(item);
+
+    //parent wbs type
+    const wbsType = new WbsTypeDto();
+    wbsType.id = '1';
+    wbsType.rootWorkBreakDownTypeId = wbsType.id;
+    wbsType.name = "test1";
+    wbsType.code = "test1";
+
+    //child wbs type
+    const wbsType2 = new WbsTypeDto();
+    wbsType2.id = '2';
+    wbsType2.rootWorkBreakDownTypeId = wbsType.rootWorkBreakDownTypeId;
+    wbsType2.name = "test2";
+    wbsType2.code = wbsType.code + "#1";
+    wbsType2.parentWorkBreakDownTypeId = '1';
+
+    //child wbs type
+    const wbsType3 = new WbsTypeDto();
+    wbsType3.id = '3';
+    wbsType3.rootWorkBreakDownTypeId = wbsType.rootWorkBreakDownTypeId;
+    wbsType3.name = "test3";
+    wbsType3.code = wbsType.code + "#2";
+    wbsType3.parentWorkBreakDownTypeId = '2';
+
+    //all wbs types
+    const allWbsTypes: WbsTypeDto[] = [];
+    allWbsTypes.push(wbsType);
+    allWbsTypes.push(wbsType2);
+    allWbsTypes.push(wbsType3);
+
+    const wbsHierarchy = WbsHierarchy.getHierarchiesFromWbsTypes(allWbsTypes.map(wt => WbsType.fromDto(wt)))[0];
+
+    //set up the wbses
+    component.allWbsDtos = [];
+    let wbs = new WbsDto();
+    wbs.id = "1";
+    wbs.code = "W1";
+    wbs.name = "WBS 1";
+    wbs.workBreakDownTypeId = "2";
+    component.allWbsDtos.push(wbs);
+
+    wbs = new WbsDto();
+    wbs.id = "2";
+    wbs.code = "W2";
+    wbs.name = "WBS 2";
+    wbs.workBreakDownTypeId = "2";
+    component.allWbsDtos.push(wbs);
+
+    wbs = new WbsDto();
+    wbs.id = "3";
+    wbs.code = "W3";
+    wbs.name = "WBS 3";
+    wbs.workBreakDownTypeId = "2";
+    component.allWbsDtos.push(wbs);
+
+    wbs = new WbsDto();
+    wbs.id = "5";
+    wbs.code = "W12";
+    wbs.name = "WBS 12";
+    wbs.parentWorkBreakDownId = "1";
+    wbs.workBreakDownTypeId = "3";
+    component.allWbsDtos.push(wbs);
+
+    wbs = new WbsDto();
+    wbs.id = "4";
+    wbs.code = "W11";
+    wbs.name = "WBS 11";
+    wbs.parentWorkBreakDownId = "1";
+    wbs.workBreakDownTypeId = "3";
+    component.allWbsDtos.push(wbs);
+
+    wbs = new WbsDto();
+    wbs.id = "6";
+    wbs.code = "W21";
+    wbs.name = "WBS 21";
+    wbs.parentWorkBreakDownId = "2";
+    wbs.workBreakDownTypeId = "3";
+    component.allWbsDtos.push(wbs);
+
+    wbs = new WbsDto();
+    wbs.id = "7";
+    wbs.code = "W22";
+    wbs.name = "WBS 22";
+    wbs.parentWorkBreakDownId = "2";
+    wbs.workBreakDownTypeId = "3";
+    component.allWbsDtos.push(wbs);
+
+    wbs = new WbsDto();
+    wbs.id = "8";
+    wbs.code = "W31";
+    wbs.name = "WBS 31";
+    wbs.parentWorkBreakDownId = "3";
+    wbs.workBreakDownTypeId = "3";
+    component.allWbsDtos.push(wbs);
+
+    wbs = new WbsDto();
+    wbs.id = "9";
+    wbs.code = "W32";
+    wbs.name = "WBS 32";
+    wbs.parentWorkBreakDownId = "3";
+    wbs.workBreakDownTypeId = "3";
+    component.allWbsDtos.push(wbs);
+    //set up the attribute
+    component.attribute = new WbsAttribute(wbsHierarchy, component.allWbsDtos);
+
+  }
+
+  function setupComponentSimpleThreeLevel() {
+    //takeoff items
+    // component.takeoffItems = [];
+    // let item = new AddEstimateTakeoffItem();
+    // item.workBreakDownIds = {};
+    // component.takeoffItems.push(item);
+    // const item = new AddEstimateTakeoffItem();
+    // item.workBreakDownIds = {};
+    // component.takeoffItems.push(item);
+
+    //parent wbs type
+    const wbsType1 = new WbsTypeDto();
+    wbsType1.id = '1';
+    wbsType1.code = '1';
+    wbsType1.name = "testtype";
+
+    //level1
+    const wbsType2 = new WbsTypeDto();
+    wbsType2.id = '2';
+    wbsType2.code = wbsType1.code + "#1";
+    wbsType2.name = "level1";
+    wbsType2.parentWorkBreakDownTypeId = '1';
+
+    //level2
+    const wbsType3 = new WbsTypeDto();
+    wbsType3.id = '3';
+    wbsType3.code = wbsType1.code + "#2"
+    wbsType3.name = "level2";
+    wbsType3.parentWorkBreakDownTypeId = '2';
+
+    //level3
+    const wbsType4 = new WbsTypeDto();
+    wbsType4.id = '4';
+    wbsType4.code = wbsType1.code + "#3"
+    wbsType4.name = "level3";
+    wbsType4.parentWorkBreakDownTypeId = '3';
+
+    //all wbs types
+    const allWbsTypes: WbsTypeDto[] = [];
+    allWbsTypes.push(wbsType1);
+    allWbsTypes.push(wbsType2);
+    allWbsTypes.push(wbsType3);
+    allWbsTypes.push(wbsType4);
+    const wbsHierarchy = WbsHierarchy.getHierarchiesFromWbsTypes(allWbsTypes.map(wt => WbsType.fromDto(wt)))[0];
+
+    //set up the wbses
+    component.allWbsDtos = [];
+    let wbs = new WbsDto();
+    wbs.id = "1";
+    wbs.code = "W1";
+    wbs.name = "WBS 1";
+    wbs.workBreakDownTypeId = "2";
+    component.allWbsDtos.push(wbs);
+
+    wbs = new WbsDto();
+    wbs.id = "2";
+    wbs.code = "W11";
+    wbs.name = "WBS 11";
+    wbs.workBreakDownTypeId = "3";
+    wbs.parentWorkBreakDownId = "1";
+    component.allWbsDtos.push(wbs);
+
+    wbs = new WbsDto();
+    wbs.id = "3";
+    wbs.code = "W111";
+    wbs.name = "WBS 111";
+    wbs.workBreakDownTypeId = "4";
+    wbs.parentWorkBreakDownId = "2";
+    component.allWbsDtos.push(wbs);
+    //set up the attribute
+    component.attribute = new WbsAttribute(wbsHierarchy, component.allWbsDtos);
+  }
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [FormsModule],
+      declarations: [AttributeComponent]
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(AttributeComponent);
+    component = fixture.componentInstance;
+
+    setupComponent();
+    const elem = document.createElement("div");
+    elem.appendChild(document.createElement('div'));
+    document.getElementById = jasmine.createSpy('spy1').and.returnValue(elem as any);
+
+    fixture.detectChanges();
+  });
+
+it('should create', () => {
+  expect(component).toBeTruthy();
+});
+
+it('should get title', () => {
+  expect(component.title === "test1").toBeTruthy();
+
+  //click your heels together three times and say 'there's no place like home'
+  component.wbsAttributeDropdown = { nativeElement: document.createElement('input') } as ElementRef;
+  component.clickWbs(1);
+  component.clickWbs(1);
+  expect(component.title === "test1: > W11 WBS 11").toBeTruthy();
+
+  component.clickWbs(1);
+  expect(component.title === "test1: > W11 WBS 11").toBeTruthy();
+
+  component.clickWbs(2);
+  expect(component.title === "test1: > W12 WBS 12").toBeTruthy();
+});
+
+it('should get breadcrumb', () => {
+  component.clickWbs(1);
+  expect(component.breadcrumbs.length).toBe(1);
+});
+
+it('should filter the list', () => {
+  expect(component.attribute.wbsItemsList.length).toBe(3);
+
+  component.filterText = "W1";
+  component.onKeyUpTextEdit(null);
+  expect(component.attribute.drilledWbsItems).toBeTruthy();
+  expect(component.attribute.wbsItemsList.length).toBe(1);
+
+  setupComponentSimpleThreeLevel();
+  component.doFilterList("W");
+  expect(component.attribute.wbsItemsList.length).toBe(1);
+});
+
+it('should have wbs items', () => {
+  expect(component.attribute.wbsItemsList.length).toBe(3);
+});
+
+it('should have no wbs selected initially', () => {
+  expect(component.attribute.drilledWbsItems.length).toBe(0);
+});
+
+it('should select wbs item', () => {
+  const takeoffItems: AddEstimateTakeoffItem[] = [];
+  const takeoffItem = new AddEstimateTakeoffItem();
+  takeoffItem.workBreakDownIds = {"1#3": '1', "test1#2": '1'};
+  takeoffItem.isRowSelected = true;
+  takeoffItem.id = '1';
+  takeoffItem.code = '101';
+  takeoffItem.description = "item";
+  takeoffItems.push(takeoffItem);
+  // component.takeoffItems =[];
+
+  // component.takeoffItems.push(takeoffItem);
+  component.wbsAttributeDropdown = { nativeElement: document.createElement('input') } as ElementRef;
+  component.selectedTakeoffItems = takeoffItems;
+
+  component.clickWbs(1);
+  component.clickWbs(1);
+  expect(component.attribute.drilledWbsItems.length).toBe(2);
+  expect(component.title.endsWith("WBS 11")).toBeFalsy();
+});
+
+it('should display selected takeoff item\'s wbs assignment', () => {
+
+  const takeoffItems: AddEstimateTakeoffItem[] = [];
+  const takeoffItem = new AddEstimateTakeoffItem();
+  takeoffItem.workBreakDownIds = {"1#3": '1011', "test1#2": '10112'};
+
+  takeoffItem.isRowSelected = true;
+  takeoffItem.id = '1';
+  takeoffItems.push(takeoffItem);
+
+  let element = document.createElement("div");
+  element.id = component.attribute.wbsHierarchy.name + 'FilterText';
+  document.body.append(element);
+  spyOn(element, 'focus').and.callThrough();
+
+  component.clickWbs(1);
+  component.selectedTakeoffItems = takeoffItems;
+
+  component.clickWbs(1);
+  component.clickWbs(1);
+  expect(component.attribute.drilledWbsItems.length).toBe(2);
+  expect(component.title.endsWith("WBS 11")).toBeTruthy();
+
+  setupComponentSimpleThreeLevel();
+  // const code = component.attribute.wbsTypeHierarchy.last().code;
+  takeoffItems[0].workBreakDownIds = { ["3"]: "1" }
+
+  component.clickWbs(0);
+  component.clickWbs(0);
+  component.clickWbs(1);
+
+  component.selectedTakeoffItems = undefined;
+  expect(component.selectedTakeoffItems).toBe(undefined);
+});
+
+
+it('should unselect (unassign) wbs item', () => {
+  const takeoffItems: AddEstimateTakeoffItem[] = [];
+  const takeoffItem = new AddEstimateTakeoffItem();
+  takeoffItem.workBreakDownIds = {};
+  takeoffItem.isRowSelected = true;
+  takeoffItem.id = '1';
+  takeoffItems.push(takeoffItem);
+  // component.takeoffItems =[];
+
+  // component.takeoffItems.push(takeoffItem);
+  component.selectedTakeoffItems = takeoffItems;
+
+  let element = document.createElement("div");
+  element.id = component.attribute.wbsHierarchy.name + 'FilterText';
+  document.body.append(element);
+  spyOn(element, 'focus').and.callThrough();
+  component.clickWbs(1);
+  expect(component.attribute.drilledWbsItems.length).toBe(1);
+
+  component.clickWbs(0);
+  expect(component.attribute.drilledWbsItems.length).toBe(0);
+});
+
+it('should drill down', () => {
+  component.clickWbs(1);
+  expect(component.attribute.drilledWbsItems.length).toBe(1);
+  expect(component.attribute.wbsItemsList.length).toBe(2);
+});
+
+it('should select bottom level', () => {
+  component.clickWbs(1);
+  expect(component.attribute.drilledWbsItems.length).toBe(1);
+  expect(component.attribute.wbsItemsList.length).toBe(2);
+  component.clickWbs(1);
+  expect(component.attribute.drilledWbsItems.length).toBe(2);
+  expect(component.attribute.wbsItemsList.length).toBe(2);
+});
+
+it('should stay at bottom level when click again', () => {
+  component.clickWbs(1);
+  expect(component.attribute.drilledWbsItems.length).toBe(1);
+  expect(component.attribute.wbsItemsList.length).toBe(2);
+  component.clickWbs(1);
+  expect(component.attribute.drilledWbsItems.length).toBe(2);
+  expect(component.attribute.wbsItemsList.length).toBe(2);
+  component.clickWbs(2);
+  expect(component.attribute.drilledWbsItems[component.attribute.drilledWbsItems.length - 1].code).toBe("W12");
+  expect(component.attribute.drilledWbsItems.length).toBe(2);
+  expect(component.attribute.wbsItemsList.length).toBe(2);
+});
+
+it('should click breadcrumb', () => {
+   
+  component.clickWbs(1);
+  component.clickWbs(1);
+  expect(component.breadcrumbs.length).toBe(1);
+  component.wbsAttributeDropdown = { nativeElement: document.createElement('input') } as ElementRef;
+  component.clickBreadcrumb(1);
+
+  const takeoffItems: AddEstimateTakeoffItem[] = [];
+  const takeoffItem = new AddEstimateTakeoffItem();
+  takeoffItem['wbses'] = { '1': 'wbs' };
+
+  takeoffItem.isRowSelected = true;
+  takeoffItem.id = '1';
+  takeoffItems.push(takeoffItem);
+  component.selectedTakeoffItems = takeoffItems;
+
+  component.clickBreadcrumb(0);
+  expect(component.breadcrumbs.length).toBe(0);
+});
+
+it('should expand and collapse', () => {
+  component.clickTitle();
+
+  component.attribute.expanded = false;
+  const elem = document.createElement('div');
+  elem.id = 'attribute-container';
+  document.body.append(elem);
+  document.body.append('<div id="attribute-container"> <div id="attribute1"> </div></div>');
+  fixture.detectChanges();
+
+  component.clickTitle();
+  expect(component.attribute.expanded).toBeTruthy();
+  component.clickTitle();
+  expect(component.attribute.expanded).toBeFalsy();
+});
+
+it('should remove attribute', () => {
+  let event = { key: KeyboardEventKey.Delete, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+  component.keyUpTrashcan(event);
+
+  event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+  component.keyUpTrashcan(event);
+  expect(component.attribute.expanded).toBeFalsy();
+});
+
+it('should keyboard expand collapse', () => {
+  let event = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+  component.keyUpAttribute(event);
+  expect(component.attribute.expanded).toBeTruthy();
+
+  event = { key: KeyboardEventKey.ArrowDown, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+  component.keyUpAttribute(event);
+
+  event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+  component.keyUpAttribute(event);
+  expect(component.attribute.expanded).toBeFalsy();
+
+  component.attribute.expanded = true;
+  component.keyUpAttribute(event);
+  expect(component.attribute.expanded).toBeFalsy();
+});
+
+it('should keyboard dropdown', () => {
+  expect(component.dropdownVisible).toBeTruthy();
+  let event = { key: KeyboardEventKey.Delete, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+  component.keyUpDropdownExpandCollapse(event);
+
+  event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+  component.keyUpDropdownExpandCollapse(event);
+  expect(component.dropdownVisible).toBeFalsy();
+});
+
+it('should arrowdown expand', () => {
+  let event = { key: KeyboardEventKey.Shift, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+  component.onKeyUpTextEdit(event);
+
+  event = { key: KeyboardEventKey.ArrowDown, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+  component.onKeyUpTextEdit(event);
+  expect(component.dropdownVisible).toBeTruthy();
+});
+
+it('should click second level breadcrumb in three level wbs', () => {
+  setupComponentSimpleThreeLevel();
+
+  component.clickWbs(1);
+  component.clickWbs(1);
+  component.clickWbs(1);
+  expect(component.breadcrumbs.length).toBe(2);
+  component.wbsAttributeDropdown = { nativeElement: document.createElement('input') } as ElementRef;
+  component.clickBreadcrumb(1);
+  expect(component.breadcrumbs.length).toBe(1);
+
+  const takeoffItems: AddEstimateTakeoffItem[] = [];
+  const takeoffItem = new AddEstimateTakeoffItem();
+  takeoffItem['wbses'] = { '1': 'wbs' };
+
+  takeoffItem.isRowSelected = true;
+  takeoffItem.id = '1';
+  takeoffItems.push(takeoffItem);
+  component.selectedTakeoffItems = takeoffItems;
+
+  component.clickBreadcrumb(0);
+  expect(component.breadcrumbs.length).toBe(0);
+});
+
+it('should click breadcrumb of a three level', () => {
+  setupComponentSimpleThreeLevel();
+  fixture.detectChanges();
+
+  component.clickWbs(1);
+  component.clickWbs(1);
+  component.clickWbs(1);
+  expect(component.breadcrumbs.length).toBe(2);
+  component.wbsAttributeDropdown = { nativeElement: document.createElement('input') } as ElementRef;
+  component.clickBreadcrumb(1);
+  expect(component.breadcrumbs.length).toBe(1);
+});
+
+it('should handle keys in wbs list', () => {
+  const eventDown = new KeyboardEvent("keydown", { key: KeyboardEventKey.ArrowDown });
+  const eventUp = new KeyboardEvent("keydown", { key: KeyboardEventKey.ArrowUp });
+  const eventEnter = new KeyboardEvent("keydown", { key: KeyboardEventKey.Enter });
+  const eventSpace = new KeyboardEvent("keydown", { key: KeyboardEventKey.Space });
+
+  component.keyDownWbsList({ key: KeyboardEventKey.Delete } as KeyboardEvent, 0);
+
+  fixture.detectChanges();
+  component.keyDownWbsList({ key: KeyboardEventKey.Delete } as KeyboardEvent, 0);
+  component.keyDownWbsList(eventDown, 0); //focus on the first wbs of the first level
+  component.keyDownWbsList(eventEnter, 1); //press enter on first wbs
+  expect(component.breadcrumbs.length).toBe(1);
+
+  component.keyDownWbsList(eventDown, 0); //focus on the first wbs of the second level
+  component.keyDownWbsList(eventEnter, 1); //press enter on first wbs
+  expect(component.breadcrumbs.length).toBe(1);
+
+  component.keyDownWbsList(eventUp, 0); //focus on the unassiged
+  component.keyDownWbsList(eventUp, 1); //focus on the unassiged
+  component.keyDownWbsList(eventSpace, 0); //press space on unassigned
+  expect(component.breadcrumbs.length).toBe(0);
+
+});
+
+it('should handle keys in breadcrumb', () => {
+  setupComponentSimpleThreeLevel();
+
+  const eventEnter = { key: KeyboardEventKey.Enter } as KeyboardEvent;
+  const eventSpace = { key: KeyboardEventKey.Space } as KeyboardEvent;
+
+  component.keyDownWbsList(eventEnter, 1); //press enter on first wbs
+  expect(component.breadcrumbs.length).toBe(1);
+
+  component.keyDownWbsList(eventEnter, 1); //press enter on first wbs
+  expect(component.breadcrumbs.length).toBe(2);
+
+  component.keyDownWbsList(eventEnter, 1); //press enter on first wbs
+  expect(component.breadcrumbs.length).toBe(2);
+
+  component.keyDownBreadCrumb({ key: KeyboardEventKey.ArrowDown } as KeyboardEvent, 1);
+
+  component.keyDownBreadCrumb(eventEnter, 1); //press enter on the second breadcrumb
+  expect(component.breadcrumbs.length).toBe(1);
+
+  component.keyDownBreadCrumb(eventSpace, 0); //press space on the first breadcrumb
+  expect(component.breadcrumbs.length).toBe(0);
+});
+
+it('should display selected takeoff item\'s (assembly) wbs assignment', () => {
+
+  const takeoffItems: AddEstimateTakeoffItem[] = [];
+  const takeoffItem = new AddEstimateTakeoffItem();
+  takeoffItem['wbses'] = {};
+
+  takeoffItem.isRowSelected = true;
+  takeoffItem.id = '1';
+  takeoffItem.workBreakDownIds = {};
+  takeoffItems.push(takeoffItem);
+  // component.takeoffItems =[];
+
+  // component.takeoffItems.push(takeoffItem);
+  component.selectedTakeoffItems = takeoffItems;
+  component.clickWbs(0);
+
+  component.clickWbs(1);
+  component.clickWbs(2);
+  expect(component.attribute.drilledWbsItems.length).toBe(2);
+
+  component.selectedTakeoffItems = undefined;
+  expect(component.selectedTakeoffItems).toBe(undefined);
+});
+
+it("on remove Attribute", () => {
+  let spy = spyOn(component.removeAttributeEvent, 'emit');
+  let event = { preventDefault: () => { }, stopPropagation: () => { } } as MouseEvent;
+  component.removeAttribute(event);
+  expect(spy).toHaveBeenCalled();
+});
+
+it('should find First Complete Path', () => {
+  setupComponentSimpleThreeLevel();
+  const wbs = new WbsDto();
+  wbs.id = '1';
+  wbs.workBreakDownTypeId = '1';
+  component.allWbsDtos = [];
+
+  expect(component.findFirstCompletePath(wbs)).toBeUndefined();
+})
+
+afterAll(() => {
+  TestBed.resetTestingModule();
+});
+});

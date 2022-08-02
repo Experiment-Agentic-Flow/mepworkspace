@@ -1,82 +1,107 @@
 import { Injectable } from '@angular/core';
-import { Actions, ofType, createEffect, OnInitEffects } from '@ngrx/effects';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
+import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
 import { DataPersistence } from '@nrwl/angular';
-import { DrawingsState } from './drawings.reducer';
-import { concatMap, catchError, mergeMap, mapTo, map, switchMap, withLatestFrom, take, throttleTime, sampleTime, tap, filter } from 'rxjs/operators';
 import { combineLatest, of } from 'rxjs';
 import {
-  LoadDrawings,
-  DrawingsLoaded,
-  DrawingsLoadError,
-  DrawingsActionTypes,
+  catchError,
+  concatMap,
+  map,
+  mapTo,
+  mergeMap,
+  sampleTime,
+  switchMap,
+  take,
+  tap,
+  withLatestFrom,
+} from 'rxjs/operators';
+import { Page } from '../../../../model/src/lib/models/conversion-result';
+import { StateService } from '../application-services/state.service';
+import { DrawingsService } from '../services/drawings.service';
+import { ExportService } from '../services/export.service';
+import { IsometricScalesService } from '../services/isometric-scales.service';
+import { ScalesService } from '../services/scales.service';
+import { TrimbleConversionService } from '../services/trimble-conversion.service';
+import { TrimbleNotificationsService } from '../services/trimble-notifications.service';
+import {
+  BeginConversion,
+  BeginConversionError,
+  BeginConversionSuccess,
+  CalibratedScaleSaved,
   ConvertDrawing,
   ConvertDrawingError,
+  ConvertDrawingSuccess,
+  DeleteDrawings,
+  DeleteDrawingsError,
+  DeleteDrawingsSuccess,
   DeleteDrawingSuccess,
+  DownloadDrawings,
+  DownloadDrawingsError,
+  DownloadDrawingsSuccess,
+  DrawingCreated,
+  DrawingsActionTypes,
+  DrawingScalesLoaded,
+  DrawingScalesLoadError,
+  DrawingsLoaded,
+  DrawingsLoadError,
   EditDrawingName,
   EditDrawingNameError,
-  ConvertDrawingSuccess,
-  EditDrawingScale,
-  EditDrawingScaleError,
-  DrawingScalesLoaded,
-  LoadDrawingScales,
-  DrawingScalesLoadError,
+  EditDrawingNameSuccess,
   EditDrawingOrder,
   EditDrawingOrderError,
-  SaveCalibratedDrawingScale,
-  CalibratedScaleSaved,
+  EditDrawingOrderSuccess,
   EditDrawingRotation,
   EditDrawingRotationError,
-  SaveCalibratedDrawingScaleError,
-  UploadDrawingSuccess,
-  UploadDrawing,
-  UploadDrawingError,
-  QueryUploadedDrawings,
-  QueryUploadedDrawingsSuccess,
-  QueryUploadedDrawingsError,
-  RequestUploadDrawingBatch,
-  RequestUploadDrawingBatchError,
+  EditDrawingRotationSuccess,
+  EditDrawingScale,
+  EditDrawingScaleError,
+  EditDrawingScaleSuccess,
   EditDrawingStatus,
   EditDrawingStatusError,
-  RefreshDrawings,
-  RefreshDrawingsSuccess,
-  GetDrawingsWithAnnotations,
-  GetDrawingsWithAnnotationsSuccess,
-  GetDrawingsWithAnnotationsError,
-  DeleteDrawings,
-  DeleteDrawingsSuccess,
-  DeleteDrawingsError,
-  UpdateCustomerForDrawingsOfEstimate,
-  UpdateCustomerForDrawingsOfEstimateSuccess,
-  UpdateCustomerForDrawingsOfEstimateError,
-  EditDrawingNameSuccess,
-  EditDrawingScaleSuccess,
-  EditDrawingOrderSuccess,
-  EditDrawingRotationSuccess,
   EditDrawingStatusSuccess,
   EditMultipleDrawingsScale,
   EditMultipleDrawingsScaleError,
   EditMultipleDrawingsScaleSuccess,
-  BeginConversion,
-  BeginConversionSuccess,
-  SaveDocumentToConvertError,
-  BeginConversionError,
-  DrawingCreated,
+  GetDrawingsWithAnnotations,
+  GetDrawingsWithAnnotationsError,
+  GetDrawingsWithAnnotationsSuccess,
+  LoadDrawings,
+  LoadDrawingScales,
   LowPriorityRefreshDrawings,
+  NextDrawing,
+  NextDrawingSuccess,
+  PreviousDrawing,
+  PreviousDrawingSuccess,
+  QueryUploadedDrawings,
+  QueryUploadedDrawingsError,
+  QueryUploadedDrawingsSuccess,
+  RefreshDrawings,
+  RefreshDrawingsSuccess,
+  RequestUploadDrawingBatch,
+  RequestUploadDrawingBatchError,
+  RestoreDrawing,
+  RestoreDrawingError,
+  RestoreDrawingSuccess,
+  SaveCalibratedDrawingScale,
+  SaveCalibratedDrawingScaleError,
+  SaveDocumentToConvertError,
+  SaveLegend,
+  SaveLegendError,
+  SaveLegendSuccess,
   SwapDrawings,
-  SwapDrawingsSuccess,
   SwapDrawingsError,
-
+  SwapDrawingsSuccess,
+  UpdateCustomerForDrawingsOfEstimate,
+  UpdateCustomerForDrawingsOfEstimateError,
+  UpdateCustomerForDrawingsOfEstimateSuccess,
+  UploadDrawing,
+  UploadDrawingError,
+  UploadDrawingSuccess,
 } from './drawings.actions';
-import { TranslocoService } from '@ngneat/transloco';
-import { DrawingsService } from '../services/drawings.service';
-import { ScalesService } from '../services/scales.service';
-import { ToastService } from '@hcworkspace/utils-common';
-import { StateService } from '../application-services/state.service';
-import { Page } from '../../../../model/src/lib/models/conversion-result';
-import { IsometricScalesService } from '../services/isometric-scales.service';
-import { TrimbleConversionService } from '../services/trimble-conversion.service';
-import { TrimbleNotificationsService } from '../services/trimble-notifications.service';
-import { Store } from '@ngrx/store';
+import { DrawingsState } from './drawings.reducer';
 
 @Injectable({
   providedIn: 'root',
@@ -85,6 +110,7 @@ export class DrawingsEffects implements OnInitEffects {
   constructor(
     private dataPersistence: DataPersistence<DrawingsState>,
     private drawingService: DrawingsService,
+    private exportService: ExportService,
     private actions$: Actions,
     private toastService: ToastService,
     private scalesService: ScalesService,
@@ -93,49 +119,43 @@ export class DrawingsEffects implements OnInitEffects {
     private trimbleConversionService: TrimbleConversionService,
     private trimbleNotificationsService: TrimbleNotificationsService,
     private stateService: StateService,
-    private isometricScaleService: IsometricScalesService
-  ) { }
+    private isometricScaleService: IsometricScalesService,
+    private drawingFacade: DrawingsFacade
+  ) {}
 
   ngrxOnInitEffects() {
-    // The following subscription is added after effects are initialized, because it depends on state
-    // being initialized. If state is not initialized, it cannot subscribe to selectors from state (for example,
-    // stateService.useTrimbleConversionService$ cannot read feature flags from license state).
-    this.stateService.useTrimbleConversionService$
-      .pipe(
-        filter((use) => use),
-        take(1)
-      )
-      .subscribe(() => {
-        this.trimbleNotificationsService.startConnection();
-        this.trimbleNotificationsService.drawingCreated$.subscribe((args) => {
-          this.store.dispatch(new DrawingCreated(args.drawingId, args.estimateId, args.isFileConverted));
-        });
-        this.trimbleNotificationsService.conversionError$.subscribe((args) => {
-          this.store.dispatch(new ConvertDrawingError('', args.drawingId, ''));
-        });
-      });
+    this.trimbleNotificationsService.startConnection();
+    this.trimbleNotificationsService.drawingCreated$.subscribe((args) => {
+      this.store.dispatch(new DrawingCreated(args.drawingId, args.estimateId, args.isFileConverted));
+    });
+    this.trimbleNotificationsService.conversionError$.subscribe((args) => {
+      this.store.dispatch(new ConvertDrawingError('', args.drawingId, ''));
+    });
+
     return { type: DrawingsActionTypes.DrawingEffectsInit };
   }
 
   loadDrawings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(DrawingsActionTypes.LoadDrawings, DrawingsActionTypes.RefreshDrawings),
-      switchMap((action: any) =>
+      ofType<LoadDrawings | RefreshDrawings>(DrawingsActionTypes.LoadDrawings, DrawingsActionTypes.RefreshDrawings),
+      withLatestFrom(this.stateService.isNoDrawingRequired$),
+      switchMap(([action, isNoDrawingRequired]) =>
         this.drawingService.getDrawingsForEstimate(action.estimateId).pipe(
           map((data) => {
             data = data.map((d) => {
-              d.isDigitalDrawing = Boolean(d.imagePath && d.pngPath);
+              d.isDigitalDrawing = Boolean(d.imagePath || d.pngPath);
               return d;
             });
-
-            data.push(<any>{
-              id: action.estimateId,
-              estimateId: action.estimateId,
-              name: this.translocoService.translate('ticksheet.noDrawing'),
-              imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
-              isDigitalDrawing: false,
-              order: 1000000,
-            });
+            if (isNoDrawingRequired) {
+              data.push(<any>{
+                id: action.estimateId,
+                estimateId: action.estimateId,
+                name: this.translocoService.translate('ticksheet.noDrawing'),
+                imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
+                isDigitalDrawing: false,
+                order: 1000000,
+              });
+            }
             if (action.type === DrawingsActionTypes.LoadDrawings) {
               return new DrawingsLoaded(data);
             } else {
@@ -444,6 +464,48 @@ export class DrawingsEffects implements OnInitEffects {
     })
   ));
 
+  saveLegend$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<SaveLegend>(DrawingsActionTypes.SaveLegend),
+      switchMap((action) => {
+        return this.drawingService.saveLegend(action.drawingId, action.legend).pipe(
+          map(() => {
+            return new SaveLegendSuccess(action.drawingId, action.legend);
+          }),
+          catchError((error) => {
+            return of(new SaveLegendError(error, action.drawingId, action.legend));
+          })
+        );
+      })
+    )
+  );
+
+  restoreDrawing$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<RestoreDrawing>(DrawingsActionTypes.RestoreDrawing),
+      switchMap((action) => {
+        return this.drawingService.restoreDrawing(action.drawingId).pipe(
+          map(() => {
+            return new RestoreDrawingSuccess(action.drawingId);
+          }),
+          catchError((error) => {
+            return of(new RestoreDrawingError(error, action.drawingId));
+          })
+        );
+      })
+    )
+  );
+
+  restoreDrawingSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<RestoreDrawingSuccess>(DrawingsActionTypes.RestoreDrawingSuccess),
+      withLatestFrom(this.stateService.selectedEstimateId$),
+      map(([_action, selectedEstimateId]) => {
+        return new RefreshDrawings(selectedEstimateId);
+      })
+    )
+  );
+
   // Conversion Serverless
 
   requestUploadDrawingBatch$ = createEffect(() => this.actions$.pipe(
@@ -483,5 +545,40 @@ export class DrawingsEffects implements OnInitEffects {
           })
         );
     })
+  ));
+
+  downloadDrawings$ = createEffect(() => this.actions$.pipe(
+      ofType<DownloadDrawings>(DrawingsActionTypes.DownloadDrawings),
+      switchMap((action) => {
+        return this.exportService.exportDrawings(action.drawingIds, action.estimateName)
+          .pipe(
+            map(() => new DownloadDrawingsSuccess()),
+            catchError((err) => {
+              console.error(err);
+              this.toastService.error(this.translocoService.translate('drawings.drawingExportError'));
+              return of(new DownloadDrawingsError())
+            })
+          )
+      })
+  ))
+
+  nextDrawing$ = createEffect(() => this.actions$.pipe(
+    ofType<NextDrawing>(DrawingsActionTypes.NextDrawing),
+    withLatestFrom(this.drawingFacade.allDrawings$, this.drawingFacade.selectedId$),
+    switchMap(([_, drawings, selectedDrawingId]) => {
+      const drawingIndex = drawings.findIndex((drawing) => drawing.id === selectedDrawingId);
+      const nextDrawingId = (drawingIndex == drawings.length - 1) ? drawings[0].id : drawings[drawingIndex + 1].id;
+      return of(new NextDrawingSuccess(nextDrawingId));
+    })
+  ));
+
+  previousDrawing$ = createEffect(() => this.actions$.pipe(
+      ofType<PreviousDrawing>(DrawingsActionTypes.PreviousDrawing),
+      withLatestFrom(this.drawingFacade.allDrawings$, this.drawingFacade.selectedId$),
+      switchMap(([_, drawings, selectedDrawingId]) => {
+        const drawingIndex = drawings.findIndex((drawing) => drawing.id === selectedDrawingId);
+        const previousDrawingId = (drawingIndex == 0) ? drawings[drawings.length - 1].id : drawings[drawingIndex - 1].id;
+        return of(new PreviousDrawingSuccess(previousDrawingId));
+      })
   ));
 }

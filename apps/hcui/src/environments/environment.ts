@@ -56,6 +56,7 @@ export const environment: IEnvironment = {
     highlighterTool: false,
     rectangularWorkspaceTool: false,
     showOnDrawing: false,
+    drawingLegend: false,
     polarModeSettings: false,
     symbolPoints: false,
     polygonWorkspaceTool: false,
@@ -78,7 +79,9 @@ export const environment: IEnvironment = {
     debugTools: false,
     selectionOutline: false,
     pinnedViews: false,
-    linkedViews: false
+    linkedViews: false,
+    craftTableAssemblyTakeoff: false,
+    detachedWindowSelect: false,
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -183,6 +186,10 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/estimatelineitem';
     //return "http://localhost:50649/estimatelineitem";
   },
+  get estimateLineItemURIV2() {
+    return 'https://dev-services.trimbleplatform.ninja/estimatelineitem/v2';
+    //return "http://localhost:50649/estimatelineitem/v2";
+  },
   get estimateURI() {
     return 'https://dev-services.trimbleplatform.ninja/estimates/estimate';
     //return 'http://localhost:50012/estimates/estimate';
@@ -237,6 +244,9 @@ export const environment: IEnvironment = {
   get mcaaWebLemURI() {
     return 'https://dev-services.trimbleplatform.ninja/mcaaweblems';
   },
+  get nodesolverURI() {
+    return 'https://dev-nodesolverws.mepdevelopment.com';
+  },
   get organizerURI() {
     return 'https://org-api.us-east-1.stage.connect.trimble.com/v1/';
   },
@@ -267,6 +277,10 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/estimates/system';
     //return 'http://localhost:50012/estimates/system';
   },
+  get takeoffOrchestratorURI() {
+    return 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator';
+    // return 'http://localhost:57947/takeofforchestrators/takeofforchestrator';
+  },
   get takeoffV2_URI() {
     return 'https://dev-services.trimbleplatform.ninja/takeoffs/V2';
     //return 'http://localhost:49792/takeoffs/v2';
@@ -277,9 +291,6 @@ export const environment: IEnvironment = {
   },
   get toolsURI() {
     return '';
-  },
-  get topazAssemblyURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/topaz/assembly/v3';
   },
   get topazAssembliesURI() {
     return 'https://stg-topaz.mepdevelopment.net/assembly';
@@ -302,7 +313,25 @@ export const environment: IEnvironment = {
     //return "http://localhost:50291/wbsreferencedata";
   },
   get contentProcurementManagerURI() {
-    return 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager/bom';
-    //return 'http://localhost:39417/contentprocurementmanager/bom';
+    return 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager';
+    // return 'http://localhost:39417/contentprocurementmanager';
+  },
+
+  get mantaEmailServiceURI() {
+    //return 'http://localhost:50015/emails';
+    return 'https://dev-services.trimbleplatform.ninja/emails';
+  },
+
+  get requestSupplierFromAddress() {
+    return 'noreply@trimble.com';
+  },
+  get requestSupplierFromName() {
+    return 'Trade Service';
+  },
+  get requestSupplierToAddress() {
+    return 'suppliertoaddress_local@mailinator.com';
+  },
+  get requestSupplierToName() {
+    return 'Supplier To Name';
   },
 };

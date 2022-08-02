@@ -2,8 +2,9 @@ import { NgZone } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Style } from '@hcworkspace/data-models/estimate-models';
 import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/annotations/data-access';
+import { DeleteDrawingsSuccess, DeleteDrawingSuccess } from '@hcworkspace/shared/drawings/data-access';
 import { setLayerStyle, setLayerStyleSuccess } from '@hcworkspace/shared/layers/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { createStyleForNewLayerSuccess, setActiveStyle } from '@hcworkspace/shared/styles/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { createAction, Store } from '@ngrx/store';
@@ -202,7 +203,8 @@ describe('NotificationEffects', () => {
           },
         })
       );
-      expect(ngrxSignalr.findHub).toHaveBeenCalledWith('test-hub-name', 'test-notifications-url');
+
+      expect(ngrxSignalr.findHub as jasmine.Spy).toHaveBeenCalledWith('test-hub-name', 'test-notifications-url');
     });
 
     it('should return hubNotFound if hub is not found', () => {
@@ -224,7 +226,8 @@ describe('NotificationEffects', () => {
           }),
         })
       );
-      expect(ngrxSignalr.findHub).toHaveBeenCalledWith('test-hub-name', 'test-notifications-url');
+
+      expect(ngrxSignalr.findHub as jasmine.Spy).toHaveBeenCalledWith('test-hub-name', 'test-notifications-url');
     });
   });
 
@@ -252,9 +255,51 @@ describe('NotificationEffects', () => {
       actions$ = hot('-a-|', { a: setLayerStyleSuccess({ layerId: 'test-layer-id', styleId: 'test-style-id' }) });
       notificationEffects = TestBed.inject(NotificationEffects);
 
-      expect(notificationEffects.setActiveStyleForNewLayer).toBeObservable(
+      expect(notificationEffects.setActiveStyleForNewLayer$).toBeObservable(
         hot('-a-|', {
           a: setActiveStyle({ styleId: 'test-style-id' }),
+        })
+      );
+    });
+  });
+
+  describe('sendDrawingDeleted$', () => {
+    it('should send setDrawingDeleted message', () => {
+      actions$ = hot('-a-|', { a: new DeleteDrawingSuccess('test-drawing-id') });
+      notificationEffects = TestBed.inject(NotificationEffects);
+
+      expect(notificationEffects.sendDrawingDeleted$).toBeObservable(
+        hot('-a-|', {
+          a: NotificationsActions.sendMessage({
+            action: NOTIFICATION_COMMANDS.setDrawingDeleted,
+            actionParams: { drawingId: 'test-drawing-id', deleted: true, message: '' },
+          }),
+        })
+      );
+    });
+  });
+
+  describe('sendDrawingDeleted$', () => {
+    it('should send multiple setDrawingDeleted messages', () => {
+      const drawingIds = ['drawing-Id-1', 'drawing-Id-2', 'drawing-Id-3'];
+
+      actions$ = hot('-a-----|', { a: new DeleteDrawingsSuccess(drawingIds) });
+      notificationEffects = TestBed.inject(NotificationEffects);
+
+      expect(notificationEffects.sendDrawingsDeleted$).toBeObservable(
+        hot('-(bcd)-|', {
+          b: NotificationsActions.sendMessage({
+            action: NOTIFICATION_COMMANDS.setDrawingDeleted,
+            actionParams: { drawingId: drawingIds[0], deleted: true, message: '' },
+          }),
+          c: NotificationsActions.sendMessage({
+            action: NOTIFICATION_COMMANDS.setDrawingDeleted,
+            actionParams: { drawingId: drawingIds[1], deleted: true, message: '' },
+          }),
+          d: NotificationsActions.sendMessage({
+            action: NOTIFICATION_COMMANDS.setDrawingDeleted,
+            actionParams: { drawingId: drawingIds[2], deleted: true, message: '' },
+          }),
         })
       );
     });

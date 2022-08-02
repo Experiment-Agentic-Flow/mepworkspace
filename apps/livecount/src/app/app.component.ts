@@ -3,7 +3,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
-import { LogRocketService, MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LogRocketService, MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { getBrowserCultureLang, TranslocoService } from '@ngneat/transloco';
@@ -90,12 +90,12 @@ export class AppComponent implements OnInit, OnDestroy {
         }
       });
 
-    combineLatest([this.translocoService.events$, this.mepAuthenticateFacade.isTrimbleAdmin$])
+    this.translocoService.events$
       .pipe(
-        filter(([event, _]) => event.type === 'translationLoadSuccess'),
+        filter((event) => event.type === 'translationLoadSuccess' && !event.payload.scope),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(([event, _]) => {
+      .subscribe(() => {
         this.navigationFacade.setUserSettings([
           {
             id: 'companySettingsMenuLink',

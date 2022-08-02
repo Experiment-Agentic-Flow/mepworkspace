@@ -1,0 +1,69 @@
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
+import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
+import { BreadcrumbComponent, BreadcrumbItem } from './breadcrumb.component';
+import { Router } from '@angular/router';
+import { EventEmitter } from '@angular/core';
+
+describe(BreadcrumbComponent.name, () => {
+  let component: BreadcrumbComponent;
+  let fixture: ComponentFixture<BreadcrumbComponent>;
+
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [RouterTestingModule],
+      declarations: [BreadcrumbComponent]
+    }).compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(BreadcrumbComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should create items', () => {
+    component.items = [BreadcrumbItem.createRouteItem('Item1', 'URL1'), BreadcrumbItem.createClickItem('Item2', 'URL2'), BreadcrumbItem.createLabelItem('Item3')];
+    component.item0TextOverride = "Changed";
+    fixture.detectChanges();
+
+    const helper = new TestHelper(fixture.debugElement);
+    // Must have these
+    helper.mustHaveIds(["bcrumb0", "bcrumb1", "bcrumb2"]);
+
+    let elem = helper.getById("bcrumb0");
+    expect(elem.innerText).toBe("CHANGED");
+
+    elem = helper.getById("bcrumb1");
+    expect(elem.innerText).toBe("ITEM2");
+
+    elem = helper.getById("bcrumb2");
+    expect(elem.innerText).toBe("ITEM3");
+  });
+
+  it('should navigate to the given url', () => {
+    component.items = [BreadcrumbItem.createRouteItem('Item1', 'URL1'), BreadcrumbItem.createRouteItem('Item2', 'URL2'), BreadcrumbItem.createLabelItem('Item3')];
+    const router = TestBed.inject(Router);
+    const routerSpy = spyOn(router, 'navigate');
+    component.navigateTo(component.items[1]);
+    component.navigateTo(component.items[0]);
+
+    component.itemClicked = new EventEmitter();
+    const item = BreadcrumbItem.createLabelItem('Item4')
+    component.navigateTo(item);
+
+    item.clickEventArg = true;
+    component.items.push(item);
+    component.navigateTo(item);
+    
+    expect(routerSpy).toHaveBeenCalledWith(['URL1']);
+  });
+
+  afterAll(() => {
+    TestBed.resetTestingModule();
+  });
+});

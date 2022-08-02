@@ -42,18 +42,22 @@ describe('CustomerEffects', () => {
       const licenseService = TestBed.inject(LicenseService) as LicenseService;
       const moqCustomers: Customer[] = [
         {
-          id: '1111111111111',
-          name: 'customer1',
+          accountId: '1111111111111',
+          accountName: 'customer1',
           ebsAccountNumber: '',
           licenseType: LicenseType.EmsNamed,
-          sku: 'sku-product-1'
+          sku: 'sku-product-1',
+          expiration: null,
+          uuid: ''
         },
         {
-          id: '222222222222',
-          name: 'customer2',
+          accountId: '222222222222',
+          accountName: 'customer2',
           ebsAccountNumber: '',
           licenseType: LicenseType.EmsPooled,
-          sku: 'sku-product-2'
+          sku: 'sku-product-2',
+          expiration: null,
+          uuid: ''
         },
       ];
       const action = CustomerActions.LoadCustomer()
@@ -108,11 +112,13 @@ describe('CustomerEffects', () => {
 
   it('should return CustomerSelected on AutoSelectCustomer', () => {
     const customer: Customer = <Customer>{
-      id: '123',
-      name: 'foo',
+      accountId: '123',
+      accountName: 'foo',
       ebsAccountNumber: '',
       licenseType: LicenseType.EmsPooled,
-      sku: 'sku-product-1'
+      sku: 'sku-product-1',
+      expiration: null,
+      uuid: ''
     };
     effects$ = TestBed.inject(CustomerEffects);
     actions$ = hot('a', { a: CustomerActions.AutoSelectCustomer({ customer }) });

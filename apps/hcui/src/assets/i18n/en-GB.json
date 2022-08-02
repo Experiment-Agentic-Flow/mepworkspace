@@ -116,6 +116,7 @@
       "priceQuantity": "Price Unit",
       "laborQuantity": "Labour Unit",
       "priceUpdateSuccessMessage": "Prices have been updated",
+      "priceUpdateFailedMessage": "Failed to apply pricing updates, please try again",
       "discountMultiplier": "Discount Multiplier",
       "netPrice": "Net Price",
       "totalPrice": "Total Price",
@@ -211,7 +212,8 @@
       "showAllRows": "Show All Rows",
       "showOnlyRowsWithThisNotification": "Show Only Rows With This Notification",
       "itemsFilteredOn": "Items filtered on",
-      "clear": "Clear"
+      "clear": "Clear",
+      "supplierPriceTooltip": "Net Price set by Supplier Pricing"
     },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",
@@ -274,7 +276,8 @@
     "editDrawingName": "Failed to update the drawing name to ",
     "editDrawingOrder": "Failed to update the drawing order",
     "editDrawingScale": "Failed to update the drawing scale to ",
-    "editDrawingRotation": "Failed to update the drawing rotation to "
+    "editDrawingRotation": "Failed to update the drawing rotation to ",
+    "drawingExportError": "The drawing could not be downloaded. Please try again."
   },
   "settingsMenu": {
     "picklistManagement": "Item List Management",
@@ -528,6 +531,7 @@
     },
     "auditTrail": "Audit Trail",
     "favoritesTakeoff": "Favourites",
+    "assembliesTakeoff": "Assemblies",
     "library": "Library",
     "customItemText": "Custom Items"
   },
@@ -540,7 +544,7 @@
       "success": "Annotations were successfully merged",
       "failure": "Annotations were not successfully merged"
     },
-    "softDeleteTakeoffsOnDrawings": "Failed to delete the annotation(s)",
+    "failedSoftDeleteAnnotations": "Failed to delete the annotation(s)",
     "drawingCompare": {
       "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
     }
@@ -561,48 +565,6 @@
       "saveAnnotationsFailed": "Failed to save the annotations",
       "updateAnnotationsFailed": "Failed to update annotations",
       "updateTakeoffSuccess": "Takeoff successfully updated"
-    },
-    "autoCountPanel": {
-      "autoCount": "Auto Count",
-      "newSearch": "New Search",
-      "repeatSearch": "Repeat Search"
-    },
-    "autoCountSearch": {
-      "cancelButton": "Cancel",
-      "searchButton": "Search",
-      "autoCountLabel": "Auto Count",
-      "primarySearchLabel": "New Primary Search",
-      "nameLabel": "Name",
-      "namePlaceholder": "Enter name",
-      "confidenceLabel": "Confidence",
-      "rotationLabel": "Rotation",
-      "originalRotation": "Original Rotation",
-      "cardinalRotations": "90° Rotations",
-      "customRotations": "Custom Rotations",
-      "customRotationLabel": "Custom Rotation",
-      "customRotationResultsLabel": "Rotation Results",
-      "customRotationStartLabel": "Start",
-      "customRotationEndLabel": "End",
-      "customRotationIntervalLabel": "Interval",
-      "customRotationWarning": "Warning: Searches with more than one rotation could take a few minutes to execute.",
-      "editSelection": "Edit Selection",
-      "graphicalElement": "Graphical element used for this Auto Count:"
-    },
-    "autoCountSearchResult": {
-      "autoCountLabel": "Auto Count",
-      "primarySearchLabel": "Primary Search:",
-      "confidenceLabel": "Confidence",
-      "closeButton": "Close",
-      "drawResultsButton": "Draw Results",
-      "uncountedResults": "uncounted search results",
-      "reviewOnDrawingButton": "Review on Drawing",
-      "selectAllResults": "Select All Results"
-    },
-    "autoCountToast": {
-      "toastContent": "Draw a rectangle around the graphical area you wish to use for Auto Count",
-      "cancelButton": "Cancel",
-      "contentReviewOnDrawing": "Review on drawing in progress",
-      "cancelButtonReviewOnDrawing": "End Review"
     },
     "annotationMergeToast": {
       "toastContent": "Select annotation to merge",
@@ -776,13 +738,14 @@
   },
   "source": {
     "ItemLibrary": "Item Library",
-    "Assemblies": "Assemblies",
+    "Assemblies": "Trimble Assemblies",
     "BuildingData": "Trade Service",
     "Custom": "Custom",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
     "TopazNaElectrical": "Trade Service",
-    "CustomAssembly": "Custom Assembly"
+    "CustomAssembly": "Custom Assembly",
+    "AssemblyLibrary": "Assembly Library"
   },
   "takeoff": {
     "countBased": "Count Based",
@@ -848,7 +811,14 @@
       "uncount": "Uncounted Points",
       "undo": "Undo",
       "copy": "Copy",
-      "paste": "Paste"
+      "paste": "Paste",
+      "addToRun": "Add to Run",
+      "previousDrawing": "Previous Drawing",
+      "nextDrawing": "Next Drawing",
+      "previouslySelectedDrawing": "Previously Viewed Drawing",
+      "nextSelectedDrawing": "Subsequently Viewed Drawing",
+      "setActiveStyle": "Set Active Style",
+      "setActiveLayer": "Set Active Layer"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
@@ -990,6 +960,8 @@
     "createFolder": "Create Folder",
     "createItemList": "Create Item List",
     "favorites": {
+      "library": "Library",
+      "assemblies": "Assemblies",
       "addItemsToList": "Add Items To List",
       "addItemsButton": "Add Items",
       "addToListButton": "Add To List",
@@ -1000,6 +972,10 @@
         "editItemTooltip": "Trimble-provided lists cannot be edited",
         "deleteItemTooltip": "Trimble-provided lists cannot be deleted",
         "disabledButton": "Trimble-provided lists cannot be updated"
+      },
+      "languages": {
+        "languageGermanSwitzerland": "German (Switzerland)",
+        "languageFrenchSwitzerland": "French (Switzerland)"
       }
     },
     "deleteFolderDialog": {
@@ -1082,6 +1058,19 @@
         "cannotPasteOnDrawingWithIsometricScale": "Cannot paste this annotation on a drawing with an isometric scale / not to scale.",
         "cannotPasteIsometricAnnotationOnScaledDrawing": "Cannot paste this annotation on a scaled drawing."
       }
+    },
+    "legend": {
+      "show": "Activate Drawing Legend",
+      "hide": "Deactivate Drawing Legend",
+      "header": {
+        "style": "Style",
+        "quantity":"Quantity",
+        "description":"Description",
+        "type":"Type",
+        "estimator":"Estimator"
+      },
+      "itemCount" :"Count",
+      "itemLength":"Length"
     }
   },
   "contacts": {

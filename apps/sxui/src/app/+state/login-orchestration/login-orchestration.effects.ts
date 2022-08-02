@@ -1,14 +1,12 @@
-import { Router } from '@angular/router';
 import { Injectable } from '@angular/core';
-import { of } from 'rxjs';
-import { map, mergeMap, tap, switchMap, withLatestFrom } from 'rxjs/operators';
-
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-access';
+import { Router } from '@angular/router';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { MepAuthenticateActionTypes, GetSession, MepAuthenticateFacade, Logout } from '@hcworkspace/shared/mep-authenticate/data-access';
-import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { GetSession, MepAuthenticateActionTypes, MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
+import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -17,7 +15,7 @@ export class LoginOrchestrationEffects {
   sameCustomerSelection$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(LicenseActionTypes.sameCustomerSelection),
+        ofType(LicenseActions.sameCustomerSelection),
         tap(() => this.router.navigate(['projects']))
       ),
     { dispatch: false }
@@ -25,7 +23,7 @@ export class LoginOrchestrationEffects {
 
   clearApplicationSettings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LicenseActionTypes.loadLicenseSuccess),
+      ofType(LicenseActions.loadLicenseSuccess),
       map(() => ApplicationSettingsActionTypes.clearApplicationSettings())
     )
   );
@@ -40,13 +38,13 @@ export class LoginOrchestrationEffects {
   loadFeatureFlags$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SessionAcquired),
-      map(() => LicenseActionTypes.loadInitialFeatureFlags())
+      map(() => LicenseActions.loadInitialFeatureFlags())
     )
   );
 
   loadSettings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LicenseActionTypes.loadInitialFeatureFlagsSuccess),
+      ofType(LicenseActions.loadInitialFeatureFlagsSuccess),
       map(() => ApplicationSettingsActionTypes.loadApplicationSettings())
     )
   );
@@ -68,7 +66,7 @@ export class LoginOrchestrationEffects {
           ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
         ),
         mergeMap((action) => [
-          LicenseActionTypes.loadFeatureFlagsByGroup({ region: action.applicationSettings.region }),
+          LicenseActions.loadFeatureFlagsByGroup({ region: action.applicationSettings.region }),
           ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
         ]),
 
@@ -77,10 +75,23 @@ export class LoginOrchestrationEffects {
     { dispatch: false }
   );
 
+  dispatchGainSight$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(
+          ApplicationSettingsActionTypes.loadApplicationSettingsSuccess,
+          ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
+        ),
+        switchMap((action) => [
+          LoginOrchestrationActions.sendGainsightInfo(),
+        ]),
+      )
+  );
+
   customerSelection$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LicenseActionTypes.newCustomerSelection),
-      map((action) => LicenseActionTypes.CustomerSelected({ customer: action.customer }))
+      ofType(LicenseActions.newCustomerSelection),
+      map((action) => CustomerActions.CustomerSelected({ customer: action.customer }))
     )
   );
 
@@ -88,29 +99,15 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
       withLatestFrom(this.customerFacade.customer$),
-      map(([_, customer]) => {
-        return LicenseActionTypes.loadLicense({ customerId: customer.id, licenseType: customer.licenseType });
-      })
+      map(([_, customer]) => LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType }))
     )
-  );
-
-  logout$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(
-        LicenseActionTypes.renewLicenseFailureCausedByInactivity,
-        LicenseActionTypes.renewLicenseFailure
-      ),
-      withLatestFrom(this.authenticateFacade.sessionToken$),
-      switchMap(([_, sessionToken]) => of(new Logout(sessionToken.uuid))))
   );
 
   getAcceptanceTermsStatus$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LicenseActionTypes.CustomerSelected),
+      ofType(CustomerActions.CustomerSelected),
       withLatestFrom(this.customerFacade.customer$),
-      map(([_, customer]) => {
-        return TermsActions.getAcceptanceTermsStatus(customer.sku, true);
-      })
+      map(([_, customer]) => TermsActions.getAcceptanceTermsStatus(customer.sku, true))
     )
   );
 }

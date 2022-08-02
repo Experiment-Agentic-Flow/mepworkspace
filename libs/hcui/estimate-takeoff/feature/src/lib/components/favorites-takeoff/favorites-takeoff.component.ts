@@ -1,8 +1,10 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
@@ -33,18 +35,21 @@ export class FavoritesTakeoffComponent implements OnInit {
   FAVORITES_PROVIDER_KEY = 'favorites';
   contentSearchOptions = new ContentSearchOptions();
   showAddTakeoffPanel$ = new BehaviorSubject(false);
+  selectedLineItem$: Observable<EstimateLineItem>;
 
   constructor(
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private takeoffContentService: TakeoffContentService
+    private takeoffContentService: TakeoffContentService,
+    private estimateTakeoffFacade: EstimateTakeoffFacade
   ) {}
 
   ngOnInit() {
     this.contentSearchOptions.breadcrumbsEnabled = false;
-    this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
-      'takeoff.addTakeoffButton'
-    );
+    this.contentSearchOptions.actions.addSearchItem.text =
+      this.translocoService.translateObject('takeoff.addTakeoffButton');
+    this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
+
     this.stateService.favoritesContentProviders$.pipe(take(1)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });
@@ -73,7 +78,7 @@ export class FavoritesTakeoffComponent implements OnInit {
   private getContentProviderKey(addedItem: any, contentProviders: ContentProvider[]): string {
     switch (addedItem.data.source) {
       case Catalog.Assemblies:
-       return 'assemblies';
+        return 'assemblies';
       case Catalog.BuildingData:
         return 'building-data';
       case Catalog.ItemLibrary:

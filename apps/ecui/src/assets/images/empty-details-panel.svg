@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="124px" height="78px" viewBox="0 0 124 78" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>EmptyState Graphic</title>
+    <g id="Create/Edit_Assemblies" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="Create-Assembly_1.4" transform="translate(-1019.000000, -510.000000)">
+            <g id="EmptyState-Graphic" transform="translate(1019.000000, 511.000000)">
+                <path d="M17.1674877,0 L104.539901,0 C106.770805,0 108.57931,1.790861 108.57931,4 L108.57931,75.5 L13.1280788,75.5 L13.1280788,4 C13.1280788,1.790861 14.9365838,0 17.1674877,0 Z" id="Path" stroke="#DCDCDE" stroke-width="2"></path>
+                <line x1="107.842118" y1="8.89" x2="13.885468" y2="8.89" id="Path" stroke="#DCDCDE" stroke-width="2"></line>
+                <path d="M0.383743842,74.89 L11.8657635,74.89 L11.8657635,76.1 L0.37364532,76.1 C0.37364532,75.43 0.383743842,74.89 0.383743842,74.89 Z" id="Path" stroke="#DCDCDE" stroke-width="0.75" fill="#DCDCDE" fill-rule="nonzero"></path>
+                <path d="M74.0625616,46.92 L121.525616,46.92 L121.525616,57.7 C121.525616,60.7320433 119.043443,63.19 115.981527,63.19 L74.0625616,63.19 C72.1105207,63.19 70.5280788,61.6229966 70.5280788,59.69 L70.5280788,50.42 C70.5280788,48.4870034 72.1105207,46.92 74.0625616,46.92 L74.0625616,46.92 Z" id="Path" fill="#D4D2D3" fill-rule="nonzero" opacity="0.64"></path>
+                <path d="M119.071675,61.0000154 L76.3044335,61.0000154 C74.4025879,61.0000154 72.8608374,59.473291 72.8608374,57.59 L72.8608374,48.51 C72.8608374,46.626709 74.4025879,45.1 76.3044335,45.1 L119.071675,45.1 C120.97352,45.1 122.515271,46.626709 122.515271,48.51 L122.515271,57.63 C122.498617,59.499947 120.96011,61.0055728 119.071675,61.0000154 L119.071675,61.0000154 Z" id="Path" stroke="#BBBAC0" fill="#FFFFFF" fill-rule="nonzero"></path>
+                <rect id="Rectangle" fill="#D6DBDF" fill-rule="nonzero" x="76.3044335" y="49.02" width="19.2679803" height="4.06" rx="1.07"></rect>
+                <rect id="Rectangle" fill="#D6DBDF" fill-rule="nonzero" x="76.3751232" y="54.44" width="28.5687192" height="4.06" rx="1.31"></rect>
+                <rect id="Rectangle" fill="#D6DBDF" fill-rule="nonzero" x="106.246552" y="54.44" width="9.57339901" height="4.06" rx="0.76"></rect>
+                <path d="M121.343842,74.89 L109.871921,74.89 L109.871921,76.1 L121.353941,76.1 C121.353941,75.43 121.353941,74.89 121.343842,74.89 Z" id="Path" stroke="#DCDCDE" stroke-width="0.75" fill="#DCDCDE" fill-rule="nonzero"></path>
+                <path d="M74.0625616,19.68 L121.525616,19.68 L121.525616,30.46 C121.525616,33.4920433 119.043443,35.95 115.981527,35.95 L74.0625616,35.95 C72.1105207,35.95 70.5280788,34.3829966 70.5280788,32.45 L70.5280788,23.18 C70.5280788,21.2470034 72.1105207,19.68 74.0625616,19.68 Z" id="Path" fill="#D4D2D3" fill-rule="nonzero" opacity="0.64"></path>
+                <path d="M119.071675,33.8000148 L76.3044335,33.8000148 C74.4025879,33.8000148 72.8608374,32.273291 72.8608374,30.39 L72.8608374,21.27 C72.8608374,19.386709 74.4025879,17.86 76.3044335,17.86 L119.071675,17.86 C120.97352,17.86 122.515286,19.386709 122.515286,21.27 L122.515286,30.39 C122.517964,31.295203 122.156022,32.1640999 121.509638,32.8041778 C120.863254,33.4442558 119.985796,33.8026663 119.071675,33.8000148 Z" id="Path" stroke="#BBBAC0" fill="#FFFFFF" fill-rule="nonzero"></path>
+                <rect id="Rectangle" fill="#D6DBDF" fill-rule="nonzero" x="76.3044335" y="21.78" width="19.2679803" height="4.06" rx="1.07"></rect>
+                <rect id="Rectangle" fill="#D6DBDF" fill-rule="nonzero" x="76.3751232" y="27.19" width="28.5687192" height="4.06" rx="1.31"></rect>
+                <rect id="Rectangle" fill="#D6DBDF" fill-rule="nonzero" x="106.246552" y="27.19" width="9.57339901" height="4.06" rx="0.76"></rect>
+            </g>
+        </g>
+    </g>
+</svg>

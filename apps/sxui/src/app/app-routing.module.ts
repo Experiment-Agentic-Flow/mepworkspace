@@ -1,14 +1,18 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
-import { ProjectsResolverService } from '@hcworkspace/sxui/procurement-projects/feature';
+import { AccessGuard } from '@hcworkspace/shared/application-guard/data-access';
+import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
-import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import {
+  MepAuthenticateGuard,
+  MepLoginAuthenticateGuard,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
+import { ProjectsResolverService } from '@hcworkspace/sxui/procurement-projects/feature';
 import { menuType } from './menu/menu-type';
-import { RedirectGuard } from './services/redirect.guard';
-import { AccessGuard } from './services/guards/access.guard';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -16,16 +20,28 @@ const routes: Routes = [
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: '', redirectTo: 'projects', pathMatch: 'full' },
   {
+    path: 'logout',
+    component: LogoutComponent,
+    data: {
+      topBarElements: {
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
+  {
     path: 'eula',
     loadChildren: () =>
-      import('@hcworkspace/shared/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
+      import('@hcworkspace/shared/platform/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
     data: {
-      topBarElements: <TopBarElements>{
+      topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: false,
         isGainsightHidden: true,
         isUserSettingsHidden: true,
-      },
+      } as TopBarElements,
       isSidebarShown: false,
     },
   },
@@ -35,12 +51,12 @@ const routes: Routes = [
     canActivate: [MepAuthenticateGuard],
     component: MepCustomerComponent,
     data: {
-      topBarElements: <TopBarElements>{
+      topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: false,
         isGainsightHidden: true,
         isUserSettingsHidden: true,
-      },
+      } as TopBarElements,
       isSidebarShown: false,
     },
     resolve: { CustomerResolverService },
@@ -57,13 +73,22 @@ const routes: Routes = [
     },
   },
   {
+    path: 'orders',
+    pathMatch: 'full',
+    loadChildren: () => import('@hcworkspace/sxui/orders/feature').then((m) => m.SxuiOrdersFeatureModule),
+    data: {
+      menuType: 'Home',
+      menuItemIds: ['menuProjects'],
+    },
+  },
+  {
     path: 'pricing',
     loadChildren: () =>
       import('@hcworkspace/shared/content/distributor/pricing/feature').then(
         (m) => m.SharedContentDistributorPricingFeatureModule
       ),
     data: {
-      menuType:  menuType.home,
+      menuType: menuType.home,
       menuItemIds: ['menuProjects'],
     },
   },
@@ -81,6 +106,15 @@ const routes: Routes = [
     canActivate: [MepAuthenticateGuard],
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
   },
   {
     path: 'companysettings',
@@ -88,26 +122,26 @@ const routes: Routes = [
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
-      topBarElements: <TopBarElements>{
+      topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: true,
         isGainsightHidden: false,
         isUserSettingsHidden: false,
-      },
+      } as TopBarElements,
       isSidebarShown: false,
     },
   },
   {
     path: 'apiError',
     loadChildren: () =>
-    import('@hcworkspace/shared/error/feature').then((m) => m.SharedErrorFeatureModule),
+      import('@hcworkspace/shared/application-error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
     data: {
-      topBarElements: <TopBarElements>{
+      topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: true,
         isGainsightHidden: true,
         isUserSettingsHidden: false,
-      },
+      } as TopBarElements,
       isSidebarShown: false,
     },
   },

@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { MepFeatureAuthService } from './mep-feature-auth.service'
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 describe('MepFeatureAuthService', () => {
   const mepAuthenticateFacadeStub = <any>{
     logout() {},
   };
-  
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -24,5 +24,5 @@ describe('MepFeatureAuthService', () => {
     subject.logout();
     expect(spy).toHaveBeenCalled();
   });
-  
+
 });

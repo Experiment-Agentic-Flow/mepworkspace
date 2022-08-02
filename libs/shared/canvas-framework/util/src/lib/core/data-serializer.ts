@@ -1,12 +1,14 @@
 import { Injectable } from '@angular/core';
 import { ActionType } from '@hcworkspace/shared/annotations/model';
-import { AnnotationQuantityProcessor, AnnotationObjectStyler, AnnotationSerializer, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectStyler, AnnotationQuantityProcessor, AnnotationsConstants, AnnotationSerializer, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { LegendPosition } from '@hcworkspace/shared/drawings/model';
 import groupBy from 'lodash/groupBy';
 import Config from '../config/config';
-import Constants from '../config/constants';
 import CallbackHandler from './callback-handler';
 import Selector from './selector';
 import Utilities from './utilities';
+
 
 /**
  * data persistence functions
@@ -89,7 +91,7 @@ export default class DataSerializer {
     });
 
     CallbackHandler.invoke({
-      name: Constants.CALLBACK.saveAnnotationsCallBack,
+      name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
       type: 'data',
       action: 'saveGroups',
       data: { objects: commandObjects, options: {actionType: options.actionType}},
@@ -101,7 +103,27 @@ export default class DataSerializer {
    * @param objectToSave the object to serialize.
    * returns new object with rawShape in json format
    */
-  saveObjects(objectsToSave: any[], options: SaveOptions) {
+  saveObjects(objectsToSave: any[], options: SaveOptions, takeoffIdsToDelete?: any[]) {
+
+    if (objectsToSave.length === 1 && objectsToSave[0].groupType === AnnotationsConstants.GROUP_TYPE.legend) {
+      
+      const legendPosition: LegendPosition = {
+        top: objectsToSave[0].top,
+        left: objectsToSave[0].left,
+        angle: objectsToSave[0].angle,
+        scaleX: objectsToSave[0].scaleX,
+        scaleY: objectsToSave[0].scaleY,
+      };
+
+      // save legend position
+      CallbackHandler.invoke({
+        name: CANVAS_CALLBACK_NAME.saveLegendPositionCallBack,
+        type: 'notify',
+        data: legendPosition,
+      });
+      return;
+    }
+
     const defaultOptions: SaveOptions = {
       isNew: false,
       unCount: false,
@@ -118,12 +140,12 @@ export default class DataSerializer {
       if (groupedObjects.hasOwnProperty(key)) {
         const groupedAnnotations = groupedObjects[key];
 
-       const commandData = this.getSaveAnnotationsCommandData(groupedAnnotations,objectsToSave,options);
+       const commandData = this.getSaveAnnotationsCommandData(groupedAnnotations,objectsToSave,options,takeoffIdsToDelete);
 
         // prevent null saves
         if (commandData?.objects.length > 0) {
           CallbackHandler.invoke({
-            name: Constants.CALLBACK.saveAnnotationsCallBack,
+            name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
             type: 'data',
             action: 'save',
             data: commandData,
@@ -133,7 +155,7 @@ export default class DataSerializer {
     }
   }
 
-  getSaveAnnotationsCommandData(groupedAnnotations, objectsToSave, options){
+  getSaveAnnotationsCommandData(groupedAnnotations, objectsToSave, options, takeoffIdsToDelete?){
     let objects = [];
     const groupCount = this.annotationQuantityProcessor.getQuantities(groupedAnnotations);
 
@@ -187,7 +209,7 @@ export default class DataSerializer {
       }
     }
 
-    return { objects: objects, options: options, groupCount: groupCount }
+    return { objects: objects, takeoffIdsToDelete: takeoffIdsToDelete, options: options, groupCount: groupCount }
   }
 
   /**

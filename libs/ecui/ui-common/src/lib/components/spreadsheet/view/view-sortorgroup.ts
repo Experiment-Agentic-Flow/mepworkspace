@@ -1,0 +1,28 @@
+import { TranslocoService } from '@ngneat/transloco';
+import { ViewSortInfo, GroupOverrideDescripOrName, GroupMode } from "@hcworkspace/ecui/ui-common";
+import { DataType } from "@hcworkspace/ecui/utils-common";
+import { FieldInfo } from "@hcworkspace/ecui/utils-common";
+
+export class ViewSortOrGroup {
+  static descriptionOrNameField = "description";
+
+  static createGroupOrSortHeadingTotals(selectedField: FieldInfo | ViewSortInfo, transloco: TranslocoService, isGrouping: boolean, descriptionOrNameField?: string, typeId = "") {
+      let sort: ViewSortInfo;
+      if ( !descriptionOrNameField)
+        descriptionOrNameField = ViewSortOrGroup.descriptionOrNameField;
+      if (selectedField) {
+          const unassignedText = transloco ? transloco.translate("spreadsheet.headerText.unassigned") : "(Unassigned)";
+          
+          const fieldNameTestUnassigned = selectedField.dataType === DataType.Number ? undefined : selectedField.fieldName;
+          const dataTypeMap = {};
+          dataTypeMap[selectedField.fieldName] = selectedField.dataType;
+          const groupHeadDescripOrName = new GroupOverrideDescripOrName(descriptionOrNameField, DataType.String, "{{" + selectedField.fieldName + "}}", unassignedText, fieldNameTestUnassigned, dataTypeMap);
+          sort = new ViewSortInfo(typeId, selectedField.fieldName, selectedField.fieldDisplayName, selectedField.dataType, isGrouping ? GroupMode.HeadTotals : GroupMode.None, groupHeadDescripOrName, null, null, null);
+
+          if (selectedField instanceof ViewSortInfo) {
+              sort.descending = selectedField.descending;
+          }
+          return sort;
+      }
+  }
+}

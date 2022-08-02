@@ -1,0 +1,62 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ElementRef } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
+import { RouterTestingModule } from '@angular/router/testing';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { SimpleTextInputWithAutoSuggestOptionsComponent } from './simple-text-input-with-auto-suggest-options.component';
+import { GetSuggestionsDataSourceComponent, SelectedItemDataSourceComponent, KeysDownDirective } from '@hcworkspace/ecui/utils-common';
+
+describe('SimpleTextInputWithAutoSuggestOptionsComponent', () => {
+  let component: SimpleTextInputWithAutoSuggestOptionsComponent;
+  let fixture: ComponentFixture<SimpleTextInputWithAutoSuggestOptionsComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [
+        SimpleTextInputWithAutoSuggestOptionsComponent,
+        GetSuggestionsDataSourceComponent,
+        SelectedItemDataSourceComponent,
+        KeysDownDirective
+      ],
+      imports: [FormsModule, MatIconModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
+    });
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(SimpleTextInputWithAutoSuggestOptionsComponent);
+    component = fixture.componentInstance;
+    component.getSuggestions = (): any[] => {
+      return [];
+    };
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeDefined();
+  });
+
+  it('should focus', () => {
+    component.input = {
+      nativeElement: {
+        focus: () => {}
+      }
+    };
+    component.focus();
+
+    fixture.detectChanges();
+
+    component.input = { nativeElement: undefined } as ElementRef;
+    component.focus();
+
+    component.input = {
+      nativeElement: {
+        value: 'text'
+      }
+    };
+    component.formatter = text => 'text';
+    component.findMatch('text');
+    expect(component.findMatch('text')).toBeTruthy();
+  });
+});

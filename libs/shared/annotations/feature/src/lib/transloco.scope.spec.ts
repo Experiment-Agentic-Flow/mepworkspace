@@ -1,4 +1,3 @@
-
 import { SharedAnnotationsFeatureModule } from './shared-annotations-feature.module';
 import { scopeLoader } from './transloco.scope';
 
@@ -8,90 +7,110 @@ describe('Shared annotations feature transloco scope', () => {
   });
 
   describe('Each language translation strings', () => {
-
-    const filters = ["annotationFilters", "users", "layers", "layerDefault", "annotationType", "nonTakeoff", "linked", "unlinked"];
+    const filters = [
+      'annotationFilters',
+      'users',
+      'layers',
+      'layerDefault',
+      'annotationType',
+      'nonTakeoff',
+      'linked',
+      'unlinked',
+    ];
     const annotationDetails = [
-      "annotationProperties",
-      "style",
-      "highlighter",
-      "highlighterLine",
-      "stickyNote",
-      "arrow",
-      "rectangleWorkspace",
-      "polygonWorkspace",
-      "dimensionLine",
-      "pointGroup",
-      "searchResults",
-      "connectedLine",
-      "connectedPolygon",
-      "areaAnnotation",
-      "rectangle",
-      "circle",
-      "user",
-      "unknown",
-      "totalLength",
-      "totalCount",
-      "of",
-      "totalSegments",
-      "area",
-      "perimeter",
-      "includeInCount",
-       "text",
-      "nameLabel",
-      "namePlaceholder",
-      "nameRequired",
-      "scaleLabel",
-      "pointText",
-      "pointTextPlaceholder",
-      "adderLabel",
-      "elevationLabel",
-      "multipleValues",
-      "includeInLength"
+      'annotationProperties',
+      'style',
+      'highlighter',
+      'highlighterLine',
+      'stickyNote',
+      'arrow',
+      'rectangleWorkspace',
+      'polygonWorkspace',
+      'dimensionLine',
+      'pointGroup',
+      'searchResults',
+      'connectedLine',
+      'connectedPolygon',
+      'areaAnnotation',
+      'rectangle',
+      'circle',
+      'user',
+      'unknown',
+      'totalLength',
+      'totalCount',
+      'of',
+      'totalSegments',
+      'area',
+      'perimeter',
+      'includeInCount',
+      'text',
+      'nameLabel',
+      'namePlaceholder',
+      'nameRequired',
+      'scaleLabel',
+      'pointText',
+      'pointTextPlaceholder',
+      'adderLabel',
+      'elevationLabel',
+      'multipleValues',
+      'includeInLength',
+      'linked',
+      'unlinked',
+      'stylePresetLabel',
     ];
-    const sidebar = ["annotation", "apply", "close"];
-    const canvas = ["calibratedScaleName"];
+    const sidebar = ['annotationDetails', 'apply', 'close', 'fill-label', 'outline-label', 'line-label'];
+    const canvas = ['calibratedScaleName'];
     const drawings = [
-      "deleteDrawing",
-      "cannotDeleteMessage",
-      "cannotDeleteHeader",
-      "sureToDelete",
-      "delete",
-      "calibrate"
+      'deleteDrawing',
+      'cannotDeleteMessage',
+      'cannotDeleteHeader',
+      'sureToDelete',
+      'delete',
+      'calibrate',
     ];
-    const calibrate = [
-      "title",
-      "titleWorkspace",
-      "message",
-      "labelUS",
-      "labelMetric",
-      "placeholder",
-      "setScale"
+    const calibrate = ['title', 'titleWorkspace', 'message', 'labelUS', 'labelMetric', 'placeholder', 'setScale'];
+    const workspaceProperties = [
+      'createWorkspace',
+      'cancelButton',
+      'saveButton',
+      'nameLabel',
+      'namePlaceholder',
+      'nameRequired',
+      'scaleLabel',
+      'doNotAskAgainThisSession',
     ];
-    const workspaceProperties = ["createWorkspace", "cancelButton", "saveButton", "nameLabel", "namePlaceholder","nameRequired", "scaleLabel", "doNotAskAgainThisSession"];
-    const deleteTakeoff = ["title", "deleteButton", "cancelButton", "deleteMessage"];
-    const quantityPopup = ["lengthMeasurement", "enterTotalLength", "quantity", "enterQuantity", "quantityRequired", "save", "cancel"];
+    const deleteTakeoff = ['title', 'deleteButton', 'cancelButton', 'deleteMessage'];
+    const quantityPopup = [
+      'lengthMeasurement',
+      'enterTotalLength',
+      'quantity',
+      'enterQuantity',
+      'quantityRequired',
+      'save',
+      'cancel',
+    ];
     const drawingCompare = [
-      "title",
-      "compareButton",
-      "cancelButton",
-      "manualAlignButton",
-      "manualAlignAgainButton",
-      "copyAllAnnotationsButton",
-      "drawingCompareSelectionHint",
-      "name",
-      "scale",
-      "uploaded",
-      "noDrawings",
-      "noScaleSet",
-      "autoAlignSuccessToastMsg",
-      "manualAlignSuccessToastMsg",
-      "firstManualAlignToastMsg",
-      "secondManualAlignToastMsg",
-      "next",
-      "old",
-      "completeMsg",
-      "scaleChangeNotificationMsg",
-      "errorNotification"
+      'title',
+      'compareButton',
+      'cancelButton',
+      'manualAlignButton',
+      'manualAlignAgainButton',
+      'copyAllAnnotationsButton',
+      'drawingCompareSelectionHint',
+      'name',
+      'scale',
+      'uploaded',
+      'noDrawings',
+      'noScaleSet',
+      'autoAlignSuccessToastMsg',
+      'manualAlignSuccessToastMsg',
+      'firstManualAlignToastMsg',
+      'secondManualAlignToastMsg',
+      'next',
+      'old',
+      'completeMsg',
+      'scaleChangeNotificationMsg',
+      'errorNotification',
     ];
 
     it('should check translation strings for en-US', async () => {
@@ -106,7 +125,7 @@ describe('Shared annotations feature transloco scope', () => {
       expect(Object.keys(result.deleteTakeoff)).toEqual(jasmine.objectContaining(deleteTakeoff));
       expect(Object.keys(result.quantityPopup)).toEqual(jasmine.objectContaining(quantityPopup));
       expect(Object.keys(result.drawingCompare)).toEqual(jasmine.objectContaining(drawingCompare));
-    })
+    });
     it('should check translation strings for en-GB', async () => {
       const result = await scopeLoader['en-GB']();
       expect(Object.keys(result.filters)).toEqual(jasmine.objectContaining(filters));
@@ -119,7 +138,7 @@ describe('Shared annotations feature transloco scope', () => {
       expect(Object.keys(result.deleteTakeoff)).toEqual(jasmine.objectContaining(deleteTakeoff));
       expect(Object.keys(result.quantityPopup)).toEqual(jasmine.objectContaining(quantityPopup));
       expect(Object.keys(result.drawingCompare)).toEqual(jasmine.objectContaining(drawingCompare));
-    })
+    });
     it('should check translation strings for Swiss German', async () => {
       const result = await scopeLoader['de']();
       expect(Object.keys(result.filters)).toEqual(jasmine.objectContaining(filters));
@@ -132,7 +151,7 @@ describe('Shared annotations feature transloco scope', () => {
       expect(Object.keys(result.deleteTakeoff)).toEqual(jasmine.objectContaining(deleteTakeoff));
       expect(Object.keys(result.quantityPopup)).toEqual(jasmine.objectContaining(quantityPopup));
       expect(Object.keys(result.drawingCompare)).toEqual(jasmine.objectContaining(drawingCompare));
-    })
+    });
     it('should check translation strings for Swiss French', async () => {
       const result = await scopeLoader['fr']();
       expect(Object.keys(result.filters)).toEqual(jasmine.objectContaining(filters));
@@ -145,17 +164,17 @@ describe('Shared annotations feature transloco scope', () => {
       expect(Object.keys(result.deleteTakeoff)).toEqual(jasmine.objectContaining(deleteTakeoff));
       expect(Object.keys(result.quantityPopup)).toEqual(jasmine.objectContaining(quantityPopup));
       expect(Object.keys(result.drawingCompare)).toEqual(jasmine.objectContaining(drawingCompare));
-    })
-  })
+    });
+  });
 
   describe('Translation override', () => {
     it('should override value when US translation called', async () => {
       SharedAnnotationsFeatureModule.overrideTranslations({
         'en-US': {
           filters: {
-            users: 'USERS_TEST'
-          }
-        }
+            users: 'USERS_TEST',
+          },
+        },
       });
 
       const result = await scopeLoader['en-US']();
@@ -166,12 +185,12 @@ describe('Shared annotations feature transloco scope', () => {
       SharedAnnotationsFeatureModule.overrideTranslations({
         'en-US': {
           filters: {
-            users: 'NO USERS'
-          }
-        }
+            users: 'NO USERS',
+          },
+        },
       });
       const result = await scopeLoader['en-GB']();
       expect(result.filters.users).not.toEqual('NO USERS');
     });
-  })
+  });
 });

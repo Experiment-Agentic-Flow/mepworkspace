@@ -4,10 +4,91 @@ import FabricCanvasMock from './../mocks/fabric-canvas-mock.spec';
 export default class AnnotationsHelper {
   static generateAnnotationObjects = {
     connectedLine: AnnotationsHelper.generateAnnotationObjects_connectedLine,
+    circles: AnnotationsHelper.generateAnnotationObjects_circles,
     lines: AnnotationsHelper.generateAnnotationObjects_lines,
     connectedPolygon: AnnotationsHelper.generateConnectedPolygon,
     arrow: AnnotationsHelper.generateAnnotationObjects_arrow,
+    legend: AnnotationsHelper.generateLegend
   };
+
+  static generateAnnotations(number, type, groupType, rawShapeExtension?) {
+    const annotations = [];
+
+    for (let i = 0; i < number; i++) {
+      // TODO: move logic from here to generateAnnotationObjects_circles and generateAnnotationObjects_lines
+
+      const strokeWidth = i % 2 === 0 ? 10 : 14;
+      const scaleX = i % 2 === 0 ? undefined : 1;
+      const scaleY = i % 2 === 0 ? undefined : 1;
+      const length = type === 'line' ? 10 * i : undefined;
+      const adder = type === 'circle' && i % 2 === 0 ? 10 * i : undefined;
+      const elevation = type === 'circle' ? 10 * (i + 1) : undefined;
+      let description =
+        i % 5 === 0
+          ? 'Heidegger has been influential in research on the relationship between Western philosophy between Western philosophybetween Western philosophybetween Western philosophybetween Western philosophy between Western philosophy'
+          : 'HEIDEGGER HAS BEEN INFLUENTIAL IN RESEARCH ON THE RELATIONSHIP BETWEEN WESTERN PHILOSOPHY AND THE HISTORY OF IDEAS IN ISLAM';
+      if (i % 3 === 0) {
+        description = undefined;
+      } else if (i % 2 === 0) {
+        description = `Simulacra and Simulation is most known for its discussion of symbols, signs, and how they relate to contemporaneity (simultaneous existences). Baudrillard claims that our current society has replaced all reality and meaning with symbols and signs, and that human experience is a simulation of reality. Moreover, these simulacra are not merely mediations of reality, nor even deceptive mediations of reality; they are not based in a reality nor do they hide a reality, they simply hide that nothing like reality is relevant to our current understanding of our lives. The simulacra that Baudrillard refers to are the significations and symbolism of culture and media that construct perceived reality, the acquired understanding by which our lives and shared existence is and are rendered legible`;
+      }
+
+      let rawShapeObject = {
+        type: type,
+        stroke: '#000000',
+        baseStroke: '#000000',
+        baseVertexStroke: '#000000',
+        strokeWidth: strokeWidth,
+        scaleX: 1,
+        scaleY: 1,
+        fill: '#000000',
+        fillRule: 'test',
+        startAngle: 0,
+        transformMatrix: [0, 0, 0, 0, 0, 0],
+        strokeDashArray: [],
+        strokeLineCap: {},
+        strokeMiterLimit: {},
+        circleStyle: 'circleOutline',
+        visible: true,
+        radius: 5,
+      };
+      if (type === 'circle') {
+        rawShapeObject.radius = i % 2 === 0 ? 10 : 14;
+      }
+      if (rawShapeExtension) {
+        rawShapeObject = Object.assign(rawShapeObject, rawShapeExtension);
+      }
+
+      const annotation = {
+        version: 20190326,
+        type: type,
+        groupType: groupType,
+        id: 'test',
+        groupId: 'testGroupId',
+        takeoffId: 'testTakeoff',
+        userName: 'Zaphod Beeblebrox',
+        length: length,
+        locked: false,
+        adder: adder,
+        elevation: elevation,
+        description: description,
+        scaleX: scaleX,
+        scaleY: scaleY,
+        ordinal: i + 1,
+        counted: true,
+        hidden: false,
+        set: function (extension) {
+          this.parent = $.extend(this, extension);
+        },
+        visible: true,
+        ...rawShapeObject,
+      };
+
+      annotations.push(annotation);
+    }
+
+    return annotations;
+  }
 
   static generateAnnotationObjects_connectedLine(
     numberOfCircles,
@@ -117,6 +198,7 @@ export default class AnnotationsHelper {
             strokeWidth: 4,
             id: 'circle-id-' + i,
             ordinal: i + 1,
+            description: 'description'
           },
           extension
         )
@@ -222,6 +304,27 @@ export default class AnnotationsHelper {
       ],
       detailScaleMultiplier: 'detailScaleMultiplierTest',
       workspaceId: 'workspaceIdTest',
+      initialize: function () {},
+      _calcDimensions: function () {},
+    });
+  }
+
+  static generateLegend() {
+    return Object.assign(AnnotationsHelper.generateAnnotationObject(), {
+      type: 'legend',
+      groupType: AnnotationsConstants.GROUP_TYPE.legend,
+      groupId: 'legendGroupId',
+      selectable: true,
+      left: 550,
+      top: 450,
+      height: 95,
+      width: 120,
+      points: [
+        { x: 590, y: 410 },
+        { x: 510, y: 430 },
+        { x: 530, y: 490 },
+        { x: 630, y: 505 },
+      ],     
       initialize: function () {},
       _calcDimensions: function () {},
     });

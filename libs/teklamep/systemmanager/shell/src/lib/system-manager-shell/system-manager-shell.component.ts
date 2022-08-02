@@ -2,11 +2,16 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, Inject, OnInit } from '@angular/core';
 import { DataManagerService } from '../services/data-manager.service';
 import { SystemManagerItem } from '@hcworkspace/teklamep/systemmanager/util';
 import { SortingCriteria } from '@hcworkspace/teklamep/shared/single-option-list';
-import { WindowHandlerService } from '../services/window-handler.service';
+import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
+import { AptrinsicService, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
+import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
+import { select, Store } from '@ngrx/store';
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { DataSharingService } from '@hcworkspace/teklamep/shared/data-sharing';
 
 @Component({
   selector: 'hcworkspace-system-manager-shell',
@@ -14,10 +19,21 @@ import { WindowHandlerService } from '../services/window-handler.service';
   styleUrls: ['./system-manager-shell.component.scss'],
 })
 export class SystemManagerShellComponent implements OnInit {
+  @HostListener('window:beforeunload', ['$event'])
+  beforeUnloadHandler() {
+    if (!this.isWindowClosed) {
+      this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.closeByXButton, {});
+    }
+  }
+
   private readonly unselectIndex = -1;
   private readonly startIndex = 2;
   readonly emptyItemPlaceholder = '-';
+  readonly boundMethodDataSharingConsent = 'setDataSharingConsent';
+  readonly boundMethodSetContent = 'setContent';
 
+  boundObjectName: string;
+  boundMethodCloseButton = 'closeWindow';
   itemToDelete: string;
   isDeleteWarningVisible = false;
   isCancelWarningVisible = false;
@@ -42,16 +58,30 @@ export class SystemManagerShellComponent implements OnInit {
   showLoadingScreenOnDisciplineList = false;
   sortListsProperty = 'name';
   sortListsCriteria = SortingCriteria.Ascending;
+  isWindowClosed = false;
+  consent = undefined;
+  private gainisghtKey: string;
 
   constructor(
     private readonly dataManager: DataManagerService,
-    private readonly windowHandler: WindowHandlerService,
-    private readonly cdr: ChangeDetectorRef
-  ) {}
+    private readonly cdr: ChangeDetectorRef,
+    private readonly aptrinsicService: AptrinsicService,
+    private readonly userInfoStore: Store<fromSharedState.UserInfoState>,
+    private readonly identifyService: IdentifyService,
+    private readonly dataSharingService: DataSharingService,
+    @Inject('gainsightKey') gainsightKey: string
+  ) {
+    this.gainisghtKey = gainsightKey;
+  }
 
   ngOnInit() {
-    this.populateLists();
+    const url = new URL(window.location.href);
+    this.boundObjectName = UserConfig.setBoundObject(url);
 
+    this.populateLists();
+    UserConfig.AccessToken = this.dataManager.getAccessToken();
+    UserConfig.Consent = this.dataManager.getConsent();
+    this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.openSystemManager, {});
     if (this.disciplineList) {
       this.preselectedDiscipline = this.getSelectedDiscipline();
       if (this.preselectedDiscipline) {
@@ -59,7 +89,41 @@ export class SystemManagerShellComponent implements OnInit {
       }
     }
 
+    this.setupDataSharing();
     this.cdr.detectChanges();
+  }
+
+  /**
+   * Show the modal for collecting data and store the consent
+   */
+  private setupDataSharing() {
+    this.dataSharingService.consent.subscribe((userConsent) => {
+      this.consent = userConsent;
+      if (window[this.boundObjectName]) {
+        window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent.toString());
+      }
+      if (userConsent) {
+        this.setupGainsight();
+        this.aptrinsicService.shouldTrackData(true);
+      } else {
+        this.aptrinsicService.shouldTrackData(false);
+      }
+    });
+    if (UserConfig.Consent === '') {
+      this.dataSharingService.showModal();
+    } else if (UserConfig.Consent?.toLocaleLowerCase() === 'true') {
+      this.setupGainsight();
+      this.consent = true;
+    }
+  }
+  /**
+   * Sets the user details
+   */
+  private setupGainsight() {
+    this.userInfoStore.dispatch(fromSharedState.getUserInfo());
+    this.userInfoStore.pipe(select(fromSharedState.getUserDetails)).subscribe((user) => {
+      this.identifyService.setupAptrinsic(user, IdentifyService.defaultSMAccount, this.gainisghtKey);
+    });
   }
 
   /**
@@ -67,12 +131,14 @@ export class SystemManagerShellComponent implements OnInit {
    * @param index
    * @returns
    */
-  onSelectDiscipline(index: number) {
+  onSelectDiscipline(index: number, isPreselected: boolean = false) {
     this.selectedDisciplineIndex = index;
     if (index === this.unselectIndex) {
       this.systemTypeList = [];
       this.onSelectSystemType(this.unselectIndex);
       return;
+    } else if (!isPreselected) {
+      this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.selectDiscipline(this.disciplineList[index].name), {});
     }
     this.setUserInputs(undefined, undefined);
     this.disableDeleteButtonAndNameCodeList(true, false);
@@ -98,6 +164,8 @@ export class SystemManagerShellComponent implements OnInit {
       this.selectedSystemNameCodeIndex = index;
       this.newButtonDisabled = true;
       return;
+    } else {
+      this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.selectSystemType(this.systemTypeList[index].name), {});
     }
     this.newButtonDisabled = false;
     this.systemNameAndCodeList = this.dataManager.filterSystemNameCodes(this.systemTypeList[index].key);
@@ -115,6 +183,11 @@ export class SystemManagerShellComponent implements OnInit {
       this.deleteButtonDisabled = true;
       this.setUserInputs(undefined, undefined);
       return;
+    } else {
+      this.aptrinsicService.aptrinsicTrack(
+        AptrinsicConstants.selectSystemNameAndCode(this.systemNameAndCodeList[index].name),
+        {}
+      );
     }
     this.setUserInputs(
       this.systemNameAndCodeList[index].name,
@@ -134,6 +207,10 @@ export class SystemManagerShellComponent implements OnInit {
   deleteWarningConfirmation(confirmation: boolean) {
     this.isDeleteWarningVisible = false;
     if (confirmation) {
+      this.aptrinsicService.aptrinsicTrack(
+        AptrinsicConstants.deleteSystemCodeAndName(this.systemNameAndCodeList[this.selectedSystemNameCodeIndex].name),
+        {}
+      );
       this.dataManager.deleteSystemProperty(
         this.systemNameAndCodeList[this.selectedSystemNameCodeIndex],
         this.systemTypeList[this.selectedSystemTypeIndex].key,
@@ -144,6 +221,10 @@ export class SystemManagerShellComponent implements OnInit {
       );
       this.onSelectSystemNameCode(this.unselectIndex);
       this.deleteButtonOnEditDisabled = this.systemNameAndCodeList.length === 1;
+      var properties = this.dataManager.getJSONDataAsString();
+      if (properties && window[this.boundObjectName]) {
+        window[this.boundObjectName][this.boundMethodSetContent](properties);
+      }
     }
   }
 
@@ -166,6 +247,7 @@ export class SystemManagerShellComponent implements OnInit {
    * Method called when New button is pressed.
    */
   newButtonClicked() {
+    this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.newButton, {});
     this.setUserInputs('', '', false, true, false);
     this.disableDeleteButtonAndNameCodeList();
     this.newButtonDisabled = true;
@@ -204,7 +286,11 @@ export class SystemManagerShellComponent implements OnInit {
       this.systemNameAndCodeList = this.dataManager.filterSystemNameCodes(
         this.systemTypeList[this.selectedSystemTypeIndex].key
       );
-      this.onSelectSystemNameCode(this.systemNameAndCodeList.length - 1);
+      this.aptrinsicService.aptrinsicTrack(
+        AptrinsicConstants.addSystemCodeAndName(this.systemNameAndCodeList[this.systemNameAndCodeList.length - 1].name),
+        {}
+      );
+      this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.saveButton, {});
     } else {
       //Edit mode
       const oldListProperty = this.systemNameAndCodeList[this.selectedSystemNameCodeIndex];
@@ -217,7 +303,24 @@ export class SystemManagerShellComponent implements OnInit {
       this.systemNameAndCodeList = this.dataManager.filterSystemNameCodes(
         this.systemTypeList[this.selectedSystemTypeIndex].key
       );
+
+      this.aptrinsicService.aptrinsicTrack(
+        AptrinsicConstants.editSystemNameAndCode(
+          oldListProperty.name,
+          oldListProperty.code,
+          this.systemNameAndCodeList[this.selectedSystemNameCodeIndex].name,
+          this.systemNameAndCodeList[this.selectedSystemNameCodeIndex].code
+        ),
+        {}
+      );
+      this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.saveButton, {});
+
       this.deleteButtonOnEditDisabled = this.systemNameAndCodeList.length === 1;
+    }
+
+    var properties = this.dataManager.getJSONDataAsString();
+    if (properties && window[this.boundObjectName]) {
+      window[this.boundObjectName][this.boundMethodSetContent](properties);
     }
   }
 
@@ -226,6 +329,7 @@ export class SystemManagerShellComponent implements OnInit {
    * @param areChanges Specifies if there are any changes to the input fields
    */
   cancelUserChanges(areChanges: boolean) {
+    this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.cancelButton, {});
     if (areChanges) {
       this.isCancelWarningVisible = true;
     }
@@ -235,7 +339,9 @@ export class SystemManagerShellComponent implements OnInit {
    * Closes window
    */
   closeWindow() {
-    this.windowHandler.closeWindow(this.dataManager.getJSONDataAsString());
+    this.isWindowClosed = true;
+    this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.closeButton, {});
+    window[this.boundObjectName][this.boundMethodCloseButton]();
   }
 
   /**
@@ -340,9 +446,9 @@ export class SystemManagerShellComponent implements OnInit {
       (discipline) => discipline.name === preselectedDiscipline
     );
     if (preslectedDisciplineIndex !== -1) {
-      this.onSelectDiscipline(preslectedDisciplineIndex);
+      this.onSelectDiscipline(preslectedDisciplineIndex, true);
     } else {
-      this.onSelectDiscipline(0);
+      this.onSelectDiscipline(0, true);
     }
   }
 

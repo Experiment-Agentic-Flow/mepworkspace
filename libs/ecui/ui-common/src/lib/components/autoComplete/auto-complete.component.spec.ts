@@ -1,0 +1,421 @@
+import { async, ComponentFixture, TestBed } from "@angular/core/testing"
+import { MatIconModule } from "@angular/material/icon";
+import { FormsModule } from '@angular/forms';
+
+import { AutoCompleteComponent } from "./auto-complete.component"
+import { TranslocoTestingModule } from "@ngneat/transloco";
+import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { EventEmitter } from "@angular/core";
+import { TextInputComponent } from "../textinput/textinput.component";
+import { InputLabelComponent } from "../input-label/input-label.component";
+import { TextInputErrorComponent } from "../textinput/text-input-error/textinput-error.component";
+import { UnitSearchProvider, ISearchType } from "./search-providers";
+import { TextInputLogic } from "../textinput/logic/text-input-logic";
+import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
+import { ErrorMessagesComponent } from "libs/ecui/utils-common/src/lib/components/errormessages/error-messages.component";
+import { UnitDto } from "@hcworkspace/ecui/shared/units/data-access";
+import { KeyboardEventKey } from "../common/keyboard";
+
+describe(AutoCompleteComponent.name, () => {
+  let component: AutoCompleteComponent;
+  let fixture: ComponentFixture<AutoCompleteComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [AutoCompleteComponent, TextInputComponent, InputLabelComponent, TextInputErrorComponent, ErrorMessagesComponent],
+      imports: [MatIconModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
+    });
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(AutoCompleteComponent);
+    component = fixture.componentInstance;
+    component.id = "ac";
+
+    const provider = new UnitSearchProvider();
+    component.searchProvider = provider;
+    component.searchProvider.suggested = new EventEmitter<"ac">();
+
+    const units: UnitDto[] = [];
+    let unit = new UnitDto();
+    unit.id = "1";
+    unit.name = "Feet";
+    unit.code = "ft";
+    unit.aliasCodes = "FT";
+    units.push(unit);
+
+    unit = new UnitDto();
+    unit.id = "2";
+    unit.name = "Meters";
+    unit.code = "m";
+    units.push(unit);
+
+    provider.setItems(units);
+    provider.reloadSuggestions();
+
+    component.textInput = new TextInputLogic();
+    component.placeHolder = "Select a unit...";
+    component.overrideCss = true;
+    component.isCssNoBorder = true;
+    component.height = "37px";
+    component.width = "100%";
+    component.menuWidth = "100%";
+    component.rightIcon = "arrow_drop_down";
+    component.rightIconIsMaterial = true;
+    component.iconSize = "24px";
+
+    fixture.detectChanges();
+  });
+
+  it("should create", () => {
+    expect(component).toBeDefined();
+  });
+
+  it('should have required elements', () => {
+    expect(component.textInput).toBeDefined();
+    expect(component.searchProvider).toBeDefined();
+    expect((component.searchProvider as UnitSearchProvider).hasItems).toBeTruthy();
+
+    const helper = new TestHelper(fixture.debugElement);
+    helper.mustHaveIds([`${component.id}Bar`, `${component.id}Button`, `${component.id}DropDown`, `${component.id}Input`]);
+    helper.cantHaveIds([`${component.id}Error`]);
+
+    const input = helper.getById<HTMLInputElement>(`${component.id}Input`);
+    expect(input.placeholder).toBe(component.placeHolder);
+  });
+
+  it('on textinput KeyUp', () => {
+    component.textInput.value = "";
+    component.shouldGetSuggestions = false;
+    component.onKeyUp({key: KeyboardEventKey.ArrowLeft} as KeyboardEvent);
+
+    component.id = "ac";
+    component.onKeyUp({key: KeyboardEventKey.Space} as KeyboardEvent);
+    expect(component.textInput.errorCode).toBe("");
+    component.onKeyUp({key: KeyboardEventKey.Tab} as KeyboardEvent);
+    expect(document.getElementById(`${component.id}Input`).click).toBeTruthy();
+    component.textInput.value = "abc";
+    component.id = "ac";
+    component.onKeyUp({key: KeyboardEventKey.Space} as KeyboardEvent);
+    fixture.detectChanges();
+    expect(component.textInput.hasValue).toBeTruthy();
+
+    component.onKeyUp({key: KeyboardEventKey.ArrowDown} as KeyboardEvent);
+    fixture.detectChanges();
+
+    document.getElementById(component.id + "Suggestion" + "0").id = 'new Id';
+    component.onKeyUp({key: KeyboardEventKey.ArrowDown} as KeyboardEvent);
+    fixture.detectChanges();
+
+    component.shouldGetSuggestions = true;
+    component.turnOffError = true;
+    component.maxLength = 9;
+    component.textInput.value = "maxlength";
+    component.textInput.userTypedSinceLastCommit = true;
+
+    component.onKeyUp({key: KeyboardEventKey.Space} as KeyboardEvent);
+    expect(component.textInput.errorCode).toBe('');
+
+    component.shouldGetSuggestions = true;
+    component.turnOffError = true;
+    component.textInput.setValueDirect("test<><>");
+    component.specialCharacterValidation = true;
+    component.restrictedSpecialCharacter = /[/^|"<>{}\\]/;
+    component.fieldName = 'Test';
+    component.specialCharacterErrorCode = 'fieldMustBeSpecial3';
+    component.specialCharacterErrorArgs = '/^{}\\"<>|';
+
+    //component.onKeyDown({key: KeyboardEventKey.Space} as KeyboardEvent);
+    component.onKeyDown({key: ">"} as KeyboardEvent);
+    component.onKeyUp({key: ">"} as KeyboardEvent);
+    fixture.detectChanges();
+    // expect(component.textInput.errorCode).toBe('fieldMustBeSpecial3');
+    expect(component.textInput.errorCode).toBe('noMatchesFound');
+  })
+
+  it('ngAfterViewInit', () => {
+
+    component.textInput.value = "abc"
+    component.id = "ac";
+    component.tabPressed = false;
+    component.searchProvider.suggested.emit("ac");
+    component.ngAfterViewInit();
+    expect(component.tabPressed).toBeFalsy();
+
+    component.id = "ace";
+    component.tabPressed = true;
+    component.searchProvider.suggested.emit("abc")
+    component.ngAfterViewInit();
+    expect(component.searchProvider.suggested).toBeDefined();
+
+    component.searchProvider = undefined;
+    component.ngAfterViewInit();
+    expect(component.searchProvider).toBeUndefined();
+
+    })
+
+  it('should show error when no matches found', () => {
+    component.textInput.setValueDirect("a");
+    component.textInput.userTypedSinceLastCommit = true;
+    component.onKeyDown({ code: 'a' } as KeyboardEvent);
+    component.onKeyUp({ code: 'a' } as KeyboardEvent);
+    fixture.detectChanges();
+    expect(component.textInput.errorCode).toBe('noMatchesFound')
+
+    component.textInput.errorCode = "";
+    component.onKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+    component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+    fixture.detectChanges();
+    expect(component.textInput.hasError).toBeFalsy();
+
+    component.textInput.errorCode = "error";
+    component.onKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+    component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+    fixture.detectChanges();
+    expect(component.textInput.hasError).toBeTruthy();
+  });
+
+  it('on text input KeyDown', () => {
+    component.keyIndex = -1;
+    component.onKeyDown({key: KeyboardEventKey.Enter} as KeyboardEvent)
+    expect(component.keyIndex).toBe(-1);
+    component.keyIndex = 1;
+    component.onKeyDown({key: KeyboardEventKey.Enter} as KeyboardEvent)
+    expect(component.keyIndex).toBe(1);
+    const enterSuggestionSpy= spyOn<any>(component,'enterSuggestion');
+    component.onKeyDown({key: KeyboardEventKey.Tab} as KeyboardEvent)
+    expect(enterSuggestionSpy).toHaveBeenCalled();
+    component.textInput.errorCode = "error";
+    component.onKeyDown({key: KeyboardEventKey.Tab} as KeyboardEvent);
+    fixture.detectChanges();
+    expect(component.textInput.hasError).toBeTruthy();
+
+    component.textInput.value = undefined;
+    expect(component.onKeyDown({key: KeyboardEventKey.Space} as KeyboardEvent)).toBeUndefined();
+
+    component.textInput.value = 'test';
+    expect(component.onKeyDown({key: KeyboardEventKey.Space} as KeyboardEvent)).toBeFalsy();
+
+    component.textInput.value = 'test';
+    component.searchTextInput.input.nativeElement = undefined;
+    expect(component.onKeyDown({key: KeyboardEventKey.Space} as KeyboardEvent)).toBeUndefined();
+  });
+
+  it('should get focus', () => {
+    component.FocusEventAutoComplete = undefined;
+    component.textInput.value = 'a';
+    component.searchProvider.suggestions.push('a');
+    component.onFocus()
+    expect(component.textInput.focused).toBe(true);
+
+    component.FocusEventAutoComplete = new EventEmitter();
+    const spy = spyOn(component.FocusEventAutoComplete, 'emit')
+    // const suggestionEnteredSpy = spyOn(component.suggestionEntered, 'emit')
+    component.onFocus()
+    expect(spy).toHaveBeenCalled();
+    // expect(suggestionEnteredSpy).toHaveBeenCalled();
+
+    component.textInput.value = 'ab';
+    component.searchProvider.suggestions.push('abc');
+
+    component.onFocusOut();
+    expect(component.textInput.focused).toBeFalsy();
+    // expect(suggestionEnteredSpy).toHaveBeenCalled();
+    expect(component.textInput.errorCode).toBe("noMatchesFound");
+
+    component.onFocus();
+    expect(component.textInput.errorCode).toBe("");
+
+    component.usedByFlexGrid= false;
+    component.turnOffError = true;
+    
+    component.onFocusOut();
+    expect(component.textInput.focused).toBeFalsy();
+    expect(component.textInput.errorCode).toBe("");
+
+    component.textInput.focused = false;
+    component.dropdownFocused = false;
+    component.checkForClosed();
+    component.onFocusDropdown();
+    expect(component.textInput.errorCode).toBe("");
+    expect(component.dropdownFocused).toBe(true);
+
+    const checkForClosedSpy = spyOn(component, 'checkForClosed');
+    component.onBlurDropdown();
+    expect(component.dropdownFocused).toBeFalsy();
+    //expect(component.textInput.errorCode).toBe('noMatchesFound');
+    expect(checkForClosedSpy).toHaveBeenCalled();
+
+    component.dropdownFocused = true;
+    component.usedByFlexGrid= true;
+    component.onBlurDropdown();
+    component.onFocusOut();
+
+    component.textInput.focused = true;
+    component.dropdownFocused = true;
+    component.usedByFlexGrid= false;
+    component.isSelected = true;
+    component.onBlurDropdown();
+    expect(component.textInput.errorCode).toBe("noMatchesFound");
+    expect(component.isSelected).toBe(false);
+
+    component.textInput.value = 'test';
+    component.onBlurDropdown();
+    expect(component.textInput.errorCode).toBe("noMatchesFound");
+
+  })
+
+  it('should get correct background color', () => {
+    let backgroundColor = component.backgroundColor;
+    expect(component.backgroundColor).toBe('white');
+
+    component.disabled = true;
+    const color = component.color;
+    backgroundColor = component.backgroundColor;
+    expect(backgroundColor).toBe('#F9F9FB');
+
+    component.inheritBackground = true;
+    backgroundColor = component.backgroundColor;
+    expect(backgroundColor).toBe('inherit');
+
+    component.inputDivHeight = "30";
+    let inputDivHeight = component.inputDivHeight;
+    expect(inputDivHeight).toBe("30");
+
+    component.inputDivHeight = undefined;
+    component.overrideCss = false;
+    inputDivHeight = component.inputDivHeight;
+    expect(inputDivHeight).toBe("48px");
+  });
+
+  it('should select suggestion and hide dropdown with onKeyDownItem', () => {
+    let item: ISearchType;
+    const provider = new UnitSearchProvider();
+    const unit1 = new UnitDto();
+    unit1.id= '1';
+    unit1.name = 'sqft';
+    unit1.code = 'sqft';
+
+    const unit = new UnitDto();
+    unit.id= '2';
+    unit.name = 'meter';
+    unit.code = 'meter';
+
+    provider.setItems([unit1, unit])
+    component.searchProvider = provider;
+    item ={ toString:()=>'meter', getValue:()=> unit};
+    component.onRowEnter(item);
+    component.onKeyDownItem({ key: KeyboardEventKey.End } as KeyboardEvent, item);
+    const spy = spyOn(component, 'selectSuggestion')
+    component.onKeyDownItem(({ key: KeyboardEventKey.Enter } || { key: KeyboardEventKey.Space }) as KeyboardEvent, item);
+    fixture.detectChanges();
+    component.onKeyDownItem({ key: KeyboardEventKey.ArrowDown } as KeyboardEvent, item);
+    component.onKeyDownItem({ key: KeyboardEventKey.ArrowUp, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent, item);
+    component.onKeyDownItem({ key: KeyboardEventKey.Escape } as KeyboardEvent, item);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('on Right Icon Click', () => {
+    component.visible = false;
+    component.onRightIconClick();
+    fixture.detectChanges();
+    expect(component.visible).toBeTruthy();
+
+    component.visible = false;
+    component.id = undefined;
+    component.onRightIconClick();
+    fixture.detectChanges();
+    expect(component.visible).toBeTruthy();
+
+    component.visible = true;
+    component.onRightIconClick();
+    expect(component.visible).toBeTruthy();
+  });
+
+  it('on BsDropdown',()=>{
+    const spy = spyOn(component.dropdownChanged,'emit');
+    component.onBsDropdown(true);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('initializer',()=>{
+    component.autoFocus = true;
+    component.initializer();
+    expect(document.getElementById(`${component.id}Input`).focus).toBeTruthy();
+
+    document.getElementById(`${component.id}Input`).id = 'id';
+    component.initializer();
+    expect(document.getElementById(`${component.id}Input`)).toBeNull();
+
+  });
+
+  it('on editing Complete',()=>{
+    const spy = spyOn(component.editingComplete,'emit')
+    component.editingCompleted();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should disable suggestion and hide dropdown when all are disabled',()=>{
+    let suggestion = component.suggestions;
+    expect(component.suggestions).toBeTruthy();
+
+    component.disabled = true;
+    suggestion = component.suggestions;
+    expect(component.suggestions).toBeUndefined();
+  });
+
+  it('on blur, TextInput should not be focused',()=>{
+    component.onBlurTextInput();
+    expect(component.textInput.focused).toBeFalsy();
+  });
+
+  it('Text Selection',()=>{
+    const elem = document.createElement('div') as HTMLInputElement;
+    elem.selectionStart = undefined;
+    component.isTextSelected(elem)
+
+    elem.selectionStart = 1;
+    expect(component.isTextSelected(elem)).toBeFalsy();
+  });
+
+  it('on Key Up Item, prevent event propagation',()=>{
+    let event = { key: KeyboardEventKey.Escape, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent;
+    component.onKeyUpItem(event);
+
+    event = { key: KeyboardEventKey.ArrowDown } as KeyboardEvent;
+    component.onKeyUpItem(event);
+
+    event = { key: KeyboardEventKey.ArrowUp, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent;
+    const spy = spyOn(event,'preventDefault');
+    component.onKeyUpItem(event);
+
+    expect(spy).toHaveBeenCalled();
+
+  });
+
+  it('select Suggestion',()=>{
+    let item: ISearchType;
+    const unit = new UnitDto();
+    unit.id= '2';
+    unit.name = 'meter';
+    unit.code = 'meter';
+
+    item ={ toString:()=>'sqft', getValue:()=> unit};
+    component.selectSuggestion(item, {}as MouseEvent);
+
+    component.selectSuggestion(item, {stopPropagation: ()=>{} }as MouseEvent);
+    expect(component.isSelected).toBeTruthy();
+    expect(component.textInput.errorCode).toEqual('');
+
+  })
+
+  it('On Destroy, remove errorcode',()=>{
+    component.OnDestroy();
+    expect(component.textInput.errorCode).toEqual('');
+  });
+
+  afterAll(() => {
+    TestBed.resetTestingModule();
+  });
+});

@@ -4,7 +4,10 @@
 
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule, ErrorHandler } from '@angular/core';
-import { TeklamepQuickconnectorShellModule } from '@hcworkspace/teklamep/quickconnector/shell';
+import {
+  AuthorizationInterceptor,
+  TeklamepQuickconnectorShellModule,
+} from '@hcworkspace/teklamep/quickconnector/shell';
 import { RouterModule } from '@angular/router';
 
 import { EffectsModule } from '@ngrx/effects';
@@ -13,16 +16,10 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 
 import { AppComponent } from './app.component';
 import { environment } from '../environments/environment';
-import {
-  TeklamepSharedErrorModule,
-  ErrorHandlerService
-} from '@hcworkspace/teklamep/shared/error';
-import {
-  TranslocoModule,
-  TRANSLOCO_CONFIG,
-  TranslocoConfig
-} from '@ngneat/transloco';
+import { TeklamepSharedErrorModule, ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
+import { TranslocoModule, TRANSLOCO_CONFIG, TranslocoConfig } from '@ngneat/transloco';
 import { httpLoader } from './transloco.loader';
+import { HTTP_INTERCEPTORS } from '@angular/common/http';
 
 @NgModule({
   declarations: [AppComponent],
@@ -39,19 +36,25 @@ import { httpLoader } from './transloco.loader';
           strictStateImmutability: false,
           strictActionImmutability: false,
           strictStateSerializability: false,
-          strictActionSerializability: false
-        }
+          strictActionSerializability: false,
+        },
       }
     ),
     StoreDevtoolsModule.instrument({ name: 'Quick Connector', maxAge: 50 }),
-    TranslocoModule
+    TranslocoModule,
   ],
   providers: [
     ErrorHandlerService,
     { provide: ErrorHandler, useClass: ErrorHandlerService },
-    { provide: 'msdsApiUrl', useValue: environment.msdsApiUrl },
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: AuthorizationInterceptor,
+      multi: true,
+    },
     { provide: 'nsApiUrl', useValue: environment.nsApiUrl },
-    { provide: 'discoveryApiUrl', useValue:environment.discoveryApiUrl},
+    { provide: 'discoveryApiUrl', useValue: environment.discoveryApiUrl },
+    { provide: 'trimbleIdentityUrl', useValue: environment.trimbleIdentityUrl },
+    { provide: 'gainsightKey', useValue: environment.gainsightKey },
     httpLoader,
     {
       provide: TRANSLOCO_CONFIG,
@@ -61,10 +64,10 @@ import { httpLoader } from './transloco.loader';
         fallbackLang: 'en',
         defaultLang: 'en',
         prodMode: environment.production,
-        scopeStrategy: 'shared'
-      } as TranslocoConfig
-    }
+        scopeStrategy: 'shared',
+      } as TranslocoConfig,
+    },
   ],
-  bootstrap: [AppComponent]
+  bootstrap: [AppComponent],
 })
 export class AppModule {}

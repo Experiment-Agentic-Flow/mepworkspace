@@ -55,11 +55,11 @@ describe('PricingStatusComponent', () => {
         const translocoService = TestBed.inject(TranslocoService);
         spyOn(translocoService, 'translate').and.callFake((key: string) => {
           if (key === 'distributorPricing.pricingStatus.priceReceivingHeader') {
-            return <any>'DistributorPricesRequestedHeader';
+            return 'DistributorPricesRequestedHeader' as any;
           }
 
           if (key === 'distributorPricing.pricingStatus.priceReceivingMessage') {
-            return <any>'DistributorPricesRequestedMessage';
+            return 'DistributorPricesRequestedMessage' as any;
           }
         });
         fixture = TestBed.createComponent(PricingStatusComponent);
@@ -101,8 +101,8 @@ describe('PricingStatusComponent', () => {
         expect(statusContainer).toBeNull();
       });
 
-      it('should emit hidden event', () => {
-        expect(fixture.componentInstance.hidden.emit).toHaveBeenCalledWith(true);
+      it('should emit hidden event with success and not final', () => {
+        expect(fixture.componentInstance.hidden.emit).toHaveBeenCalledWith({ isSuccess: true, isFinal: false });
       });
     });
 
@@ -113,11 +113,11 @@ describe('PricingStatusComponent', () => {
         const translocoService = TestBed.inject(TranslocoService);
         spyOn(translocoService, 'translate').and.callFake((key: string) => {
           if (key === 'distributorPricing.pricingStatus.updatingPricingHeader') {
-            return <any>'AcceptedItemPricesPublishedHeader';
+            return 'AcceptedItemPricesPublishedHeader' as any;
           }
 
           if (key === 'distributorPricing.pricingStatus.updatingPricingMessage') {
-            return <any>'AcceptedItemPricesPublishedMessage';
+            return 'AcceptedItemPricesPublishedMessage' as any;
           }
         });
         fixture = TestBed.createComponent(PricingStatusComponent);
@@ -162,8 +162,8 @@ describe('PricingStatusComponent', () => {
         expect(statusContainer).toBeNull();
       });
 
-      it('should emit hidden event', () => {
-        expect(fixture.componentInstance.hidden.emit).toHaveBeenCalledWith(true);
+      it('should emit a hidden event with success and final', () => {
+        expect(fixture.componentInstance.hidden.emit).toHaveBeenCalledWith({ isSuccess: true, isFinal: true });
       });
 
       it('should send pricing request is completed', () => {
@@ -195,8 +195,8 @@ describe('PricingStatusComponent', () => {
             expect(statusContainer).toBeNull();
           });
 
-          it('should emit hidden event with failure', () => {
-            expect(fixture.componentInstance.hidden.emit).toHaveBeenCalledWith(false);
+          it('should emit hidden event with failure and final', () => {
+            expect(fixture.componentInstance.hidden.emit).toHaveBeenCalledWith({ isSuccess: false, isFinal: true });
           });
 
           it('should update the pricing request as being completed', () => {

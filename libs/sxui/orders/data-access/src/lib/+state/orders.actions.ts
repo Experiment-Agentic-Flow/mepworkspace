@@ -1,0 +1,51 @@
+import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
+import { CreateOrdersRequest, OrderLineViewModel, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { createAction, props } from '@ngrx/store';
+
+export const createOrders = createAction(
+  '[Orders] Create Orders',
+  props<{ createOrdersRequest: CreateOrdersRequest }>()
+);
+
+export const createOrdersSuccess = createAction('[Orders] Create Orders Success', props<{ orderIds: string[] }>());
+
+export const createOrdersFailure = createAction('[Orders] Create Orders Failure');
+
+export const deleteOrder = createAction('[Orders] Delete Order', props<{ id: string }>());
+
+export const deleteOrderSuccess = createAction('[Orders] Delete Order Success', props<{ id: string }>());
+
+export const deleteOrderFailure = createAction('[Orders] Delete Order Failure');
+
+export const deleteOrderLine = createAction('[Orders] Delete Order Line', props<{ id: string }>());
+
+export const loadOrder = createAction('[Orders] Load Order', props<{ id: string }>());
+
+export const loadOrderSuccess = createAction(
+  '[Orders] Load Order Success',
+  props<{ orderView: OrderViewModel; orderLineViews: OrderLineViewModel[] }>()
+);
+
+export const loadOrderFailure = createAction('[Orders] Load Order Failure');
+
+export const orderSelected = createAction('[Orders] Order Selected', props<{ id: string }>());
+
+export const orderLineQuantityUpdated = createAction(
+  '[Orders] Order Line Qty Updated',
+  props<{ lineId: string; newQuantity: number }>()
+);
+
+export const orderLineRecalculateSuccess = createAction(
+  '[Orders] Order Line Recalculated',
+  props<{ lineId: string; newQuantity: number; newTotalPrice: number }>()
+);
+
+export const orderLineRecalculateFailure = createAction(
+  '[Orders] Order Line Recalculation Failure',
+  props<{ lineId: string; oldQuantity: number }>()
+);
+
+export const setOrdersBreadcrumbs = createAction(
+  '[Orders] Set Orders BreadCrumbs',
+  props<{ ordersBreadcrumbs: Breadcrumb[] }>()
+);

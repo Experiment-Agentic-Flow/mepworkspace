@@ -42,7 +42,7 @@
             <div class="theme-input-error-message" *ngIf="assemblyDescriptionControl?.errors?.required">
               {{ t('descriptionRequired') }}
             </div>
-            <div class="theme-input-error-message" *ngIf="assemblyDescriptionControl?.errors?.duplicatedDescription">
+            <div class="theme-input-error-message" *ngIf="isLineItemDescriptionUniqueError$ | async">
               {{ t('assemblyDescriptionNotUnique') }}
             </div>
           </div>
@@ -51,10 +51,13 @@
         <mep-length-count-assembly
           [assemblyType]="assemblyType$ | async"
           [isImperialMeasurement]="isImperialMeasurement"
+          [alwaysShowClearButton]="alwaysShowClearButton"
           [countValue]="estimateLineItem?.assemblyCount"
           [lengthValue]="estimateLineItem?.assemblyLength"
+          [forceReadonly]="isQuantityReadOnly"
           (countEdited)="onCountEdited($event)"
           (lengthEdited)="onLengthEdited($event)"
+          (quantitiesCleared)="onQuantitiesCleared()"
         ></mep-length-count-assembly>
 
         <mep-wbs-extended-selection
@@ -71,6 +74,7 @@
           [countQuantity]="countQuantity"
           [lengthQuantity]="lengthQuantity"
           [newAssemblyItem]="newAssemblyItem"
+          [isDrawingItems]="isQuantityReadOnly"
           [userId]="userId"
           (deleteItemClicked)="onDeleteAssemblyItemClicked($event)"
           (addItemClicked)="onAddAssemblyItemClicked()"

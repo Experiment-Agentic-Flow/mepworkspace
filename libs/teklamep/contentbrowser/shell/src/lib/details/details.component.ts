@@ -169,6 +169,12 @@ export class DetailsComponent implements OnInit {
       case productType.includes('BOILER'): {
         return new BoilerMapper(this.filterManager);
       }
+      case productType.includes('EXPANSION UNIT'): {
+        return new ExpansionTankMapper(this.filterManager);
+      }
+      case productType.includes('SURGE TANK'): {
+        return new ExpansionTankMapper(this.filterManager);
+      }
       default:
         return new DefaultMapper(this.filterManager);
     }

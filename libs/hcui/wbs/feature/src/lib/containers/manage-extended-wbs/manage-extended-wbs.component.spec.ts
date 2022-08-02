@@ -2,9 +2,9 @@ import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -93,7 +93,7 @@ describe('ManageExtendedWbsComponent', () => {
     const isManageWbsSliderOpen = [];
     component.isManageWbsSliderOpen$.subscribe((result) => isManageWbsSliderOpen.push(result));
 
-    const closeManageWbsSliderSpy = spyOn(component.closeManageWbsSlider,'emit');
+    const closeManageWbsSliderSpy = spyOn(component.closeManageWbsSlider, 'emit');
 
     component.onCancel();
 
@@ -689,7 +689,7 @@ describe('ManageExtendedWbsComponent', () => {
     const validateExistingWbsSpy = spyOn(component, 'validateExistingWbs');
     customRule.validationCallback(<any>{ value: 'nodeName' });
 
-    expect(validateExistingWbsSpy).toHaveBeenCalledWith({ value: 'nodeName' });
+    expect(validateExistingWbsSpy).toHaveBeenCalledWith({ value: 'nodeName' } as any);
   });
 
   it('should set toolbar items properly', () => {
@@ -993,7 +993,7 @@ describe('ManageExtendedWbsComponent', () => {
       const event = <any>{
         component: <any>{
           cancelEditData: jasmine.createSpy('cancelEditData'),
-          hasEditData: jasmine.createSpy('hasEditData').and.returnValue(true)
+          hasEditData: jasmine.createSpy('hasEditData').and.returnValue(true),
         },
       };
 
@@ -1006,7 +1006,7 @@ describe('ManageExtendedWbsComponent', () => {
       const event = <any>{
         component: <any>{
           cancelEditData: jasmine.createSpy('cancelEditData'),
-          hasEditData: jasmine.createSpy('hasEditData').and.returnValue(false)
+          hasEditData: jasmine.createSpy('hasEditData').and.returnValue(false),
         },
       };
 
@@ -1014,7 +1014,6 @@ describe('ManageExtendedWbsComponent', () => {
 
       expect(event.component.cancelEditData).not.toHaveBeenCalled();
     });
-
   });
 
   it('should set the customer forest Id on customerForestId extension property from gridOptions.extensionMethods', () => {

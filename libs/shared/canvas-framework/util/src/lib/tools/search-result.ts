@@ -1,49 +1,154 @@
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
-import sortBy from 'lodash/sortBy';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import last from 'lodash/last';
-import ActiveCanvas from '../+state/active-canvas';
+import sortBy from 'lodash/sortBy';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
+import Config from '../config/config';
 import Constants, { MODES } from '../config/constants';
-import CallbackHandler from '../core/callback-handler';
+import CallbackHandler, { CancelRunCallBackData } from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
+import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
+import { AnnotationTool } from './tool.annotation';
 
 /** Search Results Tool
  *  Used to render the results of a pattern search
- *  TODO verify that this is even being used
- *
- *  canvas.manager.js init calls bindToolSearchResult
- *  set ActiveTool.tool.name = 'searchResults' to activate
- *
- *
  */
-export default class SearchResultsTool {
-  static bindToolSearchResult(dataSerializer: DataSerializer, utilities: Utilities) {
-    var isSearchResult = function () {
-      return (
-        ActiveTool.tool &&
-        AnnotationsConstants.GROUP_TYPE.searchResults === ActiveTool.tool.name &&
-        ActiveMode.mode.name !== MODES.pan
-      );
+export default class SearchResultsTool extends AnnotationTool {
+  protected readonly objectsToSave: any[] = [];
+  private additionStarts = 0;
+  private additionStarted = false;
+
+  constructor(private dataSerializer: DataSerializer, private utilities: Utilities, private decoration: Decoration) {
+    super();
+  }
+
+  isActive(): boolean {
+    return (
+      super.isActive() && ActiveTool.tool && AnnotationsConstants.GROUP_TYPE.searchResults === ActiveTool.tool.name
+    );
+  }
+
+  onMouseUp(event): void {
+    if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
+      return;
+    }
+
+    this.options.groupId = ActiveTool.tool.groupId;
+
+    if (!this.options.groupId) {
+      this.options.groupId = ObjectUtils.generateGuid();
+      ActiveTool.tool.groupId = this.options.groupId;
+    }
+
+    if (ActiveTool.tool.isAddition && !this.additionStarted) {
+      var group = Selector.getObjectGroup(this.options.groupId);
+      group = sortBy(group, 'ordinal');
+      this.additionStarts = group.length;
+      var lastPoint = last(group);
+      this.options.ordinal = lastPoint.ordinal;
+      this.options.fill = lastPoint.fill;
+      this.options.stroke = lastPoint.stroke;
+      this.options.baseFill = lastPoint.baseFill;
+      this.options.baseStroke = lastPoint.baseStroke;
+      this.options.strokeWidth = lastPoint.strokeWidth;
+      this.options.baseVertexStroke = lastPoint.baseVertexStroke;
+      this.options.vertexStroke = lastPoint.stroke;
+      this.options.jobId = lastPoint.jobId;
+      this.options.jobName = lastPoint.jobName;
+      this.options.description = lastPoint.description;
+      this.options.pointText = lastPoint.pointText || '';
+
+      this.options.radius = lastPoint.radius;
+
+      this.options.takeoffId = lastPoint.takeoffId;
+      this.options.takeoffItem = lastPoint.takeoffItem;
+
+      this.options.counted = true;
+
+      for (var i = 0; i < group.length; i++) {
+        this.objectsToSave.push(group[i]);
+      }
+
+      this.additionStarted = true;
+    }
+    const pointer = this.canvas.getPointer(event.e);
+
+    this.options.ordinal = this.options.ordinal + 1;
+
+    const point = ObjectFactory.buildCircle(this.options, pointer.x, pointer.y) as any;
+
+    this.utilities.setObjectSpecialStyle(point);
+    this.canvas.add(point);
+
+    if (point.pointText) {
+      const pointTextShow = Decoration.drawText(point.pointText, { position: 'top-right' });
+      this.decoration.attach(point, pointTextShow, true);
+      point.updateDecorations(false);
+      point.showDecorations(Config.showPointText);
+    }
+
+    this.objectsToSave.push(point);
+    ActiveRun.run = this.objectsToSave;
+
+    CallbackHandler.invoke({
+      name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
+      type: 'notify',
+      data: { currentRun: ActiveRun.run },
+    });
+
+    this.canvas.requestRenderAll();
+  }
+
+  onKeyDown(e) {
+    if (e.which === Constants.KEY_CODES.Enter) {
+      this.endRun();
+    } else if (e.which === Constants.KEY_CODES.Escape) {
+      this.cancelRun({ isExternal: false });
+    }
+  }
+
+  endRun(): void {
+    this.dataSerializer.saveObjects([...this.objectsToSave], {
+      isNew: !Boolean(ActiveTool.tool.isAddition),
+      unCount: false,
+      notify: true,
+      context: null,
+      runEnded: true,
+    });
+    this.resetToolState();
+  }
+
+  cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
+    this.objectsToSave.forEach((obj, index) => {
+      if (ActiveTool.tool.isAddition && index < this.additionStarts) {
+        //if addition dont erase the last vertex
+      } else {
+        ObjectUtils.destroy(obj);
+      }
+    });
+    this.canvas.requestRenderAll();
+
+    const data = {
+      isExternal: args.isExternal,
     };
+    this.resetToolState();
 
-    var runStarted = false;
-    var point;
-    var type = '';
-    var pointList = [];
-    var objectsToSave: any[] = [];
-    var additionStarts = 0;
-    var additionStarted = false;
+    return data;
+  }
 
-    var options = {
+  protected getDefaultOptions() {
+    return {
       groupId: '',
       groupType: 'searchResults',
       ordinal: 0,
       counted: true,
+      decorationText: '',
+      pointText: null,
       fill: '',
       stroke: '',
       baseFill: '',
@@ -53,147 +158,18 @@ export default class SearchResultsTool {
       vertexStroke: '',
       jobId: '',
       jobName: '',
+      description: '',
       radius: 0,
-      width: 0,
-      height: 0,
       takeoffId: '',
       takeoffItem: null,
     };
+  }
 
-    ActiveCanvas.foregroundCanvas.on('mouse:up', function (event: any) {
-      if (isSearchResult() && event.e.button === 0) {
-        options.groupId = ActiveTool.tool.groupId;
+  protected resetToolState(): void {
+    this.objectsToSave.length = 0;
+    this.additionStarts = 0;
+    this.additionStarted = false;
 
-        if (options.groupId !== '' && ActiveTool.tool.isAddition && !additionStarted) {
-          var group = Selector.getObjectGroup(options.groupId);
-          group = sortBy(group, 'ordinal');
-          additionStarts = group.length;
-          var lastPoint = last(group);
-          options.ordinal = lastPoint.ordinal;
-          options.fill = lastPoint.fill;
-          options.stroke = lastPoint.stroke;
-          options.baseFill = lastPoint.baseFill;
-          options.baseStroke = lastPoint.baseStroke;
-          options.strokeWidth = lastPoint.strokeWidth;
-          options.baseVertexStroke = lastPoint.baseVertexStroke;
-          options.vertexStroke = lastPoint.stroke;
-          options.jobId = lastPoint.jobId;
-          options.jobName = lastPoint.jobName;
-          type = lastPoint.type;
-          if (type === 'circle') {
-            options.radius = lastPoint.radius;
-          } else {
-            options.width = lastPoint.width;
-            options.height = lastPoint.height;
-          }
-
-          options.takeoffId = lastPoint.takeoffId;
-          options.takeoffItem = lastPoint.takeoffItem;
-
-          //   if (options.takeoffId) {
-          options.counted = true;
-          //  }
-          for (var i = 0; i < group.length; i++) {
-            objectsToSave.push(group[i]);
-          }
-
-          additionStarted = true;
-        }
-        runStarted = true;
-        var pointer = ActiveCanvas.foregroundCanvas.getPointer(event.e);
-
-        options.ordinal = options.ordinal + 1;
-
-        if (type === 'circle') {
-          point = ObjectFactory.buildCircle(options, pointer.x, pointer.y);
-        } else {
-          point = ObjectFactory.buildRectangle(options, pointer.y, pointer.x, options.width, options.height);
-        }
-
-        pointList.push(point);
-        utilities.setObjectSpecialStyle(point);
-        ActiveCanvas.foregroundCanvas.add(point);
-        objectsToSave.push(point);
-        ActiveRun.run = objectsToSave;
-
-        ActiveCanvas.foregroundCanvas.requestRenderAll();
-
-        CallbackHandler.invoke({
-          name: Constants.CALLBACK.getCurrentRunCallBack,
-          type: 'notify',
-          data: { currentRun: ActiveRun.run },
-        });
-      }
-    });
-
-    ActiveCanvas.foregroundCanvas.on('key:down', function (e: any) {
-      if (isSearchResult() && e.which === Constants.KEY_CODES.Enter) {
-        endRun();
-      } else if (isSearchResult() && e.which === Constants.KEY_CODES.Escape) {
-        cancelRun(false);
-      }
-    });
-
-    ActiveCanvas.foregroundCanvas.on(Constants.EVENTS.endRun, function () {
-      if (isSearchResult()) {
-        endRun();
-      }
-    });
-
-    ActiveCanvas.foregroundCanvas.on(Constants.EVENTS.cancelRun, function (args: { isExternal?: boolean }) {
-      if (isSearchResult()) {
-        cancelRun(args.isExternal);
-      }
-    } as any);
-
-    function endRun() {
-      runStarted = false;
-      dataSerializer.saveObjects(objectsToSave, {
-        isNew: !Boolean(ActiveTool.tool.isAddition),
-        unCount: false,
-        notify: true,
-        context: null,
-        runEnded: true,
-      });
-      resetToolState();
-    }
-
-    function cancelRun(external: boolean) {
-      runStarted = false;
-
-      for (var obj in objectsToSave) {
-        if (objectsToSave.hasOwnProperty(obj)) {
-          if (ActiveTool.tool.isAddition && obj < additionStarts.toString()) {
-            //if addition dont erase the last vertex
-          } else {
-            ActiveCanvas.foregroundCanvas.remove(objectsToSave[obj]);
-          }
-        }
-      }
-      resetToolState();
-      CallbackHandler.invoke({
-        name: Constants.CALLBACK.cancelRunCallBack,
-        type: 'notify',
-        data: { isExternal: external },
-      });
-    }
-
-    function resetToolState() {
-      options.groupId = '';
-      options.counted = true;
-      options.takeoffId = '';
-      options.takeoffItem = null;
-      objectsToSave.length = 0;
-      options.ordinal = 0;
-      options.fill = '';
-      options.baseFill = '';
-      options.baseStroke = '';
-      options.baseVertexStroke = '';
-      options.stroke = '';
-      options.vertexStroke = '';
-      additionStarts = 0;
-      additionStarted = false;
-      Utilities.resetActiveTool();
-    }
+    super.resetToolState();
   }
 }

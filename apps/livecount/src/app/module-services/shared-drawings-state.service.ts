@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { StateService } from '@hcworkspace/shared/drawings/feature';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
@@ -30,8 +30,8 @@ export class SharedDrawingsStateService extends StateService {
   selectedPhysicalDrawingId$: Observable<string>;
   isometricScale$: Observable<boolean>;
   isMetric$: Observable<boolean>;
-  useTrimbleConversionService$: Observable<boolean>;
   enableDetachedWindows$: Observable<boolean>;
+  drawingExportDisabled$: Observable<boolean>;
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
@@ -56,8 +56,9 @@ export class SharedDrawingsStateService extends StateService {
     this.featureServerlessConversion$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_ServerlessConversion));
     this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
     this.isMetric$ = this.estimatesFacade.isMetric$;
-    this.useTrimbleConversionService$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_TrimbleConversionService));
     this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows));
+    this.drawingExportDisabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => !(data.TruEst_LC_DrawingExport || environmentFeatures.drawingExport)));
+
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {

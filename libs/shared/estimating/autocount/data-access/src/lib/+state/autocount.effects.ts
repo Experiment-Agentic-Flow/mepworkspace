@@ -1,0 +1,233 @@
+import { Injectable } from '@angular/core';
+import { RepeatSearchSource } from '@hcworkspace/shared/estimating/autocount/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { of } from 'rxjs';
+import { catchError, concatMap, map, withLatestFrom } from 'rxjs/operators';
+import { AutocountService } from '../services/autocount.service';
+import * as AutocountActions from './autocount.actions';
+import { AutocountFacade } from './autocount.facade';
+
+@Injectable()
+export class AutocountEffects {
+  constructor(
+    private actions$: Actions,
+    private autocountService: AutocountService,
+    private toastService: ToastService,
+    private translocoService: TranslocoService,
+    private autoCountFacade: AutocountFacade
+  ) {}
+
+  loadSearches$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.loadSearches),
+      concatMap((action) => {
+        const drawingUrl = action.drawingUrl;
+        return this.autocountService.getPatternResults(drawingUrl).pipe(
+          map((result) => {
+            return AutocountActions.loadSearchesSuccess({
+              drawingUrl,
+              searchResults: result.data,
+            });
+          }),
+          catchError((error) => {
+            return of(AutocountActions.loadSearchesFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  createSearch$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.createPatternSearch),
+      concatMap((action) => {
+        const drawingUrl = action.template.url;
+        return this.autocountService.createPatternSearch(action.template).pipe(
+          map(() => {
+            const message = this.translocoService.translate('autoCount.action.createSearchSuccess');
+            this.toastService.success(message);
+
+            return AutocountActions.loadSearches(drawingUrl);
+          }),
+          catchError((error) => {
+            return of(AutocountActions.createPatternSearchFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  deleteSearch$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.deletePatternSearch),
+      concatMap((action) => {
+        const searchId = action.searchId;
+        return this.autocountService.deletePatternSearchResult(searchId).pipe(
+          map(() => {
+            const message = this.translocoService.translate('autoCount.action.deleteSearchSuccess');
+            this.toastService.success(message);
+
+            return AutocountActions.deletePatternSearchSuccess(searchId);
+          }),
+          catchError((error) => {
+            return of(AutocountActions.deletePatternSearchFailure({ searchId, error }));
+          })
+        );
+      })
+    )
+  );
+
+  deleteSubSearch$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.deletePatternSubSearch),
+      concatMap((action) => {
+        const searchId = action.searchId;
+        const subSearchId = action.subSearchId;
+        return this.autocountService.deletePatternSubSearchResult(searchId, subSearchId).pipe(
+          map(() => {
+            const message = this.translocoService.translate('autoCount.action.deleteSearchSuccess');
+            this.toastService.success(message);
+
+            return AutocountActions.deletePatternSubSearchSuccess(searchId, subSearchId);
+          }),
+          catchError((error) => {
+            return of(AutocountActions.deletePatternSubSearchFailure({ searchId, subSearchId, error }));
+          })
+        );
+      })
+    )
+  );
+
+  deleteSearchFailure$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.deletePatternSearchFailure),
+      withLatestFrom(this.autoCountFacade.activeDrawingUrl$),
+      map(([_, activeDrawingUrl]) => {
+        const message = this.translocoService.translate('autoCount.action.deleteSearchFailed');
+        this.toastService.error(message);
+
+        return AutocountActions.loadSearches(activeDrawingUrl);
+      })
+    )
+  );
+  deleteSubSearchFailure$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.deletePatternSubSearchFailure),
+      withLatestFrom(this.autoCountFacade.activeDrawingUrl$),
+      map(([_, activeDrawingUrl]) => {
+        const message = this.translocoService.translate('autoCount.action.deleteSearchFailed');
+        this.toastService.error(message);
+
+        return AutocountActions.loadSearches(activeDrawingUrl);
+      })
+    )
+  );
+
+  deleteMatches$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.deletePatternSearchMatches),
+      concatMap((action) => {
+        const searchId = action.searchId;
+        const matches = action.matches;
+        return this.autocountService.deletePatternMatchResult(searchId, matches).pipe(
+          map(() => {
+            const message = this.translocoService.translate('autoCount.action.deleteMatchSuccess');
+            this.toastService.success(message);
+            return AutocountActions.deletePatternSearchMatchesSuccess(searchId, matches);
+          }),
+          catchError((error) => {
+            return of(AutocountActions.deletePatternSearchMatchesFailure({ searchId, matches, error }));
+          })
+        );
+      })
+    )
+  );
+
+  updateCounts$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.updateCounts),
+      concatMap((action) => {
+        return this.autocountService.getUpdatedCounts(action.drawingUrl, action.counts).pipe(
+          map((result) => {
+            return AutocountActions.updateCountsSuccess({
+              searchResults: result.data,
+            });
+          }),
+          catchError((error) => {
+            return of(AutocountActions.updateCountsFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  repeatSearches$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.repeatSearches),
+      concatMap((action) => {
+        const searchIds = action.searchIds;
+        const repeatSearchSources = searchIds.map((id) => {
+          return { searchId: id } as RepeatSearchSource;
+        });
+        const targets = action.targets;
+        return this.autocountService.repeatSearches(repeatSearchSources, targets).pipe(
+          map(() => {
+            const message = this.translocoService.translate('autoCount.repeatSearch.repeatSearchesToaster');
+            this.toastService.success(message);
+
+            return AutocountActions.repeatSearchesSuccess(searchIds, targets);
+          }),
+          catchError((error) => {
+            return of(AutocountActions.repeatSearchesFailure({ searchIds, targets, error }));
+          })
+        );
+      })
+    )
+  );
+
+  rerunSearch$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.rerunSearch),
+      concatMap((action) => {
+        const repeatSearchSource = action.repeatSearchSource;
+        const fileUrl = action.fileUrl;
+        const options = action.options;
+        const targets: { fileUrl: string }[] = [fileUrl].map((url) => {
+          return {
+            fileUrl: url,
+          };
+        });
+        return this.autocountService.repeatSearches([repeatSearchSource], targets, options).pipe(
+          map(() => {
+            const message = this.translocoService.translate('autoCount.action.createSearchSuccess');
+            this.toastService.success(message);
+
+            return AutocountActions.rerunSearchSuccess(repeatSearchSource.searchId, fileUrl);
+          }),
+          catchError((error) => {
+            return of(AutocountActions.rerunSearchFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  rerunSearchSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.rerunSearchSuccess),
+      concatMap((action) => {
+        const searchId = action.searchId;
+        return this.autocountService.deletePatternSearchResult(searchId).pipe(
+          map(() => {
+            return AutocountActions.loadSearches(action.fileUrl);
+          }),
+          catchError((error) => {
+            return of(AutocountActions.deletePatternSearchFailure({ searchId, error }));
+          })
+        );
+      })
+    )
+  );
+}

@@ -22,8 +22,6 @@
       "DECH": "German (Switzerland)",
       "FRCH": "French (Switzerland)"
     },
-    "languageGermanSwitzerland": "German (Switzerland)",
-    "languageFrenchSwitzerland": "French (Switzerland)",
     "deleteEstimate": "Delete estimate",
     "laborNotHavingMCAA": "Unable to copy MCAA labour units due to not having MCAA. Click",
     "laborExpiredMCAA": "Unable to copy MCAA labour units due to expired MCAA token. Click",
@@ -67,6 +65,7 @@
     "estimateCreated": "Estimate created",
     "laborUnitsUpdateError": "Failed to update the labour units",
     "estimateStatus": "Status",
+    "industry": "Industry",
     "submitDate": "Submit By Date",
     "submitDatePlaceholder": "dd/mm/yyyy",
     "submitDateDisplayFormat": "dd/MM/yyyy",
@@ -97,6 +96,10 @@
     "lost": "Lost",
     "pending": "Submitted",
     "won": "Won"
+  },
+  "industry": {
+    "electrical": "Electrical",
+    "mechanical": "Mechanical"
   },
   "projectPlaceholder": "Select Project",
   "requiredProject": "Project is required",

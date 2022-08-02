@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, Inject, OnInit } from '@angular/core';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { Store, select } from '@ngrx/store';
@@ -10,10 +10,12 @@ import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { FORBIDDEN, UNAUTHORIZED } from 'http-status-codes';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { combineLatest } from 'rxjs';
-import { Breadcrumb } from '@hcworkspace/shared/ui';
+import { first } from 'rxjs/operators';
+import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
 import { Router } from '@angular/router';
 import { AptrinsicService, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
+import { DataSharingService } from '@hcworkspace/teklamep/shared/data-sharing';
 
 @Component({
   selector: 'mep-content-browser-shell',
@@ -33,13 +35,15 @@ export class ContentBrowserShellComponent implements OnInit {
   parsedValue: string;
   trimbleIdForEdit: string;
   boundMethodNamePrimaryButton = 'getSelectionResult';
+  boundMethodDataSharingConsent = 'setDataSharingConsent';
   boundMethodNameSecondaryButton = 'closeWindow';
   isPrimaryButtonEnabled = false;
   navbarDisabled = false;
   selectedFilterIds: string[] = [];
   breadCrumbs: Breadcrumb[] = [{ name: 'test' }, { name: 'test' }];
   alreadyClosed = false;
-
+  consent = undefined;
+  private gainsightKey: string;
   private selectedItem: any;
   private currentWarning: { name: string; type: string };
 
@@ -50,8 +54,11 @@ export class ContentBrowserShellComponent implements OnInit {
     private readonly handlerService: ErrorHandlerService,
     private readonly identifyService: IdentifyService,
     private readonly aptrinsicService: AptrinsicService,
-    private router: Router
+    private readonly dataSharingService: DataSharingService,
+    private router: Router,
+    @Inject('gainsightKey') gainsightKey: string
   ) {
+    this.gainsightKey = gainsightKey;
     combineLatest([
       this.contentBrowserFacade.filterCategories$,
       this.contentBrowserFacade.selectedFilterCategories$,
@@ -65,11 +72,13 @@ export class ContentBrowserShellComponent implements OnInit {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
 
-    this.setupGainsight();
+    this.setupDataSharing();
     this.setError();
     this.setSelectedItem();
-    this.userInfoStore.dispatch(fromSharedState.getUserInfo());
-    if (UserConfig.TrimbleIdForEdit) {
+    if (UserConfig.PreselectedProductType && !UserConfig.IsEditMode) {
+      this.navbarDisabled = true;
+    }
+    if (UserConfig.IsEditMode) {
       this.trimbleIdForEdit = UserConfig.TrimbleIdForEdit;
       this.primaryButtonTextName = 'edit';
     }
@@ -79,9 +88,37 @@ export class ContentBrowserShellComponent implements OnInit {
    * Sets the user details and
    */
   private setupGainsight() {
-    this.userInfoStore.pipe(select(fromSharedState.getUserDetails)).subscribe((user) => {
-      this.identifyService.setupAptrinsic(user, IdentifyService.defaultCBAccount);
+    this.userInfoStore.dispatch(fromSharedState.getUserInfo());
+    this.userInfoStore
+      .pipe(select(fromSharedState.getUserDetails))
+      .pipe(first((data) => !!data))
+      .subscribe((user) => {
+        this.identifyService.setupAptrinsic(user, IdentifyService.defaultCBAccount, this.gainsightKey);
+      });
+  }
+
+  /**
+   * Show the modal for collecting data and store the consent
+   */
+  private setupDataSharing() {
+    this.dataSharingService.consent.subscribe((userConsent) => {
+      this.consent = userConsent;
+      if (window[this.boundObjectName]) {
+        window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent.toString());
+      }
+      if (userConsent) {
+        this.setupGainsight();
+        this.aptrinsicService.shouldTrackData(true);
+      } else {
+        this.aptrinsicService.shouldTrackData(false);
+      }
     });
+    if (UserConfig.Consent === '') {
+      this.dataSharingService.showModal();
+    } else if (UserConfig.Consent?.toLocaleLowerCase() === 'true') {
+      this.setupGainsight();
+      this.consent = true;
+    }
   }
 
   /**
@@ -118,6 +155,10 @@ export class ContentBrowserShellComponent implements OnInit {
     this.errorStore.pipe(select(fromSharedState.getWarning)).subscribe((warning) => {
       // if a warning occurs, the selector will emit the warning, which will be handled by error handling service
       if (!!warning) {
+        const additionalParameters = this.trimbleIdForEdit
+          ? { errorType: 'warning', issuedId: this.trimbleIdForEdit }
+          : { errorType: 'warning' };
+        window['newrelic'].noticeError(warning, additionalParameters);
         this.handlerService.toggleWarning(warning);
       } else if (!!this.currentWarning) {
         this.handlerService.toggleWarning(this.currentWarning, true);
@@ -154,7 +195,7 @@ export class ContentBrowserShellComponent implements OnInit {
         });
       } else {
         this.parsedValue = JSON.stringify({
-          trimble_id: this.selectedItem ? this.selectedItem.componentId : '',
+          trimble_id: this.selectedItem.componentId,
         });
       }
     });
@@ -162,6 +203,11 @@ export class ContentBrowserShellComponent implements OnInit {
 
   closeWindow(): void {
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByCloseButton, {});
+    this.alreadyClosed = true;
+  }
+
+  closeWindowByPlacing(): void {
+    this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByPlaceButton, {});
     this.alreadyClosed = true;
   }
 }

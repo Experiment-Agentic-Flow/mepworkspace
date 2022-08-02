@@ -43,10 +43,30 @@
       "orderedQuantity": "Bestellte Menge",
       "outstandingQuantity": "Ausstehende Menge",
       "Order#": "Bestellnr.",
+      "orderButton": {
+        "tooltip": "Um eine Bestellung zu erstellen, wählen Sie zuerst einen oder mehrere Artikel",
+        "text": "Bestellung"
+      },
       "pricing": {
         "getPrice": "Preise erhalten",
         "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel",
-        "getPriceRequestFailedMessage": "Artikel können nicht zur Preisfindung gesendet werden"
+        "getPriceRequestFailedMessage": "Artikel können nicht zur Preisfindung gesendet werden",
+        "priceUpdateSuccessMessage": "Die Preise wurden aktualisiert",
+        "priceUpdateFailedMessage": "Preisaktualisierungen konnten nicht angewendet, bitte versuchen Sie es erneut",
+        "userDefinedPriceTooltip": "Lieferantenpreis festgelegt durch Benutzer"
+      },
+      "createOrdersFailure": "Bei der Erstellung der Bestellung(en) ist ein Fehler aufgetreten; bitte versuchen Sie es erneut.",
+      "orderDialog": {
+        "continue": "Fortfahren",
+        "cancel": "Abbrechen",
+        "title": {
+          "noSupplierSet": "Keine Lieferanten eingestellt",
+          "someSupplierNotSet": "Artikel ohne Lieferant"
+        },
+        "message": {
+          "noSupplierSet": "Alle ausgewählten Artikel haben keinen Lieferanten. Eine Bestellung kann nicht erstellt werden.",
+          "someSupplierNotSet": "Sie haben Artikel ausgewählt, die keinen Lieferanten haben. Diese werden nicht in die Bestellung aufgenommen."
+        }
       }
     }
   },

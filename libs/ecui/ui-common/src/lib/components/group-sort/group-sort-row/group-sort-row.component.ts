@@ -1,0 +1,192 @@
+import { Component, Input, ViewChild, Output, EventEmitter } from '@angular/core';
+import { TranslocoService } from '@ngneat/transloco';
+import { Guid } from 'guid-typescript';
+import { EditingViewSortInfo, SortData } from '../group-sort-model';
+import { FieldInfo } from "@hcworkspace/ecui/utils-common";
+import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
+import { FieldListDropdownComponent } from 'libs/ecui/ui-common/src/lib/components/field-list-dropdown/field-list-dropdown.component';
+import { FieldInfoSelectionMode, FieldInfoHeaderMode } from 'libs/ecui/ui-common/src/lib/components/field-list/field-list.model';
+import { FieldChooserFieldInfo } from 'libs/ecui/ui-common/src/lib/components/field-list/field-list.model';
+import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
+import { GroupMode, ViewSortInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
+// Detached from estimate lib
+//import { ViewSortOrGroup } from '../../../../views/ViewSortOrGroup';
+
+@Component({
+  selector: 'twineworkspace-group-sort-row',
+  templateUrl: './group-sort-row.component.html',
+  styleUrls: ['./group-sort-row.component.scss']
+})
+export class GroupSortRowComponent {
+  @ViewChild('fieldListDropdownPanel')
+  set setFieldListDropdownPanel(value: FieldListDropdownComponent) {
+    if (this.editingViewSortInfo) {
+      this.editingViewSortInfo.fieldComboBox = value;
+    }
+  }
+
+  // Panel must set it
+  @Input() createGroupOrSortHeadingTotals: (selectedField: FieldInfo | ViewSortInfo, transloco: TranslocoService, isGrouping?: boolean) => any;
+
+  @Input('editingViewSortInfo') set setEditingViewSortInfo(value: EditingViewSortInfo) {
+    if (value) {
+      this.editingViewSortInfo = value;
+    }
+  }
+
+  @Input('allEditingViewSortInfo') set setAllEditingViewSortInfo(value: EditingViewSortInfo[]) {
+    if (value) {
+      this.allEditingViewSortInfo = value;
+      //get the already selected Items to disable
+      this.disabledMembers = value.filter(x => !x.isNewSortRow).map(entry => entry.viewSortInfo.fieldName);
+    }
+  }
+
+  @Input('divSortGroupRow') set setDivSortGroupRow(value: HTMLElement) {
+    if (value) {
+      this.editingViewSortInfo.divSortGroupRow = value;
+    }
+  }
+
+  @Input() fieldInfoDisplayCategories: DisplayCategory[] = [];
+  @Input() showTrashIcon = false;
+
+  // tslint:disable-next-line: no-output-on-prefix
+  @Output() onEditingViewSortInfoUpdate = new EventEmitter<EditingViewSortInfo>();
+  @Output() sortRemoved = new EventEmitter<EditingViewSortInfo>();
+
+  public allSortData: SortData[] = [];
+  fieldSelectionMode: FieldInfoSelectionMode = FieldInfoSelectionMode.Single;
+  fieldHeaderMode: FieldInfoHeaderMode = FieldInfoHeaderMode.GroupHeader;
+  selectedIds: SortData[];
+  editingViewSortInfo: EditingViewSortInfo;
+  allEditingViewSortInfo: EditingViewSortInfo[];
+  disabledMembers: string[];
+
+  constructor(public transloco: TranslocoService) {}
+
+  onFieldSelection(selectedField: FieldChooserFieldInfo) {
+    if (!this.isDisabled) {
+      if (this.editingViewSortInfo.isNewSortRow) {
+        this.editingViewSortInfo.isCreateSave = true;
+        this.editingViewSortInfo.isRowSelected = true;
+        this.editingViewSortInfo.id = Guid.create().toString();
+        let selectedFieldData: FieldInfo;
+        selectedFieldData = this.fieldInfoDisplayCategories
+          .find(x => x.categoryName === selectedField.headerName)
+          .members.find(x => x.fieldDisplayName === selectedField.displayName);
+        this.generateGroupSortInfoFromFieldInfo(selectedFieldData);
+        setTimeout(() => {
+          const elem = document.getElementById('expandCollapseIcon-' + this.editingViewSortInfo.name);
+          if (elem) elem.focus();
+        });
+      }
+    }
+  }
+
+  get allsortData(): SortData[] {
+    if (this.allSortData) {
+      return this.allSortData;
+    } else {
+      return [];
+    }
+  }
+
+  get isDisabled(): boolean {
+    if (this.editingViewSortInfo.isNewSortRow) {
+      return this.editingViewSortInfo.isCreateSave;
+    }
+  }
+  get isEditable(): boolean {
+    return this.editingViewSortInfo.isNewSortRow;
+  }
+
+  expandOrCollapseRowInfo() {
+    if (!this.isDisabled) {
+      this.editingViewSortInfo.isExpanded = !this.editingViewSortInfo.isExpanded;
+
+      setTimeout(() => {
+        const divSortGroupRow = this.editingViewSortInfo.divSortGroupRow;
+        if (divSortGroupRow) {
+          divSortGroupRow.scrollIntoView();
+        }
+      }, 0);
+    }
+  }
+
+  onExpandorCollapseRowInfoKeypress(event: KeyboardEvent) {
+    if (event.key === KeyboardEventKey.Space) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
+  }
+
+  toggleGroupingInfo() {
+    this.editingViewSortInfo.grouping = !this.editingViewSortInfo.grouping;
+    this.editingViewSortInfo.viewSortInfo.grouping = this.editingViewSortInfo.grouping
+      ? GroupMode.HeadTotals
+      : GroupMode.None;
+    //the default sort of twine views doesn't contain any info about group by header description. So added below If condition
+    if (
+      this.editingViewSortInfo.viewSortInfo.groupHeadDescripOrName == null ||
+      this.editingViewSortInfo.viewSortInfo.groupHeadDescripOrName === undefined
+    ) {
+      this.assignGroupHeaderDescDetails(this.editingViewSortInfo.viewSortInfo);
+    }
+    this.onEditingViewSortInfoUpdate.emit(this.editingViewSortInfo);
+    setTimeout(() => {
+      const elem = document.getElementById('toggleGroupingSwitch-' + this.editingViewSortInfo.name);
+      if (elem) elem.focus();
+    });
+  }
+
+  onToggleGroupKeyup(event: KeyboardEvent) {
+    if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
+      this.toggleGroupingInfo();
+    }
+  }
+
+  toggleSortDirection(element: HTMLElement) {
+    if (
+      (element.id === 'sortAscending-' + this.editingViewSortInfo.name && this.editingViewSortInfo.descending) ||
+      (element.id === 'sortDescending-' + this.editingViewSortInfo.name && !this.editingViewSortInfo.descending)
+    ) {
+      this.editingViewSortInfo.descending = !this.editingViewSortInfo.descending;
+      this.editingViewSortInfo.viewSortInfo.descending = this.editingViewSortInfo.descending;
+      this.onEditingViewSortInfoUpdate.emit(this.editingViewSortInfo);
+
+      const id = this.editingViewSortInfo.descending
+          ? 'sortDescending-' + this.editingViewSortInfo.name
+          : 'sortAscending-' + this.editingViewSortInfo.name;
+
+      setTimeout(() => {
+        const elem = document.getElementById(id);
+        if (elem) {
+          // Required for closing side panel when clicking outside of it
+          elem.focus();
+        }
+      });
+    }
+  }
+
+  //the Sort and Grouping information in the form of ViewSortInfo is constructed in the below function, which will be passed to grid.
+  private generateGroupSortInfoFromFieldInfo(selectedFieldData: FieldInfo) {
+    this.assignGroupHeaderDescDetails(selectedFieldData);
+    this.editingViewSortInfo.viewSortInfo.descending = this.editingViewSortInfo.descending;
+    this.onEditingViewSortInfoUpdate.emit(this.editingViewSortInfo);
+  }
+
+  assignGroupHeaderDescDetails(selectedFieldData: FieldInfo | ViewSortInfo) {
+    if (this.createGroupOrSortHeadingTotals) {
+      this.editingViewSortInfo.viewSortInfo = this.createGroupOrSortHeadingTotals(
+        selectedFieldData,
+        this.transloco,
+        this.editingViewSortInfo.grouping);
+    }
+    /*this.editingViewSortInfo.viewSortInfo = ViewSortOrGroup.createGroupOrSortHeadingTotals(
+        selectedFieldData,
+        this.transloco,
+        this.editingViewSortInfo.grouping
+    );*/
+  }
+}

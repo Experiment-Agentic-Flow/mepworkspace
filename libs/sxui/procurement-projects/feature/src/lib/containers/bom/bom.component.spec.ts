@@ -1,39 +1,49 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
-import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
+import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/legacy/ui';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockComponent } from 'ng-mocks';
-import { of } from 'rxjs';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { RouterTestingModule } from '@angular/router/testing';
 import { BomComponent } from './bom.component';
 import { BomItemGridComponent } from '../../components/bom-item-grid/bom-item-grid.component';
+import { Router } from '@angular/router';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('BomComponent', () => {
   let component: BomComponent;
   let fixture: ComponentFixture<BomComponent>;
-  const projectsFacadeStub = {
-    selectedProject$: of({}),
-    selectedBom$: of({}),
-    bomUnloaded: () => {}
-  };
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule],
-      declarations: [
-        BomComponent,
-        MockComponent(NavigationBreadcrumbsComponent),
-        MockComponent(BomItemGridComponent),
-      ],
-      providers: [
-        { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-      ],
-    }).compileComponents();
-  });
+  beforeEach(
+    waitForAsync(() => {
+      const projectsFacadeStub = {
+        selectedBom$: EMPTY,
+        selectedProject$: of({}),
+        bomUnloaded: () => {},
+      };
+
+      const toastServiceStub = MockService(ToastService, {
+        error: () => {},
+      });
+
+      TestBed.configureTestingModule({
+        imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule],
+        declarations: [
+          BomComponent,
+          MockComponent(NavigationBreadcrumbsComponent),
+          MockComponent(BomItemGridComponent),
+        ],
+        providers: [
+          { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: ToastService, useFactory: () => toastServiceStub },
+        ],
+      }).compileComponents();
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(BomComponent);
@@ -61,6 +71,7 @@ describe('BomComponent', () => {
 
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
       projectsFacade.selectedProject$ = of({ id: '001', name: 'selected-project' } as ProjectResponse);
+      projectsFacade.selectedBom$ = of(<BomModel>{ name: 'bom-name-1' });
 
       fixture = TestBed.createComponent(BomComponent);
       component = fixture.componentInstance;
@@ -83,6 +94,7 @@ describe('BomComponent', () => {
     it('should contain a link for the selected project that displays the project name and the route', () => {
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
       projectsFacade.selectedProject$ = of({ id: '001', name: 'selected-project' } as ProjectResponse);
+      projectsFacade.selectedBom$ = of({ id: 'bom-id-1', name: 'bom-name-1' } as BomModel);
 
       fixture = TestBed.createComponent(BomComponent);
       component = fixture.componentInstance;
@@ -106,7 +118,8 @@ describe('BomComponent', () => {
       mockTranslate('procurementProjects.bomList', 'translated-bom-list');
 
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
-      projectsFacade.selectedProject$ = of({ } as ProjectResponse);
+      projectsFacade.selectedProject$ = of({} as ProjectResponse);
+      projectsFacade.selectedBom$ = of(<BomModel>{});
 
       fixture = TestBed.createComponent(BomComponent);
       component = fixture.componentInstance;
@@ -126,7 +139,7 @@ describe('BomComponent', () => {
       );
     });
 
-    it('should contain a link for the the selected BOM that displays the BOM name with no route', () => {
+    it('should contain a link for the selected BOM that displays the BOM name with no route', () => {
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
       projectsFacade.selectedProject$ = of({ name: 'test-project' } as ProjectResponse);
       projectsFacade.selectedBom$ = of({ name: 'selected-bom' } as BomModel);
@@ -150,35 +163,85 @@ describe('BomComponent', () => {
     });
   });
 
-  describe('Bom Item Grid', () => {
-    it('should configure the item grid with the currently selected BOM', () => {
+  describe('Create Orders Success', () => {
+    it('should navigate to the orders page when create orders got success', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translateObject').and.callFake((key) => {
+        if (key === 'procurementProjects.projects') {
+          return 'projects';
+        } else if (key === 'procurementProjects.bomList') {
+          return 'bom-list';
+        }
+
+        return <any>'';
+      });
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
-      projectsFacade.selectedProject$ = of({} as ProjectResponse);
-      projectsFacade.selectedBom$ = of({ id: 'selected-bom-id' } as BomModel);
-
+      projectsFacade.selectedProject$ = of({ name: 'test-project', id: '1' } as ProjectResponse);
+      projectsFacade.selectedBom$ = of({ name: 'selected-bom', id: '1' } as BomModel);
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
       fixture = TestBed.createComponent(BomComponent);
-      component = fixture.componentInstance;
       fixture.detectChanges();
-
-      const itemGrid = fixture.debugElement
+      const bomItemGridComponent = fixture.debugElement
         .query(By.directive(BomItemGridComponent))
         .injector.get(BomItemGridComponent);
 
-      expect(itemGrid.bomId).toEqual('selected-bom-id');
+      bomItemGridComponent.createOrdersSuccess.emit();
+
+      expect(router.navigate).toHaveBeenCalledWith(['/orders'], {
+        state: {
+          breadCrumbs: [
+            {
+              name: 'projects',
+              path: '/projects',
+            },
+            {
+              name: 'test-project',
+              path: '/projects/1',
+            },
+            {
+              name: 'bom-list',
+              path: '/bomlist',
+            },
+            {
+              name: 'selected-bom',
+              path: '/bom',
+            },
+          ],
+        },
+      });
     });
   });
 
-  describe('Destroy', () => {
-    it('should clear the currently selected BOM', () => {
-      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
-      projectsFacade.bomUnloaded = jasmine.createSpy('bomUnloaded');
+  describe('Create Orders Failure', () => {
+    it('should show red toast when create orders got failure', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translateObject')
+        .withArgs('procurementProjects.projectDetails.bomGrid.createOrdersFailure' as any)
+        .and.returnValue(<any>'createOrdersFailure');
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+      const bomItemGridComponent = fixture.debugElement
+        .query(By.directive(BomItemGridComponent))
+        .injector.get(BomItemGridComponent);
 
-      fixture = TestBed.createComponent(BomComponent);
-      component = fixture.componentInstance;
+      bomItemGridComponent.createOrdersFailure.emit();
 
-      fixture.destroy();
-
-      expect(projectsFacade.bomUnloaded).toHaveBeenCalled();
-    })
+      expect(toastService.error).toHaveBeenCalledWith('createOrdersFailure');
+    });
   });
+
+  // describe('Destroy', () => {
+  //   it('should clear the currently selected BOM', () => {
+  //     const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+  //     projectsFacade.bomUnloaded = jasmine.createSpy('bomUnloaded');
+
+  //     fixture = TestBed.createComponent(BomComponent);
+  //     component = fixture.componentInstance;
+
+  //     fixture.destroy();
+
+  //     expect(projectsFacade.bomUnloaded).toHaveBeenCalled();
+  //   })
+  // });
 });

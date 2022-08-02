@@ -1,17 +1,17 @@
 import { TestBed } from '@angular/core/testing';
-import { EMPTY, of } from 'rxjs';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { EMPTY, of } from 'rxjs';
 import { TermsStateService } from './terms-state.service';
 
 describe('TermsStateService', () => {
-  const mepAuthenticateFacadeStub = <any>{
-    logout() {},
+  const mepAuthenticateFacadeStub = {
+    logout: () => { },
     validAuthentication$: EMPTY,
-  };
-  const customerFacadeStub = <any>{
+  } as any;
+  const customerFacadeStub = {
     sku$: EMPTY,
-  };
+  } as any;
 
   beforeEach(() =>
     TestBed.configureTestingModule({
@@ -31,14 +31,14 @@ describe('TermsStateService', () => {
 
   it('should return sku$ from CustomerFacade', () => {
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.sku$ = of(<string>'sku');
+    customerFacade.sku$ = of('sku');
 
     const subject: TermsStateService = TestBed.inject(TermsStateService);
 
     const emit = [];
     subject.sku$.subscribe((result) => emit.push(result));
 
-    expect(emit[0]).toEqual(<string>'sku');
+    expect(emit[0]).toEqual('sku');
   });
 
   it('should log out on logout', () => {

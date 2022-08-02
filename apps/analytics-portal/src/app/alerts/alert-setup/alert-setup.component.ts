@@ -1,0 +1,219 @@
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { AbstractControl, FormArray, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
+import { AlertsService } from 'apps/analytics-portal/src/app/services/alerts.service';
+import { ErrorService } from 'apps/analytics-portal/src/app/services/error.service';
+import { date } from 'faker';
+import moment from 'moment';
+import { AdViewModel } from '../../models/ad-view-model';
+import { AlertMonitor } from '../../models/alert-monitor';
+import { AlertTrigger } from '../../models/alert-trigger';
+import { AlertViewModel } from '../../models/alert-view-model';
+import { StateService } from '../../services/state.service';
+import { AdsService } from 'apps/analytics-portal/src/app/services/ads.service';
+import { ResponseModel } from 'apps/analytics-portal/src/app/models/response-model';
+
+@Component({
+  selector: 'app-alert-setup',
+  templateUrl: './alert-setup.component.html',
+  styleUrls: ['./alert-setup.component.scss']
+})
+export class AlertSetupComponent implements OnInit {
+  @Input() alert = new AlertViewModel();
+  @Output() returnEvent = new EventEmitter<any>();
+
+  public step = 1;
+  public userEmail = '';
+  public alertForm: FormGroup;
+  public textBoxDisabled = true;
+  public adList: AdViewModel[];
+  public defaultDate;
+  public validDateRange = true;
+  public minDate: Date;
+  bsInlineValue = new Date();
+  bsInlineRangeValue: Date[];
+  maxDate = new Date();
+
+  constructor(
+    public stateService: StateService,
+    public alertsService: AlertsService,
+    public errorService: ErrorService,
+    public adsService: AdsService) {
+    this.maxDate.setDate(this.maxDate.getDate() + 7);
+    this.bsInlineRangeValue = [this.bsInlineValue, this.maxDate];
+  }
+
+  ngOnInit(): void {
+    this.alertForm = new FormGroup({
+      monitorSelection: new FormControl(this.alert.monitor !== undefined ? AlertMonitor[this.alert.monitor] : '', [Validators.required]),
+      triggerSelection: new FormControl(this.alert.trigger !== undefined ? AlertTrigger[this.alert.trigger] : '', [Validators.required]),
+      triggerCount: new FormControl(this.alert.count, [Validators.min(1), Validators.max(9999)]),
+      start: new FormControl(this.alert.dataStartDate !== undefined ?
+        [new Date(this.alert.dataStartDate),new Date(this.alert.dataEndDate)] :
+        [new Date(moment().format('YYYY-MM-DD z')),new Date(moment().add(1, 'years').format('YYYY-MM-DD z'))]),
+      end: new FormControl(this.alert.dataEndDate),
+      sendEmail: new FormControl(this.alert.isNotifiedByEmail === undefined ? false : this.alert.isNotifiedByEmail),
+      selectedAds: new FormControl(this.alert.ads !== undefined ? this.alert.ads : [], [Validators.required, Validators.minLength(1)]),
+      alertName: new FormControl(this.alert.name, [Validators.required, Validators.max(100)]),
+      notificationEndDate: new FormControl(this.alert.notificationEndDate !== undefined ?
+        new Date(this.alert.notificationEndDate) : new Date(moment().add(1, 'days').format('YYYY-MM-DD z')),
+         [Validators.required, this.dateValidator(1)])
+    });
+    this.adsService.getAds().subscribe((response: ResponseModel<AdViewModel[]>) => {
+      this.adList = response.data;
+    });
+
+    this.userEmail = this.stateService.currentUser.email;
+
+    if (this.alert.trigger !== AlertTrigger.Count){
+      this.alertForm.controls['triggerCount'].disable();
+    }
+    if(this.alert.trigger !== undefined){
+      this.onTriggerFreqChange(AlertTrigger[this.alert.trigger]);
+    }
+
+    this.onChanges();
+  }
+
+  onChanges(){
+    this.alertForm.get('triggerSelection').valueChanges.subscribe(() => {
+      if(this.alertForm.get('triggerSelection').value !== 'Count'){
+        this.alertForm.controls['triggerCount'].disable();
+        this.alertForm.get('triggerCount').patchValue(null);
+      }
+      else{
+        this.alertForm.controls['triggerCount'].enable();
+      }
+    });
+  }
+
+  proceedToNextStep(nextstep: number) {
+    if(nextstep === 4){
+      this.alertForm.disable();
+    }
+    else{
+      this.alertForm.enable();
+    }
+    if(nextstep === 1 && this.alertForm.get('triggerSelection').value !== 'Count'){
+      this.alertForm.controls['triggerCount'].disable();
+      this.alertForm.get('triggerCount').patchValue(null);
+    }
+    this.step = nextstep;
+  }
+
+  submit(){
+    this.stateService.showModalProgress('Submitting Alert...');
+    const alert =this.processNewAlert();
+    this.alertsService.createAlert(alert).subscribe((response: ResponseModel<string>)  => {
+      alert.alertDefinitionId = response.data;
+      this.stateService.hideModalProgress();
+      this.returnEvent.emit(alert);
+    },
+    (err) => this.errorService.navigateToErrorPage());
+  }
+
+  cancel(){
+    this.returnEvent.emit(null);
+  }
+
+  onTriggerFreqChange(trigFreq) {
+    switch(+AlertTrigger[trigFreq]) {
+      case AlertTrigger.Daily:
+        this.alertForm.get('triggerCount').setValidators([Validators.min(1), Validators.max(9999)]);
+        this.alertForm.get('triggerCount').updateValueAndValidity();
+
+        this.alertForm.get('notificationEndDate').setValidators([Validators.required, this.dateValidator(1)]);
+        this.alertForm.get('notificationEndDate').updateValueAndValidity();
+        this.minDate = new Date(moment().add(2, 'days').format('YYYY-MM-DD'));
+        this.alertForm.get('notificationEndDate').patchValue(new Date(moment().add(1, 'days').format('YYYY-MM-DD z')));
+        break;
+      case AlertTrigger.Weekly:
+        this.alertForm.get('triggerCount').setValidators([Validators.min(1), Validators.max(9999)]);
+        this.alertForm.get('triggerCount').updateValueAndValidity();
+
+        this.alertForm.get('notificationEndDate').setValidators([Validators.required, this.dateValidator(7)]);
+        this.alertForm.get('notificationEndDate').updateValueAndValidity();
+        this.minDate = new Date(moment().add(8, 'days').format('YYYY-MM-DD'));
+        this.alertForm.get('notificationEndDate').patchValue(new Date(moment().add(7, 'days').format('YYYY-MM-DD z')));
+        break;
+      case AlertTrigger.Monthly:
+        this.alertForm.get('triggerCount').setValidators([Validators.min(1), Validators.max(9999)]);
+        this.alertForm.get('triggerCount').updateValueAndValidity();
+
+        this.alertForm.get('notificationEndDate').setValidators([Validators.required, this.dateValidator(31)]);
+        this.alertForm.get('notificationEndDate').updateValueAndValidity();
+        this.minDate = new Date(moment().add(30, 'days').format('YYYY-MM-DD'));
+        this.alertForm.get('notificationEndDate').patchValue(new Date(moment().add(30, 'days').format('YYYY-MM-DD z')));
+        break;
+      case AlertTrigger.Count:
+        this.alertForm.get('triggerCount').setValidators([Validators.required, Validators.min(1), Validators.max(9999)]);
+        this.alertForm.get('triggerCount').updateValueAndValidity();
+
+        this.alertForm.get('notificationEndDate').setValidators([Validators.required, this.dateValidator(1)]);
+        this.alertForm.get('notificationEndDate').updateValueAndValidity();
+        this.minDate = new Date(moment().add(2, 'days').format('YYYY-MM-DD'));
+        this.alertForm.get('notificationEndDate').patchValue(new Date(moment().add(1, 'days').format('YYYY-MM-DD z')));
+        break;
+      default:
+        break;
+    }
+  }
+
+  dateValidator(daysInFuture: number): ValidatorFn {
+    return (control: AbstractControl): {[key: string]: any} | null => {
+      const oneDay = 24 * 60 * 60 * 1000;
+      const checkDate = new Date(new Date().getTime() + (oneDay * daysInFuture));
+
+      if(!(control && control.value)) {
+        return null;
+      }
+
+      const chosenDate = new Date(control.value);
+      return chosenDate.getTime() < checkDate.getTime()
+        ? {invalidDate: 'Date not allowed' }
+        : null;
+    };
+  }
+
+  processNewAlert(): AlertViewModel{
+    const ret: AlertViewModel = {
+      name: this.alertForm.value.alertName,
+      alertDefinitionId: this.alert.alertDefinitionId,
+      trigger: +AlertTrigger[this.alertForm.value.triggerSelection],
+      count: this.alertForm.value.triggerCount,
+      monitor: +AlertMonitor[this.alertForm.value.monitorSelection],
+      ads: this.alertForm.value.selectedAds,
+      dataEndDate: this.convertToUtc(this.alertForm.value.start[1]),
+      dataStartDate: this.convertToUtc(this.alertForm.value.start[0]),
+      notificationEndDate: this.convertToUtc(this.alertForm.value.notificationEndDate),
+      isNotifiedByEmail: this.alertForm.value.sendEmail,
+    };
+
+    return ret;
+  }
+
+  convertToUtc(localDate: string) {
+    const converted = moment(localDate);
+    return converted.utc().toISOString();
+  }
+
+  onCheckChange(event) {
+    /* Selected */
+    if(event.target.checked){
+      // Add a new control in the arrayForm
+      this.alertForm.value.selectedAds.push(+event.target.value);
+    }
+    /* unselected */
+    else{
+      this.alertForm.value.selectedAds.splice(this.alertForm.value.selectedAds.indexOf(+event.target.value), 1);
+    }
+  }
+
+  validateDateRange(event: Date[]){
+    if(event[1] <= new Date(moment().add(1, 'days').format('YYYY-MM-DD'))){
+      this.validDateRange = false;
+    }
+    else{
+      this.validDateRange = true;
+    }
+  }
+}

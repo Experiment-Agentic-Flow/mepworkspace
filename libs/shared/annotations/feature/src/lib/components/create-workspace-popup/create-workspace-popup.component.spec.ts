@@ -1,10 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { StateService } from '../../application-services/state.service';
 import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { CreateWorkspacePopupComponent } from './create-workspace-popup.component';
@@ -12,6 +11,8 @@ import { SessionStorageService } from '@hcworkspace/shared/storage/util';
 import { ScalesService } from '../../services/scales.service';
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { DxPopupComponent } from 'devextreme-angular';
+import { DxSelectBoxModule } from 'devextreme-angular';
 
 describe('CreateWorkspacePopupComponent', () => {
   let component: CreateWorkspacePopupComponent;
@@ -21,27 +22,26 @@ describe('CreateWorkspacePopupComponent', () => {
   let scalesServiceStub: Partial<ScalesService>;
   let stateServiceStub;
   beforeEach(async () => {
-
     sessionStorageService = {
       get: jasmine.createSpy('get'),
       set: jasmine.createSpy('set'),
     };
     scalesServiceStub = {
-      scales$: of(<Scale[]>[{ id: 'test' }])
+      scales$: of(<Scale[]>[{ id: 'test' }]),
     };
 
     stateServiceStub = {
-      isCurrentDrawingScaleIsometric$: of()
+      isCurrentDrawingScaleIsometric$: of(),
     };
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, NgSelectModule, FormsModule, ReactiveFormsModule],
+      imports: [TranslocoTestingModule, DxSelectBoxModule, FormsModule, ReactiveFormsModule],
       declarations: [DxPopupTestDoubleComponent, CreateWorkspacePopupComponent],
       providers: [
         FormBuilder,
-        { provide: ScalesService, useFactory:() => scalesServiceStub},
+        { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: SessionStorageService, useFactory: () => sessionStorageService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        {provide: StateService, useFactory: () => stateServiceStub}
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();
   });
@@ -61,7 +61,6 @@ describe('CreateWorkspacePopupComponent', () => {
       done();
     });
   });
-
 
   it('should not be visible initially', () => {
     const dxPopupElement = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent)).componentInstance;
@@ -126,6 +125,22 @@ describe('CreateWorkspacePopupComponent', () => {
       } as SaveWorkspaceCallbackData);
 
       expect(component.detailScale.value).toBe(null);
+    });
+
+    describe('scaleDropdown', () => {
+      it('should adapt dropdown options panel position when the window is resized', () => {
+        const popup = fixture.debugElement.query(By.css('#create-workspace-popup-dropdown'))
+          .componentInstance as DxPopupComponent;
+        const contentElement = { parentElement: { style: { overflow: undefined } } };
+        const args = {
+          component: { _$content: [{ style: {} }], content: () => contentElement },
+          element: { id: 'create-workspace-popup-dropdown' },
+        };
+
+        popup.onContentReady.emit(args);
+
+        expect(contentElement.parentElement.style.overflow).toEqual('visible');
+      });
     });
 
     describe('if skipping', () => {

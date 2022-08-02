@@ -1,0 +1,20 @@
+.snackbar {
+    height: 60px;
+    min-width: 344px;
+    padding: 10px;
+    border-collapse: separate;
+    border: 1px solid;
+    border-radius: 3px;
+    box-shadow:0px 0px 16px #ccc;
+}
+
+.snacktext {
+    font-weight: 600;
+    font-size: 20px;
+}
+
+.snackbutton {
+    color: #363545;
+    font-size: 20px;
+    font-weight: 600;
+}

@@ -1,0 +1,97 @@
+@import "../../../../../../../../../../trimbleStyles/colors.scss";
+
+.item-row-container {
+  /*margin-left: 6px;*/
+  /*padding: 16px;*/
+  background-color: white;
+  border: solid 1px white; /*without this it draws a white bar across the screen at the bottom of the tab control
+    /*background-color: white;*/
+  /*box-shadow: 0 1px 1px 0 rgba(54,53,69,0.26), 0 1px 1px 0 rgba(54,53,69,0.16);*/
+  /* It affects child color
+    opacity: 0.25;*/
+}
+
+.item-row-container-new {
+  /*margin-left: 6px;*/
+  /*padding: 16px;*/
+  background-color: #cfe1ee; /* pale blue */
+  border: solid 1px white; /*without this it draws a white bar across the screen at the bottom of the tab control
+    /*background-color: white;*/
+  /*box-shadow: 0 1px 1px 0 rgba(54,53,69,0.26), 0 1px 1px 0 rgba(54,53,69,0.16);*/
+  /* It affects child color
+    opacity: 0.25;*/
+}
+
+.tab-div {
+  background-color: white;
+  overflow: hidden;
+}
+.tab-div:hover {
+  overflow: auto;
+}
+
+.item-row {
+  border-bottom: solid 1px #d8d8d8;
+}
+
+.column-heading-row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 16px;
+  background-color: #f9f9fb;
+}
+
+.column-heading-cell {
+  float: left;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  margin-right: 8px;
+  padding: 8px;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  border-width: 0px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: #f9f9fb;
+  width: 8px;
+  height: 8px;
+  border-width: 0px;
+}
+
+::-webkit-scrollbar-track:hover {
+  background-color: #eee;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #ddd;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #ccc;
+}
+.text-area-label {
+  color: #6A6976;
+}
+
+.memo-field {
+  padding: 10px 12px;
+  resize: none;
+  border-radius: 0px;
+  border: 1px solid #dee2e6 !important;
+}
+
+textarea[disabled] {
+  background-color: $col_gray_light;
+}
+
+::placeholder {
+  font-style: italic;
+  font-family: 'Open Sans';
+  color: #9d9da6;
+}

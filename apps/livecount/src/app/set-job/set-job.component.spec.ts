@@ -4,8 +4,8 @@ import { EstimateDataService, EstimatesFacade } from '@hcworkspace/shared/estima
 import { EstimateWithCustomerId } from '@hcworkspace/shared/estimates/model';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
-import { MockComponent, MockService } from 'ng-mocks';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { MockDirective, MockService } from 'ng-mocks';
 import { NEVER, of, ReplaySubject } from 'rxjs';
 import { ROUTE_PATHS } from '../app.constants';
 import { SetJobComponent } from './set-job.component';
@@ -48,7 +48,7 @@ describe('SetJobComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [],
-      declarations: [SetJobComponent, MockComponent(SpinnerDirective)],
+      declarations: [SetJobComponent, MockDirective(SpinnerDirective)],
       providers: [
         {
           provide: ActivatedRoute,
@@ -121,12 +121,12 @@ describe('SetJobComponent', () => {
         expect(estimatesFacade.setNextEstimate).toHaveBeenCalledWith({
           id: 'test-job-id',
           customerId: 'test-customer-id',
-        });
+        } as EstimateWithCustomerId);
       });
 
       describe('if it is the same customer that is already selected', () => {
         beforeEach(() => {
-          const selectedCustomer = { id: 'test-customer-id' } as Customer;
+          const selectedCustomer = { accountId: 'test-customer-id' } as Customer;
           customerFacade.allCustomer$ = of([selectedCustomer]);
           customerFacade.selectedCustomer$ = of(selectedCustomer);
         });
@@ -152,8 +152,8 @@ describe('SetJobComponent', () => {
 
       describe('if it is a different customer from the one already selected', () => {
         beforeEach(() => {
-          const customer = { id: 'test-customer-id' } as Customer;
-          const selectedCustomer = { id: 'different-customer-id' } as Customer;
+          const customer = { accountId: 'test-customer-id' } as Customer;
+          const selectedCustomer = { accountId: 'different-customer-id' } as Customer;
           customerFacade.allCustomer$ = of([selectedCustomer, customer]);
           customerFacade.selectedCustomer$ = of(selectedCustomer);
         });
@@ -168,7 +168,7 @@ describe('SetJobComponent', () => {
 
       describe('if a customer is not already selected', () => {
         beforeEach(() => {
-          const customer = { id: 'test-customer-id' } as Customer;
+          const customer = { accountId: 'test-customer-id' } as Customer;
           customerFacade.allCustomer$ = of([customer]);
           customerFacade.selectedCustomer$ = of(null);
         });
@@ -193,7 +193,7 @@ describe('SetJobComponent', () => {
         initComponent();
         expect(estimatesFacade.setNextEstimate).toHaveBeenCalledWith({
           id: 'test-job-id',
-        });
+        } as EstimateWithCustomerId);
       });
 
       it('should navigate to customer selection', () => {

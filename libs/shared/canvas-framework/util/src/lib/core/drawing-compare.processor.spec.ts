@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import ActiveCanvas from '../+state/active-canvas';
 import { DrawingCompareProcessor } from './drawing-compare.processor';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
-import { ImageName, ManualAlignStep } from '@hcworkspace/shared/annotations/model';
+import { DrawingCompareConfig, ImageName, ManualAlignStep } from '@hcworkspace/shared/annotations/model';
 
 describe('DrawingCompareProcessor', () => {
   let drawingCompareProcessor: DrawingCompareProcessor;
@@ -16,13 +16,16 @@ describe('DrawingCompareProcessor', () => {
   describe('configureImages()', () => {
     it('should use provided drawing info to generate image configurations', () => {
       const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
-      const drawingsConfig = <any>{
-        originalDrawing: { imagePath: 'blah://location/of/image1.svg', transformMatrix: transformMatrix, rotation: 85  },
+      const drawingsConfig = {
+        originalDrawing: { imagePath: 'blah://location/of/image1.svg', transformMatrix: transformMatrix, rotation: 85 },
         revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
-      };
+      } as DrawingCompareConfig;
       const centerSpy = spyOn(drawingCompareProcessor, 'getCanvasCenter').and.returnValue({ top: 75, left: 150 });
 
-      const [originalImageConfig, revisedImageConfig] = drawingCompareProcessor.configureImages(drawingsConfig, transformMatrix);
+      const [originalImageConfig, revisedImageConfig] = drawingCompareProcessor.configureImages(
+        drawingsConfig,
+        transformMatrix
+      );
 
       expect(centerSpy).toHaveBeenCalled();
 
@@ -35,27 +38,59 @@ describe('DrawingCompareProcessor', () => {
       expect(originalImageConfig.options.left).toBe(150);
       expect(originalImageConfig.options.angle).toBe(85);
 
-
       expect(revisedImageConfig.color).toBe('#012394');
       expect(revisedImageConfig.url).toBe(drawingsConfig.revisedDrawing.imagePath);
       expect(revisedImageConfig.transformMatrix).toEqual(transformMatrix);
-      expect(revisedImageConfig.options.opacity).toBe(.65);
+      expect(revisedImageConfig.options.opacity).toBe(0.65);
       expect(revisedImageConfig.options.name).toBe('revised');
       expect(revisedImageConfig.options.top).toBe(75);
       expect(revisedImageConfig.options.left).toBe(150);
     });
 
     it('should not set angle if rotation is 0', () => {
-      const drawingsConfig = <any>{
+      const drawingsConfig = {
         originalDrawing: { imagePath: 'blah://location/of/image1.svg', rotation: 0 },
         revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
-      };
+      } as DrawingCompareConfig;
       const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       spyOn(drawingCompareProcessor, 'getCanvasCenter').and.returnValue({ top: 75, left: 150 });
 
-      const [originalImageConfig, revisedImageConfig] = drawingCompareProcessor.configureImages(drawingsConfig, transformMatrix);
+      const [originalImageConfig, revisedImageConfig] = drawingCompareProcessor.configureImages(
+        drawingsConfig,
+        transformMatrix
+      );
 
       expect(originalImageConfig.options.angle).toBeUndefined();
+    });
+
+    it('should use svg urls if both drawings have svg urls', () => {
+      const drawingsConfig = {
+        originalDrawing: { imagePath: 'original.svg', pngPath: 'original.png' },
+        revisedDrawing: { imagePath: 'revised.svg', pngPath: 'revised.png' },
+      } as DrawingCompareConfig;
+
+      const [originalImageConfig, revisedImageConfig] = drawingCompareProcessor.configureImages(
+        drawingsConfig,
+        undefined
+      );
+
+      expect(originalImageConfig.url).toBe('original.svg');
+      expect(revisedImageConfig.url).toBe('revised.svg');
+    });
+
+    it(`should use png urls if the drawings do not have an svg url`, () => {
+      const drawingsConfig = {
+        originalDrawing: { pngPath: 'original.png' },
+        revisedDrawing: { pngPath: 'revised.png' },
+      } as DrawingCompareConfig;
+
+      const [originalImageConfig, revisedImageConfig] = drawingCompareProcessor.configureImages(
+        drawingsConfig,
+        undefined
+      );
+
+      expect(originalImageConfig.url).toBe('original.png');
+      expect(revisedImageConfig.url).toBe('revised.png');
     });
   });
 
@@ -436,6 +471,56 @@ describe('DrawingCompareProcessor', () => {
       expect(getImageSpy).toHaveBeenCalledWith(ImageName.revised);
       expect(centerSpy).not.toHaveBeenCalled();
       expect(transformSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('adjustImagePositionIfNoOtherTransforms()', () => {
+    it('should add the positive of the ty to the image top value and the positive tx value to the image left value if tx < 0 and ty > 0', () => {
+      const imageConfig = {
+        image: {top:50, left: 50},
+        transformMatrix: {tx: -90.865, ty: 156.4532}
+      };
+
+      drawingCompareProcessor.adjustImagePositionIfNoOtherTransforms(<any>imageConfig);
+
+      expect(imageConfig.image.top).toBe(206.4532);
+      expect(imageConfig.image.left).toBe(140.865);
+    });
+
+    it('should add the ty value to the image top value and subtract the tx value from the image left value if tx and ty > 0', () => {
+      const imageConfig = {
+        image: {top:50, left: 50},
+        transformMatrix: {tx: 215.5646, ty: 106.465}
+      };
+
+      drawingCompareProcessor.adjustImagePositionIfNoOtherTransforms(<any>imageConfig);
+
+      expect(imageConfig.image.top).toBe(156.465);
+      expect(imageConfig.image.left).toBe(-165.5646);
+    });
+
+    it('should subtract the positive of the ty to the image top value and add the positive of the tx value to the image left value if tx < 0 and ty < 0', () => {
+      const imageConfig = {
+        image: {top:50, left: 50},
+        transformMatrix: {tx: -90.865, ty: -156.4532}
+      };
+
+      drawingCompareProcessor.adjustImagePositionIfNoOtherTransforms(<any>imageConfig);
+
+      expect(imageConfig.image.top.toFixed(4)).toBe("-106.4532");
+      expect(imageConfig.image.left.toFixed(3)).toBe("140.865");
+    });
+
+    it('should subtract the ty value from the image top value and subtract the positive of the tx value from the image left value if tx > 0 and ty < 0', () => {
+      const imageConfig = {
+        image: {top:50, left: 50},
+        transformMatrix: {tx: 90.865, ty: -156.4532}
+      };
+
+      drawingCompareProcessor.adjustImagePositionIfNoOtherTransforms(<any>imageConfig);
+
+      expect(imageConfig.image.top.toFixed(4)).toBe("-106.4532");
+      expect(imageConfig.image.left.toFixed(3)).toBe("-40.865");
     });
   });
 });

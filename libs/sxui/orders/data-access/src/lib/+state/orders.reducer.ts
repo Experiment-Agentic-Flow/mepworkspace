@@ -1,0 +1,75 @@
+import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
+import { OrderLineViewModel, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { createReducer, on, Action } from '@ngrx/store';
+import cloneDeep from 'lodash/cloneDeep';
+
+import * as OrdersActions from './orders.actions';
+
+export const ORDERS_FEATURE_KEY = 'orders';
+
+export interface OrdersState {
+  orderIds: string[];
+  order: OrderViewModel;
+  orderLines: OrderLineViewModel[];
+  ordersBreadcrumbs: Breadcrumb[];
+}
+
+export interface OrdersPartialState {
+  readonly [ORDERS_FEATURE_KEY]: OrdersState;
+}
+
+export const initialState: OrdersState = {
+  orderIds: [],
+  order: undefined,
+  orderLines: [],
+  ordersBreadcrumbs: [],
+};
+
+const ordersReducer = createReducer(
+  initialState,
+  on(OrdersActions.createOrders, (state) => ({ ...state, orderIds: [] })),
+  on(OrdersActions.createOrdersSuccess, (state, { orderIds: orderIds }) => ({ ...state, orderIds: orderIds })),
+  on(OrdersActions.deleteOrderSuccess, (state, { id }) => ({
+    ...state,
+    orderIds: [...state.orderIds.filter((orderId) => orderId !== id)],
+    order: undefined,
+    orderLines: [],
+  })),
+  on(OrdersActions.deleteOrderLine, (state, { id }) => ({
+    ...state,
+    orderLines: [...state.orderLines.filter((orderLine) => orderLine.id !== id)],
+  })),
+  on(OrdersActions.loadOrder, (state) => ({ ...state, order: undefined, orderLines: [] })),
+  on(OrdersActions.loadOrderSuccess, (state, { orderView, orderLineViews }) => ({
+    ...state,
+    order: orderView,
+    orderLines: orderLineViews,
+  })),
+  on(OrdersActions.orderLineRecalculateSuccess, (state, { lineId, newQuantity, newTotalPrice }) => {
+    const orderLines = cloneDeep(state.orderLines);
+    const orderLine =  orderLines.find((orderLine) => orderLine.id === lineId);
+    orderLine.quantity = newQuantity;
+    orderLine.totalPrice = newTotalPrice;
+    return {
+      ...state,
+      orderLines:  orderLines,
+    };
+  }),
+  on(OrdersActions.orderLineRecalculateFailure, (state, { lineId, oldQuantity }) => {
+    const orderLines = cloneDeep(state.orderLines);
+    const orderLine = orderLines.find((orderLine) => orderLine.id === lineId);
+    orderLine.quantity = oldQuantity;
+    return {
+      ...state,
+      orderLines: orderLines,
+    };
+  }),
+  on(OrdersActions.setOrdersBreadcrumbs, (state, { ordersBreadcrumbs }) => ({
+    ...state,
+    ordersBreadcrumbs,
+  }))
+);
+
+export function reducer(state: OrdersState | undefined, action: Action) {
+  return ordersReducer(state, action);
+}

@@ -1,11 +1,6 @@
+import { Scale, UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
+import { Drawing, Legend, Page, TransformMatrix, UploadRequest, UploadRequestResponse } from '@hcworkspace/shared/drawings/model';
 import { Action } from '@ngrx/store';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
-import { Drawing, TransformMatrix } from '../../../../model/src/lib/models/drawing-model';
-
-import { UploadRequestResponse } from '../../../../model/src/lib/models/upload-request-response';
-import { UploadRequest } from '../../../../model/src/lib/models/upload-request';
-import { Page } from '../../../../model/src/lib/models/conversion-result';
-import { UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
 
 export enum DrawingsActionTypes {
   // This action is dispatched by ngrx on boostrap
@@ -34,6 +29,13 @@ export enum DrawingsActionTypes {
   DeleteDrawings = '[Drawings] Delete Drawings',
   DeleteDrawingsError = '[Drawings] Delete Drawings Error',
   DeleteDrawingsSuccess = '[Drawings] Delete Drawings Success',
+
+  NextDrawing = '[Drawings] Display Next Drawing',
+  NextDrawingSuccess = '[Drawings] Display Next Drawing Success',
+  PreviousDrawing = '[Drawings] Display Previous Drawing',
+  PreviousDrawingSuccess = '[Drawings] Display Previous Drawing Success',
+  SelectPreviouslySelectedDrawing = '[Drawings] Select Previously Selected Drawing',
+  SelectNextSelectedDrawing = '[Drawings] Select Next Selected Drawing',
 
   UpdateCustomerForDrawingsOfEstimate = '[Drawings] Update Customer for Drawings of Estimate',
   UpdateCustomerForDrawingsOfEstimateSuccess = '[Drawings] Update Customer for Drawings of Estimate Success',
@@ -70,6 +72,14 @@ export enum DrawingsActionTypes {
   CalibratedScaleSaved = '[Drawing Scales] Calibrated Scale Saved',
   SaveCalibratedDrawingScaleError = '[Drawing Scales] Revert Calibrated Drawing Scale Error',
 
+  SaveLegend = '[Drawings] Save Legend',
+  SaveLegendSuccess = '[Drawings] Save Legend Success',
+  SaveLegendError = '[Drawings] Save Legend Error',
+
+  RestoreDrawing = '[Drawings] Restore Drawing',
+  RestoreDrawingSuccess = '[Drawings] Restore Drawing Success',
+  RestoreDrawingError = '[Drawings] Restore Drawing Error',
+
   // Drawing Scales TODO verify this goes here and not somewhere else
   UnitsOfMeasurementLoaded = '[Drawing UoM] UoM Loaded',
   ActiveEstimateChanged = '[Drawings] Active Estimate Changed',
@@ -96,7 +106,12 @@ export enum DrawingsActionTypes {
 
   GetDrawingsWithAnnotations = '[Drawings] Get Drawings With Annotations',
   GetDrawingsWithAnnotationsSuccess = '[Drawings] Get Drawings With Annotations Success',
-  GetDrawingsWithAnnotationsError = '[Drawings] Get Drawings With Annotations Error'
+  GetDrawingsWithAnnotationsError = '[Drawings] Get Drawings With Annotations Error',
+
+  DownloadDrawings = '[Drawings] Download Drawings',
+  DownloadDrawingsSuccess = '[Drawings] Download Drawings Success',
+  DownloadDrawingsError = '[Drawings] Download Drawings Error',
+  SortDrawings = '[Drawings] Sort Drawings'
 }
 
 // This action is dispatched by ngrx on boostrap
@@ -214,6 +229,34 @@ export class DeleteDrawingsError implements Action {
 export class DeleteDrawingsSuccess implements Action {
   readonly type= DrawingsActionTypes.DeleteDrawingsSuccess;
   constructor(public drawingIds: string[]) {}
+}
+
+export class NextDrawing implements Action {
+  readonly type = DrawingsActionTypes.NextDrawing;
+  constructor() { }
+}
+
+export class NextDrawingSuccess implements Action {
+  readonly type = DrawingsActionTypes.NextDrawingSuccess;
+  constructor(public drawingId: string) { }
+}
+
+export class PreviousDrawing implements Action {
+  readonly type = DrawingsActionTypes.PreviousDrawing;
+}
+export class SelectPreviouslySelectedDrawing implements Action {
+  readonly type = DrawingsActionTypes.SelectPreviouslySelectedDrawing;
+  constructor() { }
+}
+
+export class SelectNextSelectedDrawing implements Action {
+  readonly type = DrawingsActionTypes.SelectNextSelectedDrawing ;
+  constructor() { }
+}
+
+export class PreviousDrawingSuccess implements Action {
+  readonly type = DrawingsActionTypes.PreviousDrawingSuccess;
+  constructor(public drawingId: string) { }
 }
 
 export class UpdateCustomerForDrawingsOfEstimate implements Action {
@@ -376,6 +419,36 @@ export class SaveCalibratedDrawingScaleError implements Action {
   constructor(public payload: any) { }
 }
 
+export class SaveLegend implements Action {
+  readonly type = DrawingsActionTypes.SaveLegend;
+  constructor(public drawingId: string, public legend: Legend) { }
+}
+
+export class SaveLegendSuccess implements Action {
+  readonly type = DrawingsActionTypes.SaveLegendSuccess;
+  constructor(public drawingId: string, public legend: Legend) { }
+}
+
+export class SaveLegendError implements Action {
+  readonly type = DrawingsActionTypes.SaveLegendError;
+  constructor(public error: any, public drawingId: string, public legend: Legend) { }
+}
+
+export class RestoreDrawing implements Action {
+  readonly type = DrawingsActionTypes.RestoreDrawing;
+  constructor(public drawingId: string) { }
+}
+
+export class RestoreDrawingSuccess implements Action {
+  readonly type = DrawingsActionTypes.RestoreDrawingSuccess;
+  constructor(public drawingId: string) { }
+}
+
+export class RestoreDrawingError implements Action {
+  readonly type = DrawingsActionTypes.RestoreDrawingError;
+  constructor(public error: any, public drawingId: string) { }
+}
+
 export class UnitsOfMeasurementLoaded implements Action {
   readonly type = DrawingsActionTypes.UnitsOfMeasurementLoaded;
   constructor(public payload: UnitOfMeasure[]) { }
@@ -450,6 +523,24 @@ export class RefreshDrawingsSuccess implements Action {
   constructor(public payload: Drawing[]) {}
 }
 
+export class DownloadDrawings implements Action {
+  readonly  type = DrawingsActionTypes.DownloadDrawings;
+  constructor(public drawingIds: string[], public estimateName: string = undefined){}
+}
+
+export class DownloadDrawingsSuccess implements Action {
+  readonly type = DrawingsActionTypes.DownloadDrawingsSuccess
+}
+
+export class DownloadDrawingsError implements Action {
+  readonly type = DrawingsActionTypes.DownloadDrawingsError
+}
+
+export class SortDrawings implements Action {
+  readonly type = DrawingsActionTypes.SortDrawings;
+  constructor(public sortName: keyof Drawing, public sortOrder: 'asc' | 'desc') {}
+}
+
 export type DrawingsAction =
   EffectsInit | LoadDrawings | DrawingsLoaded | DrawingsLoadError
   | BeginConversion | BeginConversionError | SaveDocumentToConvert | SaveDocumentToConvertError
@@ -457,6 +548,10 @@ export type DrawingsAction =
   | SelectDrawing | ClearSelectedDrawing | ClearDrawings
   | DeleteDrawing | DeleteDrawingSuccess
   | DeleteDrawings | DeleteDrawingsSuccess | DeleteDrawingsError
+  | NextDrawing | NextDrawingSuccess
+  | PreviousDrawing | PreviousDrawingSuccess
+  | SelectPreviouslySelectedDrawing
+  | SelectNextSelectedDrawing
   | SwapDrawings | SwapDrawingsSuccess | SwapDrawingsError
   | EditDrawingName | EditDrawingNameSuccess | EditDrawingNameError
   | EditDrawingStatus | EditDrawingStatusSuccess | EditDrawingStatusError
@@ -466,13 +561,16 @@ export type DrawingsAction =
   | EditMultipleDrawingsScale| EditMultipleDrawingsScaleSuccess | EditMultipleDrawingsScaleError
   | LoadDrawingScales | DrawingScalesLoaded | DrawingScalesLoadError | SelectDrawingScale
   | UnitsOfMeasurementLoaded
-  | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError
   // Conversion Serverless
   | RequestUploadDrawingBatch | RequestUploadDrawingBatchError
   | UploadDrawing | UploadDrawingError | UploadDrawingSuccess | GetDrawingsWithAnnotations | GetDrawingsWithAnnotationsSuccess | GetDrawingsWithAnnotationsError
   | QueryUploadedDrawings | QueryUploadedDrawingsError | QueryUploadedDrawingsSuccess
   | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError | SelectDrawingIds | ClearSelectedDrawingIds
-  | RefreshDrawings | LowPriorityRefreshDrawings | RefreshDrawingsSuccess;
+  | SaveLegend | SaveLegendSuccess | SaveLegendError
+  | RefreshDrawings | LowPriorityRefreshDrawings | RefreshDrawingsSuccess
+  | DownloadDrawings | DownloadDrawingsSuccess | DownloadDrawingsError | SortDrawings
+  | RestoreDrawing | RestoreDrawingSuccess | RestoreDrawingError
+  | DownloadDrawings | DownloadDrawingsSuccess | DownloadDrawingsError;
 
 export const fromDrawingsActions = {
   LoadDrawings,
@@ -491,6 +589,13 @@ export const fromDrawingsActions = {
 
   DeleteDrawing,
   DeleteDrawingSuccess,
+
+  NextDrawing,
+  NextDrawingSuccess,
+  PreviousDrawing,
+  PreviousDrawingSuccess,
+  SelectPreviouslySelectedDrawing,
+  SelectNextSelectedDrawing,
 
   EditDrawingName,
   EditDrawingNameSuccess,
@@ -542,5 +647,9 @@ export const fromDrawingsActions = {
 
   RefreshDrawings,
   LowPriorityRefreshDrawings,
-  RefreshDrawingsSuccess
+  RefreshDrawingsSuccess,
+  DownloadDrawings,
+  DownloadDrawingsSuccess,
+  DownloadDrawingsError,
+  SortDrawings
 };

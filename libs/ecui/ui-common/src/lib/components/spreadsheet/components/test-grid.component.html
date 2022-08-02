@@ -1,0 +1,10 @@
+<wj-flex-grid #flex [autoGenerateColumns]="false" [itemsSource]="wrapper.data" [autoRowHeights]='false' (initialized)="initialize()">
+  <wj-flex-grid-column *ngFor="let col of wrapper.columns" [header]="col.header" [wordWrap]="false">
+    <ng-template wjFlexGridCellTemplate [cellType]="'ColumnHeader'" let-cell="cell">{{cell.col.header}}</ng-template>
+    <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item" let-cell="cell">
+      <div style="font-family: 'Open Sans'; font-size: 12px; min-height: 24px; white-space: normal;">
+        {{item? item[col.binding] : ''}}
+      </div>
+    </ng-template>
+  </wj-flex-grid-column>
+</wj-flex-grid>

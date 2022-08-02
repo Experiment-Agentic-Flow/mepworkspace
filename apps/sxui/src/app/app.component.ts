@@ -1,6 +1,6 @@
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { MepAuthenticateFacade, LogRocketService } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade, LogRocketService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Subject } from 'rxjs';
 import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
@@ -40,10 +40,10 @@ export class AppComponent implements OnInit, OnDestroy {
 
     this.translocoService.events$
       .pipe(
-        filter((event) => event.type === 'translationLoadSuccess'),
+        filter((event) => event.type === 'translationLoadSuccess' && !event.payload.scope),
         takeUntil(this.unsubscribe)
       )
-      .subscribe((event) => {
+      .subscribe(() => {
         this.navigationFacade.setUserSettings([
           {
             id: 'companySettingsMenuLink',

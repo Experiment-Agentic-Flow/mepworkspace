@@ -1,8 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Action } from '@ngrx/store';
@@ -11,16 +10,22 @@ import { catchError, map, mapTo, mergeMap, switchMap, withLatestFrom } from 'rxj
 import { EstimateDataService } from './../services/estimate-data.service';
 import * as EstimateActions from './estimates.actions';
 import { EstimatesFacade } from './estimates.facade';
-import { EstimatesState } from './estimates.reducer';
+import { StateService } from '../application-services/state.service';
 
 @Injectable()
 export class EstimatesEffects {
   loadEstimates$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.loadEstimates),
-      switchMap(() => {
+      withLatestFrom(this.stateService.featureBetaTesting$),
+      switchMap(([_, featureBetaTesting]) => {
         return this.estimateDataService.getEstimates().pipe(
           map((estimatesList) => {
+            if (featureBetaTesting) {
+              return EstimateActions.loadEstimatesSuccess({
+                estimates: estimatesList.filter((e) => e.name.toUpperCase().startsWith('LIVECOUNT BETA')),
+              });
+            }
             return EstimateActions.loadEstimatesSuccess({ estimates: estimatesList });
           }),
           catchError((error) => {
@@ -107,9 +112,8 @@ export class EstimatesEffects {
   selectNextEstimate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.selectNextEstimate),
-      withLatestFrom(this.estimatesFacade.selectedEstimate$, this.estimatesFacade.pendingUpdate$),
-      switchMap(([_action, selectedEstimate, pendingUpdate]) => {
-        this.applyPendingUpdate(selectedEstimate, pendingUpdate);
+      withLatestFrom(this.estimatesFacade.selectedEstimate$),
+      switchMap(([_action, selectedEstimate]) => {
         return this.estimateDataService.updateEstimate(selectedEstimate).pipe(
           map((estimate) => {
             return EstimateActions.editEstimateSuccess({ estimate });
@@ -165,28 +169,11 @@ export class EstimatesEffects {
     protected estimatesFacade: EstimatesFacade,
     protected toastService: ToastService,
     protected translocoService: TranslocoService,
-    protected actions$: Actions
+    protected actions$: Actions,
+    protected stateService: StateService
   ) {}
 
   errorMessage = { customText: '', error: '' };
-
-  private applyPendingUpdate(estimate: Estimate, pendingUpdate: EstimatesState['pendingUpdate']) {
-    if (estimate.id !== pendingUpdate?.estimateId) {
-      return;
-    }
-
-    if (pendingUpdate.subJobs) {
-      estimate.subJobs ||= [];
-      pendingUpdate.subJobs.forEach((subJob) => {
-        const existingIndex = estimate.subJobs.findIndex((s) => s.id === subJob.id);
-        if (existingIndex < 0) {
-          estimate.subJobs.push(subJob);
-        } else {
-          estimate.subJobs[existingIndex].name = subJob.name;
-        }
-      });
-    }
-  }
 
   protected apiErrorRaise(error: any, action: string) {
     if (error instanceof HttpErrorResponse) {

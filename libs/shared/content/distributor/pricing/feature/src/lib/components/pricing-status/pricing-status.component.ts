@@ -16,7 +16,7 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
   statusMessage = '';
   
   isVisible$: Observable<boolean>;
-  @Output() hidden = new EventEmitter<boolean>();
+  @Output() hidden = new EventEmitter<{ isSuccess: boolean, isFinal: boolean}>();
 
   private readonly pricingStatuses;
   private isVisibleSubject = new BehaviorSubject(false);
@@ -53,7 +53,7 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
             this.distributorPricingFacade.pricingRequestCompleted();
           }
           if (pricingStatus.isHide) {
-            this.hideStatus(pricingStatus.isSuccess);
+            this.hideStatus(pricingStatus.isSuccess, pricingStatus.isFinal);
           }
         } else {
           this.isVisibleSubject.next(false);
@@ -61,9 +61,9 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
       });
   }
 
-  private hideStatus(isSuccess: boolean) {
+  private hideStatus(isSuccess: boolean, isFinal: boolean) {
     this.isVisibleSubject.next(false);
-    this.hidden.emit(isSuccess);
+    this.hidden.emit({ isSuccess, isFinal });
   }
 
   private setupStatuses() {
@@ -75,6 +75,7 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
       {
         status: PricingStatuses.DistributorPricesReceived,
         translation: { headerKey: 'priceReceivingHeader', messageKey: 'priceReceivingMessage' },
+        isFinal: false,
         isSuccess: true,
         isHide: true,
       },

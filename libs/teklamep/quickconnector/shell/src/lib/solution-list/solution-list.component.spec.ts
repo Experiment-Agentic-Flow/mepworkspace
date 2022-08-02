@@ -13,14 +13,15 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 import { SolutionListComponent } from './solution-list.component';
 import { SolutionListMocks } from './solution-list.mocks';
+import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
 
 const initialState = {
   Solutions: {
     solutions: [],
     selectedSolution: null,
     showSolutionsLoadingScreen: false,
-    error: null
-  }
+    error: null,
+  },
 };
 
 describe('SolutionListComponent', () => {
@@ -36,30 +37,32 @@ describe('SolutionListComponent', () => {
         HttpClientTestingModule,
         TranslocoTestingModule,
         EffectsModule.forRoot([]),
-        StoreModule.forRoot({})
+        StoreModule.forRoot({}),
       ],
       providers: [
         {
-          provide: 'msdsApiUrl',
-          useValue: ''
+          provide: AptrinsicService,
+          useValue: {
+            aptrinsicTrack: (param1, param2) => {},
+          },
         },
         {
           provide: 'discoveryApiUrl',
-          useValue: ''
+          useValue: '',
         },
         {
           provide: 'nsApiUrl',
-          useValue: ''
+          useValue: '',
         },
         provideMockStore({ initialState }),
         {
           provide: TRANSLOCO_CONFIG,
           useValue: {
             prodMode: true,
-            missingHandler: { logMissingKey: false }
-          }
-        }
-      ]
+            missingHandler: { logMissingKey: false },
+          },
+        },
+      ],
     }).compileComponents();
     fixture = TestBed.createComponent(SolutionListComponent);
     component = fixture.componentInstance;
@@ -80,7 +83,7 @@ describe('SolutionListComponent', () => {
       pipe() {
         return of(SolutionListMocks.solutionsList);
       },
-      dispatch() {}
+      dispatch() {},
     };
 
     component.ngOnInit();
@@ -91,7 +94,7 @@ describe('SolutionListComponent', () => {
     const list = document.getElementById('gridContainer').classList;
     component.selectedRowItem = { classList: list };
     const event = {
-      rowElement: component.selectedRowItem
+      rowElement: component.selectedRowItem,
     };
     spyOn((component as any).solutionsStore, 'dispatch').and.callFake(() => {});
 
@@ -107,7 +110,7 @@ describe('SolutionListComponent', () => {
     component.selectedRowItem = { classList: list };
     list.add('dx-row');
     const event = {
-      rowElement: { classList: list }
+      rowElement: { classList: list },
     };
     spyOn((component as any).solutionsStore, 'dispatch').and.callFake(() => {});
     spyOn(component.selectedRowItem.classList, 'remove').and.callFake(() => {});
@@ -120,21 +123,70 @@ describe('SolutionListComponent', () => {
     expect(component.selectedRowItem.classList.add).toHaveBeenCalledTimes(1);
   });
 
+  it('selectItem when rowElement not equal with selectedRowItem', () => {
+    const list = document.getElementById('gridContainer').classList;
+
+    component.selectedRowItem = { classList: list };
+    list.add('dx-row');
+    const event = {
+      rowElement: { classList: list, sectionRowIndex: 0 },
+      data: { uniqueArticleData: [{ descriptionToDisplay: 'description1' }, { descriptionToDisplay: 'description2' }] },
+    };
+    spyOn((component as any).solutionsStore, 'dispatch').and.callFake(() => {});
+    spyOn((component as any).aptrinsicService, 'aptrinsicTrack').and.callFake(() => {});
+    spyOn(component.selectedRowItem.classList, 'remove').and.callFake(() => {});
+    spyOn(component.selectedRowItem.classList, 'add').and.callFake(() => {});
+
+    component.selectItem(event);
+
+    expect((component as any).solutionsStore.dispatch).toHaveBeenCalledTimes(1);
+    expect((component as any).aptrinsicService.aptrinsicTrack).toHaveBeenCalledTimes(1);
+    expect(component.selectedRowItem.classList.remove).toHaveBeenCalledTimes(1);
+    expect(component.selectedRowItem.classList.add).toHaveBeenCalledTimes(1);
+  });
+
   it('selectItem with selectedRowItem null', () => {
     component.selectedRowItem = null;
     const list = document.getElementById('gridContainer').classList;
     const event = {
       rowElement: {
-        classList: list
-      }
+        classList: list,
+      },
     };
     spyOn((component as any).solutionsStore, 'dispatch').and.callFake(() => {});
 
     component.selectItem(event);
 
     expect((component as any).solutionsStore.dispatch).toHaveBeenCalledTimes(1);
-    expect(component.selectedRowItem.classList).toEqual(
-      event.rowElement.classList
-    );
+    expect(component.selectedRowItem.classList).toEqual(event.rowElement.classList);
+  });
+
+  [
+    { scrollNumber: 0, aprinsicCallTimes: 0 },
+    { scrollNumber: 20, aprinsicCallTimes: 0 },
+    { scrollNumber: 1, aprinsicCallTimes: 1 },
+  ].forEach((args) => {
+    it('onScroll', () => {
+      component.scrollCounter = args.scrollNumber;
+      const spy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
+
+      component.onScroll();
+
+      expect(spy).toHaveBeenCalledTimes(args.aprinsicCallTimes);
+    });
+  });
+
+  [
+    { scrollNumber: 0, expectedScrollNumber: 1 },
+    { scrollNumber: 20, expectedScrollNumber: 20 },
+    { scrollNumber: 1, expectedScrollNumber: 1 },
+  ].forEach((args) => {
+    it('onScroll', () => {
+      component.scrollCounter = args.scrollNumber;
+
+      component.onContentReady();
+
+      expect(component.scrollCounter).toEqual(args.expectedScrollNumber);
+    });
   });
 });

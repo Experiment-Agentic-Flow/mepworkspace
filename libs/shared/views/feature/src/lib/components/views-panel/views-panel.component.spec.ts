@@ -1,43 +1,129 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { ViewsPanelComponent } from './views-panel.component';
 import { MockDirectives, MockService } from 'ng-mocks';
 import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { of } from 'rxjs';
+import { ViewsService } from '@hcworkspace/shared/views/data-access';
+import { ReactiveFormsModule } from '@angular/forms';
+import { of, throwError } from 'rxjs';
 import { hot } from 'jasmine-marbles';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { By } from '@angular/platform-browser';
 
 describe('ViewsPanelComponent', () => {
   let component: ViewsPanelComponent;
   let fixture: ComponentFixture<ViewsPanelComponent>;
   let canvasManager: CanvasManager;
-  const allViewsMockData = <any>[{"id": "4910c67d-2d5c-467b-b72d-d7b0fad8df01","viewport": {"a": 0.7257346393588602,"b": 0,"c": 0,"d": 0.7257346393588602,"tx": 502.139804096171,"ty": 353.06990204808548},"creationDate": "2022-04-19T09:13:29.424Z","name": "name 1","userId": "a2aa299d-796d-4aed-904e-eb1266fcb55f","userName": "protract or1","linkedViewId": null,"annotationGroupId": null},{"id": "12032acd-5261-4957-b5cc-2ec2b2cce42a","viewport": {"a": 0.7257346393588602,"b": 0,"c": 0,"d": 0.7257346393588602,"tx": 502.139804096171,"ty": 353.06990204808548},"creationDate": "2022-04-19T09:13:37.788Z","name": "name 2","userId": "a2aa299d-796d-4aed-904e-eb1266fcb55f","userName": "protract or1","linkedViewId": null,"annotationGroupId": null},{"id": "6f431d06-a79a-4ca7-b252-60763e15580b","viewport": {"a": 0.7257346393588602,"b": 0,"c": 0,"d": 0.7257346393588602,"tx": 502.139804096171,"ty": 353.06990204808548},"creationDate": "2022-04-19T09:13:40.846Z","name": "NAME 3","userId": "a2aa299d-796d-4aed-904e-eb1266fcb55f","userName": "protract or1","linkedViewId": null,"annotationGroupId": null},{"id": "linked 1","viewport": {"a": 0.7257346393588602,"b": 0,"c": 0,"d": 0.7257346393588602,"tx": 502.139804096171,"ty": 353.06990204808548},"creationDate": "2022-04-19T09:13:40.846Z","userId": "a2aa299d-796d-4aed-904e-eb1266fcb55f","userName": "protract or1","linkedViewId": "linked 2","annotationGroupId": null},{"id": "linked 2","viewport": {"a": 0.7257346393588602,"b": 0,"c": 0,"d": 0.7257346393588602,"tx": 502.139804096171,"ty": 353.06990204808548},"creationDate": "2022-04-19T09:13:40.846Z","userId": "a2aa299d-796d-4aed-904e-eb1266fcb55f","userName": "protract or1","linkedViewId": "linked 1","annotationGroupId": null}];
+  
+  const allViewsMockData = <any>[
+    {
+      id: '4910c67d-2d5c-467b-b72d-d7b0fad8df01',
+      viewport: {
+        a: 0.7257346393588602,
+        b: 0,
+        c: 0,
+        d: 0.7257346393588602,
+        tx: 502.139804096171,
+        ty: 353.06990204808548,
+      },
+      creationDate: '2022-04-19T09:13:29.424Z',
+      name: 'name 1',
+      userId: 'a2aa299d-796d-4aed-904e-eb1266fcb55f',
+      userName: 'protract or1',
+      linkedViewId: null,
+      annotationGroupId: null,
+    },
+    {
+      id: '12032acd-5261-4957-b5cc-2ec2b2cce42a',
+      viewport: {
+        a: 0.7257346393588602,
+        b: 0,
+        c: 0,
+        d: 0.7257346393588602,
+        tx: 502.139804096171,
+        ty: 353.06990204808548,
+      },
+      creationDate: '2022-04-19T09:13:37.788Z',
+      name: 'name 2',
+      userId: 'a2aa299d-796d-4aed-904e-eb1266fcb55f',
+      userName: 'protract or1',
+      linkedViewId: null,
+      annotationGroupId: null,
+    },
+    {
+      id: '6f431d06-a79a-4ca7-b252-60763e15580b',
+      viewport: {
+        a: 0.7257346393588602,
+        b: 0,
+        c: 0,
+        d: 0.7257346393588602,
+        tx: 502.139804096171,
+        ty: 353.06990204808548,
+      },
+      creationDate: '2022-04-19T09:13:40.846Z',
+      name: 'NAME 3',
+      userId: 'a2aa299d-796d-4aed-904e-eb1266fcb55f',
+      userName: 'protract or1',
+      linkedViewId: null,
+      annotationGroupId: null,
+    },
+    {
+      id: 'linked 1',
+      viewport: {
+        a: 0.7257346393588602,
+        b: 0,
+        c: 0,
+        d: 0.7257346393588602,
+        tx: 502.139804096171,
+        ty: 353.06990204808548,
+      },
+      creationDate: '2022-04-19T09:13:40.846Z',
+      userId: 'a2aa299d-796d-4aed-904e-eb1266fcb55f',
+      userName: 'protract or1',
+      linkedViewId: 'linked 2',
+      annotationGroupId: null,
+    },
+    {
+      id: 'linked 2',
+      viewport: {
+        a: 0.7257346393588602,
+        b: 0,
+        c: 0,
+        d: 0.7257346393588602,
+        tx: 502.139804096171,
+        ty: 353.06990204808548,
+      },
+      creationDate: '2022-04-19T09:13:40.846Z',
+      userId: 'a2aa299d-796d-4aed-904e-eb1266fcb55f',
+      userName: 'protract or1',
+      linkedViewId: 'linked 1',
+      annotationGroupId: null,
+    },
+  ];
 
   beforeEach(async () => {
     canvasManager = MockService(CanvasManager);
-    canvasManager.getViewportTransform = () => [11,22,33,44,55,66];
+    canvasManager.getViewportTransform = () => [11, 22, 33, 44, 55, 66];
     const viewsFacadeStub = {
       allViews$: of([]),
       loadViewsForEstimate: (estimateId) => {},
       loaded$: of(false),
       createPinnedView: (view) => {},
-      deletePinnedView: (view) => {}
+      deletePinnedView: (view) => {},
     };
-    const formBuilder: FormBuilder = new FormBuilder();
+
+    const viewsService = MockService(ViewsService);
 
     await TestBed.configureTestingModule({
       declarations: [ViewsPanelComponent, MockDirectives(SpinnerDirective)],
       providers: [
         { provide: CanvasManager, useValue: canvasManager },
         { provide: ViewsFacade, useValue: viewsFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+        { provide: ViewsService, useValue: viewsService },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
-      imports: [
-        ReactiveFormsModule,
-        TranslocoTestingModule
-      ]
+      imports: [ReactiveFormsModule, TranslocoTestingModule],
     }).compileComponents();
   });
 
@@ -57,7 +143,7 @@ describe('ViewsPanelComponent', () => {
       viewsFacade.allViews$ = hot('a--b--c', {
         a: [{}, {}],
         b: [{}, {}, {}],
-        c: []
+        c: [],
       });
       fixture = TestBed.createComponent(ViewsPanelComponent);
       component = fixture.componentInstance;
@@ -70,56 +156,151 @@ describe('ViewsPanelComponent', () => {
         component = fixture.componentInstance;
         component.allViews = [];
         const resetSpy = spyOn(component, 'resetForm');
-  
+
         const viewsFacade = TestBed.inject(ViewsFacade);
         viewsFacade.allViews$ = of(<any>[{ name: 'abc' }]);
         fixture.detectChanges();
-  
+
         expect(resetSpy).toHaveBeenCalled();
         expect(component.allViews.length).toBe(1);
       });
-  
+
       it('should not reset the form after deleting a view from the list', () => {
         fixture = TestBed.createComponent(ViewsPanelComponent);
         component = fixture.componentInstance;
         component.allViews = <any>[{ name: 'a1' }, { name: 'b2' }, { name: 'c3' }];
         const resetSpy = spyOn(component, 'resetForm');
-  
+
         const viewsFacade = TestBed.inject(ViewsFacade);
         viewsFacade.allViews$ = of(<any>[{ name: 'b2' }, { name: 'c3' }]);
         fixture.detectChanges();
-  
+
         expect(resetSpy).not.toHaveBeenCalled();
         expect(component.allViews.length).toBe(2);
       });
     });
   });
 
-  describe('onSubmit', () => {
-    it('should return false if view name is not unique', () => {
-      spyOn(component, 'isViewNameUnique');
-      component.onSubmit()
-      expect(component.isViewNameUnique).toHaveBeenCalled();
+  describe('initForm()', () => {
+    it('should create the form', () => {
+      component.initForm();
+
+      expect(component.saveViewForm).toBeTruthy();
+      expect(component.saveViewForm.get('name')).toBeTruthy();
+      expect(component.saveViewForm.value).toEqual({name: null});
     });
 
-    it('should get the current viewport from canvasManager and populate the submitted model', () => {
-      const viewsFacade = TestBed.inject(ViewsFacade);
-      spyOn(viewsFacade, 'createPinnedView');
-      component.drawingId = 'drawing-id';
-      component.estimateJobId = 'estimate-job-id';
-      spyOn(component, 'isViewNameUnique').and.returnValue(true);
-      component.onSubmit();
+    describe('form status', () => {
+      it('should be invalid and have view name required error when input is null', () => {
+        const viewName = component.saveViewForm.get('name');
+        const nameControl = component.saveViewForm.get('name');
+        spyOn((nameControl as any), '_composedValidatorFn').and.returnValue({required: true});
+  
+        expect(viewName.value).toBeNull();
+        expect(viewName.errors).toEqual({required: true});
+        expect(component.saveViewForm.status).toEqual('INVALID');
+      });
+  
+      it('should be invalid and have view name duplicate error when async validator errors exists', fakeAsync(() => {
+        const nameControl = component.saveViewForm.get('name');
+        spyOn((nameControl as any), '_composedAsyncValidatorFn').and.returnValue(of({duplicate: true}));
+        component.saveViewForm.get('name').setValue('test123');
+  
+        const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
+        buttonElement.nativeElement.click();
+        flush();
+  
+        expect(nameControl.errors).toEqual({duplicate: true});
+        expect(component.saveViewForm.status).toEqual('INVALID');
+      }));
+  
+      it('should be valid and have no errors when unique input is given', fakeAsync(() => {
+        const nameControl = component.saveViewForm.get('name');
+        spyOn((nameControl as any), '_composedAsyncValidatorFn').and.returnValue(of(null));
+        component.saveViewForm.get('name').setValue('test123');
+  
+        const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
+        buttonElement.nativeElement.click();
+        flush();
+  
+        expect(nameControl.errors).toEqual(null);
+        expect(component.saveViewForm.status).toEqual('VALID');
+      }));
+    });
 
-      expect(viewsFacade.createPinnedView).toHaveBeenCalledWith(jasmine.objectContaining({
-        viewport: {
-          a: 11,
-          b: 22,
-          c: 33,
-          d: 44,
-          tx: 55,
-          ty: 66
-        }
-      }))
+    it('formSubmitted$.next() should be called with true when save button is clicked', fakeAsync(() => {
+      const formSubmitSpy = spyOn(component.formSubmitted$, 'next');
+      const viewNameElement: HTMLInputElement = fixture.debugElement.nativeElement.querySelector('#view-name');
+      viewNameElement.value = 'test';
+
+      const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
+      buttonElement.nativeElement.click();
+      flush();
+
+      expect(formSubmitSpy).toHaveBeenCalledWith(true);
+    }));
+
+    describe('onSubmit', () => {
+      it('should not be called if form is invalid', fakeAsync(() => {
+        const onSubmitSpy = spyOn(component, 'onSubmit');
+        const nameControl = component.saveViewForm.get('name');
+        spyOn((nameControl as any), '_composedAsyncValidatorFn').and.returnValue(of({duplicate: true}));
+        component.saveViewForm.get('name').setValue('test123');
+
+        const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
+        buttonElement.nativeElement.click();
+        flush();
+
+        expect(onSubmitSpy).not.toHaveBeenCalled();
+      }));
+
+      it('should not be called if form is pending', () => {
+        const onSubmitSpy = spyOn(component, 'onSubmit');
+        const nameControl = component.saveViewForm.get('name');
+        spyOn((nameControl as any), '_composedAsyncValidatorFn').and.returnValue(of(null));
+        nameControl.setValue('test');
+      
+        component.saveViewForm.markAsPending();
+        component.formSubmitted$.next(true);
+      
+        expect(component.saveViewForm.status).toEqual('PENDING');
+        expect(onSubmitSpy).not.toHaveBeenCalled();
+      });
+
+      it('should be called if form is valid', fakeAsync(() => {
+        const onSubmitSpy = spyOn(component, 'onSubmit');
+        const nameControl = component.saveViewForm.get('name');
+        spyOn((nameControl as any), '_composedAsyncValidatorFn').and.returnValue(of(null));
+        component.saveViewForm.get('name').setValue('test123');
+
+        const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
+        buttonElement.nativeElement.click();
+        flush();
+
+        expect(onSubmitSpy).toHaveBeenCalled();
+      }));
+
+      it('should get the current viewport from canvasManager and populate the submitted model', () => {
+        const viewsFacade = TestBed.inject(ViewsFacade);
+        spyOn(viewsFacade, 'createPinnedView');
+        component.drawingId = 'drawing-id';
+        component.estimateJobId = 'estimate-job-id';
+        spyOn(component, 'isViewNameUnique').and.returnValue(of(null));
+        component.onSubmit();
+
+        expect(viewsFacade.createPinnedView).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            viewport: {
+              a: 11,
+              b: 22,
+              c: 33,
+              d: 44,
+              tx: 55,
+              ty: 66,
+            },
+          })
+        );
+      });
     });
   });
 
@@ -130,9 +311,9 @@ describe('ViewsPanelComponent', () => {
       component.viewsListSection = {
         nativeElement: {
           scrollTop: 0,
-          scrollHeight: 444
-        }
-      }
+          scrollHeight: 444,
+        },
+      };
 
       component.ngAfterViewChecked();
 
@@ -146,9 +327,9 @@ describe('ViewsPanelComponent', () => {
       component.viewsListSection = {
         nativeElement: {
           scrollTop: 333,
-          scrollHeight: 444
-        }
-      }
+          scrollHeight: 444,
+        },
+      };
 
       component.ngAfterViewChecked();
 
@@ -209,33 +390,59 @@ describe('ViewsPanelComponent', () => {
   });
 
   describe('isViewNameUnique', () => {
-    it('should return false if view name is not unique', () => {
-      component.saveViewForm.setValue({name: 'name 1'});
-      component.allViews = allViewsMockData;
-      const isUnique = component.isViewNameUnique();
+    it('should call viewsService api call getViewNameExists', fakeAsync(() => {
+      const viewsService = TestBed.inject(ViewsService);
+      const viewNameExistsSpy = spyOn(viewsService, 'getViewNameExists').and.returnValue(of(true));
+      component.saveViewForm.get('name').setValue('test123');
 
-      expect(component.saveViewForm.get('name').hasError('duplicate')).toBe(true);
-      expect(isUnique).toBe(false);
-    });
+      const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
+      buttonElement.nativeElement.click();
+      flush();
+ 
+      expect(viewNameExistsSpy).toHaveBeenCalled();
+    }));
 
-    it('should return true if view name is unique', () => {
-      component.saveViewForm.setValue({name: 'name 3'});
-      component.allViews = allViewsMockData;
-      const isUnique = component.isViewNameUnique();
+    it('should return async validator {duplicate: error} if view name exists', fakeAsync(() => {
+      const viewsService = TestBed.inject(ViewsService);
+      spyOn(viewsService, 'getViewNameExists').and.returnValue(of(true));
+      component.saveViewForm.get('name').setValue('test123');
 
-      expect(component.saveViewForm.get('name').hasError('duplicate')).toBe(false);
-      expect(isUnique).toBe(true);
-    });
+      const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
+      buttonElement.nativeElement.click();
+      flush();
 
-    it('should return true if there are no views', () => {
-      component.saveViewForm.setValue({name: 'name 3'});
-      component.allViews = null;
-      const isUnique = component.isViewNameUnique();
+      const viewName = component.saveViewForm.get('name');
+      expect(viewName.errors).toEqual({duplicate: true});
+    }));
 
-      expect(component.saveViewForm.get('name').hasError('duplicate')).toBe(false);
-      expect(isUnique).toBe(true);
-    });
-  })
+    it('should return null if view name is unique', fakeAsync(() => {
+      const viewsService = TestBed.inject(ViewsService);
+      spyOn(viewsService, 'getViewNameExists').and.returnValue(of(false));
+      component.saveViewForm.get('name').setValue('test123');
+
+      const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
+      buttonElement.nativeElement.click();
+      flush();
+
+      const viewName = component.saveViewForm.get('name');
+      expect(viewName.errors).toEqual(null);
+    }));
+
+    it('should catchError when undefined', fakeAsync(() => {
+      const viewsService = TestBed.inject(ViewsService);
+
+      try {
+        spyOn(viewsService, 'getViewNameExists').and.returnValue(throwError('test error'));
+        component.saveViewForm.get('name').setValue('test123');
+
+        const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
+        buttonElement.nativeElement.click();
+        flush();
+      } catch (err){
+        expect(err).toEqual('test error');
+      }
+    }));
+  });
 
   describe('deletePinnedView', () => {
     it('should delete the pinned view', () => {
@@ -243,11 +450,11 @@ describe('ViewsPanelComponent', () => {
       spyOn(viewsFacade, 'deletePinnedView');
       component.drawingId = 'drawing-id';
 
-      const view = {id: 'dummy-id', drawingId: 'drawing-id'} as any;
+      const view = { id: 'dummy-id', drawingId: 'drawing-id' } as any;
       component.deletePinnedView(view);
 
       expect(viewsFacade.deletePinnedView).toHaveBeenCalledWith(view);
-    })
+    });
   });
 
   describe('selectPinnedView', () => {
@@ -257,7 +464,18 @@ describe('ViewsPanelComponent', () => {
 
       component.selectPinnedView(allViewsMockData[0]);
 
-      expect(setSpy).toHaveBeenCalledWith(allViewsMockData[0].drawingId, allViewsMockData[0].viewport)
+      expect(setSpy).toHaveBeenCalledWith(allViewsMockData[0].drawingId, allViewsMockData[0].viewport);
+    });
+  });
+
+  describe('cancelCurrentTakeoff', () => {
+    it('should cancel the current takeoff if the pinned view takes me to another drawing', () => {
+      component.drawingId = 'dummy-id';
+      spyOn(component.cancelCurrentTakeoff, 'emit');
+
+      component.selectPinnedView(allViewsMockData[0]);
+
+      expect(component.cancelCurrentTakeoff.emit).toHaveBeenCalled();
     });
   });
 
@@ -268,6 +486,16 @@ describe('ViewsPanelComponent', () => {
       component.resetForm();
 
       expect(resetSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should call next on unsubscribe to terminate subscriptions', () => {
+      const subSpy = spyOn(component.unsubscribe, 'next');
+
+      component.ngOnDestroy();
+      
+      expect(subSpy).toHaveBeenCalled();
     });
   });
 });

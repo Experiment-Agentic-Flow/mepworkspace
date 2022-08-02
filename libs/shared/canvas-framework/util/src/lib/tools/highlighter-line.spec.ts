@@ -1,17 +1,17 @@
+import { ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import { Canvas } from 'fabric/fabric-impl';
+import { MockService } from 'ng-mocks';
+import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
-import Config from '../config/config';
-import Constants from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import Connection from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
-import { ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { PolarUtils } from '../core/utilities.polar';
 import HighlighterLineTool from './highlighter-line';
-import { MockService } from 'ng-mocks';
 
 describe('HighlighterLineTool', () => {
   let subject: HighlighterLineTool;
@@ -35,6 +35,7 @@ describe('HighlighterLineTool', () => {
 
     CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'invoke');
+    spyOn(CallbackHandler, 'invokeCancelRunCallback');
 
     (connection.connect as jasmine.Spy).and.callFake((obj) => {
       obj.removeConnection = jasmine.createSpy('obj.removeConnection');
@@ -75,6 +76,9 @@ describe('HighlighterLineTool', () => {
     spyOn(ObjectUtils, 'generateGuid');
     spyOn(Utilities, 'resetActiveTool');
 
+    ActiveMode.mode.name = MODES.select;
+    ActiveMode.isPanning = false;
+    
     subject = new HighlighterLineTool(connection, dataSerializer);
     subject.initialize(canvas);
   });
@@ -207,7 +211,7 @@ describe('HighlighterLineTool', () => {
         subject.onMouseUp({ e: new MouseEvent('upTest') });
         subject.onMouseMove(moveArg);
 
-        expect(PolarUtils.getPointerOrPolarCoords).toHaveBeenCalledWith(moveArg, 66, 55);
+        expect(PolarUtils.getPointerOrPolarCoords).toHaveBeenCalledWith(moveArg as any, 66, 55);
 
         const addedObjects = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
         const line = addedObjects[1];
@@ -343,17 +347,9 @@ describe('HighlighterLineTool', () => {
       expect(Utilities.resetActiveTool).toHaveBeenCalled();
     });
 
-    it(`should invoke cancel run callback`, () => {
-      subject.cancelRun({});
-
-      expect(CallbackHandler.invoke).toHaveBeenCalled();
-      const args = (CallbackHandler.invoke as jasmine.Spy).calls.mostRecent().args[0];
-
-      expect(args).toEqual({
-        name: Constants.CALLBACK.cancelRunCallBack,
-        type: 'notify',
-        data: { isExternal: undefined },
-      });
+    it(`should return cancel run callback data`, () => {
+      const result = subject.cancelRun({ isExternal: true });
+      expect(result).toEqual({ isExternal: true });
     });
   });
 

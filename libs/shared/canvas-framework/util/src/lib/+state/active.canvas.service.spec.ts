@@ -1,12 +1,16 @@
 import { TestBed } from '@angular/core/testing';
+import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import { combineLatest } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { MODES } from '../config/constants';
+import CallbackHandler from '../core/callback-handler';
 import { ActiveCanvasService } from './active.canvas.service';
 
 describe('ActiveCanvasService', () => {
   let activeCanvasService: ActiveCanvasService;
   beforeEach(() => {
+    spyOn(CallbackHandler, 'invokeDeleteAnnotationCallBack');
+
     activeCanvasService = TestBed.inject(ActiveCanvasService);
   });
 
@@ -125,6 +129,44 @@ describe('ActiveCanvasService', () => {
     });
   });
 
+  describe('setting multi page run information', () => {
+    it('multiPageRunInprogress should be disabled by default', (done) => {
+      combineLatest([activeCanvasService.multiPageRunInprogress$, activeCanvasService.currentMultiPageRunInfo$])
+        .pipe(take(1))
+        .subscribe(([multiPageRunInProgress, multiPageRunInfo]) => {
+          expect(multiPageRunInProgress).toBe(false);
+          expect(multiPageRunInfo).toBe(null);
+          done();
+        });
+    });
+
+    it('setMultiPageRunInfo() should set multi page run information', (done) => {
+      activeCanvasService.setMultiPageRunInfo({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
+
+      combineLatest([activeCanvasService.multiPageRunInprogress$, activeCanvasService.currentMultiPageRunInfo$])
+        .pipe(take(1))
+        .subscribe(([multiPageRunInProgress, multiPageRunInfo]) => {
+          expect(multiPageRunInProgress).toBe(true);
+          expect(multiPageRunInfo).toEqual({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
+          done();
+        });
+    });
+
+    it('clearMultiPageRunInfo() should remove multi page run information', (done) => {
+      activeCanvasService.setMultiPageRunInfo({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
+
+      activeCanvasService.clearMultiPageRunInfo();
+
+      combineLatest([activeCanvasService.multiPageRunInprogress$, activeCanvasService.currentMultiPageRunInfo$])
+        .pipe(take(1))
+        .subscribe(([multiPageRunInProgress, multiPageRunInfo]) => {
+          expect(multiPageRunInProgress).toBe(false);
+          expect(multiPageRunInfo).toBe(null);
+          done();
+        });
+    });
+  });
+
   describe('cancelRun', () => {
     [true, false].forEach((isExternal) => {
       it(`should emit cancelRun with isExternal = ${isExternal} `, () => {
@@ -140,6 +182,42 @@ describe('ActiveCanvasService', () => {
       spyOn(activeCanvasService, 'clearNextTakeoff');
       activeCanvasService.cancelRun(false);
       expect(activeCanvasService.clearNextTakeoff).toHaveBeenCalled();
+    });
+
+    it('should clear next multiPageRunInfo', () => {
+      spyOn(activeCanvasService, 'clearMultiPageRunInfo');
+      activeCanvasService.cancelRun(false);
+      expect(activeCanvasService.clearMultiPageRunInfo).toHaveBeenCalled();
+    });
+
+    it('should invoke delete annotation callback if a new-multi page run was in progress', () => {
+      activeCanvasService.setMultiPageRunInfo({
+        isNew: true,
+        groupId: 'multi-page-group-id',
+      } as MultiPageRunInfo);
+
+      activeCanvasService.cancelRun(false);
+
+      expect(CallbackHandler.invokeDeleteAnnotationCallBack).toHaveBeenCalledWith({ groupId: 'multi-page-group-id' });
+    });
+
+    it('should NOT invoke delete annotation callback if a multi-page run in progress is NOT new', () => {
+      activeCanvasService.setMultiPageRunInfo({
+        isNew: false,
+        groupId: 'multi-page-group-id',
+      } as MultiPageRunInfo);
+
+      activeCanvasService.cancelRun(false);
+
+      expect(CallbackHandler.invokeDeleteAnnotationCallBack).not.toHaveBeenCalled();
+    });
+
+    it('should NOT invoke delete annotation callback if a multi-page run is NOT in progress', () => {
+      activeCanvasService.clearMultiPageRunInfo();
+
+      activeCanvasService.cancelRun(false);
+
+      expect(CallbackHandler.invokeDeleteAnnotationCallBack).not.toHaveBeenCalled();
     });
   });
 

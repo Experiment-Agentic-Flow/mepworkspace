@@ -25,6 +25,9 @@ import * as models from 'powerbi-models';
 import { ReportsTabbedComponent } from './reports-tabbed.component';
 import { throwError } from 'rxjs';
 import { ReportViewModel } from '../../../models/report-view-model';
+import { ErrorComponent } from '../../../shared/error/error.component';
+import { RouterTestingModule } from '@angular/router/testing';
+import { EmbedTokenViewModel } from '../../../models/embed-token-view-model';
 
 describe('ReportsTabbedComponent', () => {
   let component: ReportsTabbedComponent;
@@ -43,7 +46,9 @@ describe('ReportsTabbedComponent', () => {
         { provide: StorageService, useClass: MockStorageService },
         { provide: UserService, useClass: MockUserService }
       ],
-      imports: [HttpClientModule, RouterModule.forRoot([
+      imports: [HttpClientModule, RouterTestingModule.withRoutes([
+        {path: 'error', component: ErrorComponent},
+        {path: 'dummy', component: ReportsTabbedComponent},
         {path: 'quotes', component: ReportsTabbedComponent}
       ])]
     })
@@ -130,6 +135,12 @@ describe('ReportsTabbedComponent', () => {
     expect(component.reportTabs.length).toEqual(3);
   });
 
+  it('should create 8 tabs when internal role is selected', () => {
+    component.stateService.setEffectiveRole(CustomerRole.internal);
+    component.createTabs();
+    expect(component.reportTabs.length).toEqual(8);
+  });
+
   it('should show an error in createTabs if role is not manufacturer or contractor', () => {
     component.stateService.setEffectiveRole(CustomerRole.distributor);
     component.createTabs();
@@ -167,6 +178,16 @@ describe('ReportsTabbedComponent', () => {
     const mockCustomers = [MockFactory.getMockCustomerDistributor(), MockFactory.getMockCustomerDistributor()];
     component.user = MockFactory.getMockUserManufacturer();
     component.stateService.setEffectiveParentCustomerId(component.user.customerId.toString());
+    component.initReportDisplay(mockReports, mockCustomers);
+    expect(component.showChooseCompanyButton).toEqual(true);
+  });
+
+  it('should set showChooseCompanyButton to true for external users if a child company is selected when calling initReportDisplay', () => {
+    const mockReports = MockFactory.getMockAllReports();
+    const mockCustomers = [MockFactory.getMockCustomerDistributor()];
+    component.user = MockFactory.getMockUserManufacturer();
+    component.stateService.setEffectiveParentCustomerId(component.user.customerId.toString());
+    component.stateService.setEffectiveChildCustomerId('999');
     component.initReportDisplay(mockReports, mockCustomers);
     expect(component.showChooseCompanyButton).toEqual(true);
   });
@@ -299,10 +320,10 @@ describe('ReportsTabbedComponent', () => {
   it('should return the first report for a given role in getReportIdForRole', () => {
     const report1 = new ReportViewModel();
     report1.friendlyName = CustomerRole.manufacturer;
-    report1.id = 'id1'
+    report1.id = 'id1';
     const report2 = new ReportViewModel();
     report2.friendlyName = CustomerRole.contractor;
-    report2.id = 'id2'
+    report2.id = 'id2';
     component.reports = [report1, report2];
 
     expect(component.getReportIdForRole(CustomerRole.contractor)).toEqual(report2.id);
@@ -311,10 +332,10 @@ describe('ReportsTabbedComponent', () => {
   it('should return null if no reports are found in getReportIdForRole', () => {
     const report1 = new ReportViewModel();
     report1.friendlyName = CustomerRole.manufacturer;
-    report1.id = 'id1'
+    report1.id = 'id1';
     const report2 = new ReportViewModel();
     report2.friendlyName = CustomerRole.manufacturer;
-    report2.id = 'id2'
+    report2.id = 'id2';
     component.reports = [report1, report2];
 
     expect(component.getReportIdForRole(CustomerRole.contractor)).toEqual(null);
@@ -351,11 +372,38 @@ describe('ReportsTabbedComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should call displayReport when calling setTokenExpirationListener after expiration', async () => {
+    const spy = spyOn(component, 'displayReport');
+    const state = TestBed.inject(StateService);
+    state.setCurrentUser(MockFactory.getMockUserInternal());
+    component.embedToken = {
+      token: 'token',
+      expiration: (new Date()).toString()
+    };
+    component.setTokenExpirationListener(10);
+    expect(spy).toHaveBeenCalled();
+  });
+
   it('should assign an element to every tab when calling addElementsToTabs', async () => {
     component.addElementsToTabs();
 
     for(const tab of component.reportTabs){
       expect(tab.element).not.toBeNull();
+    }
+  });
+
+  it('should assign an element to non-disabled tabs when calling addElementsToTabs', async () => {
+    component.user.customerIsPremium = false;
+    component.createTabs();
+    component.addElementsToTabs();
+
+    for(const tab of component.reportTabs){
+      if(!tab.disabled) {
+        expect(tab.element).not.toBeNull();
+      }
+      else {
+        expect(tab.element).toBeNull();
+      }
     }
   });
 

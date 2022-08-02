@@ -65,22 +65,26 @@ namespace hcui_e2e.Pages.Contacts
     public string CompanyDisplayedValue() => ActionsHelper.ReturnText(_companylDisplayed, By.CssSelector("[data-test-field=\"company\"]"));
     public int CountOfAllContactsDisplayed() => ActionsHelper.ReturnCount(_allContactNames, By.CssSelector("[data-test-field=\"name\"]"), Times.THIRTY_SECONDS);
     public string EmailDisplayedValue() => ActionsHelper.ReturnText(_emailDisplayed, By.CssSelector("[data-test-field=\"email\"]"));
-    public void EnterAddressLine1(string addressLine1) => ActionsHelper.SendKeys(_addressLine1Textbox, addressLine1);
-    public void EnterAddressLine2(string addressLine2) => ActionsHelper.SendKeys(_addressLine2Textbox, addressLine2);
-    public void EnterCity(string city) => ActionsHelper.SendKeys(_cityTextbox, city);
-    public void EnterCompany(string company) => ActionsHelper.SendKeys(_companyTextbox, company);
-    public void EnterEmail(string email) => ActionsHelper.SendKeys(_emailTextbox, email);
-    public void EnterFirstName(string firstName) => ActionsHelper.SendKeys(_firstNameTextbox, firstName);
-    public void EnterLastName(string lastName) => ActionsHelper.SendKeys(_lastNameTextbox, lastName);
-    public void EnterStateProvinceRegion(string stateProvinceRegion) => ActionsHelper.SendKeys(_stateProvinceRegionTextbox, stateProvinceRegion);
-    public void EnterTelephoneNumber(string telephoneNumber) => ActionsHelper.SendKeys(_telephoneNumberTextbox, telephoneNumber);
-    public void EnterZipPostalCode(string zipPostalCode) => ActionsHelper.SendKeys(_zipPostalCodeTextbox, zipPostalCode);
-    public string NameDisplayedValue() => ActionsHelper.ReturnText(_nameDisplayed, By.CssSelector("[data-test-field=\"name\"]"));   
+    public void EnterAddressLine1(string addressLine1) => ActionsHelper.ClearAndSendKeys(_addressLine1Textbox, addressLine1);
+    public void EnterAddressLine2(string addressLine2) => ActionsHelper.ClearAndSendKeys(_addressLine2Textbox, addressLine2);
+    public void EnterCity(string city) => ActionsHelper.ClearAndSendKeys(_cityTextbox, city);
+    public void EnterCompany(string company) => ActionsHelper.ClearAndSendKeys(_companyTextbox, company);
+    public void EnterEmail(string email) => ActionsHelper.ClearAndSendKeys(_emailTextbox, email);
+    public void EnterFirstName(string firstName) => ActionsHelper.ClearAndSendKeys(_firstNameTextbox, firstName);
+    public void EnterLastName(string lastName) => ActionsHelper.ClearAndSendKeys(_lastNameTextbox, lastName);
+    public void EnterStateProvinceRegion(string stateProvinceRegion) => ActionsHelper.ClearAndSendKeys(_stateProvinceRegionTextbox, stateProvinceRegion);
+    public void EnterTelephoneNumber(string telephoneNumber) => ActionsHelper.ClearAndSendKeys(_telephoneNumberTextbox, telephoneNumber);
+    public void EnterZipPostalCode(string zipPostalCode) => ActionsHelper.ClearAndSendKeys(_zipPostalCodeTextbox, zipPostalCode);
     public string NoItemsMessageValue() => ActionsHelper.ReturnText(_noItemsMessage, By.Id("noItemsMessage"));
     public void SelectCountry(string country) => ActionsHelper.ClickSpecificRecord(_countryToSelect, country);
     public void WaitForCreateButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("createNewContact"));
     public bool WaitForNoItemsToBeVisibile() => ActionsHelper.IsElementVisible(By.Id("noItemsMessage"));
     public void WaitForSaveButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("createNewContact"));
-    public void WaitForYesDeleteButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("modalSubmit"));    
+    public void WaitForYesDeleteButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("modalSubmit"));
+    public string NameDisplayedValue()
+    {
+      ActionsHelper.IsElementVisible(By.CssSelector("[data-test-field=\"name\"]"));
+      return ActionsHelper.ReturnText(_nameDisplayed, By.CssSelector("[data-test-field=\"name\"]"));
+    }
   }
 }

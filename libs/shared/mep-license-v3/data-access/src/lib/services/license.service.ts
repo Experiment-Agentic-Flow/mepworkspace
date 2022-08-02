@@ -1,10 +1,10 @@
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { forkJoin, Observable, of } from 'rxjs';
-import { MepLicenseConfig } from '../config/mep-license.config';
 import { Customer, License, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
-import { catchError, map } from 'rxjs/operators';
-import { LogsFacade } from '@hcworkspace/logger';
+import { forkJoin, Observable, of } from 'rxjs';
+import { catchError, map, retry } from 'rxjs/operators';
+import { MepLicenseConfig } from '../config/mep-license.config';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 
 @Injectable({
   providedIn: 'root',
@@ -22,14 +22,17 @@ export class LicenseService {
       })))
     });
     return forkJoin(customers$).pipe(
-      map((customers) => {
-        return customers.reduce((a, b) => a.concat(b), []);
-      }),
+      map((customers) => customers.reduce((a, b) => a.concat(b), [])),
     );
   }
 
   checkoutLicense(license: License): Observable<TrimbleLicense> {
-    return this.httpClient.post<TrimbleLicense>(this.env.licenseURI + '/license', license);
+    return this.httpClient.post<TrimbleLicense>(this.env.licenseURI + '/license', license).pipe(
+      map((license) => {
+        const newLicense = this.mapLicenseToTrimbleLicenseV3(license);
+        return newLicense;
+      })
+    );
   }
 
   renewLicense(licenseId: string): Observable<TrimbleLicense> {
@@ -43,6 +46,40 @@ export class LicenseService {
   getCustomerData(feature): Observable<Customer[]> {
     return this.httpClient.get<Customer[]>(
       this.env.licenseURI + `/account?feature=${feature.coreFeature}&licenseType=${feature.licenseType}`
-    );
+      )
+      .pipe(
+        map((customers) => {
+          if (customers) {
+            const newCustomers = customers.map((customer) => this.mapCustomerResponseToCustomerModel(customer, feature));
+            return newCustomers;
+          }
+        }),
+        retry(3)
+      );
+  }
+
+  mapCustomerResponseToCustomerModel(customer, feature): Customer {
+    return {
+      accountId: customer.id,
+      accountName: customer.name,
+      ebsAccountNumber: customer.ebsAccountNumber,
+      licenseType: customer.licenseType,
+      sku: customer.sku,
+      feature: feature.coreFeature,
+      expiration: null,
+      uuid: null
+    }
+  }
+
+  mapLicenseToTrimbleLicenseV3(license):TrimbleLicense {
+    return {
+      id: license.id,
+      productSku: '',
+      features: license.features,
+      accountId: license.accountId,
+      uuid: license.Uuid,
+      expires: license.mepLicenseExpiry,
+      accountName: license.accountName
+    }
   }
 }

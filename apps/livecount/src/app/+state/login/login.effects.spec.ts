@@ -1,115 +1,72 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { EMPTY, Observable, of } from 'rxjs';
-import { hot } from 'jasmine-marbles';
-import {
-  LogoutSuccess,
-  MepCredentialService,
-  SetToken,
-  GetSession,
-  SessionAcquired,
-  MepAuthenticateActionTypes,
-} from '@hcworkspace/shared/mep-authenticate/data-access';
-
-import { routerStub, windowStub } from 'apps/livecount/stubs/angularStubs';
-import { mepCredentialServiceStub } from 'apps/livecount/stubs/servicesStubs';
-
-import { LoginEffects } from './login.effects';
-import {
-  ClearCustomerState,
-  clearLicenseState,
-  CustomerFacade,
-  CustomerSelected,
-  loadFeatureFlagsFailure,
-  newCustomerSelection,
-  loadInitialFeatureFlags,
-  sameCustomerSelection,
-  loadLicenseSuccess,
-  loadLicense,
-} from '@hcworkspace/shared/mep-license-v3/data-access';
-import { ROUTE_PATHS } from './../../app.constants';
-import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { ROUTER_NAVIGATED } from '@ngrx/router-store';
-import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
-import { loadScales } from '@hcworkspace/shared/scales/data-access';
 import { ApplicationSettingsError, UpdateCompanySettingsLoading } from '@hcworkspace/application-settings';
-import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
-import { acceptedTermsSuccess, userHasAcceptedTerms } from '@hcworkspace/shared/terms-of-service/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
+import {
+  GetSession,
+  MepAuthenticateActionTypes,
+  SessionAcquired,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { CustomerFacade, LicenseActions, CustomerActions } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
+import { loadScales } from '@hcworkspace/shared/scales/data-access';
+import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { acceptedTermsSuccess, userHasAcceptedTerms } from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { ROUTER_NAVIGATED } from '@ngrx/router-store';
+import { routerStub } from 'apps/livecount/stubs/angularStubs';
+import { hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { EMPTY, Observable, of } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { ROUTE_PATHS } from './../../app.constants';
+import { LoginEffects } from './login.effects';
 
 describe('LoginEffects', () => {
   let actions$: Observable<any>;
-  let effects: LoginEffects;
+  let customerFacade: CustomerFacade;
 
   const drawingFacadeStub: DrawingsFacade = <any>{
     selectedDrawing$: of(),
     allDrawings$: of([]),
   };
-
-  const customerFacadeStub = <any>{
-    sku$: EMPTY,
-    get customer$() {
-      return of({id:'test', licenseType: 1, sku: 'sku22'});
-    },
-  };
-
-  const estimatesFacadeStub = <any>{
-    selectedEstimate$: of({}),
-  };
+  let estimatesFacade: EstimatesFacade;
 
   beforeEach(() => {
+    customerFacade = MockService(CustomerFacade);
+    customerFacade.customer$ = EMPTY;
+    customerFacade.sku$ = EMPTY;
+
+    estimatesFacade = {
+      selectedEstimate$: of({}),
+    } as EstimatesFacade;
+
     TestBed.configureTestingModule({
       providers: [
         LoginEffects,
-        { provide: Window, useFactory: () => windowStub },
         { provide: Router, useFactory: () => routerStub },
-        { provide: MepCredentialService, useFactory: () => mepCredentialServiceStub },
-        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
+        { provide: CustomerFacade, useValue: customerFacade },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacade },
         provideMockActions(() => actions$),
       ],
     });
-
-    effects = TestBed.inject(LoginEffects);
-  });
-
-  it('should be created', () => {
-    expect(effects).toBeTruthy();
-  });
-
-  it('should redirect to the log out url on the "MepAuthenticateActionTypes.LOG_OUT_SUCCESS" action', () => {
-    windowStub.location.href = 'current_location';
-
-    actions$ = hot('a', { a: new LogoutSuccess(<any>{}) });
-    const credentialsServiceStub = TestBed.inject(MepCredentialService);
-    spyOnProperty(credentialsServiceStub, 'redirectUrl').and.returnValue('redirect_uri');
-
-    effects.loggedOut$.subscribe(() => {
-      expect(windowStub.location.href).toBe(
-        mepCredentialServiceStub.logoutUrl + '?id_token_hint=undefined&post_logout_redirect_uri=redirect_uri'
-      );
-    });
-  });
-
-  it('should dispatch a clearCustomerState and clearLicenseState actions after the token has been set', () => {
-    actions$ = hot('a', { a: new SetToken(<any>{}) });
-
-    expect(effects.setToken$).toBeObservable(hot('(ab)', { a: ClearCustomerState(), b: clearLicenseState() }));
   });
 
   it('should dispatch CustomerSelected on NewCustomerSelection', () => {
     const customer = <any>{ accountId: '1234' };
 
     const subject: LoginEffects = TestBed.inject(LoginEffects);
-    actions$ = hot('a', { a: newCustomerSelection({customer}) });
+    actions$ = hot('a', { a: LicenseActions.newCustomerSelection({ customer }) });
 
-    expect(subject.customerSelection$).toBeObservable(hot('a', { a: CustomerSelected({customer}) }));
+    expect(subject.customerSelection$).toBeObservable(hot('a', { a: CustomerActions.CustomerSelected({ customer }) }));
   });
 
   it(`should navigateto "${ROUTE_PATHS.JOBS}" route on sameCustomerSelection`, () => {
-    actions$ = hot('a', { a: sameCustomerSelection() });
+    actions$ = hot('a', { a: LicenseActions.sameCustomerSelection() });
 
     const subject = TestBed.inject(LoginEffects);
     subject.sameCustomerSelection$.subscribe(() => {
@@ -120,69 +77,63 @@ describe('LoginEffects', () => {
   it(`should navigateto "${ROUTE_PATHS.JOBS}" route on [Orchestration] Navigate to home`, (done) => {
     actions$ = of({ type: '[Orchestration] Navigate to home' });
 
+    const effects = TestBed.inject(LoginEffects);
     effects.navigateToJobs$.subscribe(() => {
       expectNavigatedTo(ROUTE_PATHS.JOBS);
       done();
     });
   });
 
-  it(`should navigateto "${ROUTE_PATHS.API_ERROR}" route on [Customer] No Customer Available`, (done) => {
+  it(`should navigateto "${ROUTE_PATHS.INVALID_LICENSE}" route on [Customer] No Customer Available`, (done) => {
     actions$ = of({ type: '[Customer] No Customer Available' });
 
+    const effects = TestBed.inject(LoginEffects);
     effects.noCustomers$.subscribe(() => {
-      expectNavigatedTo(ROUTE_PATHS.API_ERROR);
+      expectNavigatedTo(ROUTE_PATHS.INVALID_LICENSE);
       done();
     });
   });
 
   it(`should navigateto "${ROUTE_PATHS.REGION}" route on [Orchestration] Navigate to home`, (done) => {
     actions$ = of({ type: '[Orchestration] Navigate to region' });
+    const effects = TestBed.inject(LoginEffects);
     effects.navigateToRegion$.subscribe(() => {
       expectNavigatedTo(ROUTE_PATHS.REGION);
       done();
     });
   });
 
-
   it('should dispatch GetSession on loadLicenseSuccess action', () => {
     const subject: LoginEffects = TestBed.inject(LoginEffects);
 
-    actions$ = hot('a', { a: loadLicenseSuccess });
+    actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess });
 
     expect(subject.loadLicenseSuccess$).toBeObservable(hot('a', { a: new GetSession() }));
   });
 
   it('should call userHasAcceptedTerms$ when customer$ having values', () => {
-    const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    spyOnProperty(customerFacade, 'customer$').and.returnValue({ id: 'test', licenseType: 1 });
+    customerFacade.customer$ = of({ accountId: 'test', licenseType: 1 } as Customer);
 
     actions$ = hot('(ab)', { a: userHasAcceptedTerms, b: acceptedTermsSuccess });
     const subject = TestBed.inject(LoginEffects);
 
-    subject.userHasAcceptedTerms$.subscribe((data) => {
-      expect(data.customerId).toEqual('test')
-    });
+    expect(subject.userHasAcceptedTerms$).toBeObservable(
+      hot('(cc)', { c: LicenseActions.loadLicense({ customerId: 'test', licenseType: 1 }) })
+    );
   });
 
-  it(`should dispatch loadInitialFeatureFlags and "${new RequestLoadUserSettings()}" on "${MepAuthenticateActionTypes.SessionAcquired
-    } "`, () => {
-      actions$ = hot('a', { a: new SessionAcquired() });
-      expect(effects.sessionAcquired$).toBeObservable(
-        hot('(abc)', {
-          a: loadInitialFeatureFlags(),
-          b: new RequestLoadUserSettings(),
-          c: loadScales(),
-        })
-      );
-    });
-
-  it(`should navigate to "${ROUTE_PATHS.CUSTOMERS}" route on clearCustomerState`, () => {
-    actions$ = hot('a', { a: ClearCustomerState() });
-
-    const subject = TestBed.inject(LoginEffects);
-    subject.clearCustomerState$.subscribe(() => {
-      expectNavigatedTo(ROUTE_PATHS.CUSTOMERS);
-    });
+  it(`should dispatch loadInitialFeatureFlags and "${new RequestLoadUserSettings()}" on "${
+    MepAuthenticateActionTypes.SessionAcquired
+  } "`, () => {
+    actions$ = hot('a', { a: new SessionAcquired() });
+    const effects = TestBed.inject(LoginEffects);
+    expect(effects.sessionAcquired$).toBeObservable(
+      hot('(abc)', {
+        a: LicenseActions.loadInitialFeatureFlags(),
+        b: new RequestLoadUserSettings(),
+        c: loadScales(),
+      })
+    );
   });
 
   it(`should navigate to "${ROUTE_PATHS.DRAWINGS}" route on "${
@@ -190,15 +141,15 @@ describe('LoginEffects', () => {
   }"`, (done) => {
     actions$ = of({ type: EstimateActions.selectEstimate({ id: '' }).type });
 
+    const effects = TestBed.inject(LoginEffects);
+
     effects.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
       expect(routerStub.navigate).toHaveBeenCalledWith([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
       done();
     });
   });
 
-  it(`should navigate to "jobs/subjobs" route if selected estimate has subjob on "${
-    EstimateActions.selectEstimate({ id: 'Est Id' }).type
-  }"`, () => {
+  it(`should navigate to "jobs/subjobs" route if selected estimate has subjob on EstimateActions.selectEstimate"`, (done) => {
     const mockSubJobs = [
       {
         id: 'Sub Job Id',
@@ -209,28 +160,26 @@ describe('LoginEffects', () => {
       id: 'Est Id',
       name: 'Est Name',
       subJobs: mockSubJobs,
-    };
+    } as Estimate;
 
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimate$ = of(<any>mockEstimate);
+    estimatesFacade.selectedEstimate$ = of(mockEstimate);
+
+    actions$ = of(EstimateActions.selectEstimate({ id: 'Est Id' }));
+    environment.features.subJobs = true;
 
     const subject = TestBed.inject(LoginEffects);
-    subject.environmentFeatures.subJobs = true;
-
-    actions$ = of({ type: EstimateActions.selectEstimate({ id: 'Est Id' }).type });
 
     subject.navigateFromEstimateSelectedToSubJobs$.subscribe(() => {
       expectNavigatedTo('jobs/subjobs');
+      done();
     });
   });
 
   it('should redirect to api error page on loadFeatureFlagsFailure', () => {
-    actions$ = hot('a', { a: loadFeatureFlagsFailure });
+    actions$ = hot('a', { a: LicenseActions.loadFeatureFlagsFailure });
 
     const subject = TestBed.inject(LoginEffects);
-    expect(subject.applicationSettingsError$).toBeObservable(
-      hot('a', { a: new UpdateCompanySettingsLoading(false) })
-    );
+    expect(subject.applicationSettingsError$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
     expectNavigatedTo('apiError');
   });
 
@@ -238,9 +187,7 @@ describe('LoginEffects', () => {
     actions$ = hot('a', { a: new ApplicationSettingsError('') });
 
     const subject = TestBed.inject(LoginEffects);
-    expect(subject.applicationSettingsError$).toBeObservable(
-      hot('a', { a: new UpdateCompanySettingsLoading(false) })
-    );
+    expect(subject.applicationSettingsError$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
     expectNavigatedTo('apiError');
   });
 
@@ -291,7 +238,10 @@ describe('LoginEffects', () => {
   });
 
   it('should dispatch TermsActions.getAcceptanceTermsStatus on CustomerSelected action with getByTag payload set to true', () => {
-    actions$ = hot('a', { a: CustomerSelected(<any>{}) });
+    customerFacade.customer$ = of({ accountId: 'test', licenseType: 1, sku: 'sku22' } as Customer);
+    actions$ = hot('a', { a: CustomerActions.CustomerSelected(<any>{}) });
+
+    const effects = TestBed.inject(LoginEffects);
 
     expect(effects.customerSelected$).toBeObservable(
       hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku22', true) })

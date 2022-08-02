@@ -4,8 +4,9 @@
     <mep-drawings-canvas-base
       [hasBottomPanel]="false"
       (canvasCallback)="onCanvasCallback($event)"
-      (canvasAnnotationsUpdated)="updateAnnotationGroup($event)"
+      (canvasLineItemAnnotationsUpdated)="onCanvasLineItemAnnotationsUpdated($event)"
       (activateDrawingCompareMode)="onActivateDrawingCompareMode($event)"
+      (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
     >
     </mep-drawings-canvas-base>
   </ng-container>

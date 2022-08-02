@@ -1,0 +1,113 @@
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatIconModule } from '@angular/material/icon';
+
+import { GroupSortPanelComponent } from './group-sort-panel.component';
+import { GroupSortRowComponent } from '../group-sort-row/group-sort-row.component';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { EditingViewSortInfo } from '../group-sort-model';
+import { DataType } from "@hcworkspace/ecui/utils-common";
+import { UiCommonModule, FieldListDropdownComponent, TextInputComponent, ViewSortInfo, GroupMode } from '@hcworkspace/ecui/ui-common';
+import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
+
+// Todo Later
+describe('GroupSortPanelComponent', () => {
+  let component: GroupSortPanelComponent;
+  let fixture: ComponentFixture<GroupSortPanelComponent>;
+
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, MatIconModule, UiCommonModule],
+      declarations: [GroupSortPanelComponent, GroupSortRowComponent],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ]
+    })
+      .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(GroupSortPanelComponent);
+    component = fixture.componentInstance;
+    const sortInfo = new EditingViewSortInfo();
+    component.setDeleteSortedChip = sortInfo;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should check add sort row 1', () => {
+    component.allEditingViewSortInfo = [];
+    component.addNewSortRow();
+    expect(component.allEditingViewSortInfo.length).toBe(1);
+    expect(component.hasNewSortRow).toBeTruthy();
+    component.addNewSortRow();
+    expect(component.allEditingViewSortInfo.length).toBe(1);
+  });
+
+  it('should check add sort row 2', () => {
+    component.selectedView = "Takeoff View"
+    const sortInfo = new EditingViewSortInfo();
+    sortInfo.id = "2";
+    sortInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, component.selectedView, "description", DataType.String, GroupMode.HeadTotals);
+    sortInfo.viewSortInfo.fieldDisplayName = "Code";
+    component.allEditingViewSortInfo = [sortInfo];
+    component.addNewSortRow();
+    expect(component.allEditingViewSortInfo.length).toBe(2);
+
+    component.loadSortGroupDetails(undefined);
+
+    sortInfo.viewSortInfo = new ViewSortInfo(undefined, component.selectedView, "description", DataType.String, GroupMode.HeadTotals);
+
+    component.loadSortGroupDetails([sortInfo.viewSortInfo]);
+    expect(component.allEditingViewSortInfo.length).toBe(1);
+  });
+
+  it('should check add sort - mock editing sort row to check focus', () => {
+    component.allEditingViewSortInfo = [];
+    const sortInfo = new EditingViewSortInfo();
+    sortInfo.id = undefined;
+    sortInfo.fieldComboBox = new FieldListDropdownComponent();
+    sortInfo.fieldComboBox.fieldListButton = { input: { nativeElement: document.createElement('div') } } as TextInputComponent;
+    const fromViewSortInfo = spyOn(EditingViewSortInfo, 'fromViewSortInfo');
+    fromViewSortInfo.and.returnValue(sortInfo as any);
+    component.addNewSortRow();
+    expect(component.allEditingViewSortInfo.length).toBe(1);
+  });
+
+  it('should check add sort- mock editing sort row to check scrollIntoView', () => {
+    const sortInfo = new EditingViewSortInfo();
+    component.allEditingViewSortInfo = [];
+    const newSort = sortInfo;
+    newSort.id = undefined;
+    newSort.divSortGroupRow = document.createElement('div');
+    const fromSortVM = spyOn(EditingViewSortInfo, 'fromViewSortInfo');
+    fromSortVM.and.returnValue(newSort as any);
+    component.addNewSortRow();
+    expect(component.allEditingViewSortInfo.length).toBe(1);
+  });
+
+  it('should update new sort row', () => {
+    component.selectedView = "Takeoff View"
+    const sortInfo = new EditingViewSortInfo();
+    sortInfo.id = "2";
+    sortInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, component.selectedView, "description", DataType.String, GroupMode.HeadTotals);
+    sortInfo.viewSortInfo.fieldDisplayName = "Code";
+    component.allEditingViewSortInfo = [sortInfo];
+    component.updateSortRow(component.allEditingViewSortInfo[0]);
+    expect(component.allEditingViewSortInfo.length).toBe(1);
+
+    const sortData = new EditingViewSortInfo();
+    sortData.id = "3";
+    sortData.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, component.selectedView, "description", DataType.String, GroupMode.HeadTotals);
+    sortData.viewSortInfo.fieldDisplayName = "Takeoff Quantity";
+    component.updateSortRow(sortData);
+    expect(component.allEditingViewSortInfo.length).toBe(1);
+    expect(component.allEditingViewSortInfo[0].viewSortInfo.fieldDisplayName).not.toEqual(sortData.viewSortInfo.fieldDisplayName);
+  });
+
+  afterAll(() => {
+    TestBed.resetTestingModule();
+  });
+});

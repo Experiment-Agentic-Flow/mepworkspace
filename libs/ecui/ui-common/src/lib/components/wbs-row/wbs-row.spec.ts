@@ -1,0 +1,561 @@
+import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { MatIconModule } from '@angular/material/icon';
+import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
+import { WbsRowComponent } from './wbs-row';
+import {
+  WbsType as WbsTypeVM,
+  Wbs as WbsVM,
+  WbsHierarchy as WbsHierarchyVM
+} from '@hcworkspace/ecui/work-breakdown-structures/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/cost-library/data-access';
+import { Item as ItemVM, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { EventEmitter, SimpleChange } from '@angular/core';
+import { Subject, of, throwError } from 'rxjs';
+import { AssembliesFacade } from '@hcworkspace/ecui/cost-library/data-access';
+import { UiCommonModule } from '../../ui-common.module';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { SnackbarService } from '../snackbar/snackbar.service';
+
+describe(WbsRowComponent.name, () => {
+  const itemServiceStub = <any>{
+    update(id, patch) {
+      return of([]);
+    }
+  };
+
+  const assembliesFacadeStub = <any>{
+    updateAssembly(id: string) {
+      return of([]);
+    },
+    get updatedAssembly$() {
+      return of(undefined);
+    },
+
+    get updateAssemblyError$(){
+      return of("")
+    },
+  };
+
+  let comp: WbsRowComponent;
+  let fixture: ComponentFixture<WbsRowComponent>;
+
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [WbsRowComponent],
+      imports: [FormsModule, HttpClientModule, MatIconModule, UiCommonModule],
+      providers: [
+        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
+        { provide: TwinePersistConfigService, useValue: {} },
+        { provide: CostLibraryItemService, useFactory: () => itemServiceStub },
+        { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub }
+      ]
+    });
+  }));
+
+  beforeEach(() => {
+    // NOTE: This doesn't quite work yet.  The icon collections use webpack inline
+    // loader to get the SVG, but that doesn't run in karma so the icons are empty.
+    // This results in some logged errors getting an icon by name.  Not sure how
+    // to fix, but it doesn't break the test so ignoring it for now.
+    //WizardSvgIconCollection.register(
+    //    TestBed.get(MatIconRegistry) as MatIconRegistry,
+    //    TestBed.get(DomSanitizer) as DomSanitizer);
+
+    fixture = TestBed.createComponent(WbsRowComponent);
+    comp = fixture.componentInstance;
+
+    // set up the component's inputs
+    // TODO: Fix these
+    //comp.library = new LibraryDataVM();
+
+    //comp.library.systemWbsTypes = [];
+
+    //wbstypes three level hierarchy
+    const wt0 = new WbsTypeVM();
+    wt0.id = '1';
+    wt0.code = 'csi';
+    wt0.name = 'csi';
+    wt0.wbses = [];
+    // Defined in WbsType of estimates
+    wt0['unassignedWbsItem'] = {id: '1', wbsType: wt0}
+
+    //comp.wbsType = wt0;
+
+    const wt1 = new WbsTypeVM();
+    wt1.id = '2';
+    wt1.code = 'div';
+    wt1.name = 'div';
+    wt1.parent = wt0;
+    wt1.parentId = wt0.id;
+    wt1.wbses = [];
+    wt1['unassignedWbsItem'] = {id: '2', wbsType: wt1}
+
+    const wt2 = new WbsTypeVM();
+    wt2.id = '3';
+    wt2.code = 'maj';
+    wt2.name = 'maj';
+    wt2.parent = wt1;
+    wt2.parentId = wt1.id;
+    wt2.wbses = [];
+    wt2['unassignedWbsItem'] = {id: '2', wbsType: wt2}
+
+    const wt3 = new WbsTypeVM();
+    wt3.id = '4';
+    wt3.code = 'min';
+    wt3.name = 'min';
+    wt3.parent = wt2;
+    wt3.parentId = wt2.id;
+    wt3.wbses = [];
+    wt3['unassignedWbsItem'] = {id: '3', wbsType: wt3}
+
+    const wt4 = { id: '5', code: 'min', name: 'min', parent: wt3, parentId: wt3.id, wbses: [], unassignedWbsItem: wt2 };
+
+    //wbshierarchy - redundant and circular, but client side requires it
+    const wbsHierarchy = new WbsHierarchyVM();
+    wbsHierarchy.id = wt0.id;
+    wbsHierarchy.code = wt0.code;
+    wbsHierarchy.name = wt0.name;
+    wbsHierarchy.wbsTypes = [wt1, wt2, wt3];
+
+    comp.wbsHierarchy = wbsHierarchy;
+
+    wt0.wbsHierarchy = wbsHierarchy;
+    wt0.wbsHierarchyId = wbsHierarchy.id;
+
+    wt1.wbsHierarchy = wbsHierarchy;
+    wt1.wbsHierarchyId = wbsHierarchy.id;
+
+    wt2.wbsHierarchy = wbsHierarchy;
+    wt2.wbsHierarchyId = wbsHierarchy.id;
+
+    wt3.wbsHierarchy = wbsHierarchy;
+    wt3.wbsHierarchyId = wbsHierarchy.id;
+
+    //wbses 1st level
+    //division 1
+    const wbs1 = new WbsVM();
+    wbs1.id = '1';
+    wbs1.code = '1';
+    wbs1.name = 'Div 1';
+    wbs1.wbsType = wt1;
+    wbs1.workBreakDownTypeId = wt1.id;
+
+    wt1.wbses.push(wbs1);
+
+    //division 2
+    const wbs2 = new WbsVM();
+    wbs2.id = '2';
+    wbs2.code = '2';
+    wbs2.name = 'Div 2';
+    wbs2.wbsType = wt1;
+    wbs2.workBreakDownTypeId = wt1.id;
+
+    wt1.wbses.push(wbs2);
+
+    //wbses 2nd level
+    //major sections
+    const wbs11 = new WbsVM();
+    wbs11.id = '3';
+    wbs11.code = '11';
+    wbs11.name = 'Maj 11';
+    wbs11.wbsType = wt2;
+    wbs11.workBreakDownTypeId = wt2.id;
+    wbs11.parent = wbs1;
+    wbs11.parentWorkBreakDownId = wbs1.id;
+
+    wt2.wbses.push(wbs11);
+
+    const wbs12 = new WbsVM();
+    wbs12.id = '4';
+    wbs12.code = '12';
+    wbs12.name = 'Maj 12';
+    wbs12.wbsType = wt2;
+    wbs12.workBreakDownTypeId = wt2.id;
+    wbs12.parent = wbs1;
+    wbs12.parentWorkBreakDownId = wbs1.id;
+
+    wt2.wbses.push(wbs12);
+
+    const wbs21 = new WbsVM();
+    wbs21.id = '5';
+    wbs21.code = '21';
+    wbs21.name = 'Maj 21';
+    wbs21.wbsType = wt2;
+    wbs21.workBreakDownTypeId = wt2.id;
+    wbs21.parent = wbs2;
+    wbs21.parentWorkBreakDownId = wbs2.id;
+
+    wt2.wbses.push(wbs21);
+
+    const wbs22 = new WbsVM();
+    wbs22.id = '6';
+    wbs22.code = '22';
+    wbs22.name = 'Maj 22';
+    wbs22.wbsType = wt2;
+    wbs22.workBreakDownTypeId = wt2.id;
+    wbs22.parent = wbs2;
+    wbs22.parentWorkBreakDownId = wbs2.id;
+
+    wt2.wbses.push(wbs22);
+
+    //wbses 3rd level
+    //minor sections
+    const wbs111 = new WbsVM();
+    wbs111.id = '7';
+    wbs111.code = '111';
+    wbs111.name = 'Min 111';
+    wbs111.wbsType = wt3;
+    wbs111.workBreakDownTypeId = wt3.id;
+    wbs111.parent = wbs11;
+    wbs111.parentWorkBreakDownId = wbs11.id;
+
+    wt3.wbses.push(wbs111);
+
+    const wbs112 = new WbsVM();
+    wbs112.id = '8';
+    wbs112.code = '112';
+    wbs112.name = 'Min 112';
+    wbs112.wbsType = wt3;
+    wbs112.workBreakDownTypeId = wt3.id;
+    wbs112.parent = wbs11;
+    wbs112.parentWorkBreakDownId = wbs11.id;
+
+    wt3.wbses.push(wbs112);
+
+    const wbs121 = new WbsVM();
+    wbs121.id = '9';
+    wbs121.code = '121';
+    wbs121.name = 'Min 121';
+    wbs121.wbsType = wt3;
+    wbs121.workBreakDownTypeId = wt3.id;
+    wbs121.parent = wbs12;
+    wbs121.parentWorkBreakDownId = wbs12.id;
+
+    wt3.wbses.push(wbs121);
+
+    const wbs122 = new WbsVM();
+    wbs122.id = '10';
+    wbs122.code = '122';
+    wbs122.name = 'Min 122';
+    wbs122.wbsType = wt3;
+    wbs122.workBreakDownTypeId = wt3.id;
+    wbs122.parent = wbs12;
+    wbs122.parentWorkBreakDownId = wbs12.id;
+
+    wt3.wbses.push(wbs111);
+
+    const wbs211 = new WbsVM();
+    wbs211.id = '11';
+    wbs211.code = '211';
+    wbs211.name = 'Min 211';
+    wbs211.wbsType = wt3;
+    wbs211.workBreakDownTypeId = wt3.id;
+    wbs211.parent = wbs21;
+    wbs211.parentWorkBreakDownId = wbs21.id;
+
+    wt3.wbses.push(wbs211);
+
+    const wbs212 = new WbsVM();
+    wbs212.id = '12';
+    wbs212.code = '212';
+    wbs212.name = 'Min 212';
+    wbs212.wbsType = wt3;
+    wbs212.workBreakDownTypeId = wt3.id;
+    wbs212.parent = wbs21;
+    wbs212.parentWorkBreakDownId = wbs21.id;
+
+    wt3.wbses.push(wbs212);
+
+    const wbs221 = new WbsVM();
+    wbs221.id = '13';
+    wbs221.code = '221';
+    wbs221.name = 'Min 221';
+    wbs221.wbsType = wt3;
+    wbs221.workBreakDownTypeId = wt3.id;
+    wbs221.parent = wbs22;
+    wbs221.parentWorkBreakDownId = wbs22.id;
+
+    wt3.wbses.push(wbs221);
+
+    const wbs222 = new WbsVM();
+    wbs222.id = '14';
+    wbs222.code = '222';
+    wbs222.name = 'Min 222';
+    wbs222.wbsType = wt3;
+    wbs222.workBreakDownTypeId = wt3.id;
+    wbs222.parent = wbs22;
+    wbs222.parentWorkBreakDownId = wbs22.id;
+
+    wt3.wbses.push(wbs222);
+
+    const item = new ItemVM();
+    item.wbses = {};
+    comp.item = item;
+    //assign a minor section to our item
+    comp.item.assignWbsItemByWbsTypeCode('min', wbs111);
+
+    //this wbs row should not care about this
+    const xxx = new WbsVM();
+    xxx.id = '12345';
+    xxx.code = 'blah';
+    xxx.name = 'blah blah';
+    comp.item.assignWbsItemByWbsTypeCode('xxx', xxx);
+
+    const dummy = comp.wbses; //force creation of the internal (private) structures
+
+    fixture.detectChanges();
+    comp.ngOnChanges({ item: new SimpleChange(undefined, undefined, undefined) });
+    comp.ngOnChanges({ item: new SimpleChange(undefined, true, undefined) });
+  });
+
+  it('should create', () => {
+    expect(comp).toBeTruthy();
+  });
+
+  it('should call ngOninit', () => {
+    comp.collapseChildWbsLists = new Subject();
+    comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '2');
+    comp.ngOnInit();
+    comp.collapseChildWbsLists.next(true);
+
+    expect(comp.unassignText).toBeDefined();
+
+    // spyOnProperty(TestBed.inject(AssembliesFacade), 'updateAssemblyError$').and.returnValue(throwError('error'));
+    // comp.ngOnInit();
+    // expect(comp.showSnackbar).toBeTruthy();
+  });
+
+  it('should have default UI items', () => {
+    const helper = new TestHelper(fixture.debugElement);
+    fixture.detectChanges();
+    // Must have these
+    helper.mustHaveIds([`wbs${comp.wbses[1].wbsType.id}`]);
+  });
+
+  it('should display choices in a dropdown', () => {
+    const helper = new TestHelper(fixture.debugElement);
+    helper.cantHaveIds([`droplist${comp.wbses[1].wbsType.id}`]);
+    const selectEmitterspy = spyOn(comp.select, 'emit');
+    comp.initDropDown(null, '5');
+    expect(selectEmitterspy).toHaveBeenCalled();
+
+    comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '2');
+    fixture.detectChanges();
+    helper.mustHaveIds([`droplist${comp.wbses[0].wbsType.id}`]);
+
+    comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '3');
+    fixture.detectChanges();
+    helper.mustHaveIds([`droplist${comp.wbses[1].wbsType.id}`]);
+
+    comp.isItemExplorer = true;
+    comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '4');
+    fixture.detectChanges();
+    helper.mustHaveIds([`droplist${comp.wbses[2].wbsType.id}`]);
+  });
+
+  it('should select a choice from the dropdown', () => {
+    const elem = document.getElementById('wbs' + comp.wbses[1].wbsType.id);
+    elem.id = 'tab2content';
+    //spyOn(document,'getElementById').and.returnValue(elem).calls.reset();
+
+    comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '2');
+    fixture.detectChanges();
+    comp.unassignText = '(Unassigned)';
+    comp.isItemExplorer = true;
+    comp.selectWbs('3', '(Unassigned)');
+
+    comp.selectWbs('2', '2 Div 2');
+
+    comp.collapseLists = undefined;
+
+    comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '3');
+    fixture.detectChanges();
+    comp.selectWbs('3', '22 Maj 22');
+
+    comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '4');
+    const itemService = TestBed.inject(CostLibraryItemService);
+    spyOn(itemService, 'update').and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
+    fixture.detectChanges();
+    comp.selectWbs('4', '222 Min 222');
+    let wbs = comp.item.getWbsItemByWbsTypeCode('min');
+    expect(wbs && wbs.code === '222').toBeFalsy();
+
+    comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '4');
+    comp.updateToService = false;
+    comp.selectWbs('4', '222 Min 222');
+
+    //check that it got assigned to the item
+    wbs = comp.item.getWbsItemByWbsTypeCode('min');
+    expect(wbs && wbs.code === '222').toBeTruthy();
+  });
+
+  // TODO: Revisit
+  xit('should unassign a wbs', () => {
+    const id = comp.wbses[2].wbsType.id; //minor wbstype = 4
+    comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, id);
+    fixture.detectChanges();
+    comp.selectWbs(id, comp.unassignText);
+    fixture.detectChanges();
+
+    const wbsinput = document.getElementById(`wbs${id}`);
+    expect(wbsinput).toBeTruthy();
+
+    //check that it got unassigned from the item
+    const wbs = comp.item.getWbsItemByWbsTypeCode('min');
+    expect(wbs).toBeTruthy();
+  });
+
+  it('should filter wbs on typing', () => {
+    const helper = new TestHelper(fixture.debugElement);
+
+    //dropdown divisions list
+    const id = '2';
+    comp.initDropDown(null, id);
+    fixture.detectChanges();
+    helper.mustHaveIds([`droplist${id}`]);
+
+    //should have 3 items in the list: unassigned, Div 1, Div 2
+    helper.mustHaveIds([`droplistitem${id}_0`, `droplistitem${id}_1`, `droplistitem${id}_2`]);
+
+    //enter some text
+    const wbsinput = document.getElementById(`wbs${id}`);
+    expect(wbsinput).toBeTruthy();
+    wbsinput.innerText = '1';
+
+    //filter
+    comp.filterWbs(id);
+    fixture.detectChanges();
+    comp.filterWbs('5');
+
+    //should only have 2 items in the list: 'unassigned' and 'Div 1'
+    helper.mustHaveIds([`droplistitem${id}_0`, `droplistitem${id}_1`]);
+    helper.cantHaveIds([`droplistitem${id}_2`]);
+  });
+
+  it('Should move along the list on key up and down', () => {
+    const helper = new TestHelper(fixture.debugElement);
+    comp.filterWbs('2');
+
+    const wbsinput = document.getElementById(`wbs${comp.wbses[2].wbsType.id}`) as EventTarget;
+    comp.onkeydown({ key: 'shift', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
+    comp.onkeydown({ key: 'tab', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
+    comp.onkeydown({ key: 'enter', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
+    comp.onkeydown({ key: 'down', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
+    comp.onkeydown({ key: 'up', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
+
+    fixture.detectChanges();
+    comp.onkeydown({ key: 'ctrl', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
+    comp.onkeydown({ key: 'back', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
+
+    comp.filterWbs('2');
+
+    comp.onkeydown({ key: 'up', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
+    comp.onkeydown({ key: 'up', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
+    comp.onkeydown({ key: 'down', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
+    comp.onkeydown({ key: '', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
+
+    fixture.detectChanges();
+    comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, comp.wbses[2].wbsType.id);
+    comp.onkeydown({ key: 'enter', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
+    fixture.detectChanges();
+    comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, comp.wbses[2].wbsType.id);
+    fixture.detectChanges();
+    helper.mustHaveIds([`droplist${comp.wbses[2].wbsType.id}`]);
+  });
+
+  it('wbs cell click', () => {
+    comp.clickWbsCell(null);
+
+    const event = { cancelBubble: false, stopPropagation: () => {} } as MouseEvent;
+    comp.clickWbsCell(event);
+    expect(event.cancelBubble).toBeTruthy();
+  });
+
+  it('should show snackbar', () => {
+    const snackbarService = TestBed.inject(SnackbarService);
+    const spy = spyOn(snackbarService, 'show');
+    comp.showSnackbar('Hi', null, null);
+    expect(spy).toHaveBeenCalled();
+
+    comp.showSnackbar('Hi', null, null, 'data');
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should show snackbar error', () => {
+    const snackbarService = TestBed.inject(SnackbarService);
+    const spy = spyOn(snackbarService, 'show');
+    comp.showSnackbarError('Hi', null);
+    expect(spy).toHaveBeenCalled();
+
+    const action = () => {
+      return true;
+    };
+    comp.showSnackbarError('Hi', null, action, 'data');
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should loose focus', () => {
+    comp.collapseLists = undefined;
+    comp.loseFocus({} as FocusEvent, '2');
+
+    comp.collapseLists = new EventEmitter();
+    fixture.detectChanges();
+    const spy = spyOn(comp.collapseLists, 'emit');
+    const wbsinput = document.getElementById(`wbs2`) as EventTarget;
+    comp.loseFocus({} as FocusEvent, '4');
+
+    comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '2');
+    comp.onkeydown({ key: 'down', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
+
+    comp.loseFocus({} as FocusEvent, '2');
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should check whether the wbs Has Complete Path', () => {
+    const wt0 = new WbsTypeVM();
+    wt0.id = '1';
+    wt0.code = 'csi';
+    wt0.name = 'csi';
+    wt0.wbses = [];
+
+    const wt1 = new WbsTypeVM();
+    wt1.id = '2';
+    wt1.code = 'div';
+    wt1.name = 'div';
+    wt1.parent = wt0;
+    wt1.parentId = wt0.id;
+    wt1.wbses = [];
+
+    let wbs1 = new WbsVM();
+    wbs1.id = '01';
+    wbs1.code = '00Trump';
+    wbs1.name = 'Agent Orange';
+    wbs1.wbsType = new WbsTypeVM();
+    wbs1.wbsType = wt1;
+
+    expect(comp.wbsHasCompletePath(wbs1)).toBeFalsy();
+
+    wbs1 = new WbsVM();
+    wbs1.id = '01';
+    wbs1.code = '00Trump';
+    wbs1.name = 'Agent Orange';
+    wbs1.wbsType = wt0;
+    expect(comp.wbsHasCompletePath(wbs1)).toBeFalsy();
+  });
+
+  it('Expand and collapse the list on mouse event', () => {
+    comp.expandOrCollapse(undefined, '1');
+
+    comp.expandOrCollapse({ stopPropagation: () => {} } as MouseEvent, '1');
+
+    comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '2');
+    comp.expandOrCollapse({ stopPropagation: () => {} } as MouseEvent, '2');
+  });
+
+  afterAll(() => {
+    comp.ngOnDestroy();
+    TestBed.resetTestingModule();
+  });
+});

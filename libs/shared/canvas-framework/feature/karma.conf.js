@@ -10,7 +10,7 @@ module.exports = function(config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../testreports/canvas',
+      outputDir: '../../../../testreports/shared-canvas-framework-feature',
       outputFile: 'shared-canvas-framework-feature.xml'
     },
     coverageIstanbulReporter: {
@@ -18,10 +18,10 @@ module.exports = function(config) {
       dir: join(__dirname, '../../../../testreports/shared-canvas-framework-feature/coverage'),
       thresholds: {
         global: {
-          statements: 95,
-          branches: 91,
-          functions: 94,
-          lines: 95
+          statements: 98,
+          branches: 92,
+          functions: 98,
+          lines: 98,
         }
       }
     }

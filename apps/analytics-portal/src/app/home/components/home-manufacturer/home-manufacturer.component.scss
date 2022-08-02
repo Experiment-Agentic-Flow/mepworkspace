@@ -2,9 +2,18 @@
 
 $BreakPoint: 1239px;
 
-a.card-link.btn.btn-primary{
+button.card-link.btn.btn-primary{
   color: white;
   cursor: pointer;
+}
+
+.tooltip-wrapper {
+  display: inline-block;
+  margin: 1px; /* make some space so the tooltip is visible */
+}
+
+.tooltip-wrapper .btn[disabled] {
+  pointer-events: none;
 }
 
 .modus-content {

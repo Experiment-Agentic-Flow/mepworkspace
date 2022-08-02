@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { StateService } from '@hcworkspace/shared/drawings/feature';
-import { TakeoffService } from '@hcworkspace/hcui/old-takeoff/data-access';
+import { TakeoffService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { map } from 'rxjs/operators';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access'
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { environment } from '../../environments/environment';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
@@ -15,7 +15,6 @@ import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
-  useTrimbleConversionService$: Observable<boolean>;
   enableMultiSelection$: Observable<boolean> = of(false);
   enableReordering$: Observable<boolean> = of(false);
   userId$: Observable<string>;
@@ -33,6 +32,7 @@ export class SharedDrawingsStateService extends StateService {
   isometricScale$: Observable<boolean>;
   isMetric$: Observable<boolean>;
   enableDetachedWindows$: Observable<boolean>;
+  drawingExportDisabled$: Observable<boolean>;
 
   constructor(
     private takeoffService: TakeoffService,
@@ -58,13 +58,17 @@ export class SharedDrawingsStateService extends StateService {
     this.featureServerlessConversion$ = licenseFacade.featureServerlessConversion$;
     this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
     this.isMetric$ = this.estimatesFacade.isMetric$;
-    this.useTrimbleConversionService$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_TrimbleConversionService));
-    this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows));
+    this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows)
+    );
+    this.drawingExportDisabled$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => !(data.TruEst_LC_DrawingExport || environmentFeatures.drawingExport))
+    );
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
     //TODO: This kind of logics we can move into corresponding service/facade itself as we are using
-    return this.takeoffService.getAllTakeoffRecordsByDrawingId(id).pipe(map(takeoff => takeoff.auditList.length < 1));
+    return this.takeoffService.getAllTakeoffRecordsByDrawingId(id).pipe(map((takeoff) => takeoff.auditList.length < 1));
   }
 
   updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number) {

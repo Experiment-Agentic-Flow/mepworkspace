@@ -1,0 +1,101 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from "@angular/router/testing"
+import { FormsModule } from '@angular/forms';
+import { MatIconModule } from "@angular/material/icon";
+// tslint:disable-next-line: nx-enforce-module-boundaries
+import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper"
+
+import { FilterComboBoxComponent } from "./filter-combobox-component"
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { CustomCheckBoxComponent } from '../../custom-checkbox/custom-checkbox.component';
+import { PrimaryButtonComponent } from '../../buttons/primary-button/primary-button.component';
+import { SecondaryButtonComponent } from '../../buttons/secondary-button/secondary-button.component';
+import { ComboBoxComponent } from '../../combobox/combobox.component';
+import { FilterConditionComponent } from '../filter-conditions/filter-condition-component';
+import { InnerFilterComponent } from '../inner-filter.component/inner-filter.component';
+import { FilterSource, FilterItem } from '../filter-conditions/filter-source';
+import { KeyboardEventKey } from '../../common/keyboard';
+import { NoneCondition } from '../filter-conditions/filter-conditions';
+
+describe(FilterComboBoxComponent.name, () => {
+    let component: FilterComboBoxComponent;
+    let fixture: ComponentFixture<FilterComboBoxComponent>;
+
+    beforeEach(async(() => {
+        TestBed.configureTestingModule({
+          imports: [MatIconModule, RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+          declarations: [
+              CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
+              FilterComboBoxComponent, FilterConditionComponent, InnerFilterComponent
+            ]
+        })
+        .compileComponents();
+      }));
+
+    beforeEach(() => {
+        fixture = TestBed.createComponent(FilterComboBoxComponent);
+        component = fixture.componentInstance;
+        component.id = "fcb";
+        component.filterSource = new FilterSource("role", "Role");
+        component.filterSource.source = [{id:1, name:"ABC"}, {id:2, name:"DEF"}, {id:3, name:"Copy of ABC"}];
+
+        component.filterSource.initDisplaySource();
+        fixture.detectChanges();
+      });
+
+    it("should create", () => {
+        expect(component).toBeDefined()
+        expect(component.filterSource.dispalySource.length).toBe(component.filterSource.source.length);
+        expect(component.filterSource.dispalySource.length).toBe(component.filterSource.foundItems.length);
+    });
+
+    it("should have required UI", () => {
+      const helper = new TestHelper(fixture.debugElement);
+      helper.mustHaveIds([component.id, `${component.id}-text`, "ok-button", "cancel-button", "byvalue", "select-all", "clear", `${component.id}-value-input`]);
+      helper.cantHaveIds(["bycondition"]);
+
+      for (let i = 0; i < component.filterSource.source.length; i++){
+        helper.mustHaveIds([`${component.id}-filter${i}-ccb`]);
+
+        const elem = helper.getById(`${component.id}-filter${i}-text`);
+        expect(elem).toBeDefined();
+        expect(elem.innerText).toBe(component.filterSource.source[i].name);
+      }
+
+    });
+
+    it("can open drop down and close it", () => {
+      component.filterSource = new FilterSource("role", "Role");
+      component.filterSource.source = [{id:1, name:"ABC"}, {id:2, name:"DEF"}, {id:3, name:"Copy of ABC"}];
+      const item = new FilterItem()
+      item.found = true;
+      item.checked = true;
+      item.value = 'value';
+      component.filterSource.dispalySource = [item];
+
+      component.openDropDown();
+      fixture.detectChanges();
+
+      const spy = spyOn(component.searchFilter, 'emit').and.callThrough();
+      component.filterData();
+      expect(spy).toHaveBeenCalled();
+
+      component.openDropDown();
+      expect(component.filterSource).toBeDefined();
+      expect(component.isActiveState).toBe(true);
+    });
+
+    it("can check onKeyUpFilterChecked2", () => {
+      const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as unknown as MouseEvent;
+      spyOn(event, 'stopPropagation');
+      component.onClickEvent(event);
+      expect(event.stopPropagation).toHaveBeenCalled();
+    });
+
+    it('should check click1', () => {
+      component.cancelFilter();
+      fixture.detectChanges();
+      expect(component.isActiveState).toBe(false);
+    });
+});

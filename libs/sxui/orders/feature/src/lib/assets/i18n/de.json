@@ -1,0 +1,74 @@
+﻿{
+  "orderDetails": "Details zur Bestellung",
+  "projectName": "Name des Projekts",
+  "bomName": "Stücklistenname",
+  "purchaseOrder": "Bestellnummer",
+  "supplier": "Lieferant",
+  "account": "Konto-Nr.",
+  "emailOrderToSupplier": "Bestellung per E-Mail an den Lieferanten",
+  "contactEmail": "Kontakt E-Mail",
+  "contactEmailPlaceholder": "E-Mail-Adresse(n) eingeben",
+  "deliveryDetails": "Lieferdetails",
+  "requiredDate": "Erforderlich-bis-Datum",
+  "datePlaceholder": "TT.MM.JJJJ",
+  "dateDisplayFormat": "dd.MM.yyyy",
+  "cancel": "Abbrechen",
+  "shippingAddress": "Lieferadresse",
+  "billingAddress": "Rechnungsadresse",
+  "internalNotes": "Interne Notizen",
+  "save": "Speichern",
+  "sendOrder" :{
+    "buttonLabel": "Bestellung senden",
+    "enabledButtonTooltip": "Bestellung senden",
+    "disabledButtonTooltipWithoutEmailOrderToSupplier": "\"Bestellung per E-Mail an den Lieferanten\" muss eingestellt werden, um eine Bestellung zu senden",
+    "disabledButtonTooltipNeedValidOrderDetails": "Zum Absenden einer Bestellung müssen gültige Bestelldaten eingegeben werden "
+  },
+  "returnToBOM": "Zurück zur Stückliste",
+  "ordering": "Ordering",
+  "deleteOrderTooltip": "Bestellung löschen",
+  "deleteOrderSuccess": "Die Bestellung wurde erfolgreich gelöscht",
+  "deleteOrderFailure": "Bestellung konnte nicht gelöscht werden",
+  "deleteOrderConfirmation": {
+    "title": "Bestellung löschen?",
+    "message": "Dadurch wird diese Bestellung endgültig gelöscht",
+    "continue": "Ja, löschen",
+    "cancel": "Abbrechen"
+  },
+  "orderStatuses": {
+    "draft": "In Bearbeitung",
+    "submitted": "Abschicken",
+    "ordered": "Bestellt",
+    "declined": "Abgelehnt"
+  },
+  "orderItems": {
+    "title": "Artikel in Bestellung",
+    "itemDescription": "Artikel Bezeichnung",
+    "size": "Abmessung",
+    "price": "Preis",
+    "quantity": "Menge",
+    "totalCost": "Gesamtkosten der Bestellung",
+    "totalQuantity": "Gesamtmenge der Bestellung",
+    "quantityTooltip": "Die Menge muss grösser als 0 sein oder der Artikel muss entfernt werden",
+    "quantityRangeWarning": "Die Menge muss grösser als 0 sein",
+    "deleteIconTooltip": {
+      "enabled": "Artikel aus der Bestellung entfernen",
+      "disabled": "Wählen Sie einen Artikel aus, um ihn aus der Bestellung zu entfernen"
+    },
+    "deleteConfirmation": {
+      "title": "Artikel entfernen?",
+      "message": "Dadurch wird der Artikel aus der Bestellung entfernt.",
+      "continue": "Ja, entfernen",
+      "cancel": "Abbrechen"
+    },
+    "deleteSuccess": "Der Artikel wurde erfolgreich aus der Bestellung entfernt"
+  },
+  "orderSelection": {
+    "orderNavigationLabel": "{{selectedOrderIndex}} von {{ordersCount}} Bestellungen"
+  },
+  "unsavedChangesWarningDialog": {
+    "title": "Nicht gespeicherte Änderungen",
+    "message": "Es gibt ungespeicherte Änderungen an der Bestellung. Beim Fortfahren werden diese Änderungen verworfen.",
+    "cancel": "Abbrechen",
+    "continue": "Fortfahren"
+  }
+}

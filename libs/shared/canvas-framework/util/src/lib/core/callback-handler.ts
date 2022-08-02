@@ -1,11 +1,10 @@
-import Constants from '../config/constants';
-import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
-import { UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { ScaleType, UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
+import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 
 export default class CallbackHandler {
   static invoke = function (args: {
-    type: 'input' | 'notify' | 'switchCanvas' | 'keyboard' | 'data';
+    type: 'input' | 'notify' | 'switchCanvas' | 'keyboard' | 'data' | 'legend';
     name: string;
     action?: 'save' | 'saveGroups';
     data?: any;
@@ -29,8 +28,12 @@ export default class CallbackHandler {
     });
   }
 
+  static invokeCancelRunCallback(data: CancelRunCallBackData) {
+    this.invokeNotify(CANVAS_CALLBACK_NAME.cancelRunCallBack, data);
+  }
+
   static invokeCreateWorkspaceCallback(data: SaveWorkspaceCallbackData) {
-    this.invokeInput(Constants.CALLBACK.createWorkspaceCallback, data);
+    this.invokeInput(CANVAS_CALLBACK_NAME.createWorkspaceCallback, data);
   }
 
   static invokeToggleForegroundCanvasCallback(visible: boolean) {
@@ -42,11 +45,11 @@ export default class CallbackHandler {
   }
 
   static invokeCalibrateWorkspaceCallback(data: SaveWorkspaceCallbackData) {
-    this.invokeInput(Constants.CALLBACK.calibrateWorkspaceCallback, data);
+    this.invokeInput(CANVAS_CALLBACK_NAME.calibrateWorkspaceCallback, data);
   }
 
-  static invokeDeleteAnnotationCallBack(objToDelete) {
-    this.invokeNotify(Constants.CALLBACK.deleteAnnotationCallBack, objToDelete);
+  static invokeDeleteAnnotationCallBack(args: { groupId: string; takeoffId?: string }) {
+    this.invokeNotify(CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, args);
   }
 
   static invokePresentCalibratedScaleCallBack(calculatedScale: {
@@ -56,7 +59,7 @@ export default class CallbackHandler {
     drawingUoM: UnitOfMeasure;
     scaleType: ScaleType;
   }) {
-    this.invokeNotify(Constants.CALLBACK.presentCalibratedScaleCallBack, { calculatedScale });
+    this.invokeNotify(CANVAS_CALLBACK_NAME.presentCalibratedScaleCallBack, { calculatedScale });
   }
 
   static setCallbackHandler(handler: any) {
@@ -64,14 +67,19 @@ export default class CallbackHandler {
   }
 
   static invokeDeletePrevented(data: DeletePreventedCallbackData) {
-    this.invokeNotify(Constants.CALLBACK.deletePreventedCallBack, data);
+    this.invokeNotify(CANVAS_CALLBACK_NAME.deletePreventedCallBack, data);
   }
 
   static invokePatternSearchArea(data: PatternSearchArea) {
-    this.invokeNotify(Constants.CALLBACK.patternSearchAreaCallBack, data);
+    this.invokeNotify(CANVAS_CALLBACK_NAME.patternSearchAreaCallBack, data);
   }
- 
+
   static deleteRemoteAnnotationById: any;
+}
+
+export interface CancelRunCallBackData {
+  isExternal?: boolean;
+  groupId?: string;
 }
 
 export interface DeletePreventedCallbackData {

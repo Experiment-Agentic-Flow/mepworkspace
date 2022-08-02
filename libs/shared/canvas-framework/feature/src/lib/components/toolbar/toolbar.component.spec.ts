@@ -1,25 +1,22 @@
-import { waitForAsync, ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
-import { ToolbarComponent } from './toolbar.component';
-import { DxTooltipModule } from 'devextreme-angular';
-import { Hotkey, HotkeyModule, HotkeysService } from 'angular2-hotkeys';
-import {
-  TOOL_CATEGORY,
-  TOOL_TYPE,
-  COMMAND,
-  CanvasCommand,
-} from '@hcworkspace/shared/canvas-framework/model';
-import { SimpleChange } from '@angular/core';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { KeyboardShortcuts, KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { Hotkey, HotkeyModule, HotkeysService } from 'angular2-hotkeys';
+import { DxTooltipModule } from 'devextreme-angular';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, NEVER, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { KeyboardShortcuts, KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { LegendProcessor } from '../../services/legend.processor';
+import { ToolbarComponent } from './toolbar.component';
 
 describe('ToolbarComponent', () => {
   let component: ToolbarComponent;
   let fixture: ComponentFixture<ToolbarComponent>;
   let activeCanvasService: ActiveCanvasService;
+  let legendProcessor: LegendProcessor;
   let stateService: StateService;
   let selectTool;
   let panTool;
@@ -38,14 +35,28 @@ describe('ToolbarComponent', () => {
       activeCanvasService.polarMode$ = of(false);
       activeCanvasService.pointText$ = of(false);
       activeCanvasService.isCrossHairEnabled$ = of(false);
+
       stateService = MockService(StateService);
       stateService.keyboardShortcuts$ = NEVER;
+      stateService.selectedDrawing$ = NEVER;
+
+      legendProcessor = MockService(LegendProcessor);
+      spyOnAllFunctions(legendProcessor);
+
       TestBed.configureTestingModule({
         declarations: [ToolbarComponent],
         imports: [TranslocoTestingModule, DxTooltipModule, HotkeyModule],
         providers: [
-          { provide: HotkeysService, useFactory: () => ({ add: () => { }, remove: () => { }, hotkeys:[{description: 'Show / hide this help menu'}] }) },
+          {
+            provide: HotkeysService,
+            useFactory: () => ({
+              add: () => {},
+              remove: () => {},
+              hotkeys: [{ description: 'Show / hide this help menu' }],
+            }),
+          },
           { provide: ActiveCanvasService, useValue: activeCanvasService },
+          { provide: LegendProcessor, useValue: legendProcessor },
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: StateService, useValue: stateService },
         ],
@@ -308,13 +319,44 @@ describe('ToolbarComponent', () => {
       expect(polarModeTool.state).toEqual(true);
     });
 
-    it('should change the state for poinTextTool', () => {
-      const poinTextSubject = new BehaviorSubject<boolean>(false);
-      activeCanvasService.pointText$ = poinTextSubject.asObservable();
+    it('should set legend tool state based on whether legend is active for the selected drawing', () => {
+      const legendTool = { command: COMMAND.toggleLegend, state: false } as CanvasCommand;
+      const differentTool = { command: COMMAND.togglePointText, state: false } as CanvasCommand;
+      component.tools = [differentTool];
+
+      const selectedDrawingSubject = new BehaviorSubject<Drawing>(null);
+      stateService.selectedDrawing$ = selectedDrawingSubject;
+      (legendProcessor.isLegendActive as jasmine.Spy).and.returnValue(false);
+
+      // initial value should not affect a different tool
+      component.ngOnInit();
+      expect(differentTool.state).toBe(false);
+
+      // a value should not affect a different tool
+      selectedDrawingSubject.next({ id: 'test-drawing-id0' } as Drawing);
+      expect(legendProcessor.isLegendActive).not.toHaveBeenCalled();
+      expect(differentTool.state).toBe(false);
+
+      component.tools.push(legendTool);
+      selectedDrawingSubject.next({ id: 'test-drawing-id1' } as Drawing);
+      expect(legendProcessor.isLegendActive).toHaveBeenCalledWith({ id: 'test-drawing-id1' } as Drawing);
+      expect(legendTool.state).toBe(false);
+      expect(differentTool.state).toBe(false);
+
+      (legendProcessor.isLegendActive as jasmine.Spy).and.returnValue(true);
+      selectedDrawingSubject.next({ id: 'test-drawing-id2' } as Drawing);
+      expect(legendProcessor.isLegendActive).toHaveBeenCalledWith({ id: 'test-drawing-id2' } as Drawing);
+      expect(legendTool.state).toBe(true);
+      expect(differentTool.state).toBe(false);
+    });
+
+    it('should change the state for pointTextTool', () => {
+      const pointTextSubject = new BehaviorSubject<boolean>(false);
+      activeCanvasService.pointText$ = pointTextSubject.asObservable();
       component.ngOnInit();
       expect(pointTextTool.state).toEqual(false);
 
-      poinTextSubject.next(true);
+      pointTextSubject.next(true);
       expect(pointTextTool.state).toEqual(true);
     });
   });
@@ -414,7 +456,7 @@ describe('ToolbarComponent', () => {
       spyOn(hotKeysService, 'remove');
 
       //Mock the result from the hotkeysService.hotkeys.find method
-      spyOn(hotKeysService.hotkeys, 'find').and.returnValue(<any>{ description: 'KEY-TEST' });
+      spyOn(hotKeysService.hotkeys, 'find').and.returnValue({ description: 'KEY-TEST' } as Hotkey);
       component.unbindKeys(component.tools);
       expect(hotKeysService.remove).toHaveBeenCalled();
     });

@@ -1,0 +1,100 @@
+import { Component, ElementRef, HostBinding, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Router } from '@angular/router';
+import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
+import { CustomerRole } from 'apps/analytics-portal/src/app/models/customer-role';
+import { ResponseModel } from 'apps/analytics-portal/src/app/models/response-model';
+import { AlertsService } from 'apps/analytics-portal/src/app/services/alerts.service';
+import { CustomerService } from 'apps/analytics-portal/src/app/services/customer.service';
+import { LifeCycleService } from 'apps/analytics-portal/src/app/services/life-cycle.service';
+import { StateService } from 'apps/analytics-portal/src/app/services/state.service';
+import { Observable, Subscription } from 'rxjs';
+import { ErrorService } from '../services/error.service';
+import { ToastService } from '../services/toast.service';
+
+@Component({
+  selector: 'app-alerts',
+  templateUrl: './alerts.component.html',
+  styleUrls: ['./alerts.component.scss']
+})
+export class AlertsComponent implements OnInit, OnDestroy {
+
+  @ViewChild('iframe') iframe: ElementRef;
+  @HostBinding('class') class = 'modus-content-rows';
+
+  public items: Observable<AlertViewModel[]> = null;
+  public selectedItem: AlertViewModel = null;
+  public hasItems = false;
+  public isCreating = false;
+  public subscriptions: Subscription[] = [];
+
+  constructor(public stateService: StateService,
+    public alertsService: AlertsService,
+    public lifeCycleService: LifeCycleService,
+     public toastService: ToastService,
+     public customerService: CustomerService,
+     public errorService: ErrorService,
+     public router: Router) { }
+
+  public get showSelectedItem(): boolean {
+    return this.selectedItem !== null;
+  }
+
+  ngOnInit(): void {
+    if(this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole) !== CustomerRole.manufacturer){
+      this.router.navigateByUrl('/home');
+    }
+    this.stateService.showModalProgress('Getting Alerts...');
+    this.subscriptions.push(this.alertsService.getAlerts().subscribe((response: ResponseModel<AlertViewModel[]>) => {
+      const alerts = response ? response.data : [];
+      this.stateService.setAlerts(alerts? alerts: []);
+      this.stateService.hideModalProgress();
+    }, () =>{
+      this.errorService.navigateToErrorPage();
+    }));
+    this.items = this.stateService.alerts$;
+    this.items.subscribe((items) => this.hasItems = items.length > 0);
+  }
+
+  ngOnDestroy(): void {
+    this.lifeCycleService.unsubscribeSubscriptions(this.subscriptions);
+  }
+
+  public openNotification(item: AlertViewModel){
+    this.selectedItem = item;
+    this.isCreating = false;
+  }
+
+  public deleteAlert() {
+    this.stateService.showModalProgress('Deleting Alert...');
+    this.stateService.deleteAlert(this.selectedItem);
+    this.subscriptions.push(this.alertsService.deleteAlert(this.selectedItem.alertDefinitionId).subscribe(() => {
+      this.stateService.hideModalProgress();
+      this.toastService.success('Alert deleted.');
+    }));
+    this.selectedItem = null;
+  }
+
+  public editAlert() {
+    this.isCreating = true;
+  }
+
+  public closeAlert() {
+    this.selectedItem = null;
+  }
+
+  initiateCreationProcess(){
+    this.isCreating = true;
+    this.selectedItem = new AlertViewModel();
+  }
+
+  disableEditorComponent(alert: AlertViewModel){
+    this.isCreating = false;
+    this.selectedItem = alert;
+    if (alert !== null){
+      const alerts = this.stateService.alerts;
+      alerts.push(alert);
+      this.stateService.setAlerts(alerts);
+      this.toastService.success('Alert successfully created!');
+    }
+  }
+}

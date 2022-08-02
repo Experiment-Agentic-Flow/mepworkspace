@@ -1,5 +1,5 @@
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
@@ -10,7 +10,10 @@ import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
+import { PatternUtils } from '../core/utilities.pattern';
+import WorkspaceUtil from '../core/utilities.workspace';
 import { AnnotationTool } from './tool.annotation';
+const { GROUP_TYPE } = AnnotationsConstants;
 
 export default class PatternSearchTool extends AnnotationTool {
   private mouseState: 'down' | 'up';
@@ -18,21 +21,22 @@ export default class PatternSearchTool extends AnnotationTool {
   private mouseStartCoord: { x: number; y: number };
 
   constructor(
-    private utilities: Utilities,
     private toastService: ToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private utilities: Utilities,
+    private workspaceUtil: WorkspaceUtil
   ) {
     super();
   }
 
   isActive(): boolean {
-    return TOOLS.autoCount === ActiveTool.tool.name;
+    return super.isActive() && TOOLS.autoCount === ActiveTool.tool.name;
   }
 
   protected getDefaultOptions() {
     return {
       groupId: '',
-      groupType: AnnotationsConstants.GROUP_TYPE.searchBox,
+      groupType: GROUP_TYPE.searchBox,
       detailScaleMultiplier: null,
       workspaceId: '',
       baseStrokeDashArray: [4, 4],
@@ -50,6 +54,11 @@ export default class PatternSearchTool extends AnnotationTool {
     this.mouseState = 'down';
     this.options.groupId = ObjectUtils.generateGuid();
     this.rectangle = ObjectFactory.buildRectangle(this.options, this.mouseStartCoord.y, this.mouseStartCoord.x, 0, 0);
+
+    if (ActiveTool.tool.secondarySearchArea) {
+      this.rectangle.strokeWidth = 0.5;
+    }
+
     this.utilities.setObjectSpecialStyle(this.rectangle);
     this.rectangle.setCoords();
     this.canvas.add(this.rectangle);
@@ -88,30 +97,9 @@ export default class PatternSearchTool extends AnnotationTool {
     }
 
     this.utilities.clearSelection();
-
-    let objectFound = false;
-    let object = {} as any;
-    const clickPoint = new fabric.Point(event.e.offsetX, event.e.offsetY);
-    object.clickPoint = clickPoint;
-
     this.mouseState = 'up';
-    this.canvas.forEachObject(function (obj) {
-      if (!objectFound && obj.containsPoint(clickPoint)) {
-        objectFound = true;
-        object = obj;
-        object.clickPoint = clickPoint;
-      } else {
-        object.clickPoint = clickPoint;
-      }
-    });
 
-    if (object.type === 'rectangleWorkspace') {
-      object.width = object.width * object.scaleX;
-      object.height = object.height * object.scaleY;
-      Calculate.setRectangleDimensions(object, Math.abs(object.width), Math.abs(object.height));
-    }
-
-    const { patternHeight, patternWidth, patternX, patternY } = this.calculatePatternArea(object);
+    const { patternHeight, patternWidth, patternX, patternY } = this.calculatePatternArea(this.rectangle);
 
     if (
       this.isValidCoordinate(patternWidth) &&
@@ -120,28 +108,32 @@ export default class PatternSearchTool extends AnnotationTool {
       this.isValidCoordinate(patternY)
     ) {
       if (ActiveTool.tool.secondarySearchArea) {
-        const patternMinX = patternX - patternWidth / 2;
-        const patternMaxX = patternX + patternWidth / 2;
-        const patternMinY = patternY - patternHeight / 2;
-        const patternMaxY = patternY + patternHeight / 2;
+        const objects = ActiveCanvas.canvas.getObjects();
+        const secondarySearchAreaRect = objects.find(
+          (obj: any) => obj.groupType === AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle
+        ) as fabric.Rect;
+        const searchableAreaACoords = secondarySearchAreaRect.aCoords;
+        const searchableAreaPoints = this.getACoordsPoints(searchableAreaACoords);
 
-        const secondarySearchArea = ActiveTool.tool.secondarySearchArea;
+        const aCoords = this.rectangle.aCoords;
+        const rectanglePoints = this.getACoordsPoints(aCoords);
 
-        const searchAreaMinX = secondarySearchArea.centerX - secondarySearchArea.width / 2;
-        const searchAreaMaxX = secondarySearchArea.centerX + secondarySearchArea.width / 2;
-        const searchAreaMinY = secondarySearchArea.centerY - secondarySearchArea.height / 2;
-        const searchAreaMaxY = secondarySearchArea.centerY + secondarySearchArea.height / 2;
-
-        if (
-          !this.isInside(patternMinX, searchAreaMinX, searchAreaMaxX) ||
-          !this.isInside(patternMaxX, searchAreaMinX, searchAreaMaxX) ||
-          !this.isInside(patternMinY, searchAreaMinY, searchAreaMaxY) ||
-          !this.isInside(patternMaxY, searchAreaMinY, searchAreaMaxY)
-        ) {
+        const isInside = rectanglePoints.every((point: { x: number; y: number }): boolean => {
+          return Calculate.isPointInPolygon(point, searchableAreaPoints);
+        });
+        if (!isInside) {
           this.toastService.warning(this.translocoService.translate('autoCount.toast.secondarySearchAreaOutside'));
           this.canvas.clear();
           return;
         }
+      }
+
+      let points = [] as { x: number; y: number }[];
+      const workspace = this.workspaceUtil.getWorkspaceForAnnotation(this.rectangle);
+
+      if (workspace) {
+        points = this.utilities.buildSubRegionPoints(workspace);
+        points = points.map((point) => Calculate.getPatternCoordsFromCanvasCoords(point.x, point.y));
       }
 
       CallbackHandler.invokePatternSearchArea({
@@ -149,6 +141,7 @@ export default class PatternSearchTool extends AnnotationTool {
         patternHeight,
         patternX,
         patternY,
+        points,
         secondarySearchArea: ActiveTool.tool.secondarySearchArea,
       });
 
@@ -162,23 +155,28 @@ export default class PatternSearchTool extends AnnotationTool {
     return !isNaN(coordinate) && coordinate !== 0;
   }
 
+  private getACoordsPoints(aCoords) {
+    return [
+      { x: aCoords.tl.x, y: aCoords.tl.y },
+      { x: aCoords.bl.x, y: aCoords.bl.y },
+      { x: aCoords.br.x, y: aCoords.br.y },
+      { x: aCoords.tr.x, y: aCoords.tr.y },
+    ];
+  }
+
   private calculatePatternArea(object: fabric.Rect) {
     const { x, y } = Calculate.getPatternCoordsFromCanvasCoords(object.left, object.top);
-    const vectorRasterDpiRatio = Config.RASTER_IMAGE_DPI / Config.DRAWING_DPI;
+    const vectorRasterDpiRatio = Config.PNG_IMAGE_DPI / Config.DRAWING_DPI;
 
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     const is90DegreesRotation = Calculate.is90DegreesRotation(img.angle);
     // transpose width and height for 90 degrees rotation
-    const width = is90DegreesRotation ? object.height:  object.width;
-    const height = is90DegreesRotation? object.width:  object.height;
+    const width = is90DegreesRotation ? object.height : object.width;
+    const height = is90DegreesRotation ? object.width : object.height;
 
     const patternWidth = width * vectorRasterDpiRatio;
     const patternHeight = height * vectorRasterDpiRatio;
 
     return { patternWidth, patternHeight, patternX: x, patternY: y };
-  }
-
-  private isInside(value: number, min: number, max: number) {
-    return min <= value && value <= max;
   }
 }

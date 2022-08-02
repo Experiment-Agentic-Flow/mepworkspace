@@ -5,31 +5,39 @@
 import { TestBed } from '@angular/core/testing';
 import { FiltersService } from './filters.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { using } from 'jasmine-test-cases';
 
 import {
   ductCategories,
+  ductFittingsCategories,
   pipeCategories,
   RectangularShape,
   RoundShape,
-  shapesFittingsKeys,
+  shapesFittings,
 } from '@hcworkspace/teklamep/elementselector/util';
 
 import { Discipline, OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { ContentService, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
+import { of } from 'rxjs/internal/observable/of';
 
 describe('FiltersService', () => {
   let service: FiltersService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, HttpClientTestingModule],
       providers: [
+        ContentService,
         {
           provide: TRANSLOCO_CONFIG,
           useValue: {
             prodMode: true,
             missingHandler: { logMissingKey: false },
           },
+        },
+        {
+          provide: 'topazV3ApiUrl',
+          useValue: '',
         },
       ],
     });
@@ -45,43 +53,79 @@ describe('FiltersService', () => {
     expect(service).toBeTruthy();
   });
 
-  using
-    .cases(
-      [
-        OpenMode.ForFlowpaths,
-        Discipline.Piping,
-        { id: RoundShape, name: RoundShape },
-        'flowpath',
-        Array.from(pipeCategories.keys()),
-      ],
-      [
-        OpenMode.ForFlowpaths,
-        Discipline.Ventilation,
-        { id: RoundShape, name: RoundShape },
-        'flowpath',
-        Array.from(pipeCategories.keys()),
-      ],
-      [
-        OpenMode.ForFlowpaths,
-        Discipline.Ventilation,
-        { id: RectangularShape, name: RectangularShape },
-        'flowpathrect',
-        Array.from(ductCategories.keys()),
-      ],
-      [
-        null,
-        Discipline.Ventilation,
-        { id: RectangularShape, name: RectangularShape },
-        'bendrect',
-        Array.from(shapesFittingsKeys.get(RectangularShape)),
-      ]
-    )
-    .it('load categories', (openMode, discipline, shape, fitting, expectedCategories) => {
-      (UserConfig as any).openMode = openMode;
-      service.loadCategories(discipline, shape).subscribe((loadedCategories) => {
-        expect(loadedCategories.categoriesList.length).toBe(expectedCategories.length);
-        expect(loadedCategories.categoriesList).toEqual(expectedCategories);
-        expect(loadedCategories.defaultFitting).toBe(fitting);
-      });
+  [
+    {
+      openMode: OpenMode.ForFlowpaths,
+      discipline: Discipline.Piping,
+      shape: { id: RoundShape, name: RoundShape },
+      fitting: 'pipe',
+      expectedCategories: pipeCategories,
+    },
+    {
+      openMode: OpenMode.ForFlowpaths,
+      discipline: Discipline.Ventilation,
+      shape: { id: RoundShape, name: RoundShape },
+      fitting: 'pipe',
+      expectedCategories: pipeCategories,
+    },
+    {
+      openMode: OpenMode.ForFlowpaths,
+      discipline: Discipline.Ventilation,
+      shape: { id: RectangularShape, name: RectangularShape },
+      fitting: 'duct',
+      expectedCategories: ductCategories,
+    },
+    {
+      openMode: OpenMode.ForFittings,
+      discipline: Discipline.Piping,
+      shape: { id: RectangularShape, name: RectangularShape },
+      fitting: 'elbow',
+      expectedCategories: ductFittingsCategories,
+    },
+  ].forEach((args) => {
+    it('load categories', async () => {
+      spyOnProperty(UserConfig, 'OpenMode').and.returnValue(args.openMode);
+      const result = await service.loadCategories(args.discipline, args.shape).toPromise();
+      expect(result.categoriesMap).toEqual(args.expectedCategories);
+      expect(result.defaultFitting).toBe(args.fitting);
     });
+  });
+
+  [
+    { discipline: Discipline.Piping, openMode: OpenMode.ForFlowpaths, expectedShapes: [RoundShape] },
+    { discipline: Discipline.Piping, openMode: OpenMode.ForFittings, expectedShapes: [RoundShape] },
+    {
+      discipline: Discipline.Ventilation,
+      openMode: OpenMode.ForFlowpaths,
+      expectedShapes: [RoundShape, RectangularShape],
+    },
+    { discipline: Discipline.Ventilation, openMode: OpenMode.ForFittings, expectedShapes: [...shapesFittings.keys()] },
+  ].forEach((args) => {
+    it('getAvailableShapes', async () => {
+      spyOnProperty(UserConfig, 'OpenMode').and.returnValue(args.openMode);
+      const result = await service.getAvailableShapes(args.discipline).toPromise();
+      const expectedResult = args.expectedShapes.map((value) => {
+        return {
+          id: value,
+          name: value,
+        };
+      });
+      expect(result).toEqual(expectedResult);
+    });
+  });
+
+  it('getAvailableDisciplines', async () => {
+    const testDiscipline = 'TestDiscipline';
+    spyOn((service as any).contentService, 'getProductClassifications').and.returnValue(
+      of({ classifications: { items: [testDiscipline] } })
+    );
+    const expectedResult = [{ id: testDiscipline, name: testDiscipline }];
+
+    const result = await service.getAvailableDisciplines().toPromise();
+
+    expect((service as any).contentService.getProductClassifications).toHaveBeenCalledWith(
+      PropertyConstants.TradeDisciplines
+    );
+    expect(result).toEqual(expectedResult);
+  });
 });

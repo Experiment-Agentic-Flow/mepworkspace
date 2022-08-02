@@ -258,6 +258,14 @@ describe('DetailsComponent', () => {
       class: ChillerMapper,
     },
     {
+      productType: 'Expansion Unit',
+      class: ExpansionTankMapper,
+    },
+    {
+      productType: 'Surge Tank',
+      class: ExpansionTankMapper,
+    },
+    {
       productType: 'Unknown',
       class: DefaultMapper,
     },

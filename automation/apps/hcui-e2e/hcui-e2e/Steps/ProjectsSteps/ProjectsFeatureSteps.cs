@@ -48,6 +48,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
       _projectsPage.ClickProjectsLink();
       bool value = _projectsPage.IsProjectDisplayedInGrid(CreateProjectName);
       Assert.True(value);
+      _projectHelper.DeleteAllProjects();
     }
 
     [When(@"the user clicks on Create Project button and enters Project Name and clicks on Cancel button")]
@@ -77,6 +78,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
       bool value = _estimatesPage.IsCreateEstimateButtonDisplayed;
       Assert.True(value);
       _projectsPage.ClickProjectsLink();
+      _projectHelper.DeleteAllProjects();
     }
 
     [When(@"Estimator click on the project and click on edit icon and update data in the fields and click on save button")]
@@ -92,6 +94,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     {
       bool value = _projectsPage.IsProjectDisplayedInGrid(EditProjectName2);
       Assert.True(value);
+      _projectHelper.DeleteAllProjects();
     }
 
     [When(@"Estimator click on the project and click on edit icon and update data in the fields and click on cancel button")]
@@ -107,6 +110,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     {
       bool value = _projectsPage.IsProjectDisplayedInGrid(CancelEditProjectName1);
       Assert.True(value);
+      _projectHelper.DeleteAllProjects();
     }
 
     [When(@"Estimator click on the project and click on delete icon and click Yes,Delete button in the prompt")]
@@ -138,6 +142,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     {
       bool value = _projectsPage.IsProjectDisplayedInGrid(CancelDeleteProjectName);
       Assert.True(value);
+      _projectHelper.DeleteAllProjects();
     }
 
   }

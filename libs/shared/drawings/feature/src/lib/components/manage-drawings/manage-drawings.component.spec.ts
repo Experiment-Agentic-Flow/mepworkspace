@@ -1,7 +1,7 @@
 import { Directive, Input } from "@angular/core";
 import { ManageDrawingsComponent } from "./manage-drawings.component";
 import { TestBed, waitForAsync, fakeAsync, flush } from "@angular/core/testing";
-import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
+import { DevextremeTestDoublesModule } from "@hcworkspace/shared/testing/devextreme/test-double/util";
 import { StateService } from "../../application-services/state.service";
 import { of, ReplaySubject } from "rxjs";
 import { By } from "@angular/platform-browser";
@@ -117,7 +117,7 @@ describe('ManageDrawingComponent', () => {
   it('should emit the physical drawings list when the save button is clicked', fakeAsync(async () => {
     const stateService: StateService = TestBed.inject(StateService);
 
-    stateService.physicalDrawings$ = of(<any>[{ id: 0, name: 'drawing1' }, { id: 1, name: 'drawing2' }]);
+    stateService.physicalDrawings$ = of(<any>[{ id: '0', name: 'drawing1' }, { id: '1', name: 'drawing2' }]);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.selectedEstimateLoaded$ = of(false);
     stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
@@ -132,7 +132,7 @@ describe('ManageDrawingComponent', () => {
       hasEditData: () => false
     };
     const dataSource = { items: () => { } };
-    dataSource.items = jasmine.createSpy().and.returnValue([{ id: 0, name: 'drawing1' }, { id: 1, name: 'drawing2' }]);
+    dataSource.items = jasmine.createSpy().and.returnValue([{ id: '0', name: 'drawing1' }, { id: '1', name: 'drawing2' }]);
 
     component.dataGrid.instance = <any>instance;
 
@@ -140,7 +140,7 @@ describe('ManageDrawingComponent', () => {
     await saveButton.click();
     flush();
 
-    expect(saveSpy).toHaveBeenCalledWith([{ id: 0, name: 'drawing1' }, { id: 1, name: 'drawing2' }]);
+    expect(saveSpy).toHaveBeenCalledWith([{ id: '0' , name: 'drawing1' }, { id: '1' , name: 'drawing2' }] as PhysicalDrawing[]);
   }));
 
   it('should emit OnClose when the cancel button is clicked', async () => {

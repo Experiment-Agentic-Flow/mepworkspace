@@ -40,19 +40,19 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
   public parentCustomers: CustomerViewModel[] = [];
   public subscriptions: Subscription[] = [];
 
+  constructor(public reportsService: ReportsService,
+    public customerService: CustomerService,
+    public stateService: StateService,
+    public errorService: ErrorService) {
+    this.initForm(new UserViewModel(), [], []);
+  }
+
   public get isUserExternal(): boolean {
     return this.user?.customerRole.toLowerCase() !== CustomerRole.internal.toLowerCase();
   }
 
   public get isLoading(): boolean {
     return this.isLoadingChild || this.isLoadingParent || this.isLoadingRole;
-  }
-
-  constructor(public reportsService: ReportsService,
-    public customerService: CustomerService,
-    public stateService: StateService,
-    public errorService: ErrorService) {
-    this.initForm(new UserViewModel(), [], []);
   }
 
   ngOnInit(): void {

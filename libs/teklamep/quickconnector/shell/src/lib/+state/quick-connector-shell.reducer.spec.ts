@@ -17,81 +17,79 @@ describe('QCShell reducer', () => {
           {} as any,
           {
             solutions: QCShellReducer.initialSolutionsState.solutions,
-            selectedSolution:
-              QCShellReducer.initialSolutionsState.selectedSolution,
-            showSolutionsLoadingScreen:
-              QCShellReducer.initialSolutionsState.showSolutionsLoadingScreen
-          }
+            selectedSolution: QCShellReducer.initialSolutionsState.selectedSolution,
+            showRetrievingSolutionsLoading: QCShellReducer.initialSolutionsState.showRetrievingSolutionsLoading,
+          },
         ],
         [
           // selectedSolution
           QCActions.selectSolution({
-            selectedSolution: StateMocks.solutions[0]
+            selectedSolution: StateMocks.solutions[0],
           }),
           {
             solutions: QCShellReducer.initialSolutionsState.solutions,
             selectedSolution: StateMocks.solutions[0],
-            showSolutionsLoadingScreen:
-              QCShellReducer.initialSolutionsState.showSolutionsLoadingScreen
-          }
+            showRetrievingSolutionsLoading: QCShellReducer.initialSolutionsState.showRetrievingSolutionsLoading,
+          },
         ],
         [
           // loadSuccess
           QCActions.loadSuccess({
-            solutions: StateMocks.solutions
+            solutions: StateMocks.solutions,
           }),
           {
             solutions: StateMocks.solutions,
-            selectedSolution:
-              QCShellReducer.initialSolutionsState.selectedSolution,
-            showSolutionsLoadingScreen:
-              QCShellReducer.initialSolutionsState.showSolutionsLoadingScreen
-          }
+            selectedSolution: QCShellReducer.initialSolutionsState.selectedSolution,
+            showRetrievingSolutionsLoading: QCShellReducer.initialSolutionsState.showRetrievingSolutionsLoading,
+          },
         ],
         [
           // loadDescriptions
           QCActions.loadDescriptions({
-            entities: StateMocks.entitiesWithDiameters
+            entities: StateMocks.entitiesWithDiameters,
           }),
           {
             solutions: [],
-            selectedSolution:
-              QCShellReducer.initialSolutionsState.selectedSolution,
-            showSolutionsLoadingScreen:
-              QCShellReducer.initialSolutionsState.showSolutionsLoadingScreen
-          }
+            selectedSolution: QCShellReducer.initialSolutionsState.selectedSolution,
+            showRetrievingSolutionsLoading: QCShellReducer.initialSolutionsState.showRetrievingSolutionsLoading,
+          },
         ],
         [
           // loadDescriptionsSuccess
           QCActions.loadDescriptionsSuccess({
-            solutionsWithDescription: StateMocks.solutionsWithArticleDataNewDescriptionWithDiameters
+            solutionsWithDescription: StateMocks.solutionsWithArticleDataNewDescriptionWithDiameters,
           }),
           {
             solutions: StateMocks.solutionsWithArticleDataNewDescriptionWithDiameters,
-            selectedSolution:
-              QCShellReducer.initialSolutionsState.selectedSolution,
-            showSolutionsLoadingScreen:
-              QCShellReducer.initialSolutionsState.showSolutionsLoadingScreen
-          }
+            selectedSolution: QCShellReducer.initialSolutionsState.selectedSolution,
+            showRetrievingSolutionsLoading: QCShellReducer.initialSolutionsState.showRetrievingSolutionsLoading,
+          },
+        ],
+        [
+          // retrievingSolutionsShowLoadingScreen
+          QCActions.retrievingSolutionsShowLoadingScreen({
+            showRetrievingSolutionsLoading: StateMocks.storeState.Solutions.showRetrievingSolutionsLoading,
+          }),
+          {
+            solutions: [],
+            selectedSolution: QCShellReducer.initialSolutionsState.selectedSolution,
+            showRetrievingSolutionsLoading: QCShellReducer.initialSolutionsState.showRetrievingSolutionsLoading,
+          },
         ],
         [
           // error
           QCActions.error({
-            error: 'error'
+            error: 'error',
           }),
           {
             solutions: QCShellReducer.initialSolutionsState.solutions,
-            selectedSolution:
-              QCShellReducer.initialSolutionsState.selectedSolution,
-            showSolutionsLoadingScreen: false
-          }
+            selectedSolution: QCShellReducer.initialSolutionsState.selectedSolution,
+            showRetrievingSolutionsLoading: false,
+          },
         ]
       )
       .it('actions', (action, expectedState) => {
-        const result = QCShellReducer.reducerSolutions(
-          QCShellReducer.initialSolutionsState,
-          action
-        );
+        const result = QCShellReducer.reducerSolutions(QCShellReducer.initialSolutionsState, action);
         expect(result).toEqual(expectedState);
       });
   });
@@ -101,15 +99,12 @@ describe('QCShell reducer', () => {
       .cases([
         // error
         QCActions.error({
-          error: StateMocks.errorValue
+          error: StateMocks.errorValue,
         }),
-        { error: StateMocks.errorValue }
+        { error: StateMocks.errorValue },
       ])
       .it('actions', (errorAction, expectedErrors) => {
-        const result = QCShellReducer.reducerError(
-          QCShellReducer.initialErrorState,
-          errorAction
-        );
+        const result = QCShellReducer.reducerError(QCShellReducer.initialErrorState, errorAction);
         expect(result).toEqual(expectedErrors);
       });
 
@@ -124,12 +119,8 @@ describe('QCShell reducer', () => {
     });
 
     it('getShowLoadingScreen', () => {
-      const results = QCShellReducer.getShowLoadingScreen(
-        StateMocks.storeState
-      );
-      expect(results).toEqual(
-        StateMocks.storeState.Solutions.showSolutionsLoadingScreen
-      );
+      const results = QCShellReducer.getShowLoadingScreen(StateMocks.storeState);
+      expect(results).toEqual(StateMocks.storeState.Solutions.showRetrievingSolutionsLoading);
     });
 
     it('getError()', () => {

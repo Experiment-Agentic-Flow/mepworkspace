@@ -1,13 +1,10 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, AnnotationGroupSaveObject, CrudOperation } from '@hcworkspace/shared/annotations/model';
 import { CanvasManager} from '@hcworkspace/shared/canvas-framework/util';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
-import { LinkedViewStep, View } from '@hcworkspace/shared/views/model';
+import { LinkedViewStep } from '@hcworkspace/shared/views/model';
 import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
-import { Guid } from 'guid-typescript';
-import { StateService } from '../application-services/state.service';
-import { filter, take, takeUntil } from 'rxjs/operators';
-
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 @Injectable({
   providedIn: 'root'
 })
@@ -16,33 +13,15 @@ export class LinkedViewService implements OnDestroy {
   readonly unsubscribe = new Subject();
   temporaryLinks: {linkedViewAnnotationGroup: AnnotationGroup,  viewport: TransformMatrix}[] = []
   currentStep: LinkedViewStep = LinkedViewStep.notStarted;  
-  linkedViewsLoaded$: Observable<boolean>;  
 
   private onLinkingInProgressChanged: BehaviorSubject<boolean> = new BehaviorSubject(false);
   linkingInProgress$ = this.onLinkingInProgressChanged.asObservable();
 
   constructor(
-    private canvasManager: CanvasManager,     
-    private stateService: StateService
-  ){
+    private canvasManager: CanvasManager,
+    private annotationsFacade: AnnotationsFacade
+  ){ }
 
-    this.stateService.selectedEstimateId$.pipe(
-      takeUntil(this.unsubscribe)).subscribe(estimateId => {
-      this.stateService.loadViewsForEstimate(estimateId);
-    });
-
-    this.linkedViewsLoaded$ = this.stateService.linkedViewsLoaded$
-    .pipe(
-      takeUntil(this.unsubscribe),
-      filter((isLoaded) => isLoaded === true));
-  
-  }
-
-   loadLinkedViewsForDrawing(){
-    this.stateService.linkedViewsForDrawing$.pipe(take(1)).subscribe((linkedViews) => {
-      this.canvasManager.loadLinkedViews(linkedViews);
-    });  
-   }
 
   setCurrentStep(){
     if (!this.currentStep || this.currentStep === LinkedViewStep.notStarted){
@@ -89,32 +68,23 @@ export class LinkedViewService implements OnDestroy {
   }
 
   saveLinkedView(){
-    const openingLinkAnnotationGroup = this.temporaryLinks[0].linkedViewAnnotationGroup;
-    const openingLinkViewId = Guid.create().toString();
-    const closingLinkViewId = Guid.create().toString();
+    const openingLinkAnnotationSaveObject = <AnnotationGroupSaveObject>{annotationGroup: this.temporaryLinks[0].linkedViewAnnotationGroup,crudOperation: CrudOperation.save};
+    const closingLinkAnnotationSaveObject = <AnnotationGroupSaveObject>{annotationGroup: this.temporaryLinks[1].linkedViewAnnotationGroup,crudOperation: CrudOperation.save};
 
-    const openingLinkView: View = {
-      viewport: this.temporaryLinks[0].viewport,
-      id: openingLinkViewId,     
-      drawingId: openingLinkAnnotationGroup.drawingId,
-      estimateJobId: openingLinkAnnotationGroup.estimateId,      
-      linkedViewId: closingLinkViewId,
-      top: openingLinkAnnotationGroup.annotations[0].top,
-      left: openingLinkAnnotationGroup.annotations[0].left
-    }
-
-    const closingLinkAnnotationGroup = this.temporaryLinks[1].linkedViewAnnotationGroup;
-    const closingLinkView: View = {
+    openingLinkAnnotationSaveObject.annotationGroup.annotations[0].linkedView = {
+      linkedViewPartnerGroupId: closingLinkAnnotationSaveObject.annotationGroup.id, 
       viewport: this.temporaryLinks[1].viewport,
-      id: closingLinkViewId,     
-      drawingId: closingLinkAnnotationGroup.drawingId,
-      estimateJobId: closingLinkAnnotationGroup.estimateId,      
-      linkedViewId: openingLinkViewId,
-      top: closingLinkAnnotationGroup.annotations[0].top,
-      left: closingLinkAnnotationGroup.annotations[0].left
+      linkedViewPartnerDrawingId: closingLinkAnnotationSaveObject.annotationGroup.drawingId
     }
 
-    this.stateService.createLinkedView(openingLinkView, closingLinkView);
+    closingLinkAnnotationSaveObject.annotationGroup.annotations[0].linkedView = {
+      linkedViewPartnerGroupId: openingLinkAnnotationSaveObject.annotationGroup.id, 
+      viewport: this.temporaryLinks[0].viewport,
+      linkedViewPartnerDrawingId: openingLinkAnnotationSaveObject.annotationGroup.drawingId
+    }
+
+    this.annotationsFacade.saveLinkedViewAnnotations([openingLinkAnnotationSaveObject, closingLinkAnnotationSaveObject]);
+    this.temporaryLinks = [];
   }
 
   ngOnDestroy(): void {

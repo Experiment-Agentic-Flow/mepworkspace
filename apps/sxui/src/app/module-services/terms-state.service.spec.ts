@@ -1,17 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { TermsStateService } from './terms-state.service';
 import { of, EMPTY } from 'rxjs';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 
 describe('TermsStateService', () => {
-  const mepAuthenticateFacadeStub = <any>{
-    logout() {},
-    validAuthentication$: EMPTY
-  };
-  const customerFacadeStub = <any>{
-    sku$: EMPTY
-  };
+  const mepAuthenticateFacadeStub = {
+    logout: () => {},
+    validAuthentication$: EMPTY,
+  } as any;
+  const customerFacadeStub = {
+    sku$: EMPTY,
+  } as any;
 
   beforeEach(() =>
     TestBed.configureTestingModule({
@@ -19,26 +19,26 @@ describe('TermsStateService', () => {
         TermsStateService,
         {
           provide: MepAuthenticateFacade,
-          useFactory: () => mepAuthenticateFacadeStub
+          useFactory: () => mepAuthenticateFacadeStub,
         },
         {
           provide: CustomerFacade,
-          useFactory: () => customerFacadeStub
-        }
-      ]
+          useFactory: () => customerFacadeStub,
+        },
+      ],
     })
   );
 
   it('should return sku$ from CustomerFacade', () => {
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.sku$ = of(<string>'sku');
+    customerFacade.sku$ = of('sku');
 
     const subject: TermsStateService = TestBed.inject(TermsStateService);
 
     const emit = [];
-    subject.sku$.subscribe(result => emit.push(result));
+    subject.sku$.subscribe((result) => emit.push(result));
 
-    expect(emit[0]).toEqual(<string>'sku');
+    expect(emit[0]).toEqual('sku');
   });
 
   it('should log out on logout', () => {
@@ -57,7 +57,7 @@ describe('TermsStateService', () => {
     const subject: TermsStateService = TestBed.inject(TermsStateService);
 
     const emit = [];
-    subject.validAuthentication$.subscribe(result => emit.push(result));
+    subject.validAuthentication$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(true);
   });

@@ -1,4 +1,5 @@
-import Constants from '../config/constants';
+
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import CallbackHandler, { DeletePreventedCallbackData, SaveWorkspaceCallbackData } from './callback-handler';
 
 describe('CallbackHandler', () => {
@@ -39,7 +40,7 @@ describe('CallbackHandler', () => {
 
       CallbackHandler.invokeCreateWorkspaceCallback(data);
 
-      expect(CallbackHandler.invokeInput).toHaveBeenCalledWith(Constants.CALLBACK.createWorkspaceCallback, data);
+      expect(CallbackHandler.invokeInput).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.createWorkspaceCallback, data);
     });
   });
 
@@ -54,7 +55,7 @@ describe('CallbackHandler', () => {
 
       CallbackHandler.invokeCalibrateWorkspaceCallback(data);
 
-      expect(CallbackHandler.invokeInput).toHaveBeenCalledWith(Constants.CALLBACK.calibrateWorkspaceCallback, data);
+      expect(CallbackHandler.invokeInput).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.calibrateWorkspaceCallback, data);
     });
   });
 
@@ -65,7 +66,7 @@ describe('CallbackHandler', () => {
 
       CallbackHandler.invokePresentCalibratedScaleCallBack(calculatedScale);
 
-      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.presentCalibratedScaleCallBack, {
+      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.presentCalibratedScaleCallBack, {
         calculatedScale,
       });
     });
@@ -79,7 +80,7 @@ describe('CallbackHandler', () => {
         CallbackHandler.invokeToggleForegroundCanvasCallback(value);
 
         const expectedArguments = {
-          type: 'switchCanvas',
+          type: 'switchCanvas' as const,
           name: 'foregroundCanvasCallback',
           data: { visibleForegroundCanvas: value },
         };
@@ -92,11 +93,11 @@ describe('CallbackHandler', () => {
   describe('invokeDeleteAnnotationCallBack', () => {
     it('should invoke deleteAnnotationCallBack', () => {
       spyOn(CallbackHandler, 'invokeNotify');
-      const data = { id: 'test-obj-id' };
+      const data = { groupId: 'test-group-id' };
 
       CallbackHandler.invokeDeleteAnnotationCallBack(data);
 
-      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.deleteAnnotationCallBack, data);
+      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, data);
     });
   });
 
@@ -110,7 +111,7 @@ describe('CallbackHandler', () => {
 
       CallbackHandler.invokeDeletePrevented(data);
 
-      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.deletePreventedCallBack, data);
+      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.deletePreventedCallBack, data);
     });
   });
 });

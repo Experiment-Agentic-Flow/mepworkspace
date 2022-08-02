@@ -3,14 +3,8 @@ import { OrchestrationEffects } from './orchestration.effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, Observable, of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
-import {
-  LicenseFacade,
-  loadFeatureFlagsByGroup,
-  loadFeatureFlagsByGroupSuccess,
-  loadInitialFeatureFlagsSuccess,
-  loadLicenseSuccess,
-} from '@hcworkspace/shared/mep-license-v3/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LicenseFacade, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { OrchestrationFacade } from './orchestration.facade';
@@ -81,7 +75,7 @@ describe('Orchestration effects', () => {
 
   describe('loadSettings$', () => {
     it('should dispatch LoadCompanySettings action on loadInitialFeatureFlagsSuccess', () => {
-      actions$ = hot('a', { a: loadInitialFeatureFlagsSuccess });
+      actions$ = hot('a', { a: LicenseActions.loadInitialFeatureFlagsSuccess });
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
       expect(subject.loadSettings$).toBeObservable(hot('a', { a: new LoadCompanySettings() }));
@@ -91,7 +85,7 @@ describe('Orchestration effects', () => {
   describe('clearCompanySettings$', () => {
     it('should dispatch ClearCompanySettings on loadLicenseSuccess action', () => {
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      actions$ = hot('a', { a: loadLicenseSuccess });
+      actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess });
       expect(subject.clearCompanySettings$).toBeObservable(hot('a', { a: new ClearCompanySettings() }));
     });
   });
@@ -105,7 +99,7 @@ describe('Orchestration effects', () => {
 
       expect(subject.companySettingsLoadedOrSaved$).toBeObservable(
         hot('(ab)', {
-          a: loadFeatureFlagsByGroup({ region }),
+          a: LicenseActions.loadFeatureFlagsByGroup({ region }),
           b: new UpdateCompanySettingsLoading(true),
         })
       );
@@ -119,7 +113,7 @@ describe('Orchestration effects', () => {
 
       expect(subject.companySettingsLoadedOrSaved$).toBeObservable(
         hot('(ab)', {
-          a: loadFeatureFlagsByGroup({ region }),
+          a: LicenseActions.loadFeatureFlagsByGroup({ region }),
           b: new UpdateCompanySettingsLoading(true),
         })
       );

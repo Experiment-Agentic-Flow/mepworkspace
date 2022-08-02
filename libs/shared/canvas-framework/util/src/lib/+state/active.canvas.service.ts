@@ -1,11 +1,13 @@
 import { Injectable } from '@angular/core';
+import { CanvasCommand, MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { MODES } from '../config/constants';
+import CallbackHandler from '../core/callback-handler';
 
 export interface NextTakeoff {
   takeoffId: string;
-  toolName: string;
+  command: CanvasCommand;
   isLinkToEstimatingStep: boolean;
 }
 
@@ -21,12 +23,24 @@ export class ActiveCanvasService {
 
   private isCanvasEnabledSubject = new BehaviorSubject<boolean>(true);
   isCanvasEnabled$ = this.isCanvasEnabledSubject.asObservable();
-  isCanvasDisabled$ = this.isCanvasEnabled$.pipe(map(enabled => !enabled));
+  isCanvasDisabled$ = this.isCanvasEnabled$.pipe(map((enabled) => !enabled));
 
   private nextTakeoffSubject = new BehaviorSubject<NextTakeoff>(null);
   nextTakeoff$ = this.nextTakeoffSubject.asObservable();
   get nextTakeoff() {
     return this.nextTakeoffSubject.getValue();
+  }
+
+  private multiPageRunInProgressSubject = new BehaviorSubject<boolean>(false);
+  multiPageRunInprogress$ = this.multiPageRunInProgressSubject.asObservable();
+  public get isMultiPageRunInprogress() {
+    return this.multiPageRunInProgressSubject.getValue();
+  }
+
+  private currentMultiPageRunInfoSubject = new BehaviorSubject<MultiPageRunInfo>(null);
+  currentMultiPageRunInfo$ = this.currentMultiPageRunInfoSubject.asObservable();
+  public get currentMultiPageRunInfo() {
+    return this.currentMultiPageRunInfoSubject.getValue();
   }
 
   private initializedCanvasManagerSubject = new BehaviorSubject<boolean>(false);
@@ -69,6 +83,11 @@ export class ActiveCanvasService {
   cancelRun(isExternal: boolean) {
     this.clearNextTakeoff();
     this.cancelRun$.next(isExternal);
+    const runInfo = this.currentMultiPageRunInfo;
+    if (runInfo?.isNew) {
+      CallbackHandler.invokeDeleteAnnotationCallBack({ groupId: runInfo.groupId });
+    }
+    this.clearMultiPageRunInfo();
   }
 
   setNextTakeoff(nextTakeoff: NextTakeoff) {
@@ -77,6 +96,16 @@ export class ActiveCanvasService {
 
   clearNextTakeoff() {
     this.nextTakeoffSubject.next(null);
+  }
+
+  setMultiPageRunInfo(multiPageRunInfo: MultiPageRunInfo) {
+    this.multiPageRunInProgressSubject.next(true);
+    this.currentMultiPageRunInfoSubject.next(multiPageRunInfo);
+  }
+
+  clearMultiPageRunInfo() {
+    this.multiPageRunInProgressSubject.next(false);
+    this.currentMultiPageRunInfoSubject.next(null);
   }
 
   setAnnotationMode(mode: MODES) {

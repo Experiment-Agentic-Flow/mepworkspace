@@ -2,243 +2,272 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { browser, element, by } from 'protractor';
+import config from '../../playwright.config';
+import { Locator, Page } from '@playwright/test';
 
 export class AppPage {
-  stringEmpty = '';
-  request = require('superagent');
+  readonly stringEmpty = '';
+  readonly url: string;
+  readonly username: string;
+  readonly password: string;
+  page: Page;
+  fetch = require('node-fetch');
 
-  navigateTo(accessToken: string, openMode?: string, trimbleId?: string) {
-    let url = browser.baseUrl + '?';
+  constructor(url: string, username: string, password: string) {
+    this.url = url;
+    this.username = username;
+    this.password = password;
+  }
+
+  set setPage(page: Page) {
+    this.page = page;
+  }
+
+  computeUrl(
+    accessToken: string,
+    page?: string,
+    productType?: string,
+    trimbleId?: string,
+    editMode?: string,
+    batchChangeProperties?: any,
+  ) {
+    let url = page ? config.use.baseURL + page : config.use.baseURL;
+    url += '?';
     url += accessToken ? 'e2etoken=' + accessToken + '&' : this.stringEmpty;
-    url += openMode ? 'openmode=' + openMode + '&' : this.stringEmpty;
-    url += trimbleId ? 'e2etrimbleid=' + trimbleId : this.stringEmpty;
-    return browser.get(url) as Promise<any>;
-  }
-
-  getTabResetClick() {
-    return element(by.className('filter-list'));
-  }
-
-  getResetButtonFittingFilter() {
-    return this.getFittingsFilter().element(by.className('dx-icon-clear'));
-  }
-
-  // LABELS
-  getDisciplineLabel() {
-    return element(by.className('dx-field-label text-disabled'));
-  }
-
-  getFittingsLabel() {
-    return element.all(by.className('dx-field-label')).get(1);
-  }
-
-  getProductLineLabel() {
-    return element(by.id('productLineLabel'));
-  }
-
-  getTypeLabel() {
-    return element(by.id('property0'));
-  }
-
-  getIncomingLabel() {
-    return element(by.id('property1'));
-  }
-  getOutgoingLabel() {
-    return element(by.id('property2'));
-  }
-
-  getPlaceholders() {
-    return element.all(by.className('dx-placeholder'));
-  }
-
-  getEmptyMessages() {
-    return element.all(by.className('dx-empty-message'));
-  }
-
-  getErrorMessage() {
-    return element(by.className('alert alert-dismissible warning')).element(by.tagName('span'));
-  }
-
-  getInputs() {
-    return element.all(by.className('dx-texteditor-input'));
-  }
-
-  // FILTERS
-  getDisciplineFilter() {
-    return element(by.id('discipline'));
-  }
-  getShapeFilter() {
-    return element(by.id('shape'));
-  }
-  getFittingsFilter() {
-    return element(by.id('fiiting'));
-  }
-  getItems() {
-    return element.all(by.className('dx-list-item'));
-  }
-  getDropDownArrow() {
-    return element.all(by.className('dx-dropdowneditor-icon'));
-  }
-
-  async getSelectedFittingValue(): Promise<string> {
-    return this.getFittingsFilter()
-      .element(by.className('dx-dropdowneditor-input-wrapper dx-selectbox-container'))
-      .all(by.tagName('input'))
-      .first()
-      .getAttribute('value');
-  }
-
-  getDropDown() {
-    return element.all(by.className('dx-overlay-content dx-popup-normal dx-resizable')).first();
-  }
-
-  getDropDownContent() {
-    return this.getDropDown().element(by.className('dx-popup-content'));
-  }
-
-  getInputFromDropdown() {
-    return element(by.tagName('input'));
-  }
-
-  // TREE VIEW
-  getTreeView() {
-    return element(by.tagName('dx-tree-view'));
-  }
-  getTreeViewItem() {
-    return element.all(by.className('dx-item dx-treeview-item'));
-  }
-  getSearchBox() {
-    return element.all(by.className('dx-list-search'));
-  }
-  getTreeViewLeafs() {
-    return element.all(by.className('dx-treeview-node-is-leaf'));
-  }
-
-  async getProductLineSearchValue(): Promise<string> {
-    return this.getSearchBox()
-      .get(0)
-      .element(by.className('dx-texteditor-input-container'))
-      .all(by.tagName('input'))
-      .first()
-      .getAttribute('value');
-  }
-
-  // SELECTABLE PROPERTIES
-  getSelectableProperties() {
-    return element.all(by.tagName('dx-list'));
-  }
-  getSelectablePropertiesById(id: number) {
-    return element(by.id('property-list' + id));
-  }
-
-  getSearchSelectBox() {
-    return element.all(by.tagName('dx-text-box'));
-  }
-
-  getSearchSelectBoxByID(index: number) {
-    return element(by.id('text-box' + index));
-  }
-
-  // OK CANCEL BUTTONS
-  getOkCancelButtons() {
-    return element(by.tagName('hcworkspace-ok-cancel-buttons'));
-  }
-  getOkButton() {
-    return element(by.className('ok_button'));
-  }
-  getCancelButton() {
-    return element(by.className('cancel_button'));
-  }
-
-  // LOADING SCREEN
-  getLoadingScreenOnTreeView() {
-    return element(by.className('show-loading-tree'));
-  }
-  getLoadingScreenOnSelectableProperties() {
-    return element(by.className('loading-selectable-properties'));
-  }
-
-  // TOOLTIP
-  getDiameterSign() {
-    return element.all(by.id('diameterSign1'));
-  }
-  getTooltip() {
-    return element.all(by.className('tooltip-style'));
-  }
-
-  // ALERT
-  getAllert() {
-    return element(by.className('alert'));
-  }
-
-  getCloseAlertButton() {
-    return element.all(by.tagName('button'));
-  }
-
-  getErrorBorder() {
-    return element(by.className('error')).getCssValue('border');
-  }
-
-  // SELECTION FLOWS
-  async sendKeyEvent(key: string) {
-    await browser.actions().sendKeys(key).perform();
-  }
-
-  getGenericProductLine() {
-    return this.getTreeViewItem().get(0);
-  }
-
-  getCopperProductLine() {
-    return this.getTreeViewItem().get(1);
-  }
-
-  async softSelectionFlow(dxListItem: string, wantedItem: number) {
-    await this.getGenericProductLine().click();
-
-    await this.getCopperProductLine().click();
-
-    await this.getSelectablePropertiesById(0).all(by.className(dxListItem)).get(wantedItem).click();
-
-    await this.getSelectablePropertiesById(1).all(by.className(dxListItem)).get(wantedItem).click();
-  }
-
-  getManufacturer(selectedNumer: number) {
-    return this.getTreeViewItem().get(selectedNumer);
-  }
-
-  getItem(selectedNumber: number) {
-    return this.getItems().get(selectedNumber);
-  }
-
-  getItemFromPropertiesTableList(dxListItem: string, selectedNumber: number, wantedItem: number) {
-    return this.getSelectablePropertiesById(selectedNumber).all(by.className(dxListItem)).get(wantedItem);
-  }
-
-  async selectFirstItemOfEveryPickbox() {
-    let index = 0;
-    const dxListItem = 'dx-list-item';
-    const numberOfSelectableProperties = await this.getSelectableProperties().count();
-    await this.getTreeViewItem().get(0).click();
-    await this.getTreeViewItem().get(1).click();
-
-    for (index = 0; index < numberOfSelectableProperties; index++) {
-      await this.getSelectablePropertiesById(index).all(by.className(dxListItem)).first().click();
+    url += productType ? 'openmode=' + productType + '&' : this.stringEmpty;
+    url += trimbleId ? 'e2etrimbleid=' + trimbleId + '&' : this.stringEmpty;
+    url += editMode ? 'editmode=' + editMode + '&' : this.stringEmpty;
+    for (const [key, value] of Object?.entries(batchChangeProperties ?? {})) {
+      url += key + '=' + value + '&';
     }
+    return url;
   }
-  async selectSearchBox(index) {
-    const classAttribute = 'class';
-    return this.getSearchBox().get(index).getAttribute(classAttribute);
+
+  async navigateToUrl(url: string) {
+    await this.page.goto(url);
+    this.page.on('response', async (response) => {
+      if (response.status() === 401) {
+        await this.page.goto(url);
+      }
+    });
   }
 
   async getAccessToken() {
     const jsonContent = {
-      username: `${browser.params.credentials.username}`,
-      password: `${browser.params.credentials.password}`,
+      username: `${this.username}`,
+      password: `${this.password}`,
     };
-    return await this.request
-      .post(`${browser.params.credentials.url}authentications/v3/Authentication/testing/`)
-      .send(jsonContent)
-      .set('Content-Type', 'application/json');
+
+    const result = await this.fetch(`${this.url}authentications/v3/Authentication/testing/`, {
+      method: 'POST',
+      body: JSON.stringify(jsonContent),
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+
+    return result.json();
+  }
+
+  private async waitForLocator(className: string) {
+    await this.page.waitForSelector(className);
+    return this.page.locator(className);
+  }
+
+  async getCssProperty(locator: Locator, cssPropertyName: string) {
+    const cssProperty = await locator.evaluate((el, cssPropertyName) => {
+      return window.getComputedStyle(el).getPropertyValue(cssPropertyName);
+    }, cssPropertyName);
+    return cssProperty;
+  }
+
+  async selectAndDeselect(locator: Locator) {
+    await locator.click();
+    await locator.click();
+  }
+
+  async clickAway() {
+    return (await this.waitForLocator('.filter-list')).click();
+  }
+
+  async pressKey(key: string) {
+    this.page.keyboard.press(key);
+  }
+
+  createExactMatch(name: string) {
+    return new RegExp(`^${name}$`);
+  }
+
+  // discipline, shape, fittings filters
+
+  async getFilters() {
+    await this.getProductLines();
+    return await this.waitForLocator('.filter-list .dx-field');
+  }
+
+  async getShapeFilter() {
+    return await this.waitForLocator('#shape');
+  }
+
+  async getFittingFilter() {
+    return await this.waitForLocator('#fiiting');
+  }
+
+  async getDisciplineFilterInput() {
+    return await this.waitForLocator('#discipline .dx-texteditor-container input');
+  }
+
+  async getFittingFilterInput() {
+    return await this.waitForLocator('#fiiting .dx-texteditor-container input');
+  }
+
+  async getAllFilterItems() {
+    return await this.waitForLocator('.dx-popup-wrapper .dx-item.dx-list-item');
+  }
+
+  async getFittingsSelectBox() {
+    return await this.waitForLocator('dx-select-box#fiiting');
+  }
+
+  async clickFittingsClearButton() {
+    const clearButton = await this.waitForLocator('#fiiting .dx-clear-button-area');
+    await clearButton.click();
+  }
+
+  async selectFilterItemByName(name: any) {
+    await this.page
+      .locator('.dx-popup-wrapper .dx-item.dx-list-item', {
+        has: this.page.locator('.dx-item-content', { hasText: name }),
+      })
+      .click();
+  }
+
+  // buttons
+
+  async getTooltip() {
+    return (await this.waitForLocator('.tooltip-style')).first();
+  }
+
+  async getDiameterSign() {
+    return await this.waitForLocator('#diameterSign1');
+  }
+
+  async getPlaceButton() {
+    return (await this.waitForLocator('.container-selector-buttons dx-button')).first();
+  }
+
+  async getCloseButton() {
+    return (await this.waitForLocator('.container-selector-buttons dx-button')).nth(1);
+  }
+
+  // product lines and properties
+
+  async getAllSelectedProperties() {
+    return await this.waitForLocator('.dx-list-item-selected');
+  }
+
+  async getSelectedProperty(index: number) {
+    const properties = await this.getPropertiesList(index);
+    return properties.locator('.dx-list-item-selected');
+  }
+
+  async getProductLines() {
+    return await this.waitForLocator('li.dx-treeview-node:not(.dx-treeview-node-is-leaf)');
+  }
+
+  async getProductLine(index: number) {
+    return (await this.getProductLines()).nth(index).locator('.dx-item').first();
+  }
+
+  async getSelectedProductLine() {
+    return await this.waitForLocator('.selected-tree-item');
+  }
+
+  async getProductLineSubcategories() {
+    return await this.waitForLocator('.dx-treeview-node-container .dx-treeview-node-container-opened');
+  }
+
+  async getProductLineSubcategory(index: number) {
+    return (await this.getProductLineSubcategories()).nth(index);
+  }
+
+  getProductLineInput() {
+    return this.page
+      .locator('.tree-view', { has: this.page.locator('label', { hasText: 'Product line' }) })
+      .locator('input');
+  }
+
+  async getProductLineInputValue() {
+    const input = this.getProductLineInput();
+    return await input.inputValue();
+  }
+
+  async getProductLineItems() {
+    return await this.waitForLocator('#tree-view-list .dx-treeview-node-is-leaf span');
+  }
+
+  async getNoOfProperties() {
+    const properties = await this.waitForLocator('.property-container');
+    return await properties.count();
+  }
+
+  async getPropertiesList(index: number) {
+    return await this.waitForLocator('#property-list' + index);
+  }
+
+  async getAllPropertiesListElements(index: number) {
+    return await this.waitForLocator('#property-list' + index + ' .dx-item');
+  }
+
+  async getEnabledPropertiesListElements(index: number) {
+    return await this.waitForLocator('#property-list' + index + ' .dx-item:not(.dx-state-disabled) .dx-item-content');
+  }
+
+  async getDisabledPropertiesListElements(index: number) {
+    return await this.waitForLocator('#property-list' + index + ' .dx-item.dx-state-disabled');
+  }
+
+  async getFirstEnabledPropertyOfColumn(index: number) {
+    return (await this.getEnabledPropertiesListElements(index)).first();
+  }
+
+  async selectFirstPropertyOfColumn(index: number) {
+    const firstProperty = await this.getFirstEnabledPropertyOfColumn(index);
+    await firstProperty.click();
+  }
+
+  async selectProperties(noOfProperties: number) {
+    const firstProductLine = await this.getProductLine(0);
+    await firstProductLine.click();
+
+    const firstProductLineSubcategory = await this.getProductLineSubcategory(0);
+    await firstProductLineSubcategory.click();
+
+    for (let i = 0; i < noOfProperties; i++) {
+      await this.selectFirstPropertyOfColumn(i);
+    }
+  }
+
+  async getPropertyTextbox(index: number) {
+    return (await this.waitForLocator('hcworkspace-properties-table dx-text-box')).nth(index);
+  }
+
+  async getPropertyTextboxInput(index: number) {
+    const textbox = await this.getPropertyTextbox(index);
+    return textbox.locator('input');
+  }
+
+  async getSearchBox(index: number) {
+    return (await this.waitForLocator('.dx-list-search')).nth(index);
+  }
+
+  // warning and error
+
+  async getWarning() {
+    return await this.waitForLocator('.alert-dismissible.warning');
+  }
+
+  async getError() {
+    return await this.waitForLocator('.alert-dismissible.error');
   }
 }

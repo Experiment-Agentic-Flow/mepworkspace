@@ -18,6 +18,8 @@ import {
   updateAnnotationGroupSuccess,
   saveNonTakeoffAnnotationsSuccess,
   saveAnnotationGroupsSuccess,
+  splitSaveAnnotationGroupsSuccess,
+  mergeSaveAnnotationGroupsSuccess,
   annotationsError,
   updateAnnotationGroup,
   deleteAnnotationGroupById,
@@ -37,6 +39,7 @@ import {
   loadMultiPageRunPropertiesSuccess,
   loadMultiPageRunPropertiesError,
   setAnnotationsVisibilityByTakeoffIdSuccess,
+  setAnnotationsVisibilityByGroupIdsSuccess,
   manuallyAlignDrawingsSuccess,
   automaticallyAlignDrawingsSuccess,
   resetDrawingCompareMatrix,
@@ -46,6 +49,10 @@ import {
   unlinkTakeoffsSuccess,
   automaticallyAlignDrawingsError,
   manuallyAlignDrawingsError,
+  saveLinkedViewAnnotationsSuccess,
+  deleteLinkedViewAnnotationsSuccess,
+  updateDescriptionsByTakeoffIds,
+  updateDescriptionsByTakeoffIdsSuccess,
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
@@ -153,7 +160,7 @@ export function annotationsReducer(
       if (oldIndex > -1) {
         newState.annotationGroups.splice(oldIndex, 1);
       }
-      updateDrawingCounts(newState.annotationGroups, action.payload);
+      updateMultiPageGroups(newState.annotationGroups, action.payload);
       state = {
         ...newState,
         annotationGroups: [...newState.annotationGroups, action.payload],
@@ -162,7 +169,9 @@ export function annotationsReducer(
       };
       break;
     }
-    case saveAnnotationGroupsSuccess.type: {
+    case saveAnnotationGroupsSuccess.type:
+    case splitSaveAnnotationGroupsSuccess.type:
+    case mergeSaveAnnotationGroupsSuccess.type: {
       const updatedGroups = [...state.annotationGroups];
       const savedGroupIds: string[] = [];
 
@@ -192,6 +201,43 @@ export function annotationsReducer(
       };
       break;
     }
+    case saveLinkedViewAnnotationsSuccess.type: {
+      const updatedGroups = [...state.annotationGroups];
+      const savedGroupIds: string[] = [];
+
+      action.payload.forEach((saveObject) => {
+        const existingIndex = updatedGroups.findIndex(
+          (existingGroup) => saveObject.annotationGroup.id === existingGroup.id
+        );
+
+        if (existingIndex > -1) {
+          updatedGroups[existingIndex] = saveObject.annotationGroup;
+        } else {
+          updatedGroups.push(saveObject.annotationGroup);
+        }
+      });
+
+      state = {
+        ...state,
+        annotationGroups: [...updatedGroups],
+        isCanvasRefreshEnabled: false,
+      };
+      break;
+    }
+    case deleteLinkedViewAnnotationsSuccess.type: {
+      const updatedGroups = [...state.annotationGroups];
+      const groupsToDelete = action.payload.map((saveObject) => saveObject.annotationGroup.id);
+
+      const groupsWithItemsRemoved = updatedGroups.filter((group) => !groupsToDelete.some((i) => i === group.id));
+
+      state = {
+        ...state,
+        annotationGroups: [...groupsWithItemsRemoved],
+        isCanvasRefreshEnabled: false,
+      };
+      break;
+    }
+
     case deleteAnnotationGroupByEstimateLineItemId.type: {
       state = {
         ...state,
@@ -237,10 +283,23 @@ export function annotationsReducer(
       break;
     }
     case deleteAnnotationGroupByIdSuccess.type: {
-      const listWithDeletedGroupRemoved = state.annotationGroups.filter((item) => item.id !== action.payload);
+      const deletedGroupId = action.payload;
+      const annotationGroupsWithoutDeleted = state.annotationGroups.filter((group) => {
+        if (group.id === deletedGroupId) {
+          return false;
+        }
+        if (
+          group.annotations.some((annotation) =>
+            annotation.multiDrawingLink?.allCounts?.some((drawingCount) => drawingCount.groupId === deletedGroupId)
+          )
+        ) {
+          return false;
+        }
+        return true;
+      });
       state = {
         ...state,
-        annotationGroups: [...listWithDeletedGroupRemoved],
+        annotationGroups: annotationGroupsWithoutDeleted,
         isAnnotationGroupDeleted: true,
         isCanvasRefreshEnabled: false,
         selectedAnnotationGroupId: null,
@@ -254,7 +313,7 @@ export function annotationsReducer(
       if (groupIndex > -1) {
         updatedList.splice(groupIndex, 1);
       }
-      updateDrawingCounts(updatedList, action.payload);
+      updateMultiPageGroups(updatedList, action.payload);
       state = {
         ...state,
         annotationGroups: [...updatedList, action.payload],
@@ -383,16 +442,9 @@ export function annotationsReducer(
         );
 
         if (annotationsVisibilityChangedForCurrentDrawing) {
-          if (takeOffIdsByDrawingId.multiPageId) {
-            //use multi page id because not all groups in the same multipage have the estimateLineItemId
-            updateAnnotationGroups.push(
-              ...updatedGroups.filter((group) => takeOffIdsByDrawingId.multiPageId === group.multiPageId)
-            );
-          } else {
-            takeOffIdsByDrawingId.takeoffIds.forEach((takeoffId) => {
-              updateAnnotationGroups.push(...updatedGroups.filter((group) => takeoffId === group.estimateLineItemId));
-            });
-          }
+          takeOffIdsByDrawingId.takeoffIds.forEach((takeoffId) => {
+            updateAnnotationGroups.push(...updatedGroups.filter((group) => takeoffId === group.estimateLineItemId));
+          });
         }
       });
       updateAnnotationGroups.forEach((group) => {
@@ -409,6 +461,29 @@ export function annotationsReducer(
         ...state,
         annotationGroups: updatedGroups,
         isCanvasRefreshEnabled: isCanvasRefreshEnabled,
+      };
+      break;
+    }
+    case setAnnotationsVisibilityByGroupIdsSuccess.type: {
+      const updatedGroups = [...state.annotationGroups];
+      //can have multiple groups with same multiPageId on the same drawing
+
+      const indexes = updatedGroups
+        .map((group, i) =>
+          action.groupIds.includes(group.id) || action.groupIds.includes(group.multiPageId) ? i : undefined
+        )
+        .filter((x) => x !== undefined);
+      indexes.forEach((index) => {
+        const updatedGroup = cloneDeep(updatedGroups[index]);
+        updatedGroup.annotations.forEach((annotation) => {
+          annotation.visible = action.isVisible;
+          annotation.hidden = !action.isVisible;
+        });
+        updatedGroups[index] = updatedGroup;
+      });
+      state = {
+        ...state,
+        annotationGroups: updatedGroups,
       };
       break;
     }
@@ -497,7 +572,11 @@ export function annotationsReducer(
             return;
           }
 
-          if (unlink.groupId && annotationGroup.id !== unlink.groupId) {
+          if (
+            unlink.groupId &&
+            annotationGroup.id !== unlink.groupId &&
+            annotationGroup.multiPageId !== unlink.groupId
+          ) {
             return;
           }
 
@@ -521,6 +600,33 @@ export function annotationsReducer(
       };
       break;
     }
+    case updateDescriptionsByTakeoffIdsSuccess.type: {
+      const annotationsGroups = [...state.annotationGroups];
+
+      annotationsGroups.forEach((annotationGroup) => {
+        action.payload.forEach((descriptionByTakeoffIds) => {
+          descriptionByTakeoffIds.takeoffIds.forEach((takeoffId) => {
+            if (annotationGroup.estimateLineItemId !== takeoffId) {
+              return;
+            }
+
+            const annotationGroupClone: AnnotationGroup = cloneDeep(annotationGroup);
+            annotationGroupClone.description = descriptionByTakeoffIds.description;
+
+            const existingIndex = annotationsGroups.findIndex(
+              (existingGroup) => existingGroup.id === annotationGroupClone.id
+            );
+            annotationsGroups[existingIndex] = annotationGroupClone;
+          });
+        });
+      });
+
+      state = {
+        ...state,
+        annotationGroups: annotationsGroups,
+      };
+      break;
+    }
   }
   return state;
 }
@@ -532,7 +638,7 @@ function buildAnnotationsSaved(groupIds: string[]): AnnotationsState['annotation
   };
 }
 
-function updateDrawingCounts(annotationGroups: AnnotationGroup[], currentAnnotationGroup: AnnotationGroup) {
+function updateMultiPageGroups(annotationGroups: AnnotationGroup[], currentAnnotationGroup: AnnotationGroup) {
   if (currentAnnotationGroup.multiPageId) {
     const multiPageAnnotationGroups: AnnotationGroup[] = annotationGroups
       .filter((annotationGroup) => annotationGroup.multiPageId === currentAnnotationGroup.multiPageId)
@@ -541,9 +647,15 @@ function updateDrawingCounts(annotationGroups: AnnotationGroup[], currentAnnotat
     const drawingCounts = currentAnnotationGroup.annotations.find((annotation) => annotation.multiDrawingLink)
       .multiDrawingLink.allCounts;
     multiPageAnnotationGroups.forEach((annotationGroup) => {
+      //update drawingCounts
       const connectionPoints = annotationGroup.annotations.filter((annotation) => annotation.multiDrawingLink);
       connectionPoints.forEach((connectionPoint) => {
         connectionPoint.multiDrawingLink.allCounts = drawingCounts;
+      });
+      //update estinateLineItem and takeoff
+      annotationGroup.estimateLineItemId = currentAnnotationGroup.estimateLineItemId;
+      annotationGroup.annotations.forEach((annotation) => {
+        annotation.takeoffId = currentAnnotationGroup.estimateLineItemId;
       });
       const index = annotationGroups.findIndex((annotationGroups) => annotationGroups.id === annotationGroup.id);
       annotationGroups[index] = annotationGroup;

@@ -3,6 +3,7 @@ import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/annotations/util';
+import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, NextTakeoff } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MockService } from 'ng-mocks';
@@ -123,6 +124,7 @@ describe('NotificationsSender', () => {
           {
             id: 'test-group-id',
             estimateLineItemId: 'test-takeoff-id',
+            annotations: [],
           } as AnnotationGroup,
         ]);
         drawingsFacade.activeDrawingScale$ = of({
@@ -156,6 +158,72 @@ describe('NotificationsSender', () => {
         });
       });
 
+      it('should be sent when a multi page linked group is saved using multi page id ', () => {
+        const annotationsSavedSubject = new Subject<{
+          annotationGroupIds: string[];
+          correlationId: string;
+        }>();
+        annotationsFacade.annotationsSaved$ = annotationsSavedSubject;
+
+        notificationsSender.initialize(sendMessage);
+        expect(sendMessage).not.toHaveBeenCalled();
+
+        (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue({
+          countedSegments: 1,
+          countedCount: 2,
+          countedLength: 12.34,
+        });
+        annotationsFacade.annotationGroups$ = of([
+          {
+            id: 'test-group-id',
+            multiPageId: 'multiPageId',
+            estimateLineItemId: 'test-takeoff-id',
+            annotations: [
+              {
+                id: 'annotation-1',
+                multiDrawingLink: {
+                  linkGroupId: 'test-group-id1',
+                },
+              },
+            ],
+          } as AnnotationGroup,
+          {
+            id: 'test-group-id1',
+            multiPageId: 'multiPageId',
+            estimateLineItemId: 'test-takeoff-id',
+          } as AnnotationGroup,
+        ]);
+        drawingsFacade.activeDrawingScale$ = of({
+          drawingUoM: {
+            abbreviation: 'ft',
+          },
+        } as Scale);
+
+        annotationsSavedSubject.next({
+          annotationGroupIds: ['test-group-id'],
+          correlationId: 'id',
+        });
+
+        expect(sendMessage).toHaveBeenCalledWith({
+          action: NOTIFICATION_COMMANDS.updateTakeoffData,
+          actionParams: [
+            {
+              takeoffId: 'test-takeoff-id',
+              measurements: [
+                {
+                  measurementId: 'multiPageId',
+                  pointCount: 2,
+                  segmentCount: 1,
+                  length: 12.34,
+                  uom: 'ft',
+                  area: 0,
+                },
+              ],
+            },
+          ],
+        });
+      });
+
       it('should clear next takeoff id if it is saved', () => {
         annotationsFacade.annotationsSaved$ = of({
           annotationGroupIds: ['test-group-id'],
@@ -166,6 +234,7 @@ describe('NotificationsSender', () => {
           {
             id: 'test-group-id',
             estimateLineItemId: 'test-takeoff-id',
+            annotations: [],
           } as AnnotationGroup,
         ]);
         drawingsFacade.activeDrawingScale$ = of({
@@ -201,6 +270,7 @@ describe('NotificationsSender', () => {
           {
             id: 'test-group-id',
             estimateLineItemId: null,
+            annotations: [],
           } as AnnotationGroup,
         ]);
         drawingsFacade.activeDrawingScale$ = of({
@@ -215,6 +285,180 @@ describe('NotificationsSender', () => {
         });
 
         expect(sendMessage).not.toHaveBeenCalled();
+      });
+
+      it('should not be sent when a linked group is saved and there is a new multi page info', () => {
+        const annotationsSavedSubject = new Subject<{
+          annotationGroupIds: string[];
+          correlationId: string;
+        }>();
+        annotationsFacade.annotationsSaved$ = annotationsSavedSubject;
+
+        notificationsSender.initialize(sendMessage);
+        expect(sendMessage).not.toHaveBeenCalled();
+
+        (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue({
+          countedSegments: 1,
+          countedCount: 2,
+          countedLength: 12.34,
+        });
+        annotationsFacade.annotationGroups$ = of([
+          {
+            id: 'test-group-id',
+            estimateLineItemId: 'test-takeoff-id',
+            multiPageId: 'multiPageIdTest',
+            annotations: [
+              {
+                id: 'annotation-1',
+                multiDrawingLink: {
+                  linkGroupId: 'PENDING',
+                },
+              },
+            ],
+          } as AnnotationGroup,
+        ]);
+        drawingsFacade.activeDrawingScale$ = of({
+          drawingUoM: {
+            abbreviation: 'ft',
+          },
+        } as Scale);
+
+        const multiPageRunInfo: MultiPageRunInfo = {
+          isNew: true,
+          multiPageId: 'multiPageIdTest',
+        } as MultiPageRunInfo;
+        spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo').and.returnValue(multiPageRunInfo);
+
+        annotationsSavedSubject.next({
+          annotationGroupIds: ['test-group-id'],
+          correlationId: 'id',
+        });
+
+        expect(sendMessage).not.toHaveBeenCalled();
+      });
+
+      it('should be sent when a linked group is saved and there is a multi page info not new', () => {
+        const annotationsSavedSubject = new Subject<{
+          annotationGroupIds: string[];
+          correlationId: string;
+        }>();
+        annotationsFacade.annotationsSaved$ = annotationsSavedSubject;
+
+        notificationsSender.initialize(sendMessage);
+        expect(sendMessage).not.toHaveBeenCalled();
+
+        (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue({
+          countedSegments: 1,
+          countedCount: 2,
+          countedLength: 12.34,
+        });
+        annotationsFacade.annotationGroups$ = of([
+          {
+            id: 'test-group-id',
+            estimateLineItemId: 'test-takeoff-id',
+            multiPageId: 'multiPageIdTest',
+            annotations: [
+              {
+                id: 'annotation-1',
+              },
+            ],
+          } as AnnotationGroup,
+        ]);
+        drawingsFacade.activeDrawingScale$ = of({
+          drawingUoM: {
+            abbreviation: 'ft',
+          },
+        } as Scale);
+
+        const multiPageRunInfo: MultiPageRunInfo = {
+          isNew: false,
+          multiPageId: 'multiPageIdTest',
+        } as MultiPageRunInfo;
+        spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo').and.returnValue(multiPageRunInfo);
+
+        annotationsSavedSubject.next({
+          annotationGroupIds: ['test-group-id'],
+          correlationId: 'id',
+        });
+
+        expect(sendMessage).toHaveBeenCalledWith({
+          action: NOTIFICATION_COMMANDS.updateTakeoffData,
+          actionParams: [
+            {
+              takeoffId: 'test-takeoff-id',
+              measurements: [
+                {
+                  measurementId: 'multiPageIdTest',
+                  pointCount: 2,
+                  segmentCount: 1,
+                  length: 12.34,
+                  uom: 'ft',
+                  area: 0,
+                },
+              ],
+            },
+          ],
+        });
+      });
+
+      it('should be sent when a linked group is saved that has a completed multilink annotation', () => {
+        const annotationsSavedSubject = new Subject<{
+          annotationGroupIds: string[];
+          correlationId: string;
+        }>();
+        annotationsFacade.annotationsSaved$ = annotationsSavedSubject;
+
+        notificationsSender.initialize(sendMessage);
+        expect(sendMessage).not.toHaveBeenCalled();
+
+        (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue({
+          countedSegments: 1,
+          countedCount: 2,
+          countedLength: 12.34,
+        });
+        annotationsFacade.annotationGroups$ = of([
+          {
+            id: 'test-group-id',
+            estimateLineItemId: 'test-takeoff-id',
+            annotations: [
+              {
+                id: 'annotation-1',
+                multiDrawingLink: {
+                  linkGroupId: 'link-id-1',
+                },
+              },
+            ],
+          } as AnnotationGroup,
+        ]);
+        drawingsFacade.activeDrawingScale$ = of({
+          drawingUoM: {
+            abbreviation: 'ft',
+          },
+        } as Scale);
+
+        annotationsSavedSubject.next({
+          annotationGroupIds: ['test-group-id'],
+          correlationId: 'id',
+        });
+
+        expect(sendMessage).toHaveBeenCalledWith({
+          action: NOTIFICATION_COMMANDS.updateTakeoffData,
+          actionParams: [
+            {
+              takeoffId: 'test-takeoff-id',
+              measurements: [
+                {
+                  measurementId: 'test-group-id',
+                  pointCount: 2,
+                  segmentCount: 1,
+                  length: 12.34,
+                  uom: 'ft',
+                  area: 0,
+                },
+              ],
+            },
+          ],
+        });
       });
     });
 

@@ -22,8 +22,6 @@
       "DECH": "Allemand (Suisse)",
       "FRCH": "Français (Suisse)"
     },
-    "languageGermanSwitzerland": "Allemand (Suisse)",
-    "languageFrenchSwitzerland": "Français (Suisse)",
     "deleteEstimate": "Supprimer l'offre",
     "laborNotHavingMCAA": "Impossible de copier les unités de main d'œuvre MCAA car il n'y a pas de token MCAA. Cliquez",
     "laborExpiredMCAA": "Impossible de copier les unités de main d'œuvre MCAA en raison d'un token MCCA expiré. Cliquez",
@@ -67,6 +65,7 @@
     "estimateCreated": "Offre créée",
     "laborUnitsUpdateError": "Erreur lors de la mise à jour des unités de main d'œuvre",
     "estimateStatus": "Statut",
+    "industry": "Secteur industriel",
     "submitDate": "Date d'échéance de l'offre",
     "submitDatePlaceholder": "jj/mm/aaaa",
     "submitDateDisplayFormat": "dd/MM/yyyy",
@@ -97,6 +96,10 @@
     "lost": "Perdu",
     "pending": "En attente",
     "won": "Gagné"
+  },
+  "industry": {
+    "mechanical": "CVS",
+    "electrical": "Électricité"
   },
   "projectPlaceholder": "Sélectionner un projet",
   "requiredProject": "Le projet est requis",

@@ -4,6 +4,9 @@ import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Constants from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import Utilities from '../core/utilities';
+import { DisconnectUtils } from '../core/utilities.disconnect';
+import { PolarUtils } from '../core/utilities.polar';
+import { UncountUtils } from '../core/utilities.uncount';
 import { KeyboardEventsProcessor } from './keyboard-events.processor';
 
 describe('KeyboardEventsProcessor', () => {
@@ -14,7 +17,7 @@ describe('KeyboardEventsProcessor', () => {
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
 
     CallbackHandler.invoke = () => {};
-    
+
     spyOn(CallbackHandler, 'invoke');
     spyOn(CallbackHandler, 'invokeNotify');
     spyOn(Utilities, 'setCursors');
@@ -50,6 +53,19 @@ describe('KeyboardEventsProcessor', () => {
       const e = new KeyboardEvent('test');
       subject.onKeyUp(e);
       expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith('key:up', e);
+    });
+
+    it('should toggle keyboard overrides off', () => {
+      PolarUtils.override = true;
+      DisconnectUtils.isDisconnectIsActive = true;
+      UncountUtils.isUncountedIsActive = true;
+
+      const e = new KeyboardEvent('test');
+      subject.onKeyUp(e);
+
+      expect(PolarUtils.override).toBe(false);
+      expect(DisconnectUtils.isDisconnectIsActive).toBe(false);
+      expect(UncountUtils.isUncountedIsActive).toBe(false);
     });
   });
 });

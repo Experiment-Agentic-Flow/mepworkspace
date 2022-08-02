@@ -20,6 +20,10 @@
     "duplicateAssemblyItem": "Dupliquer l'assemblage",
     "drawing": "Dessin",
     "cancel": "Annuler",
-    "duplicate": "Dupliquer"
+    "duplicate": "Dupliquer",
+    "successDuplicate": "{{itemDescription}} a été dupliquée",
+    "failedDuplicate": "{{itemDescription}} n'a pas été dupliquée",
+    "assemblyDetailsRetrievalError": "Les détails de l'assemblage n'ont pas été récupérés avec succès. Veuillez réessayer",
+    "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées"
   }
 }

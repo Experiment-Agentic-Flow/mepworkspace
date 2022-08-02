@@ -5,16 +5,13 @@ import { MockService } from 'ng-mocks';
 import { LinkedViewService } from './linked-view.service';
 import { StateService } from '../application-services/state.service';
 import { of } from 'rxjs';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { CrudOperation } from '@hcworkspace/shared/annotations/model';
 
 describe('LinkedViewService', () => {  
-  let canvasManager: CanvasManager;
-  let stateService: StateService = <any>{
-    selectedEstimateId$: of("123"),
-    linkedViewsLoaded$: of(false),
-    linkedViewsForDrawing$: of([]),
-    loadViewsForEstimate(estimateId){},
-    createLinkedView(openingLink,ClosingLink){}
-  };
+  let canvasManager: CanvasManager;  
+
+  let annotationsFacade: AnnotationsFacade = MockService(AnnotationsFacade);
 
   canvasManager = MockService(CanvasManager);
 
@@ -22,8 +19,8 @@ describe('LinkedViewService', () => {
     TestBed.configureTestingModule({
       providers: [
         LinkedViewService,
-        { provide: CanvasManager, useFactory: () => canvasManager },
-        { provide: StateService, useFactory: () => stateService },
+        { provide: CanvasManager, useFactory: () => canvasManager },        
+        { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
       ],
     })
   );
@@ -31,43 +28,6 @@ describe('LinkedViewService', () => {
   it('should be created', () => {
     const service: LinkedViewService = TestBed.inject(LinkedViewService);
     expect(service).toBeTruthy();
-  });
-
-  describe('constructor', () => {
-    beforeEach(() => {
-      spyOn(stateService,"loadViewsForEstimate");
-    });
-
-    it('Should load the views for the estimate on creation', () => {
-      const service: LinkedViewService = TestBed.inject(LinkedViewService);
-      expect(stateService.loadViewsForEstimate).toHaveBeenCalled();
-    });
-
-    it('linkedViewsLoaded$ - Should only emit if linkedViewsLoaded$ is true', () => {
-      stateService.linkedViewsLoaded$ = of(false,true,false, true, false);
-      const service: LinkedViewService = TestBed.inject(LinkedViewService);
-
-      const emits = [];
-      service.linkedViewsLoaded$.subscribe(e => emits.push(e));
-
-      service.linkedViewsLoaded$ = of(true)
-   
-      expect(emits.length).toBe(2);
-      expect(emits[0]).toBe(true);
-      expect(emits[1]).toBe(true);
-    });
-  });
-
-  describe('loadLinkedViewsForDrawing', () => {
-    it('should create the linked views for the drawing onto the canvas', () => {     
-      const service = TestBed.inject(LinkedViewService);      
-      spyOn(canvasManager,"loadLinkedViews");
-      stateService.linkedViewsForDrawing$ = of(<any>[{id:"123"}, {id:456}]);
-
-      service.loadLinkedViewsForDrawing();
-
-      expect(canvasManager.loadLinkedViews).toHaveBeenCalledWith(<any>[{id:"123"}, {id:456}]);
-    });
   });
 
   describe('linkAdded', () => {
@@ -241,19 +201,56 @@ describe('LinkedViewService', () => {
 
   describe('saveLinkedView', () => {
     it('should save the 2 temporary links', () => {     
-      const service = TestBed.inject(LinkedViewService);      
-      spyOn(stateService,"createLinkedView");
+      const service = TestBed.inject(LinkedViewService);     
+      spyOn(annotationsFacade,"saveLinkedViewAnnotations") 
+     
       service.temporaryLinks =  service.temporaryLinks = <any>[
         { linkedViewAnnotationGroup: {id: "1234", drawingId: "draw_1", estimateId: "est_1", annotations: [{top: 189, left: -456}]}, viewport:{a: 123}}, 
         { linkedViewAnnotationGroup: {id: "78910", drawingId: "draw_2",estimateId: "est_2", annotations: [{top: -176, left: 432}]}, viewport:{a: 567}}
       ];
+
+      const openingLinkedViewSaveObject = {
+        crudOperation: CrudOperation.save,
+        annotationGroup: {id: "1234", drawingId: "draw_1", estimateId: "est_1", annotations: [ 
+          {
+            top: 189, left: -456,
+            linkedView: {
+              linkedViewPartnerGroupId: "78910", 
+              viewport:{a: 567}, 
+              linkedViewPartnerDrawingId: "draw_2"
+            }
+          }
+        ]}
+      }
+
+      const closingLinkedViewSaveObject = {
+        crudOperation: CrudOperation.save,
+        annotationGroup: {
+          id: "78910", 
+          drawingId: "draw_2", 
+          estimateId: "est_2",
+          annotations: [
+            {
+              top: -176, 
+              left: 432,
+              linkedView: {
+                linkedViewPartnerGroupId: "1234", 
+                viewport:{a: 123}, 
+                linkedViewPartnerDrawingId: "draw_1"
+              }
+            }
+          ]
+        }
+      }
       
       service.saveLinkedView();
 
-      expect(stateService.createLinkedView).toHaveBeenCalledWith(
-        jasmine.objectContaining({viewport: {a: 123}, drawingId: "draw_1", estimateJobId: "est_1", top: 189,left: -456 }),
-        jasmine.objectContaining({viewport: {a: 567}, drawingId: "draw_2", estimateJobId: "est_2", top: -176,left: 432 })
-      );
+      expect(annotationsFacade.saveLinkedViewAnnotations).toHaveBeenCalledWith([
+        jasmine.objectContaining(openingLinkedViewSaveObject), jasmine.objectContaining(closingLinkedViewSaveObject)
+      ]);
+
+      expect(service.temporaryLinks.length).toBe(0);
+
     });
   });
 

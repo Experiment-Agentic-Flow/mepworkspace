@@ -1,11 +1,14 @@
 import { TestBed } from '@angular/core/testing';
+import { createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { BomComponentIdGroupingTemplateComponent } from '../templates/bom-componentid-grouping-template.component';
 import { BomGridColumnDefinition } from './bom-item-grid-column-definition';
 
 describe('BomGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         BomGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -13,75 +16,102 @@ describe('BomGridColumnDefinition', () => {
     });
   });
 
-  describe('configure bom grid columns', () => {
+  describe('configure BOM grid columns', () => {
     const cases = [
       {
-        propertyName: 'itemId',
+        propertyName: 'componentId',
         expected: {
-          dataField: 'itemId'
-        }
+          dataField: 'componentId',
+          name: 'componentId',
+          visible: false,
+          showInColumnChooser: false,
+          customGroupCellTemplate: {
+            templateName: 'bomComponentIdGroupTemplate',
+            component: BomComponentIdGroupingTemplateComponent,
+          },
+        },
       },
       {
-        propertyName: 'manufacturer',
+        propertyName: 'manufacturerName',
         expected: {
-          dataField: 'manufacturer',
+          dataField: 'manufacturerName',
+          name: 'manufacturerName',
+          allowGrouping: true,
         },
       },
       {
         propertyName: 'catalogNumber',
         expected: {
           dataField: 'catalogNumber',
+          name: 'catalogNumber',
         },
       },
       {
-        propertyName: 'itemDescription',
+        propertyName: 'description',
         expected: {
-          dataField: 'itemDescription',
+          dataField: 'description',
+          name: 'description',
         },
       },
       {
         propertyName: 'commodity',
         expected: {
-          dataField: 'itemType',
+          dataField: 'productType',
+          name: 'productType',
+          allowGrouping: true,
         },
       },
       {
-        propertyName: 'estimatePrice',
+        propertyName: 'sourcePrice',
         expected: {
-          dataField: 'estimatePrice',
+          dataField: 'sourcePrice',
+          name: 'sourcePrice',
         },
       },
       {
-        propertyName: 'uom',
+        propertyName: 'priceQuantity',
         expected: {
-          dataField: 'uom',
+          dataField: 'priceQuantity',
+          name: 'priceQuantity',
         },
       },
       {
         propertyName: 'supplier',
         expected: {
-          dataField: 'supplier',
+          dataField: 'supplierName',
+          name: 'supplierName',
           allowEditing: true,
+          allowGrouping: true,
         },
       },
       {
         propertyName: 'supplierPrice',
         expected: {
           dataField: 'supplierPrice',
+          name: 'supplierPrice',
           alignment: 'right',
           allowEditing: true,
+          editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+          validationRules: [
+            createRangeRule({
+              min: 0.0,
+            }),
+          ],
         },
       },
       {
         propertyName: 'lastUpdated',
         expected: {
           dataField: 'lastUpdatedDate',
+          name: 'lastUpdatedDate',
+          dataType: 'date',
         },
       },
       {
         propertyName: 'requiredQuantity',
         expected: {
           dataField: 'requiredQuantity',
+          name: 'requiredQuantity',
           alignment: 'right',
         },
       },
@@ -89,6 +119,7 @@ describe('BomGridColumnDefinition', () => {
         propertyName: 'orderedQuantity',
         expected: {
           dataField: 'orderedQuantity',
+          name: 'orderedQuantity',
           alignment: 'right',
         },
       },
@@ -96,6 +127,7 @@ describe('BomGridColumnDefinition', () => {
         propertyName: 'outstandingQuantity',
         expected: {
           dataField: 'outstandingQuantity',
+          name: 'outstandingQuantity',
           alignment: 'right',
         },
       },
@@ -103,6 +135,7 @@ describe('BomGridColumnDefinition', () => {
         propertyName: 'order',
         expected: {
           dataField: 'order',
+          name: 'order',
         },
       },
     ];
@@ -118,6 +151,14 @@ describe('BomGridColumnDefinition', () => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       });
+    });
+  });
+
+  describe('Customize Text', () => {
+    it('should have two decimal places for supplier price column value', () => {
+      const bomGridColumnDefinition = TestBed.inject(BomGridColumnDefinition);
+
+      expect(bomGridColumnDefinition.supplierPrice.customizeText({ value: 1.1234 })).toEqual('1.12');
     });
   });
 });
