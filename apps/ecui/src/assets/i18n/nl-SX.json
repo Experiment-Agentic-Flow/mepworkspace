@@ -1053,7 +1053,7 @@
     "viewManager": {
       "twineViews": "nl - Default Views",
       "userDefinedViews": "nl - User-Defined Views",
-      "itemTotalsByWbs": "nl - Items Totals By Wbs",
+      "itemTotalsByWbs": "nl - Items Totals By WBS",
       "numberOfEstimates": "nl - # of estimates in project:",
       "returnToEstimate": "nl - Return To Project Estimates Page",
       "changeEstimate": "nl - Change Estimate",
