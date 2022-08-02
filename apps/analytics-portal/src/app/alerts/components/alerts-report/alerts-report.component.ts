@@ -120,6 +120,10 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
     }
   }
 
+  public isAdType(monitor: AlertMonitor): boolean {
+    return monitor === AlertMonitor.AdClick || monitor === AlertMonitor.AdImpressions;
+  }
+
   ngOnInit(): void {
   }
   ngAfterViewInit(): void{
