@@ -14,6 +14,8 @@ export class AssembliesFacade {
   folders$ = this.store.select(assembliesQuery.getAllFolders);
   assemblyItems$ = this.store.select(assembliesQuery.getAssemblyItems);
   selectedFolder$ = this.store.select(assembliesQuery.getSelectedFolder);
+  error$ = this.store.select(assembliesQuery.getError);
+  saveFolderStatus$ =this.store.select(assembliesQuery.getSaveFolderStatus);
 
   loadFolders(parentFolderId: string) {
     this.store.dispatch(AssembliesActions.loadFolders({ parentFolderId }));
@@ -45,5 +47,9 @@ export class AssembliesFacade {
 
   selectedFolderChanged(selectedFolder: AssemblyFolder) {
     this.store.dispatch(AssembliesActions.selectFolder({ folder: selectedFolder }));
+  }
+
+  resetError() {
+    this.store.dispatch(AssembliesActions.resetError());
   }
 }

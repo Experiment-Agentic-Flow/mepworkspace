@@ -57,4 +57,4 @@ export const deleteFolderFailure = createAction('[Assemblies] Delete Folder Fail
 
 export const selectFolder = createAction('[Assemblies] Select Folder', props<{ folder: AssemblyFolder }>());
 
-
+export const resetError = createAction('[Assemblies] Reset error');

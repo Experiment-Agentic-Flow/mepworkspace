@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { AssembliesActions } from '@hcworkspace/shared/assemblies/data-access';
-import { AssemblyFolder, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { AssemblyFolder, AssemblyItem, FolderStatusMode } from '@hcworkspace/shared/assemblies/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesPartialState, AssembliesState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
@@ -12,7 +12,9 @@ describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {
     folders: [],
     assemblyItems: [],
-    selectedFolder: undefined
+    selectedFolder: undefined,
+    error: null,
+    saveFolderStatus: null,
   };
 
   let store: MockStore<AssembliesPartialState>;
@@ -34,7 +36,7 @@ describe('AssembliesFacade', () => {
     const expectedFolders = [
       { id: '123', name: 'Folder', path: '/root' },
       { id: '1234', name: 'Folder3', path: '/root/GUI' },
-      { id: '1235', name: 'Folder2', path: '/root/TREE' }
+      { id: '1235', name: 'Folder2', path: '/root/TREE' },
     ];
     const storeMock = TestBed.inject(Store);
     spyOn(storeMock, 'select').and.callFake((selector) => {
@@ -57,7 +59,9 @@ describe('AssembliesFacade', () => {
 
     subject.loadFolders(expectedParentId);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.loadFolders({ parentFolderId: expectedParentId }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      AssembliesActions.loadFolders({ parentFolderId: expectedParentId })
+    );
   });
 
   describe('createFolder', () => {
@@ -68,7 +72,9 @@ describe('AssembliesFacade', () => {
 
       subject.createFolder('folder', '1234');
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.createFolder({ newFolderName: 'folder', parentFolderId: '1234', addToState: true }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        AssembliesActions.createFolder({ newFolderName: 'folder', parentFolderId: '1234', addToState: true })
+      );
     });
 
     [true, false].forEach((value) => {
@@ -79,7 +85,9 @@ describe('AssembliesFacade', () => {
 
         subject.createFolder('folder', '1234', value);
 
-        expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.createFolder({ newFolderName: 'folder', parentFolderId: '1234', addToState: value }));
+        expect(storeMock.dispatch).toHaveBeenCalledWith(
+          AssembliesActions.createFolder({ newFolderName: 'folder', parentFolderId: '1234', addToState: value })
+        );
       });
     });
   });
@@ -110,8 +118,7 @@ describe('AssembliesFacade', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(AssembliesFacade);
-    const assemblyItem: AssemblyItem =
-    {
+    const assemblyItem: AssemblyItem = {
       itemDescription: 'Item description 1',
       size: '1/2',
       base: 'Cnt',
@@ -119,7 +126,7 @@ describe('AssembliesFacade', () => {
       price: 250,
       labor: 12,
       priceLaborUnit: 10,
-      id: '11'
+      id: '11',
     };
 
     subject.addAssemblyItem(assemblyItem);
@@ -157,4 +164,56 @@ describe('AssembliesFacade', () => {
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.selectFolder({ folder: expectedAssemblyFolder }));
   });
-})
+
+  it('getError$ should return  error', () => {
+    const store = TestBed.inject(Store) as MockStore<AssembliesPartialState>;
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === assembliesQuery.getError) {
+        return of({ error: 'error' });
+      }
+      return EMPTY;
+    });
+
+    const subject = new AssembliesFacade(store);
+    const emits = [];
+
+    subject.error$.subscribe((result) => {
+      emits.push(result);
+    });
+
+    expect(emits[0]).toEqual({ error: 'error' });
+  });
+
+  it('saveFolderStatus$ should return  save folder status', () => {
+    const store = TestBed.inject(Store) as MockStore<AssembliesPartialState>;
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === assembliesQuery.getSaveFolderStatus) {
+        return of(FolderStatusMode.Done);
+      }
+      return EMPTY;
+    });
+
+    const subject = new AssembliesFacade(store);
+    const emits = [];
+
+    subject.saveFolderStatus$.subscribe((result) => {
+      emits.push(result);
+    });
+
+    expect(emits[0]).toEqual(FolderStatusMode.Done);
+  });
+
+  it('resetError should dispatch a resetError action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(AssembliesFacade);
+
+    subject.resetError();
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      AssembliesActions.resetError()
+    );
+  });
+});

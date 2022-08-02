@@ -1,4 +1,4 @@
-import { AssemblyFolder, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { AssemblyFolder, AssemblyItem, FolderStatusMode } from '@hcworkspace/shared/assemblies/model';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, reducer } from './assemblies.reducer';
 
@@ -10,7 +10,9 @@ describe('Assemblies Reducer', () => {
     initialState = {
       folders: [],
       assemblyItems: [],
-      selectedFolder: {} as AssemblyFolder
+      selectedFolder: {} as AssemblyFolder,
+      error: {},
+      saveFolderStatus: FolderStatusMode.None
     };
   });
 
@@ -65,7 +67,7 @@ describe('Assemblies Reducer', () => {
     initialState.folders = initialFolders;
 
     const newState = reducer(initialState, createFolderAction);
-    expect(newState).toEqual({ ...initialState, folders: expectedFolders });
+    expect(newState).toEqual({ ...initialState, folders: expectedFolders, error: null, saveFolderStatus: FolderStatusMode.Done });
   });
 
   it('createFolderSuccess - should not add folder when addToState is false', () => {
@@ -84,7 +86,7 @@ describe('Assemblies Reducer', () => {
     initialState.folders = initialFolders;
 
     const newState = reducer(initialState, createFolderAction);
-    expect(newState).toEqual({ ...initialState, folders: expectedFolders });
+    expect(newState).toEqual({ ...initialState, folders: expectedFolders, error: null, saveFolderStatus: FolderStatusMode.Done });
   });
 
   it('unloadFolders - should unload folders from state', () => {
@@ -200,5 +202,29 @@ describe('Assemblies Reducer', () => {
 
     const newState = reducer(initialState, selectFolderItemsAction);
     expect(newState).toEqual({ ...initialState, selectedFolder: expectedItem });
+  });
+
+
+  it('createFolderFailure - should  set error', () => {
+
+    const createFolderFailureAction = AssembliesActions.createFolderFailure(
+      {
+        error: { error: 'eror' },
+      }
+    );
+    initialState.error = null;
+
+    const newState = reducer(initialState, createFolderFailureAction);
+    expect(newState).toEqual({ ...initialState, error: { error: 'eror' }, saveFolderStatus: FolderStatusMode.Pending });
+  });
+
+
+  it('resetError - should  set error on null', () => {
+
+    const resetErrorAction = AssembliesActions.resetError();
+    initialState.error =  { error: 'eror' };
+
+    const newState = reducer(initialState, resetErrorAction);
+    expect(newState).toEqual({ ...initialState, error: null });
   });
 });
