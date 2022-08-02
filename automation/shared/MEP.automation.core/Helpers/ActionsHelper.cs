@@ -112,7 +112,12 @@ namespace MEP.automation.core.Helper
       }
     }
 
-    public void ClickSpecificRecord(IList<IWebElement> projectsOptions, string projectname, double mINUTE)
+    public void Click(IList<IWebElement> projectsOptions, string projectname, double mINUTE)
+    {
+      throw new NotImplementedException();
+    }
+
+    public void Click(IReadOnlyCollection<IWebElement> _projectsOptions, string projectname, double mINUTE)
     {
       throw new NotImplementedException();
     }

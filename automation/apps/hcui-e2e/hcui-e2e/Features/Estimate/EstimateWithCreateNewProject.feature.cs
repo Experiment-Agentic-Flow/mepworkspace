@@ -83,7 +83,14 @@ namespace hcui_e2e.Features.Estimate
         [Xunit.SkippableTheoryAttribute(DisplayName="Create Estimate")]
         [Xunit.TraitAttribute("FeatureTitle", "EstimateWithCreateNewProject")]
         [Xunit.TraitAttribute("Description", "Create Estimate")]
+        [Xunit.InlineDataAttribute("CAElec", new string[0])]
+        [Xunit.InlineDataAttribute("CAMech", new string[0])]
+        [Xunit.InlineDataAttribute("CHElec", new string[0])]
+        [Xunit.InlineDataAttribute("CHMech", new string[0])]
+        [Xunit.InlineDataAttribute("UKElec", new string[0])]
         [Xunit.InlineDataAttribute("UKMech", new string[0])]
+        [Xunit.InlineDataAttribute("USElec", new string[0])]
+        [Xunit.InlineDataAttribute("USMech", new string[0])]
         public void CreateEstimate(string regionIndustry, string[] exampleTags)
         {
             string[] tagsOfScenario = exampleTags;
@@ -120,14 +127,21 @@ testRunner.When("Estimator click create estimate,enter valid data, Select Projec
         [Xunit.SkippableTheoryAttribute(DisplayName="Cancel Create Estimate")]
         [Xunit.TraitAttribute("FeatureTitle", "EstimateWithCreateNewProject")]
         [Xunit.TraitAttribute("Description", "Cancel Create Estimate")]
+        [Xunit.InlineDataAttribute("CAElec", new string[0])]
+        [Xunit.InlineDataAttribute("CAMech", new string[0])]
+        [Xunit.InlineDataAttribute("CHElec", new string[0])]
+        [Xunit.InlineDataAttribute("CHMech", new string[0])]
+        [Xunit.InlineDataAttribute("UKElec", new string[0])]
         [Xunit.InlineDataAttribute("UKMech", new string[0])]
+        [Xunit.InlineDataAttribute("USElec", new string[0])]
+        [Xunit.InlineDataAttribute("USMech", new string[0])]
         public void CancelCreateEstimate(string regionIndustry, string[] exampleTags)
         {
             string[] tagsOfScenario = exampleTags;
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("regionIndustry", regionIndustry);
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Cancel Create Estimate", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 14
+#line 21
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -137,14 +151,14 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 15
+#line 22
   testRunner.Given(string.Format("the user for {0} has logged in", regionIndustry), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-#line 16
+#line 23
  testRunner.When("Estimator click create estimate,enter valid data, Select Project as Create New Pr" +
                         "oject  and click on cancel button", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-#line 17
+#line 24
  testRunner.Then("Estimate is not created and remains in Projects page", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
