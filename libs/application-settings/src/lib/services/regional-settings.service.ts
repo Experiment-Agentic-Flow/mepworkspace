@@ -5,9 +5,12 @@ import {
   Region,
   RegionalSettings,
   CHSettings,
+  ApplicationType,
+  UKSettings,
+  LCCHSettings,
 } from '@hcworkspace/data-models/estimate-models';
 import { Injectable } from '@angular/core';
-import { filter, map, switchMap } from 'rxjs/operators';
+import { filter, map, switchMap, take } from 'rxjs/operators';
 import { Observable, of, combineLatest } from 'rxjs';
 import { AppSettingsStateService } from '../application-services/state.service';
 
@@ -16,7 +19,12 @@ import { AppSettingsStateService } from '../application-services/state.service';
 })
 export class RegionalSettingsService {
   isSwissRegionFeature: boolean;
-  constructor(private appSettingsStateService: AppSettingsStateService) {}
+  applicationId: string;
+  constructor(private appSettingsStateService: AppSettingsStateService) {
+    this.appSettingsStateService.applicationId$.pipe(take(1)).subscribe((applicationId) => {
+      this.applicationId = applicationId;
+    });
+  }
 
   public buildSettings(region: Region, existingRegionSettings: RegionalSettings = null): Observable<any> {
     //if you are in the edit mode, return the existing regional settings
@@ -26,6 +34,10 @@ export class RegionalSettingsService {
     //else follow the flow of creating new settings.
     switch (region) {
       case 'UK': {
+        if (this.applicationId === ApplicationType.LiveCount) {
+          return of(new UKSettings());       
+        }
+      else {
         const commonSettings$ = this.buildEUCommonSettings();
         return commonSettings$.pipe(
           map((identifier) => {
@@ -37,7 +49,12 @@ export class RegionalSettingsService {
           })
         );
       }
+      }
       case 'CH': {
+        if (this.applicationId === ApplicationType.LiveCount) {
+          return of(new LCCHSettings());
+        }
+        else{
         const commonSettings$ = this.buildCHCommonSettings();
         return commonSettings$.pipe(
           map(([identifierDE, identifierFR]) => {
@@ -54,6 +71,7 @@ export class RegionalSettingsService {
           })
         );
       }
+    }
       case 'US': {
         return of(new USSettings());
       }

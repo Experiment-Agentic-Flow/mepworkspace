@@ -1,6 +1,7 @@
 import { Component, Input } from '@angular/core';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-methods';
 
 @Component({
   selector: 'mep-wbs-audit-trail-extended-cell-template',
@@ -8,7 +9,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
   styleUrls: ['./wbs-audit-trail-extended-cell-template.component.scss'],
 })
 export class WbsAuditTrailExtendedCellTemplateComponent extends BaseCellTemplateComponent {
-  @Input() extensionMethods: MEPExtensionMethods;
+  @Input() extensionMethods: WBSGridExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
   getNodeName(cell: { column: { dataField: any }; data: EstimateLineItem }) {
@@ -17,7 +18,7 @@ export class WbsAuditTrailExtendedCellTemplateComponent extends BaseCellTemplate
   }
 
   getColor(cell) {
-    const { color } = super.loadCellLookupData(cell);
+    const { color } = this.extensionMethods.loadWbsLookUpData(cell);
     return color;
   }
 }

@@ -1,35 +1,42 @@
 import { CommonModule } from '@angular/common';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
+import { from } from 'rxjs';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
-import { AssembliesConfigService, CtuiAssembliesDataAccessModule } from '@hcworkspace/ctui/assemblies/data-access';
-import { CtuiAssembliesFeatureModule } from '@hcworkspace/ctui/assemblies/feature';
-import { LoggerModule } from '@hcworkspace/logger';
+import {
+  AssembliesConfigService,
+  AssetManagerConfig,
+  SharedAssembliesDataAccessModule,
+} from '@hcworkspace/shared/assemblies/data-access';
+import { SharedAssembliesFeatureModule } from '@hcworkspace/shared/assemblies/feature';
+import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
+import { AssetManager } from '@trimble-creator/creator-craft-table';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 
 import {
   MepFeatureApi,
   MepFeatureAuthApi,
-  SharedFeatureFlagsDataAccessModule
+  SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
-import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
+import {
+  HttpInterceptService,
+  MepAuthenticateEffects,
+  SharedMepAuthenticateDataAccessModule,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
-import {
-  NAVIGATION_STATE_SERVICE,
-  SharedNavigationFeatureModule
-} from '@hcworkspace/shared/navigation/feature';
+import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
 import {
   SharedTermsOfServiceDataAccessModule,
-  StateService as TermsStateServiceInterface
-} from '@hcworkspace/shared/terms-of-service/data-access';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+  StateService as TermsStateServiceInterface,
+} from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
@@ -55,9 +62,16 @@ import { FeatureFlagsApiService } from './module-services/feature-flags-api.serv
 import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
-import { HttpInterceptService } from './services/httpintercept.service';
 import { TranslocoRootModule } from './transloco-root.module';
-
+import { CtuiAssembliesStateService } from './module-services/ctui-assemblies-state.service';
+import { StateService as SharedAssembliesStateServiceInterface } from '@hcworkspace/shared/assemblies/feature';
+import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
+import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
+import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/hcui/content-providers/feature';
+import { ContentProvidersStateService } from './module-services/content-providers-state.service';
+import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
+import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 
 @NgModule({
   declarations: [AppComponent],
@@ -70,13 +84,13 @@ import { TranslocoRootModule } from './transloco-root.module';
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {
-        strictStateImmutability: false,
-        strictActionImmutability: false,
+        strictStateImmutability: true,
+        strictActionImmutability: true,
         strictStateSerializability: false,
         strictActionSerializability: false,
       },
     }),
-    EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects]),
+    EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects, MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     SharedMepLicenseV3FeatureModule,
@@ -87,15 +101,17 @@ import { TranslocoRootModule } from './transloco-root.module';
     SharedLoginOrchestrationDataAccessModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    LoggerModule.forRoot(loggerConfig),
+    SharedLegacyLoggerModule.forRoot(loggerConfig),
     TranslocoRootModule,
     FlexLayoutModule,
-    SharedUiModule,
+    SharedLegacyUiModule,
     SharedNavigationFeatureModule,
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
-    CtuiAssembliesFeatureModule,
-    CtuiAssembliesDataAccessModule.forRoot(assembliesConfig),
+    SharedAssembliesFeatureModule,
+    SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
+    EstimateModelsModule,
+    SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
   ],
   providers: [
     {
@@ -118,8 +134,15 @@ import { TranslocoRootModule } from './transloco-root.module';
     {
       provide: AssembliesConfigService,
       useValue: assembliesConfig,
-    }
+    },
+    {
+      provide: AssetManagerConfig,
+      useFactory: () => new AssetManager('stg'),
+    },
+    { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
+    { provide: ContentProvidersStateServiceInterface, useExisting: ContentProvidersStateService },
+    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
   ],
   bootstrap: [AppComponent],
 })
-export class AppModule { }
+export class AppModule {}

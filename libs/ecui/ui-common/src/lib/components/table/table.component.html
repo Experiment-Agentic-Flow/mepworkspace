@@ -1,0 +1,188 @@
+<div
+  class="card h-100 parent-style"
+  [ngClass]="fullSize ? 'overflowCss' : ''"
+  [ngStyle]="{ 'border-left': border ? 'none' : '5px solid #009ad9' }"
+>
+  <div class="row d-flex flex-row justify-content-between w-100 section-header">
+    <div class="col" style="margin-right: 40px">
+      <section-header>
+        <!-- Title -->
+        <div id="section-title" class="section-title">{{ tableTitle | uppercase }}</div>
+        <!-- Action buttons -->
+        <div *ngIf="!isButtonDropDown" id="add-primary-button" class="section-action btn-group">
+          <primary-button
+            id="add-button"
+            style="float: right"
+            [height]="primaryButtonHeight"
+            [text]="buttonText"
+            (onButton)="newEntry(buttonText)"
+            [disabled]="isDisableButton"
+          ></primary-button>
+        </div>
+        <div *ngIf="isButtonDropDown" id="add-bsdropdown-button" class="section-action btn-group">
+          <bs-dropdown
+            id="bsdropdown"
+            height="dropdownButtonHeight"
+            icon="wizard:chevrondown"
+            [text]="buttonText"
+            [toolTipTextForButton]="buttonText"
+            style="float: right"
+            itemTextAlign="left"
+            itemFontSize="14px"
+            [items]="menuItems"
+            [menuWidth]="dropdownWidth ? dropdownWidth : '180px'"
+            [disabled]="isDisableButton"
+          ></bs-dropdown>
+        </div>
+      </section-header>
+    </div>
+  </div>
+
+  <div class="row table-style" [ngStyle]="{ height: fullSize ? '100%' : 'calc(100% - 33px)' }">
+    <!--This makes v-scroll visiable: [ngStyle]="{'height': fullSize ? '100%' : '' }"-->
+    <table class="table" style="width: 100%; height: 100%;">
+      <thead>
+        <tr style="background-color: #f9f9fb;">
+          <th *ngIf="showRowNumberColumn" [style.width.px]="rowNumberColumnWidthPx"></th>
+          <th *ngIf="showDragVertIcon" [style.width.px]="rowNumberColumnWidthPx"></th>
+          <th
+            *ngIf="showRowToggleColumn"
+            [style.width.px]="rowToggleColumnWidthPx"
+            [style.vertical-align]="'middle'"
+            [style.height]="'32px'"
+            class="useEllipses"
+            title="{{rowToggleColumnName}}"
+          >
+            {{ rowToggleColumnName }}
+          </th>
+          <ng-container *ngFor="let columnInfo of columnInfos">
+            <th [style.width.px]="columnInfo.width">
+              <sorting-column-header
+                id="column-header-{{ columnInfo?.label }}"
+                [fieldName]="columnInfo?.fieldName"
+                [isCssMedium]="true"
+                [label]="columnInfo?.label"
+                [columnHeadersLogic]="columnHeadersLogic"
+                [notSortable]="notSortable"
+              ></sorting-column-header>
+            </th>
+          </ng-container>
+          <th [style.width.px]="30"></th>
+        </tr>
+      </thead>
+      <tbody
+        id="{{ id }}Table"
+        cdkDropList class="scroll-box"
+        (cdkDropListDropped)="dropRow($event)"
+        style="overflow:auto;"
+        [ngStyle]="{ height: fullSize ? '' : 'calc(100% - 65px)', 'min-height': fullSize? '150px' : ''}"
+      >
+        <tr
+          *ngFor="let row of columnHeadersLogic.rows; let rowIndex = index"
+          tabindex="0"
+          style="line-height: 2.5; cursor: pointer; overflow-y:visible; color: #212529;"
+          [ngStyle]="{
+            'background-color': isSelectedRow(row)
+              ? 'rgb(188, 213, 231)'
+              : bkgdColor(rowIndex),
+            cursor: isSelectedRow(row) ? getCursor(rowIndex) : pointer
+          }"
+          cdkDrag
+          cdkDragBoundary=".table"
+          [cdkDragDisabled]="isDragable(rowIndex)"
+          class="useEllipses"
+          cdkDragLockAxis="y"
+          (click)="onRowClick(row)"
+          (keyup)="onRowKeyUp($event, row)"
+          (keypress)="onKeyPressRow($event)"
+        >
+        <td *ngIf="showDragVertIcon" [style.width.px]="rowNumberColumnWidthPx">
+          <div>
+            <i *ngIf="getCursor(rowIndex)" class="ticons ticons-drag_vert dragIcon"></i>
+          </div>
+        </td>
+        <td *ngIf="showRowNumberColumn" [style.width.px]="rowNumberColumnWidthPx" data-placement="top" title="{{ '' + (rowIndex + 1) }}">
+          <div style.text-align="'right'">{{ '' + (rowIndex + 1) }}</div>
+        </td>
+          <td *ngIf="showRowToggleColumn" [style.width.px]="rowToggleColumnWidthPx" data-placement="top">
+            <div (click)="toggleClicked(row)" click-on-enter-or-space tabindex="0" style="width: 32px; height: 32px;">
+              <div *ngIf="getToggleVisible(row)" style="cursor: pointer;">
+                <div *ngIf="getToggleState(row)">
+                  <i class="ticons ticons-toggle_on" style="color: #005f9e;font-size:32px"></i>
+                </div>
+                <div *ngIf="!getToggleState(row)">
+                  <i class="ticons ticons-toggle_off" style="color: #bfbfc6;font-size:32px"></i>
+                </div>
+              </div>
+              <div *ngIf="!getToggleVisible(row)">
+                <i style="font-size:32px"></i>
+              </div>
+            </div>
+          </td>
+          <td
+            *ngFor="let columnInfo of columnInfos"
+            [style.width.px]="columnInfo.width"
+            data-placement="top"
+            title="{{ row[columnInfo.fieldDisplayName] }}"
+          >
+            <div
+              *ngIf="!isIconColumn(columnInfo) && columnHeadersLogic.rows.length > 0"
+              class="useEllipses"
+              [title]="getFormattedFieldText(row, columnInfo)"
+            >
+              {{ getFormattedFieldText(row, columnInfo) }}
+            </div>
+            <span *ngIf="isIconColumn(columnInfo)">
+              <i
+                [ngClass]="'ticons ticons-' + getColumnIconName(row, columnInfo)"
+                [ngStyle]="{ color: getIconColor(row) }"
+                style="font-size: 24px"
+              ></i>
+            </span>
+          </td>
+          <td
+            [ngStyle]="{ 'background-color': isSelectedRow(row) ? 'rgb(188, 213, 231) !important' : '' }"
+            [style.text-align]="'right'"
+            [style.width.px]="30"
+            class="more-menu"
+          >
+            <more-menu *ngIf="getMoremenuVisible(row)"
+              [id]="'table-more-menu' + id"
+              [items]="moreMenuItems"
+              (onItem)="onMoreMenu($event, row)"
+              [disabled]="isDisableButton"
+            ></more-menu>
+          </td>
+        </tr>
+        <!-- Empty table -->
+        <tr *ngIf="columnHeadersLogic.rows.length <= 0" class="empty-row" style="color: #212529;">
+          <td class="empty-icon" [ngStyle]="{ 'padding-bottom': fullSize ? '150px' : '0px' }">
+            <mat-icon
+              *ngIf="!rightIconIsMaterial"
+              inline="true"
+              [svgIcon]="leftIcon"
+              attr.aria-label="Icon"
+              class="empty-mat-icon"
+              inline="true"
+            ></mat-icon>
+            <div *ngIf="rightIconIsMaterial" [style.font-size]="iconSize" style="color: #BBBAC0; line-height: 0px">
+              <i [ngClass]="'ticons ticons-' + leftIcon" [style.font-size]="iconSize"></i>
+            </div>
+          </td>
+          <td class="empty-message" [ngClass]="fullSize ? 'empty-text-width' : ''">
+            <tr class="empty-table-title">
+              {{
+                emptyTableTitle
+              }}
+            </tr>
+            <tr class="section-message">
+              {{
+                emptyTableMessage
+              }}
+            </tr>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

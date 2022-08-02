@@ -1,4 +1,6 @@
-<div class="request-supplier-container bg-white" *transloco="let t; read: 'distributorManagement.addDistributors'">
+<div class="request-supplier-container bg-white" *transloco="let t; read: 'distributorManagement.addDistributors'"
+    [mepSpinner]="showBusy"
+    mepSpinnerSize="medium">
     <div [formGroup]="formGroup">
         <div id="topSection">
             <label id="supplierInfoTitle">{{ t('supplierInfo') }}</label><br>
@@ -111,6 +113,7 @@
                                 id="countrySelect"
                                 name="countrySelect"
                                 restrictedCodes="CA,US,GB"
+                                (selectedCountryChange)="selectedCountry($event)"
                             >
                             </mep-country-select>
                         </div>
@@ -308,7 +311,8 @@
                     id="submitButton"
                     type="button"
                     class="theme-button-primary submit-button"
-                    [disabled]="true"
+                    [disabled]="!formGroup.valid"
+                    (click)="onSubmitForm()"
                 >
                     {{ t('submit') }}
                 </button>

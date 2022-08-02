@@ -71,7 +71,7 @@ export class TopazUsElectricalContentProvider implements ContentProvider {
     );
   }
 
-  private getGridColumns(isPriceLabourUnitEnabled: boolean): GridColumn[] {
+  getGridColumns(isPriceLabourUnitEnabled: boolean): GridColumn[] {
     return [
       {
         dataField: 'usCatalogueNumber',

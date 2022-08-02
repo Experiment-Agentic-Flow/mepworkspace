@@ -9,7 +9,7 @@
           <tabset>
             <tab customClass="icon-tab" (selectTab)="setActiveTab('existing')">
               <ng-template tabHeading class="tab">
-                <i class="modus-icon material-icons tab-icon existing-tab">person</i>
+                <em class="modus-icon material-icons tab-icon existing-tab">person</em>
               </ng-template>
               <div class="form-labels subheading">
                 {{ existingInvitations.length }} Connections
@@ -20,18 +20,18 @@
                     typeaheadOptionField="nameWithCount" class="form-control" placeholder="Select a Contact..."
                     autocomplete="off" />
                   <div class="input-icon">
-                    <i class="modus-icon material-icons">search</i>
+                    <em class="modus-icon material-icons">search</em>
                   </div>
                   <div class="input-icon" id="closebutton" (click)="clearContact()">
-                    <i class="modus-icon material-icons">close</i>
+                    <em class="modus-icon material-icons">close</em>
                   </div>
                 </div>
               </div>
               <ul class="list-group">
                 <li class="list-group-item" *ngFor="let item of existingInvitations | pipefilter:contactName"
                   (click)="revealExistingInvitation(item)">
-                    <i class="modus-icon material-icons" *ngIf="item.inviteStatus === 'ACCEPTED'">person</i>
-                    <i class="modus-icon material-icons" *ngIf="item.inviteStatus === 'PENDING'">schedule</i>
+                    <em class="modus-icon material-icons" *ngIf="item.inviteStatus === 'ACCEPTED'">person</em>
+                    <em class="modus-icon material-icons" *ngIf="item.inviteStatus === 'PENDING'">schedule</em>
                     <div>
                       <div class="body-text">
                         {{ item.displayName }}
@@ -43,7 +43,7 @@
             </tab>
             <tab customClass="icon-tab" (selectTab)="setActiveTab('incoming')" *ngIf="showIncomingTab">
               <ng-template tabHeading class="tab">
-                <i class="modus-icon material-icons tab-icon"> email </i>
+                <em class="modus-icon material-icons tab-icon"> email </em>
                 <span class="badge badge-sm badge-pill badge-danger" *ngIf="incomingInvitationCount > 0">{{
                   incomingInvitationCount }}
                 </span>
@@ -54,7 +54,7 @@
               <ul class="list-group">
                 <li class="list-group-item" *ngFor="let item of incomingInvitations"
                   (click)="revealIncomingInvitation(item)">
-                  <i class="modus-icon material-icons">email</i>
+                  <em class="modus-icon material-icons">email</em>
                   <div>
                     <div class="body-text">
                       {{ item.firstName }} {{ item.lastName }}
@@ -66,7 +66,7 @@
             </tab>
             <tab customClass="icon-tab" (selectTab)="setActiveTab('suggested')" *ngIf="showSuggestedTab">
               <ng-template tabHeading class="tab">
-                <i class="modus-icon material-icons tab-icon">person_add</i>
+                <em class="modus-icon material-icons tab-icon">person_add</em>
               </ng-template>
               <div class="form-labels subheading">
                 {{ suggestedInvitations.length }} Suggested Invitations
@@ -74,7 +74,7 @@
               <ul class="list-group">
                 <li class="list-group-item" *ngFor="let item of suggestedInvitations"
                   (click)="revealSuggestedInvitation(item)">
-                  <i class="modus-icon material-icons">person_add</i>
+                  <em class="modus-icon material-icons">person_add</em>
                   <div>
                     <div class="body-text">{{ item.companyName }} User</div>
                   </div>
@@ -91,12 +91,12 @@
       <div class="content-header" aria-describedby="">
         <a id="hideSelected" type="button" [class.invisible]="!showSelectedItem" data-dismiss="modal" aria-label="Close"
           (click)="hideSelected()">
-          <i class="modus-icon material-icons">close</i>
+          <em class="modus-icon material-icons">close</em>
         </a>
       </div>
       <div *ngIf="activeTab === 'incoming'">
         <div class="emptyPanelDescription">
-          <i class="modus-icon material-icons">email</i>
+          <em class="modus-icon material-icons">email</em>
           <div>
             <div class="lead-text">Incoming Requests</div>
             <div class="body-text">
@@ -112,7 +112,7 @@
       </div>
       <div *ngIf="activeTab === 'existing'">
         <div class="emptyPanelDescription">
-          <i class="modus-icon material-icons">person</i>
+          <em class="modus-icon material-icons">person</em>
           <div>
             <div class="lead-text">Connections<span *ngIf="isManufacturer"> & Pending Connections</span></div>
             <div class="body-text">
@@ -122,14 +122,14 @@
           </div>
         </div>
         <div *ngIf="showExistingInvitation">
-          <app-contact-detail 
-            (statusChangeEvent)="handleStatusChangeEvent($event)" 
+          <app-contact-detail
+            (statusChangeEvent)="handleStatusChangeEvent($event)"
             [viewModel]="selectedExistingInvitation"></app-contact-detail>
         </div>
       </div>
       <div *ngIf="activeTab === 'suggested'">
         <div class="emptyPanelDescription">
-          <i class="modus-icon material-icons">person_add</i>
+          <em class="modus-icon material-icons">person_add</em>
           <div>
             <div class="lead-text">Request Connections</div>
             <div class="body-text">

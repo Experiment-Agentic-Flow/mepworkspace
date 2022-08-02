@@ -54,6 +54,7 @@ export const environment = {
   notificationServiceUrl: 'https://analyticsnotificationservice.trimbleplatform.net/',
   userServiceUrl: 'https://analyticsuserservice.trimbleplatform.net/',
   customerListUrl: 'https://services.trimbleplatform.com/licenses/Customer/list',
+  profilesBaseUrl: 'https://cloud.api.trimble.com/access-management/1.0',
 
   // Reports
   workspaceId: '1d614fce-ed75-44c5-b8cc-bb37bece8575',
@@ -63,6 +64,10 @@ export const environment = {
   notificationVersionUrl: 'https://analyticsnotificationservice.trimbleplatform.net/Service/Health',
   userVersionUrl: 'https://analyticsuserservice.trimbleplatform.net/Service/Health',
   reportsVersionUrl: 'https://analyticsreportservice.mepdevelopment.net/Service/Health',
+
+  //Profile Service Trns
+  acceptedConsentTrn: 'trn:profiles:consents:eea6379d-c800-4959-8f4b-0972d0e5aab5',
+  rejectedConsentTrn: 'trn:profiles:consents:4cc39e9b-c8d8-494d-965c-9d6413dfccab',
 
   // Email Settings
   emailApiUrl: 'https://analyticscoreservice.mepdevelopment.net/Email',
@@ -86,6 +91,7 @@ export const environment = {
       quoteWins: 'aeb0956e-1361-4652-a013-c74f297c556f',
       score: '98d9378e-2d10-4725-8e89-743ead57de1e',
       search: 'f626ca68-c4ba-4cf6-b535-c07e816246e6',
+      engagementTrends: '57e17f22-102c-480b-a0d9-3fa61798f474'
     }
   },
 
@@ -103,7 +109,17 @@ export const environment = {
     contractor: {
       sysque: '2b9ae69f-f055-4e3d-b93a-439132b80a2e',
       mepContent: '7691055a-c933-49f7-a220-a690875a5a1f',
-      fabShop: '3d22e6f2-0111-44a6-8fc7-d751927f1004'
+      fabShop: 'b9d40ee5-a2c2-4d93-8680-23ed69e95554'
+    },
+    internal: {
+      trimbleComponents: 'b6ad9f4b-76f5-48f8-9721-f0b0d8ab2004',
+      accountUtility: 'fcb4e11c-e0dc-4a46-8d5e-5ddb54034c63',
+      siteAnalytics: 'f01366fc-5829-41dd-bf39-49a2c8f73dc6',
+      loginData: '159e5f7a-89ef-45c5-b72c-fb3806f91aa1',
+      sysqueActivity: 'f87eb65c-adb2-441b-ac2b-b81c4263a100',
+      rawContribution: 'fafc0d8d-ec5e-42e1-a9d3-a80619cdacbc',
+      manufacturersGap: '8303ef0a-867b-411f-b388-9154cfe4b7c9',
+      qbr: 'dbd115d6-b100-4d31-8c9c-054a6ad19f60'
     }
   }
 };

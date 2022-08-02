@@ -1,11 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { ManageAnnotationLayerComponent } from './manage-annotation-layer.component';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Directive, Input } from '@angular/core';
-import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/ui';
-import { MockComponent } from 'ng-mocks';
+import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { MockComponent, MockDirective } from 'ng-mocks';
 import { NewLayerComponent } from '../new-layer/new-layer.component';
 import { of } from 'rxjs';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
@@ -14,24 +14,23 @@ import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-tool
 import { ManageAnnotationLayersGridConfig } from './configuration/manage-annotation-layer.grid.config';
 import { StateService } from '../../application-services/state.service';
 
-
 @Directive({ selector: '[cdkTrapFocus]' })
 class CdkTrapFocusStubDirective {
   @Input() cdkTrapFocus;
 }
 
 const layersFacadeStub = {
-  toggleCreateLayerDialog() { },
+  toggleCreateLayerDialog() {},
   activeLayers$: of([]),
   isPopupVisible$: of(),
   isLayerSaveInProgress$: of(),
-  deleteLayer() { },
-  setSelectedLayer() { },
-  clearSelectedLayer() { }
+  deleteLayer() {},
+  setSelectedLayer() {},
+  clearSelectedLayer() {},
 };
 
 const confirmationDialogStub: ConfirmationDialog = <any>{
-  deleteConfirmation() { }
+  deleteConfirmation() {},
 };
 
 const stateServiceStub = {
@@ -42,30 +41,30 @@ const layersGridConfigMock = {
   getGridOptions() {
     return {
       sorting: {
-        mode: ""
+        mode: '',
       },
       editing: {
-        mode: ""
+        mode: '',
       },
       scrolling: {
-        showScrollbar: ""
+        showScrollbar: '',
       },
       paging: {
         pageSize: 0,
-        enabled: false
+        enabled: false,
       },
       selectedRowKeys: [],
       selection: {
-        mode: "single",
+        mode: 'single',
       },
       remoteOperations: false,
       dataSource: {
-        data: [{ id: "test" }]
+        data: [{ id: 'test' }],
       },
       hoverStateEnabled: false,
-      stateStoring: { storageKey: '' }
-    }
-  }
+      stateStoring: { storageKey: '' },
+    };
+  },
 };
 
 describe('ManageAnnotationLayerComponent', () => {
@@ -78,7 +77,7 @@ describe('ManageAnnotationLayerComponent', () => {
       declarations: [
         ManageAnnotationLayerComponent,
         SliderPanelComponent,
-        MockComponent(SpinnerDirective),
+        MockDirective(SpinnerDirective),
         MockComponent(NewLayerComponent),
         MockComponent(MEPGridComponent),
         MockComponent(MepToolbarComponent),
@@ -89,7 +88,7 @@ describe('ManageAnnotationLayerComponent', () => {
         { provide: ManageAnnotationLayersGridConfig, useFactory: () => layersGridConfigMock },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: ConfirmationDialog, useValue: confirmationDialogStub }
+        { provide: ConfirmationDialog, useValue: confirmationDialogStub },
       ],
     }).compileComponents();
   });
@@ -104,41 +103,40 @@ describe('ManageAnnotationLayerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-
   it('should emit sliderClosed when user clicks on close', () => {
     spyOn(component.sliderClosed, 'emit');
     component.onClose();
     fixture.detectChanges();
     expect(component.sliderClosed.emit).toHaveBeenCalled();
-  })
+  });
 
   it('should trigger onAddLayer() when user clicks on add layer toolbar', () => {
     spyOn(component, 'onAddLayer');
     component.onActionItemClicked('add');
     fixture.detectChanges();
     expect(component.onAddLayer).toHaveBeenCalled();
-  })
+  });
 
   it('should trigger onDeleteLayer() when user clicks on delete layer toolbar', () => {
     spyOn(component, 'onDeleteLayer');
     component.onActionItemClicked('delete');
     fixture.detectChanges();
     expect(component.onDeleteLayer).toHaveBeenCalled();
-  })
+  });
 
   it('should trigger onEditLayer() when user clicks on edit layer toolbar', () => {
     spyOn(component, 'onEditLayer');
     component.onActionItemClicked('edit');
     fixture.detectChanges();
     expect(component.onEditLayer).toHaveBeenCalled();
-  })
+  });
 
   it('should not trigger onAddLayer() when user clicks on other tool', () => {
     spyOn(component, 'onAddLayer');
     component.onActionItemClicked('some-other-tool');
     fixture.detectChanges();
     expect(component.onAddLayer).not.toHaveBeenCalled();
-  })
+  });
 
   it('should call toggleCreateLayerDialog with true on onAddLayer()', () => {
     const layersFacade = TestBed.inject(LayersFacade);
@@ -149,7 +147,6 @@ describe('ManageAnnotationLayerComponent', () => {
 
     expect(facadeSpy).toHaveBeenCalledWith(true);
   });
-
 
   it('should call toggleManageLayerSlider with false on onCreateLayerCanceled()', () => {
     const layersFacade = TestBed.inject(LayersFacade);
@@ -164,16 +161,16 @@ describe('ManageAnnotationLayerComponent', () => {
   it('should set overflow on onShowing()', () => {
     const event = <any>{
       component: {
-        _$content: [{ style: { overflow: 'disable' } }]
-      }
-    }
+        _$content: [{ style: { overflow: 'disable' } }],
+      },
+    };
 
     component.onShowing(event);
     fixture.detectChanges();
   });
 
   it('should call mepGrid refresh() on ngOnInit()', () => {
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
     const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
 
     component.ngOnInit();
@@ -217,7 +214,7 @@ describe('ManageAnnotationLayerComponent', () => {
       const layersFacade = TestBed.inject(LayersFacade);
       const facadeSpy = spyOn(layersFacade, 'setSelectedLayer');
 
-      const eventData = <any>{ selectedRowsData: [{ id: '1' }] }
+      const eventData = <any>{ selectedRowsData: [{ id: '1' }] };
 
       component.onSelectionChanged(eventData);
       fixture.detectChanges();
@@ -228,7 +225,7 @@ describe('ManageAnnotationLayerComponent', () => {
       const layersFacade = TestBed.inject(LayersFacade);
       const facadeSpy = spyOn(layersFacade, 'clearSelectedLayer');
 
-      const eventData = <any>{ selectedRowsData: [] }
+      const eventData = <any>{ selectedRowsData: [] };
 
       component.onSelectionChanged(eventData);
       fixture.detectChanges();
@@ -240,7 +237,7 @@ describe('ManageAnnotationLayerComponent', () => {
       const layersFacade = TestBed.inject(LayersFacade);
       const facadeSpy = spyOn(layersFacade, 'setSelectedLayer');
 
-      const eventData = <any>{ selectedRowsData: [{ id: '1' }] }
+      const eventData = <any>{ selectedRowsData: [{ id: '1' }] };
 
       component.gridOptions.onSelectionChanged(eventData);
       fixture.detectChanges();
@@ -253,9 +250,11 @@ describe('ManageAnnotationLayerComponent', () => {
     it('should deselect the rows on the data grid when selectionChangedRaised is false', () => {
       const mockEvent = {
         component: {
-          getSelectedRowKeys() { return 'test-id' },
-          deselectRows() { }
-        }
+          getSelectedRowKeys() {
+            return 'test-id';
+          },
+          deselectRows() {},
+        },
       };
 
       component.selectionChangedRaised = false;
@@ -270,7 +269,6 @@ describe('ManageAnnotationLayerComponent', () => {
     });
 
     it('should not deselect the rows on the data grid when selectionChangedRaised is true', () => {
-
       component.selectionChangedRaised = true;
       component.onRowClick(<any>{});
       expect(component.selectionChangedRaised).toBe(false);
@@ -284,7 +282,7 @@ describe('ManageAnnotationLayerComponent', () => {
       component.mepGrid = <any>{
         dxGrid: <any>{
           instance: <any>{
-            getSelectedRowKeys: () => ['layer-id-1']
+            getSelectedRowKeys: () => ['layer-id-1'],
           },
         },
       };
@@ -295,5 +293,4 @@ describe('ManageAnnotationLayerComponent', () => {
       expect(facadeSpy).toHaveBeenCalled();
     });
   });
-
 });

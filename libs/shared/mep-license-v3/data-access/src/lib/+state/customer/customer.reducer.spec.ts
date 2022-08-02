@@ -3,18 +3,16 @@ import * as CustomerActions from './customer.actions';
 import { CustomerState, initialCustomerState, customerReducer } from './customer.reducer';
 
 describe('Customer Reducer', () => {
-  const getCustomerId = (it) => it['id'];
+  const getCustomerId = (it) => it['accountId'];
   const createCustomer = (id: string, licenseType: LicenseType, name = '') =>
     ({
-      id,
-      name: name || `name-${id}`,
+      accountId: id,
+      accountName: name || `name-${id}`,
       licenseType: licenseType,
     } as Customer);
 
-  beforeEach(() => {});
-
-  describe('valid Customer actions ', () => {
-    it('should set the loaded false when LoadCustomer action is triggered', () => {
+  describe('LoadCustomer', () => {
+    it('should set the loaded false', () => {
       const action = CustomerActions.LoadCustomer();
       const result: CustomerState = customerReducer(initialCustomerState, action);
 
@@ -23,6 +21,19 @@ describe('Customer Reducer', () => {
       expect(result.error).toBe(null);
     });
 
+    it('should set showCustomerSelection to false', () => {
+      const action = CustomerActions.LoadCustomer();
+      const currentState = <any>{
+        showCustomerSelection: true,
+      };
+
+      const result: CustomerState = customerReducer(currentState, action);
+
+      expect(result.showCustomerSelection).toEqual(false);
+    });
+  });
+
+  describe('LoadCustomerSuccess', () => {
     it('should return set the list of known Customer when there are customers found', () => {
       const customers = [
         createCustomer('123', LicenseType.EmsNamed, 'Company A'),
@@ -65,35 +76,49 @@ describe('Customer Reducer', () => {
     });
   });
 
-  it('should return the selected customer', () => {
-    const customer = createCustomer('123', LicenseType.EmsNamed, 'Company A');
-    const action = CustomerActions.CustomerSelected({ customer });
-    const result: CustomerState = customerReducer(initialCustomerState, action);
+  describe('CustomerSelected', () => {
+    it('should return the selected customer', () => {
+      const customer = createCustomer('123', LicenseType.EmsNamed, 'Company A');
+      const action = CustomerActions.CustomerSelected({ customer });
+      const result: CustomerState = customerReducer(initialCustomerState, action);
 
-    expect(result.loaded).toBe(true);
-    expect(result.selectedId).toBe('123');
-    expect(result.customer).toBe(customer);
+      expect(result.loaded).toBe(true);
+      expect(result.selectedId).toBe('123');
+      expect(result.customer).toBe(customer);
+    });
   });
 
-  it('should set showCustomerSelection to false on LoadCustomer action', () => {
-    const action = CustomerActions.LoadCustomer();
-    const currentState = <any>{
-      showCustomerSelection: true,
-    };
+  describe('ClearCustomerState', () => {
+    it('should reset to initial state', () => {
+      const state: CustomerState = {
+        customer: createCustomer('123', LicenseType.EmsNamed, 'Company A'),
+        list: [
+          createCustomer('123', LicenseType.EmsNamed, 'Company A'),
+          createCustomer('xyz', LicenseType.EmsPooled, 'Company B'),
+        ],
+        loaded: true,
+        showCustomerSelection: true,
+        error: new Error('test'),
+        selectedId: '123',
+      };
 
-    const result: CustomerState = customerReducer(currentState, action);
+      const result = customerReducer(state, CustomerActions.ClearCustomerState());
 
-    expect(result.showCustomerSelection).toEqual(false);
+      expect(result).toEqual(initialCustomerState);
+      expect(result).not.toBe(initialCustomerState);
+    });
   });
 
-  it('should set showCustomerSelection to true on ShowCustomerSelection action', () => {
-    const action = CustomerActions.ShowCustomerSelection();
-    const currentState = <any>{
-      showCustomerSelection: false,
-    };
+  describe('ShowCustomerSelection', () => {
+    it('should set showCustomerSelection to true', () => {
+      const action = CustomerActions.ShowCustomerSelection();
+      const currentState = <any>{
+        showCustomerSelection: false,
+      };
 
-    const result: CustomerState = customerReducer(currentState, action);
+      const result: CustomerState = customerReducer(currentState, action);
 
-    expect(result.showCustomerSelection).toEqual(true);
+      expect(result.showCustomerSelection).toEqual(true);
+    });
   });
 });

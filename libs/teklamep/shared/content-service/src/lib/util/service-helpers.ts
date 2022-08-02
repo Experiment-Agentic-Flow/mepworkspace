@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { forkJoin, Observable, of } from 'rxjs';
 import { concatMap, map, reduce, startWith } from 'rxjs/operators';
@@ -49,14 +49,6 @@ export class ServiceHelper {
    */
   getViewCreationUrl(viewName: string) {
     return `${this.viewServiceBaseUrl}ComponentViews?viewName=${viewName}`;
-  }
-
-  /**
-   * Get the view summary url
-   * @param viewId
-   */
-  getViewSummaryUrl(viewId: string) {
-    return `${this.viewServiceBaseUrl}ComponentViews/${viewId}`;
   }
 
   /**
@@ -250,7 +242,12 @@ export class ServiceHelper {
    * @param bodyParameters
    */
   httpPost<T>(url: string, bodyParameters: any) {
-    return this.httpClient.post<T>(url, bodyParameters);
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+      }),
+    };
+    return this.httpClient.post<T>(url, bodyParameters, httpOptions);
   }
 
   /**

@@ -1,0 +1,140 @@
+/* tslint:disable:no-unused-variable */
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
+import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { DxToolbarModule } from 'devextreme-angular';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, of, Subject } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { AssemblyDetailsGridComponent } from '../assembly-details-grid/assembly-details-grid.component';
+import { AssemblyContentSearchComponent } from './assembly-content-search.component';
+
+
+describe('AssemblyContentSearchComponent', () => {
+  let component: AssemblyContentSearchComponent;
+  let fixture: ComponentFixture<AssemblyContentSearchComponent>;
+
+  const stateServiceStub = MockService(StateService, {
+    contentProviders$: EMPTY,
+  });
+
+  const assembliesFacadeStub = {
+    addAssemblyItem(){}
+  }
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [AssemblyContentSearchComponent,
+        MockComponent(ContentSearchComponent),
+        MockComponent(AssemblyDetailsGridComponent),
+      ],
+      imports: [
+        DxToolbarModule,
+        AngularSvgIconModule,
+        HttpClientTestingModule,
+        TranslocoTestingModule
+      ],
+      providers: [
+        {
+          provide: StateService,
+          useFactory: () =>
+            stateServiceStub
+        },
+        { provide: AssembliesFacade, useValue: assembliesFacadeStub },
+      ]
+    })
+      .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(AssemblyContentSearchComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should add the content search configuration for each content provider', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.contentProviders$ = of(<any>[
+      { id: '1', contentSearchConfig: { providerKey: 'first' } },
+      { id: '2', contentSearchConfig: { providerKey: 'second' } },
+    ]);
+
+    const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
+    fixture.detectChanges();
+
+    const contentSearchComponent = fixture.debugElement
+      .query(By.directive(ContentSearchComponent))
+      .injector.get(ContentSearchComponent);
+
+    expect(contentSearchComponent.options.providers).toEqual(<any>[
+      { providerKey: 'first' },
+      { providerKey: 'second' },
+    ]);
+  });
+
+
+  it('should call AssembliesFacade.addAssemblyItem  when an assembly search result is added', () => {
+    const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
+    const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
+
+    const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItem').and.callFake(() => {});
+    const addItemSubject = new Subject();
+    const searchOptions = <any>{
+      api: {
+        events: {
+          searchItemAdded$: addItemSubject.asObservable(),
+        },
+      },
+    };
+    fixture.detectChanges();
+    fixture.componentInstance.onContentSearchReady(searchOptions);
+
+    // Act
+    addItemSubject.next({ data: {
+      longDescription:'desc',
+      size:'1/2',
+      measureType:'CNT',
+      pricePerUnit:1000
+    } });
+    fixture.detectChanges();
+    expect(addAssemblyItemSpy).toHaveBeenCalled();
+  });
+
+
+  it('should call AssembliesFacade.addAssemblyItem  with default value when an assembly search result is added and the value are undefined', () => {
+    const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
+    const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
+
+    const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItem').and.callFake(() => {});
+    const addItemSubject = new Subject();
+    const searchOptions = <any>{
+      api: {
+        events: {
+          searchItemAdded$: addItemSubject.asObservable(),
+        },
+      },
+    };
+    fixture.detectChanges();
+    fixture.componentInstance.onContentSearchReady(searchOptions);
+
+    // Act
+    addItemSubject.next({ data: {
+      longDescription:'desc',
+      size:'1/2',
+      measureType:'CNT',
+      trimbleLabor :null,
+      usPrice:null
+    } });
+    fixture.detectChanges();
+    expect(addAssemblyItemSpy).toHaveBeenCalled();
+  });
+
+});

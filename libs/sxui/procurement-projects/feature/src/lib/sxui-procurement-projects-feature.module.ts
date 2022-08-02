@@ -1,19 +1,19 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
-import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { SharedContentDistributorPricingStatusModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
+import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedProjectsFeatureModule } from '@hcworkspace/shared/projects/feature';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxTooltipModule } from 'devextreme-angular';
 
 import { BomItemGridComponent } from './components/bom-item-grid/bom-item-grid.component';
-import { BomItemIdGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-itemId-grouping-template.component';
+import { BomComponentIdGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-componentid-grouping-template.component';
 import { BomListGridComponent } from './components/bom-list-grid/bom-list-grid.component';
 import { CardComponent } from './components/card/card.component';
 import { ManageProcurementProjectAddressComponent } from './components/manage-procurement-project-address/manage-procurement-project-address.component';
@@ -28,6 +28,8 @@ import { BomsResolverService } from './services/boms-resolver.service';
 import { ProjectDetailsResolverService } from './services/project-details-resolver.service';
 import { ProjectsResolverService } from './services/projects-resolver.service';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
+import { SupplierPriceCellTemplateComponent } from './components/bom-item-grid/templates/supplier-price-cell-template.component';
 
 export const projectRoutes: Route[] = [
   {
@@ -44,7 +46,7 @@ export const projectRoutes: Route[] = [
       menuType: 'Home',
       menuItemIds: ['menuProjects'],
     },
-    resolve: { data: BomsResolverService }
+    resolve: { data: BomsResolverService },
   },
   {
     path: 'bom',
@@ -53,14 +55,14 @@ export const projectRoutes: Route[] = [
     data: {
       menuType: 'Home',
       menuItemIds: ['menuProjects'],
-    }
+    },
   },
   {
     path: ':projectId',
     pathMatch: 'full',
     component: LandingPageComponent,
-    resolve: { data: ProjectDetailsResolverService }
-  }
+    resolve: { data: ProjectDetailsResolverService },
+  },
 ];
 @NgModule({
   imports: [
@@ -71,11 +73,11 @@ export const projectRoutes: Route[] = [
     TranslocoLocaleModule.init(),
     RouterModule.forChild(projectRoutes),
     SharedUserInterfaceMepGridModule,
-    SharedUiModule,
-    FormsModule,
-    ReactiveFormsModule,
-    UtilsCommonModule,
+    SharedLegacyUiModule,
+    SharedLegacyUtilsCommonModule,
     DxTooltipModule,
+    SharedContactsUiModule,
+    SharedContentDistributorPricingStatusModule,
   ],
   declarations: [
     ProjectsComponent,
@@ -89,9 +91,9 @@ export const projectRoutes: Route[] = [
     BomItemGridComponent,
     ManageProcurementProjectComponent,
     ManageProcurementProjectAddressComponent,
-    BomItemIdGroupingTemplateComponent,
+    BomComponentIdGroupingTemplateComponent,
+    SupplierPriceCellTemplateComponent,
   ],
-  exports: [],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

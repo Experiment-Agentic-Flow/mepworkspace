@@ -1,6 +1,7 @@
 import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
-import Constants from '../config/constants';
+import ActiveMode from '../+state/active-mode';
+import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import Connection from '../core/connection';
@@ -84,6 +85,9 @@ describe('DimensionLineTool', () => {
     spyOn(Utilities, 'resetActiveTool');
     spyOn(workspaceUtil, 'getDetailScale').and.returnValue({} as any);
 
+    ActiveMode.mode.name = MODES.select;
+    ActiveMode.isPanning = false;
+
     subject = new DimensionLineTool(connection, dataSerializer, decoration, workspaceUtil);
     subject.initialize(canvas);
   });
@@ -98,13 +102,21 @@ describe('DimensionLineTool', () => {
       const buildLineCoords = (ObjectFactory.buildLine as jasmine.Spy).calls.mostRecent().args[1];
       expect(buildLineCoords).toEqual([pCoords.x, pCoords.y, pCoords.x, pCoords.y]);
     });
+
+    it('should call connect function after canvas', () => {
+      subject.onMouseUp({ e: new MouseEvent('test') });
+
+      expect(canvas.add).toHaveBeenCalledTimes(3);
+      const connect = connection.connect as jasmine.Spy;
+      expect(canvas.add).toHaveBeenCalledBefore(connect);
+    });
   });
 
   describe('mouse:move', () => {
     describe('if run started', () => {
       it('should set line x2 and y2 at pointer/polar coords', () => {
         subject.onMouseUp({ e: new MouseEvent('test') });
-        const line = (canvas.add as jasmine.Spy).calls.all()[1].args[0];
+        const line = (canvas.add as jasmine.Spy).calls.all()[0].args[0];
         spyOn(line, 'set');
 
         subject.onMouseMove({ e: new MouseEvent('test') });
@@ -143,18 +155,16 @@ describe('DimensionLineTool', () => {
         const startVertex = canvasAddCalls[0].args[0];
         const endVertex = canvasAddCalls[2].args[0];
 
-        subject.cancelRun({ isExternal });
+        const result = subject.cancelRun({ isExternal });
 
         const canvasRemoveCalls = (canvas.remove as jasmine.Spy).calls.all();
-        expect(canvasRemoveCalls[1].args[0]).toBe(line);
-        expect(canvasRemoveCalls[0].args[0]).toBe(startVertex);
+        expect(canvasRemoveCalls[0].args[0]).toBe(line);
+        expect(canvasRemoveCalls[1].args[0]).toBe(startVertex);
         expect(canvasRemoveCalls[2].args[0]).toBe(endVertex);
 
         expect(Utilities.resetActiveTool).toHaveBeenCalled();
 
-        expect(CallbackHandler.invoke).toHaveBeenCalled();
-        const external = (CallbackHandler.invoke as jasmine.Spy).calls.mostRecent().args[0].data.isExternal;
-        expect(external).toEqual(isExternal);
+        expect(result.isExternal).toBe(isExternal);
       });
     });
   });

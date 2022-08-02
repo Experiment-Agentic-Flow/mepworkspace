@@ -19,6 +19,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Router, RoutesRecognized } from '@angular/router';
+import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
 import * as moment from 'moment';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { BehaviorSubject, Observable } from 'rxjs';
@@ -43,11 +44,13 @@ export class StateService {
   public readonly accessToken$: Observable<string>;
   public readonly conversations$: Observable<ConversationViewModel[]>;
   public readonly currentUser$: Observable<UserViewModel>;
+  public readonly dataSharingAccepted$: Observable<boolean>;
   public readonly hasValidToken$: Observable<boolean>;
   public readonly hideHeaderFooterAndNav$: Observable<boolean>;
   public readonly idToken$: Observable<string>;
   public readonly isAuthenticated$: Observable<boolean>;
   public readonly notifications$: Observable<NotificationViewModel[]>;
+  public readonly alerts$: Observable<AlertViewModel[]>;
   public readonly unreadConversationCount$: Observable<number>;
   public readonly unreadNotificationCount$: Observable<number>;
   public readonly tokenTimeout$: Observable<moment.Moment>;
@@ -59,6 +62,7 @@ export class StateService {
 
   private readonly subjectCurrentUser = new BehaviorSubject<UserViewModel>(null);
   private readonly subjectAccessToken = new BehaviorSubject<string>(null);
+  private readonly subjectDataSharingAccepted = new BehaviorSubject<boolean>(null);
   private readonly subjectSelectedRole = new BehaviorSubject<string>(null);
   private readonly subjectSelectedParentCustomerId = new BehaviorSubject<string>(null);
   private readonly subjectSelectedChildCustomerId = new BehaviorSubject<string>(null);
@@ -68,6 +72,7 @@ export class StateService {
   private readonly subjectIdToken = new BehaviorSubject<string>(null);
   private readonly subjectIsAuthenticated = new BehaviorSubject<boolean>(false);
   private readonly subjectNotifications = new BehaviorSubject<NotificationViewModel[]>([]);
+  private readonly subjectAlerts = new BehaviorSubject<AlertViewModel[]>([]);
   private readonly subjectUnreadConversationCount = new BehaviorSubject<number>(0);
   private readonly subjectUnreadNotificationCount = new BehaviorSubject<number>(0);
   private readonly subjectTokenTimeout = new BehaviorSubject<moment.Moment>(moment().add(1, 'hours'));
@@ -78,11 +83,13 @@ export class StateService {
     this.accessToken$ = this.subjectAccessToken.asObservable();
     this.conversations$ = this.subjectConversations.asObservable();
     this.currentUser$ = this.subjectCurrentUser.asObservable();
+    this.dataSharingAccepted$ = this.subjectDataSharingAccepted.asObservable();
     this.hasValidToken$ = this.subjectHasValidToken.asObservable();
     this.hideHeaderFooterAndNav$ = this.subjectHideHeaderFooterAndNav.asObservable();
     this.idToken$ = this.subjectIdToken.asObservable();
     this.isAuthenticated$ = this.subjectIsAuthenticated.asObservable();
     this.notifications$ = this.subjectNotifications.asObservable();
+    this.alerts$ = this.subjectAlerts.asObservable();
     this.unreadConversationCount$ = this.subjectUnreadConversationCount.asObservable();
     this.unreadNotificationCount$ = this.subjectUnreadNotificationCount.asObservable();
     this.tokenTimeout$ = this.subjectTokenTimeout.asObservable();
@@ -99,6 +106,10 @@ export class StateService {
 
   public get currentUser(): UserViewModel {
     return this.subjectCurrentUser.getValue();
+  }
+
+  public get dataSharingAccepted(): boolean | null {
+    return this.subjectDataSharingAccepted.getValue();
   }
 
   public get hideHeaderFooterAndNav(): boolean {
@@ -121,6 +132,10 @@ export class StateService {
     return this.subjectNotifications.getValue();
   }
 
+  public get alerts(): AlertViewModel[] {
+    return this.subjectAlerts.getValue();
+  }
+
   public get tokenTimeout(): moment.Moment {
     return this.subjectTokenTimeout.getValue();
   }
@@ -131,6 +146,58 @@ export class StateService {
 
   public get unreadConversationCount(): number {
     return this.subjectUnreadConversationCount.getValue();
+  }
+
+  public get effectiveRole(): string {
+    if(this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
+      if (this.subjectSelectedRole.getValue() === null) {
+        if(this.storageService.getReportRoleChoice() === null){
+          this.subjectSelectedRole.next(this.currentUser.customerRole.toLowerCase());
+        }
+        else{
+          this.subjectSelectedRole.next(this.storageService.getReportRoleChoice());
+        }
+      }
+      return this.subjectSelectedRole.getValue();
+    }
+    else{
+      return this.currentUser.customerRole;
+    }
+  }
+
+  public get effectiveParentCustomerId(): string {
+    if(this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
+      if (this.subjectSelectedParentCustomerId.getValue() === null) {
+        if(this.storageService.getReportParentCustomerId() === null){
+          this.subjectSelectedParentCustomerId.next(this.currentUser.customerId.toString());
+        }
+        else{
+          this.subjectSelectedParentCustomerId.next(this.storageService.getReportParentCustomerId());
+        }
+      }
+      return this.subjectSelectedParentCustomerId.getValue();
+    }
+    else{
+      return this.currentUser.customerId.toString();
+    }
+  }
+
+  public get effectiveChildCustomerId(): string {
+    const child = this.subjectSelectedChildCustomerId.getValue();
+    if(this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
+      if (this.subjectSelectedChildCustomerId.getValue() === null) {
+        if(this.storageService.getReportChildCustomerId() === null){
+          this.subjectSelectedChildCustomerId.next(this.currentUser.customerId.toString());
+        }
+        else{
+          this.subjectSelectedChildCustomerId.next(this.storageService.getReportChildCustomerId());
+        }
+      }
+      return this.subjectSelectedChildCustomerId.getValue();
+    }
+    else{
+      return child ? child : this.currentUser.customerId.toString();
+    }
   }
 
   public updateConversationReadStatus(conversationId: number): void {
@@ -193,6 +260,20 @@ export class StateService {
     this.subjectCurrentUser.next(user);
   }
 
+  public setAlerts(alerts: AlertViewModel[]) {
+    this.subjectAlerts.next(alerts);
+  }
+
+  public deleteAlert(alert: AlertViewModel){
+    let alertList = this.alerts;
+    alertList = alertList.filter((x) =>  x.name !== alert.name);
+    this.setAlerts(alertList);
+  }
+
+  public setDataSharingAccepted(dataSharingAccepted: boolean) {
+    this.subjectDataSharingAccepted.next(dataSharingAccepted);
+  }
+
   public setHasValidToken(hasValidToken: boolean) {
     this.subjectHasValidToken.next(hasValidToken);
   }
@@ -242,64 +323,12 @@ export class StateService {
     return role === CustomerRole.manufacturer ? '/home' : environment.defaultRouterPath;
   }
 
-  public get effectiveRole(): string {
-    if(this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
-      if (this.subjectSelectedRole.getValue() === null) {
-        if(this.storageService.getReportRoleChoice() === null){
-          this.subjectSelectedRole.next(this.currentUser.customerRole.toLowerCase());
-        }
-        else{
-          this.subjectSelectedRole.next(this.storageService.getReportRoleChoice());
-        }
-      }
-      return this.subjectSelectedRole.getValue();
-    }
-    else{
-      return this.currentUser.customerRole;
-    }
-  }
-
   public setEffectiveRole(role: string){
     this.subjectSelectedRole.next(role);
   }
 
-  public get effectiveParentCustomerId(): string {
-    if(this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
-      if (this.subjectSelectedParentCustomerId.getValue() === null) {
-        if(this.storageService.getReportParentCustomerId() === null){
-          this.subjectSelectedParentCustomerId.next(this.currentUser.customerId.toString());
-        }
-        else{
-          this.subjectSelectedParentCustomerId.next(this.storageService.getReportParentCustomerId());
-        }
-      }
-      return this.subjectSelectedParentCustomerId.getValue();
-    }
-    else{
-      return this.currentUser.customerId.toString();
-    }
-  }
-
   public setEffectiveParentCustomerId(parentCustomerId: string){
     this.subjectSelectedParentCustomerId.next(parentCustomerId);
-  }
-
-  public get effectiveChildCustomerId(): string {
-    const child = this.subjectSelectedChildCustomerId.getValue();
-    if(this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
-      if (this.subjectSelectedChildCustomerId.getValue() === null) {
-        if(this.storageService.getReportChildCustomerId() === null){
-          this.subjectSelectedChildCustomerId.next(this.currentUser.customerId.toString());
-        }
-        else{
-          this.subjectSelectedChildCustomerId.next(this.storageService.getReportChildCustomerId());
-        }
-      }
-      return this.subjectSelectedChildCustomerId.getValue();
-    }
-    else{
-      return child ? child : this.currentUser.customerId.toString();
-    }
   }
 
   public setEffectiveChildCustomerId(childCustomerId: string){

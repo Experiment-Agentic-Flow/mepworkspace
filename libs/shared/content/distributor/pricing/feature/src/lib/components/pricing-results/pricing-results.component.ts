@@ -12,19 +12,14 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { PricingResultsGridColumnDefinition } from './configuration/pricing-results-grid-column-definition';
 import { PricingResultsGridConfig } from './configuration/pricing-results-grid.config';
-import {
-  filter,
-  take,
-  takeUntil,
-  switchMap,
-} from 'rxjs/operators';
+import { filter, take, takeUntil, switchMap } from 'rxjs/operators';
 import { PricingResultsGridDistributorColumnDefinition } from './configuration/pricing-results-grid-distributor-column-definition';
 import { combineLatest, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { PricingResultsRequestOptions } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { Router } from '@angular/router';
-import { Breadcrumb } from '@hcworkspace/shared/ui';
+import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
 import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
@@ -90,7 +85,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       maximumFractionDigits,
     });
   };
-  
+
   ngOnInit(): void {
     combineLatest([this.pricingRequestId$, this.stateService.sessionToken$])
       .pipe(
@@ -101,7 +96,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         this.requestOptions.pricingRequestId = pricingRequestId;
         this.requestOptions.authorizationToken = sessionToken.accessToken;
         this.gridOptions.dataSource = this.distributorPricingService.getPricingResultsDataSource(this.requestOptions);
-        
+
         this.gridOptions.dataSource.on('changed', (_) => {
           this.mepGrid.dxGrid.instance.endUpdate();
           this.isGridRefreshing = false;
@@ -204,8 +199,8 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     return notification;
   };
 
-  onPricingStatusHidden(isSuccess: boolean) {
-    if (isSuccess) {
+  onPricingStatusHidden(e: { isSuccess: boolean; isFinal: boolean }) {
+    if (e.isSuccess) {
       this.isGridLoadPanelDisabled = false;
       this.refreshGrid();
       this.setSelectedPriceItemsCount();

@@ -5,12 +5,13 @@ import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/s
 import { MODES, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
+import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ToolsProvider {
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService, private stateService: StateService) {}
 
   get zoomIn() {
     return {
@@ -311,6 +312,38 @@ export class ToolsProvider {
     };
   }
 
+  get openLayerSelector(): CanvasCommand {
+    return {
+      id: 'setActiveLayer',
+      type: TOOL_TYPE.toggle,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.setActiveLayer'),
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      command: COMMAND.openLayerSelector,
+      hotkey: KEY_BINDING_ACTION.setActiveLayer,
+    };
+  }
+
+  get openStyleSelector(): CanvasCommand {
+    return {
+      id: 'setActiveStyle',
+      type: TOOL_TYPE.toggle,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.setActiveStyle'),
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      command: COMMAND.openStyleSelector,
+      hotkey: KEY_BINDING_ACTION.setActiveStyle,
+    };
+  }
+
   get polygonWorkspace() {
     return {
       id: 'canvasPolygonWorkspace',
@@ -458,7 +491,6 @@ export class ToolsProvider {
       enabled: true,
       active: false,
       state: false,
-      hotkey: KEY_BINDING_ACTION.polar,
     };
   }
 
@@ -477,6 +509,22 @@ export class ToolsProvider {
       state: false,
       tool: { name: MODES.crosshair },
       hotkey: KEY_BINDING_ACTION.crosshairs,
+    };
+  }
+
+  get legend(): CanvasCommand {
+    return {
+      id: 'canvasToolLegend',
+      type: TOOL_TYPE.toggle,
+      command: COMMAND.toggleLegend,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: this.translocoService.translate('canvas.legend.show'),
+      onName: this.translocoService.translate('canvas.legend.hide'),
+      svgIcon: this.assetPath('legend.svg'),
+      enabled: true,
+      active: false,
+      state: false,
     };
   }
 
@@ -595,6 +643,22 @@ export class ToolsProvider {
     };
   }
 
+  get togglePolarOverride(): CanvasCommand {
+    return {
+      id: 'togglePolarOverride',
+      type: TOOL_TYPE.toggle,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.activatePolarMode'),
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      command: COMMAND.togglePolarOverride,
+      hotkey: KEY_BINDING_ACTION.polar,
+    };
+  }
+
   get disconnect(): CanvasCommand {
     return {
       id: 'disconnect',
@@ -626,6 +690,106 @@ export class ToolsProvider {
       hotkey: KEY_BINDING_ACTION.uncount,
     };
   }
+
+  get addToRun(): CanvasCommand {
+    return {
+      id: 'addToRun',
+      type: TOOL_TYPE.custom,
+      category: TOOL_CATEGORY.modes,
+      command: COMMAND.addToRun,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.addToRun'),
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      hotkey: KEY_BINDING_ACTION.addToRun,
+    };
+  }
+
+  get nextDrawing(): CanvasCommand {
+    return {
+      id: 'nextDrawing',
+      type: TOOL_TYPE.drawing,
+      category: TOOL_CATEGORY.drawing,
+      command: COMMAND.nextDrawing,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.nextDrawing'),
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      hotkey: KEY_BINDING_ACTION.nextDrawing,
+      callback: this.selectNextDrawing,
+    };
+  }
+
+  private readonly selectNextDrawing = () => {
+    this.stateService.selectNextDrawing();
+  };
+
+  get previousDrawing(): CanvasCommand {
+    return {
+      id: 'previousDrawing',
+      type: TOOL_TYPE.drawing,
+      category: TOOL_CATEGORY.drawing,
+      command: COMMAND.previousDrawing,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.previousDrawing'),
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      hotkey: KEY_BINDING_ACTION.previousDrawing,
+      callback: this.selectPreviousDrawing,
+    };
+  }
+
+  private readonly selectPreviousDrawing = () => {
+    this.stateService.selectPreviousDrawing();
+  };
+
+  get previouslySelectedDrawing(): CanvasCommand {
+    return {
+      id: 'previouslySelectedDrawing',
+      type: TOOL_TYPE.drawing,
+      category: TOOL_CATEGORY.modes,
+      command: COMMAND.previouslySelectedDrawing,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.previouslySelectedDrawing'),
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      hotkey: KEY_BINDING_ACTION.previouslySelectedDrawing,
+      callback: this.selectPreviouslySelectedDrawing ,
+    };
+  }
+
+  private readonly selectPreviouslySelectedDrawing  = () => {
+    this.stateService.selectPreviouslySelectedDrawing();
+  };
+
+  get nextSelectedDrawing(): CanvasCommand {
+    return {
+      id: 'nextSelectedDrawing',
+      type: TOOL_TYPE.drawing,
+      category: TOOL_CATEGORY.modes,
+      command: COMMAND.nextSelectedDrawing,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.nextSelectedDrawing'),
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      hotkey: KEY_BINDING_ACTION.nextSelectedDrawing,
+      callback: this.selectNextSelectedDrawing ,
+    }
+  }
+
+  private readonly selectNextSelectedDrawing  = () => {
+    this.stateService.selectNextSelectedDrawing();
+  };
 
   private assetPath(fileName: string) {
     // this asset path must be set up to for the app in angular.json

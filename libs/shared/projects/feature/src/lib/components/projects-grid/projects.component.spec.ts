@@ -4,12 +4,12 @@ import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { ProjectModel, ProjectStatus } from '@hcworkspace/shared/projects/model';
-import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/ui';
+import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultLinkToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { BusyDirective } from '@hcworkspace/utils-common';
+import { BusyDirective } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockService, MockDirective } from 'ng-mocks';
 import { of } from 'rxjs';
 
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '../../application-services/state.service';
@@ -150,10 +150,10 @@ describe('ProjectsComponent', () => {
       imports: [TranslocoTestingModule],
       declarations: [
         ProjectsComponent,
-        MockComponent(BusyDirective),
+        MockDirective(BusyDirective),
         MockComponent(MEPGridComponent),
         MockComponent(MepToolbarComponent),
-        MockComponent(SpinnerDirective),
+        MockDirective(SpinnerDirective),
       ],
       providers: [
         { provide: ProjectsGridConfig, useFactory: () => projectsGridConfigStub },
@@ -311,7 +311,7 @@ describe('ProjectsComponent', () => {
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
       item.itemClicked('test');
 
-      expect(deleteSpy).toHaveBeenCalledWith('123456');
+      expect(deleteSpy).toHaveBeenCalledWith('123456' as string);
     });
   });
 
@@ -319,7 +319,7 @@ describe('ProjectsComponent', () => {
     it('should set isNewProject to false and isManageProjectPopUpVisible to true', () => {
       component.isManageProjectPopUpVisible = false;
       component.isNewProject = true;
-      component.selectedProject = <any>{id: 'test'};
+      component.selectedProject = <any>{ id: 'test' };
       const emitSpy = spyOn(component.editClickEvent, 'emit');
 
       component.editProject();

@@ -2,6 +2,8 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { OAuthModule } from 'angular-oauth2-oidc';
+import { IdentityService } from 'apps/analytics-portal/src/app/services/identity.service';
+import { MockIdentityService } from 'apps/analytics-portal/src/testing/mocks/mock-identity-service';
 import { BsModalService, ModalModule } from 'ngx-bootstrap/modal';
 import { MockCustomerService } from '../../../../../src/testing/mocks/mock-customer.service';
 import { MockStateService } from '../../../../../src/testing/mocks/mock-state.service';
@@ -24,7 +26,8 @@ describe('HomeDefaultComponent', () => {
       providers: [
         BsModalService,
         { provide: CustomerService, useClass: MockCustomerService },
-        { provide: StateService, useClass: MockStateService }
+        { provide: StateService, useClass: MockStateService },
+        { provide: IdentityService, useClass: MockIdentityService}
       ],
       imports: [ModalModule.forRoot(), OAuthModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])]
     })

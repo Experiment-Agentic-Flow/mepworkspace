@@ -7,8 +7,8 @@ import { ContentHostDirective } from '../../../directives/content-host.directive
 import { EventEmitter } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search/ui';
-import { MockComponent, MockService } from 'ng-mocks';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
 describe('ResultsPanelComponent', () => {
   let resultsComponentMock: ISearchResultsPanelComponent;
@@ -18,8 +18,8 @@ describe('ResultsPanelComponent', () => {
       resultsComponentMock = {
         config: undefined,
         selectedItems: [],
-        setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => { },
-        setSearchResults: (results: any[]) => { },
+        setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => {},
+        setSearchResults: (results: any[]) => {},
         paginationMode: 'client',
         pageSize: undefined,
         pageChanged: new EventEmitter(),
@@ -40,18 +40,18 @@ describe('ResultsPanelComponent', () => {
       });
 
       const searchFacadeStub = MockService(SearchFacade, {
-        updateSearchTerm() { },
+        updateSearchTerm() {},
         isSearching$: EMPTY,
         pageSize$: EMPTY,
         pageNumber$: EMPTY,
         totalResultsCount$: EMPTY,
         searchResults$: EMPTY,
         selectedSearchResults$: EMPTY,
-        updatePageSize() { },
+        updatePageSize() {},
       });
 
       TestBed.configureTestingModule({
-        declarations: [ResultsPanelComponent, ContentHostDirective, MockComponent(SpinnerDirective)],
+        declarations: [ResultsPanelComponent, ContentHostDirective, MockDirective(SpinnerDirective)],
         providers: [
           { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
           { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
@@ -303,10 +303,10 @@ describe('ResultsPanelComponent', () => {
       searchProviderFacade.selectedSearchProvider$ = of(<any>{
         id: '1',
         searchAdapter: { paginationMode: 'client' },
-        key: providerKey
+        key: providerKey,
       });
 
-      const selectedSearchItem = { id: '1' }
+      const selectedSearchItem = { id: '1' };
       const searchFacade = TestBed.inject(SearchFacade);
       searchFacade.selectedSearchResults$ = of([selectedSearchItem]);
 

@@ -5,31 +5,21 @@ import * as DrawingsActions from '@hcworkspace/shared/drawings/data-access';
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import {
-  tap,
-  filter,
-  map,
-  switchMap,
-  withLatestFrom,
-  mergeMap,
-  catchError,
-  take,
-  skipUntil,
-} from 'rxjs/operators';
+import { tap, filter, map, switchMap, withLatestFrom, mergeMap, catchError, take, skipUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 import { of } from 'rxjs';
 
 import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
-import { ProjectsActions } from '@hcworkspace/shared/projects/data-access'
+import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 
 import {
   TakeoffActionTypes,
   CollapseTicksheetPanel,
   TakeoffSetCustomSize,
-} from '@hcworkspace/hcui/old-takeoff/data-access';
-import { PicklistsActionTypes, CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
-import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
+} from '@hcworkspace/hcui/legacy/takeoff/data-access';
+import { PicklistsActionTypes, CustomSizeAdded } from '@hcworkspace/hcui/legacy/picklist/data-access';
+import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
   ApplyPricingUpdateSuccess,
@@ -38,25 +28,17 @@ import {
   SummaryActionTypes,
 } from '@hcworkspace/hcui/summary/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade, RestLicenseService } from '@hcworkspace/shared/mep-license/data-access';
 import { PriceLaborService, PriceLaborPayload } from '@hcworkspace/hcui/shared/feature';
-import {
-  Catalog,
-  EstimateLineItem,
-  LaborUnits,
-  Tier,
-  WbsNodeExtended,
-  WbsTreeFilter,
-  WorkBreakdownTree,
-} from '@hcworkspace/data-models/estimate-models';
+import { Catalog, LaborUnits, Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import {
   BuildingDataSearchService,
   UpdateFittingItemLaborViewModel,
 } from '@hcworkspace/shared/content-providers/building-data/data-access';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { MepAuthenticateActionTypes } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
@@ -64,12 +46,14 @@ import { Estimate } from '@hcworkspace/shared/estimates/model';
 import * as GraphicalTakeoffActions from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
   constructor(
     private actions$: Actions,
     private router: Router,
+    private annotationsFacade: AnnotationsFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private licenseFacade: LicenseFacade,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
@@ -99,58 +83,72 @@ export class OrchestrationEffects {
     { dispatch: false }
   );
 
+  navigateFromEstimateSelectedToDrawings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.selectEstimate),
+      switchMap(() => {
+        return of(new CollapseTicksheetPanel(false));
+      }),
+      tap(() => {
+        this.router.navigate(['drawings'], { state: { waitForResolver: true } });
+      })
+    )
+  );
 
-  navigateFromEstimateSelectedToDrawings$ = createEffect(() => this.actions$.pipe(
-    ofType(EstimateActions.selectEstimate),
-    switchMap(() => {
-      return of(new CollapseTicksheetPanel(false));
-    }),
-    tap(() => {
-      this.router.navigate(['drawings'], { state: { waitForResolver: true } });
-    })
-  ));
+  navigateToDrawings$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateActions.createEstimateSuccess),
+        tap(() => {
+          this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
+        })
+      ),
+    { dispatch: false }
+  );
 
-  navigateToDrawings$ = createEffect(() => this.actions$.pipe(
-    ofType(EstimateActions.createEstimateSuccess),
-    tap(() => {
-      this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
-    })
-  ), { dispatch: false });
+  navigateToProjectEstimates$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(ProjectsActions.createProjectSuccess),
+        tap((action: any) => {
+          this.router.navigate([`./estimates/${action.payload.id}`], { state: { waitForResolver: false } });
+        })
+      ),
+    { dispatch: false }
+  );
 
-  navigateToProjectEstimates$ = createEffect(() => this.actions$.pipe(
-    ofType(ProjectsActions.createProjectSuccess),
-    tap((action: any) => {
-      this.router.navigate([`./estimates/${action.payload.id}`], { state: { waitForResolver: false } });
-    })
-  ), { dispatch: false });
+  customSizeAdded$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(PicklistsActionTypes.CustomSizeAdded),
+      map((action: CustomSizeAdded) => {
+        return new TakeoffSetCustomSize(action.sizeId);
+      })
+    )
+  );
 
+  apiError$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(
+          CloseoutActionTypes.ApiErrorCloseout,
+          EstimateActions.apiErrorEstimates,
+          TakeoffActionTypes.ApiErrorTakeoff
+        ),
+        withLatestFrom(this.mepAuthenticateFacade.isAuthenticated$),
+        filter(([action, authed]) => authed === true),
+        tap(([errorString, auth]: [any, boolean]) => {
+          this.navigateApiError(errorString);
+        })
+      ),
+    { dispatch: false }
+  );
 
-  customSizeAdded$ = createEffect(() => this.actions$.pipe(
-    ofType(PicklistsActionTypes.CustomSizeAdded),
-    map((action: CustomSizeAdded) => {
-      return new TakeoffSetCustomSize(action.sizeId);
-    })
-  ));
-
-
-  apiError$ = createEffect(() => this.actions$.pipe(
-    ofType(
-      CloseoutActionTypes.ApiErrorCloseout,
-      EstimateActions.apiErrorEstimates,
-      TakeoffActionTypes.ApiErrorTakeoff
-    ),
-    withLatestFrom(this.mepAuthenticateFacade.isAuthenticated$),
-    filter(([action, authed]) => authed === true),
-    tap(([errorString, auth]: [any, boolean]) => {
-      this.navigateApiError(errorString);
-    })
-  ), { dispatch: false });
-
-
-  priceUpdateApplied$ = createEffect(() => this.actions$.pipe(
-    ofType(SummaryActionTypes.ApplyPricingUpdateSuccess),
-    map((action: ApplyPricingUpdateSuccess) => EstimateActions.loadEstimate({ id: action.payload }))
-  ));
+  priceUpdateApplied$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SummaryActionTypes.ApplyPricingUpdateSuccess),
+      map((action: ApplyPricingUpdateSuccess) => EstimateActions.loadEstimate({ id: action.payload }))
+    )
+  );
 
   loadContacts$ = createEffect(() =>
     this.actions$.pipe(
@@ -159,89 +157,92 @@ export class OrchestrationEffects {
     )
   );
 
-  graphicalQuantityChanged$ = createEffect(() => this.actions$.pipe(
-    ofType(EstimateTakeoffActions.updateSelectedLineItemQuantity),
-    withLatestFrom(
-      this.estimateTakeoffFacade.selectedLineItem$,
-      this.drawingFacade.allDrawings$,
-      this.licenseFacade.featureServerSideCalculations$
-    ),
-    filter(([action, selectedEstimateLineItem, allDrawings, isServerSideCalculationsFeatureFlagEnabled]) => {
-      const hasDigitalDrawing = allDrawings?.some((d) => d.isDigitalDrawing);
-      return (
-        action.quantity &&
-        !selectedEstimateLineItem.isAssembly &&
-        hasDigitalDrawing &&
-        isServerSideCalculationsFeatureFlagEnabled
-      );
-    }),
-    switchMap(([action, selectedEstimateLineItem]) => {
-      return this.priceLaborService
-        .calculateTotalPriceLabor(
-          new PriceLaborPayload(
-            selectedEstimateLineItem.unitPrice,
-            selectedEstimateLineItem.labor,
-            selectedEstimateLineItem.quantity,
-            selectedEstimateLineItem.priceLaborUnit
+  graphicalQuantityChanged$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.updateSelectedLineItemQuantity),
+      withLatestFrom(
+        this.estimateTakeoffFacade.selectedLineItem$,
+        this.drawingFacade.allDrawings$,
+        this.licenseFacade.featureServerSideCalculations$
+      ),
+      filter(([action, selectedEstimateLineItem, allDrawings, isServerSideCalculationsFeatureFlagEnabled]) => {
+        const hasDigitalDrawing = allDrawings?.some((d) => d.isDigitalDrawing);
+        return (
+          action.quantity &&
+          !selectedEstimateLineItem.isAssembly &&
+          hasDigitalDrawing &&
+          isServerSideCalculationsFeatureFlagEnabled
+        );
+      }),
+      switchMap(([action, selectedEstimateLineItem]) => {
+        return this.priceLaborService
+          .calculateTotalPriceLabor(
+            new PriceLaborPayload(
+              selectedEstimateLineItem.unitPrice,
+              selectedEstimateLineItem.labor,
+              selectedEstimateLineItem.quantity,
+              selectedEstimateLineItem.priceLaborUnit
+            )
           )
-        )
-        .pipe(
-          map((response) => {
-            return EstimateTakeoffActions.graphicalQuantityChanged({ priceLaborQuantity: response });
-          })
-        );
-    })
-  ));
+          .pipe(
+            map((response) => {
+              return EstimateTakeoffActions.graphicalQuantityChanged({ priceLaborQuantity: response });
+            })
+          );
+      })
+    )
+  );
 
-
-  laborUnitsChanged$ = createEffect(() => this.actions$.pipe(
-    ofType(EstimateActions.changeLaborUnits),
-    switchMap((action) => {
-      return this.estimateLineItemSummaryService
-        .getEstimateLineItemsForPriceUpdate(action.estimate.id, [Catalog.BuildingData])
-        .pipe(
-          switchMap((estimateLineItems) => {
-            if (estimateLineItems?.length > 0) {
-              const updateFittingItems = estimateLineItems.map(
-                (lineItem) =>
-                  <UpdateFittingItemLaborViewModel>{
-                    id: lineItem.itemId,
-                    size: lineItem.sizeString,
-                  }
-              );
-              return this.buildingDataSearchService
-                .getFittingItemsLaborByLaborUnits(action.estimate.laborUnits, updateFittingItems)
-                .pipe(
-                  switchMap((updatedFittingItems) => {
-                    const updateEstimateLineItems = estimateLineItems.map((lineItem) => {
-                      const updatedFittingItem = updatedFittingItems.find(
-                        (updatedFittingItem) =>
-                          updatedFittingItem.id === lineItem.itemId && updatedFittingItem.size === lineItem.sizeString
-                      );
-                      return <EstimateLineItemPriceUpdate>{ ...lineItem, labor: updatedFittingItem.laborHours };
-                    });
-
-                    return this.estimateLineItemSummaryService.applyEstimateLineItemsForPriceUpdate(
-                      action.estimate.id,
-                      updateEstimateLineItems
-                    );
-                  })
+  laborUnitsChanged$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.changeLaborUnits),
+      switchMap((action) => {
+        return this.estimateLineItemSummaryService
+          .getEstimateLineItemsForPriceUpdate(action.estimate.id, [Catalog.BuildingData])
+          .pipe(
+            switchMap((estimateLineItems) => {
+              if (estimateLineItems?.length > 0) {
+                const updateFittingItems = estimateLineItems.map(
+                  (lineItem) =>
+                    <UpdateFittingItemLaborViewModel>{
+                      id: lineItem.itemId,
+                      size: lineItem.sizeString,
+                    }
                 );
-            } else {
-              return of(true);
-            }
-          }),
-          catchError(() => of(false)),
-          mergeMap((laborUpdated) => {
-            if (laborUpdated) {
-              return this.estimateLineItemsLaborUpdated();
-            } else {
-              return this.revertEditedEstimateLaborUnits(action.estimate, action.oldLaborUnits);
-            }
-          })
-        );
-    })
-  ));
+                return this.buildingDataSearchService
+                  .getFittingItemsLaborByLaborUnits(action.estimate.laborUnits, updateFittingItems)
+                  .pipe(
+                    switchMap((updatedFittingItems) => {
+                      const updateEstimateLineItems = estimateLineItems.map((lineItem) => {
+                        const updatedFittingItem = updatedFittingItems.find(
+                          (updatedFittingItem) =>
+                            updatedFittingItem.id === lineItem.itemId && updatedFittingItem.size === lineItem.sizeString
+                        );
+                        return <EstimateLineItemPriceUpdate>{ ...lineItem, labor: updatedFittingItem.laborHours };
+                      });
+
+                      return this.estimateLineItemSummaryService.applyEstimateLineItemsForPriceUpdate(
+                        action.estimate.id,
+                        updateEstimateLineItems
+                      );
+                    })
+                  );
+              } else {
+                return of(true);
+              }
+            }),
+            catchError(() => of(false)),
+            mergeMap((laborUpdated) => {
+              if (laborUpdated) {
+                return this.estimateLineItemsLaborUpdated();
+              } else {
+                return this.revertEditedEstimateLaborUnits(action.estimate, action.oldLaborUnits);
+              }
+            })
+          );
+      })
+    )
+  );
 
   updateEstimates$ = createEffect(() =>
     this.actions$.pipe(
@@ -251,14 +252,14 @@ export class OrchestrationEffects {
         allEstimates.forEach((estimate: HcuiEstimate) => {
           if (estimate.workBreakdownTreeList.length === 0) {
             return this.updateEstimateWbsTreeList(estimate);
-          }
-          else {
+          } else {
             return of(estimate);
           }
         });
         return EstimateActions.updateEstimates({ updatedEstimates: allEstimates });
       })
-    ));
+    )
+  );
 
   selectOrCreateEstimate$ = createEffect(() =>
     this.actions$.pipe(
@@ -277,7 +278,8 @@ export class OrchestrationEffects {
       map((action) => {
         return new DrawingsActions.ClearDrawings();
       })
-    ));
+    )
+  );
 
   createLineItemSuccess$ = createEffect(() =>
     this.actions$.pipe(
@@ -288,7 +290,7 @@ export class OrchestrationEffects {
     )
   );
 
-   generateAutoFittingsWithLineItems$ = createEffect(() =>
+  generateAutoFittingsWithLineItems$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.generateAutoFittingsWithLineItems),
       withLatestFrom(this.licenseFacade.featureAutomaticFittings$),
@@ -296,6 +298,19 @@ export class OrchestrationEffects {
       map(([action, _]) => {
         const estimateLineItem = action.estimateLineItem;
         return GraphicalTakeoffActions.generateAutomaticFittings({ estimateLineItem: estimateLineItem });
+      })
+    )
+  );
+
+  updateLineItemAnnotationGroup$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess),
+      map((action) => {
+        return GraphicalTakeoffActions.updateLineItemAnnotationGroup({
+          annotationGroup: action.annotationDetails.annotationGroup,
+          count: action.annotationDetails.countedCount,
+          length: action.annotationDetails.countedLength,
+        });
       })
     )
   );
@@ -342,6 +357,19 @@ export class OrchestrationEffects {
         ];
       })
     )
+  );
+
+  deleteLineItemsByAnnotationGroupSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess),
+        withLatestFrom(this.licenseFacade.featureDevAutomaticFittings$),
+        filter(([_, isDevAutomaticFittings]) => isDevAutomaticFittings === true),
+        tap(([action, _]) => {
+          this.annotationsFacade.deleteAnnotationGroupByEstimateLineItemId(action.fittingId);
+        })
+      ),
+    { dispatch: false }
   );
 
   createProjectFromEstimateCreation$ = createEffect(() =>

@@ -5,11 +5,12 @@ import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
 import { of } from 'rxjs';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { LaborPayloadModel, LaborRateType, LaborCrewItemModel } from '@hcworkspace/hcui/closeout/data-access';
-import { DevextremeTestDoublesModule, DxiColumnTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxiColumnTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { By } from '@angular/platform-browser';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('CrewrateComponent', () => {
   let component: CrewrateComponent;
@@ -231,7 +232,7 @@ describe('CrewrateComponent', () => {
       it('shoud check no. of visible columns', () => {
         const closeoutStateService = TestBed.inject(CloseoutStateService);
         spyOnProperty(closeoutStateService, 'featureFlagData$').and.returnValue(
-          of({ TruEst_SwissLicense: true, TruEst_UKLicense: false })
+          of({ TruEst_SwissLicense: true, TruEst_UKLicense: false } as FeatureToggleData)
         );
 
         fixture = TestBed.createComponent(CrewrateComponent);
@@ -249,7 +250,7 @@ describe('CrewrateComponent', () => {
       it('should hide "Fringe" column', () => {
         const closeoutStateService = TestBed.inject(CloseoutStateService);
         spyOnProperty(closeoutStateService, 'featureFlagData$').and.returnValue(
-          of({ TruEst_SwissLicense: true, TruEst_UKLicense: false })
+          of({ TruEst_SwissLicense: true, TruEst_UKLicense: false } as FeatureToggleData)
         );
 
         fixture = TestBed.createComponent(CrewrateComponent);
@@ -269,7 +270,7 @@ describe('CrewrateComponent', () => {
       it('shoud check no. of visible columns', () => {
         const closeoutStateService = TestBed.inject(CloseoutStateService);
         spyOnProperty(closeoutStateService, 'featureFlagData$').and.returnValue(
-          of({ TruEst_SwissLicense: false, TruEst_UKLicense: false })
+          of({ TruEst_SwissLicense: false, TruEst_UKLicense: false } as FeatureToggleData)
         );
 
         fixture = TestBed.createComponent(CrewrateComponent);

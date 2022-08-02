@@ -1,21 +1,19 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { Drawing, Legend } from '@hcworkspace/shared/drawings/model';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { NEVER, of, Subject } from 'rxjs';
+import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
-import { TrimbleNotificationsService } from '../services/trimble-notifications.service';
 import {
   ClearSelectedDrawing,
   ClearSelectedDrawingIds,
   ConvertDrawing,
-  ConvertDrawingError,
   DeleteDrawing,
   DeleteDrawings,
-  DrawingCreated,
+  DownloadDrawings,
   EditDrawingName,
   EditDrawingOrder,
   EditDrawingRotation,
@@ -25,15 +23,23 @@ import {
   GetDrawingsWithAnnotations,
   LoadDrawings,
   LoadDrawingScales,
+  NextDrawing,
+  PreviousDrawing,
+  SelectPreviouslySelectedDrawing,
   QueryUploadedDrawings,
+  RefreshDrawings,
   RequestUploadDrawingBatch,
+  RestoreDrawing,
   SaveCalibratedDrawingScale,
   SaveDocumentToConvert,
+  SaveLegend,
   SelectDrawing,
   SelectDrawingIds,
   SelectDrawingScale,
   SetCalibratedDrawingScale,
+  SelectNextSelectedDrawing,
   SwapDrawings,
+  SortDrawings,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
@@ -46,7 +52,6 @@ describe('DrawingsFacade', () => {
     stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id-1');
     stateService.isometricScale$ = of(false);
-    stateService.useTrimbleConversionService$ = of(false);
 
     trimbleConversionService = MockService(TrimbleConversionService);
 
@@ -216,13 +221,25 @@ describe('DrawingsFacade', () => {
     });
   });
 
+  describe('refreshDrawings', () => {
+    it('should dispatch refresh drawings action for the specified estimate id', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.refreshDrawings('estimate-id-test');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new RefreshDrawings('estimate-id-test'));
+    });
+  });
+
   describe('uploadDrawings', () => {
     it('should upload files to trimble conversion service', () => {
       const promise = Promise.resolve();
       spyOn(trimbleConversionService, 'uploadFiles').and.returnValue(promise);
       const subject = TestBed.inject(DrawingsFacade);
 
-      const files = [{name: 'file-name'}] as File[];
+      const files = [{ name: 'file-name' }] as File[];
       const result = subject.uploadDrawings(files, 'estimate-id');
 
       expect(result).toBe(promise);
@@ -280,6 +297,7 @@ describe('DrawingsFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(new DeleteDrawing('drawing-id'));
     });
   });
+  
   describe('deleteDrawings', () => {
     it('should dispatch a DeleteDrawings action', () => {
       const mockStore = TestBed.inject(Store);
@@ -289,6 +307,54 @@ describe('DrawingsFacade', () => {
       subject.deleteDrawings(['drawing-id']);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(new DeleteDrawings(['drawing-id']));
+    });
+  });
+
+  describe('NextDrawing', () => {
+    it('should dispatch NextDrawing', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.nextDrawing();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new NextDrawing());
+    });
+  });
+
+  describe('PreviousDrawing', () => {
+    it('should dispatch PreviousDrawing', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.previousDrawing();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new PreviousDrawing());
+    });
+  });
+
+  describe('SelectPreviouslySelectedDrawing', () => {
+    it('should dispatch SelectPreviouslySelectedDrawing', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.selectPreviouslySelectedDrawing();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new SelectPreviouslySelectedDrawing());
+    });
+  });
+
+  describe('SelectNextSelectedDrawing', () => {
+    it('should dispatch SelectNextSelectedDrawing', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.selectNextSelectedDrawing();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new SelectNextSelectedDrawing());
     });
   });
 
@@ -424,9 +490,11 @@ describe('DrawingsFacade', () => {
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.swapDrawings('orig_1234', "rev_5647", "orig_OLD", {a:1,b:2,c:3,d:4,tx:5,ty:6});
+      subject.swapDrawings('orig_1234', 'rev_5647', 'orig_OLD', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new SwapDrawings('orig_1234', "rev_5647", "orig_OLD",{a:1,b:2,c:3,d:4,tx:5,ty:6}));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        new SwapDrawings('orig_1234', 'rev_5647', 'orig_OLD', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
+      );
     });
   });
 
@@ -451,6 +519,18 @@ describe('DrawingsFacade', () => {
       subject.saveCalibratedDrawingScale(<Scale>{ id: 'scale-id' });
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(new SaveCalibratedDrawingScale(<Scale>{ id: 'scale-id' }));
+    });
+  });
+
+  describe('saveLegend', () => {
+    it('should dispatch SaveLegend', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.saveLegend('drawing-id', { active: true } as Legend);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new SaveLegend('drawing-id', { active: true } as Legend));
     });
   });
 
@@ -529,6 +609,38 @@ describe('DrawingsFacade', () => {
       const subject = TestBed.inject(DrawingsFacade);
       subject.getDrawingsWithAnnotations('estimateId');
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new GetDrawingsWithAnnotations('estimateId'));
+    });
+  });
+
+  describe('downloadDrawings', () => {
+    it('should dispatch an action to download drawings', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      subject.downloadDrawings(['drawing-id'], 'test-estimate');
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new DownloadDrawings(['drawing-id'], 'test-estimate'));
+    });
+  });
+
+  describe('restoreDrawing', () => {
+    it('should dispatch RestoreDrawing', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.restoreDrawing('drawing-id');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new RestoreDrawing('drawing-id'));
+    });
+  });
+
+  describe('sortDrawings', () => {
+    it('should dispatch an action to sort drawings', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      subject.sortDrawings('scale','asc');
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new SortDrawings('scale', 'asc'));
     });
   });
 });

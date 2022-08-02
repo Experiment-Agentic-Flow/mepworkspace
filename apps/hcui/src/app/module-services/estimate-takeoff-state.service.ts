@@ -14,12 +14,14 @@ import { getCurrencySymbol } from '@angular/common';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
@@ -28,6 +30,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   accessToken$: Observable<string>;
   favoritesContentProviders$: Observable<ContentProvider[]>;
   assemblyFavoritesContentProviders$: Observable<ContentProvider[]>;
+  assembliesContentProviders$: Observable<ContentProvider[]>;
   contentProviders$: Observable<ContentProvider[]>;
   currencySymbol$: Observable<string>;
   selectedEstimateId$: Observable<string>;
@@ -47,15 +50,16 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedDrawing$: Observable<Drawing>;
   isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
   featureLineItemAttachments$: Observable<boolean>;
-  featureReplaceLineItem$: Observable<boolean>;
   estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
   isAutomaticFittingsEnabled$: Observable<boolean>;
+  isDevAutomaticFittings$: Observable<boolean>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
-  isLengthCountAssembliesEnabled$: Observable<boolean>;
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
-  isQuantityColumnEnabled$: Observable<boolean>;
   splitPriceAndLaborUnitEnabled$: Observable<boolean>;
+  isAssembliesTakeoffEnabled$: Observable<boolean>;
+  isDevAddTakeoffSagaEnabled$: Observable<boolean>;
+  currentAnnotation$: Observable<AnnotationGroup>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -64,12 +68,15 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private drawingFacade: DrawingsFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private contentViewTypeService: ContentViewTypeService,
-    private wbsFacade: WbsFacade
+    private wbsFacade: WbsFacade,
+    private annotationsFacade: AnnotationsFacade
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
     this.favoritesContentProviders$ = this.contentProviderFactory.favoritesContentProviders$;
-    this.assemblyFavoritesContentProviders$ = this.contentProviderFactory.assemblyFavoritesContentProviders$;
+    this.assemblyFavoritesContentProviders$ = this.contentProviderFactory.takeoffAssemblyFavoritesContentProviders$;
+    this.assembliesContentProviders$ = this.contentProviderFactory.assembliesContentProviders$;
+
     this.splitPriceAndLaborUnitEnabled$ = this.licenseFacade.featureDevPriceLabourUnit$;
 
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
@@ -113,14 +120,26 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
     this.featureLineItemAttachments$ = this.licenseFacade.featureLineItemAttachments$;
-    this.featureReplaceLineItem$ = this.licenseFacade.featureReplaceLineItem$;
     this.estimateWbsTrees$ = this.estimatesFacade.wbsTreeList$;
     this.isAutomaticFittingsEnabled$ = this.licenseFacade.featureAutomaticFittings$;
+    this.isDevAutomaticFittings$ = this.licenseFacade.featureDevAutomaticFittings$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.selectedEstimatePhysicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
-    this.isLengthCountAssembliesEnabled$ = this.licenseFacade.featureLengthCountAssemblies$;
-    this.isQuantityColumnEnabled$ = this.licenseFacade.featureQuantityColumn$;
     this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
+
+    this.isAssembliesTakeoffEnabled$ = combineLatest([
+      this.licenseFacade.featureCraftTableAssembly$,
+      this.licenseFacade.isNALicenseFlag$,
+      this.estimatesFacade.selectedEstimateIndustry$,
+    ]).pipe(
+      takeWhile(() => this.alive),
+      map(([hasCraftTableAssemblyFeature, isNALicense, estimateIndustry]) => {
+        return hasCraftTableAssemblyFeature && isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
+      })
+    );
+
+    this.isDevAddTakeoffSagaEnabled$ = this.licenseFacade.featureDevAddTakeoffSaga$;
+    this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {

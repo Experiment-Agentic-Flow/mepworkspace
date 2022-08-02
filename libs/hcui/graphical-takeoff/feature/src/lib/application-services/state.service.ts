@@ -1,14 +1,22 @@
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { Observable } from 'rxjs';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 export abstract class StateService {
   abstract currentAnnotation$: Observable<AnnotationGroup>;
   abstract isAnnotationGroupUpdated$: Observable<boolean>;
+  abstract isAnnotationGroupDeleted$: Observable<boolean>;
   abstract currentLineItemQuantity$: Observable<number>;
   abstract currentAnnotationQuantities$;
   abstract selectedDrawing$: any;
   abstract selectedEstimateId$: Observable<string>;
-  abstract featureLengthCountAssemblies$: Observable<boolean>;
+  abstract annotationGroups$: Observable<AnnotationGroup[]>;
+  abstract featureDevAutomaticFittings$: Observable<boolean>;
+  abstract featureAutomaticFittings$: Observable<boolean>;
+  abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
+  abstract isDevAddTakeoffSagaEnabled$: Observable<boolean>;
+  abstract isAutoFittingsToggled$: Observable<boolean>;
+  abstract selectedLineItem$: Observable<EstimateLineItem>;
   abstract cancelCurrentTakeoff();
   abstract createAnnotationGroup(payload: any);
   abstract clearSelectedLineItem();

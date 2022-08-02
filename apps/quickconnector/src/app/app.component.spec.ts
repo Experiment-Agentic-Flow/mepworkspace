@@ -18,7 +18,7 @@ describe('AppComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports:[
+      imports: [
         BrowserModule,
         RouterModule.forRoot([], { relativeLinkResolution: 'legacy' }),
         EffectsModule.forRoot([]),
@@ -29,18 +29,20 @@ describe('AppComponent', () => {
               strictStateImmutability: false,
               strictActionImmutability: false,
               strictStateSerializability: false,
-              strictActionSerializability: false
-            }
-          }),
+              strictActionSerializability: false,
+            },
+          }
+        ),
         TeklamepSharedErrorModule,
-        TeklamepQuickconnectorShellModule
+        TeklamepQuickconnectorShellModule,
       ],
       declarations: [AppComponent],
       providers: [
-        { provide: 'msdsApiUrl', useValue: environment.msdsApiUrl },
         { provide: 'discoveryApiUrl', useValue: environment.discoveryApiUrl },
-        { provide: 'nsApiUrl', useValue: environment.nsApiUrl }
-      ]
+        { provide: 'nsApiUrl', useValue: environment.nsApiUrl },
+        { provide: 'trimbleIdentityUrl', useValue: environment.trimbleIdentityUrl },
+        { provide: 'gainsightKey', useValue: environment.gainsightKey },
+      ],
     }).compileComponents();
   });
 

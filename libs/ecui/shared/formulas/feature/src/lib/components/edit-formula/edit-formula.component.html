@@ -1,0 +1,208 @@
+<div class="container-fluid w-100s m-0 p-0" *transloco="let tl">
+
+  <div id="libraries-title" class="row w-100 m-0">
+    <combo-title title="{{tl('editFormula.title')}}" isVisibleSearchIcon="true" style="width: 100%">
+    </combo-title>
+  </div>
+
+  <!-- header area - formula name, etc -->
+  <div class="row w-100s p-3 m-3" style="background-color: white; font-size: 12px; box-shadow: 0px 2px 3px rgba(54,53,69,0.15);">
+    <div class="col">
+      <div class="row">
+        <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
+      </div>
+
+      <div class="row mt-3 ml-2" style="font-weight: 500;">
+        {{tl('editFormula.formulaName')}}
+      </div>
+
+      <div class="row mt-3 ml-2" style="font-weight: 500;">
+        <text-input
+          [id]="'formula-name'"
+          [textInput]="nameLogic"
+          placeHolder="{{ tl('editFormula.formulaNamePlaceHolder') }}"
+          [isCssMedium]="true"
+          [inheritBackground]="false"
+          [isCssNoBorder]="false"
+          [style.width]="'50%'"
+          (editingComplete)="onChangeFormulaName()"
+          [isBubbleErrorToolTip]="true"
+          [maxLength]="nameMax + 1"
+          [restoreFocusOnError]="false"
+          [simulateNextInputControlOnEnter]="false"
+          [escapeKeyReverts]="true"
+          #nameInput>
+        </text-input>
+      </div>
+
+      <div class="row align-items-center mt-3 ml-2" style="font-weight: 500;">
+        <div class="col-auto">
+          {{tl('editFormula.toggleCards')}}
+        </div>
+        <div class="col-auto mr-2">
+          <!--
+          <input type="checkbox"
+            style="margin-top:5px; margin-left:20px; margin-right:5px"
+            id="checkbox-variables"
+            [(ngModel)]="showVariables"
+            (change)="showVariables != showVariables"
+            [disabled]= "false"/>
+          -->
+          <custom-checkbox
+            id="checkbox-variables"
+            [value]="'variables'"
+            [checked]="showVariables"
+            (onCheckbox)="onVariableCheckbox()"
+            [paddingLeft]="22"
+            [disabled]= "false">
+          </custom-checkbox>
+        </div>
+        <div class="col-auto mr-2">
+          {{tl('editFormula.variables')}}
+        </div>
+        <div class="col-auto mr-2">
+          <!--
+          <input type="checkbox"
+            style="margin-top:5px; margin-left:20px; margin-right:5px"
+            id="checkbox-formula"
+            [(ngModel)]="showFormula"
+            (change)="showFormula != showFormula"
+            [disabled]= "false"/>
+          -->
+          <custom-checkbox
+            id="checkbox-formula"
+            [value]="'formula'"
+            [checked]="showFormula"
+            (onCheckbox)="showFormula = !showFormula"
+            [paddingLeft]="22"
+            [disabled]= "false">
+          </custom-checkbox>
+        </div>
+        <div class="col-auto mr-2">
+          {{tl('editFormula.formula')}}
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- below the header area -->
+  <div class="row w-100s pl-3 pr-3" style="flex-wrap: nowrap;">
+
+    <!-- left panel -->
+    <div class="col-auto left-panel scroll-box">
+      <div class="inner-ne-resize scroll-box pr-2">
+      <!-- Variables -->
+      <div *ngIf="showVariables" id="variablesDiv" class="row variable-card mb-3" style="height: 350px">
+        <div class="col">
+          <twineworkspace-table
+            [id]="'formulaVariables'"
+            tableTitle="{{ tl('editFormula.variables') }}"
+            buttonText="{{ tl('editFormula.addVariable') }}"
+            [columnInfos]="variablesColumnInfos"
+            [columnHeadersLogic]="variablesColumnHeadersLogic"
+            [rowCollection]="formula ? formula.variables : []"
+            [isDisableButton] = "nameLogic.hasError"
+            buttonType="0"
+            [selectedRow]="selectedVariable"
+            (newEntryEvent)="addNewVariable()"
+            (rowClick)="onVariableRowClick($event)"
+            [primaryButtonHeight]="'32px'"
+            [moreMenuItems]= "moreVariableMenuItems"
+            (onMoreMenuItem)="moreMenuSelectedOnVariable($event)"
+            (onRowOrderChange) ="onVariablesRowOrderChange()"
+            leftIcon= "common:emptystatevariableandmember"
+            emptyTableTitle= "{{ tl('editFormula.emptyCard.noVariable1') }}"
+            emptyTableMessage= "{{ tl('editFormula.emptyCard.noVariable2') }}"
+            [iconSize]="'120px'"
+            [showDragVertIcon]="true"
+            showRowNumberColumn="true"
+        > <!--            
+              buttonType="0"
+              [addOptions]="variableTypeTextMap" -->
+         </twineworkspace-table>
+        </div>
+      </div>
+
+      <!-- Formula -->
+      <!-- No need to set height here,card adjusting height dynamically-->
+      <div *ngIf="showFormula" id="formulaDiv" class="row card formula-card p-3" style="overflow-y: auto; flex-wrap: nowrap; height: 350px;">
+        <div class="row section-header" style="flex-wrap: nowrap">
+          <div class="col">
+            <div id="section-title" class="section-title">
+              {{ tl('editFormula.formula') | uppercase }}
+            </div>
+          </div>
+        </div>
+        <div class="col scroll-box" style="height: 100%;">
+          <twineworkspace-edit-formula-definition 
+            [id]= "formulaId" 
+            [formulaDefinition]="formulaDefinition" 
+            [unit]="formulaUnit" 
+            [variables]="variables" 
+            [formulaMetaData]="formulaMetaData" 
+            (onChanges)="onFormulaChanged($event)"
+            (onSelect)="disableRightPanel($event)"
+            [isDisable]="nameLogic.hasError" 
+          ></twineworkspace-edit-formula-definition>
+         </div>
+      </div>
+      </div>
+    </div>
+
+    <!-- right panel -->
+    <div class="col" style="padding-top: 0; padding-left: 8px; height: calc(100vh - 320px);">
+      <div class="card h-100 mw-100">
+
+        <div *ngIf="showEditVariablePanel">
+          <edit-variable
+            [id]="editVariableId"
+            [variableToEdit]="selectedVariable"
+            [autoSelectNameOnLoad]="selectedVariableIsNew"
+            [allVariables]="formula ? formula.variables : []"
+            (fieldChanged)="onChangeVariable($event)"
+            (disableButtonOnError)="isVariableAddDisabled = $event"
+            (tabSelectionReset) = "selectedVariableIsNew = $event"
+          ></edit-variable>
+        </div>
+
+        <div *ngIf="showEditFormulaPanel">
+          <!-- todo -->
+        </div>
+
+        <div *ngIf="! showEditVariablePanel" class="card h-100 mw-100">
+          <div class="row h-100" style="margin: 75px; align-items: center; align-self: center;">
+            <div class="col-auto" id="no-details-icon">
+              <mat-icon
+                svgIcon="common:emptystatedetailspanel"
+                style="margin-right: 5px; width: 120px; height: 100px"
+                inline="true"
+              ></mat-icon>
+            </div>
+            <div id="no-details-text" class="col m-2">
+              <div class="row">
+                <div class="empty-state-text" style="font-size: 20px">
+                  {{ tl('costLibrary.createAssembly.emptyCard.noDialogue') }}
+                </div>
+              </div>
+              <div class="row">
+                <div class="empty-state-text" style="font-size: 12px">
+                  {{ tl('costLibrary.createAssembly.emptyCard.placeholderForEmptyState') }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+  
+      </div>
+    </div>
+
+  </div>
+  <bs-confirm-modal
+  #formulaVariableDeleteConfirmModal
+  [id]="'formulaVariableDeleteConfirmModal'"
+  (okClicked)="formulaVariableDeleteConfirmOk()"
+  [isBubbleErrorToolTip]="true"
+  >
+  </bs-confirm-modal>
+</div>

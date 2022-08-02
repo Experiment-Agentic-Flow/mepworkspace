@@ -1,9 +1,8 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { Catalog, Origin, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
-  QuantityCellTemplateComponent,
   SourceCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import {
@@ -22,6 +21,8 @@ import {
 import { Subject } from 'rxjs';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
+import { CountLengthEditCellTemplateComponent } from '../../templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
+import { Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
@@ -78,15 +79,6 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
       this.priceUnit.visible = enabled;
       this.laborUnit.visible = enabled;
     });
-    this.stateService.isQuantityColumnEnabled$
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe((isQuantityColumnEnabled) => {
-        if (isQuantityColumnEnabled) {
-          this.quantity.visible = false;
-        } else {
-          this.quantityCountLength.visible = false;
-        }
-      });
   }
 
   source = createColumnOptions({
@@ -126,11 +118,16 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   length = createColumnOptions({
     alignment: 'right',
     caption: this.translocoService.translate('estimateTakeoff.grid.length'),
-    dataField: 'quantity',
+    dataField: 'length',
     name: 'length',
+    width: 95,
     customCellTemplate: {
       templateName: 'countLengthTemplate',
       component: CountLengthCellTemplateComponent,
+    },
+    customEditCellTemplate: {
+      templateName: 'countLengthEditCellTemplate',
+      component: CountLengthEditCellTemplateComponent,
     },
     allowEditing: true,
     editorOptions: { format: '#0.00', step: 0, showClearButton: false },
@@ -139,7 +136,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
         message: this.translocoService.translate('estimateTakeoff.assemblyQuantityMessage'),
         ignoreEmptyValue: false,
         reevaluate: true,
-        validationCallback: this.validateAssemblyQuantity,
+        validationCallback: this.validateQuantity,
       }),
       createRangeRule({
         max: 9999999999.999,
@@ -151,16 +148,22 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     allowFiltering: true,
     showInColumnChooser: false,
     calculateFilterExpression: this.lengthFilterExpression,
+    filterOperations: ['=', '<>', '<', '>', '<=', '>=', 'between'],
   });
 
   count = createColumnOptions({
     alignment: 'right',
     caption: this.translocoService.translate('estimateTakeoff.grid.count'),
-    dataField: 'quantity',
+    dataField: 'count',
     name: 'count',
+    width: 95,
     customCellTemplate: {
       templateName: 'countLengthTemplate',
       component: CountLengthCellTemplateComponent,
+    },
+    customEditCellTemplate: {
+      templateName: 'countLengthEditCellTemplate',
+      component: CountLengthEditCellTemplateComponent,
     },
     allowEditing: true,
     editorOptions: { format: '#0.00', step: 0, showClearButton: false },
@@ -169,7 +172,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
         message: this.translocoService.translate('estimateTakeoff.assemblyQuantityMessage'),
         ignoreEmptyValue: false,
         reevaluate: true,
-        validationCallback: this.validateAssemblyQuantity,
+        validationCallback: this.validateQuantity,
       }),
       createRangeRule({
         max: 9999999999.999,
@@ -181,6 +184,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     allowFiltering: true,
     showInColumnChooser: false,
     calculateFilterExpression: this.countFilterExpression,
+    filterOperations: ['=', '<>', '<', '>', '<=', '>=', 'between'],
   });
 
   quantityCountLength = createColumnOptions({
@@ -192,33 +196,6 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     columns: [this.length, this.count],
     allowEditing: true,
     allowFiltering: true,
-    allowSorting: false,
-  });
-
-  quantity = createColumnOptions({
-    alignment: 'right',
-    dataField: 'quantity',
-    caption: this.translocoService.translate('estimateTakeoff.grid.quantity'),
-    customCellTemplate: {
-      templateName: 'quantityTemplate',
-      component: QuantityCellTemplateComponent,
-    },
-    allowEditing: true,
-    allowFiltering: true,
-    editorOptions: { format: '#0.00', step: 0, showClearButton: true },
-    validationRules: [
-      createCustomRule({
-        message: this.translocoService.translate('estimateTakeoff.assemblyQuantityMessage'),
-        ignoreEmptyValue: false,
-        reevaluate: true,
-        validationCallback: this.validateAssemblyQuantity,
-      }),
-      createRangeRule({
-        max: 9999999999.999,
-        min: -9999999999.999,
-        message: this.translocoService.translate('estimateTakeoff.quantityMessage'),
-      }),
-    ],
     allowSorting: false,
   });
 
@@ -335,7 +312,14 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   });
 
   validateAssemblyQuantity(eventArg) {
-    if (eventArg.data.isAssembly && eventArg.value === 0) {
+    if (eventArg.data.isAssembly && eventArg.value === 0 && !eventArg.data.assemblyType) {
+      return false;
+    }
+    return true;
+  }
+
+  validateQuantity(eventArg) {
+    if (eventArg.value === 0) {
       return false;
     }
     return true;
@@ -402,19 +386,107 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     return query;
   }
 
-  countFilterExpression() {
-    // 'this' keyword refers to the field's configuration
-    const field = this as any;
+  countFilterExpression(filterValue, selectedFilterOperation) {
+    if (selectedFilterOperation == null) {
+      selectedFilterOperation = '=';
+    }
 
-    // Append the the measureType=count condition to the default filter
-    return [field.defaultCalculateFilterExpression.apply(field, arguments), 'and', ['measureType', '=', 'count']];
+    if (selectedFilterOperation === 'between') {
+      return [
+        [
+          ['quantity', '>=', filterValue[0]],
+          'and',
+          ['quantity', '<=', filterValue[1]],
+          'and',
+          ['measureType', '=', 'count'],
+          'and',
+          ['assemblyType', '<>', 'C'],
+          'and',
+          ['assemblyType', '<>', 'L'],
+          'and',
+          ['assemblyType', '<>', 'LnC'],
+        ],
+        'or',
+        [
+          ['assemblyCount', '>=', filterValue[0]],
+          'and',
+          ['assemblyCount', '<=', filterValue[1]],
+          'and',
+          [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']],
+        ],
+      ];
+    }
+
+    return [
+      [
+        ['quantity', selectedFilterOperation, filterValue],
+        'and',
+        ['measureType', '=', 'count'],
+        'and',
+        ['assemblyType', '<>', 'C'],
+        'and',
+        ['assemblyType', '<>', 'L'],
+        'and',
+        ['assemblyType', '<>', 'LnC'],
+      ],
+      'or',
+      [
+        ['assemblyCount', selectedFilterOperation, filterValue],
+        'and',
+        [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']],
+      ],
+    ];
   }
 
-  lengthFilterExpression() {
-    // 'this' keyword refers to the field's configuration
-    const field = this as any;
+  lengthFilterExpression(filterValue, selectedFilterOperation) {
+    if (selectedFilterOperation == null) {
+      selectedFilterOperation = '=';
+    }
 
-    // Append the the measureType=length condition to the default filter
-    return [field.defaultCalculateFilterExpression.apply(field, arguments), 'and', ['measureType', '=', 'length']];
+    if (selectedFilterOperation === 'between') {
+      return [
+        [
+          ['quantity', '>=', filterValue[0]],
+          'and',
+          ['quantity', '<=', filterValue[1]],
+          'and',
+          ['measureType', '=', 'length'],
+          'and',
+          ['assemblyType', '<>', 'C'],
+          'and',
+          ['assemblyType', '<>', 'L'],
+          'and',
+          ['assemblyType', '<>', 'LnC'],
+        ],
+        'or',
+        [
+          ['assemblyLength', '>=', filterValue[0]],
+          'and',
+          ['assemblyLength', '<=', filterValue[1]],
+          'and',
+          [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
+        ],
+      ];
+    }
+
+    return [
+      [
+        ['quantity', selectedFilterOperation, filterValue],
+        'and',
+        ['measureType', '=', 'length'],
+        'and',
+        ['assemblyType', '<>', 'C'],
+        'and',
+        ['assemblyType', '<>', 'L'],
+        'and',
+        ['assemblyType', '<>', 'LnC'],
+      ],
+      'or',
+      [
+        ['assemblyLength', selectedFilterOperation, filterValue],
+        'and',
+        [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
+      ],
+    ];
   }
 }

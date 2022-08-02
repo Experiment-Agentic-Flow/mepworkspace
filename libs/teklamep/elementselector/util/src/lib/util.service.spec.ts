@@ -12,7 +12,7 @@ import { UtilsService } from './utils-service';
 import { UtilServiceMocks } from './util.service.mocks';
 import { SelectableItem } from './selectable-item';
 import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
-import { getShapes, RectangularRoundShape, RectangularShape, RoundRectangularShape, RoundShape } from '..';
+import { pipeFittingsCategories, RectangularRoundShape, RectangularShape, RoundRectangularShape, RoundShape } from '..';
 import { ContentService } from '@hcworkspace/teklamep/shared/content-service';
 
 describe('UtilsService', () => {
@@ -77,23 +77,7 @@ describe('UtilsService', () => {
   });
 
   using
-    .cases(
-      [null, null, mockedShapes],
-      ['Ventilation', 'flowpath', mockedVentilationShapes],
-      ['Piping', 'flowpath', mockedPipingShapes],
-      ['Piping', null, mockedPipingShapes]
-    )
-    .it('get shapes', (discipline, fitting, expectedResult) => {
-      expect(getShapes(discipline, fitting)).toEqual(expectedResult);
-    });
-
-  using
-    .cases(
-      ['Piping', 'Round', UtilServiceMocks.itemWithComponents, UtilServiceMocks.selectableItems],
-      ['Duct', 'Rectangular', UtilServiceMocks.itemWithoutComponents, UtilServiceMocks.emptySelectableItems],
-      ['Duct', 'Rectangular - Round', UtilServiceMocks.itemWithoutComponents, UtilServiceMocks.emptySelectableItems],
-      ['Duct', 'Round - Rectangular', UtilServiceMocks.itemWithoutComponents, UtilServiceMocks.emptySelectableItems]
-    )
+    .cases(['Piping', 'Round', UtilServiceMocks.itemWithComponents, UtilServiceMocks.selectableItems])
     .it('should retrieve components', (discipline, shape, input, expectedResult) => {
       const mockedCollectionList = cold('(a|)', {
         a: input.components,
@@ -108,7 +92,13 @@ describe('UtilsService', () => {
 
       spyOn(utilService, 'populatePropertySet').and.callThrough();
 
-      const result = utilService.getSelectableProperties(discipline, shape, input.category, 'test');
+      const result = utilService.getSelectableProperties(
+        discipline,
+        shape,
+        input.category,
+        'test',
+        pipeFittingsCategories
+      );
 
       expect((utilService as any).contentService.getCollectionList).toHaveBeenCalledTimes(1);
       expect(result).toBeObservable(expectedObservable);
@@ -148,12 +138,24 @@ describe('UtilsService', () => {
 
   using
     .cases(
-      [UtilServiceMocks.itemWithOneComponent, UtilServiceMocks.mockedSelectableProperty],
-      [UtilServiceMocks.itemWithUndefinedComponent, new SelectableItem()],
-      [UtilServiceMocks.itemWithOneComponentAndMissingCategory, new SelectableItem()]
+      [UtilServiceMocks.itemWithOneComponent, UtilServiceMocks.mockedSelectableProperty, undefined],
+      [UtilServiceMocks.itemWithUndefinedComponent, new SelectableItem(), undefined],
+      [UtilServiceMocks.itemWithOneComponentAndMissingCategory, new SelectableItem(), undefined],
+      [
+        {
+          category: { propertyName: 'diameter1Description', sortingPropertyName: 'diameter1' },
+          component: UtilServiceMocks.itemWithOneComponent.component,
+        },
+        UtilServiceMocks.mockedSelectableProperty,
+        { diameter1Description: '16', diameter: '16' },
+      ]
     )
-    .it('test if property set is populated', (input, expectedResult) => {
-      const result = utilService.populatePropertySet(input.category, input.component);
+    .it('test if property set is populated', (input, expectedResult, commonProperties) => {
+      const result = utilService.populatePropertySet(
+        input.category,
+        input.component?.contributors[0].data.templateAttributes,
+        commonProperties
+      );
 
       expect(result).toEqual(expectedResult);
     });
@@ -173,6 +175,27 @@ describe('UtilsService', () => {
       expect(utilService.getValidEditComponent(testCase.editComponent)).toBeObservable(
         hot('(a|)', { a: testCase.expectedResult })
       );
+    })
+  );
+
+  [
+    {
+      commonProperties: {
+        type: 'test',
+        diameter1Description: 'test',
+        diameter100Description: 'test',
+        productType: 'test',
+        diameter: 'test',
+      },
+      expectedResult: 3,
+    },
+    { commonProperties: {}, expectedResult: 0 },
+    { commonProperties: undefined, expectedResult: 0 },
+  ].forEach((testCase) =>
+    it('should get the correct number of selectable properties in the UI besides manufacturer and product line', () => {
+      const result = utilService.getNoOfSelectableProperties(testCase.commonProperties);
+
+      expect(result).toEqual(testCase.expectedResult);
     })
   );
 });

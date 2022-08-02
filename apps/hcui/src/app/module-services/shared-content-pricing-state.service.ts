@@ -3,9 +3,9 @@ import { Observable } from 'rxjs';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { Breadcrumb } from '@hcworkspace/shared/ui';
+import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoService } from '@ngneat/transloco';
-import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SharedContentPricingStateService extends StateService {

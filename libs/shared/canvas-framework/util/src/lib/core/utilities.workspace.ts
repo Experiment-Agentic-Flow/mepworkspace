@@ -5,6 +5,7 @@ import Selector from './selector';
 import ActiveCanvas from '../+state/active-canvas';
 import Calculate from './calculate';
 import { Injectable } from '@angular/core';
+import { fabric } from 'fabric';
 
 @Injectable({
   providedIn: 'root',
@@ -12,9 +13,7 @@ import { Injectable } from '@angular/core';
 export default class WorkspaceUtil {
   constructor(private annotationObjectInfo: AnnotationObjectInfo) {}
 
-  getDetailScale(
-    object: any
-  ): {
+  getDetailScale(object: any): {
     detailScaleMultiplier?: number;
     workspaceId: string;
   } {
@@ -22,8 +21,7 @@ export default class WorkspaceUtil {
       detailScaleMultiplier: null,
       workspaceId: '',
     };
-    let workspaces = ActiveCanvas.canvas.getObjects(AnnotationsConstants.GROUP_TYPE.rectangleWorkspace) as any[];
-    workspaces = workspaces.concat(ActiveCanvas.canvas.getObjects(AnnotationsConstants.GROUP_TYPE.polygonWorkspace));
+    const workspaces = this.getWorkspaces();
 
     workspaces.forEach((workspace) => {
       if (this.areAnnotationsInWorkspace([object], workspace)) {
@@ -37,6 +35,12 @@ export default class WorkspaceUtil {
     return detailScale;
   }
 
+  getWorkspaceForAnnotation(annotation: fabric.Object) {
+    const workspaces = this.getWorkspaces();
+
+    return workspaces.find((workspace) => this.areAnnotationsInWorkspace([annotation], workspace));
+  }
+
   updateWorkspaceOnObjects(annotations: any[]) {
     const objectsToSave = new Set();
 
@@ -46,7 +50,7 @@ export default class WorkspaceUtil {
       if (processingObjects.hasOwnProperty(key)) {
         let groupedAnnotations = processingObjects[key] as any[];
 
-        if (AnnotationObjectInfo.isWorkspace(groupedAnnotations[0])) {
+        if (this.annotationObjectInfo.isWorkspace(groupedAnnotations[0])) {
           const workspace = groupedAnnotations[0];
 
           objectsToSave.add(workspace);
@@ -57,7 +61,7 @@ export default class WorkspaceUtil {
           const toUpdateScale = collidingObjects.filter((ann) => {
             objectsToSave.add(ann);
 
-            if (!AnnotationObjectInfo.isWorkspace(ann)) {
+            if (!this.annotationObjectInfo.isWorkspace(ann)) {
               ann.workspaceId = workspace.id;
               return true;
             }
@@ -70,7 +74,7 @@ export default class WorkspaceUtil {
             if (collidingObjects.indexOf(outsideWorkspace) === -1) {
               objectsToSave.add(outsideWorkspace);
 
-              if (!AnnotationObjectInfo.isWorkspace(outsideWorkspace)) {
+              if (!this.annotationObjectInfo.isWorkspace(outsideWorkspace)) {
                 outsideWorkspace.workspaceId = null;
 
                 return true;
@@ -94,9 +98,7 @@ export default class WorkspaceUtil {
   }
 
   setObjectsWorkspace(objects: any[]) {
-    // for workspacess the groupType is the same with type
-    let workspaces = ActiveCanvas.canvas.getObjects(AnnotationsConstants.GROUP_TYPE.rectangleWorkspace) as any;
-    workspaces = workspaces.concat(ActiveCanvas.canvas.getObjects(AnnotationsConstants.GROUP_TYPE.polygonWorkspace));
+    const workspaces = this.getWorkspaces();
 
     const workspace = workspaces.find((w: any) => this.areAnnotationsInWorkspace(objects, w));
 
@@ -147,7 +149,7 @@ export default class WorkspaceUtil {
           : annotations;
       isInside = annotationsToCheck.every((ann) => {
         const aCoords = this.annotationObjectInfo.getAbsoluteCoords(ann);
-        return this.isPointInPolygon({ x: aCoords.left, y: aCoords.top }, workspacePoints);
+        return Calculate.isPointInPolygon({ x: aCoords.left, y: aCoords.top }, workspacePoints);
       });
     }
 
@@ -191,6 +193,14 @@ export default class WorkspaceUtil {
     return annotations;
   }
 
+  private getWorkspaces(): any[] {
+    // for workspaces the groupType is the same with type
+    let workspaces = ActiveCanvas.canvas.getObjects(AnnotationsConstants.GROUP_TYPE.rectangleWorkspace) as any;
+    workspaces = workspaces.concat(ActiveCanvas.canvas.getObjects(AnnotationsConstants.GROUP_TYPE.polygonWorkspace));
+
+    return workspaces;
+  }
+  
   private getWorkspacePoints(workspace: any) {
     let workspacePoints = [],
       isRectangleWorkspace = workspace.groupType === AnnotationsConstants.GROUP_TYPE.rectangleWorkspace;
@@ -213,40 +223,4 @@ export default class WorkspaceUtil {
     return workspacePoints;
   }
 
-  private isPointInPolygon(point: { x: number; y: number }, polygonPoints: Array<{ x: number; y: number }>) {
-    let isInside = false;
-    let minX = polygonPoints[0].x,
-      maxX = polygonPoints[0].x,
-      minY = polygonPoints[0].y,
-      maxY = polygonPoints[0].y;
-
-    for (var n = 1; n < polygonPoints.length; n++) {
-      var q = polygonPoints[n];
-      minX = Math.min(q.x, minX);
-      maxX = Math.max(q.x, maxX);
-      minY = Math.min(q.y, minY);
-      maxY = Math.max(q.y, maxY);
-    }
-
-    if (point.x < minX || point.x > maxX || point.y < minY || point.y > maxY) {
-      return false;
-    }
-
-    for (let i = 0, j = polygonPoints.length - 1; i < polygonPoints.length; j = i++) {
-      const xi = polygonPoints[i].x,
-        yi = polygonPoints[i].y,
-        xj = polygonPoints[j].x,
-        yj = polygonPoints[j].y,
-        yiCond = yi > point.y,
-        yjCond = yj > point.y;
-
-      let intersect = yiCond !== yjCond && point.x < ((xj - xi) * (point.y - yi)) / (yj - yi) + xi;
-
-      if (intersect) {
-        isInside = !isInside;
-      }
-    }
-
-    return isInside;
-  }
 }

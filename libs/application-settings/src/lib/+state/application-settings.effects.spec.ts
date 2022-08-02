@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, Observable, of, ReplaySubject, throwError } from 'rxjs';
@@ -17,17 +17,17 @@ import {
   SaveCompanyWbsForest,
   SaveCompanyWbsForestSuccess,
   SetDefaultMeasurementUnits,
-  SaveDefaultMeasurementUnitsSuccess
+  SaveDefaultMeasurementUnitsSuccess,
 } from './application-settings.actions';
 import { CompanySettingsService } from '../services/company-settings.service';
 import { CompanySettings, EUSettings } from '@hcworkspace/data-models/estimate-models';
 import { RegionalSettingsService } from '../services/regional-settings.service';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { Router } from '@angular/router';
 import { hot, cold } from 'jasmine-marbles';
 import { DataPersistence } from '@nrwl/angular';
 import { provideMockStore } from '@ngrx/store/testing';
-import { Customer } from '@hcworkspace/shared/mep-license/data-access';
+import { Customer } from '@hcworkspace/shared/mep-license/model';
 import { ApplicationSettingsFacade } from './application-settings.facade';
 
 describe('ApplicationSettings Effects', () => {
@@ -39,28 +39,28 @@ describe('ApplicationSettings Effects', () => {
       getCompanySettings(): any {},
       saveCompanySettings(): any {},
       getUserAppData(): any {},
-      saveUserAppData: function() {}
+      saveUserAppData: function () {},
     };
 
     const regionalSettingsServiceStub: RegionalSettingsService = <any>{
-      buildSettings(): any {}
+      buildSettings(): any {},
     };
 
     const toastServiceStub: ToastService = <any>{
       error(): any {},
-      success(): any {}
+      success(): any {},
     };
 
     const transLocoServiceStub: TranslocoService = <any>{
-      translate(): any {}
+      translate(): any {},
     };
 
     const logsFacadeStub: LogsFacade = <any>{
-      saveLog(): any {}
+      saveLog(): any {},
     };
 
     const router: Router = <any>{
-      navigate() {}
+      navigate() {},
     };
 
     const initialState = <any>{
@@ -71,15 +71,15 @@ describe('ApplicationSettings Effects', () => {
           expiration: undefined,
           licenseState: 1,
           sku: 'sku',
-          uuid: '1234uuid'
-        }
-      }
+          uuid: '1234uuid',
+        },
+      },
     };
 
     const appSettingsFacadeStub = {
       regionSettings$: of({
-        luckinsIdentifier: '1222222222222'
-      })
+        luckinsIdentifier: '1222222222222',
+      }),
     };
 
     TestBed.configureTestingModule({
@@ -95,8 +95,8 @@ describe('ApplicationSettings Effects', () => {
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: Router, useFactory: () => router },
         provideMockActions(() => actions$),
-        provideMockStore({ initialState })
-      ]
+        provideMockStore({ initialState }),
+      ],
     });
   });
 
@@ -116,7 +116,7 @@ describe('ApplicationSettings Effects', () => {
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
 
       const resultData: any = [];
-      subject.loadCompanySettings$.subscribe(result => resultData.push(result));
+      subject.loadCompanySettings$.subscribe((result) => resultData.push(result));
 
       expect(resultData.length).toEqual(1);
       expect(resultData[0]).toEqual(new CompanySettingsLoaded(toReturnData));
@@ -131,7 +131,7 @@ describe('ApplicationSettings Effects', () => {
 
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
       let resultData: any = null;
-      subject.loadCompanySettings$.subscribe(setting => (resultData = setting));
+      subject.loadCompanySettings$.subscribe((setting) => (resultData = setting));
 
       expect(resultData).toEqual(new SelectRegionForCompanySettings());
       expect(serviceSpy).toHaveBeenCalledTimes(1);
@@ -146,7 +146,7 @@ describe('ApplicationSettings Effects', () => {
 
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
       let resultData: any = null;
-      subject.loadCompanySettings$.subscribe(result => (resultData = result));
+      subject.loadCompanySettings$.subscribe((result) => (resultData = result));
 
       expect(resultData).toEqual(new SetDefaultIndustrySetting(toReturnData));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
@@ -161,7 +161,7 @@ describe('ApplicationSettings Effects', () => {
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
 
       const resultData: any = [];
-      subject.loadCompanySettings$.subscribe(result => resultData.push(result));
+      subject.loadCompanySettings$.subscribe((result) => resultData.push(result));
       expect(resultData[0]).toEqual(new ApplicationSettingsError(error));
     });
   });
@@ -169,14 +169,14 @@ describe('ApplicationSettings Effects', () => {
   describe('saveCompanySettings$', () => {
     it('should return CompanySettingsSaved action', () => {
       const euSettings: EUSettings = {
-        luckinsIdentifier: '1222222222222'
+        luckinsIdentifier: '1222222222222',
       };
       const settings: CompanySettings = <any>{
         region: 'UK',
         industry: 'Mechanical',
         tenant: 'customer accountId',
         regionSettings: euSettings,
-        isEditMode: false
+        isEditMode: false,
       };
 
       actions$ = of(new SaveCompanySettings(settings));
@@ -186,7 +186,7 @@ describe('ApplicationSettings Effects', () => {
 
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
       const resultActions = [];
-      subject.saveCompanySettings$.subscribe(d => resultActions.push(d));
+      subject.saveCompanySettings$.subscribe((d) => resultActions.push(d));
 
       expect(resultActions.length).toEqual(1);
       expect(resultActions[0]).toEqual(new CompanySettingsSaved(settings));
@@ -196,14 +196,14 @@ describe('ApplicationSettings Effects', () => {
 
     it('should call toast service when Industry is updated successfully', () => {
       const euSettings: EUSettings = {
-        luckinsIdentifier: '1222222222222'
+        luckinsIdentifier: '1222222222222',
       };
       const settings: CompanySettings = <any>{
         region: 'UK',
         industry: 'Mechanical',
         tenant: 'customer accountId',
         regionSettings: euSettings,
-        isEditMode: true
+        isEditMode: true,
       };
 
       actions$ = of(new SaveCompanySettings(settings));
@@ -215,7 +215,7 @@ describe('ApplicationSettings Effects', () => {
 
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
       const resultActions = [];
-      subject.saveCompanySettings$.subscribe(d => resultActions.push(d));
+      subject.saveCompanySettings$.subscribe((d) => resultActions.push(d));
 
       expect(toastServiceSpy).toHaveBeenCalledTimes(1);
     });
@@ -250,14 +250,14 @@ describe('ApplicationSettings Effects', () => {
   describe('buildCompanySettings$', () => {
     it('should return SaveCompanySettings action with a CompanySettings payload', () => {
       const euSettings: EUSettings = {
-        luckinsIdentifier: '1222222222222'
+        luckinsIdentifier: '1222222222222',
       };
       const companySettings: CompanySettings = <any>{
         region: 'UK',
         industry: 'Mechanical',
         tenant: 'customer accountId',
         regionSettings: euSettings,
-        isEditMode: false
+        isEditMode: false,
       };
 
       const regionalSettingsService = TestBed.inject(RegionalSettingsService);
@@ -268,7 +268,7 @@ describe('ApplicationSettings Effects', () => {
       actions$ = of(new BuildCompanySettings(companySettings));
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
       const resultData = [];
-      subject.buildCompanySettings$.subscribe(d => resultData.push(d));
+      subject.buildCompanySettings$.subscribe((d) => resultData.push(d));
 
       expect(resultData[0]).toEqual(new SaveCompanySettings(companySettings));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
@@ -300,19 +300,19 @@ describe('ApplicationSettings Effects', () => {
         region: 'UK',
         industry: undefined,
         tenant: 'customer accountId',
-        regionSettings: <any>{}
+        regionSettings: <any>{},
       };
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
 
       actions$ = of(new SetDefaultIndustrySetting(settings));
       const resultActions = [];
-      subject.updateIndustrySettings$.subscribe(d => resultActions.push(d));
+      subject.updateIndustrySettings$.subscribe((d) => resultActions.push(d));
 
       const expectedSettings: CompanySettings = <any>{
         region: 'UK',
         industry: 'Mechanical',
         tenant: 'customer accountId',
-        regionSettings: <any>{}
+        regionSettings: <any>{},
       };
 
       expect(resultActions.length).toEqual(1);
@@ -323,14 +323,14 @@ describe('ApplicationSettings Effects', () => {
   describe('updateWbsForest$', () => {
     it('should return SaveCompanyWbsForestSuccess action', () => {
       const euSettings: EUSettings = {
-        luckinsIdentifier: '1222222222222'
+        luckinsIdentifier: '1222222222222',
       };
       const settings: CompanySettings = <any>{
         region: 'UK',
         industry: 'Mechanical',
         tenant: 'customer accountId',
         regionSettings: euSettings,
-        isEditMode: false
+        isEditMode: false,
       };
 
       actions$ = of(new SaveCompanyWbsForest(settings));
@@ -340,7 +340,7 @@ describe('ApplicationSettings Effects', () => {
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
 
       const resultActions = [];
-      subject.updateWbsForest$.subscribe(res => {
+      subject.updateWbsForest$.subscribe((res) => {
         resultActions.push(res);
         expect(res).toEqual(new SaveCompanyWbsForestSuccess(settings));
       });
@@ -350,14 +350,14 @@ describe('ApplicationSettings Effects', () => {
 
     it('should catchError when an error happens', () => {
       const euSettings: EUSettings = {
-        luckinsIdentifier: '1222222222222'
+        luckinsIdentifier: '1222222222222',
       };
       const settings: CompanySettings = <any>{
         region: 'UK',
         industry: 'Mechanical',
         tenant: 'customer accountId',
         regionSettings: euSettings,
-        isEditMode: false
+        isEditMode: false,
       };
 
       actions$ = hot('a', { a: new SaveCompanyWbsForest(settings) });
@@ -373,20 +373,20 @@ describe('ApplicationSettings Effects', () => {
 
   describe('UpdateDefaultMeasurementUnits$', () => {
     const euSettings: EUSettings = {
-      luckinsIdentifier: '1222222222222'
+      luckinsIdentifier: '1222222222222',
     };
     const companySettings: CompanySettings = <any>{
-      estimationSettings: {defaultMeasurementUnits: ''},
+      estimationSettings: { defaultMeasurementUnits: '' },
       region: 'UK',
       industry: 'Mechanical',
       tenant: 'customer accountId',
       regionSettings: euSettings,
-      isEditMode: false
+      isEditMode: false,
     };
     it('should return SaveDefaultMeasurementUnitsSuccess action', () => {
       actions$ = of(new SetDefaultMeasurementUnits('UsScale'));
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.companySettings$ = of(companySettings)
+      applicationSettingsFacade.companySettings$ = of(companySettings);
 
       const companySettingsService = TestBed.inject(CompanySettingsService);
       spyOn(companySettingsService, 'saveCompanySettings').and.returnValue(of(companySettings));
@@ -394,7 +394,7 @@ describe('ApplicationSettings Effects', () => {
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
 
       const resultData: any = [];
-      subject.updateDefaultMeasurementUnits$.subscribe(result => resultData.push(result));
+      subject.updateDefaultMeasurementUnits$.subscribe((result) => resultData.push(result));
       expect(resultData.length).toEqual(1);
       expect(resultData[0]).toEqual(new SaveDefaultMeasurementUnitsSuccess(companySettings));
     });
@@ -402,7 +402,7 @@ describe('ApplicationSettings Effects', () => {
     it('should catchError when an error happens', () => {
       actions$ = of(new SetDefaultMeasurementUnits('UsScale'));
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.companySettings$ = of(companySettings)
+      applicationSettingsFacade.companySettings$ = of(companySettings);
 
       const companySettingsService = TestBed.inject(CompanySettingsService);
       const error = 'error happened!';
@@ -410,7 +410,7 @@ describe('ApplicationSettings Effects', () => {
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
 
       const resultData: any = [];
-      subject.updateDefaultMeasurementUnits$.subscribe(result => resultData.push(result));
+      subject.updateDefaultMeasurementUnits$.subscribe((result) => resultData.push(result));
       expect(resultData[0]).toEqual(new ApplicationSettingsError(error));
     });
   });

@@ -14,7 +14,7 @@ describe('ToolsService', () => {
     translate: (key) => `[${key}]`,
   };
 
-  const stateService: StateService = {
+  const stateService = {
     enableCopyPasteAnnotations$: of(true),
     enableMergeSplitAnnotations$: of(true),
     enableDimensionTool$: of(true),
@@ -33,6 +33,7 @@ describe('ToolsService', () => {
     enableManualLinkedLengthTool$: of(true),
     canvasSettings$: of(),
     polarSettings$: of(),
+    enableLegend$: of(false),
     enablePolarModeTool$: of(true),
     enableStyles$: of(),
     enableLayers$: of(),
@@ -45,7 +46,7 @@ describe('ToolsService', () => {
     selectedDrawing$: of(),
     keyboardShortcuts$: of(),
     enableLinkedViewTool$: of(),
-  };
+  } as StateService;
 
   let toolsProvider: ToolsProvider;
   beforeEach(() => {
@@ -54,7 +55,7 @@ describe('ToolsService', () => {
       providers: [
         ToolsService,
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: StateService, useFactory: () => stateService },
+        { provide: StateService, useValue: stateService },
       ],
     });
 
@@ -293,6 +294,14 @@ describe('ToolsService', () => {
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
       expect(tools).not.toContain(toolsProvider.linkedView);
     });
+
+    it('should not include dimension and linkedView tools for detached window', () => {
+      stateService.enableDimensionTool$ = of(true);
+      stateService.enableLinkedViewTool$ = of(true);
+      const tools = TestBed.inject(ToolsService).getNonTakeoffTools(true);
+      expect(tools).not.toContain(toolsProvider.dimensionLine);
+      expect(tools).not.toContain(toolsProvider.linkedView);
+    });
   });
 
   describe('getWorkspaceTools()', () => {
@@ -486,16 +495,47 @@ describe('ToolsService', () => {
   });
 
   describe('getModeTools()', () => {
-    it('should include polar tool', () => {
+    it('should return all mode tools if all features are enabled', () => {
+      stateService.enableLegend$ = of(true);
       stateService.enablePolarModeTool$ = of(true);
+
       const tools = TestBed.inject(ToolsService).getModeTools();
-      expect(tools).toContain(toolsProvider.polar);
+
+      expect(tools).toEqual([
+        toolsProvider.legend,
+        toolsProvider.pointText,
+        toolsProvider.crosshair,
+        toolsProvider.copy,
+        toolsProvider.paste,
+        toolsProvider.uncount,
+        toolsProvider.undo,
+        toolsProvider.disconnect,
+        toolsProvider.autoCountSearchTool,
+        toolsProvider.addToRun,
+        toolsProvider.polar,
+        toolsProvider.togglePolarOverride,
+        toolsProvider.nextDrawing,
+        toolsProvider.previousDrawing,
+        toolsProvider.previouslySelectedDrawing,
+        toolsProvider.nextSelectedDrawing,
+        toolsProvider.openLayerSelector,
+        toolsProvider.openStyleSelector,
+      ]);
     });
 
-    it('should not include polar tool', () => {
-      stateService.enablePolarModeTool$ = of(false);
+    it('should not include legend if not enabled', () => {
+      stateService.enableLegend$ = of(false);
       const tools = TestBed.inject(ToolsService).getModeTools();
+      expect(tools).not.toContain(toolsProvider.legend);
+    });
+
+    it('should not include polar tool if not enabled', () => {
+      stateService.enablePolarModeTool$ = of(false);
+
+      const tools = TestBed.inject(ToolsService).getModeTools();
+
       expect(tools).not.toContain(toolsProvider.polar);
+      expect(tools).not.toContain(toolsProvider.togglePolarOverride);
     });
   });
 

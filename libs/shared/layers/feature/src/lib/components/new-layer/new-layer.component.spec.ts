@@ -7,7 +7,7 @@ import { MockModule } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { NewLayerComponent } from './new-layer.component';
-import { NgSelectModule } from '@ng-select/ng-select';
+import { DxSelectBoxModule } from 'devextreme-angular';
 
 @Directive({ selector: '[formGroup]' })
 class FormGroupStubDirective {
@@ -43,7 +43,7 @@ describe('NewLayerComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MockModule(NgSelectModule),TranslocoTestingModule],
+      imports: [MockModule(DxSelectBoxModule),TranslocoTestingModule],
       declarations: [NewLayerComponent, FormGroupStubDirective, UniqueItemNameStubDirective],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },

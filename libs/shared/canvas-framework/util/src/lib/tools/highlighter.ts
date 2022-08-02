@@ -1,8 +1,9 @@
 import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
+import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Constants from '../config/constants';
-import CallbackHandler from '../core/callback-handler';
+import { CancelRunCallBackData } from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -26,7 +27,7 @@ export default class HighlighterTool extends AnnotationTool {
   }
 
   isActive() {
-    return ActiveTool.tool && ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.highlighter;
+    return super.isActive() && ActiveTool.tool && ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.highlighter;
   }
 
   getDefaultOptions() {
@@ -91,18 +92,16 @@ export default class HighlighterTool extends AnnotationTool {
     this.canvas.requestRenderAll();
   }
 
-  cancelRun(args: { isExternal?: boolean }) {
+  cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
     this.canvas.remove(...this.objectsToSave);
 
     this.resetToolState();
 
     this.canvas.requestRenderAll();
 
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.cancelRunCallBack,
-      type: 'notify',
-      data: { isExternal: args.isExternal },
-    });
+    return {
+      isExternal: args.isExternal,
+    };
   }
 
   resetToolState() {

@@ -4,13 +4,14 @@ import {
   AnnotationObjectStyler,
   AnnotationQuantityProcessor,
   AnnotationSerializer,
-  ObjectUtils,
+  ObjectUtils
 } from '@hcworkspace/shared/annotations/util';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { MockService } from 'ng-mocks';
-import Constants from '../config/constants';
 import CallbackHandler from './callback-handler';
 import DataSerializer from './data-serializer';
 import Utilities from './utilities';
+
 
 describe('DataSerializer', () => {
   let annotationObjectStyler: AnnotationObjectStyler;
@@ -84,7 +85,7 @@ describe('DataSerializer', () => {
 
       expect(CallbackHandler.invoke).toHaveBeenCalled();
       const callbackArgs = (CallbackHandler.invoke as jasmine.Spy).calls.mostRecent().args[0];
-      expect(callbackArgs.name).toBe(Constants.CALLBACK.saveAnnotationsCallBack);
+      expect(callbackArgs.name).toBe(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack);
       expect(callbackArgs.data).toBeDefined();
       expect(callbackArgs.data.options).toBeDefined();
       expect(callbackArgs.data.options.isNew).toBe(false);
@@ -100,7 +101,7 @@ describe('DataSerializer', () => {
 
       expect(CallbackHandler.invoke).toHaveBeenCalled();
       const callbackArgs = (CallbackHandler.invoke as jasmine.Spy).calls.mostRecent().args[0];
-      expect(callbackArgs.name).toBe(Constants.CALLBACK.saveAnnotationsCallBack);
+      expect(callbackArgs.name).toBe(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack);
       expect(callbackArgs.data).toBeDefined();
       expect(callbackArgs.data.options).toBeDefined();
       expect(callbackArgs.data.options.isNew).toBe(false);
@@ -109,6 +110,17 @@ describe('DataSerializer', () => {
       expect(callbackArgs.data.options.context).toBe(null);
       expect(callbackArgs.data.options.recalcOrdinal).toBe(false);
       expect(callbackArgs.data.options.runEnded).toBe(false);
+    });
+
+    it('should invole save legend position callback if object group type is legend', () => {
+      dataSerializer.saveObjects([{ top: -180, left: -50, angle: 0, scaleX: 2, scaleY: 1.5, groupType: 'legend' }], {
+        notify: true,
+      });
+
+      expect(CallbackHandler.invoke).toHaveBeenCalled();
+      const callbackArgs = (CallbackHandler.invoke as jasmine.Spy).calls.mostRecent().args[0];
+      expect(callbackArgs.name).toBe(CANVAS_CALLBACK_NAME.saveLegendPositionCallBack);
+      expect(callbackArgs.data).toEqual({ top: -180, left: -50, angle: 0, scaleX: 2, scaleY: 1.5 });
     });
   });
 
@@ -140,7 +152,7 @@ describe('DataSerializer', () => {
       (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue(<any>{ countedCount: 5 });
       spyOn(dataSerializer, 'serializeObject').and.returnValue(<any>[]);
 
-      const annotation1 = { id: '1234', counted: true, groupId: '1234', shadow: true, set() {} };
+      const annotation1 = { id: '1234', counted: true, groupId: '1234', shadow: true, set(param1, param2) {} };
       spyOn(annotation1, 'set');
 
       const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
@@ -191,7 +203,7 @@ describe('DataSerializer', () => {
               length: 0,
               count: 0,
               segment: 0,
-              groupId: '1234'
+              groupId: '1234',
             },
           },
         },
@@ -211,7 +223,7 @@ describe('DataSerializer', () => {
             length: 10.1,
             count: 4,
             segment: 8,
-            groupId: '1234'
+            groupId: '1234',
           },
         },
       });
@@ -287,7 +299,7 @@ describe('DataSerializer', () => {
               length: 0,
               count: 0,
               segment: 0,
-              groupId: '1234'
+              groupId: '1234',
             },
           },
         },
@@ -339,7 +351,7 @@ describe('DataSerializer', () => {
 
       expect(CallbackHandler.invoke).toHaveBeenCalled();
       const callbackArgs = (CallbackHandler.invoke as jasmine.Spy).calls.mostRecent().args[0];
-      expect(callbackArgs.name).toBe(Constants.CALLBACK.saveAnnotationsCallBack);
+      expect(callbackArgs.name).toBe(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack);
       expect(callbackArgs.data.objects).toEqual([
         {
           command: {

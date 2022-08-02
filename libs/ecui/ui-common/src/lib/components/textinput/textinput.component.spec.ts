@@ -1,0 +1,493 @@
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TextInputComponent } from './textinput.component';
+import { InputLabelComponent } from '../input-label/input-label.component';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { ErrorMessagesComponent } from 'libs/ecui/utils-common/src/lib/components/errormessages/error-messages.component';
+import { TextInputErrorComponent } from './text-input-error/textinput-error.component';
+import { TextInputLogic, TextInputValidator, TextInputLogicMode, TextInputErrorCodes } from './logic/text-input-logic';
+import { BaseInputLogic } from './logic/base-input-logic';
+import { KeyboardEventKey } from '../common/keyboard';
+import { ElementRef } from '@angular/core';
+import { InputUtils } from '../common/input-utils';
+
+describe(TextInputComponent.name, () => {
+  let comp: TextInputComponent;
+  let fixture: ComponentFixture<TextInputComponent>;
+
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [TextInputComponent, InputLabelComponent, TextInputErrorComponent, ErrorMessagesComponent],
+      imports: [FormsModule, MatIconModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
+    });
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(TextInputComponent);
+    comp = fixture.componentInstance;
+    comp.id = 'ti';
+    comp.textInput = new TextInputLogic();
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(comp).toBeDefined();
+
+    const helper = new TestHelper(fixture.debugElement);
+    helper.mustHaveIds([`${comp.id}Bar`, comp.id]);
+    helper.cantHaveIds([`${comp.id}Error`]);
+
+    const selectedText = InputUtils.getSelectedText(comp.input.nativeElement);
+    expect(selectedText).toBe("");
+  });
+
+  it('can focus', () => {
+    const spy1 = spyOn(comp.focus, 'emit').and.callThrough();
+    comp.onFocus();
+    fixture.detectChanges();
+    expect(spy1).toHaveBeenCalled();
+    expect(comp.textInput.focused).toBeTruthy();
+    expect(comp.cssBorderBottom).toBe(BaseInputLogic.focusedBorderBottom);
+
+    const spy2 = spyOn(comp.focusout, 'emit');
+    comp.onFocusOut();
+    fixture.detectChanges();
+    expect(spy2).toHaveBeenCalled();
+    expect(comp.textInput.focused).toBeFalsy();
+    expect(comp.cssBorderBottom).toBe('3px solid #009AD9');
+
+    comp.escapeKeyReverts = true;
+    comp.onFocusOut();
+    expect(spy2).toHaveBeenCalled();
+  });
+
+  it('can focus out w/ input', () => {
+    comp.textInput.setValueDirect('a');
+    fixture.detectChanges();
+    expect(comp.textInput.hasChanges).toBeTruthy();
+
+    const spy = spyOn(comp.editingComplete, 'emit');
+    comp.onFocusOut();
+    fixture.detectChanges();
+    //  expect(comp.textInput.hasChanges).toBeTruthy();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('can accept input w/ Enter', () => {
+    comp.onFocus();
+    comp.textInput.value = 'a';
+    document.createElement('input').classList.add('enabled');
+    comp.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+    fixture.detectChanges();
+
+    expect(comp.textInput.hasChanges).toBeFalsy();
+
+    comp.textInput.errorCode = 'fieldMustBeMoreChars';
+    comp.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+
+    comp.title = 'title';
+    comp.onKeyUp({ key: KeyboardEventKey.Escape } as KeyboardEvent);
+
+    comp.escapeKeyReverts = true;
+    comp.onKeyUp({ key: KeyboardEventKey.Escape } as KeyboardEvent);
+
+    comp.onKeyUp(({ key: KeyboardEventKey.Shift } || { key: KeyboardEventKey.Control } || {
+        key: KeyboardEventKey.Alt
+      } || { key: KeyboardEventKey.Tab }) as KeyboardEvent);
+
+    comp.textInput.completeEditAfterMillisecondDelay = 2;
+    comp.onKeyUp({ key: KeyboardEventKey.F1 } as KeyboardEvent);
+
+    comp.textInput.completeEditAfterMillisecondDelay = undefined;
+    comp.onKeyUp({ key: KeyboardEventKey.F4 } as KeyboardEvent);
+
+    comp.simulateNextInputControlOnEnter = false;
+    const spy = spyOn(comp.focusout, 'emit');
+    comp.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+    // I don't understand why this would be an error.
+    // Is this unit test just here to get code coverage?
+    //expect(comp.textInput.hasError).toBeTruthy();
+  });
+
+  it('can accept input when focus out', () => {
+    comp.onFocus();
+    comp.textInput.value = 'a';
+    comp.onFocusOut();
+    fixture.detectChanges();
+
+    //   expect(comp.textInput.hasChanges).toBeTruthy();
+
+    const spy = spyOn(comp.focusout, 'emit');
+
+    comp.shouldCompactSpaces = false;
+    comp.textInput.errorCode = 'fieldMustBeMoreChars';
+    comp.onFocusOut();
+
+    comp.restoreFocusOnError = true;
+    comp.onFocusOut();
+    expect(document.getElementById(comp.id).focus).toBeTruthy();
+
+    document.getElementById(comp.id).id = 'id';
+    fixture.detectChanges();
+    comp.onFocusOut();
+    expect(document.getElementById(comp.id)).toBeNull();
+  });
+
+  it('can handle input error', () => {
+    comp.textInput.validatorKey = () => {
+      return TextInputValidator.validateMinLength(comp.textInput, 3);
+    };
+    comp.textInput.value = 'value';
+    comp.textInput.validateKey();
+
+    comp.onFocus();
+    comp.textInput.value = 'a';
+    fixture.detectChanges();
+
+    expect(comp.textInput.hasError).toBeTruthy();
+    expect(comp.textInput.errorCode).toBe('fieldMustBeMoreChars');
+
+    const helper = new TestHelper(fixture.debugElement);
+    helper.mustHaveIds([`${comp.id}Error`]);
+    expect(comp.cssBorderBottom).toBe(BaseInputLogic.errorBorderBottom);
+  });
+
+  it('can compact spaces', () => {
+    expect(comp.shouldCompactSpaces).toBeTruthy();
+
+    comp.onFocus();
+    comp.textInput.value = 'a  b ';
+    comp.onFocusOut();
+    fixture.detectChanges();
+
+    //  expect(comp.textInput.hasChanges).toBeTruthy();
+    expect(comp.textInput.value).toBe('a b');
+  });
+
+  it('can get getborderbottom', () => {
+    comp.backgroundColor = 'white';
+    comp.textInput.focused = false;
+
+    fixture.detectChanges();
+    expect(comp.getBorderBottom).toBeTruthy();
+  });
+
+  it('can get getborderbottom1', () => {
+    comp.backgroundColor = 'white';
+    comp.textInput.focused = false;
+
+    fixture.detectChanges();
+    expect(comp.getBackgroundColor).toBeTruthy();
+  });
+
+  it('can get getborderbottom2', () => {
+    comp.backgroundColor = 'white';
+    comp.textInput.focused = true;
+
+    fixture.detectChanges();
+    expect(comp.getBackgroundColor).toBe('white');
+  });
+
+  it('can get divheight', () => {
+    comp.divHeight = '100px';
+    comp.backgroundColor = 'white';
+    comp.textInput.focused = false;
+
+    fixture.detectChanges();
+    expect(comp.divHeight).toBeTruthy();
+
+    comp.isCssMedium = true;
+    comp.divHeight = undefined;
+    expect(comp.divHeight).toBe('37px');
+  });
+
+  it('should check onkeydown', () => {
+    const event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    comp.onKeyDown(event);
+    expect(comp.textInput.tabDown).toBeFalsy();
+  });
+
+  it('should check onkeydown1', () => {
+    const event = { key: KeyboardEventKey.Tab, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    spyOn(event, 'preventDefault');
+    spyOn(event, 'stopPropagation');
+    comp.onKeyDown(event);
+    expect(comp.textInput.tabDown).toBeTruthy();
+    //expect( comp.validateBlurAndClearFocus).toHaveBeenCalled();
+
+    comp.textInput.validatorKey = () => {
+      return TextInputValidator.validateMinLength(comp.textInput, 3);
+    };
+    comp.onFocus();
+    comp.textInput.value = 'a';
+    fixture.detectChanges();
+
+    comp.restoreFocusOnError = true;
+    comp.onKeyDown(event);
+
+    //   expect(comp.textInput.hasError).toBeTruthy();
+    expect(comp.restoreFocusOnError).toBeTruthy();
+    // expect(event.preventDefault).toHaveBeenCalled();
+    // expect(event.stopPropagation).toHaveBeenCalled();
+    // expect(comp.onFocus).toHaveBeenCalled();
+  });
+
+  it('should check click', () => {
+    comp.disabled = false;
+    const spy = spyOn(comp.rightIconClick, 'emit');
+    comp.clickRightIcon();
+    fixture.detectChanges();
+    expect(spy).toHaveBeenCalledWith(null);
+  });
+
+  it('should check click', () => {
+    comp.disabled = true;
+    const spy = spyOn(comp.rightIconClick, 'emit');
+    comp.clickRightIcon();
+    fixture.detectChanges();
+    expect(spy).not.toHaveBeenCalledWith(null);
+  });
+
+  it('should check autofocus', () => {
+    comp.autoFocus(true);
+    fixture.detectChanges();
+    expect(comp.textInput.setInitialValue).toBeTruthy('');
+
+    comp.autoFocus(false);
+  });
+
+  it('get liveBackgroundColor', () => {
+    comp.textInput.focused = false;
+    comp.inheritBackground = true;
+    expect(comp.liveBackgroundColor).toBe('inherit');
+
+    comp.textInput.focused = true;
+    comp.isReadOnly = false;
+    comp.isRightLabelReadOnly = false;
+    expect(comp.liveBackgroundColor).toBe('white');
+
+    comp.inheritBackground = false;
+    comp.isReadOnly = true;
+    comp.onFocus();
+    comp.isRightLabelReadOnly = true;
+    comp.isReadOnlyCell = false;
+    expect(comp.liveBackgroundColor).toBe('#e3e3e5');
+  });
+
+  it('get liveBorderBottom', () => {
+    comp.textInput.focused = true;
+    comp.textInput.errorCode = '';
+    comp.isReadOnly = true;
+    expect(comp.liveBorderBottom).toBe('2px solid #C0D9D9');
+
+    comp.textInput.focused = false;
+    comp.textInput.errorCode = '';
+    comp.isReadOnly = false;
+    comp.isCssNoBorder = true;
+    expect(comp.liveBorderBottom).toBe('none');
+  });
+
+  it('TextInputLogic', () => {
+    const number = new TextInputLogic(TextInputLogicMode.Integer);
+    const float = new TextInputLogic(TextInputLogicMode.FloatingPoint, '', null, number.validateKey);
+    const text = new TextInputLogic(TextInputLogicMode.Text);
+
+    number.setInitialValue(5);
+    number.setValueDirect(5);
+    expect(number.hasValue).toBeTruthy();
+
+    text.setInitialValue('maxlength', true);
+    text.setValueDirect('maxlength');
+    expect(number.hasOptionFieldValue).toBeTruthy();
+
+    float.setInitialValue(5.1);
+    float.setValueDirect(5.1);
+
+    // tslint:disable-next-line: no-unused-expression
+    float.errorStateChanged;
+    float.parseNumberValues('5.123');
+    number.parseNumberValues('5');
+    float.parseNumberValues('hi');
+
+    text.validatorKey = () => {
+      return TextInputValidator.validateMaxLength(text, 3);
+    };
+
+    text.validatorBlur = () => {
+      return TextInputValidator.validateRequired(text);
+    };
+
+    // number.validatorKey = () => {
+    //   return TextInputValidator.isNumber('hi');
+    // };
+
+    number.clearError = () => {
+      return TextInputValidator.clearErrorCode(comp.textInput);
+    };
+
+    text.validateKey();
+    text.validateBlur();
+
+    text.value = '';
+    text.validateBlur();
+
+    text.value = 'hi';
+    text.validateKey();
+    text.validateBlur();
+
+    number.clearError();
+    number.validateKey();
+
+    expect(number.integerValue).toBe(5);
+    expect(number.floatingPointValue).toBe(5);
+  });
+
+  it('TextInputLogic create and set values', () => {
+    const text = new TextInputLogic();
+    text.revertToOriginal();
+
+    text.setInitialValue('hi');
+    text.setValueDirect('new');
+    text.revertToOriginal();
+
+    expect(text.value).toEqual('hi');
+
+    text.errorCode = 'error';
+    text.isWarning = false;
+    text.userTypedSinceLastCommit = true;
+    text.commitChanges();
+    expect(text.userTypedSinceLastCommit).toBeFalsy();
+
+    text.ngModelValue = 'test';
+    text.isPendingNumber = true;
+    text.ngModelValue = 'test';
+
+    expect(text.ngModelValue).toEqual('---');
+  });
+
+  it('TextInputLogic - validate on Blur', () => {
+    const text = new TextInputLogic();
+    text.value = '1.50';
+
+    text.logicMode = TextInputLogicMode.FloatingPoint;
+    // tslint:disable-next-line: no-unused-expression
+    text.localeChanged;
+    text.validateBlur();
+
+    text.logicMode = TextInputLogicMode.Integer;
+    text.value = '1test';
+    // tslint:disable-next-line: no-unused-expression
+    text.localeChanged;
+
+    text.validateBlur();
+    const number = text.integerValue;
+    expect(text.errorCode).toEqual(TextInputErrorCodes.FieldMustBeNumeric);
+
+    expect(TextInputValidator.validateRequired(text)).toBeTruthy();
+
+    text.value = '';
+    expect(TextInputValidator.validateRequired(text)).toBeFalsy();
+  });
+
+  it('TextInputLogic on edit Completed', () => {
+    document.getElementById(comp.id).id = 'id';
+    fixture.detectChanges();
+    comp.setReadOnlyOnFocusIEFix(true);
+
+    comp.textInput = new TextInputLogic();
+    comp.textInput.setInitialValue('test');
+    comp.textInput.value = 'test';
+    comp.textInput.userTypedSinceLastCommit = true;
+    const spy = spyOn(comp.editingComplete, 'emit');
+
+    comp.editCompleted();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('Focus input element', () => {
+    comp.doFocus();
+
+    const input = (document.createElement('input').id = comp.id);
+    fixture.detectChanges();
+
+    comp.doFocus();
+    expect(input).toBeDefined();
+  });
+
+  it('on TextInputLogic Input, validate and emit', () => {
+    const spy = spyOn(comp.editingComplete, 'emit');
+    comp.textInput = new TextInputLogic();
+    comp.textInput.errorCode = 'error';
+    comp.textInput.completeEditAfterMillisecondDelay = 1;
+    comp.onInput();
+
+    comp.textInput.errorCode = '';
+    comp.onInput();
+
+    comp.textInput.completeEditAfterMillisecondDelay = undefined;
+    comp.notifyChangesOnInput = true;
+    comp.onInput();
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('To cover Text Input Error Component', () => {
+    const translation = TestBed.inject(TranslocoService);
+    const textInputError = new TextInputErrorComponent(translation);
+    const number = new TextInputLogic(TextInputLogicMode.Integer);
+    // number.validatorKey = () => {
+    //   return TextInputValidator.isNumber('hi');
+    // };
+
+    number.value = 'test';
+    number.validateKey();
+    textInputError.errorMessagesComponent = new ErrorMessagesComponent(null);
+    spyOn(translation, 'translate').and.returnValue('test');
+
+    expect(textInputError.translationErrorMessage).toEqual('test');
+    expect(textInputError.errorMessage).toEqual('');
+    textInputError.code = 'code';
+
+    expect(textInputError.translationErrorMessage).toEqual('test');
+    expect(textInputError.errorMessage).toEqual('???');
+
+    textInputError.textInput = number;
+
+    expect(textInputError.translationErrorMessage).toEqual('test');
+    expect(textInputError.errorMessage).toEqual('???');
+
+    textInputError.textInput.errorCode = '';
+    textInputError.errorMessageGetter = undefined;
+
+    expect(textInputError.translationErrorMessage).toEqual('test');
+    expect(textInputError.errorMessage).toEqual('');
+
+    textInputError.textInput.errorCode = 'code';
+    textInputError.textInput.errorArgs = ['code'];
+
+    expect(textInputError.translationErrorMessage).toEqual('test');
+    expect(textInputError.errorMessage).toEqual('code code');
+
+    expect(textInputError.getErrorTooltipWidth()).toEqual(95);
+
+    textInputError.bubbleErrorTooltipElement = { nativeElement: document.createElement('div') } as ElementRef;
+    expect(textInputError.getErrorTooltipWidth()).toEqual(0);
+  });
+
+  it('Input Label Component- create and set values', () => {
+    const input = new InputLabelComponent();
+    input.alwaysShowLabel = false;
+
+    expect(input.showMagicLabel).toBeFalsy();
+
+    input.hasValue = true;
+    expect(input.showMagicLabel).toBeTruthy();
+  });
+
+  afterAll(() => {
+    TestBed.resetTestingModule();
+  });
+});

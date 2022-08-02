@@ -1,9 +1,11 @@
-import { AssemblyType, ContentItemSize, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ContentItemSize } from '@hcworkspace/data-models/estimate-models';
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Injectable({
   providedIn: 'root',
@@ -12,8 +14,10 @@ export class EstimateTakeoffFacade {
   isAuditTrailLoaded$ = this.store.select(estimateTakeoffQuery.getIsAuditTrailLoaded);
   isLineItemCreated$ = this.store.select(estimateTakeoffQuery.getIsLineItemCreated);
   isLineItemDeleted$ = this.store.select(estimateTakeoffQuery.getIsLineItemDeleted);
+  isLineItemDuplicated$ = this.store.select(estimateTakeoffQuery.getIsLineItemDuplicated);
   isLineItemError$ = this.store.select(estimateTakeoffQuery.getIsLineItemError);
   isLineItemQuantityUpdated$ = this.store.select(estimateTakeoffQuery.getIsLineItemQuantityUpdated);
+  isLineItemQuantitiesUpdated$ = this.store.select(estimateTakeoffQuery.getIsLineItemQuantitiesUpdated);
   selectedLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedLineItem);
   availableLineItemSizes$ = this.store.select(estimateTakeoffQuery.getAvailableLineItemSizes);
   isLineItemDescriptionUniqueError$ = this.store.select(estimateTakeoffQuery.getIsLineItemDescriptionUniqueError);
@@ -21,10 +25,6 @@ export class EstimateTakeoffFacade {
   isAutoFittingsToggled$ = this.store.select(estimateTakeoffQuery.getIsAutoFittingsToggled);
 
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) {}
-
-  addAssemblyItem(assemblyItem: EstimateLineItem) {
-    this.store.dispatch(EstimateTakeoffActions.addAssemblyItem({ assemblyItem }));
-  }
 
   createAssembly(assembly: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.createAssembly({ assembly }));
@@ -46,6 +46,18 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.deleteLineItem({ itemId }));
   }
 
+  deleteLineItemsByAnnotationGroup(itemIds: string[], fittingId: string) {
+    this.store.dispatch(EstimateTakeoffActions.deleteLineItemsByAnnotationGroup({ itemIds, fittingId }));
+  }
+
+  deleteLineItemsByAnnotations(itemIds: string[], annotationDetails: any) {
+    this.store.dispatch(EstimateTakeoffActions.deleteLineItemsByAnnotations({ itemIds, annotationDetails }));
+  }
+
+  duplicateAssembly(assembly: EstimateLineItem) {
+    this.store.dispatch(EstimateTakeoffActions.duplicateAssembly({ assembly }));
+  }
+
   setSelectedLineItem(item: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.setSelectedLineItem({ item }));
   }
@@ -62,12 +74,18 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.updateLineItemQuantity({ itemId, quantity }));
   }
 
+  updateLineItemQuantities(itemId: string, count: number, length: number) {
+    this.store.dispatch(EstimateTakeoffActions.updateLineItemQuantities({ itemId, count, length }));
+  }
+
   updateSelectedLineItemQuantity(quantity: number) {
     this.store.dispatch(EstimateTakeoffActions.updateSelectedLineItemQuantity({ quantity: quantity }));
   }
 
   updateSelectedAssemblyQuantities(length: number, count: number) {
-    this.store.dispatch(EstimateTakeoffActions.updateSelectedAssemblyQuantities({ assemblyLength: length, assemblyCount: count }));
+    this.store.dispatch(
+      EstimateTakeoffActions.updateSelectedAssemblyQuantities({ assemblyLength: length, assemblyCount: count })
+    );
   }
 
   setAvailableLineItemSizes(sizes: ContentItemSize[]) {
@@ -82,14 +100,6 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError }));
   }
 
-  updateAssemblyItem(assemblyItem: EstimateLineItem) {
-    this.store.dispatch(EstimateTakeoffActions.updateAssemblyItem({ assemblyItem }));
-  }
-
-  deleteAssemblyItem(assemblyItem: EstimateLineItem) {
-    this.store.dispatch(EstimateTakeoffActions.deleteAssemblyItem({ assemblyItem }));
-  }
-
   generateAutoFittingsWithLineItems(estimateLineItem: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.generateAutoFittingsWithLineItems({ estimateLineItem }));
   }
@@ -102,15 +112,21 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.setIsAutoFittingsToggled({ isAutoFittingsToggled }));
   }
 
-  addAssemblyComponentItem(updates: {assemblyItem: EstimateLineItem, assemblyType: AssemblyType}){
+  addAssemblyComponentItem(updates: { assemblyItem: EstimateLineItem; assemblyType: AssemblyType }) {
     this.store.dispatch(EstimateTakeoffActions.addAssemblyComponentItem({ updates }));
   }
 
-  deleteAssemblyComponentItem(updates: {assemblyItem: EstimateLineItem, assemblyType: AssemblyType}){
+  deleteAssemblyComponentItem(updates: { assemblyItem: EstimateLineItem; assemblyType: AssemblyType }) {
     this.store.dispatch(EstimateTakeoffActions.deleteAssemblyComponentItem({ updates }));
   }
 
-  updateAssemblyComponentItem(updates: {assemblyItem: EstimateLineItem, assemblyType: AssemblyType}){
+  updateAssemblyComponentItem(updates: { assemblyItem: EstimateLineItem; assemblyType: AssemblyType }) {
     this.store.dispatch(EstimateTakeoffActions.updateAssemblyComponentItem({ updates }));
+  }
+
+  saveTakeoff(estimateLineItem: EstimateLineItem, annotationGroup: AnnotationGroup) {
+    this.store.dispatch(
+      EstimateTakeoffActions.saveTakeoff({ estimateLineItem: estimateLineItem, annotationGroup: annotationGroup })
+    );
   }
 }

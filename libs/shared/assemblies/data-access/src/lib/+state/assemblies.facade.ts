@@ -1,0 +1,49 @@
+import { Injectable } from '@angular/core';
+import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
+import { Store } from '@ngrx/store';
+import * as AssembliesActions from './assemblies.actions';
+import { AssembliesPartialState } from './assemblies.reducer';
+import { assembliesQuery } from './assemblies.selectors';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class AssembliesFacade {
+  constructor(protected store: Store<AssembliesPartialState>) {}
+
+  folders$ = this.store.select(assembliesQuery.getAllFolders);
+  assemblyItems$ = this.store.select(assembliesQuery.getAssemblyItems);
+  selectedFolder$ = this.store.select(assembliesQuery.getSelectedFolder);
+
+  loadFolders(parentFolderId: string) {
+    this.store.dispatch(AssembliesActions.loadFolders({ parentFolderId }));
+  }
+
+  createFolder(newFolderName, parentFolderId, addToState = true) {
+    this.store.dispatch(AssembliesActions.createFolder({ newFolderName, parentFolderId, addToState }));
+  }
+
+  unloadFolders(parentFolderId) {
+    this.store.dispatch(AssembliesActions.unloadFolders({ parentFolderId }));
+  }
+
+  addAssemblyItem(assemblyItem) {
+    this.store.dispatch(AssembliesActions.addAssemblyItem({ item: assemblyItem }));
+  }
+
+  loadAssemblyItems(selectedAssemblyId) {
+    this.store.dispatch(AssembliesActions.loadAssemblyItems({ selectedAssemblyId }));
+  }
+
+  getAssembly(name) {
+    this.store.dispatch(AssembliesActions.getAssembly({ name }));
+  }
+
+  deleteFolder(folderId) {
+    this.store.dispatch(AssembliesActions.deleteFolder({ folderId }));
+  }
+
+  selectedFolderChanged(selectedFolder: AssemblyFolder) {
+    this.store.dispatch(AssembliesActions.selectFolder({ folder: selectedFolder }));
+  }
+}

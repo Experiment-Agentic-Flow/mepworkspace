@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
-import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TakeoffAuditTrailGridExtensionMethods } from '../../takeoff-audit-trail-grid/configuration/takeoff-audit-trail-grid-extension-methods';
 
 @Component({
   selector: 'mep-count-length-cell-template',
@@ -8,7 +8,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
   styleUrls: ['./count-length-cell-template.component.scss'],
 })
 export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent {
-  @Input() extensionMethods: MEPExtensionMethods;
+  @Input() extensionMethods: TakeoffAuditTrailGridExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
   isReadOnlyCell: boolean;
@@ -18,61 +18,13 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
   }
 
   getCellText(cellData) {
-    let quantityToDisplay = null;
-    this.isReadOnlyCell = true;
-    const measureType = cellData.data.measureType;
-    const assemblyType = cellData.data.assemblyType;
-    const columnName = cellData.column.name;
-    const quantity = cellData.data.quantity;
-    const isWithAnnotation = !!cellData.data.annotationGroupId;
-    const assemblyCount = cellData.data.assemblyCount;
-    const assemblyLength = cellData.data.assemblyLength;
-
-    // measureType is null for length and count assemblies
-    if (measureType == null || assemblyType) {
-      if (columnName === 'count' && assemblyCount != 0) {
-        quantityToDisplay = assemblyCount;
-        this.isReadOnlyCell = false;
-      } else if (columnName === 'length' && assemblyLength != 0) {
-        quantityToDisplay = assemblyLength;
-        this.isReadOnlyCell = false;
-      }
-    } else if (
-      (measureType.toLowerCase() === ItemMeasureType.Count && columnName === 'count') ||
-      (measureType.toLowerCase() === ItemMeasureType.Length && columnName === 'length')
-    ) {
-      quantityToDisplay = quantity;
-      this.isReadOnlyCell = false;
-    }
-
-    this.isReadOnlyCell = this.isReadOnlyCell || isWithAnnotation;
-
-    return quantityToDisplay;
+    const { cellText, isReadOnly } = this.extensionMethods.lengthAndCountCellLookupData(cellData);
+    this.isReadOnlyCell = isReadOnly;
+    return cellText;
   }
 
   showAnnotation(cellData) {
-    const measureType = cellData.data.measureType;
-    const columnName = cellData.column.name;
-    const isWithAnnotationGroupId = !!cellData.data.annotationGroupId;
-    const assemblyType = cellData.data.assemblyType;
-    const assemblyCount = cellData.data.assemblyCount;
-    const assemblyLength = cellData.data.assemblyLength;
-    let isShowAnnotationEnable = true;
-
-    if (cellData.data.isAssembly && assemblyType) {
-      if (
-        ((columnName === 'count' && assemblyLength != 0) || (columnName === 'length' && assemblyCount != 0)) &&
-        assemblyType !== AssemblyType.LengthAndCount
-      ) {
-        isShowAnnotationEnable = false;
-      }
-    } else if (
-      (measureType?.toLowerCase() === ItemMeasureType.Count && columnName === 'length') ||
-      (measureType?.toLowerCase() === ItemMeasureType.Length && columnName === 'count')
-    ) {
-      isShowAnnotationEnable = false;
-    }
-
-    return isShowAnnotationEnable && isWithAnnotationGroupId;
+    const { showAnnotationIcon } = this.extensionMethods.lengthAndCountCellLookupData(cellData);
+    return showAnnotationIcon;
   }
 }

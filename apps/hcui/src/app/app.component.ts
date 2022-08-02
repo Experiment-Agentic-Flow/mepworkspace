@@ -6,7 +6,7 @@ import {
 } from '@hcworkspace/application-settings';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { LogRocketService, MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LogRocketService, MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
@@ -63,12 +63,12 @@ export class AppComponent implements OnInit, OnDestroy {
         }
       });
 
-    combineLatest([this.translocoService.events$, this.mepAuthenticateFacade.isTrimbleAdmin$])
+    this.translocoService.events$
       .pipe(
-        filter(([event, isTrimbleAdmin]) => event.type === 'translationLoadSuccess'),
+        filter((event) => event.type === 'translationLoadSuccess' && !event.payload.scope),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(([event, isTrimbleAdmin]) => {
+      .subscribe(() => {
         this.navigationFacade.setUserSettings([
           {
             id: 'graphicalTakeoffSettingsMenuLink',

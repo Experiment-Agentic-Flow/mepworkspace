@@ -1,0 +1,79 @@
+@import "../../../../../../../../../../trimbleStyles/colors.scss";
+
+.image-icon {
+  font-size: 5rem;
+  color: #979797;
+  cursor: pointer;
+}
+
+.click-to-add-image {
+  color: #8c8b96;
+  font-family: 'Open Sans';
+  font-size: 12px;
+  font-style: normal;
+}
+
+.toggle-cards {
+  font-size: 14px;
+  color: #6A6976;
+  width: 100%;
+  font-weight: 600;
+}
+
+::placeholder {
+  font-style: italic;
+  font-family: 'Open Sans';
+  color: #9d9da6;
+}
+
+.text-area {
+  font-size: 14px;
+  resize: none;
+  padding-left: 6px;
+  padding-right: 6px;
+  padding-top: 6px;
+}
+
+.text-area-label {
+  height: 16px;
+  font-size: 12px;
+  color: #6A6976;
+  font-weight: 400;
+}
+
+// File upload
+.browse {
+  height: 19px;
+  color: #009ad9;
+  font-family: 'Open Sans';
+  font-size: 14px;
+}
+
+.filename {
+  height: 16px;
+  color: #8c8b96;
+  font-family: Helvetica;
+  font-size: 16px;
+  line-height: 9px;
+  margin-left: 17px;
+  display: inline-block;
+}
+
+.memo {
+  height: 104px;
+  border-radius: 0%;
+}
+
+.image-div {
+  height: 104px;
+}
+
+.disabled-add-image {
+  pointer-events: none;
+  cursor: not-allowed;  
+  background-color: $col_gray_light;
+}
+
+textarea[disabled] {
+  background-color: $col_gray_light;
+}

@@ -1,0 +1,53 @@
+<div
+  id="estimate-item-row"
+  class="row cl-item-row cursor-pointer align-items-center pl-4"
+  style="height: 40px"
+  tabindex="0"
+  #estimateCLItem
+  [ngClass]="{ highlight: isSelected }"
+>
+  <div *ngFor="let icon of iconNames" id="estimate-item-row-haticon" class="col-auto" style="height: 16px;">
+    <div *ngIf="selectedBrowseItem === 'Item'">
+      <div *ngIf="icon !== ''"><i class="ticons ticons-{{ icon }}" style="font-size: 16px; color:#363545;"></i></div>
+      <div *ngIf="icon === ''" class="pr-3">&nbsp;</div>
+    </div>
+  </div>
+  <div class="col pl-4" style="width: calc(100% - 32px);">
+    <div id="estimate-item-row-code-desc-unit" class="row cl-item-text">
+      <div
+        id="estimate-item-row-code"
+        class="col-auto pr-2 text-truncate"
+        [title]="itemOrAssembly?.code"
+        [ngStyle]="{ 'width': itemCodeWidth >= '15' ? '109px': itemCodeStyleWidth + 'px'}"
+      >
+        {{ itemOrAssembly?.code }}
+      </div>
+      <div
+        id="estimate-item-row-description"
+        class="col-auto pl-2 pr-2 text-truncate"
+        [title]="itemOrAssembly?.description"
+        style="width: calc(100% - 180px);"
+      >
+        {{ itemOrAssembly?.description }}
+      </div>
+      <!-- <div
+        *ngIf="!isAssembly"
+        id="estimate-item-row-unit"
+        class="col-auto pl-2 pr-3 text-truncate"
+        [title]="itemOrAssembly?.takeoffUnit ? itemOrAssembly?.takeoffUnit : '' "
+        style="width:70px; text-align: end;"
+      >
+        {{ itemOrAssembly?.takeoffUnit }}
+      </div> -->
+      <!-- *ngIf="isAssembly" -->
+      <div
+        id="estimate-item-row-unit"
+        class="col-auto pl-2 pr-3 text-truncate"
+        [title]="itemOrAssembly?.unit ? itemOrAssembly?.unit : ''"
+        style="width:70px; text-align: end;"
+      >
+        {{ itemOrAssembly?.unit }}
+      </div>
+    </div>
+  </div>
+</div>

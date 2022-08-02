@@ -1,0 +1,224 @@
+import { EventEmitter, SimpleChange } from '@angular/core';
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, } from '@ngneat/transloco';
+
+// Router needs it
+import { RouterTestingModule } from '@angular/router/testing';
+import { FormsModule } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
+import { Store } from '@ngrx/store';
+import { ItemFormGrandRowComponent } from './item-form-grand-row.component';
+//TODO: Import should start with @hcworkspace/ecui/
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
+
+import { Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { Observable, of, throwError } from 'rxjs';
+import { DataType, FormatParse } from "@hcworkspace/ecui/utils-common";
+import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
+import { GrandCostItem, ItemUpdate } from '@hcworkspace/ecui/shared/cost-library/feature';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { nameof } from 'libs/ecui/utils-common/src/lib/components/common/nameof';
+import { TrackableChangeUpdate } from '@hcworkspace/ecui/ui-common';
+
+describe(ItemFormGrandRowComponent.name, () => {
+  let component: ItemFormGrandRowComponent;
+  let fixture: ComponentFixture<ItemFormGrandRowComponent>;
+  const testUnitCost = 12345;
+
+  beforeEach(async(() => {
+    const createComponentStub = <any>{};
+
+    TestBed.configureTestingModule({
+      declarations: [ItemFormGrandRowComponent],
+      imports: [RouterTestingModule, MatIconModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      providers: [{ provide: Store }, { provide: ItemFormGrandRowComponent, useFactory: () => createComponentStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
+    }).compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(ItemFormGrandRowComponent);
+    component = fixture.componentInstance;
+
+    // https://angular.io/guide/testing#component-with-inputs-and-outputs
+
+    component.ngOnChanges({ new: new SimpleChange(undefined, undefined, undefined) });
+    // set up inputs and outputs
+    const fieldChanged = new EventEmitter<TrackableChangeUpdate>();
+
+    component.ngOnChanges({
+      item: new SimpleChange(undefined, undefined, true),
+      grandCostItem: new SimpleChange(undefined, undefined, true),
+      updated$: new SimpleChange(undefined, undefined, true)
+    });
+
+    const grandCostItem = new GrandCostItem();
+    const costCenter = new CostCenter();
+    const item = new Item();
+    const updatedItem = new ItemUpdate<GrandCostItem>();
+    item.id = '1';
+
+    costCenter.id = '1';
+    costCenter.name = 'Central';
+
+    grandCostItem.costCenter = costCenter;
+    grandCostItem.displayNameUnitCost = 'Unit Cost';
+    grandCostItem.totalUnitCost = testUnitCost;
+    grandCostItem.displayNameTotal = 'Total';
+    grandCostItem.total = undefined;
+
+    // assign inputs and outputs
+    component.itemRow = new ItemRow(item, null, []);
+    component.grandCostItem = grandCostItem;
+    component.fieldChanged = fieldChanged;
+
+    updatedItem.item = grandCostItem;
+    updatedItem.fieldName = 'totalUnitCost';
+
+    // simulate angular reporting changes to inputs
+    component.ngOnChanges({
+      item: new SimpleChange(undefined, item, true),
+      grandCostItem: new SimpleChange(undefined, grandCostItem, true),
+      updated$: new SimpleChange(undefined, updatedItem, true)
+    });
+
+    updatedItem.fieldName = 'xxxx';
+    component.ngOnChanges({
+      item: new SimpleChange(undefined, item, true),
+      grandCostItem: new SimpleChange(undefined, grandCostItem, true),
+      updated$: new SimpleChange(undefined, updatedItem, true)
+    });
+  });
+
+  it('should create', () => {
+    fixture.detectChanges();
+
+    expect(component).toBeTruthy();
+    expect(component.dataEntryLogics.length).toBeGreaterThan(0);
+  });
+
+  it('should display required UI items', () => {
+    fixture.detectChanges();
+    const helper = new TestHelper(fixture.debugElement);
+    // Must have elements for data entry logic
+    component.dataEntryLogics.forEach(logic => {
+      const elem = helper.getById(logic.id);
+      expect(elem).toBeDefined();
+    });
+  });
+
+  it('should retrieve same value from representative input element that was loaded earlier', () => {
+    fixture.detectChanges();
+
+    const helper = new TestHelper(fixture.debugElement);
+    const nameof = <T>(name: keyof T) => name;
+    component.itemRow = null;
+    component.grandCostItem.costCenter = null;
+    const id = component.generateElementId(nameof<GrandCostItem>('totalUnitCost'));
+
+    const input = helper.getById<HTMLInputElement>(id);
+    expect(input).toBeDefined();
+
+    if (input) {
+      const text = input.attributes['ng-reflect-model'].value;
+      expect(text).toBeDefined();
+
+      const unitCost = FormatParse.parseIntegerFromFormat(text, 'V12');
+      expect(unitCost).toBe(testUnitCost);
+    }
+  });
+  it('initFromUpdated', () => {
+    const grandCostItem = new GrandCostItem();
+
+    const costCenter = new CostCenter();
+    costCenter.id = '1';
+    costCenter.name = 'Central';
+    grandCostItem.costCenter = costCenter;
+    grandCostItem.displayNameUnitCost = 'Unit Cost';
+    grandCostItem.totalUnitCost = testUnitCost;
+    grandCostItem.displayNameTotal = 'Total';
+    grandCostItem.total = 10;
+
+    component.updated$ = new Observable();
+    const updatedItem = new ItemUpdate<GrandCostItem>();
+    updatedItem.item = grandCostItem;
+    updatedItem.fieldName = 'totalUnitCost';
+
+    component.updated$ = of(updatedItem);
+    component.initFromUpdated();
+
+    updatedItem.item = component.grandCostItem;
+    component.updated$ = of(updatedItem);
+    component.initFromUpdated();
+
+    updatedItem.fieldName = 'costs.costCenterId';
+    component.updated$ = of(updatedItem);
+    component.initFromUpdated();
+
+    component.updated$= throwError('error');
+    component.initFromUpdated();
+  });
+
+  it('On value changes', () => {
+    const fieldName = nameof<GrandCostItem>('total');
+    component.fieldChanged.subscribe((fg: { itemRow: ItemRow; item: Item; values: Object }) => {
+      if (fieldName) expect(fg.values !== undefined ? fg.values['fieldName'] : fieldName).toEqual(fieldName);
+    });
+
+    component.dataEntryLogics.forEach(logic => {
+      if (logic.dataEntryInfo.fieldName === fieldName) {
+        const newValue = logic.textInputLogic.value + '1'; // change the existing value
+        logic.dataChanged(logic.id, logic.dataEntryInfo.fieldName, logic.dataEntryInfo.dataType, newValue);
+      }
+    });
+  });
+
+  it('Else part for grand cost item', () => {
+    const grandCostItem = new GrandCostItem();
+    component.grandCostItem = grandCostItem;
+    grandCostItem.displayNameTotal = 'Total';
+    const item = new EstimateItem('2', '1');
+    component.itemRow = new ItemRow(item, null, []);
+    component.initFromInputs();
+
+    const grandCostItem1 = new GrandCostItem();
+    component.grandCostItem = grandCostItem1;
+    component.initFromInputs();
+    
+    expect(component.dataEntryLogics[0].isNewItem).toBeTruthy();
+    expect(component.itemRow).toBeDefined();
+    expect(component.dataEntryLogics.length).toBeGreaterThan(0);
+  });
+
+  it('valueChanged callback', () => {
+    const grandCostItem = new GrandCostItem();
+    component.grandCostItem = grandCostItem;
+    grandCostItem.displayNameTotal = 'total';
+    grandCostItem.total = 12;
+
+    const item = new EstimateItem('2', '1');
+    component.itemRow = new ItemRow(item, null, []);
+
+    component['valueChanged']('1', nameof<GrandCostItem>('total'), DataType.Array, 12);
+    component['valueChanged']('2', nameof<GrandCostItem>('total'), DataType.Array, 'material');
+    component['valueChanged']('3', nameof<GrandCostItem>('displayNameTotal'), DataType.Number, 'total');
+    component['valueChanged']('4', nameof<GrandCostItem>('displayNameTotal'), DataType.Number, 12);
+    component['valueChanged']('5', 'something', DataType.Number, 'test');
+  });
+
+  it('mock translate service',()=>{
+    const translocoService = TestBed.inject(TranslocoService);
+    spyOn(translocoService, 'translate').and.returnValue(undefined as any);
+
+    const grandCostItem = new GrandCostItem();
+    component.grandCostItem = grandCostItem;
+    const item = new EstimateItem('2', '1');
+    component.itemRow = new ItemRow(item, null, []);
+    component.initFromInputs();
+
+    expect(component.dataEntryLogics.length).toBe(0);
+
+  })
+});

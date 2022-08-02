@@ -9,10 +9,10 @@ import { ManageAnnotationLayerComponent } from './components/manage-annotation-l
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { DxPopupModule } from 'devextreme-angular';
+import { DxPopupModule, DxSelectBoxModule } from 'devextreme-angular';
 import { NewLayerComponent } from './components/new-layer/new-layer.component';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { LayerSelectorComponent } from './components/layer-selector/layer-selector.component';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
 
@@ -24,11 +24,12 @@ import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
     ReactiveFormsModule,
     NgSelectModule,
     DxPopupModule,
-    SharedUiModule,
+    DxSelectBoxModule,
+    SharedLegacyUiModule,
     SharedUserInterfaceMepSliderPanelModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
-    NgxTrimDirectiveModule
+    NgxTrimDirectiveModule,
   ],
   declarations: [AnnotationLayerComponent, ManageAnnotationLayerComponent, NewLayerComponent, LayerSelectorComponent],
   exports: [AnnotationLayerComponent, LayerSelectorComponent],

@@ -7,7 +7,7 @@
     [isDisabled]="isActiveTakeoff"
     (drawingSearchChanged)="onDrawingSearchChanged($event)"
     (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
-    [isMultiPageRunPanelOpen]= "isMultiPageRunPanelOpen"
+    [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
   >
   </mep-drawing-tab>
 </div>
@@ -21,13 +21,13 @@
     [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
     [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || isIsometricDrawingWithAnnotation"
-    [disabled]="isNoDrawing"
+    [disabled]="isNoDrawing || (isCanvasDisabled$ | async)"
     [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
     (calibrateClickedEvent)="startCalibration()"
     [isDebugToolsEnabled]="isDebugToolsPanelOpen"
-    [isMultiPageRunPanelOpen] = "isMultiPageRunPanelOpen"
+    [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
   >
   </mep-canvas-toolbar>
 
@@ -59,7 +59,8 @@
   </mep-calibrate-drawing-pane>
 </div>
 
-<div id="takeoffMasterContainer"
+<div
+  id="takeoffMasterContainer"
   [ngClass]="{
     'livecount-canvas-container': !hasBottomPanel,
     'hcui-canvas-container': hasBottomPanel
@@ -106,24 +107,30 @@
     [closeOnOutsideClick]="false"
     [showCloseButton]="false"
     [visible]="isAutoCountSearchPatternVisible$ | async"
-    (onContentReady)="onContentReady($event)">
+    (onContentReady)="onContentReady($event)"
+  >
     <mep-autocount-search-popup
       (editSearchArea)="activateAutoCountTool($event)"
-      (close)="onCloseAutoCountSearchPattern($event)">
+      (close)="onCloseAutoCountSearchPattern($event)"
+    >
     </mep-autocount-search-popup>
   </dx-popup>
-  <dx-popup id="{{autoCountSearchResultPopupId}}"
+  <dx-popup
+    id="{{ autoCountSearchResultPopupId }}"
     [visible]="isAutoCountSearchResultVisible$ | async"
     [width]="'1088px'"
-    [height]="'532px'"
+    [height]="'600px'"
     [showTitle]="false"
     [closeOnOutsideClick]="false"
-    (onContentReady)="onContentReady($event)">
+    (onContentReady)="onContentReady($event)"
+  >
     <mep-autocount-search-result
       (close)="onCloseAutoCountSearchResult()"
       (reviewOnDrawing)="onReviewOnDrawing($event)"
       (drawAutoCountResults)="onDrawAutoCountResults($event)"
-      (defineSecondarySearchArea)="activateAutoCountTool($event)">
+      (defineSecondarySearchArea)="activateAutoCountTool($event)"
+      (editSearch)="onEditPrimarySearch()"
+    >
     </mep-autocount-search-result>
   </dx-popup>
   <dx-popup
@@ -136,7 +143,8 @@
     [closeOnOutsideClick]="false"
     [showCloseButton]="false"
     [visible]="isAutoCountRepeatSearchVisible"
-    (onContentReady)="onContentReady($event)">
+    (onContentReady)="onContentReady($event)"
+  >
     <mep-autocount-repeat-search (close)="onCloseAutoCountRepeatSearch()"></mep-autocount-repeat-search>
   </dx-popup>
 
@@ -165,30 +173,25 @@
     <ng-template #headerTitleTemplate>
       <h2 class="title" id="headerTitle">{{ filterAndViewsPanelTitleText }}</h2>
     </ng-template>
-    <ng-template #panelContent >
-      <mep-annotation-filters-panel *ngIf="showFilters"
-        [users]="annotationUsers"
-        [filterState]="annotationFilterState"
-        [layers]="annotationLayers"
-        (annotationFilterChange)="onAnnotationFilterChange($event)"
-      >
-      </mep-annotation-filters-panel>
+    <ng-template #panelContent>
+      <mep-annotation-filters-panel *ngIf="showFilters"> </mep-annotation-filters-panel>
 
-
-      <mep-views-panel *ngIf="showViews" 
+      <mep-views-panel
+        *ngIf="showViews"
         [drawingId]="activeDrawing.id"
-        [estimateJobId]="selectedEstimateId">
+        [estimateJobId]="selectedEstimateId"
+        (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
+      >
       </mep-views-panel>
     </ng-template>
-
   </mep-slider-panel>
 
   <mep-drawing-view-toolbar
     id="sidePanelToolbar"
     [ngClass]="{ 'filter-panel-open': isFilterAndViewsPanelOpen || isDebugToolsPanelOpen }"
     [activeDrawing]="activeDrawing"
-    [canRotate]="!hasVisibleAnnotations && !annotationFiltersInUse && !isActiveTakeoff"
-    [disabled]="isNoDrawing"
+    [canRotate]="canRotate"
+    [disabled]="isNoDrawing || (isCanvasDisabled$ | async)"
     (rotationChangedEvent)="onRotationChangedEvent($event)"
     (toolSelected)="onToolSelected($event)"
     (filterSelected)="onFilterSelected($event)"
@@ -254,7 +257,12 @@
           <button id="buttonCancel" class="t-button secondary-color" (click)="cancelDrawingCompareDialog()">
             {{ 'cancelButton' | transloco }}
           </button>
-          <button id="compareDrawingButton" [disabled]="!revisedDrawingForCompare" class="t-button primary-button" (click)="compareDrawings()">
+          <button
+            id="compareDrawingButton"
+            [disabled]="!revisedDrawingForCompare"
+            class="t-button primary-button"
+            (click)="compareDrawings()"
+          >
             {{ d('compareButton') }}
           </button>
         </div>
@@ -266,17 +274,19 @@
     [display]="displayHoverPanel"
     [position]="hoverPanelPosition"
     [selection]="hoverInfo"
-    (hoverPanelEvent)="onHoverPanelEvent($event)">
+    (hoverPanelEvent)="onHoverPanelEvent($event)"
+  >
   </mep-hover-panel>
 </div>
 
 <mep-annotation-properties
-  [style.display]="(isAnnotationPanelEnabled$ | async) ? 'block': 'none'"
+  [style.display]="(isAnnotationPanelEnabled$ | async) ? 'block' : 'none'"
   [isOpen]="isAnnotationPropertiesOpen$ | async"
-  [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && (enableAddersElevation$ | async) "
+  [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && (enableAddersElevation$ | async)"
   [showPointText]="showPointText$ | async"
-  [isIsometric] = "isIsometric"
-  (annotationPropertiesCancelled)="onAnnotationPropertiesCancelled()">
+  [isIsometric]="isIsometric"
+  (annotationPropertiesCancelled)="onAnnotationPropertiesCancelled()"
+>
 </mep-annotation-properties>
 
 <mep-autocount-side-panel
@@ -288,43 +298,70 @@
 >
 </mep-autocount-side-panel>
 
-<mep-autocount-toast-component
-  [isShown]="isAutoCountToasterShown"
-  (autoCountToastCancelled)="onAutoCountToastCancelled()"
-  [content]="autoCountToastContent"
-  [cancelButton] = "autoCountToastCancelButton"
->
-</mep-autocount-toast-component>
+<mep-snackbar
+  *ngIf="snackbarService.autoCountDrawConfig"
+  (snackbarCancel)="onAutoCountSnackbarCancelled()"
+  [config]="snackbarService.autoCountDrawConfig"
+></mep-snackbar>
 
-<mep-multi-page-run-toast
-  [isShown]="isMultiPageRunPanelOpen"
-  [selectedScale]="selectedScale$ | async"
-  [isDrawingSelected]="isMultiPageRunDrawingChanged"
-  (multiPageRunCancelled)="onMultiPageRunCancelled()"
->
-</mep-multi-page-run-toast>
+<mep-snackbar
+  *ngIf="snackbarService.autoCountDrawSecondaryConfig"
+  (snackbarCancel)="onAutoCountSnackbarCancelled()"
+  [config]="snackbarService.autoCountDrawSecondaryConfig"
+></mep-snackbar>
 
-<mep-annotation-merge-toast-component
-  [isShown]="isMergeToastShown"
-  (mergeToastCancelled)="onMergeModeCancelled()"
->
-</mep-annotation-merge-toast-component>
+<mep-snackbar
+  *ngIf="snackbarService.autoCountReviewConfig"
+  (snackbarCancel)="onAutoCountSnackbarCancelled()"
+  [config]="snackbarService.autoCountReviewConfig"
+></mep-snackbar>
 
-<mep-annotation-split-toast
-  [isShown]="isSplitToastShown"
-  (splitToastCancelled)="onSplitModeCancelled()"
-></mep-annotation-split-toast>
+<mep-snackbar
+  *ngIf="snackbarService.multiPageRunSelectConfig"
+  (snackbarCancel)="onMultiPageRunCancelled()"
+  [config]="snackbarService.multiPageRunSelectConfig"
+></mep-snackbar>
+
+<mep-snackbar
+  *ngIf="snackbarService.multiPageRunInProgressConfig"
+  (snackbarCancel)="onMultiPageRunCancelled()"
+  [config]="snackbarService.multiPageRunInProgressConfig"
+></mep-snackbar>
+
+<mep-snackbar
+  *ngIf="snackbarService.multiPageRunNoScaleConfig"
+  (snackbarCancel)="onMultiPageRunCancelled()"
+  [config]="snackbarService.multiPageRunNoScaleConfig"
+></mep-snackbar>
+
+<mep-snackbar
+  *ngIf="snackbarService.annotationMergeConfig"
+  (snackbarCancel)="onMergeModeCancelled()"
+  [config]="snackbarService.annotationMergeConfig"
+></mep-snackbar>
+
+<mep-snackbar
+  *ngIf="snackbarService.annotationSplitConfig"
+  (snackbarCancel)="onSplitModeCancelled()"
+  [config]="snackbarService.annotationSplitConfig"
+></mep-snackbar>
 
 <mep-quantity-popup
   [showQuantityPopup]="!isIsoQuantityHandled"
   (quantitySubmitted)="onQuantitySubmitted($event)"
-  (quantityCanceled)="onQuantityCanceled()">
+  (quantityCanceled)="onQuantityCanceled()"
+>
 </mep-quantity-popup>
 
-<mep-link-takeoff-toast
-  [isShown]="isLinkTakeoffToastShown"
-  [content]="linkTakeoffToastContent">
-</mep-link-takeoff-toast>
+<mep-snackbar
+  *ngIf="snackbarService.linkExistingTakeoffConfig"
+  [config]="snackbarService.linkExistingTakeoffConfig"
+></mep-snackbar>
+
+<mep-snackbar
+  *ngIf="snackbarService.linkToEstimatingConfig"
+  [config]="snackbarService.linkToEstimatingConfig"
+></mep-snackbar>
 
 <mep-scale-change-notification-pop-up
   [visible]="showScaleChangeNotificationPopUp"
@@ -349,8 +386,9 @@
   <mep-new-style [style]="style"></mep-new-style>
 </dx-popup>
 
-<mep-linked-view-toast
-  [visible]="isLinkedViewSnackBarShown$ | async"
-  (toastCancelled)="onLinkedViewCancelled()"
-  (nextButtonClicked)="onLinkedViewNextBtnClicked()"
-></mep-linked-view-toast>
+<mep-snackbar
+  *ngIf="snackbarService.linkedViewNextConfig"
+  (snackbarOk)="onLinkedViewNextBtnClicked()"
+  (snackbarCancel)="onLinkedViewCancelled()"
+  [config]="snackbarService.linkedViewNextConfig"
+></mep-snackbar>

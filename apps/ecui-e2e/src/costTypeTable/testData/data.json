@@ -1,0 +1,40 @@
+
+{
+  "breadCrumbText": {
+    "costTypes": "COST TYPES"
+  },
+  "buttonText": {
+    "add": "ADD"
+  },
+  "colourCodeRgb": {
+    "breadCrumb": "rgb(0, 123, 255)",
+    "undefinedRow": "rgb(207, 225, 238)"
+  },
+  "colourCodeRgba": {
+    "breadCrumb": "rgba(0, 123, 255, 1)",
+    "undefinedRow": "rgba(207, 225, 238, 1)"
+  },
+  "errorString": {
+    "duplicateCostCategoryName": "Duplicate Cost Type names are not permitted"
+  },
+  "expectedText": {
+    "costTypeListItems": [
+      "Labor",
+      "Equipment",
+      "Material",
+      "Subcontractor",
+      "Other"
+    ],
+    "equipmentAttributeText": "ticons ticons-equipment_cost",
+    "breadcrumbCTTableName": "COST TYPE TABLE",
+    "moreMenu": [
+      "Duplicate",
+      "Delete"
+    ],
+    "pageHeader": "COST TYPES SYSTEM-LEVEL TABLE"
+  },
+  "snackBarText": {
+    "costCategoryDeleted": "Cost type successfully deleted",
+    "costCategoryAdded": "Cost type successfully added"
+  }
+}

@@ -138,6 +138,67 @@ describe('Calculate', () => {
     it('should return default scale multiplier for default scale', function () {
       expect(Calculate.getScaleMultiplier(Config.DRAWINGSCALE)).toEqual(1);
     });
+
+    it('should return scale multiplier for metric screenUoM scale', function () {
+      const scale = {
+        drawingLength: 1,
+        screenLength: 1,
+        drawingUoM: {
+          abbreviation: 'Ft',
+          id: 'id',
+          isMetric: false,
+          name: 'Feet',
+        },
+        screenUoM: {
+          abbreviation: 'cm',
+          id: 'test',
+          isMetric: true,
+          name: 'Centimeters',
+        },
+      };
+
+      const result = Calculate.getScaleMultiplier(scale);
+      expect(result).toEqual(0.026458333333333334);
+    });
+
+    it('should return scale multiplier for metric drawingUoM scale', function () {
+      const scale = {
+        drawingLength: 1,
+        screenLength: 5,
+        drawingUoM: {
+          abbreviation: 'm',
+          id: 'id',
+          isMetric: true,
+          name: '"Meters"',
+        },
+        screenUoM: {
+          abbreviation: 'cm',
+          id: 'test',
+          isMetric: true,
+          name: 'Centimeters',
+        },
+      };
+
+      const result = Calculate.getScaleMultiplier(scale);
+      expect(result).toEqual(0.005291666666666667);
+    });
+
+    it('should return scale multiplier for non metric screenUoM scale', function () {
+      const scale = {
+        drawingLength: 1,
+        screenLength: 2,
+        drawingUoM: {
+          abbreviation: 'Ft',
+          id: 'id',
+          isMetric: false,
+          name: 'Feet',
+        },
+        screenUoM: { abbreviation: 'In', id: 'id1', isMetric: false, name: 'Inches' },
+      };
+
+      const result = Calculate.getScaleMultiplier(scale);
+      expect(result).toEqual(0.005208333333333333);
+    });
   });
 
   describe('is90DegreesRotation', () => {
@@ -366,6 +427,30 @@ describe('Calculate', () => {
 
       expect(result).toEqual(expected);
       expect(boxSpy).toHaveBeenCalledWith([coords.bl, coords.br, coords.tl, coords.tr]);
+    });
+  });
+
+  describe('isPointInPolygon', () => {
+    let workspace;
+    beforeEach(() => {
+      workspace = [
+        { x: -224.84, y: -390.2799999999999 },
+        { x: -224.83999999999997, y: -348.87999999999994 },
+        { x: -150.79999999999998, y: -348.87999999999994 },
+        { x: -150.8, y: -390.2799999999999 },
+      ];
+    });
+    
+    it('should return false if points are outside of polygon', function () {
+      const areInside = Calculate.isPointInPolygon({ x: -225, y: -391.5 }, workspace);
+
+      expect(areInside).toBe(false);
+    });
+
+    it('should return true if points are inside of polygon', function () {
+      const areInside = Calculate.isPointInPolygon({ x: -197.26999999999998, y: -389.7299999999999 }, workspace);
+
+      expect(areInside).toBe(true);
     });
   });
 });

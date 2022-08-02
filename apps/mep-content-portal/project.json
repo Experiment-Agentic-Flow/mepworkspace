@@ -31,7 +31,50 @@
         "scripts": []
       },
       "configurations": {
-        "production": {
+        "development": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/mep-content-portal/src/environments/environment.ts",
+              "with": "apps/mep-content-portal/src/environments/environment.dev.ts"
+            }
+          ]
+        },
+        "dev": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "outputHashing": "all",
+          "fileReplacements": [
+            {
+              "replace": "apps/mep-content-portal/src/environments/environment.ts",
+              "with": "apps/mep-content-portal/src/environments/environment.dev.ts"
+            }
+          ]
+        },
+        "stg": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/mep-content-portal/src/environments/environment.ts",
+              "with": "apps/mep-content-portal/src/environments/environment.stg.ts"
+            }
+          ]
+        },
+        "prod": {
           "budgets": [
             {
               "type": "initial",
@@ -51,21 +94,22 @@
             }
           ],
           "outputHashing": "all"
-        },
-        "development": {
-          "buildOptimizer": false,
-          "optimization": false,
-          "vendorChunk": true,
-          "extractLicenses": false,
-          "sourceMap": true,
-          "namedChunks": true
         }
       },
-      "defaultConfiguration": "production"
+      "defaultConfiguration": ""
     },
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
+      "options": {
+        "browserTarget": "mep-content-portal:build"
+      },
       "configurations": {
+        "dev": {
+          "browserTarget": "mep-content-portal:build:dev"
+        },
+        "stg": {
+          "browserTarget": "mep-content-portal:build:stg"
+        },
         "production": {
           "browserTarget": "mep-content-portal:build:production"
         },
@@ -97,7 +141,10 @@
           "apps/mep-content-portal/src/styles.scss"
         ],
         "scripts": []
-      }
+      },
+      "outputs": [
+        "testreports/mep-content-portal"
+      ]
     }
   }
 }

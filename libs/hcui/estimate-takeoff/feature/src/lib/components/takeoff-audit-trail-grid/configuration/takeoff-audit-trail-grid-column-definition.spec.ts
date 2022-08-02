@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog, Origin, WorkBreakdownTree, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, WorkBreakdownTree, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
-  QuantityCellTemplateComponent,
   SourceCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import {
@@ -32,7 +32,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       allDrawings$: of(),
       selectedEstimatePhysicalDrawings$: of(),
       splitPriceAndLaborUnitEnabled$: of(),
-      isQuantityColumnEnabled$: of(),
     });
 
     TestBed.configureTestingModule({
@@ -98,8 +97,9 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       {
         propertyName: 'count',
         expected: {
-          dataField: 'quantity',
+          dataField: 'count',
           alignment: 'right',
+          width: 95,
           customCellTemplate: {
             templateName: 'countLengthTemplate',
             component: CountLengthCellTemplateComponent,
@@ -108,13 +108,15 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           allowSorting: false,
           allowEditing: true,
           editorOptions: { format: '#0.00', step: 0, showClearButton: false },
+          filterOperations: ['=', '<>', '<', '>', '<=', '>=', 'between'],
         },
       },
       {
         propertyName: 'length',
         expected: {
-          dataField: 'quantity',
+          dataField: 'length',
           alignment: 'right',
+          width: 95,
           customCellTemplate: {
             templateName: 'countLengthTemplate',
             component: CountLengthCellTemplateComponent,
@@ -123,22 +125,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           allowSorting: false,
           allowEditing: true,
           editorOptions: { format: '#0.00', step: 0, showClearButton: false },
-        },
-      },
-      {
-        propertyName: 'quantity',
-        expected: {
-          dataField: 'quantity',
-          alignment: 'right',
-          customCellTemplate: {
-            templateName: 'quantityTemplate',
-            component: QuantityCellTemplateComponent,
-          },
-          headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false,
-          allowFiltering: true,
-          allowEditing: true,
-          editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+          filterOperations: ['=', '<>', '<', '>', '<=', '>=', 'between'],
         },
       },
       {
@@ -421,24 +408,10 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
   });
 
   describe('quantity', () => {
-    it('should hide the quantityCountLength columns and show quantity column when quantityCountLength are not enabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isQuantityColumnEnabled$ = of(false);
-
-      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-
-      expect(definitions.quantityCountLength.visible).toBeFalsy();
-      expect(definitions.quantity.visible).toBeTruthy();
-    });
-
-    it('should show the quantityCountLength columns and hide quantity column when quantityCountLength are enabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isQuantityColumnEnabled$ = of(true);
-
+    it('should show the quantityCountLength columns ', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
 
       expect(definitions.quantityCountLength.visible).toBeTruthy();
-      expect(definitions.quantity.visible).toBeFalsy();
     });
   });
 
@@ -617,25 +590,99 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     })
   );
 
+  describe('length/count custom validation', () => {
+    it('should return false when quantity is zero', () => {
+      const eventArg = <any>{
+        value: 0,
+      };
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.validateQuantity(eventArg);
+      expect(result).toBeFalsy();
+    });
+
+    it('should return true when quantity is not zero', () => {
+      const eventArg = <any>{
+        value: 45,
+      };
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.validateQuantity(eventArg);
+      expect(result).toBeTruthy;
+    });
+  });
+
   describe('countFilterExpression', () => {
     [
       {
-        value: ['quantity', '=', '2'],
-        expectedQuery: [['quantity', '=', '2'], 'and', ['measureType', '=', 'count']],
+        filterValue: '10',
+        selectedFilterOperation: null,
+        expectedQuery: [
+          [
+            ['quantity', '=', '10'],
+            'and',
+            ['measureType', '=', 'count'],
+            'and',
+            ['assemblyType', '<>', 'C'],
+            'and',
+            ['assemblyType', '<>', 'L'],
+            'and',
+            ['assemblyType', '<>', 'LnC'],
+          ],
+          'or',
+          [['assemblyCount', '=', '10'], 'and', [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']]],
+        ],
       },
       {
-        value: ['quantity', '>', '4'],
-        expectedQuery: [['quantity', '>', '4'], 'and', ['measureType', '=', 'count']],
+        filterValue: '10',
+        selectedFilterOperation: undefined,
+        expectedQuery: [
+          [
+            ['quantity', '=', '10'],
+            'and',
+            ['measureType', '=', 'count'],
+            'and',
+            ['assemblyType', '<>', 'C'],
+            'and',
+            ['assemblyType', '<>', 'L'],
+            'and',
+            ['assemblyType', '<>', 'LnC'],
+          ],
+          'or',
+          [['assemblyCount', '=', '10'], 'and', [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']]],
+        ],
+      },
+      {
+        filterValue: ['10', '20'],
+        selectedFilterOperation: 'between',
+        expectedQuery: [
+          [
+            ['quantity', '>=', '10'],
+            'and',
+            ['quantity', '<=', '20'],
+            'and',
+            ['measureType', '=', 'count'],
+            'and',
+            ['assemblyType', '<>', 'C'],
+            'and',
+            ['assemblyType', '<>', 'L'],
+            'and',
+            ['assemblyType', '<>', 'LnC'],
+          ],
+          'or',
+          [
+            ['assemblyCount', '>=', '10'],
+            'and',
+            ['assemblyCount', '<=', '20'],
+            'and',
+            [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']],
+          ],
+        ],
       },
     ].forEach((testCase) => {
-      it('should return a query with all items that fill initial condition and have measure type count', () => {
-        const definitions = <any>TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-        definitions.count.defaultCalculateFilterExpression = <any>{
-          apply() {
-            return testCase.value;
-          },
-        };
-        const result = definitions.count.calculateFilterExpression();
+      it('should return the correct query', () => {
+        const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+        const result = definitions.countFilterExpression(testCase.filterValue, testCase.selectedFilterOperation);
 
         expect(result).toEqual(testCase.expectedQuery);
       });
@@ -645,22 +692,74 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
   describe('lengthFilterExpression', () => {
     [
       {
-        value: ['quantity', '=', '2'],
-        expectedQuery: [['quantity', '=', '2'], 'and', ['measureType', '=', 'length']],
+        filterValue: '10',
+        selectedFilterOperation: null,
+        expectedQuery: [
+          [
+            ['quantity', '=', '10'],
+            'and',
+            ['measureType', '=', 'length'],
+            'and',
+            ['assemblyType', '<>', 'C'],
+            'and',
+            ['assemblyType', '<>', 'L'],
+            'and',
+            ['assemblyType', '<>', 'LnC'],
+          ],
+          'or',
+          [['assemblyLength', '=', '10'], 'and', [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']]],
+        ],
       },
       {
-        value: ['quantity', '>', '4'],
-        expectedQuery: [['quantity', '>', '4'], 'and', ['measureType', '=', 'length']],
+        filterValue: '10',
+        selectedFilterOperation: undefined,
+        expectedQuery: [
+          [
+            ['quantity', '=', '10'],
+            'and',
+            ['measureType', '=', 'length'],
+            'and',
+            ['assemblyType', '<>', 'C'],
+            'and',
+            ['assemblyType', '<>', 'L'],
+            'and',
+            ['assemblyType', '<>', 'LnC'],
+          ],
+          'or',
+          [['assemblyLength', '=', '10'], 'and', [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']]],
+        ],
+      },
+      {
+        filterValue: ['10', '20'],
+        selectedFilterOperation: 'between',
+        expectedQuery: [
+          [
+            ['quantity', '>=', '10'],
+            'and',
+            ['quantity', '<=', '20'],
+            'and',
+            ['measureType', '=', 'length'],
+            'and',
+            ['assemblyType', '<>', 'C'],
+            'and',
+            ['assemblyType', '<>', 'L'],
+            'and',
+            ['assemblyType', '<>', 'LnC'],
+          ],
+          'or',
+          [
+            ['assemblyLength', '>=', '10'],
+            'and',
+            ['assemblyLength', '<=', '20'],
+            'and',
+            [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
+          ],
+        ],
       },
     ].forEach((testCase) => {
-      it('should return a query with all items that fill initial condition and have measure type length', () => {
-        const definitions = <any>TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-        definitions.length.defaultCalculateFilterExpression = <any>{
-          apply() {
-            return testCase.value;
-          },
-        };
-        const result = definitions.length.calculateFilterExpression();
+      it('should return the correct query', () => {
+        const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+        const result = definitions.lengthFilterExpression(testCase.filterValue, testCase.selectedFilterOperation);
 
         expect(result).toEqual(testCase.expectedQuery);
       });

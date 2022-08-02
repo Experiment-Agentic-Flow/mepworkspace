@@ -20,6 +20,10 @@
     "duplicateAssemblyItem": "Baugruppe duplizieren",
     "drawing": "Zeichnung",
     "cancel": "Abbrechen",
-    "duplicate": "Duplizieren"
+    "duplicate": "Duplizieren",
+    "successDuplicate": "{{itemDescription}} wurde dupliziert",
+    "failedDuplicate": "{{itemDescription}} wurde nicht dupliziert",
+    "assemblyDetailsRetrievalError": "Die Baugruppendetails wurden nicht erfolgreich abgerufen. Bitte versuchen Sie es erneut",
+    "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden"
   }
 }

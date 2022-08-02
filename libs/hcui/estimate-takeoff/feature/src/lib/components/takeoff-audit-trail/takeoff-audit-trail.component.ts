@@ -13,9 +13,9 @@ import { combineLatest, Observable } from 'rxjs';
 import { filter, take, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { StateService } from '../../application-services/state.service';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import cloneDeep from 'lodash/cloneDeep';
 import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({
   selector: 'mep-takeoff-audit-trail',
@@ -27,7 +27,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   alive = true;
   currencySymbol$: Observable<string>;
   isAttachmentsSliderOpened$: Observable<boolean>;
-  isLengthCountAssembliesEnabled: boolean;
   auditTrail: DataSource;
   filter: FilterOptions;
   isDuplicateTakeoffPanelOpen = false;
@@ -40,21 +39,15 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   @Input() duplicatePanelTopPosition: string = '39px'; // Position below application menu bar.
 
   @Output() removeRow = new EventEmitter<any>();
+  @Output() selectedItemId = new EventEmitter<string>();
   @ViewChild(TakeoffAuditTrailGridComponent) auditTrailGrid: TakeoffAuditTrailGridComponent;
 
-  constructor(private stateService: StateService, 
-              private estimateLineItemService: EstimateLineItemService) {}
+  constructor(private stateService: StateService, private estimateLineItemService: EstimateLineItemService) {}
 
   ngOnInit() {
     this.currencySymbol$ = this.stateService.currencySymbol$;
 
     this.isAttachmentsSliderOpened$ = this.stateService.isAttachmentsSliderOpened$;
-
-    this.stateService.isLengthCountAssembliesEnabled$
-      .pipe(take(1))
-      .subscribe((isLengthCountAssembliesEnabled) => {
-        this.isLengthCountAssembliesEnabled = isLengthCountAssembliesEnabled;
-    });
 
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(
@@ -75,6 +68,10 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   onRemoveRow(estimateLineItem) {
     this.removeRow.emit(estimateLineItem);
+  }
+
+  onSelectItemId(id: string) {
+    this.selectedItemId.emit(id);
   }
 
   onAuditTrailGridReplaceRowClicked(item: EstimateLineItem) {
@@ -122,7 +119,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   }
 
   showDuplicateItemPanel(): boolean {
-    if((!this.isLengthCountAssembliesEnabled || (this.isLengthCountAssembliesEnabled && !(this.duplicateItem?.isAssembly)))) {
+    if (!this.duplicateItem?.isAssembly) {
       return true;
     }
     return false;

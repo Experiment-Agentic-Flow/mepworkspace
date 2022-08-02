@@ -47,15 +47,10 @@ export class UtilsService {
     discipline: string,
     shape: string,
     fitting: string,
-    productLine: string
+    productLine: string,
+    fittingsMap: Map<string, Property[]>
   ): Observable<{ components: any[]; selectableItems: SelectableProperties }> {
-    const categories = Discipline.Piping === discipline || shape === RoundShape ? pipeCategories : ductCategories;
-    const fittingCategories = shapesFittings.get(shape);
-    const properties = categories.get(fitting)
-      ? categories.get(fitting)
-      : fittingCategories.get(fitting)
-      ? fittingCategories.get(fitting)
-      : fittingCategories[0];
+    const properties = fittingsMap.get(fitting);
     let components = [];
     const selectableItems: SelectableProperties = {};
     return !productLine || !fitting
@@ -71,7 +66,10 @@ export class UtilsService {
                     selectableItems[property.propertyName] = new Array<SelectableItem>();
                   }
                   selectableItems[property.propertyName].addSelectableItem(
-                    this.populatePropertySet(property, component)
+                    this.populatePropertySet(
+                      property,
+                      this.contentService.getComponentContributors(component, 'stabi').data.templateAttributes
+                    )
                   );
                 });
               });
@@ -101,35 +99,42 @@ export class UtilsService {
    * @param collection :any
    * @returns pupulated property set
    */
-  populatePropertySet(selectableProperty: Property, collection: any): SelectableItem {
+  populatePropertySet(
+    selectableProperty: Property,
+    contributorData: any,
+    propertiesMap: any = undefined
+  ): SelectableItem {
     const propertySet = new SelectableItem();
 
-    if (!selectableProperty || !collection) {
+    if (!selectableProperty || (propertiesMap ? false : !contributorData)) {
       return propertySet;
     }
 
-    const catalogArticle = collection.contributors.find((item) => item.provider === 'stabi').data.templateAttributes;
-    const valueToAdd = this.contentService.getJsonProperty(
-      catalogArticle,
-      selectableProperty.propertyName,
-      EType.String
-    );
+    let valueToAdd = undefined;
+    let sortingValueToAdd = undefined;
 
-    let sortingValueToAdd = this.contentService.getJsonProperty(
-      catalogArticle,
-      selectableProperty.sortingPropertyName,
-      EType.String
-    );
+    if (propertiesMap) {
+      valueToAdd = propertiesMap[selectableProperty.propertyName];
+      sortingValueToAdd = propertiesMap[selectableProperty.sortingPropertyName];
+    } else {
+      valueToAdd = this.contentService.getJsonProperty(contributorData, selectableProperty.propertyName, EType.String);
 
-    if (sortingValueToAdd === this.noPropValue) {
       sortingValueToAdd = this.contentService.getJsonProperty(
-        catalogArticle,
-        selectableProperty.flexiblePropertyName,
+        contributorData,
+        selectableProperty.sortingPropertyName,
         EType.String
       );
-    }
 
-    sortingValueToAdd = sortingValueToAdd === this.noPropValue ? undefined : sortingValueToAdd;
+      if (sortingValueToAdd === this.noPropValue) {
+        sortingValueToAdd = this.contentService.getJsonProperty(
+          contributorData,
+          selectableProperty.flexiblePropertyName,
+          EType.String
+        );
+      }
+
+      sortingValueToAdd = sortingValueToAdd === this.noPropValue ? undefined : sortingValueToAdd;
+    }
 
     if (valueToAdd !== this.noPropValue) {
       let measureUnitToAdd = this.determineMeasureUnit(valueToAdd);
@@ -166,5 +171,21 @@ export class UtilsService {
       }
     }
     return MeasureUnit.none;
+  }
+
+  /**
+   * Determines selectable properties in the UI
+   * @param commonProperties:object
+   * @returns number of selectable properties
+   */
+  public getNoOfSelectableProperties(commonProperties: any): number {
+    commonProperties = commonProperties ?? {};
+    let noOfSelectableProperties = 0;
+    for (let [key, _] of Object.entries(commonProperties)) {
+      if (key.match(/diameter[0-9]+Description/i) || key === 'type') {
+        noOfSelectableProperties++;
+      }
+    }
+    return noOfSelectableProperties;
   }
 }

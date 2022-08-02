@@ -6,20 +6,14 @@ import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { map, switchMap, catchError, withLatestFrom } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
-import cloneDeep from 'lodash/cloneDeep';
 import { of } from 'rxjs';
-import { UserConfig } from '../user-config/user-config';
 import * as actions from '../+state/quick-connector-shell.actions';
 import { SolutionService } from '../solution-service/solution-service.service';
-import { MsdsService } from '../msds-service/msds.service';
 import { Entity } from '../util/element-model';
-import { IContentProviderService } from '../interfaces/content-provider-interface';
 import { DiscoveryService } from '../discovery-service/discovery.service';
 
 @Injectable()
 export class QCEffects {
-  dataService: IContentProviderService;
-
   stringEmpty = '';
   stringWhiteSpace = ' ';
   catalogArticleKey = 'catalogArticle';
@@ -28,11 +22,8 @@ export class QCEffects {
     private readonly actions$: Actions,
     private readonly store$: Store<any>,
     private readonly solutionService: SolutionService,
-    private readonly msdsService: MsdsService,
     private readonly discoveryService: DiscoveryService
-  ) {
-    this.dataService = this.msdsService;
-  }
+  ) {}
 
   loadSolutions$ = createEffect(() =>
     this.actions$.pipe(
@@ -59,9 +50,8 @@ export class QCEffects {
             }
           })
         );
-        this.dataService = UserConfig.UseTopazV3 ? this.discoveryService : this.msdsService;
 
-        return this.dataService.getComponents(ids).pipe(
+        return this.discoveryService.getComponents(ids).pipe(
           map((entities) => actions.loadDescriptions({ entities })),
           catchError((err) => of(actions.error({ error: err })))
         );
@@ -74,7 +64,7 @@ export class QCEffects {
       ofType(actions.loadDescriptions),
       withLatestFrom(this.store$.select((store) => store)),
       map(([action, solutions]) => {
-        const mappedSolutions = cloneDeep(solutions.Solutions.solutions);
+        const mappedSolutions = [...solutions.Solutions.solutions];
         action.entities.forEach((ent) => {
           mappedSolutions.map((sol) => {
             sol.uniqueArticleData.map((data) => {
@@ -85,6 +75,34 @@ export class QCEffects {
           });
         });
         return actions.loadDescriptionsSuccess({ solutionsWithDescription: mappedSolutions });
+      })
+    )
+  );
+
+  /**
+   * Retrieving solutions show loading screen effect
+   */
+  retrievingSolutionsShowLoading$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.loadSolutions),
+      map(() => {
+        return actions.retrievingSolutionsShowLoadingScreen({
+          showRetrievingSolutionsLoading: true,
+        });
+      })
+    )
+  );
+
+  /**
+   * Retrieving solutions hide loading screen effect
+   */
+  retrievingSolutionsHideLoading$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.loadDescriptionsSuccess),
+      map(() => {
+        return actions.retrievingSolutionsShowLoadingScreen({
+          showRetrievingSolutionsLoading: false,
+        });
       })
     )
   );

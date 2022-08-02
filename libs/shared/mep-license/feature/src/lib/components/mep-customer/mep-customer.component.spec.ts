@@ -1,14 +1,14 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { MepCustomerComponent } from './mep-customer.component';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { of, BehaviorSubject, EMPTY } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { CommonModule } from '@angular/common';
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
-import { Customer, CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { Customer } from '@hcworkspace/shared/mep-license/model';
 describe('MepCustomerComponent', () => {
   let component: MepCustomerComponent;
   let fixture: ComponentFixture<MepCustomerComponent>;
@@ -42,7 +42,7 @@ describe('MepCustomerComponent', () => {
           CommonModule,
           NgSelectModule,
           FormsModule,
-          UtilsCommonModule,
+          SharedLegacyUtilsCommonModule,
         ],
         providers: [
           { provide: CustomerFacade, useFactory: () => customerFacade },

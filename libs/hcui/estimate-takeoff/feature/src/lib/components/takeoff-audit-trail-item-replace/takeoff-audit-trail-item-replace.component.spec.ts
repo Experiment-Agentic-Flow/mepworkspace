@@ -1,15 +1,15 @@
 import { TakeoffSelectedReplacementItemGridComponent } from './../takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
 import { TakeoffItemToReplaceGridComponent } from './../takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
-import { ChangeDetectionStrategy, Component, ContentChildren, DebugElement, forwardRef, QueryList, TemplateRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ContentChildren, forwardRef, QueryList, TemplateRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, Observable, of, Subject, throwError } from 'rxjs';
+import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { StateService } from '../../application-services/state.service';
-import { Catalog, ContentProvider, Origin } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { CustomItemGridComponent } from '../custom-item-grid/custom-item-grid.component';
@@ -17,8 +17,9 @@ import { ContentSearchComponent } from '@hcworkspace/shared/content-search/featu
 import DataSource from 'devextreme/data/data_source';
 import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.component';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { DxCheckBoxComponent, DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
+import { Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({
   selector: 'mep-slider-panel',
@@ -42,7 +43,10 @@ describe('TakeoffReplaceItemComponent', () => {
   beforeEach(() => {
     const stateServiceStub = MockService(StateService, {
       assemblyFavoritesContentProviders$: of([
-        <ContentProvider>{ providerKey: 'noAssemblyFavorites', contentSearchConfig: { providerKey: 'noAssemblyFavorites' } }
+        <ContentProvider>{
+          providerKey: 'noAssemblyFavorites',
+          contentSearchConfig: { providerKey: 'noAssemblyFavorites' },
+        },
       ]),
       contentProviders$: of([
         <ContentProvider>{ providerKey: 'building-data', contentSearchConfig: { providerKey: 'favorites' } },
@@ -90,7 +94,7 @@ describe('TakeoffReplaceItemComponent', () => {
         MockComponent(TakeoffItemToReplaceGridComponent),
         MockComponent(TakeoffSelectedReplacementItemGridComponent),
         MockComponent(DxCheckBoxComponent),
-        MockDirective(DxTemplateDirective)
+        MockDirective(DxTemplateDirective),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -508,18 +512,18 @@ describe('TakeoffReplaceItemComponent', () => {
     });
 
     [{ sizeString: '' }, { sizeString: null }, { sizeString: undefined }].forEach((sizeString) => {
-    it('should enable replace item button when selectedLineItem$ is defined and it does not have sizes', () => {
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ id: 1, sizeString: sizeString, sizes: [] });
+      it('should enable replace item button when selectedLineItem$ is defined and it does not have sizes', () => {
+        const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        estimateTakeoffFacade.selectedLineItem$ = of(<any>{ id: 1, sizeString: sizeString, sizes: [] });
 
-      const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
-      fixture.detectChanges();
+        const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+        fixture.detectChanges();
 
-      const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
+        const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
 
-      expect(replaceItem.disabled).toEqual(false);
+        expect(replaceItem.disabled).toEqual(false);
+      });
     });
-  });
 
     it('should enable replace item button when selectedLineItem$ is defined and size is selected', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
@@ -806,7 +810,7 @@ describe('TakeoffReplaceItemComponent', () => {
       fixture.detectChanges();
 
       let emittedResult = null;
-      component.numberOfLineItems$.subscribe((result) => emittedResult = result);
+      component.numberOfLineItems$.subscribe((result) => (emittedResult = result));
 
       expect(getItemsCountSpy).toHaveBeenCalled();
       expect(emittedResult).toEqual(2);
@@ -924,7 +928,7 @@ describe('TakeoffReplaceItemComponent', () => {
 
   it('should display the tooltip when selectedLineItem$ is defined, has multiple sizes and size is not selected', () => {
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.selectedLineItem$ = of(<any>{ id: 1, sizeString: null, sizes:['3', '2', '1'] });
+    estimateTakeoffFacade.selectedLineItem$ = of(<any>{ id: 1, sizeString: null, sizes: ['3', '2', '1'] });
 
     const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     const component = fixture.componentInstance;
@@ -932,7 +936,8 @@ describe('TakeoffReplaceItemComponent', () => {
 
     fixture.detectChanges();
 
-    const tooltip = fixture.debugElement.query(By.directive(DxTooltipComponent)).componentInstance as DxTooltipComponent;
+    const tooltip = fixture.debugElement.query(By.directive(DxTooltipComponent))
+      .componentInstance as DxTooltipComponent;
 
     expect(tooltip.visible).toEqual(true);
   });

@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationObjectStyler, AnnotationReverter, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { ActionType } from '@hcworkspace/shared/annotations/model';
+import { AnnotationObjectStyler, AnnotationReverter, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { CanvasTool, CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveTool, { CanvasTool } from '../+state/active-tool';
+import ActiveTool from '../+state/active-tool';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
@@ -12,12 +14,16 @@ import DataSerializer from './data-serializer';
 import Selector from './selector';
 import Utilities from './utilities';
 
+
+const { GROUP_TYPE } = AnnotationsConstants;
+
 describe('AnnotationDeleteProcessor', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
   let annotationObjectStyler: AnnotationObjectStyler;
   let annotationReverter: AnnotationReverter;
   let connection: Connection;
   let dataSerializer: DataSerializer;
+  let destroySpy;
 
   let spyResults;
   beforeEach(() => {
@@ -44,11 +50,12 @@ describe('AnnotationDeleteProcessor', () => {
 
     spyOn(CallbackHandler, 'invokeDeleteAnnotationCallBack');
     spyOn(CallbackHandler, 'invokeDeletePrevented');
+    spyOn(CallbackHandler,"invoke");
 
     // TODO: test without connection call through
     spyOn(Connection, 'disconnect').and.callThrough();
 
-    spyOn(ObjectUtils, 'destroy');
+    destroySpy = spyOn(ObjectUtils, 'destroy');
     spyOn(Selector, 'getObjectGroup').and.callFake(() => [...spyResults.Selector.getObjectGroup]);
     spyOn(Utilities, 'clearCanvasTextObjects');
 
@@ -172,9 +179,43 @@ describe('AnnotationDeleteProcessor', () => {
   });
 
   describe('deleteObjects()', () => {
-    let objectToDelete;
+    describe('delete Linked View', () => {
+      it('should call deleteLinkedView if the groupType is linkedView', () => {
+        const linkedViewObject = {
+          groupId: "123",
+          groupType: GROUP_TYPE.linkedView
+        }
+
+        spyOn(annotationDeleteProcessor,"deleteLinkedView").and.returnValue(true);
+        annotationDeleteProcessor.deleteObjects([linkedViewObject]);
+
+        expect(annotationDeleteProcessor.deleteLinkedView).toHaveBeenCalledWith([linkedViewObject]);
+        
+      });
+
+      it('should not call saveObjects if the groupType is linkedView', () => {
+        const linkedViewObject = {
+          groupId: "123",
+          groupType: GROUP_TYPE.linkedView
+        }
+
+        spyResults.Selector.getObjectGroup = [
+          {
+            groupId: "123",
+            groupType: GROUP_TYPE.linkedView
+          },
+        ];
+        spyOn(annotationDeleteProcessor,"deleteLinkedView").and.returnValue(true);
+
+        annotationDeleteProcessor.deleteObjects([linkedViewObject]);
+       
+        expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+      });
+  
+    });
 
     describe('if objectsToSave.length > 0', () => {
+      let objectToDelete;
       beforeEach(() => {
         objectToDelete = {
           userId: `annotationManager.activeUser.id`,
@@ -430,7 +471,7 @@ describe('AnnotationDeleteProcessor', () => {
           // ARRANGE
           const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(5);
 
-          objectToDelete = connectedLine[4];
+          const objectToDelete = connectedLine[4];
           const previousLine = connectedLine[3];
           previousLine.counted = false;
           const nextLine = connectedLine[5];
@@ -474,7 +515,7 @@ describe('AnnotationDeleteProcessor', () => {
           // ARRANGE
           const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(5);
 
-          objectToDelete = connectedLine[4];
+          const objectToDelete = connectedLine[4];
           const previousLine = connectedLine[3];
           previousLine.counted = false;
           const nextLine = connectedLine[5];
@@ -519,7 +560,7 @@ describe('AnnotationDeleteProcessor', () => {
           // ARRANGE
           const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(5);
 
-          objectToDelete = connectedLine[4];
+          const objectToDelete = connectedLine[4];
           const previousLine = connectedLine[3];
           previousLine.counted = true;
           const nextLine = connectedLine[5];
@@ -566,7 +607,7 @@ describe('AnnotationDeleteProcessor', () => {
           // ARRANGE
           const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(6);
 
-          objectToDelete = connectedLine[4];
+          const objectToDelete = connectedLine[4];
           const previousLine = connectedLine[3];
           previousLine.counted = false;
           const nextLine = connectedLine[5];
@@ -615,7 +656,7 @@ describe('AnnotationDeleteProcessor', () => {
           // ARRANGE
           const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(6);
 
-          objectToDelete = connectedLine[6];
+          const objectToDelete = connectedLine[6];
           const previousLine = connectedLine[3];
           previousLine.counted = false;
           const prevLine = connectedLine[5];
@@ -669,7 +710,7 @@ describe('AnnotationDeleteProcessor', () => {
         // ARRANGE
         const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(3);
 
-        objectToDelete = connectedLine[4];
+        const objectToDelete = connectedLine[4];
         objectToDelete.connectionIds.push({
           attach: 'start',
           lineId: 'id-of-line-that-does-not-exist',
@@ -698,4 +739,119 @@ describe('AnnotationDeleteProcessor', () => {
       });
     });
   });
+
+  describe('deleteLinkedView', () => {
+    it('should call savesaveAnnotationGroups with the link and its partner to delete', () => {
+      const linkedViewObject = {
+        groupId: "123",
+        drawingId: "DRAW_123",
+        groupType: GROUP_TYPE.linkedView,
+        linkedView: {
+          linkedViewPartnerDrawingId: "DRAW_234",
+          linkedViewPartnerGroupId: "GRP_567"
+        }
+      }
+
+      const saveObjects = [
+        { annotationGroup: { id: "123", annotations: [] }, crudOperation: 'delete' },
+        { annotationGroup: { id: "GRP_567", annotations: []  }, crudOperation: 'delete' },
+      ];
+     
+      annotationDeleteProcessor.deleteLinkedView([linkedViewObject]);
+
+      expect(CallbackHandler.invoke).toHaveBeenCalledWith({
+        name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
+        type: 'data',
+        action: 'saveGroups',
+        data: { objects: saveObjects, options: {actionType: ActionType.linkedViewDelete}},
+      });
+      
+      expect(ObjectUtils.destroy).toHaveBeenCalledWith([linkedViewObject]);
+      
+    })
+
+    it('should destroy the linkedView partner and the selected link annotation if both on the same drawing', () => {
+      const linkedViewObject = {
+        groupId: "123",
+        groupType: GROUP_TYPE.linkedView,
+        drawingId: "DRAW_123",
+        linkedView: {
+          linkedViewPartnerDrawingId: "DRAW_123",
+          linkedViewPartnerGroupId: "GRP_567"
+        }
+        
+      }
+      const linkViewPartner = {
+        groupId: "GRP_567",
+        groupType: GROUP_TYPE.linkedView,
+        drawingId: "DRAW_123",
+        linkedView: {
+          linkedViewPartnerDrawingId: "DRAW_123",
+          linkedViewPartnerGroupId: "123"
+        }
+      }
+
+      const saveObjects = [
+        { annotationGroup: { id: "123", annotations: [] }, crudOperation: 'delete' },
+        { annotationGroup: { id: "GRP_567", annotations: []  }, crudOperation: 'delete' },
+      ];
+      
+      spyResults.Selector.getObjectGroup = [linkViewPartner];
+     
+      annotationDeleteProcessor.deleteLinkedView([linkedViewObject]);
+
+      expect(CallbackHandler.invoke).toHaveBeenCalledWith({
+        name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
+        type: 'data',
+        action: 'saveGroups',
+        data: { objects: saveObjects, options: {actionType: ActionType.linkedViewDelete}},
+      });
+    
+      expect(destroySpy.calls.allArgs()[0]).toEqual([[linkViewPartner]]);
+      expect(destroySpy.calls.allArgs()[1]).toEqual([[linkedViewObject]]);
+    });
+
+    it('should only destroy the selected link annotation if links are on diffferent drawings', () => {
+      const linkedViewObject = {
+        groupId: "123",
+        drawingId: "DRAW_123",
+        groupType: GROUP_TYPE.linkedView,
+        linkedView: {
+          linkedViewPartnerDrawingId: "DRAW_234",
+          linkedViewPartnerGroupId: "GRP_567"
+        }
+      }
+
+      const linkViewPartner = {
+        groupId: "GRP_567",
+        groupType: GROUP_TYPE.linkedView,
+        drawingId: "DRAW_567",
+        linkedView: {
+          linkedViewPartnerDrawingId: "DRAW_123",
+          linkedViewPartnerGroupId: "123"
+        }
+      }
+
+      const saveObjects = [
+        { annotationGroup: { id: "123", annotations: []  }, crudOperation: 'delete' },
+        { annotationGroup: { id: "GRP_567", annotations: []  }, crudOperation: 'delete' },
+      ];
+      
+      spyResults.Selector.getObjectGroup = [linkViewPartner];
+     
+      annotationDeleteProcessor.deleteLinkedView([linkedViewObject]);
+
+      expect(CallbackHandler.invoke).toHaveBeenCalledWith({
+        name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
+        type: 'data',
+        action: 'saveGroups',
+        data: { objects: saveObjects, options: {actionType: ActionType.linkedViewDelete}},
+      });
+         
+      expect(destroySpy).toHaveBeenCalledTimes(1);
+      expect(destroySpy).toHaveBeenCalledWith([linkedViewObject]);
+    });
+  });
+
+  
 });

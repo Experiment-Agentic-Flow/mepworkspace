@@ -141,6 +141,13 @@ describe('NewStyleComponent', () => {
     expect(component.style).toEqual(style);
   });
 
+  it('style-name should be equal with layer-name-for-new-style', () => {
+    stylesFacadeStub.layerNameForNewStyle$ = of('layer-name-for-new-style');
+
+    initComponent();
+    expect(component.createStyleForm.value.name).toEqual('layer-name-for-new-style');
+  });
+
   describe('onClose', () => {
     it('should call toggleCreateStyleDialog() on style facade when user clicks on cancel', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
@@ -189,17 +196,17 @@ describe('NewStyleComponent', () => {
     });
 
     it('should submitted true and call createStyle() on style facade if form is not invalid', () => {
-      const style: Style = <any>{
+      const style: Style = {
         name: 'test',
-        pointStyle: 1,
+        pointStyle: '1',
         strokeWidth: 2,
         highlighterWidth: 20,
-        linePattern: 'solid',
+        linePattern: LinePatternType.Solid,
         pointSize: 3,
         pointText: 'test',
         transparency: 0,
         lineColor: '#002D5B',
-      };
+      }as any;
 
       initComponent();
       component.createStyleForm.patchValue(style);
@@ -214,7 +221,7 @@ describe('NewStyleComponent', () => {
         name: 'test',
         pointStyle: undefined,
         symbolPointId: undefined,
-        linePattern: 'solid',
+        linePattern: LinePatternType.Solid,
         pointSize: 3,
         strokeWidth: 2,
         pointText: 'test',
@@ -232,17 +239,17 @@ describe('NewStyleComponent', () => {
       stylesFacadeStub.layerIdForNewStyle$ = of('layer-id');
       stylesFacadeStub.layerNameForNewStyle$ = of('layer-name');
 
-      const style: Style = <any>{
+      const style: Style = {
         name: 'test',
         pointStyle: 1,
         strokeWidth: 2,
         highlighterWidth: 20,
-        linePattern: 'solid',
+        linePattern: LinePatternType.Solid,
         pointSize: 3,
         pointText: 'test',
         transparency: 0,
         lineColor: '#002D5B',
-      };
+      } as any;
 
       initComponent();
 
@@ -259,7 +266,7 @@ describe('NewStyleComponent', () => {
           name: 'test',
           pointStyle: undefined,
           symbolPointId: undefined,
-          linePattern: 'solid',
+          linePattern: LinePatternType.Solid,
           pointSize: 3,
           strokeWidth: 2,
           pointText: 'test',
@@ -279,18 +286,18 @@ describe('NewStyleComponent', () => {
 
   describe('editStyle', () => {
     it('should submitted true and call editStyle() on style facade if form is valid', () => {
-      const style: Style = <any>{
+      const style: Style = {
         id: 'test123',
         name: 'TestData',
         pointStyle: 1,
         strokeWidth: 2,
         highlighterWidth: 20,
-        linePattern: 'solid',
+        linePattern: LinePatternType.Solid,
         pointSize: 3,
         pointText: 'test',
         transparency: 0,
         lineColor: '#002D5B',
-      };
+      } as any;
 
       initComponent();
 

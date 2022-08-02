@@ -17,7 +17,7 @@
 */
 
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { environment } from '../../../src/environments/environment';
@@ -40,7 +40,7 @@ export class ReportsService {
     this.powerBiService = new NgxPowerBiService();
   }
 
-  public getEmbedReport(customerId: string, reportId: string): Observable<EmbedReportViewModel> {
+  public getEmbedReport(customerId: string, reportId: string,): Observable<EmbedReportViewModel> {
     const apiUrl = this.getUrlForEmbedReport(
       customerId,
       reportId
@@ -48,6 +48,10 @@ export class ReportsService {
     return this.http
       .get<EmbedReportViewModel>(apiUrl)
       .pipe(catchError(ErrorService.handleHttpErrorResponse));
+  }
+
+  public getAlertEmbedReport(alertDefinitionId: string) {
+    return this.http.get<EmbedReportViewModel>(`${environment.reportServiceUrl}Reports/Alert/${alertDefinitionId}`);
   }
 
   public getChildEmbedReport(customerId: string, childCustomerId: string, reportId: string): Observable<EmbedReportViewModel> {
@@ -140,5 +144,11 @@ export class ReportsService {
     result.iframe.style.borderWidth = 0;
 
     return result;
+  }
+
+  public resetEmbedToken(embedContainer: HTMLElement, newReport: EmbedReportViewModel){
+    const newAccessToken = newReport.embedToken;
+    const report = this.powerBiService.get(embedContainer);
+    report.setAccessToken(newAccessToken.token);
   }
 }

@@ -5,16 +5,16 @@ import { FlexLayoutModule } from '@angular/flex-layout';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { LoggerConfigService } from '@hcworkspace/logger';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LoggerConfigService } from '@hcworkspace/shared/legacy/logger';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { UserSettingsMenuComponent } from '@hcworkspace/shared/navigation/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { HotkeysCheatsheetComponent } from 'angular2-hotkeys';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { EMPTY, of } from 'rxjs';
 import { LeftNavigationComponent } from './../../components/left-navigation/left-navigation.component';
@@ -22,7 +22,7 @@ import { TopNavigationComponent } from './../top-navigation/top-navigation.compo
 import { LayoutComponent } from './layout.component';
 
 @Component({ template: '' })
-class StubComponent { }
+class StubComponent {}
 
 describe('LayoutComponent', () => {
   let subject: LayoutComponent;
@@ -59,7 +59,7 @@ describe('LayoutComponent', () => {
                 };
               },
               get menuType() {
-                return "Home";
+                return 'Home';
               },
               get isSidebarShown() {
                 return false;
@@ -80,7 +80,7 @@ describe('LayoutComponent', () => {
       ],
       declarations: [
         LayoutComponent,
-        MockComponent(SpinnerDirective),
+        MockDirective(SpinnerDirective),
         MockComponent(UserSettingsMenuComponent),
         MockComponent(TopNavigationComponent),
         MockComponent(LeftNavigationComponent),
@@ -91,7 +91,7 @@ describe('LayoutComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: Store,
-          useFactory: () => MockService(Store, { select: () => of(), dispatch: () => { }, pipe: () => of() }),
+          useFactory: () => MockService(Store, { select: () => of(), dispatch: () => {}, pipe: () => of() }),
         },
         {
           provide: MepAuthenticateFacade,

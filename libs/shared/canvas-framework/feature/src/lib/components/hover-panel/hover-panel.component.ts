@@ -1,4 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnChanges } from '@angular/core';
+import { LinkType } from '@hcworkspace/shared/canvas-framework/model';
 
 @Component({
   selector: 'mep-hover-panel',
@@ -14,6 +15,7 @@ export class HoverPanelComponent implements OnInit, OnChanges {
 
   displayName: string;
   linkId: string;
+  data: any;
 
   constructor() { }
 
@@ -28,10 +30,16 @@ export class HoverPanelComponent implements OnInit, OnChanges {
     if(this.selection && this.selection.multiDrawingLink) {
       this.displayName = this.selection.multiDrawingLink.linkDrawingName;
       this.linkId = this.selection.multiDrawingLink.linkRevisionId;
+      this.data = { linkType: LinkType.MultiDrawingLink, drawingId: this.linkId };
+    }
+    if(this.selection && this.selection.linkedView) {
+      this.displayName = this.selection.linkedView.linkDrawingName;
+      this.linkId = this.selection.linkedView.linkedViewPartnerDrawingId; 
+      this.data = { linkType: LinkType.LinkedViewLink, drawingId: this.linkId, viewport: this.selection.linkedView.viewport }
     }
   }
 
   followLink() {
-    this.hoverPanelEvent.emit(this.linkId);
+    this.hoverPanelEvent.emit(this.data);
   }
 }

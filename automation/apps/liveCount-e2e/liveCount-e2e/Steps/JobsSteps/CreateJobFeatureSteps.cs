@@ -1,5 +1,5 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.Pages;
+using liveCount_e2e.Pages.Jobs;
 using Shouldly;
 using TechTalk.SpecFlow;
 using System;
@@ -25,7 +25,7 @@ namespace liveCount_e2e.Steps.JobsSteps
       _createJobPopUpPage = createJobPopUpPage;
     }
 
-    [Given(@"the user deletes all existing jobs")]
+    [Given(@"the estimator deletes all existing jobs")]
     public void GivenTheUserDeletesAllExistingJobs()
     {
       // *** 4/18/2022 - This is to be commented out as the LCN logins are under the company ROBCO.
@@ -33,7 +33,7 @@ namespace liveCount_e2e.Steps.JobsSteps
       //_jobsHelper.DeleteAllJobs();
     }
 
-    [When(@"the user creates a new job without name")]
+    [When(@"the estimator creates a new job without name")]
     public void WhenTheUserCreatesANewJobWithoutName()
     {
       _jobsPage.IsCreateJobButtonDisplayed();
@@ -48,7 +48,7 @@ namespace liveCount_e2e.Steps.JobsSteps
       _createJobPopUpPage.ReturnTextJobNameFieldValidationMessage().ShouldBe("Name is required");
     }
 
-    [When(@"the user creates a new (.*) job")]
+    [When(@"the estimator creates a new (.*) job")]
     public void WhenTheUserCreatesANewJob(string unitOfMeasure)
     {
       _jobsHelper.CreateJob(unitOfMeasure);

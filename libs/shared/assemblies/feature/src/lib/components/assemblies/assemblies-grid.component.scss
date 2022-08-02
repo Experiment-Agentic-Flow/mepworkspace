@@ -1,0 +1,64 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+#assembliesGridContainer {
+  height: 100%;
+  background: $col_white;
+}
+
+#noSelectedFolderContainer,
+#noAssembliesContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(100% - 50px);
+  width: 100%;
+}
+
+#noSelectedFolderCard,
+#noAssembliesCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 400px;
+  height: 213px;
+  background-color: $col_blue_pale_2;
+  border-radius: 32px;
+
+  background-repeat: no-repeat;
+  background-position: 50% 16%;
+}
+
+#noSelectedFolderCard {
+  background-image: url('/assets/estimation/images/no-selected-folder.svg');
+}
+
+#noAssembliesCard {
+  background-image: url('/assets/estimation/images/sad-faces.svg');
+}
+
+.no-assemblies-content {
+  margin-top: 23%;
+}
+
+#noSelectedFolderMessage {
+  margin-top: 23%;
+}
+
+#noSelectedFolderMessage,
+#noAssembliesMessage {
+  display: inline-block;
+  width: 100%;
+  font-size: 18px;
+  font-weight: 600;
+  height: 30px;
+  text-align: center;
+  user-select: none;
+}
+
+#noSelectedFolderDescription,
+#noAssembliesDescription {
+  width: 390px;
+  text-align: center;
+  user-select: none;
+}

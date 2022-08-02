@@ -1,10 +1,11 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { map, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import {
@@ -35,8 +36,7 @@ export class TakeoffSearchComponent implements OnInit {
   estimateLineItem: EstimateLineItem;
   contentSearchOptions = new ContentSearchOptions();
   showAddTakeoffPanel$ = new BehaviorSubject(false);
-  isLengthCountAssembliesEnabled$: Observable<boolean>;
-  selectedLineItem$ : Observable<EstimateLineItem>;
+  selectedLineItem$: Observable<EstimateLineItem>;
   constructor(
     private stateService: StateService,
     private translocoService: TranslocoService,
@@ -55,11 +55,19 @@ export class TakeoffSearchComponent implements OnInit {
   ngOnInit() {
     this.contentSearchOptions.actions.addSearchItem.text =
       this.translocoService.translateObject('takeoff.addTakeoffButton');
-    this.stateService.contentProviders$.pipe(take(1)).subscribe((providers) => {
-      this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
-    });
+    this.stateService.contentProviders$
+      .pipe(
+        take(1),
+        //Change for the below line when assembly-library is complete so that assemblies does not appear at all in the library tab
+        //map((providers: ContentProvider[]) => providers.filter((provider) => provider.providerKey !== "assemblies"  && provider.providerKey !== "assembly-library"))
+        map((providers: ContentProvider[]) =>
+          providers.filter((provider) => provider.providerKey !== 'assembly-library')
+        )
+      )
+      .subscribe((providers) => {
+        this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
+      });
 
-    this.isLengthCountAssembliesEnabled$ = this.stateService.isLengthCountAssembliesEnabled$;
     this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
   }
 

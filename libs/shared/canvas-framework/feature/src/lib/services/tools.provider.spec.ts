@@ -4,13 +4,29 @@ import { ToolsProvider } from './tools.provider';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TOOLS } from '@hcworkspace/shared/canvas-framework/util';
 import { COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { StateService } from '../application-services/state.service';
 
 describe('ToolsProvider', () => {
   let toolsProvider: ToolsProvider;
+  let stateService: StateService;
+
   beforeEach(() => {
+
+    stateService = <any>{
+      selectNextDrawing() { },
+      selectPreviousDrawing() { },
+      selectPreviouslySelectedDrawing() { },
+      selectNextSelectedDrawing() { },
+    }
+    spyOnAllFunctions(stateService);
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      providers: [ToolsProvider, { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      providers: [
+        ToolsProvider,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateService },
+      ],
     });
 
     toolsProvider = TestBed.inject(ToolsProvider);
@@ -80,7 +96,7 @@ describe('ToolsProvider', () => {
         },
         cssIcon: 'ticons ticons-link',
         enabled: true,
-        active: false
+        active: false,
       });
     });
   });
@@ -150,4 +166,35 @@ describe('ToolsProvider', () => {
     });
   });
 
+  describe('nextDrawing', () => {
+    it('should call selectNextDrawing', () => {
+      const canvasCommand = toolsProvider.nextDrawing;
+      canvasCommand.callback();
+      expect(stateService.selectNextDrawing).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('previousDrawing', () => {
+    it('should call selectPreviousDrawing', () => {
+      const canvasCommand = toolsProvider.previousDrawing;
+      canvasCommand.callback();
+      expect(stateService.selectPreviousDrawing).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('previouslySelectedDrawing', () => {
+    it('should call selectPreviouslySelectedDrawing', () => {
+      const canvasCommand = toolsProvider.previouslySelectedDrawing;
+      canvasCommand.callback();
+      expect(stateService.selectPreviouslySelectedDrawing).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('nextSelectedDrawing', () => {
+    it('should call selectNextSelectedDrawing', () => {
+      const canvasCommand = toolsProvider.nextSelectedDrawing;
+      canvasCommand.callback();
+      expect(stateService.selectNextSelectedDrawing).toHaveBeenCalledTimes(1);
+    });
+  });
 });

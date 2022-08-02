@@ -126,4 +126,20 @@ describe('LayerSelectorComponent', () => {
     component.onManageLayerClicked();
     expect(toggleManageLayerSliderSpy).toHaveBeenCalled();
   });
+
+  it('openLayerSelector() should open selectComponent', () => {
+    const layerSpy = spyOn(component.selectComponent, 'open');
+    component.openLayerSelector();
+    fixture.detectChanges();
+
+    expect(layerSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('onLayerClosed() should blur selectComponent', () => {
+    const layerSpy = spyOn(component.selectComponent, 'blur');
+    component.onLayerClosed();
+    fixture.detectChanges();
+
+    expect(layerSpy).toHaveBeenCalledTimes(1);
+  });
 });

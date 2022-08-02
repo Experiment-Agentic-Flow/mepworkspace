@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
+import { Annotation } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants } from '../config/annotation-constants';
 import { AnnotationObjectInfo } from './annotation.object.info';
+const { GROUP_TYPE } = AnnotationsConstants;
 
 describe('AnnotationObjectInfo', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
@@ -55,7 +57,7 @@ describe('AnnotationObjectInfo', () => {
   describe('isCountable', () => {
     [
       { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine },
-      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.pointGroup},
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.pointGroup },
       { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.searchResults },
 
       { expected: false, groupType: null },
@@ -106,6 +108,76 @@ describe('AnnotationObjectInfo', () => {
     });
   });
 
+  describe('canBeLinkedWithEstimating()', () => {
+    let obj: Annotation;
+    let nextTakeoffToolName: string;
+    beforeEach(() => {
+      obj = {
+        groupType: GROUP_TYPE.connectedLine,
+      } as Annotation;
+      nextTakeoffToolName = GROUP_TYPE.connectedLine;
+    });
+
+    it('should return false if no object is selected', () => {
+      obj = null;
+      const result = annotationObjectInfo.canBeLinkedWithEstimating(obj, nextTakeoffToolName);
+      expect(result).toBe(false);
+    });
+
+    it('should return false if object is already linked', () => {
+      obj.takeoffId = 'test-takeoff-id';
+      const result = annotationObjectInfo.canBeLinkedWithEstimating(obj, nextTakeoffToolName);
+      expect(result).toBe(false);
+    });
+
+    describe('if object is unlinked', () => {
+      it('should return false if object is different type than next takeoff', () => {
+        nextTakeoffToolName = GROUP_TYPE.pointGroup;
+        obj.groupType = GROUP_TYPE.connectedLine;
+
+        const result = annotationObjectInfo.canBeLinkedWithEstimating(obj, nextTakeoffToolName);
+
+        expect(result).toBe(false);
+      });
+
+      it('should return true if object is "connectedLine" and next takeoff is "Length"', () => {
+        nextTakeoffToolName = GROUP_TYPE.connectedLine;
+        obj.groupType = GROUP_TYPE.connectedLine;
+
+        const result = annotationObjectInfo.canBeLinkedWithEstimating(obj, nextTakeoffToolName);
+
+        expect(result).toBe(true);
+      });
+
+      it('should return true if object is "pointGroup" and next takeoff is "Count"', () => {
+        nextTakeoffToolName = GROUP_TYPE.pointGroup;
+        obj.groupType = GROUP_TYPE.pointGroup;
+
+        const result = annotationObjectInfo.canBeLinkedWithEstimating(obj, nextTakeoffToolName);
+
+        expect(result).toBe(true);
+      });
+
+      it('should return true if object is "searchResults" and next takeoff is "Count"', () => {
+        nextTakeoffToolName = GROUP_TYPE.pointGroup;
+        obj.groupType = GROUP_TYPE.searchResults;
+
+        const result = annotationObjectInfo.canBeLinkedWithEstimating(obj, nextTakeoffToolName);
+
+        expect(result).toBe(true);
+      });
+
+      it('should return false if next takeoff type is not supported', () => {
+        nextTakeoffToolName = GROUP_TYPE.stickyNote;
+        obj.groupType = GROUP_TYPE.stickyNote;
+
+        const result = annotationObjectInfo.canBeLinkedWithEstimating(obj, nextTakeoffToolName);
+
+        expect(result).toBe(false);
+      });
+    });
+  });
+
   describe('isWorkspace()', () => {
     [
       { expected: true, type: 'rectangleWorkspace' },
@@ -122,7 +194,7 @@ describe('AnnotationObjectInfo', () => {
       it(`should return ${testCase.expected} for object's type: ${testCase.type}`, function () {
         const testObject = { groupType: testCase.type };
 
-        const result = AnnotationObjectInfo.isWorkspace(testObject);
+        const result = annotationObjectInfo.isWorkspace(testObject);
 
         expect(result).toBe(testCase.expected);
       })
@@ -135,6 +207,7 @@ describe('AnnotationObjectInfo', () => {
       { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine },
       { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.searchResults },
 
+      { expected: false, groupType: GROUP_TYPE.stickyNote },
       { expected: false, groupType: null },
       { expected: false, groupType: undefined },
       { expected: false, groupType: '' },
@@ -160,7 +233,6 @@ describe('AnnotationObjectInfo', () => {
         const result = annotationObjectInfo.isMultiPageRun(testObject);
 
         expect(result).toBe(testCase.expected);
-
       });
     });
 

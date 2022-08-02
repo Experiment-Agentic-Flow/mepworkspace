@@ -18,7 +18,7 @@ import {
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { CustomItemGridComponent } from '../custom-item-grid/custom-item-grid.component';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { Guid } from 'guid-typescript';
@@ -53,7 +53,6 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         selectedEstimateId$: EMPTY,
         accessToken$: EMPTY,
         selectedDrawing$: of(<Drawing>{}),
-        isLengthCountAssembliesEnabled$: of(false),
       });
       const estimateTakeoffFacadeStub = <any>{
         addAssemblyItem() {},
@@ -318,7 +317,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       };
       const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
       const response: any = {};
-      const addSpy = spyOn(estimateLineItemService, 'addAssemblyItem').and.returnValue(of(response));
+      const getContentItemDetailsSpy = spyOn(estimateLineItemService, 'getContentItemDetails').and.returnValue(of(response));
       const successSpy = spyOn(toastService, 'success');
       const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
       const component = fixture.componentInstance;
@@ -342,7 +341,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         drawingId: 'estimate-1',
         drawingName: undefined,
       };
-      expect(addSpy).toHaveBeenCalledWith(expectedCreationConfig);
+      expect(getContentItemDetailsSpy).toHaveBeenCalledWith(expectedCreationConfig);
       expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
       expect(options.api?.clearSelectedResults).toHaveBeenCalled();
     });
@@ -378,7 +377,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         };
         const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
         const response: any = {};
-        const addSpy = spyOn(estimateLineItemService, 'addAssemblyItem').and.returnValue(of(response));
+        const getContentItemDetailsSpy = spyOn(estimateLineItemService, 'getContentItemDetails').and.returnValue(of(response));
         const successSpy = spyOn(toastService, 'success');
         const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
         const component = fixture.componentInstance;
@@ -402,7 +401,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
           drawingId: expectedId,
           drawingName: expectedName,
         };
-        expect(addSpy).toHaveBeenCalledWith(expectedCreationConfig);
+        expect(getContentItemDetailsSpy).toHaveBeenCalledWith(expectedCreationConfig);
       });
     });
 
@@ -433,7 +432,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
 
       const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
       const response: any = {};
-      const addSpy = spyOn(estimateLineItemService, 'addAssemblyItem').and.returnValue(throwError(response));
+      const getContentItemDetailsSpy = spyOn(estimateLineItemService, 'getContentItemDetails').and.returnValue(throwError(response));
       const errorSpy = spyOn(toastService, 'error');
       spyOn(translocoService, 'translate')
         .withArgs('estimateTakeoff.addItem.assemblyAddItemFailure')
@@ -445,7 +444,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
       fixture.detectChanges();
 
-      expect(addSpy).toHaveBeenCalled();
+      expect(getContentItemDetailsSpy).toHaveBeenCalled();
       expect(errorSpy).toHaveBeenCalledWith('Failed to add item to the assembly');
     });
 
@@ -475,7 +474,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
 
       const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
       const response: any = {};
-      const createItemSpy = spyOn(estimateLineItemService, 'addAssemblyItem').and.returnValue(of(response));
+      const getContentItemDetailsSpy = spyOn(estimateLineItemService, 'getContentItemDetails').and.returnValue(of(response));
 
       const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
       fixture.detectChanges();
@@ -488,7 +487,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       addItemSubject.next({ providerKey: 'favorites', data: { id: '1', sourceId: '1', source: 'Assemblies' } });
       fixture.detectChanges();
 
-      expect(createItemSpy).toHaveBeenCalled();
+      expect(getContentItemDetailsSpy).toHaveBeenCalled();
     });
   });
 
@@ -608,29 +607,6 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       expect(addButton.disabled).toBeTruthy();
     });
 
-    it('addCustomItemToAssembly should call addAssemblyItem action of EstimateTakeoffFacade', () => {
-      const toastService: ToastService = TestBed.inject(ToastService);
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.returnValue('Successfully added item to the assembly');
-
-      const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const selectedEstimateLineItem: any = [{ id: '100' }];
-      component.selectedCustomItems = selectedEstimateLineItem;
-      const addItemSpy = spyOn(estimateTakeoffFacade, 'addAssemblyItem');
-      const successSpy = spyOn(toastService, 'success');
-      const deselectSpy = spyOn(component.shouldDeselectRow, 'next');
-
-      component.addCustomItemToAssembly();
-      fixture.detectChanges();
-
-      expect(addItemSpy).toHaveBeenCalled();
-      expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
-      expect(deselectSpy).toHaveBeenCalledWith(true);
-    });
   });
 
   describe('getContentProvider', () => {
@@ -721,7 +697,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
     });
   });
 
-  describe('onContentSearchReady with isLengthCountAssembliesEnabled set to true', () => {
+  describe('onContentSearchReady', () => {
     it('should call addAssemblyComponentItem and emit addAssemblyItem with the added assembly', () => {
       const stateService: StateService = TestBed.inject(StateService);
       const toastService: ToastService = TestBed.inject(ToastService);
@@ -737,7 +713,6 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       ];
       stateService.selectedEstimateId$ = of('estimate-1');
       stateService.contentProviders$ = of(contentProviders);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
       const addItemSubject = new Subject();
       const options = new ContentSearchOptions();
       options.api = <any>{
@@ -797,7 +772,6 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       ];
       stateService.selectedEstimateId$ = of('estimate-1');
       stateService.contentProviders$ = of(contentProviders);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
       const addItemSubject = new Subject();
       const options = new ContentSearchOptions();
       options.api = <any>{
@@ -832,8 +806,8 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
     });
   });
 
-  describe('addCustomItemToAssembly with isLengthCountAssembliesEnabled set to true', () => {
-    it('should emit addAssemblyItem and set assemblyItemQuantity and assemblyItemFrequency to 1', () => {
+  describe('addCustomItemToAssembly', () => {
+    it('should emit addAssemblyItem with assemblyItemQuantity and assemblyItemFrequency to 1 and drawing information', () => {
       const toastService: ToastService = TestBed.inject(ToastService);
       const successSpy = spyOn(toastService, 'success');
 
@@ -841,7 +815,8 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       spyOn(translocoService, 'translate').and.returnValue('Successfully added item to the assembly');
 
       const stateService: StateService = TestBed.inject(StateService);
-      stateService.isLengthCountAssembliesEnabled$ = of(true);
+      const selectedDrawing = <any>{ id: '1', name: 'Level 1' };
+      stateService.selectedDrawing$ = of(selectedDrawing);
 
       const expectedId = '112';
       Guid.create = jasmine.createSpy('create').and.returnValue(expectedId);
@@ -866,10 +841,48 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         isAssembly: false,
         assemblyItemQuantity: 1,
         assemblyItemFrequency: 1,
+        drawingId: selectedDrawing.id,
+        drawingName: selectedDrawing.name
       };
       expect(addAssemblyItemSpy).toHaveBeenCalledWith(expectedAssembly);
       expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
       expect(deselectSpy).toHaveBeenCalledWith(true);
+    });
+
+    [null, undefined].forEach(activeDrawing => {
+      it('should emit addAssemblyItem with drawingId set to estimateId and drawingName undefined when activeDrawing is undefined or null', () => {
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.selectedDrawing$ = of(activeDrawing)
+        const estimateId = '112346';
+        stateService.selectedEstimateId$ = of(estimateId);
+
+        const expectedId = '112';
+        Guid.create = jasmine.createSpy('create').and.returnValue(expectedId);
+
+        const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.selectedCustomItems = <any>[{ id: '100' }];
+        const addAssemblyItemSpy = spyOn(component.addAssemblyItem, 'emit');
+
+        component.addCustomItemToAssembly();
+
+        const expectedAssembly = <any>{
+          id: expectedId,
+          quantity: 1,
+          laborTotal: 0,
+          netPrice: 0,
+          priceTotal: 0,
+          discountMultiplier: 1,
+          isAssembly: false,
+          assemblyItemQuantity: 1,
+          assemblyItemFrequency: 1,
+          drawingId: estimateId,
+          drawingName: undefined
+        };
+        expect(addAssemblyItemSpy).toHaveBeenCalledWith(expectedAssembly);
+      });
     });
   });
 });

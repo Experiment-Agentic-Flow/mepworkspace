@@ -1,0 +1,31 @@
+{
+  "projectType": "library",
+  "root": "libs/ecui/shared/cost-types/feature",
+  "sourceRoot": "libs/ecui/shared/cost-types/feature/src",
+  "prefix": "twineworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/ecui/shared/cost-types/feature/**/*.ts",
+          "libs/ecui/shared/cost-types/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/ecui/shared/cost-types/feature/src/test.ts",
+        "tsConfig": "libs/ecui/shared/cost-types/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/ecui/shared/cost-types/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/ecui-shared-cost-types-feature"]
+    }
+  },
+  "schematics": {
+    "@nrwl/angular:component": {
+      "style": "scss"
+    }
+  }
+}

@@ -63,15 +63,17 @@ describe('PolygonWorkspaceTool', () => {
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     polygonWorkspaceTool.initialize(ActiveCanvas.canvas);
-    
+
     ActiveTool.setDefaultTool();
     ActiveMode.mode.name = MODES.select;
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.polygonWorkspace;
-    
+    ActiveMode.isPanning = false;
+
     (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake(() => spyResults.ActiveCanvas.canvas.getPointer);
 
     CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'invoke');
+    spyOn(CallbackHandler, 'invokeCancelRunCallback');
 
     spyOn(Calculate, 'getLineLength').and.returnValue(17.32);
     spyOn(Calculate, 'getLineCenterPoint').and.returnValue({ x: 20, y: 16 });
@@ -105,7 +107,7 @@ describe('PolygonWorkspaceTool', () => {
     Config.DRAWINGSCALE.scaleType = ScaleType.NoScale;
     Config.SCALEMULTIPLIER = 1;
   });
- 
+
   describe('isActive', () => {
     it('should return true if active tool is polygonWorkspace', () => {
       ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.polygonWorkspace;
@@ -192,10 +194,10 @@ describe('PolygonWorkspaceTool', () => {
       expect(line.workspaceId).toEqual(mockDetailScale.workspaceId);
       expect(line.detailScaleMultiplier).toEqual(mockDetailScale.detailScaleMultiplier);
     });
-  
+
     it('should do nothing when panMode is active', () => {
       event = new MouseEvent('test', { button: 2 });
-      ActiveMode.mode.name = MODES.pan
+      ActiveMode.mode.name = MODES.pan;
       polygonWorkspaceTool.onMouseUp({ e: event });
 
       expect(ObjectUtils.generateGuid).not.toHaveBeenCalled();
@@ -345,7 +347,7 @@ describe('PolygonWorkspaceTool', () => {
           strokeDashArray: [0, 0],
           workspaceId: undefined,
         },
-        points
+        points as [{ x: number; y: number }]
       );
 
       const polygonWorkspace = (ActiveCanvas.canvas.add as jasmine.Spy).calls.mostRecent().args[0];
@@ -382,7 +384,7 @@ describe('PolygonWorkspaceTool', () => {
 
       const objectsToRemove = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
 
-      polygonWorkspaceTool.cancelRun({});
+      const result = polygonWorkspaceTool.cancelRun({ isExternal: true });
 
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(...objectsToRemove);
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(ActiveCanvas.line1Text);
@@ -390,10 +392,9 @@ describe('PolygonWorkspaceTool', () => {
 
       expect(ActiveRun.inProgress).toBeFalsy();
 
-      expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-        name: Constants.CALLBACK.cancelRunCallBack,
-        type: 'notify',
-        data: { isExternal: undefined, groupId: 'newTestGuid' },
+      expect(result).toEqual({
+        isExternal: true,
+        groupId: 'newTestGuid',
       });
     });
   });

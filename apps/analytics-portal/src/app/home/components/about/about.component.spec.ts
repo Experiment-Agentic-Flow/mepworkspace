@@ -55,6 +55,6 @@ describe('AboutComponent', () => {
   });
 
   it('should return an empty string if the version number is not provided', () => {
-    expect(component.formatVersion(null)).toBe('')
+    expect(component.formatVersion(null)).toBe('');
   });
 });

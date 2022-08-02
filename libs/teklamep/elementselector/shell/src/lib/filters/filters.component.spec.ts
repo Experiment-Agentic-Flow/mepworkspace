@@ -9,31 +9,31 @@ import { using } from 'jasmine-test-cases';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import * as actions from '../+state/elementselector-shell.actions';
 import * as util from '@hcworkspace/teklamep/elementselector/util';
 import { FiltersComponent } from './filters.component';
 import { FilterItem, Property } from '@hcworkspace/teklamep/shared/content-service';
 import { keyCodes, UtilsService, SelectableProperties, MeasureUnit } from '@hcworkspace/teklamep/elementselector/util';
-import { DevextremeTestDoublesModule, DxSelectBoxTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import {
+  DevextremeTestDoublesModule,
+  DxSelectBoxTestDoubleComponent,
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import {
-  ErrorState,
   TreeViewState,
   SelectablePropertiesState,
   FiltersState,
-  TrimbleIdState,
-  EditComponentState
+  EditComponentState,
+  SelectedItemState,
 } from '../+state/elementselector-shell.reducer';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
 
 describe('FiltersComponent', () => {
   let store: MockStore<{
-    Error: ErrorState;
-    TreeView: TreeViewState;
-    SelectableProperties: SelectablePropertiesState;
-    Filters: FiltersState;
-    TrimbleId: TrimbleIdState;
-    EditComponent: EditComponentState;
+    treeView: TreeViewState;
+    selectableProperties: SelectablePropertiesState;
+    filters: FiltersState;
+    editComponent: EditComponentState;
+    selectedItem: SelectedItemState;
   }>;
   let component: FiltersComponent;
   let fixture: ComponentFixture<FiltersComponent>;
@@ -47,8 +47,8 @@ describe('FiltersComponent', () => {
       name: 'test_name',
       productLineList: [],
       categories: undefined,
-      disabled: false
-    }
+      disabled: false,
+    },
   ];
   const testSelectablePropContent: SelectableProperties = {
     type: [
@@ -58,8 +58,8 @@ describe('FiltersComponent', () => {
         measureUnit: MeasureUnit.none,
         sortingValue: 'sortingValue_Type',
         disabled: false,
-        softSelected: false
-      }
+        softSelected: false,
+      },
     ],
     d1: [
       {
@@ -68,57 +68,74 @@ describe('FiltersComponent', () => {
         measureUnit: MeasureUnit.DN,
         sortingValue: 'sortingValue_D1',
         disabled: false,
-        softSelected: false
-      }
-    ]
+        softSelected: false,
+      },
+    ],
   };
   const testSelectablePropHeader: Property[] = [
     {
       propertyName: 'propertyName_1',
       sortingPropertyName: 'sortingPropertyName_1',
-      translationKey: 'translationKey_1'
+      translationKey: 'translationKey_1',
     },
     {
       propertyName: 'propertyName_2',
       sortingPropertyName: 'sortingPropertyName_2',
-      translationKey: 'translationKey_2'
-    }
+      translationKey: 'translationKey_2',
+    },
   ];
 
   const mockedState = {
-    Error: {
-      error: newValue
-    },
-    TreeView: {
+    treeView: {
       manufacturers: testManufacturers,
       noContent: noDataWarning,
-      showTreeViewLoading: false
+      showTreeViewLoading: false,
     },
-    SelectableProperties: {
+    selectableProperties: {
       selectablePropertiesContent: testSelectablePropContent,
       selectablePropertiesHeader: testSelectablePropHeader,
       components: [],
       showSelectablePropertiesLoading: false,
-      noContent: false
+      noContent: false,
     },
-    Filters: {
+    filters: {
       discipline: 'test_discipline',
+      availableDisciplines: [
+        {
+          id: 'test_discipline',
+          name: 'test_discipline',
+        },
+      ],
+      shape: {
+        id: 'test_shape',
+        name: 'test_shape',
+      },
+      availableShapes: [
+        {
+          id: 'test_shape',
+          name: 'test_shape',
+        },
+      ],
       fitting: 'test_fitting',
       selectedProductLine: 'test_selectedProductLine',
-      fittingsList: ['test-fitting'],
-      areFiltersDisabled: false
+      fittingsMap: new Map<string, Property[]>([['test-fitting', []]]),
+      areFiltersDisabled: false,
     },
-    TrimbleId: {
-      trimbleId: 'test_trimbleId'
+    editComponent: {
+      editComponent: undefined,
+      commonProperties: {},
     },
-    EditComponent: {
-      editComponent: undefined
-    }
+    selectedItem: {
+      manufacturerName: 'test_manufacturerName',
+      productLineName: 'test_productLineName',
+      properties: [],
+      trimbleId: 'test_trimbleId',
+    },
   };
 
   const testCategories: FilterItem[] = [
     { id: 'id_coupling', name: 'test_coupling' },
-    { id: 'id_bend', name: 'test_bend' }
+    { id: 'id_bend', name: 'test_bend' },
   ];
 
   const testShapes: FilterItem[] = [
@@ -138,6 +155,12 @@ describe('FiltersComponent', () => {
       declarations: [FiltersComponent],
       providers: [
         provideMockStore({ initialState: mockedState }),
+        {
+          provide: AptrinsicService,
+          useValue: {
+            aptrinsicTrack: (param1, param2) => {},
+          },
+        },
         UtilsService,
         {
           provide: TRANSLOCO_CONFIG,
@@ -150,20 +173,18 @@ describe('FiltersComponent', () => {
     }).compileComponents();
     store = TestBed.inject<
       Store<{
-        Error: ErrorState;
-        TreeView: TreeViewState;
-        SelectableProperties: SelectablePropertiesState;
-        Filters: FiltersState;
-        TrimbleId: TrimbleIdState;
-        EditComponent: EditComponentState;
+        treeView: TreeViewState;
+        selectableProperties: SelectablePropertiesState;
+        filters: FiltersState;
+        editComponent: EditComponentState;
+        selectedItem: SelectedItemState;
       }>
     >(Store) as MockStore<{
-      Error: ErrorState;
-      TreeView: TreeViewState;
-      SelectableProperties: SelectablePropertiesState;
-      Filters: FiltersState;
-      TrimbleId: TrimbleIdState;
-      EditComponent: EditComponentState;
+      treeView: TreeViewState;
+      selectableProperties: SelectablePropertiesState;
+      filters: FiltersState;
+      editComponent: EditComponentState;
+      selectedItem: SelectedItemState;
     }>;
     fixture = TestBed.createComponent(FiltersComponent);
 
@@ -180,180 +201,104 @@ describe('FiltersComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('ngOnInit - categories - no data', () => {
-    (component as any).categories = undefined;
-    (component as any).currentFitting = undefined;
-    const state = {
-      fittingsList: [],
-      discipline: 'Piping',
-      fitting: null,
-    };
-
-    spyOn((component as any).filtersStore, 'pipe').and.returnValue(of(state));
-    component.ngOnInit();
-
-    expect(component.categories).toEqual(undefined);
-    expect(component.currentFitting).toEqual(undefined);
-  });
-
-  it('ngOnInit - categories', () => {
-    (component as any).categories = undefined;
-    (component as any).currentFitting = undefined;
-
-    const expectedCategories = [
-      { id: 'bend', name: 'en.bend' },
-      { id: 'endpiece', name: 'en.endpiece' },
-    ];
-    const translatedCategories = ['en.bend', 'en.endpiece'];
-    const expectedCurrentFitting = { id: 'bend', name: 'en.bend' };
-    const expectedDisabledFilters = true;
-    const state = {
-      fittingsList: ['bend', 'endpiece'],
-      discipline: 'Piping',
-      fitting: 'bend',
-      areFiltersDisabled: true,
-    };
-
-    spyOn((component as any).filtersStore, 'pipe').and.returnValue(of(state));
-    spyOn((component as any).translocoService, 'selectTranslate').and.returnValue(of(translatedCategories));
-    component.ngOnInit();
-
-    expect(component.categories).toEqual(expectedCategories);
-    expect(component.currentFitting).toEqual(expectedCurrentFitting);
-    expect(component.disabledFilters).toEqual(expectedDisabledFilters);
-  });
-
-  it('ngOnInit - disciplines', () => {
-    // Because the component is created ngOnInit is called first by beforeEach.
-    // We need to reset the state for disciplines.
-    (component as any).disciplines = undefined;
-
-    component.ngOnInit();
-
-    expect(component.disciplines).toBe(util.disciplines);
-  });
-
-  using
-  .cases(
-    [
-      'ventilation',
-      actions.changeDiscipline({
-        newDiscipline: 'Ventilation',
-      }),
-    ],
-    [
-      undefined,
-      actions.changeDiscipline({
-        newDiscipline: 'Piping',
-      }),
-    ]
-  )
-  .it('ngOnInit - initialize discipline', (discipline, parameterToHaveBeenCalledWith) => {
-    spyOnProperty(UserConfig, 'Discipline').and.returnValue(discipline);
-
-    spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => {});
-    component.ngOnInit();
-    expect((component as any).filtersStore.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
-  });
-
   using
     .cases(
       // undefined disciplines
-      [undefined, undefined, undefined, 0],
+      [undefined, undefined, 0],
       // undefined initial discipline
-      [undefined, testDisciplines[0], testShapes[0], 3],
+      [undefined, testDisciplines[0], 1],
       // the previous discipline is the same with the event discipline
-      [testDisciplines[0], testDisciplines[0], undefined, 1],
+      [testDisciplines[0], testDisciplines[0], 0],
       // the previous discipline is different than the event discipline
-      [testDisciplines[1], testDisciplines[0], testShapes[0], 3]
+      [testDisciplines[1], testDisciplines[0], 1]
     )
-    .it(
-      'selectDiscipline',
-      (initialDiscipline, expectedCurrentDiscipline, expectedCurrentShape, expectedDispatchCalls) => {
-        // Because the component is created ngOnInit is called first by beforeEach.
-        // We need to reset the state for disciplines.
-        (component as any).currentDiscipline = initialDiscipline;
+    .it('selectDiscipline', (initialDiscipline, expectedCurrentDiscipline, expectedDispatchCalls) => {
+      // Because the component is created ngOnInit is called first by beforeEach.
+      // We need to reset the state for disciplines.
+      (component as any).currentDiscipline = initialDiscipline;
 
-        spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => {
-          return of(false);
-        });
+      spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => of(false));
 
-        const event = {
-          element: {
-            classList: inputElement.classList,
-          },
-          itemData: expectedCurrentDiscipline,
-        };
-        component.selectDiscipline(event);
+      const event = {
+        element: {
+          classList: inputElement.classList,
+        },
+        itemData: expectedCurrentDiscipline,
+      };
+      component.selectDiscipline(event);
 
-        expect(component.currentShape).toEqual(expectedCurrentShape);
-        expect(component.currentDiscipline).toEqual(expectedCurrentDiscipline);
-        expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(expectedDispatchCalls);
-      }
-    );
+      expect(component.currentDiscipline).toEqual(expectedCurrentDiscipline);
+      expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(expectedDispatchCalls);
+    });
 
   using
     .cases(
-      [undefined, undefined, 0, undefined, undefined, true],
-      [undefined, [], 0, undefined, undefined, true],
+      [undefined, undefined, 0, undefined, undefined],
+      [undefined, [], 0, undefined, undefined],
       [
         undefined,
-        ['coupling', 'bend'],
+        new Map<string, Property[]>([
+          ['coupling', []],
+          ['bend', []],
+        ]),
         1,
         ['en.coupling', 'en.bend'],
         [
           { id: 'bend', name: 'en.bend' },
           { id: 'coupling', name: 'en.coupling' },
         ],
-        true,
       ],
       [
         'bend',
-        ['coupling', 'bend'],
+        new Map<string, Property[]>([
+          ['coupling', []],
+          ['bend', []],
+        ]),
         1,
         ['en.coupling', 'en.bend'],
         [
           { id: 'bend', name: 'en.bend' },
           { id: 'coupling', name: 'en.coupling' },
         ],
-        true,
       ],
       [
         'flowpath',
-        ['coupling', 'bend'],
+        new Map<string, Property[]>([
+          ['coupling', []],
+          ['bend', []],
+        ]),
         1,
         ['en.coupling', 'en.bend'],
-        [{ id: 'bend', name: 'en.bend' }, { id: 'coupling', name: 'en.coupling' }],
-        false
+        [
+          { id: 'bend', name: 'en.bend' },
+          { id: 'coupling', name: 'en.coupling' },
+        ],
       ],
       [
         'flowpathrect',
-        ['coupling', 'bend'],
+        new Map<string, Property[]>([
+          ['coupling', []],
+          ['bend', []],
+        ]),
         1,
         ['en.coupling', 'en.bend'],
-        [{ id: 'bend', name: 'en.bend' }, { id: 'coupling', name: 'en.coupling' }],
-        false
+        [
+          { id: 'bend', name: 'en.bend' },
+          { id: 'coupling', name: 'en.coupling' },
+        ],
       ]
     )
     .it(
-      'populateAndTranslateCategories',
-      (
-        fitting,
-        untranslatedCategories,
-        selectTranslateCalledTimes,
-        translatedCategories,
-        expectedCategories,
-        expectedIsFitting
-      ) => {
+      'populateAndTranslateFittingsCategories',
+      (fitting, untranslatedCategories, selectTranslateCalledTimes, translatedCategories, expectedCategories) => {
         spyOn((component as any).translocoService, 'selectTranslate').and.returnValue(of(translatedCategories));
         component.categories = undefined;
         component.isFitting = true;
 
-        (component as any).populateAndTranslateCategories(untranslatedCategories, fitting);
+        (component as any).populateAndTranslateFittingsCategories(untranslatedCategories, fitting);
 
         expect((component as any).translocoService.selectTranslate).toHaveBeenCalledTimes(selectTranslateCalledTimes);
         expect(component.categories).toEqual(expectedCategories);
-        expect(component.isFitting).toEqual(expectedIsFitting);
       }
     );
 
@@ -362,20 +307,18 @@ describe('FiltersComponent', () => {
       // undefined shape
       [undefined, undefined, 0],
       // undefined initial shape
-      [undefined, testShapes[0], 2],
+      [undefined, testShapes[0], 1],
       // the previous shape is the same with the event shape
-      [testShapes[0], testShapes[0], 1],
+      [testShapes[0], testShapes[0], 0],
       // the previous shape is different than the event shape
-      [testShapes[1], testShapes[0], 2]
+      [testShapes[1], testShapes[0], 1]
     )
     .it('selectShape', (initialShape, expectedCurrentShape, expectedDispatchCalls) => {
       // Because the component is created ngOnInit is called first by beforeEach.
       // We need to reset the state for current shape.
       (component as any).currentShape = initialShape;
 
-      spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => {
-        return of(true);
-      });
+      spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => of(true));
       spyOn((component as any).aptrinsicService, 'aptrinsicTrack').and.callFake(() => {});
 
       const event = {
@@ -406,9 +349,7 @@ describe('FiltersComponent', () => {
       // We need to reset the state for current fitting.
       (component as any).currentFitting = initialFitting;
 
-      spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => {
-        return of(true);
-      });
+      spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => of(true));
       spyOn((component as any).aptrinsicService, 'aptrinsicTrack').and.callFake(() => {});
 
       const event = {
@@ -452,9 +393,7 @@ describe('FiltersComponent', () => {
         },
       };
 
-      spyOn(document, 'querySelector').and.callFake(() => {
-        return inputElement;
-      });
+      spyOn(document, 'querySelector').and.callFake(() => inputElement);
 
       component.inputValueChange(event, component.disciplines);
 
@@ -495,9 +434,7 @@ describe('FiltersComponent', () => {
         },
       };
 
-      spyOn(document, 'querySelector').and.callFake(() => {
-        return inputElement;
-      });
+      spyOn(document, 'querySelector').and.callFake(() => inputElement);
 
       component.inputValueChange(event, component.categories);
 
@@ -574,33 +511,33 @@ describe('FiltersComponent', () => {
         {
           dropdownValue: 'testFitting_1',
           fittingName: 'testFitting_1',
-          dropdownElement: { classList: { add: () => {}, remove: () => {} } }
+          dropdownElement: { classList: { add: () => {}, remove: () => {} } },
         },
-        0
+        0,
       ],
       [
         {
           dropdownValue: 'testFitting_1',
           fittingName: 'testFitting_1',
-          dropdownElement: undefined
+          dropdownElement: undefined,
         },
-        1
+        1,
       ],
       [
         {
           dropdownValue: 'testFitting_1',
           fittingName: 'testFitting_2',
-          dropdownElement: { classList: { add: () => {}, remove: () => {} } }
+          dropdownElement: { classList: { add: () => {}, remove: () => {} } },
         },
-        0
+        0,
       ],
       [
         {
           dropdownValue: 'testFitting_1',
           fittingName: 'testFitting_2',
-          dropdownElement: undefined
+          dropdownElement: undefined,
         },
-        1
+        1,
       ]
     )
     .it('resetSearchTextOnCloseDropdownFitting', (input, expectedCallTimes) => {
@@ -608,7 +545,7 @@ describe('FiltersComponent', () => {
       component.isFitting = true;
       component.currentFitting = {
         id: input.fittingName,
-        name: input.fittingName
+        name: input.fittingName,
       };
       (component as any).dropdownContent = document.querySelector(util.dropdownContent);
       fixture.detectChanges();
@@ -635,23 +572,23 @@ describe('FiltersComponent', () => {
       [
         {
           event: { keyCode: keyCodes.Tab },
-          component: { opened: false, field: () => fieldMock }
+          component: { opened: false, field: () => fieldMock },
         },
-        1
+        1,
       ],
       [
         {
           event: { keyCode: keyCodes.Tab },
-          component: { opened: true, field: () => fieldMock }
+          component: { opened: true, field: () => fieldMock },
         },
-        0
+        0,
       ],
       [
         {
           event: { keyCode: 12 },
-          component: { opened: false, field: () => fieldMock }
+          component: { opened: false, field: () => fieldMock },
         },
-        0
+        0,
       ]
     )
     .it('test if dropdown opens on key up', (event, expectedNumberOfCalls) => {
@@ -669,30 +606,26 @@ describe('FiltersComponent', () => {
           event: {
             opened: true,
             instance: {
-              element: () => {
-                return 1;
-              }
-            }
+              element: () => 1,
+            },
           },
           element: 1,
-          contains: false
+          contains: false,
         },
-        true
+        true,
       ],
       [
         {
           event: {
             opened: true,
             instance: {
-              element: () => {
-                return 1;
-              }
-            }
+              element: () => 1,
+            },
           },
           element: 0,
-          contains: false
+          contains: false,
         },
-        false
+        false,
       ]
     )
     .it('testDisplayRedBorder', (input, expectedResult) => {

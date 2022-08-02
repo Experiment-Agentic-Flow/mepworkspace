@@ -1,0 +1,32 @@
+{
+  "root": "libs/ecui/utils-common",
+  "sourceRoot": "libs/ecui/utils-common/src",
+  "projectType": "library",
+  "prefix": "mep",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/ecui/utils-common/src/test.ts",
+        "tsConfig": "libs/ecui/utils-common/tsconfig.spec.json",
+        "karmaConfig": "libs/ecui/utils-common/karma.conf.js",
+        "codeCoverageExclude": [
+          "libs/ecui/utils-common/src/lib/components/directives/keep-focus-on-error.directive.ts",
+          "libs/ecui/utils-common/src/lib/components/directives/text-input/**/*.ts",
+          "libs/ecui/utils-common/src/lib/components/errormessages/**/*.ts"
+        ]
+      },
+      "outputs": ["testreports/ecui-utils-common"]
+    },
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/ecui/utils-common/**/*.ts",
+          "libs/ecui/utils-common/**/*.html"
+        ]
+      }
+    }
+  },
+  "schematics": {}
+}
