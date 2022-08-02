@@ -14,9 +14,9 @@ Scenario: Ensure final pricing total labor hours and project total are correct w
   And the estimator adds a new sub-contractor group
   And the estimator adds quote to the group
   And the estimator use quote
-	When the estimator navigates to closeout final pricing page
+	And the estimator navigates to closeout final pricing page
   And the estimator adds tax, overhead, markup
-  And the estimator deletes tax, overhead, markup
+  When the estimator deletes tax, overhead, markup
   Then the totals should be calculated correctly
 
     Examples:
