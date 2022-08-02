@@ -39,6 +39,7 @@
           [activeAnnotations]="activeAnnotations"
           [rotationChange]="currentRotation"
           [isCanvasRefreshEnabled]="canvasRefreshEnabled"
+          (dataChangedEvent)="onDataChanged($event)"
         >
         </mep-canvas>
       </div>
