@@ -1,11 +1,11 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { NavigationBreadcrumbsComponent } from './navigation-breadcrumbs.component';
+import { MepBreadcrumbComponent } from './mep-breadcrumb.component';
 import { Router } from '@angular/router';
 
 describe('NavigationBreadcrumbsComponent', () => {
-  let component: NavigationBreadcrumbsComponent;
-  let fixture: ComponentFixture<NavigationBreadcrumbsComponent>;
+  let component: MepBreadcrumbComponent;
+  let fixture: ComponentFixture<MepBreadcrumbComponent>;
   const routerStub: Router = <any>{
     navigate: () => {},
   };
@@ -14,15 +14,16 @@ describe('NavigationBreadcrumbsComponent', () => {
     waitForAsync(() => {
       TestBed.configureTestingModule({
         imports: [RouterTestingModule],
-        declarations: [NavigationBreadcrumbsComponent],
+        declarations: [MepBreadcrumbComponent],
         providers: [{ provide: Router, useFactory: () => routerStub }],
       }).compileComponents();
     })
   );
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(NavigationBreadcrumbsComponent);
+    fixture = TestBed.createComponent(MepBreadcrumbComponent);
     component = fixture.componentInstance;
+    MepBreadcrumbComponent;
     fixture.detectChanges();
   });
 
