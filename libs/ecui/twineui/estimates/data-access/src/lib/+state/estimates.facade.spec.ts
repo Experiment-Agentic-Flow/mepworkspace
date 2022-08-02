@@ -11,7 +11,7 @@ import { EcuiEstimatesFacade } from './estimates.facade';
 
 import { LoadEstimates, EstimatesLoaded, CreateEstimate, UpdateEstimate, DeleteEstimate, SelectEstimate, ClearDeletedEstimate, ClearEstimatesState } from './estimates.actions';
 import { EcuiEstimatesState, estimatesReducer, initialEstimatesState } from './estimates.reducer';
-import { EstimatesConfig } from '../config/estimate.config';
+import { EcuiEstimatesConfig } from '../config/estimate.config';
 import { HttpClientModule } from '@angular/common/http';
 import { MEPEstimateDto, CreateMEPEstimateDto } from '../models/dto/estimate';
 import { of } from 'rxjs';
@@ -20,7 +20,7 @@ interface TestSchema {
   estimates: EcuiEstimatesState;
 }
 
-const config: EstimatesConfig = <any>{ takeoffURI: 'https://dev-estimateTest' };
+const config: EcuiEstimatesConfig = <any>{ takeoffURI: 'https://dev-estimateTest' };
 
 describe('EstimatesFacade', () => {
   let facade: EcuiEstimatesFacade;
@@ -50,7 +50,7 @@ describe('EstimatesFacade', () => {
   beforeEach(() => {
     @NgModule({
       imports: [StoreModule.forFeature('estimates', estimatesReducer, { initialState: initialEstimatesState }), EffectsModule.forFeature([EstimatesEffects])],
-      providers: [EcuiEstimatesFacade, { provide: EstimatesConfig, useFactory: () => config }]
+      providers: [EcuiEstimatesFacade, { provide: EcuiEstimatesConfig, useFactory: () => config }]
     })
     class CustomFeatureModule { }
 

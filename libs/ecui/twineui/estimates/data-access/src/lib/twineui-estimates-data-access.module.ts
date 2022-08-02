@@ -1,6 +1,6 @@
 import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { EstimatesConfig } from './config/estimate.config';
+import { EcuiEstimatesConfig } from './config/estimate.config';
 import { EcuiEstimatesFacade } from './+state/estimates.facade';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
@@ -26,10 +26,10 @@ import {
   providers: [EcuiEstimatesFacade, EstimateItemsFacade ]
 })
 export class TwineuiEstimatesDataAccessModule {
-  static forRoot(config: EstimatesConfig): ModuleWithProviders<TwineuiEstimatesDataAccessModule> {
+  static forRoot(config: EcuiEstimatesConfig): ModuleWithProviders<TwineuiEstimatesDataAccessModule> {
     return {
       ngModule: TwineuiEstimatesDataAccessModule,
-      providers: [{ provide: EstimatesConfig, useValue: config }]
+      providers: [{ provide: EcuiEstimatesConfig, useValue: config }]
     };
   }
 }

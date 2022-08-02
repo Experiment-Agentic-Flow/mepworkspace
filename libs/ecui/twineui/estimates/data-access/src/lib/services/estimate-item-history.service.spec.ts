@@ -2,18 +2,18 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientModule } from "@angular/common/http"
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { of } from 'rxjs';
-import { EstimatesConfig } from '../config/estimate.config';
+import { EcuiEstimatesConfig } from '../config/estimate.config';
 import { EstimateItemHistoryService } from './estimate-item-history.service';
 import { TrackableChangeDto } from '../models/dto/trackable-change-dto';
 
 describe(EstimateItemHistoryService.name, () => {
-    const config: EstimatesConfig = <any>{ 
+    const config: EcuiEstimatesConfig = <any>{
         estimateItemURI: 'https://dev-eihTest'
     };
 
     beforeEach(() => TestBed.configureTestingModule({
         imports: [HttpClientModule, HttpClientTestingModule],
-        providers: [{ provide: EstimatesConfig, useFactory: () => config }]
+        providers: [{ provide: EcuiEstimatesConfig, useFactory: () => config }]
     }));
 
     it('should be created', () => {

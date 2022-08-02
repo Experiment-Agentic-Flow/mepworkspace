@@ -1,7 +1,7 @@
 import { Injectable } from "@angular/core";
-
+import { EstimatesConfig } from '@hcworkspace/shared/estimates/data-access';
 @Injectable()
-export class EstimatesConfig {
+export class EcuiEstimatesConfig extends EstimatesConfig {
   estimateURI: string;
   takeoffURI: string;
   batchTakeoffURI: string;
