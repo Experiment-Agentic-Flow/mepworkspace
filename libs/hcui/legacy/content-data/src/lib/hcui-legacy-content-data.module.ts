@@ -17,7 +17,7 @@ import { ItemDetailsComponent } from './components/item-details/item-details.com
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DxiItemModule } from 'devextreme-angular/ui/nested';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
-import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ContentDataConfig } from './config/content-data.config';
 
 export const searchItemRoutes: Route[] = [

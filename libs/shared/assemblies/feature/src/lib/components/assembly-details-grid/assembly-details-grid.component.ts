@@ -28,17 +28,14 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     private gridConfig: AssemblyDetailsGridConfig,
     private route: ActivatedRoute,
     private translocoService: TranslocoService,
-    private assembliesFacade :AssembliesFacade
-  ) {
-
-
-  }
+    private assembliesFacade: AssembliesFacade
+  ) {}
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params: ParamMap) => {
       this.selectedAssemblyId = params.get('assemblyId');
-      if(this.selectedAssemblyId){
-        this.assembliesFacade.loadAssemblyItems();
+      if (this.selectedAssemblyId) {
+        this.assembliesFacade.loadAssemblyItems(this.selectedAssemblyId);
       }
     });
 
@@ -69,12 +66,14 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
       this.addNoDataText(event);
     };
 
-    this.assembliesFacade.assemblyItems$.pipe(
-      filter((assemblyItems) => assemblyItems.length !== 0),
-      takeUntil(this.unsubscribe$))
+    this.assembliesFacade.assemblyItems$
+      .pipe(
+        filter((assemblyItems) => assemblyItems.length !== 0),
+        takeUntil(this.unsubscribe$)
+      )
       .subscribe((assemblyItems) => {
         this.gridOptions.dataSource = assemblyItems;
-      })
+      });
   }
 
   private addNoDataText(event: any) {
