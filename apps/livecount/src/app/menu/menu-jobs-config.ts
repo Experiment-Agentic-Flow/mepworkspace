@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable, of, Subject } from 'rxjs';
 import { Menu, MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { MenuDefinition } from './menu-definition';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { take, takeUntil } from 'rxjs/operators';
 
 @Injectable({

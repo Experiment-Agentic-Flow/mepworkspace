@@ -28,17 +28,17 @@ export const createFolderStructure = createAction('[Assemblies] CreateFolderStru
 
 export const createFolderStructureSuccess = createAction('[Assemblies] CreateFolderStructureSuccess');
 
-export const addAssemblyItem = createAction(
-  '[Assemblies] AddAssemblyItem',
-  props<{ item: AssemblyItem }>()
-);
+export const addAssemblyItem = createAction('[Assemblies] AddAssemblyItem', props<{ item: AssemblyItem }>());
 export const addAssemblyItemSuccess = createAction(
   '[Assemblies] AddAssemblyItemSuccess',
   props<{ item: AssemblyItem }>()
 );
 export const addAssemblyItemFailure = createAction('[Assemblies] AddAssemblyItemFailure', props<{ error: any }>());
 
-export const loadAssemblyItems = createAction('[Assemblies] LoadAssemblyItems');
+export const loadAssemblyItems = createAction(
+  '[Assemblies] LoadAssemblyItems',
+  props<{ selectedAssemblyId: string }>()
+);
 export const loadAssemblyItemsSuccess = createAction(
   '[Assemblies] LoadAssemblyItemsSuccess',
   props<{ items: AssemblyItem[] }>()
