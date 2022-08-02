@@ -82,7 +82,7 @@ export class EstimateLineItemSummaryService {
     return this.httpClient.get<EstimateLineItemPriceUpdate[]>(
       `${
         this.summaryConfig.estimateLineItemURI
-      }/estimatelineitem/records/priceupdate?estimateID=${estimateId}&catalogs=${JSON.stringify(catalogs)}`
+      }/summary/priceupdate?estimateID=${estimateId}&catalogs=${JSON.stringify(catalogs)}`
     );
   }
 

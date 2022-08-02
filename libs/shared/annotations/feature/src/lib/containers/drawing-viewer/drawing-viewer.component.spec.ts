@@ -7,11 +7,10 @@ import {
   ToolsProvider,
   StateService as CanvasStateService,
 } from '@hcworkspace/shared/canvas-framework/feature';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DrawingViewerComponent } from './drawing-viewer.component';
@@ -24,6 +23,9 @@ import { ActivatedRoute } from '@angular/router';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { hot } from 'jasmine-marbles';
+import { DrawingViewCanvasToolbarComponent } from '../../components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
+import { Style } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 
 describe('DrawingViewerComponent', () => {
   let component: DrawingViewerComponent;
@@ -31,9 +33,8 @@ describe('DrawingViewerComponent', () => {
   let annotationSerializer: AnnotationSerializer;
   let toolsProvider: ToolsProvider;
   let annotationsFacade: AnnotationsFacade;
-  let stateServiceStub: StateService;
+  let stateService: StateService;
   let canvasStateService: CanvasStateService;
-  let estimatesFacade: EstimatesFacade;
   let mockActivatedRoute: ActivatedRoute;
   let mockDrawingViewerStore: DrawingViewerStore;
   let toastService;
@@ -44,14 +45,14 @@ describe('DrawingViewerComponent', () => {
         ungroup() {},
       };
 
-      stateServiceStub = <any>{
-        getDrawingsForEstimate() {},
-        selectedEstimateId$: of(<any>{ id: '123' }),
-        allLayers$: of(),
-        selectedOrDefaultStyle$: of(),
-        allScales$: of(),
-        selectedSubJob$: of(),
-      };
+      stateService = MockService(StateService);
+      stateService.selectedEstimateId$ = of(<any>{ id: '123' });
+      stateService.allLayers$ = EMPTY;
+      stateService.selectedOrDefaultStyle$ = EMPTY;
+      stateService.allScales$ = EMPTY;
+      stateService.selectedSubJob$ = EMPTY;
+      stateService.enableDetachedWindowSelect$ = of(true);
+      stateService.selectedOrDefaultStyle$ = EMPTY;
 
       canvasStateService = <any>{};
 
@@ -93,17 +94,17 @@ describe('DrawingViewerComponent', () => {
           DrawingViewerComponent,
           MockComponent(CanvasComponent),
           MockComponent(DrawingViewToolbarComponent),
+          MockComponent(DrawingViewCanvasToolbarComponent),
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: StateService, useValue: stateServiceStub },
-          { provide: CanvasStateService, useFactory: () => canvasStateService },
+          { provide: StateService, useValue: stateService },
+          { provide: CanvasStateService, useValue: canvasStateService },
           { provide: AnnotationsFacade, useValue: annotationsFacade },
           { provide: AnnotationSerializer, useValue: annotationSerializer },
           { provide: DrawingViewerStore, useValue: mockDrawingViewerStore },
           { provide: ActivatedRoute, useValue: mockActivatedRoute },
           { provide: ToastService, useValue: toastService },
-          { privide: MultiWindowService, useFactory: () => MultiWindowService },
         ],
         schemas: [NO_ERRORS_SCHEMA],
       }).compileComponents();
@@ -125,13 +126,13 @@ describe('DrawingViewerComponent', () => {
     it('should call loadDrawingsForEstimate when the selected estimate changes ', () => {
       component.activeRoute = <any>{ queryParams: of({ drawingId: null }) };
       const stateService = TestBed.inject(StateService);
-      stateService.selectedEstimateId$ = of(<any>{ id: '1234' });
+      stateService.selectedEstimateId$ = of('1234');
       const drawingViewerStore = TestBed.inject(DrawingViewerStore);
       spyOn(drawingViewerStore, 'loadDrawingsForEstimate');
 
       component.startSubscriptions();
 
-      expect(drawingViewerStore.loadDrawingsForEstimate).toHaveBeenCalledWith({ id: '1234' });
+      expect(drawingViewerStore.loadDrawingsForEstimate).toHaveBeenCalledWith('1234' as string);
     });
 
     it('should set the active drawing to the one provided by the route parameters ', () => {
@@ -186,6 +187,46 @@ describe('DrawingViewerComponent', () => {
 
       fixture.detectChanges();
       expect(drawingViewerStore.loadAnnotationsForDrawing).not.toHaveBeenCalled();
+    });
+
+    [true, false].forEach((enableDetachedWindowSelect) => {
+      it(`should have displayCanvasToolbar = "${enableDetachedWindowSelect}" when stateService.enableDetachedWindowSelect$ = "${enableDetachedWindowSelect}"`, () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.enableDetachedWindowSelect$ = of(enableDetachedWindowSelect);
+
+        component.startSubscriptions();
+
+        expect(component.displayCanvasToolbar).toEqual(enableDetachedWindowSelect);
+      });
+    });
+
+    [true, false].forEach((enableDetachedWindowSelect) => {
+      it(`takeoffMasterContainer element should ${
+        enableDetachedWindowSelect ? '' : 'NOT '
+      } contains dynamic-height when stateService.enableDetachedWindowSelect$ = "${enableDetachedWindowSelect}"`, () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.enableDetachedWindowSelect$ = of(enableDetachedWindowSelect);
+
+        component.startSubscriptions();
+        fixture.detectChanges();
+
+        const takeoffMasterContainer = fixture.debugElement.query(By.css('#takeoffMasterContainer'));
+
+        if (enableDetachedWindowSelect) {
+          expect(takeoffMasterContainer.classes['dynamic-height']).toBeTruthy();
+        } else {
+          expect(takeoffMasterContainer.classes['dynamic-height']).toBeFalsy();
+        }
+      });
+    });
+
+    it('should set active style from state.selectedOrDefaultStyle$', () => {
+      const style = { id: 'styleId', name: 'style-name' } as Style;
+      stateService.selectedOrDefaultStyle$ = of(style);
+
+      component.startSubscriptions();
+
+      expect(component.activeStyle).toEqual(style);
     });
   });
 
@@ -335,6 +376,28 @@ describe('DrawingViewerComponent', () => {
     it('should do nothing if command is null', () => {
       component.processCommand(null);
       expect(canvasComponent.processCommand).not.toHaveBeenCalled();
+    });
+
+    it('should set active style on command if it contains the "tool" property', () => {
+      const style = { id: 'styleId', name: 'style-name' } as Style;
+      component.activeStyle = style;
+
+      const command = { id: 'commandId', name: 'command-name', tool: {} } as CanvasCommand;
+      component.processCommand({ ...command });
+
+      const canvasCommandArgs = (canvasComponent.processCommand as jasmine.Spy).calls.mostRecent().args[0];
+      expect(canvasCommandArgs).toEqual({ ...command, tool: { style } });
+    });
+
+    it('should not set active style on canvas command', () => {
+      const style = { id: 'styleId', name: 'style-name' } as Style;
+      component.activeStyle = style;
+
+      const command = { id: 'commandId', name: 'command-name' } as CanvasCommand;
+      component.processCommand({ ...command });
+
+      const canvasCommandArgs = (canvasComponent.processCommand as jasmine.Spy).calls.mostRecent().args[0];
+      expect(canvasCommandArgs).toEqual(command);
     });
   });
 

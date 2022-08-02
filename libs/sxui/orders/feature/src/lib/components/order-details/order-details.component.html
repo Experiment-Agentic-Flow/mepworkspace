@@ -53,6 +53,7 @@
           id="email-order-to-supplier-checkbox"
           name="isEmailToSupplier"
           formControlName="isEmailToSupplier"
+          (onValueChanged)="onIsEmailToSupplierCheckChange($event)"
           [elementAttr]="{ class: 'dx-datagrid-checkbox-size' }"
         ></dx-check-box>
         <div id="email-order-to-supplier-text">{{ t('emailOrderToSupplier') }}</div>

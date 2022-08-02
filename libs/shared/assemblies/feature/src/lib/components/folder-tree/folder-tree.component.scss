@@ -1,6 +1,6 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-#folder-tree-container{
+#folder-tree-container {
   height: 100%;
 }
 
@@ -33,9 +33,22 @@
     font-weight: $font-weight-semi-bold;
     font-size: $font-size-16;
   }
-
+  .dx-treelist-search-panel {
+    margin: 0;
+  }
+  .dx-toolbar-after {
+    left: 0;
+  }
 }
 
 .separator {
   border-top: 1px solid $col_gray_1;
+}
+
+::ng-deep #assembliesFoldersActionToolBar .dx-toolbar-before{
+  width: 60%;
+ }
+
+input:placeholder-shown {
+  text-overflow: ellipsis;
 }

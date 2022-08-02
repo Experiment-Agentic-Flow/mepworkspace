@@ -108,6 +108,7 @@ export * from './lib/components/wbs-row/wbs-row';
 
 export * from './lib/components/spreadsheet/twine-spreadsheet.module';
 export * from './lib/components/spreadsheet/column-popup.component';
+export * from './lib/components/spreadsheet/grid-options-popup.component';
 export * from './lib/components/spreadsheet/spreadsheet-command/spreadsheetrowcell-command-executer';
 export * from './lib/components/spreadsheet/spreadsheet-command/spreadsheetrowcell-commandnames';
 export * from './lib/components/spreadsheet/spreadsheet-command/find-command-executer';

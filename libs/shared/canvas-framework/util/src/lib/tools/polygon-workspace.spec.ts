@@ -347,7 +347,7 @@ describe('PolygonWorkspaceTool', () => {
           strokeDashArray: [0, 0],
           workspaceId: undefined,
         },
-        points
+        points as [{ x: number; y: number }]
       );
 
       const polygonWorkspace = (ActiveCanvas.canvas.add as jasmine.Spy).calls.mostRecent().args[0];

@@ -8,6 +8,10 @@
       [selectedDrawing]="activeDrawing"
     >
     </mep-drawing-tab>
+    
+    <mep-drawing-view-canvas-toolbar (toolSelected)="onToolSelected($event)">
+    </mep-drawing-view-canvas-toolbar>
+
     <mep-filters-and-views-panel 
       [isFilterAndViewsPanelOpen]="isFilterAndViewsPanelOpen"
       [filterAndViewsPanelTitleText]="filterAndViewsPanelTitleText" 
@@ -18,7 +22,7 @@
       (onFilterAndViewsPanelClose)="onFilterAndViewsPanelClosed()">
     </mep-filters-and-views-panel>
 
-    <div id="takeoffMasterContainer">
+    <div id="takeoffMasterContainer" [ngClass]="{'dynamic-height': displayCanvasToolbar}">
         <mep-drawing-view-toolbar
           id="sidePanelToolbar"
           [ngClass]="{ 'filter-panel-open': isFilterAndViewsPanelOpen }"
