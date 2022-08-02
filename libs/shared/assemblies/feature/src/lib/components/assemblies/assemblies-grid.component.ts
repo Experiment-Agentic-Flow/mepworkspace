@@ -14,6 +14,7 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
+
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 
 @Component({
@@ -49,7 +50,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   ngOnInit(): void {
     this.setupGridOptions();
     this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
-      folders.length == 0 ? (this.hasNoFolders = true) : (this.hasNoFolders = false);
+      this.hasNoFolders = folders.length == 0;
     });
 
     this.assembliesFacade.selectedFolder$.pipe(takeUntil(this.unsubscribe$)).subscribe((folder) => {
