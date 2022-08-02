@@ -62,8 +62,8 @@ export class AssembliesEffects {
   loadAssemblyItems$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.loadAssemblyItems),
-      switchMap(() =>
-        this.assetManagerService.getItems().pipe(
+      switchMap((action) =>
+        this.assetManagerService.openAssembly(action.selectedAssemblyId, 'accessToken').pipe(
           map((items) => {
             const assemblyItems: AssemblyItem[] = [];
 
@@ -113,18 +113,18 @@ export class AssembliesEffects {
     this.actions$.pipe(
       ofType(AssembliesActions.addAssemblyItem),
       switchMap((action) => {
-        const metadata = new Map(Object.keys(action.item).map(k => [k, action.item[k].toString()]));
+        const metadata = new Map(Object.keys(action.item).map((k) => [k, action.item[k].toString()]));
         return this.assetManagerService
           .addItem(
             {
-              binaryUrl: '',
               id: action.item.id,
+              binaryUrl: '',
               name: action.item.itemDescription,
               owner: '',
-              creationDate: new Date(),
+              creationDate: new Date().toString(),
             },
             action.item,
-            metadata as Map<string, string>,
+            metadata as Map<string, string>
           )
           .pipe(
             map((item) => {
@@ -134,10 +134,12 @@ export class AssembliesEffects {
               return AssembliesActions.addAssemblyItemSuccess({ item });
             }),
             catchError((error) => {
-              this.toastService.error(this.translocoService.translate('assemblies.assembliesContentSearch.failureAddItem'));
+              this.toastService.error(
+                this.translocoService.translate('assemblies.assembliesContentSearch.failureAddItem')
+              );
               return of(AssembliesActions.addAssemblyItemFailure({ error }));
             })
-          )
+          );
       })
     )
   );
@@ -169,5 +171,5 @@ export class AssembliesEffects {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private assembliesService: AssembliesService
-  ) { }
+  ) {}
 }

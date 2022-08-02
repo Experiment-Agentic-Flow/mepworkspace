@@ -139,9 +139,9 @@ describe('AssembliesFacade', () => {
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(AssembliesFacade);
 
-    subject.loadAssemblyItems();
+    subject.loadAssemblyItems('id');
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblyItems());
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id' }));
   });
 
   it('getAssembly should dispatch getAssembly action', () => {
