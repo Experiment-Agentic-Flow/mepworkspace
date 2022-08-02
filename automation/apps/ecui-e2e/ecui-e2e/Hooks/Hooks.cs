@@ -66,7 +66,7 @@ namespace ecui_e2e.Hooks
     public static void BeforeCostLibrariesFeature(WebDriverManager webDriverManager)
     {
       ApplicationHeaderPage applicationHeaderPage = new(webDriverManager);
-      if (applicationHeaderPage.GetHeaderTitle() != JsonConvert.DeserializeObject<ApplicationHeader>(File.ReadAllText(@"TestData/ApplicationHeader.json")).PageTitle["costLibraries"])
+      if (applicationHeaderPage.GetHeaderTitle() != JsonConvert.DeserializeObject<ApplicationHeader>(File.ReadAllText(@"TestData/Common/ApplicationHeader.json")).PageTitle["costLibraries"])
       {
         NavigationMenuPage navigationMenuPage = new(webDriverManager);
         navigationMenuPage.ClickCostLibrariesLink();

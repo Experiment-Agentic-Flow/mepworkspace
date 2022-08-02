@@ -32,7 +32,6 @@
 
   <ItemGroup>
     <Folder Include="Features\SystemLevelTables\" />
-    <Folder Include="TestData\" />
   </ItemGroup>
 
   <ItemGroup>
@@ -47,13 +46,9 @@
     <None Update="DevEnv.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\ApplicationHeader.json">
+    <None Update="TestData\Common\ApplicationHeader.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Helper\SystemLevelTables\" />
   </ItemGroup>
 
 </Project>
