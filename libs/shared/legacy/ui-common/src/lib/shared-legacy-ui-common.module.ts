@@ -10,14 +10,21 @@ import { TrimbleInfoBoxComponent } from './components/trimble-info-box/trimble-i
 import { UiVersionBannerComponent } from './components/ui-version-banner/ui-version-banner.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 export const uiCommonRoutes: Route[] = [
   { path: '', component: UiCommonComponent, canActivate: [MepAuthenticateGuard] },
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule, TranslocoModule, TranslocoLocaleModule.init(), SharedLegacyUtilsCommonModule, A11yModule],
+  imports: [
+    CommonModule,
+    RouterModule,
+    TranslocoModule,
+    TranslocoLocaleModule.init(),
+    SharedLegacyUtilsCommonModule,
+    A11yModule,
+  ],
   declarations: [
     TrimbleButtonComponent,
     TrimbleInputFieldComponent,

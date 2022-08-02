@@ -599,9 +599,9 @@
       "imageUpoaded": "nl - Image successfully added"
     },
     "noItemsTitle": "nl - No Items To Display",
-    "noItemsText": "nl - Click <span style='color: #007bff; font-weight: 600'>+Add</span> to create a new Item, or utilize your existing database file with <span style='color: #007bff; font-weight: 600'>Import</span>.",
+    "noItemsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>+Add</span> to create a new Item, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>.",
     "noAssembliesTitle": "nl - No Assemblies To Display",
-    "noAssembliesText": "nl - Click <span style='color: #007bff; font-weight: 600'>+Add</span> to create a new Assembly, or utilize your existing database file with <span style='color: #007bff; font-weight: 600'>Import</span>."
+    "noAssembliesText": "nl - Click <span style='color: #0063A3; font-weight: 700'>+Add</span> to create a new Assembly, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>."
   },
   "itemRowContainer": {
     "tabTitleCosts": "Kosten",
@@ -1035,6 +1035,8 @@
     },
     "views": {
       "twineViews": {
+        "itemTotalsByWbsNameTemplate": "nl - Item Totals by {{wbsName}}",
+        "wbsItem": "nl - WBS Table",
         "totalsPage": "nl - Totals",
         "takeoff": "nl - Takeoff",
         "allDetails": "nl - All Details",
@@ -1051,6 +1053,7 @@
     "viewManager": {
       "twineViews": "nl - Default Views",
       "userDefinedViews": "nl - User-Defined Views",
+      "itemTotalsByWbs": "nl - Items Totals By Wbs",
       "numberOfEstimates": "nl - # of estimates in project:",
       "returnToEstimate": "nl - Return To Project Estimates Page",
       "changeEstimate": "nl - Change Estimate",

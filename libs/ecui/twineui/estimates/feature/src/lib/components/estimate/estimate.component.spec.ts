@@ -276,8 +276,8 @@ describe('EstimateComponent', () => {
     component.viewInfoLoader.setDefaultViewId('none');
     component.initialize();
     expect(component.selectedEstimateView).toBe(ViewInfoKeys.Takeoff);
-    expect(component.views.length).toBe(9);
-    expect(component.views.filter(v => v.type === ViewInfoType.TrimbleSupplied).length).toBe(9);
+    expect(component.views.length).toBe(10);
+    expect(component.views.filter(v => v.type === ViewInfoType.TrimbleSupplied).length).toBe(10);
     expect(component.views[0].id).toBe(ViewInfoKeys.Takeoff);
     expect(component.views[0].type).toBe(ViewInfoType.TrimbleSupplied);
 
@@ -763,7 +763,7 @@ describe('EstimateComponent', () => {
     setupRows(20, component);
     const descColIndex = component.spreadsheet.viewState.columns.findIndex(col => col.fieldName === "description");
 
-    component.viewState.setSelectionToCell
+    component.viewState.setSelectionToCell(0, 0);
     //component.setFocusOnSelectedCell(); //code coverage
     component.findState.findLogic.setValueDirect("item 2"); //should find "Item 2" and "Item 20"
     //const sel = {row: 0, col: 0};
