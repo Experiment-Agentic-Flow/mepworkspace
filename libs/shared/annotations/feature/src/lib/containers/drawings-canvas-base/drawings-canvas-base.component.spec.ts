@@ -2496,8 +2496,9 @@ describe('DrawingsCanvasBaseComponent', () => {
         data,
       };
 
+      component.activeDrawing = { id: 'test' } as Drawing;
       component.onDataChanged(fakeEvent);
-      expect(canvasCallbackHandler.handleDataCallback).toHaveBeenCalledWith(fakeEvent, jasmine.any(Object));
+      expect(canvasCallbackHandler.handleDataCallback).toHaveBeenCalledWith(fakeEvent, jasmine.any(Object), 'test');
       const options = (canvasCallbackHandler.handleDataCallback as jasmine.Spy).calls.mostRecent()
         .args[1] as NotifyHandlerOptions;
       expect(options).toBeDefined();
@@ -2521,62 +2522,11 @@ describe('DrawingsCanvasBaseComponent', () => {
     // });
 
     describe('on "save" action', () => {
-      // it('should do nothing if there are no annotation objects passed in', () => {
-      //   (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
-      //     annotations: [],
-      //   });
-
-      //   component.annotationGroups = <any>[{ estimateLineItemId: 'takeoffId' }];
-      //   const data = {
-      //     objects: [],
-      //     groupCount: { countedLength: 456.25 },
-      //     options: { runEnded: false, isNew: false },
-      //   };
-      //   const fakeEvent = {
-      //     action: 'save',
-      //     data,
-      //   };
-      //   component.onDataChanged(fakeEvent);
-
-      //   expect(annotationSerializer.groupObjects).not.toHaveBeenCalled();
-      //   expect(annotationsFacade.saveNonTakeoffAnnotations).not.toHaveBeenCalled();
-      // });
-
       describe('if annotations are unlinked', () => {
         let takeoffId: string;
 
         beforeEach(() => {
           takeoffId = null;
-        });
-
-        it(`should use a new annotation group when creating non-takeoff annotations`, () => {
-          const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId, multiPageId: null };
-          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
-          const fakeEvent = {
-            action: 'save',
-            data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: false } },
-          };
-          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
-            annotations: mockCanvasObjects,
-          });
-          component.selectedEstimateId = 'b2';
-          component.activeDrawing = <any>{ id: 'c3' };
-          component.activeCommandId = null;
-          component.annotationGroups = [];
-
-          component.onDataChanged(fakeEvent);
-
-          expect(annotationsFacade.saveNonTakeoffAnnotations).toHaveBeenCalledWith({
-            id: 'a1',
-            drawingId: 'c3',
-            estimateId: 'b2',
-            estimateLineItemId: null,
-            annotations: mockCanvasObjects,
-            multiPageId: null,
-            subJobId: undefined,
-            totalIsoLength: null,
-          });
-          expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(mockCanvasObjects);
         });
 
         it(`should use existing annotation group when editing non-takeoff annotations`, () => {
@@ -3430,7 +3380,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       const annotationFilterState = new AnnotationFilterState();
       annotationFiltersService.baseFilters$ = of(annotationFilterState);
-      component.ngOnInit();      
+      component.ngOnInit();
 
       expect(component.activeAnnotations).toEqual({
         objects: [
