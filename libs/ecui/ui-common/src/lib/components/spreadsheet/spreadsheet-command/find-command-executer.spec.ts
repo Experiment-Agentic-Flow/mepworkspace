@@ -1,16 +1,24 @@
 import { TestBed } from '@angular/core/testing';
 import { FindCommandExecuter, FindState } from "./find-command-executer";
-import { ViewState } from "../view/view-state";
 import { CommandState } from "../../ui-commands/services/command-router";
 import { SnackbarService } from "../../snackbar/snackbar.service";
+import { ViewState } from "../view/view-state";
+import { FindCommandNames } from "./find-commandnames";
 
-fdescribe('FindCommandExecuter', () => {
+describe('FindCommandExecuter', () => {
   let findState: FindState;
-  let viewState: ViewState;
+  let executer: FindCommandExecuter;
+  let currentRow: number = 0;
+  let currentColumn = 0;
 
   beforeEach(() => {
     findState = new FindState();
-    viewState = new ViewState();
+    executer = new FindCommandExecuter(findState, undefined, undefined);
+    findState.getCellTextAt = (r: number, c: number) => { return "rowcol" + r + c}
+    findState.getRowCount = () => { return 2};
+    findState.getColumnCount = () => { return 2};
+    findState.getFindStartAt = () => { return {row: currentRow, col: currentColumn}};
+    findState.textWasFoundAt = (r: number, c: number) => { currentRow = r; currentColumn = c; };
 
     // const snackBarServiceStub = <any>{
     //   show() {},
@@ -25,19 +33,16 @@ fdescribe('FindCommandExecuter', () => {
   });
 
   it('should be created', () => {
-    const executer = new FindCommandExecuter(findState, viewState, undefined, undefined);
     expect(executer).toBeDefined();
   });
 
   it('should toggle', () => {
-    const executer = new FindCommandExecuter(findState, viewState, undefined, undefined);
     const state =  new CommandState();
 
     executer.queryFindNext(undefined);
     executer.queryFindNext(state);
     executer.queryFindPrevious(undefined);
     executer.queryFindPrevious(state);
-
 
     executer.queryFind(undefined);
     executer.queryFind(state);
@@ -56,25 +61,60 @@ fdescribe('FindCommandExecuter', () => {
   });
 
   it('should findTextIn', () => {
-    //const snackbarService = TestBed.inject(SnackbarService);
-    const executer = new FindCommandExecuter(findState, viewState, undefined, undefined);
-    let found = executer.findTextIn("hello", "hell", false, false);
-    expect(found).toBe(true);
+      let found = executer.findTextIn("hello", "hell", false, false);
+      expect(found).toBe(true);
 
-    found = executer.findTextIn("hello", "hell", false, true);
-    expect(found).toBe(false);
+      found = executer.findTextIn("hello", "hell", false, true);
+      expect(found).toBe(false);
 
-    found = executer.findTextIn("hell o", "hell", false, true);
-    expect(found).toBe(true);
+      found = executer.findTextIn("hell o", "hell", false, true);
+      expect(found).toBe(true);
 
-    found = executer.findTextIn("hello", "Hell", true, false);
-    expect(found).toBe(false);
+      found = executer.findTextIn("hello", "Hell", true, false);
+      expect(found).toBe(false);
 
-    //executer.resultSnackbar(false);
-    //executer.resultSnackbar(true);
+      //executer.resultSnackbar(false);
+      //executer.resultSnackbar(true);
   });
 
-    // TODO: more UTs
+  it('should findNext', () => {
+    executer.findState.findLogic.setValueDirect("rowcol10")
+    let found = executer.executeFindNext();
+    expect(found).toBe(true);
+    expect(currentRow).toBe(1);
+    expect(currentColumn).toBe(0);
+
+    executer.findState.findLogic.setValueDirect("nope")
+    found = executer.executeFindNext();
+    expect(found).toBe(false);
+
+    });
+
+  it('should findPrev', () => {
+    executer.findState.findLogic.setValueDirect("rowcol11")
+    let found = executer.executeFindPrevious();
+    expect(found).toBe(true);
+    expect(currentRow).toBe(1);
+    expect(currentColumn).toBe(1);
+
+    executer.findState.findLogic.setValueDirect("nope")
+    found = executer.executeFindPrevious();
+    expect(found).toBe(false);
+
+  });
+
+  it('should loadFromViewState etc', () => {
+    let viewState = new ViewState();
+    executer.findState.getCellTextAt = undefined;
+    executer.findState.loadFromViewState(viewState);
+    expect(executer.findState.getCellTextAt).toBeDefined();
+
+    executer.findState.isPressed(FindCommandNames.Find);
+    executer.findState.isPressed(FindCommandNames.FindMatchCase);
+    executer.findState.isPressed(FindCommandNames.FindMatchWholeWord);
+    executer.findState.isDisabled(FindCommandNames.FindNext);
+    executer.findState.isDisabled(FindCommandNames.FindPrevious);
+  });
 
   afterAll(() => {
     TestBed.resetTestingModule();
