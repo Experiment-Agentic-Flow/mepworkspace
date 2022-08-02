@@ -12,7 +12,7 @@ describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {
     folders: [],
     assemblyItems: [],
-    selectedFolder: undefined
+    selectedFolder: undefined,
   };
 
   let store: MockStore<AssembliesPartialState>;
@@ -34,7 +34,7 @@ describe('AssembliesFacade', () => {
     const expectedFolders = [
       { id: '123', name: 'Folder', path: '/root' },
       { id: '1234', name: 'Folder3', path: '/root/GUI' },
-      { id: '1235', name: 'Folder2', path: '/root/TREE' }
+      { id: '1235', name: 'Folder2', path: '/root/TREE' },
     ];
     const storeMock = TestBed.inject(Store);
     spyOn(storeMock, 'select').and.callFake((selector) => {
@@ -57,7 +57,9 @@ describe('AssembliesFacade', () => {
 
     subject.loadFolders(expectedParentId);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.loadFolders({ parentFolderId: expectedParentId }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      AssembliesActions.loadFolders({ parentFolderId: expectedParentId })
+    );
   });
 
   describe('createFolder', () => {
@@ -68,7 +70,9 @@ describe('AssembliesFacade', () => {
 
       subject.createFolder('folder', '1234');
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.createFolder({ newFolderName: 'folder', parentFolderId: '1234', addToState: true }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        AssembliesActions.createFolder({ newFolderName: 'folder', parentFolderId: '1234', addToState: true })
+      );
     });
 
     [true, false].forEach((value) => {
@@ -79,7 +83,9 @@ describe('AssembliesFacade', () => {
 
         subject.createFolder('folder', '1234', value);
 
-        expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.createFolder({ newFolderName: 'folder', parentFolderId: '1234', addToState: value }));
+        expect(storeMock.dispatch).toHaveBeenCalledWith(
+          AssembliesActions.createFolder({ newFolderName: 'folder', parentFolderId: '1234', addToState: value })
+        );
       });
     });
   });
@@ -110,8 +116,7 @@ describe('AssembliesFacade', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(AssembliesFacade);
-    const assemblyItem: AssemblyItem =
-    {
+    const assemblyItem: AssemblyItem = {
       itemDescription: 'Item description 1',
       size: '1/2',
       base: 'Cnt',
@@ -119,7 +124,7 @@ describe('AssembliesFacade', () => {
       price: 250,
       labor: 12,
       priceLaborUnit: 10,
-      id: '11'
+      id: '11',
     };
 
     subject.addAssemblyItem(assemblyItem);
@@ -132,9 +137,9 @@ describe('AssembliesFacade', () => {
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(AssembliesFacade);
 
-    subject.loadAssemblyItems();
+    subject.loadAssemblyItems('id');
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblyItems());
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id' }));
   });
 
   it('getAssembly should dispatch getAssembly action', () => {
@@ -157,4 +162,4 @@ describe('AssembliesFacade', () => {
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.selectFolder({ folder: expectedAssemblyFolder }));
   });
-})
+});
