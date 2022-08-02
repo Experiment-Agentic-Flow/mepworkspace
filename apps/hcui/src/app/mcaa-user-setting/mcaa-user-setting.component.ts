@@ -27,10 +27,8 @@ export class McaaUserSettingComponent {
     this.showMcaa$ = combineLatest([this.licenseFacade.featureMCAALabor$, this.appSettingsFacade.companySettings$, this.licenseFacade.featureImproveIndustrySelection$]).pipe(
       map(([featureMCAALabor, companySettings, featureImproveIndustrySelection]) => {
   
-        if (featureImproveIndustrySelection){
-          if (companySettings.selectedIndustries?.length > 0){
-            return companySettings.selectedIndustries.includes(DiscriminatorIndustry.Mechanical);
-          }
+        if (featureImproveIndustrySelection && companySettings.selectedIndustries?.length > 0){
+          return featureMCAALabor && companySettings.selectedIndustries.includes(DiscriminatorIndustry.Mechanical);
         }
   
         return featureMCAALabor && companySettings.industry === DiscriminatorIndustry.Mechanical;
