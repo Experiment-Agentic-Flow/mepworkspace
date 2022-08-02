@@ -1,6 +1,7 @@
 Feature: DeleteLabor
 	Delete Labor Final Pricing
 
+@Ignore
 Scenario: Ensure labor subtotal and total are correct in final pricing after direct labor, breakdown factoring and indirect labor are deleted
 	Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -26,6 +27,7 @@ Scenario: Ensure labor subtotal and total are correct in final pricing after dir
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure labor subtotal and total are correct in final pricing when deleting tax, overhead and markup
 	Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -49,6 +51,7 @@ Scenario: Ensure labor subtotal and total are correct in final pricing when dele
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure labor subtotal and total are correct in final pricing when a priced item is deleted
 	Given the user for <regionIndustry> has logged in 
 	And the user has created an estimate in a project

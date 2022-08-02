@@ -1,6 +1,7 @@
 Feature: AddFinalPricing
 	Add Final Pricing
 
+@Ignore
 Scenario: Ensure final pricing total labor hours and project total are correct in final pricing after adding new data
 	Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -28,6 +29,7 @@ Scenario: Ensure final pricing total labor hours and project total are correct i
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure the download estimate works fine
 	Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project

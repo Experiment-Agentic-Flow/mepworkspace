@@ -1,6 +1,7 @@
 Feature: EditMaterial
 	Edit priced item and material final pricing
 
+@Ignore
 Scenario: Ensure the default value of sub-total, total and total cost is correct when a priced item is edited
 	Given the user for <regionIndustry> has logged in 
 	And the user has created an estimate in a project
@@ -25,6 +26,7 @@ Scenario: Ensure the default value of sub-total, total and total cost is correct
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure the default value of sub-total, total and total cost is correct when a priced item is added and markup is edited
 	Given the user for <regionIndustry> has logged in 
 	And the user has created an estimate in a project

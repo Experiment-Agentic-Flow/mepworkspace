@@ -1,6 +1,7 @@
 Feature: EditSubContractors
 	Edit Sub-contractors Final Pricing
 
+@Ignore
 Scenario: Ensure the final pricing sub-total and total of the sub-contractor are correct when lumpsum is changed
   Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -23,6 +24,7 @@ Scenario: Ensure the final pricing sub-total and total of the sub-contractor are
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure the final pricing sub-total and total of the sub-contractor are correct when tax, overhead, markup are changed
   Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project

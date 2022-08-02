@@ -1,6 +1,7 @@
 Feature: AddMaterial
 	Add new priced item and material final pricing
 
+@Ignore
 Scenario: Ensure the default value of subtotal, total and total cost is correct when a priced item is added
 	Given the user for <regionIndustry> has logged in 
 	And the user has created an estimate in a project
@@ -21,6 +22,7 @@ Scenario: Ensure the default value of subtotal, total and total cost is correct 
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure the subtotal, total and total cost is correct when tax, overhead and markup are entered
 	Given the user for <regionIndustry> has logged in 
 	And the user has created an estimate in a project
@@ -41,6 +43,7 @@ Scenario: Ensure the subtotal, total and total cost is correct when tax, overhea
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure the subtotal, total and total cost is correct when takeoff item is added after markup is entered
 	Given the user for <regionIndustry> has logged in 
 	And the user has created an estimate in a project
@@ -63,6 +66,7 @@ Scenario: Ensure the subtotal, total and total cost is correct when takeoff item
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure the view link works fine
 	Given the user for <regionIndustry> has logged in 
 	And the user has created an estimate in a project

@@ -1,6 +1,7 @@
 Feature: DeleteFinalPricing
 	Delete Final Pricing
 
+@Ignore
 Scenario: Ensure final pricing total labor hours and project total are correct when tax, overhead, markup are deleted
 	Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project

@@ -1,6 +1,7 @@
 Feature: AddLabor
 	Add Labor Final Pricing
 
+@Ignore
 Scenario: Ensure labor subtotal and total are correct in final pricing after adding new data
 	Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -22,6 +23,7 @@ Scenario: Ensure labor subtotal and total are correct in final pricing after add
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure labor subtotal and total are correct in final pricing in final pricing when tax, overhead and markup are added
   Given the user for <regionIndustry> has logged in
   And the user has created an estimate in a project
@@ -44,6 +46,7 @@ Scenario: Ensure labor subtotal and total are correct in final pricing in final 
 		| USElec         |
 		#| USMech         |
 
+@Ignore
 Scenario: Ensure the view link works fine for Direct Labor in Labor section
 	Given the user for <regionIndustry> has logged in 
 	And the user has created an estimate in a project
