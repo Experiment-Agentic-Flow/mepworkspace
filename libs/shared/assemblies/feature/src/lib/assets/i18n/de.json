@@ -55,7 +55,8 @@
       "addTopLevelFolder":"Ordner der obersten Ebene hinzufügen",
       "folderNamePlaceholder": "Name eingeben",
       "createNewFolderSuccess": "Neuer Ordner wurde erfolgreich erstellt",
-      "createNewFolderFailure": "Neuer Ordner wurde nicht hinzugefügt"
+      "createNewFolderFailure": "Neuer Ordner wurde nicht hinzugefügt",
+      "invalidFolderName": "You entered an invalid name"
     },
      "folderTree":{
      "searchPlaceholder": "Suche in der gesamten Baugruppenbibliothek"

@@ -1,4 +1,4 @@
-import { AssemblyFolder, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { AssemblyFolder, AssemblyItem, FolderStatusMode } from '@hcworkspace/shared/assemblies/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
@@ -8,7 +8,9 @@ export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
 export interface AssembliesState {
   folders: AssemblyFolder[],
   assemblyItems: AssemblyItem[],
-  selectedFolder: AssemblyFolder
+  selectedFolder: AssemblyFolder,
+  error: any,
+  saveFolderStatus: string
 }
 
 export interface AssembliesPartialState {
@@ -18,7 +20,9 @@ export interface AssembliesPartialState {
 export const initialState: AssembliesState = {
   folders: [],
   assemblyItems: [],
-  selectedFolder: null
+  selectedFolder: null,
+  error: null,
+  saveFolderStatus: null
 };
 
 const assembliesReducer = createReducer(
@@ -36,10 +40,25 @@ const assembliesReducer = createReducer(
       selectedFolder : null
     }
   }),
+
   on(AssembliesActions.createFolderSuccess, (state, action) => ({
     ...state,
     folders: action.addToState ? [action.newFolder, ...state.folders] : [...state.folders],
+    error: null,
+    saveFolderStatus: FolderStatusMode.Done
   })),
+
+  on(AssembliesActions.createFolderFailure, (state, action) => ({
+    ...state,
+    error: action.error,
+    saveFolderStatus: FolderStatusMode.Pending
+  })),
+
+  on(AssembliesActions.resetError, (state) => ({
+    ...state,
+    error: null,
+  })),
+
   on(AssembliesActions.unloadFolders, (state, action) => ({
     ...state,
     folders: (state.folders.filter((obj) => {
