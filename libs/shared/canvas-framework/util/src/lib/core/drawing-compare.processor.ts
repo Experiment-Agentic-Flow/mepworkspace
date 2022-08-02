@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { DrawingCompareConfig, ImageConfig, ImageName, ManualAlignStep, OriginalImageConfig, RevisedImageConfig } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, DrawingCompareConfig, ImageConfig, ImageName, ManualAlignStep, OriginalImageConfig, RevisedImageConfig } from '@hcworkspace/shared/annotations/model';
 import ActiveCanvas from '../+state/active-canvas';
 import { fabric } from 'fabric';
 import cloneDeep from 'lodash/cloneDeep';
@@ -39,9 +39,6 @@ export class DrawingCompareProcessor {
   loadImage(imageConfig: ImageConfig): Promise<fabric.Image> {
     const image = new fabric.Image();
 
-    // Apply transform values to passed image. Do this before setting image options because:
-    // The transformation from eCog leaves us with incorrect offset (values in top and left)
-    // In setOptions() we set the "normal" values for left and top which corrects for this
     if (imageConfig.transformMatrix) {
       const { a, b, c, d, tx, ty } = imageConfig.transformMatrix;
       (fabric.util as any).applyTransformToObject(image, [a, b, c, d, tx, ty]);
@@ -69,6 +66,35 @@ export class DrawingCompareProcessor {
     image.selectable = false;
 
     return result;
+  }
+
+  /* If we have a "translation-only" alignment modify position of revised image and annotations */
+  adjustImagePositionIfNoOtherTransforms(imageConfig: ImageConfig) {
+    const { tx, ty } = imageConfig.transformMatrix;
+    
+    // move revised image down and right
+    if (tx < 0 && ty > 0) {
+      imageConfig.image.top = imageConfig.image.top + Math.abs(ty);
+      imageConfig.image.left = imageConfig.image.left + Math.abs(tx);
+    }
+
+    // move revised image down and left
+    if (tx > 0 && ty > 0) {
+      imageConfig.image.top = imageConfig.image.top + Math.abs(ty);
+      imageConfig.image.left = imageConfig.image.left - Math.abs(tx);
+    }
+
+    // move revised image up and right
+    if (tx < 0 && ty < 0) {
+      imageConfig.image.top = imageConfig.image.top - Math.abs(ty);
+      imageConfig.image.left = imageConfig.image.left + Math.abs(tx);
+    }
+
+    // move revised image up and left
+    if (tx > 0 && ty < 0) {
+      imageConfig.image.top = imageConfig.image.top - Math.abs(ty);
+      imageConfig.image.left = imageConfig.image.left - Math.abs(tx);
+    }
   }
 
   applyColorToImage(image: fabric.Image, color: string) {
