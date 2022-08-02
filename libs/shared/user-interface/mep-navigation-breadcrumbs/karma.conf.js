@@ -15,7 +15,7 @@ module.exports = function (config) {
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../testreports/shared/user-interface/mep-navigation-breadcrumbs'),
+      dir: join(__dirname, '../../../../testreports/shared-user-interface-mep-navigation-breadcrumbs/coverage'),
       thresholds: {
         emitWarning: false,
         global: {
