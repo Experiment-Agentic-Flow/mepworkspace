@@ -198,7 +198,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   //private estimateItemBeingEdited: EstimateItem; // Can use item id instead; just find item when applied
   //estimateItemForItemExplorer: EstimateItem; // Clone
 
-  findState: FindState = new FindState();
+  findState: FindState;
 
   editingWbsInEstimateWbsTypeId: string;
   wbsCreateCaller: string;
@@ -411,6 +411,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private costLibraryFacade: CostLibrariesFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade
   ) {
+
+    this.findState = new FindState(this.viewState);
+
     this.applicationSettingsFacade.userAppData$.subscribe(userAppDataDto => {
       this.userAppData.loadFromDto(userAppDataDto);
     });
@@ -493,6 +496,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       assemblyFormulaRepository,
       formulaEngineService
     );
+
     this.takeoffCalculatorState = new TakeoffCalculatorState(translation, this.formulaEngineManager, (unit1, unit2) =>
       this.canConvertUnits(unit1, unit2)
     );
@@ -501,7 +505,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.findCmdExecuter = new FindCommandExecuter(
       this.findState,
-      this.viewState,
+      //this.viewState,
       this.snackbarService,
       this.translation
     );

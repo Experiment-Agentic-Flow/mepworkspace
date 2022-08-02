@@ -40,7 +40,7 @@ export class SpreadsheetHelper {
 
     // For others to call esp. when grid is embedded elsewhere
     printDoc(doc: PrintDocument, functors: IPrintExportFunctors = undefined) {
-        const tbl = this.renderTable(this.spreadsheet.flexGrid, functors);
+        const tbl = this.renderTable(this.spreadsheet?.flexGrid, functors);
         doc.append(tbl);
         // Or just use the grid
         //doc.append(this.flexGrid.hostElement.innerHTML);
@@ -54,27 +54,35 @@ export class SpreadsheetHelper {
 
         // headers always visible
         tbl += '<thead>';
-        for (let r = 0; r < flex.columnHeaders.rows.length; r++) {
-            tbl += this.renderRow(flex.columnHeaders, r);
+        if (flex) {
+            for (let r = 0; r < flex.columnHeaders.rows.length; r++) {
+                tbl += this.renderRow(flex.columnHeaders, r);
+            }
         }
+
         tbl += '</thead>';
 
         // body
         tbl += '<tbody>';
 
-        let rows = flex.rows.filter(row => this.spreadsheet.isDataRow(row));
-        for (let r = 0; r < rows.length; r++) {
-            const row = rows[r];
-            if (!functors || !functors.itemExcludedFunc(row.dataItem)) {
-                if (functors) functors.beforePrintFunc(row.dataItem);
-                tbl += this.renderRow(flex.cells, r);
-                if (functors) functors.afterPrintFunc(row.dataItem);
-            }
-        }
+        if (flex) {
+            let rows = flex.rows.filter(row => this.spreadsheet.isDataRow(row));
+            for (let r = 0; r < rows.length; r++) {
+                const row = rows[r];
+                if (!functors || !functors.itemExcludedFunc(row.dataItem)) {
+                    if (functors) 
+                      functors.beforePrintFunc(row.dataItem);
 
-        rows = flex.columnFooters.rows;
-        for (let r = 0; r < rows.length; r++) {
-            tbl += this.renderRow(flex.columnFooters, r);
+                    tbl += this.renderRow(flex.cells, r);
+                    if (functors) 
+                      functors.afterPrintFunc(row.dataItem);
+                }
+            }
+
+            rows = flex.columnFooters.rows;
+            for (let r = 0; r < rows.length; r++) {
+                tbl += this.renderRow(flex.columnFooters, r);
+            }
         }
 
         tbl += '</tbody>';
@@ -211,14 +219,19 @@ export class SpreadsheetHelper {
     }*/
 
     exportExcel(name: string, functors: IPrintExportFunctors = undefined) {
-        const book = new wjcXlsx.Workbook(),
-            sheet = new wjcXlsx.WorkSheet();
+        const book = new wjcXlsx.Workbook();
+        const sheet = new wjcXlsx.WorkSheet();
+
         book.sheets.push(sheet);
-        this.exportExcelTable(this.spreadsheet.flexGrid, sheet, functors);
+        this.exportExcelTable(this.spreadsheet?.flexGrid, sheet, functors);
+        
         book.saveAsync(`${name}.xlsx`);
     }
 
     exportExcelTable(flex: FlexGrid, sheet: wjcXlsx.WorkSheet, functors: IPrintExportFunctors = undefined) {
+        if ( ! flex)
+          return;
+      
         // headers
         for (let r = 0; r < flex.columnHeaders.rows.length; r++) {
             this.exportExcelRow(flex.columnHeaders, r, sheet);
