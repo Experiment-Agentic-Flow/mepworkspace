@@ -15,7 +15,7 @@ import { ApierrorComponent } from './apierror/apierror.component';
 import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
 import { AccessGuard } from './services/guards/access.guard';
-import { RedirectGuard } from '@hcworkspace/shared/application-guard/data-access';
+import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { JobsGuard } from './services/guards/jobs.guard';
 import { SetJobComponent } from './set-job/set-job.component';
 import { InvalidLicenseComponent } from '@hcworkspace/shared/mep-license-v3/feature';

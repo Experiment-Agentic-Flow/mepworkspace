@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
-import { RedirectGuard } from '@hcworkspace/shared/application-guard/data-access';
+import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 
 const routes: Routes = [
   { path: '', redirectTo: 'assemblies', pathMatch: 'full' },
