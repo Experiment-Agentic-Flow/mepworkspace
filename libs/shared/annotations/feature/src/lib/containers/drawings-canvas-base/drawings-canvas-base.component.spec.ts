@@ -298,7 +298,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     linkedViewService.linkingInProgress$ = of(false);
 
     canvasCallbackHandler = MockService(CanvasCallbackHandler);
-    spyOnAllFunctions(canvasCallbackHandler)
+    spyOnAllFunctions(canvasCallbackHandler);
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
@@ -867,43 +867,138 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
-
   describe('setCanRotate', () => {
     [
-      { hasVisibleAnnotations: false, annotationFiltersInUse: false, isActiveTakeoff: false, activeDrawingMatrix: null, expectedResult: true },
-      { hasVisibleAnnotations: true, annotationFiltersInUse: false, isActiveTakeoff: false, activeDrawingMatrix: null, expectedResult: false },
-      { hasVisibleAnnotations: true, annotationFiltersInUse: true, isActiveTakeoff: false, activeDrawingMatrix: null, expectedResult: false },
-      { hasVisibleAnnotations: true, annotationFiltersInUse: true, isActiveTakeoff: true, activeDrawingMatrix: null, expectedResult: false },
-      { hasVisibleAnnotations: true, annotationFiltersInUse: false, isActiveTakeoff: false, activeDrawingMatrix: {}, expectedResult: false },
-      { hasVisibleAnnotations: true, annotationFiltersInUse: true, isActiveTakeoff: false, activeDrawingMatrix: {}, expectedResult: false },
-      { hasVisibleAnnotations: true, annotationFiltersInUse: false, isActiveTakeoff: true, activeDrawingMatrix: {}, expectedResult: false },
-      { hasVisibleAnnotations: true, annotationFiltersInUse: true, isActiveTakeoff: true, activeDrawingMatrix: {}, expectedResult: false },
+      {
+        hasVisibleAnnotations: false,
+        annotationFiltersInUse: false,
+        isActiveTakeoff: false,
+        activeDrawingMatrix: null,
+        expectedResult: true,
+      },
+      {
+        hasVisibleAnnotations: true,
+        annotationFiltersInUse: false,
+        isActiveTakeoff: false,
+        activeDrawingMatrix: null,
+        expectedResult: false,
+      },
+      {
+        hasVisibleAnnotations: true,
+        annotationFiltersInUse: true,
+        isActiveTakeoff: false,
+        activeDrawingMatrix: null,
+        expectedResult: false,
+      },
+      {
+        hasVisibleAnnotations: true,
+        annotationFiltersInUse: true,
+        isActiveTakeoff: true,
+        activeDrawingMatrix: null,
+        expectedResult: false,
+      },
+      {
+        hasVisibleAnnotations: true,
+        annotationFiltersInUse: false,
+        isActiveTakeoff: false,
+        activeDrawingMatrix: {},
+        expectedResult: false,
+      },
+      {
+        hasVisibleAnnotations: true,
+        annotationFiltersInUse: true,
+        isActiveTakeoff: false,
+        activeDrawingMatrix: {},
+        expectedResult: false,
+      },
+      {
+        hasVisibleAnnotations: true,
+        annotationFiltersInUse: false,
+        isActiveTakeoff: true,
+        activeDrawingMatrix: {},
+        expectedResult: false,
+      },
+      {
+        hasVisibleAnnotations: true,
+        annotationFiltersInUse: true,
+        isActiveTakeoff: true,
+        activeDrawingMatrix: {},
+        expectedResult: false,
+      },
 
-      { hasVisibleAnnotations: false, annotationFiltersInUse: true, isActiveTakeoff: false, activeDrawingMatrix: null, expectedResult: false },
-      { hasVisibleAnnotations: false, annotationFiltersInUse: true, isActiveTakeoff: true, activeDrawingMatrix: null, expectedResult: false },
-      { hasVisibleAnnotations: false, annotationFiltersInUse: true, isActiveTakeoff: false, activeDrawingMatrix: {}, expectedResult: false },
-      { hasVisibleAnnotations: false, annotationFiltersInUse: true, isActiveTakeoff: true, activeDrawingMatrix: {}, expectedResult: false },
+      {
+        hasVisibleAnnotations: false,
+        annotationFiltersInUse: true,
+        isActiveTakeoff: false,
+        activeDrawingMatrix: null,
+        expectedResult: false,
+      },
+      {
+        hasVisibleAnnotations: false,
+        annotationFiltersInUse: true,
+        isActiveTakeoff: true,
+        activeDrawingMatrix: null,
+        expectedResult: false,
+      },
+      {
+        hasVisibleAnnotations: false,
+        annotationFiltersInUse: true,
+        isActiveTakeoff: false,
+        activeDrawingMatrix: {},
+        expectedResult: false,
+      },
+      {
+        hasVisibleAnnotations: false,
+        annotationFiltersInUse: true,
+        isActiveTakeoff: true,
+        activeDrawingMatrix: {},
+        expectedResult: false,
+      },
 
-      { hasVisibleAnnotations: false, annotationFiltersInUse: false, isActiveTakeoff: true, activeDrawingMatrix: null, expectedResult: false },
-      { hasVisibleAnnotations: false, annotationFiltersInUse: false, isActiveTakeoff: true, activeDrawingMatrix: {}, expectedResult: false },
-      { hasVisibleAnnotations: false, annotationFiltersInUse: false, isActiveTakeoff: false, activeDrawingMatrix: {}, expectedResult: false },
-      { hasVisibleAnnotations: true, annotationFiltersInUse: false, isActiveTakeoff: true, activeDrawingMatrix: null, expectedResult: false },
+      {
+        hasVisibleAnnotations: false,
+        annotationFiltersInUse: false,
+        isActiveTakeoff: true,
+        activeDrawingMatrix: null,
+        expectedResult: false,
+      },
+      {
+        hasVisibleAnnotations: false,
+        annotationFiltersInUse: false,
+        isActiveTakeoff: true,
+        activeDrawingMatrix: {},
+        expectedResult: false,
+      },
+      {
+        hasVisibleAnnotations: false,
+        annotationFiltersInUse: false,
+        isActiveTakeoff: false,
+        activeDrawingMatrix: {},
+        expectedResult: false,
+      },
+      {
+        hasVisibleAnnotations: true,
+        annotationFiltersInUse: false,
+        isActiveTakeoff: true,
+        activeDrawingMatrix: null,
+        expectedResult: false,
+      },
     ].forEach((testCase) => {
-      it(`should set canRotate to ${testCase.expectedResult} if hasVisibleAnnotations is ${testCase.hasVisibleAnnotations}
+      it(`should set canRotate to ${testCase.expectedResult} if hasVisibleAnnotations is ${
+        testCase.hasVisibleAnnotations
+      }
           and annotationFiltersInUse is ${testCase.annotationFiltersInUse}
           and isActiveTakeoff is ${testCase.isActiveTakeoff}
-          and the active Drawing ${testCase.activeDrawingMatrix ? "has " : "doesnt have" } a transform matrix`, () => {
+          and the active Drawing ${testCase.activeDrawingMatrix ? 'has ' : 'doesnt have'} a transform matrix`, () => {
+        component.canRotate = !testCase.expectedResult;
+        spyOnProperty(component, 'hasVisibleAnnotations', 'get').and.returnValue(testCase.hasVisibleAnnotations);
+        component.annotationFiltersInUse = testCase.annotationFiltersInUse;
+        component.isActiveTakeoff = testCase.isActiveTakeoff;
+        component.activeDrawing = <any>{ transformMatrix: testCase.activeDrawingMatrix };
 
-          component.canRotate = !testCase.expectedResult;
-          spyOnProperty(component, 'hasVisibleAnnotations', 'get').and.returnValue(testCase.hasVisibleAnnotations);
-          component.annotationFiltersInUse = testCase.annotationFiltersInUse;
-          component.isActiveTakeoff = testCase.isActiveTakeoff;
-          component.activeDrawing = <any>{transformMatrix: testCase.activeDrawingMatrix};
+        component.setCanRotate();
 
-          component.setCanRotate();
-
-          expect(component.canRotate).toBe(testCase.expectedResult);
-
+        expect(component.canRotate).toBe(testCase.expectedResult);
       });
     });
   });
@@ -915,7 +1010,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
       component.isActiveTakeoff = false;
-      const setCanRotateSpy = spyOn(component, "setCanRotate");
+      const setCanRotateSpy = spyOn(component, 'setCanRotate');
 
       fixture.detectChanges();
       flush();
@@ -1868,25 +1963,26 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('other callbacks', () => {
-      [
-        CANVAS_CALLBACK_NAME.deleteAnnotationCallBack,
-        CANVAS_CALLBACK_NAME.deletePreventedCallBack,
-      ].forEach(callbackName => {
-        it(`should use canvasCallbackHandler if callback name is ${callbackName}`, () => {
-          const event = { name: callbackName, data: { foo: 'bar' } };
+      [CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, CANVAS_CALLBACK_NAME.deletePreventedCallBack].forEach(
+        (callbackName) => {
+          it(`should use canvasCallbackHandler if callback name is ${callbackName}`, () => {
+            const event = { name: callbackName, data: { foo: 'bar' } };
 
-          component.onNotifyUser(event);
+            component.onNotifyUser(event);
 
-          expect(canvasCallbackHandler.handleNotifyCallback).toHaveBeenCalledWith(event, jasmine.any(Object));
-          const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent().args[1] as NotifyHandlerOptions;
-          expect(options).toBeDefined();
-        });
-      });
+            expect(canvasCallbackHandler.handleNotifyCallback).toHaveBeenCalledWith(event, jasmine.any(Object));
+            const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent()
+              .args[1] as NotifyHandlerOptions;
+            expect(options).toBeDefined();
+          });
+        }
+      );
 
       describe('cannotDeleteMultiDrawingLinkCallback', () => {
         it('should show warning toast', () => {
           component.onNotifyUser({});
-          const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent().args[1] as NotifyHandlerOptions;
+          const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent()
+            .args[1] as NotifyHandlerOptions;
           options.cannotDeleteMultiDrawingLinkCallback();
 
           expect(toastService.warning).toHaveBeenCalledWith('en.sharedAnnotations.multiPageRun.toast.deleteWarning');
@@ -1900,19 +1996,21 @@ describe('DrawingsCanvasBaseComponent', () => {
           component.isDeleteTakeoffDialogVisible = false;
 
           component.onNotifyUser({});
-          const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent().args[1] as NotifyHandlerOptions;
+          const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent()
+            .args[1] as NotifyHandlerOptions;
           options.deleteLinkedAnnotationGroupCallback({ takeoffId: '123456', groupId: 'test-groupId' });
 
           expect(component.takeoffIdToDelete).toBe('123456');
           expect(component.isDeleteTakeoffDialogVisible).toBe(true);
         });
-        
+
         it('should show warning toast when linked annotations cannot be deleted ', () => {
           spyOn(stateService, 'canDeleteLinkedAnnotations').and.returnValue(false as any);
           component.isDeleteTakeoffDialogVisible = false;
 
           component.onNotifyUser({});
-          const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent().args[1] as NotifyHandlerOptions;
+          const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent()
+            .args[1] as NotifyHandlerOptions;
           options.deleteLinkedAnnotationGroupCallback({ takeoffId: '123456', groupId: 'test-groupId' });
 
           expect(component.isDeleteTakeoffDialogVisible).toBe(false);
@@ -1928,9 +2026,10 @@ describe('DrawingsCanvasBaseComponent', () => {
           component.isDeleteTakeoffDialogVisible = false;
 
           component.onNotifyUser({});
-          const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent().args[1] as NotifyHandlerOptions;
+          const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent()
+            .args[1] as NotifyHandlerOptions;
           options.deleteLinkedAnnotationGroupCallback({ takeoffId: '123', groupId: '676' });
-  
+
           expect(component.takeoffIdToDelete).toBe('123');
           expect(component.takeoffIdsToDelete).toEqual(['123', '456']);
           expect(component.isDeleteTakeoffDialogVisible).toBe(true);
@@ -2394,42 +2493,62 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onDataChanged()', () => {
+    it('should call canvasCallbackHandler.handleDataCallback', () => {
+      const data = {
+        objects: [],
+        groupCount: { countedLength: 456.25 },
+        options: { runEnded: false, isNew: false },
+      };
+      const fakeEvent = {
+        action: 'save',
+        data,
+      };
+
+      component.onDataChanged(fakeEvent);
+      expect(canvasCallbackHandler.handleDataCallback).toHaveBeenCalledWith(fakeEvent, jasmine.any(Object));
+      const options = (canvasCallbackHandler.handleDataCallback as jasmine.Spy).calls.mostRecent()
+        .args[1] as NotifyHandlerOptions;
+      expect(options).toBeDefined();
+    });
+  });
+
+  describe('onDataChanged_old()', () => {
     beforeEach(() => {
       spyOn(component.canvasCallback, 'emit');
       spyOn(component.canvasLineItemAnnotationsUpdated, 'emit');
     });
 
-    it('should do nothing if invalid event action', () => {
-      const fakeEvent = { action: null };
+    // it('should do nothing if invalid event action', () => {
+    //   const fakeEvent = { action: null };
 
-      component.onDataChanged(fakeEvent);
+    //   component.onDataChanged(fakeEvent);
 
-      expect(annotationSerializer.groupObjects).not.toHaveBeenCalled();
-      expect(component.canvasLineItemAnnotationsUpdated.emit).not.toHaveBeenCalled();
-      expect(annotationsFacade.saveNonTakeoffAnnotations).not.toHaveBeenCalled();
-    });
+    //   expect(annotationSerializer.groupObjects).not.toHaveBeenCalled();
+    //   expect(component.canvasLineItemAnnotationsUpdated.emit).not.toHaveBeenCalled();
+    //   expect(annotationsFacade.saveNonTakeoffAnnotations).not.toHaveBeenCalled();
+    // });
 
     describe('on "save" action', () => {
-      it('should do nothing if there are no annotation objects passed in', () => {
-        (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
-          annotations: [],
-        });
+      // it('should do nothing if there are no annotation objects passed in', () => {
+      //   (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+      //     annotations: [],
+      //   });
 
-        component.annotationGroups = <any>[{ estimateLineItemId: 'takeoffId' }];
-        const data = {
-          objects: [],
-          groupCount: { countedLength: 456.25 },
-          options: { runEnded: false, isNew: false },
-        };
-        const fakeEvent = {
-          action: 'save',
-          data,
-        };
-        component.onDataChanged(fakeEvent);
+      //   component.annotationGroups = <any>[{ estimateLineItemId: 'takeoffId' }];
+      //   const data = {
+      //     objects: [],
+      //     groupCount: { countedLength: 456.25 },
+      //     options: { runEnded: false, isNew: false },
+      //   };
+      //   const fakeEvent = {
+      //     action: 'save',
+      //     data,
+      //   };
+      //   component.onDataChanged(fakeEvent);
 
-        expect(annotationSerializer.groupObjects).not.toHaveBeenCalled();
-        expect(annotationsFacade.saveNonTakeoffAnnotations).not.toHaveBeenCalled();
-      });
+      //   expect(annotationSerializer.groupObjects).not.toHaveBeenCalled();
+      //   expect(annotationsFacade.saveNonTakeoffAnnotations).not.toHaveBeenCalled();
+      // });
 
       describe('if annotations are unlinked', () => {
         let takeoffId: string;
@@ -2862,7 +2981,10 @@ describe('DrawingsCanvasBaseComponent', () => {
           actionType: 'split',
         };
 
-        const event = { name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack, data: [saveObject1 as any, saveObject2 as any] };
+        const event = {
+          name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack,
+          data: [saveObject1 as any, saveObject2 as any],
+        };
 
         expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
         expect(annotationsFacade.saveAnnotationGroups).not.toHaveBeenCalled();
@@ -3011,7 +3133,10 @@ describe('DrawingsCanvasBaseComponent', () => {
           actionType: 'split',
         };
 
-        expect(annotationsFacade.splitSaveAnnotationGroups).toHaveBeenCalledWith([saveObject1, saveObject2] as AnnotationGroupSaveObject[]);
+        expect(annotationsFacade.splitSaveAnnotationGroups).toHaveBeenCalledWith([
+          saveObject1,
+          saveObject2,
+        ] as AnnotationGroupSaveObject[]);
       });
 
       it(`should call mergeSaveAnnotationGroups on the facade passing in an array containing an updated annotation group and an annotation group that is to be deleted when merging unlinked annotations`, () => {
@@ -3097,7 +3222,10 @@ describe('DrawingsCanvasBaseComponent', () => {
           actionType: 'merge',
         };
 
-        expect(annotationsFacade.mergeSaveAnnotationGroups).toHaveBeenCalledWith([saveObject1, saveObject2] as AnnotationGroupSaveObject[]);
+        expect(annotationsFacade.mergeSaveAnnotationGroups).toHaveBeenCalledWith([
+          saveObject1,
+          saveObject2,
+        ] as AnnotationGroupSaveObject[]);
       });
 
       it(`should call deleteLinkedViewAnnotations on the facade passing in an array containing the groups to delete when actionType is linkedViewDelete `, () => {
@@ -3117,7 +3245,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(annotationsFacade.deleteLinkedViewAnnotations).toHaveBeenCalledWith([
           { annotationGroup: { id: '123' }, crudOperation: 'delete' },
           { annotationGroup: { id: '456' }, crudOperation: 'delete' },
-        ] as  AnnotationGroupSaveObject[]);
+        ] as AnnotationGroupSaveObject[]);
       });
 
       it(`should NOT call saveAnnotationGroups on the facade, when command objects is empty`, () => {
@@ -3697,7 +3825,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           searchId: 'searchId',
           width: 100,
           height: 200,
-          orientation: 0
+          orientation: 0,
         };
 
         component.activateAutoCountTool(secondarySearchArea);
@@ -5305,7 +5433,9 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(runInProgress).toBeTruthy();
         done();
       });
-      expect(activeCanvasService.setMultiPageRunInfo).toHaveBeenCalledWith({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
+      expect(activeCanvasService.setMultiPageRunInfo).toHaveBeenCalledWith({
+        revisionId: 'drawing-id-1',
+      } as MultiPageRunInfo);
       expect(operationSpy).toHaveBeenCalled();
     });
 

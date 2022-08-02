@@ -66,7 +66,7 @@ import { NotifyDetachedWindowService } from '../../services/notify-detached-wind
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
-import { CanvasCallbackHandler } from '../../services/canvas-callback.handler';
+import { CanvasCallbackHandler, DataHandlerOptions } from '../../services/canvas-callback.handler';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -169,10 +169,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data: any }>();
   @Output() canvasLineItemAnnotationsUpdated = new EventEmitter<{
-      annotationGroup: AnnotationGroup;
-      countedCount: number;
-      countedLength: number;
-      idsToDelete?: string[];
+    annotationGroup: AnnotationGroup;
+    countedCount: number;
+    countedLength: number;
+    idsToDelete?: string[];
   }>();
   @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
@@ -423,14 +423,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       ?.pipe(takeWhile(() => this.alive))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
 
-    this.annotationsFacade.takeoffActive$
-      ?.pipe(takeWhile(() => this.alive))
-      .subscribe((isActive) => {
-        setTimeout(() => {
-          this.isActiveTakeoff = isActive;
-          this.setCanRotate();
-        });
+    this.annotationsFacade.takeoffActive$?.pipe(takeWhile(() => this.alive)).subscribe((isActive) => {
+      setTimeout(() => {
+        this.isActiveTakeoff = isActive;
+        this.setCanRotate();
       });
+    });
 
     //scale may be null for the first time.
     this.stateService.currentDrawingScale$
@@ -1135,69 +1133,102 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onDataChanged(event: any) {
-    if (!event.data) {
-      return;
-    }
-
-    switch (event?.action) {
-      case 'save': {
-        if (
-          (!event.data.options.isNew &&
-            event.data?.objects[1]?.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) ||
-          event.data?.objects[1]?.groupType === AnnotationsConstants.GROUP_TYPE.pointGroup
-        ) {
-          this.isAnnotationPropertiesOpen.next(false);
-          this.annotationsFacade.clearSelectedAnnotationIds();
-        }
-        if (
-          event.data.options.isNew &&
-          event.data?.objects[1]?.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine &&
-          this.isIsometric
-        ) {
-          this.quantityEventData = event.data;
-          this.toggleQuantityPopup(true);
-        } else {
-          const { objects, groupCount, options, takeoffIdsToDelete } = event.data;
-          this.saveAnnotationObjects(objects, groupCount, options, takeoffIdsToDelete);
-        }
-        break;
-      }
-      case 'saveGroups': {
-        if (event.data.objects.length > 0 && event.data.options.actionType === ActionType.linkedViewDelete) {
-          this.annotationsFacade.deleteLinkedViewAnnotations(event.data.objects);
-          break;
-        }
-
-        const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = this.getAnnotationGroupSaveObjects(
-          event.data.objects,
-          event.data.options.actionType
-        );
-
-        if (annotationGroupSaveObjects.some((saveObject) => this.isLinked(saveObject.annotationGroup))) {
-          this.canvasCallback.emit({
-            name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack,
-            data: annotationGroupSaveObjects,
-          });
-
-          const takeoffIds: string[] = annotationGroupSaveObjects
-            .filter((g) => Boolean(g.annotationGroup.estimateLineItemId))
-            .map((a) => a.annotationGroup.estimateLineItemId);
-
-          this.drawingFiltersService.appendTakeoffIdsToFilter(takeoffIds);
-        } else if (annotationGroupSaveObjects.length > 0) {
-          if (event?.data?.options?.actionType === ActionType.split) {
-            this.annotationsFacade.splitSaveAnnotationGroups(annotationGroupSaveObjects);
-          } else if (event?.data?.options?.actionType === ActionType.merge) {
-            this.annotationsFacade.mergeSaveAnnotationGroups(annotationGroupSaveObjects);
-          } else {
-            this.annotationsFacade.saveAnnotationGroups(annotationGroupSaveObjects);
-          }
-        }
-        break;
-      }
-    }
+    this.canvasCallbackHandler.handleDataCallback(event, this.dataHandlerOptions, this.activeDrawing.id);
     this.notityDetachedWindow.next(true);
   }
+
+  private dataHandlerOptions: DataHandlerOptions = {
+    saveNewIsometricCallback: (data) => {
+      this.quantityEventData = data;
+      this.toggleQuantityPopup(true);
+    },
+    saveAnnotationGroupsCallBack: (data) => {
+      this.canvasCallback.emit({
+        name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack,
+        data,
+      });
+    },
+    updateLinkedAnnotationsCallback: (args) => {
+      const { annotationGroup, countedCount, countedLength, takeoffIdsToDelete } = args;
+      if (takeoffIdsToDelete && takeoffIdsToDelete.length > 0) {
+        const idsToDelete = takeoffIdsToDelete.filter((takeoffId) => takeoffId !== annotationGroup.estimateLineItemId);
+        this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength, idsToDelete });
+      } else {
+        this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength });
+      }
+    },
+    endRunCallBack: (annotationGroup) => {
+      this.canvasCallback.emit({
+        name: CANVAS_CALLBACK_NAME.endRunCallBack,
+        data: annotationGroup,
+      });
+    },
+  };
+
+  // onDataChanged(event: any) {
+  //   if (!event.data) {
+  //     return;
+  //   }
+
+  //   switch (event?.action) {
+  //     case 'save': {
+  //       if (
+  //         (!event.data.options.isNew &&
+  //           event.data?.objects[1]?.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) ||
+  //         event.data?.objects[1]?.groupType === AnnotationsConstants.GROUP_TYPE.pointGroup
+  //       ) {
+  //         this.isAnnotationPropertiesOpen.next(false);
+  //         this.annotationsFacade.clearSelectedAnnotationIds();
+  //       }
+  //       if (
+  //         event.data.options.isNew &&
+  //         event.data?.objects[1]?.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine &&
+  //         this.isIsometric
+  //       ) {
+  //         this.quantityEventData = event.data;
+  //         this.toggleQuantityPopup(true);
+  //       } else {
+  //         const { objects, groupCount, options, takeoffIdsToDelete } = event.data;
+  //         this.saveAnnotationObjects(objects, groupCount, options, takeoffIdsToDelete);
+  //       }
+  //       break;
+  //     }
+  //     case 'saveGroups': {
+  //       if (event.data.objects.length > 0 && event.data.options.actionType === ActionType.linkedViewDelete) {
+  //         this.annotationsFacade.deleteLinkedViewAnnotations(event.data.objects);
+  //         break;
+  //       }
+
+  //       const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = this.getAnnotationGroupSaveObjects(
+  //         event.data.objects,
+  //         event.data.options.actionType
+  //       );
+
+  //       if (annotationGroupSaveObjects.some((saveObject) => this.isLinked(saveObject.annotationGroup))) {
+  //         this.canvasCallback.emit({
+  //           name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack,
+  //           data: annotationGroupSaveObjects,
+  //         });
+
+  //         const takeoffIds: string[] = annotationGroupSaveObjects
+  //           .filter((g) => Boolean(g.annotationGroup.estimateLineItemId))
+  //           .map((a) => a.annotationGroup.estimateLineItemId);
+
+  //         this.drawingFiltersService.appendTakeoffIdsToFilter(takeoffIds);
+  //       } else if (annotationGroupSaveObjects.length > 0) {
+  //         if (event?.data?.options?.actionType === ActionType.split) {
+  //           this.annotationsFacade.splitSaveAnnotationGroups(annotationGroupSaveObjects);
+  //         } else if (event?.data?.options?.actionType === ActionType.merge) {
+  //           this.annotationsFacade.mergeSaveAnnotationGroups(annotationGroupSaveObjects);
+  //         } else {
+  //           this.annotationsFacade.saveAnnotationGroups(annotationGroupSaveObjects);
+  //         }
+  //       }
+  //       break;
+  //     }
+  //   }
+  //   this.notityDetachedWindow.next(true);
+  // }
 
   onQuantityCanceled() {
     if (!this.isIsoQuantityHandled) {
@@ -1219,63 +1250,66 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
     setTimeout(() => {
       // Delay to allow to update current annotation group.
-      this.saveAnnotationObjects(
+      this.canvasCallbackHandler.saveAnnotationObjects(
         this.quantityEventData.objects,
         this.quantityEventData.groupCount,
-        this.quantityEventData.options
+        this.quantityEventData.options,
+        [],
+        this.dataHandlerOptions,
+        this.activeDrawing.id
       );
     });
     this.toggleQuantityPopup(false);
   }
 
-  private saveAnnotationObjects(
-    objects: (Annotation & { rawShape: string })[],
-    groupCount: { countedLength: number; countedCount: number },
-    options,
-    takeoffIdsToDelete?: []
-  ) {
-    if (objects?.length < 1) {
-      return;
-    }
-    const isLinked = Boolean(objects[0].takeoffId);
-    if (isLinked) {
-      if (options?.runEnded && options?.isNew) {
-        // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
-        const annotationGroup = this.getAnnotationObjectsAsAnnotationGroup(objects);
+  // private saveAnnotationObjects(
+  //   objects: (Annotation & { rawShape: string })[],
+  //   groupCount: { countedLength: number; countedCount: number },
+  //   options,
+  //   takeoffIdsToDelete?: []
+  // ) {
+  //   if (objects?.length < 1) {
+  //     return;
+  //   }
+  //   const isLinked = Boolean(objects[0].takeoffId);
+  //   if (isLinked) {
+  //     if (options?.runEnded && options?.isNew) {
+  //       // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
+  //       const annotationGroup = this.getAnnotationObjectsAsAnnotationGroup(objects);
 
-        this.canvasCallback.emit({
-          name: CANVAS_CALLBACK_NAME.endRunCallBack,
-          data: annotationGroup,
-        });
+  //       this.canvasCallback.emit({
+  //         name: CANVAS_CALLBACK_NAME.endRunCallBack,
+  //         data: annotationGroup,
+  //       });
 
-        this.drawingFiltersService.appendTakeoffIdsToFilter([annotationGroup.estimateLineItemId]);
-        return;
-      }
-      this.updateLinkedAnnotationObjects(objects, groupCount, takeoffIdsToDelete);
-    } else {
-      this.saveUnlinkedAnnotationObjects(objects);
-    }
-  }
+  //       this.drawingFiltersService.appendTakeoffIdsToFilter([annotationGroup.estimateLineItemId]);
+  //       return;
+  //     }
+  //     this.updateLinkedAnnotationObjects(objects, groupCount, takeoffIdsToDelete);
+  //   } else {
+  //     this.saveUnlinkedAnnotationObjects(objects);
+  //   }
+  // }
 
   //Get multiple annotationGroups in one transaction
-  private getAnnotationGroupSaveObjects(saveObjects, actionType) {
-    const annotationGroupSaveObjects = [];
+  // private getAnnotationGroupSaveObjects(saveObjects, actionType) {
+  //   const annotationGroupSaveObjects = [];
 
-    saveObjects.forEach((saveObject) => {
-      const objects = saveObject.command.objects;
-      if (objects?.length < 1) {
-        return;
-      }
+  //   saveObjects.forEach((saveObject) => {
+  //     const objects = saveObject.command.objects;
+  //     if (objects?.length < 1) {
+  //       return;
+  //     }
 
-      annotationGroupSaveObjects.push({
-        annotationGroup: this.getAnnotationObjectsAsAnnotationGroup(objects),
-        crudOperation: saveObject.crudOperation,
-        actionType: actionType,
-      });
-    });
+  //     annotationGroupSaveObjects.push({
+  //       annotationGroup: this.getAnnotationObjectsAsAnnotationGroup(objects),
+  //       crudOperation: saveObject.crudOperation,
+  //       actionType: actionType,
+  //     });
+  //   });
 
-    return annotationGroupSaveObjects;
-  }
+  //   return annotationGroupSaveObjects;
+  // }
 
   private getAnnotationObjectsAsAnnotationGroup(objects: (Annotation & { rawShape: string })[]): AnnotationGroup {
     const partialGroup = this.annotationSerializer.groupObjects(objects);
@@ -1305,33 +1339,33 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     return annotationGroup;
   }
 
-  private saveUnlinkedAnnotationObjects(objects: (Annotation & { rawShape: string })[]) {
-    const annotationGroup = this.getAnnotationObjectsAsAnnotationGroup(objects);
-    this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
-  }
+  // private saveUnlinkedAnnotationObjects(objects: (Annotation & { rawShape: string })[]) {
+  //   const annotationGroup = this.getAnnotationObjectsAsAnnotationGroup(objects);
+  //   this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
+  // }
 
-  private updateLinkedAnnotationObjects(
-    objects: (Annotation & { rawShape: string })[],
-    groupCount: { countedLength: number; countedCount: number },
-    takeoffIdsToDelete?: string[]
-  ) {
-    const annotationGroup = this.getAnnotationObjectsAsAnnotationGroup(objects);
-    if (!annotationGroup) {
-      return;
-    }
+  // private updateLinkedAnnotationObjects(
+  //   objects: (Annotation & { rawShape: string })[],
+  //   groupCount: { countedLength: number; countedCount: number },
+  //   takeoffIdsToDelete?: string[]
+  // ) {
+  //   const annotationGroup = this.getAnnotationObjectsAsAnnotationGroup(objects);
+  //   if (!annotationGroup) {
+  //     return;
+  //   }
 
-    const countedCount = groupCount.countedCount;
-    const countedLength = groupCount.countedLength;
-    if (takeoffIdsToDelete && takeoffIdsToDelete.length > 0) {
-      const idsToDelete = takeoffIdsToDelete?.filter(takeoffId =>
-        takeoffId !== annotationGroup.estimateLineItemId
-      );
-      this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength, idsToDelete });
-    }
-    else {
-      this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength });
-    }
-  }
+  //   const countedCount = groupCount.countedCount;
+  //   const countedLength = groupCount.countedLength;
+  //   if (takeoffIdsToDelete && takeoffIdsToDelete.length > 0) {
+  //     const idsToDelete = takeoffIdsToDelete?.filter(takeoffId =>
+  //       takeoffId !== annotationGroup.estimateLineItemId
+  //     );
+  //     this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength, idsToDelete });
+  //   }
+  //   else {
+  //     this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength });
+  //   }
+  // }
 
   onCanvasInputRequiredEvent(event: CanvasCallback) {
     switch (event?.name) {
@@ -1586,8 +1620,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setCanRotate();
   }
 
-  setCanRotate(){
-    this.canRotate = !this.hasVisibleAnnotations && !this.annotationFiltersInUse && !this.isActiveTakeoff && !this.activeDrawing.transformMatrix;
+  setCanRotate() {
+    this.canRotate =
+      !this.hasVisibleAnnotations &&
+      !this.annotationFiltersInUse &&
+      !this.isActiveTakeoff &&
+      !this.activeDrawing.transformMatrix;
   }
 
   doAnnotationFiltering(filterChangeEvent: AnnotationFilterChangeEvent): AnnotationGroup[] {
