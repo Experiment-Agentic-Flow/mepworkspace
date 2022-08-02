@@ -2434,14 +2434,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   // works with wbsHierarchyId or any of the member wbsTypeIds
   wbsTypeDeleted(wbsTypeId: string) {
+    this.loadItemTotalsByWbsViews();
+
     if (this.estimate.info.alternateWbsTypeIds.indexOf(wbsTypeId) >= 0) {
       const oldValue = [...this.estimate.info.alternateWbsTypeIds];
       this.estimate.info.alternateWbsTypeIds.remove(wbsTypeId);
       this.updateEstimate({ fieldName: this.fieldNameForAlternateIds, oldValue: oldValue });
       this.reloadAlternateComponent();
-
-      this.loadItemTotalsByWbsViews();
-
       this.updateAlternateAndRefresh();
     }
   }
