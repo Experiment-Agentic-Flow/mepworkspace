@@ -10,7 +10,7 @@ import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { DeletePreventedCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { takeUntil } from 'rxjs/operators';
-import { DrawingFiltersService } from './drawing-filters.service';
+import { AnnotationFiltersService } from './annotation-filters.service';
 import { StateService } from '../application-services/state.service';
 import { combineLatest, Subject } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
@@ -50,7 +50,7 @@ export class CanvasCallbackHandler {
     private annotationsFacade: AnnotationsFacade,
     private annotationSerializer: AnnotationSerializer,
     private annotationObjectInfo: AnnotationObjectInfo,
-    private drawingFiltersService: DrawingFiltersService,
+    private annotationFiltersService: AnnotationFiltersService,
     private estimateFacade: EstimatesFacade,
     private stateService: StateService
   ) {
@@ -138,7 +138,7 @@ export class CanvasCallbackHandler {
             .filter((g) => Boolean(g.annotationGroup.estimateLineItemId))
             .map((a) => a.annotationGroup.estimateLineItemId);
 
-          this.drawingFiltersService.appendTakeoffIdsToFilter(takeoffIds);
+          this.annotationFiltersService.appendTakeoffIdsToFilter(takeoffIds);
         } else if (annotationGroupSaveObjects.length > 0) {
           if (event.data.options.actionType === ActionType.split) {
             this.annotationsFacade.splitSaveAnnotationGroups(annotationGroupSaveObjects);
@@ -171,7 +171,7 @@ export class CanvasCallbackHandler {
 
         dataHandlerOptions.endRunCallBack?.(annotationGroup);
 
-        this.drawingFiltersService.appendTakeoffIdsToFilter([annotationGroup.estimateLineItemId]);
+        this.annotationFiltersService.appendTakeoffIdsToFilter([annotationGroup.estimateLineItemId]);
       } else {
         this.updateLinkedAnnotationObjects(annotationGroup, groupCount, takeoffIdsToDelete, dataHandlerOptions);
       }
