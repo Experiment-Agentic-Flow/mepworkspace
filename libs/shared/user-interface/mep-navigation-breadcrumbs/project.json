@@ -8,8 +8,8 @@
       "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
-          "libs/shared/user-interface/mep-infographic/**/*.ts",
-          "libs/shared/user-interface/mep-infographic/**/*.html"
+          "libs/shared/user-interface/mep-navigation-breadcrumbs/**/*.ts",
+          "libs/shared/user-interface/mep-navigation-breadcrumbs/**/*.html"
         ]
       }
     },

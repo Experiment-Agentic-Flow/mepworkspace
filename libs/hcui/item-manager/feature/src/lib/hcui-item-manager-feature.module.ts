@@ -40,6 +40,7 @@ import { FavoriteItemsComponent } from './components/favorite-items/favorite-ite
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule} from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ItemListGridComponent } from './components/item-list-grid/item-list-grid.component';
 import { ItemListQuantityIsCellTemplateComponent } from './components/item-list-grid/templates/item-list-quantity-is-cell-template.component';
@@ -134,6 +135,7 @@ export const itemManagerRoutes: Route[] = [
     SharedContentSearchFeatureModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedUserInterfaceMepSliderPanelModule,
     AngularSvgIconModule,
     SharedUserInterfaceMepDialogUiModule,
