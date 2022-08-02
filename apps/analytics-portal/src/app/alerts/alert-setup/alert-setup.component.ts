@@ -63,7 +63,7 @@ export class AlertSetupComponent implements OnInit {
     if(this.adSelection){
         return 'Which advertisement(s) do you want to include in each notification report?';
       }
-    else if(this.searchSelection){
+    else {
       return null;
     }
   }
@@ -79,8 +79,8 @@ export class AlertSetupComponent implements OnInit {
       end: new FormControl(this.alert.dataEndDate),
       sendEmail: new FormControl(this.alert.isNotifiedByEmail === undefined ? false : this.alert.isNotifiedByEmail),
       selectedAds: new FormControl(this.alert.ads !== undefined ? this.alert.ads : []),
-      companies: new FormControl(this.companySelect),
-      catalogNumbers: new FormControl(this.catalogNumberSelect),
+      companies: new FormControl(this.alert.companies !== undefined ? this.alert.companies : []),
+      catalogNumbers: new FormControl(this.alert.commodities !== undefined ? this.commoditiesToCatalogs : []),
       alertName: new FormControl(this.alert.name, [Validators.required, Validators.max(100)]),
       notificationEndDate: new FormControl(this.alert.notificationEndDate !== undefined ?
         new Date(this.alert.notificationEndDate) : new Date(moment().add(1, 'days').format('YYYY-MM-DD z')),
@@ -112,6 +112,18 @@ export class AlertSetupComponent implements OnInit {
     });
   }
 
+  commoditiesToCatalogs(){
+    const selectedCatalogs: CatalogViewModel[] = [];
+    this.alert.commodities.forEach((x) => {
+      x.catalogKeys.forEach((y) => {
+        selectedCatalogs.push({
+          catalogKey: y,
+          commodity: x.name
+        });
+      });
+    });
+    return selectedCatalogs;
+  }
   proceedToNextStep(nextstep: number) {
     if(nextstep === 4){
       this.alertForm.disable();
@@ -279,6 +291,9 @@ export class AlertSetupComponent implements OnInit {
   }
 
   checkCompanies() {
+    if(this.alertForm.value.companies.length === 0){
+      return null;
+    }
     if(this.alertForm.value.companies.length === this.companySelect.length){
       return [];
     }
@@ -286,6 +301,9 @@ export class AlertSetupComponent implements OnInit {
   }
 
   sortCommodities() {
+    if(this.alertForm.value.catalogNumbers.length === 0){
+      return null;
+    }
     const selectedCatalogs: CatalogViewModel[] = this.alertForm.value.catalogNumbers;
     if(selectedCatalogs.length === this.catalogNumberSelect.length){
       return [];
