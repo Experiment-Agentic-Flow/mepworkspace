@@ -55,7 +55,7 @@ describe('ToolsService', () => {
       providers: [
         ToolsService,
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: StateService, useFactory: () => stateService },
+        { provide: StateService, useValue: stateService },
       ],
     });
 
@@ -292,6 +292,14 @@ describe('ToolsService', () => {
     it('should not include linkedView if not enabled', () => {
       stateService.enableLinkedViewTool$ = of(false);
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
+      expect(tools).not.toContain(toolsProvider.linkedView);
+    });
+
+    it('should not include dimension and linkedView tools for detached window', () => {
+      stateService.enableDimensionTool$ = of(true);
+      stateService.enableLinkedViewTool$ = of(true);
+      const tools = TestBed.inject(ToolsService).getNonTakeoffTools(true);
+      expect(tools).not.toContain(toolsProvider.dimensionLine);
       expect(tools).not.toContain(toolsProvider.linkedView);
     });
   });
