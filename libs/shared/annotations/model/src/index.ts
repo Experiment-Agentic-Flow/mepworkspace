@@ -1,5 +1,6 @@
 export * from './lib/shared-annotations-model.module';
 
+export * from './lib/annotation-base-filter.model';
 export * from './lib/annotation-group.model';
 export * from './lib/annotation.model';
 export * from './lib/annotation-filter-state.model';

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
@@ -14,7 +14,7 @@ import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { MultiWindowService } from 'ngx-multi-window';
 import { TranslocoService } from '@ngneat/transloco';
-import { CanvasCallbackHandler, DataHandlerOptions } from '../../services/canvas-callback.handler';
+import { CanvasCallbackHandler } from '../../services/canvas-callback.handler';
 
 @Component({
   selector: 'mep-drawing-viewer',
@@ -22,7 +22,7 @@ import { CanvasCallbackHandler, DataHandlerOptions } from '../../services/canvas
   styleUrls: ['./drawing-viewer.component.scss'],
   providers: [DrawingViewerStore],
 })
-export class DrawingViewerComponent implements OnInit {
+export class DrawingViewerComponent implements OnInit, OnDestroy {
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
   @ViewChild(DrawingViewToolbarComponent) drawingViewToolbarComponent: DrawingViewToolbarComponent;
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
@@ -53,6 +53,8 @@ export class DrawingViewerComponent implements OnInit {
     },
   ];
   readonly unsubscribe = new Subject();
+  displayCanvasToolbar = false;
+  activeStyle: any;
 
   constructor(
     private stateService: StateService,
@@ -73,6 +75,16 @@ export class DrawingViewerComponent implements OnInit {
   }
 
   startSubscriptions() {
+    this.stateService.selectedOrDefaultStyle$.pipe(takeUntil(this.unsubscribe)).subscribe((activeStyle) => {
+      this.activeStyle = activeStyle;
+    });
+
+    this.stateService.enableDetachedWindowSelect$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((enableDetachedWindowSelect) => {
+        this.displayCanvasToolbar = enableDetachedWindowSelect;
+      });
+
     this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
       this.selectedEstimateId = estimateId;
       this.drawingViewerStore.loadDrawingsForEstimate(estimateId);
@@ -87,8 +99,8 @@ export class DrawingViewerComponent implements OnInit {
         takeUntil(this.unsubscribe),
         filter((drawing) => !!drawing)
       )
-      .subscribe((drawing) => {
-        this.annotationsFacade.toggleCanvasRefresh(true); // seems unecessary, default state should be true
+      .subscribe((drawing) => {        
+        this.annotationsFacade.toggleCanvasRefresh(true); // seems unnecessary, default state should be true
         this.canvasRefreshEnabled = this.drawingChanged = this.activeDrawing?.id !== drawing?.id;
         this.activeDrawing = drawing;
         this.activeAnnotations = null;
@@ -174,6 +186,11 @@ export class DrawingViewerComponent implements OnInit {
     if (!command) {
       return;
     }
+
+    if (command.tool) {
+      command.tool.style = this.activeStyle;
+    }
+
     this.canvasComponent.processCommand(command);
   }
 

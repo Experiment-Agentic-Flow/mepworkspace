@@ -11,14 +11,14 @@ Scenario: Make cost zero for average crew rate in direct labor
 
     Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+		#| CAElec         |
+		#| CAMech         |
+		#| CHElec         |
+		#| CHMech         |
+		#| UKElec         |
+		#| UKMech         |
 		| USElec         |
-		| USMech         |
+		#| USMech         |
 
 @Ignore
 Scenario: Delete takeoff and check average crew rate in direct labor
@@ -31,11 +31,11 @@ Scenario: Delete takeoff and check average crew rate in direct labor
 
     Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+		#| CAElec         |
+		#| CAMech         |
+		#| CHElec         |
+		#| CHMech         |
+		#| UKElec         |
+		#| UKMech         |
 		| USElec         |
-		| USMech         |
+		#| USMech         |

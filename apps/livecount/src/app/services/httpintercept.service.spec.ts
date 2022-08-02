@@ -1,6 +1,6 @@
 import { HttpHandler, HttpHeaders, HttpRequest } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { mepAuthenticateFacadeStub } from 'apps/livecount/stubs/servicesStubs';
 import { Observable, of } from 'rxjs';
 import { HttpInterceptService } from './httpintercept.service';

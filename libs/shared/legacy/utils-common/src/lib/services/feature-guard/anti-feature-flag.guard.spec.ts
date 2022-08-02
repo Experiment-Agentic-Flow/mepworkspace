@@ -1,8 +1,8 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { hot } from 'jasmine-marbles';
-import { readFirst } from '@nrwl/angular/testing/src/testing-utils';
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { EMPTY, Observable, of } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { AntiFeatureFlagGuard } from './anti-feature-flag.guard';
 import { StateService } from '../../application-services/state.service';
 
@@ -35,7 +35,7 @@ describe('AntiFeatureFlagGuard', () => {
   }));
 
   it('should build a tree', async () => {
-    const tree = await readFirst(antiFeatureFlagGuard.buildTree('url'));
+    const tree = await antiFeatureFlagGuard.buildTree('url').pipe(take(1)).toPromise();
     expect(tree).toBeTruthy();
   });
 

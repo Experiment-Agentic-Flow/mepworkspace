@@ -5,6 +5,7 @@ import {
   CalibrationKnownLength,
   CrudOperation,
   DrawingCompareConfig,
+  DrawingCompareMode,
   ImageName,
   ManualAlignStep,
   SCALE_TO_BE_CALIBRATED_ID,
@@ -642,12 +643,16 @@ export class CanvasManager {
     this.setManualAlignStep(null);
   }
 
-  async loadDrawingsForCompare(drawings: DrawingCompareConfig, transformMatrix: TransformMatrix) {
+  async loadDrawingsForCompare(
+    drawingCompareConfig: DrawingCompareConfig, 
+    transformMatrix: TransformMatrix,     
+    transformationIsOnlyXandY: boolean
+    ) {
     //Remove any existing images or annotations before loading the drawing compare images
     this.resetDrawingCompare();
 
     const [originalImageConfig, revisedImageConfig] = this.drawingCompareProcessor.configureImages(
-      drawings,
+      drawingCompareConfig,
       transformMatrix
     );
 
@@ -671,6 +676,12 @@ export class CanvasManager {
     } else {
       originalImageConfig.image = originalImage as fabric.Image;
       revisedImageConfig.image = revisedImage as fabric.Image;
+
+      // For "translation only" alignments in manual alignment https://jira.trimble.tools/browse/HON-17182
+      if (transformationIsOnlyXandY) {
+        this.drawingCompareProcessor.adjustImagePositionIfNoOtherTransforms(revisedImageConfig);
+      }
+
       this.fitImageToViewport(originalImageConfig.image);
 
       // By default fabric filters only process images up to 2048px (and will crop larger images)
@@ -687,7 +698,8 @@ export class CanvasManager {
         this.drawingCompareProcessor.addImageToCanvas(config.image);
       });
 
-      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
+      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);     
+
     }
   }
 
