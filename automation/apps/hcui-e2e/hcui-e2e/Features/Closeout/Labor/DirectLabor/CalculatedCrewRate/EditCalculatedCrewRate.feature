@@ -11,14 +11,14 @@ Scenario: Edit calculated crew rate in direct labor
 
     Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+		#| CAElec         |
+		#| CAMech         |
+		#| CHElec         |
+		#| CHMech         |
+		#| UKElec         |
+		#| UKMech         |
 		| USElec         |
-		| USMech         |
+		#| USMech         |
 
 @Ignore
 Scenario: Edit takeoff and calculated crew rate in direct labor
@@ -32,14 +32,14 @@ Scenario: Edit takeoff and calculated crew rate in direct labor
 
     Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+		#| CAElec         |
+		#| CAMech         |
+		#| CHElec         |
+		#| CHMech         |
+		#| UKElec         |
+		#| UKMech         |
 		| USElec         |
-		| USMech         |
+		#| USMech         |
 
 @Ignore
 Scenario: Edit by adding a new calculated crew rate in direct labor
@@ -52,11 +52,11 @@ Scenario: Edit by adding a new calculated crew rate in direct labor
 
     Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+		#| CAElec         |
+		#| CAMech         |
+		#| CHElec         |
+		#| CHMech         |
+		#| UKElec         |
+		#| UKMech         |
 		| USElec         |
-		| USMech         |
+		#| USMech         |

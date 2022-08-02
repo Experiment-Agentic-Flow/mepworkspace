@@ -10,14 +10,14 @@ Scenario: Add values for an existing indirect labor
 
     Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+		#| CAElec         |
+		#| CAMech         |
+		#| CHElec         |
+		#| CHMech         |
+		#| UKElec         |
+		#| UKMech         |
 		| USElec         |
-		| USMech         |
+		#| USMech         |
 
 @Ignore
 Scenario: Add new indirect labor
@@ -29,11 +29,11 @@ Scenario: Add new indirect labor
 
     Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+		#| CAElec         |
+		#| CAMech         |
+		#| CHElec         |
+		#| CHMech         |
+		#| UKElec         |
+		#| UKMech         |
 		| USElec         |
-		| USMech         |
+		#| USMech         |
