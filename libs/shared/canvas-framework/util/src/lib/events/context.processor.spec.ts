@@ -108,7 +108,7 @@ describe('ContextProcessor', () => {
 
         it('should return the annotation if it is not selectable but is workspace', () => {
           (testAnnotation as any).selectable = false;
-          spyOn(AnnotationObjectInfo, 'isWorkspace').and.returnValue(true);
+          (annotationObjectInfo.isWorkspace as jasmine.Spy).and.returnValue(true);          
 
           const result = contextProcessor.buildContextInfo(pointer);
           expect(result.selectedObject).toEqual(testAnnotation);
@@ -125,8 +125,8 @@ describe('ContextProcessor', () => {
         it('should return the annotation if it is locked and workspace', () => {
           (testAnnotation as any).selectable = true;
           testAnnotation.locked = true;
-
-          spyOn(AnnotationObjectInfo, 'isWorkspace').and.returnValue(true);
+          
+          (annotationObjectInfo.isWorkspace as jasmine.Spy).and.returnValue(true);
 
           const result = contextProcessor.buildContextInfo(pointer);
           expect(result.selectedObject).toEqual(testAnnotation);
@@ -432,21 +432,16 @@ describe('ContextProcessor', () => {
     });
   });
 
-  describe('canToggleLockWorkspace()', () => {
-    it('should return false if the selected object is not defined', () => {
-      const result = contextProcessor.canToggleLockWorkspace({} as ContextInfo);
-      expect(result).toBe(false);
-    });
-
+  describe('canToggleLockWorkspace()', () => {  
     it('should return false if selected object is not workspace', () => {
-      spyOn(AnnotationObjectInfo, 'isWorkspace').and.returnValue(false);
+      (annotationObjectInfo.isWorkspace as jasmine.Spy).and.returnValue(false);
 
       const result = contextProcessor.canToggleLockWorkspace({ selectedObject: {} } as ContextInfo);
       expect(result).toBe(false);
     });
 
     it('should return true if selected object is workspace', () => {
-      spyOn(AnnotationObjectInfo, 'isWorkspace').and.returnValue(true);
+      (annotationObjectInfo.isWorkspace as jasmine.Spy).and.returnValue(true);
 
       const result = contextProcessor.canToggleLockWorkspace({ selectedObject: {} } as ContextInfo);
       expect(result).toBe(true);

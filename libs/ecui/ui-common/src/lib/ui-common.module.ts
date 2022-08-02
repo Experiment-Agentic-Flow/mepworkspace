@@ -14,7 +14,7 @@ import { MatIconModule } from '@angular/material/icon';
 //import { AttributeComponent } from '../../../twineui/estimates/feature/src/lib/components/add-estimate-item/attributes/attribute/attribute.component';
 import {
   AttributeListPanelComponent,
-  Attribute
+  Attribute,
 } from './components/attribute-list-panel/attribute-list-panel.component';
 import { AutoCompleteComponent } from './components/autoComplete/auto-complete.component';
 import { BreadcrumbComponent } from './components/breadcrumb/breadcrumb.component';
@@ -26,6 +26,7 @@ import { BsCheckBoxComboBoxComponent } from './components/bs-combobox/bs-checkbo
 import { BsDropdownComponent } from './components/bs-dropdown/bs-dropdown.component';
 import { PrimaryButtonComponent } from './components/buttons/primary-button/primary-button.component';
 import { SecondaryButtonComponent } from './components/buttons/secondary-button/secondary-button.component';
+import { TertiaryButtonComponent } from './components/buttons/tertiary-button/tertiary-button.component';
 import { IconButtonComponent } from './components/buttons/icon-button/icon-button.component';
 import { CustomCheckBoxComponent } from './components/custom-checkbox/custom-checkbox.component';
 import { CheckBoxComboBoxComponent } from './components/combobox/checkbox-combobox/checkbox-combobox.component';
@@ -88,12 +89,14 @@ import { ChangeHistoryComponent } from './components/change-history/change-histo
 import { ChangeHistoryRowComponent } from './components/change-history/change-history-row/change-history-row.component';
 import { ChangeFilterComponent } from './components/change-history/change-filter/change-filter.component';
 import { BannerComponent } from './components/banner/banner.component';
-import { CostCenterDialogueBoxComponent } from './components/spreadsheet/cost-center-dialogue-box/cost-center-dialogue-box.component'
+import { SelectDialogComponent } from './components/spreadsheet/select-dialog/select-dialog.component';
 import { EmptyStateComponent } from './components/empty-state/empty-state.component';
-import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
-export const uiCommonRoutes: Route[] = [{ path: '', component: UiCommonComponent, canActivate: [MepAuthenticateGuard] }];
-import {AutosizeModule} from 'ngx-autosize';
+export const uiCommonRoutes: Route[] = [
+  { path: '', component: UiCommonComponent, canActivate: [MepAuthenticateGuard] },
+];
+import { AutosizeModule } from 'ngx-autosize';
 
 @NgModule({
   imports: [
@@ -109,7 +112,7 @@ import {AutosizeModule} from 'ngx-autosize';
     ScrollingModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    AutosizeModule
+    AutosizeModule,
   ],
   declarations: [
     TrimbleButtonComponent,
@@ -130,6 +133,7 @@ import {AutosizeModule} from 'ngx-autosize';
     BsDropdownComponent,
     PrimaryButtonComponent,
     SecondaryButtonComponent,
+    TertiaryButtonComponent,
     IconButtonComponent,
     CustomCheckBoxComponent,
     CheckBoxComboBoxComponent,
@@ -187,8 +191,8 @@ import {AutosizeModule} from 'ngx-autosize';
     ChangeHistoryRowComponent,
     ChangeFilterComponent,
     BannerComponent,
-    CostCenterDialogueBoxComponent,
-    EmptyStateComponent
+    SelectDialogComponent,
+    EmptyStateComponent,
   ],
   exports: [
     TrimbleButtonComponent,
@@ -208,6 +212,7 @@ import {AutosizeModule} from 'ngx-autosize';
     BsDropdownComponent,
     PrimaryButtonComponent,
     SecondaryButtonComponent,
+    TertiaryButtonComponent,
     IconButtonComponent,
     CustomCheckBoxComponent,
     CheckBoxComboBoxComponent,
@@ -266,8 +271,8 @@ import {AutosizeModule} from 'ngx-autosize';
     ChangeHistoryRowComponent,
     ChangeFilterComponent,
     BannerComponent,
-    CostCenterDialogueBoxComponent,
-    EmptyStateComponent
-  ]
+    SelectDialogComponent,
+    EmptyStateComponent,
+  ],
 })
 export class UiCommonModule {}

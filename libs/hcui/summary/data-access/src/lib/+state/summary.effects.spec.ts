@@ -36,7 +36,7 @@ import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 // In this instance the summary API currently has hard depedencies on the estimate and drawing models and cannot be avoided.
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { EstimateLineItemSummaryService } from '../services/estimate-line-item-summary.service';
 import { SummaryNotification } from '../models/summary-notification-model';
 import { SummaryFacade } from './summary.facade';
