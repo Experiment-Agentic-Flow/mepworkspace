@@ -19,7 +19,8 @@ namespace hcui_e2e.Pages.Estimates
     {
       _webDriverManager = webDriverManager;
     }
-    string estimateName;
+
+    public string estimateName;
 
     //Elements
     private IWebElement _createEstimateButton => WebDriver.FindElement(By.Id("createEstimate"));
