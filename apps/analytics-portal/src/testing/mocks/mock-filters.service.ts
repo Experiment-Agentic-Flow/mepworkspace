@@ -17,16 +17,22 @@
 */
 
 import { Injectable } from '@angular/core';
-import { of } from 'rxjs';
+import { Observable, of } from 'rxjs';
+import { AdViewModel } from '../../app/models/ad-view-model';
+import { SearchFiltersViewModel } from '../../app/models/search-filters-view-model';
 
 @Injectable({
   providedIn: 'root'
 })
-export class MockAdsService {
+export class MockFiltersService {
 
   constructor() { }
 
   public getAds() {
+    return of([]);
+  }
+
+  public getSearch() {
     return of([]);
   }
 }

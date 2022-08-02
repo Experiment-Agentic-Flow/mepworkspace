@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { FiltersService } from 'apps/analytics-portal/src/app/services/ads.service';
+import { FiltersService } from 'apps/analytics-portal/src/app/services/filters.service';
 
 import { fakeAsync, TestBed } from '@angular/core/testing';
 import { StateService } from 'apps/analytics-portal/src/app/services/state.service';
