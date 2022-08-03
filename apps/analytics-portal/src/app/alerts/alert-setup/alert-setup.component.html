@@ -127,12 +127,12 @@
                             [multiple]="true"
                             bindLabel="name">
                             <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
-                              <div class="ng-value" *ngFor="let item of items | slice:0:5">
+                              <div class="ng-value" *ngFor="let item of items | slice:0:10">
                                   <span class="ng-value-label">{{item.name}}</span>
                                   <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
                               </div>
-                              <div class="ng-value" *ngIf="items.length > 5">
-                                  <span class="ng-value-label">{{items.length - 5}} more...</span>
+                              <div class="ng-value" *ngIf="items.length > 10">
+                                  <span class="ng-value-label">{{items.length - 10}} more...</span>
                               </div>
                           </ng-template>
                             <ng-template ng-header-tmp>
@@ -159,12 +159,12 @@
                             [selectableGroupAsModel]="false"
                             [searchFn]="searchCommodities">
                             <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
-                              <div class="ng-value" *ngFor="let item of items | slice:0:5">
+                              <div class="ng-value" *ngFor="let item of items | slice:0:10">
                                   <span class="ng-value-label">{{item.catalogKey}}</span>
                                   <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
                               </div>
-                              <div class="ng-value" *ngIf="items.length > 5">
-                                  <span class="ng-value-label">{{items.length - 5}} more...</span>
+                              <div class="ng-value" *ngIf="items.length > 10">
+                                  <span class="ng-value-label">{{items.length - 10}} more...</span>
                               </div>
                             </ng-template>
                             <ng-template ng-header-tmp>
