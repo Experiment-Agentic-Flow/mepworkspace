@@ -17,16 +17,5 @@ namespace MEP.automation.core.Pages
       WaitHelper = new WaitHelper(webDriverManager);
       NavigationHelper = new NavigationHelper(webDriverManager);
     }
-    public void WaitForPageLoad(IWebElement webElement = null, By byLocator = null)
-    {
-      if (byLocator != null)
-      {
-        WaitHelper.WaitUntilElementToBeClickable(webElement);
-      }
-      else
-      {
-        WaitHelper.WaitUntilElementIsVisible(byLocator);
-      }
-    }
   }
 }
