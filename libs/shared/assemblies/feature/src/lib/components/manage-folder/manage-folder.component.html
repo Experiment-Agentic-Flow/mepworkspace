@@ -32,7 +32,7 @@
             formControlName="folderName"
             (keypress)="onFolderNameKeyPress($event)"
             [placeholder]="t('assemblies.manageFolder.folderNamePlaceholder')"
-            mepClearButton
+            mepClearButton   (clearButtonClicked)="onResetError($event)"
           />
           <div>
           <label class="theme-input-error-message" *ngIf="showWarningForInvalidFolderName">

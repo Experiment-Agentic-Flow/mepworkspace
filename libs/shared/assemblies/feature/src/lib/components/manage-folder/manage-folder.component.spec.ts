@@ -263,4 +263,20 @@ describe('ManageFolderComponent', () => {
     expect(component.invalidFolderName).toBeFalsy();
   });
 
+  describe('onResetError', () => {
+    it('onResetError should reset error and set invalidFolderName  to false', () => {
+
+      const fixture = TestBed.createComponent(ManageFolderComponent);
+      const component = fixture.componentInstance;
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const spyResetError= spyOn(assembliesFacade, 'resetError');
+      fixture.detectChanges();
+
+      component.onResetError();
+
+      expect(spyResetError).toHaveBeenCalled();
+      expect(component.invalidFolderName).toBeFalsy();
+    });
+  })
+
 });
