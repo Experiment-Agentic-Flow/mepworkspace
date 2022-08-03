@@ -40,7 +40,11 @@ const assembliesReducer = createReducer(
       selectedFolder : null
     }
   }),
-
+  on(AssembliesActions.createFolder, (state) => ({
+    ...state,
+    saveFolderStatus: FolderStatusMode.None,
+    error: null,
+  })),
   on(AssembliesActions.createFolderSuccess, (state, action) => ({
     ...state,
     folders: action.addToState ? [action.newFolder, ...state.folders] : [...state.folders],
