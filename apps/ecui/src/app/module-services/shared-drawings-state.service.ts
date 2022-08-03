@@ -3,7 +3,7 @@ import { Observable, of } from 'rxjs';
 import { StateService } from '@hcworkspace/shared/drawings/feature';
 import { TakeoffService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { map } from 'rxjs/operators';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { environment } from '../../environments/environment';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
@@ -49,15 +49,15 @@ export class SharedDrawingsStateService extends StateService {
     this.accessToken$ = this.mepAuthenticateFacade.token$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = this.estimatesFacade.seletedEstimate$;
-    this.selectedEstimateLoaded$ = this.estimatesFacade.selectedEstimateLoaded$;
+    // this.selectedEstimateLoaded$ = this.estimatesFacade.selectedEstimateLoaded$;
     this.featureFlags$ = this.licenseFacade.featureFlagData$;
-    this.physicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
-    this.isSelectedEstimateImperial$ = this.estimatesFacade.isSelectedEstimateImperial$;
-    this.selectedPhysicalDrawing$ = this.estimatesFacade.selectedPhysicalDrawing$;
-    this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
-    this.featureServerlessConversion$ = licenseFacade.featureServerlessConversion$;
+    // this.physicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
+    // this.isSelectedEstimateImperial$ = this.estimatesFacade.isSelectedEstimateImperial$;
+    // this.selectedPhysicalDrawing$ = this.estimatesFacade.selectedPhysicalDrawing$;
+    // this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
+    // this.featureServerlessConversion$ = licenseFacade.featureServerlessConversion$;
     this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
-    this.isMetric$ = this.estimatesFacade.isMetric$;
+    // this.isMetric$ = this.estimatesFacade.isMetric$;
     this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows)
     );
@@ -89,14 +89,14 @@ export class SharedDrawingsStateService extends StateService {
   }
 
   saveEstimate(estimate: Estimate) {
-    this.estimatesFacade.editEstimate(estimate);
+    // this.estimatesFacade.editEstimate(estimate);
   }
 
   loadEstimate(id: string) {
-    this.estimatesFacade.loadEstimate(id);
+    // this.estimatesFacade.loadEstimate(id);
   }
 
   selectPhysicalDrawing(drawingId: string) {
-    this.estimatesFacade.selectPhysicalDrawing(drawingId);
+    // this.estimatesFacade.selectPhysicalDrawing(drawingId);
   }
 }

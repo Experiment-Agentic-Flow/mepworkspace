@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 
 import { TranslocoService } from '@ngneat/transloco';
 import { forkJoin, Observable, of, Subject } from 'rxjs';
-import { map, first } from 'rxjs/operators';
+import { map, first, filter, withLatestFrom } from 'rxjs/operators';
 import { takeUntil } from 'rxjs/operators';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/cost-library/data-access';
@@ -152,8 +152,18 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         this.title = this.translation.translate('projects.project.breadcrumbTableName');
       }*/
     });
-    this.estimatesFacade.allEcuiEstimates$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((estimates) => {
-      this.init(estimates);
+    // this.estimatesFacade.allEcuiEstimates$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((estimates) => {
+    //   this.init(estimates);
+    // });
+
+    this.estimatesFacade.loaded$
+    .pipe(
+      takeUntil(this.ngUnSubscribe),
+      filter((loaded) => loaded),
+      withLatestFrom(this.estimatesFacade.allEcuiEstimates$)
+    )
+    .subscribe(([, allEstimates]) => {
+      this.init(allEstimates);
     });
 
     this.estimatesFacade.deletedEstimate$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((id) => {

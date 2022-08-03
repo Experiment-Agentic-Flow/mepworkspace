@@ -11,17 +11,18 @@ import * as fromEstimates from './estimates.reducer';
 
 // DEV: Please sync up with EstimatesFacadeStub (in spec) whenever you change EstimatesFacade
 @Injectable()
-export class EcuiEstimatesFacade extends EstimatesFacade {
+export class EcuiEstimatesFacade /* extends EstimatesFacade */ {
   loaded$ = this.store.pipe(select(estimatesQuery.getLoaded));
   allEcuiEstimates$ = this.store.pipe(select(estimatesQuery.getAllEstimates));
   error$ = this.store.pipe(select(estimatesQuery.getError));
   seletedEstimate$ = this.store.pipe(select(estimatesQuery.getSelectedEstimate));
+  selectedEstimateId$ = this.store.select(estimatesQuery.getSelectedId);
   deletedEstimate$ = this.store.pipe(select(estimatesQuery.getDeletedEstimateId));
   createdEstimate$ = this.store.pipe(select(estimatesQuery.getCreatedEstimateId));
   getUpdated$ = this.store.pipe(select(estimatesQuery.getUpdated));
 
-  constructor(store: Store<fromEstimates.EstimatesPartialState>) {
-    super(store);
+  constructor(private store: Store<EstimatesPartialState>) { //store: Store<fromEstimates.EstimatesPartialState>
+   // super(store);
   }
 
   loadAll() {

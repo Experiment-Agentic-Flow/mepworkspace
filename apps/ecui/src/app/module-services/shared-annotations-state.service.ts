@@ -13,7 +13,7 @@ import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/estimati
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
@@ -98,16 +98,16 @@ export class SharedAnnotationStateService extends StateService {
     this.allScales$ = this.drawingsFacade.allScales$;
     this.allLayers$ = this.layersFacade.layers$;
     this.allCalibratedScales$ = this.drawingsFacade.allCalibratedDrawingScales$;
-    this.allNewScales$ = combineLatest([
-      this.scalesFacade.scales$,
-      this.estimatesFacade.selectedEstimateMeasurementSystem$,
-    ]).pipe(
-      map(([scales, measurementSystem]) => {
-        return measurementSystem === MeasurementSystem.UsScale
-          ? scales.filter((scale) => scale.scaleType !== ScaleType.Metric)
-          : scales.filter((scale) => scale.scaleType !== ScaleType.Imperial);
-      })
-    );
+    // this.allNewScales$ = combineLatest([
+    //   this.scalesFacade.scales$,
+    //   this.estimatesFacade.selectedEstimateMeasurementSystem$,
+    // ]).pipe(
+    //   map(([scales, measurementSystem]) => {
+    //     return measurementSystem === MeasurementSystem.UsScale
+    //       ? scales.filter((scale) => scale.scaleType !== ScaleType.Metric)
+    //       : scales.filter((scale) => scale.scaleType !== ScaleType.Imperial);
+    //   })
+    // );
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
@@ -165,13 +165,13 @@ export class SharedAnnotationStateService extends StateService {
     this.activeDrawingSearches$ = this.autocountFacade.activeDrawingSearches$;
     this.isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
     this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
-    this.isMetric$ = this.estimatesFacade.isMetric$;
+    // this.isMetric$ = this.estimatesFacade.isMetric$;
     this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(
       map((scale) => scale?.scaleType === ScaleType.NoScale)
     );
     this.keyboardShortcuts$ = this.userSettingsFacade.keyboardShortcuts$;
     this.isDrawingsLoaded$ = this.drawingsFacade.loaded$;
-    this.selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
+    // this.selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
 
     this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows));
     //end of constructor

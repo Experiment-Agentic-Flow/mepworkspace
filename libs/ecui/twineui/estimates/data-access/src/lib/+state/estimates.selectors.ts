@@ -41,6 +41,8 @@ const getUpdated = createSelector(
   (state: EcuiEstimatesState) => state.updated
 )
 
+const getSelectedId = createSelector(getEstimatesState, (state: EcuiEstimatesState) => state.selectedId);
+
 export const estimatesQuery = {
   getLoaded,
   getError,
@@ -48,5 +50,6 @@ export const estimatesQuery = {
   getSelectedEstimate,
   getDeletedEstimateId,
   getCreatedEstimateId,
-  getUpdated
+  getUpdated,
+  getSelectedId,
 };

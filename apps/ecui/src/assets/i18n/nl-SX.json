@@ -42,7 +42,7 @@
   "previousButton": "nl - Previous",
   "true": "nl - True",
   "false": "nl - False",
-  "emptyArray": "nl - (None)", 
+  "emptyArray": "nl - (None)",
   "loadingProgressText": "nl - Loading...",
   "app": {
     "signOutButton": "Afmelden",
@@ -660,7 +660,7 @@
   "filterToText": {
     "FTT_AND": "nl - AND",
     "FTT_OR": "nl - OR",
-    "FTT_None": "nl - [[fieldName]] has values of [[value]]",    
+    "FTT_None": "nl - [[fieldName]] has values of [[value]]",
     "FTT_Empty": "nl - [[fieldName]] is empty",
     "FTT_NotEmpty": "nl - [[fieldName]] is not empty",
     "FTT_Contain": "nl - [[fieldName]] contains [[value]]",
@@ -688,7 +688,7 @@
     "item": "nl - Item",
     "filterByField": "nl - Filter by Field",
     "recalculatedChanges": "nl - Recalculated Changes",
-    "changes": "nl - Changes",    
+    "changes": "nl - Changes",
     "initialValues": "nl - Initial Values",
     "existingValues": "nl - Existing Values",
     "resultingChanges": "nl - Resulting Changes",
@@ -942,7 +942,7 @@
       },
       "alternate": {
         "chooseWbs": "nl - Choose an existing WBS Hierarchy that you would like to use as your Alternates, or click Create New.",
-        "baseEstimate": "nl - Base Estimate", 
+        "baseEstimate": "nl - Base Estimate",
         "wbsAlternate": "nl - WBS Alternate",
         "selectWbs": "nl - Select WBS Hierarchy",
         "noAlternate": "nl - No WBS Hierarchy Chosen As Alternate",
@@ -1064,7 +1064,7 @@
       "estimateItemDeletedSuccess": "nl - {{value}} Item(s) successfully deleted",
       "estimateItemAddedSuccess": "nl - {{value}} Item(s) successfully added",
       "estimateItemsUpdated": "nl - {{changedCount}} of {{selectedCount}} items have been updated",
-      "costLibraryItemsUpdated": "nl - {{changedCount}} of {{selectedCount}} costlibrary items have been updated"     
+      "costLibraryItemsUpdated": "nl - {{changedCount}} of {{selectedCount}} costlibrary items have been updated"
 
     }
   },
@@ -1072,7 +1072,7 @@
   "fieldDisplayNames": {
     "displayCategory": {
       "wbsHeader": "nl - Work Breakdown Structures"
-    },    
+    },
     "wbsItem": {
       "wbsType.name": "nl - Level Name",
       "id": "nl  - Id",
@@ -1084,7 +1084,7 @@
       "unitCost": "nl  - Unit Cost",
       "total": "nl  - Total",
       "isAlternateActive": "nl  - TODO: Is Alternate Active"
-    },    
+    },
     "totalsPageRowItem": {
       "id": "nl - Id",
       "value": "nl - Value",
@@ -1343,7 +1343,12 @@
       "hardDelete": "nl - Hard Delete"
     }
   },
-
+  "drawings": {
+    "title": "nl - Drawings"
+  },
+  "takeoff": {
+    "title": "nl - Takeoff"
+  },
   "error": {
     "errorPageTitle": "nl - Oops! Something went wrong.",
     "errorPageCardMessage": "nl - There was an error with your session. Please log out and sign in again to continue your estimate. We're very sorry for the inconvenience!"
@@ -1383,7 +1388,7 @@
       "spreadsheetRowCell.PrintView": "nl - Print View",
       "spreadsheetRowCell.Undo": "nl - Undo",
       "spreadsheetRowCell.Redo": "nl - Redo" ,
-      "estimateItem.EstimateItemExplorer": "nl - Estimate Item Explorer",      
+      "estimateItem.EstimateItemExplorer": "nl - Estimate Item Explorer",
       "estimateItem.RepriceEstimateItem": "nl - Reprice Estimate Items from Cost Library",
       "estimateItem.RepriceCostLibraryItem": "nl - Update Cost Library Items from Estimate",
       "spreadsheetRowCell.ExpandAllRows": "nl - Expand All Rows",
@@ -1402,7 +1407,7 @@
     },
     "placeholders": {
       "spreadsheetFind.FindTextInput": "nl - Find"
-    }    
+    }
   },
   "spreadsheet": {
     "columnPopup": {
@@ -1413,7 +1418,7 @@
       "formatLongDate": "nl - Long Date",
       "formatFulllDate": "nl - Full Date",
       "formatISODate": "nl - ISO 8601 Date",
- 
+
       "formatShortTime": "nl - Short Time",
       "formatMediumTime": "nl - Medium Time",
       "formatLongTime": "nl - Long Time",
@@ -1438,7 +1443,7 @@
       "boolean1And0": "nl - \"1\" and \"0\"",
       "alignLeft": "nl - Left",
       "alignCenter": "nl - Center",
-      "alignRight": "nl - Right"      
+      "alignRight": "nl - Right"
     },
 
     "footerText": {

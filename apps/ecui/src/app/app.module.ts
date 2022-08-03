@@ -137,6 +137,7 @@ import {
   StateService as DrawingsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/drawings/data-access';
 import {
+  SharedDrawingsFeatureModule,
   StateService as SharedDrawingsStateServiceInterface,
 } from '@hcworkspace/shared/drawings/feature';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
@@ -147,7 +148,7 @@ import {
   SharedAnnotationsDataAccessModule,
   StateService as SharedAnnonationsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/annotations/data-access';
-import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
+import { SharedAnnotationsFeatureModule, StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
 import { annotationsConfig } from './module-configs/annotations.config';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
@@ -201,6 +202,7 @@ import {
 import { EstimatesStateService } from './module-services/estimates-state.service';
 import { EstimatesConfig, StateService as SharedEstimatesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimates/data-access';
 import { SharedEstimatesDataAccessStateService } from './module-services/shared-estimates-data-access-state.service';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
 
@@ -309,6 +311,8 @@ const env = browserWindow['__environment'] || {};
     MatIconModule,
     UtilsCommonModule,
     TwineuiEstimatesFeatureModule,
+    SharedDrawingsFeatureModule,
+    // SharedAnnotationsFeatureModule,
     TwineuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     // LicenseModule.forRoot(licenseConfig),
     TwineuiUnitsFeatureModule,
@@ -353,6 +357,7 @@ const env = browserWindow['__environment'] || {};
     SharedNavigationDataAccessModule,
     SharedNavigationFeatureModule,
     LivecountGraphicalTakeoffDataAccessModule,
+    SharedLegacyUiModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
     WjGridModule,
