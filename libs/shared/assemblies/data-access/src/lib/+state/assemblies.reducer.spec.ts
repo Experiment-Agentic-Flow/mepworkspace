@@ -191,6 +191,16 @@ describe('Assemblies Reducer', () => {
     expect(newState).toEqual({ ...initialState, error: { error: 'eror' }, saveFolderStatus: FolderStatusMode.Pending });
   });
 
+  it('createFolder - should  set error null and saveFolderStatus : FolderStatusMode.None', () => {
+
+    const createFolderAction = AssembliesActions.createFolder({
+      newFolderName : '', parentFolderId : '', addToState : false
+    });
+    initialState.error = null;
+
+    const newState = reducer(initialState, createFolderAction);
+    expect(newState).toEqual({ ...initialState, error : null, saveFolderStatus: FolderStatusMode.None });
+  });
 
   it('resetError - should  set error on null', () => {
 
