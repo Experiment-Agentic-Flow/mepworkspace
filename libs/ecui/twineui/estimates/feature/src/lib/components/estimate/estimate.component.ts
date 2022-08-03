@@ -554,7 +554,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     );
     // assume EstimateItems to start with
     this.commandRouter.addCommandExecuter(this.eiSpreadCmdExecuter);
-    this._selectionChangedSubscription = this.viewState.selectionChanged$.subscribe(() => { 
+    this._selectionChangedSubscription = this.viewState.selectionChanged$.subscribe(() => {
       this.gridSelectionChanged();
     });
 
@@ -3974,9 +3974,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   selectPopupApplyClicked(event: selectionInfo) {
-    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == "selectModal");
+    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == 'selectModal');
     if (modalAdapter) {
       modalAdapter.confirmClicked(event);
+      const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
+      const opened = window.open(url, '_blank');
+
+      if (opened) {
+        modalAdapter.hide();
+      }
     }
   }
 

@@ -15,7 +15,7 @@ export const ESTIMATES_FEATURE_KEY = 'estimates';
 /* tslint:disable:no-empty-interface */
 
 
-export interface EcuiEstimatesState extends EstimatesState{
+export interface EcuiEstimatesState /* extends EstimatesState */{
   list: MEPEstimateDto[]; // list of Estimates; analogous to a sql normalized table
   selectedEstimate?: MEPEstimateDto; // which Estimates record has been selected
   loaded: boolean; // has the Estimates list been loaded
@@ -23,6 +23,7 @@ export interface EcuiEstimatesState extends EstimatesState{
   deletedEstimateId?: string;
   createdEstimateId?: string;
   updated?: MEPEstimateDto;
+  selectedId?: string;
 }
 
 export interface EstimatesPartialState {
@@ -30,9 +31,10 @@ export interface EstimatesPartialState {
 }
 
 export const initialEstimatesState: EcuiEstimatesState = {
-  ...initialState,
+ /* ...initialState, */
   list: [],
-  loaded: false
+  loaded: false,
+  selectedId: null,
 };
 
 export function estimatesReducer(state: EcuiEstimatesState = initialEstimatesState, action: EstimatesAction): EcuiEstimatesState {
@@ -60,13 +62,15 @@ export function estimatesReducer(state: EcuiEstimatesState = initialEstimatesSta
         state = {
           ...state,
           createdEstimateId: action.payload.id,
-          list: [...state.list, action.payload]
+          list: [...state.list, action.payload],
+          selectedId: action.payload.id,
         }
       }
       else {
         state = {
           ...state,
           createdEstimateId: undefined,
+          selectedId: null,
           error: new EstimateError("create", "estimateAlreadyExists")
         }
       }
@@ -135,9 +139,18 @@ export function estimatesReducer(state: EcuiEstimatesState = initialEstimatesSta
       break;
     }
 
+    // case EstimatesActionTypes.SelectEstimate: {
+    //   state = {
+    //     ...state,
+    //     selectedId: action.payload
+    //   };
+    //   break;
+    // }
+
     case EstimatesActionTypes.EstimateSelected: {
       state = {
         ...state,
+        selectedId: action.payload.id,
         selectedEstimate: action.payload
       };
       break;
