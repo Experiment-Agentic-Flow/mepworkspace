@@ -41,6 +41,8 @@ $MobileBreak: 576px;
 }
 
 .reportView {
+  max-width: 1400px;
+  margin: 0 auto;
   height: 100%;
   .error-container {
     margin: 16px 20%;
