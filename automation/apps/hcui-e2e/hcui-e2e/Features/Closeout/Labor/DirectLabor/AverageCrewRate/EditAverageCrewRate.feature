@@ -11,14 +11,14 @@ Scenario: Edit average crew rate in direct labor
 
     Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+		#| CAElec         |
+		#| CAMech         |
+		#| CHElec         |
+		#| CHMech         |
+		#| UKElec         |
+		#| UKMech         |
 		| USElec         |
-		| USMech         |
+		#| USMech         |
 
 @Ignore
 Scenario: Edit takeoff and average crew rate in direct labor
@@ -31,14 +31,14 @@ Scenario: Edit takeoff and average crew rate in direct labor
 
     Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+		#| CAElec         |
+		#| CAMech         |
+		#| CHElec         |
+		#| CHMech         |
+		#| UKElec         |
+		#| UKMech         |
 		| USElec         |
-		| USMech         |
+		#| USMech         |
 
 @Ignore
 Scenario: Edit by adding a new average crew rate in direct labor
@@ -51,13 +51,13 @@ Scenario: Edit by adding a new average crew rate in direct labor
 
     Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+		#| CAElec         |
+		#| CAMech         |
+		#| CHElec         |
+		#| CHMech         |
+		#| UKElec         |
+		#| UKMech         |
 		| USElec         |
-		| USMech         |
+		#| USMech         |
 
 
