@@ -28,7 +28,7 @@
             <view-manager
             [id]="'allDetailsViewCombobox'"
             [itemsSource]="views"
-            [selectedValue]="selectedEstimateView"
+            [selectedValue]="selectedEstimateViewId"
             keyPath="id"
             textPath="name"
             height="48px"
@@ -255,7 +255,7 @@
 
                   <twineworkspace-group-sort-panel
                       *ngSwitchCase="'groupSort'"
-                      [selectedView]="selectedEstimateView"
+                      [selectedViewId]="selectedEstimateViewId"
                       [allViewSortInfo]="chipHelper.allViewSortInfo"
                       [recTypeId]="estimateItemRecTypeId"
                       [descriptionOrNameField]="descriptionOrNameField"
@@ -263,7 +263,7 @@
                       (onEditingViewSortInfo)="chipHelper.displayViewSortInfoChip($event)"
                       [deleteSortedChip]="chipHelper.deleteSortedChip"
                       [isActive]="activeSidePanelIsGroupSort"
-                      showTrashIcon="true"
+                      [showTrashIcon]="true"
                       [fieldInfoDisplayCategories]="estimateItemFieldInfoDisplayCategories"
                       [createGroupOrSortHeadingTotals]="createGroupOrSortHeadingTotals"
                       (sortRemoved)="chipHelper.onRemoveChip($event)"
@@ -279,7 +279,7 @@
                       [isActive]="activeSidePanelIsFilter"
                       [fieldInfoDisplayCategories]="estimateItemFieldInfoDisplayCategories"
                       [isCssNoBorder]="false"
-                      showTrashIcon="true"
+                      [showTrashIcon]="true"
                       (conditionsUpdated)="chipHelper.updateViewConditionInfo($event)"
                       (editingInfoAdded)="chipHelper.displayViewConditionInfoChip($event)"
                       (editingInfoUpdated)="viewState.conditionUpdated()"

@@ -216,7 +216,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   // TWINE's, user's, a project's, and in future, a compony's views
   views: ViewInfo[] = [];
-  selectedEstimateView: string;
+  selectedEstimateViewId: string;
   estimateIsLoading = false;
   // It's used in template but EDA may not be ready yet
   get estimateIsBatchAdding(): boolean {
@@ -944,14 +944,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.loadItemTotalsByWbsViews();
 
     // Double check defaultViewId
-    this.selectedEstimateView = this.viewInfoLoader.getDefaultViewId();
-    const found = this.views.firstOrDefault((vi) => vi.id === this.selectedEstimateView);
+    this.selectedEstimateViewId = this.viewInfoLoader.getDefaultViewId();
+    const found = this.views.firstOrDefault((vi) => vi.id === this.selectedEstimateViewId);
     if (!found) {
-      this.selectedEstimateView = ViewInfoKeys.Takeoff;
-      this.viewInfoLoader.setDefaultViewId(this.selectedEstimateView);
+      this.selectedEstimateViewId = ViewInfoKeys.Takeoff;
+      this.viewInfoLoader.setDefaultViewId(this.selectedEstimateViewId);
     }
 
-    console.log("------------------------------- this.selectedEstimateView:",   this.selectedEstimateView);
+    //console.log("------------------------------- this.selectedEstimateView:",   this.selectedEstimateViewId);
 
     // simulate user change of the view
     //MEPTW-1823 Commented the below lines- the grid is getting loaded with no records before reloading the grid header on Language change
@@ -1163,8 +1163,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     //MEPTW-1823 Added the below lines- the grid is getting loaded with no records before reloading the grid header on Language change.
     //So loading the grid after fetching data.
-    if (this.selectedEstimateView)
-      this.changeView(this.selectedEstimateView);
+    if (this.selectedEstimateViewId)
+      this.changeView(this.selectedEstimateViewId);
 
     if (this.routerUrlIncludes('wbs')) {
       this.selectPanelTooblarItem(PtbItemNames.estimateWbs);
@@ -1871,7 +1871,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   };
 
   get printExportFunctors() {
-    return this.selectedEstimateView === ViewInfoKeys.TotalsPage ? this.totalFunctors : undefined;
+    return this.selectedEstimateViewId === ViewInfoKeys.TotalsPage ? this.totalFunctors : undefined;
   }
 
   private isTakeoffView(view: ViewInfo) {
@@ -1884,7 +1884,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   private doChangeView(synchronousRefresh = false) {
-    if (this.selectedEstimateView !== this.viewToChange) {
+    if (this.selectedEstimateViewId !== this.viewToChange) {
       //const flexGrid = this.spreadsheet.flexGrid;
       //flexGrid.select(0, 0);
       this.viewState.setSelectionToCell(0, 0);
@@ -1892,7 +1892,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     //On selecting the active view option, the chips are getting removed so added the below condition
     if (
       this.viewToChange === this.viewInfoLoader.getDefaultViewId() ||
-      this.selectedEstimateView !== this.viewToChange
+      this.selectedEstimateViewId !== this.viewToChange
     ) {
       /* TODO
       let selection = this.viewState.getSelection();
@@ -1906,7 +1906,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       }
       */
 
-      this.selectedEstimateView = this.viewToChange;
+      this.selectedEstimateViewId = this.viewToChange;
 
       if (this.viewToChange) {
         const view = this.views.firstOrDefault((ev) => ev.id === this.viewToChange);
@@ -2035,9 +2035,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   private restoreView(view: ViewInfo): ViewInfo {
-    const index = this.views.indexOf(this.views.mustFind((uv) => uv.id === view.id));
-    const found = this.viewState.restoreView(view, this.viewInfoLoader);
-    this.views[index] = found;
+    let found: ViewInfo; 
+    if (view.key == ViewInfoKeys.ItemTotalsByWbs) {
+        this.loadItemTotalsByWbsViews();
+        found = this.views.firstOrDefault((uv) => uv.id === view.id);
+    } else {
+      const index = this.views.indexOf(this.views.mustFind((uv) => uv.id === view.id));
+      found = this.viewState.restoreView(view, this.viewInfoLoader);
+      this.views[index] = found;
+    }
+
     return found;
   }
 
