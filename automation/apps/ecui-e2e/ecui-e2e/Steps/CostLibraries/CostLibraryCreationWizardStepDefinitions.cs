@@ -57,7 +57,7 @@ namespace ecui_e2e.Steps.CostLibraries
       _costLibraryCreationWizardHelper.ClickCreateButton();
     }
 
-    [Then(@"cost library is created")]
+    [Then(@"the cost library is created")]
     public void ThenCostLibraryIsCreated()
     {
       Assert.Equal(_scenarioContext["costLibraryName"], _breadcrumbsPage.GetTextFrom1stBreadcrumb());
