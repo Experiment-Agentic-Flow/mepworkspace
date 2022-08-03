@@ -2,10 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { NxModule } from '@nrwl/angular';
-import { hot } from '@nrwl/angular/testing';
+import { cold, hot } from '@nrwl/angular/testing';
 import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
 import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';
@@ -243,19 +244,15 @@ describe('AutomaticFittingsEffects', () => {
       expect(nodeSolverServiceStub.getSolution).toHaveBeenCalled();
     });
 
-    /* it('should show a toast error if AutomaticFittingsSolverService throwError', () => {
-      const annotationDetailsList = [
-        <any>{ jsonNode: jsonNode90, connectorId: '204d5866-910b-40f7-b71c-912d2797a77c', bendAngle: 90 },
-      ];
-
+    it('should show a toast error if AutomaticFittingsSolverService throwError', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const currentAnnotation = <AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] };
       annotationsFacade.currentAnnotation$ = of(currentAnnotation);
 
-      const errorMessage = { message: 'Server error', status: 500 };
-
-      const nodeSolverServiceStub = TestBed.inject(NodeSolverService);
-      spyOn(nodeSolverServiceStub, 'getSolution').and.throwError(errorMessage.message);
+      const annotationDetailsList = [
+        <any>{ jsonNode: jsonNode90, connectorId: '204d5866-910b-40f7-b71c-912d2797a77c', bendAngle: 90 },
+      ];
+      const estimateLineItem = <EstimateLineItem>{};
 
       const toastService = TestBed.inject(ToastService);
       spyOn(toastService, 'error');
@@ -266,7 +263,6 @@ describe('AutomaticFittingsEffects', () => {
         .withArgs('estimateTakeoff.insertItem.failedInsert')
         .and.returnValue('Failed insert takeoff.');
 
-      const estimateLineItem = <EstimateLineItem>{};
       actions$ = hot('a', {
         a: AutomaticFittingsActions.getNodeSolverSolution({
           annotationDetails: annotationDetailsList,
@@ -274,18 +270,23 @@ describe('AutomaticFittingsEffects', () => {
         }),
       });
 
+      const error = { message: 'Server error', status: 500 };
+      const nodeSolverServiceStub = TestBed.inject(NodeSolverService);
+      spyOn(nodeSolverServiceStub, 'getSolution').and.returnValue(cold('#', {}, error));
+
       const effects = TestBed.inject(AutomaticFittingsEffects);
+
       expect(effects.getNodeSolverSolution$).toBeObservable(
-        hot('(a)', {
+        hot('a', {
           a: AutomaticFittingsActions.generateAutomaticFittingsFailure({
-            error: errorMessage,
+            error: error,
           }),
         })
       );
 
       expect(toastService.success).not.toHaveBeenCalled();
       expect(toastService.error).toHaveBeenCalled();
-    }); */
+    });
   });
 
   it('should update the current annotation with mapped takeoffId', () => {
@@ -296,17 +297,17 @@ describe('AutomaticFittingsEffects', () => {
         id: '1',
         annotations: [annotation1, annotation2],
       };
-  
+
       annotationsFacade.currentAnnotation$ = of(currentAnnotation);
       const updateAnnotationSpy = spyOn(annotationsFacade, 'updateAnnotationGroup');
-  
+
       const automaticFittings = [
         <EstimateLineItem>{ id: 'afIdentifier1', itemDescription: 'Bend 90', annotationId: '123' },
         <EstimateLineItem>{ id: 'afIdentifier2', itemDescription: 'Bend 90', annotationId: '124' },
       ];
-  
+
       const effects = TestBed.inject(AutomaticFittingsEffects);
-  
+
       const estimateLineItem = <EstimateLineItem>{ id: '112' };
       actions$ = hot('a', {
         a: AutomaticFittingsActions.generateAutomaticFittings({
@@ -314,7 +315,7 @@ describe('AutomaticFittingsEffects', () => {
           estimateLineItem: estimateLineItem,
         }),
       });
-  
+
       expect(effects.updateAnnotationGroup$).toBeObservable(
         hot('(a)', {
           a: AutomaticFittingsActions.generateAutomaticFittingsSuccess({
@@ -323,7 +324,7 @@ describe('AutomaticFittingsEffects', () => {
           }),
         })
       );
-  
+
       annotation1.takeoffId = automaticFittings[0].id;
       annotation2.takeoffId = automaticFittings[1].id;
       expect(updateAnnotationSpy).toHaveBeenCalledWith(currentAnnotation);
