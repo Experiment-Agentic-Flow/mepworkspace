@@ -16,9 +16,9 @@ import { EditAssembliesHeaderComponent } from './components/assemblies/edit-asse
 import { EditMemberComponent } from './components/assemblies/edit-member/edit-member.component';
 import { EditVariableComponent } from './components/assemblies/edit-variable/edit-variable.component';
 import { SystemlevelTablesComponent } from './components/systemlevel-tables/systemlevel-tables.component';
-import { MepAuthGuard } from '@hcworkspace/ecui/mepauthenticate';
-import { LicenseGuard, CustomerGuard } from '@hcworkspace/ecui/meplicense';
-import { TwineFeatureGuard } from '@hcworkspace/ecui/twine-persist';
+// import { MepAuthGuard } from '@hcworkspace/ecui/mepauthenticate';
+// import { LicenseGuard, CustomerGuard } from '@hcworkspace/ecui/meplicense';
+//import { TwineFeatureGuard } from '@hcworkspace/ecui/twine-persist';
 import { LibrariesComponent } from './containers/libraries/libraries.component';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { DragDropModule } from '@angular/cdk/drag-drop';
@@ -29,17 +29,21 @@ import { AssembliesContainerComponent } from './containers/assemblies-container/
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { HttpClientModule } from '@angular/common/http';
 import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
+import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
+//import { AccessGuard } from '@hcworkspace/shared/application-guard/data-access';
 
-const authGuards: any[] = [MepAuthGuard, LicenseGuard, CustomerGuard, TwineFeatureGuard];
+//const authGuards: any[] = [MepAuthGuard, LicenseGuard, CustomerGuard, TwineFeatureGuard];
+const authGuards: any[] = [MepAuthenticateGuard];
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [...authGuards] },
-  { path: 'cost', component: LibrariesComponent, canActivate:  [...authGuards] },
-  { path: 'costs/create', component: CreateCostlibraryComponent, canActivate:  [...authGuards] },
-  { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate:  [...authGuards] },
-  { path: 'wbsType', component: LibrariesComponent, canActivate:  [...authGuards] },
-  { path: 'units', component: LibrariesComponent, canActivate:  [...authGuards] },
-  { path: 'formulas', component: LibrariesComponent, canActivate:  [...authGuards] }
+  { path: 'cost', component: LibrariesComponent, canActivate: [...authGuards] },
+  { path: 'costs/create', component: CreateCostlibraryComponent, canActivate: [...authGuards] },
+  { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [...authGuards] },
+  { path: 'wbsType', component: LibrariesComponent, canActivate: [...authGuards] },
+  { path: 'units', component: LibrariesComponent, canActivate: [...authGuards] },
+  { path: 'formulas', component: LibrariesComponent, canActivate: [...authGuards] },
 ];
 
 @NgModule({
@@ -56,7 +60,8 @@ export const librariesRoutes: Route[] = [
     HttpClientModule,
     TwineuiWorkBreakdownStructuresFeatureModule,
     TranslocoLocaleModule.init(),
-    TwineSharedComponentsModule
+    TwineSharedComponentsModule,
+    SharedNavigationFeatureModule,
   ],
   declarations: [
     CreateCostlibraryComponent,
@@ -72,15 +77,13 @@ export const librariesRoutes: Route[] = [
     EditVariableComponent,
     SystemlevelTablesComponent,
     AssembliesContainerComponent,
-    CostLibraryComponent
+    CostLibraryComponent,
   ],
   providers: [CreateCostlibraryComponent],
-  exports:[
-    EditVariableComponent
-  ]
+  exports: [EditVariableComponent],
 })
 export class TwineuiCostLibraryFeatureModule {
   constructor(modalUrlService: ModalUrlService) {
-    modalUrlService.register(["libraries/costs/create"]);
+    modalUrlService.register(['libraries/costs/create']);
   }
 }

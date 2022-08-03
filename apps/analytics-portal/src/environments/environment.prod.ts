@@ -66,8 +66,8 @@ export const environment = {
   reportsVersionUrl: 'https://analyticsreportservice.mepdevelopment.net/Service/Health',
 
   //Profile Service Trns
-  acceptedConsentTrn: 'test',
-  rejectedConsentTrn: '',
+  acceptedConsentTrn: 'trn:profiles:consents:eea6379d-c800-4959-8f4b-0972d0e5aab5',
+  rejectedConsentTrn: 'trn:profiles:consents:4cc39e9b-c8d8-494d-965c-9d6413dfccab',
 
   // Email Settings
   emailApiUrl: 'https://analyticscoreservice.mepdevelopment.net/Email',

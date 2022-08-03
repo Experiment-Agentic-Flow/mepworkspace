@@ -23,6 +23,7 @@ import { Formula } from "@hcworkspace/ecui/twine-persist";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { TrackableChangeUpdate } from "@hcworkspace/ecui/ui-common";
 import { Cost, Item } from "@hcworkspace/ecui/shared/cost-library/data-access";
+import { environment } from "apps/ecui/src/environments/environment";
 // tslint:disable:member-ordering
 
 export class EstimateItemBase extends EstimatingEntity {
@@ -650,18 +651,6 @@ export class EstimateItem extends EstimateItemBase {
     }
 
     loadFromWorkBreakDownIds() {
-        // DVR: this could be a problem, We have to be careful that we don't break other things in order to get
-        // the ItemExplorer working just the way we want.
-        //added below part, because while adding all unassigned values of wbstypes even if it is not added,
-        // affecting WBS section of item Explorer by displaying all wbses
-        //const wbsTypes = [];
-        // Check against strange undef
-        //const keys = this.workBreakDownIds? Object.keys(this.workBreakDownIds) : [];
-        //keys.forEach(wbsTypeCode => {
-        //    const wbsType = this.estimate.wbsTypes.getById(this.workBreakDownIds[wbsTypeCode]);
-        //    if (wbsType)
-        //        wbsTypes.push(wbsType);
-        //});
         try {
           this.initializingWbsItems = true;
           // copy in all the unassigned.  Many will get overwritten
@@ -669,13 +658,18 @@ export class EstimateItem extends EstimateItemBase {
               this.updateWbsItemByCode(wt.unassignedWbsItem);
           });
 
-          const keys = this.workBreakDownIds? Object.keys(this.workBreakDownIds) : [];
+          if (this.workBreakDownIds) {
+            const wbsTypeCodes = Object.keys(this.workBreakDownIds);
 
           // wire up correctly
-          keys.forEach(wbsTypeCode => {
+            wbsTypeCodes.forEach(wbsTypeCode => {
               const wbsItemId = this.workBreakDownIds[wbsTypeCode];
               let wbsItem = this.estimate.wbsItems.getById(wbsItemId);
               if (wbsItem) {
+                    if (wbsTypeCode != wbsItem.wbsType.code) {
+                      console.log("workBreakDownIds has old-style wbsCode keys, this will auto-correct but should be fixed at the source");
+                    }
+
                   this.updateWbsItemByCode(wbsItem);
                   while (wbsItem.parentWbsItem) {
                       this.updateWbsItemByCode(wbsItem.parentWbsItem);
@@ -683,6 +677,7 @@ export class EstimateItem extends EstimateItemBase {
                   }
               }
           });
+          }
         } finally {
           this.initializingWbsItems = false;
           this.updateAlternateActivation();          
@@ -692,7 +687,7 @@ export class EstimateItem extends EstimateItemBase {
     copyToWorkBreakDownIds() {
         const wbsTypesToCopy = [];
 
-        // swlwct only the lowest level wbsTypes
+        // select only the lowest level wbsTypes
         if (this.estimate) {
             // Reset only w/ valid estimate, or estimate duplication may face empty Ids
             this.workBreakDownIds = {};
@@ -709,8 +704,7 @@ export class EstimateItem extends EstimateItemBase {
         wbsTypesToCopy.forEach(wbsType => {
             const wbsItem = this.wbsItemsByCode[wbsType.code];
             if (wbsItem && !wbsItem.isUnassignedWbsItem) {
-                const key = wbsType.code.split("#")[0];
-                this.workBreakDownIds[key] = wbsItem.id;
+                this.workBreakDownIds[wbsType.code] = wbsItem.id;
             }
         });
     }
@@ -966,8 +960,10 @@ export class EstimateItem extends EstimateItemBase {
                 wbsTypeCode = wbsType.code;
             }
 
-            if (wbsTypeCode.indexOf("#") < 0 && wbsType.wbsHierarchy)
-                wbsTypeCode += "#" + wbsType.wbsHierarchy.code;
+            // fix up old code fields
+            if ( ! wbsTypeCode.includes("#") && wbsType.wbsHierarchy) {
+                wbsTypeCode = wbsType.wbsHierarchy.code + "#" + (wbsType.hierarchyLevel+1);
+            }
         }
 
         name = EstimateItem.nameof("wbsItemsByCode") + "." + wbsTypeCode;
@@ -1068,32 +1064,8 @@ export class EstimateItem extends EstimateItemBase {
     }
 
     private getHier(fieldName: string): WbsHierarchy {
-        // parse the fieldName
-        // ex: 'wbsItemsByCode.UniFormat_3#UniFormat.code'
-        const wbsItemsByCodeDot = EstimateItem.nameof("wbsItemsByCode") + ".";
-        if (!fieldName.startsWith(wbsItemsByCodeDot)) {
-            return undefined;
-        }
-        fieldName = fieldName.substr(wbsItemsByCodeDot.length); // 'UniFormat_3#UniFormat.code'
-
-        const ixPound = fieldName.indexOf("#");
-        const ixDot = fieldName.indexOf(".");
-        if (ixPound < 0)
-            return undefined;
-        
-        if (ixDot > 0 && ixDot < ixPound)
-            return undefined;
-
-        let hierTypeCode: string;
-
-        if (ixDot > 0)
-            hierTypeCode = fieldName.substring(ixPound + 1, ixDot); // 'UniFormat'
-        else
-            hierTypeCode = fieldName.substring(ixPound + 1); // 'UniFormat'
-
-        // For some reason, estimate may be invalid during est switch
-        const hiers = this.estimate?.wbsHierarchies.getAll();
-        return hiers?.find(h => h.code === hierTypeCode);
+        const wbsType = this.getWbsTypeFromFieldName(fieldName);
+        return wbsType ? wbsType.wbsHierarchy : undefined;
     }
 
     getLowestWbsItemsByCodeFieldName(fieldName: string): string {
@@ -1106,7 +1078,8 @@ export class EstimateItem extends EstimateItemBase {
 
     getLowestWbsAssignmentFromFieldName(fieldName: string): WbsItem {
         const hier = this.getHier(fieldName);
-        if (!hier || !hier.wbsTypes) return undefined;
+        if (!hier || !hier.wbsTypes) 
+          return undefined;
         const wbsType = hier.wbsTypes.last();
         const wbsTypeCode = wbsType.code;
 
@@ -1881,7 +1854,7 @@ export class EstimateItem extends EstimateItemBase {
 
 //         return changes;
 //     }
-
+/*
     public updateWbsItemsOnGrandTotalChanged(delta: number): TrackableChangeUpdate[] {
         let trackableChanges: TrackableChangeUpdate[] = [];
         let wbsItems = this.getWbsItemsAsArray();
@@ -1897,6 +1870,16 @@ export class EstimateItem extends EstimateItemBase {
 
         return trackableChanges;
     }
+*/
+
+    public updateWbsItemsOnGrandTotalChanged(delta: number): void {
+      Object.values(this.wbsItemsByCode).forEach(wbsItem => {
+          const oldValue = wbsItem.total ?? 0;
+          const newValue = oldValue + delta;
+
+          wbsItem.total = newValue;
+      });
+  }
 
     static addCostChangesToChanges(changes: TrackableChangeUpdate, costItem: CostItem, costItemChanges?: TrackableChangeUpdate | FieldChange) {
         try {
@@ -2348,7 +2331,7 @@ export class EstimateItem extends EstimateItemBase {
             // WbsItems are by reference, so we don't clone a copy
             Object.keys(copyFrom.wbsItemsByCode).forEach(tag => {
                 const wbsItemFrom: WbsItem = copyFrom.wbsItemsByCode[tag];
-                copyTo.updateWbsItemByCode(wbsItemFrom);
+                copyTo.updateWbsItemByCode(wbsItemFrom, true);
                 /* search for "MEPTW-3584" to see comments elsewhere, that is why this section is commented out
 
                 // part of fix MEPTW-3584
@@ -2719,21 +2702,42 @@ export class EstimateItem extends EstimateItemBase {
         }
     }*/
 
-    updateWbsItemByCode(wbsItem: WbsItem) {
-        if (wbsItem.wbsType && wbsItem.wbsType.code) {
+    updateWbsItemByCode(wbsItem: WbsItem, noUpdateTotal = false) {
+        if (wbsItem && wbsItem.wbsType && wbsItem.wbsType.code) {
+            const oldWbsItem = this.wbsItemsByCode[wbsItem.wbsType.code];
+            if ( ! noUpdateTotal) {
+              const total = this.total ?? 0;
+              if (total) {
+                if (oldWbsItem) {
+                  oldWbsItem.total -= total;  
+                }
+
+                wbsItem.total += total;
+              }
+            }
+
+            const currItem = this.wbsItemsByCode[wbsItem.wbsType.code];
             this.wbsItemsByCode[wbsItem.wbsType.code] = wbsItem;
+            if (currItem != wbsItem) {
+                if (currItem)
+                    currItem.usedByCount--;
+                
+                if (wbsItem)
+                    wbsItem.usedByCount++;
+            }
+
             this.updateAlternateActivation(wbsItem);
         }
     }
 
-    removeWbsItemByCode(wbsItem: WbsItem) {
+    removeWbsItemByCode(wbsItem: WbsItem, noUpdateTotal = false) {
         if (wbsItem.wbsType !== undefined) {
             const code = wbsItem.wbsType.code;
             if (code && this.wbsItemsByCode && this.wbsItemsByCode[code]) {
                 const current = this.wbsItemsByCode[code];
 
                 if (current === wbsItem) {
-                    this.wbsItemsByCode[code] = wbsItem.wbsType.unassignedWbsItem;
+			        this.updateWbsItemByCode(wbsItem.wbsType.unassignedWbsItem, noUpdateTotal);
                     this.updateAlternateActivation(wbsItem);
                 }
             }
@@ -2890,18 +2894,18 @@ export class EstimateItem extends EstimateItemBase {
 
         // remove any any id fields.
         // NOTE: comment this out if you are debugging and want to insert some id fields
-        //if (environment.production) {
+        if (environment.production) {
           members = members.filter(f => !(f.fieldName === "id" || f.fieldName.endsWith("Id")));
-       // }
+        }
         
         // The Takeoff order field is user-addable field in WinEst, and it is helpful for the user at times.
         // but for now I will make it a dev mode only field, since I suspect Mala will not like it
-       // if (environment.production) {
+        if (environment.production) {
             const orderField = members.firstOrDefault(f => f.fieldName === EstimateItem.nameof("order"));
             if (orderField) {
                 members.remove(orderField);
             }
-      //  }
+        }
 
         members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
         // no category name will result in a flat list with no header

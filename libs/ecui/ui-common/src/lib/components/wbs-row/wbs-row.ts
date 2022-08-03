@@ -12,6 +12,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Item, WbsHierarchy, WbsType, WbsItem } from './wbs-row-interfaces';
 import { take, takeUntil } from 'rxjs/operators';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { KeyboardEventKey } from '../common/keyboard';
 
 @Component({
   // tslint:disable-next-line: component-selector
@@ -152,6 +153,16 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     const wbsTypeId = id.substr(3); //id is 'wbs' + wbstypeid
     const level = this._wbstypes.findIndex(wt => wt.id === wbsTypeId);
     const key: string = e.key.toLowerCase();
+    if(e.key === KeyboardEventKey.Escape) {
+      const input = document.getElementById('wbs' + wbsTypeId) as HTMLInputElement;
+      if(this.isItemExplorer && this._wbses[level].code === '') {
+        input.value = this.unassignText;
+      }
+      else {
+        input.value = this._wbses[level].id === '' ? this.unassignText : this._wbses[level].code + ' ' + this._wbses[level].name;
+      }
+      
+    }
 
     if (key.indexOf('tab') >= 0) return;
 
@@ -437,25 +448,26 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     }
 
     //if no change, we're done
-    if (bottomwbs.id === this.wbses[this.wbses.length - 1].id) return;
-    else {
-      this.selectedWbs.emit();
-    }
+    if (bottomwbs.id === this.wbses[this.wbses.length - 1].id) 
+      return;
+
+    this.selectedWbs.emit();
 
     //prevent tests and mock data from updating to service
     if (this.updateToService) {
+      const patchProperty = "workBreakDownIds";
       //save change to db
       const patch = new JsonPatch();
       if (bottomwbs.id) {
-        patch.add('workBreakDownIds/' + bottomwbs.wbsType.code, bottomwbs.id); //add or update
-        //patch.replace("workBreakdownIds", { [bottomwbs.wbsType.code] : bottomwbs.id }); //add or update
+        patch.add(patchProperty + "/" + bottomwbs.wbsType.code, bottomwbs.id); //add or update
+        //patch.replace(patchProperty, { [bottomwbs.wbsType.code] : bottomwbs.id }); //add or update
       } else {
         const replaceWithEmptyInsteadOfRemove = true;
 
         if (replaceWithEmptyInsteadOfRemove) {
-          patch.replace('workBreakDownIds/' + bottomwbs.wbsType.code, ''); // this is a hack to deal with remove not working
+          patch.replace(patchProperty + "/" + bottomwbs.wbsType.code, ''); // this is a hack to deal with remove not working
         } else {
-          patch.remove('workBreakDownIds/' + bottomwbs.wbsType.code);
+          patch.remove(patchProperty + "/" + bottomwbs.wbsType.code);
         }
       }
 
@@ -499,17 +511,18 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
       );
       //TODO: assembly wbs
     } else if (this.updateToAssemblyService) {
+      const patchProperty = "workBreakDownIds";
       //save change to db
       const patch = new JsonPatch();
       if (bottomwbs.id) {
-        patch.add('WorkBreakDownIds/' + bottomwbs.wbsType.code, bottomwbs.id); //add or update
+        patch.add(patchProperty + "/" + bottomwbs.wbsType.code, bottomwbs.id); //add or update
       } else {
         const replaceWithEmptyInsteadOfRemove = true;
 
         if (replaceWithEmptyInsteadOfRemove) {
-          patch.replace('WorkBreakDownIds/' + bottomwbs.wbsType.code, ''); // this is a hack to deal with remove not working
+          patch.replace(patchProperty + "/"  + bottomwbs.wbsType.code, ''); // this is a hack to deal with remove not working
         } else {
-          patch.remove('WorkBreakDownIds/' + bottomwbs.wbsType.code);
+          patch.remove(patchProperty + "/" + bottomwbs.wbsType.code);
         }
       }
       if (patch.items.length > 0) {

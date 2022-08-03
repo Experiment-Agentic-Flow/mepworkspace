@@ -170,6 +170,12 @@ export class CommonSvgIconCollection {
            "emptystatewbs",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./empty-wbs.svg")));
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
+           "matchcase",
+            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./matchcase.svg")));
+        registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
+           "matchwholeword",
+            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./matchwholeword.svg")));
+        registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "takeoffcalculator",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./takeoff-calculator.svg")));
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,

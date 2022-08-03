@@ -194,7 +194,7 @@ describe('AnnotationObjectInfo', () => {
       it(`should return ${testCase.expected} for object's type: ${testCase.type}`, function () {
         const testObject = { groupType: testCase.type };
 
-        const result = AnnotationObjectInfo.isWorkspace(testObject);
+        const result = annotationObjectInfo.isWorkspace(testObject);
 
         expect(result).toBe(testCase.expected);
       })

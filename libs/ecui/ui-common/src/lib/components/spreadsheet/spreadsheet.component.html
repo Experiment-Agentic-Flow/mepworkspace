@@ -30,7 +30,7 @@
   <wj-flex-grid-column
     *ngFor="let column of gridColumns; let i = index"
     [name]="column.fieldName"
-    [visible]="!column.hidden"
+    [visible]="!column.hidden && column.visible"
     [isReadOnly]="column.readOnly"
     [header]="column.label"
     [allowSorting]="false"
@@ -102,7 +102,7 @@
 
     <!-- Grid cells -->
     <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item" let-cell="cell" [autoSizeRows]="false">
-      <div class="row" [id]="'cell' + column.fieldName" *ngIf="!columnUsesCustomEditor(column)">
+      <div class="row align-items-center" [style.margin-top]="(cell.row.height-rowHeightBase)/2 + 'px'" [id]="'cell' + column.fieldName" *ngIf="!columnUsesCustomEditor(column)">
         <!-- UX will come up w/ right cue for rows deactivated for Alternate -->
         <div *ngIf="!textEditing(cell.row.index, cell.col.index)"
           class="col cellText useEllipses text-display"
@@ -119,16 +119,16 @@
         <input *ngIf="textEditing(cell.row.index, cell.col.index)"
           autocomplete="off"
           spellcheck="off"
-          type="text" 
+          type="text"
           [id]="'theGridTextInput'"
           (keydown)="onTextInputKeydown($event)"
           (change)="onTextInputChange()"
           (ccontextmenu)="onTextInputContextMenu()"
           (blur)="onTextInputBlur()"
-          [style.background-color]="textEditBackgroundColor"          
+          [style.background-color]="textEditBackgroundColor"
           style="width:100%; outline:none; border:none; position:relative; top:0px; display:inline-block;"/>
       </div>
-      <div class="row" [id]="'cell' + column.fieldName" *ngIf="isDataRow(cell.row) && columnUsesCustomEditor(column)">
+      <div class="row align-items-center" [style.margin-top]="(cell.row.height-rowHeightBase)/2 + 'px'" [id]="'cell' + column.fieldName" *ngIf="isDataRow(cell.row) && columnUsesCustomEditor(column)">
         <!-- Explicit component declaration is a bit clunky; See below or old TWINE's ribbonbar for example:
           https://www.grapecity.com/wijmo/api/classes/wijmo_angular2_core.wjcomponentloader.html
         -->
@@ -293,7 +293,7 @@
     <!-- Column footer -->
     <!-- just using basic display like oldtwine for now -->
     <ng-template wjFlexGridCellTemplate [cellType]="'ColumnFooter'" let-item="item" let-cell="cell">
-      <div class="row" [id]="'cell' + column.fieldName">
+      <div class="row align-items-center" [id]="'cell' + column.fieldName" [style.margin-top]="(cell.row.height-rowHeightBase)/2 + 'px'">
         <div
           [ngClass]="['col', 'cellText', 'centerVertical', 'text-truncate']"
           [ngStyle]="{
@@ -307,14 +307,20 @@
     </ng-template>
   </wj-flex-grid-column>
 
+  <wj-flex-grid-column [isReadOnly]="true" [header]="''" [width]="'*'" [minWidth]="0" [allowResizing]="false" [allowDragging]="false"> 
+    <ng-template wjFlexGridCellTemplate [cellType]="'ColumnHeader'">
+      <div style="background-color: #EEEEEE" (contextmenu)="contextMenu($event)"></div>
+      </ng-template>
+  </wj-flex-grid-column>
+  
   <!-- Grid top left arow dropdown -->
   <ng-template wjFlexGridCellTemplate [cellType]="'TopLeft'">
-    <div class="row h-50">
+    <div class="row align-items-center h-50">
       <div class="col">
         <i class="ticons ticons-arrow_drop_up" style="font-size: 21px;"></i>
       </div>
     </div>
-    <div class="row h-50">
+    <div class="row align-items-center h-50">
       <div class="col">
         <i class="ticons ticons-arrow_drop_down" style="font-size: 21px;"></i>
       </div>
@@ -326,13 +332,20 @@
     <div
       (click)="rowHeaderWasClicked($event, cell.row)"
       (dblclick)="rowHeaderWasDblClicked($event, cell.row)"
-      style="padding-top:9px; padding-bottom:30px"
       [style.backgroundColor]="rowHeaderBackgroundColor(cell.row.index)"
+      [style.padding-top]="9+(cell.row.height-rowHeightBase)/2 + 'px'"
+      [style.padding-bottom]="30+(cell.row.height-rowHeightBase)/2 + 'px'"
     >
       {{ getRowHeaderText(cell.row) }}
     </div>
   </ng-template>
 </wj-flex-grid>
+
+<twineworkspace-bs-component-modal [id]="'grid-settings-modal'" #gridOptionsModal [style]="columnModalStyle">
+  <grid-options-popup
+    #gridOptionsPopup
+  ></grid-options-popup>
+</twineworkspace-bs-component-modal>
 
 <!-- popup dialog for column format, column label, etc. -->
 <twineworkspace-bs-component-modal [id]="'column-modal'" #columnModal [style]="columnModalStyle">

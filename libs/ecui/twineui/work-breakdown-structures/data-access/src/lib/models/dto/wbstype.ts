@@ -37,7 +37,6 @@ export class WbsTypeDto {
     clientId: string;
 
     static isHierarchyWbsType(wbsTypeDto: WbsTypeDto): boolean {
-      // TODO: change this to use "wbsTypeDto && wbsTypeDto.id === wbsTypeDto.parentWorkBreakDownTypeId" when service is fixed
-      return wbsTypeDto && wbsTypeDto.parentWorkBreakDownTypeId == undefined;
+      return wbsTypeDto && (wbsTypeDto.parentWorkBreakDownTypeId == undefined || wbsTypeDto.id === wbsTypeDto.rootWorkBreakDownTypeId);
     }
 }

@@ -26,7 +26,7 @@ describe('EstimateGridColumnDefinition', () => {
         allowSorting: false,
         allowSearch: true,
         allowFiltering: false,
-        width: 400,
+        width: '15%',
       },
     },
     {
@@ -37,7 +37,7 @@ describe('EstimateGridColumnDefinition', () => {
         allowSorting: false,
         allowSearch: true,
         allowFiltering: false,
-        width: 400,
+        width: '15%',
       },
     },
     {
@@ -49,7 +49,7 @@ describe('EstimateGridColumnDefinition', () => {
         allowSearch: true,
         allowFiltering: false,
         calculateCellValue: () => 'calculateCellValue',
-        width: 200,
+        width: '15%',
       },
     },
     {
@@ -59,6 +59,7 @@ describe('EstimateGridColumnDefinition', () => {
         cssClass: 'read-only-cell',
         allowSorting: false,
         allowFiltering: false,
+        width: '15%'
       },
     },
     {
@@ -70,6 +71,7 @@ describe('EstimateGridColumnDefinition', () => {
         allowSearch: true,
         allowFiltering: false,
         calculateCellValue: () => 'calculateCellValue',
+        width: '15%'
       },
     },
     {
@@ -79,6 +81,7 @@ describe('EstimateGridColumnDefinition', () => {
         cssClass: 'read-only-cell',
         allowSorting: false,
         allowFiltering: false,
+        width: '15%'
       },
     },
     {
@@ -89,6 +92,7 @@ describe('EstimateGridColumnDefinition', () => {
         allowSorting: false,
         allowSearch: true,
         allowFiltering: false,
+        width: '15%'
       },
     },
     {

@@ -19,7 +19,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 class FakeComponent {}
 
 describe('TermsOfServiceEffects', () => {
-  let actions$: Observable<any>;
+  let actions$;
 
   beforeEach(() => {
     const termsService: TermsService = <any>{

@@ -1,4 +1,5 @@
-import { AssemblyType, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 
 describe('EstimateTakeoff Actions', () => {
@@ -55,7 +56,7 @@ describe('EstimateTakeoff Actions', () => {
   it('should return generateAutoFittingsWithLineItems action', () => {
     expect(
       EstimateTakeoffActions.generateAutoFittingsWithLineItems({
-        estimateLineItem: <EstimateLineItem>{}
+        estimateLineItem: <EstimateLineItem>{},
       }).type
     ).toBe('[EstimateTakeoff] Generate Auto Fittings With Line Items');
   });
@@ -99,7 +100,9 @@ describe('EstimateTakeoff Actions', () => {
   it('should return updateLineItemQuantities action', () => {
     expect(
       EstimateTakeoffActions.updateLineItemQuantities({
-        itemId: 'id1', count: 3, length: 1,
+        itemId: 'id1',
+        count: 3,
+        length: 1,
       }).type
     ).toBe('[EstimateTakeoff] Update Line Item Quantities');
   });
@@ -108,7 +111,7 @@ describe('EstimateTakeoff Actions', () => {
     expect(
       EstimateTakeoffActions.deleteLineItemsByAnnotationGroup({
         itemIds: ['id1', 'id2'],
-        fittingId: "id"
+        fittingId: 'id',
       }).type
     ).toBe('[EstimateTakeoff] Delete Line Items By Annotation Group');
   });
@@ -116,28 +119,49 @@ describe('EstimateTakeoff Actions', () => {
   it('should return deleteLineItemsByAnnotationGroupSuccess action', () => {
     expect(
       EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess({
-        fittingId: "id"
+        fittingId: 'id',
       }).type
     ).toBe('[EstimateTakeoff] Delete Line Items By Annotation Group Success');
   });
 
   it('should return updateLineItemQuantities action', () => {
-    expect(
-      EstimateTakeoffActions.updateLineItemQuantitiesSuccess().type
-    ).toBe('[EstimateTakeoff] Update Line Item Quantities Success');
+    expect(EstimateTakeoffActions.updateLineItemQuantitiesSuccess().type).toBe(
+      '[EstimateTakeoff] Update Line Item Quantities Success'
+    );
   });
 
-  it('should return deleteLineItems action', () => {
+  it('should return deleteLineItemsByAnnotations action', () => {
+    const annotationDetails = {
+      annotationGroup: <any>{},
+      countedCount: 5,
+      countedLength: 2,
+    };
+
     expect(
-      EstimateTakeoffActions.deleteLineItems({
-        itemIds: ['id1', 'id2']
+      EstimateTakeoffActions.deleteLineItemsByAnnotations({
+        itemIds: ['id1', 'id2'],
+        annotationDetails: annotationDetails,
       }).type
-    ).toBe('[EstimateTakeoff] Delete Line Items');
+    ).toBe('[EstimateTakeoff] Delete Line Items By Annotations');
+  });
+
+  it('should return deleteLineItemsByAnnotationsSuccess action', () => {
+    const annotationDetails = {
+      annotationGroup: <any>{},
+      countedCount: 5,
+      countedLength: 2,
+    };
+    expect(
+      EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess({ annotationDetails: annotationDetails }).type
+    ).toBe('[EstimateTakeoff] Delete Line Items By Annotations Success');
   });
 
   it('should return deleteLineItemsSuccess action', () => {
     expect(
-      EstimateTakeoffActions.deleteLineItemsSuccess().type
-    ).toBe('[EstimateTakeoff] Delete Line Items Success');
+      EstimateTakeoffActions.saveTakeoff({
+        annotationGroup: {} as any,
+        estimateLineItem: {} as any,
+      }).type
+    ).toBe('[EstimateTakeoff] Save Takeoff');
   });
 });

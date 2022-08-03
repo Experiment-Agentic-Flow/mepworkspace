@@ -1,3 +1,4 @@
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -187,18 +188,18 @@ describe('SearchComponent', () => {
           const loadAllSpy = spyOn(facade, 'loadAll');
 
           component.searchItem = {
-            manufacturerID: '123445',
+            manufacturerID: 123445,
             searchTerm: 'test',
             unitsOriginID: inputUnitsOriginID,
           };
-          stateService.selectedEstimate$ = of({ industry: 'estimates industry' });
+          stateService.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical });
           component.onSearch();
 
           expect(loadAllSpy).toHaveBeenCalledWith({
             searchWords: 'test',
             unitsOriginID: outputUnitsOriginID,
-            manufacturerID: '123445',
-            industry: 'estimates industry',
+            manufacturerID: 123445,
+            industry: DiscriminatorIndustry.Electrical,
           });
         }
       );

@@ -4,7 +4,7 @@ import { Style } from '@hcworkspace/data-models/estimate-models';
 import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/annotations/data-access';
 import { DeleteDrawingsSuccess, DeleteDrawingSuccess } from '@hcworkspace/shared/drawings/data-access';
 import { setLayerStyle, setLayerStyleSuccess } from '@hcworkspace/shared/layers/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { createStyleForNewLayerSuccess, setActiveStyle } from '@hcworkspace/shared/styles/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { createAction, Store } from '@ngrx/store';
@@ -203,7 +203,8 @@ describe('NotificationEffects', () => {
           },
         })
       );
-      expect(ngrxSignalr.findHub).toHaveBeenCalledWith('test-hub-name', 'test-notifications-url');
+
+      expect(ngrxSignalr.findHub as jasmine.Spy).toHaveBeenCalledWith('test-hub-name', 'test-notifications-url');
     });
 
     it('should return hubNotFound if hub is not found', () => {
@@ -225,7 +226,8 @@ describe('NotificationEffects', () => {
           }),
         })
       );
-      expect(ngrxSignalr.findHub).toHaveBeenCalledWith('test-hub-name', 'test-notifications-url');
+
+      expect(ngrxSignalr.findHub as jasmine.Spy).toHaveBeenCalledWith('test-hub-name', 'test-notifications-url');
     });
   });
 

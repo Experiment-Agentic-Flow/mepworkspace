@@ -73,9 +73,9 @@ describe('ViewInfoLoader', () => {
         expect(data.value.settings[subject.settingsSection][subject.settingsKey]).toBeDefined();
         expect(data.value.settings[subject.settingsSection][subject.defaultViewKey]).toBe(ViewInfoKeys.Takeoff);
         expect(subject.getDefaultViewId()).toBe(ViewInfoKeys.Takeoff);
-        expect(subject.getViewInfoList(undefined).length).toBe(10);
+        expect(subject.getViewInfoList(undefined).length).toBe(11);
 
-        const dtv = new DefaultTwineViews(TestBed.inject(TranslocoService), [], [], []);
+        const dtv = new DefaultTwineViews(TestBed.inject(TranslocoService), [], [], [], []);
         dtv.languageChanged();
         subject.updateTwineViews(dtv);
 
@@ -92,7 +92,7 @@ describe('ViewInfoLoader', () => {
     it('can CRUD UV', () => {
         const views = subject.getViewInfoList(undefined);
         expect(views).toBeDefined();
-        expect(views.length).toBe(9);
+        expect(views.length).toBe(10);
 
         // Clone TV since they aren't
         const tv = ViewInfo.deepClone(views[0]);
@@ -124,19 +124,19 @@ describe('ViewInfoLoader', () => {
         expect(subject.getById(tv.id, tv.type)).toBeDefined();
 
         const stub = TestBed.inject(ProjectViewService);
-        spyOn(stub, 'add').and.returnValue(throwError('error'));
+        spyOn(stub, 'add').and.returnValue(throwError('error') as any);
         subject.addViewInfo(tv);
 
         tv.name = "PV1";
         subject.updateViewInfo(tv);
 
-        spyOn(stub, 'update').and.returnValue(throwError('error'));
+        spyOn(stub, 'update').and.returnValue(throwError('error') as any);
         subject.updateViewInfo(tv);
         
         subject.deleteViewInfo(tv);
         expect(subject.getById(tv.id, tv.type)).toBeUndefined();
 
-        spyOn(stub, 'delete').and.returnValue(throwError('error'));
+        spyOn(stub, 'delete').and.returnValue(throwError('error') as any);
         subject.deleteViewInfo(tv);
     });
     // Other tests are covered elsewhere

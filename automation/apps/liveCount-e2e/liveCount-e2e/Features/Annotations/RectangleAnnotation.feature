@@ -2,12 +2,12 @@
 Feature: Rectangle Annotation Create and Modify
 
 Scenario: Draw rectangle annotation using default layer and style
-  Given the user for <regionIndustry> has logged in
-  And the user creates a new <unitOfMeasure> job
-  And I upload the drawing and set <unitOfMeasure> scale
-  When I draw a rectangle annotation on default layer with default style
-  And I select the annotation
-  Then I validate the Annotation Properties Side Panel for <unitOfMeasure>
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator draws a rectangle annotation on default layer with default style
+  And the estimator selects the annotation
+  Then the estimator validates the rectangle Annotation Properties Side Panel for <unitOfMeasure>
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -16,12 +16,12 @@ Scenario: Draw rectangle annotation using default layer and style
   
 @ignore
 Scenario: Draw rectangle annotation using custom layer and style
-  Given the user for <regionIndustry> has logged in
-  And the user creates a new <unitOfMeasure> job
-  And I upload the drawing and set <unitOfMeasure> scale
-  When I draw a rectangle annotation on custom layer with custom style 
-  And I select the annotation
-  Then I validate the Annotation Properties Side Panel for <unitofMeasure>
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator draws a rectangle annotation on custom layer with custom style  
+  And the estimator selects the annotation
+  Then the estimator validates the rectangle Annotation Properties Side Panel for <unitOfMeasure>
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -31,13 +31,13 @@ Scenario: Draw rectangle annotation using custom layer and style
 
 @ignore
 Scenario: Update Layer and Style for placed rectangle annotation
-  Given the user for <regionIndustry> has logged in
-  And the user creates a new <unitOfMeasure> job
-  And I upload the drawing and set <unitOfMeasure> scale
-  When I draw a rectangle annotation on default layer with default style  
-  And I update layerName and styleName
-  And I select the annotation
-  Then I validate the Annotation Properties Side Panel for <unitofMeasure>
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator draws a rectangle annotation on default layer with default style 
+  And the estimator updates layerName and styleName
+  And the estimator selects the annotation
+  Then the estimator validates the rectangle Annotation Properties Side Panel for <unitOfMeasure>
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -46,14 +46,14 @@ Scenario: Update Layer and Style for placed rectangle annotation
 
 @ignore
 Scenario: Move placed rectangle annotation 
-  Given the user for <regionIndustry> has logged in
-  And the user creates a new <unitOfMeasure> job
-  And I upload the drawing and set <unitOfMeasure> scale
-  When I draw a rectangle annotation on default layer with default style
-  And I move the annotation to a new location
-  And I leave and return to the canvas
-  And I select the annotation
-  Then I validate the Annotation Properties Side Panel for <unitofMeasure>
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator draws a rectangle annotation on default layer with default style
+  And the estimator moves the annotation to a new location
+  And the estimator leaves and returns to the canvas
+  And the estimator selects the annotation
+  Then the estimator validates the rectangle Annotation Properties Side Panel for <unitOfMeasure>
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -62,12 +62,12 @@ Scenario: Move placed rectangle annotation
 
 @ignore
 Scenario: Delete placed rectangle annotation drawn via Delete Key
-  Given the user for <regionIndustry> has logged in
-  And the user creates a new <unitOfMeasure> job
-  And I upload the drawing and set <unitOfMeasure> scale
-  When I draw a rectangle annotation on default layer with default style 
-  And I delete the annotation via delete key
-  Then I validate the toaster
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator draws a rectangle annotation on default layer with default style
+  And the estimator deletes the annotation via delete key
+  Then the estimator validates the toaster
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -77,12 +77,12 @@ Scenario: Delete placed rectangle annotation drawn via Delete Key
 
 @ignore
 Scenario: Delete placed rectangle annotation drawn via context menu 
-  Given the user for <regionIndustry> has logged in
-  And the user creates a new <unitOfMeasure> job
-  And I upload the drawing and set <unitOfMeasure> scale
-  When I draw a rectangle annotation on default layer with default style 
-  And I delete the annotation via context menu
-  Then I validate the toaster
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator draws a rectangle annotation on default layer with default style
+  And the estimator deletes the annotation via context menu
+  Then the estimator validates the toaster
 
       Examples: 
     | regionIndustry | unitOfMeasure                |
@@ -91,13 +91,13 @@ Scenario: Delete placed rectangle annotation drawn via context menu
 
 @ignore
 Scenario: Copy paste rectangle annotation on same drawing with default layer / style
-  Given the user for <regionIndustry> has logged in
-  And the user creates a new <unitOfMeasure> job
-  And I upload the drawing and set <unitOfMeasure> scale
-  When I draw a rectangle annotation on default layer with default style 
-  And I copy and paste the annotation on the same drawing
-  And I select the annotation
-  Then I validate the Annotation Properties Side Panel for <unitofMeasure>
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator draws a rectangle annotation on default layer with default style
+  And the estimator copy and pastes the annotation on the same drawing
+  And the estimator selects the annotation
+  Then the estimator validates the rectangle Annotation Properties Side Panel for <unitOfMeasure>
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -106,13 +106,13 @@ Scenario: Copy paste rectangle annotation on same drawing with default layer / s
 
 @ignore
 Scenario: Copy paste rectangle annotation on same drawing with custom layer / style
-  Given the user for <regionIndustry> has logged in
-  And the user creates a new <unitOfMeasure> job
-  And I upload the drawing and set <unitOfMeasure> scale
-  When I draw a rectangle annotation on custom layer with custom style 
-  And I copy and paste the annotation on the same drawing
-  And I select the annotation
-  Then I validate the Annotation Properties Side Panel for <unitofMeasure>
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator draws a rectangle annotation on custom layer with custom style 
+  And the estimator copy and pastes the annotation on the same drawing
+  And the estimator selects the annotation
+  Then the estimator validates the rectangle Annotation Properties Side Panel for <unitOfMeasure>
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -121,13 +121,13 @@ Scenario: Copy paste rectangle annotation on same drawing with custom layer / st
 
 @ignore
 Scenario: Copy paste rectangle annotation on different drawing with default layer / style
-  Given the user for <regionIndustry> has logged in
-  And the user creates a new <unitOfMeasure> job
-  And I upload the drawing and set <unitOfMeasure> scale
-  When I draw a rectangle annotation on default layer with default style 
-  And I copy and paste the annotation on a different drawing
-  And I select the annotation
-  Then I validate the Annotation Properties Side Panel for <unitofMeasure>
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator draws a rectangle annotation on default layer with default style
+  And the estimator copy and pastes the annotation on a different drawing
+  And the estimator selects the annotation
+  Then the estimator validates the rectangle Annotation Properties Side Panel for <unitOfMeasure>
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -136,13 +136,13 @@ Scenario: Copy paste rectangle annotation on different drawing with default laye
 
 @ignore
 Scenario: Copy paste rectangle annotation on different drawing with custom layer / style
-  Given the user for <regionIndustry> has logged in
-  And the user creates a new <unitOfMeasure> job
-  And I upload the drawing and set <unitOfMeasure> scale
-  When I draw a rectangle annotation on custom layer with custom style 
-  And I copy and paste the annotation on a different drawing
-  And I select the annotation
-  Then I validate the Annotation Properties Side Panel for <unitofMeasure>
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator draws a rectangle annotation on custom layer with custom style 
+  And the estimator copy and pastes the annotation on a different drawing
+  And the estimator selects the annotation
+  Then the estimator validates the rectangle Annotation Properties Side Panel for <unitOfMeasure>
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 

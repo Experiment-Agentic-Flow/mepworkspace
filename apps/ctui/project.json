@@ -51,9 +51,9 @@
             "output": "/assets/"
           },
           {
-            "glob": "**/*",
-            "input": "node_modules/@trimble-creator/creator-craft-table/dist",
-            "output": "node_modules/@trimble-creator/"
+            "glob": "*/{images,dist/es,dist/workers}/**/*",
+            "input": "./node_modules/@technology",
+            "output": "/"
           },
           {
             "glob": "*.wasm",
@@ -70,9 +70,7 @@
           "apps/ctui/src/styles.scss"
         ],
         "stylePreprocessorOptions": {
-          "includePaths": [
-            "apps/ctui/src/styles"
-          ]
+          "includePaths": ["apps/ctui/src/styles"]
         },
         "scripts": [],
         "vendorChunk": true,
@@ -90,7 +88,7 @@
               "with": "apps/ctui/src/environments/environment.dev.ts"
             }
           ],
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -111,7 +109,7 @@
               "with": "apps/ctui/src/environments/environment.stg.ts"
             }
           ],
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -132,7 +130,7 @@
               "with": "apps/ctui/src/environments/environment.prod-eu.ts"
             }
           ],
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -153,7 +151,7 @@
               "with": "apps/ctui/src/environments/environment.prod-na.ts"
             }
           ],
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -162,9 +160,7 @@
           "buildOptimizer": true
         }
       },
-      "outputs": [
-        "{options.outputPath}"
-      ],
+      "outputs": ["{options.outputPath}"],
       "defaultConfiguration": ""
     },
     "serve": {
@@ -202,22 +198,14 @@
         "karmaConfig": "apps/ctui/karma.conf.js",
         "styles": [],
         "scripts": [],
-        "assets": [
-          "apps/ctui/src/favicon.ico",
-          "apps/ctui/src/assets"
-        ]
+        "assets": ["apps/ctui/src/favicon.ico", "apps/ctui/src/assets"]
       },
-      "outputs": [
-        "testreports/ctui"
-      ]
+      "outputs": ["testreports/ctui"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "apps/ctui/**/*.ts",
-          "apps/ctui/**/*.html"
-        ]
+        "lintFilePatterns": ["apps/ctui/**/*.ts", "apps/ctui/**/*.html"]
       }
     }
   },

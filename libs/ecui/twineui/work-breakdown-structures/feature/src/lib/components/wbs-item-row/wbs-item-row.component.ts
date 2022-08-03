@@ -10,7 +10,7 @@ import {
   WbsDto,
 } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { takeUntil, filter } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { ChangeMethod,WbsItemNotifier } from '@hcworkspace/ecui/ui-common';
@@ -30,7 +30,7 @@ import {
   SnackbarService,
   TextInputComponent,
 } from '@hcworkspace/ecui/ui-common';
-import { ChangeType, FieldPath, FocusHelper, TrackableChange, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { ChangeType, FocusHelper, TrackableChange, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { EstimateDataAccess } from '@hcworkspace/ecui/estimates/feature';
 import { Estimate } from '@hcworkspace/ecui/estimates/feature';
 import { WbsItem } from 'libs/ecui/twineui/estimates/feature/src/lib/data/WbsItem';
@@ -61,7 +61,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   // wbs type
   wbsRow: EditingWbsRow;
   @Input('wbs') set setWbs(value: EditingWbsRow) {
-    if (value != null) {
+    if (value != undefined) {
       this.wbsRow = value;
       this.wbsRow.codeLogic.validateKey = () => this.validateCodeKey();
       this.wbsRow.nameLogic.validateKey = () => this.validateNameKey();
@@ -143,10 +143,10 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     
     this.wbsItemsFacade.getCreated$.pipe(takeUntil(this.unsubscribe)).subscribe((createdRecord) => {
       if (
-        createdRecord != null &&
-        this.wbsRow != null &&
-        this.wbsRow.wbs != null &&
-        this.wbsRow.wbs.id == null &&
+        createdRecord != undefined &&
+        this.wbsRow != undefined &&
+        this.wbsRow.wbs != undefined &&
+        this.wbsRow.wbs.id == undefined &&
         this.wbsRow.code + this.wbsRow.name === createdRecord.code + createdRecord.name
       ) {
         this.wbsRow.wbs.id = createdRecord.id.toString();
@@ -181,17 +181,6 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
         this.wbsItemsFacade.clearUpdatedWbsItem();
       }
     });
-
-    this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.loadMoreMenu();
-    });
-
-    this.translation.events$
-      .pipe(filter((e) => e.type === 'translationLoadSuccess'))
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(() => {
-        this.loadMoreMenu();
-      });
 
     this.sharedEstimateService.sharedEstimate$.subscribe((estimate) => {
       if (estimate) {
@@ -298,6 +287,17 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     return true;
   }
 
+  codeEditComplete(event: boolean): boolean {
+    if ( ! event)
+      return false;
+
+    const valid = this.validateCodeBlur();
+    if (valid) {
+      this.wbsRow.dirty = false;
+      this.saveOrUpdate(this.wbsRow);
+    }
+  }  
+
   validateCodeBlur(): boolean {
     if (this.wbsRow.codeLogic.value !== this.wbsRow.code) {
       this.wbsRow.codeLogic.setValueDirect(this.wbsRow.code);
@@ -311,6 +311,17 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     this.setErrorId();
     return true;
   }
+
+  nameEditComplete(event: boolean): boolean {
+    if ( ! event)
+      return false;
+
+    const valid = this.validateNameBlur();
+    if (valid) {
+      this.wbsRow.dirty = false;
+      this.saveOrUpdate(this.wbsRow);
+    }
+  }  
 
   validateNameBlur(): boolean {
     if (this.wbsRow.nameLogic.value !== this.wbsRow.name) {
@@ -334,7 +345,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   hasDuplication(): boolean {
-    const siblingWbses: EditingWbsRow[] = this.getSiblingWbses;
+    const siblingWbses: EditingWbsRow[] = this.getSiblingWbses();
     return siblingWbses.filter((wbs) => wbs.wbs.id !== this.wbsRow.wbs.id).any((wbs) => this.checkDuplication(wbs));
   }
 
@@ -428,16 +439,16 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
     if (
       this.wbsRow.isRowSelected &&
-      (relatedTarget == null ||
-        this.wbsRow.codeInput == null ||
-        this.wbsRow.nameInput == null ||
+      (relatedTarget == undefined ||
+        this.wbsRow.codeInput == undefined ||
+        this.wbsRow.nameInput == undefined ||
         (relatedTarget !== this.wbsRow.codeInput.input.nativeElement &&
           relatedTarget !== this.wbsRow.nameInput.input.nativeElement))
     ) {
       this.checkCodeAndDescriptionEmpty();
 
       const isCurrentRowElement: boolean =
-        event.relatedTarget != null &&
+        event.relatedTarget != undefined &&
         this.wbsRowItem &&
         this.wbsRowItem.nativeElement.contains(event.relatedTarget as HTMLElement);
 
@@ -513,7 +524,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   deleteWbsFromCollection() {
-    const wbses = this.getSiblingWbses;
+    const wbses = this.getSiblingWbses();
     wbses.remove(this.wbsRow);
     this.allWbses.remove(this.wbsRow);
 
@@ -523,8 +534,8 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     }, 0);
   }
 
-  get getSiblingWbses(): EditingWbsRow[] {
-    if (this.wbsRow.editingWbsRowParent == null) {
+  getSiblingWbses(): EditingWbsRow[] {
+    if (this.wbsRow.editingWbsRowParent == undefined) {
       return this.parentWbses;
     } else {
       return this.wbsRow.editingWbsRowParent.children;

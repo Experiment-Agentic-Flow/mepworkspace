@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
-import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/legacy/ui';
+import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -33,7 +33,7 @@ describe('BomComponent', () => {
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule],
         declarations: [
           BomComponent,
-          MockComponent(NavigationBreadcrumbsComponent),
+          MockComponent(MepBreadcrumbComponent),
           MockComponent(BomItemGridComponent),
         ],
         providers: [
@@ -78,8 +78,8 @@ describe('BomComponent', () => {
       fixture.detectChanges();
 
       const breadcrumb = fixture.debugElement
-        .query(By.directive(NavigationBreadcrumbsComponent))
-        .injector.get(NavigationBreadcrumbsComponent);
+        .query(By.directive(MepBreadcrumbComponent))
+        .injector.get(MepBreadcrumbComponent);
 
       expect(breadcrumb.breadcrumbList).toEqual(
         jasmine.arrayContaining([
@@ -101,8 +101,8 @@ describe('BomComponent', () => {
       fixture.detectChanges();
 
       const breadcrumb = fixture.debugElement
-        .query(By.directive(NavigationBreadcrumbsComponent))
-        .injector.get(NavigationBreadcrumbsComponent);
+        .query(By.directive(MepBreadcrumbComponent))
+        .injector.get(MepBreadcrumbComponent);
 
       expect(breadcrumb.breadcrumbList).toEqual(
         jasmine.arrayContaining([
@@ -126,8 +126,8 @@ describe('BomComponent', () => {
       fixture.detectChanges();
 
       const breadcrumb = fixture.debugElement
-        .query(By.directive(NavigationBreadcrumbsComponent))
-        .injector.get(NavigationBreadcrumbsComponent);
+        .query(By.directive(MepBreadcrumbComponent))
+        .injector.get(MepBreadcrumbComponent);
 
       expect(breadcrumb.breadcrumbList).toEqual(
         jasmine.arrayContaining([
@@ -149,8 +149,8 @@ describe('BomComponent', () => {
       fixture.detectChanges();
 
       const breadcrumb = fixture.debugElement
-        .query(By.directive(NavigationBreadcrumbsComponent))
-        .injector.get(NavigationBreadcrumbsComponent);
+        .query(By.directive(MepBreadcrumbComponent))
+        .injector.get(MepBreadcrumbComponent);
 
       expect(breadcrumb.breadcrumbList).toEqual(
         jasmine.arrayContaining([
@@ -217,7 +217,7 @@ describe('BomComponent', () => {
     it('should show red toast when create orders got failure', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translateObject')
-        .withArgs('procurementProjects.projectDetails.bomGrid.createOrdersFailure')
+        .withArgs('procurementProjects.projectDetails.bomGrid.createOrdersFailure' as any)
         .and.returnValue(<any>'createOrdersFailure');
       const toastService = TestBed.inject(ToastService);
       spyOn(toastService, 'error');

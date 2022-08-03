@@ -40,7 +40,9 @@
     "editSelection": "Modifier la sélection",
     "graphicalElement": "Élément graphique utilisé pour ce comptage automatique:",
     "searchInWorkspaceLabel":"Rechercher dans l'espace de travail",
-    "searchEntireDrawingLabel":"Rechercher dans tout le dessin"
+    "searchEntireDrawingLabel":"Rechercher dans tout le dessin",
+    "rerunButton": "Relancer",
+    "editPrimarySearchLabel": "Modifier la recherche primaire"
   },
   "searchResult": {
     "autoCountLabel": "Comptage automatique",
@@ -51,7 +53,9 @@
     "drawResultsButton": "Dessiner les résultats",
     "uncountedResults": "résultats de recherche non comptés",
     "reviewOnDrawingButton": "Révision du dessin",
-    "selectAllResults": "Sélectionner tous les résultats"
+    "selectAllResults": "Sélectionner tous les résultats",
+    "editSearchButton": "Modifier la recherche",
+    "styleLabel": "Style"
   },
   "repeatSearch": {
     "cancelButton": "Annuler",

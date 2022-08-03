@@ -7,6 +7,8 @@
       "modifiedBy":"Modified By",
       "selectFolder": "Select a Folder",
       "selectFolderDescription": "Select a folder on the left to see your assemblies",
+      "createInitialFolder": "Create Initial Folder",
+      "createInitialFolderDescription":"Add initial folder by selecting the \"+\" icon in the upper left hand corner",
       "noAssemblies": "Selected Folder has no Assemblies",
       "noAssembliesDescription": "Drill down into another folder to see your assemblies",
       "deleteButtonTooltip": "Delete an assembly",
@@ -44,7 +46,8 @@
       "successDelete": "Folder was deleted",
       "failureDelete": "Folder was not deleted",
       "permanentlyDeleteFolder": "Confirm you want to delete folder and all of its contents",
-      "addAssembliesFolder": "Add a folder"
+      "addAssembliesFolder": "Add a folder",
+      "noData": "No data"
     },
     "manageFolder": {
       "createNewFolder": "Create New Folder",
@@ -56,5 +59,8 @@
       "folderNamePlaceholder": "Enter name",
       "createNewFolderSuccess": "New folder was successfully created",
       "createNewFolderFailure": "New folder was not added"
+    },
+     "folderTree":{
+     "searchPlaceholder": "Search entire assembly library"
     }
 }

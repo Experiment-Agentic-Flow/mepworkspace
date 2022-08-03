@@ -1,9 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DxTemplateDirective } from 'devextreme-angular';
 import { MockDirective } from 'ng-mocks';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { WbsAuditTrailExtendedCellTemplateComponent } from './wbs-audit-trail-extended-cell-template.component';
 import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-methods';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 describe('WbsAuditTrailExtendedCellTemplateComponent', () => {
   let component: WbsAuditTrailExtendedCellTemplateComponent;

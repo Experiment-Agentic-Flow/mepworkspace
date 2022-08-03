@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
-import { LinePatternType, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { linePatternMap, LinePatternType, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing, Legend } from '@hcworkspace/shared/drawings/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
@@ -41,7 +43,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   polarSettings$: Observable<PolarSettings>;
   enableLegend$: Observable<boolean>;
   enablePolarModeTool$: Observable<boolean>;
-  selectedOrDefaultStyle$: Observable<any>;
+  selectedOrDefaultStyle$: Observable<CanvasStyle>;
   enableAddersElevation$: Observable<boolean>;
   enableInsertPoint$: Observable<boolean>;
   enableDrawingCompare$: Observable<boolean>;
@@ -54,9 +56,11 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableDebugTool$: Observable<boolean>;
   keyboardShortcuts$: Observable<KeyboardShortcuts>;
   enableLinkedViewTool$: Observable<boolean>;
+  enableDetachedWindowSelect$: Observable<boolean>;
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
+    private canvasStyleMapper: CanvasStyleMapper,
     private drawingsFacade: DrawingsFacade,
     private layersFacade: LayersFacade,
     private licenseFacade: LicenseFacade,
@@ -156,22 +160,10 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     ]).pipe(
       map(([stylesEnabled, layersEnabled, style, layerId]) => {
         if (stylesEnabled) {
+          const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);
           return {
-            fill: style.fillColor,
-            stroke: style.lineColor,
-            strokeWidth: style.strokeWidth,
-            vertexStroke: style.pointColor,
-            highlighterColor: style.highlighterColor,
-            highlighterWidth: style.highlighterWidth,
-            linePattern: style.linePattern,
-            styleId: style.id,
-            circleStyle: style.pointStyle,
-            symbolPointId: style.symbolPointId,
-            radius: style.pointSize,
+            ...canvasStyle,
             layerId: layersEnabled ? layerId : 'default',
-            transparency: style.transparency,
-            pointText: style.pointText,
-            opacity: style.opacity,
           };
         }
         return {
@@ -179,13 +171,17 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
           strokeWidth: 3,
           vertexStroke: '#084a91',
           fill: '#084a91',
-          linePattern: LinePatternType.Solid,
-          styleId: 'default',
+          linePattern: linePatternMap[LinePatternType.Solid],
+          styleId: 'default'
         };
       })
     );
 
     this.keyboardShortcuts$ = this.sharedUserSettingsFacade.keyboardShortcuts$;
+    
+    this.enableDetachedWindowSelect$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_DetachedWindowSelect || environmentFeatures.detachedWindowSelect)
+    );
   }
 
   saveLegend(drawingId: string, legend: Legend) {

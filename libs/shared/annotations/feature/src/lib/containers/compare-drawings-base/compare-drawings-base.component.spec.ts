@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { COMPOSITION_BUFFER_MODE } from '@angular/forms';
 import { } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { DrawingCompareMode, ManualAlignStep } from '@hcworkspace/shared/annotations/model';
@@ -109,6 +110,8 @@ describe('CompareDrawingsBaseComponent', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(canvasManager, "loadDrawingsForCompare");
+        spyOn(component, "determineIfTransformationIsOnlyTranslations").and.returnValue(true);
+        component.drawingCompareMode = DrawingCompareMode.manual;
   
         const returnedMatrix = {
           a: 5.456,
@@ -129,7 +132,7 @@ describe('CompareDrawingsBaseComponent', () => {
   
         component.ngOnInit();
   
-        expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, returnedMatrix);
+        expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, returnedMatrix, true);
         expect(component.currentMatrix).toEqual(returnedMatrix);
       });
 
@@ -137,6 +140,8 @@ describe('CompareDrawingsBaseComponent', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(canvasManager, "loadDrawingsForCompare");
+        spyOn(component, "determineIfTransformationIsOnlyTranslations").and.returnValue(true);
+        component.drawingCompareMode = DrawingCompareMode.manual;
 
         const returnedMatrix = {};
 
@@ -150,7 +155,7 @@ describe('CompareDrawingsBaseComponent', () => {
 
         component.ngOnInit();
 
-        expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, null);
+        expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, null, true);
         expect(component.currentMatrix).toBeNull();
       });
 
@@ -277,51 +282,65 @@ describe('CompareDrawingsBaseComponent', () => {
     });
   });
 
-  describe('onCanvasResized()', () => {
-    describe('after setting isInManualAlignMode to true', () => {
-      it(`should set manual align mode to initialized and call activateManualAlignmentMode(), and call onToolSelected() with manual alignment pointgroup tool`, () => {
-        component.isInManualAlignMode = true;
-        component.isManualAlignModeInitialized = false;
-        component.drawingCompareMode = null;
-        spyOn(canvasManager, 'activateManualAlignmentMode');
-        spyOn(component, 'onToolSelected');
-  
-        component.onCanvasResized();
-  
-        expect(canvasManager.activateManualAlignmentMode).toHaveBeenCalled();
-        expect(component.onToolSelected).toHaveBeenCalledWith(toolsProvider.manualDrawingAlign);
-        expect(component.manualAlignStep).toBe(ManualAlignStep.step1);
-        expect(component.isManualAlignModeInitialized).toBe(true);
-        expect(component.drawingCompareMode).toBe(DrawingCompareMode.manual);
-        expect(drawingCompareSnackbarService.toggleManualAlignStepOne).toHaveBeenCalledWith(true);
-        expect(drawingCompareSnackbarService.hideAllSnackbars).toHaveBeenCalled();
+  describe('determineIfTransformationIsOnlyTranslations()', () => {
+    it('should return false if the matrix is null', () => {
+      const result = component.determineIfTransformationIsOnlyTranslations(null);
+
+      expect(result).toBe(false);
+    });
+
+    [
+      {
+        matrix: {a: 1.0005 , b: 0.00009, c: 0.00008 ,d: 1.000009, tx: 45.12, ty: 37.87,},
+        result: true, aParameter: "1.0", bParameter: "0.0",cParameter: "1.0", dParameter: "0.0", txParameter: "not 0.0", tyParameter: "not 0.0"
+      },
+      {
+        matrix: {a: -1.0005 , b: 0.00009, c: 0.00008 ,d: 1.000009, tx: 45.12, ty: 37.87,},
+        result: true, aParameter: "-1.0", bParameter: "0.0",cParameter: "1.0", dParameter: "0.0", txParameter: "not 0.0", tyParameter: "not 0.0"
+      },
+      {
+        matrix: {a: 1.0005 , b: 0.00009, c: 0.00008 ,d: -1.000009, tx: 45.12, ty: 37.87,},
+        result: true, aParameter: "1.0", bParameter: "0.0",cParameter: "-1.0", dParameter: "0.0", txParameter: "not 0.0", tyParameter: "not 0.0"
+      },
+      {
+        matrix: {a: 15.1 , b: 0.00009, c: 0.00008 ,d: -1.000009, tx: 45.12, ty: 37.87},
+        result: false, aParameter: "not equal to 1.0 or -1.0", bParameter: "0.0",cParameter: "1.0", dParameter: "0.0", txParameter: "0.0", tyParameter: "0.0"
+      },
+      {
+        matrix: {a: 1.0005 , b: 0.00009, c: 0.00008 ,d: -15.000009, tx: 45.12, ty: 37.87,},
+        result: false, aParameter: "1.0", bParameter: "0.0",cParameter: "1.0", dParameter: "not equal to 1.0 or -1.0", txParameter: "not 0.0", tyParameter: "not 0.0"
+      },
+      {
+        matrix: {a: 1.0005 , b: 1.00009, c: 0.00008 ,d: 1.0, tx: 45.12, ty: 37.87,},
+        result: false, aParameter: "1.0", bParameter: "not equal to 0.0",cParameter: "1.0", dParameter: "1.0", txParameter: "not 0.0", tyParameter: "not 0.0"
+      },
+      {
+        matrix: {a: 1.0005 , b: 0.00009, c: 1.00008 ,d: 1.000009, tx: 45.12, ty: 37.87,},
+        result: false, aParameter: "1.0", bParameter: "0.0",cParameter: "not equal to 0.0", dParameter: "0.0", txParameter: "not 0.0", tyParameter: "not 0.0"
+      },
+      {
+        matrix: {a: 1.0005 , b: 0.00009, c: 0.00008 ,d: 1.000009, tx: 0.000012, ty: 37.87,},
+        result: false, aParameter: "1.0", bParameter: "0.0",cParameter: "1.0", dParameter: "0.0", txParameter: "0.0", tyParameter: "not 0.0"
+      },
+      {
+        matrix: {a: 1.0005 , b: 0.00009, c: 0.00008 ,d: 1.000009, tx: 45.12, ty: 0.000008,},
+        result: false, aParameter: "1.0", bParameter: "0.0",cParameter: "1.0", dParameter: "0.0", txParameter: "not 0.0", tyParameter: "0.0"
+      },
+    ].forEach(value => {
+      it(`should return ${value.result} if matrix property a to one decimal place is ${value.aParameter} and
+          property b to one decimal place is ${value.bParameter} and
+          property c to one decimal place is ${value.cParameter} and
+          property d to one decimal place is ${value.dParameter} and
+          tx to one decimal place is ${value.txParameter} and
+          tx to one decimal place is ${value.tyParameter}`, () => {
+
+          const result = component.determineIfTransformationIsOnlyTranslations({a: 1.0005 , b: 0.00009, c: 0.00008 ,d: -1.000009, tx: 45.12, ty: 37.87,});
+
+          expect(result).toBe(true);
       });
     });
 
-    describe('when there are no valid values', () => {
-      [
-        { isInMode: true, isModeInitialized: true },
-        { isInMode: false, isModeInitialized: false }
-      ]
-      .forEach(({isInMode, isModeInitialized}) => {
-        it(`should do nothing when isInManualAlignMode is ${isInMode} and isManualAlignModeInitialized is ${isModeInitialized}`, () => {
-          component.isInManualAlignMode = isInMode;
-          component.isManualAlignModeInitialized = isModeInitialized;
-          component.manualAlignStep = null;
-          component.drawingCompareMode = DrawingCompareMode.auto;
-          spyOn(canvasManager, 'activateManualAlignmentMode');
-          spyOn(component, 'onToolSelected');
-  
-          component.onCanvasResized();
-  
-          expect(component.manualAlignStep).toBe(null);
-          expect(component.drawingCompareMode).toBe(DrawingCompareMode.auto);
-          expect(canvasManager.activateManualAlignmentMode).not.toHaveBeenCalled();
-          expect(component.onToolSelected).not.toHaveBeenCalled();
-          expect(drawingCompareSnackbarService.toggleManualAlignStepOne).not.toHaveBeenCalled();
-        });
-      });
-    });
+   
   });
 
   describe('onActivateManualAlignMode()', () => {
@@ -329,11 +348,13 @@ describe('CompareDrawingsBaseComponent', () => {
       component.onActivateManualAlignMode();
 
       expect(component.isInManualAlignMode).toBe(true);
-      expect(component.isNextBtnDisabled).toBe(true);
-      expect(component.isManualAlignModeInitialized).toBe(false);
-      expect(component.manualAlignStep).toBe(null);
+      expect(component.isNextBtnDisabled).toBe(true);      
       expect(component.manualAlignStep1Annotations).toEqual([]);
-      expect(component.manualAlignStep2Annotations).toEqual([]);
+      expect(component.manualAlignStep2Annotations).toEqual([]);    
+      expect(component.snackbarService.hideAllSnackbars).toHaveBeenCalled();
+      expect(component.snackbarService.toggleManualAlignStepOne).toHaveBeenCalledWith(true);
+      expect(component.manualAlignStep).toEqual(ManualAlignStep.step1);
+      expect(component.drawingCompareMode).toEqual(DrawingCompareMode.manual);
     });
 
     it('should set isInManualAlignMode to true', () => {
@@ -370,19 +391,30 @@ describe('CompareDrawingsBaseComponent', () => {
   });
 
   describe('onDeactivateManualAlignMode()', () => {
-    it('should reset manual alignment values and cancel drawing compare mode', () => {
-      const cancelSpy = spyOn(component, 'onCancelDrawingCompareMode');
+    it('should reset manual alignment values', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      spyOn(component.toggleSpinner, "emit");
+      spyOn(canvasManager, "resetDrawingCompare");
+      spyOn(component, "automaticallyAlignDrawings");
+      component.drawingCompareMode = DrawingCompareMode.manual;
+      component.isInManualAlignMode = true;
+      component.manualAlignStep1Annotations = <any>[{id: "1234"}];
+      component.manualAlignStep2Annotations = <any>[{id: "15678"}];
+      component.isNextBtnDisabled = false;
+      component.manualAlignStep = ManualAlignStep.step2
 
       component.onDeactivateManualAlignMode();
 
-      expect(cancelSpy).toHaveBeenCalled();
-
-      expect(component.isInManualAlignMode).toBe(false);
-      expect(component.isManualAlignModeInitialized).toBe(false);
-      expect(component.isNextBtnDisabled).toBe(true);
-      expect(component.manualAlignStep).toBe(null);
+      expect(component.automaticallyAlignDrawings).toHaveBeenCalled();
+      expect(component.toggleSpinner.emit).toHaveBeenCalledWith(true);
+      expect(component.snackbarService.hideAllSnackbars).toHaveBeenCalled();
+      expect(canvasManager.resetDrawingCompare).toHaveBeenCalled();
       expect(component.manualAlignStep1Annotations).toEqual([]);
       expect(component.manualAlignStep2Annotations).toEqual([]);
+      expect(component.isInManualAlignMode).toBe(false);
+      expect(component.isNextBtnDisabled).toBe(true);
+      expect(component.manualAlignStep).toBeNull();
+      expect(component.drawingCompareMode).toEqual(DrawingCompareMode.auto);
     });
   });
 
@@ -560,13 +592,11 @@ describe('CompareDrawingsBaseComponent', () => {
       spyOn(component.toggleSpinner, 'emit');
       spyOn(canvasManager, 'endRun');
       component.isInManualAlignMode = true;
-      component.isManualAlignModeInitialized = true;
 
       component.onManualAlignmentComplete();
 
       expect(component.toggleSpinner.emit).toHaveBeenCalledWith(true);
       expect(component.isInManualAlignMode).toBe(false);
-      expect(component.isManualAlignModeInitialized).toBe(false);
       expect(canvasManager.endRun).toHaveBeenCalledWith(false);
     });
 
