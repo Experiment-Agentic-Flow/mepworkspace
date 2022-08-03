@@ -10,7 +10,7 @@
     [tabIndex]="-1"
     title="{{ t('assemblies.manageFolder.createNewFolder') }}"
     [wrapperAttr]="{ class: 'manage-folder-dialog' }"
-    (onHiding)="popupHiding($event)"
+    (onHiding)="onPopupHiding($event)"
   >
     <dxi-toolbar-item toolbar="top" location="after">
       <button id="closeManageFolderPopUp" type="button" class="btn close-icon-holder" (click)="closePopUp()">
