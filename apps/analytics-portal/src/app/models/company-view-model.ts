@@ -16,9 +16,10 @@
 * Trimble Inc.
 */
 
+import { CompanyRole } from './company-role';
 
 export class CompanyViewModel {
   public id: number;
   public name: string;
-  public role: string;
+  public role: CompanyRole;
 }

@@ -142,7 +142,7 @@
                             </ng-template>
                             <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
                               <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected"
-                              [ngModelOptions]="{ standalone : true }"/> {{item.name}} ({{item.role}})
+                              [ngModelOptions]="{ standalone : true }"/> {{item.name}} ({{getRoleName(item.role)}})
                             </ng-template>
                         </ng-select>
                       </div>
@@ -245,6 +245,12 @@
                             formControlName="monitorSelection">
                         <label for="ad-click-count" class="radio-label">Ad Click Count</label>
                     </div>
+
+                    <div>
+                      <input id="item-search-count" type="radio" value="ItemSearches" name="monitorSelection"
+                          formControlName="monitorSelection">
+                      <label for="item-search-count" class="radio-label">Item Search Count</label>
+                  </div>
                 </div>
 
                 <div class="form-group">

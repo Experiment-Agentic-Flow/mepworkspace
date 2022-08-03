@@ -15,6 +15,8 @@ import { MockErrorService } from 'apps/analytics-portal/src/testing/mocks/mock-e
 import { AlertsService } from 'apps/analytics-portal/src/app/services/alerts.service';
 import { MockAlertsService } from 'apps/analytics-portal/src/testing/mocks/mock-alerts.service';
 import { CatalogViewModel } from '../../models/catalog-view-model';
+import { CustomerRole } from '../../models/customer-role';
+import { CompanyRole } from '../../models/company-role';
 
 describe('AlertSetupComponent', () => {
   let component: AlertSetupComponent;
@@ -348,12 +350,12 @@ describe('AlertSetupComponent', () => {
       {
         id: 1,
         name: 'name1',
-        role: 'role'
+        role: CompanyRole.Manufacturer
       },
       {
         id: 2,
         name: 'name2',
-        role: 'role'
+        role: CompanyRole.Manufacturer
       }
     ];
 
@@ -407,12 +409,12 @@ describe('AlertSetupComponent', () => {
       {
         id: 1,
         name: 'name1',
-        role: 'role'
+        role: CompanyRole.Manufacturer
       },
       {
         id: 2,
         name: 'name2',
-        role: 'role'
+        role: CompanyRole.Manufacturer
       }
     ];
     component.selectAllCompanies();

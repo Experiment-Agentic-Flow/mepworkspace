@@ -14,6 +14,7 @@ import { CompanyViewModel } from '../../models/company-view-model';
 import { CatalogViewModel } from '../../models/catalog-view-model';
 import { SearchFiltersViewModel } from '../../models/search-filters-view-model';
 import { CommodityViewModel } from '../../models/commodity-view-model';
+import { CompanyRole } from '../../models/company-role';
 
 @Component({
   selector: 'app-alert-setup',
@@ -67,6 +68,7 @@ export class AlertSetupComponent implements OnInit {
       return null;
     }
   }
+
 
   ngOnInit(): void {
     this.alertForm = new FormGroup({
@@ -124,6 +126,11 @@ export class AlertSetupComponent implements OnInit {
     });
     return selectedCatalogs;
   }
+
+  public getRoleName(role: CompanyRole) {
+    return CompanyRole[role];
+  }
+
   proceedToNextStep(nextstep: number) {
     if(nextstep === 4){
       this.alertForm.disable();
@@ -241,7 +248,7 @@ export class AlertSetupComponent implements OnInit {
       trigger: +AlertTrigger[this.alertForm.value.triggerSelection],
       count: this.alertForm.value.triggerCount,
       monitor: +AlertMonitor[this.alertForm.value.monitorSelection],
-      ads: this.alertForm.value.selectedAds,
+      ads: this.alertForm.value.selectedAds.length === 0 ? null : this.alertForm.value.selectedAds,
       companies: this.checkCompanies(),
       commodities: this.sortCommodities(),
       dataEndDate: this.convertToUtc(this.alertForm.value.start[1]),
