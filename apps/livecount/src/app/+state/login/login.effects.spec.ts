@@ -8,12 +8,8 @@ import {
   GetSession,
   MepAuthenticateActionTypes,
   SessionAcquired,
-} from '@hcworkspace/shared/mep-authenticate/data-access';
-import {
-  CustomerFacade,
-  LicenseActions,
-  CustomerActions
-} from '@hcworkspace/shared/mep-license-v3/data-access';
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { CustomerFacade, LicenseActions, CustomerActions } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
@@ -116,7 +112,7 @@ describe('LoginEffects', () => {
   });
 
   it('should call userHasAcceptedTerms$ when customer$ having values', () => {
-    customerFacade.customer$ = of({ id: 'test', licenseType: 1 } as Customer);
+    customerFacade.customer$ = of({ accountId: 'test', licenseType: 1 } as Customer);
 
     actions$ = hot('(ab)', { a: userHasAcceptedTerms, b: acceptedTermsSuccess });
     const subject = TestBed.inject(LoginEffects);
@@ -242,7 +238,7 @@ describe('LoginEffects', () => {
   });
 
   it('should dispatch TermsActions.getAcceptanceTermsStatus on CustomerSelected action with getByTag payload set to true', () => {
-    customerFacade.customer$ = of({ id: 'test', licenseType: 1, sku: 'sku22' } as Customer);
+    customerFacade.customer$ = of({ accountId: 'test', licenseType: 1, sku: 'sku22' } as Customer);
     actions$ = hot('a', { a: CustomerActions.CustomerSelected(<any>{}) });
 
     const effects = TestBed.inject(LoginEffects);

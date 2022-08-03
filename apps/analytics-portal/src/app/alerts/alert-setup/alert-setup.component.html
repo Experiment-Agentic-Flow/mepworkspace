@@ -51,7 +51,7 @@
                     <div class="form-group">
                         <label for="trigger-count">What count should trigger a notification?</label>
                         <div><input class="form-control" id="trigger-count" type="number" placeholder="e.g. 20"
-                                name="triggerCount" formControlName="triggerCount" min="1" oninput="this.value = 
+                                name="triggerCount" formControlName="triggerCount" min="1" max="9999" oninput="this.value =
                                 !!this.value && Math.abs(this.value) >= 1 ? Math.abs(this.value) : null">
                         </div>
                     </div>
@@ -68,7 +68,7 @@
                         formControlName="start"
                         bsDaterangepicker
                         [bsConfig]="{ adaptivePosition: true }"
-                        (bsValueChange)="validateDateRange($event)" >                        
+                        (bsValueChange)="validateDateRange($event)" >
                         <label *ngIf="!validDateRange" style="color: red;" for="start-date">Please select an end date that is in the future.</label>
                 </div>
 
@@ -85,10 +85,10 @@
             </div>
             <button class="btn btn-primary next-button" [disabled]="this.alertForm.value.monitorSelection === '' ||
               this.alertForm.value.triggerSelection === '' ||
-              this.alertForm.value.start === null || 
-              (this.alertForm.value.triggerSelection === 'Count' && this.alertForm.value.triggerCount === null) || 
-              !validDateRange" type="submit">Next</button>
-            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button>
+              this.alertForm.value.start === null ||
+              (this.alertForm.value.triggerSelection === 'Count' && this.alertForm.value.triggerCount === null) ||
+              !validDateRange || this.alertForm.value.triggerCount > 9999" type="submit">Next</button>
+            <button class="btn btn-outline-dark next-button" (click)="cancel()">Cancel</button>
         </form>
     </div>
 </div>
@@ -107,13 +107,13 @@
                             <input class="form-control" type="checkbox" [value]="ad.id" [checked]="this.alertForm.value.selectedAds.indexOf(ad.id) > -1" (change)="onCheckChange($event)">
                             <p class="description-text">{{ad.description}}</p>
                         </div>
-                        <img src="{{ad.adImageUri}}" (error)="ad.adImageUri = '../../../assets/images/Blocker-Image.png'" class="ad-image" alt="Ad-Image">
+                        <img src="{{ad.adImageUri}}" (error)="ad.adImageUri = '../../../assets/images/Blocker-Image.png'" class="ad-image shadow-sm" alt="Ad-Image">
                     </div>
                 </div>
             </div>
             <button class="btn btn-primary next-button" [disabled]="this.alertForm.value.selectedAds.length < 1" type="submit">Next</button>
             <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(1)" type="submit">Back</button>
-            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button>
+            <button class="btn btn-outline-dark next-button" (click)="cancel()">Cancel</button>
         </form>
     </div>
 </div>
@@ -147,7 +147,7 @@
             [disabled]="this.alertForm.value.alertName === null || this.alertForm.value.alertName === '' ||
             this.alertForm.value.notificationEndDate === null">Next</button>
             <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(2)" type="submit">Back</button>
-            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button>
+            <button class="btn btn-outline-dark next-button" (click)="cancel()" type="submit">Cancel</button>
         </form>
     </div>
 </div>
@@ -257,7 +257,7 @@
             </div>
             <button class="btn btn-primary next-button" type="submit">Submit</button>
             <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(3)" type="submit">Back</button>
-            <button class="btn btn-outline-dark next-button" (click)="submit(false)" type="submit">Cancel</button>
+            <button class="btn btn-outline-dark next-button" (click)="cancel()">Cancel</button>
         </form>
     </div>
 </div>

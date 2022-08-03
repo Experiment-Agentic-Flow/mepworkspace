@@ -40,7 +40,9 @@
     "editSelection": "Edit Selection",
     "graphicalElement": "Graphical element used for this Auto Count:",
     "searchInWorkspaceLabel": "Search in Workspace",
-    "searchEntireDrawingLabel": "Search Entire Drawing"
+    "searchEntireDrawingLabel": "Search Entire Drawing",
+    "rerunButton": "Rerun",
+    "editPrimarySearchLabel": "Edit Primary Search"
   },
   "searchResult": {
     "autoCountLabel": "Auto Count",
@@ -51,7 +53,9 @@
     "drawResultsButton": "Draw Results",
     "uncountedResults": "uncounted search results",
     "reviewOnDrawingButton": "Review on Drawing",
-    "selectAllResults": "Select All Results"
+    "selectAllResults": "Select All Results",
+    "editSearchButton": "Edit Search",
+    "styleLabel": "Style"
   },
   "repeatSearch": {
     "cancelButton": "Cancel",

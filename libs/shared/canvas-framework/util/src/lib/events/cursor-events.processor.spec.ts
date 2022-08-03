@@ -8,7 +8,7 @@ import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
-import { MODES, MOUSE_EVENT_BUTTONS, REVIEW_COLOR } from '../config/constants';
+import { MODES, MOUSE_EVENT_BUTTON, REVIEW_COLOR } from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import { DecorationSpecialTypes } from '../models/decoration-special-types';
 import { ContextInfo, ContextProcessor } from './context.processor';
@@ -83,29 +83,9 @@ describe('CursorEventsProcessor', () => {
 
       const result = subject.onContextMenu(mouseEvent);
 
-      expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(mouseEvent);
+      expect((ActiveCanvas.canvas.getPointer as jasmine.Spy).calls.argsFor(0)).toEqual([mouseEvent]);
       expect(result.canvasClickPoint).toEqual(ActiveCanvas.canvas.getPointer(mouseEvent));
     });
-
-    it('should cancel pan if returning context info', fakeAsync(() => {
-      (contextProcessor.buildContextInfo as jasmine.Spy).and.returnValue({});
-
-      subject.onContextMenu(mouseEvent);
-
-      expect(ActiveCanvas.canvas.fire).not.toHaveBeenCalledWith('pan:cancelled');
-      tick();
-      expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith('pan:cancelled');
-    }));
-
-    it('should NOT cancel pan if NOT returning context info', fakeAsync(() => {
-      (contextProcessor.buildContextInfo as jasmine.Spy).and.returnValue(null);
-
-      subject.onContextMenu(mouseEvent);
-      tick();
-
-      expect(ActiveCanvas.canvas.fire).not.toHaveBeenCalledWith('pan:cancelled');
-    }));
-
   });
 
   describe('onMouseDown', () => {
@@ -115,7 +95,7 @@ describe('CursorEventsProcessor', () => {
 
     it('should not invoke CallbackHandler if is not ReviewOnDrawingInProgress', () => {
       mouseEvent = {
-        button: MOUSE_EVENT_BUTTONS.left,
+        button: MOUSE_EVENT_BUTTON.left,
       } as MouseEvent;
 
       const target: any = {
@@ -132,10 +112,10 @@ describe('CursorEventsProcessor', () => {
 
     using
       .cases(
-        [MOUSE_EVENT_BUTTONS.middle],
-        [MOUSE_EVENT_BUTTONS.right],
-        [MOUSE_EVENT_BUTTONS.fourth],
-        [MOUSE_EVENT_BUTTONS.fifth]
+        [MOUSE_EVENT_BUTTON.middle],
+        [MOUSE_EVENT_BUTTON.right],
+        [MOUSE_EVENT_BUTTON.fourth],
+        [MOUSE_EVENT_BUTTON.fifth]
       )
       .it('should not invoke CallbackHandler for other mouse events than mouse button left', (mouseButton) => {
         mouseEvent = {
@@ -157,7 +137,7 @@ describe('CursorEventsProcessor', () => {
 
     it('should not invoke CallbackHandler if annotation is counted', () => {
       mouseEvent = {
-        button: MOUSE_EVENT_BUTTONS.left,
+        button: MOUSE_EVENT_BUTTON.left,
       } as MouseEvent;
 
       const target: any = {
@@ -173,7 +153,7 @@ describe('CursorEventsProcessor', () => {
 
     using.cases([null], [undefined]).it('should not invoke CallbackHandler without annotation', (target) => {
       mouseEvent = {
-        button: MOUSE_EVENT_BUTTONS.left,
+        button: MOUSE_EVENT_BUTTON.left,
       } as MouseEvent;
 
       const canvasService = TestBed.inject(ActiveCanvasService);
@@ -187,7 +167,7 @@ describe('CursorEventsProcessor', () => {
       .cases([false], [true])
       .it('should invoke updateAnnotationReviewCallback with select status changed', (selected) => {
         mouseEvent = {
-          button: MOUSE_EVENT_BUTTONS.left,
+          button: MOUSE_EVENT_BUTTON.left,
         } as MouseEvent;
 
         const target: any = {
@@ -210,7 +190,7 @@ describe('CursorEventsProcessor', () => {
 
     using.cases([false], [true]).it('should set base fill color consistent with selected status', (selected) => {
       mouseEvent = {
-        button: MOUSE_EVENT_BUTTONS.left,
+        button: MOUSE_EVENT_BUTTON.left,
       } as MouseEvent;
 
       const target: any = {
@@ -333,8 +313,8 @@ describe('CursorEventsProcessor', () => {
       expect(result.x).toBe(3344);
       expect(result.y).toBe(4455);
 
-      expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(windowEvent);
-      expect(ActiveCanvas.canvas.getPointer).not.toHaveBeenCalledWith(mouseEvent);
+      expect((ActiveCanvas.canvas.getPointer as jasmine.Spy).calls.argsFor(0)).toEqual([windowEvent]);
+      expect((ActiveCanvas.canvas.getPointer as jasmine.Spy).calls.argsFor(0)).not.toEqual([mouseEvent]);
     });
   });
 
@@ -350,8 +330,8 @@ describe('CursorEventsProcessor', () => {
       expect(result.x).toBe(1344);
       expect(result.y).toBe(2455);
 
-      expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(windowEvent);
-      expect(ActiveCanvas.canvas.getPointer).not.toHaveBeenCalledWith(mouseEvent);
+      expect((ActiveCanvas.canvas.getPointer as jasmine.Spy).calls.argsFor(0)).toEqual([windowEvent]);
+      expect((ActiveCanvas.canvas.getPointer as jasmine.Spy).calls.argsFor(0)).not.toEqual([mouseEvent]);
     });
   });
 
@@ -360,23 +340,23 @@ describe('CursorEventsProcessor', () => {
       callback();
 
       subject.getMostRecentPointer();
-      expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(mouseEvent);
+      expect((ActiveCanvas.canvas.getPointer as jasmine.Spy).calls.argsFor(1)).toEqual([mouseEvent]);
 
       (ActiveCanvas.canvas.getPointer as jasmine.Spy).calls.reset();
 
       subject.getLastCanvasPointer();
-      expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(mouseEvent);
+      expect((ActiveCanvas.canvas.getPointer as jasmine.Spy).calls.argsFor(1)).toEqual([mouseEvent]);
     });
   }
 
   function shouldGetLastCanvasPointer(callback: Function) {
-    (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.returnValues(null, { x: 56, y: 78 });
+    (ActiveCanvas.canvas.getPointer as any).and.returnValues(null, { x: 56, y: 78 });
 
     callback();
 
     const lastPoint = subject.getLastCanvasPointer();
 
-    expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(mouseEvent);
+    expect((ActiveCanvas.canvas.getPointer as jasmine.Spy).calls.argsFor(1)).toEqual([mouseEvent]);
     expect(lastPoint.x).toBe(56);
     expect(lastPoint.y).toBe(78);
 
@@ -390,7 +370,7 @@ describe('CursorEventsProcessor', () => {
 
     const canvasPointer = subject.getLastCanvasPointer();
 
-    expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(windowEvent);
+    expect((ActiveCanvas.canvas.getPointer as jasmine.Spy).calls.argsFor(0)).toEqual([windowEvent]);
     expect(ActiveCanvas.canvas.getVpCenter).toHaveBeenCalled();
     expect(canvasPointer.x).toEqual(12);
     expect(canvasPointer.y).toEqual(34);

@@ -85,7 +85,8 @@ export const environment: IEnvironment = {
     selectionOutline: false,
     pinnedViews: false,
     linkedViews: false,
-    craftTableAssemblyTakeoff: false
+    craftTableAssemblyTakeoff: false,
+    detachedWindowSelect: false,
   },
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
@@ -94,5 +95,5 @@ export const environment: IEnvironment = {
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2-2',
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
   termsCommonTag: 'MEP-COMMON',
-  viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view'
+  viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
 };

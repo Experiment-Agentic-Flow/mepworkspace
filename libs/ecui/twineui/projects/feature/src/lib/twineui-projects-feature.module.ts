@@ -1,9 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
-import { MepAuthGuard } from '@hcworkspace/ecui/mepauthenticate';
-import { LicenseGuard, CustomerGuard } from '@hcworkspace/ecui/meplicense';
-import { TwineFeatureGuard } from '@hcworkspace/ecui/twine-persist';
 import { ProjectsComponent } from './containers/projects/projects.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -21,29 +18,43 @@ import { ProjectsAdminComponent } from './components/admin/projects-admin.compon
 
 import { UtilsCommonModule, ModalUrlService } from '@hcworkspace/ecui/utils-common';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
-const authGuards: any[] = [MepAuthGuard, LicenseGuard, CustomerGuard, TwineFeatureGuard];
+const authGuards: any[] = [MepAuthenticateGuard];
 
 export const projectsRoutes: Route[] = [
   { path: '', component: ProjectsComponent, canActivate: [...authGuards] },
   { path: 'create', component: CreateProjectComponent, canActivate: [...authGuards] },
   { path: 'admin', component: ProjectsAdminComponent, canActivate: [...authGuards] },
   { path: ':projectId', component: ProjectComponent, canActivate: [...authGuards] },
-  { path: ':projectId/estimates', children: [...estimatingRoutes], canActivate: [...authGuards] }
+  { path: ':projectId/estimates', children: [...estimatingRoutes], canActivate: [...authGuards] },
 ];
 
 @NgModule({
   imports: [
-    CommonModule, RouterModule, FormsModule, UiCommonModule, UtilsCommonModule, MatIconModule, TranslocoModule,
-    TranslocoLocaleModule.init(), WjInputModule
+    CommonModule,
+    RouterModule,
+    FormsModule,
+    UiCommonModule,
+    UtilsCommonModule,
+    MatIconModule,
+    TranslocoModule,
+    TranslocoLocaleModule.init(),
+    WjInputModule,
   ],
   declarations: [
-    ProjectsComponent, CreateProjectComponent, ProjectComponent, ProjectSettingsComponent,
-    InvitePersonsComponent, SearchPersonComponent, ProjectMemberComponent, ProjectsAdminComponent
-  ]
+    ProjectsComponent,
+    CreateProjectComponent,
+    ProjectComponent,
+    ProjectSettingsComponent,
+    InvitePersonsComponent,
+    SearchPersonComponent,
+    ProjectMemberComponent,
+    ProjectsAdminComponent,
+  ],
 })
 export class TwineuiProjectsFeatureModule {
   constructor(modalUrlService: ModalUrlService) {
-    modalUrlService.register(["projects/create"]);
+    modalUrlService.register(['projects/create']);
   }
 }

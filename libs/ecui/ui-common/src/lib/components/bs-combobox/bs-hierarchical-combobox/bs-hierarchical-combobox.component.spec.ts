@@ -174,7 +174,7 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
         childList: items
       },
       { text: 'item3', key: '3' }
-    ];
+    ] as unknown as BsBaseItem[];
     component.itemClicked(items[0], event);
     fixture.detectChanges();
     component.itemClicked(items[1], event);
@@ -248,7 +248,7 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
         childList: items
       },
       { text: 'item3', key: '3' }
-    ];
+    ] as unknown as BsBaseItem[];
     // tslint:disable-next-line: deprecation
     component.itemClicked(items[3], event);
     expect(component.items.length).toBe(3);
@@ -272,10 +272,10 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
         text: 'item1',
         key: '1',
         url: 'item1',
-        childList: [{ name: 'item1child', id: '101', text: 'item1child', key: '1@item1' },{ name: 'item2child', id: '102', text: 'item2child', key: '2@item1' }]
+        childList: [{ name: 'item1child', id: '101', text: 'item1child', key: '1@item1' },{ name: 'item2child', id: '102', text: 'item2child', key: '2@item1' }] as unknown as BsBaseItem[] 
       },
       { name: 'item2', id: '2', text: 'item2', key: '2', url: 'item1' , childList: { name: 'item2child', id: '102', text: 'item2child', key: '2@item1' }},
-    ];
+    ] as unknown as BsBaseItem[];
     component.selectedValue = '1@item1';
     fixture.detectChanges();
     expect(component._selectedValue).toBe('1@item1');
@@ -308,7 +308,7 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
       { name: 'item1', id: '1', text: 'item1', key: '1', url: 'item1', childList:{ name: 'item2', id: '2', text: 'item2', key: '2', url: 'item1'} },
       { name: 'item2', id: '2', text: 'item2', key: '2', url: 'item1' },
       { text: 'item3', key: '3' }
-    ];
+    ] as unknown as BsBaseItem[];
     const event = { key: KeyboardEventKey.Space } as KeyboardEvent;
     component.onTabSelectItem(event, 1, component.items[0]);
     expect(component.items.length).toBe(3);
@@ -353,7 +353,7 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
         HierarchicalItem: items,
         childList: items
       }
-    ];
+    ] as unknown as BsBaseItem[];
     dispatchEvent(
       new KeyboardEvent('', {
         bubbles: true,
@@ -427,7 +427,7 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
         childList: items
       },
       { text: 'item3', key: '3' }
-    ];
+    ] as unknown as BsBaseItem[];
 
     component.itemsSource = component.items;
 
@@ -470,7 +470,7 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
         childList: items
       },
       { text: 'item3', key: '3' }
-    ];
+    ] as unknown as BsBaseItem[];
     component.isHierarchyAvailable = true;
     component.itemsSource = component.items;
     component.ngOnChanges({ itemsSource: <any>{ currentValue: component.items } });

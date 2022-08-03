@@ -15,8 +15,8 @@ const getHasEstimatesWithoutAProject = createSelector(estimatesQuery.getAllEstim
 const getWbsTreeList = createSelector(
   estimatesQuery.getSelectedEstimate,
   estimatesQuery.getLoaded,
-  (estimate: HcuiEstimate, isLoaded) => {
-    const selectedEstimateWbsTreeList = isLoaded && estimate ? estimate.workBreakdownTreeList : [];
+  (estimate, isLoaded) => {
+    const selectedEstimateWbsTreeList = isLoaded && estimate ? (estimate as HcuiEstimate).workBreakdownTreeList : [];
     return selectedEstimateWbsTreeList;
   }
 );

@@ -9,8 +9,13 @@ import { of } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { CreateEstimateComponent } from './create-estimate.component';
-import { AuthFacade } from '@hcworkspace/ecui/twine-persist';
-import { CreateMEPEstimateDto, EstimatesFacade, EstimateError, MEPEstimateDto } from '@hcworkspace/ecui/estimates/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import {
+  CreateMEPEstimateDto,
+  EstimatesFacade,
+  EstimateError,
+  MEPEstimateDto,
+} from '@hcworkspace/ecui/estimates/data-access';
 import { UiCommonModule, SuggestionSelection, UnitSearchType } from '@hcworkspace/ecui/ui-common';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/units/data-access';
@@ -21,47 +26,63 @@ describe('CreateEstimateComponent', () => {
   let component: CreateEstimateComponent;
   let fixture: ComponentFixture<CreateEstimateComponent>;
 
-  beforeEach(waitForAsync(() => {
-    const authFacadeStub = {
-      get userName$() { return of(null); }
-    };
-    const unitRepositoryStub = <any>{
-      getUnits: () => { return of([]); }
-    };
-    const estimatesFacadeStub = <any>{
-      get loaded$() { return of(true) },
-      get allEstimates$() { return of([]); },
-      get error$() { return of(undefined); },
-      get createdEstimate$() { return of(undefined); },
-      loadAll() {},
-      clearEstimatesState() {},
-      createEstimate() {}
-    };
-    const activatedRouteStub = <any>{
-      get params() { return of({ projectId: undefined }) }
-    };
+  beforeEach(
+    waitForAsync(() => {
+      const mepAuthenticateFacadeStub = {
+        get userName$() {
+          return of(null);
+        },
+      };
+      const unitRepositoryStub = <any>{
+        getUnits: () => {
+          return of([]);
+        },
+      };
+      const estimatesFacadeStub = <any>{
+        get loaded$() {
+          return of(true);
+        },
+        get allEstimates$() {
+          return of([]);
+        },
+        get error$() {
+          return of(undefined);
+        },
+        get createdEstimate$() {
+          return of(undefined);
+        },
+        loadAll() {},
+        clearEstimatesState() {},
+        createEstimate() {},
+      };
+      const activatedRouteStub = <any>{
+        get params() {
+          return of({ projectId: undefined });
+        },
+      };
 
-    TestBed.configureTestingModule({
-      imports: [
-        RouterTestingModule,
-        FormsModule,
-        MatIconModule,
-        HttpClientTestingModule,
-        UiCommonModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.init()
-      ],
-      declarations: [CreateEstimateComponent],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: AuthFacade, useFactory: () => authFacadeStub },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
-        { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
-        ProjectServiceStub.provide()
-      ]
-    });
-  }));
+      TestBed.configureTestingModule({
+        imports: [
+          RouterTestingModule,
+          FormsModule,
+          MatIconModule,
+          HttpClientTestingModule,
+          UiCommonModule,
+          TranslocoTestingModule,
+          TranslocoLocaleModule.init(),
+        ],
+        declarations: [CreateEstimateComponent],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
+          { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+          { provide: UnitRepository, useFactory: () => unitRepositoryStub },
+          { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
+          ProjectServiceStub.provide(),
+        ],
+      });
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CreateEstimateComponent);
@@ -109,8 +130,8 @@ describe('CreateEstimateComponent', () => {
         name: 'Estimate 1',
         estimatorName: 'Joe Estimator',
         modifiedDate: new Date(2019, 7, 21),
-        isDeleted: false
-      } as MEPEstimateDto
+        isDeleted: false,
+      } as MEPEstimateDto,
     ];
     component.name.value = 'Estimate 1';
     component.name.validateBlur();
@@ -122,8 +143,8 @@ describe('CreateEstimateComponent', () => {
         name: 'Estimate 1',
         estimatorName: 'Joe Estimator',
         modifiedDate: new Date(2019, 7, 21),
-        isDeleted: false
-      } as MEPEstimateDto
+        isDeleted: false,
+      } as MEPEstimateDto,
     ];
     component.name.value = 'test estimate';
     component.sizeLogic.value = 'test estimate size';
@@ -179,24 +200,24 @@ describe('CreateEstimateComponent', () => {
   });
 
   it('ngOninit', () => {
-    spyOn(TestBed.inject(UnitRepository), 'getUnits').and.returnValue(of([<any>{unit: 'sqft'}]));
+    spyOn(TestBed.inject(UnitRepository), 'getUnits').and.returnValue(of([<any>{ unit: 'sqft' }]) as any);
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     component.untitled = 'Estimate';
 
     const allEstimate = spyOnProperty(estimatesFacade, 'allEstimates$');
-    allEstimate.and.returnValue(of([]));
+    allEstimate.and.returnValue(of([]) as any);
     component.ngOnInit();
     expect(component.estimates.length).toBe(0);
     expect(component.name.value).toBe('Estimate 1');
     expect(document.activeElement.id).toBe('estimate-name');
 
-    allEstimate.and.returnValue(of([{ name: 'Estimate 1' } as MEPEstimateDto]));
+    allEstimate.and.returnValue(of([{ name: 'Estimate 1' } as MEPEstimateDto]) as any);
     component.ngOnInit();
     expect(component.estimates.length).toBe(1);
     expect(component.name.value).toBe('Estimate 2');
 
     const loadError = new EstimateError('load', 'error');
-    const loadErrorSpy = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(loadError));
+    const loadErrorSpy = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(loadError) as any);
     component.ngOnInit();
     fixture.detectChanges();
     expect(loadErrorSpy).toHaveBeenCalled();
@@ -205,7 +226,9 @@ describe('CreateEstimateComponent', () => {
     const routerSpy = spyOn(router, 'navigate');
     const estimate = new MEPEstimateDto();
     estimate.id = '3';
-    const createdEstimateSpy = spyOnProperty(estimatesFacade, 'createdEstimate$').and.returnValue(of(estimate.id));
+    const createdEstimateSpy = spyOnProperty(estimatesFacade, 'createdEstimate$').and.returnValue(
+      of(estimate.id) as any
+    );
     component.ngOnInit();
     fixture.detectChanges();
     expect(createdEstimateSpy).toHaveBeenCalled();
@@ -217,7 +240,7 @@ describe('CreateEstimateComponent', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
 
     const createError = new EstimateError('create', 'estimateAlreadyExists');
-    const createErrorSpy = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(createError));
+    const createErrorSpy = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(createError) as any);
     component.ngOnInit();
     expect(createErrorSpy).toHaveBeenCalled();
     fixture.detectChanges();
@@ -226,7 +249,7 @@ describe('CreateEstimateComponent', () => {
   it('should check negative case error with estimatesFacade', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     const error = new EstimateError('create', 'test');
-    const createErrorSpy = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(error));
+    const createErrorSpy = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(error) as any);
     component.ngOnInit();
     expect(createErrorSpy).toHaveBeenCalled();
   });
@@ -234,7 +257,7 @@ describe('CreateEstimateComponent', () => {
   it('ngOnInit error check with estimatesFacade', () => {
     const estimatesFacadeSpy = TestBed.inject(EstimatesFacade);
     const error = new EstimateError('add', 'test');
-    const errorSpy = spyOnProperty(estimatesFacadeSpy, 'error$').and.returnValue(of(error));
+    const errorSpy = spyOnProperty(estimatesFacadeSpy, 'error$').and.returnValue(of(error) as any);
     component.ngOnInit();
     expect(errorSpy).toHaveBeenCalled();
   });
@@ -244,7 +267,7 @@ describe('CreateEstimateComponent', () => {
     const estimateFacade = TestBed.get(EstimatesFacade);
     const createDto = new CreateMEPEstimateDto('userName', 'name');
     createDto.initPayload(1000, 'sqft');
-    const spy = spyOn(estimateFacade, 'createEstimate').and.returnValue(createDto);
+    const spy = spyOn(estimateFacade, 'createEstimate').and.returnValue(createDto as any);
     component.onOk();
     expect(spy).toHaveBeenCalled();
   });
@@ -256,15 +279,15 @@ describe('CreateEstimateComponent', () => {
   });
 
   it('should display project size and unit', () => {
-    spyOnProperty(TestBed.inject(ActivatedRoute), 'params').and.returnValue(of({projectId: '1'}));
+    spyOnProperty(TestBed.inject(ActivatedRoute), 'params').and.returnValue(of({ projectId: '1' }) as any);
     const psSpy = spyOn(TestBed.inject(ProjectService), 'getById');
 
-    psSpy.and.returnValue(of({id: '1', size: null, unit: null}));
+    psSpy.and.returnValue(of({ id: '1', size: null, unit: null }) as any);
     component.ngOnInit();
     expect(component.sizeLogic.hasValue).toBeFalsy();
     expect(component.unitLogic.value).toBe('sqft');
 
-    psSpy.and.returnValue(of({id: '1', size: 10000, unit: 'm2'}));
+    psSpy.and.returnValue(of({ id: '1', size: 10000, unit: 'm2' }) as any);
     component.ngOnInit();
     expect(psSpy).toHaveBeenCalled();
     expect(component.sizeLogic.value).toBe('10000');

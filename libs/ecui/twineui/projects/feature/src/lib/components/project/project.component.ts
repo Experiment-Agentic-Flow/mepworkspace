@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { takeUntil, filter } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ProjectSettingsComponent } from './project-settings/project-settings/project-settings.component';
@@ -21,7 +21,7 @@ import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 
 import { environment } from "apps/ecui/src/environments/environment";
 import { ConnectEmbed, destroyListeners } from '@twebcomponents/tc-emb-api';
-import { AuthFacade } from '@hcworkspace/ecui/twine-persist';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Component({
   selector: 'twineworkspace-project',
@@ -46,7 +46,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
   private readonly translationLanguageChanged: TranslationLanguageChanged;
 
   constructor(
-    authFacade: AuthFacade,
+    authFacade: MepAuthenticateFacade,
     private translation: TranslocoService,
     private projectsFacade: ProjectsFacade,
     private route: ActivatedRoute,
@@ -115,7 +115,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
       this.setBreadcrumbs(this.project.name);
     }
   }
-  
+
   private connectTc() {
     ConnectEmbed(
       {

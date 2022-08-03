@@ -934,7 +934,7 @@ describe('EstimateItem', () => {
         estimate.formulaRepository = new RepositoryById<Formula>();
         estimate.formulaRepository.load([formula]);
 
-        spyOn(estimate.formulaRepository, 'getById').and.returnValue(formula);
+        spyOn(estimate.formulaRepository, 'getById').and.returnValue(formula as any);
         expect(estimateItem.formulaName).toBeDefined();
         expect(estimateItem.formulaName).toBeDefined();
     });

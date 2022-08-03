@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { Customer } from '../models/customer.model';
+import { Customer } from '@hcworkspace/shared/mep-license/model';
 import {
   CheckoutLicense,
   NewCustomerSelection,
@@ -53,6 +53,7 @@ export class LicenseFacade {
   featureDevAutomaticFittings$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_AutomaticFittings));
   featureDevAddTakeoffSaga$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Dev_AddTakeoff_Saga));
   featureImproveFavorites$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ImproveFavorites));
+  featureImproveIndustrySelection$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ImproveIndustrySelection));
 
   constructor(private store: Store<{ license: LicenseState }>) {}
 

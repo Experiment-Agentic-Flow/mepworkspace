@@ -38,6 +38,10 @@ export class MockReportsService {
     return of(MockFactory.getMockEmbedReportViewModel());
   }
 
+  public getAlertEmbedReport(): Observable<EmbedReportViewModel> {
+    return of(MockFactory.getMockEmbedReportViewModel());
+  }
+
   public getChildEmbedReport(): Observable<EmbedReportViewModel> {
     return of(MockFactory.getMockEmbedReportViewModel());
   }

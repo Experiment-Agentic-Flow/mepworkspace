@@ -53,11 +53,11 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       _waitHelper = waitHelper;
     }
 
-    [Given(@"I upload the drawing and set (.*) scale")]
+    [Given(@"the estimator uploads the drawing and set (.*) scale")]
     public void GivenIUploadTheDrawingAndSetScale(string unitOfMeasure)
     {
       _drawingsHelper.UploadAnyPdfDrawing(canvasDrawings.singlePageDrawing);
-      _drawingsHelper.WaitForAllDrawingsToBeUploaded(1);
+      _drawingsHelper.WaitForAllDrawingsToBeUploaded("SinglePage");
 
       switch (unitOfMeasure)
       {
@@ -72,7 +72,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       }
     }
 
-  [When(@"I draw a rectangle annotation on default layer with default style")]
+  [When(@"the estimator draws a rectangle annotation on default layer with default style")]
     public void WhenIDrawARectangleAnnotationOnDefaultLayerWithDefaultStyle()
     {
       int[] xyCoords = {
@@ -90,15 +90,15 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     }
 
 
-    [When(@"I select the annotation")]
+    [When(@"the estimator selects the annotation")]
     public void WhenISelectTheAnnotation()
     {
       int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 
-    [Then(@"I validate the Annotation Properties Side Panel for (.*)")]
-    public void ThenIValidateTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    [Then(@"the estimator validates the rectangle Annotation Properties Side Panel for (.*)")]
+    public void ThenIValidateTheRectangleAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
       switch (unitOfMeasure)
       {
@@ -119,6 +119,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
           _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity().ShouldBe(annotationPropertiesMetric.area);
           _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity().ShouldBe(annotationPropertiesMetric.perimeter);
           break;
+
         default:
           "invalidUoM".ShouldBe("Imperial or Metric UnitOfMeasure");
           break;

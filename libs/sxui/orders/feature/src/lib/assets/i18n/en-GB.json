@@ -7,6 +7,7 @@
   "account": "Account #",
   "emailOrderToSupplier": "Email order to supplier",
   "contactEmail": "Contact Email",
+  "contactEmailPlaceholder": "Enter email address(es)",
   "deliveryDetails": "Delivery Details",
   "requiredDate": "Required By Date",
   "datePlaceholder": "dd/mm/yyyy",
@@ -16,8 +17,23 @@
   "billingAddress": "Billing Address",
   "internalNotes": "Internal Notes",
   "save": "Save",
+  "sendOrder" :{
+    "buttonLabel": "Send Order",
+    "enabledButtonTooltip": "Send Order",
+    "disabledButtonTooltipWithoutEmailOrderToSupplier": "\"Email order to supplier\" needs to be set to send an order",
+    "disabledButtonTooltipNeedValidOrderDetails": "Valid order details must be entered to send an order"
+  },
   "returnToBOM": "Return to BOM",
   "ordering": "Ordering",
+  "deleteOrderTooltip": "Delete Order",
+  "deleteOrderSuccess": "The order was successfully deleted",
+  "deleteOrderFailure": "Failed to delete the order",
+  "deleteOrderConfirmation": {
+    "title": "Delete Order?",
+    "message": "This will permanently delete this order",
+    "continue": "Yes, Delete",
+    "cancel": "Cancel"
+  },
   "orderStatuses": {
     "draft": "Draft",
     "submitted": "Submitted",
@@ -33,6 +49,7 @@
     "totalCost": "Total Cost of Order",
     "totalQuantity": "Total Quantity of Order",
     "quantityTooltip": "Quantity needs to be greater than 0 or the item removed",
+    "quantityRangeWarning": "The quantity needs to be greater than 0",
     "deleteIconTooltip": {
       "enabled": "Remove item from order",
       "disabled": "Select an item to remove it from the order"

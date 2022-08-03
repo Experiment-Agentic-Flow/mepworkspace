@@ -3,10 +3,7 @@ import { Guid } from 'guid-typescript';
 import { of, Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
-import {
-  CanvasCommandRequest,
-  CANVAS_OBJECT_GROUP_TYPE,
-} from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommandRequest, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
 import { ToolsProvider } from './tools.provider';
 import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
@@ -79,12 +76,16 @@ export class ToolsService implements OnDestroy {
     stateService.enableDrawingCompare$.pipe(takeWhile(() => this.alive)).subscribe((enableDrawingCompare) => {
       this.enableDrawingCompare = enableDrawingCompare;
     });
-    stateService.enableManualLinkedCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableManualLinkedCountTool) => {
-      this.enableManualLinkedCountTool = enableManualLinkedCountTool;
-    });
-    stateService.enableManualLinkedLengthTool$.pipe(takeWhile(() => this.alive)).subscribe((enableManualLinkedCountTool) => {
-      this.enableManualLinkedLengthTool = enableManualLinkedCountTool;
-    });
+    stateService.enableManualLinkedCountTool$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((enableManualLinkedCountTool) => {
+        this.enableManualLinkedCountTool = enableManualLinkedCountTool;
+      });
+    stateService.enableManualLinkedLengthTool$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((enableManualLinkedCountTool) => {
+        this.enableManualLinkedLengthTool = enableManualLinkedCountTool;
+      });
     stateService.enableDebugTool$.pipe(takeWhile(() => this.alive)).subscribe((enableDebugTool) => {
       this.enableDebugTool = enableDebugTool;
     });
@@ -484,48 +485,6 @@ export class ToolsService implements OnDestroy {
       //   enabled: false,
       //   order: 22
       // },
-      // {
-      //   // Show/Hide Crosshair
-      //   id: '20',
-      //   type: TOOL_TYPE.toggle,
-      //   command: COMMAND.toggleMode,
-      //   category: TOOL_CATEGORY.modes,
-      //   tool: { name: 'crosshair' },
-      //   name: 'Show Crosshairs',
-      //   cssIcon: 'fas fa-crosshairs',
-      //   offName: 'Show Crosshairs',
-      //   offCssIcon: 'fas fa-crosshairs',
-      //   offEnableTools: true,
-      //   onName: 'Hide Crosshairs',
-      //   onCssIcon: 'fas fa-crosshairs',
-      //   onEnableTools: false,
-      //   state: false,
-      //   active: false,
-      //   hotkey: null,
-      //   enabled: false,
-      //   order: 23
-      // },
-      // {
-      //   // Activate/Deactivate Polar Mode
-      //   id: '21',
-      //   type: TOOL_TYPE.toggle,
-      //   command: COMMAND.togglePolar,
-      //   category: TOOL_CATEGORY.modes,
-      //   name: 'Activate Polar Mode',
-      //   cssIcon: 'fas fa-drafting-compass',
-      //   offName: 'Activate Polar Mode',
-      //   offCssIcon: 'fas fa-drafting-compass',
-      //   offEnableTools: true,
-      //   onName: 'Deactivate Polar Mode',
-      //   onCssIcon: 'fas fa-drafting-compass',
-      //   svgIcon: null, // '/img/polar-mode.svg',
-      //   onEnableTools: false,
-      //   state: false,
-      //   active: false,
-      //   hotkey: null,
-      //   enabled: false,
-      //   order: 24
-      // }
     ];
     // if this is a 'pro' license, add Auto Count
 
@@ -571,7 +530,7 @@ export class ToolsService implements OnDestroy {
     return tools;
   }
 
-  getNonTakeoffTools() {
+  getNonTakeoffTools(detachedWindow = false) {
     const tools: CanvasCommand[] = [];
 
     tools.push(this.toolsProvider.polygon);
@@ -585,11 +544,14 @@ export class ToolsService implements OnDestroy {
       tools.push(this.toolsProvider.highlighterLine);
       tools.push(this.toolsProvider.highlighter);
     }
-    if (this.enableDimensionTool) {
-      tools.push(this.toolsProvider.dimensionLine);
-    }
-    if (this.enableLinkedViewTool) {
-      tools.push(this.toolsProvider.linkedView);
+
+    if (!detachedWindow) {
+      if (this.enableDimensionTool) {
+        tools.push(this.toolsProvider.dimensionLine);
+      }
+      if (this.enableLinkedViewTool) {
+        tools.push(this.toolsProvider.linkedView);
+      }
     }
 
     return tools;

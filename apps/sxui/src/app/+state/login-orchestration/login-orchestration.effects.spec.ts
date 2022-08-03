@@ -5,7 +5,11 @@ import { hot } from 'jasmine-marbles';
 import { Observable, of } from 'rxjs';
 
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { GetSession, MepAuthenticateFacade, SessionAcquired } from '@hcworkspace/shared/mep-authenticate/data-access';
+import {
+  GetSession,
+  MepAuthenticateFacade,
+  SessionAcquired,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade, CustomerActions, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Customer, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 
@@ -14,13 +18,14 @@ import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/dat
 
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
+import { TestObservable } from 'jasmine-marbles/src/test-observables';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
 
   beforeEach(() => {
     const router: Router = {
-      navigate: () => { },
+      navigate: () => {},
     } as any;
 
     const customerFacadeStub = {
@@ -30,7 +35,7 @@ describe('LoginOrchestrationEffects', () => {
     } as any;
 
     const authenticateFacadeStub = {
-      logout: () => { },
+      logout: () => {},
     } as any;
 
     TestBed.configureTestingModule({
@@ -57,13 +62,13 @@ describe('LoginOrchestrationEffects', () => {
 
       actions$ = hot('a', { a: LicenseActions.sameCustomerSelection() });
 
-      expect(subject.sameCustomerSelection$).toBeObservable(actions$);
+      expect(subject.sameCustomerSelection$).toBeObservable(actions$ as TestObservable);
       expect(routerSpy).toHaveBeenCalledWith(['projects']);
     });
   });
 
   it('should dispatch CheckoutLicense on TermsActions.userHasAcceptedTerms action', () => {
-    const customer = { id: '1234' } as any;
+    const customer = { accountId: '1234' } as any;
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
     spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
 
@@ -72,7 +77,7 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
 
     expect(subject.loadLicense$).toBeObservable(
-      hot('a', { a: LicenseActions.loadLicense({ customerId: customer.id, licenseType: customer.licenseType }) })
+      hot('a', { a: LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType }) })
     );
   });
 
@@ -87,9 +92,7 @@ describe('LoginOrchestrationEffects', () => {
 
     actions$ = hot('a', { a: LicenseActions.newCustomerSelection({ customer }) });
 
-    expect(subject.customerSelection$).toBeObservable(
-      hot('a', { a: CustomerActions.CustomerSelected({ customer }) })
-    );
+    expect(subject.customerSelection$).toBeObservable(hot('a', { a: CustomerActions.CustomerSelected({ customer }) }));
   });
 
   it('should dispatch clearApplicationSettings on loadLicenseSuccess action', () => {
@@ -127,7 +130,7 @@ describe('LoginOrchestrationEffects', () => {
 
     actions$ = hot('a', { a: ApplicationSettingsActionTypes.selectRegionForApplicationSettings() });
 
-    expect(subject.selectRegion$).toBeObservable(actions$);
+    expect(subject.selectRegion$).toBeObservable(actions$ as TestObservable);
     expect(routerSpy).toHaveBeenCalledWith(['region']);
   });
 
@@ -201,6 +204,5 @@ describe('LoginOrchestrationEffects', () => {
         a: LoginOrchestrationActions.sendGainsightInfo(),
       })
     );
-
   });
 });

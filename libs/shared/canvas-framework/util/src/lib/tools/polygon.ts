@@ -32,7 +32,7 @@ export default class PolygonTool extends AnnotationTool {
   }
 
   isActive(): boolean {
-    return (
+    return super.isActive() && (
       ActiveTool.tool &&
       (ActiveTool.tool.name === GROUP_TYPE.connectedPolygon || ActiveTool.tool.name === GROUP_TYPE.areaAnnotation)
     );

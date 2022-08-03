@@ -6,7 +6,7 @@ import { ProjectViewService, ProjectViewDto } from "@hcworkspace/ecui/projects/d
 import { JsonPatch } from "@hcworkspace/ecui/twine-persist";
 //import { ConditionCriteria, FormatParse } from "@hcworkspace/ecui/utils-common";
 import { DefaultTwineViews } from "@hcworkspace/ecui/estimates/feature";
-import { UserAppDataViewModel } from "@hcworkspace/ecui/shared/components";
+import { UserAppDataViewModel, UserDataModelValue } from "@hcworkspace/ecui/shared/components";
 
 // a fair bit of this might change as we figure out how viewInfos will be managed, but this
 // is a basic first pass that can be adjusted/extended
@@ -24,13 +24,15 @@ export class ViewInfoLoader {
     // Their clones used by caller
     private clones: ViewInfo[] = [];
 
-    private defaultViewId: string;
+    private defaultViewId: string = ViewInfoKeys.Takeoff;
     private userAppData: UserAppDataViewModel = new UserAppDataViewModel();
 
     readonly settingsSection = "Views";
     readonly settingsKey = "UserViews";
     readonly defaultViewKey = "DefaultView";
-    projectViewService: ProjectViewService
+    public projectViewService: ProjectViewService;
+    // can set a new method here tpo do fixup on lad
+    public upgradeOnLoad = (vi: ViewInfo) => { /* do nothing*/};
 
     constructor(
         private translation: TranslocoService,
@@ -43,13 +45,18 @@ export class ViewInfoLoader {
         });
 
         // this should be replaced once we have live costtypes and wbses
-        this.twineViews = new DefaultTwineViews(this.translation, [], [], []);
+        this.twineViews = new DefaultTwineViews(this.translation, [], [], [], []);
     }
 
     userAppDataLoaded(userAppData: UserAppDataViewModel) {
-        if (!userAppData.value || !userAppData.value.settings)
+        if (!userAppData.value)
         {
-            userAppData.value = { estimateTakeoffItemsPickWindow: undefined, settings: { "Views": new ViewSettingsDto() } };
+            userAppData.value = { settings: { "Views": new ViewSettingsDto() } } as UserDataModelValue;
+            this.applicationSettingsFacade.saveUserAppSettings(userAppData);
+        }
+        else if (!userAppData.value.settings)
+        {
+            userAppData.value.settings = { "Views": new ViewSettingsDto(), dontAskClipboardFF: false };
             this.applicationSettingsFacade.saveUserAppSettings(userAppData);
         }
         else if (!userAppData.value.settings[this.settingsSection])
@@ -90,7 +97,8 @@ export class ViewInfoLoader {
                 else {
                     // Reconstruct view from DTO
                     const view = ViewInfo.deepClone(dto);
-                    //this.fixBrokenViewInfo(view);
+                    if (this.upgradeOnLoad)
+                      this.upgradeOnLoad(view);
                     this.userViews.push(view);
                 }
             });
@@ -106,7 +114,8 @@ export class ViewInfoLoader {
                 }
             });*/
 
-            if (dirty) this.applicationSettingsFacade.saveUserAppSettings(userAppData);
+            if (dirty) 
+              this.applicationSettingsFacade.saveUserAppSettings(userAppData);
         }
     }
 
@@ -141,7 +150,8 @@ export class ViewInfoLoader {
         this.userViews.forEach(vi => {
             // Give them clone, for restoration when needed
             const clone = ViewInfo.deepClone(vi);
-            //this.fixBrokenViewInfo(clone);
+            if (this.upgradeOnLoad)
+                this.upgradeOnLoad(clone);
             list.push(clone);
         });
 
@@ -155,6 +165,8 @@ export class ViewInfoLoader {
 
                 // Give them clone, for restoration when needed
                 const clone = ViewInfo.deepClone(vi);
+                if (this.upgradeOnLoad)
+                  this.upgradeOnLoad(clone);
                 list.push(clone);
             });
         }
@@ -228,7 +240,11 @@ export class ViewInfoLoader {
 
         const found = this.getViews(view.type).mustFind(uv => uv.id === view.id);
         // Give them clone, for restoration when needed
-        return ViewInfo.deepClone(found);
+        const clone = ViewInfo.deepClone(found);
+        if (this.upgradeOnLoad)
+          this.upgradeOnLoad(clone);
+
+        return clone;
     }
 
     // It just updates the array; callers must get current view and update it first

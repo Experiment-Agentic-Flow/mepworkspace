@@ -9,18 +9,21 @@ import { of, throwError } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router, ActivatedRoute } from '@angular/router';
-import {
-  ProjectService,
-  ProjectDto,
-  ProjectConfig
-} from '@hcworkspace/ecui/projects/data-access';
+import { ProjectService, ProjectDto, ProjectConfig } from '@hcworkspace/ecui/projects/data-access';
 import { MockComponent } from 'ng-mocks';
-import { AuthFacade } from '@hcworkspace/ecui/twine-persist';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ProjectEstimateService } from '@hcworkspace/ecui/estimates/data-access';
 import { NonDeletedPipe } from '@hcworkspace/ecui/utils-common';
-import { 
-  ComboTitleComponent, PrimaryButtonComponent, IconButtonComponent, MoreMenuComponent, SpinnerComponent, 
-  BsConfirmModalComponent, KeyboardEventKey, SortingColumnHeaderComponent, SnackbarService
+import {
+  ComboTitleComponent,
+  PrimaryButtonComponent,
+  IconButtonComponent,
+  MoreMenuComponent,
+  SpinnerComponent,
+  BsConfirmModalComponent,
+  KeyboardEventKey,
+  SortingColumnHeaderComponent,
+  SnackbarService,
 } from '@hcworkspace/ecui/ui-common';
 import { ProjectServiceStub } from '../../twineui-projects-feature.module.spec';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
@@ -29,60 +32,69 @@ describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
   let fixture: ComponentFixture<ProjectsComponent>;
 
-  beforeEach(waitForAsync(() => {
-    const authFacadeStub = {
-      get sessionToken$() {
-        return of({ uuid: 'uid' });
-      }
-    };
-    const activatedRouteStub = <any>{
-      get params() { return of({ projectId: '1' }) },
-      get snapshot() {
-        return { queryParamMap: {
-          get: (name: string) => 'false'
-      }}}
-    };
-    // Stubbing it out to avoid other dependencies
-    const projectEstimateServiceStub = <any>{
-      deleteEstimatesForProject(projectId: string) { return Promise.resolve(projectId); }
-    };
-
-    TestBed.configureTestingModule({
-      imports: [
-        RouterTestingModule,
-        HttpClientTestingModule,
-        FormsModule,
-        MatIconModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.init()
-      ],
-      declarations: [
-        FormatDatePipe,
-        ProjectsComponent,
-        NonDeletedPipe,
-        MockComponent(ComboTitleComponent),
-        MockComponent(PrimaryButtonComponent),
-        MockComponent(MoreMenuComponent),
-        MockComponent(IconButtonComponent),
-        MockComponent(SpinnerComponent),
-        MockComponent(SortingColumnHeaderComponent),
-        MockComponent(BsConfirmModalComponent)
-      ],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: AuthFacade, useFactory: () => authFacadeStub },
-        { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
-        {
-          provide: ProjectConfig,
-          useValue: {
-            projectURI: 'http://service/projects'
-          }
+  beforeEach(
+    waitForAsync(() => {
+      const authFacadeStub = {
+        get sessionToken$() {
+          return of({ uuid: 'uid' });
         },
-        ProjectServiceStub.provide(),
-        { provide: ProjectEstimateService, useFactory: () => projectEstimateServiceStub }
-      ]
-    }).compileComponents();
-  }));
+      };
+      const activatedRouteStub = <any>{
+        get params() {
+          return of({ projectId: '1' });
+        },
+        get snapshot() {
+          return {
+            queryParamMap: {
+              get: (name: string) => 'false',
+            },
+          };
+        },
+      };
+      // Stubbing it out to avoid other dependencies
+      const projectEstimateServiceStub = <any>{
+        deleteEstimatesForProject(projectId: string) {
+          return Promise.resolve(projectId);
+        },
+      };
+
+      TestBed.configureTestingModule({
+        imports: [
+          RouterTestingModule,
+          HttpClientTestingModule,
+          FormsModule,
+          MatIconModule,
+          TranslocoTestingModule,
+          TranslocoLocaleModule.init(),
+        ],
+        declarations: [
+          FormatDatePipe,
+          ProjectsComponent,
+          NonDeletedPipe,
+          MockComponent(ComboTitleComponent),
+          MockComponent(PrimaryButtonComponent),
+          MockComponent(MoreMenuComponent),
+          MockComponent(IconButtonComponent),
+          MockComponent(SpinnerComponent),
+          MockComponent(SortingColumnHeaderComponent),
+          MockComponent(BsConfirmModalComponent),
+        ],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
+          { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
+          {
+            provide: ProjectConfig,
+            useValue: {
+              projectURI: 'http://service/projects',
+            },
+          },
+          ProjectServiceStub.provide(),
+          { provide: ProjectEstimateService, useFactory: () => projectEstimateServiceStub },
+        ],
+      }).compileComponents();
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ProjectsComponent);
@@ -102,13 +114,15 @@ describe('ProjectsComponent', () => {
   });
 
   it('ngOnInit', () => {
-    spyOnProperty(TestBed.inject(ActivatedRoute), 'snapshot').and.returnValue({queryParamMap: {
-      get: (name: string) => 'true'
-    }});
+    spyOnProperty(TestBed.inject(ActivatedRoute), 'snapshot').and.returnValue({
+      queryParamMap: {
+        get: (name: string) => 'true',
+      },
+    } as any);
 
     const projectServiceStub = TestBed.inject(ProjectService);
     const config = spyOn(projectServiceStub, 'getConfigAndProjects');
-    config.and.returnValue(throwError('error'));
+    config.and.returnValue(throwError('error') as any);
     component.ngOnInit();
 
     let project = new ProjectDto();
@@ -118,10 +132,10 @@ describe('ProjectsComponent', () => {
     project.isDeleted = false;
 
     // TODO: Factor out for reuse?
-    const ou = `blob:http://localhost:4200/${project.id}`
-    spyOn(URL, 'createObjectURL').and.returnValue(ou);
-    spyOn(component.sanitizer, 'bypassSecurityTrustUrl').and.returnValue({changingThisBreaksApplicationSecurity: ou});
-    config.and.returnValue(of({item1: { isDisabled: false }, item2: [project]}));
+    const ou = `blob:http://localhost:4200/${project.id}`;
+    spyOn(URL, 'createObjectURL').and.returnValue(ou as any);
+    spyOn(component.sanitizer, 'bypassSecurityTrustUrl').and.returnValue({ changingThisBreaksApplicationSecurity: ou });
+    config.and.returnValue(of({ item1: { isDisabled: false }, item2: [project] }) as any);
 
     component.ngOnInit();
     expect(component.projects.length).toBe(1);
@@ -210,7 +224,7 @@ describe('ProjectsComponent', () => {
     expect(routerSpy).toHaveBeenCalled();
   });
 
-  it('should assign rows after sort',()=>{
+  it('should assign rows after sort', () => {
     component.projects = [];
     let project = new ProjectDto();
     project.id = '2';
@@ -232,12 +246,12 @@ describe('ProjectsComponent', () => {
     project.isDeleted = false;
     component.projects.push(project);
 
-    component.columnHeadersLogic.rows = [component.projects[1],component.projects[0]];
+    component.columnHeadersLogic.rows = [component.projects[1], component.projects[0]];
     expect(component.projects).not.toEqual(component.columnHeadersLogic.rows);
 
     component.resortedRows();
     expect(component.projects).toEqual(component.columnHeadersLogic.rows);
-  })
+  });
 
   // it('sortByColumn', () => {
   //   component.sortAscending = true;
@@ -332,15 +346,14 @@ describe('ProjectsComponent', () => {
     tick(SnackbarService.intervalMs);
 
     // Confirm then undo
-    component.onSnackbarUndo({item: project});
+    component.onSnackbarUndo({ item: project });
     expect(component.projects.length).toBe(1);
     expect(component.projectIndex).toBe(component.projects.indexOf(project));
 
     //else part
     component.projectIndex = undefined;
-    component.onSnackbarUndo({item: project});
+    component.onSnackbarUndo({ item: project });
     expect(component.projectIndex).not.toBe(component.projects.indexOf(project));
-
   }));
 
   it('should do action on closebuttonClick', () => {

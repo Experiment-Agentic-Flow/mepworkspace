@@ -5,7 +5,7 @@ import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { EMPTY, of, throwError } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { DialogService } from '@ngneat/dialog';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -61,7 +61,7 @@ describe('AddDistributorComponent', () => {
           FormGroupStubDirective,
           AddDistributorComponent,
           MockComponent(MEPGridComponent),
-          MockComponent(SpinnerDirective),
+          MockDirective(SpinnerDirective),
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -185,7 +185,7 @@ describe('AddDistributorComponent', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translateObject')
         .withArgs('distributorManagement.addDistributors.addConnectionDisabledTooltip')
-        .and.returnValue(<any>'To add a connection, select a row first');
+        .and.returnValue('To add a connection, select a row first' as any);
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
@@ -230,7 +230,7 @@ describe('AddDistributorComponent', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translateObject')
         .withArgs('distributorManagement.addDistributors.addConnection')
-        .and.returnValue(<any>'Add Connection');
+        .and.returnValue('Add Connection' as any);
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);

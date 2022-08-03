@@ -1,4 +1,3 @@
-
 import { ActionReducerMap, ActionReducer, MetaReducer, Action, State } from '@ngrx/store';
 import * as fromRouter from '@ngrx/router-store';
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
@@ -6,13 +5,13 @@ import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localsto
 import {
   MepAuthenticateActionTypes,
   MEP_AUTHENTICATE_FEATURE_KEY,
-
-} from '@hcworkspace/shared/mep-authenticate/data-access';
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/application-settings/data-access';
 import { PROJECTS_FEATURE_KEY } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { ORDERS_FEATURE_KEY } from '@hcworkspace/sxui/orders/data-access';
+
 export interface AppState {
   router: fromRouter.RouterReducerState;
 }
@@ -29,6 +28,7 @@ export const reducers: ActionReducerMap<AppState> = {
 // usage npm install ngrx-store-localstorage --save
 const STORAGE = '@ngrx/store/storage';
 const UPDATE_REDUCERS = '@ngrx/store/update-reducers';
+const RECOMPUTE = '@ngrx/store-devtools/recompute';
 
 export class Storage implements Action {
   readonly type = STORAGE;
@@ -43,7 +43,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       APPLICATION_SETTINGS_FEATURE_KEY,
       TERMS_FEATURE_KEY,
       PROJECTS_FEATURE_KEY,
-      ORDERS_FEATURE_KEY
+      ORDERS_FEATURE_KEY,
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {
@@ -53,11 +53,11 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       return { ...state, ...rehydratedState };
     }
 
-    // Current issue with ngrx-store-localstorage means that state values are overitten from rehydrated state when redcuer updates are actioned.
+    // Current issue with ngrx-store-localstorage means that state values are overitten from rehydrated state when reducer updates are actioned.
     // This will happen when a reducer is registered after the intial INIT action i.e a module is lazy loaded / reducer dynamically registered.
     // The below is a workaround specified here in the issue thread which has more details:
     // https://github.com/btroncone/ngrx-store-localstorage/issues/128#issuecomment-647062970
-    if (action.type === UPDATE_REDUCERS) {
+    if (action.type === UPDATE_REDUCERS || action.type === RECOMPUTE) {
       return reducer(state, action);
     }
 
@@ -65,6 +65,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       keys,
       rehydrate: true,
       removeOnUndefined: true,
+      syncCondition: (nextState) => keys.some((key) => nextState[key] !== state[key]),
     })(reducer)(state, action);
   };
 }

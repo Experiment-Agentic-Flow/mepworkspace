@@ -47,16 +47,16 @@ export class AttributeComponent implements OnInit {
     this.reset();
 
     if (this._selectedTakeoffItem) {
-      for (let i = 0; i < this._selectedTakeoffItem.length; i++) {
+      for (let ix = 0; ix < this._selectedTakeoffItem.length; ix++) {
         const bottomWbsType = this.attribute.wbsHierarchy.wbsTypes.last();
         let assignedWbsId: string;
 
         // If assembly become Takeoff item
-        if (this._selectedTakeoffItem[i].hasOwnProperty('wbses')) {
-          this.convertWbsesToworkBreakDownIds(i);
+        if (this._selectedTakeoffItem[ix].hasOwnProperty('wbses')) {
+          this.convertWbsesToworkBreakDownIds(ix);
         }
 
-        assignedWbsId = this._selectedTakeoffItem[i].workBreakDownIds[bottomWbsType.code];
+        assignedWbsId = this._selectedTakeoffItem[ix].workBreakDownIds[bottomWbsType.code];
 
         if (assignedWbsId) {
           this.dropdownVisible = false;
@@ -308,7 +308,7 @@ export class AttributeComponent implements OnInit {
       if (list) {
         const items = list.children;
 
-        if (index < items.length - 1) {
+        if (index < items?.length - 1) {
           const next = items[index + 1] as HTMLElement;
           if (next) {
             next.focus();

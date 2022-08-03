@@ -36,7 +36,7 @@ namespace hcui_e2e.Helper.ItemLibrary
       _itemLibraryPage.ClickAddNewFolder();
       _itemLibraryPage.EnterFolderName(folderName);
       _itemLibraryPage.ClickAddFolderButton();
-      Thread.Sleep(Times.ONE_HUNDRED_MS);
+      Thread.Sleep(Times.ONE_HUNDRED_MS);             //HON-16960
     }
 
     public void CreateItemList(string itemListName)
@@ -51,7 +51,7 @@ namespace hcui_e2e.Helper.ItemLibrary
       _itemLibraryPage.ClickAddNewItemList();
       _itemLibraryPage.EnterItemListName(itemListName);
       _itemLibraryPage.ClickAddItemListButton();
-      Thread.Sleep(Times.ONE_HUNDRED_MS);
+      Thread.Sleep(Times.ONE_HUNDRED_MS);                           //HON-16960
     }
 
     public void DeleteAllFolders()
@@ -68,9 +68,9 @@ namespace hcui_e2e.Helper.ItemLibrary
       {
         _itemLibraryPage.ClickFirstFolderName();
         _itemLibraryPage.ClickDeleteButton();
-        Thread.Sleep(2000);
+        Thread.Sleep(2000);                         //HON-16960
         _itemLibraryPage.ClickYesDeleteButton();
-        Thread.Sleep(Times.ONE_SECOND);
+        Thread.Sleep(Times.ONE_SECOND);             //HON-16960
       }
     }
 
@@ -88,9 +88,9 @@ namespace hcui_e2e.Helper.ItemLibrary
       {
         _itemLibraryPage.ClickFirstItemListName();
         _itemLibraryPage.ClickDeleteButton();
-        Thread.Sleep(2000);
+        Thread.Sleep(2000);                               //HON-16960
         _itemLibraryPage.ClickYesDeleteButton();
-        Thread.Sleep(Times.ONE_SECOND);
+        Thread.Sleep(Times.ONE_SECOND);                   //HON-16960
       }
     }
 

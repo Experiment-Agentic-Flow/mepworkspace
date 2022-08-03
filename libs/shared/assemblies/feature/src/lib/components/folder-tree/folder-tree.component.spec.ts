@@ -1,17 +1,14 @@
-/* eslint-disable arrow-body-style */
-/* eslint-disable prefer-arrow/prefer-arrow-functions */
-/* eslint-disable @typescript-eslint/consistent-type-assertions */
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-/* tslint:disable:no-unused-variable */
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AssembliesConfig, AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
+
 import { ManageFolderComponent } from '../manage-folder/manage-folder.component';
 import { FolderTreeComponent } from './folder-tree.component';
 
@@ -26,10 +23,11 @@ describe('FolderTreeComponent', () => {
       get folders$() {
         return of();
       },
-      loadFolders() {},
-      createFolder() {},
-      unloadFolders() {},
-      deleteFolder() {},
+      loadFolders() { },
+      createFolder() { },
+      unloadFolders() { },
+      deleteFolder() { },
+      selectedFolderChanged() { }
     };
 
     TestBed.configureTestingModule({
@@ -42,23 +40,24 @@ describe('FolderTreeComponent', () => {
           provide: TRANSLOCO_CONFIG,
           useValue: { missingHandler: { logMissingKey: false } },
         },
-        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() {} }) },
+        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() { } }) },
       ],
     }).compileComponents();
   });
-  //expect(component).toBeTruthy();
 
   describe('onSelectionChanged', () => {
     it('should emit the row selection event when call onSelectionChanged', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
       const fixture = TestBed.createComponent(FolderTreeComponent);
       component = fixture.componentInstance;
-      const spyOnSelectedFolderChanged = spyOn(component.selectedFolderChanged, 'emit');
+      const spyOnselectedFolderChanged = spyOn(assembliesFacade, 'selectedFolderChanged');
 
       const assembliesFolders: AssemblyFolder = <any>{ folderName: 'Folder 1' };
 
       component.onSelectionChanged(<any>{ selectedRowKeys: [assembliesFolders] });
       fixture.detectChanges();
-      expect(spyOnSelectedFolderChanged).toHaveBeenCalledTimes(1);
+
+      expect(spyOnselectedFolderChanged).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -116,7 +115,6 @@ describe('FolderTreeComponent', () => {
         instance: <any>{
           selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
           deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
-          // eslint-disable-next-line prefer-arrow/prefer-arrow-functions
           getSelectedRowsData() {
             return [{ id: '123456' }];
           },
@@ -155,7 +153,6 @@ describe('FolderTreeComponent', () => {
         instance: <any>{
           selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
           deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
-          // eslint-disable-next-line prefer-arrow/prefer-arrow-functions
           getSelectedRowsData() {
             return [{ id: '11' }];
           },
@@ -194,7 +191,6 @@ describe('FolderTreeComponent', () => {
         instance: <any>{
           selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
           deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
-          // eslint-disable-next-line prefer-arrow/prefer-arrow-functions
           getSelectedRowsData() {
             return [{ id: '11' }];
           },
@@ -274,7 +270,6 @@ describe('FolderTreeComponent', () => {
         instance: <any>{
           selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
           deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
-          // eslint-disable-next-line prefer-arrow/prefer-arrow-functions
           getNodeByKey() {
             return { data: { id: '123456789', parentId: '2' } };
           },
@@ -302,7 +297,6 @@ describe('FolderTreeComponent', () => {
         instance: <any>{
           selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
           deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
-          // eslint-disable-next-line prefer-arrow/prefer-arrow-functions
           getNodeByKey() {
             return { data: { id: 'a111', parentId: null } };
           },
@@ -334,7 +328,6 @@ describe('FolderTreeComponent', () => {
         instance: <any>{
           selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
           deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
-          // eslint-disable-next-line prefer-arrow/prefer-arrow-functions
           getSelectedRowsData() {
             return [{ id: '123456' }];
           },
@@ -532,6 +525,12 @@ describe('FolderTreeComponent', () => {
           location: 'after',
         })
       );
+      expect(component.toolbarItems[2]).toEqual(
+        jasmine.objectContaining({
+          htmlTemplateRef: component.searchPanel,
+          location: 'before',
+        })
+      );
     });
 
     it('should call translate for add tooltip text', () => {
@@ -629,6 +628,17 @@ describe('FolderTreeComponent', () => {
   });
 
   describe('ngOnInit', () => {
+    it('should call translate for no data text', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+      const fixture = TestBed.createComponent(FolderTreeComponent);
+      component = fixture.componentInstance;
+
+      component.ngOnInit();
+
+      expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.noData');
+    });
+
     it('should call loadFolders', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       const fixture = TestBed.createComponent(FolderTreeComponent);
@@ -764,8 +774,8 @@ describe('FolderTreeComponent', () => {
     expect(deleteSpy).toHaveBeenCalledWith('123');
   });
 
-  describe('onCellsPrepared', () => {
-    it('should remove loading spinner when cells are prepared', () => {
+  describe('onContentReady', () => {
+    it('should remove loading spinner when content is ready', () => {
       const fixture = TestBed.createComponent(FolderTreeComponent);
       const component = fixture.componentInstance;
       component.isSpinnerVisible = true;
@@ -790,7 +800,7 @@ describe('FolderTreeComponent', () => {
         },
       };
 
-      component.onCellsPrepared();
+      component.onContentReady();
 
       expect(component.isSpinnerVisible).toBeFalsy();
     });

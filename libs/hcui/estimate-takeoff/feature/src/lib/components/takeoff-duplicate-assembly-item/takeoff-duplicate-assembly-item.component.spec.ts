@@ -8,13 +8,7 @@ import { StateService } from '../../application-services/state.service';
 import { BehaviorSubject, EMPTY, of, Subject, throwError } from 'rxjs';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import {
-  AssemblyType,
-  EstimateLineItem,
-  ItemMeasureType,
-  Origin,
-  WbsNodeExtended,
-} from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ItemMeasureType, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { ClearButtonDirective } from '@hcworkspace/shared/legacy/ui';
 import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { DrawingSelectionComponent } from '@hcworkspace/shared/drawings/feature';
@@ -27,6 +21,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import { Component, forwardRef } from '@angular/core';
+import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({
   selector: 'mep-length-count-assembly',
@@ -649,7 +644,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         invalid: true,
         valueChanges: valueSubject,
       };
-      spyOnProperty(component, 'countControl').and.returnValue(countControl);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
       fixture.detectChanges();
 
       countControl.invalid = true;
@@ -673,7 +668,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         invalid: true,
         valueChanges: valueSubject,
       };
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
       fixture.detectChanges();
 
       lengthControl.invalid = true;
@@ -702,8 +697,8 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         invalid: true,
         valueChanges: valueSubject,
       };
-      spyOnProperty(component, 'countControl').and.returnValue(countControl);
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
       fixture.detectChanges();
 
       lengthControl.invalid = true;
@@ -733,8 +728,8 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         valueChanges: valueSubject,
       };
 
-      spyOnProperty(component, 'countControl').and.returnValue(countControl);
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
       countControl.valueChanges.next(2);
       lengthControl.valueChanges.next(2);
 
@@ -762,8 +757,8 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         invalid: false,
       };
 
-      spyOnProperty(component, 'countControl').and.returnValue(countControl);
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
       fixture.detectChanges();
 
       component.onDuplicateButtonClicked();
@@ -806,8 +801,8 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       };
 
       const sliderOpenSpy = spyOn(component.isOpenChange, 'emit');
-      spyOnProperty(component, 'countControl').and.returnValue(countControl);
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
       spyOn(component.duplicationSuccess, 'emit');
 
       const workBreakdownsGroup = {
@@ -875,8 +870,8 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       };
 
       const sliderOpenSpy = spyOn(component.isOpenChange, 'emit');
-      spyOnProperty(component, 'countControl').and.returnValue(countControl);
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
 
       component.onDuplicateButtonClicked();
       fixture.detectChanges();
@@ -1016,8 +1011,8 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         valueChanges: valueSubject,
       };
 
-      spyOnProperty(component, 'countControl').and.returnValue(countControl);
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
 
       component.onDuplicateButtonClicked();
       fixture.detectChanges();
@@ -1066,8 +1061,8 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         workBreakdowns: <any>{},
       });
 
-      spyOnProperty(component, 'countControl').and.returnValue(countControl);
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
 
       component.onDuplicateButtonClicked();
       fixture.detectChanges();
@@ -1591,8 +1586,8 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         valueChanges: valueSubject,
       };
 
-      spyOnProperty(component, 'countControl').and.returnValue(countControl);
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
       fixture.detectChanges();
 
       //initially the original line item has only one tag set
@@ -1712,8 +1707,8 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         valueChanges: valueSubject,
       };
 
-      spyOnProperty(component, 'countControl').and.returnValue(countControl);
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
       fixture.detectChanges();
 
       //initially the original line item has only one tag set

@@ -6,7 +6,6 @@ import { ManageTotalsPageItemComponent, PopupActionTypes, TotalsPageEditItem, Br
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
-import { AppconfigFacade } from '@hcworkspace/ecui/twine-persist';
 import { HttpClientModule } from '@angular/common/http';
 import { EstimatesConfig } from '@hcworkspace/ecui/estimates/data-access';
 import { ProjectConfig } from '@hcworkspace/ecui/projects/data-access';
@@ -25,15 +24,6 @@ describe('ManageTotalsPageItemComponent', () => {
   let item1: TotalsPageEditItem;
   let item2: TotalsPageEditItem;
 
-  const appConfigFacadeStub = {
-    get navMenuExpand$() {
-      return of();
-    },
-
-    setNavMenuExpand() {
-      return of();
-    }
-  };
   const projectServiceStub = <any>{
     getConfigAndProjects() {
       return of({ item1: { isDisabled: false }, item2: [] });
@@ -62,7 +52,6 @@ describe('ManageTotalsPageItemComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: UnitService, useFactory: () => unitServiceStub },
-        { provide: AppconfigFacade, useFactory: () => appConfigFacadeStub },
         {
           provide: EstimatesConfig,
           useValue: {
@@ -115,7 +104,7 @@ describe('ManageTotalsPageItemComponent', () => {
     component.costTypes = [];
     component.totalsPageItems = [];
     component.selectedId = '';
-    
+
     component.undoRedoStack = new UndoRedoStack();
     component.commandRouter = new CommandRouter();
 
@@ -141,7 +130,7 @@ describe('ManageTotalsPageItemComponent', () => {
 
   it('Coverage', () => {
     const items = [
-      new TotalsPageItem('eid', '1', 'Net Costs', TotalsPageItemType.NetCosts), 
+      new TotalsPageItem('eid', '1', 'Net Costs', TotalsPageItemType.NetCosts),
       new TotalsPageItem('eid', '2', 'Grand Total', TotalsPageItemType.GrandTotal)
     ];
     items[0].order = 1;
@@ -150,7 +139,7 @@ describe('ManageTotalsPageItemComponent', () => {
     component.totalsPageItems = items;
     component.ngOnChanges();
     expect(items[1].order).toBe(component.totalsPageItems.length);
-    
+
     ['markup', 'subtotal', 'spacer'].forEach(type => {
       component.createTotalsPageItem(type);
       expect(component.totalsPageItem).toBeDefined();
@@ -159,7 +148,7 @@ describe('ManageTotalsPageItemComponent', () => {
     const costTypes = CostTypeTemplates.getMockCostTypes()
     component.loadFromCostTypes([costTypes[0]]);
     component.languageChanged();
-    
+
     component.selectedId = 'none';
     component.selectedId = '1';
     component.totalsPageItems = items;
@@ -188,7 +177,7 @@ describe('ManageTotalsPageItemComponent', () => {
     component.onChangeTotalsPageItem(event);
     expect(component.totalsPageItem.totalsPageItem.compoundingSubtotal).toEqual(true);
   });
-  
+
   xit('create new one', ()=> {
     const subtotal = 'subtotal';
     component.createTotalsPageItem(subtotal);
@@ -242,7 +231,7 @@ describe('ManageTotalsPageItemComponent', () => {
     expect(component.rowOrderChange({previousIndex: 1, currentIndex: 4, updatedTableRows: component.totalsPageItemList})).toBe(false);
     expect(component.rowOrderChange({previousIndex: 1, currentIndex: 2, updatedTableRows: component.totalsPageItemList})).toBe(true);
   });
-  
+
   it('should rowOrderChange', () => {
     component.totalsPageItemList = [netCost, item1, item2, grandTotal];
 
@@ -316,7 +305,7 @@ describe('ManageTotalsPageItemComponent', () => {
 
   it('totalsPage Delete Confirmation ok',()=>{
     component.totalsPageConfirmOk();
-    
+
     component.deleteOrDeactivate = PopupActionTypes.Delete;
     component.totalsPageItemList = [netCost, item1, item2, grandTotal];
     component.totalsPageItemToDelete = item1;
@@ -334,11 +323,11 @@ describe('ManageTotalsPageItemComponent', () => {
   });
 
   it('on undo Delete',()=>{
-    component.onUndoDelete(undefined); 
+    component.onUndoDelete(undefined);
 
     item1.totalsPageItem.isDeleted = true;
     const spy = spyOn(component.restoreItem, 'emit');
-    component.onUndoDelete(item1);    
+    component.onUndoDelete(item1);
     expect(spy).toHaveBeenCalled();
   });
 
@@ -362,7 +351,7 @@ describe('ManageTotalsPageItemComponent', () => {
     component.deleteOrDeactivate = PopupActionTypes.Deactivate;
     item2.totalsPageItem.applyToMarkupsAndTotals = ["1"];
     component.totalsPageItemList = [netCost, item1, item2, grandTotal];
-    component.totalsPageItemToActiveOrDeactive = item1;    
+    component.totalsPageItemToActiveOrDeactive = item1;
     component.totalsPageConfirmOk();
 
     component.totalsPageConfirmOk();
@@ -393,7 +382,7 @@ describe('ManageTotalsPageItemComponent', () => {
     component.deleteOrDeactivate = PopupActionTypes.Default;
     item1.totalsPageItem.applyToMarkupsAndTotals = ["1"]
     component.totalsPageItemList = [netCost, item1, item2, grandTotal];
-    component.totalsPageItemToActiveOrDeactive = item1;    
+    component.totalsPageItemToActiveOrDeactive = item1;
     component.totalsPageConfirmOk();
     expect(item1.totalsPageItem.applyToMarkupsAndTotals).toEqual(['']);
 

@@ -9,7 +9,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultLinkToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { BusyDirective } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockService, MockDirective } from 'ng-mocks';
 import { of } from 'rxjs';
 
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '../../application-services/state.service';
@@ -150,10 +150,10 @@ describe('ProjectsComponent', () => {
       imports: [TranslocoTestingModule],
       declarations: [
         ProjectsComponent,
-        MockComponent(BusyDirective),
+        MockDirective(BusyDirective),
         MockComponent(MEPGridComponent),
         MockComponent(MepToolbarComponent),
-        MockComponent(SpinnerDirective),
+        MockDirective(SpinnerDirective),
       ],
       providers: [
         { provide: ProjectsGridConfig, useFactory: () => projectsGridConfigStub },
@@ -311,7 +311,7 @@ describe('ProjectsComponent', () => {
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
       item.itemClicked('test');
 
-      expect(deleteSpy).toHaveBeenCalledWith('123456');
+      expect(deleteSpy).toHaveBeenCalledWith('123456' as string);
     });
   });
 

@@ -72,7 +72,7 @@
     <div class="app-buttons-area">
       <hcworkspace-button [label]="t('close')" [isPrimary]="false" (click)="closeWindow()"></hcworkspace-button>
     </div>
-    <!-- <mep-insights-reconsider></mep-insights-reconsider> -->
+    <mep-insights-reconsider [consent]="consent"></mep-insights-reconsider>
   </div>
 
   <hcworkspace-warning-message-box

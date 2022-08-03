@@ -8,6 +8,9 @@ import { of } from 'rxjs';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { environment } from '../../environments/environment';
+import { linePatternMap, LinePatternType } from '@hcworkspace/data-models/estimate-models';
+import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { MockService } from 'ng-mocks';
 
@@ -18,7 +21,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
 
   beforeEach(() => {
     annotationsFacade = MockService(AnnotationsFacade);
-    spyOnAllFunctions(annotationsFacade)
+    spyOnAllFunctions(annotationsFacade);
 
     licenseFacade = {
       featureFlagData$: of(),
@@ -241,6 +244,16 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     );
   });
 
+  describe('enableDetachedWindowSelect$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DetachedWindowSelect: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableDetachedWindowSelect$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
   it('should call the nextDrawing on the DrawingsFacade when selectNextDrawing is called', () => {
     const facadeSpy = spyOn(drawingFacade, 'nextDrawing');
     const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
@@ -281,5 +294,196 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
     subject.linkAnnotationGroup('test-group-id', 'test-takeoff-id');
     expect(annotationsFacade.linkAnnotationGroup).toHaveBeenCalledWith('test-group-id', 'test-takeoff-id');
+  });
+
+  describe('selectedOrDefaultStyle$', () => {
+    it('should return selected style and layer based on activeStyleId and layerId feature flags', () => {
+      const style = {
+        id: '1',
+        name: 'style1',
+        pointStyle: 'arrow',
+        strokeWidth: 1,
+        highlighterWidth: 2,
+        linePattern: LinePatternType.DashDot,
+        pointSize: 3,
+        lineColor: 'blue',
+        highlighterColor: 'yellow',
+        pointText: 'text1',
+        transparency: 0.5,
+        pointColor: 'green',
+        fillColor: 'red',
+        opacity: 1,
+        symbolPointId: 'id1',
+      };
+
+      const canvasStyleMapper = TestBed.inject(CanvasStyleMapper);
+      spyOn(canvasStyleMapper, 'mapToCanvasProperties').and.returnValue({
+        fill: 'red',
+        stroke: 'blue',
+        strokeWidth: 1,
+        vertexStroke: 'green',
+        highlighterColor: 'yellow',
+        highlighterWidth: 2,
+        linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
+        styleId: '1',
+        circleStyle: 'arrow',
+        radius: 3,
+        transparency: 0.5,
+        pointText: 'text1',
+        opacity: 1,
+        symbolPointId: 'id1',
+      });
+
+      const layersFacadeStub = TestBed.inject(LayersFacade);
+      layersFacadeStub.activeLayerId$ = of('layerId-1');
+
+      const stylesFacadeStub = TestBed.inject(StylesFacade);
+      stylesFacadeStub.activeStyle$ = of(style);
+
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureFlagData$ = of({ TruEst_LC_Layers: true, TruEst_LC_Styles: true } as FeatureToggleData);
+
+      const sharedAnnotationStateService = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+
+      const emits = [];
+      sharedAnnotationStateService.selectedOrDefaultStyle$.subscribe((e) => emits.push(e));
+
+      expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(style);
+      expect(emits[0]).toEqual({
+        fill: 'red',
+        stroke: 'blue',
+        strokeWidth: 1,
+        vertexStroke: 'green',
+        highlighterColor: 'yellow',
+        highlighterWidth: 2,
+        linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
+        styleId: '1',
+        circleStyle: 'arrow',
+        radius: 3,
+        transparency: 0.5,
+        pointText: 'text1',
+        opacity: 1,
+        symbolPointId: 'id1',
+        layerId: 'layerId-1',
+      });
+    });
+
+    it('should return selected style and default layer if layers feature flag is disabled', () => {
+      const style = {
+        id: '1',
+        name: 'style1',
+        pointStyle: 'arrow',
+        strokeWidth: 1,
+        highlighterWidth: 2,
+        linePattern: LinePatternType.DashDot,
+        pointSize: 3,
+        lineColor: 'blue',
+        highlighterColor: 'yellow',
+        pointText: 'text1',
+        transparency: 0.5,
+        pointColor: 'green',
+        fillColor: 'red',
+        opacity: 1,
+        symbolPointId: 'id1',
+      };
+
+      const canvasStyleMapper = TestBed.inject(CanvasStyleMapper);
+      spyOn(canvasStyleMapper, 'mapToCanvasProperties').and.returnValue({
+        fill: 'red',
+        stroke: 'blue',
+        strokeWidth: 1,
+        vertexStroke: 'green',
+        highlighterColor: 'yellow',
+        highlighterWidth: 2,
+        linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
+        styleId: '1',
+        circleStyle: 'arrow',
+        radius: 3,
+        transparency: 0.5,
+        pointText: 'text1',
+        opacity: 1,
+        symbolPointId: 'id1',
+      });
+
+      const layersFacadeStub = TestBed.inject(LayersFacade);
+      layersFacadeStub.activeLayerId$ = of('layerId-1');
+
+      const stylesFacadeStub = TestBed.inject(StylesFacade);
+      stylesFacadeStub.activeStyle$ = of(style);
+
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureFlagData$ = of({ TruEst_LC_Layers: false, TruEst_LC_Styles: true } as FeatureToggleData);
+
+      const sharedAnnotationStateService = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+
+      const emits = [];
+      sharedAnnotationStateService.selectedOrDefaultStyle$.subscribe((e) => emits.push(e));
+
+      expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(style);
+      expect(emits[0]).toEqual({
+        fill: 'red',
+        stroke: 'blue',
+        strokeWidth: 1,
+        vertexStroke: 'green',
+        highlighterColor: 'yellow',
+        highlighterWidth: 2,
+        linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
+        styleId: '1',
+        circleStyle: 'arrow',
+        radius: 3,
+        transparency: 0.5,
+        pointText: 'text1',
+        opacity: 1,
+        symbolPointId: 'id1',
+        layerId: 'default',
+      });
+    });
+
+    it('should return default style if stylesEnabled feature flag is not active', () => {
+      const style = {
+        id: '1',
+        name: 'style1',
+        pointStyle: 'arrow',
+        strokeWidth: 1,
+        highlighterWidth: 2,
+        linePattern: LinePatternType.DashDot,
+        pointSize: 3,
+        lineColor: 'blue',
+        highlighterColor: 'yellow',
+        pointText: 'text1',
+        transparency: 0.5,
+        pointColor: 'green',
+        fillColor: 'red',
+        opacity: 1,
+        symbolPointId: 'id1',
+      };
+
+      const canvasStyleMapper = TestBed.inject(CanvasStyleMapper);
+      spyOn(canvasStyleMapper, 'mapToCanvasProperties');
+
+      const layersFacadeStub = TestBed.inject(LayersFacade);
+      layersFacadeStub.activeLayerId$ = of('layerId-1');
+
+      const stylesFacadeStub = TestBed.inject(StylesFacade);
+      stylesFacadeStub.activeStyle$ = of(style);
+
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureFlagData$ = of({ TruEst_LC_Layers: false, TruEst_LC_Styles: false } as FeatureToggleData);
+
+      const sharedAnnotationStateService = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+
+      const emits = [];
+      sharedAnnotationStateService.selectedOrDefaultStyle$.subscribe((e) => emits.push(e));
+
+      expect(canvasStyleMapper.mapToCanvasProperties).not.toHaveBeenCalled();
+      expect(emits[0]).toEqual({
+        stroke: '#084a91',
+        strokeWidth: 3,
+        vertexStroke: '#084a91',
+        fill: '#084a91',
+        linePattern: { name: 'Solid', strokeDashArray: null },
+        styleId: 'default',
+      });
+    });
   });
 });

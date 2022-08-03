@@ -75,6 +75,7 @@ export interface IEnvironment {
   readonly symbolPointsURI: string;
   readonly summaryV2_URI: string;
   readonly systemURI: string;
+  readonly takeoffOrchestratorURI: string;
   readonly takeoffV2_URI: string;
   readonly termsCommonTag: string;
   readonly termsURI: string;
@@ -127,6 +128,7 @@ interface IEnvironmentFeatures {
   pinnedViews: boolean;
   linkedViews: boolean;
   craftTableAssemblyTakeoff: boolean;
+  detachedWindowSelect: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -199,6 +201,7 @@ export class IEnvironmentTest implements IEnvironment {
   symbolPointsURI = null;
   summaryV2_URI = null;
   systemURI = null;
+  takeoffOrchestratorURI = null;
   takeoffV2_URI = null;
   termsCommonTag = null;
   termsURI = null;
