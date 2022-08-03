@@ -99,6 +99,10 @@ export class ManageFolderComponent implements OnInit, OnDestroy {
   }
 
   onFolderNameKeyPress(){
+    this.onResetError();
+  }
+
+  onResetError(){
     this.assembliesFacade.resetError();
     this.invalidFolderName = false;
   }
