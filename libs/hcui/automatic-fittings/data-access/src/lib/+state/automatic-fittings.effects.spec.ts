@@ -28,7 +28,7 @@ describe('AutomaticFittingsEffects', () => {
     };
 
     const automaticFittingsFacadeStub = {
-      setNodeResponse(response: any[]) {},
+      setNodeSolverResults(nodeSolverResults: any[]) {},
     };
 
     const nodeSolverServiceStub = <any>{
@@ -45,6 +45,7 @@ describe('AutomaticFittingsEffects', () => {
         { provide: AutomaticFittingsFacade, useFactory: () => automaticFittingsFacadeStub },
         { provide: AutomaticFittingsSolverService, useFactory: () => automaticFittingsSolverServiceStub },
         { provide: NodeSolverService, useFactory: () => nodeSolverServiceStub },
+        { provide: ToastService, useFactory: () => MockService(ToastService) },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockActions(() => actions$),
       ],
@@ -135,71 +136,12 @@ describe('AutomaticFittingsEffects', () => {
       const annotationDetailsList = [
         <any>{ jsonNode: jsonNode90, connectorId: '204d5866-910b-40f7-b71c-912d2797a77c', bendAngle: 90 },
       ];
-      const nsResponse = <any>{
-        solutions: [
-          {
-            elements: [
-              {
-                connectors: [
-                  {
-                    $id: '3',
-                    connectionIds: ['204d5866-910b-40f7-b71c-912d2797a77c'],
-                    id: 'd00d99b6-ab84-4375-b40f-d3331876e5d3',
-                    propertySet: {
-                      diameter: 42.0,
-                      connectionType: 14,
-                      connectionTypeName: 'OutsideBind',
-                      direction: {
-                        X: -1.0,
-                        Y: 1.2246467991473532e-16,
-                        Z: 0.0,
-                      },
-                      origin: {
-                        X: -0.0,
-                        Y: 0.0,
-                        Z: 0.0,
-                      },
-                    },
-                  },
-                  {
-                    $id: '4',
-                    connectionIds: ['b752d8de-cfa8-4947-89f3-246c669587ea'],
-                    id: '4fdc377d-a207-4a0e-ba25-24386604fa5b',
-                    propertySet: {
-                      diameter: 42.0,
-                      connectionType: 14,
-                      connectionTypeName: 'OutsideBind',
-                      direction: {
-                        X: 6.123233995736766e-17,
-                        Y: 1.0,
-                        Z: 0.0,
-                      },
-                      origin: {
-                        X: 0.0,
-                        Y: 0.0,
-                        Z: 0.0,
-                      },
-                    },
-                  },
-                ],
-                id: '0cd889f0-dac6-4ea5-aa27-65e7037fcb20',
-                propertySet: {
-                  category: 1,
-                  categoryName: 'BEND',
-                  isMainElement: true,
-                  angle: 45.0,
-                },
-              },
-            ],
-          },
-        ],
-      };
 
       const afFacadeStub = TestBed.inject(AutomaticFittingsFacade);
-      spyOn(afFacadeStub, 'setNodeResponse');
+      spyOn(afFacadeStub, 'setNodeSolverResults');
 
       const nodeSolverServiceStub = TestBed.inject(NodeSolverService);
-      spyOn(nodeSolverServiceStub, 'getSolution').and.returnValue(of(nsResponse));
+      spyOn(nodeSolverServiceStub, 'getSolution').and.returnValue(of(<any>{}));
 
       const afSolverServiceStub = TestBed.inject(AutomaticFittingsSolverService);
       spyOn(afSolverServiceStub, 'getAngleFromNS').and.returnValue(testcase.angle);
@@ -244,7 +186,7 @@ describe('AutomaticFittingsEffects', () => {
       expect(nodeSolverServiceStub.getSolution).toHaveBeenCalled();
     });
 
-    it('should show a toast error if AutomaticFittingsSolverService throwError', () => {
+    it('should show a toast error if NodeSolverService throwError', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const currentAnnotation = <AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] };
       annotationsFacade.currentAnnotation$ = of(currentAnnotation);
@@ -290,43 +232,85 @@ describe('AutomaticFittingsEffects', () => {
   });
 
   it('should update the current annotation with mapped takeoffId', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const annotation1 = <Annotation>{ id: '123', type: 'circle' };
-      const annotation2 = <Annotation>{ id: '124', type: 'circle' };
-      const currentAnnotation = <AnnotationGroup>{
-        id: '1',
-        annotations: [annotation1, annotation2],
-      };
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    const annotation1 = <Annotation>{ id: '123', type: 'circle' };
+    const annotation2 = <Annotation>{ id: '124', type: 'circle' };
+    const currentAnnotation = <AnnotationGroup>{
+      id: '1',
+      annotations: [annotation1, annotation2],
+    };
 
-      annotationsFacade.currentAnnotation$ = of(currentAnnotation);
-      const updateAnnotationSpy = spyOn(annotationsFacade, 'updateAnnotationGroup');
+    annotationsFacade.currentAnnotation$ = of(currentAnnotation);
+    const updateAnnotationSpy = spyOn(annotationsFacade, 'updateAnnotationGroup');
 
-      const automaticFittings = [
-        <EstimateLineItem>{ id: 'afIdentifier1', itemDescription: 'Bend 90', annotationId: '123' },
-        <EstimateLineItem>{ id: 'afIdentifier2', itemDescription: 'Bend 90', annotationId: '124' },
-      ];
+    const automaticFittings = [
+      <EstimateLineItem>{ id: 'afIdentifier1', itemDescription: 'Bend 90', annotationId: '123' },
+      <EstimateLineItem>{ id: 'afIdentifier2', itemDescription: 'Bend 90', annotationId: '124' },
+    ];
 
-      const effects = TestBed.inject(AutomaticFittingsEffects);
+    const effects = TestBed.inject(AutomaticFittingsEffects);
 
-      const estimateLineItem = <EstimateLineItem>{ id: '112' };
-      actions$ = hot('a', {
-        a: AutomaticFittingsActions.generateAutomaticFittings({
-          automaticFittings: automaticFittings,
+    const estimateLineItem = <EstimateLineItem>{ id: '112' };
+    actions$ = hot('a', {
+      a: AutomaticFittingsActions.generateAutomaticFittings({
+        automaticFittings: automaticFittings,
+        estimateLineItem: estimateLineItem,
+      }),
+    });
+
+    expect(effects.updateAnnotationGroup$).toBeObservable(
+      hot('(a)', {
+        a: AutomaticFittingsActions.generateAutomaticFittingsSuccess({
           estimateLineItem: estimateLineItem,
+          automaticFittings: automaticFittings,
         }),
-      });
+      })
+    );
 
-      expect(effects.updateAnnotationGroup$).toBeObservable(
-        hot('(a)', {
-          a: AutomaticFittingsActions.generateAutomaticFittingsSuccess({
-            estimateLineItem: estimateLineItem,
-            automaticFittings: automaticFittings,
-          }),
-        })
-      );
+    annotation1.takeoffId = automaticFittings[0].id;
+    annotation2.takeoffId = automaticFittings[1].id;
 
-      annotation1.takeoffId = automaticFittings[0].id;
-      annotation2.takeoffId = automaticFittings[1].id;
-      expect(updateAnnotationSpy).toHaveBeenCalledWith(currentAnnotation);
+    expect(updateAnnotationSpy).toHaveBeenCalledWith(currentAnnotation);
+    expect(annotation1).toEqual(<Annotation>{ id: '123', type: 'circle', takeoffId: automaticFittings[0].id });
+    expect(annotation2).toEqual(<Annotation>{ id: '124', type: 'circle', takeoffId: automaticFittings[1].id });
+  });
+
+  it('should update the current annotation with not mapped takeoffId', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    const annotation1 = <Annotation>{ id: '123', type: 'circle' };
+    const annotation2 = <Annotation>{ id: '124', type: 'circle' };
+    const currentAnnotation = <AnnotationGroup>{
+      id: '1',
+      annotations: [annotation1, annotation2],
+    };
+
+    annotationsFacade.currentAnnotation$ = of(currentAnnotation);
+    const updateAnnotationSpy = spyOn(annotationsFacade, 'updateAnnotationGroup');
+
+    const automaticFittings = [
+      <EstimateLineItem>{ id: 'afIdentifier1', itemDescription: 'Bend 90', annotationId: '125' },
+      <EstimateLineItem>{ id: 'afIdentifier2', itemDescription: 'Bend 90', annotationId: '126' },
+    ];
+
+    const effects = TestBed.inject(AutomaticFittingsEffects);
+
+    const estimateLineItem = <EstimateLineItem>{ id: '112' };
+    actions$ = hot('a', {
+      a: AutomaticFittingsActions.generateAutomaticFittings({
+        automaticFittings: automaticFittings,
+        estimateLineItem: estimateLineItem,
+      }),
+    });
+
+    expect(effects.updateAnnotationGroup$).toBeObservable(
+      hot('(a)', {
+        a: AutomaticFittingsActions.generateAutomaticFittingsSuccess({
+          estimateLineItem: estimateLineItem,
+          automaticFittings: automaticFittings,
+        }),
+      })
+    );
+
+    expect(updateAnnotationSpy).toHaveBeenCalledWith(currentAnnotation);
   });
 });

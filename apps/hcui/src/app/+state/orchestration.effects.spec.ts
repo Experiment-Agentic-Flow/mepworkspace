@@ -1010,4 +1010,14 @@ describe('Orchestration effects', () => {
       );
     });
   });
+
+  it('should dispatch [AutomaticFittings] Clear Nodes action on [Drawings] Clear Drawings action', () => {
+    actions$ = hot('a', {
+      a: new DrawingsActions.ClearDrawings(),
+    });
+
+    const effect = TestBed.inject(OrchestrationEffects);
+
+    expect(effect.clearNodesFromNodeSolver$).toBeObservable(hot('a', { a: AutomaticFittingsActions.clearNodes() }));
+  });
 });

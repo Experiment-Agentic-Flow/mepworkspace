@@ -28,7 +28,7 @@ import {
   EstimateLineItemSummaryService,
   SummaryActionTypes,
 } from '@hcworkspace/hcui/summary/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsActionTypes, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade, RestLicenseService } from '@hcworkspace/shared/mep-license/data-access';
 import { PriceLaborService, PriceLaborPayload } from '@hcworkspace/hcui/shared/feature';
@@ -293,7 +293,7 @@ export class OrchestrationEffects {
 
   clearNodesFromNodeSolver$ = createEffect(()=>
     this.actions$.pipe(
-      ofType(EstimateActions.clearSelectedEstimate),
+      ofType(DrawingsActionTypes.ClearDrawings),
       map((_) => {
         return AutomaticFittingsActions.clearNodes();
       })

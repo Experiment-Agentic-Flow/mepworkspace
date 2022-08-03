@@ -13,7 +13,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, concat, forkJoin, of, race, throwError } from 'rxjs';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService } from '../application-services/state.service';
-import { AutomaticFittingsSolverService } from '@hcworkspace/hcui/automatic-fittings/data-access';
 
 @Injectable()
 export class GraphicalTakeoffEffects {
@@ -28,7 +27,6 @@ export class GraphicalTakeoffEffects {
     private translocoService: TranslocoService,
     private toolsService: ToolsService,
     private stateService: StateService,
-    private automaticFittingsSolverService: AutomaticFittingsSolverService,
   ) {  
     this.stateService.enableDetachedWindows$.pipe(take(1)).subscribe(enableDetachedWindow => {
       this.enableDetachedWindow = enableDetachedWindow;
