@@ -1,4 +1,4 @@
-import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { EventEmitter } from '@angular/core';
 
 export interface IBreadcrumbPanelComponent {
