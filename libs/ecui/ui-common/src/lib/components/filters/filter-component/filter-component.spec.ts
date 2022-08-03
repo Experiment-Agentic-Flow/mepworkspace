@@ -16,6 +16,7 @@ import { FilterComboBoxComponent } from '../filter-combobox-component/filter-com
 import { FilterConditionComponent } from '../filter-conditions/filter-condition-component';
 import { InnerFilterComponent } from '../inner-filter.component/inner-filter.component';
 import { FilterSource } from '../filter-conditions/filter-source';
+import { SimpleChange } from '@angular/core';
 
 describe(FilterComponent.name, () => {
     let component: FilterComponent;
@@ -41,6 +42,11 @@ describe(FilterComponent.name, () => {
     it("should create", ()=>{
       fixture.detectChanges();
       expect(component).toBeDefined()
+    });
+
+    it("ngOnChanges", ()=>{
+      component.ngOnChanges({ source: new SimpleChange(undefined, ['4']['5'], true) })
+      //component.ngOnChanges({ source: new SimpleChange(undefined, undefined, true) })
     });
 
     it("should have required UI", ()=>{
@@ -102,6 +108,12 @@ describe(FilterComponent.name, () => {
 
     it('should clear filter', () => {
       component.selectedOptionsToFilter = [{columnName: 'firstname',filterItem: {checked: 'false'} }, {columnName: 'firstname', filterItem: {checked: 'false'} }];
+      component.clearFilters("firstname");
+      fixture.detectChanges();
+      expect(component.selectedOptionsToFilter.length).toBe(0);
+    })
+    it('else part for clear filter', () => {
+      component.selectedOptionsToFilter = [{columnName: 'firstname',filterItem: {checked: 'true'} }, {columnName: 'firstname', filterItem: {checked: 'false'} }];
       component.clearFilters("firstname");
       fixture.detectChanges();
       expect(component.selectedOptionsToFilter.length).toBe(0);
