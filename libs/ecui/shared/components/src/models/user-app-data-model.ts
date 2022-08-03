@@ -1,4 +1,5 @@
 import { UserData } from "@hcworkspace/ecui/application-settings";
+import { GridOptions } from "@hcworkspace/ecui/ui-common";
 
 export class UserAppDataViewModel {
   id: string;
@@ -18,19 +19,34 @@ export class UserAppDataViewModel {
 }
 
 export interface UserDataModelValue {
-  estimateTakeoffItemsPickWindow: EstimateTakeoffItemsPickWindow;
-  settings: object;
-  itemsOrAssembliesSelections?: CostLibraryItemsOrAssemblies[];
-  repriceEstimateItemsSelections?: string[];
+  addItemsToEstimateBrowser: UserAppSettingsAddItemsToEstimateBrowser;
+  settings: UserAppSettingsView;
+  itemsOrAssembliesSelections: UserAppSettingsCostLibraryItemsOrAssemblies[];
+  repriceEstimateItemsSelections: string[];
+  gridSettings: UserAppSettingsGridSettings;
+  //applicationState: UserAppSettingsApplicationState; // these are application-level setting we want to remember (not associated witha particular component)
 }
 
-export interface EstimateTakeoffItemsPickWindow {
+interface UserAppSettingsView {
+  Views: object;
+  dontAskClipboardFF: boolean;
+}
+
+// export interface UserAppSettingsApplicationState {
+//   dontAskClipboardFireFox: boolean;
+// }
+
+export interface UserAppSettingsAddItemsToEstimateBrowser {
   selectedCostLibraryId: string;
   selectedCostCenterId: string;
-  selectedWbsTypeId: string;
+  selectedWbsHierarchyId: string;
 }
 
-export interface CostLibraryItemsOrAssemblies {
+export interface UserAppSettingsCostLibraryItemsOrAssemblies {
   selectedCostLibraryId: string;
   itemsSelected: boolean;
+}
+
+export interface UserAppSettingsGridSettings {
+  gridOptions: GridOptions;
 }

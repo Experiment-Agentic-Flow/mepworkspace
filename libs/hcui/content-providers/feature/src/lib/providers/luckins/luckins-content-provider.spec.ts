@@ -199,7 +199,6 @@ describe('LuckinsContentProvider', () => {
             {
               priceUnit: 'M',
               priceQuantity: 100,
-              laborQuantity: 100,
               harrisonPriceData: 200,
               stdLaborHours: 1.5,
             },

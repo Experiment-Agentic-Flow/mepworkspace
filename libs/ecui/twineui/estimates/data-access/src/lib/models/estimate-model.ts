@@ -11,16 +11,49 @@ import { AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Estimate } from '@hcworkspace/ecui/estimates/feature';
 import { EstimateItem, EstimateItemGroupRow, EstimateItemParentHeader } from 'libs/ecui/twineui/estimates/feature/src/lib/data/EstimateItem';
 import { CostItem } from 'libs/ecui/twineui/estimates/feature/src/lib/data/CostItem';
-import { EstimateTakeoffItemsPickWindow } from '@hcworkspace/ecui/shared/components';
 
-export class EstimateWbsItem extends WbsDto {
-  constructor(init?: Partial<EstimateWbsItem>) {
-    super();
+// this is an item  that lives in the left panel of the Add Items To Estimate browser dialog and it 
+// contains a WbsItem
+
+export class BrowserListWbsItem  {
+  static wbsItemClicked$ = new Subject<BrowserListWbsItem>();
+  
+  public static compare(wbsItem1: {code: string; name: string}, wbsItem2: {code: string; name: string}): number {
+    let cmp = FieldUtils.compareStrings(wbsItem1.code, wbsItem2.code);
+    if (cmp === 0) 
+      cmp = FieldUtils.compareStrings(wbsItem1.name, wbsItem2.name);
+
+    return cmp;
+  }  
+
+  wbsDto: WbsDto;
+
+  constructor(init?: WbsDto) {
 
     if (init) {
-      Object.assign(this, init);
+      this.wbsDto = init;
+    } else {
+      this.wbsDto = new WbsDto();
     }
   }
+
+  get code(): string { return this.wbsDto.code;}
+  get name(): string { return this.wbsDto.name;}
+  get id(): string { return this.wbsDto.id;}
+  get parentWorkBreakDownId(): string { return this.wbsDto.parentWorkBreakDownId;}
+  get workBreakDownTypeId(): string { return this.wbsDto.workBreakDownTypeId;}
+  
+  //
+  // I would prefer to not have these, but there are unit test that expect these
+  //
+  set code(value: string) { this.wbsDto.code = value;}
+  set name(value: string) { this.wbsDto.name = value;}
+  set id(value: string) { this.wbsDto.id = value;}
+  set parentWorkBreakDownId(value: string) { this.wbsDto.parentWorkBreakDownId = value;}
+  set workBreakDownTypeId(value: string) { this.wbsDto.workBreakDownTypeId = value;}
+
+
+
   // Required by EstimateWbsItemRowComponent
   // Dan, did you comment it out by mistake?
   get title(): string {
@@ -43,139 +76,150 @@ export class EstimateWbsItem extends WbsDto {
     return title ? title.trim() : '';
   }
 
-  public static compare(wbsItem1: WbsDto, wbsItem2: WbsDto): number {
-    let cmp = FieldUtils.compareStrings(wbsItem1.code, wbsItem2.code);
-    if (cmp === 0) cmp = FieldUtils.compareStrings(wbsItem1.name, wbsItem2.name);
-
-    return cmp;
-  }
-}
-
-// DVR==================================================================
-//
-//  this class is replaced by existing classes in pre-mep/spreadsheet/data
-//
-
-// export class EstimateWbsType extends WbsTypeDto {
-//   constructor(init?: Partial<EstimateWbsType>) {
-//     super();
-
-//     if (init) {
-//       Object.assign(this, init);
-//     }
-//   }
-// }
-
-export class AddEstimateWbsItem extends EstimateWbsItem {
-  static wbsItemClicked$ = new Subject<AddEstimateWbsItem>();
-
-  constructor(init?: Partial<AddEstimateWbsItem>) {
-    super();
-
-    if (init) {
-      Object.assign(this, init);
-    }
-  }
-
-  levelNo: number;
+  levelNumber: number;
   isExpanded = false;
   isSelected = false;
-  children: AddEstimateWbsItem[] = [];
+  children: BrowserListWbsItem[] = [];
 }
 
-export class AddEstimateTakeoffItem {
+// this is an item that lives in the center panel of the Add Items To Estimate browser dialog - it
+// contains a cost library assembly or a cost library item
+
+export class BrowserListItem {
   constructor() {
-    //this.itemDto = new ItemDto();
-    this.descriptionLogic = new TextInputLogic();
   }
 
-  itemDto: ItemDto;
-  assemblyDto: AssemblyDto;
-  assemblyMembersResolved: ItemDto[] = [];
+  protected dto: ItemDto | AssemblyDto = {} as ItemDto;
+
+  isAssembly: boolean = false;
 
   costLibraryId = '';
 
   divElement: ElementRef;
-  descriptionLogic: TextInputLogic;
   isRowSelected = false;
-  onEditDesc = false;
   costCenterId = '';
-  //takeoffCode: string;
 
-  static duplicateForAddList(
-    takeoffItemToDuplicate: AddEstimateTakeoffItem,
-    costLibraryId: string,
-    costLibraryItemLookup: (id: string, itemGotDeleted?: boolean) => ItemDto
-  ): AddEstimateTakeoffItem {
-    let estimateTakeoffItem = new AddEstimateTakeoffItem();
+  static createFromItemDto(itemDto: ItemDto, costCenterId: string): BrowserListItem {
+    const estimateTakeoffItem = new BrowserListItem();
+    if (itemDto)
+      estimateTakeoffItem.dto = itemDto;
 
-    //deep clone the Takeoff item
-    estimateTakeoffItem = cloneDeep(takeoffItemToDuplicate);
-
-    // Object.assign(estimateTakeoffItem, TakeoffItemToDuplicate);
-
-    estimateTakeoffItem.costLibraryId = costLibraryId;
-    if (takeoffItemToDuplicate.assemblyDto) {
-      takeoffItemToDuplicate.assemblyDto.members.forEach(member => {
-        if (member.items && member.items.length > 0) {
-          const itemDto = costLibraryItemLookup(member.items[0].itemId);
-          if (itemDto) {
-            estimateTakeoffItem.assemblyMembersResolved.push(itemDto);
-          } else {
-            const itemDto = costLibraryItemLookup(member.items[0].itemId, true);  // true - cost library item got deleted in CL items page (source)
-            estimateTakeoffItem.assemblyMembersResolved.push(itemDto);
-          }
-        }
-      });
-    } else {
-      //estimateTakeoffItem.itemFormula = formulaLookup(estimateTakeoffItem.itemDto.formulaId);
-    }
-
-    // clone the wbsItemIds
-    // estimateTakeoffItem.workBreakDownIds = {};
-    if (takeoffItemToDuplicate.workBreakDownIds)
-      Object.assign(estimateTakeoffItem.workBreakDownIds, takeoffItemToDuplicate.workBreakDownIds);
-
-    return estimateTakeoffItem;
-  }
-
-  static duplicate(TakeoffItemToDuplicate: AddEstimateTakeoffItem): AddEstimateTakeoffItem {
-    let estimateTakeoffItem = new AddEstimateTakeoffItem();
-
-    // Object.assign(estimateTakeoffItem, TakeoffItemToDuplicate);
-    estimateTakeoffItem = cloneDeep(TakeoffItemToDuplicate);
-
-    // clone the wbsItemIds
-    // estimateTakeoffItem.workBreakDownIds = {};
-    if (TakeoffItemToDuplicate.workBreakDownIds)
-      Object.assign(estimateTakeoffItem.workBreakDownIds, TakeoffItemToDuplicate.workBreakDownIds);
-
-    return estimateTakeoffItem;
-  }
-
-  static createFromItemDto(itemDto: ItemDto, costCenterId: string): AddEstimateTakeoffItem {
-    const estimateTakeoffItem = new AddEstimateTakeoffItem();
-    estimateTakeoffItem.itemDto = itemDto;
     estimateTakeoffItem.costCenterId = costCenterId;
+    estimateTakeoffItem.isAssembly = false;
 
     return estimateTakeoffItem;
   }
 
-  static createFromAssemblyDto(assemblyDto: AssemblyDto, costCenterId: string): AddEstimateTakeoffItem {
-    const estimateTakeoffItem = new AddEstimateTakeoffItem();
-    estimateTakeoffItem.assemblyDto = assemblyDto;
+  static createFromAssemblyDto(assemblyDto: AssemblyDto, costCenterId: string): BrowserListItem {
+    const estimateTakeoffItem = new BrowserListItem();
+    if (assemblyDto)
+      estimateTakeoffItem.dto = assemblyDto;
+      
     estimateTakeoffItem.costCenterId = costCenterId;
+    estimateTakeoffItem.isAssembly = true;
 
     return estimateTakeoffItem;
   }
+
+  toAddEstimateTakeoffItem(): AddEstimateTakeoffItem {
+    const item = new AddEstimateTakeoffItem();
+    Object.assign(item, this);
+    return item; 
+  }
+
+  get description(): string {
+    return this.dto.description ?? "";
+  }
+
+  set description(value: string) {
+    this.dto.description = value;
+  }
+
+  get unit(): string {
+    let unit: string
+    if (this.isAssembly) 
+      unit = ((this.dto) as AssemblyDto).unit;
+    else
+      unit = ((this.dto) as ItemDto).takeoffUnit;
+
+    return unit ?? "";
+  }
+
+  get id(): string {
+    return this.dto.id ?? "";
+  }
+
+  set id(value: string) {
+    this.dto.id = value;
+  }
+
+  get code(): string {
+    return this.dto.code ?? ""; 
+  }
+
+  set code(value: string) {
+    this.dto.code = value;
+  }
+  
+  get keyFieldDisplayValue(): string {
+    let value = "";
+    // if we someday support compound keys, add code here
+    value += this.dto.code ?? "";
+
+    return value;
+  }
+
+  get descValue(): string {
+    let value = "";
+
+    value += this.dto.description;
+
+    return value;
+  }
+
+  get workBreakDownIds(): { [wbsTypeCode: string]: string } {
+    return this.dto.workBreakDownIds ?? {};
+  }
+
+  set workBreakDownIds(value: { [wbsTypeCode: string]: string }) {
+    this.dto.workBreakDownIds = value;
+  }
+
+  get costs(): { [costTypeCode: string]: CostDto } {
+    if ( ! this.isAssembly) 
+      return ((this.dto) as ItemDto).costs ?? {};
+
+    return {};
+  }
+
+  set costs(value: { [costTypeCode: string]: CostDto }) {
+    if ( ! this.isAssembly) 
+      ((this.dto) as ItemDto).costs = value;
+  }
+}
+
+// this is an item that lives in the upper right panel of the Add Items To Estimate browser dialog - it
+// is contains cost library assembly or a cost library item with the ability to change the description
+//
+export class AddEstimateTakeoffItem extends BrowserListItem {
+  constructor() {
+    super();
+    this.descriptionLogic = new TextInputLogic();
+  }
+
+  assemblyMembersResolved: ItemDto[] = [];
+  descriptionLogic: TextInputLogic;
+  onEditDesc = false;
+
 
   toEstimateItem(estimate: Estimate): EstimateItem {
     let estimateItem: EstimateItem;
     const createdDate = new Date();
 
     if (this.isAssembly) {
+      const assemblyDto = this.dto as AssemblyDto;
       estimateItem = new EstimateItemParentHeader(estimate, '');
-      estimateItem.fromDto(this.assemblyDto);
+      estimateItem.fromDto(this.dto);
 
       estimateItem.estimateId = estimate.id;
       estimateItem.id = Guid.create().toString();
@@ -184,8 +228,8 @@ export class AddEstimateTakeoffItem {
       estimateItem.takeoffUnit = this.unit;
       estimateItem.formulaId = '';
 
-      for (let index = 0; index < this.assemblyDto.members.length; ++index) {
-        const assemblyMember = this.assemblyDto.members[index];
+      for (let index = 0; index < assemblyDto.members.length; ++index) {
+        const assemblyMember = assemblyDto.members[index];
         const memberItemDto = this.assemblyMembersResolved[index];
 
         // TODO: Find out why memberItemDto can be undefined
@@ -210,10 +254,10 @@ export class AddEstimateTakeoffItem {
       }
     } else {
       estimateItem = new EstimateItem(estimate, '');
-      estimateItem.fromDto(this.itemDto);
+      estimateItem.fromDto(this.dto);
       estimateItem.estimateId = estimate.id;
       estimateItem.id = Guid.create().toString();
-      estimateItem.costLibraryItemId = this.itemDto.id;
+      estimateItem.costLibraryItemId = this.id;
     }
 
     this.initializeEstimateItem(estimateItem, estimate, createdDate);
@@ -266,412 +310,80 @@ export class AddEstimateTakeoffItem {
     // set remaining fields that did not come from costLibrary
     estimateItem.costLibraryId = this.costLibraryId;
     estimateItem.createdOn = createdDate;
-    /*
-    return estimateItem;
-*/
   }
 
-  get isAssembly(): boolean {
-    return this.assemblyDto !== undefined;
-  }
 
-  get description(): string {
-    if (this.assemblyDto) 
-      return this.assemblyDto.description;
+  static createFromBrowserListItem(
+    browserListItem: BrowserListItem,
+    costLibraryId: string,
+    costLibraryItemLookup: (id: string, itemGotDeleted?: boolean) => ItemDto
+  ): AddEstimateTakeoffItem {
+    let takeoffItem = browserListItem.toAddEstimateTakeoffItem();
 
-    if (this.itemDto) 
-      return this.itemDto.description;
+    //deep clone the Takeoff item
+    let estimateTakeoffItem = cloneDeep(takeoffItem);
 
-    return '';
-  }
+    // Object.assign(estimateTakeoffItem, TakeoffItemToDuplicate);
 
-  set description(value: string) {
-    if (this.assemblyDto) 
-      this.assemblyDto.description = value;
-    else if (this.itemDto) 
-      this.itemDto.description = value;
-  }
-
-  get unit(): string {
-    if (this.assemblyDto) 
-      return this.assemblyDto.unit;
-
-    if (this.itemDto) 
-      return this.itemDto.takeoffUnit;
-
-    return '';
-  }
-
-  get id(): string {
-    if (this.assemblyDto) 
-      return this.assemblyDto.id;
-
-    if (this.itemDto) 
-      return this.itemDto.id;
-
-    return '';
-  }
-
-  set id(value: string) {
-    if (this.assemblyDto) 
-      this.assemblyDto.id = value;
-    else if (this.itemDto) 
-      this.itemDto.id = value;
-  }
-
-  get code(): string {
-    if (this.assemblyDto) 
-      return this.assemblyDto.code ?? "";
-
-    if (this.itemDto) 
-      return this.itemDto.code ?? "";
-
-    return "";
-  }
-
-  set code(value: string) {
-    if (this.assemblyDto) 
-      this.assemblyDto.code = value ?? "";
-    else if (this.itemDto) 
-      this.itemDto.code = value ?? "";
-  }
-  
-  get keyFieldDisplayValue(): string {
-    let value = "";
-    
-    if (this.assemblyDto) {
-      // if we someday support compound keys, add code here
-      value += this.assemblyDto.code ?? "";
-    }
-    else if (this.itemDto) {
-      // if we someday support compound keys, add code here
-      value += this.itemDto.code ?? "";
+    estimateTakeoffItem.costLibraryId = costLibraryId;
+    if (browserListItem.isAssembly) {
+      const assemblyDto = takeoffItem.dto as AssemblyDto;
+      assemblyDto.members.forEach(member => {
+        if (member.items && member.items.length > 0) {
+          const itemDto = costLibraryItemLookup(member.items[0].itemId);
+          if (itemDto) {
+            estimateTakeoffItem.assemblyMembersResolved.push(itemDto);
+          } else {
+            const itemDto = costLibraryItemLookup(member.items[0].itemId, true);  // true - cost library item got deleted in CL items page (source)
+            estimateTakeoffItem.assemblyMembersResolved.push(itemDto);
+          }
+        }
+      });
+    } else {
+      //estimateTakeoffItem.itemFormula = formulaLookup(estimateTakeoffItem.itemDto.formulaId);
     }
 
-    return value;
+    // clone the wbsItemIds
+    // estimateTakeoffItem.workBreakDownIds = {};
+    if (browserListItem.workBreakDownIds)
+      Object.assign(estimateTakeoffItem.workBreakDownIds, browserListItem.workBreakDownIds);
+
+    return estimateTakeoffItem;
   }
 
-  get descValue(): string {
-    let value = "";
-    
-    if (this.assemblyDto) {
-      // if we someday support compound keys, add code here
-      value += this.assemblyDto.description ?? "";
-    }
-    else if (this.itemDto) {
-      // if we someday support compound keys, add code here
-      value += this.itemDto.description ?? "";
-    }
+  static duplicate(TakeoffItemToDuplicate: AddEstimateTakeoffItem): AddEstimateTakeoffItem {
+    let estimateTakeoffItem = new AddEstimateTakeoffItem();
 
-    return value;
-  }
+    // Object.assign(estimateTakeoffItem, TakeoffItemToDuplicate);
+    estimateTakeoffItem = cloneDeep(TakeoffItemToDuplicate);
 
-  get workBreakDownIds(): { [wbsTypeCode: string]: string } {
-    if (this.assemblyDto) 
-      return this.assemblyDto.workBreakDownIds;
+    // clone the wbsItemIds
+    // estimateTakeoffItem.workBreakDownIds = {};
+    if (TakeoffItemToDuplicate.workBreakDownIds)
+      Object.assign(estimateTakeoffItem.workBreakDownIds, TakeoffItemToDuplicate.workBreakDownIds);
 
-    if (this.itemDto) 
-      return this.itemDto.workBreakDownIds;
-
-    return {};
-  }
-
-  set workBreakDownIds(value: { [wbsTypeCode: string]: string }) {
-    if (this.assemblyDto) 
-      this.assemblyDto.workBreakDownIds = value;
-    else if (this.itemDto) 
-      this.itemDto.workBreakDownIds = value;
-  }
-
-  get costs(): { [costTypeCode: string]: CostDto } {
-    if (this.itemDto) 
-      return this.itemDto.costs;
-
-    return {};
-  }
-
-  set costs(value: { [costTypeCode: string]: CostDto }) {
-    if (this.itemDto) 
-      this.itemDto.costs = value;
+    return estimateTakeoffItem;
   }
 }
 
-// DVR==================================================================
-//
-//  these classes are replaced by existing classes in pre-mep/spreadsheet/data
-//
 
-//Estimate
-
-// export class EstimateCostType extends CostTypeDto {
-//   static fromDto(costType: CostTypeDto) {
-//     let estimateCostType = new EstimateCostType();
-//     estimateCostType =
-//       {
-//         ...costType,
-//         costTypeTemplate: CostTypeTemplates.matchTemplate(costType)
-//       } as EstimateCostType
-
-//     return estimateCostType;
-//   }
-
-//   costTypeTemplate: CostTypeTemplate;
-// }
-
-// export class EstimateItemCost extends EstimateItemCostVM {
-//   constructor(init?: Partial<EstimateItemCost>) {
-//     super();
+// export class AddEstimateItemUserAppData implements AddItemsToEstimateBrowser {
+//   constructor(init?: Partial<AddEstimateItemUserAppData>) {
 //     if (init) {
 //       Object.assign(this, init);
 //     }
 //   }
+//   selectedCostCenterId: string;
+//   selectedCostLibraryId: string;
+//   selectedWbsHierarchyId: string;
 
-//   costType: EstimateCostType;
+//   get selectedCostLibraryIdWithCostCenter(): string {
+//     let result = this.selectedCostLibraryId;
 
-//   getCostType(costTypes: EstimateCostType[]) {
-//     if (costTypes && costTypes.length > 0) {
-//       this.costType = costTypes.firstOrDefault(ct => ct.id === this.costTypeId);
-//     }
-//     else {
-//       this.costType = undefined;
-//     }
-//   }
-
-//   static fromEstimateItemCostVM(vm: EstimateItemCostVM, costTypes: EstimateCostType[] = []): EstimateItemCost {
-//     let estimateItemCost = new EstimateItemCost
-//       ({
-//         ...vm
-//       });
-
-//     if (costTypes.length > 0) {
-//       estimateItemCost.getCostType(costTypes);
+//     if (this.selectedCostCenterId) {
+//       result += '@' + this.selectedCostCenterId;
 //     }
 
-//     return estimateItemCost;
+//     return result;
 //   }
 // }
-
-// export class EstimateItem {
-//   id: string;
-//   clItemId: string;
-//   itemDescription: string;
-//   TakeoffQuantity: number = 0;
-//   unit: string;
-//   createdDate: Date;
-//   workBreakDownIds: { [wbsTypeCode: string]: string };
-//   costs: EstimateItemCost[];
-//   get laborHours(): number {
-//     return this.unitCostByCostCategory('1') || 0;
-//   }
-
-//   get laborTotal(): number {
-//     return this.laborHours * this.TakeoffQuantity;
-//   }
-
-//   get materialPrice(): number {
-//     return this.unitCostByCostCategory('3') || 0;
-//   }
-
-//   get materialTotal(): number {
-//     return this.materialPrice * this.TakeoffQuantity;
-//   }
-
-//   unitCostByCostCategory(costCategory: string): number {
-//     if (this.costs) {
-//       let laborCosts = this.costs.filter(c => c.costType && c.costType.costTypeTemplate && c.costType.costTypeTemplate.id === costCategory);
-//       if (laborCosts.length > 0) {
-//         return laborCosts.map(c => c.unitCost).reduce((c1, c2) => c1 + c2);
-//       }
-//     }
-
-//     return 0;
-//   }
-
-//   static fromTakeoffVM(vm: EstimateItemVM): EstimateItem {
-//     let estimateItem = new EstimateItem();
-//     estimateItem.id = vm.itemId;
-//     estimateItem.clItemId = vm.clItemId;
-//     estimateItem.itemDescription = vm.clItemDescription;
-//     estimateItem.unit = vm.clItemUnit;
-//     estimateItem.TakeoffQuantity = vm.itemTakeoffQuantity;
-//     estimateItem.createdDate = vm.createdDate;
-//     estimateItem.costs = vm.costs.map(c => EstimateItemCost.fromEstimateItemCostVM(c));
-//     estimateItem.workBreakDownIds = vm.workBreakdownIds;
-//     return estimateItem;
-//   }
-
-//   toTakeoffVM(estimateId: string): EstimateItemVM {
-//     let vm = new EstimateItemVM();
-//     vm.groupId = estimateId;
-//     vm.itemId = this.id;
-//     vm.clItemId = this.clItemId;
-//     vm.clItemDescription = this.itemDescription;
-//     vm.clItemUnit = this.unit;
-//     vm.itemTakeoffQuantity = this.TakeoffQuantity;
-//     vm.createdDate = this.createdDate;
-//     vm.costs = this.costs;
-//     vm.workBreakdownIds = this.workBreakDownIds;
-//     return vm;
-//   }
-// }
-
-// DVR==================================================================
-//
-//  this class will be replaced by the more generic existing classes in pre-mep/spreadsheet/view and pre-mep/spreadsheet/field
-//
-/*
-export class EstimateItemColumn {
-  headerName: string;
-  binding: string;
-  width: number;
-  maxWidth: number = 300;
-  headerTextAlign: string = 'center';
-  cellTextAlign: string = 'center';
-  readonly: boolean = false;
-  footer: EstimateItemColumnFooter = new EstimateItemColumnFooter();
-  hovering: boolean;
-  allowContextMenu: boolean = true;
-  allowSorting: boolean = false;
-  disabledColumn: boolean = false;
-  maxLength: number;
-  inputType: string = 'text';
-  hidden: boolean = false;
-  allowDragging: boolean = true;
-  isRequired: boolean = true;
-  bindingObject: any;
-
-  dataType: DataType;
-  format: string;
-
-  constructor(init?: Partial<EstimateItemColumn>) {
-    if (init) {
-      Object.assign(this, init);
-    }
-  }
-
-  // DVR==================================================================
-  //
-  //  temp transition stuff
-  //
-
-
-  loadFromPreMepColumns(column: {fieldName: string, fieldDisplayName: string, width: number | string, dataType: DataType, align: string, format: string}) {
-      let width: number;
-      let align: string;
-
-      if (typeof column.width == "number")
-          width = column.width;
-      else if (typeof column.width == "string")
-          width = parseInt(column.width);
-
-      if (width == undefined || isNaN(width))
-          width = 40;
-
-      if (column.align == "right")
-          align = "right"
-      else if (column.align == "center")
-          align = "center"
-      else if (column.align == "left")
-          align = "left"
-
-      if (align == undefined)
-          align = column.dataType == DataType.Number ? "right" : "left";
-
-      this.headerName = column.fieldDisplayName;
-      this.binding = column.fieldName;
-      this.width = width;
-      this.format = column.format;
-      this.cellTextAlign = align;
-      this.dataType = column.dataType;
-  }
-}
-*/
-/*
-export class InsertEstimateItemColumn extends EstimateItemColumn {
-  constructor(init?: Partial<InsertEstimateItemColumn>, isAdded = false) {
-    super();
-    if (init) {
-      Object.assign(this, init, { isAdded: isAdded });
-    }
-  }
-
-  isAdded: boolean = false;
-  isChecked: boolean = false;
-  category: string = KnownCategory.visibleColumns().title;
-  icon: string = KnownCategory.visibleColumns().icon;
-}
-
-export class InsertColumnCategory {
-  constructor(public category: string, public icon: string) {
-
-  }
-
-  isExpanded: boolean = false;
-  focused: boolean = false;
-}
-*/
-/*
-export class EstimateItemColumnFooter {
-  constructor(public type: string = 'empty', public label?: string, public value?: EstimateItemColumnFooterValue) { }
-}
-
-export class EstimateItemColumnFooterValue {
-  constructor(public text: string, public style?: object) { }
-}
-
-export function uuidv4() {
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
-    var r = (Math.random() * 16) | 0,
-      v = c == 'x' ? r : (r & 0x3) | 0x8;
-    return v.toString(16);
-  });
-}
-*/
-
-// DVR==================================================================
-//
-//  we will have a new string-based view-naming system
-//
-
-/*
-export enum Views {
-  TakeoffView = 1,
-  AllDetailsView = 2,
-  LaborView = 3
-}
-*/
-
-// May use ViewInfo instead
-//Not in Use- Uncomment when needed and cover unit test as well
-// export class EstimateView {
-//   constructor(public viewType: string, public viewName: string, public viewId: string) {
-//   }
-// }
-
-/*
-export class KnownCategory {
-  static visibleColumns(): { title: string, icon: string } { return { title: 'Default Columns', icon: 'ticons ticons-view_column' } };
-  static wbsType(): { title: string, icon: string } { return { title: 'Work Breakdown Structures(WBS)', icon: 'ticons ticons-wbs_type' } };
-}
-*/
-
-export class AddEstimateItemUserAppData implements EstimateTakeoffItemsPickWindow {
-  constructor(init?: Partial<AddEstimateItemUserAppData>) {
-    if (init) {
-      Object.assign(this, init);
-    }
-  }
-  selectedCostCenterId: string;
-  selectedCostLibraryId: string;
-  selectedWbsTypeId: string;
-
-  get selectedCostLibraryIdWithCostCenter(): string {
-    let result = this.selectedCostLibraryId;
-
-    if (this.selectedCostCenterId) {
-      result += '@' + this.selectedCostCenterId;
-    }
-
-    return result;
-  }
-}

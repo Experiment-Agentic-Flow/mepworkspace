@@ -11,31 +11,34 @@ import {
   EstimateError,
   EstimateItemService,
   MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto,
-  MEPEstimateCustomPayload
+  MEPEstimateCustomPayload,
 } from '@hcworkspace/ecui/estimates/data-access';
 import { EstimatesComponent } from './estimates.component';
-import {
-  ProjectDto,
-  ProjectService,
-  ProjectDetails,
-  ConnectFolderItem
-} from '@hcworkspace/ecui/projects/data-access';
+import { ProjectDto, ProjectService, ProjectDetails, ConnectFolderItem } from '@hcworkspace/ecui/projects/data-access';
 import { MEPEstimateDto, EstimatesFacade, EstimateService } from '@hcworkspace/ecui/estimates/data-access';
 import { Router, ActivatedRoute } from '@angular/router';
 import {
   WbsTypeDto,
   WbsTypeClients,
   WbsTypeService,
-  WbsDto
+  WbsDto,
 } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
-import { AuthFacade } from '@hcworkspace/ecui/twine-persist';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SystemwbsesFacade, CostLibraryConfig, CostLibrariesFacade } from '@hcworkspace/ecui/cost-library/data-access';
 import { ImportEstimateComponent } from '../../components/import-estimate/import-estimate.component';
-import { UiCommonModule, MoreKeys, SnackbarEntryActionType, TextInputErrorCodes, KeyboardEventKey, SnackbarEntryMessageType } from '@hcworkspace/ecui/ui-common';
+import {
+  UiCommonModule,
+  MoreKeys,
+  SnackbarEntryActionType,
+  TextInputErrorCodes,
+  KeyboardEventKey,
+  SnackbarEntryMessageType,
+} from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 import { WbsServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbs.service.spec';
+import { WbsTypeServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec';
 import { EstimatesFacadeStub } from 'libs/ecui/twineui/estimates/data-access/src/lib/+state/estimates.facade.spec';
 import { EstimateItem } from '../../data/EstimateItem';
 
@@ -43,88 +46,97 @@ describe('EstimatesComponent', () => {
   let component: EstimatesComponent;
   let fixture: ComponentFixture<EstimatesComponent>;
 
-  beforeEach(waitForAsync(() => {
-    const authFacadeStub = {
-      get userName$() { return of(null); }
-    };/* TODO: Use in future
+  beforeEach(
+    waitForAsync(() => {
+      const authFacadeStub = {
+        get userName$() {
+          return of(null);
+        },
+      }; /* TODO: Use in future
     const estimateServiceStub = <any>{
       get: () => of([]),
       delete: () => of(true),
       update: (dto: MEPEstimateDto) => of(dto)
     };*/
-    const costLibrariesFacadeStub = <any> {
-      get loadError$() { return of("error"); },
-      clearCostLibraryError() {}
-    }
-    const systemWbsesFacadeStub = <any>{
-      get allSystemWbses$() { return of([]); },
-      get deletedWbsType$() { return of(); },
+      const costLibrariesFacadeStub = <any>{
+        get loadError$() {
+          return of('error');
+        },
+        clearCostLibraryError() {},
+      };
+      const systemWbsesFacadeStub = <any>{
+        get allSystemWbses$() {
+          return of([]);
+        },
+        get deletedWbsType$() {
+          return of();
+        },
 
-      loadAllSystemWbses() {},
-      createWbs() {},
-      deleteWbsType() {},
-      updateWbsType() {},
-      clearDeletedWbsType() {}
-    };
-    const estimateItemServiceStub = <any>{
-      // IF return undefined, UI MUST handle it properly
-      delete: () => of(),
-      add: (item: any) => of(item),
-      batchadd: (item: any) => of(item),
-      batchdelete: () => of(),
-      getByEstimateId: () => of({ estimateItem: [] }),
-    };
-    const projectServiceStub = <any>{
-      getConfigAndProjects: () => of(undefined),
-      getDetails: () => of(undefined)
-    };
-    const wbsTypeServiceStub = <any>{
-      getWbsTypesByRootWorkBreakDownTypeId: () => of([]),
-      // For some reason, UT may not call it
-      addHierarchy: (types: WbsTypeDto[]) => of(types)
-    };
-    const activatedRouteStub = <any>{
-      get params() { return of({ projectId: undefined }) },
-      get snapshot() {
-        return { queryParamMap: {
-          get: (name: string) => 'false'
-      }}}
-    };
+        loadAllSystemWbses() {},
+        createWbs() {},
+        deleteWbsType() {},
+        updateWbsType() {},
+        clearDeletedWbsType() {},
+      };
+      const estimateItemServiceStub = <any>{
+        // IF return undefined, UI MUST handle it properly
+        delete: () => of(),
+        add: (item: any) => of(item),
+        batchadd: (item: any) => of(item),
+        batchdelete: () => of(),
+        getByEstimateId: () => of({ estimateItem: [] }),
+      };
+      const projectServiceStub = <any>{
+        getConfigAndProjects: () => of(undefined),
+        getDetails: () => of(undefined),
+      };
+      const activatedRouteStub = <any>{
+        get params() {
+          return of({ projectId: undefined });
+        },
+        get snapshot() {
+          return {
+            queryParamMap: {
+              get: (name: string) => 'false',
+            },
+          };
+        },
+      };
 
-    TestBed.configureTestingModule({
-      imports: [
-        RouterTestingModule,
-        HttpClientTestingModule,
-        FormsModule,
-        MatIconModule,
-        UiCommonModule,
-        UtilsCommonModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.init()
-      ],
-      declarations: [EstimatesComponent, ImportEstimateComponent, FormatDatePipe],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: AuthFacade, useFactory: () => authFacadeStub },
-        //{ provide: EstimateService, useFactory: () => estimateServiceStub },
-        EstimatesFacadeStub.provide(),
-        { provide: ProjectService, useFactory: () => projectServiceStub },
-        { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
-        { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
-        WbsServiceStub.provide(),
-        { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
-        { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
-        { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
-        {
-          provide: CostLibraryConfig,
-          useValue: {
-            estimateURI: 'http://service/estimates'
-          }
-        }
-      ]
+      TestBed.configureTestingModule({
+        imports: [
+          RouterTestingModule,
+          HttpClientTestingModule,
+          FormsModule,
+          MatIconModule,
+          UiCommonModule,
+          UtilsCommonModule,
+          TranslocoTestingModule,
+          TranslocoLocaleModule.init(),
+        ],
+        declarations: [EstimatesComponent, ImportEstimateComponent, FormatDatePipe],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
+          //{ provide: EstimateService, useFactory: () => estimateServiceStub },
+          EstimatesFacadeStub.provide(),
+          { provide: ProjectService, useFactory: () => projectServiceStub },
+          { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
+          WbsTypeServiceStub.provide(),
+          WbsServiceStub.provide(),
+          { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
+          { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
+          { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
+          {
+            provide: CostLibraryConfig,
+            useValue: {
+              estimateURI: 'http://service/estimates',
+            },
+          },
+        ],
+      }).compileComponents();
     })
-    .compileComponents();
-  }));
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EstimatesComponent);
@@ -152,18 +164,16 @@ describe('EstimatesComponent', () => {
 
   it('should handle estimates', () => {
     const router = TestBed.inject(Router);
-    const routeSpy = spyOnProperty(router, 'url', 'get').and.returnValue('estimates');
+    const routeSpy = spyOnProperty(router, 'url', 'get').and.returnValue('estimates' as any);
 
     component.init([{ id: '1', createdDate: new Date(2019, 7, 21), modifiedDate: null } as MEPEstimateDto]);
     expect(component.estimatesLoaded).toBeTruthy();
     expect(component.estimates[0].modifiedDate).toBeTruthy();
-    
-    routeSpy.and.returnValue('/projects/1213');
+
+    routeSpy.and.returnValue('/projects/1213' as any);
     component.projectId = '1';
 
-    component.init([
-      { id: '1', modifiedDate: new Date(2019, 7, 21), projectId: '1213' } as MEPEstimateDto
-    ]);
+    component.init([{ id: '1', modifiedDate: new Date(2019, 7, 21), projectId: '1213' } as MEPEstimateDto]);
 
     //const helper = new TestHelper(fixture.debugElement);
     // fixture.detectChanges();
@@ -207,14 +217,14 @@ describe('EstimatesComponent', () => {
   it('Coverage - ngOnInit', () => {
     const est = createEstimate('1', 'Estimate 1');
     const estStub = TestBed.inject(EstimatesFacade);
-    const spy = spyOnProperty(estStub, 'deletedEstimate$').and.returnValue(of(est.id));
-    spyOnProperty(estStub, 'allEstimates$').and.returnValue(of([est]));
-    spyOnProperty(estStub, 'getUpdated$').and.returnValue(of(est));
+    const spy = spyOnProperty(estStub, 'deletedEstimate$').and.returnValue(of(est.id) as any);
+    spyOnProperty(estStub, 'allEstimates$').and.returnValue(of([est]) as any);
+    spyOnProperty(estStub, 'getUpdated$').and.returnValue(of(est) as any);
     // Must call moreClicked to set up duplicatingEstimate
     //spyOnProperty(estStub, 'createdEstimate$').and.returnValue(of(est.id));
 
     const wtStub = TestBed.inject(SystemwbsesFacade);
-    spyOnProperty(wtStub, 'deletedWbsType$').and.returnValue(of(undefined));
+    spyOnProperty(wtStub, 'deletedWbsType$').and.returnValue(of(undefined) as any);
 
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
@@ -225,15 +235,15 @@ describe('EstimatesComponent', () => {
     component.estimates = [createEstimate('1', 'Estimate 1')];
 
     // Click Delete
-    component.allRootWbsTypes = [new WbsTypeDto()];
-    component.allRootWbsTypes[0].clientId = component.estimates[0].id;
-    component.allRootWbsTypes[0].wbsTypeClient = WbsTypeClients.estimate;
-    const wbsFacadeStub = TestBed.inject(SystemwbsesFacade);
+    component.wbsCache.allHierarchyWbsTypes = [new WbsTypeDto()];
+    component.wbsCache.allHierarchyWbsTypes[0].clientId = component.estimates[0].id;
+    component.wbsCache.allHierarchyWbsTypes[0].wbsTypeClient = WbsTypeClients.estimate;
+    //const wbsFacadeStub = TestBed.inject(SystemwbsesFacade);
 
     component.moreClicked(component.estimates[0].id, MoreKeys.Delete);
     fixture.detectChanges();
 
-    const eventArg = { id: component.estimates[0].id }
+    const eventArg = { id: component.estimates[0].id };
     helper.mustHaveIds(['dialog-bs-confirm']);
     expect(component.estimates[0].isDeleted).toBeFalsy();
     expect(component.allEstimateWbsTypes.length).toBe(1);
@@ -241,10 +251,10 @@ describe('EstimatesComponent', () => {
     //OK delete
     const facadeStub = TestBed.inject(EstimatesFacade);
     const svc = spyOn(facadeStub, 'deleteEstimate');
-    const spy1 = spyOn(wbsFacadeStub, 'deleteWbsType');
+    //const spy1 = spyOn(wbsFacadeStub, 'deleteWbsType');
     component.confirmOk(eventArg);
     expect(svc).toHaveBeenCalled();
-    expect(spy1).toHaveBeenCalled();
+    //expect(spy1).toHaveBeenCalled();
 
     // Undo delete
     const wbsType = new WbsTypeDto();
@@ -269,7 +279,7 @@ describe('EstimatesComponent', () => {
     component.navigateToEstimate('123');
     expect(routerSpy).toHaveBeenCalled();
 
-    spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1213');
+    spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1213' as any);
     component.navigateToEstimate('123');
   });
 
@@ -288,7 +298,7 @@ describe('EstimatesComponent', () => {
   it('error check with estimateFacade while loading', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     const estLoadError = new EstimateError('load', 'error');
-    const spy1 = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(estLoadError));
+    const spy1 = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(estLoadError) as any);
     component.ngOnInit();
     expect(spy1).toHaveBeenCalled();
     fixture.detectChanges();
@@ -297,7 +307,7 @@ describe('EstimatesComponent', () => {
   it('error check with estimateFacade while delete', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     const estDeleteError = new EstimateError('delete', 'error');
-    const spy1 = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(estDeleteError));
+    const spy1 = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(estDeleteError) as any);
     component.ngOnInit();
     expect(spy1).toHaveBeenCalled();
     fixture.detectChanges();
@@ -306,7 +316,7 @@ describe('EstimatesComponent', () => {
   it('error check with estimateFacade while update', () => {
     const estimateFacade = TestBed.inject(EstimatesFacade);
     const estUpdateError = new EstimateError('update', 'error');
-    const spy2 = spyOnProperty(estimateFacade, 'error$').and.returnValue(of(estUpdateError));
+    const spy2 = spyOnProperty(estimateFacade, 'error$').and.returnValue(of(estUpdateError) as any);
 
     const item = new ConnectFolderItem();
     item.id = '12';
@@ -324,7 +334,7 @@ describe('EstimatesComponent', () => {
     projectDetails.items = [item];
 
     const projectSvc = TestBed.inject(ProjectService);
-    spyOn(projectSvc, 'getDetails').and.returnValue(of(projectDetails));
+    spyOn(projectSvc, 'getDetails').and.returnValue(of(projectDetails) as any);
     component.ngOnInit();
     expect(spy2).toHaveBeenCalled();
   });
@@ -332,7 +342,7 @@ describe('EstimatesComponent', () => {
   it('error check with estimateFacade', () => {
     const estimateFacade = TestBed.inject(EstimatesFacade);
     const estUpdateError = new EstimateError('add', 'error');
-    const spy2 = spyOnProperty(estimateFacade, 'error$').and.returnValue(of(estUpdateError));
+    const spy2 = spyOnProperty(estimateFacade, 'error$').and.returnValue(of(estUpdateError) as any);
     component.ngOnInit();
     expect(spy2).toHaveBeenCalled();
     fixture.detectChanges();
@@ -341,7 +351,12 @@ describe('EstimatesComponent', () => {
   it('should show snackbar', () => {
     const estimate = new MEPEstimateDto();
     estimate.id = '2';
-    component.showSnackbar('deleted successfully', SnackbarEntryActionType.Undo, SnackbarEntryMessageType.Success, estimate);
+    component.showSnackbar(
+      'deleted successfully',
+      SnackbarEntryActionType.Undo,
+      SnackbarEntryMessageType.Success,
+      estimate
+    );
     fixture.detectChanges();
     expect(component.showSnackbar).toBeTruthy();
   });
@@ -364,19 +379,21 @@ describe('EstimatesComponent', () => {
   }
 
   it('Estimate duplication error - estimateAlreadyExists', () => {
-    spyOnProperty(TestBed.inject(ActivatedRoute), 'snapshot').and.returnValue({queryParamMap: {
-      get: (name: string) => 'true'
-    }});
+    spyOnProperty(TestBed.inject(ActivatedRoute), 'snapshot').and.returnValue({
+      queryParamMap: {
+        get: (name: string) => 'true',
+      },
+    } as any);
 
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     const estLoadError = new EstimateError('create', 'estimateAlreadyExists');
-    const spy1 = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(estLoadError));
+    const spy1 = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(estLoadError) as any);
     component.ngOnInit();
     expect(spy1).toHaveBeenCalled();
     fixture.detectChanges();
 
-    spyOnProperty(TestBed.inject(ActivatedRoute), 'params').and.returnValue(of({projectId: '1'}));
-    component.duplicatingEstimate = <any>{errorCode: ''};
+    spyOnProperty(TestBed.inject(ActivatedRoute), 'params').and.returnValue(of({ projectId: '1' }) as any);
+    component.duplicatingEstimate = <any>{ errorCode: '' };
     component.ngOnInit();
     expect(component.duplicatingEstimate.errorCode).toBeDefined();
   });
@@ -384,7 +401,7 @@ describe('EstimatesComponent', () => {
   it('Estimate duplication error - other', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     const estLoadError = new EstimateError('create', 'other');
-    const spy1 = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(estLoadError));
+    const spy1 = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(estLoadError) as any);
     component.ngOnInit();
     expect(spy1).toHaveBeenCalled();
     fixture.detectChanges();
@@ -481,12 +498,12 @@ describe('EstimatesComponent', () => {
     const workBreakDownIds: { [wbsTypeCode: string]: string } = {};
     // 1 sys wt
     workBreakDownIds['UniFormat_3'] = '10';
-    const item = new EstimateItem(component.estimates[0].id,'1');
+    const item = new EstimateItem(component.estimates[0].id, '1');
     item.costs = {};
-    item.workBreakDownIds= workBreakDownIds;
+    item.workBreakDownIds = workBreakDownIds;
 
     const eiSvc = TestBed.inject(EstimateItemService);
-    spyOn(eiSvc, 'getByEstimateId').and.returnValue(of({ estimateItem: [item] }));
+    spyOn(eiSvc, 'getByEstimateId').and.returnValue(of({ estimateItem: [item] }) as any);
     component.duplicateEstimateData(dup.id);
   });
 
@@ -500,8 +517,8 @@ describe('EstimatesComponent', () => {
     estWt.clientId = component.estimates[0].id;
     estWt.wbsTypeClient = WbsTypeClients.estimate;
     estWt.id = '1';
-    estWt.rootWorkBreakDownTypeId = '0';
-    component.allRootWbsTypes = [estWt];
+    estWt.rootWorkBreakDownTypeId = estWt.id;
+    component.wbsCache.allHierarchyWbsTypes = [estWt];
 
     const lvl1 = new WbsTypeDto();
     lvl1.name = 'Level 1';
@@ -509,6 +526,7 @@ describe('EstimatesComponent', () => {
     lvl1.clientId = component.estimates[0].id;
     lvl1.wbsTypeClient = WbsTypeClients.estimate;
     lvl1.id = '2';
+    lvl1.rootWorkBreakDownTypeId = estWt.id;
 
     const lvl2 = new WbsTypeDto();
     lvl2.name = 'Level 2';
@@ -516,12 +534,14 @@ describe('EstimatesComponent', () => {
     lvl2.clientId = component.estimates[0].id;
     lvl2.wbsTypeClient = WbsTypeClients.estimate;
     lvl2.id = '3';
+    lvl2.rootWorkBreakDownTypeId = estWt.id;
 
     const wbs1 = new WbsDto();
     wbs1.name = 'name1';
     wbs1.code = 'code1';
     wbs1.id = '1';
     wbs1.workBreakDownTypeId = lvl1.id;
+    wbs1.rootWorkBreakDownTypeId = estWt.id;
 
     const wbs2 = new WbsDto();
     wbs2.name = 'name2';
@@ -529,8 +549,9 @@ describe('EstimatesComponent', () => {
     wbs2.id = '2';
     wbs2.workBreakDownTypeId = lvl2.id;
     wbs2.parentWorkBreakDownId = wbs1.id;
+    wbs2.rootWorkBreakDownTypeId = estWt.id;
 
-    component.allWbses = [wbs1, wbs2];
+    component.wbsCache.allWbses = [wbs1, wbs2];
 
     // Click Duplicate
     component.moreClicked(component.estimates[0].id, MoreKeys.Duplicate);
@@ -560,7 +581,7 @@ describe('EstimatesComponent', () => {
 
     const wtSvc = TestBed.inject(WbsTypeService);
     // How do I mock returned for 2nd WT/Hier?
-    const wtSvcSpy1 = spyOn(wtSvc, 'getWbsTypesByRootWorkBreakDownTypeId').and.returnValue(of([estWt, lvl1, lvl2]));
+    //const wtSvcSpy1 = spyOn(wtSvc, 'getWbsTypesByRootWorkBreakDownTypeId').and.returnValue(of([estWt, lvl1, lvl2]) as any);
     /* For some reason, UT may not call addHierarchy, so no need for these
     const wtSvcSpy2 = spyOn(wtSvc, 'addHierarchy');
     const wbsSvc = TestBed.inject(WbsService);
@@ -578,12 +599,12 @@ describe('EstimatesComponent', () => {
 
     item.secondaryPayload = JSON.stringify({
       costs: {},
-      workBreakDownIds: workBreakDownIds
+      workBreakDownIds: workBreakDownIds,
     });
 
     const eiSvc = TestBed.inject(EstimateItemService);
     //const eiSvcGetById =
-    spyOn(eiSvc, 'getByEstimateId').and.returnValue(of([item]));
+    spyOn(eiSvc, 'getByEstimateId').and.returnValue(of([item]) as any);
     // And this
     //const eiSvcBatchAdd = spyOn(eiSvc, 'batchadd')
     // Use createdEstimate$ instead since it'll call below
@@ -603,7 +624,7 @@ describe('EstimatesComponent', () => {
 
   it('can move estimate', () => {
     createEstimates();
-    
+
     component.moreClicked(component.estimates[0].id, EstimatesComponent.moveKey);
     fixture.detectChanges();
     expect(component.importData.isImport).toBeFalsy();
@@ -629,7 +650,7 @@ describe('EstimatesComponent', () => {
     project.id = dto.projectId;
     project.name = 'Test Project';
     component.projects = [project];
-    
+
     component.estimateUpdated(dto);
     expect(dto.projectName).toBe(project.name);
   });
@@ -655,14 +676,14 @@ describe('EstimatesComponent', () => {
 
     const projectSvc = TestBed.inject(ProjectService);
     const spy1 = spyOn(projectSvc, 'getConfigAndProjects').and.returnValue(
-      of({ item1: { isDisabled: false }, item2: [p1, p2] })
+      of({ item1: { isDisabled: false }, item2: [p1, p2] }) as any
     );
-    const spy2 = spyOn(projectSvc, 'getDetails').and.returnValue(of(projectDetails));
+    const spy2 = spyOn(projectSvc, 'getDetails').and.returnValue(of(projectDetails) as any);
     component.projectId = p2.id;
 
     const estimateSvc = TestBed.inject(EstimatesFacade);
     const spy3 = spyOnProperty(estimateSvc, 'allEstimates$').and.returnValue(
-      of([{ id: '1', name: 'Estimate 1', projectId: p1.id } as MEPEstimateDto])
+      of([{ id: '1', name: 'Estimate 1', projectId: p1.id } as MEPEstimateDto]) as any
     );
 
     component.ngOnInit();
@@ -680,9 +701,9 @@ describe('EstimatesComponent', () => {
     component.closeImportModal(false);
   });
 
-  it('should handle projectconfig error', () => {    
+  it('should handle projectconfig error', () => {
     const projectSvc = TestBed.inject(ProjectService);
-    const spy1 = spyOn(projectSvc, 'getConfigAndProjects').and.returnValue(throwError({status: 500}));
+    const spy1 = spyOn(projectSvc, 'getConfigAndProjects').and.returnValue(throwError({ status: 500 }) as any);
 
     component.ngOnInit();
     component.getProjects();
@@ -697,7 +718,7 @@ describe('EstimatesComponent', () => {
     component.closeAlert();
     expect(routerSpy).toHaveBeenCalled();
     expect(component.isNotFound).toBeFalsy();
-  })
+  });
 
   //   it('sortByColumn with "name" if sortAscending is true', () => {
   //     component.sortColumn = 'name';

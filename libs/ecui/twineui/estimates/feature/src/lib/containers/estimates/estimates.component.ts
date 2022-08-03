@@ -2,55 +2,51 @@ import { Component, ViewChild, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { TranslocoService } from '@ngneat/transloco';
-import { Subject } from 'rxjs';
+import { forkJoin, Observable, of, Subject } from 'rxjs';
+import { map, first } from 'rxjs/operators';
 import { takeUntil } from 'rxjs/operators';
-import { AuthFacade } from '@hcworkspace/ecui/twine-persist';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
-import { SystemwbsesFacade, CostLibrariesFacade } from '@hcworkspace/ecui/cost-library/data-access';
+import { CostLibrariesFacade } from '@hcworkspace/ecui/cost-library/data-access';
 import {
   MEPEstimateDto,
   EstimatesFacade,
   MEPEstimateCustomPayload,
   CreateMEPEstimateDto,
-  EstimateItemService
+  EstimateItemService,
 } from '@hcworkspace/ecui/estimates/data-access';
-import { DataType, FieldUtils, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
-import {
-  ProjectDetails,
-  ProjectItemTypes,
-  ProjectService,
-  ProjectDto
-} from '@hcworkspace/ecui/projects/data-access';
+import { DataType, FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { ProjectDetails, ProjectItemTypes, ProjectService, ProjectDto } from '@hcworkspace/ecui/projects/data-access';
 import {
   WbsTypeDto,
   WbsTypeClients,
   WbsTypeService,
   WbsService,
-  WbsDto
+  WbsDto,
 } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 
 import { EstDataCloner } from './estimate-data-cloner';
 import {
   ImportEstimateComponent,
-  ImportEstimateData
+  ImportEstimateData,
 } from '../../components/import-estimate/import-estimate.component';
 import {
   BsConfirmModalComponent,
-  ConfirmModalData
+  ConfirmModalData,
 } from 'libs/ecui/ui-common/src/lib/components/modals/bs-confirm-modal.component/bs-confirm-modal.component';
 import { DropdownItem } from 'libs/ecui/ui-common/src/lib/components/bs-dropdown/base-dropdown/base-dropdown';
 import { SnackbarService } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar.service';
 import {
   SnackbarEntryActionType,
-  SnackbarEntryMessageType
+  SnackbarEntryMessageType,
 } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar-entry';
 import { TextInputErrorCodes } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
 import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-menu.component';
 import { SortingColumnHeadersLogic } from 'libs/ecui/ui-common/src/lib/components/sorting-column-header/sorting-column-header.component';
 import { BsComponentModalComponent } from 'libs/ecui/ui-common/src/lib/components/modals/bs-component-modal.component/bs-component-modal.component';
-import { FieldPath } from "@hcworkspace/ecui/utils-common";
+import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { EstimateItemHelper } from '../../components/estimate/helpers/EstimateItemHelper';
 import { BreadcrumbItem, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 class DuplicatingEstimate {
   constructor(public sourceEstimate: MEPEstimateDto, public name: string, public isImport: boolean) {}
@@ -60,7 +56,7 @@ class DuplicatingEstimate {
 @Component({
   selector: 'twineworkspace-estimates',
   templateUrl: './estimates.component.html',
-  styleUrls: ['./estimates.component.css']
+  styleUrls: ['./estimates.component.css'],
 })
 export class EstimatesComponent implements OnInit, OnDestroy {
   @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
@@ -81,8 +77,14 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   loadingProjects = false;
   private ngUnSubscribe = new Subject();
   allEstimateWbsTypes: WbsTypeDto[];
-  allRootWbsTypes: WbsTypeDto[];
-  allWbses: WbsDto[];
+
+  // these two will get loaded on demand if the user does something that needs them (e.g delete/duplicate estimate).
+  // do not reference these directly, use getAllHierarchyWbsTypes() and getAllWbses();
+  public wbsCache: {
+    allHierarchyWbsTypes: WbsTypeDto[];
+    allWbses: WbsDto[];
+  } = { allHierarchyWbsTypes: undefined, allWbses: undefined };
+
   focused = false;
   columnHeadersLogic: SortingColumnHeadersLogic<MEPEstimateDto>;
 
@@ -95,7 +97,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
   // Estimate import
   importData = new ImportEstimateData();
-  private allEstimates: MEPEstimateDto[];  // Backup during init
+  private allEstimates: MEPEstimateDto[]; // Backup during init
 
   private translationLanguageChanged: TranslationLanguageChanged;
   private moveEstimate: MEPEstimateDto;
@@ -107,14 +109,14 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   alertMessage: string;
 
   constructor(
-    authFacade: AuthFacade,
+    authFacade: MepAuthenticateFacade,
     readonly router: Router,
     private readonly route: ActivatedRoute,
     private readonly snackbarService: SnackbarService,
     private readonly translation: TranslocoService,
     // TODO: Replace facade w/ servce in future
     private readonly estimatesFacade: EstimatesFacade,
-    private readonly systemWbsesFacade: SystemwbsesFacade,
+    //private readonly systemWbsesFacade: SystemwbsesFacade,
     private readonly wbsTypeService: WbsTypeService,
     private readonly wbsService: WbsService,
     private readonly projectService: ProjectService,
@@ -124,9 +126,10 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.columnHeadersLogic = new SortingColumnHeadersLogic<MEPEstimateDto>();
     this.columnHeadersLogic.addSort(FieldPath.nameof<MEPEstimateDto>('modifiedDate'), DataType.String, true);
-    authFacade.userName$.subscribe(data => (this.userName = data));
-    this.notFound = this.translation.translate('costLibrary.costLibraryNotFound');
-    this.alertMessage = this.translation.translate('costLibrary.alertMessage');
+
+    this.languageChanged();
+
+    authFacade.userName$.subscribe((data) => (this.userName = data));
   }
 
   ngOnInit() {
@@ -138,7 +141,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       this.isNotFound = this.route.snapshot.queryParamMap.get('isNotFound') === 'true' ? true : false;
     }
 
-    this.route.params.pipe(takeUntil(this.ngUnSubscribe)).subscribe(params => {
+    this.route.params.pipe(takeUntil(this.ngUnSubscribe)).subscribe((params) => {
       this.projectId = params['projectId'];
       this.disableMoveItem();
 
@@ -148,16 +151,17 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         this.title = this.translation.translate('projects.project.breadcrumbTableName');
       }*/
     });
-    this.estimatesFacade.allEstimates$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(estimates => {
+    this.estimatesFacade.allEstimates$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((estimates) => {
       this.init(estimates);
     });
 
-    this.estimatesFacade.deletedEstimate$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(id => {
+    this.estimatesFacade.deletedEstimate$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((id) => {
       if (id) {
-        const estimate = this.estimates.mustFind(est => est.id === id);
+        const estimate = this.estimates.mustFind((est) => est.id === id);
         this.showSnackbar(
           this.translation.translate('estimates.deleteEstimate.success'),
-          SnackbarEntryActionType.Undo,  SnackbarEntryMessageType.Success,
+          SnackbarEntryActionType.Undo,
+          SnackbarEntryMessageType.Success,
           { action: MoreKeys.Delete, item: estimate }
         );
       }
@@ -165,32 +169,33 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       this.estimatesFacade.clearDeletedEstimate();
     });
 
-    this.estimatesFacade.createdEstimate$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(estimateId => {
+    this.estimatesFacade.createdEstimate$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((estimateId) => {
       if (estimateId) {
         // estimates has the duplicate
         this.duplicateEstimateData(estimateId);
       }
     });
 
-    this.estimatesFacade.getUpdated$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(data => {
+    this.estimatesFacade.getUpdated$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((data) => {
       if (data) {
         this.estimateUpdated(data);
       }
     });
 
-    this.costLibraryFacade.loadError$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(error => {
+    this.costLibraryFacade.loadError$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((error) => {
       if (error) {
         this.loadingProjects = false;
         this.showSnackbar(
-          this.translation.translate('errorMessageForServiceFailures.loadingData'),         
-          SnackbarEntryActionType.None, SnackbarEntryMessageType.Error, undefined
+          this.translation.translate('errorMessageForServiceFailures.loadingData'),
+          SnackbarEntryActionType.None,
+          SnackbarEntryMessageType.Error,
+          undefined
         );
-        if (this.costLibraryFacade.clearCostLibraryError)
-            this.costLibraryFacade.clearCostLibraryError();
+        if (this.costLibraryFacade.clearCostLibraryError) this.costLibraryFacade.clearCostLibraryError();
       }
-    }); 
+    });
 
-    this.estimatesFacade.error$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(error => {
+    this.estimatesFacade.error$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((error) => {
       if (error) {
         this.loadingProjects = false;
         switch (error.type) {
@@ -215,9 +220,9 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     });
 
     //To clear the delete estimate wbstype snackbar
-    this.systemWbsesFacade.deletedWbsType$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((id: string) => {
-      this.systemWbsesFacade.clearDeletedWbsType();
-    });
+    //this.systemWbsesFacade.deletedWbsType$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((id: string) => {
+    //  this.systemWbsesFacade.clearDeletedWbsType();
+    //});
 
     // let item = new DropdownItem(this.translation.translate('duplicate'));
     // item.key = MoreKeys.Duplicate;
@@ -227,62 +232,99 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     // item.key = MoreKeys.Delete;
     // this.menuItems.push(item);
 
-    // addMenuItem
-    let item = new DropdownItem(this.translation.translate('estimates.addEstimate.item1'));
-    item.action = () => this.router.navigate([`${this.router.url}/create`]);
-    this.addMenuItems.push(item);
-
-    item = new DropdownItem(this.translation.translate('estimates.addEstimate.item2'));
-    item.action = () => this.showImportModal();
-    this.addMenuItems.push(item);
-
     this.getProjects();
     this.estimatesFacade.loadAll();
 
-    this.systemWbsesFacade.allSystemWbses$.subscribe(data => {
-      if (data) {
-        this.allRootWbsTypes = data;
-      }
-    });
-    this.systemWbsesFacade.loadAllSystemWbses();
+    // this.systemWbsesFacade.allSystemWbses$.subscribe(data => {
+    //   if (data) {
+    //     this.allRootWbsTypes = data;
+    //   }
+    // });
+    // this.systemWbsesFacade.loadAllSystemWbses();
 
-    this.wbsService.get<WbsDto[]>().subscribe(data => (this.allWbses = data));
+    // this.wbsService.get<WbsDto[]>().subscribe(data => (this.allWbses = data));
+  }
+
+  // Subscribe to this observable to get the hierarchy wbs types.  The values will be cached after the
+  // first time called.  This is only needed when you delete or clone an estimate,
+  // so we don't want to have to always do this
+  getAllHierarchyWbsTypes(): Observable<WbsTypeDto[]> {
+    if (this.wbsCache.allHierarchyWbsTypes) return of(this.wbsCache.allHierarchyWbsTypes);
+
+    const loadAndCopy = map((dtos: WbsTypeDto[]) => {
+      this.wbsCache.allHierarchyWbsTypes = dtos.filter((wbsTypeDto) => WbsTypeDto.isHierarchyWbsType(wbsTypeDto));
+      return this.wbsCache.allHierarchyWbsTypes;
+    });
+
+    return loadAndCopy(this.wbsTypeService.getWbsTypes()).pipe(first());
+  }
+
+  // Subscribe to this observable to get the wbs items.  The values will be cached after the
+  // first time called.  This is only needed when you clone an estimate,
+  // so we don't want to have to always do this
+  getAllWbsItems(): Observable<WbsDto[]> {
+    if (this.wbsCache.allWbses) return of(this.wbsCache.allWbses);
+
+    const loadAndCopy = map((dtos: WbsDto[]) => {
+      this.wbsCache.allWbses = dtos;
+      return this.wbsCache.allWbses;
+    });
+
+    return loadAndCopy(this.wbsService.getWbses()).pipe(first());
   }
 
   getProjects() {
     this.loadingProjects = true;
-    this.projectService.getConfigAndProjects().subscribe(pair => {
-      if (pair && !pair.item1.isDisabled) {
-        this.projects = pair.item2;
-        this.disableMoveItem();
+    this.projectService.getConfigAndProjects().subscribe(
+      (pair) => {
+        if (pair && !pair.item1.isDisabled) {
+          this.projects = pair.item2;
+          this.disableMoveItem();
 
-        if (this.projectId) {
-          this.projectService.getDetails(this.projectId).subscribe(projectDetails => {
-            if (projectDetails) {
-              this.projectDetails = projectDetails;
-              this.setBreadcrumbs();
-            }
-            this.loadingProjects = false;
-          });
+          if (this.projectId) {
+            this.projectService.getDetails(this.projectId).subscribe((projectDetails) => {
+              if (projectDetails) {
+                this.projectDetails = projectDetails;
+                this.setBreadcrumbs();
+              }
+              this.loadingProjects = false;
+            });
+          } else {
+            this.projects.forEach((project) => {
+              this.estimates
+                .filter((est) => est.projectId === project.id)
+                .forEach((est) => (est.projectName = project.name));
+            });
+          }
+          this.loadingProjects = false;
         } else {
-          this.projects.forEach(project => {
-            this.estimates.filter(est => est.projectId === project.id).forEach(est => est.projectName = project.name);
-          })
+          this.loadingProjects = false;
         }
+      },
+      (error) => {
         this.loadingProjects = false;
-      } else {
-        this.loadingProjects = false;
+        this.showSnackbar(
+          this.translation.translate('errorMessageForServiceFailures.projectDetatils'),
+          SnackbarEntryActionType.None,
+          SnackbarEntryMessageType.Error,
+          undefined
+        );
       }
-    },error => {
-      this.loadingProjects = false;
-      this.showSnackbar(
-        this.translation.translate('errorMessageForServiceFailures.projectDetatils'),         
-        SnackbarEntryActionType.None, SnackbarEntryMessageType.Error, undefined
-      );
-    });
+    );
   }
 
   languageChanged() {
+    this.addMenuItems = [];
+    let dditem = new DropdownItem(this.translation.translate('estimates.addEstimate.menuItemCreateNew'));
+    dditem.action = () => this.router.navigate([`${this.router.url}/create`]);
+    this.addMenuItems.push(dditem);
+    dditem = new DropdownItem(this.translation.translate('estimates.addEstimate.menuItemImportFrom'));
+    dditem.action = () => this.showImportModal();
+    this.addMenuItems.push(dditem);
+
+    this.notFound = this.translation.translate('costLibrary.costLibraryNotFound');
+    this.alertMessage = this.translation.translate('costLibrary.alertMessage');
+
     this.menuItems = [];
     let item = new DropdownItem(this.translation.translate('duplicate'));
     item.key = MoreKeys.Duplicate;
@@ -296,11 +338,15 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     item.key = EstimatesComponent.moveKey;
     this.menuItems.push(item);
     this.disableMoveItem();
+
+    let bc = this.breadcrumbItems.firstOrDefault((bc) => bc.isRouteItem && bc.route == '/projects');
+    if (bc) bc.label = this.translation.translate('projects.project.breadcrumbTitle');
   }
 
   private disableMoveItem() {
     // Disable it if non-project estimates page has no project or project estimates page has fewer than 2
-    this.menuItems[2].disabled = (!this.projectId && this.projects.length === 0) || (this.projectId && this.projects.length < 2);
+    this.menuItems[2].disabled =
+      (!this.projectId && this.projects.length === 0) || (this.projectId && this.projects.length < 2);
   }
 
   ngOnDestroy() {
@@ -312,7 +358,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
   init(estimates: MEPEstimateDto[]) {
     this.estimates = estimates;
-    this.estimates.forEach(es => {
+    this.estimates.forEach((es) => {
       if (es.modifiedDate == undefined) {
         // New ones have no modifiedDate, so copy createdDate
         es.modifiedDate = es.createdDate;
@@ -325,8 +371,8 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
     // TODO: Support My Project in future
     if (this.router.url.includes('projects')) {
-      this.estimates = this.estimates.filter(item => item.projectId === this.projectId);
-    }    
+      this.estimates = this.estimates.filter((item) => item.projectId === this.projectId);
+    }
     this.columnHeadersLogic.rows = this.estimates;
     this.estimatesLoaded = true;
     // Sort them first
@@ -336,16 +382,16 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   estimateUpdated(dto: MEPEstimateDto) {
     // Update projectName
     if (dto.projectId) {
-      const project = this.projects.firstOrDefault(p => p.id === dto.projectId);
+      const project = this.projects.firstOrDefault((p) => p.id === dto.projectId);
       if (project) {
         dto.projectName = project.name;
       }
     }
     // Then original array
-    let index = this.estimates.findIndex(e => e.id === dto.id);
+    let index = this.estimates.findIndex((e) => e.id === dto.id);
     this.estimates[index] = dto;
     // And just in case, backups
-    index = this.allEstimates.findIndex(e => e.id === dto.id);
+    index = this.allEstimates.findIndex((e) => e.id === dto.id);
     this.allEstimates[index] = dto;
   }
 
@@ -461,20 +507,22 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   moreClicked(id: string, key: string) {
     switch (key) {
       case MoreKeys.Delete:
-        this.allEstimateWbsTypes = this.allRootWbsTypes.filter(
-          wt => wt.wbsTypeClient === WbsTypeClients.estimate && wt.clientId === id
-        );
-        this.showRemovePopup(id);
+        this.getAllHierarchyWbsTypes().subscribe((allWbsTypes) => {
+          this.allEstimateWbsTypes = allWbsTypes.filter(
+            (wt) => wt.wbsTypeClient === WbsTypeClients.estimate && wt.clientId === id
+          );
+          this.showRemovePopup(id);
+        });
         break;
       case MoreKeys.Duplicate:
-        const est = this.estimates.mustFind(es => es.id === id);
+        const est = this.estimates.mustFind((es) => es.id === id);
         const temp = ImportEstimateComponent.getFreeName(est, this.estimates);
 
         this.duplicatingEstimate = new DuplicatingEstimate(est, temp, false);
         this.showDuplicatePopup();
         break;
       case EstimatesComponent.moveKey:
-        this.moveEstimate = this.estimates.mustFind(e => e.id === id);
+        this.moveEstimate = this.estimates.mustFind((e) => e.id === id);
         this.showImportModal(false);
         break;
     }
@@ -500,13 +548,13 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   }
 
   // Snackbar stuff
-  showSnackbar(message: string, actionType: SnackbarEntryActionType, messageType:SnackbarEntryMessageType, data: any) {
+  showSnackbar(message: string, actionType: SnackbarEntryActionType, messageType: SnackbarEntryMessageType, data: any) {
     this.snackbarService.show(
       'twineworkspace-estimates',
       messageType,
       message,
       actionType,
-      data => this.onSnackbarUndo(data),
+      (data) => this.onSnackbarUndo(data),
       data
     );
   }
@@ -521,8 +569,8 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     data.title = this.translation.translate('estimates.deleteEstimate.title');
     data.paragraphs = [
       this.translation.translate('estimates.deleteEstimate.para1', {
-        estimateName: this.estimates.mustFind(es => es.id === id).name
-      })
+        estimateName: this.estimates.mustFind((es) => es.id === id).name,
+      }),
     ];
 
     data.inputLabel = this.translation.translate('estimates.deleteEstimate.label');
@@ -543,17 +591,17 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   }
 
   removeEstimate(id: string) {
-    const estimate = this.estimates.mustFind(est => est.id === id);
+    const estimate = this.estimates.mustFind((est) => est.id === id);
     this.estimatesFacade.deleteEstimate(estimate.id);
     // Do this first
     this.wbsService.deleteIntersectsByEstimate(id).subscribe(
       () => {},
-      error => console.log("Error deleting intersects for estimate", error)
+      (error) => console.log('Error deleting intersects for estimate', error)
     );
     // so that deleting estimate's WBSes doesn't have to delete their intersects
-    this.allEstimateWbsTypes.forEach(wbsType => {
+    this.allEstimateWbsTypes.forEach((wbsType) => {
       if (wbsType) {
-        this.systemWbsesFacade.deleteWbsType(wbsType.id);
+        this.wbsTypeService.delete(wbsType.id).subscribe((result) => {});
       }
     });
   }
@@ -566,17 +614,19 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     const patch = new JsonPatch();
     patch.replace('isDeleted', false);
     // Do this first
-    this.allEstimateWbsTypes.forEach(wbsType => {
+    this.allEstimateWbsTypes.forEach((wbsType) => {
       if (wbsType) {
         if (wbsType.clientId === data.id) {
-          this.systemWbsesFacade.updateWbsType(wbsType.id, patch);
+          this.wbsTypeService.update(wbsType.id, patch).subscribe((result) => {});
         }
       }
     });
     // then restore estimate's intersects
     this.wbsService.restoreIntersectsByEstimate(estimate.id).subscribe(
-      () => {/* TODO: Use restored if needed */},
-      error => console.log("Error restoring intersects for estimate", error)
+      () => {
+        /* TODO: Use restored if needed */
+      },
+      (error) => console.log('Error restoring intersects for estimate', error)
     );
   }
 
@@ -590,7 +640,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     );
 
     // Get the project's estimates folder (in case of different name)
-    const folder = this.projectDetails.items.firstOrDefault(x => x.itemType === ProjectItemTypes.Estimates);
+    const folder = this.projectDetails.items.firstOrDefault((x) => x.itemType === ProjectItemTypes.Estimates);
     if (folder) this.breadcrumbItems.push(BreadcrumbItem.createLabelItem(folder.name));
   }
 
@@ -625,7 +675,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       }
 
       const lower = FieldUtils.toLocaleLowerCase(logic.value);
-      if (this.estimates.any(p => FieldUtils.toLocaleLowerCase(p.name) === lower && p.isDeleted !== true)) {
+      if (this.estimates.any((p) => FieldUtils.toLocaleLowerCase(p.name) === lower && p.isDeleted !== true)) {
         logic.errorCode = 'estimateAlreadyExists';
         return false;
       }
@@ -660,34 +710,38 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
   duplicateEstimateData(newId: string) {
     EstimateItemHelper.endAssembly = this.translation.translate('estimates.estimate.endAssembly');
-    const newEst = this.estimates.mustFind(me => me.id === newId);
+    const newEst = this.estimates.mustFind((me) => me.id === newId);
 
-    const cloner = new EstDataCloner(
-      this.duplicatingEstimate.sourceEstimate,
-      newEst,
-      this.allRootWbsTypes,
-      this.allWbses,
-      this.wbsTypeService,
-      this.wbsService,
-      this.estimateItemService,
-      dirty => {
-        if (dirty) {
-          this.estimatesFacade.updateEstimate(newEst);
+    forkJoin([this.getAllHierarchyWbsTypes(), this.getAllWbsItems()]).subscribe(
+      ([allHierarchyWbsTypes, allWbsItems]) => {
+        const cloner = new EstDataCloner(
+          this.duplicatingEstimate.sourceEstimate,
+          newEst,
+          allHierarchyWbsTypes,
+          allWbsItems,
+          this.wbsTypeService,
+          this.wbsService,
+          this.estimateItemService,
+          (dirty) => {
+            if (dirty) {
+              this.estimatesFacade.updateEstimate(newEst);
+            }
+            // Reset to stop spinner
+            this.duplicatingEstimate = undefined;
+            // Sort rows to show new one
+            this.columnHeadersLogic.sortRows();
+            this.resortedRows();
+          }
+        );
+
+        if (this.duplicatingEstimate.isImport) {
+          cloner.includeItems = this.importData.includeItems;
+          cloner.includeQuantities = this.importData.includeQuantities;
+          cloner.includeWbses = this.importData.includeWbses;
         }
-        // Reset to stop spinner
-        this.duplicatingEstimate = undefined;
-        // Sort rows to show new one
-        this.columnHeadersLogic.sortRows();
-        this.resortedRows();
+        cloner.duplicate();
       }
     );
-
-    if (this.duplicatingEstimate.isImport) {
-      cloner.includeItems = this.importData.includeItems;
-      cloner.includeQuantities = this.importData.includeQuantities;
-      cloner.includeWbses = this.importData.includeWbses;
-    }
-    cloner.duplicate();
   }
 
   get importModalStyle(): { [key: string]: string } {
@@ -695,14 +749,18 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       width: '400px',
       left: 'calc(50% - 200px)',
       height: this.importData.height + 'px',
-      top: `calc(50% - ${this.importData.height / 2}px)`
+      top: `calc(50% - ${this.importData.height / 2}px)`,
     };
   }
 
   showImportModal(isImport: boolean = true) {
     this.importData.init(this.projectId);
     this.importData.isImport = isImport;
-    this.importPopup.init(this.importData, this.projects.filter(pr => pr.id !== (this.projectId? this.projectId : this.moveEstimate.projectId)), this.allEstimates);
+    this.importPopup.init(
+      this.importData,
+      this.projects.filter((pr) => pr.id !== (this.projectId ? this.projectId : this.moveEstimate.projectId)),
+      this.allEstimates
+    );
     this.importModal.show();
   }
 

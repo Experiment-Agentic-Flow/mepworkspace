@@ -570,4 +570,19 @@ describe('LicenseFacade', () => {
 
     expect(emits).toEqual([true]);
   });
+
+  it('featureImproveIndustrySelection$ should return whether the current user has the TruEst_ImproveIndustrySelection feature flag', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>{ TruEst_ImproveIndustrySelection: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+    const emits = [];
+    facade.featureImproveIndustrySelection$.subscribe((data) => emits.push(data));
+
+    expect(emits).toEqual([true]);
+  });
 });

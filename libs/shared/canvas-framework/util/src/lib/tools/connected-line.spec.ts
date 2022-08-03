@@ -126,6 +126,7 @@ describe('ConnectedLineTool', () => {
 
     ActiveTool.setDefaultTool();
     ActiveMode.mode.name = MODES.select;
+    ActiveMode.isPanning = false;
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.connectedLine;
     ActiveTool.properties.elevation = 0;
 
@@ -487,7 +488,7 @@ describe('ConnectedLineTool', () => {
         );
 
         expect(ObjectUtils.generateGuid).toHaveBeenCalled();
-        expect(canvas.getPointer).toHaveBeenCalledWith(event);
+        expect((canvas.getPointer as jasmine.Spy).calls.argsFor(0)).toEqual([event]);
         expect(PolarUtils.isPolarActive).toHaveBeenCalled();
         expect(ObjectFactory.buildLine).toHaveBeenCalledWith(circleOptions, [2, 3, 2, 3]);
         expect(Decoration.drawLengthText).toHaveBeenCalledWith('', {
@@ -588,12 +589,53 @@ describe('ConnectedLineTool', () => {
             elevation: 0,
             isIsometric: false,
           },
-          10,
-          20
+          100,
+          200
         );
 
         expect(PolarUtils.isPolarActive).toHaveBeenCalled();
         expect(PolarUtils.getPolarCoords).toHaveBeenCalled();
+      });
+
+      it('should build polar circles and line when polar mode is active and isDisconnectActive is true', () => {
+        spyResults.PolarUtils.isPolarActive = true;
+        spyResults.DisconnectUtils.isDisconnectActive = true;
+
+        connectedLineTool.onMouseUp({ e: event });
+        connectedLineTool.onMouseMove({ e: event });
+        connectedLineTool.onMouseUp({ e: event });
+
+        expect(ObjectFactory.buildLine).toHaveBeenCalledWith(
+          {
+            groupId: 'newTestGuid',
+            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            ordinal: 4,
+            counted: true,
+            detailScaleMultiplier: undefined,
+            workspaceId: '',
+            elevation: 0,
+            isIsometric: false,
+          },
+          [2, 3, 2, 3]
+        );
+        expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(
+          {
+            groupId: 'newTestGuid',
+            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            ordinal: 4,
+            counted: true,
+            detailScaleMultiplier: undefined,
+            workspaceId: '',
+            elevation: 0,
+            isIsometric: false,
+          },
+          100,
+          200
+        );
+
+        expect(PolarUtils.isPolarActive).toHaveBeenCalled();
+        expect(DisconnectUtils.isDisconnectActive).toHaveBeenCalled();
+        expect(PolarUtils.getPolarCoords).not.toHaveBeenCalled();
       });
 
       it('should build circles and lines with adder value', () => {

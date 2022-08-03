@@ -80,6 +80,7 @@ export const environment: IEnvironment = {
     pinnedViews: false,
     linkedViews: false,
     craftTableAssemblyTakeoff: false,
+    detachedWindowSelect: false,
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -140,6 +141,7 @@ export const environment: IEnvironment = {
   symbolPointsURI: 'https://dev-portal.mepdevelopment.com/symbolpoint',
   summaryV2_URI: 'https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary',
   systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
+  takeoffOrchestratorURI: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator',
   takeoffV2_URI: 'https://dev-services.trimbleplatform.ninja/takeoffs/V2',
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
   toolsURI: '',
@@ -156,6 +158,6 @@ export const environment: IEnvironment = {
 
   requestSupplierFromAddress: 'noreply@trimble.com',
   requestSupplierFromName: 'Trade Service',
-  requestSupplierToAddress: 'mike_warden@trimble.com',
-  requestSupplierToName: 'Mike Warden',
+  requestSupplierToAddress: 'suppliertoaddress_dev@mailinator.com',
+  requestSupplierToName: 'Supplier To Name',
 };

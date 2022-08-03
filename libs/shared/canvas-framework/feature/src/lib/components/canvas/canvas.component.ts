@@ -30,6 +30,7 @@ import { ToolsService } from '../../services/tools.service';
 })
 export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
   private useCopyPasteAnnotationsFeature = false;
+  private detachedWindowSelect = false;
   private isAlive = true;
 
   foregroundCanvasVisible: boolean;
@@ -48,6 +49,11 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((enableCopyPasteAnnotations) => {
         this.useCopyPasteAnnotationsFeature = enableCopyPasteAnnotations;
+      });
+    stateService.enableDetachedWindowSelect$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((enableDetachedWindowSelect) => {
+        this.detachedWindowSelect = enableDetachedWindowSelect;
       });
 
     stateService.polarSettings$.pipe(takeWhile(() => this.isAlive)).subscribe((polarSettings) => {
@@ -117,6 +123,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       jobName: this.appSettings ? this.appSettings.jobName : '',
       activeUser: this.userSettings ? this.userSettings.userId : '',
       detached: this.detachedMode,
+      detachedWindowSelect: this.detachedWindowSelect,
       activeIndustry: this.appSettings ? this.appSettings.activeIndustry : '',
       activeLayer: this.appSettings ? this.appSettings.activeLayer : '',
       polarCountEnabled: this.polarSettings.polarCountEnabled,
@@ -147,7 +154,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     this.canvasManager.changeMode({ name: MODES.select });
 
     this.stateService.selectedOrDefaultStyle$.pipe(takeWhile((_) => this.isAlive)).subscribe((selectedStyle) => {
-      selectedStyle.linePattern = linePatternMap[selectedStyle.linePattern];
       this.canvasManager.changeToolProperties(selectedStyle);
     });
 

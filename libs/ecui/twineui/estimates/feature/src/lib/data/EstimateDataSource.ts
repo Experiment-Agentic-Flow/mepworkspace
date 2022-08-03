@@ -384,7 +384,7 @@ export class EstimateDataSource {
                     wt.isOnline = false;
 
                 const wbsHierarchy = new WbsHierarchy(estimate.id, wt.id, wt.name, wt.code);
-                wbsHierarchy.rootWorkBreakDownTypeId = wt["rootWorkBreakDownTypeId"];
+                //wbsHierarchy.rootWorkBreakDownTypeId = wt["rootWorkBreakDownTypeId"];
                 wbsHierarchy.wbsTypeClient = wt.wbsTypeClient;
                 wbsHierarchy.clientId = wt.clientId;
                 wbsHierarchy.isOnline = wt.isOnline;
@@ -436,12 +436,10 @@ export class EstimateDataSource {
             }
         });
 
-        // now for the unpleasant step - because my request that wbs type names have to be unique was refused, we cannot use them as keys,
-        // we have to change the wbstype code name here to be a comnbination of the hierarchy and wbs
-        allWbsTypes.forEach(wt => {
-            if (wt.wbsHierarchy) {
-                wt.code = wt.code + "#" + wt.wbsHierarchy.code;
-                //wt.name = wt.wbsHierarchy.name + ": " + wt.name;
+        // deal with buggy old codes
+        allWbsTypes.forEach((wt, index) => {
+            if (wt.wbsHierarchy && ! wt.code.includes("#")) {
+                wt.code = wt.wbsHierarchy.code + "#" + (index+1).toString();
             }
         });
 
@@ -525,8 +523,8 @@ export class EstimateDataSource {
           let wbsType: WbsType;
           let wbsHierarchy = estimate.wbsHierarchies.getById(id);
 
-          if ( ! wbsHierarchy)
-              wbsHierarchy = estimate.wbsHierarchies.firstOrDefault(wh => wh.rootWorkBreakDownTypeId === id);
+          // if ( ! wbsHierarchy)
+          //     wbsHierarchy = estimate.wbsHierarchies.firstOrDefault(wh => wh.rootWorkBreakDownTypeId === id);
 
           if (wbsHierarchy)
             wbsType = wbsHierarchy.wbsTypes.last();

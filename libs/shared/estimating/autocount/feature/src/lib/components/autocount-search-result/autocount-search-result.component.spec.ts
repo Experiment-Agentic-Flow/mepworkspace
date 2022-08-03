@@ -1,6 +1,9 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { DxoTooltipTestDoubleComponent, DxSliderTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import {
+  DxoTooltipTestDoubleComponent,
+  DxSliderTestDoubleComponent,
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   ResultsToDraw,
@@ -12,22 +15,31 @@ import {
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { NEVER, of } from 'rxjs';
 import { AutocountResultMatchesComponent } from '../autocount-result-matches/autocount-result-matches.component';
 import { AutoCountSearchResultComponent } from './autocount-search-result.component';
 import { SearchResultService } from '../../application-services/search-result.service';
 import { CropImageService } from '../../application-services/crop-image.service';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { StyleSelectorComponent } from '@hcworkspace/shared/styles/feature';
+import { LinePatternType, Style } from '@hcworkspace/data-models/estimate-models';
 
 describe('AutoCountSearchResultComponent', () => {
   let component: AutoCountSearchResultComponent;
   let fixture: ComponentFixture<AutoCountSearchResultComponent>;
   let autocountFacade: AutocountFacade;
+  let stylesFacade: StylesFacade;
   let searchResultService: SearchResultService;
   let cropImageService: CropImageService;
 
   beforeEach(async () => {
     autocountFacade = MockService(AutocountFacade);
     spyOnAllFunctions(autocountFacade);
+
+    stylesFacade = MockService(StylesFacade);
+    spyOnAllFunctions(stylesFacade);
+    stylesFacade.activeStyleId$ = NEVER;
+    stylesFacade.styles$ = NEVER;
 
     searchResultService = MockService(SearchResultService);
     spyOnAllFunctions(searchResultService);
@@ -40,6 +52,7 @@ describe('AutoCountSearchResultComponent', () => {
       declarations: [
         AutoCountSearchResultComponent,
         MockComponent(AutocountResultMatchesComponent),
+        MockComponent(StyleSelectorComponent),
         DxSliderTestDoubleComponent,
         DxoTooltipTestDoubleComponent,
       ],
@@ -56,6 +69,10 @@ describe('AutoCountSearchResultComponent', () => {
         {
           provide: CropImageService,
           useValue: cropImageService,
+        },
+        {
+          provide: StylesFacade,
+          useValue: stylesFacade,
         },
       ],
     }).compileComponents();
@@ -78,6 +95,24 @@ describe('AutoCountSearchResultComponent', () => {
       component.onClose();
 
       expect(closedSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onEditSearch', () => {
+    it('should emit editSearch', () => {
+      const editSearchSpy = spyOn(component.editSearch, 'emit');
+
+      component.onEditSearch();
+
+      expect(editSearchSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onSelectedAutoCountStyleChanged', () => {
+    it('should set selectedAutoCountStyleId when onSelectedAutoCountStyleChanged() is called', () => {
+      component.onSelectedAutoCountStyleChanged('id-1');
+      fixture.detectChanges();
+      expect(component.selectedAutoCountStyleId).toEqual('id-1');
     });
   });
 
@@ -217,6 +252,20 @@ describe('AutoCountSearchResultComponent', () => {
       component.init(searchResult.searchId);
 
       expect(component.searchId).toEqual(searchResult.searchId);
+    });
+
+    it('should set selectedAutoCountStyleId as the active style id of the drawing', () => {
+      stylesFacade.activeStyleId$ = of('active_style_id');
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      autocountFacade.selectedMatches$ = of([]);
+
+      fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.init(searchResult.searchId);
+
+      expect(component.selectedAutoCountStyleId).toEqual('active_style_id');
     });
 
     it('should set filtered matches as empty if no searchResults are returned', () => {
@@ -797,7 +846,7 @@ describe('AutoCountSearchResultComponent', () => {
 
       const reviewResult: ResultsToDraw = {
         searchId: searchResult.searchId,
-        matches: matches,
+        matches: matches
       };
 
       const reviewOnDrawingSpy = spyOn(component.reviewOnDrawing, 'emit');
@@ -811,6 +860,7 @@ describe('AutoCountSearchResultComponent', () => {
   describe('onDrawSearchResults', () => {
     let searchResult: SearchResult;
     let selectedMatches: SelectedMatch[];
+    let styles: Style[];
     beforeEach(() => {
       searchResult = {
         searchId: '_searchId_',
@@ -869,34 +919,90 @@ describe('AutoCountSearchResultComponent', () => {
           },
         ],
         rotations: [],
-        styleId: '_styleId_',
+        styleId: null,
         subSearches: [],
         totalCounted: 0,
       };
       selectedMatches = [{ searchId: searchResult.searchId, className: 'match2', selected: true }];
+      styles = [
+        {
+          id: '1',
+          name: 'style1',
+          pointStyle: 'arrow',
+          strokeWidth: 1,
+          highlighterWidth: 2,
+          linePattern: LinePatternType.DashDot,
+          pointSize: 3,
+          lineColor: 'blue',
+          highlighterColor: 'yellow',
+          pointText: 'text1',
+          transparency: 0.5,
+          pointColor: 'green',
+          fillColor: 'red',
+          opacity: 1,
+          symbolPointId: 'id1',
+        },
+        {
+          id: '2',
+          name: 'style2',
+          pointStyle: 'square',
+          strokeWidth: 1,
+          highlighterWidth: 2,
+          linePattern: LinePatternType.Dotted,
+          pointSize: 3,
+          lineColor: 'blue',
+          highlighterColor: 'yellow',
+          pointText: 'text1',
+          transparency: 0.5,
+          pointColor: 'green',
+          fillColor: 'red',
+          opacity: 1,
+          symbolPointId: 'id2',
+        },
+      ];
     });
 
-    it('should emit onDrawSearchResults', () => {
+    it('onDrawSearchResults: should emit drawAutoCountResults with the selected matches and style', () => {
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
       autocountFacade.selectedMatches$ = of(selectedMatches);
       fixture = TestBed.createComponent(AutoCountSearchResultComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.init(searchResult.searchId);
-      const expected: MatchExtended = { ...searchResult.matches[1] };
-      expected.selected = true;
+      stylesFacade.activeStyleId$ = of('1');
+      stylesFacade.styles$ = of(styles);
 
-      const resultsToDraw: ResultsToDraw = {
+      component.init(searchResult.searchId);
+      const expectedMatches: MatchExtended = { ...searchResult.matches[1] };
+      expectedMatches.selected = true;
+
+      let resultsToDraw: ResultsToDraw = {
         searchId: searchResult.searchId,
-        matches: [expected],
+        matches: [expectedMatches],
+        style: styles[0],
       };
 
-      const drawAutoCountResultsSpy = spyOn(component.drawAutoCountResults, 'emit');
+      const drawAutoCountResultsEmit = spyOn(component.drawAutoCountResults, 'emit');
 
       component.onDrawSearchResults();
 
-      expect(drawAutoCountResultsSpy).toHaveBeenCalledWith(resultsToDraw);
+      let latestEmit = drawAutoCountResultsEmit.calls.mostRecent().args[0];
+
+      expect(latestEmit).toEqual(resultsToDraw);
+
+      resultsToDraw = {
+        searchId: searchResult.searchId,
+        matches: [expectedMatches],
+        style: styles[1],
+      };
+
+      component.onSelectedAutoCountStyleChanged('2');
+      fixture.detectChanges();
+      component.onDrawSearchResults();
+
+      latestEmit = drawAutoCountResultsEmit.calls.mostRecent().args[0];
+
+      expect(latestEmit).toEqual(resultsToDraw);
     });
 
     it('should emit close search results modal on drawSearchResults', () => {
@@ -1007,6 +1113,7 @@ describe('AutoCountSearchResultComponent', () => {
         height: match.height,
         searchId: searchResult.searchId,
         width: match.width,
+        orientation: match.orientation,
       });
       expect(closedSpy).toHaveBeenCalled();
     });
@@ -1027,7 +1134,7 @@ describe('AutoCountSearchResultComponent', () => {
   describe('getSearchTitle()', () => {
     it('should call SearchResultService to get title of search result', () => {
       component.getSearchTitle({} as SearchResult);
-      expect(searchResultService.getSearchTitle).toHaveBeenCalledWith({});
+      expect(searchResultService.getSearchTitle).toHaveBeenCalledWith({} as any);
     });
   });
 });

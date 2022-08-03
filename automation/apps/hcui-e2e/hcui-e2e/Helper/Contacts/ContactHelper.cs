@@ -5,8 +5,8 @@ using MEP.automation.core.Values;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
-using System.Threading;
 using TechTalk.SpecFlow;
+using OpenQA.Selenium;
 
 namespace hcui_e2e.Helper.Contacts
 {
@@ -16,6 +16,10 @@ namespace hcui_e2e.Helper.Contacts
     WebDriverManager _webDriverManager;
     WaitHelper waitHelper;
     ContactsPage contactsPage;
+
+    private By _byCreateContact = By.Id("sidePanelButton");
+    private By _byMenuContacts = By.Id("menuContacts");
+
     public ContactHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
@@ -51,6 +55,7 @@ namespace hcui_e2e.Helper.Contacts
       contactsPage.ClickFirstContactName();
       contactsPage.ClickTrashCanButton();
       contactsPage.ClickCancelDeleteButton();
+      contactsPage.WaitForCreateButtonToBeInvisibile();
     }
 
     public void CreateContact()
@@ -72,7 +77,7 @@ namespace hcui_e2e.Helper.Contacts
         contactsPage.ClickFirstContactName();
         contactsPage.ClickDeleteButton();
         contactsPage.ClickYesDeleteButton();
-        Thread.Sleep(Times.ONE_HUNDRED_MS);
+        contactsPage.WaitForNoItemsToBeVisibile();
       }
     }
     public void UpdateContact()
@@ -104,10 +109,10 @@ namespace hcui_e2e.Helper.Contacts
 
     private void NavigateToContactHelper()
     {
-      contactsPage.ClickMenuProjects();
-      waitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
+      waitHelper.WaitUntilElementIsVisible(_byMenuContacts, Times.MINUTE);
       contactsPage.ClickMenuContacts();
       waitHelper.WaitUntilUrlContains("contacts", Times.MINUTE);
+      waitHelper.WaitUntilElementIsVisible(_byCreateContact, Times.MINUTE);
     }
   }
 }

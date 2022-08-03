@@ -2,8 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import {
-  GetSession, MepAuthenticateFacade, SessionAcquired, TokenParserService
-} from '@hcworkspace/shared/mep-authenticate/data-access';
+  GetSession,
+  MepAuthenticateFacade,
+  SessionAcquired,
+  TokenParserService,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Customer, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -23,14 +26,14 @@ describe('LoginOrchestrationEffects', () => {
 
   beforeEach(() => {
     const router: Router = {
-      navigate: () => { },
+      navigate: () => {},
     } as any;
     const appSettingsFacadeStub: ApplicationSettingsFacade = {
       companySettings$: of(),
     } as any;
 
     const aptrinsicServiceStub = {
-      aptrinsicIdentify: () => { },
+      aptrinsicIdentify: () => {},
     };
 
     const customerFacadeStub = {
@@ -40,17 +43,15 @@ describe('LoginOrchestrationEffects', () => {
       get customer$() {
         return of();
       },
-
     } as any;
 
     const authenticateFacadeStub = {
-      logout: () => { },
+      logout: () => {},
     } as any;
 
-
     const tokenParserService = {
-      decodeJwtClaims: () => { },
-    }
+      decodeJwtClaims: () => {},
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -86,7 +87,7 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   it('should dispatch CheckoutLicense on TermsActions.userHasAcceptedTerms action', () => {
-    const customer = { id: '1234' } as any;
+    const customer = { accountId: '1234' } as any;
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
     spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
 
@@ -95,15 +96,14 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
 
     expect(subject.loadLicense$).toBeObservable(
-      hot('a', { a: LicenseActions.loadLicense({ customerId: customer.id, licenseType: customer.licenseType }) })
+      hot('a', { a: LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType }) })
     );
   });
 
-
   it('should dispatch CustomerSelected on newCustomerSelection action', () => {
     const customer: Customer = {
-      id: '123',
-      name: 'foo',
+      accountId: '123',
+      accountName: 'foo',
       ebsAccountNumber: '',
       licenseType: LicenseType.EmsPooled,
     } as Customer;
@@ -111,9 +111,7 @@ describe('LoginOrchestrationEffects', () => {
 
     actions$ = hot('a', { a: LicenseActions.newCustomerSelection({ customer }) });
 
-    expect(subject.customerSelection$).toBeObservable(
-      hot('a', { a: CustomerActions.CustomerSelected({ customer }) })
-    );
+    expect(subject.customerSelection$).toBeObservable(hot('a', { a: CustomerActions.CustomerSelected({ customer }) }));
   });
 
   it('should dispatch clearApplicationSettings on loadLicenseSuccess action', () => {
@@ -168,7 +166,7 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.fetchFlagsByRegion$).toBeObservable(
       hot('(ab)', {
         a: LicenseActions.loadFeatureFlagsByGroup({ region: 'UK' }),
-        b: AssembliesActions.createFolderStructure()
+        b: AssembliesActions.createFolderStructure(),
       })
     );
   });
@@ -234,6 +232,5 @@ describe('LoginOrchestrationEffects', () => {
         a: LoginOrchestrationActions.sendGainsightInfo(),
       })
     );
-
   });
 });

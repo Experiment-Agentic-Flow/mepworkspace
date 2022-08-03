@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-methods';
 

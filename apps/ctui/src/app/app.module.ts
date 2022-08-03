@@ -27,7 +27,7 @@ import {
   HttpInterceptService,
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
-} from '@hcworkspace/shared/mep-authenticate/data-access';
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
@@ -72,13 +72,6 @@ import { StateService as ContentProvidersStateServiceInterface } from '@hcworksp
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
-
-export function getAssetManagerFactory() {
-  from(AssetManager.build()).subscribe((assetManager) => {
-    console.log(assetManager);
-    return assetManager;
-  });
-}
 
 @NgModule({
   declarations: [AppComponent],
@@ -144,12 +137,11 @@ export function getAssetManagerFactory() {
     },
     {
       provide: AssetManagerConfig,
-      useFactory: () => window["assetManager"],
+      useFactory: () => new AssetManager('stg'),
     },
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
     { provide: ContentProvidersStateServiceInterface, useExisting: ContentProvidersStateService },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
-
   ],
   bootstrap: [AppComponent],
 })
