@@ -545,9 +545,9 @@ xdescribe('ProjectSettingsComponent', () => {
     architect.id = '1';
     const projectArchitectServiceStub = TestBed.inject(ProjectArchitectService);
     const architectspy = spyOn(projectArchitectServiceStub, 'add');
-    architectspy.and.returnValue(of(architect));
+    architectspy.and.returnValue(of(architect) as any);
     const architectUpdate = spyOn(projectArchitectServiceStub, 'update');
-    architectUpdate.and.returnValue(of(architect));
+    architectUpdate.and.returnValue(of(architect) as any);
 
     const architectData = new ProjectArchitectDto();
     architectData.id = '1';
@@ -574,9 +574,9 @@ xdescribe('ProjectSettingsComponent', () => {
     client.id = '1';
     const projectClientServiceStub = TestBed.inject(ProjectClientService);
     const clientadd = spyOn(projectClientServiceStub, 'add');
-    clientadd.and.returnValue(of(client));
+    clientadd.and.returnValue(of(client) as any);
     const clientUpdate = spyOn(projectClientServiceStub, 'update');
-    clientUpdate.and.returnValue(of(client));
+    clientUpdate.and.returnValue(of(client) as any);
 
     const clientData = new ProjectClientDto();
     clientData.id = '1';
@@ -617,7 +617,7 @@ xdescribe('ProjectSettingsComponent', () => {
     client.id = '1';
     const projectClientServiceStub = TestBed.inject(ProjectClientService);
     const clientUpdate = spyOn(projectClientServiceStub, 'update');
-    clientUpdate.and.returnValue(of(client));
+    clientUpdate.and.returnValue(of(client) as any);
 
     component.clientAddressLogic.value = 'address';
     // clientUpdate.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));

@@ -51,7 +51,7 @@
                   [id]="'addEstimateItemWbsHierarchies'"
                   [inheritBackground]="true"
                   [itemsSource]="wbsHierarchiesAndNone"
-                  [selectedValue]="selectedWbsTypeId"
+                  [selectedValue]="selectedWbsHierarchyId"
                   (onItem)="organizeByWbsChanged($event)"
                   height="24px"
                   width="100%"
@@ -105,7 +105,7 @@
                     [itemsSource]="searchSource"
                     [isHierarchyAvailable]="true"
                     [hierarchy]="'childList'"
-                    (onItem)="onFieldSelection($event)"
+                    (onItem)="onSearchSelection($event)"
                     [placeHolder]="tl('estimates.estimate.addEstimateItem.searchBarPlaceholder')"
                     [alignMenuRight]="false"
                     [menuWidth]="'100%'"
@@ -121,8 +121,8 @@
                 <div class="search-buttons">
                   <primary-button
                     id="estimate-add-item-search-bar"
-                    [text]="'search' | transloco"
-                    [title]="'search' | transloco"
+                    text="{{tl('searchButton')}}"
+                    title="{{tl('searchButton')}}"
                     [rightIcon]="false"
                     height="2.5em"
                     [disabled]="searchButtonDisabled"
@@ -180,15 +180,15 @@
                   (dblclick)="addItemToTakeoffOnDoubleClick(item)"
                   (click)="onRowSelection(item, $event)"
                   draggable="true"
-                  [isSelected]="selectedIndexes? selectedIndexes.indexOf(item) != -1 : ''"
+                  [isSelected]="selectedBrowserListItems? selectedBrowserListItems.indexOf(item) != -1 : ''"
                   [selectedBrowseItem]="browsingForItemsOrAssemblies"
                   [costTypeIconsInUse] = "costTypeIconsInUse"
                   [costTypeCodeToIcons]="costTypeCodeToIcons"
-                  (dragstart)="onDrag($event, item)"
+                  (dragstart)="onDragBrowserListItem($event, item)"
                   [itemOrAssembly]="item"
                   [itemCodeWidth]="maxCharItemsOrAssemblies.length"
                   [itemCodeStyleWidth]="itemCodeStyleWidth"
-                  (keydown)="onKeyupSelectedItems($event, item, i)"
+                  (keydown)="onKeyupSelectedBrowserListItems($event, item, i)"
                   (keypress)="onKeypressPreventDefault($event)"
                 >
                 </twineworkspace-estimate-cl-item-row>
@@ -221,8 +221,8 @@
           <div class="col d-flex justify-content-end align-items-center">
             <secondary-button
               id="estimate-add-item-cancel-button"
-              [text]="'cancel' | transloco | uppercase"
-              [title]="'cancel' | transloco | uppercase"
+              text="{{tl('cancelButton')}}"
+              title="{{tl('cancelButton')}}"
               height="32px"
               width="16px"
               (onButton)="onCancelAddItems()"
@@ -230,8 +230,8 @@
             ></secondary-button>
             <primary-button
               id="estimate-add-item-add-button"
-              [text]="'add' | transloco"
-              [title]="'add' | transloco"
+              text="{{tl('addButton')}}"
+              title="{{tl('addButton')}}"
               [rightIcon]="false"
               isButtonMedium="true"
               height="32px"
@@ -259,8 +259,8 @@
               <div class="col h-100">
                 <div
                   id="estimate-Takeoff-items-card"
-                  (drop)="drop($event)"
-                  (dragover)="allowDrop($event)"
+                  (drop)="dropBrowserListItem($event)"
+                  (dragover)="allowDropBrowserListItem($event)"
                   class="card h-100 scroll-box mw-100 wbs-item-row rounded-0 border-0"
                   #divTakeoffList
                 >
@@ -357,8 +357,8 @@
               <div class="col d-flex justify-content-end align-items-center">
                 <secondary-button
                   id="estimate-add-item-cancel-button"
-                  [text]="'cancel' | transloco | uppercase"
-                  [title]="'cancel' | transloco | uppercase"
+                  text="{{tl('cancelButton')}}"
+                  title="{{tl('cancelButton')}}"
                   height="32px"
                   width="16px"
                   isButtonMedium="true"
@@ -367,8 +367,8 @@
                 ></secondary-button>
                 <primary-button
                   id="estimate-add-item-add-button"
-                  [text]="'add' | transloco"
-                  [title]="'add' | transloco"
+                  text="{{tl('addButton')}}"
+                  title="{{tl('addButton')}}"
                   [rightIcon]="false"
                   isButtonMedium="true"
                   height="32px"

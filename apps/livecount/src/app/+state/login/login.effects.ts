@@ -3,15 +3,8 @@ import { Router } from '@angular/router';
 import { AppSettingsActionTypes, UpdateCompanySettingsLoading } from '@hcworkspace/application-settings';
 import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import {
-  GetSession,
-  MepAuthenticateActionTypes
-} from '@hcworkspace/shared/mep-authenticate/data-access';
-import {
-  CustomerActions,
-  CustomerFacade, 
-  LicenseActions
-} from '@hcworkspace/shared/mep-license-v3/data-access';
+import { GetSession, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
@@ -31,31 +24,43 @@ export class LoginEffects {
     private router: Router,
     private drawingFacade: DrawingsFacade,
     private customerFacade: CustomerFacade,
-    private estimatesFacade: EstimatesFacade,
-  ) { }
+    private estimatesFacade: EstimatesFacade
+  ) {}
 
-  customerSelection$ = createEffect(() => this.actions$.pipe(
-    ofType(LicenseActions.newCustomerSelection),
-    map((action) => CustomerActions.CustomerSelected({ customer: action.customer }))
-  ));
+  customerSelection$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LicenseActions.newCustomerSelection),
+      map((action) => CustomerActions.CustomerSelected({ customer: action.customer }))
+    )
+  );
 
-  applicationSettingsError$ = createEffect(() => this.actions$.pipe(
-    ofType(LicenseActions.loadFeatureFlagsFailure, AppSettingsActionTypes.ApplicationSettingsError),
-    switchMap(() => [new UpdateCompanySettingsLoading(false)]),
-    tap(() => this.router.navigate(['apiError']))
-  ));
+  applicationSettingsError$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LicenseActions.loadFeatureFlagsFailure, AppSettingsActionTypes.ApplicationSettingsError),
+      switchMap(() => [new UpdateCompanySettingsLoading(false)]),
+      tap(() => this.router.navigate(['apiError']))
+    )
+  );
 
-  sameCustomerSelection$ = createEffect(() => this.actions$.pipe(
-    ofType(LicenseActions.sameCustomerSelection),
-    tap(() => this.navigateToJobs())
-  ), { dispatch: false });
+  sameCustomerSelection$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(LicenseActions.sameCustomerSelection),
+        tap(() => this.navigateToJobs())
+      ),
+    { dispatch: false }
+  );
 
   //Note: this actually needed to be navigated to create trial page
   //this should be taken care while we implementing LC SKU
-  noCustomers$ = createEffect(() => this.actions$.pipe(
-    ofType(CustomerActions.NoCustomerAvailable),
-    tap(() => this.router.navigate([ROUTE_PATHS.INVALID_LICENSE]))
-  ), { dispatch: false });
+  noCustomers$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(CustomerActions.NoCustomerAvailable),
+        tap(() => this.router.navigate([ROUTE_PATHS.INVALID_LICENSE]))
+      ),
+    { dispatch: false }
+  );
 
   customerSelected$ = createEffect(() =>
     this.actions$.pipe(
@@ -72,74 +77,92 @@ export class LoginEffects {
       ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
       withLatestFrom(this.customerFacade.customer$),
       map(([_, customer]) => {
-        return LicenseActions.loadLicense({ customerId: customer.id, licenseType: customer.licenseType });
+        return LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType });
       })
     )
   );
 
-  loadLicenseSuccess$ = createEffect(() => this.actions$.pipe(
-    ofType(LicenseActions.loadLicenseSuccess),
-    map(() => new GetSession())
-  ));
-
-  sessionAcquired$ = createEffect(() => this.actions$.pipe(
-    ofType(MepAuthenticateActionTypes.SessionAcquired),
-    mergeMap(() => [
-      LicenseActions.loadInitialFeatureFlags(),
-      new RequestLoadUserSettings(),
-      loadScales()]
+  loadLicenseSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LicenseActions.loadLicenseSuccess),
+      map(() => new GetSession())
     )
-  ));
+  );
 
-  navigateToJobs$ = createEffect(() => this.actions$.pipe(
-    ofType(OrchestrationActions.navigateToHome),
-    tap(() => this.navigateToJobs())
-  ), { dispatch: false });
+  sessionAcquired$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(MepAuthenticateActionTypes.SessionAcquired),
+      mergeMap(() => [LicenseActions.loadInitialFeatureFlags(), new RequestLoadUserSettings(), loadScales()])
+    )
+  );
 
-  navigateToRegion$ = createEffect(() => this.actions$.pipe(
-    ofType(OrchestrationActions.navigateToRegion),
-    tap(() => this.navigateToRegion())
-  ), { dispatch: false });
+  navigateToJobs$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(OrchestrationActions.navigateToHome),
+        tap(() => this.navigateToJobs())
+      ),
+    { dispatch: false }
+  );
 
-  navigateFromEstimateSelectedToDrawings$ = createEffect(() => this.actions$.pipe(
-    ofType(EstimateActions.selectEstimate),
-    tap(() => {
-      this.router.navigate([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
-    })
-  ), { dispatch: false });
+  navigateToRegion$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(OrchestrationActions.navigateToRegion),
+        tap(() => this.navigateToRegion())
+      ),
+    { dispatch: false }
+  );
 
-  navigateFromEstimateSelectedToSubJobs$ = createEffect(() => this.actions$.pipe(
-    ofType(EstimateActions.selectEstimate),
-    withLatestFrom(this.estimatesFacade.selectedEstimate$.pipe(map(estimate => estimate?.subJobs?.length))),
-    filter(([selectEstimate, hasSubJobs]) => !!hasSubJobs && this.environmentFeatures.subJobs),
-    tap(() => {
-        this.router.navigate(['jobs/subjobs']);
-    })
-  ), { dispatch: false });
+  navigateFromEstimateSelectedToDrawings$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateActions.selectEstimate),
+        tap(() => {
+          this.router.navigate([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
+        })
+      ),
+    { dispatch: false }
+  );
+
+  navigateFromEstimateSelectedToSubJobs$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateActions.selectEstimate),
+        withLatestFrom(this.estimatesFacade.selectedEstimate$.pipe(map((estimate) => estimate?.subJobs?.length))),
+        filter(([selectEstimate, hasSubJobs]) => !!hasSubJobs && this.environmentFeatures.subJobs),
+        tap(() => {
+          this.router.navigate(['jobs/subjobs']);
+        })
+      ),
+    { dispatch: false }
+  );
 
   // Select drawing on navigation to graphical-takeoff (avoid the error related to activeDrawing attribute on canvas not set)
-  selectDrawingGraphicalTakeoff$ = createEffect(() => this.actions$.pipe(
-    ofType(ROUTER_NAVIGATED),
-    map((r: RouterNavigationAction) => ({
-      url: r.payload.routerState.url,
-    })),
-    withLatestFrom(this.drawingFacade.selectedDrawing$, this.drawingFacade.allDrawings$),
-    filter(([{ url }, selectedDrawing, allDrawings]) => {
-      return url.startsWith(`/${ROUTE_PATHS.GRAPHICAL_TAKEOFF}`) && !selectedDrawing && allDrawings?.length > 0;
-    }),
-    map(([url, selectedDrawing, drawings]) => {
-      drawings = drawings.sort((a, b) => (a.order > b.order ? 1 : a.order < b.order ? -1 : 0));
-      // Put "No Drawing" at top of list
-      const ndIndex = drawings.findIndex((drawing) => drawing.order === 1000000);
-      if (ndIndex > -1) {
-        drawings.unshift(drawings[ndIndex]);
-        drawings.splice(ndIndex + 1, 1);
-      }
-      // Select first in list that's not "No drawing" otherwise choose "No Drawing"
-      const selection = drawings[0].order === 1000000 && drawings.length > 1 ? 1 : 0;
-      return new SelectDrawing(drawings[selection].id);
-    })
-  ));
+  selectDrawingGraphicalTakeoff$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ROUTER_NAVIGATED),
+      map((r: RouterNavigationAction) => ({
+        url: r.payload.routerState.url,
+      })),
+      withLatestFrom(this.drawingFacade.selectedDrawing$, this.drawingFacade.allDrawings$),
+      filter(([{ url }, selectedDrawing, allDrawings]) => {
+        return url.startsWith(`/${ROUTE_PATHS.GRAPHICAL_TAKEOFF}`) && !selectedDrawing && allDrawings?.length > 0;
+      }),
+      map(([url, selectedDrawing, drawings]) => {
+        drawings = drawings.sort((a, b) => (a.order > b.order ? 1 : a.order < b.order ? -1 : 0));
+        // Put "No Drawing" at top of list
+        const ndIndex = drawings.findIndex((drawing) => drawing.order === 1000000);
+        if (ndIndex > -1) {
+          drawings.unshift(drawings[ndIndex]);
+          drawings.splice(ndIndex + 1, 1);
+        }
+        // Select first in list that's not "No drawing" otherwise choose "No Drawing"
+        const selection = drawings[0].order === 1000000 && drawings.length > 1 ? 1 : 0;
+        return new SelectDrawing(drawings[selection].id);
+      })
+    )
+  );
 
   private navigateToJobs() {
     this.router.navigate([ROUTE_PATHS.JOBS]);

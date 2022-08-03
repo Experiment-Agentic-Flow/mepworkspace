@@ -1,6 +1,6 @@
 import { Injectable, OnDestroy } from "@angular/core";
 import { DisplayCategory, RepositoryById } from "@hcworkspace/ecui/utils-common";
-import { ViewState, ViewTableRowsChangedReason, EstimateItemNotifier, UndoRedoStack, WbsItemNotifier } from "@hcworkspace/ecui/ui-common";
+import { ViewState, ViewTableRowsChangedReason, EstimateItemNotifier, UndoRedoStack, WbsItemNotifier, ViewInfo } from "@hcworkspace/ecui/ui-common";
 import { WbsDto as WbsItemDto, WbsService } from "@hcworkspace/ecui/work-breakdown-structures/data-access";
 import { WbsTypeDto, WbsTypeClients } from "@hcworkspace/ecui/work-breakdown-structures/data-access";
 //import { CostType, CostTypeDto } from "@hcworkspace/ecui/shared/cost-types/data-access";
@@ -63,6 +63,7 @@ export class Transition {
     public wbsItemDisplayCategories: DisplayCategory[] = [];
     //public repriceDisplayCategories: DisplayCategory[] = [];
     public wbsDisplayCategoryLabel: string;
+    public defaultTwineViews: DefaultTwineViews;
 
     constructor(
         public viewState: ViewState,
@@ -77,6 +78,8 @@ export class Transition {
         private eiNotifier: EstimateItemNotifier,
         private wbsItemNotifier: WbsItemNotifier) {
 
+        this.viewInfoLoader.upgradeOnLoad = (vi) => this.upgradeViewInfo(vi);
+    
         this.undoRedoStack = new UndoRedoStack();
 
         this.estimateViewRecManager = new EstimateViewRecManager(this.viewState, EstimateItem.typeId, translation, this.undoRedoStack);
@@ -89,6 +92,83 @@ export class Transition {
         this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
         this.initialize();
     }
+
+    upgradeViewInfoFieldName(viewInfo: ViewInfo, fieldName: string): string {
+      const parts = EstimateItem.getAndSplitWbsItemFieldName(fieldName);
+      if (parts) {
+          let wbsCode = parts[1];
+          if (wbsCode.includes("#")) {
+            let wbsCodeParts = wbsCode.split("#");
+            if (wbsCodeParts[1].length == 1 && wbsCodeParts[1] >= "1" && wbsCodeParts[1] <= "9"){
+              // new style, leave alone
+            } else {
+              let levelIndex = 1;
+              const lowerCode = wbsCodeParts[0].toLocaleLowerCase();
+              if (lowerCode.startsWith("level_") || lowerCode.startsWith("masterformat_") || lowerCode.startsWith("uniformat_")) {
+                let levelParts = wbsCodeParts[0].split("_");
+                levelIndex = parseInt(levelParts[1]); 
+              } else if (lowerCode.startsWith("code1")) {
+                levelIndex = 1; 
+              } else if (lowerCode.startsWith("code2")) {
+                levelIndex = 2; 
+              } else if (lowerCode.startsWith("code3")) {
+                levelIndex = 3; 
+              } else if (lowerCode.startsWith("division")) {
+                levelIndex = 1; 
+              } else if (lowerCode.startsWith("major_section")) {
+                levelIndex = 2; 
+              } else if (lowerCode.startsWith("minor_section")) {
+                levelIndex = 3; 
+              } 
+
+              wbsCode = wbsCodeParts[1] + "#" + levelIndex.toString();
+              fieldName = EstimateItem.composeWbsItemFieldName(wbsCode, parts[2]);
+            }
+          } 
+      }
+      return fieldName;
+    }
+
+    upgradeViewInfo(viewInfo: ViewInfo): boolean {
+        let wasChanged = false;
+        if ( ! viewInfo.version) {
+            let newFieldName: string;
+            viewInfo.conditions.forEach(entry => {
+                if (EstimateItem.isWbsItemFieldName(entry.fieldName)) {
+                    newFieldName = this.upgradeViewInfoFieldName(viewInfo, entry.fieldName);
+                    if (entry.fieldName != newFieldName) {
+                      entry.fieldName = newFieldName;
+                      wasChanged = true;
+                    }
+                }
+            });
+
+            viewInfo.sorts.forEach(entry => {
+                if (EstimateItem.isWbsItemFieldName(entry.fieldName)) {
+                  newFieldName = this.upgradeViewInfoFieldName(viewInfo, entry.fieldName);
+                    if (entry.fieldName != newFieldName) {
+                      entry.fieldName = newFieldName;
+                      wasChanged = true;
+                    }
+                }
+            });
+
+            viewInfo.columns.forEach(entry => {
+                if (EstimateItem.isWbsItemFieldName(entry.fieldName)) {
+                  newFieldName = this.upgradeViewInfoFieldName(viewInfo, entry.fieldName);
+                    if (entry.fieldName != newFieldName) {
+                      entry.fieldName = newFieldName;
+                      wasChanged = true;
+                    }
+                }
+            });
+
+            viewInfo.version = "1.0.0";
+        }
+
+        return wasChanged;
+    }
+
 
     setupProdUnit() {
       this.estimateViewRecManager.prodUnitTimeOverQuantity = this.translation.translate("productivityUnit.timeOverQuantity");
@@ -168,6 +248,7 @@ export class Transition {
         this.loadEstimateFromMepEstimateDto();
 
         if (this._estimate) {
+            this._estimate.unassignedWbsItemName = this.translation.translate("wbsRow.Unassigned_Wbs");
             this._estimate.formulaRepository = new RepositoryById<Formula>();
             if (this.formulaRepository) {
                 this.formulaRepository.getFormulas().subscribe(formulas => {
@@ -192,6 +273,8 @@ export class Transition {
             this.estimateViewRecManager.estimateDataAccess = new EstimateDataAccess(this._mepEstimateDto, this.estimate, this.estimateService, this.estimateItemsService, 
                 this.estimateTotalsService, this.wbsService, this.eiNotifier, this.wbsItemNotifier);
             this._estimate.fromDto(this._mepEstimateDto);
+            if ( ! this._estimate.info.alternateBaseEstimateName)
+                this._estimate.info.alternateBaseEstimateName = this.translation.translate("estimates.estimate.alternate.baseEstimateName");            
         }
     }
 
@@ -348,7 +431,7 @@ export class Transition {
       //alert("oops: estimatePartAdded: " + JSON.stringify(error));
       }
     }
-    
+
     public refreshFieldInfoOnWbsDelete() {
         const estimate = this.estimate;
         this.setupFieldInfos(estimate);
@@ -458,8 +541,9 @@ export class Transition {
 
         const keyWbsType = wbsTypes.firstOrDefault(wt => wt.isKeyType);
         // We got all needed so update TWINE views
-        // REQUIRED or views like Takeoff may have fewer columns!
-        this.viewInfoLoader.updateTwineViews(new DefaultTwineViews(this.translation, this.allEstimateItemFields, this.allTotalsPageRowItemFields, costTypes, keyWbsType));
+
+        this.defaultTwineViews = new DefaultTwineViews(this.translation, this.allEstimateItemFields, this.allTotalsPageRowItemFields, this.allWbsItemFields, costTypes, keyWbsType);
+        this.viewInfoLoader.updateTwineViews(this.defaultTwineViews);
     }
 
     setEstimateItems(items: EstimateItem[]) {
@@ -501,8 +585,12 @@ export class Transition {
                             wbsType[key] = wbsTypeDto[key];
                     });
 
-                    if (wbsType.parentWbsTypeId) {
-                        const wbsHierachy = wbsTypeDtos.firstOrDefault(wth => !wth.parentWorkBreakDownTypeId && wth.rootWorkBreakDownTypeId === wbsTypeDto.rootWorkBreakDownTypeId)
+                    // fix buggy
+                    if (wbsType.wbsTypeClient === WbsTypeClients.estimate)
+                        wbsType.isOnline = true;
+
+                    if ( ! WbsTypeDto.isHierarchyWbsType(wbsTypeDto)) {
+                        const wbsHierachy = wbsTypeDtos.firstOrDefault(dto => WbsTypeDto.isHierarchyWbsType(dto) && dto.rootWorkBreakDownTypeId === wbsTypeDto.rootWorkBreakDownTypeId);
                         if (wbsHierachy) {
                             wbsType.wbsHierarchyId = wbsHierachy.id;
 
@@ -510,7 +598,8 @@ export class Transition {
                         }
                     }
                     else {
-                        wbsType["rootWorkBreakDownTypeId"] = wbsTypeDto.rootWorkBreakDownTypeId;
+                        wbsType.wbsHierarchyId = wbsTypeDto.rootWorkBreakDownTypeId;
+                        //wbsType["rootWorkBreakDownTypeId"] = wbsTypeDto.rootWorkBreakDownTypeId;
                         wbsTypes.push(wbsType);
                     }
                 });

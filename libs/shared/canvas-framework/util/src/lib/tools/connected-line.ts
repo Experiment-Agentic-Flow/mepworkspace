@@ -46,7 +46,7 @@ export default class ConnectedLineTool extends AnnotationTool {
   }
 
   isActive(methodName?: keyof AnnotationTool) {
-    return (
+    return super.isActive() && (
       ActiveTool.tool &&
       ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.connectedLine &&
       (Config.isValidScale(Config.DRAWINGSCALE) || methodName === 'cancelRun')
@@ -143,19 +143,7 @@ export default class ConnectedLineTool extends AnnotationTool {
         this.decoration.attach(circle, linkText, true);
         circle.showDecorations(true);
       }
-    } else if (PolarUtils.isPolarActive() && !DisconnectUtils.isDisconnectActive()) {
-      const connections: ObjectConnection[] = [
-        { attach: 'end', line: this.lines[this.lines.length - 1] },
-        { attach: 'start', line: this.lineInProgress },
-      ];
-      circle = ObjectFactory.buildCircle(
-        this.options,
-        this.lines[this.lines.length - 1].x2,
-        this.lines[this.lines.length - 1].y2
-      );
-      this.connection.connect(circle, connections);
     } else {
-      this.redrawLine(event);
       const connections: ObjectConnection[] = [
         { attach: 'end', line: this.lines[this.lines.length - 1] },
         { attach: 'start', line: this.lineInProgress },
@@ -599,9 +587,13 @@ export default class ConnectedLineTool extends AnnotationTool {
   }
 
   private redrawLine(pointer: { x: number; y: number }) {
-    const coords = PolarUtils.getPolarCoords(pointer, this.lineInProgress.x1, this.lineInProgress.y1);
+    if (!DisconnectUtils.isDisconnectActive()) {
+      const coords = PolarUtils.getPolarCoords(pointer, this.lineInProgress.x1, this.lineInProgress.y1);
 
-    this.lineInProgress.set({ x2: coords.x, y2: coords.y, scaleX: 1, scaleY: 1 });
+      this.lineInProgress.set({ x2: coords.x, y2: coords.y, scaleX: 1, scaleY: 1 });
+    } else {
+      this.lineInProgress.set({ x2: pointer.x, y2: pointer.y, scaleX: 1, scaleY: 1 });
+    }
   }
 
   private removeLineInProgress() {

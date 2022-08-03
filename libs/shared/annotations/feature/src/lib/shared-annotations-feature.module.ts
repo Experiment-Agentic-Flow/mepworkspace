@@ -25,7 +25,6 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DrawingViewToolbarComponent } from './components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { AnnotationPropertiesComponent } from './components/annotation-properties/annotation-properties.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { SharedUserInterfaceMepToastModule } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SharedLayersFeatureModule } from '@hcworkspace/shared/layers/feature';
 import { AnnotationFiltersPanelComponent } from './components/annotation-filters-panel/annotation-filters-panel.component';
@@ -46,10 +45,15 @@ import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-t
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-viewer.component';
+import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
+import { AnnotationColorComponent } from './components/annotation-color/annotation-color.component';
+import { ColorPickerModule } from 'ngx-color-picker';
+import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
 
 @NgModule({
   imports: [
     CommonModule,
+    ColorPickerModule,
     FormsModule,
     ReactiveFormsModule,
     NgSelectModule,
@@ -61,7 +65,6 @@ import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-view
     DxScrollViewModule,
     NgbTooltipModule,
     SharedUserInterfaceMepSliderPanelModule,
-    SharedUserInterfaceMepToastModule,
     SharedUserInterfaceMepSnackbarModule,
     SharedUserInterfaceMepGridModule,
     SharedViewsFeatureModule,
@@ -96,6 +99,9 @@ import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-view
     DebugToolsPanelComponent,
     ScaleChangeNotificationPopUpComponent,
     DrawingViewerComponent,
+    AnnotationColorComponent,
+    FiltersAndViewsPanelComponent,
+    DrawingViewCanvasToolbarComponent,
   ],
   exports: [
     DrawingsCanvasBaseComponent,
@@ -103,6 +109,7 @@ import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-view
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
     DrawingViewerComponent,
+    FiltersAndViewsPanelComponent
   ],
   providers: [
     {

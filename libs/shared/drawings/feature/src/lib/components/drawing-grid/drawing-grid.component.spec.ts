@@ -95,39 +95,20 @@ describe('DrawingGridComponent', () => {
     scales$: of([]),
   };
 
-  const mockGridOptions = {
+  const partialExpectedGridOptions = {
     keyExpr: 'id',
     sorting: {
-      mode: 'single',
+      mode: 'multiple',
     },
     editing: {
       mode: 'cell',
     },
     scrolling: {
       showScrollbar: 'onHover',
+      mode: 'infinite',
     },
     selectedRowKeys: [],
-    selection: {
-      mode: 'multiple',
-      showRowSelector: true,
-      showCheckBoxesMode: 'always',
-      selectAllMode: 'allPages',
-      selectAll: false,
-      contextMenuItems: [
-        {
-          text: 'All',
-          menuType: 'All',
-        },
-        {
-          text: 'Has Annotations',
-          menuType: 'hasAnnotations',
-        },
-      ],
-      selectionValueChanged: (e) => {},
-      menuItemClick: (e) => {},
-    },
     hoverStateEnabled: true,
-    onSelectionChanged: (e) => {},
   };
 
   beforeEach(
@@ -199,10 +180,8 @@ describe('DrawingGridComponent', () => {
 
   describe('constructor', () => {
     it('should configure the grid options', () => {
-      component.gridOptions = <any>mockGridOptions;
-
       fixture.detectChanges();
-      expect(component.gridOptions).toEqual(jasmine.objectContaining(mockGridOptions));
+      expect(component.gridOptions).toEqual(jasmine.objectContaining(partialExpectedGridOptions));
     });
 
     it('gridOptions.selection.selectionValueChanged() method should call its handler', () => {

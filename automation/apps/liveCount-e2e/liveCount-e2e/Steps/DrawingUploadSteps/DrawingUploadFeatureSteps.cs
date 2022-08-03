@@ -31,18 +31,18 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
       _drawingsHelper = drawingsHelper;
     }
 
-    [Given(@"the user creates a new (.*) job")]
+    [Given(@"the estimator creates a new (.*) job")]
     public void GivenTheUserCreatesANewJob(string unitOfMeasure)
     {
       _jobsHelper.CreateJob(unitOfMeasure);
       _jobsPage.DoubleClickFirstJobDisplayed();
     }
 
-    [When(@"the user uploads a (.*) with (.*)")]
-    public void WhenTheUserUploadsAWith(string drawing, int pages)
+    [When(@"the estimator uploads a (.*)")]
+    public void WhenTheEstimatorUploadsA(string drawing)
     {
       _drawingsHelper.UploadAnyPdfDrawing(drawing);
-      _drawingsHelper.WaitForAllDrawingsToBeUploaded(pages);
+      _drawingsHelper.WaitForAllDrawingsToBeUploaded(drawing);
     }
 
     [Then(@"the named (.*) populates the drawings list")]

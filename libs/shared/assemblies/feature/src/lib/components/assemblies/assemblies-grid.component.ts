@@ -1,19 +1,20 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
+import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
 import { Assembly, AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
+  createToolbarItem,
   defaultCreateToolbarItem,
   defaultDeleteToolbarItem,
   MEPToolbarItem,
-  createToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
+
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 
 @Component({
@@ -23,6 +24,7 @@ import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 })
 export class AssembliesGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
+  hasNoFolders: boolean;
 
   hasAssemblies = false;
   isSpinnerVisible = false;
@@ -32,17 +34,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   selectedRow = new BehaviorSubject<Assembly>(undefined);
   toolbarItems = [];
 
-  @Input() set selectedFolder(value: AssemblyFolder) {
-    if (value) {
-      this.selectedFolderValue = value;
-      this.isSpinnerVisible = true;
-      this.setupDataSource(this.selectedFolderValue.id);
-    } else {
-      this.selectedFolderValue = null;
-      this.clearDataSource();
-    }
-  }
-
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   constructor(
     private gridConfig: AssembliesGridConfig,
@@ -50,13 +41,28 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     private router: Router,
     private translocoService: TranslocoService,
     private confirmationDialog: ConfirmationDialog,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private assembliesFacade: AssembliesFacade
   ) {
     this.setToolbarItems();
   }
 
   ngOnInit(): void {
     this.setupGridOptions();
+    this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
+      this.hasNoFolders = folders.length == 0;
+    });
+
+    this.assembliesFacade.selectedFolder$.pipe(takeUntil(this.unsubscribe$)).subscribe((folder) => {
+      if (folder) {
+        this.selectedFolderValue = folder;
+        this.isSpinnerVisible = true;
+        this.setupDataSource(this.selectedFolderValue.id);
+      } else {
+        this.selectedFolderValue = null;
+        this.clearDataSource();
+      }
+    });
   }
 
   deleteSelectedAssembly(assemblyToDetele: Assembly) {
@@ -71,9 +77,9 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     });
   }
 
-  deleteSelectedAssemblyAction(assemblyToDetele: Assembly) {
+  deleteSelectedAssemblyAction(assemblyToDelete: Assembly) {
     this.isSpinnerVisible = true;
-    this.assembliesService.deleteAssembly(assemblyToDetele.id).subscribe(
+    this.assembliesService.deleteAssembly(assemblyToDelete.id).subscribe(
       () => {
         const selectedRowKey = this.mepGrid.dxGrid.instance.getSelectedRowKeys()[0];
         this.deleteRowFromGridDataSource(selectedRowKey);
@@ -92,9 +98,9 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       .getAssembliesGridDataSource(folderId)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((data) => {
-        this.isSpinnerVisible = false;
         this.hasAssemblies = data?.length > 0;
         this.gridOptions.dataSource = data;
+        this.isSpinnerVisible = false;
       });
   }
 

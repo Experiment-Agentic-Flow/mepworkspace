@@ -128,7 +128,7 @@ const reducer = createReducer(
     return state;
   }),
   on(setSelectedSearchId, (state, action) => {
-    //selectedMatches should store only information about active search or subserach
+    //selectedMatches should store only information about active search or sub search
     //otherwise clean it
     const shouldResetSelectedMatches: boolean = state.selectedSearchId !== action.searchId;
     if (shouldResetSelectedMatches) {

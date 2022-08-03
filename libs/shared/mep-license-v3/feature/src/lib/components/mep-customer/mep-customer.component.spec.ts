@@ -16,8 +16,8 @@ describe('MepCustomerComponent', () => {
   let fixture: ComponentFixture<MepCustomerComponent>;
   const newCustomer = (id: string) =>
     ({
-      id: id,
-      name: undefined,
+      accountId: id,
+      accountName: undefined,
       ebsAccountNumber: '',
       sku: `sku-product-${id}`,
     } as Customer);
@@ -62,35 +62,35 @@ describe('MepCustomerComponent', () => {
 
   it('should sort companies by name', () => {
     const customer0 = newCustomer('0');
-    customer0.name = 'bTest';
+    customer0.accountName = 'bTest';
     const customer1 = newCustomer('1');
-    customer1.name = 'aTest';
+    customer1.accountName = 'aTest';
     const customer2 = newCustomer('2');
-    customer2.name = 'cTest';
+    customer2.accountName = 'cTest';
     const customerArray = new Array<Customer>(customer0, customer1, customer2);
     const customerFacade = TestBed.inject(CustomerFacade);
     customerFacade.allCustomer$ = of(customerArray);
-    const customer = <any>{ id: '0' };
+    const customer = <any>{ accountId: '0' };
     customerFacade.selectedCustomer$ = of(customer);
 
     fixture = TestBed.createComponent(MepCustomerComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.customers[0].name).toEqual('aTest');
-    expect(component.customers[1].name).toEqual('bTest');
-    expect(component.customers[2].name).toEqual('cTest');
+    expect(component.customers[0].accountName).toEqual('aTest');
+    expect(component.customers[1].accountName).toEqual('bTest');
+    expect(component.customers[2].accountName).toEqual('cTest');
   });
 
   it('should sort companies by name and select the first one', () => {
     const customer0 = newCustomer('0');
-    customer0.name = 'bTest';
+    customer0.accountName = 'bTest';
     const customer1 = newCustomer('1');
-    customer1.name = 'aTest';
+    customer1.accountName = 'aTest';
     const customerArray = new Array<Customer>(customer0, customer1);
     const customerFacade = TestBed.inject(CustomerFacade);
     customerFacade.allCustomer$ = of(customerArray);
-    const customer = <Customer>{ id: '0' };
+    const customer = <Customer>{ accountId: '0' };
     customerFacade.selectedCustomer$ = of(customer);
 
     fixture = TestBed.createComponent(MepCustomerComponent);
@@ -128,7 +128,7 @@ describe('MepCustomerComponent', () => {
 
   it('should call sameCustomerSelection when the same customer was selected and license is not null', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
-    const customer = <Customer>{ id: '1234' };
+    const customer = <Customer>{ accountId: '1234' };
     customerFacade.selectedCustomer$ = of(customer);
     const licenseFacade = TestBed.inject(LicenseFacade);
     const sameCustomerSelectionSpy = spyOn(licenseFacade, 'sameCustomerSelection');
@@ -146,7 +146,7 @@ describe('MepCustomerComponent', () => {
 
   it('should call newCustomerSelection when the same customer was selected and license is null', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
-    const customer = <Customer>{ id: '1234' };
+    const customer = <Customer>{ accountId: '1234' };
     customerFacade.selectedCustomer$ = of(customer);
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.license$ = of(null);
@@ -165,7 +165,7 @@ describe('MepCustomerComponent', () => {
 
   it('should call newCustomerSelection when the customer selected is different from the current one', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
-    const currentCustomer = <Customer>{ id: '1234' };
+    const currentCustomer = <Customer>{ accountId: '1234' };
     customerFacade.selectedCustomer$ = of(currentCustomer);
     const licenseFacade = TestBed.inject(LicenseFacade);
     const newCustomerSelectionSpy = spyOn(licenseFacade, 'newCustomerSelection');
@@ -173,7 +173,7 @@ describe('MepCustomerComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const selectedCustomer = <Customer>{ id: '4321' };
+    const selectedCustomer = <Customer>{ accountId: '4321' };
     component.onValueChanged(selectedCustomer);
     component.onCompanySelectionFormSubmit(<any>{});
 
@@ -190,7 +190,7 @@ describe('MepCustomerComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const selectedCustomer = <Customer>{ id: '4321' };
+    const selectedCustomer = <Customer>{ accountId: '4321' };
     component.onValueChanged(selectedCustomer);
     component.onCompanySelectionFormSubmit(<any>{});
 

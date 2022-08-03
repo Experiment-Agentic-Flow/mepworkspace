@@ -25,15 +25,15 @@ export const environment: IEnvironment = {
   estimateURI: 'https://services.trimbleplatform.com/estimates/estimate',
   drawingsURI: 'https://services.trimbleplatform.com/drawings',
   drawingCompareSettings: {
-    drawingCompareAutoURI: '',
-    drawingCompareManualURI: '',
+    drawingCompareAutoURI: 'https://cloud.api.trimble.com/manta/drawing-compare-auto/v1.0',
+    drawingCompareManualURI: 'https://cloud.api.trimble.com/manta/drawing-compare-manual/v1.0',
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40
   },
   drawingConvertURI: '',
   trimbleConversionURI: 'https://services.trimbleplatform.com/conversion',
   trimbleNotificationsURI: 'https://services.trimbleplatform.com/signalr',
-  drawingScalesURI: '',
+  drawingScalesURI: 'https://services.trimbleplatform.com/canvasutilities',
   notificationsSettings: {
     notificationsURI: 'https://livecount.trimble.com/notifications',
     notificationsHubName: 'NotificationHub',
@@ -85,7 +85,8 @@ export const environment: IEnvironment = {
     selectionOutline: false,
     pinnedViews: false,
     linkedViews: false,
-    craftTableAssemblyTakeoff: false
+    craftTableAssemblyTakeoff: false,
+    detachedWindowSelect: false,
   },
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',

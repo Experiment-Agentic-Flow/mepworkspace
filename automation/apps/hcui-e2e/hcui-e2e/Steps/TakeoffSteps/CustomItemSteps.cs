@@ -37,7 +37,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
     }
 
-    [When(@"the estimator creates and commits a custom item with following data:")]
+    [When(@"the estimator creates and commits custom items with following data:")]
     public void WhenTheEstimatorCreatesAndCommitsACustomItemWithFollowingData(Table table)
     {
       ScenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
@@ -52,7 +52,6 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [Then(@"the custom item is created")]
     public void ThenTheCustomItemIsCreated()
     {
-      Thread.Sleep(2000);
       Assert.False(_createAndTakeoffItemSliderPage.IsCustomItemPanelDisplayed());
     }
 

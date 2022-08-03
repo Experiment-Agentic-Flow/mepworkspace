@@ -16,6 +16,7 @@
                         (blur)="loseFocus($event, wbs?.wbsType?.id)"
                         (click)="initDropDown($event, wbs?.wbsType?.id)"
                         (keydown)="onkeydown($event)"
+                        autocomplete="off"
                         [title]="wbs?.code + ' ' + wbs?.name"
                         value='{{wbs?.isUnassignedWbsItem || !wbs?.id ? unassignText : wbs?.code + " " + wbs?.name}}'
                         />
@@ -63,6 +64,7 @@
                             (blur)="loseFocus($event, wbs?.wbsType?.id)"
                             (click)="initDropDown($event, wbs?.wbsType?.id)"
                             (keydown)="onkeydown($event)"
+                            autocomplete="off"
                             [title]="wbs?.code + ' ' + wbs?.name"
                             value='{{wbs?.isUnassignedWbsItem || !wbs?.id ? unassignText : wbs?.code + " " + wbs?.name}}'
                             />

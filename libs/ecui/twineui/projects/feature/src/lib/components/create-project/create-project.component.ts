@@ -1,5 +1,4 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { AuthFacade } from '@hcworkspace/ecui/twine-persist';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { UnitRepository } from '@hcworkspace/ecui/units/data-access';
 import { Subject } from 'rxjs';
@@ -13,25 +12,36 @@ import {
   ProjectClientDto,
   ProjectsFacade,
   ProjectArchitectService,
-  ProjectClientService
+  ProjectClientService,
 } from '@hcworkspace/ecui/projects/data-access';
 import { InvitePersonsLogic } from './InvitePersonsLogic';
 import { SearchPersonLogic } from './SearchPersonLogic';
-import { TextInputLogic, UnitSearchProvider, TextInputLogicMode, NameSearchProvider, SuggestionSelection, NameSearchType, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService } from '@hcworkspace/ecui/ui-common';
+import {
+  TextInputLogic,
+  UnitSearchProvider,
+  TextInputLogicMode,
+  NameSearchProvider,
+  SuggestionSelection,
+  NameSearchType,
+  SnackbarEntryActionType,
+  SnackbarEntryMessageType,
+  SnackbarService,
+} from '@hcworkspace/ecui/ui-common';
 import { DateTimeFormats, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { WizardHelper } from './WizardHelper';
 import { TranslocoService } from '@ngneat/transloco';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Component({
   selector: 'twineworkspace-create-project',
   templateUrl: './create-project.component.html',
-  styleUrls: ['./create-project.component.scss']
+  styleUrls: ['./create-project.component.scss'],
 })
 export class CreateProjectComponent implements OnInit, OnDestroy {
   name: TextInputLogic = new TextInputLogic();
   code: TextInputLogic = new TextInputLogic();
   locationLogic: TextInputLogic = new TextInputLogic();
-  architectLogic: TextInputLogic= new TextInputLogic();
+  architectLogic: TextInputLogic = new TextInputLogic();
   clientNameLogic: TextInputLogic = new TextInputLogic();
   clientAddressLogic: TextInputLogic = new TextInputLogic();
   unitLogic: TextInputLogic = new TextInputLogic();
@@ -85,7 +95,7 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
     architect: 'architect',
     clientName: 'clientName',
     clientAddress: 'clientAddress',
-    units: 'units'
+    units: 'units',
   };
   // architect, client name and client address special character validation
   restrictedSpecialCharacter: RegExp = /[/^|"<>{}\\]/;
@@ -94,7 +104,7 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
 
   unSupportedFile = false;
   incrementBy = 12;
-  durationMaxValue = 120
+  durationMaxValue = 120;
   incrementalMaxValue = this.durationMaxValue + this.incrementBy;
 
   private addingArchitect = false;
@@ -113,12 +123,16 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
     public readonly dateTimeFormats: DateTimeFormats,
     private readonly architectClient: ProjectArchitectService,
     private readonly clientClient: ProjectClientService,
-    private authFacade: AuthFacade,
+    private authFacade: MepAuthenticateFacade,
     private readonly _snackbarService: SnackbarService,
     private translation: TranslocoService
   ) {
     this.name.validatorKey = () => WizardHelper.validateProjectNameKey(this.name);
-    this.name.validatorBlur = () => WizardHelper.validateProjectNameBlur(this.name, this.projects.map(p => p.name));
+    this.name.validatorBlur = () =>
+      WizardHelper.validateProjectNameBlur(
+        this.name,
+        this.projects.map((p) => p.name)
+      );
     this.locationLogic.validatorKey = () => WizardHelper.validateLocationKey(this.locationLogic);
     this.code.validateKey = () => WizardHelper.validateProjectCodeKey(this.code);
     //this.sizeLogic.validatorKey = () => this.validateProjectSizeKey();
@@ -141,7 +155,7 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
     // this.locationLogic.showError = false;
     this.clientAddressLogic.showError = false;
 
-    this.authFacade.sessionToken$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(data => {
+    this.authFacade.sessionToken$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((data) => {
       if (data) {
         this.sessionToken = data;
         this.setEveryOne();
@@ -159,30 +173,31 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
 
       this.invitePersonsLogic.setRoles([
         { id: 1, name: 'Owner', nameKey: 'Role_Name_ProjectOwner' },
-        { id: 2, name: 'User', nameKey: 'Role_Name_TwineViewer' }
+        { id: 2, name: 'User', nameKey: 'Role_Name_TwineViewer' },
       ]);
       this.invitePersonsLogic.init(this.sessionToken);
     }
   }
 
   ngOnInit() {
-    this.projectsFacade.allProjectTypes$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(projectTypes => {
-      if (!projectTypes.firstOrDefault(pt => pt.name === '')) {
+    this.projectsFacade.allProjectTypes$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((projectTypes) => {
+      if (!projectTypes.firstOrDefault((pt) => pt.name === '')) {
         const type: ProjectTypeDto = { name: '', id: '-1', isDeleted: false };
         projectTypes.splice(0, 0, type);
       }
       this.projectTypes = projectTypes;
     });
 
-    this.projectsFacade.connectLicenses$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(licenses => {
+    this.projectsFacade.connectLicenses$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((licenses) => {
       if (licenses) {
         // Can't use clear() or bs-combo-box will miss changes
         this.connectLicenses = [];
 
         // Filter out expired ones
         licenses
-          .filter(lic => lic.maxProjects > 0).sort((a, b) => b.maxProjects - a.maxProjects)
-          .forEach(lic => this.connectLicenses.push(ConnectLicense.fromDto(lic)));
+          .filter((lic) => lic.maxProjects > 0)
+          .sort((a, b) => b.maxProjects - a.maxProjects)
+          .forEach((lic) => this.connectLicenses.push(ConnectLicense.fromDto(lic)));
 
         if (this.connectLicenses.length > 0) {
           this.selectedLicense = this.connectLicenses[0];
@@ -190,7 +205,7 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.projectsFacade.createdProject$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(project => {
+    this.projectsFacade.createdProject$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((project) => {
       if (project) {
         this.router.navigate([`/projects/${project.id}`]);
       }
@@ -210,13 +225,12 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
 
     // this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
 
-    this.unitLogic.setInitialValue("");
+    this.unitLogic.setInitialValue('');
 
-    this.unitRepository.getUnits().subscribe(units => {
+    this.unitRepository.getUnits().subscribe((units) => {
       this.unitSearchProvider.setItems(units);
       this.unitSearchProvider.reloadSuggestions();
-      if (units.find(unitWithCode => unitWithCode.code == "sqft"))
-        this.unitLogic.setInitialValue("sqft");
+      if (units.find((unitWithCode) => unitWithCode.code == 'sqft')) this.unitLogic.setInitialValue('sqft');
     });
 
     this.projectsFacade.loadAll();
@@ -225,25 +239,25 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
 
     // Load architects
     this.architectClient.get().subscribe(
-      data => {
+      (data) => {
         const architect = data as ProjectArchitectDto[];
         this.architectSearchProvider.setItems(architect);
         this.architectSearchProvider.reloadSuggestions();
       },
-      error => console.log('Error getting architects', error)
+      (error) => console.log('Error getting architects', error)
     );
 
     // Load clients
     this.clientClient.get().subscribe(
-      data => {
+      (data) => {
         const client = data as ProjectClientDto[];
         this.clientSearchProvider.setItems(client);
       },
-      error => console.log('Error getting customer clients', error)
+      (error) => console.log('Error getting customer clients', error)
     );
 
     // MEPTW-2209
-    this.projectsFacade.getCreateProjectError$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(error => {
+    this.projectsFacade.getCreateProjectError$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((error) => {
       if (error) {
         this.creating = false;
 
@@ -254,7 +268,7 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
         );
         setTimeout(() => {
           this.router.navigate([`/projects`]);
-        }, 1200)
+        }, 1200);
       }
     });
   }
@@ -338,9 +352,9 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
           this.architectSearchProvider.reloadSuggestions();
           this.addedArchitectClient(true, true);
         },
-        error => {
+        (error) => {
           this.addedArchitectClient(true, false);
-          console.log(`Error adding architect: ${name}`, error)
+          console.log(`Error adding architect: ${name}`, error);
         }
       );
     }
@@ -414,9 +428,9 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
           this.clientSearchProvider.reloadSuggestions();
           this.addedArchitectClient(false, true);
         },
-        error => {
+        (error) => {
           this.addedArchitectClient(false, false);
-          console.log(`Error adding customer's client: ${name}`, error)
+          console.log(`Error adding customer's client: ${name}`, error);
         }
       );
     }
@@ -445,9 +459,10 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
       patch.replace('/address', address);
     }
     if (patch.items.length > 0) {
-      this.clientClient
-        .update(Object.throwIfUndefined(this.client.id), patch)
-        .subscribe(() => {}, error => console.log(`Error updating address for client '${this.client.name}'`, error));
+      this.clientClient.update(Object.throwIfUndefined(this.client.id), patch).subscribe(
+        () => {},
+        (error) => console.log(`Error updating address for client '${this.client.name}'`, error)
+      );
     }
   }
 
@@ -569,7 +584,7 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
 
   projectTypeChanged(key: string) {
     if (key === undefined) return;
-    const projectType = this.projectTypes.find(x => x.id === key);
+    const projectType = this.projectTypes.find((x) => x.id === key);
     if (projectType) {
       this.selectedProjectType = projectType;
     }
@@ -577,7 +592,7 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
 
   licenseChanged(key: string) {
     if (key === undefined) return;
-    const license = this.connectLicenses.find(x => x.id === key);
+    const license = this.connectLicenses.find((x) => x.id === key);
     if (license) {
       this.selectedLicense = license;
     }
@@ -676,13 +691,13 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
   }*/
 
   validateArchitect(event: boolean) {
-    if(!event) {
+    if (!event) {
       this.validateArchitectBlur();
     }
   }
 
   validateClient(event: boolean) {
-    if(!event) {
+    if (!event) {
       this.validateClientNameBlur();
     }
   }
@@ -782,7 +797,11 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
   }
 
   validateArchitectBlur(): boolean {
-    return WizardHelper.validateLength(this.architectLogic, ProjectArchitectDto.constraints.name.minLength, ProjectArchitectDto.constraints.name.maxLength);
+    return WizardHelper.validateLength(
+      this.architectLogic,
+      ProjectArchitectDto.constraints.name.minLength,
+      ProjectArchitectDto.constraints.name.maxLength
+    );
   }
 
   public getInnerHtmlById(id: string): string {
@@ -804,7 +823,11 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
   }
 
   validateClientNameBlur(): boolean {
-    return WizardHelper.validateLength(this.clientNameLogic, ProjectClientDto.constraints.name.minLength, ProjectClientDto.constraints.name.maxLength);
+    return WizardHelper.validateLength(
+      this.clientNameLogic,
+      ProjectClientDto.constraints.name.minLength,
+      ProjectClientDto.constraints.name.maxLength
+    );
   }
 
   validateClientAddressKey(): boolean {
@@ -821,12 +844,8 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
     return this.clientAddressLogic.hasValue ? this.clientAddressLogic.value : '';
   }
   // Snackbar stuff
-  public showSnackbar(
-    messageId: string,
-    actionType: SnackbarEntryActionType,
-    messageType: SnackbarEntryMessageType
-  ) {
-    this._snackbarService.show("Create Project", messageType, messageId, actionType);
+  public showSnackbar(messageId: string, actionType: SnackbarEntryActionType, messageType: SnackbarEntryMessageType) {
+    this._snackbarService.show('Create Project', messageType, messageId, actionType);
   }
 }
 

@@ -3,8 +3,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { BomService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { ProcurementProject } from '@hcworkspace/sxui/procurement-projects/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
-import { MockComponent } from 'ng-mocks/dist/lib/mock-component/mock-component';
+import { MockService, MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 
@@ -96,7 +95,7 @@ describe('LandingPageComponent', () => {
       const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
 
       spyOn(projectsFacadeSub, 'selectProject');
-      spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject));
+      spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject as any));
 
       fixture = TestBed.createComponent(LandingPageComponent);
       component = fixture.componentInstance;
@@ -106,7 +105,7 @@ describe('LandingPageComponent', () => {
       fixture.detectChanges();
 
       expect(component.projectDetails).not.toBeNull();
-      expect(functionSpy).toHaveBeenCalledWith(currentProject);
+      expect(functionSpy).toHaveBeenCalledWith(currentProject as any);
     });
 
     using
@@ -134,7 +133,7 @@ describe('LandingPageComponent', () => {
       const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
       const service = TestBed.inject(BomService);
       spyOn(projectsFacadeSub, 'selectProject');
-      spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject));
+      spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject as any));
       spyOn(translocoServiceStub, 'translate').and.returnValue('BOMS');
       testCases.forEach((test) => {
         service.getBomsCount = jasmine.createSpy('getBomsCount').and.returnValue(of(test.count));
@@ -154,7 +153,7 @@ describe('LandingPageComponent', () => {
       const service = TestBed.inject(BomService);
       const translocoServiceStub = TestBed.inject(TranslocoService);
       spyOn(projectsFacadeSub, 'selectProject');
-      spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject));
+      spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject as any));
       spyOn(translocoServiceStub, 'translate').and.returnValue('BOM');
       service.getBomsCount = jasmine.createSpy('getBomsCount').and.returnValue(of(1));
 

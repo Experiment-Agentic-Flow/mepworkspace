@@ -8,7 +8,7 @@ import { MyDistributor } from '@hcworkspace/shared/content/distributor/managemen
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
-import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { environment } from '../../environments/environment';
 import { CreateOrdersRequest } from '@hcworkspace/sxui/orders/model';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
@@ -41,7 +41,7 @@ export class ProcurementProjectsStateService extends StateService {
     super();
 
     this.license$ = this.licenseFacade.license$;
-    this.userId$ = this.licenseFacade.license$.pipe(map((license) => license?.Uuid));
+    this.userId$ = this.licenseFacade.license$.pipe(map((license) => license?.uuid));
     this.sessionToken$ = this.mepAuthenticateFacade.sessionToken$;
     this.myDistributors$ = this.distributorManagementFacade.myDistributors$;
     this.isPublishItemsForDistributorPricingSuccess$ = this.distributorPricingFacade.isPublishPricingItemsSuccess$;

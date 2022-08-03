@@ -14,10 +14,8 @@ export class ChangeHistoryComponent {
 
     ngOnInit() {
         this.sub = this.changeHelper.viewChanged.subscribe((data: boolean[]) => {
-            if (this.tabsComp) {
-                for (let i = 0; i < data.length; i++) {
-                    this.tabsComp.tabs[i].visible = data[i];
-                }
+            for (let i = 0; i < data.length; i++) {
+                this.tabsComp.tabs[i].visible = data[i];
             }
             this.checkTabs();
         });
@@ -35,11 +33,9 @@ export class ChangeHistoryComponent {
     }
 
     private checkTabs() {
-        if (this.tabsComp) {
-            const visTabs = this.tabsComp.tabs.filter(tab => tab.visible);
-            if (visTabs.length && !visTabs.any(tab => tab.active)) {
-                this.tabsComp.selectTab(visTabs[0]);
-            }
+        const visTabs = this.tabsComp.tabs.filter(tab => tab.visible);
+        if (visTabs.length && !visTabs.any(tab => tab.active)) {
+            this.tabsComp.selectTab(visTabs[0]);
         }
     }
 

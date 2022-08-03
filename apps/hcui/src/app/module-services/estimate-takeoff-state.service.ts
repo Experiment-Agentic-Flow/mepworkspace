@@ -14,12 +14,14 @@ import { getCurrencySymbol } from '@angular/common';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
@@ -56,6 +58,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   splitPriceAndLaborUnitEnabled$: Observable<boolean>;
   isAssembliesTakeoffEnabled$: Observable<boolean>;
+  isDevAddTakeoffSagaEnabled$: Observable<boolean>;
+  currentAnnotation$: Observable<AnnotationGroup>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -64,7 +68,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private drawingFacade: DrawingsFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private contentViewTypeService: ContentViewTypeService,
-    private wbsFacade: WbsFacade
+    private wbsFacade: WbsFacade,
+    private annotationsFacade: AnnotationsFacade
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
@@ -122,12 +127,19 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.selectedEstimatePhysicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
     this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
 
-    this.isAssembliesTakeoffEnabled$ =
-    combineLatest([this.licenseFacade.featureCraftTableAssembly$, this.licenseFacade.isNALicenseFlag$, this.estimatesFacade.selectedEstimateIndustry$]).pipe(
+    this.isAssembliesTakeoffEnabled$ = combineLatest([
+      this.licenseFacade.featureCraftTableAssembly$,
+      this.licenseFacade.isNALicenseFlag$,
+      this.estimatesFacade.selectedEstimateIndustry$,
+    ]).pipe(
       takeWhile(() => this.alive),
-      map(([hasCraftTableAssemblyFeature, isNALicense,estimateIndustry]) => {
+      map(([hasCraftTableAssemblyFeature, isNALicense, estimateIndustry]) => {
         return hasCraftTableAssemblyFeature && isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
-      }));
+      })
+    );
+
+    this.isDevAddTakeoffSagaEnabled$ = this.licenseFacade.featureDevAddTakeoffSaga$;
+    this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {

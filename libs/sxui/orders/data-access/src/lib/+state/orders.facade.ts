@@ -6,17 +6,20 @@ import * as OrdersActions from './orders.actions';
 import * as OrdersSelectors from './orders.selectors';
 
 import { CreateOrdersRequest } from '@hcworkspace/sxui/orders/model';
-import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 @Injectable()
 export class OrdersFacade {
   orderIds$ = this.store.select(OrdersSelectors.getOrderIds);
-  isCreateOrdersSuccess$ = this.actions$.pipe(ofType(OrdersActions.createOrdersSuccess));
-  isCreateOrdersFailure$ = this.actions$.pipe(ofType(OrdersActions.createOrdersFailure));
-  isLoadOrder$ = this.actions$.pipe(ofType(OrdersActions.loadOrder));
   order$ = this.store.select(OrdersSelectors.getOrder);
   orderLines$ = this.store.select(OrdersSelectors.getOrderLines);
   ordersBreadcrumbs$ = this.store.select(OrdersSelectors.getOrdersBreadcrumbs);
+
+  isCreateOrdersSuccess$ = this.actions$.pipe(ofType(OrdersActions.createOrdersSuccess));
+  isCreateOrdersFailure$ = this.actions$.pipe(ofType(OrdersActions.createOrdersFailure));
+  isDeleteOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderSuccess));
+  isDeleteOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderFailure));
+  isLoadOrder$ = this.actions$.pipe(ofType(OrdersActions.loadOrder));
 
   constructor(private store: Store, private actions$: Actions) {}
 
@@ -24,12 +27,20 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.createOrders({ createOrdersRequest }));
   }
 
-  deleteOrderLine(orderLineId: string) {
-    this.store.dispatch(OrdersActions.deleteOrderLine({ orderLineId }));
+  deleteOrder(id: string) {
+    this.store.dispatch(OrdersActions.deleteOrder({ id }));
+  }
+
+  deleteOrderLine(id: string) {
+    this.store.dispatch(OrdersActions.deleteOrderLine({ id }));
   }
 
   orderSelected(id: string) {
     this.store.dispatch(OrdersActions.orderSelected({ id }));
+  }
+
+  orderLineQuantityUpdated(lineId: string, newQuantity: number) {
+    this.store.dispatch(OrdersActions.orderLineQuantityUpdated({ lineId, newQuantity }));
   }
 
   setOrdersBreadcrumbs(ordersBreadcrumbs: Breadcrumb[]) {

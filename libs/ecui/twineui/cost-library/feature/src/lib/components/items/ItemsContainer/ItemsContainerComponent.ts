@@ -118,6 +118,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   public expanded: Expanded = new Expanded();
   itemsLoaded = false;
   imageLoaded: boolean;
+  isLoading = true;
 
   // Remember clone item to show snackbar after clicking Duplicate menu
   public cloneItem: CLItem;
@@ -172,6 +173,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
 
     if (this.library.formulas) {
       this.buildItemRows(this.library.items);
+      this.isLoading = false;
     } else {
       setTimeout(() => {
         this.waitFormulas();
