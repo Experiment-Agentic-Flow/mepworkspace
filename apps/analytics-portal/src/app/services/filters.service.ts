@@ -3,7 +3,9 @@ import { Injectable } from '@angular/core';
 import { environment } from 'apps/analytics-portal/src/environments/environment';
 import { Observable, of } from 'rxjs';
 import { CatalogViewModel } from '../models/catalog-view-model';
+import { CompanyRole } from '../models/company-role';
 import { CompanyViewModel } from '../models/company-view-model';
+import { CustomerRole } from '../models/customer-role';
 import { SearchFiltersViewModel } from '../models/search-filters-view-model';
 
 @Injectable({
@@ -19,14 +21,14 @@ export class FiltersService {
 
   public getSearch(): Observable<SearchFiltersViewModel> {
     const mockCompanies: CompanyViewModel[] = [
-      {id: 1, name: 'firstco', role: 'manufacturer'},
-      {id: 2, name: 'secondco', role: 'manufacturer'},
-      {id: 3, name: 'thirdco', role: 'manufacturer'},
-      {id: 4, name: 'fourthdco', role: 'manufacturer'},
-      {id: 5, name: 'afirstco', role: 'manufacturer'},
-      {id: 6, name: 'asecondco', role: 'manufacturer'},
-      {id: 7, name: 'athirdco', role: 'manufacturer'},
-      {id: 8, name: 'afourthdco', role: 'manufacturer'},
+      {id: 1, name: 'firstco', role: CompanyRole.Manufacturer},
+      {id: 2, name: 'secondco', role: CompanyRole.Manufacturer},
+      {id: 3, name: 'thirdco', role: CompanyRole.Manufacturer},
+      {id: 4, name: 'fourthdco', role: CompanyRole.Manufacturer},
+      {id: 5, name: 'afirstco', role: CompanyRole.Manufacturer},
+      {id: 6, name: 'asecondco', role: CompanyRole.Manufacturer},
+      {id: 7, name: 'athirdco', role: CompanyRole.Manufacturer},
+      {id: 8, name: 'afourthdco', role: CompanyRole.Manufacturer},
     ];
     const mockCatalogs: CatalogViewModel[] = [
       {catalogKey: '0item',  commodity: '0cat'},
