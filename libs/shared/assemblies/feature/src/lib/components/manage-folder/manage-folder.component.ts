@@ -92,7 +92,7 @@ export class ManageFolderComponent implements OnInit, OnDestroy {
     this.unsubscribe$.next();
   }
 
-  popupHiding(){
+  onPopupHiding(){
     this.closePopUp();
      this.assembliesFacade.resetError();
      this.invalidFolderName = false;

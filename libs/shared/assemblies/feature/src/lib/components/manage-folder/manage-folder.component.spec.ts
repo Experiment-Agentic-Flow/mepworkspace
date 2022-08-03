@@ -205,8 +205,8 @@ describe('ManageFolderComponent', () => {
     });
   });
 
-  describe('popupHiding', () => {
-    it('popupHiding should reset error and close popup', () => {
+  describe('onPopupHiding', () => {
+    it('onPopupHiding should reset error and close popup', () => {
 
       const fixture = TestBed.createComponent(ManageFolderComponent);
       const component = fixture.componentInstance;
@@ -215,7 +215,7 @@ describe('ManageFolderComponent', () => {
       spyOn(component.closeManageFolderPopUp, 'emit');
       fixture.detectChanges();
 
-      component.popupHiding();
+      component.onPopupHiding();
 
       expect(spyResetError).toHaveBeenCalled();
       expect(component.invalidFolderName).toBeFalsy();
@@ -258,7 +258,7 @@ describe('ManageFolderComponent', () => {
 
     const assembliesFacade = TestBed.inject(AssembliesFacade);
     assembliesFacade.error$ = of(null);
-     
+
     component.ngOnInit();
     expect(component.invalidFolderName).toBeFalsy();
   });
