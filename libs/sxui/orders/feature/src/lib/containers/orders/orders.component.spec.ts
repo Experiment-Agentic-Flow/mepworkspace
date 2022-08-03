@@ -1,8 +1,9 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
-import { NavigationBreadcrumbsComponent, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -70,7 +71,7 @@ describe('OrdersComponent', () => {
           OrdersComponent,
           MockComponent(OrderDetailsComponent),
           MockComponent(OrderItemsComponent),
-          MockComponent(NavigationBreadcrumbsComponent),
+          MockComponent(MepBreadcrumbComponent),
           MockComponent(MepToolbarComponent),
           MockDirective(SpinnerDirective),
           MockComponent(OrderSelectionComponent),
@@ -614,8 +615,8 @@ describe('OrdersComponent', () => {
         fixture.detectChanges();
 
         const breadCrumbComponent = fixture.debugElement
-          .query(By.directive(NavigationBreadcrumbsComponent))
-          .injector.get(NavigationBreadcrumbsComponent);
+          .query(By.directive(MepBreadcrumbComponent))
+          .injector.get(MepBreadcrumbComponent);
         expect(breadCrumbComponent.breadcrumbList).toEqual([
           {
             path: '/orders',
