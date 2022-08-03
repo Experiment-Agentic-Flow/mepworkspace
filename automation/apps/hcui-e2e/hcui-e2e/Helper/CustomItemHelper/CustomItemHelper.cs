@@ -2,6 +2,8 @@ using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.CustomItem;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helper;
+using MEP.automation.core.Values;
+using OpenQA.Selenium;
 using static hcui_e2e.Hooks.RegionHooks;
 
 namespace hcui_e2e.Helper.CustomItemHelper
@@ -12,12 +14,14 @@ namespace hcui_e2e.Helper.CustomItemHelper
     private CreateAndTakeoffItemSliderPage _createAndTakeoffItemSliderPage;
     private ActionsHelper _actionsHelper;
     private AuditTrailPage _auditTrailPage;
-    public CustomItemHelper(CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage, CustomItemPage customItemPage, ActionsHelper actionsHelper, AuditTrailPage auditTrailPage)
+    private WaitHelper _waitHelper;
+    public CustomItemHelper(CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage, CustomItemPage customItemPage, ActionsHelper actionsHelper, AuditTrailPage auditTrailPage, WaitHelper waitHelper)
     {
       _createAndTakeoffItemSliderPage = createAndTakeoffItemSliderPage;
       _customItemPage = customItemPage;
       _actionsHelper = actionsHelper;
       _auditTrailPage = auditTrailPage;
+      _waitHelper = waitHelper;
     }
 
     public void CreateAndCommitCustomItem(string regionIndustry, string itemDescription, string catalogueNumber, string itemIs, string quantity, string sizeOne, string sizeTwo, string sizeThree, string itemType, string manufacturer, string price, string labor)
@@ -40,6 +44,8 @@ namespace hcui_e2e.Helper.CustomItemHelper
       _createAndTakeoffItemSliderPage.EnterPrice(price);
       _createAndTakeoffItemSliderPage.EnterLabor(labor);
       _createAndTakeoffItemSliderPage.ClickCreateAndCommitButton();
+      _waitHelper.WaitUntilElementIsVisible(By.CssSelector("div[title='" + itemDescription + "']"), Times.THIRTY_SECONDS);
+      
     }
     public void OpenCreateAndCommitCustomItemSlider()
     {
