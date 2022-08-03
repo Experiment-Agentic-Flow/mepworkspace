@@ -4,7 +4,7 @@ import * as AutomaticFittingsActions from './automatic-fittings.actions';
 export const AUTOMATIC_FITTINGS_FEATURE_KEY = 'automaticFittings';
 
 export interface AutomaticFittingsState {
-  nodeResponse: any;
+  nodeSolverResults: any[];
 }
 
 export interface AutomaticFittingsPartialState {
@@ -12,18 +12,18 @@ export interface AutomaticFittingsPartialState {
 }
 
 export const initialState: AutomaticFittingsState = {
-  nodeResponse: [],
+  nodeSolverResults: [],
 }
 
 const automaticFittingsReducer = createReducer(
   initialState,
-  on(AutomaticFittingsActions.setNodeResponse, (state, action) => ({ 
+  on(AutomaticFittingsActions.setNodeSolverResults, (state, action) => ({ 
     ...state, 
-    nodeResponse: [...state.nodeResponse, action.nodeResponse]
+    nodeSolverResults: [...state.nodeSolverResults, action.nodeSolverResults]
   })),
   on(AutomaticFittingsActions.clearNodes, (state) => ({ 
     ...state, 
-    nodeResponse: []
+    nodeSolverResults: []
   }))
 );
 

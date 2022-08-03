@@ -45,12 +45,10 @@ export class AutomaticFittingsEffects {
           annotationDetailsList.push(annotationDetails);
         });
 
-        if (annotationDetailsList.length > 0) {
-          return AutomaticFittingsActions.getNodeSolverSolution({
-            annotationDetails: annotationDetailsList,
-            estimateLineItem: action.estimateLineItem,
-          });
-        }
+        return AutomaticFittingsActions.getNodeSolverSolution({
+          annotationDetails: annotationDetailsList,
+          estimateLineItem: action.estimateLineItem,
+        });
       })
     )
   );
@@ -75,7 +73,7 @@ export class AutomaticFittingsEffects {
           map((result) => {
             const lineItemsBends: EstimateLineItem[] = [];
 
-            this.automaticFittingsFacade.setNodeResponse(result);
+            this.automaticFittingsFacade.setNodeSolverResults(result);
 
             result.forEach((node) => {
               const angle = this.automaticFittingsSolverService.getAngleFromNS(node);

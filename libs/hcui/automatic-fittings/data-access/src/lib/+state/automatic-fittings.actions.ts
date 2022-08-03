@@ -33,9 +33,9 @@ import { createAction, props } from "@ngrx/store";
     props<{ annotationDetails: any[], estimateLineItem: EstimateLineItem }>()
   );
 
-  export const setNodeResponse = createAction(
-    '[AutomaticFittings] Set Node Response',
-    props<{ nodeResponse: any[] }>()
+  export const setNodeSolverResults = createAction(
+    '[AutomaticFittings] Set NodeSolver Results',
+    props<{ nodeSolverResults: any[] }>()
   );
 
   export const clearNodes = createAction(
