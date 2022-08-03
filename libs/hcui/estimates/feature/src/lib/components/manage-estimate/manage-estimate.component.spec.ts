@@ -282,6 +282,9 @@ describe('ManageEstimateComponent', () => {
       const component = fixture.componentInstance;
       component.isPopUpVisible = true;
       component.estimateViewModel = new HcuiEstimateViewModel('estimator');
+      spyOn(component, 'setDefaultValues');
+      spyOn(component, 'mapViewModelToFormFields').and.returnValue();
+      spyOn(component, 'setAllowedLaborUnits');
 
       fixture.detectChanges();
 
@@ -325,6 +328,7 @@ describe('ManageEstimateComponent', () => {
       const component = fixture.componentInstance;
       component.isPopUpVisible = true;
       component.estimateViewModel = new HcuiEstimateViewModel('estimator');
+      spyOn(component, 'mapViewModelToFormFields').and.returnValue();
 
       fixture.detectChanges();
 
@@ -346,7 +350,7 @@ describe('ManageEstimateComponent', () => {
       component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
       component.isPopUpVisible = true;
       spyOn(component, 'setDefaultValues');
-      spyOn(component, 'mapViewModelToFormFields');
+      spyOn(component, 'mapViewModelToFormFields').and.returnValue();
       spyOn(component, 'setAllowedLaborUnits');
 
       fixture.detectChanges();
@@ -459,6 +463,12 @@ describe('ManageEstimateComponent', () => {
         stateServiceStub.defaultMeasurementUnits$ = of('MetricScale');
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
+        spyOn(component,"setAvailableIndustries").and.callFake(() => {
+          component.availableIndustries = [
+            {type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
+            {type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+          ];
+        });
         fixture.detectChanges();
 
         const expectedResult = 'MetricScale';
@@ -474,6 +484,12 @@ describe('ManageEstimateComponent', () => {
         stateServiceStub.isUkLicense$ = of(false);
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
+        spyOn(component,"setAvailableIndustries").and.callFake(() => {
+          component.availableIndustries = [
+            {type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
+            {type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+          ];
+        });
         fixture.detectChanges();
 
         const expectedResult = 'MetricScale';
@@ -528,6 +544,12 @@ describe('ManageEstimateComponent', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
+        spyOn(component,"setAvailableIndustries").and.callFake(() => {
+          component.availableIndustries = [
+            {type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
+            {type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+          ];
+        });
 
         const expectedResult = undefined;
 
@@ -540,6 +562,12 @@ describe('ManageEstimateComponent', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
+        spyOn(component,"setAvailableIndustries").and.callFake(() => {
+          component.availableIndustries = [
+            {type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
+            {type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+          ];
+        });
 
         component.statuses = [
           { type: 'draft', name: 'Draft' },
@@ -586,7 +614,11 @@ describe('ManageEstimateComponent', () => {
         const component = fixture.componentInstance;
         const expectedResult = LaborUnits.UKLabour;
         fixture.detectChanges();
-
+        spyOn(component,"setAvailableIndustries").and.callFake(() => {
+          component.availableIndustries = [
+            {type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+          ];
+        });
         component.setDefaultValues();
 
         expect(component.currentLaborUnit).toEqual(expectedResult);
@@ -600,6 +632,12 @@ describe('ManageEstimateComponent', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         const expectedResult = LaborUnits.CHLabour;
+        spyOn(component,"setAvailableIndustries").and.callFake(() => {
+          component.availableIndustries = [
+            {type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
+            {type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+          ];
+        });
         fixture.detectChanges();
 
         component.setDefaultValues();
@@ -614,9 +652,17 @@ describe('ManageEstimateComponent', () => {
         stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
-        const expectedResult = LaborUnits.MCAALabor;
+        const expectedResult = LaborUnits.MCAALabor;        
+        spyOn(component,"setAvailableIndustries").and.callFake(() => {
+          component.availableIndustries = [
+            {type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
+            {type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+          ];
+        });
+
         fixture.detectChanges();
 
+        component.isMechanicalNA = true;
         component.setDefaultValues();
 
         expect(component.currentLaborUnit).toEqual(expectedResult);
@@ -630,6 +676,13 @@ describe('ManageEstimateComponent', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         const expectedResult = LaborUnits.TrimbleLabor;
+        spyOn(component,"setAvailableIndustries").and.callFake(() => {
+          component.availableIndustries = [
+            {type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
+            {type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+          ];
+        });
+
         fixture.detectChanges();
 
         component.setDefaultValues();
@@ -644,6 +697,12 @@ describe('ManageEstimateComponent', () => {
         stateServiceStub.companySettings$ = of(<any>{ region: 'UK', industry: 'Mechanical' });
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
+        spyOn(component,"setAvailableIndustries").and.callFake(() => {
+          component.availableIndustries = [
+            {type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
+            {type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+          ];
+        });
 
         fixture.detectChanges();
 
@@ -660,6 +719,13 @@ describe('ManageEstimateComponent', () => {
         stateServiceStub.defaultMeasurementUnits$ = of(undefined);
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
+        spyOn(component,"setAvailableIndustries").and.callFake(() => {
+          component.availableIndustries = [
+            {type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
+            {type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+          ];
+        });
+
 
         fixture.detectChanges();
 
@@ -673,6 +739,13 @@ describe('ManageEstimateComponent', () => {
         const component = fixture.componentInstance;
         fixture.detectChanges();
         component.isProjectSelectionEnabled = true;
+        spyOn(component,"setAvailableIndustries").and.callFake(() => {
+          component.availableIndustries = [
+            {type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
+            {type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+          ];
+        });
+
 
         component.setDefaultValues();
 
@@ -684,6 +757,13 @@ describe('ManageEstimateComponent', () => {
         const component = fixture.componentInstance;
         fixture.detectChanges();
         component.isProjectSelectionEnabled = false;
+        spyOn(component,"setAvailableIndustries").and.callFake(() => {
+          component.availableIndustries = [
+            {type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
+            {type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+          ];
+        });
+
 
         component.setDefaultValues();
 
@@ -761,7 +841,7 @@ describe('ManageEstimateComponent', () => {
         component.isPopUpVisible = true;
         component.isNewEstimate = true;
         component.estimateViewModel = new HcuiEstimateViewModel('estimator');
-        spyOn(component, 'setDefaultValues');
+        spyOn(component, 'setDefaultValues').and.returnValue();
         spyOn(component, 'mapViewModelToFormFields').and.returnValue();
 
         const setAllowedLaborUnitsSpy = spyOn(component, 'setAllowedLaborUnits');
@@ -845,7 +925,7 @@ describe('ManageEstimateComponent', () => {
             const fixture = TestBed.createComponent(ManageEstimateComponent);
             const component = fixture.componentInstance;
             fixture.detectChanges();
-            spyOn(component, 'setDefaultValues');
+            spyOn(component, 'setDefaultValues').and.returnValue();
             spyOn(component, 'mapViewModelToFormFields').and.returnValue();
             component.statuses = [];
             component.estimateViewModel = new HcuiEstimateViewModel('estimator');
@@ -1081,7 +1161,7 @@ describe('ManageEstimateComponent', () => {
         component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
 
         component.isPopUpVisible = true;
-        spyOn(component, 'setDefaultValues');
+        spyOn(component, 'setDefaultValues').and.returnValue();
         spyOn(component, 'mapViewModelToFormFields').and.returnValue();
         spyOn(component, 'setAllowedLaborUnits');
         fixture.detectChanges();
@@ -1106,7 +1186,7 @@ describe('ManageEstimateComponent', () => {
         component.estimateViewModel.name = 'testEstimate';
         component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
         component.isPopUpVisible = true;
-        spyOn(component, 'setDefaultValues');
+        spyOn(component, 'setDefaultValues').and.returnValue();
         spyOn(component, 'mapViewModelToFormFields').and.returnValue();
         spyOn(component, 'setAllowedLaborUnits');
 
@@ -2089,7 +2169,7 @@ describe('ManageEstimateComponent', () => {
   });
 
   describe('setAllowedLaborUnits', () => {
-    it('should show Trimble Labor as an option in Labor Units if NA Mechanical settings', () => {
+    it('should show Trimble Labor as an option in Labor Units if NA Mechanical settings on create', () => {
       const expected = DiscriminatorIndustry.Mechanical;
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
@@ -2105,7 +2185,7 @@ describe('ManageEstimateComponent', () => {
       expect(component.allowedLaborUnits).toContain('Trimble Labor');
     });
 
-    it('should show MCAA Labor as an option in Labor Units if NA Mechanical settings', () => {
+    it('should show MCAA Labor as an option in Labor Units if NA Mechanical settings on create', () => {
       const expected = DiscriminatorIndustry.Mechanical;
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
@@ -2121,7 +2201,7 @@ describe('ManageEstimateComponent', () => {
       expect(component.allowedLaborUnits).toContain('MCAA Labor');
     });
 
-    it('should not show  UKLabour and CHLabour as labor units options', () => {
+    it('should not show  UKLabour and CHLabour as labor units options on create', () => {
       const expected = DiscriminatorIndustry.Mechanical;
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
@@ -2138,7 +2218,7 @@ describe('ManageEstimateComponent', () => {
       expect(component.allowedLaborUnits).not.toContain('CHLabour');
     });
 
-    it('should show Trimble Labor as an option in Labor Units if NA Electrical settings', () => {
+    it('should show Trimble Labor as an option in Labor Units if NA Electrical settings on create', () => {
       const expected = DiscriminatorIndustry.Electrical;
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
       const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -2152,7 +2232,7 @@ describe('ManageEstimateComponent', () => {
       expect(component.allowedLaborUnits).toContain('Trimble Labor');
     });
 
-    it('should not show MCAA Labor as an option in Labor Units if NA Electrical settings', fakeAsync(async () => {
+    it('should not show MCAA Labor as an option in Labor Units if NA Electrical settings on create', fakeAsync(async () => {
       const expected = DiscriminatorIndustry.Electrical;
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
       const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -2165,10 +2245,8 @@ describe('ManageEstimateComponent', () => {
       expect(component.allowedLaborUnits.length).toBe(1);
       expect(component.allowedLaborUnits).not.toContain('MCAA Labor');
     }));
-  });
-
-  describe('setAllowedLaborUnits', () => {
-    it('should show Trimble Labor as an option in Labor Units if edited estimate is NA Mechanical settings', () => {
+  
+    it('should show Trimble Labor as an option in Labor Units if edited estimate is NA Mechanical settings on edit', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: DiscriminatorIndustry.Electrical });
       stateServiceStub.isCHLicense$ = of(false);
@@ -2185,7 +2263,7 @@ describe('ManageEstimateComponent', () => {
       expect(component.allowedLaborUnits).toContain('Trimble Labor');
     });
 
-    it('should show MCAA Labor as an option in Labor Units if edited estimate is NA Mechanical settings', () => {
+    it('should show MCAA Labor as an option in Labor Units if edited estimate is NA Mechanical settings on edit', () => {
       const expected = 'Mechanical';
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
@@ -2197,13 +2275,13 @@ describe('ManageEstimateComponent', () => {
       component.estimateViewModel.industry = DiscriminatorIndustry.Mechanical;
       fixture.detectChanges();
 
-      component.setAllowedLaborUnits(true);
+      component.setAllowedLaborUnits(false);
 
       expect(component.allowedLaborUnits.length).toBe(2);
       expect(component.allowedLaborUnits).toContain('MCAA Labor');
     });
 
-    it('should not show  UKLabour and CHLabour as labor units options when editing an NA estimate', () => {
+    it('should not show  UKLabour and CHLabour as labor units options when editing an NA estimate on edit', () => {
       const expected = 'Mechanical';
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
@@ -2222,7 +2300,7 @@ describe('ManageEstimateComponent', () => {
       expect(component.allowedLaborUnits).not.toContain('CHLabour');
     });
 
-    it('should show Trimble Labor as an option in Labor Units if editing a NA Electrical estimate', () => {
+    it('should show Trimble Labor as an option in Labor Units if editing a NA Electrical estimate on edit', () => {
       const expected = DiscriminatorIndustry.Electrical;
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
       const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -2238,16 +2316,17 @@ describe('ManageEstimateComponent', () => {
       expect(component.allowedLaborUnits).toContain('Trimble Labor');
     });
 
-    it('should not show MCAA Labor as an option in Labor Units if editing a NA Electrical estimate', fakeAsync(async () => {
+    it('should not show MCAA Labor as an option in Labor Units if editing a NA Electrical estimate on edit', fakeAsync(async () => {
       const expected = DiscriminatorIndustry.Electrical;
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       component.estimateViewModel = new HcuiEstimateViewModel('testUser');
-      component.estimateViewModel.industry = DiscriminatorIndustry.Mechanical;
+      component.estimateViewModel.industry = DiscriminatorIndustry.Electrical;
+     
       fixture.detectChanges();
 
-      component.setAllowedLaborUnits(true);
+      component.setAllowedLaborUnits(false);
 
       expect(component.currentIndustry.type).toEqual(expected);
       expect(component.allowedLaborUnits.length).toBe(1);
