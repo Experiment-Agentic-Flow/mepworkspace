@@ -72,7 +72,12 @@ describe(FilterComboBoxComponent.name, () => {
       item.found = true;
       item.checked = true;
       item.value = 'value';
-      component.filterSource.dispalySource = [item];
+      const item1 = new FilterItem()
+      item1.found = true;
+      item1.checked = true;
+      item1.value = 'values';
+      component.filterSource.dispalySource = [item,item1];
+      component.id ="fcb"
 
       component.openDropDown();
       fixture.detectChanges();
@@ -80,6 +85,9 @@ describe(FilterComboBoxComponent.name, () => {
       const spy = spyOn(component.searchFilter, 'emit').and.callThrough();
       component.filterData();
       expect(spy).toHaveBeenCalled();
+      item.checked = false;
+      
+      component.filterData();
 
       component.openDropDown();
       expect(component.filterSource).toBeDefined();
@@ -94,6 +102,7 @@ describe(FilterComboBoxComponent.name, () => {
     });
 
     it('should check click1', () => {
+      component.id = ''
       component.cancelFilter();
       fixture.detectChanges();
       expect(component.isActiveState).toBe(false);
