@@ -47,22 +47,15 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
     }
 
-    public enum RotationOption
-    {
-      OriginalRotation,
-      NinetyDegrees,
-      CustomRotations
-    }
-
     public void DefineAutoCountSearchAreaWithParameters
       (int[] xyCoords, string searchNameAutoCount, int confidenceSliderValue,
-      RotationOption rotationOptionToSelect, int customRotationEndValue, int customRotationStartValue, int intervalSliderValue)
+      RotationOption rotationOption, int customRotationEndValue, int customRotationStartValue, int intervalSliderValue)
       {
       _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoords);
       _graphicalTakeoffAutoCountPage.SendKeysCreateSearchNameFieldAutoCount(searchNameAutoCount);
       _graphicalTakeoffAutoCountPage.SliderConfidencePercent(confidenceSliderValue);
       _graphicalTakeoffAutoCountPage.ClickRotationOptionAutoCountModal();
-      _graphicalTakeoffAutoCountPage.SelectItemFromRotationOptionDropdown(rotationOptionToSelect);
+      _graphicalTakeoffAutoCountPage.SelectItemFromRotationOptionDropdown(RotationOption rotationOption);
          if (rotationOptionToSelect == RotationOption.CustomRotations)
             {
             _graphicalTakeoffAutoCountPage.CustomRotationEndDegreesSlide(customRotationEndValue);
