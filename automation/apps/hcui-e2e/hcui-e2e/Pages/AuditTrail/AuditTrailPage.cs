@@ -59,7 +59,6 @@ namespace hcui_e2e.Pages.AuditTrail
     // methods    
     public void ClickCustomItemsLink()
     {
-      WaitHelper.WaitUntilUrlContains("/estimate-takeoff/audit-trail", Times.MINUTE);
       ActionsHelper.Click(_byCusomItemLink);
     }
     
