@@ -10,14 +10,7 @@ When Estimator click create estimate,enter valid data, select existing project  
 
   Examples:
 		| regionIndustry |
-		| CAElec         |
-    | CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
 		| USElec         |
-		| USMech         |
 
 Scenario: Cancel Create Estimate
   Given the user for <regionIndustry> has logged in
@@ -27,11 +20,4 @@ Scenario: Cancel Create Estimate
 
   Examples:
 		| regionIndustry |
-		| CAElec         |
-    | CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
 		| USElec         |
-		| USMech         |
