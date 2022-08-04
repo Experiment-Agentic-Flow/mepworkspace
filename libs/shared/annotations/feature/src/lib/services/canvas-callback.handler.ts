@@ -14,8 +14,6 @@ import { AnnotationFiltersService } from './annotation-filters.service';
 import { StateService } from '../application-services/state.service';
 import { combineLatest, Subject } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
-import { SubJob } from '@hcworkspace/shared/estimates/model';
-
 export interface NotifyHandlerOptions {
   cannotDeleteMultiDrawingLinkCallback?(): void;
   deleteLinkedAnnotationGroupCallback?(args: { takeoffId?: string; groupId: string }): void;
@@ -41,7 +39,7 @@ export interface DataHandlerOptions {
 })
 export class CanvasCallbackHandler {
   readonly unsubscribe = new Subject();
-  private selectedSubJob: SubJob;
+  private subJobId: string;
   private selectedEstimateId: string;
   private annotationGroups: AnnotationGroup[];
 
@@ -59,9 +57,9 @@ export class CanvasCallbackHandler {
     combineLatest([this.annotationsFacade.annotationGroups$, this.stateService.selectedSubJob$])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([annotationGroups, selectedSubJob]) => {
-        this.selectedSubJob = selectedSubJob;
-        this.annotationGroups = this.selectedSubJob
-          ? annotationGroups.filter((annotationGroup) => annotationGroup.subJobId === this.selectedSubJob.id)
+        this.subJobId = selectedSubJob?.id;
+        this.annotationGroups = selectedSubJob
+          ? annotationGroups.filter((annotationGroup) => annotationGroup.subJobId === this.subJobId)
           : annotationGroups;
       });
   }
@@ -139,13 +137,6 @@ export class CanvasCallbackHandler {
           this.annotationFiltersService.appendTakeoffIdsToFilter(takeoffIds);
         } else if (annotationGroupSaveObjects.length > 0) {
           this.annotationsFacade.saveAnnotationGroupsByAction(annotationGroupSaveObjects);
-          // if (event.data.options.actionType === ActionType.split) {
-          //   this.annotationsFacade.splitSaveAnnotationGroups(annotationGroupSaveObjects);
-          // } else if (event.data.options.actionType === ActionType.merge) {
-          //   this.annotationsFacade.mergeSaveAnnotationGroups(annotationGroupSaveObjects);
-          // } else {
-          //   this.annotationsFacade.saveAnnotationGroups(annotationGroupSaveObjects);
-          // }
         }
         break;
       }
@@ -244,7 +235,7 @@ export class CanvasCallbackHandler {
         estimateId: this.selectedEstimateId,
         estimateLineItemId: objects[0].takeoffId,
         multiPageId: objects[0].multiPageId,
-        subJobId: this.selectedSubJob?.id,
+        subJobId: this.subJobId,
         totalIsoLength: partialGroup?.annotations[1]?.isIsometric
           ? JSON.parse(objects[1]?.rawShape).totalIsoLength
           : null,

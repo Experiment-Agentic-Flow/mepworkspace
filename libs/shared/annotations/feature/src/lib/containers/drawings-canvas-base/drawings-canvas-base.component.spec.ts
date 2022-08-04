@@ -5,12 +5,10 @@ import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import {
-  ActionType,
   Annotation,
   AnnotationFilterState,
   AnnotationGroup,
   AnnotationGroupSaveObject,
-  CrudOperation,
 } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import {
@@ -84,7 +82,11 @@ import { ScalesService } from '../../services/scales.service';
 import { DrawingsCanvasBaseComponent } from './drawings-canvas-base.component';
 import { CanvasAlertComponent } from '../../components/canvas-alert/canvas-alert.component';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
-import { CanvasCallbackHandler, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
+import {
+  CanvasCallbackHandler,
+  DataHandlerOptions,
+  NotifyHandlerOptions,
+} from '../../services/canvas-callback.handler';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('DrawingsCanvasBaseComponent', () => {
@@ -2485,7 +2487,13 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onDataChanged()', () => {
+    beforeEach(() => {
+      spyOn(component.canvasCallback, 'emit');
+      spyOn(component.canvasLineItemAnnotationsUpdated, 'emit');
+    });
+
     it('should call canvasCallbackHandler.handleDataCallback', () => {
+      spyOn(notifyDetachedWindowService, 'notifyDetachedWindows').and.returnValue();
       const data = {
         objects: [],
         groupCount: { countedLength: 456.25 },
@@ -2502,245 +2510,204 @@ describe('DrawingsCanvasBaseComponent', () => {
       const options = (canvasCallbackHandler.handleDataCallback as jasmine.Spy).calls.mostRecent()
         .args[1] as NotifyHandlerOptions;
       expect(options).toBeDefined();
-    });
-  });
 
-  describe('onDataChanged_old()', () => {
-    beforeEach(() => {
-      spyOn(component.canvasCallback, 'emit');
-      spyOn(component.canvasLineItemAnnotationsUpdated, 'emit');
+      expect(notifyDetachedWindowService.notifyDetachedWindows).toHaveBeenCalled();
     });
 
-    describe('on "save" action', () => {
-      describe('if annotations are linked', () => {
-        let takeoffId: string;
-
-        beforeEach(() => {
-          takeoffId = 'test-takeoff-id';
-        });
-
-        it('should emit canvasLineItemAnnotationsUpdated if the takeoff id corresponds to an ELI id in annotationGroups', () => {
-          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
-            annotations: <any>[
-              { id: '1', takeoffId },
-              { id: '2', takeoffId },
-              { id: '3', takeoffId },
-            ],
-          });
-
-          component.annotationGroups = <any>[{ estimateLineItemId: takeoffId }];
-
-          const fakeEvent = {
-            action: 'save',
-            data: {
-              objects: [
-                { id: '1', takeoffId },
-                { id: '2', takeoffId },
-                { id: '3', takeoffId },
-              ],
-              groupCount: { countedCount: 123.45, countedLength: 456.25 },
-              options: { runEnded: true, isNew: false },
-            },
-          };
-
-          component.onDataChanged(fakeEvent);
-
-          expect(component.canvasLineItemAnnotationsUpdated.emit).toHaveBeenCalledWith({
-            annotationGroup: {
-              estimateLineItemId: takeoffId,
-              annotations: [
-                { id: '1', takeoffId },
-                { id: '2', takeoffId },
-                { id: '3', takeoffId },
-              ],
-            },
-            countedCount: 123.45,
-            countedLength: 456.25,
-          });
-        });
-
-        it('should emit canvasLineItemAnnotationsUpdated with idsToDelete if the takeoff id corresponds to an ELI id in annotationGroups and there are takeoffIdsToDelete', () => {
-          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
-            annotations: <any>[
-              { id: '1', takeoffId },
-              { id: '2', takeoffId },
-              { id: '3', takeoffId },
-            ],
-          });
-
-          component.annotationGroups = <any>[{ estimateLineItemId: takeoffId }];
-
-          const fakeEvent = {
-            action: 'save',
-            data: {
-              objects: [
-                { id: '1', takeoffId },
-                { id: '2', takeoffId },
-                { id: '3', takeoffId },
-              ],
-              groupCount: { countedCount: 123.45, countedLength: 456.25 },
-              options: { runEnded: true, isNew: false },
-              takeoffIdsToDelete: ['id1', 'id2', 'test-takeoff-id'],
-            },
-          };
-
-          component.onDataChanged(fakeEvent);
-
-          expect(component.canvasLineItemAnnotationsUpdated.emit).toHaveBeenCalledWith({
-            annotationGroup: {
-              estimateLineItemId: takeoffId,
-              annotations: [
-                { id: '1', takeoffId },
-                { id: '2', takeoffId },
-                { id: '3', takeoffId },
-              ],
-            },
-            countedCount: 123.45,
-            countedLength: 456.25,
-            idsToDelete: ['id1', 'id2'],
-          });
-        });
-
-        it('should retain estimateLineItemId for a new linked group', () => {
-          const groupId = 'test-group-id';
-          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
-            annotations: [
-              { id: '1', takeoffId, groupId },
-              { id: '2', takeoffId, groupId },
-              { id: '3', takeoffId, groupId },
-            ] as Annotation[],
-          });
-          component.annotationGroups = <any>[{ id: 'not' + groupId, estimateLineItemId: 'not' + takeoffId }];
-
-          component.onDataChanged({
-            action: 'save',
-            data: {
-              objects: [
-                { id: '1', takeoffId, groupId },
-                { id: '2', takeoffId, groupId },
-                { id: '3', takeoffId, groupId },
-              ],
-              groupCount: { countedLength: 456.25 },
-              options: { runEnded: true, isNew: true },
-            },
-          });
-
-          expect(component.canvasCallback.emit).toHaveBeenCalled();
-          const canvasCallbackData = (component.canvasCallback.emit as jasmine.Spy).calls.mostRecent().args[0];
-          expect(canvasCallbackData.name).toBe(CANVAS_CALLBACK_NAME.endRunCallBack);
-          expect(canvasCallbackData.data.estimateLineItemId).toBe(takeoffId);
-        });
-      });
-
-      describe('if annotation type is connectedLine and isIsometric', () => {
+    describe('dataHandlerOptions.saveNewIsometricCallback', () => {
+      it(`should call toggleQuantityPopup and set isIsoQuantityHandled to false`, () => {
         const takeoffId = null;
-
-        it(`should call toggleQuantityPopup and set isIsoQuantityHandled to false`, () => {
-          const mockObject = <any>{ groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId };
-          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
-          const fakeEvent = {
-            action: 'save',
-            data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } },
-          };
-          component.isIsoQuantityHandled = true;
-          const spyToggleQuantityPopup = spyOn<any>(component, 'toggleQuantityPopup').and.callThrough();
-          component.isIsometric = true;
-          component.annotationGroups = <any>[{ id: '1' }];
-          component.onDataChanged(fakeEvent);
-
-          expect(spyToggleQuantityPopup).toHaveBeenCalledWith(true);
-          expect(component.isIsoQuantityHandled).toBeFalsy();
-        });
-      });
-    });
-
-    describe('on "saveGroups" action', () => {
-      let takeoffId: string;
-
-      beforeEach(() => {
-        takeoffId = null;
-        spyOn(annotationObjectInfo, 'isLinked').and.callFake((annotation) => {
-          return annotation.takeoffId ? true : false;
-        });
-      });
-
-      it(`should emit CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack passing an array containing a new unlinked annotation group and an
-          updated linked annotation group when splitting linked annotations`, () => {
-        const mockObject = <any>{ groupType: 'pointGroup', groupId: 'a1', id: 'test1' };
-        const mockCanvasObjects = [mockObject, { ...mockObject, id: 'annotation1', takeoffId: '12346' }];
-        const mockObject2 = <any>{ groupType: 'pointGroup', groupId: 'a2', id: 'test2' };
-        const mockCanvasObjects2 = [mockObject2, { ...mockObject2, id: 'annotation1' }];
-
-        const commandObject1 = {
-          objects: mockCanvasObjects,
-          options: { runEnded: false, isNew: false, actionType: ActionType.split },
-        };
-        const commandObject2 = {
-          objects: mockCanvasObjects2,
-          options: { runEnded: false, isNew: false, actionType: ActionType.split },
-        };
-
+        const mockObject = { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId } as Annotation;
+        const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
+        const data = { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } };
         const fakeEvent = {
-          action: 'saveGroups',
-          data: {
-            objects: [
-              { command: commandObject1, crudOperation: 'save' },
-              { command: commandObject2, crudOperation: 'save' },
-            ],
-            options: { actionType: ActionType.split },
-          },
+          action: 'save',
+          data,
         };
 
-        (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
-          annotations: mockCanvasObjects,
-          multiPageId: null,
-        });
-        component.selectedEstimateId = 'b2';
-        component.activeDrawing = <any>{ id: 'c3' };
-        component.activeCommandId = null;
-
-        const existingGroup = {
-          id: 'a1',
-          drawingId: 'c8',
-          estimateId: 'b9',
-          measureType: null,
-          estimateLineItemId: null,
-          annotations: [],
-          user: { id: 'asdf1', name: 'pirithous' },
-        };
-        component.annotationGroups = [existingGroup, { ...existingGroup, id: 'a0' }];
+        component.isIsoQuantityHandled = true;
+        const spyToggleQuantityPopup = spyOn<any>(component, 'toggleQuantityPopup').and.callThrough();
+        component.isIsometric = true;
+        component.annotationGroups = <any>[{ id: '1' }];
 
         component.onDataChanged(fakeEvent);
-        const saveObject1 = {
-          annotationGroup: { ...existingGroup, annotations: mockCanvasObjects, multiPageId: null },
-          crudOperation: 'save',
-          actionType: 'split',
-        };
-        const saveObject2 = {
-          annotationGroup: {
-            id: 'a2',
-            drawingId: 'c3',
-            estimateId: 'b2',
-            estimateLineItemId: undefined,
-            annotations: mockCanvasObjects,
-            multiPageId: undefined,
-            subJobId: undefined,
-            totalIsoLength: null,
-          },
-          crudOperation: 'save',
-          actionType: 'split',
-        };
+        const options = (canvasCallbackHandler.handleDataCallback as jasmine.Spy).calls.mostRecent()
+          .args[1] as DataHandlerOptions;
+        options.saveNewIsometricCallback(data);
 
-        const event = {
-          name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack,
-          data: [saveObject1 as any, saveObject2 as any],
-        };
-
-        expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
-        expect(annotationsFacade.saveAnnotationGroups).not.toHaveBeenCalled();
-        expect(annotationsFacade.splitSaveAnnotationGroups).not.toHaveBeenCalled();
-        expect(annotationsFacade.mergeSaveAnnotationGroups).not.toHaveBeenCalled();
+        expect(spyToggleQuantityPopup).toHaveBeenCalledWith(true);
+        expect(component.isIsoQuantityHandled).toBeFalsy();
       });
+    });
+
+    it(`should emit CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack`, () => {
+      const takeoffId = 'takeOff';
+      const mockObject = { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId } as Annotation;
+      const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
+      const data = { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } };
+      const fakeEvent = {
+        action: 'saveGroup',
+        data,
+      };
+
+      const annotationGroupSaveObject = {
+        annotationGroup: {
+          id: 'a2',
+          drawingId: 'c3',
+          estimateId: 'b2',
+          estimateLineItemId: undefined,
+          annotations: mockCanvasObjects,
+          multiPageId: undefined,
+          subJobId: undefined,
+          totalIsoLength: null,
+        },
+        crudOperation: 'save',
+        actionType: 'split',
+      } as AnnotationGroupSaveObject;
+
+      component.onDataChanged(fakeEvent);
+      const options = (canvasCallbackHandler.handleDataCallback as jasmine.Spy).calls.mostRecent()
+        .args[1] as DataHandlerOptions;
+      options.saveAnnotationGroupsCallBack([annotationGroupSaveObject]);
+
+      const event = {
+        name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack,
+        data: [annotationGroupSaveObject],
+      };
+
+      expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
+    });
+
+    it('should emit updateLinkedAnnotationsCallback', () => {
+      const takeoffId = 'test-takeoff-id';
+      const objects = [
+        { id: '1', takeoffId },
+        { id: '2', takeoffId },
+        { id: '3', takeoffId },
+      ] as Annotation[];
+
+      const fakeEvent = {
+        action: 'save',
+        data: {
+          objects,
+          groupCount: { countedCount: 123.45, countedLength: 456.25 },
+          options: { runEnded: true, isNew: false },
+        },
+      };
+
+      const annotationGroup = {
+        id: 'a2',
+        drawingId: 'c3',
+        estimateId: 'b2',
+        estimateLineItemId: undefined,
+        annotations: objects,
+        multiPageId: undefined,
+        subJobId: undefined,
+        totalIsoLength: null,
+      } as AnnotationGroup;
+
+      component.onDataChanged(fakeEvent);
+      const options = (canvasCallbackHandler.handleDataCallback as jasmine.Spy).calls.mostRecent()
+        .args[1] as DataHandlerOptions;
+      options.updateLinkedAnnotationsCallback({
+        annotationGroup,
+        countedCount: 123.45,
+        countedLength: 456.25,
+        takeoffIdsToDelete: [],
+      });
+
+      expect(component.canvasLineItemAnnotationsUpdated.emit).toHaveBeenCalledWith({
+        annotationGroup,
+        countedCount: 123.45,
+        countedLength: 456.25,
+      });
+    });
+
+    it('should emit updateLinkedAnnotationsCallback with idsToDelete', () => {
+      const takeoffId = 'test-takeoff-id';
+      const objects = [
+        { id: '1', takeoffId },
+        { id: '2', takeoffId },
+        { id: '3', takeoffId },
+      ] as Annotation[];
+
+      const fakeEvent = {
+        action: 'save',
+        data: {
+          objects,
+          groupCount: { countedCount: 123.45, countedLength: 456.25 },
+          options: { runEnded: true, isNew: false },
+        },
+      };
+
+      const annotationGroup = {
+        id: 'a2',
+        drawingId: 'c3',
+        estimateId: 'b2',
+        estimateLineItemId: undefined,
+        annotations: objects,
+        multiPageId: undefined,
+        subJobId: undefined,
+        totalIsoLength: null,
+      } as AnnotationGroup;
+
+      component.onDataChanged(fakeEvent);
+      const options = (canvasCallbackHandler.handleDataCallback as jasmine.Spy).calls.mostRecent()
+        .args[1] as DataHandlerOptions;
+      options.updateLinkedAnnotationsCallback({
+        annotationGroup,
+        countedCount: 123.45,
+        countedLength: 456.25,
+        takeoffIdsToDelete: ['id1', 'id2'],
+      });
+
+      expect(component.canvasLineItemAnnotationsUpdated.emit).toHaveBeenCalledWith({
+        annotationGroup,
+        countedCount: 123.45,
+        countedLength: 456.25,
+        idsToDelete: ['id1', 'id2'],
+      });
+    });
+
+    it('should emit CANVAS_CALLBACK_NAME.endRunCallBack', () => {
+      const takeoffId = 'test-takeoff-id';
+      const objects = [
+        { id: '1', takeoffId },
+        { id: '2', takeoffId },
+        { id: '3', takeoffId },
+      ] as Annotation[];
+
+      const fakeEvent = {
+        action: 'save',
+        data: {
+          objects,
+          groupCount: { countedCount: 123.45, countedLength: 456.25 },
+          options: { runEnded: true, isNew: true },
+        },
+      };
+
+      const annotationGroup = {
+        id: 'a2',
+        drawingId: 'c3',
+        estimateId: 'b2',
+        estimateLineItemId: undefined,
+        annotations: objects,
+        multiPageId: undefined,
+        subJobId: undefined,
+        totalIsoLength: null,
+      } as AnnotationGroup;
+
+      component.onDataChanged(fakeEvent);
+      const options = (canvasCallbackHandler.handleDataCallback as jasmine.Spy).calls.mostRecent()
+        .args[1] as DataHandlerOptions;
+      options.endRunCallBack(annotationGroup);
+
+      const event = {
+        name: CANVAS_CALLBACK_NAME.endRunCallBack,
+        data: annotationGroup,
+      };
+
+      expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
     });
   });
 
@@ -4137,8 +4104,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.isIsometric = true;
       component.annotationGroups = <any>[{ id: '1' }];
       component.quantityEventData = fakeEvent.data;
-
-      component.onDataChanged(fakeEvent);
+      
+      component.isIsoQuantityHandled = false;
       component.onQuantityCanceled();
 
       expect(canvasManager.cancelGroup as jasmine.Spy).toHaveBeenCalledWith('a1', false);
