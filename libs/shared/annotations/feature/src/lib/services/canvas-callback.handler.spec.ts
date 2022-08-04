@@ -14,10 +14,10 @@ import {
   AnnotationGroupSaveObject,
   CrudOperation,
 } from '@hcworkspace/shared/annotations/model';
-import { EMPTY, Subject, of } from 'rxjs';
+import { Subject } from 'rxjs';
 import { SubJob } from '@hcworkspace/shared/estimates/model';
 
-fdescribe('CanvasCallbackHandler', () => {
+describe('CanvasCallbackHandler', () => {
   let canvasCallbackHandler: CanvasCallbackHandler;
   let annotationsFacade: AnnotationsFacade;
   let annotationSerializer: AnnotationSerializer;
@@ -320,6 +320,79 @@ fdescribe('CanvasCallbackHandler', () => {
         ] as AnnotationGroupSaveObject[]);
       });
 
+      it(`should emit CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack passing an array containing a new unlinked annotation group and an
+          updated linked annotation group when splitting linked annotations`, () => {
+        const mockObject = { groupType: 'pointGroup', groupId: 'a1', id: 'test1' } as Annotation;
+        const mockCanvasObjects = [mockObject, { ...mockObject, id: 'annotation1', takeoffId: '12346' }];
+        const mockObject2 = { groupType: 'pointGroup', groupId: 'a2', id: 'test2' } as Annotation;
+        const mockCanvasObjects2 = [mockObject2, { ...mockObject2, id: 'annotation1' }];
+
+        const commandObject1 = {
+          objects: mockCanvasObjects,
+        };
+        const commandObject2 = {
+          objects: mockCanvasObjects2,
+        };
+
+        const eventData = {
+          action: 'saveGroups',
+          data: {
+            objects: [
+              { command: commandObject1, crudOperation: CrudOperation.save },
+              { command: commandObject2, crudOperation: CrudOperation.save },
+            ],
+            options: { runEnded: false, isNew: false, actionType: ActionType.split },
+          },
+        };
+
+        (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+          annotations: mockCanvasObjects,
+          multiPageId: null,
+        });
+
+        const existingGroup = {
+          id: 'a1',
+          drawingId: 'c8',
+          estimateId: 'b9',
+          measureType: null,
+          estimateLineItemId: null,
+          annotations: [],
+          user: { id: 'asdf1', name: 'pirithous' },
+        };
+
+        (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([
+          existingGroup,
+          { ...existingGroup, id: 'a0' },
+        ] as AnnotationGroup[]);
+        (stateService.selectedSubJob$ as Subject<SubJob>).next(null);
+        (stateService.selectedEstimateId$ as Subject<string>).next('b2');
+
+        canvasCallbackHandler.handleDataCallback(eventData, dataHandlerOptions, 'c3');
+
+        const saveObject1 = {
+          annotationGroup: { ...existingGroup, annotations: mockCanvasObjects, multiPageId: null },
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.split,
+        } as AnnotationGroupSaveObject;
+        const saveObject2 = {
+          annotationGroup: {
+            id: 'a2',
+            drawingId: 'c3',
+            estimateId: 'b2',
+            estimateLineItemId: undefined,
+            annotations: mockCanvasObjects,
+            multiPageId: undefined,
+            subJobId: undefined,
+            totalIsoLength: null,
+          },
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.split,
+        } as AnnotationGroupSaveObject;
+
+        expect(saveAnnotationGroupsCallBack).toHaveBeenCalledWith([saveObject1, saveObject2]);
+        expect(annotationsFacade.saveAnnotationGroupsByAction).not.toHaveBeenCalled();
+      });
+
       it('should append takeoffIds to actual takeoff filters', () => {
         takeoffId = 'test-takeoffId';
 
@@ -588,6 +661,8 @@ fdescribe('CanvasCallbackHandler', () => {
         });
         expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(mockCanvasObjects);
       });
+
+      
 
       it(`should use existing annotation group when editing non-takeoff annotations`, () => {
         const mockObject = { groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId } as Annotation;

@@ -220,7 +220,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
 
   constructor(
-    private annotationSerializer: AnnotationSerializer,    
+    private annotationSerializer: AnnotationSerializer,
     private canvasCallbackHandler: CanvasCallbackHandler,
     private annotationFiltersService: AnnotationFiltersService,
     public stateService: StateService,
@@ -1156,7 +1156,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.canvasCallback.emit({
         name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack,
         data,
-        
       });
     },
     updateLinkedAnnotationsCallback: (args) => {
