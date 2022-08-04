@@ -32,7 +32,7 @@ import {
   Discriminator,
   Scale,
 } from '@hcworkspace/data-models/estimate-models';
-import { LaborUnits } from '@hcworkspace/shared/estimates/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   StateService,
   TakeoffFacade,

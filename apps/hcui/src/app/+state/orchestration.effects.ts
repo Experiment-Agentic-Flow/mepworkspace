@@ -9,7 +9,7 @@ import { tap, filter, map, switchMap, withLatestFrom, mergeMap, catchError, take
 import cloneDeep from 'lodash/cloneDeep';
 import { of } from 'rxjs';
 
-import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
+import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 
