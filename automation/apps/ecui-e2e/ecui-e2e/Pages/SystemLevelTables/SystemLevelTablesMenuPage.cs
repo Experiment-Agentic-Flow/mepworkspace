@@ -19,6 +19,12 @@ namespace ecui_e2e.Pages.SystemLevelTables
 
     public void ClickNewTableButton() => ActionsHelper.Click(_newTablebutton);
 
-    public void ClickNewTableDropDownListItems() => ActionsHelper.Click(_workBreakdownStructuresOption);
+    public void ClickWorkBreakDownStructuresOption() => ActionsHelper.Click(_workBreakdownStructuresOption);
+
+    public void OpenWBSCreationWizard()
+    {
+      ClickNewTableButton();
+      ClickWorkBreakDownStructuresOption();
+    }
   }
 }

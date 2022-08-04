@@ -1,3 +1,4 @@
+using ecui_e2e.Helper.NavigationMenu;
 using ecui_e2e.Pages.NavigationMenu;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
@@ -12,48 +13,48 @@ namespace ecui_e2e.Steps.LeftNav
   [Binding]
   public class LeftNavigationPanelSteps: BasePageModel
   {
-    private NavigationMenuPage _navigationMenuPage;
+    private NavigationMenuHelper _navigationMenuHelper;
     private ActionsHelper _actionsHelper;
 
-    public LeftNavigationPanelSteps(WebDriverManager webDriverManager, NavigationMenuPage navigationMenuPage, ActionsHelper actionsHelper) : base(webDriverManager)
+    public LeftNavigationPanelSteps(WebDriverManager webDriverManager, NavigationMenuHelper navigationMenuHelper, ActionsHelper actionsHelper) : base(webDriverManager)
     {
-      _navigationMenuPage = navigationMenuPage;
+      _navigationMenuHelper = navigationMenuHelper;
       _actionsHelper = actionsHelper;
     }
 
     [When(@"the user clicks the cost libraries menu link")]
     public void WhenTheUserClicksTheCostLibrariesMenuLink()
     {
-      _navigationMenuPage.ClickCostLibrariesLink();
+      _navigationMenuHelper.ClickCostLibrariesLink();
     }
 
-    [Then(@"the cost libraries should appear")]
+    [Then(@"the cost libraries page should appear")]
     public void ThenTheCostLibrariesShouldAppear()
     {
       string currentUrl = _actionsHelper.GetUrl();
       Assert.Equal(currentUrl, ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/libraries");
     }
 
-    [When(@"the user clicks the estimate menu link")]
+    [When(@"the user clicks the estimates menu link")]
     public void WhenTheUserClicksTheEstimateMenuLink()
     {
-      _navigationMenuPage.ClickEstimatesLink();
+      _navigationMenuHelper.ClickEstimatesLink();
     }
 
-    [Then(@"the estimate should appear")]
+    [Then(@"the estimates page should appear")]
     public void ThenTheEstimateShouldAppear()
     {
       string currentUrl = _actionsHelper.GetUrl();
       Assert.Equal(currentUrl, ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates");
     }
 
-    [When(@"the user clicks the project menu link")]
+    [When(@"the user clicks the projects menu link")]
     public void WhenTheUserClicksTheProjectMenuLink()
     {
-      _navigationMenuPage.ClickProjectsLink();
+      _navigationMenuHelper.ClickProjectsLink();
     }
 
-    [Then(@"the project should appear")]
+    [Then(@"the projects page should appear")]
     public void ThenTheProjectShouldAppear()
     {
       string currentUrl = _actionsHelper.GetUrl();
