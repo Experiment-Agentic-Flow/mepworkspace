@@ -2,6 +2,7 @@ using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using SpecFlow.Internal.Json;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -123,6 +124,10 @@ namespace MEP.automation.core.Helper
       }
     }
 
+    public void ClickOnMatchingText(IWebElement itemToSelectInRotationOptionDropdown, automation.graphicalTakeoff.Pages.GraphicalTakeoffAutoCountPage.RotationOption rotationOption, List<IWebElement> elementNames)
+    {
+      throw new NotImplementedException();
+    }
 
     public bool IsElementEnabled(IWebElement elementName)
     {
