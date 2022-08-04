@@ -277,12 +277,15 @@ describe(BsComboBoxComponent.name, () => {
     fixture.detectChanges();
 
     component.editable = false;
+    
     component.inputKeyDown({ key: KeyboardEventKey.ArrowDown} as KeyboardEvent);
+    component.onClickEditableText({} as MouseEvent);
     component.onBlurEditableText({} as FocusEvent);
 
     component.editable = true;
     component.inputKeyDown({ key: KeyboardEventKey.ArrowDown} as KeyboardEvent);
     component.onBlurEditableText({} as FocusEvent);
+    component.editable = false;
 
     component.inputKeyUp({ target: elm, key: KeyboardEventKey.Tab, preventDefault:()=>{}, stopPropagation:()=>{} } as KeyboardEvent);
     component.inputKeyUp({ target: elm, key: KeyboardEventKey.Shift, preventDefault:()=>{}, stopPropagation:()=>{} } as KeyboardEvent);
@@ -295,6 +298,9 @@ describe(BsComboBoxComponent.name, () => {
     component.inputKeyUp({ target: elm, key: KeyboardEventKey.ArrowDown, preventDefault:()=>{}, stopPropagation:()=>{} } as KeyboardEvent);
     component.inputKeyUp({ target: elm, code: "ctrl", preventDefault:()=>{}, stopPropagation:()=>{} } as KeyboardEvent);
 
+    component.editable = true;
+    component.inputKeyUp({ target: elm, key: KeyboardEventKey.ArrowUp, preventDefault:()=>{}, stopPropagation:()=>{} } as KeyboardEvent);
+    component.inputKeyUp({ target: elm, key: KeyboardEventKey.ArrowDown, preventDefault:()=>{}, stopPropagation:()=>{} } as KeyboardEvent);
     component.editable = false;
     component.itemBlur();
 
@@ -365,6 +371,7 @@ describe(BsComboBoxComponent.name, () => {
     const item1 = {disabled: false, key: "B Shell", text: "B Shell", visible: true } as BsBaseItem;
     component.items = [item, item1];
     component.id = "123";
+    component.editable = true;
     component.onKeyDownItem({ key: KeyboardEventKey.ArrowDown } as KeyboardEvent, item);
     expect(component.visibleItems.length).toBe(2);
 

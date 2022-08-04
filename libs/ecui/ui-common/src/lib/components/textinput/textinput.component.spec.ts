@@ -39,9 +39,9 @@ describe(TextInputComponent.name, () => {
     const helper = new TestHelper(fixture.debugElement);
     helper.mustHaveIds([`${comp.id}Bar`, comp.id]);
     helper.cantHaveIds([`${comp.id}Error`]);
-
     const selectedText = InputUtils.getSelectedText(comp.input.nativeElement);
     expect(selectedText).toBe("");
+    InputUtils.getSelectedText(undefined)
   });
 
   it('can focus', () => {
@@ -110,6 +110,15 @@ describe(TextInputComponent.name, () => {
     // I don't understand why this would be an error.
     // Is this unit test just here to get code coverage?
     //expect(comp.textInput.hasError).toBeTruthy();
+  });
+
+  it('else part for keyup', () => {
+    comp.simulateNextInputControlOnEnter = false;
+    //const spy = spyOn(comp.focusout, 'emit');
+    comp.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+    comp.onKeyUp({ ctrlKey: true,key: 'x'} as KeyboardEvent);
+    comp.onKeyUp({ ctrlKey: true,key: 'c'} as KeyboardEvent);
+    comp.onKeyUp({ ctrlKey: true,key: ''} as KeyboardEvent);
   });
 
   it('can accept input when focus out', () => {
