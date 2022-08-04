@@ -5,6 +5,7 @@ import {
   CalibrationKnownLength,
   CrudOperation,
   DrawingCompareConfig,
+  DrawingCompareMode,
   ImageName,
   ManualAlignStep,
   SCALE_TO_BE_CALIBRATED_ID,
@@ -57,6 +58,7 @@ import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
 import { DisconnectUtils } from './core/utilities.disconnect';
+import { PatternUtils } from './core/utilities.pattern';
 import { PolarUtils } from './core/utilities.polar';
 import { UncountUtils } from './core/utilities.uncount';
 import WorkspaceUtil from './core/utilities.workspace';
@@ -121,7 +123,8 @@ export class CanvasManager {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil
+    private workspaceUtil: WorkspaceUtil,
+    private patternUtils: PatternUtils 
   ) {
     fabricExtensionsService.initialize();
 
@@ -348,6 +351,7 @@ export class CanvasManager {
 
     ActiveCanvas.canvasLock = options.canvasLock;
     ActiveCanvas.detached = options.detached;
+    ActiveCanvas.detachedWindowSelect = options.detachedWindowSelect;
     ActiveCanvas.canvas.stateful = false;
     ActiveRun.valid = options.runValid;
 
@@ -639,12 +643,16 @@ export class CanvasManager {
     this.setManualAlignStep(null);
   }
 
-  async loadDrawingsForCompare(drawings: DrawingCompareConfig, transformMatrix: TransformMatrix) {
+  async loadDrawingsForCompare(
+    drawingCompareConfig: DrawingCompareConfig, 
+    transformMatrix: TransformMatrix,     
+    transformationIsOnlyXandY: boolean
+    ) {
     //Remove any existing images or annotations before loading the drawing compare images
     this.resetDrawingCompare();
 
     const [originalImageConfig, revisedImageConfig] = this.drawingCompareProcessor.configureImages(
-      drawings,
+      drawingCompareConfig,
       transformMatrix
     );
 
@@ -668,6 +676,12 @@ export class CanvasManager {
     } else {
       originalImageConfig.image = originalImage as fabric.Image;
       revisedImageConfig.image = revisedImage as fabric.Image;
+
+      // For "translation only" alignments in manual alignment https://jira.trimble.tools/browse/HON-17182
+      if (transformationIsOnlyXandY) {
+        this.drawingCompareProcessor.adjustImagePositionIfNoOtherTransforms(revisedImageConfig);
+      }
+
       this.fitImageToViewport(originalImageConfig.image);
 
       // By default fabric filters only process images up to 2048px (and will crop larger images)
@@ -685,6 +699,7 @@ export class CanvasManager {
       });
 
       CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
+
     }
   }
 
@@ -709,10 +724,12 @@ export class CanvasManager {
       }
 
       if (ActiveCanvas.detached) {
-        this.disableAll();
-        //lock all takeoff if user is running in detached mode (no signaLR)
-        this.disableAllTakeoff(false);
-        this.disableByGroupType('linkedView', false);
+        if (ActiveCanvas.detachedWindowSelect) {
+          this.disableAllTakeoff(false);
+          this.disableByGroupType('linkedView', false);
+        } else {
+          this.disableAll();
+        }
       }
     }
     CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.annotationsLoadedCallback);
@@ -927,34 +944,7 @@ export class CanvasManager {
   }
 
   private drawSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
-    const options = {
-      groupId: secondarySearchArea.searchId,
-      groupType: AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
-      stroke: '#ffa500',
-      vertexStroke: '#ffa500',
-    };
-
-    const coords = Calculate.getCanvasCoordsFromPatternCoords(secondarySearchArea.centerX, secondarySearchArea.centerY);
-
-    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    const is90DegreesRotation = Calculate.is90DegreesRotation(img.angle);
-    const width = is90DegreesRotation ? secondarySearchArea.height : secondarySearchArea.width;
-    const height = is90DegreesRotation ? secondarySearchArea.width : secondarySearchArea.height;
-
-    const rectangle = ObjectFactory.buildRectangle(
-      options,
-      coords.y,
-      coords.x,
-      width / (Config.PNG_IMAGE_DPI / Config.DRAWING_DPI),
-      height / (Config.PNG_IMAGE_DPI / Config.DRAWING_DPI)
-    );
-    rectangle.strokeWidth = 2;
-    rectangle.width += rectangle.strokeWidth;
-    rectangle.height += rectangle.strokeWidth;
-
-    this.utilities.setObjectSpecialStyle(rectangle);
-    rectangle.setCoords();
-
+    const rectangle = this.patternUtils.createSecondarySearchAreaRectangle({...secondarySearchArea});
     ActiveCanvas.canvas.add(rectangle);
     ActiveCanvas.canvas.requestRenderAll();
 
@@ -992,7 +982,7 @@ export class CanvasManager {
       Utilities.enableAll();
     }
 
-    if (ActiveCanvas.detached) {
+    if (ActiveCanvas.detached && !ActiveCanvas.detachedWindowSelect) {
       ActiveMode.mode.name = MODES.pan;
     }
 

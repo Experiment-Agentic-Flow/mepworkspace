@@ -83,15 +83,15 @@ export class ViewRow extends wjRow {
     parentRow: ViewRow;
    
     public static isPaddingRow(row: { dataItem: object }): boolean{
-        return row?.dataItem === ViewRow._paddingRowData;
+        return row && row.dataItem === ViewRow._paddingRowData;
     }
 
     public static isEmptyBottomRow(row: {dataItem: object}): boolean {
-        return row?.dataItem === ViewRow._emptyBottomRowData;
+        return row && row.dataItem === ViewRow._emptyBottomRowData;
     }
 
     public static isDummyRow(row: {dataItem: object}): boolean {
-        return row && ViewRow.isPaddingRow(row) || ViewRow.isEmptyBottomRow(row);
+        return row && (ViewRow.isPaddingRow(row) || ViewRow.isEmptyBottomRow(row));
     }
 
     public static isGroupRow(row: {dataItem: object}): boolean {

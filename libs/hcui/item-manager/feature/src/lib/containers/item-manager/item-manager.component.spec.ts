@@ -25,7 +25,7 @@ import { MepFeatureApi } from '@hcworkspace/shared/feature-flags/data-access';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
 import { MockComponent } from 'ng-mocks';
-import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/legacy/ui';
+import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { StateService } from '../../application-services/state.service';
 import { Component, Input } from '@angular/core';
 
@@ -96,7 +96,7 @@ describe('ItemManagerComponent', () => {
         ItemManagerListComponent,
         ItemManagerModalComponent,
         UniqueItemNameStubDirective,
-        MockComponent(NavigationBreadcrumbsComponent),
+        MockComponent(MepBreadcrumbComponent),
         SliderPanelStub,
         MepToolBarComponentMock,
       ],

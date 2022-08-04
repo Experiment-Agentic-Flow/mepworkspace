@@ -45,6 +45,12 @@ describe(PlusMinusTextInputComponent.name, () => {
     expect(component.minusButtonDisabled).toBeTruthy();
 
     component.minusButtonDisabled = false;
+    component.incrementBy = 1;
+    component.onKeyUpMinus({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+    expect(component.minusButtonDisabled).toBeFalsy();
+
+    component.minusButtonDisabled = false;
+    component.incrementBy = undefined;
     component.onKeyUpMinus({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     expect(component.minusButtonDisabled).toBeFalsy();
 
@@ -53,6 +59,16 @@ describe(PlusMinusTextInputComponent.name, () => {
     expect(component.plusButtonDisabled).toBeTruthy();
 
     component.plusButtonDisabled = false;
+    component.incrementBy = 1;
+    component.incrementalMaxValue = 10;
+    component.increment = 8;
+    component.textInput.numberMaximumValue = 50;
+    component.textInput.numberMinimumValue = 0;
+    component.onKeyUpPlus({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+    expect(component.plusButtonDisabled).toBeFalsy();
+
+    component.plusButtonDisabled = false;
+    component.incrementBy = undefined;
     component.onKeyUpPlus({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     expect(component.plusButtonDisabled).toBeFalsy();
 
@@ -63,23 +79,75 @@ describe(PlusMinusTextInputComponent.name, () => {
     component.textInput.value = "1";
     component.index = new EventEmitter();
     const spy = spyOn(component.index, 'emit')
+    component.textInput.validatorBlur = () => true;
     component.onKeyUp(({ key: KeyboardEventKey.Space } || { key: KeyboardEventKey.Enter }) as KeyboardEvent);
     expect(spy).toHaveBeenCalled();
 
-    component.incrementalMaxValue = 10;
-    component.textInput.value = "9";
-    component.increment = 8;
-    component.textInput.numberMaximumValue = 9;
-    // tslint:disable-next-line: deprecation
-    component.onClickPlus(event);
+    component.textInput.validatorBlur = () => false;
+    component.onKeyUp(({ key: KeyboardEventKey.Space } || { key: KeyboardEventKey.Enter }) as KeyboardEvent);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('on click minus', ()=> {
+    let event: KeyboardEvent;
+    component.textInput.setValueDirect(1);
+    component.incrementBy = 1;
+    component.increment = 2;
+    component.incrementalMaxValue = 24;
+    component.textInput.numberMinimumValue = 2;
+    component.onClickMinus(event);
+    fixture.detectChanges();
+    expect(component.textInput.hasValue).toBeTruthy();    
+
+    component.textInput.setValueDirect(24);
+    component.incrementBy = 12;
+    component.textInput.numberMinimumValue = 12;
+    component.incrementalMaxValue = 24;
+    component.onClickMinus(event);
+    fixture.detectChanges();
     expect(component.textInput.hasValue).toBeTruthy();
 
-    component.textInput.value = "1";
-    component.increment = 2;
-    component.textInput.numberMinimumValue = 2;
-    // tslint:disable-next-line: deprecation
+    component.textInput.setValueDirect(NaN);
     component.onClickMinus(event);
+    fixture.detectChanges();
     expect(component.textInput.hasValue).toBeTruthy();
+  });
+
+  it('on click plus', ()=> {
+    let event: KeyboardEvent;
+    component.incrementBy = 12;
+    component.textInput.setValueDirect(24);
+    component.textInput.numberMinimumValue = 12;
+    component.textInput.numberMaximumValue = 24;
+    component.incrementalMaxValue = 24;
+
+    component.onClickPlus(event);
+    fixture.detectChanges();
+    expect(component.textInput.hasValue).toBeTruthy();    
+
+    component.textInput.setValueDirect(3);
+    component.incrementBy = 1;
+    component.textInput.numberMinimumValue = 1;
+    component.textInput.numberMaximumValue = 2;
+    component.incrementalMaxValue = 2;
+
+    component.onClickPlus(event);
+    fixture.detectChanges();
+    expect(component.textInput.hasValue).toBeTruthy();    
+
+    component.textInput.setValueDirect(NaN);
+    component.onClickPlus(event);
+    fixture.detectChanges();
+    expect(component.textInput.hasValue).toBeTruthy();
+
+    component.textInput.setValueDirect(24);
+    component.textInput.numberMinimumValue = 24;
+    component.textInput.numberMaximumValue = 24;
+    component.incrementalMaxValue = 24;
+
+    component.onClickPlus(event);
+    fixture.detectChanges();
+    expect(component.textInput.hasValue).toBeTruthy();  
   });
 
   it('numericOnlyKeyPress & numericOnlyPaste', () => {

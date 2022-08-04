@@ -10,6 +10,7 @@ describe(SnackbarService.name, () => {
     messageType: SnackbarEntryMessageType,
     actionType: SnackbarEntryActionType
   ) {
+    subject.show(caller, messageType, message, actionType);
     subject.show(caller, messageType, message, actionType, data => {}, {});
   }
 
