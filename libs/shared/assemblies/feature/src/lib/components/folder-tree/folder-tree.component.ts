@@ -7,7 +7,7 @@ import {
   defaultAddToolbarItem,
   defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
-  MEPToolbarItem
+  MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
@@ -33,6 +33,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
   isCreateFolderPopUpVisible: boolean;
   selectedFolder = new BehaviorSubject<AssemblyFolder>(undefined);
   isSpinnerVisible = false;
+  noDataText = '';
 
   constructor(
     private translocoService: TranslocoService,
@@ -44,6 +45,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.isSpinnerVisible = true;
+    this.noDataText= this.translocoService.translate('assemblies.assembliesFoldersTree.noData');
     this.assembliesFacade.loadFolders('');
     this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
       this.assembliesFoldersDataSource = new DataSource({
