@@ -9,8 +9,7 @@ import { MockComponent } from 'ng-mocks';
 
 import { DistributorsGridComponent } from '../components/distributors-grid/distributors-grid.component';
 import { DistributorManagementComponent } from './distributor-management.component';
-import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/legacy/ui';
-
+import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 @Component({ template: '' })
 class StubComponent {}
 
@@ -35,7 +34,7 @@ describe('DistributorManagementComponent', () => {
         declarations: [
           DistributorManagementComponent,
           StubComponent,
-          MockComponent(NavigationBreadcrumbsComponent),
+          MockComponent(MepBreadcrumbComponent),
           MockComponent(DistributorsGridComponent),
         ],
         providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
@@ -59,7 +58,7 @@ describe('DistributorManagementComponent', () => {
       await fixture.ngZone.run(() => router.navigate(['mydistributors']));
       fixture.detectChanges();
 
-      const breadcrumbComponent = fixture.debugElement.query(By.directive(NavigationBreadcrumbsComponent));
+      const breadcrumbComponent = fixture.debugElement.query(By.directive(MepBreadcrumbComponent));
       expect(breadcrumbComponent).toBeNull();
     });
 
@@ -72,8 +71,8 @@ describe('DistributorManagementComponent', () => {
       fixture.detectChanges();
 
       const breadcrumbComponent = fixture.debugElement
-        .query(By.directive(NavigationBreadcrumbsComponent))
-        .injector.get(NavigationBreadcrumbsComponent);
+        .query(By.directive(MepBreadcrumbComponent))
+        .injector.get(MepBreadcrumbComponent);
       expect(breadcrumbComponent.breadcrumbList).toEqual([
         {
           name: translocoService.translateObject('distributorManagement.myDistributors', {
@@ -99,8 +98,8 @@ describe('DistributorManagementComponent', () => {
       fixture.detectChanges();
 
       const breadcrumbComponent = fixture.debugElement
-        .query(By.directive(NavigationBreadcrumbsComponent))
-        .injector.get(NavigationBreadcrumbsComponent);
+        .query(By.directive(MepBreadcrumbComponent))
+        .injector.get(MepBreadcrumbComponent);
       expect(breadcrumbComponent.breadcrumbList).toEqual([
         {
           name: translocoService.translateObject('distributorManagement.myDistributors', {

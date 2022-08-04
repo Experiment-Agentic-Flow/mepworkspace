@@ -3,7 +3,7 @@ import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { filter, map, mapTo, switchMap, switchMapTo, take, takeUntil, tap, withLatestFrom } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
-import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { StateService } from '../../application-services/state.service';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 
@@ -49,7 +49,7 @@ export class DistributorPricingComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe)
       )
       .subscribe((path) => {
-          this.router.navigate([path]);
+        this.router.navigate([path]);
       });
 
     this.distributorPricingFacade.isApplyingPrices$.pipe(takeUntil(this.unsubscribe)).subscribe((hasAppliedPrices) => {

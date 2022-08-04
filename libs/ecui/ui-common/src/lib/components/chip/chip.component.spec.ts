@@ -118,7 +118,7 @@ describe(`Input ${ChipComponent.name}`, () => {
 
     const t1 = comp.item as InputChipItem;
     t1.itemExists = () => false;
-
+    t1.chipItemError = {code:'costCenterAlreadyExists'}
     t1.textInput.value = 'change';
     comp.applyChanges();
 
@@ -147,7 +147,14 @@ describe(`Input ${ChipComponent.name}`, () => {
   });
 
   // TODO: Include these 2 when needed
-  xit('can edit', () => {
+  it('can edit', () => {
+    comp.onAllowEditingWhileAdding = undefined;
+    comp.edit();
+    const item = comp.item as InputChipItem;
+    item.itemExists = () => true;
+    item.textInput.value = 'change';
+    item.chipItemError = {code:'k'}
+    comp.items = [item];
     comp.onAllowEditingWhileAdding = undefined;
     comp.edit();
   });
@@ -296,6 +303,12 @@ describe(`Input ${ChipComponent.name}`, () => {
   it('should do afterviewchecked', () => {
     comp.isEditing = true;
     comp.ngAfterViewChecked();
+    const t1 = comp.item as InputChipItem;
+    t1.itemExists = () => true;
+    t1.chipItemError = {code:'k'}
+    t1.textInput.value = 'change';
+    comp.ngAfterViewChecked();
+
   });
 
   it('ActionChipConfig creation',()=>{

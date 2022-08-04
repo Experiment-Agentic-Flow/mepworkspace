@@ -24,7 +24,7 @@ import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/use
     DxButtonModule,
     TranslocoModule,
     SharedLegacyUiModule,
-    SharedUserInterfaceMepInfographicModule
+    SharedUserInterfaceMepInfographicModule,
   ],
   exports: [MepCustomerComponent],
 })
