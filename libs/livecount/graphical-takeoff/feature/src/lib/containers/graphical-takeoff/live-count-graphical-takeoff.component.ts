@@ -8,7 +8,6 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
-
 @Component({
   selector: 'mep-lc-graphical-takeoff',
   templateUrl: './live-count-graphical-takeoff.component.html',
@@ -40,15 +39,17 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
       }
       case CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack: {
         if (e.data.length > 0) {
-          if(e.data[0].actionType === ActionType.split) {
-            this.annotationsFacade.splitSaveAnnotationGroups(e.data);
-          }
-          else if(e.data[0].actionType === ActionType.merge) {
-            this.annotationsFacade.mergeSaveAnnotationGroups(e.data);
-          }
-          else {
-            this.annotationsFacade.saveAnnotationGroups(e.data);
-          }
+          this.annotationsFacade.saveAnnotationGroupsByAction(e.data);
+
+          // if(e.data[0].actionType === ActionType.split) {
+          //   this.annotationsFacade.splitSaveAnnotationGroups(e.data);
+          // }
+          // else if(e.data[0].actionType === ActionType.merge) {
+          //   this.annotationsFacade.mergeSaveAnnotationGroups(e.data);
+          // }
+          // else {
+          //   this.annotationsFacade.saveAnnotationGroups(e.data);
+          // }
         }
         break;
       }
