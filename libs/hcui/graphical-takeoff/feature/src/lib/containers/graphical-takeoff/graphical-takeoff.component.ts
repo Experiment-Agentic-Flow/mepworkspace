@@ -322,10 +322,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onTakeoffCommitted() {
-    if (
-      !this.isDevAddTakeoffSagaEnabled ||
-      (this.isAutoFittingsToggled && this.estimateLineItem.measureType === ItemMeasureType.Length)
-    ) {
+    if (!this.isDevAddTakeoffSagaEnabled && !this.isAutoFittingsToggled) {
       this.graphicalTakeoffFacade.saveAnnotations();
     }
     this.setQuantityFieldAsReadOnly(false);

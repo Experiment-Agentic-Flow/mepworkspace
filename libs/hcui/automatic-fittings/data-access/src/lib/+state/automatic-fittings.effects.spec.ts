@@ -24,7 +24,7 @@ describe('AutomaticFittingsEffects', () => {
   beforeEach(() => {
     const annotationsFacadeStub = {
       currentAnnotations$: of(),
-      updateAnnotationGroup(annotation) {},
+      updateCurrentAnnotationGroup(annotation) {},
     };
 
     const automaticFittingsFacadeStub = {
@@ -241,7 +241,7 @@ describe('AutomaticFittingsEffects', () => {
     };
 
     annotationsFacade.currentAnnotation$ = of(currentAnnotation);
-    const updateAnnotationSpy = spyOn(annotationsFacade, 'updateAnnotationGroup');
+    const updateCurrentAnnotationSpy = spyOn(annotationsFacade, 'updateCurrentAnnotationGroup');
 
     const automaticFittings = [
       <EstimateLineItem>{ id: 'afIdentifier1', itemDescription: 'Bend 90', annotationId: '123' },
@@ -270,7 +270,7 @@ describe('AutomaticFittingsEffects', () => {
     annotation1.takeoffId = automaticFittings[0].id;
     annotation2.takeoffId = automaticFittings[1].id;
 
-    expect(updateAnnotationSpy).toHaveBeenCalledWith(currentAnnotation);
+    expect(updateCurrentAnnotationSpy).toHaveBeenCalledWith(currentAnnotation);
     expect(annotation1).toEqual(<Annotation>{ id: '123', type: 'circle', takeoffId: automaticFittings[0].id });
     expect(annotation2).toEqual(<Annotation>{ id: '124', type: 'circle', takeoffId: automaticFittings[1].id });
   });
@@ -285,7 +285,7 @@ describe('AutomaticFittingsEffects', () => {
     };
 
     annotationsFacade.currentAnnotation$ = of(currentAnnotation);
-    const updateAnnotationSpy = spyOn(annotationsFacade, 'updateAnnotationGroup');
+    const updateCurrentAnnotationSpy = spyOn(annotationsFacade, 'updateCurrentAnnotationGroup');
 
     const automaticFittings = [
       <EstimateLineItem>{ id: 'afIdentifier1', itemDescription: 'Bend 90', annotationId: '125' },
@@ -311,6 +311,6 @@ describe('AutomaticFittingsEffects', () => {
       })
     );
 
-    expect(updateAnnotationSpy).toHaveBeenCalledWith(currentAnnotation);
+    expect(updateCurrentAnnotationSpy).toHaveBeenCalledWith(currentAnnotation);
   });
 });
