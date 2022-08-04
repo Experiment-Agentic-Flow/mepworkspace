@@ -91,7 +91,7 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
       this.isIndustrySaved = !!companySettings.industry;
 
       if (!this.companySettingsModel.selectedIndustries || this.companySettingsModel.selectedIndustries.length < 1){
-        this.companySettingsModel.selectedIndustries = [this.companySettingsModel.industry];
+        this.companySettingsModel.selectedIndustries = this.companySettingsModel.industry ? [this.companySettingsModel.industry] : [];
       }
 
       this.industries.forEach((industry) => {
