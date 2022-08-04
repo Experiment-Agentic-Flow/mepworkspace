@@ -22,7 +22,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
     private itemStyleInitialValues = CssStyleOverride.initialValues();
     private readonly defaultNumberOfPaddingRows = 100;
     // Row height=38px doesn't change w/ zooming but rect.height decreases w/ zooming in
-    private readonly defaultRowHeight = 38;
+    private readonly minimumRowHeight = 23;
     numberOfPaddingRows = this.defaultNumberOfPaddingRows;
     includeEmptyBottomRow = true;
 
@@ -85,15 +85,25 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                 }
             });
 
-            _flexGrid.hostElement.addEventListener('contextmenu', (e) => {
-              const hitMeta = _flexGrid.hitTest(e);
-              if (hitMeta.cellType == CellType.RowHeader) {
-                this.setSelectionToRow(hitMeta.row);
-              } else if (hitMeta.cellType == CellType.ColumnHeader) {
-                this.setSelectionToColumn(hitMeta.col);
-              } else if (hitMeta.cellType == CellType.Cell) {
-                this.setSelectionToCell(hitMeta.row,hitMeta.col);
-              }
+            _flexGrid.hostElement.addEventListener("contextmenu", (e) => {
+                const hitMeta = _flexGrid.hitTest(e);
+                if (hitMeta.cellType == CellType.RowHeader) {
+                    if ( ! this.getSelectedRowIndexes().includes(hitMeta.row))
+                        this.setSelectionToRow(hitMeta.row);
+                } else if (hitMeta.cellType == CellType.ColumnHeader) {
+                    if (this.grid.selectedRanges.length) {
+                        const rowIndex = this.grid.selectedRanges[0].row;
+                        //const columnIndex = this.grid.selectedRanges[0].col;
+                        const columnIndex = hitMeta.col;
+                        this.setSelectionToCell(rowIndex, columnIndex);
+                    }  
+                  // if ( ! this.getSelectedColumnIndexes().includes(hitMeta.col))
+                  //   this.setSelectionToColumn(hitMeta.col);
+                } else if (hitMeta.cellType == CellType.Cell) {
+                    const cells = this.getSelectedCells();
+                    if ( ! cells.any(cell => (cell.rowIndex === hitMeta.row && cell.colIndex === hitMeta.col)))                  
+                        this.setSelectionToCell(hitMeta.row,hitMeta.col);
+                }
             });
           
             _flexGrid.hostElement.addEventListener('mouseout', (e) => {
@@ -394,7 +404,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         if (this._flexGrid.hostElement) {
             const rect = this._flexGrid.hostElement.getBoundingClientRect();
             // Use floor since it'll have slight more (3) rows due to column header and footer rows (taking some space)
-            const temp = Math.floor(rect.height / this.defaultRowHeight);
+            const temp = Math.floor(rect.height / this.minimumRowHeight);
             if (temp > 0) {
                 num = temp;
             }
@@ -579,7 +589,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         return columns;
     }    
 
-    getSelectedColumnsIndexes(): number [] {
+    getSelectedColumnIndexes(): number [] {
         return this.getSelectedColumns().map(c => c.index);
     }    
 
@@ -621,30 +631,59 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         return cells;
     }
     
+    public selectionChanging(range: CellRange) {
+      const newSelection = new ViewSelection();
+      newSelection.fromWijmoCellRanges(this._flexGrid, [range]);
+      this.currentSelection = newSelection;
+      this._viewState.gridSelectionChangedHandler(this.currentSelection);
+    }
+
     public setSelectionToCell(rowIndex: number, colIndex: number, scrollIntoView = true) {
-        this._flexGrid.select(rowIndex, colIndex);  // This works w/ Angular 10
-        //this._flexGrid.select(new CellRange(rowIndex, colIndex, rowIndex, colIndex), true);            
+      const range = new CellRange(rowIndex, colIndex, rowIndex, colIndex);
+      this.selectionChanging(range);
+      this._flexGrid.selectedRanges = [range];
+      if (scrollIntoView)
+        this._flexGrid.scrollIntoView(rowIndex, colIndex);
     }
 
     public setSelectionToRow(rowIndex: number, scrollIntoView = true): void {
         const  columnCount = this._flexGrid.columns.length;
         // this is the best we can do from the perspective of wijmo
-        this._flexGrid.select(new CellRange(rowIndex, 0, rowIndex, columnCount - 1), scrollIntoView);
+        const range = new CellRange(rowIndex, 0, rowIndex, columnCount - 1);
+        this.selectionChanging(range);
+
+        this._flexGrid.selectedRanges = [range];
+        //this._flexGrid.selection = range;
+        if (scrollIntoView)
+          this._flexGrid.scrollIntoView(rowIndex, 0);
+          
         this._flexGrid.scrollIntoView(-1, 0);
     }
 
     public setSelectionToRows(rowIndex: number, rowIndex2: number, scrollIntoView = true): void {
         const  columnCount = this._flexGrid.columns.length;
-        // this is the best we can do from the perspective of wijmo
-        this._flexGrid.select(new CellRange(rowIndex, 0, rowIndex2, columnCount - 1), scrollIntoView);
+        const range = new CellRange(rowIndex, 0, rowIndex2, columnCount - 1);
+        this.selectionChanging(range);
+
+        this._flexGrid.selectedRanges = [range];
+        if (scrollIntoView)
+          this._flexGrid.scrollIntoView(rowIndex, 0);
+          
         this._flexGrid.scrollIntoView(-1, 0);
     }
 
     public setSelectionToColumn(colIndex: number, scrollIntoView = true): void {
         const  rowCount = this._flexGrid.rows.length;
         // this is the best we can do from the perspective of wijmo
-        this._flexGrid.select(new CellRange(0, colIndex, rowCount-1, colIndex), scrollIntoView);            
-    }
+        const range = new CellRange(0, colIndex, rowCount-1, colIndex);
+        this.selectionChanging(range);
+
+        this._flexGrid.selectedRanges = [range];
+        if (scrollIntoView)
+          this._flexGrid.scrollIntoView(0, colIndex);
+
+          this._flexGrid.scrollIntoView(0, -1);
+        }
 
     public getActiveRow(): ViewRow {
         return this._flexGrid.rows[this.currentSelection.range.row1] as ViewRow;
@@ -724,7 +763,8 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
 
                 const overrideStyle = viewState.getFieldValueTextStyle(row, column.fieldName, column.dataType);
 
-                let level = viewState.getDetailItemLevel();
+                let detailItemLevel = viewState.getDetailItemLevel();
+                let level = detailItemLevel;
 
                 const parentRow = row.parentRow;
                 if (parentRow && !(row instanceof ViewGroupRow)) {
@@ -733,6 +773,9 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
 
                         level = groupRow.level + 1;
                     }
+                } else if (viewState.itemsHaveLevels){
+                  if (typeof row.dataItem.level == "number")
+                    level = row.dataItem.level;
                 }
 
                 const isGroupRow = row instanceof ViewGroupRow || row instanceof ViewGroupEndRow;

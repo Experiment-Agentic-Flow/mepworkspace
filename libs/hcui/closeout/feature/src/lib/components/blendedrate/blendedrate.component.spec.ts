@@ -244,13 +244,6 @@ describe('BlendedrateComponent', () => {
     });
   });
 
-  describe('ngAfterViewInit', () => {
-    // it('should alignment "Cost" column to the left for UK license', () => {
-    //   expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(4);
-    //   expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("cost", "alignment", 'left');
-    // });
-  });
-
   it('ensureValidCost() should call getValidValue() and set cost', () => {
     // Arrange
     const newValue = 42;

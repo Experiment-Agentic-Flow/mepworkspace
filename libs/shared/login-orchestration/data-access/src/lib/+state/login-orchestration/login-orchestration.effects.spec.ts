@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import * as MepAuthenticateActions from '@hcworkspace/shared/mep-authenticate/data-access';
+import * as MepAuthenticateActions from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
   MepAuthenticateFacade,
   SetToken,
-  TokenParserService
-} from '@hcworkspace/shared/mep-authenticate/data-access';
+  TokenParserService,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerActions, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
@@ -22,11 +22,11 @@ describe('LoginOrchestrationEffects', () => {
 
   beforeEach(() => {
     const router: Router = {
-      navigate: () => { },
+      navigate: () => {},
     } as any;
 
     const aptrinsicServiceStub = {
-      aptrinsicIdentify: () => { },
+      aptrinsicIdentify: () => {},
     };
     const stateServiceStub = {
       get applicationSettings$() {
@@ -38,10 +38,10 @@ describe('LoginOrchestrationEffects', () => {
       get license$() {
         return of();
       },
-    } as any;;
+    } as any;
 
     const tokenParserService = {
-      decodeJwtClaims: () => { },
+      decodeJwtClaims: () => {},
     };
 
     TestBed.configureTestingModule({
@@ -66,7 +66,9 @@ describe('LoginOrchestrationEffects', () => {
   it('should dispatch a ClearCustomerState and ClearLicenseState action after the token has been set', () => {
     actions$ = hot('a', { a: new SetToken({} as any) });
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-    expect(subject.setToken$).toBeObservable(hot('(ab)', { a: CustomerActions.ClearCustomerState(), b: LicenseActions.clearLicenseState() }));
+    expect(subject.setToken$).toBeObservable(
+      hot('(ab)', { a: CustomerActions.ClearCustomerState(), b: LicenseActions.clearLicenseState() })
+    );
   });
 
   it('should dispatch a NavigateToCustomer action after the customer state has been cleared', () => {
@@ -109,7 +111,9 @@ describe('LoginOrchestrationEffects', () => {
       const customer = { id: 'accountId', name: 'accountName', sku: 'sku' } as any;
       const stateService: StateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'customer$').and.returnValue(of(customer));
-      spyOnProperty(stateService, 'applicationSettings$').and.returnValue(of({ region: 'region', industry: 'industry' } as any));
+      spyOnProperty(stateService, 'applicationSettings$').and.returnValue(
+        of({ region: 'region', industry: 'industry' } as any)
+      );
       spyOnProperty(stateService, 'license$').and.returnValue(of({ productSku: 'productSku' } as any));
 
       const aptrinsicService = TestBed.inject(AptrinsicService);
@@ -152,7 +156,9 @@ describe('LoginOrchestrationEffects', () => {
       const customer = { id: 'accountId', name: 'accountName', sku: 'sku' } as any;
       const stateService: StateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'customer$').and.returnValue(of(customer));
-      spyOnProperty(stateService, 'applicationSettings$').and.returnValue(of({ region: 'region', industry: 'industry' } as any));
+      spyOnProperty(stateService, 'applicationSettings$').and.returnValue(
+        of({ region: 'region', industry: 'industry' } as any)
+      );
       spyOnProperty(stateService, 'license$').and.returnValue(of(null));
 
       const aptrinsicService = TestBed.inject(AptrinsicService);
@@ -197,7 +203,9 @@ describe('LoginOrchestrationEffects', () => {
       const customer = { id: 'accountId', name: 'accountName', sku: 'sku' } as any;
       const stateService: StateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'customer$').and.returnValue(of(customer));
-      spyOnProperty(stateService, 'applicationSettings$').and.returnValue(of({ region: 'region', industry: 'industry' } as any));
+      spyOnProperty(stateService, 'applicationSettings$').and.returnValue(
+        of({ region: 'region', industry: 'industry' } as any)
+      );
       spyOnProperty(stateService, 'license$').and.returnValue(of({ sku: 'productSku' } as any));
 
       const aptrinsicService = TestBed.inject(AptrinsicService);
@@ -239,7 +247,9 @@ describe('LoginOrchestrationEffects', () => {
 
       actions$ = hot('a', { a: LicenseActions.renewLicenseFailureCausedByInactivity() });
 
-      expect(subject.logoutWhenLicenseRenewFailed$).toBeObservable(hot('a', { a: new MepAuthenticateActions.Logout() }));
+      expect(subject.logoutWhenLicenseRenewFailed$).toBeObservable(
+        hot('a', { a: new MepAuthenticateActions.Logout() })
+      );
     });
 
     it('should logout the user when the renewal of pooled license failed', () => {
@@ -250,7 +260,9 @@ describe('LoginOrchestrationEffects', () => {
 
       actions$ = hot('a', { a: LicenseActions.renewLicenseFailure({ error }) });
 
-      expect(subject.logoutWhenLicenseRenewFailed$).toBeObservable(hot('a', { a: new MepAuthenticateActions.Logout() }));
+      expect(subject.logoutWhenLicenseRenewFailed$).toBeObservable(
+        hot('a', { a: new MepAuthenticateActions.Logout() })
+      );
     });
   });
 

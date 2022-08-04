@@ -307,7 +307,7 @@
     "addSuccess": "nl - Formula successfully added",
     "deleteSuccess": "nl - Formula successfully deleted",
     "formulaPlaceHolder": "nl - Enter an expression or procedure",
-    "namePlaceHolder": "nl - Enter a Formula Name",
+    "namePlaceHolder": "nl - Enter a formula name",
     "defaultNameFormat": "nl - Formula [[index]]",
     "formulasTableHeader": {
       "code": "nl - Code",
@@ -325,7 +325,7 @@
     "breadcrumb": "nl - FORMULAS TABLE",
     "breadcrumbFormula": "nl - FORMULA",
     "formulaName": "nl - Formula Name",
-    "formulaNamePlaceHolder": "nl - Enter Formula Name",
+    "formulaNamePlaceHolder": "nl - Enter a unique formula name",
     "toggleCards": "nl - Toggle Cards:",
     "variables": "nl - Variables",
     "addVariable": "nl - Add Variable",
@@ -449,7 +449,7 @@
       "maximumColumnLabel": "nl - Max",
       "addMemberButtonText": "nl - Add Member",
       "addVariableButtonText": "nl - Add Variable",
-      "assemblyNamePlaceholder": "nl - Name Your Assembly",
+      "assemblyNamePlaceholder": "nl - Name your assembly",
       "assemblyNameLabel": "nl - Assembly Name",
       "assemblyCodePlaceholder": "nl - Optional",
       "assemblyCodeLabel": "nl - Code",
@@ -599,9 +599,9 @@
       "imageUpoaded": "nl - Image successfully added"
     },
     "noItemsTitle": "nl - No Items To Display",
-    "noItemsText": "nl - Click <span style='color: #007bff; font-weight: 600'>+Add</span> to create a new Item, or utilize your existing database file with <span style='color: #007bff; font-weight: 600'>Import</span>.",
+    "noItemsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>+Add</span> to create a new Item, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>.",
     "noAssembliesTitle": "nl - No Assemblies To Display",
-    "noAssembliesText": "nl - Click <span style='color: #007bff; font-weight: 600'>+Add</span> to create a new Assembly, or utilize your existing database file with <span style='color: #007bff; font-weight: 600'>Import</span>."
+    "noAssembliesText": "nl - Click <span style='color: #0063A3; font-weight: 700'>+Add</span> to create a new Assembly, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>."
   },
   "itemRowContainer": {
     "tabTitleCosts": "Kosten",
@@ -686,7 +686,7 @@
   "changeHistory": {
     "estimate": "nl - Estimate",
     "item": "nl - Item",
-    "filterByField": "nl - Filter by Field",
+    "filterByField": "nl - Filter by field",
     "recalculatedChanges": "nl - Recalculated Changes",
     "changes": "nl - Changes",    
     "initialValues": "nl - Initial Values",
@@ -1022,7 +1022,7 @@
     },
     "createEstimate": {
       "title": "nl - Create New Estimate",
-      "estimateName": "nl - Estimate Name",
+      "estimateName": "nl - Estimate name",
       "projectSize": "nl - Project Size",
       "projectSizePlaceholder": "nl - Optional",
       "untitled": "nl - Estimate"
@@ -1035,6 +1035,8 @@
     },
     "views": {
       "twineViews": {
+        "itemTotalsByWbsNameTemplate": "nl - Item Totals by {{wbsName}}",
+        "wbsItem": "nl - WBS Table",
         "totalsPage": "nl - Totals",
         "takeoff": "nl - Takeoff",
         "allDetails": "nl - All Details",
@@ -1051,6 +1053,7 @@
     "viewManager": {
       "twineViews": "nl - Default Views",
       "userDefinedViews": "nl - User-Defined Views",
+      "itemTotalsByWbs": "nl - Items Totals By WBS",
       "numberOfEstimates": "nl - # of estimates in project:",
       "returnToEstimate": "nl - Return To Project Estimates Page",
       "changeEstimate": "nl - Change Estimate",

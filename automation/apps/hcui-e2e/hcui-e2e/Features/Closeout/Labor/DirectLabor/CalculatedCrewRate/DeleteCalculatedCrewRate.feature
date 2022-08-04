@@ -11,15 +11,16 @@ Scenario: Make cost zero for calculated crew rate in direct labor
 
     Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+		#| CAElec         |
+		#| CAMech         |
+		#| CHElec         |
+		#| CHMech         |
+		#| UKElec         |
+		#| UKMech         |
 		| USElec         |
-		| USMech         |
+		#| USMech         |
 
+@Ignore
 Scenario: Delete takeoff and check calculated crew rate in direct labor
 	Given the user for <regionIndustry> has logged in
 	And the user has created an estimate without drawing in a project
@@ -30,11 +31,11 @@ Scenario: Delete takeoff and check calculated crew rate in direct labor
 
     Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+		#| CAElec         |
+		#| CAMech         |
+		#| CHElec         |
+		#| CHMech         |
+		#| UKElec         |
+		#| UKMech         |
 		| USElec         |
-		| USMech         |
+		#| USMech         |

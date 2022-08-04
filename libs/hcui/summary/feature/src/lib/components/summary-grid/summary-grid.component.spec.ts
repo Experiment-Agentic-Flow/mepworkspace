@@ -30,7 +30,7 @@ import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/
 import { SendQuoteComponent } from '../send-quote/send-quote.component';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Customer } from '@hcworkspace/shared/mep-license/model';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { NotificationService } from '../../services/notification.service';
@@ -2254,8 +2254,8 @@ describe('SummaryGridComponent', () => {
     });
     it('should set group keys on datasource request options', () => {
       spyOn(component.mepGrid.dxGrid.instance, 'option')
-      .withArgs('editing' as any)
-      .and.returnValue({ allowUpdating: false } as any);
+        .withArgs('editing' as any)
+        .and.returnValue({ allowUpdating: false } as any);
 
       spyOn(component.mepGrid.dxGrid.instance, 'getVisibleColumns').and.returnValue(<any>[]);
 
@@ -2282,7 +2282,7 @@ describe('SummaryGridComponent', () => {
       expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
         'itemType',
         'cssClass',
-        'read-only-cell'
+        'read-only-cell',
       ]);
     });
 
