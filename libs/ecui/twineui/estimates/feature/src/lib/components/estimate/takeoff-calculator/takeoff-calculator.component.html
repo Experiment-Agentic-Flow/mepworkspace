@@ -59,7 +59,6 @@
               [alwaysShowLabel]="true"
               [placeHolder]="resultPlaceholder"
               [maxLength]=""
-              [isBubbleErrorToolTip]="true"
               [rightLabel]="true"
               [rightPlaceholder]="formulaUnit ? formulaUnit : Unit"
               [rightTextTitle]="formulaUnit"
@@ -130,18 +129,17 @@
             </secondary-button>
           </div>
           <div *ngIf="!formulaNotFound || isAHeaderRow" class="col mr-4">
-            <secondary-button
+            <tertiary-button
               id="takeoff-calculator-subtract-button"
               text="{{tl('subtractButton')}}"
               title="{{tl('subtractButton')}}"              
               [rightIcon]="false"
               height="2.5em"
               isButtonMedium="true"
-              [lightGreyBgColor]="true"
               [disabled]="disabledAddSubtract"
               (onButton)="onSubtractClicked()"
             >
-            </secondary-button>
+            </tertiary-button>
           </div>
           <div *ngIf="enable2DTakeOff" class="col-auto">
             <primary-button
@@ -151,7 +149,7 @@
               [rightIcon]="false"
               height="2.5em"
               isButtonMedium="true"
-              [disabled]="false"
+              [disabled]="disabledAddSubtract"
               (onButton)="on2DTakeoffClicked()"
             >
             </primary-button>

@@ -35,6 +35,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
   @Input() costLibraryId: string;
   @Input() library: LibraryDataVM;
 
+  isLoading = true;
   assemblies: AssemblyDto[] = [];
   columnHeadersLogic: SortingColumnHeadersLogic<AssemblyDto>;
   menuItems: DropdownItem[] = [];
@@ -60,6 +61,9 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
     this.assembliesFacade.assembliesByLibraryId$.subscribe(allAssemblies => {
       if (allAssemblies) {
         this.init(allAssemblies);
+        setTimeout(() => {
+          this.isLoading = false;
+        },1000);
       }
     });
 

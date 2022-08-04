@@ -32,6 +32,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   quantityResult = new TextInputLogic(TextInputLogicMode.FloatingPoint, 'V6:Z-');
   //variableListTextInputLogics : TextInputLogic[];
   closeButtonId = 'closeButton';
+  variable: Variable[];
 
   @Input('isActive') set isActive(newActiveState: boolean) {
     // if activating, set focus
@@ -73,6 +74,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   @Input('variablesList') set setvariablesList(variables: Variable[]) {
     this.quantityResult.value = '';
     this.variablesList = [];
+    this.variable = variables ? [...variables] : [];
     variables?.forEach((variable) => {
       this.variablesList.push(new TakeoffVariable(variable));
     });
@@ -90,7 +92,12 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
       unit = result.unit;
     }
 
-    this.quantityResult.setValueDirect(value);
+    if(!isNaN(value)) {
+      this.quantityResult.setValueDirect(value);
+    } else {
+      this.quantityResult.setValueDirect(0);
+    }
+    
     this.formulaUnit = unit;
   }
 
@@ -106,6 +113,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   @Output() onSubtract = new EventEmitter();
   // tslint:disable-next-line: no-output-on-prefix
   @Output() onValueChanged = new EventEmitter();
+  @Output() twoDTakeoffButtonClicked = new EventEmitter();
   @ViewChild('variableField') variableField: ElementRef;
   @ViewChild('addSubtract') addSubtract: ElementRef;
 
@@ -252,5 +260,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
         }
       }
     }
+  }
+
+  on2DTakeoffClicked(){
+    this.twoDTakeoffButtonClicked.emit(this.variable);
   }
 }

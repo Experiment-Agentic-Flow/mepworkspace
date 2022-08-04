@@ -29,13 +29,14 @@
             [id]="'allDetailsViewCombobox'"
             [itemsSource]="views"
             [selectedValue]="selectedEstimateView"
-            [keyPath]="'id'"
-            [textPath]="'name'"
+            keyPath="id"
+            textPath="name"
             height="48px"
             width="100%"
             menuWidth="360px"
             menuHeight="410px"
-            [icon]="'arrow_drop_down'"
+            icon="arrow_drop_down"
+            [includeWbsTable]="includeWbsTableInViewManager"
             [edited]="viewHasBeenEdited"
             [viewManaged]="viewMenuResult"
             [defaultViewId]="viewInfoLoader.getDefaultViewId()"
@@ -66,6 +67,28 @@
             (onButton)="setManageTotalsPagePanelVisibilty(true)"
             [title]="toolbarHelper.tooltips['manageTotalsPageItems']"
             ></primary-button>
+        </div>
+
+        <div *ngIf="viewTypeIsWbsItem" id="wbsitem-droplist" class="col-auto pl-3 pr-4" style="width:240px">
+          <bs-combo-box
+            #wbsTypeGridCombo
+            id="wbsTypesForWbsItemGrid"
+            [itemsSource]="wbsTypesForWbsItemGrid"
+            textPath="name"
+            keyPath="id"
+            height="34px"
+            width="100%"
+            menuWidth="100%"
+            placeholder=""
+            fontIcon="true"
+            icon="arrow_drop_down"
+            iconColor="#363545"
+            iconSize="24px"
+            fontSize="14px"
+            [selectedValue]="selectedWbsTypeIdForWbsItemGrid"
+            (onItem)="wbsTypeForWbsItemGridChanged($event)"
+          >
+          </bs-combo-box>
         </div>
         <icon-button *ngFor="let item of toolbarHelper.items" 
             [fontIcon]="true" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled"
@@ -197,7 +220,7 @@
                   [title]="sidePanelTitle"
                   style="top: 0px; right: 0;"
                   backgroundColor="#FFFFFF"
-                  [isFocusedClosedButton]="selectedPanelToolbarName === 'estimateInfo' || selectedPanelToolbarName === 'changeHistory'|| selectedPanelToolbarName === 'alternate' || selectedPanelToolbarName === 'estimateWbs' ? true : false"
+                  [isFocusedClosedButton]="selectedPanelToolbarName === 'estimateInfo' || selectedPanelToolbarName === 'estimateWbs' ? true : false"
                   [isOverflow]="selectedPanelToolbarName === 'takeoffCalculator' ? true : false"
                   (close)="onCloseSidePanel()"
               >
@@ -279,6 +302,7 @@
                       (onSubtract)="onSubtract($event)"
                       (onValueChanged)="onTakeoffCalculatorValueChange($event)"
                       [enable2DTakeOff]="enable2DTakeOff"
+                      (twoDTakeoffButtonClicked)="show2DTakeoffPopup($event)"
                   ></twineworkspace-takeoff-calculator>
 
                   <twineworkspace-change-history 
@@ -455,8 +479,8 @@
 <!-- (repricedItemDetails)="repricedItemDetails($event)"  -->
 
 <twineworkspace-bs-component-modal [id]="'cost-center-modal'" [backgroundColor]="'#FFFFFF'"
-  [style]="costcenterModalStyle" [class]="['p-4']" #costCenterModal>
-  <twineworkspace-cost-center-dialogue-box #costCenterDialog [id]="'cost-center-dialog'"
-    [costCenterModalInfo]="costCenterModalInfo" (close)="hideCostCenterDialog()" (applyClicked)="costCenterPopupApplyClicked($event)">
-  </twineworkspace-cost-center-dialogue-box>
+  [style]="selectModalStyle" [class]="['p-4']" #selectModal>
+  <twineworkspace-select-dialogue #selectDialog [id]="'cost-center-dialog'"
+    (close)="hideSelectDialog()" (applyClicked)="selectPopupApplyClicked($event)">
+  </twineworkspace-select-dialogue>
 </twineworkspace-bs-component-modal>

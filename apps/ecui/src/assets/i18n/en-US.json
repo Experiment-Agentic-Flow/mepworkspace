@@ -600,9 +600,9 @@
       "imageUpoaded": "Image successfully added"
     },
     "noItemsTitle": "No Items To Display",
-    "noItemsText": "Click <span style='color: #007bff; font-weight: 600'>+Add</span> to create a new Item, or utilize your existing database file with <span style='color: #007bff; font-weight: 600'>Import</span>.",
+    "noItemsText": "Click <span style='color: #0063A3; font-weight: 700'>+Add</span> to create a new Item, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>.",
     "noAssembliesTitle": "No Assemblies To Display",
-    "noAssembliesText": "Click <span style='color: #007bff; font-weight: 600'>+Add</span> to create a new Assembly, or utilize your existing database file with <span style='color: #007bff; font-weight: 600'>Import</span>."
+    "noAssembliesText": "Click <span style='color: #0063A3; font-weight: 700'>+Add</span> to create a new Assembly, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>."
   },
   "itemRowContainer": {
     "tabTitleCosts": "Costs",
@@ -746,7 +746,8 @@
         "memberItemDeleted": "Selected Member Item '[[0]]' is deleted",
         "memberItemDeletedOnHeader": "Member Item(s) '[[0]]' of the Selected Assembly is deleted",
         "quantityResult": "Quantity Result",
-        "okButton": "Ok"
+        "okButton": "Ok",
+        "2DTakeoff": "2D Takeoff"
       },
       "addEstimateItem": {
         "addItemToEstimate": "Add to Estimate",
@@ -959,13 +960,31 @@
         "editTableButton": "Edit Table"
       },
       "chooseCostCenterPopup":{
-        "chooseCostCenterTitle": "Update Estimate Item Fields",
+        "title": "Update Estimate Item Fields",
         "chooseCostCenterDescription": "This item's cost center was not found in {{costLibrary}}. Please choose a cost center to be used for the update.",
         "rememberCheckBoxDescription": "Remember this choice for all items in this update",
         "costCenter": "Cost Center",
+        "costCenterPlaceholder": "Select Cost Center",
         "applyButton":"Apply",
         "cancelButton":"Cancel",
         "close":"Close"
+      },
+      "2DTakeoffPopup":{
+        "title": "2D Takeoff Variable & Tool",
+        "popupDescription": "Choose a single dimension variable to takeoff and the annotation tool you would like to use for that takeoff.",
+        "rememberCheckBoxDescription": "Remember My Choice For This Item",
+        "dimensionVariables": "Dimension Variables",
+        "dimensionVariablesPlaceholder": "Select the variable you wish to takeoff",
+        "takeoffTool": "Takeoff Tool",
+        "takeoffToolPlaceholder": "Select the takeoff tool for this variable",
+        "applyButton":"Continue",
+        "cancelButton":"Cancel",
+        "close":"Close",
+        "takeoffTools":{
+          "area": "Area",
+          "length": "Length",
+          "count": "Count"
+        }
       }
     },
     "title": "Estimates",
@@ -1018,8 +1037,9 @@
     },
     "views": {
       "twineViews": {
-        "totalsPage": "Totals",
+        "itemTotalsByWbsNameTemplate": "Item Totals by {{wbsName}}",
         "wbsItem": "WBS Table",
+        "totalsPage": "Totals",
         "takeoff": "Takeoff",
         "allDetails": "All Details",
         "labor": "Labor",
@@ -1045,6 +1065,7 @@
     "viewManager": {
       "twineViews": "Default Views",
       "userDefinedViews": "User-Defined Views",
+      "itemTotalsByWbs": "Items Totals By WBS",
       "manageCurrentView": "Manage Current View",
       "numberOfEstimates": "# of estimates in project:",
       "returnToEstimate": "Return To Project Estimates Page",
@@ -1513,7 +1534,7 @@
     "getCostLibraryData": "Failed to get cost library data",
     "loadAllAssemblies": "Failed to load assemblies",
     "checkingWbsTypeInUse": "Failed on validation",
-    "checkingWbsTypeInUseAndOnline": "Failed on validation",
+    "checkingWbsTypeInUseAndOnline": " on validation",
     "importItems": "Failed to import items",
     "deletingLibrary": "Failed to delete library",
     "updatingLibrary": "Failed to update library",

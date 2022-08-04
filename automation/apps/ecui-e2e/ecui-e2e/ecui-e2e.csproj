@@ -31,6 +31,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Features\SystemLevelTables\" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\..\shared\MEP.automation.authentication\MEP.automation.authentication.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.core\MEP.automation.core.csproj" />
   </ItemGroup>
@@ -42,13 +46,9 @@
     <None Update="DevEnv.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\ApplicationHeader.json">
+    <None Update="TestData\Common\ApplicationHeader.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Helper\SystemLevelTables\" />
   </ItemGroup>
 
 </Project>
