@@ -3649,6 +3649,15 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.adderOrElevationValue).toEqual(22);
     });
 
+    it('should call onFilterAndViewsPanelClose()', () => {
+      const selectedDrawing = {};
+
+      spyOn(component, 'onFilterAndViewsPanelClose');
+      component.onSelectedDrawingChanged(selectedDrawing);
+
+      expect(component.onFilterAndViewsPanelClose).toHaveBeenCalled();
+    });
+
     it('should call cancel run command, cancel split and cancel merge', () => {
       const selectedDrawing = {};
 

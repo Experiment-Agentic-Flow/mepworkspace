@@ -726,6 +726,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (this.adderElevationMode === 'Adder') {
       this.setDefaultAddersValue();
     }
+
+    this.onFilterAndViewsPanelClose();
     this.cancelMerge();
     this.cancelSplit();
   };
