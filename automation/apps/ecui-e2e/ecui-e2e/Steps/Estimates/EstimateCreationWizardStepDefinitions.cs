@@ -1,4 +1,5 @@
 using ecui_e2e.Helper.Estimates;
+using ecui_e2e.Helper.NavigationMenu;
 using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.Estimates;
 using ecui_e2e.Pages.NavigationMenu;
@@ -12,53 +13,47 @@ using Xunit;
 namespace ecui_e2e.Steps.Estimates
 {
   [Binding]
-  public class EstimateCreationWizardSteps
+  public class EstimateCreationWizardStepDefinitions
   {
+    private WebDriverManager _webDriverManager;
     private readonly ScenarioContext _scenarioContext;
     private EstimateCreationWizardHelper _estimateCreationWizardHelper;
     private EstimateCreationWizardPage _estimateCreationWizardPage;
     private ApplicationHeaderPage _applicationHeaderPage;
-    private readonly EstimatesHelper _estimatesHelper;
+    private readonly EstimatesPage _estimatesPage;
     private readonly ActionsHelper _actionsHelper;
-    private readonly NavigationMenuPage _navigationMenuPage;
+    private readonly NavigationMenuHelper _navigationMenuHelper;
 
-    public EstimateCreationWizardSteps(EstimateCreationWizardHelper estimateCreationWizardHelper, EstimateCreationWizardPage estimateCreationWizardPage, ScenarioContext scenarioContext, ApplicationHeaderPage applicationHeaderPage, EstimatesHelper estimatesHelper, ActionsHelper actionsHelper, NavigationMenuPage navigationMenuPage)
+    public EstimateCreationWizardStepDefinitions(WebDriverManager webDriverManager, EstimateCreationWizardHelper estimateCreationWizardHelper, EstimateCreationWizardPage estimateCreationWizardPage, ScenarioContext scenarioContext, ApplicationHeaderPage applicationHeaderPage, EstimatesPage estimatesPage, ActionsHelper actionsHelper, NavigationMenuHelper navigationMenuHelper)
     {
+      _webDriverManager = webDriverManager;
       _estimateCreationWizardPage = estimateCreationWizardPage;
       _estimateCreationWizardHelper = estimateCreationWizardHelper;
       _scenarioContext = scenarioContext;
       _applicationHeaderPage = applicationHeaderPage;
-      _estimatesHelper = estimatesHelper;
+      _estimatesPage = estimatesPage;
       _actionsHelper = actionsHelper;
-      _navigationMenuPage = navigationMenuPage;
+      _navigationMenuHelper = navigationMenuHelper;
     }
 
-    [Given(@"estimate creation wizard is displayed")]
+    [Given(@"the estimate creation wizard is shown")]
     public void GivenEstimateCreationWizardIsOpened()
     {
       string currentUrl = _actionsHelper.GetUrl();
-      if (currentUrl == ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates")
+      if (currentUrl != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates/create")
       {
-        _estimatesHelper.ClickCreateEstimateButton();
-      }
-      else
-      {
-        if (currentUrl != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates/create")
-        {
-          _navigationMenuPage.ClickEstimatesLink();
-          _estimatesHelper.ClickCreateEstimateButton();
-        }
+        _webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates/create");
       }
     }
 
-    [When(@"user clicks the Create button in the estimate creation wizard")]
+    [When(@"the user clicks the Create button in the estimate creation wizard")]
     public void WhenUserClicksTheCreateButton()
     {
       _scenarioContext["estimateName"] = _estimateCreationWizardPage.GetEstimateName().ToUpper();
       _estimateCreationWizardHelper.ClickCreateButton();
     }
 
-    [Then(@"estimate is created")]
+    [Then(@"an estimate is created")]
     public void ThenEstimateIsCreated()
     {
       Assert.Equal(_scenarioContext["estimateName"], _applicationHeaderPage.GetHeaderTitle());

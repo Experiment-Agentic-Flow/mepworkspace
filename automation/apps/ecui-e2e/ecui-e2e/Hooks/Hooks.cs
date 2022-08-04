@@ -1,4 +1,5 @@
 using ecui_e2e.Helper.Common;
+using ecui_e2e.Helper.NavigationMenu;
 using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.CostLibraries;
 using ecui_e2e.Pages.NavigationMenu;
@@ -52,24 +53,22 @@ namespace ecui_e2e.Hooks
     }
 
     [BeforeFeature("Estimates")]
-    public static void BeforeEstimatesFeature(WebDriverManager webDriverManager)
+    public static void BeforeEstimatesFeature(WebDriverManager webDriverManager, NavigationMenuHelper navigationMenuHelper)
     {
       ActionsHelper actionsHelper = new(webDriverManager);
       if (actionsHelper.GetUrl() != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates")
       {
-        NavigationMenuPage navigationMenuPage = new(webDriverManager);
-        navigationMenuPage.ClickEstimatesLink();
+        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates");
       }
     }
 
     [BeforeFeature("CostLibraries")]
     public static void BeforeCostLibrariesFeature(WebDriverManager webDriverManager)
     {
-      ApplicationHeaderPage applicationHeaderPage = new(webDriverManager);
-      if (applicationHeaderPage.GetHeaderTitle() != JsonConvert.DeserializeObject<ApplicationHeader>(File.ReadAllText(@"TestData/Common/ApplicationHeader.json")).PageTitle["costLibraries"])
+      ActionsHelper actionsHelper = new(webDriverManager);
+      if (actionsHelper.GetUrl() != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/libraries")
       {
-        NavigationMenuPage navigationMenuPage = new(webDriverManager);
-        navigationMenuPage.ClickCostLibrariesLink();
+        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/libraries");
       }
     }
 
