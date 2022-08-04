@@ -144,7 +144,7 @@ describe('AutomaticFittingsEffects', () => {
       spyOn(nodeSolverServiceStub, 'getSolution').and.returnValue(of(<any>{}));
 
       const afSolverServiceStub = TestBed.inject(AutomaticFittingsSolverService);
-      spyOn(afSolverServiceStub, 'getAngleFromNS').and.returnValue(testcase.angle);
+      spyOn(afSolverServiceStub, 'getAngleFromNodeSolverResult').and.returnValue(testcase.angle);
 
       const lineItemBendSolution: any = {
         id: '2',
@@ -181,7 +181,7 @@ describe('AutomaticFittingsEffects', () => {
           }),
         })
       );
-      expect(afSolverServiceStub.getAngleFromNS).toHaveBeenCalled();
+      expect(afSolverServiceStub.getAngleFromNodeSolverResult).toHaveBeenCalled();
       expect(afSolverServiceStub.getLineItemBendSolution).toHaveBeenCalled();
       expect(nodeSolverServiceStub.getSolution).toHaveBeenCalled();
     });
@@ -258,7 +258,7 @@ describe('AutomaticFittingsEffects', () => {
       }),
     });
 
-    expect(effects.updateAnnotationGroup$).toBeObservable(
+    expect(effects.updateAnnotationGroupAndCreateFittings$).toBeObservable(
       hot('(a)', {
         a: AutomaticFittingsActions.generateAutomaticFittingsSuccess({
           estimateLineItem: estimateLineItem,
@@ -302,7 +302,7 @@ describe('AutomaticFittingsEffects', () => {
       }),
     });
 
-    expect(effects.updateAnnotationGroup$).toBeObservable(
+    expect(effects.updateAnnotationGroupAndCreateFittings$).toBeObservable(
       hot('(a)', {
         a: AutomaticFittingsActions.generateAutomaticFittingsSuccess({
           estimateLineItem: estimateLineItem,

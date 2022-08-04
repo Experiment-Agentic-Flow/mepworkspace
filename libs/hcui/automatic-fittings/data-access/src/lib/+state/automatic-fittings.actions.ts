@@ -1,4 +1,3 @@
-
 import { EstimateLineItem } from "@hcworkspace/hcui/estimate-takeoff/model";
 import { Annotation } from "@hcworkspace/shared/annotations/model";
 import { createAction, props } from "@ngrx/store";
