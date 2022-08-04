@@ -15,7 +15,7 @@ namespace ecui_e2e.Pages.Common
     {
     }
 
-    private By _byHeaderTitle = By.CssSelector("div[id='estimateNameId'] div div div div[id='title-header-text']");
+    private By _byHeaderTitle = By.CssSelector("div[id='title-header-text']");
 
     private IWebElement _headerTitle => WebDriver.FindElement(_byHeaderTitle);
 
