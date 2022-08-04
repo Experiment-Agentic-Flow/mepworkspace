@@ -11,12 +11,11 @@ import { SharedUserSettingsDataAccessStateService } from './shared-user-settings
 import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class SharedUserSettingsStateService extends StateService {
-
   allSymbolPoints$;
-  selectedSymbolPointIds$
+  selectedSymbolPointIds$;
   enableAddersElevationFeature$: Observable<boolean>;
   enableShowOnDrawingFeature$: Observable<boolean>;
   enablePolarModeSettingsfeature$: Observable<boolean>;
@@ -40,19 +39,37 @@ export class SharedUserSettingsStateService extends StateService {
 
     this.allSymbolPoints$ = this.symbolPointsFacade.allSymbolPoints$;
     this.selectedSymbolPointIds$ = this.symbolPointsFacade.selectedSymbolPointIds$;
-    this.enableAddersElevationFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
-    this.enableShowOnDrawingFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_ShowOnDrawing || environmentFeatures.showOnDrawing));
-    this.enablePolarModeSettingsfeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings));
-    this.enableSymbolPointsFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SymbolPoints || environmentFeatures.symbolPoints));
-    this.enableStylesFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Styles || environmentFeatures.styles));
-    this.enablePerformanceFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_CanvasRendering || environmentFeatures.canvasRendering));
-    this.isEUContent$ = licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense || data.TruEst_SwissLicense));
-    this.defaultMeasurementUnits$ = this.applicationSettingsFacade.companySettings$.pipe(
-      pluck('estimationSettings','defaultMeasurementUnits')
+    this.enableAddersElevationFeature$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
     );
-    this.enableKeyboardShortcutsFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_KeyboardShortcuts || environmentFeatures.keyboardShortcuts));
+    this.enableShowOnDrawingFeature$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_ShowOnDrawing || environmentFeatures.showOnDrawing)
+    );
+    this.enablePolarModeSettingsfeature$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings)
+    );
+    this.enableSymbolPointsFeature$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_SymbolPoints || environmentFeatures.symbolPoints)
+    );
+    this.enableStylesFeature$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_Styles || environmentFeatures.styles)
+    );
+    this.enablePerformanceFeature$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_CanvasRendering || environmentFeatures.canvasRendering)
+    );
+    this.isEUContent$ = licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_UKLicense || data.TruEst_SwissLicense)
+    );
+    this.defaultMeasurementUnits$ = this.applicationSettingsFacade.companySettings$.pipe(
+      pluck('estimationSettings', 'defaultMeasurementUnits')
+    );
+    this.enableKeyboardShortcutsFeature$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_KeyboardShortcuts || environmentFeatures.keyboardShortcuts)
+    );
     this.defaultKeyboardShortcuts$ = this.sharedUserSettingsDataAccessStateService.defaultKeyboardShortcuts$;
-    this.enableSelectionOutlineFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SelectionOutline || environmentFeatures.selectionOutline));
+    this.enableSelectionOutlineFeature$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_SelectionOutline || environmentFeatures.selectionOutline)
+    );
   }
   public loadAllSymbolPoints() {
     this.symbolPointsFacade.loadSymbolPoints();
@@ -63,10 +80,10 @@ export class SharedUserSettingsStateService extends StateService {
   }
 
   public updateSelectedSymbolPointIds(selectedSymbolPointIDs: string[]) {
-    this.symbolPointsFacade.saveSelectedSymbolPointIds(selectedSymbolPointIDs)
+    this.symbolPointsFacade.saveSelectedSymbolPointIds(selectedSymbolPointIDs);
   }
 
-  public setDefaultMeasurementUnits(measurementUnits: MeasurementUnits){
+  public setDefaultMeasurementUnits(measurementUnits: MeasurementUnits) {
     this.applicationSettingsFacade.setDefaultMeasurementUnits(measurementUnits);
   }
 }

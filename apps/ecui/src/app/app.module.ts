@@ -73,7 +73,7 @@ import { formulaEngineConfig } from './module-configs/formula-engine.config';
 import { TwineuiCostTypesDataAccessModule } from '@hcworkspace/ecui/cost-types/data-access';
 import { TwineuiCostTypesFeatureModule } from '@hcworkspace/ecui/cost-types/feature';
 import { TwineuiEstimatesFeatureModule } from '@hcworkspace/ecui/estimates/feature';
-import { EcuiEstimatesConfig, TwineuiEstimatesDataAccessModule } from '@hcworkspace/ecui/estimates/data-access';
+import { EstimatesConfig, TwineuiEstimatesDataAccessModule } from '@hcworkspace/ecui/estimates/data-access';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { TwineuiCostLibraryDataAccessModule } from '@hcworkspace/ecui/cost-library/data-access';
 import { TwineuiCostLibraryFeatureModule } from '@hcworkspace/ecui/cost-library/feature';
@@ -161,9 +161,7 @@ import {
   LivecountGraphicalTakeoffDataAccessModule,
   StateService as GraphicalTakeoffDataAccessStateServiceInterface,
 } from '@hcworkspace/livecount/graphical-takeoff/data-access';
-import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/livecount/graphical-takeoff/feature';
 import { LiveCountGraphicalTakeoffDataAccessStateService } from './module-services/graphical-takeoff-data-access-state.service';
-import { LiveCountGraphicalTakeoffStateService } from './module-services/livecount-graphical-takeoff-state.service';
 import {
   SharedUserSettingsDataAccessModule,
   StateService as SharedUserSettingsDataAccessStateServiceInterface,
@@ -195,13 +193,6 @@ import { viewsConfig } from './module-configs/views.config';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-points/data-access';
-import {
-  HcuiEstimatesFeatureModule,
-  StateService as EstimatesStateServiceInterface,
-} from '@hcworkspace/hcui/estimates/feature';
-import { EstimatesStateService } from './module-services/estimates-state.service';
-import { EstimatesConfig, StateService as SharedEstimatesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimates/data-access';
-import { SharedEstimatesDataAccessStateService } from './module-services/shared-estimates-data-access-state.service';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -235,8 +226,6 @@ const env = browserWindow['__environment'] || {};
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: layersStateServiceInterface, useExisting: LayersStateApiService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
-    { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
-    { provide: SharedEstimatesDataAccessStateServiceInterface, useExisting: SharedEstimatesDataAccessStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: SharedDrawingsStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
@@ -250,7 +239,6 @@ const env = browserWindow['__environment'] || {};
       provide: SharedCanvasFrameworkUtilStateServiceInterface,
       useExisting: SharedCanvasFrameworkUtilStateService,
     },
-    { provide: GraphicalTakeoffStateServiceInterface, useExisting: LiveCountGraphicalTakeoffStateService },
     {
       provide: GraphicalTakeoffDataAccessStateServiceInterface,
       useExisting: LiveCountGraphicalTakeoffDataAccessStateService,
@@ -267,10 +255,6 @@ const env = browserWindow['__environment'] || {};
     {
       provide: EstimatesConfig,
       useValue: estimatesConfig,
-    },
-    {
-      provide: EcuiEstimatesConfig,
-      useValue: estimatesConfig as EcuiEstimatesConfig,
     },
     {
       provide: NAVIGATION_STATE_SERVICE,
@@ -299,7 +283,6 @@ const env = browserWindow['__environment'] || {};
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
-    // HcuiEstimatesDataAccessModule, // will need to use the shared data-access module once the feature part is shared as well
     MultiWindowModule.forRoot({
       keyPrefix: 'ngxmw_',
       heartbeat: 1000,
@@ -312,7 +295,7 @@ const env = browserWindow['__environment'] || {};
     UtilsCommonModule,
     TwineuiEstimatesFeatureModule,
     SharedDrawingsFeatureModule,
-    // SharedAnnotationsFeatureModule,
+    SharedAnnotationsFeatureModule,
     TwineuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     // LicenseModule.forRoot(licenseConfig),
     TwineuiUnitsFeatureModule,

@@ -2,6 +2,7 @@ import { LicenseType } from "../../../../libs/shared/mep-license-v3/model/src";
 
 export const environment = {
   env: 'stg',
+  applicationId: 'EstimationConstruct',
   production: true,
   showToasts: false,
   isUnitTestEnvironment: false,
@@ -29,7 +30,48 @@ export const environment = {
   estimateTotalsURI: 'https://stg-services.trimbleplatform.ninja/estimatetotals',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
   estimateItemURI: 'https://stg-services.trimbleplatform.ninja/constructestimateitem',
-
+  get drawingsURI() {
+    return 'https://stg-services.trimbleplatform.ninja/drawings';
+  },
+  get drawingConvertServerlessURI() {
+    return '';
+  },
+  get drawingConvertURI() {
+    return 'https://stg-services.trimbleplatform.ninja/conversions';
+  },
+  get drawingScalesURI() {
+    return 'https://stg-services.trimbleplatform.ninja/canvasutilities';
+  },
+  get azureSignalRConnectionInfoURI() {
+    return '';
+  },
+  get annotationsURI() {
+    return 'https://stg-services.trimbleplatform.ninja/annotations';
+  },
+  get trimbleConversionURI() {
+    return 'https://stg-services.trimbleplatform.ninja/conversion';
+  },
+  get trimbleNotificationsURI() {
+    return 'https://stg-services.trimbleplatform.ninja/signalr';
+  },
+  get drawingCompareSettings() {
+    return {
+      drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
+      drawingCompareManualURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-manual/v1.0',
+      drawingCompareFeatureCount: 5000,
+      drawingCompareFeaturePercent: 40,
+    };
+  },
+  get estimateDataURI() {
+    return 'https://stg-services.trimbleplatform.ninja/estimatedata/estimate';
+  },
+  annotationsStylesURI: 'https://stg-services.trimbleplatform.ninja/annotationsstyles',
+  organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
+  connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
+  scalesURI: 'https://stg-services.trimbleplatform.ninja/drawings/scales',
+  viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view',
+  symbolPointsURI: 'https://stg-services.trimbleplatform.ninja/symbolpoint',
+  systemURI: 'https://stg-services.trimbleplatform.ninja/estimates/system',
   aptrinsicKey: 'AP-KX74ADFFEOFX-2-2',
   logRocketProjectId: 'nrtgow/estimationconstructstg',
   coreFeature: 'FEA-SUB-EST-GC-BASE',
@@ -44,7 +86,43 @@ export const environment = {
   applicationHome: 'libraries',
   regionLocales: { US: 'en-US',CA: '', UK: '', CH: '' },
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
-  termsCommonTag: 'MEP-COMMON'
+  termsCommonTag: 'MEP-COMMON',
+  features: {
+    copyPasteAnnotations: false,
+    addersElevation: false,
+    settings: true,
+    dimensionTool: false,
+    arrowTool: false,
+    highlighterTool: false,
+    rectangularWorkspaceTool: false,
+    showOnDrawing: false,
+    drawingLegend: false,
+    polarModeSettings: false,
+    symbolPoints: false,
+    polygonWorkspaceTool: false,
+    manualCountTool: false,
+    lengthTool: false,
+    styles: false,
+    annotationProperties: false,
+    drawingExport: false,
+    layers: false,
+    autoCountTool: false,
+    createJobs: false,
+    areaTool: false,
+    filters: false,
+    mergeSplit: false,
+    canvasRendering: false,
+    insertPoint: false,
+    drawingCompare: false,
+    keyboardShortcuts: false,
+    multiPageRuns: false,
+    detachedWindows: false,
+    debugTools: false,
+    selectionOutline: false,
+    pinnedViews: false,
+    linkedViews: false,
+    craftTableAssemblyTakeoff: false,
+  },
 };
 
 ///log rocket account: twine@mxdev.pro

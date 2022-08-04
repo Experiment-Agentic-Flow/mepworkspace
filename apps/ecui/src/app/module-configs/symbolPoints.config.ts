@@ -2,6 +2,5 @@ import { SymbolPointsConfig } from '@hcworkspace/shared/symbol-points/data-acces
 import { environment } from '../../environments/environment';
 
 export const symbolPointsConfig: SymbolPointsConfig = {
-
-    symbolPointsURI:environment.symbolPointsURI
+  symbolPointsURI: environment.symbolPointsURI,
 };

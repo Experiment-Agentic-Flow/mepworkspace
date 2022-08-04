@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { hot } from 'jasmine-marbles';

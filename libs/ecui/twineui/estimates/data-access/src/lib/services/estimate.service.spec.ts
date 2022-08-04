@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientModule } from "@angular/common/http"
 
-import { EcuiEstimatesConfig } from '../config/estimate.config';
+import { EstimatesConfig } from '../config/estimate.config';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { EstimateService } from './estimate.service';
 import { CreateMEPEstimateDto, MEPEstimateDto } from '../models/dto/estimate';
 import { of } from 'rxjs';
 
-const config: EcuiEstimatesConfig = <any>{ estimateURI: 'https://dev-estimateTest' };
+const config: EstimatesConfig = <any>{ estimateURI: 'https://dev-estimateTest' };
 
 describe(EstimateService.name, () => {
   const estimate = (
@@ -32,7 +32,7 @@ describe(EstimateService.name, () => {
 
   beforeEach(() => TestBed.configureTestingModule({
     imports: [HttpClientModule, HttpClientTestingModule],
-    providers: [{ provide: EcuiEstimatesConfig, useFactory: () => config }]
+    providers: [{ provide: EstimatesConfig, useFactory: () => config }]
   }));
 
   it('should be created', () => {

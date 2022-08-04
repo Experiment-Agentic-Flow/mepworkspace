@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter, ViewChild, OnInit, OnDestroy, A
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from "rxjs/operators";
-import { EcuiEstimatesFacade, MEPEstimateDto, EcuiEstimateDto } from '@hcworkspace/ecui/estimates/data-access';
+import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/estimates/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/units/data-access';
 import { EstimateValidator } from '../../create/create-estimate.component';
 import { TextInputLogic, TextInputLogicMode } from "libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic";
@@ -24,8 +24,8 @@ export class EstimateInfoComponent implements OnInit, OnDestroy, AfterViewChecke
     @ViewChild('estimateNameInput') estimateNameInput: TextInputComponent;
 
     consts = {
-        name: { minLength: EcuiEstimateDto.constraints.name.minLength, maxLength: EcuiEstimateDto.constraints.name.maxLength },
-        //projectSize: { maxLength: EcuiEstimateDto.constraints.size.maxLength }
+        name: { minLength: MEPEstimateDto.constraints.name.minLength, maxLength: MEPEstimateDto.constraints.name.maxLength },
+        //projectSize: { maxLength: MEPEstimateDto.constraints.size.maxLength }
     };
 
     name: TextInputLogic = new TextInputLogic();
@@ -42,7 +42,7 @@ export class EstimateInfoComponent implements OnInit, OnDestroy, AfterViewChecke
     constructor(
         private readonly translation: TranslocoService,
         private readonly unitRepository: UnitRepository,
-        private readonly estimatesFacade: EcuiEstimatesFacade) {
+        private readonly estimatesFacade: EstimatesFacade) {
 
         this.name.validatorKey = () => this.validateNameKey();
         this.name.validatorBlur = () => this.validateNameBlur();
@@ -78,7 +78,7 @@ export class EstimateInfoComponent implements OnInit, OnDestroy, AfterViewChecke
     ngOnInit() {
         this.setValues();
 
-        this.estimatesFacade.allEcuiEstimates$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(estimates => {
+        this.estimatesFacade.allEstimates$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(estimates => {
             if (estimates) {
                 this.estimates = estimates;
             }

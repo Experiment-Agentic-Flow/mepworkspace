@@ -17,6 +17,6 @@ export class SharedCanvasFrameworkUtilStateService extends StateService {
     super();
     this.renderSettings$ = sharedUserSettingsFacade.renderSettings$;
     this.canvasSettings$ = sharedUserSettingsFacade.canvasSettings$;
-    this.symbolPoints$ =  symbolPointsFacade.allSymbolPoints$;
+    this.symbolPoints$ = symbolPointsFacade.allSymbolPoints$;
   }
 }

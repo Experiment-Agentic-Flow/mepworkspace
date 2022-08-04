@@ -50,9 +50,15 @@ export class ClearToken implements Action {
 
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
   return (state: State<AppState>, action: any) => {
-    const keys = [MEP_AUTHENTICATE_FEATURE_KEY, 'libraries', CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY, ESTIMATES_FEATURE_KEY,
-    DRAWINGS_FEATURE_KEY,
-    SCALES_FEATURE_KEY,];
+    const keys = [
+      MEP_AUTHENTICATE_FEATURE_KEY,
+      'libraries',
+      CUSTOMER_FEATURE_KEY,
+      LICENSE_FEATURE_KEY,
+      ESTIMATES_FEATURE_KEY,
+      DRAWINGS_FEATURE_KEY,
+      SCALES_FEATURE_KEY,
+    ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {
       const rehydratedState = rehydrateApplicationState([action.payload], localStorage, (k) => k, true);

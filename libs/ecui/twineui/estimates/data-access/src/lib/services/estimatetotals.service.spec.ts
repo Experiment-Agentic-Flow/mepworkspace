@@ -1,13 +1,13 @@
 import { HttpClientModule } from '@angular/common/http';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { EcuiEstimatesConfig } from '../config/estimate.config';
+import { EstimatesConfig } from '../config/estimate.config';
 import { EstimateTotalsService } from './estimatetotals.service';
 import { TotalsPageItemDto } from '@hcworkspace/ecui/estimates/feature';
 import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService.spec';
 import { of } from 'rxjs';
 
-const config: EcuiEstimatesConfig = <any>{ estimateTotalsURI: 'https://dev-estimatetotalsTest' };
+const config: EstimatesConfig = <any>{ estimateTotalsURI: 'https://dev-estimatetotalsTest' };
 describe(EstimateTotalsService.name, () => {
   const estimateTotals = (
     id: string,
@@ -56,7 +56,7 @@ describe(EstimateTotalsService.name, () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
       imports: [HttpClientModule, HttpClientTestingModule],
-      providers: [{ provide: EcuiEstimatesConfig, useFactory: () => config }]
+      providers: [{ provide: EstimatesConfig, useFactory: () => config }]
     })
   );
 

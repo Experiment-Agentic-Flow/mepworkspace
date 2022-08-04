@@ -3,10 +3,9 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { Observable } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class LiveCountGraphicalTakeoffDataAccessStateService {
-
   userId$: Observable<string>;
   userName$: Observable<string>;
 

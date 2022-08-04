@@ -5,9 +5,8 @@ import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
-// eslint-disable-next-line @nrwl/nx/enforce-module-boundaries
-import { EcuiEstimatesFacade } from '@hcworkspace/ecui/estimates/data-access';
-import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimates/model';
+import { EstimatesFacade } from '@hcworkspace/ecui/estimates/data-access';
+import { SubJob } from '@hcworkspace/shared/estimates/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
@@ -79,7 +78,7 @@ export class SharedAnnotationStateService extends StateService {
 
   constructor(
     private drawingsFacade: DrawingsFacade,
-    private estimatesFacade: EcuiEstimatesFacade,
+    private estimatesFacade: EstimatesFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private licenseFacade: LicenseFacade,
     private scalesFacade: ScalesFacade,
@@ -173,7 +172,9 @@ export class SharedAnnotationStateService extends StateService {
     this.isDrawingsLoaded$ = this.drawingsFacade.loaded$;
     // this.selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
 
-    this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows));
+    this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows)
+    );
     //end of constructor
   }
 

@@ -31,7 +31,7 @@ import { UnitRepository } from '@hcworkspace/ecui/units/data-access';
 import {
   AddEstimateTakeoffItem,
   EstimateService,
-  EcuiEstimatesFacade,
+  EstimatesFacade,
   MEPEstimateDto,
   EstimateItemService,
   SharedEstimateService,
@@ -995,7 +995,7 @@ describe('EstimateComponent', () => {
     component.estimate = new Estimate('1', 'Test');
     component.estimate.projectId = estimate.projectId;
 
-    const allEstimates = spyOnProperty(TestBed.inject(EcuiEstimatesFacade), 'allEstimates$', 'get').and.returnValue(of([estimate]) as any);
+    const allEstimates = spyOnProperty(TestBed.inject(EstimatesFacade), 'allEstimates$', 'get').and.returnValue(of([estimate]) as any);
     component.ngOnInit();
     expect(allEstimates).toHaveBeenCalled();
 

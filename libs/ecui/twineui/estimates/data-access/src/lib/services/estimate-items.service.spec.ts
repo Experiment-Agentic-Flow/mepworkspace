@@ -6,12 +6,12 @@ import { of } from 'rxjs';
 import { EstimateItemService } from './estimate-items.service';
 import { MEPAuditViewEstimateItemDto } from '../models/dto/estimate-item';
 import { EstimateItemDeleteRequest, EstimateItemBatchDeleteRequest } from '../+state/estimate-items/estimate-items.actions';
-import { EcuiEstimatesConfig } from '../config/estimate.config';
+import { EstimatesConfig } from '../config/estimate.config';
 import { JsonPatch } from "@hcworkspace/ecui/twine-persist"
 import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
 import { CurdServiceStub } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
-const config: EcuiEstimatesConfig = <any>{
+const config: EstimatesConfig = <any>{
   takeoffURI: 'https://dev-takeoffTest',
   batchTakeoffURI: 'https://dev-takeoffTest'
  };
@@ -37,7 +37,7 @@ describe(EstimateItemService.name, () => {
 
   beforeEach(() => TestBed.configureTestingModule({
     imports: [HttpClientModule, HttpClientTestingModule],
-    providers: [{ provide: EcuiEstimatesConfig, useFactory: () => config }]
+    providers: [{ provide: EstimatesConfig, useFactory: () => config }]
   }));
 
   it('should be created', () => {
